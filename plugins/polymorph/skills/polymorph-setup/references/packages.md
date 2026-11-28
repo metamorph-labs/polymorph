@@ -2,7 +2,7 @@
 
 The app installs the vocabulary as packages and owns no member source. Every `@polymorph/<name>`
 package is installed under that name, as an npm alias of `@metamorph-labs/polymorph-<name>`, at
-`^1.0.18`: the release these skills come from. Every package carries the same version.
+`^1.0.19`: the release these skills come from. Every package carries the same version.
 
 | The app builds with | Do |
 | --- | --- |
@@ -16,7 +16,7 @@ this route: it is `init` with `--framework elements`.
 ## 1. Write a reference app to copy from
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 init ../polymorph-reference --framework <framework> --no-install
+npx -y @metamorph-labs/polymorph@1.0.19 init ../polymorph-reference --framework <framework> --no-install
 ```
 
 `init` writes a whole app, in the app's framework, into a new directory beside the project, and
@@ -25,16 +25,16 @@ npx -y @metamorph-labs/polymorph@1.0.18 init ../polymorph-reference --framework 
 `vite.config.ts` for the lines steps 2 and 4 name. Copy nothing else: the app keeps its own
 `tsconfig.json`, `.prettierrc.json`, `index.html`, `src/vite-env.d.ts` and screens, and step 7
 writes the agent files. `--system <name>` writes another catalogue system than
-`plain`, and `npx -y @metamorph-labs/polymorph@1.0.18 axes` lists them. Delete `../polymorph-reference` when the app
+`plain`, and `npx -y @metamorph-labs/polymorph@1.0.19 axes` lists them. Delete `../polymorph-reference` when the app
 is set up.
 
 ## 2. Install the packages
 
 ```sh
-npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine@^1.0.18 \
-  @polymorph/<framework>@npm:@metamorph-labs/polymorph-<framework>@^1.0.18 \
-  @polymorph/<framework>-ui@npm:@metamorph-labs/polymorph-<framework>-ui@^1.0.18
-npm install -D @polymorph/rules@npm:@metamorph-labs/polymorph-rules@^1.0.18
+npm install @polymorph/engine@npm:@metamorph-labs/polymorph-engine@^1.0.19 \
+  @polymorph/<framework>@npm:@metamorph-labs/polymorph-<framework>@^1.0.19 \
+  @polymorph/<framework>-ui@npm:@metamorph-labs/polymorph-<framework>-ui@^1.0.19
+npm install -D @polymorph/rules@npm:@metamorph-labs/polymorph-rules@^1.0.19
 ```
 
 `pnpm add`, `yarn add` and `bun add` take the same arguments. Install as well:
@@ -153,14 +153,14 @@ duration token that is not the nearest in the app's theme.
 ## 7. Write the agent files
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 agents
+npx -y @metamorph-labs/polymorph@1.0.19 agents
 ```
 
 ## 8. Check the result
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 check src
-npx -y @metamorph-labs/polymorph@1.0.18 card --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.19 check src
+npx -y @metamorph-labs/polymorph@1.0.19 card --framework <framework>
 ```
 
 `check` runs the red rules with no lint config and exits 1 on any violation. The card lists the
@@ -176,11 +176,11 @@ The `polymorph-theme` skill changes the look. In this route:
 - Name both files in `polymorphTheme` in `vite.config`, the
   system in `systems` and the palette in `palettes`. The build fails when a system's
   `defaultPalette` is not among `palettes`.
-- `npx -y @metamorph-labs/polymorph@1.0.18 theme validate src/theme/<system>.json src/theme/<palette>.json` names the font packages
+- `npx -y @metamorph-labs/polymorph@1.0.19 theme validate src/theme/<system>.json src/theme/<palette>.json` names the font packages
   the system needs. Install them, and remove the font packages no document names any more.
 
 In an app whose theme `add` compiled (Next.js, or React on another bundler), the documents are
-under `src/polymorph/themes/`. Edit them in place and run `npx -y @metamorph-labs/polymorph@1.0.18 update`, which compiles the sheet
+under `src/polymorph/themes/`. Edit them in place and run `npx -y @metamorph-labs/polymorph@1.0.19 update`, which compiles the sheet
 again and rewrites the lint fragments' values from it.
 
 ## Next.js
@@ -189,7 +189,7 @@ Next.js runs the React packages in the App Router, with Turbopack or webpack. Th
 not run there, so the theme is compiled into the repository when it is installed:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 add theme:plain --framework react
+npx -y @metamorph-labs/polymorph@1.0.19 add theme:plain --framework react
 ```
 
 `add` writes the compiled theme, a theme module and the pre-paint script built for the installed
@@ -254,7 +254,7 @@ export function Theme() {
 No check builds these. Tell the person so, and set them up only as far as below.
 
 - **React on another bundler** (webpack, Rsbuild, Parcel): after step 2,
-  `npx -y @metamorph-labs/polymorph@1.0.18 add theme:plain --framework react` compiles the theme, calls
+  `npx -y @metamorph-labs/polymorph@1.0.19 add theme:plain --framework react` compiles the theme, calls
   `installThemes` from the entry it finds and puts the pre-paint script in a root `index.html`.
   It names each one it could not find: call `installThemes()` before the app mounts, and put the
   pre-paint script from `prepaint.ts` first in `<head>`, as the Next.js layout does.

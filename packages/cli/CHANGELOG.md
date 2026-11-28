@@ -1,5 +1,105 @@
 # @polymorph/cli
 
+## 1.0.19
+
+### Patch Changes
+
+- d67d9c6: Four additions to run-time screens, a screen a model writes and a host draws while it runs.
+
+  - **`checkAnswer(text, options)`** (`@polymorph/screen/check`, and bound to the elements in
+    `@polymorph/elements-ui/screen` and `loadScreen()`) checks a model's whole answer as text. An
+    answer that ended before its document did, most often at the model's output limit, is a fault
+    at `$` whose words ask for the whole document again. Calling `parsePartial` and then
+    `checkScreen` passed such an answer when what had arrived was lawful as far as it went, so a
+    host that checked that way should call `checkAnswer` once the answer has ended. `checkScreen`
+    is unchanged for a host that holds a parsed document. `<poly-screen>`'s `check()` gives
+    `checkAnswer`'s faults for its `text` once `streaming` is off.
+  - **`parsePartial` returns the model's prose**: `prose`, the text outside the block that holds the
+    document, found by the same reading, and `fence`, `open` or `closed`. A host that copied a
+    helper to take the prose can use the field. A last line that begins with code (`` `name` is … ``)
+    no longer holds back a document written with no fence.
+  - **`addresses: 'refused'`** refuses every address and keeps the members that do without one. The
+    card (`runtimeCard`), the checks (`checkScreen`, `checkAnswer`) and the walk (`createScreen`)
+    take it as an option, `ScreenView` as its `addresses` prop and `<poly-screen>` as its
+    `addresses` attribute or property. The card lists no prop that takes an address, the check
+    reports each one a document writes or binds, and the renderers pass none. A member that cannot
+    be drawn without an address (`Link`, `Image`, `AudioPlayer`, `Lightbox`, `SectionNav`,
+    `Citation`, `SourceList`) and `Markdown`, which draws the links its text writes, are left out.
+    The default, `allowed`, is unchanged.
+  - **`polymorph card --runtime`** prints the run-time card for `--framework` (`react` or
+    `elements`), `--members` and `--addresses`, the text `runtimeCard` returns, and its length in
+    characters on stderr. The MCP tool `get_system_card` gives it with `runtime: true`.
+
+- 9a7d54b: `polymorph emit` and the MCP tool `emit_screen` write a native screen into a native repository. A
+  directory with no `package.json` or `polymorph.json` that holds a `Package.swift`, a `.xcodeproj`
+  or `.xcworkspace` bundle, or `settings.gradle(.kts)` or `build.gradle(.kts)` is a project for that
+  platform's screens: an iOS project takes a `.swift` emit and an Android project a `.kt` one. A web
+  screen, the other platform's screen, an install, a theme and a fix are refused there, each with a
+  sentence that says where it belongs. Such a repository used to refuse every write, so a native app
+  could emit its screens only from a checkout with `pnpm emit`. The `polymorph-native` skill now
+  gives the emit command first, and keeps writing a view by hand for what a spec cannot say.
+
+  `polymorph theme propose` and `propose_theme` read `<axis>=<value>`, such as `geometry=crisp`, and
+  set the axis to that value, from the axes and values `polymorph axes` lists. It combines with
+  ordinary words, and the later of two that name one axis wins. An axis or a value the catalogue
+  does not have moves nothing and is reported with the lawful ones. A word of degree (slightly,
+  somewhat, bit, little, very, much, less) is reported as not read instead of being skipped without
+  a trace: "slightly rounded" still sets the roundest geometry, and the answer now says that
+  "slightly" moved nothing. The answer gains `unread`, each word in `unmapped` that the table read
+  and could not apply with why; `unmapped` now holds those words too.
+
+  `polymorph theme hue <colour>` prints a colour written as a palette writes one (`#rrggbb`, or
+  `rgb(r g b / a)`) in OKLCH, and the `accentHue` a palette takes from it in whole degrees; `--json`
+  prints `{ color, l, c, h, accentHue }`. A grey has no hue, and the answer says so. The engine
+  exports the reading it uses, `oklchOf`, from `@polymorph/engine` and `@polymorph/theme`.
+
+- 6ed8546: `FONT_ROLES` lists a fourth role, `heading`, and `FontRole` includes it. Code that reads a slot
+  for every role, such as `FONT_ROLES.map((role) => system.fonts[role].family)`, no longer
+  type-checks, because `fonts.heading` is optional: read the slot with `fontSlot(fonts, role)`,
+  which gives the body slot for a heading the system leaves out. A `Record<FontRole, …>` of your
+  own needs a `heading` entry.
+
+  A system file may state `fonts.heading`, which takes what the other slots take
+  (`{ family, fallback?, style? }`). It is the face of the heading steps, `text.lg` to `text.3xl`:
+  every Heading level, the page, dialog and drawer titles, EmptyState's title and Stat's value.
+  `HEADING_TEXT_STEPS` lists those steps. `text.xs` to `text.md` stay in the body slot and the
+  display steps in the display slot. A system without it draws its headings in the body slot, so
+  every system file written before resolves to the same type, and no house system states one.
+  `fonts.heading` with an unknown field is refused, and so is a slot the schema does not name.
+
+  - The stylesheet declares `--pm-font-heading` in every pairing, written as
+    `var(--pm-font-body)` when the heading stack is the body stack, and the four heading steps'
+    `--pm-text-<step>-family` reference it. Each pairing's sheet grows by about 50 bytes, the
+    no-build theme sheets of the elements included.
+  - Heading's level 4, ArtifactPane's title and RichTextInput's level 3 heading draw at `text.md`
+    in `text.xl`'s weight and now also its family, so every heading level is in one face. Hero's
+    lede and Avatar's `lg` initials are at `text.lg` and are not headings: they take `text.md`'s
+    family, the body slot. In a system without a heading slot nothing is drawn differently.
+  - `typePersonality` gives a heading slot that names no `fallback` the class it gives body and
+    display: serif under `editorial`, sans under the others.
+  - A heading weight (`overrides.type.titleWeight`) is drawn in the heading family, so
+    `pnpm registry` checks it against that family once a system states one.
+  - `admitTheme` lists the heading role with the family that draws it, the body family when the
+    system has no heading slot, and `polymorph theme validate` prints it. The registry's system
+    entries do the same, and `propose_theme` carries a heading face of its own into its proposal.
+  - The token document has `fonts.heading`, the body slot's values in a system that states none,
+    and the heading steps' `family` names `font.heading`. On iOS `PMFonts.heading` is new, and
+    `PMFonts(body:display:mono:)` without it takes the body slot. `PMTheme(tokenDocument:)` reads a
+    document written before this release, which has no `fonts.heading`, with the body slot as its
+    heading slot. In Kotlin `PMFonts.heading` defaults to `body`, and a step's `slot` is
+    `"heading"` for the heading steps. In Dart `PMFonts` takes a required `heading`, so a Dart
+    program that builds its own `PMFonts` passes one.
+  - A native app that bundles font files bundles `theme.fonts.heading.family` too when it differs
+    from the body family. The SwiftUI and Compose Heading at level 4, ArtifactPane's title, Hero's
+    lede and Avatar's `lg` initials follow the web.
+
+- Updated dependencies [d67d9c6]
+- Updated dependencies [9a7d54b]
+- Updated dependencies [6ed8546]
+  - @polymorph/registry@1.0.19
+  - @polymorph/theme@1.0.19
+  - @polymorph/rules@1.0.19
+
 ## 1.0.18
 
 ### Patch Changes

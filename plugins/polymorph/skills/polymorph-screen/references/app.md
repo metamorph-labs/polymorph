@@ -75,7 +75,7 @@ and the file emitted from it once nothing renders them.
 ## 2. Forms
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 component FormField --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.19 component FormField --framework <framework>
 ```
 
 ```tsx

@@ -1,5 +1,56 @@
 # @polymorph/screen
 
+## 1.0.19
+
+### Patch Changes
+
+- 92cccc2: The date and time fields and `ArtifactPane` take the words they said to a screen reader in English
+  whatever the page's language. Each is optional; left out, every member says what it said before.
+
+  - `DatePicker`'s and `DateRangePicker`'s `messages` take `empty`, what an unfilled segment says as
+    its value, and `DateRangePicker`'s also take `start` and `end`, the names of its two halves.
+    `TimeInput` takes `messages` (`TimeInputMessages`, exported, `{ empty }`), as `MonthInput` does.
+    On React the defaults stay React Aria's words ("Empty", "Start Date", "End Date"), which React
+    Aria says in the page's locale; in Vue, Svelte, Solid, Angular and the elements they are
+    "Empty", "Start date" and "End date". A host that already passes `messages` to the pickers needs
+    nothing more for the words it passes; add `empty`, `start` and `end` to its catalogue to say
+    those in its language too.
+  - `ArtifactPane` takes `streamingLabel`, what its spinner says while the artifact is being
+    written, "{title}: still being written" by default, on every web renderer and on SwiftUI and
+    Compose, which say the string catalogue's sentence when it is left out, as before.
+
+  The SwiftUI and Compose contracts carry the new `messages` fields and `TimeInput`'s `messages`.
+  The native date and time fields say no value while empty, so they do not draw `empty`, and the
+  SwiftUI range field names each of its two dates with `start` or `end`. `ArtifactPane`'s purpose
+  on the cards is "A side pane for one artifact a turn produced", and `DateRangePicker`'s "A date
+  range _field_: two segmented dates and a calendar popup".
+
+- d67d9c6: Four additions to run-time screens, a screen a model writes and a host draws while it runs.
+
+  - **`checkAnswer(text, options)`** (`@polymorph/screen/check`, and bound to the elements in
+    `@polymorph/elements-ui/screen` and `loadScreen()`) checks a model's whole answer as text. An
+    answer that ended before its document did, most often at the model's output limit, is a fault
+    at `$` whose words ask for the whole document again. Calling `parsePartial` and then
+    `checkScreen` passed such an answer when what had arrived was lawful as far as it went, so a
+    host that checked that way should call `checkAnswer` once the answer has ended. `checkScreen`
+    is unchanged for a host that holds a parsed document. `<poly-screen>`'s `check()` gives
+    `checkAnswer`'s faults for its `text` once `streaming` is off.
+  - **`parsePartial` returns the model's prose**: `prose`, the text outside the block that holds the
+    document, found by the same reading, and `fence`, `open` or `closed`. A host that copied a
+    helper to take the prose can use the field. A last line that begins with code (`` `name` is … ``)
+    no longer holds back a document written with no fence.
+  - **`addresses: 'refused'`** refuses every address and keeps the members that do without one. The
+    card (`runtimeCard`), the checks (`checkScreen`, `checkAnswer`) and the walk (`createScreen`)
+    take it as an option, `ScreenView` as its `addresses` prop and `<poly-screen>` as its
+    `addresses` attribute or property. The card lists no prop that takes an address, the check
+    reports each one a document writes or binds, and the renderers pass none. A member that cannot
+    be drawn without an address (`Link`, `Image`, `AudioPlayer`, `Lightbox`, `SectionNav`,
+    `Citation`, `SourceList`) and `Markdown`, which draws the links its text writes, are left out.
+    The default, `allowed`, is unchanged.
+  - **`polymorph card --runtime`** prints the run-time card for `--framework` (`react` or
+    `elements`), `--members` and `--addresses`, the text `runtimeCard` returns, and its length in
+    characters on stderr. The MCP tool `get_system_card` gives it with `runtime: true`.
+
 ## 1.0.18
 
 ### Patch Changes

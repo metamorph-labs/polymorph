@@ -1,5 +1,249 @@
 # @polymorph/native
 
+## 1.0.19
+
+### Patch Changes
+
+- 2361d2d: The Android library can be added as a dependency. JitPack builds `platforms/android` from a
+  release tag of this repository (`jitpack.yml`) and serves `com.github.metamorph-labs.polymorph:tokens`
+  and `com.github.metamorph-labs.polymorph:ui` at that tag, with Gradle module metadata, so an
+  Android app resolves the Android library and a desktop app the `jvm` one. An app adds
+  `maven("https://jitpack.io")` to its repositories. Including the build from a checkout still works,
+  with the modules' own `dev.polymorph` coordinates. The 1.0.18 tag predates `jitpack.yml`, so the
+  first tag JitPack builds is the next release's; until then a commit on `main` that holds it can be
+  named by its short id. `pnpm gate:android` builds the modules as JitPack does
+  (`scripts/android-publish.mjs`).
+- 92cccc2: The date and time fields and `ArtifactPane` take the words they said to a screen reader in English
+  whatever the page's language. Each is optional; left out, every member says what it said before.
+
+  - `DatePicker`'s and `DateRangePicker`'s `messages` take `empty`, what an unfilled segment says as
+    its value, and `DateRangePicker`'s also take `start` and `end`, the names of its two halves.
+    `TimeInput` takes `messages` (`TimeInputMessages`, exported, `{ empty }`), as `MonthInput` does.
+    On React the defaults stay React Aria's words ("Empty", "Start Date", "End Date"), which React
+    Aria says in the page's locale; in Vue, Svelte, Solid, Angular and the elements they are
+    "Empty", "Start date" and "End date". A host that already passes `messages` to the pickers needs
+    nothing more for the words it passes; add `empty`, `start` and `end` to its catalogue to say
+    those in its language too.
+  - `ArtifactPane` takes `streamingLabel`, what its spinner says while the artifact is being
+    written, "{title}: still being written" by default, on every web renderer and on SwiftUI and
+    Compose, which say the string catalogue's sentence when it is left out, as before.
+
+  The SwiftUI and Compose contracts carry the new `messages` fields and `TimeInput`'s `messages`.
+  The native date and time fields say no value while empty, so they do not draw `empty`, and the
+  SwiftUI range field names each of its two dates with `start` or `end`. `ArtifactPane`'s purpose
+  on the cards is "A side pane for one artifact a turn produced", and `DateRangePicker`'s "A date
+  range _field_: two segmented dates and a calendar popup".
+
+- db9e6f1: Four default sentences now say the singular for one, on every web renderer and in the SwiftUI
+  and Compose strings: `Combobox`'s and `MultiSelect`'s count says "1 option" where it said
+  "1 options", `PhoneInput`'s says "1 country" where it said "1 countries", `PromptInput`'s
+  suggestion count says "1 suggestion" where it said "1 suggestions", and `TagInput`'s removal says
+  "{tag} removed, 1 remains" where it said "1 remain". A test that reads these sentences for one
+  item expects the new words. An app that passes `messages.options`, `messages.countriesShown`,
+  `messages.suggestions` or `removedLabel` hears its own words, as before. On Android, an app's
+  `PMStrings` that replaces `comboboxMessages`, `multiSelectOptions`, `phoneInputCountriesShown`,
+  `promptInputMessages` or `tagInputRemoved` is still called for every count, one included; on iOS
+  each entry keeps its key in the app's string catalog, where a translation can vary by plural.
+
+  In Vue, Svelte, Solid, Angular and the elements, two things a screen-reader user heard in English
+  are gone. `NumberInput`'s field no longer carries the role description "numberfield", so it is
+  heard as a text field. On Apple platforms `Combobox` and `MultiSelect` still speak the highlighted
+  option as the arrows move it, by its label alone: their machine no longer says ", selected" in
+  English after a chosen option, so VoiceOver no longer says which highlighted option is chosen,
+  which the option carries as `aria-selected`. React keeps React Aria's role description and its
+  combobox's sentence, in the page's locale; React's `MultiSelect` makes no such announcement.
+
+  `NumberInput` and `ColorInput` take `messages`, on every web renderer and in the SwiftUI and
+  Compose contracts, so a localized app names what their machines named in fixed English in the
+  generated members. `NumberInput`'s `messages.increment` and `messages.decrement` name the
+  steppers; left out, they are "increment value" and "decrease value" in the generated members, as
+  before, and React Aria's "Increase" and "Decrease" on React. The SwiftUI and Compose steppers take
+  them too, over the string catalogue's "Increase" and "Decrease". `ColorInput`'s `messages` names
+  and values the picker's plane (`plane`, `planeValue`) and rails (`hue`, `alpha`, `railValue`);
+  left out, the generated members say what they said before ("saturation and brightness",
+  "hue 120"), and React keeps React Aria's words. The native colour pickers do not draw them.
+
+- d017458: `Command` takes `spoken`, the words its status region says while the commands load and once some
+  are shown, as a function of `{ loading, count }` (its type is exported as `CommandSpoken`). Every
+  web framework and `<poly-command>` said "Loading commands…" and "4 commands" in English whatever
+  the page's language. Pass `spoken` to say both in the app's words and number grammar; left out,
+  the words are the same as before, and with nothing shown the region still says `emptyMessage`.
+  `<poly-command>` takes it as a property. Command has no SwiftUI or Compose rendering, so nothing
+  changes there.
+
+  `CodeBlock` takes `copiedLabel`, what a screen reader hears after a copy, as `CopyButton` does.
+  Every web framework and `<poly-code-block>` said "Copied" in English. Left out, it is "Copied" as
+  before. The SwiftUI and Compose CodeBlocks take it too, and announce the string catalogue's
+  "Copied" when it is left out, as before. In Kotlin, `PMCodeBlock` and `PMCodeBlockProps` take
+  `copiedLabel` second, after `children`, so a call that passed `copyable`, `copyLabel` or `label`
+  by position names them.
+
+  The screen skill's reference names `spoken` and `copiedLabel` among the words a member takes; run
+  `polymorph agents` again to take it.
+
+- de9bd89: **A system's `defaultMode` now decides the mode of a reader who has not chosen one.** A guest
+  system whose document says `"defaultMode": "light"` or `"dark"` opens a first visit in that mode,
+  where it followed the device before. To keep following the device, write
+  `"defaultMode": "system"` in the system document. A reader's own choice (`setMode`, a
+  `ModeSwitch`) is stored and wins, as before.
+
+  - Every house system that said `light` now says `system`, so it follows the device on a first
+    visit, as it did. `terminal` says `dark`, and a first visit to a page wearing it opens dark.
+  - `hydrateTheme(fallbackSystem, installed)` applies the worn system's default when no mode is
+    stored, and no longer stores a mode on the first hydration. `InstalledCatalogue` takes an
+    optional `modes`, each system's `defaultMode`; without it every system follows the device. A
+    reader for whom an earlier release stored `system` on the first hydration keeps following the
+    device. `setSystem` moves an unchosen mode to the new system's default. `getModePreference`,
+    `readMode`, `useMode` and `ModeSwitch` show the default as the current preference.
+  - `prepaintScript({ modes, system })` in `@polymorph/engine/runtime` builds the pre-paint script
+    for a page that knows its systems' default modes, so a system that opens dark does not paint
+    light first. `PREPAINT_SCRIPT` stays the script that follows the device. The Vite plugin
+    (`@polymorph/engine/vite`) inlines the built script, and `virtual:polymorph/theme`'s `catalogue`
+    carries `modes`.
+  - `polymorph add theme:<system>` and `polymorph update` build the script from the installed
+    systems' documents, patch it into `index.html`, and write it as `themes/prepaint.ts`, which a
+    Next.js root layout imports in place of `PREPAINT_SCRIPT`. The theme module's catalogue carries
+    `modes`. Run `polymorph update` to take both.
+  - `prepaint.js` for a page with no build, and the page `polymorph init --framework elements`
+    writes, carry the house systems' default modes.
+  - On iOS and Android, `theme.preferredColorScheme` and `theme.preferredDark` read the same field,
+    so they are `nil` and null for every house pairing but `terminal_petrol`. An app that passes the
+    preferred mode for one of them follows the device where it was held light.
+
+- dc9a804: A Select returns to nothing chosen when its application sets `value` to `null`, with or without
+  `emptyOption`. Without it, the trigger shows the placeholder, in the anchored list and in the
+  phone's sheet, and the hidden field submits the empty string. A React Select given `null` without
+  `emptyOption` drew a blank trigger and warned in development; `null` is now how a form clears a
+  choice, as when it resets after a save. Hold an unchosen Select's value as `string | null`, not
+  `undefined`: a Select given `undefined` holds the choice itself, and the React member keeps showing
+  its last pick, so it now warns in development when `value` goes from a value to `undefined`.
+
+  `y.label` on BarChart, LineChart, AreaChart and ScatterChart names the measure the values are in,
+  and a ScatterChart's `x.label` names its other measure. The chart says each once, in its summary
+  sentence ("Weekday load showing Opened and Resolved, 3 points. Values: Tickets handled."), where
+  nothing read `y.label` before. A host catalog's `summary` receives them as the optional facts
+  `measure` and `xMeasure`; a catalog that does not read them keeps its own sentence. The SwiftUI
+  charts say the measure in their summary too, and name it as the value axis of their audio graph.
+
+- 6c186da: Three accessible names and one sentence change in Vue, Svelte, Solid, Angular and the elements,
+  where each was English whatever the page's language. `Command` names its list by its `label`
+  ("Command palette" unless you pass one), where it said "Suggestions". `PhoneInput` names its list
+  of countries by `messages.country` ("Country calling code" unless you pass one), where it said
+  "Suggestions". `ColorInput`'s colour plane no longer carries the role description "2d slider", so
+  it is heard as a slider, with both channels in its value text. A localized app that already passes
+  `label` and `messages.country` needs nothing more; React keeps React Aria's words for all three,
+  which React Aria says in the page's locale. On every web renderer, React included, `Command`'s
+  default count says "1 command" for one result, where it said "1 commands"; `spoken` still replaces
+  it.
+
+  `Combobox`'s `messages` takes `list`, the open list's accessible name, on every web renderer. Left
+  out, the name is "Suggestions", as before, followed by the field's label where `aria-labelledby`
+  names the field; on React the default stays React Aria's word in the page's locale, followed by
+  the chevron's name where no reference names the field, as before. The SwiftUI
+  and Compose contracts carry the field, and their lists, which have no name of their own, do not
+  draw it. `Combobox`'s purpose on the cards is "Filtered single choice".
+
+- 6ed8546: `FONT_ROLES` lists a fourth role, `heading`, and `FontRole` includes it. Code that reads a slot
+  for every role, such as `FONT_ROLES.map((role) => system.fonts[role].family)`, no longer
+  type-checks, because `fonts.heading` is optional: read the slot with `fontSlot(fonts, role)`,
+  which gives the body slot for a heading the system leaves out. A `Record<FontRole, …>` of your
+  own needs a `heading` entry.
+
+  A system file may state `fonts.heading`, which takes what the other slots take
+  (`{ family, fallback?, style? }`). It is the face of the heading steps, `text.lg` to `text.3xl`:
+  every Heading level, the page, dialog and drawer titles, EmptyState's title and Stat's value.
+  `HEADING_TEXT_STEPS` lists those steps. `text.xs` to `text.md` stay in the body slot and the
+  display steps in the display slot. A system without it draws its headings in the body slot, so
+  every system file written before resolves to the same type, and no house system states one.
+  `fonts.heading` with an unknown field is refused, and so is a slot the schema does not name.
+
+  - The stylesheet declares `--pm-font-heading` in every pairing, written as
+    `var(--pm-font-body)` when the heading stack is the body stack, and the four heading steps'
+    `--pm-text-<step>-family` reference it. Each pairing's sheet grows by about 50 bytes, the
+    no-build theme sheets of the elements included.
+  - Heading's level 4, ArtifactPane's title and RichTextInput's level 3 heading draw at `text.md`
+    in `text.xl`'s weight and now also its family, so every heading level is in one face. Hero's
+    lede and Avatar's `lg` initials are at `text.lg` and are not headings: they take `text.md`'s
+    family, the body slot. In a system without a heading slot nothing is drawn differently.
+  - `typePersonality` gives a heading slot that names no `fallback` the class it gives body and
+    display: serif under `editorial`, sans under the others.
+  - A heading weight (`overrides.type.titleWeight`) is drawn in the heading family, so
+    `pnpm registry` checks it against that family once a system states one.
+  - `admitTheme` lists the heading role with the family that draws it, the body family when the
+    system has no heading slot, and `polymorph theme validate` prints it. The registry's system
+    entries do the same, and `propose_theme` carries a heading face of its own into its proposal.
+  - The token document has `fonts.heading`, the body slot's values in a system that states none,
+    and the heading steps' `family` names `font.heading`. On iOS `PMFonts.heading` is new, and
+    `PMFonts(body:display:mono:)` without it takes the body slot. `PMTheme(tokenDocument:)` reads a
+    document written before this release, which has no `fonts.heading`, with the body slot as its
+    heading slot. In Kotlin `PMFonts.heading` defaults to `body`, and a step's `slot` is
+    `"heading"` for the heading steps. In Dart `PMFonts` takes a required `heading`, so a Dart
+    program that builds its own `PMFonts` passes one.
+  - A native app that bundles font files bundles `theme.fonts.heading.family` too when it differs
+    from the body family. The SwiftUI and Compose Heading at level 4, ArtifactPane's title, Hero's
+    lede and Avatar's `lg` initials follow the web.
+
+- 9c632d1: On iOS, each of `DateRangePicker`'s two dates is named by the field's label and then its half's
+  word, `messages.start` or `messages.end`, as the web names each half. VoiceOver reads "Stay, Start
+  date" and "Stay, End date" where it read "Stay" for both. Left out, the words are the string
+  catalogue's `PMStrings.dateRangePickerStart` and `PMStrings.dateRangePickerEnd`, "Start date" and
+  "End date", which an app translates in its own string catalog. An app that already passes
+  `messages` with `start` and `end` needs nothing more. On Android the range field is one button
+  whose value is both dates, so it names neither half.
+
+  On Android, `MultiSelect`'s open list says how many options it shows through its polite live
+  region, as the web's list does: `messages.options` when the app passes it, otherwise
+  `PMStrings.multiSelectOptions` ("{count} options", "1 option" for one), which an app translates
+  through `LocalPMStrings`. While the list loads, and while nothing matches, it says what it said
+  before.
+
+- 3ce4bef: `Stat` takes `deltaLabel`, the sentence a screen reader hears for its delta, as a function of the
+  delta's `value`, its `direction` and its resolved `positive` (its type is exported as
+  `StatDeltaLabel`). Every web framework and `<poly-stat>`
+  said "up 12% — positive" in English whatever the page's language. Pass `deltaLabel` to say it in
+  the app's words and word order; left out, the sentence is the same as before. A
+  Dashboard's `stats` entries pass it through in every framework, and `<poly-stat>` takes it as a
+  property. The SwiftUI and Compose Stats take it too, as a closure of `PMStatDeltaFacts`, and say
+  the string catalogue's sentence when it is left out, as before. Stat's states fixture gains the
+  spark entries its spec lists (a spark trending down beside a down-positive delta, a spark with the
+  trend chip, a spark alone), and its native fixtures gain the up-negative delta. The screen skill's
+  reference names `deltaLabel` among the words a member takes; run `polymorph agents` again to take
+  it.
+- c808441: `Stat` takes `loading`, for a number that has not arrived. The label row stays as it is, and the
+  value and each part the stat is passed that states the number (the trend chip, the spark, the
+  delta or the description, the footer) draw a Skeleton of that part's size, so the card keeps its
+  height when the number arrives. `value` stays required: pass `''` on the first load, or the last
+  value on a reload, and it is not drawn. Pass the parts the loaded card will have, so their
+  placeholders hold its height; a part that is not passed draws nothing. While loading, the stat's
+  root carries `aria-busy="true"` and `data-loading`, the value's Skeleton is named by the new
+  `loadingLabel` ("Loading" by default), and no value, delta, sentiment, chip label or sparkline
+  name is drawn or read. `<poly-stat>` takes the `loading` and `loading-label` attributes, a
+  Dashboard's `stats` entries pass both through in every framework, and the SwiftUI and Compose
+  Stats draw the same state from `loading` and `loadingLabel`. The screen skill's reference says
+  what a dashboard passes while its numbers load; run `polymorph agents` again to take it.
+- 862fd43: `TagInput` takes `countLabel`, the count sentence in the field's description, as a
+  `TagInputCountLabel`: a function of the number of tags (`count`), `max`, and `atMax`, which the
+  member resolves. Every web framework and `<poly-tag-input>` said "2 added" and "Maximum of 3
+  added" in English whatever the page's language. Pass `countLabel` to say the count in the app's
+  words, plural and word order; left out, the sentence is the same as before. `<poly-tag-input>`
+  takes it as a property. The SwiftUI and Compose TagInputs take it too, as a closure of
+  `PMTagInputCountFacts`, and say the string catalogue's sentence when it is left out, as before.
+
+  `TagInput` also takes `removedLabel`, a `TagInputRemovedLabel`: `(tag, count) => string`, the
+  sentence its live region announces when a tag is removed, given the tag and how many tags remain.
+  It said "billing removed, 2 remain" in English on every web framework. Left out, the sentence is
+  the same as before. `<poly-tag-input>` takes it as a property, and the SwiftUI and Compose
+  TagInputs take it as a closure and announce the string catalogue's sentence when it is left out.
+
+  TagInput's purpose on the cards is now "Free-text tags". The screen skill's reference names
+  `countLabel` among the words a member takes; run `polymorph agents` again to take it.
+
+- Updated dependencies [d67d9c6]
+- Updated dependencies [9a7d54b]
+- Updated dependencies [6ed8546]
+  - @polymorph/registry@1.0.19
+  - @polymorph/theme@1.0.19
+
 ## 1.0.18
 
 ### Patch Changes

@@ -32,10 +32,10 @@ An existing app takes one of two routes:
 ## A new app
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 init my-app
-npx -y @metamorph-labs/polymorph@1.0.18 init my-app --framework vue
-npx -y @metamorph-labs/polymorph@1.0.18 init my-app --system plain --no-install
-npx -y @metamorph-labs/polymorph@1.0.18 init my-site --framework elements
+npx -y @metamorph-labs/polymorph@1.0.19 init my-app
+npx -y @metamorph-labs/polymorph@1.0.19 init my-app --framework vue
+npx -y @metamorph-labs/polymorph@1.0.19 init my-app --system plain --no-install
+npx -y @metamorph-labs/polymorph@1.0.19 init my-site --framework elements
 ```
 
 `init` writes a new Vite app into an empty directory: the packages, a theme from a catalogue system
@@ -48,10 +48,10 @@ installs nothing.
 ## An existing app: vendoring
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 plan button dialog theme:pastel --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.18 add button dialog theme:pastel --framework <framework>
-npx -y @metamorph-labs/polymorph@1.0.18 diff
-npx -y @metamorph-labs/polymorph@1.0.18 update
+npx -y @metamorph-labs/polymorph@1.0.19 plan button dialog theme:pastel --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.19 add button dialog theme:pastel --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.19 diff
+npx -y @metamorph-labs/polymorph@1.0.19 update
 ```
 
 `<framework>` is the app's framework: the one `polymorph.json` records, or, in an app with no
@@ -80,9 +80,9 @@ the same files for a new app, so an app it wrote is a working example.
 ## The agent's files
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 agents
-npx -y @metamorph-labs/polymorph@1.0.18 agents --harness claude,codex
-npx -y @metamorph-labs/polymorph@1.0.18 agents --dry-run
+npx -y @metamorph-labs/polymorph@1.0.19 agents
+npx -y @metamorph-labs/polymorph@1.0.19 agents --harness claude,codex
+npx -y @metamorph-labs/polymorph@1.0.19 agents --dry-run
 ```
 
 `agents` writes what a coding agent reads in this repository: a marked block in `AGENTS.md` (and a
@@ -104,7 +104,7 @@ person to run once in their own shell: Codex reads `.codex/config.toml` only in 
 trusts, and the line gives the server to Codex in every project. The project's files are complete
 without it.
 
-Each MCP entry runs `npx -y @metamorph-labs/polymorph@1.0.18 mcp --project <path>`, which starts the server over stdio for the
+Each MCP entry runs `npx -y @metamorph-labs/polymorph@1.0.19 mcp --project <path>`, which starts the server over stdio for the
 harness's client. Run it by hand only to see that it starts. With `--read-only` in place of the
 project it offers no tool that writes a file.
 
@@ -119,8 +119,8 @@ members. In a packages project, raise the ranges of the `@polymorph/*` aliases a
 ## Check the setup
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 check src
-npx -y @metamorph-labs/polymorph@1.0.18 card --framework <framework>
+npx -y @metamorph-labs/polymorph@1.0.19 check src
+npx -y @metamorph-labs/polymorph@1.0.19 card --framework <framework>
 ```
 
 `check` runs the red rules over a directory with no lint config and exits 1 on any violation. The

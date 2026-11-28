@@ -1,5 +1,62 @@
 # @polymorph/react
 
+## 1.0.19
+
+### Patch Changes
+
+- d67d9c6: Four additions to run-time screens, a screen a model writes and a host draws while it runs.
+
+  - **`checkAnswer(text, options)`** (`@polymorph/screen/check`, and bound to the elements in
+    `@polymorph/elements-ui/screen` and `loadScreen()`) checks a model's whole answer as text. An
+    answer that ended before its document did, most often at the model's output limit, is a fault
+    at `$` whose words ask for the whole document again. Calling `parsePartial` and then
+    `checkScreen` passed such an answer when what had arrived was lawful as far as it went, so a
+    host that checked that way should call `checkAnswer` once the answer has ended. `checkScreen`
+    is unchanged for a host that holds a parsed document. `<poly-screen>`'s `check()` gives
+    `checkAnswer`'s faults for its `text` once `streaming` is off.
+  - **`parsePartial` returns the model's prose**: `prose`, the text outside the block that holds the
+    document, found by the same reading, and `fence`, `open` or `closed`. A host that copied a
+    helper to take the prose can use the field. A last line that begins with code (`` `name` is … ``)
+    no longer holds back a document written with no fence.
+  - **`addresses: 'refused'`** refuses every address and keeps the members that do without one. The
+    card (`runtimeCard`), the checks (`checkScreen`, `checkAnswer`) and the walk (`createScreen`)
+    take it as an option, `ScreenView` as its `addresses` prop and `<poly-screen>` as its
+    `addresses` attribute or property. The card lists no prop that takes an address, the check
+    reports each one a document writes or binds, and the renderers pass none. A member that cannot
+    be drawn without an address (`Link`, `Image`, `AudioPlayer`, `Lightbox`, `SectionNav`,
+    `Citation`, `SourceList`) and `Markdown`, which draws the links its text writes, are left out.
+    The default, `allowed`, is unchanged.
+  - **`polymorph card --runtime`** prints the run-time card for `--framework` (`react` or
+    `elements`), `--members` and `--addresses`, the text `runtimeCard` returns, and its length in
+    characters on stderr. The MCP tool `get_system_card` gives it with `runtime: true`.
+
+- a61a8a5: `MultiSelect`'s open list has the field's own name on every web framework and as
+  `<poly-multi-select>`. Inside a `FormField`, and under any `<label for>` that names the field, the
+  list had no accessible name, because it took its name only from the `aria-label` or
+  `aria-labelledby` the host passed. It now takes the field's `aria-labelledby`, else its
+  `aria-label`, else the labels that name the field, which it refers to by id. A label with no id is
+  given one the first time the list opens, and FormField's required mark is left out of the name, as it is
+  left out of the field's. A host that passes both `aria-label` and `aria-labelledby` now hears the
+  React list named by `aria-labelledby` alone, as the field is named and as the generated members
+  already named it. Nothing to change in an app.
+
+  `@polymorph/engine` exports `fieldLabelIds`, the ids of the labels that name a field, which every
+  framework's member calls; each foundation re-exports it.
+
+- Updated dependencies [92cccc2]
+- Updated dependencies [27d84a9]
+- Updated dependencies [de9bd89]
+- Updated dependencies [2ddbed9]
+- Updated dependencies [dc9a804]
+- Updated dependencies [d67d9c6]
+- Updated dependencies [9a7d54b]
+- Updated dependencies [6ed8546]
+- Updated dependencies [a61a8a5]
+- Updated dependencies [57dc0a9]
+- Updated dependencies [9ae43eb]
+  - @polymorph/screen@1.0.19
+  - @polymorph/engine@1.0.19
+
 ## 1.0.18
 
 ### Patch Changes

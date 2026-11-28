@@ -1,5 +1,33 @@
 # @polymorph/angular
 
+## 1.0.19
+
+### Patch Changes
+
+- a61a8a5: `MultiSelect`'s open list has the field's own name on every web framework and as
+  `<poly-multi-select>`. Inside a `FormField`, and under any `<label for>` that names the field, the
+  list had no accessible name, because it took its name only from the `aria-label` or
+  `aria-labelledby` the host passed. It now takes the field's `aria-labelledby`, else its
+  `aria-label`, else the labels that name the field, which it refers to by id. A label with no id is
+  given one the first time the list opens, and FormField's required mark is left out of the name, as it is
+  left out of the field's. A host that passes both `aria-label` and `aria-labelledby` now hears the
+  React list named by `aria-labelledby` alone, as the field is named and as the generated members
+  already named it. Nothing to change in an app.
+
+  `@polymorph/engine` exports `fieldLabelIds`, the ids of the labels that name a field, which every
+  framework's member calls; each foundation re-exports it.
+
+- Updated dependencies [27d84a9]
+- Updated dependencies [de9bd89]
+- Updated dependencies [2ddbed9]
+- Updated dependencies [dc9a804]
+- Updated dependencies [9a7d54b]
+- Updated dependencies [6ed8546]
+- Updated dependencies [a61a8a5]
+- Updated dependencies [57dc0a9]
+- Updated dependencies [9ae43eb]
+  - @polymorph/engine@1.0.19
+
 ## 1.0.18
 
 ### Patch Changes

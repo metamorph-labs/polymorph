@@ -24,13 +24,13 @@ and actions to them. It decides no style.
 
 ## 2. Add the packages at a release
 
-The packages are released at the git tag `v1.0.18`, and every line the references give names
+The packages are released at the git tag `v1.0.19`, and every line the references give names
 that release. A newer release is the same lines with its version.
 
 | Platform | What the app adds | The lines |
 | --- | --- | --- |
 | iOS 17 or macOS 14 and later | One Swift package by the repository's URL, `https://github.com/metamorph-labs/polymorph`, with two libraries: PolymorphTokens, each catalogue pairing as a `PMTheme`, and PolymorphUI, the members | [references/swiftui.md](references/swiftui.md) |
-| Android | Two Gradle modules that JitPack builds from the tag, `com.github.metamorph-labs.polymorph:tokens:v1.0.18` and `com.github.metamorph-labs.polymorph:ui:v1.0.18`, or the same modules from a checkout of polymorph | [references/compose.md](references/compose.md) |
+| Android | Two Gradle modules that JitPack builds from the tag, `com.github.metamorph-labs.polymorph:tokens:v1.0.19` and `com.github.metamorph-labs.polymorph:ui:v1.0.19`, or the same modules from a checkout of polymorph | [references/compose.md](references/compose.md) |
 | Flutter or Dart | The tokens only: polymorph has no Flutter members | [references/flutter.md](references/flutter.md) |
 
 An iOS app is an Xcode project and an Android app is a Gradle build, and the IDE writes each. When
@@ -46,9 +46,9 @@ The polymorph tools run from a shell with Node.js 24 or later. Every command sta
 words:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 card --framework react --platform ios
-npx -y @metamorph-labs/polymorph@1.0.18 search date --framework react --platform android
-npx -y @metamorph-labs/polymorph@1.0.18 component DatePicker --framework react
+npx -y @metamorph-labs/polymorph@1.0.19 card --framework react --platform ios
+npx -y @metamorph-labs/polymorph@1.0.19 search date --framework react --platform android
+npx -y @metamorph-labs/polymorph@1.0.19 component DatePicker --framework react
 ```
 
 `card` prints every member with its props, its variant and tone pairs and its parts, then the
@@ -91,8 +91,8 @@ router and every asynchronous task. Write the screen as a spec whose `platform` 
 `android` (step 6 has one), and emit the view from the repository's root:
 
 ```sh
-npx -y @metamorph-labs/polymorph@1.0.18 emit screens/orders.json Sources/AppScreens/OrdersView.swift
-npx -y @metamorph-labs/polymorph@1.0.18 emit screens/orders.json app/src/main/kotlin/com/acme/orders/OrdersScreen.kt
+npx -y @metamorph-labs/polymorph@1.0.19 emit screens/orders.json Sources/AppScreens/OrdersView.swift
+npx -y @metamorph-labs/polymorph@1.0.19 emit screens/orders.json app/src/main/kotlin/com/acme/orders/OrdersScreen.kt
 ```
 
 `emit` checks the spec as `validate` does, writes nothing when it finds a fault, and prints
@@ -192,7 +192,7 @@ checks, in this order:
    reference for the platform has the search. Replace each hit as the table below says.
 3. Check the composition as a spec. `emit` checked the spec of an emitted view. For a view
    written by hand, write its tree as a screen spec whose `platform` is `ios` or `android`, and
-   run `npx -y @metamorph-labs/polymorph@1.0.18 validate orders.json --framework react`. `validate` takes no `--platform` flag:
+   run `npx -y @metamorph-labs/polymorph@1.0.19 validate orders.json --framework react`. `validate` takes no `--platform` flag:
    the spec's own field carries the platform, and `react` is the one framework it accepts with a
    native spec. It names a member the platform lacks with its substitute, a part the platform lacks
    with the parts it has, a prop the member does not take, and a required prop left out.

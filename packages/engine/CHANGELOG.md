@@ -1,5 +1,183 @@
 # @polymorph/engine
 
+## 1.0.19
+
+### Patch Changes
+
+- 27d84a9: A disabled member holds no tab stop. A disabled FileUpload disables each row's retry and remove
+  Button with the field, where they still took Tab and a press. A link in a disabled RichTextInput's
+  text is out of the tab order, where the browser made it a stop that did nothing. The rule is
+  stated in `design/components/README.md` (Disabled): a disabled control is never a tab stop, no
+  member has a mode that keeps one focusable, and the reason is written beside the control. A law
+  holds it over every state of every member in every web framework.
+- de9bd89: **A system's `defaultMode` now decides the mode of a reader who has not chosen one.** A guest
+  system whose document says `"defaultMode": "light"` or `"dark"` opens a first visit in that mode,
+  where it followed the device before. To keep following the device, write
+  `"defaultMode": "system"` in the system document. A reader's own choice (`setMode`, a
+  `ModeSwitch`) is stored and wins, as before.
+
+  - Every house system that said `light` now says `system`, so it follows the device on a first
+    visit, as it did. `terminal` says `dark`, and a first visit to a page wearing it opens dark.
+  - `hydrateTheme(fallbackSystem, installed)` applies the worn system's default when no mode is
+    stored, and no longer stores a mode on the first hydration. `InstalledCatalogue` takes an
+    optional `modes`, each system's `defaultMode`; without it every system follows the device. A
+    reader for whom an earlier release stored `system` on the first hydration keeps following the
+    device. `setSystem` moves an unchosen mode to the new system's default. `getModePreference`,
+    `readMode`, `useMode` and `ModeSwitch` show the default as the current preference.
+  - `prepaintScript({ modes, system })` in `@polymorph/engine/runtime` builds the pre-paint script
+    for a page that knows its systems' default modes, so a system that opens dark does not paint
+    light first. `PREPAINT_SCRIPT` stays the script that follows the device. The Vite plugin
+    (`@polymorph/engine/vite`) inlines the built script, and `virtual:polymorph/theme`'s `catalogue`
+    carries `modes`.
+  - `polymorph add theme:<system>` and `polymorph update` build the script from the installed
+    systems' documents, patch it into `index.html`, and write it as `themes/prepaint.ts`, which a
+    Next.js root layout imports in place of `PREPAINT_SCRIPT`. The theme module's catalogue carries
+    `modes`. Run `polymorph update` to take both.
+  - `prepaint.js` for a page with no build, and the page `polymorph init --framework elements`
+    writes, carry the house systems' default modes.
+  - On iOS and Android, `theme.preferredColorScheme` and `theme.preferredDark` read the same field,
+    so they are `nil` and null for every house pairing but `terminal_petrol`. An app that passes the
+    preferred mode for one of them follows the device where it was held light.
+
+- 2ddbed9: A page names a member for its agent policy with a key that stays the same in every language and
+  on every mount. The page writes `data-agent-key` on an element around the member, or on a
+  `poly-*` element itself, and the policy reads `keys`: the key of that element and of each element
+  around it, the nearest first. `policy.hide`, `policy.deny`, `confirm`'s request and the change
+  event's detail carry `keys`; no snapshot, query, step result or tool output does. No member takes
+  a new prop, so every renderer reads keys alike. `AGENT_KEY_ATTRIBUTE` from
+  `@polymorph/engine/agent` names the attribute.
+
+  `registerWebMCPOnCall({ bridge })` runs the WebMCP tools on a bridge the page already has, such as
+  its assistant's, or on the one a function returns when the first tool call arrives, so the page
+  can load that bridge on its first use. Unregistering removes the tools and leaves that bridge as it
+  is. `registerWebMCPOnCall(load, options)` creates and disposes of its own bridge as before.
+
+  `@polymorph/engine/webmcp` exports `AGENT_TOOL_DEFINITIONS`, the three tools' names, titles,
+  descriptions, input schemas and hints, so a page's assistant can send its model the tools before
+  it loads the bridge.
+
+  The `polymorph-agent-bridge` skill uses all three: a policy that names a member by its key, one
+  bridge shared by the assistant and WebMCP with no stand-in module, and the definitions sent before
+  the bridge loads.
+
+- dc9a804: A Select returns to nothing chosen when its application sets `value` to `null`, with or without
+  `emptyOption`. Without it, the trigger shows the placeholder, in the anchored list and in the
+  phone's sheet, and the hidden field submits the empty string. A React Select given `null` without
+  `emptyOption` drew a blank trigger and warned in development; `null` is now how a form clears a
+  choice, as when it resets after a save. Hold an unchosen Select's value as `string | null`, not
+  `undefined`: a Select given `undefined` holds the choice itself, and the React member keeps showing
+  its last pick, so it now warns in development when `value` goes from a value to `undefined`.
+
+  `y.label` on BarChart, LineChart, AreaChart and ScatterChart names the measure the values are in,
+  and a ScatterChart's `x.label` names its other measure. The chart says each once, in its summary
+  sentence ("Weekday load showing Opened and Resolved, 3 points. Values: Tickets handled."), where
+  nothing read `y.label` before. A host catalog's `summary` receives them as the optional facts
+  `measure` and `xMeasure`; a catalog that does not read them keeps its own sentence. The SwiftUI
+  charts say the measure in their summary too, and name it as the value axis of their audio graph.
+
+- 9a7d54b: `polymorph emit` and the MCP tool `emit_screen` write a native screen into a native repository. A
+  directory with no `package.json` or `polymorph.json` that holds a `Package.swift`, a `.xcodeproj`
+  or `.xcworkspace` bundle, or `settings.gradle(.kts)` or `build.gradle(.kts)` is a project for that
+  platform's screens: an iOS project takes a `.swift` emit and an Android project a `.kt` one. A web
+  screen, the other platform's screen, an install, a theme and a fix are refused there, each with a
+  sentence that says where it belongs. Such a repository used to refuse every write, so a native app
+  could emit its screens only from a checkout with `pnpm emit`. The `polymorph-native` skill now
+  gives the emit command first, and keeps writing a view by hand for what a spec cannot say.
+
+  `polymorph theme propose` and `propose_theme` read `<axis>=<value>`, such as `geometry=crisp`, and
+  set the axis to that value, from the axes and values `polymorph axes` lists. It combines with
+  ordinary words, and the later of two that name one axis wins. An axis or a value the catalogue
+  does not have moves nothing and is reported with the lawful ones. A word of degree (slightly,
+  somewhat, bit, little, very, much, less) is reported as not read instead of being skipped without
+  a trace: "slightly rounded" still sets the roundest geometry, and the answer now says that
+  "slightly" moved nothing. The answer gains `unread`, each word in `unmapped` that the table read
+  and could not apply with why; `unmapped` now holds those words too.
+
+  `polymorph theme hue <colour>` prints a colour written as a palette writes one (`#rrggbb`, or
+  `rgb(r g b / a)`) in OKLCH, and the `accentHue` a palette takes from it in whole degrees; `--json`
+  prints `{ color, l, c, h, accentHue }`. A grey has no hue, and the answer says so. The engine
+  exports the reading it uses, `oklchOf`, from `@polymorph/engine` and `@polymorph/theme`.
+
+- 6ed8546: `FONT_ROLES` lists a fourth role, `heading`, and `FontRole` includes it. Code that reads a slot
+  for every role, such as `FONT_ROLES.map((role) => system.fonts[role].family)`, no longer
+  type-checks, because `fonts.heading` is optional: read the slot with `fontSlot(fonts, role)`,
+  which gives the body slot for a heading the system leaves out. A `Record<FontRole, …>` of your
+  own needs a `heading` entry.
+
+  A system file may state `fonts.heading`, which takes what the other slots take
+  (`{ family, fallback?, style? }`). It is the face of the heading steps, `text.lg` to `text.3xl`:
+  every Heading level, the page, dialog and drawer titles, EmptyState's title and Stat's value.
+  `HEADING_TEXT_STEPS` lists those steps. `text.xs` to `text.md` stay in the body slot and the
+  display steps in the display slot. A system without it draws its headings in the body slot, so
+  every system file written before resolves to the same type, and no house system states one.
+  `fonts.heading` with an unknown field is refused, and so is a slot the schema does not name.
+
+  - The stylesheet declares `--pm-font-heading` in every pairing, written as
+    `var(--pm-font-body)` when the heading stack is the body stack, and the four heading steps'
+    `--pm-text-<step>-family` reference it. Each pairing's sheet grows by about 50 bytes, the
+    no-build theme sheets of the elements included.
+  - Heading's level 4, ArtifactPane's title and RichTextInput's level 3 heading draw at `text.md`
+    in `text.xl`'s weight and now also its family, so every heading level is in one face. Hero's
+    lede and Avatar's `lg` initials are at `text.lg` and are not headings: they take `text.md`'s
+    family, the body slot. In a system without a heading slot nothing is drawn differently.
+  - `typePersonality` gives a heading slot that names no `fallback` the class it gives body and
+    display: serif under `editorial`, sans under the others.
+  - A heading weight (`overrides.type.titleWeight`) is drawn in the heading family, so
+    `pnpm registry` checks it against that family once a system states one.
+  - `admitTheme` lists the heading role with the family that draws it, the body family when the
+    system has no heading slot, and `polymorph theme validate` prints it. The registry's system
+    entries do the same, and `propose_theme` carries a heading face of its own into its proposal.
+  - The token document has `fonts.heading`, the body slot's values in a system that states none,
+    and the heading steps' `family` names `font.heading`. On iOS `PMFonts.heading` is new, and
+    `PMFonts(body:display:mono:)` without it takes the body slot. `PMTheme(tokenDocument:)` reads a
+    document written before this release, which has no `fonts.heading`, with the body slot as its
+    heading slot. In Kotlin `PMFonts.heading` defaults to `body`, and a step's `slot` is
+    `"heading"` for the heading steps. In Dart `PMFonts` takes a required `heading`, so a Dart
+    program that builds its own `PMFonts` passes one.
+  - A native app that bundles font files bundles `theme.fonts.heading.family` too when it differs
+    from the body family. The SwiftUI and Compose Heading at level 4, ArtifactPane's title, Hero's
+    lede and Avatar's `lg` initials follow the web.
+
+- a61a8a5: `MultiSelect`'s open list has the field's own name on every web framework and as
+  `<poly-multi-select>`. Inside a `FormField`, and under any `<label for>` that names the field, the
+  list had no accessible name, because it took its name only from the `aria-label` or
+  `aria-labelledby` the host passed. It now takes the field's `aria-labelledby`, else its
+  `aria-label`, else the labels that name the field, which it refers to by id. A label with no id is
+  given one the first time the list opens, and FormField's required mark is left out of the name, as it is
+  left out of the field's. A host that passes both `aria-label` and `aria-labelledby` now hears the
+  React list named by `aria-labelledby` alone, as the field is named and as the generated members
+  already named it. Nothing to change in an app.
+
+  `@polymorph/engine` exports `fieldLabelIds`, the ids of the labels that name a field, which every
+  framework's member calls; each foundation re-exports it.
+
+- 57dc0a9: **On a page with no build, `<poly-mode-switch>` shows the mode the page wears.** On a first
+  visit to a page wearing `terminal`, which opens dark, it shows Dark where it showed System. On a
+  page wearing a system that follows the device it shows System, and after a reader's choice it
+  shows that choice, as before. A page whose preference is System now follows the device's mode
+  when it changes, where it kept the mode it loaded with until the next load. A page needs no
+  change: `polymorph update` copies the new `polymorph.js` and `polymorph-all.js`.
+
+  - `hydrateMode(modes)` in `@polymorph/engine/runtime` is the mode step of `hydrateTheme` alone.
+    It takes each system's `defaultMode`, applies the stored choice or else the worn system's
+    default, which it does not store, and follows the device while the preference is `system`. It
+    reads no stored system or palette and judges none stale. `hydrateTheme` is unchanged.
+  - `polymorph.js` and `polymorph-all.js` call it as they run, with the house systems' default
+    modes, the map `prepaint.js` carries. A system the house catalogue does not hold follows the
+    device on such a page, in the pre-paint script and in the switch.
+  - A page that loads `polymorph.js` now fetches the theme runtime's mode code at load, about 1 kB
+    gzipped, which only a page with a `<poly-mode-switch>` fetched before.
+
+- 9ae43eb: A toast raised under the id of a toast that is still leaving is drawn as a card of its own. The
+  two records shared one list key, so Svelte did not draw the new toast, Vue and Angular kept the
+  leaving card on the page, and React and Solid drew the new toast in the leaving card. Each record
+  of the toast store now has a `key`, which every viewport keys its cards by: the id, or the id
+  with its raise while a leaving card holds the id. An application that draws the store's records
+  itself keys them by `key`.
+- Updated dependencies [9a7d54b]
+- Updated dependencies [6ed8546]
+  - @polymorph/theme@1.0.19
+
 ## 1.0.18
 
 ### Patch Changes

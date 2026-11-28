@@ -1,5 +1,20 @@
 # @polymorph/rules
 
+## 1.0.19
+
+### Patch Changes
+
+- Updated dependencies [27d84a9]
+- Updated dependencies [de9bd89]
+- Updated dependencies [2ddbed9]
+- Updated dependencies [dc9a804]
+- Updated dependencies [9a7d54b]
+- Updated dependencies [6ed8546]
+- Updated dependencies [a61a8a5]
+- Updated dependencies [57dc0a9]
+- Updated dependencies [9ae43eb]
+  - @polymorph/engine@1.0.19
+
 ## 1.0.18
 
 ### Patch Changes
