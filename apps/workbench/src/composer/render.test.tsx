@@ -14,8 +14,8 @@ import { join, resolve } from 'node:path'
 
 import { validateSpec } from '@polymorph/spec/validate'
 import type { ScreenInput, ScreenSpec, SpecElement } from '@polymorph/spec/schema'
-import { render } from '@testing-library/react'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { propsOf, renderSpec, resolveComponent } from './render'
 import { REGISTRY } from '../registry'
@@ -40,6 +40,12 @@ beforeAll(() => {
     disconnect() {}
   }
 })
+
+// Auto-cleanup needs a global `afterEach`, which this project does not enable. The project also
+// keeps one document for every file a worker runs, so a screen left mounted here would be found
+// by a later file's queries: the shipped settings screen has a "System" row, as the Relay
+// settings page does.
+afterEach(cleanup)
 
 /** One element drawn as the composer draws a document whose root it is. */
 function drawElement(root: SpecElement, inputs: ScreenInput[] = []) {
