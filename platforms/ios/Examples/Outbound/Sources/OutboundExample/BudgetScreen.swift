@@ -64,7 +64,10 @@ struct BudgetScreen: View {
                 columns: columns, data: expenses,
                 emptyState: PMEmptyStateProps(icon: .ledger, title: words.rows),
                 getRowId: { String($0.id) }, getRowName: { $0.what }, label: words.rows))
-          }),
+          }
+          // Dashboard's second column is narrow at every width, and DataTable picks its
+          // table from the window's width class, so the column says it is compact.
+          .environment(\.horizontalSizeClass, .compact)),
         stats: [
           PMStatProps(icon: .ledger, label: words.spent, numeric: true, value: money.text(figures.spent)),
           PMStatProps(label: words.remaining, numeric: true, value: money.text(figures.remaining)),
