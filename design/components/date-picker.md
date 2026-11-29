@@ -135,6 +135,48 @@ focus on-close trigger
 key Enter closes on day when open
 ```
 
+**Text inserted whole.** Text of more than one character that arrives in a segment as one
+insertion (a paste, a drop, dictated words, a keyboard's suggestion, an autofill) is read whole
+and spread over the segments, from the focused one on. One inserted character is typed, as a key
+is. The rule is the engine's (`packages/engine/src/dates/segment-text.ts`), and every renderer of
+every segmented field uses it:
+
+- The text is read as runs of digits. What stands between two runs is a separator of any kind,
+  and it is skipped. A segment takes the next run. A run longer than the segment's width, four
+  digits for a year and two for any other segment, gives the segment its first digits and leaves
+  the rest to the next segment, so `10122026` fills the day, the month and the year in a
+  day-first locale. The digits may be the locale's own.
+- A run of exactly four digits followed by a run of one or two is a date written year first, as
+  ISO 8601 writes it, because no day and no month has four digits. Its runs fill the year, the
+  month and the day by name, so `2026-12-10` fills the field in any locale, from any of its date
+  segments. At a year the test holds only before anything else is read into the field, because a
+  year takes four digits in its own place: the year that ends one date is not the start of the
+  next. A `T` after the date starts its time, on a 24-hour clock, which fills the hour and the
+  minute where the field shows them (`2026-12-10T09:30`) and is dropped where it does not.
+- At a time granularity the day period follows `time-input.md`'s rule: letters that name it set
+  it, and an hour a 12-hour field cannot show is read on a 24-hour clock.
+- A value its segment cannot hold ends the reading there. The segments read before it keep their
+  values, and nothing after it is written, so the field never holds a value typing could not
+  give it. A day is held to the month and the year the same text gives, and to the field's own
+  where the text gives none: `31/02/2026` writes nothing in a day-first locale, and `2026-02-31`
+  writes the year and the month.
+- A month's name is not read, and a year of two digits is the year it says, as a typed one is.
+- A disabled field takes nothing, and text with no digits changes nothing. The browser's own
+  insertion is always stopped, so a segment never shows text the field did not write.
+- Focus moves to the last segment written, and stays where it is when none was. The field
+  reports through the path typing uses: `onChange` once, with the date the text completes, and
+  the group's one announcement.
+
+A paste arrives as the browser's `beforeinput` with the input type `insertFromPaste`, no `data`,
+and the text under `text/plain` in the event's `dataTransfer`, on Chromium, Firefox and WebKit
+alike; dictated words and a keyboard's insertion arrive as `insertText` with the text as `data`.
+The engine's `insertedText` reads both. A composition's text cannot be stopped before it is
+written, and is not read by this rule.
+
+The contract grammar has keys and clicks and no word for inserted text, so this is
+`@polymorph/conformance/segment-text`'s, which every web renderer's test calls. On iOS and Android the field is not
+typed (`docs/native.md`), and the platform's own picker takes no text.
+
 ## Agent
 
 An agent reads the value, whether the popup is open and whether the field is disabled or

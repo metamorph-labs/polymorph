@@ -99,6 +99,30 @@ Typing refuses where stepping carries because each keeps every count but the lar
 its unit. A typed digit belongs to the count it is typed into: turning 90 typed minutes into
 1 hour 30 minutes would rewrite two counts while the reader is still typing one.
 
+**Text inserted whole.** Text of more than one character that arrives in a count as one
+insertion (a paste, a drop, dictated words, a keyboard's suggestion) is read whole by the
+engine's `typeTextIntoDuration` and spread over the counts, from the focused one on. One
+inserted character is typed, as a key is. The field has three text forms:
+
+- **Runs of digits**, whatever separates them: `1 12 30`, `12:30`. A count takes the next run.
+  A run longer than the count's range has digits gives the count its first digits and leaves
+  the rest to the next count, so `1230` in the hours fills 12 hours and 30 minutes. The largest
+  count takes its whole run, as it takes as many typed digits as `max` allows.
+- **A run followed by a unit's word** fills that unit by name, wherever focus is, and the
+  reading goes on from the count after it: `2h 30m`, `2 hr 30 min`. The word is the unit's ISO
+  8601 letter (`d`, `h`, `m`, `s`) or the locale's own narrow, short or long word for it, which
+  is how the field writes its own counts.
+- **ISO 8601's duration in days and a time**, `P1DT12H30M`, is a value and not counts. It is
+  held inside `min` and `max` and split across the counts, as a committed value is, so `PT90M`
+  fills 1 hour and 30 minutes. Typed digits refuse 90 minutes because they belong to one count;
+  this text names a whole duration.
+
+A count its range cannot hold, or a named unit the field does not show, ends the reading there,
+and the counts read before it keep their values. Text with no digits changes nothing, and a
+read-only or disabled field takes nothing. The browser's own insertion is always stopped. Focus
+moves to the last count written. The counts are committed as typed digits are: when focus leaves
+the field or on Enter. `@polymorph/conformance/segment-text` holds every web renderer to it.
+
 ## Direction
 
 The counts follow the direction of the place the field is in. In a right-to-left page the largest unit is
