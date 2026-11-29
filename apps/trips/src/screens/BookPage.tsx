@@ -239,7 +239,9 @@ export function BookPage({ stayId, step }: BookPageProps) {
       </Stack>
       <ConfirmDialog
         title={words.confirmTitle}
-        description={words.confirmBody}
+        // What is being confirmed, then the data file's sentence. Accent, since nothing is lost.
+        description={`${extra.confirming(stay.name, price.nights, money(price.totalGBP))} ${words.confirmBody}`}
+        tone="accent"
         confirmLabel={words.confirmAction}
         cancelLabel={words.cancelAction}
         open={confirming}

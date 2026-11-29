@@ -63,6 +63,8 @@ export const EXTRA = {
     extraNightly: (amount: string) => `${amount} a night`,
     arrivalHelp: (checkIn: string) => `Check-in opens at ${checkIn}.`,
     total: 'Total',
+    confirming: (stay: string, nights: number, total: string) =>
+      `${stay}, ${nights === 1 ? '1 night' : `${nights} nights`}, ${total}.`,
     totalFor: (nights: number) => (nights === 1 ? 'For 1 night' : `For ${nights} nights`),
     totalPending: 'Choose your dates to see the total',
     perNight: (amount: string, nights: number) =>
