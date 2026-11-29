@@ -19,7 +19,7 @@ is mounted, are declared on its root, and may be referenced only by files listed
   [sidebar <nav>]
     [head row: brand slot? + collapse toggle]
     [nav slot — AppShell.NavItem list] [footer slot?]
-  [topbar <header>]
+  [topbar <header>?]
     [leading slot (breadcrumbs/search…)] [trailing slot (actions, user…)]
   [content <main id="content">]
     — hosts pages (ListPage etc.)
@@ -87,6 +87,25 @@ mounted while the route changes, so the rail keeps its collapse and its scroll.
 
 An app whose rail routes through `onSelect` with no `href` keeps working, but its rows cannot be
 opened in a new tab. A route renders a page archetype either way.
+
+## The title and the frame's bars
+
+The page draws its title, and the frame's bars never do. Every page archetype opens with its own
+heading, which a new page's arrival focuses (§A11y), so a title in the topbar would say it twice.
+The topbar holds the app's `leading` and `trailing` slots and the drawer's `menu` button: a search
+field, the way up from a page under another (Breadcrumbs), the account, the product's actions.
+
+A topbar that holds nothing is not drawn, so no empty band runs across the frame. That is the
+topbar of a frame given no `topbar` slot, at frame widths with the rail and on a phone with the
+bar: the content region starts at the frame's top. With the navigation on top the topbar is drawn
+whatever it holds, because it continues the navigation's row, and on a phone with the drawer it
+holds the `menu` button. A slot is filled when it holds an element.
+
+iOS and Android follow the same rule. On iOS the shell's navigation bar holds the topbar's slots,
+inline and untitled, and the navigation bar of the tab bar's root page is hidden when it holds
+nothing; a page pushed onto the shell's stack is under the system's navigation bar, which draws
+Back and no title (`docs/native.md`). On Android the topbar is not drawn when it holds nothing, at
+a tablet's width and on a phone with the bar.
 
 ```tsx
 // The root route: the frame, mounted once (TanStack Router).
@@ -266,11 +285,11 @@ them.
 
 | Part | Tokens |
 | --- | --- |
-| root | grid: `var(--pm-shell-sidebar-width) 1fr` (collapsed: `-collapsed` width) · height `100dvh` *(not `100vh`: on phones `100vh` includes the collapsed browser chrome, which puts the shell's bottom edge behind the URL bar; see `docs/layout.md`. It uses the fallback pattern: a `100vh` base, with the `100dvh` override inside an `@supports (height: 1dvh)` gate, so engines without `dvh` still get a full-height shell. Two same-property lines side by side would be collapsed by a deduplicating minifier)* · bg `var(--pm-texture-page) var(--pm-bg-app)` *(the substrate carries the theme's texture, `none` where ornament says so)* |
+| root | grid: `var(--pm-shell-sidebar-width) 1fr` (collapsed: `-collapsed` width) · the topbar's row is `auto`, so a topbar that is not drawn takes no height · height `100dvh` *(not `100vh`: on phones `100vh` includes the collapsed browser chrome, which puts the shell's bottom edge behind the URL bar; see `docs/layout.md`. It uses the fallback pattern: a `100vh` base, with the `100dvh` override inside an `@supports (height: 1dvh)` gate, so engines without `dvh` still get a full-height shell. Two same-property lines side by side would be collapsed by a deduplicating minifier)* · bg `var(--pm-texture-page) var(--pm-bg-app)` *(the substrate carries the theme's texture, `none` where ornament says so)* |
 | sidebar | bg `--pm-shell-rail-bg` · border-right `1px solid --pm-shell-rail-border` · padding `--pm-space-4` · row gap `--pm-space-2` *(region surfaces from the shell tokens above)* |
 | rail head | min-height `--pm-shell-topbar-height` · align center · gap `--pm-space-2` · holds the brand slot (`flex: 1`) and the collapse toggle · **collapsed:** stacks to a column |
 | brand row | inside the head · `flex: 1` · align center · padding-x `--pm-space-3` · **collapsed:** centred, no inset |
-| topbar | height `--pm-shell-topbar-height` · bg `--pm-shell-topbar-bg` · border-bottom `1px solid --pm-shell-topbar-border` · shadow `--pm-shadow-raised` · padding-x `--pm-space-6` (shell scope — never `--pm-page-*`, which belongs to page archetypes) · slots split `justify: between` |
+| topbar | min-height `--pm-shell-topbar-height` · not drawn when it holds nothing, at frame widths with the rail and on a phone with the bar (§The title and the frame's bars) · bg `--pm-shell-topbar-bg` · border-bottom `1px solid --pm-shell-topbar-border` · shadow `--pm-shadow-raised` · padding-x `--pm-space-6` (shell scope — never `--pm-page-*`, which belongs to page archetypes) · slots split `justify: between` |
 | content | `<main>` · `overflow-wrap: break-word`, so a word wider than the region breaks where it would overflow, and no member's text minimum shrinks to one letter as `anywhere` would make it · `tabindex="-1"` only while it holds the focus the skip link or a page change moves into it, so a click on the page's empty space leaves focus on the document, and no ring when it has that focus (a ring around the whole region adds no information; the page's heading, focused the same way, has none either) · bg `var(--pm-texture-page) var(--pm-bg-app)` · scroll container (`overflow-y: auto`); default attachment keeps the texture still while the page scrolls · `position: relative` *(the region is the containing block of what it scrolls, so an absolutely positioned box in a long page, such as text a member hides from the eye, scrolls with the region and never makes the document scroll under the frame)* · `container-type: size` *(container-first responsiveness, `docs/layout.md`: this is the region the page archetypes measure. It has to be an ancestor of the page, because the nearest ancestor container answers a container query, and a page cannot query its own width. The shell knows how much room is left after the rail. Below the drawer breakpoint, with the rail gone, that is the whole window. See `list-page.md` §In a narrow region. It contains both axes, so a page reads the region's visible height as `100cqb`: DetailPage's aside that stays in view is never taller than it (`detail-page.md`). The region's height is its grid row's, never its content's, so containing its block size changes nothing it draws)* |
 | collapse toggle | Button `ghost/neutral/sm iconOnly` `icon="previous"`/`"next"` (by state) `label="Collapse sidebar"/"Expand sidebar"` — **the rail head, beside the brand** *(the foot is where the account lives, and a control that resizes the rail belongs beside the mark it resizes. It renders with or without a brand, because the rail can always be narrowed, so the control is anatomy, not content. Below the drawer breakpoint it is `display: none`, because a rail shown as a sheet has nothing to collapse.)* |
 | banner | a grid row of its own (`auto`) above the rail and the topbar, spanning both columns. It is in the grid and not over it, so the rail and the content region keep the whole of what is left and nothing scrolls under it. Without a banner the row has no height. The small-viewport drawer opens over it, as it does over the topbar. In SwiftUI and Compose the row is the frame's first, above the platform's navigation and inside the top safe area |
@@ -434,7 +453,7 @@ collapsed fixture entries do.
 | --- | --- | --- |
 | default | all slots stubbed | landmarks present |
 | collapsed | `defaultCollapsed` | `data-collapsed`, grid uses collapsed width |
-| no topbar slots | omit `topbar` | bar still renders (height/border hold the frame) |
+| no topbar slots | omit `topbar` | at frame widths the topbar is not drawn and the content starts at the frame's top; below the breakpoint it holds the `menu` button |
 | minimal | sidebar + children only | — |
 | with a banner | a warning `Banner` in `banner` | the banner spans the frame; the rail starts under it |
 | counts in the topbar | two icon-only Buttons with capped counts side by side in `topbar.trailing` | each count reaches past its button's end edge, over the slot's gap and into the bar's padding (`button.md`) |

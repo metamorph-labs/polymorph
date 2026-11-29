@@ -435,8 +435,10 @@ export function AppShellRoot({
             )}
           </nav>
 
-          {/* The bar renders even when empty, because its height and border hold
-            the frame together. */}
+          {/* The page draws its title, and the topbar holds the app's slots and
+            the drawer's button. One that holds neither is not drawn at frame
+            widths or on a phone with the bar, which the stylesheet decides from
+            what the slots hold. */}
           <header className={styles.topbar} inert={drawer}>
             <div className={styles.topbarSlot}>
               {/* The drawer toggle, hidden above the breakpoint by CSS and not

@@ -31,6 +31,10 @@
 // then `onNavigate` with the `href`, or opens the `href` through
 // `LocalUriHandler`; a row with no `href` is a button.
 //
+// The page draws its title, and the topbar holds the app's slots and the
+// phone's menu button. A topbar with neither, on a tablet or on a phone with
+// the bar, is not drawn.
+//
 // `navigation`, which lays the web's rail along the top of a wide window,
 // draws nothing here: Material has no bar of first-level destinations for one
 // composable the app passes, so both frames are drawn whatever it says
@@ -207,7 +211,7 @@ object PMAppShell : PMAppShellRendering {
             bar -> PMMaterialTheme {
                 Column(root) {
                     Banner(props)
-                    Topbar(props, menu = null)
+                    if (holdsSlots(props)) Topbar(props, menu = null)
                     Content(props, Modifier.weight(1f))
                     Bar(props)
                 }
@@ -286,7 +290,7 @@ object PMAppShell : PMAppShellRendering {
                                 },
                         ) { Rail(props, collapsed, toggle = { setCollapsed(!collapsed) }) }
                         Column(Modifier.weight(1f).fillMaxHeight()) {
-                            Topbar(props, menu = null)
+                            if (holdsSlots(props)) Topbar(props, menu = null)
                             Content(props, Modifier.weight(1f))
                         }
                     }
@@ -515,6 +519,12 @@ object PMAppShell : PMAppShellRendering {
             props.sidebarFooter?.invoke()
         }
     }
+
+    /**
+     * Whether the topbar holds a slot. The page draws its title, so a topbar
+     * with no slot and no menu button would hold nothing, and it is not drawn.
+     */
+    private fun holdsSlots(props: PMAppShellProps) = props.topbar?.leading != null || props.topbar?.trailing != null
 
     /** The topbar: the menu button (a phone's), then the leading and trailing slots at its two ends. */
     @Composable

@@ -18,7 +18,7 @@
   display: grid;
   grid-template:
     'banner banner' auto
-    'sidebar topbar' minmax(var(--pm-shell-topbar-height), auto)
+    'sidebar topbar' auto
     'sidebar content' minmax(0, 1fr)
     / var(--pm-shell-sidebar-width) minmax(0, 1fr);
   min-inline-size: 0;
@@ -293,6 +293,7 @@
   align-items: center;
   justify-content: space-between;
   min-inline-size: 0;
+  min-block-size: var(--pm-shell-topbar-height);
   padding-block: var(--pm-space-2);
   padding-inline: var(--pm-space-6);
   background: var(--pm-shell-topbar-bg);
@@ -306,6 +307,28 @@
   gap: var(--pm-space-3);
   align-items: center;
   min-inline-size: 0;
+}
+
+/* A topbar that holds nothing is not drawn ------------------------------------
+ *
+ * The page draws its title, and the topbar holds the app's slots and the
+ * drawer's `menu` button, never a title. A topbar with no slot and no button is
+ * an empty band across the frame, so it is not drawn and its row takes no
+ * height: at frame widths with the rail, and on a phone with the bar. With the
+ * navigation on top it is drawn, because it continues the navigation's row,
+ * and on a phone with the drawer it holds the `menu` button. A slot is filled
+ * when it holds an element; the drawer's button is the only element the shell
+ * puts there itself. */
+@media (width >= 48rem) {
+  .shell:not([data-navigation='top']) > .topbar:not(:has(> .topbarSlot > :not(.drawerToggle))) {
+    display: none;
+  }
+}
+
+@media (width < 48rem) {
+  .shell[data-bar] > .topbar:not(:has(> .topbarSlot > :not(.drawerToggle))) {
+    display: none;
+  }
 }
 
 /* The content region, and the container the page inside it measures.
@@ -459,7 +482,7 @@
   .shell {
     grid-template:
       'banner' auto
-      'topbar' minmax(var(--pm-shell-topbar-height), auto)
+      'topbar' auto
       'content' minmax(0, 1fr)
       / minmax(0, 1fr);
   }
@@ -565,7 +588,7 @@
   .shell[data-bar] {
     grid-template:
       'banner' auto
-      'topbar' minmax(var(--pm-shell-topbar-height), auto)
+      'topbar' auto
       'content' minmax(0, 1fr)
       'sidebar' auto
       / minmax(0, 1fr);
@@ -764,7 +787,7 @@
   .shell[data-navigation='top'] {
     grid-template:
       'banner banner' auto
-      'sidebar topbar' minmax(var(--pm-shell-topbar-height), auto)
+      'sidebar topbar' auto
       'content content' minmax(0, 1fr)
       / auto minmax(min-content, 1fr);
   }

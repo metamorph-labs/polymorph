@@ -26,7 +26,9 @@
 //   page it last showed, so its stack is where the reader left it. A press on
 //   a tab presses its NavItem, so the app's router takes it as a press in the
 //   rail. A NavItem's `end` is not drawn in the bar: the system's badge is a
-//   number or a word, and `end` is a view.
+//   number or a word, and `end` is a view. The root page's navigation bar is
+//   hidden when the topbar holds no slot, because the page draws its own
+//   title and the bar would hold nothing.
 //
 // `PMAppShell.NavItem` is a row of the rail, the web's `AppShell.NavItem`:
 // start-aligned, a `Link` with an `href` (routed through `onNavigate`, or the
@@ -92,6 +94,12 @@ public struct PMAppShell: PMAppShellRendering {
     props.collapsed ?? localCollapsed ?? props.defaultCollapsed ?? false
   }
 
+  /// Whether the topbar holds a slot. The bar's root page has no menu button,
+  /// so without one its navigation bar would hold nothing.
+  private var holdsSlots: Bool {
+    props.topbar?.leading != nil || props.topbar?.trailing != nil
+  }
+
   /// Whether the frame asks for the bar on a phone and has no foot, which a
   /// bar has no place for.
   private var wantsBar: Bool {
@@ -136,6 +144,7 @@ public struct PMAppShell: PMAppShellRendering {
             content(bar: true)
               .toolbar { bar(menu: false) }
               .modifier(PMShellBarSurface())
+              .modifier(PMShellBarShown(shown: holdsSlots))
           }
         } else {
           stack
@@ -598,6 +607,21 @@ private struct PMShellTabBarSurface: ViewModifier {
   func body(content: Content) -> some View {
     #if os(iOS)
       content.toolbarBackground(theme.shell.topbarBg.color, for: .tabBar)
+    #else
+      content
+    #endif
+  }
+}
+
+/// A navigation bar that would hold nothing is not drawn: the page draws its
+/// own title, and the tab bar's root page has no menu button. A page pushed
+/// onto the tab's stack draws its own bar, with Back.
+private struct PMShellBarShown: ViewModifier {
+  let shown: Bool
+
+  func body(content: Content) -> some View {
+    #if os(iOS)
+      content.toolbar(shown ? .automatic : .hidden, for: .navigationBar)
     #else
       content
     #endif

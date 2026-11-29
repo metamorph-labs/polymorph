@@ -455,7 +455,8 @@ export default describeMember({
           ]),
         ],
       ),
-      // The bar is drawn even when empty: its height and border hold the frame together.
+      // A topbar with nothing in it is not drawn at frame widths, or on a phone with the bar, which
+      // the recipe decides: the page draws its title, and the bar holds the app's slots.
       el('header', { part: 'topbar', class: ['topbar'], attrs: { inert: 'drawer' } }, [
         el('div', { part: 'leading', class: ['topbarSlot'] }, [
           // The drawer's button, hidden above the breakpoint by the recipe.
@@ -655,12 +656,14 @@ export default describeMember({
       expect: { 'data-collapsed': '' },
     },
     {
-      name: 'no topbar slots — the bar still holds the frame',
+      name: 'no topbar slots — no empty band across the frame',
       slots: {
         brand: [BRAND],
         sidebar: [NAV],
         default: [
-          content('An empty topbar is still a topbar: its height and its border are structure.'),
+          content(
+            'A topbar with nothing in it is not drawn at frame widths, so the page starts at the frame’s top. Below the breakpoint it holds the drawer’s menu button.',
+          ),
         ],
       },
     },

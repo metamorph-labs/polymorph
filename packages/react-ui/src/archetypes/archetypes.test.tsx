@@ -102,7 +102,7 @@ describe('AppShell — the pattern scope', () => {
   })
 
   it('builds the frame from them, so a change is a one-line edit', () => {
-    const root = shell()
+    const root = shell({ topbar: { trailing: <Button size="sm" label="New" /> } })
     const topbar = root.querySelector('header') as HTMLElement
     expect(topbar.getBoundingClientRect().height).toBeCloseTo(
       scopedLength(root, '--pm-shell-topbar-height'),
@@ -139,11 +139,54 @@ describe('AppShell — the frame', () => {
     expect(root.querySelector('h1')).toBeNull()
   })
 
-  it('renders the topbar whether or not it was given anything', () => {
+  it('draws no topbar that holds nothing at frame widths, so the page starts at the top', () => {
     const bare = shell()
-    expect(
-      (bare.querySelector('header') as HTMLElement).getBoundingClientRect().height,
-    ).toBeGreaterThan(0)
+    const header = bare.querySelector('header') as HTMLElement
+    expect(getComputedStyle(header).display).toBe('none')
+    expect(screen.getByRole('main').getBoundingClientRect().top).toBeCloseTo(
+      bare.getBoundingClientRect().top,
+      0,
+    )
+  })
+
+  it('draws the topbar that holds a slot, at the topbar’s height', () => {
+    const root = shell({ topbar: { trailing: <Button size="sm" label="New" /> } })
+    const header = root.querySelector('header') as HTMLElement
+    expect(header.getBoundingClientRect().height).toBeCloseTo(
+      scopedLength(root, '--pm-shell-topbar-height'),
+      0,
+    )
+  })
+
+  it('draws the topbar along the top, with the navigation on top, whatever it holds', () => {
+    const root = shell({ navigation: 'top' })
+    expect((root.querySelector('header') as HTMLElement).getBoundingClientRect().height).toBeGreaterThan(0)
+  })
+
+  it('draws the topbar on a phone with the drawer, for its menu button', async () => {
+    await page.viewport(375, 740)
+    try {
+      shell()
+      await vi.waitFor(() =>
+        expect(screen.getByRole('button', { name: 'Open navigation' }).getBoundingClientRect().width).toBeGreaterThan(0),
+      )
+    } finally {
+      await page.viewport(1280, 800)
+    }
+  })
+
+  it('draws no topbar on a phone with the bar when it holds nothing', async () => {
+    await page.viewport(375, 740)
+    try {
+      const root = shell({
+        compactNavigation: 'bar',
+        sidebar: <AppShell.NavItem icon="inbox" label="Inbox" href="#inbox" current />,
+      })
+      const header = root.querySelector('header') as HTMLElement
+      await vi.waitFor(() => expect(getComputedStyle(header).display).toBe('none'))
+    } finally {
+      await page.viewport(1280, 800)
+    }
   })
 
   it('starts with a skip link that stays hidden until it is focused', async () => {

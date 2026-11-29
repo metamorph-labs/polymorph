@@ -272,11 +272,14 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
-      name: 'no topbar slots — the bar still holds the frame',
+      name: 'no topbar slots — no empty band across the frame',
       render: () => (
         <AppShell brand={BRAND} sidebar={<Nav />}>
           <Stack gap={4} p={6}>
-            <p>An empty topbar is still a topbar: its height and its border are structure.</p>
+            <p>
+              A topbar with nothing in it is not drawn at frame widths, so the page starts at the
+              frame&rsquo;s top. Below the breakpoint it holds the drawer&rsquo;s menu button.
+            </p>
           </Stack>
         </AppShell>
       ),
@@ -502,7 +505,9 @@ export const states: ComponentStates = {
           topbar={{ trailing: <Account /> }}
         >
           <Stack gap={4} p={6}>
-            <p>Each group keeps its name for a reader; the account sits at the end of the topbar.</p>
+            <p>
+              Each group keeps its name for a reader; the account sits at the end of the topbar.
+            </p>
           </Stack>
         </AppShell>
       ),
