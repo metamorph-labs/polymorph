@@ -21,6 +21,8 @@ struct TripsScreen: View {
           app.retry()
           Task { await store.load() }
         },
+        // Each trip is a Card, and cards do not nest, so the body draws no panel around them.
+        body: .bare,
         children: AnyView(
           UI.stack(gap: .s6) {
             ForEach(store.rows, id: \.id) { row in TripCard(row: row, store: store, scenes: scenes) }

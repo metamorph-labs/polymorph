@@ -24,8 +24,16 @@ import { EmptyState, type EmptyStateProps } from '../structure/EmptyState'
 import { Inline, type InlineProps } from '../layout/Inline'
 import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
 
+export type ListPageBody = NonNullable<ListPageProps['body']>
+
 /** The records screen: the inputs it takes, by the React member's prop names. */
 export interface ListPageProps {
+  /**
+   * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
+   * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
+   * cards do not nest and a Card in the panel is a box inside a box.
+   */
+  body?: 'panel' | 'bare'
   description?: string
   empty?: boolean
   /**
@@ -50,33 +58,43 @@ export interface ListPageProps {
 <div
 [attr.class]="e1()"
 [attr.data-empty]="e2()"
+[attr.data-body]="e3()"
 data-member="list-page"
 ><pm-page-header
-[title]="e3()"
-[description]="e4()"
->@if (e5()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
+[title]="e4()"
+[description]="e5()"
+>@if (e6()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
 <ng-container [pmSlotOutlet]="'summary'" [pmSlotOf]="$" />
-@if (e6()) {<pm-inline
-[gap]="e7()"
-[wrap]="e8()"
+@if (e7()) {<pm-inline
+[gap]="e8()"
+[wrap]="e9()"
 ><ng-container [pmSlotOutlet]="'filters'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}
 <div
-[attr.class]="e9()"
->@if (e10()) {<div
-[attr.class]="e11()"
+[attr.class]="e10()"
+data-list-page-part="body"
+>@if (e11()) {<div
+[attr.class]="e12()"
 [pmRef]="records"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>}
-@if (e12()) {<div
-[attr.class]="e13()"
+@if (e13()) {<div
+[attr.class]="e14()"
 [pmRef]="nothing"
 ><pm-empty-state
-[icon]="e14()"
-[title]="e15()"
-[description]="e16()"
->@if (e18()) {<ng-container ngProjectAs="[slot=action]">@if (template(e17())) {<ng-container [pmRender]="e17()" />} @else {{{ e17() }}}</ng-container>}
-@if (e20()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e19())) {<ng-container [pmRender]="e19()" />} @else {{{ e19() }}}</ng-container>}</pm-empty-state></div>}</div></div>`,
+[icon]="e15()"
+[title]="e16()"
+[description]="e17()"
+>@if (e19()) {<ng-container ngProjectAs="[slot=action]">@if (template(e18())) {<ng-container [pmRender]="e18()" />} @else {{{ e18() }}}</ng-container>}
+@if (e21()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e20())) {<ng-container [pmRender]="e20()" />} @else {{{ e20() }}}</ng-container>}</pm-empty-state></div>}</div></div>`,
 })
 export class ListPage {
+  /**
+   * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
+   * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
+   * cards do not nest and a Card in the panel is a box inside a box.
+   */
+  readonly body = input<Exclude<ListPageProps['body'], undefined>, ListPageProps['body']>('panel', {
+    transform: (value: ListPageProps['body']) => (value === undefined ? 'panel' : value),
+  })
   readonly description = input<ListPageProps['description']>(undefined)
   readonly empty = input<Exclude<ListPageProps['empty'], undefined>, ListPageProps['empty']>(
     false,
@@ -90,6 +108,7 @@ export class ListPage {
   protected readonly $ = useMember({
     events: [],
     props: {
+      body: () => this.body(),
       description: () => this.description(),
       empty: () => this.empty(),
       emptyState: () => this.emptyState(),
@@ -123,85 +142,89 @@ export class ListPage {
     return this.$p.empty ? '' : undefined
   }
 
-  protected e3(): PageHeaderProps['title'] {
+  protected e3() {
+    return this.$p.body === 'bare' ? 'bare' : undefined
+  }
+
+  protected e4(): PageHeaderProps['title'] {
     return this.$p.title
   }
 
-  protected e4(): PageHeaderProps['description'] {
+  protected e5(): PageHeaderProps['description'] {
     return this.$p.description
   }
 
-  protected e5() {
+  protected e6() {
     return this.$.filled('actions')
   }
 
-  protected e6() {
+  protected e7() {
     return this.$.filled('filters')
   }
 
-  protected e7(): InlineProps['gap'] {
+  protected e8(): InlineProps['gap'] {
     if (!this.$.filled('filters')) return undefined as never
     return 3
   }
 
-  protected e8(): InlineProps['wrap'] {
+  protected e9(): InlineProps['wrap'] {
     if (!this.$.filled('filters')) return undefined as never
     return true
   }
 
-  protected e9() {
+  protected e10() {
     return styles.bodySlot
   }
 
-  protected e10() {
+  protected e11() {
     return this.recordsPresent.value()
   }
 
-  protected e11() {
+  protected e12() {
     if (!this.recordsPresent.value()) return undefined as never
     return styles.body
   }
 
-  protected e12() {
+  protected e13() {
     return this.emptyPresent.value()
   }
 
-  protected e13() {
+  protected e14() {
     if (!this.emptyPresent.value()) return undefined as never
     return styles.body
   }
 
-  protected e14(): EmptyStateProps['icon'] {
+  protected e15(): EmptyStateProps['icon'] {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.icon
   }
 
-  protected e15(): EmptyStateProps['title'] {
+  protected e16(): EmptyStateProps['title'] {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.title
   }
 
-  protected e16(): EmptyStateProps['description'] {
+  protected e17(): EmptyStateProps['description'] {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.description
   }
 
-  protected e17() {
+  protected e18() {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.action
   }
 
-  protected e18() {
+  protected e19() {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.action !== undefined
   }
 
-  protected e19() {
+  protected e20() {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.secondaryAction
   }
 
-  protected e20() {
+  protected e21() {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.secondaryAction !== undefined
   }

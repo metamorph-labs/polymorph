@@ -21,6 +21,7 @@ import '../structure/TableCell'
 import '../structure/TableHead'
 import '../structure/TableHeader'
 import '../structure/TableRow'
+import '../structure/Text'
 import './ListPage'
 
 export const states: ComponentStates = {
@@ -432,6 +433,52 @@ export const states: ComponentStates = {
 </poly-list-page>`,
       subject: 'poly-list-page',
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'a collection of cards — the body is the page, with no panel',
+      html: `<poly-list-page body="bare" title="Projects" empty-state='{"title":"No tickets yet","description":"When a customer writes in, their ticket will show up here."}'>
+  <poly-button slot="actions" variant="ghost" tone="neutral" icon="download" label="Export"></poly-button>
+  <poly-button slot="actions" icon="add" label="New ticket"></poly-button>
+  <poly-input slot="filters" size="sm" icon="search" placeholder="Search tickets…" aria-label="Search tickets"></poly-input>
+  <poly-select slot="filters" size="sm" aria-label="Status" placeholder="Any status" options='[{"value":"open","label":"Open"},{"value":"waiting","label":"Waiting"},{"value":"closed","label":"Closed"}]'></poly-select>
+  <poly-grid columns="3" gap="6">
+    <poly-card title="Atlas" href="#atlas" label="Open Atlas">
+      <poly-text>Billing migration, 12 open tickets</poly-text>
+    </poly-card>
+    <poly-card title="Beacon" href="#beacon" label="Open Beacon">
+      <poly-text>Status page, 3 open tickets</poly-text>
+    </poly-card>
+    <poly-card title="Cinder" href="#cinder" label="Open Cinder">
+      <poly-text>Mobile sign-in, 7 open tickets</poly-text>
+    </poly-card>
+  </poly-grid>
+  <poly-button slot="empty-state.action" variant="soft" icon="add" label="New ticket"></poly-button>
+</poly-list-page>`,
+      subject: 'poly-list-page',
+      expect: { 'data-body': 'bare' },
+    },
+    {
+      name: 'a collection of cards, empty — the empty state is on the page too',
+      html: `<poly-list-page empty body="bare" title="Projects" empty-state='{"title":"No tickets yet","description":"When a customer writes in, their ticket will show up here."}'>
+  <poly-button slot="actions" variant="ghost" tone="neutral" icon="download" label="Export"></poly-button>
+  <poly-button slot="actions" icon="add" label="New ticket"></poly-button>
+  <poly-input slot="filters" size="sm" icon="search" placeholder="Search tickets…" aria-label="Search tickets"></poly-input>
+  <poly-select slot="filters" size="sm" aria-label="Status" placeholder="Any status" options='[{"value":"open","label":"Open"},{"value":"waiting","label":"Waiting"},{"value":"closed","label":"Closed"}]'></poly-select>
+  <poly-grid columns="3" gap="6">
+    <poly-card title="Atlas" href="#atlas" label="Open Atlas">
+      <poly-text>Billing migration, 12 open tickets</poly-text>
+    </poly-card>
+    <poly-card title="Beacon" href="#beacon" label="Open Beacon">
+      <poly-text>Status page, 3 open tickets</poly-text>
+    </poly-card>
+    <poly-card title="Cinder" href="#cinder" label="Open Cinder">
+      <poly-text>Mobile sign-in, 7 open tickets</poly-text>
+    </poly-card>
+  </poly-grid>
+  <poly-button slot="empty-state.action" variant="soft" icon="add" label="New ticket"></poly-button>
+</poly-list-page>`,
+      subject: 'poly-list-page',
+      expect: { 'data-body': 'bare', 'data-empty': '' },
     },
   ],
 }

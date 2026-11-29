@@ -27,7 +27,7 @@ export interface TripsViewProps {
   onRefresh: () => void
   empty: boolean
   emptyState: EmptyStateProps
-  /** The List of trips, or its skeletons: a spec has no loop and no condition. */
+  /** The Grid of trip Cards, or its skeletons: a spec has no loop and no condition. The body is bare, so the Cards sit on the page. */
   list: ReactNode
 }
 
@@ -70,6 +70,7 @@ export function TripsView({
       }
       empty={empty}
       emptyState={emptyState}
+      body="bare"
     >
       {list}
     </ListPage>

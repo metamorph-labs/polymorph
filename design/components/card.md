@@ -72,7 +72,14 @@ themes it defines the edge under the shadow and stays subtle by role.
 
 Nesting rule: Cards do not nest. A grouped region inside a Card is a Stack with a gap,
 or its own screen section, because nested surfaces of the same value break the
-elevation grammar.
+elevation grammar. ListPage's body panel is Card's surface recipe (`list-page.md`), so the
+rule holds there too: a collection of Cards goes in a ListPage whose `body` is `bare`.
+
+**A nested Card is a dev-warning.** In development, a Card that mounts inside another
+Card's surface, or inside a ListPage's panelled body, warns once on mount, naming the rule
+and the way out: a Stack inside a Card, `body="bare"` on the ListPage. It reads the DOM, as
+the interactive card's warning does, because the outer surface is usually several
+components up.
 
 ## States
 

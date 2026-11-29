@@ -22,6 +22,7 @@ import TableCell from '../structure/TableCell.vue'
 import TableHead from '../structure/TableHead.vue'
 import TableHeader from '../structure/TableHeader.vue'
 import TableRow from '../structure/TableRow.vue'
+import Text from '../structure/Text.vue'
 
 export const states: ComponentStates = {
   component: 'ListPage',
@@ -1368,6 +1369,165 @@ export const states: ComponentStates = {
           },
         ),
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'a collection of cards — the body is the page, with no panel',
+      render: (overrides = {}) =>
+        h(
+          ListPage,
+          {
+            body: 'bare',
+            title: 'Projects',
+            emptyState: {
+              title: 'No tickets yet',
+              description: 'When a customer writes in, their ticket will show up here.',
+              action: h(Button, { variant: 'soft', icon: 'add', label: 'New ticket' }),
+            },
+            ...overrides,
+          },
+          {
+            actions: () => [
+              h(Button, { variant: 'ghost', tone: 'neutral', icon: 'download', label: 'Export' }),
+              h(Button, { icon: 'add', label: 'New ticket' }),
+            ],
+            filters: () => [
+              h(Input, {
+                size: 'sm',
+                icon: 'search',
+                placeholder: 'Search tickets…',
+                'aria-label': 'Search tickets',
+              }),
+              h(Select, {
+                size: 'sm',
+                'aria-label': 'Status',
+                placeholder: 'Any status',
+                options: [
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ],
+              }),
+            ],
+            default: () => [
+              h(
+                Grid,
+                { columns: 3, gap: 6 },
+                {
+                  default: () => [
+                    h(
+                      Card,
+                      { title: 'Atlas', href: '#atlas', label: 'Open Atlas' },
+                      {
+                        default: () => [
+                          h(Text, {}, { default: () => ['Billing migration, 12 open tickets'] }),
+                        ],
+                      },
+                    ),
+                    h(
+                      Card,
+                      { title: 'Beacon', href: '#beacon', label: 'Open Beacon' },
+                      {
+                        default: () => [
+                          h(Text, {}, { default: () => ['Status page, 3 open tickets'] }),
+                        ],
+                      },
+                    ),
+                    h(
+                      Card,
+                      { title: 'Cinder', href: '#cinder', label: 'Open Cinder' },
+                      {
+                        default: () => [
+                          h(Text, {}, { default: () => ['Mobile sign-in, 7 open tickets'] }),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-body': 'bare' },
+    },
+    {
+      name: 'a collection of cards, empty — the empty state is on the page too',
+      render: (overrides = {}) =>
+        h(
+          ListPage,
+          {
+            empty: true,
+            body: 'bare',
+            title: 'Projects',
+            emptyState: {
+              title: 'No tickets yet',
+              description: 'When a customer writes in, their ticket will show up here.',
+              action: h(Button, { variant: 'soft', icon: 'add', label: 'New ticket' }),
+            },
+            ...overrides,
+          },
+          {
+            actions: () => [
+              h(Button, { variant: 'ghost', tone: 'neutral', icon: 'download', label: 'Export' }),
+              h(Button, { icon: 'add', label: 'New ticket' }),
+            ],
+            filters: () => [
+              h(Input, {
+                size: 'sm',
+                icon: 'search',
+                placeholder: 'Search tickets…',
+                'aria-label': 'Search tickets',
+              }),
+              h(Select, {
+                size: 'sm',
+                'aria-label': 'Status',
+                placeholder: 'Any status',
+                options: [
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ],
+              }),
+            ],
+            default: () => [
+              h(
+                Grid,
+                { columns: 3, gap: 6 },
+                {
+                  default: () => [
+                    h(
+                      Card,
+                      { title: 'Atlas', href: '#atlas', label: 'Open Atlas' },
+                      {
+                        default: () => [
+                          h(Text, {}, { default: () => ['Billing migration, 12 open tickets'] }),
+                        ],
+                      },
+                    ),
+                    h(
+                      Card,
+                      { title: 'Beacon', href: '#beacon', label: 'Open Beacon' },
+                      {
+                        default: () => [
+                          h(Text, {}, { default: () => ['Status page, 3 open tickets'] }),
+                        ],
+                      },
+                    ),
+                    h(
+                      Card,
+                      { title: 'Cinder', href: '#cinder', label: 'Open Cinder' },
+                      {
+                        default: () => [
+                          h(Text, {}, { default: () => ['Mobile sign-in, 7 open tickets'] }),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-body': 'bare', 'data-empty': '' },
     },
   ],
 }

@@ -21,13 +21,21 @@ import EmptyState, { type EmptyStateProps } from '../structure/EmptyState'
 import Inline from '../layout/Inline'
 import PageHeader from '../structure/PageHeader'
 
+export type ListPageBody = NonNullable<ListPageProps['body']>
+
 export interface ListPageProps {
   /**
    * Vocabulary controls, including the page's one primary action.
    */
   actions?: JSX.Element
   /**
-   * A Table composition.
+   * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
+   * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
+   * cards do not nest and a Card in the panel is a box inside a box.
+   */
+  body?: 'panel' | 'bare'
+  /**
+   * A Table composition, or a `Grid` of Cards when `body` is `'bare'`.
    */
   children: JSX.Element
   description?: string
@@ -54,7 +62,10 @@ export interface ListPageProps {
 
 /** The records screen. */
 export default function ListPage(given: ListPageProps): JSX.Element {
-  const props = mergeProps({ empty: false } as Defaults<ListPageProps, 'empty'>, claimSlot(given))
+  const props = mergeProps(
+    { empty: false, body: 'panel' } as Defaults<ListPageProps, 'empty' | 'body'>,
+    claimSlot(given),
+  )
   return scope(() => {
     const emptyStateKept = createKept(() => props.emptyState)
     const nothing = elementRef<HTMLElement>()
@@ -72,7 +83,12 @@ export default function ListPage(given: ListPageProps): JSX.Element {
       'listpage.bodyswap',
     )
     return (
-      <div class={styles.page} data-empty={props.empty ? '' : undefined} data-member="list-page">
+      <div
+        class={styles.page}
+        data-empty={props.empty ? '' : undefined}
+        data-body={props.body === 'bare' ? 'bare' : undefined}
+        data-member="list-page"
+      >
         <PageHeader
           title={props.title}
           description={props.description}
@@ -84,7 +100,7 @@ export default function ListPage(given: ListPageProps): JSX.Element {
             {filtersSlot()}
           </Inline>
         ) : null}
-        <div class={styles.bodySlot}>
+        <div class={styles.bodySlot} data-list-page-part="body">
           {recordsPresent() ? (
             <div class={styles.body} ref={records.attach}>
               {props.children}

@@ -12,6 +12,13 @@
 // filter that matches nothing. The body crossfades at the surface's duration;
 // nothing moves focus.
 //
+// `body` says what the body region is. `Panel`, the default, is that panel.
+// `Bare` draws no surface and no inset, so the region is the page's content
+// box and a Grid of Cards sits on the page background, as a list of cards
+// does in the platform's own apps. Cards do not nest (`card.md`), and the
+// panel is Card's surface. Every load state of a bare body is drawn on the
+// page too: the Skeletons, the empty state and the failed Alert.
+//
 // The page column, the panel, the failed Alert and the skeleton rows are what
 // the page archetypes share (`PolymorphUIPages.kt`).
 
@@ -19,7 +26,9 @@ package dev.polymorph.ui
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
@@ -34,11 +43,14 @@ object PMListPage : PMListPageRendering {
             PMPageHeader(actions = props.actions, description = props.description, title = props.title)
             props.summary?.invoke()
             props.filters?.let { filters -> PMInline(gap = PMSpaceStep.S3, wrap = true) { filters() } }
-            PMPagePanel {
+            val bare = props.body == PMListPageBody.Bare
+            // The room the panel gives the Skeletons and the Alert, which a bare body does not have.
+            val inset = if (bare) space.s0 else space.s4
+            val region = @Composable {
                 Crossfade(status, animationSpec = motion.easing.standard.tween(motion.duration.surface), label = "body") { shown ->
                     when (shown) {
                         PMLoadStatus.Ready -> props.children()
-                        PMLoadStatus.Loading -> Box(Modifier.padding(space.s4)) { PMPageSkeletonRows() }
+                        PMLoadStatus.Loading -> Box(Modifier.padding(inset)) { PMPageSkeletonRows() }
                         PMLoadStatus.Empty -> PMEmptyState(
                             action = props.emptyState.action,
                             description = props.emptyState.description,
@@ -46,10 +58,12 @@ object PMListPage : PMListPageRendering {
                             secondaryAction = props.emptyState.secondaryAction,
                             title = props.emptyState.title,
                         )
-                        is PMLoadStatus.Failed -> Box(Modifier.padding(space.s4)) { PMPageFailure(shown.message, props.onRetry) }
+                        is PMLoadStatus.Failed -> Box(Modifier.padding(inset)) { PMPageFailure(shown.message, props.onRetry) }
                     }
                 }
             }
+            // No surface: a bare body's region is the page's content box.
+            if (bare) Box(Modifier.fillMaxWidth()) { region() } else PMPagePanel { region() }
         }
     }
 }
@@ -57,8 +71,8 @@ object PMListPage : PMListPageRendering {
 /**
  * ListPage's states: the four load states the screen contract names, the
  * summary band, and the filtered-dry empty state with its secondary action.
- * Each names what its panel holds (`contains`): the table, the Skeletons, the
- * empty state or the Alert.
+ * Each names what its body holds (`contains`): the table, the Skeletons, the
+ * empty state or the Alert, and the Cards of a bare body.
  */
 object ListPageStates : PMStates {
     override val member = "ListPage"
@@ -67,10 +81,12 @@ object ListPageStates : PMStates {
     private const val description = "Everything customers have asked, newest first."
     private const val create = "New ticket"
     private const val clear = "Clear filters"
+    private const val atlas = "Billing migration"
+    private const val beacon = "Status page"
     private const val failure = "The tickets could not be loaded. Check your connection."
 
     @Composable
-    private fun Page(status: PMLoadStatus, summary: Boolean = false, filtered: Boolean = false) {
+    private fun Page(status: PMLoadStatus, summary: Boolean = false, filtered: Boolean = false, cards: Boolean = false) {
         val empty = if (filtered) {
             PMEmptyStateProps(
                 icon = PMIconRole.Search,
@@ -84,6 +100,7 @@ object ListPageStates : PMStates {
             loadStatus = status,
             onRetry = {},
             actions = { PMButton(icon = PMIconRole.Add, label = create) },
+            body = if (cards) PMListPageBody.Bare else null,
             description = description,
             emptyState = empty,
             filters = {
@@ -93,7 +110,7 @@ object ListPageStates : PMStates {
             summary = if (summary) ({ Summary() }) else null,
             title = title,
         ) {
-            PMDataTable(
+            if (cards) Cards() else PMDataTable(
                 columns = listOf(
                     PMDataTableColumn("subject", "Subject", { it.subject }),
                     PMDataTableColumn("status", "Status", { it.status }),
@@ -111,6 +128,15 @@ object ListPageStates : PMStates {
         PMGrid(columns = PMGridColumns.Columns4, gap = PMSpaceStep.S6) {
             PMCard { PMStat(label = "Open", value = "128") }
             PMCard { PMStat(label = "Waiting", value = "36") }
+        }
+    }
+
+    /** A collection of cards, the records of a bare body. */
+    @Composable
+    private fun Cards() {
+        PMGrid(columns = PMGridColumns.Columns2, gap = PMSpaceStep.S6) {
+            PMCard(title = "Atlas") { PMText { Text(atlas) } }
+            PMCard(title = "Beacon") { PMText { Text(beacon) } }
         }
     }
 
@@ -134,6 +160,12 @@ object ListPageStates : PMStates {
             },
             PMStateEntry("filtered dry", expect = mapOf("status" to "empty", "contains" to "EmptyState")) {
                 Page(PMLoadStatus.Empty, filtered = true)
+            },
+            PMStateEntry("a collection of cards", expect = mapOf("status" to "ready", "contains" to "Card")) {
+                Page(PMLoadStatus.Ready, cards = true)
+            },
+            PMStateEntry("a collection of cards, empty", expect = mapOf("status" to "empty", "contains" to "EmptyState")) {
+                Page(PMLoadStatus.Empty, cards = true)
             },
         )
 }

@@ -281,7 +281,7 @@ export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem'
 export type { ListProps } from './structure/List'
 export { default as ListPage } from './archetypes/ListPage'
-export type { ListPageProps } from './archetypes/ListPage'
+export type { ListPageBody, ListPageProps } from './archetypes/ListPage'
 export { default as LogView } from './structure/LogView'
 export type { LogLine, LogViewMessages, LogViewProps } from './structure/LogView'
 export { default as Markdown } from './ai/Markdown'

@@ -1685,6 +1685,140 @@ describe('ListPage', () => {
     expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
     expect(style.borderTopWidth).toBe('0px')
   })
+
+  /**
+   * The bare body (`body="bare"`): a collection of cards on the page itself.
+   * The panel is Card's surface and cards do not nest, so the panel goes.
+   */
+  describe('the bare body', () => {
+    const CARDS = (
+      <Grid columns={3} gap={6}>
+        <Card title="Atlas">
+          <p>Billing migration</p>
+        </Card>
+        <Card title="Beacon">
+          <p>Status page</p>
+        </Card>
+      </Grid>
+    )
+
+    function cards(props?: Partial<ListPageProps>) {
+      const { container } = render(
+        <ListPage title="Projects" emptyState={EMPTY} body="bare" {...props}>
+          {CARDS}
+        </ListPage>,
+      )
+      const root = container.firstElementChild as HTMLElement
+      return { root, slot: root.lastElementChild as HTMLElement }
+    }
+
+    it('is a panel unless the page says otherwise', () => {
+      const root = page()
+      const slot = root.lastElementChild as HTMLElement
+      expect(root.dataset['body']).toBeUndefined()
+      expect(slot.dataset['listPagePart']).toBe('body')
+      const style = getComputedStyle(slot)
+      expect(style.borderTopWidth).toBe('1px')
+      expect(style.backgroundColor).not.toBe('rgba(0, 0, 0, 0)')
+      expect(style.overflowX).toBe('clip')
+      expect(page({ body: 'panel' }).dataset['body']).toBeUndefined()
+    })
+
+    it('draws no surface, border, shadow, radius or clip around the records', () => {
+      const { root, slot } = cards()
+      expect(root.dataset['body']).toBe('bare')
+      const style = getComputedStyle(slot)
+      expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      expect(style.borderTopWidth).toBe('0px')
+      expect(style.boxShadow).toBe('none')
+      expect(style.borderTopLeftRadius).toBe('0px')
+      expect(style.overflowX).toBe('visible')
+      expect(style.paddingLeft).toBe('0px')
+    })
+
+    it('sets the Grid of Cards flush with the page’s content box', () => {
+      const { root } = cards()
+      const grid = root.querySelector('[data-member="grid"]') as HTMLElement
+      const style = getComputedStyle(root)
+      const box = root.getBoundingClientRect()
+      const start = box.left + Number.parseFloat(style.paddingLeft)
+      const end = box.right - Number.parseFloat(style.paddingRight)
+      expect(grid.getBoundingClientRect().left).toBeCloseTo(start, 1)
+      expect(grid.getBoundingClientRect().right).toBeCloseTo(end, 1)
+      // The header starts on the same edge.
+      expect(root.firstElementChild?.getBoundingClientRect().left).toBeCloseTo(start, 1)
+    })
+
+    it('draws the empty state on the page too, with no panel', () => {
+      const { root, slot } = cards({ empty: true })
+      expect(root.dataset['empty']).toBe('')
+      expect(screen.getByText('No tickets yet')).toBeTruthy()
+      expect(screen.queryByText('Atlas')).toBeNull()
+      const style = getComputedStyle(slot)
+      expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)')
+      expect(style.borderTopWidth).toBe('0px')
+      expect(style.boxShadow).toBe('none')
+    })
+
+    it('still swaps in one cell', async () => {
+      const { container, rerender } = render(
+        <ListPage title="Projects" emptyState={EMPTY} body="bare">
+          {CARDS}
+        </ListPage>,
+      )
+      const slot = container.firstElementChild?.lastElementChild as HTMLElement
+      rerender(
+        <ListPage empty title="Projects" emptyState={EMPTY} body="bare">
+          {CARDS}
+        </ListPage>,
+      )
+      await vi.waitFor(() => expect(slot.children.length).toBe(2))
+      const [outgoing, incoming] = [...slot.children] as HTMLElement[]
+      expect(outgoing?.getBoundingClientRect().top).toBeCloseTo(
+        incoming?.getBoundingClientRect().top ?? 0,
+        0,
+      )
+      await vi.waitFor(() => expect(slot.children.length).toBe(1))
+    })
+
+    it('lets Cards in a bare body mount without the nesting warning', () => {
+      const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        cards()
+        expect(warned).not.toHaveBeenCalled()
+      } finally {
+        warned.mockRestore()
+      }
+    })
+
+    it('warns in dev for a Card in the panelled body, naming the rule and the prop', () => {
+      const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        render(
+          <ListPage title="Projects" emptyState={EMPTY}>
+            {CARDS}
+          </ListPage>,
+        )
+        // One for each Card in the panel.
+        expect(warned).toHaveBeenCalledTimes(2)
+        const message = String(warned.mock.calls[0]?.[0])
+        expect(message).toContain('Cards do not nest')
+        expect(message).toContain('body="bare"')
+      } finally {
+        warned.mockRestore()
+      }
+    })
+
+    it('does not warn for the summary band’s Cards, which sit on the page', () => {
+      const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        page({ summary: CARDS })
+        expect(warned).not.toHaveBeenCalled()
+      } finally {
+        warned.mockRestore()
+      }
+    })
+  })
 })
 
 describe('the two of them together', () => {

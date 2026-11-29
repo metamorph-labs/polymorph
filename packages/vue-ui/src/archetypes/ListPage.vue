@@ -14,7 +14,15 @@ import EmptyState, { type EmptyStateProps } from '../structure/EmptyState.vue'
 import Inline from '../layout/Inline.vue'
 import PageHeader from '../structure/PageHeader.vue'
 
+export type ListPageBody = NonNullable<ListPageProps['body']>
+
 export interface ListPageProps {
+  /**
+   * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
+   * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
+   * cards do not nest and a Card in the panel is a box inside a box.
+   */
+  body?: 'panel' | 'bare'
   description?: string
   empty?: boolean
   /**
@@ -26,7 +34,7 @@ export interface ListPageProps {
 
 defineOptions({ name: 'ListPage', inheritAttrs: false })
 
-const props = withDefaults(defineProps<ListPageProps>(), { empty: false })
+const props = withDefaults(defineProps<ListPageProps>(), { body: 'panel', empty: false })
 defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   default: (props: Record<string, never>) => unknown
@@ -40,7 +48,12 @@ const emptyPresent = usePresence(() => props.empty, nothing, 'listpage.bodyswap'
 </script>
 
 <template>
-  <div :class="styles.page" :data-empty="empty ? '' : undefined" data-member="list-page">
+  <div
+    :class="styles.page"
+    :data-empty="empty ? '' : undefined"
+    :data-body="body === 'bare' ? 'bare' : undefined"
+    data-member="list-page"
+  >
     <PageHeader :title="title" :description="description">
       <template v-if="$slots.actions" #actions>
         <slot name="actions" />
@@ -50,7 +63,7 @@ const emptyPresent = usePresence(() => props.empty, nothing, 'listpage.bodyswap'
     <Inline v-if="$slots.filters" :gap="3" :wrap="true">
       <slot name="filters" />
     </Inline>
-    <div :class="styles.bodySlot">
+    <div :class="styles.bodySlot" data-list-page-part="body">
       <div v-if="recordsPresent" ref="records" :class="styles.body">
         <slot />
       </div>

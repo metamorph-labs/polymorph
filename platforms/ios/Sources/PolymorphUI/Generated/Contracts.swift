@@ -5039,6 +5039,12 @@ public protocol PMListRendering: View {
 
 // MARK: - ListPage
 
+/// `ListPage.body`.
+public enum PMListPageBody: String, CaseIterable, Sendable {
+  case panel
+  case bare
+}
+
 /// ListPage's props (`design/archetypes/list-page.md`): The records screen.
 public struct PMListPageProps {
   /// Added by the native contract, not from the spec: what the page draws in its body while the
@@ -5050,7 +5056,11 @@ public struct PMListPageProps {
   public var onRetry: (@MainActor () -> Void)?
   /// Vocabulary controls, including the page's one primary action.
   public var actions: PMContent?
-  /// A Table composition.
+  /// What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'` draws
+  /// no surface, so the records sit on the page: use it for a `Grid` of Cards, because cards do not
+  /// nest and a Card in the panel is a box inside a box.
+  public var body: PMListPageBody?
+  /// A Table composition, or a `Grid` of Cards when `body` is `'bare'`.
   public var children: PMContent
   public var description: String?
   /// The empty state, required so the page always defines what it shows with no records.
@@ -5069,6 +5079,7 @@ public struct PMListPageProps {
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
     actions: PMContent? = nil,
+    body: PMListPageBody? = nil,
     children: PMContent,
     description: String? = nil,
     emptyState: PMEmptyStateProps,
@@ -5079,6 +5090,7 @@ public struct PMListPageProps {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
     self.actions = actions
+    self.body = body
     self.children = children
     self.description = description
     self.emptyState = emptyState
