@@ -17,6 +17,33 @@
   overflow: hidden;
 }
 
+/* A picture that takes a press (`onClick`): the frame is a button. Its own
+   look is reset, so the button is the picture's box and nothing else. It is at
+   least the hit target on each axis, with a picture with no box centred in it,
+   and it draws no hover or pressed fill, because the picture's own colours are
+   the content. The focus mark is the shared one, on its edge, restated because
+   the frame composes no convention for its unpressable form. */
+.frame[data-pressable] {
+  min-inline-size: var(--pm-hit-target);
+  min-block-size: var(--pm-hit-target);
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  background: none;
+  border: 0;
+}
+
+.frame[data-pressable]:not([data-sized]) {
+  display: grid;
+  place-items: center;
+}
+
+.frame[data-pressable]:focus-visible {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: var(--pm-focus-offset);
+}
+
 /* Sized: the props gave a ratio, so the frame is a box before the picture
    arrives. The ratio is set inline, and so is the width when the props give
    one; without it the frame takes its container's. */
@@ -54,6 +81,19 @@
 
 .frame[data-fit='cover'] .image {
   object-fit: cover;
+}
+
+/* A picture with no size of its own (an SVG with a view box and no width or
+   height) has a ratio and no natural size, so the unsized frame, which is the
+   picture's box, would be drawn at nothing. It is as wide as its container
+   instead, at the picture's ratio, never stretched. */
+.frame[data-sizeless] {
+  inline-size: 100%;
+}
+
+.frame[data-sizeless] .image {
+  inline-size: 100%;
+  object-fit: contain;
 }
 
 /* Skeleton's treatment: the subtle fill under the motion module's sweep, which

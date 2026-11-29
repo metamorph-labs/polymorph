@@ -5,7 +5,11 @@
 //
 // The back Button is Button's ghost/neutral/sm with the `back` glyph, first
 // in reading order, before the title, as the web puts it first in the DOM; it
-// sits `space.2` above the title because it belongs to it. The title is
+// sits `space.2` above the title because it belongs to it. The entity's
+// picture (`media`), when there is one, is between them: `space.2` under the
+// back Button, the page column's width, its height the picture's ratio, and
+// the page's gutter above the header. It is drawn in every load state, as the
+// header is. The title is
 // `text.2xl`, the page's one top-level heading. The meta row is an Inline of
 // the app's items at `space.3`, wrapping, in `text.sm` secondary. The actions
 // sit beside the title and meta when both fit on one line and wrap under them
@@ -43,6 +47,13 @@ public struct PMDetailPage: PMDetailPageRendering {
           props: PMButtonProps(
             icon: .back, label: props.backLabel, onClick: props.onBack, size: .sm,
             appearance: .ghostNeutral))
+        if let media = props.media {
+          media.frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+          header
+        }
+      }
+      if props.media != nil {
         header
       }
       switch status {
@@ -216,6 +227,22 @@ public struct DetailPageStates: PMStates {
         expect: ["status": "ready", "contains": "Button,Badge,Tabs,Card,Stat"]
       ) {
         Self.everything(.ready)
+      },
+      PMStateEntry(
+        "a picture above the title", expect: ["status": "ready", "contains": "Button,Image,Card"]
+      ) {
+        PMDetailPage(
+          props: PMDetailPageProps(
+            loadStatus: .ready, aside: Self.aside(), backLabel: "Back to the catalogue",
+            children: Self.card("The description."),
+            media: AnyView(
+              PMImage(
+                props: PMImageProps(
+                  alt: "A print of a harbour at dusk", aspectRatio: 16.0 / 9.0, fit: .cover,
+                  src: ""))),
+            onBack: {}, title: "Harbour print, large")
+        )
+        .pmFixtureScreenTop()
       },
       PMStateEntry("no tabs — one body", expect: ["status": "ready", "contains": "Card,Stat"]) {
         PMDetailPage(

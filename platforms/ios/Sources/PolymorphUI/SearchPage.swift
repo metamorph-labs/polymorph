@@ -18,7 +18,9 @@
 // replaces. `ready` draws `children`, and nothing before a query; `empty` the
 // `emptyState` the page cannot be built without; `loading` keeps what the
 // region holds, the web's `pending`, and draws no spinner of its own, because
-// the submit Button's `loading` shows one; `failed` a danger Alert in place of
+// the submit Button's `loading` shows one, and with no results to keep (no
+// `children`, as on a first search) it draws Skeleton rows, as every other
+// archetype draws while it loads; `failed` a danger Alert in place of
 // the results, with `onRetry` when it is set. The swap is instant and moves no
 // focus, because the reader's place is the field. The results are no
 // container of their own, as on the web they are no named region, so each
@@ -50,8 +52,16 @@ public struct PMSearchPage: PMSearchPageRendering {
       search
       VStack(alignment: .leading, spacing: space.s6) {
         switch status {
-        case .ready, .loading:
+        case .ready:
           props.children
+        case .loading:
+          // The last results stay while a search runs; with none, the rows
+          // every archetype draws while it loads.
+          if let children = props.children {
+            children
+          } else {
+            PMPageSkeletonRows()
+          }
         case .empty:
           PMEmptyState(props: props.emptyState)
         case .failed(let message):
@@ -280,6 +290,12 @@ public struct SearchPageStates: PMStates {
         ]
       ) {
         Self.page(.loading, search: Self.submitted(loading: true), onSubmit: {})
+      },
+      PMStateEntry(
+        "a first search — no results to keep, so Skeleton rows",
+        expect: ["status": "loading", "contains": "SearchInput,Skeleton"]
+      ) {
+        Self.page(.loading, results: nil)
       },
       PMStateEntry(
         "submitted with a button — Return and the Button submit the search",

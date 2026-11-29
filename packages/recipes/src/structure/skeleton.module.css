@@ -105,6 +105,37 @@
   inline-size: var(--pm-space-10);
 }
 
+/* width — a share of the width that holds it: the widths a Grid of two, three
+   or four columns gives a cell, and their complements. A paragraph's last line
+   is the usual use. */
+
+.skeleton[data-width='quarter'] {
+  inline-size: calc(100% / 4);
+}
+
+.skeleton[data-width='third'] {
+  inline-size: calc(100% / 3);
+}
+
+.skeleton[data-width='half'] {
+  inline-size: calc(100% / 2);
+}
+
+.skeleton[data-width='twoThirds'] {
+  inline-size: calc(100% * 2 / 3);
+}
+
+.skeleton[data-width='threeQuarters'] {
+  inline-size: calc(100% * 3 / 4);
+}
+
+/* A rect at a ratio (`aspectRatio`): its width is its `width`, and its height
+   follows from the ratio, which is set inline as Image sets its frame's. The
+   picture it stands in for takes the same box. */
+.skeleton[data-ratio] {
+  block-size: auto;
+}
+
 /* size — the block size, and a circle's diameter. Stated after `width` so a
    circle stays a circle even when both are given -------------------------------- */
 

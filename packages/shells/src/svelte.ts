@@ -1572,7 +1572,10 @@ class MarkupWriter {
       for (const [event, handler] of handlers) {
         const { name: dom, capture } = eventName(event)
         const attribute = isComponent ? `on${capital(dom)}` : `on${dom}${capture ? 'capture' : ''}`
-        attributes.push(`${attribute}={${handlerCallback(handler, sx)}}`)
+        // Svelte types a handler from its element, and an element whose tag is an expression
+        // has no element type to read, so its handler names the event's type itself.
+        const type = name === 'svelte:element' ? (EVENT_TYPES[dom] ?? 'Event') : undefined
+        attributes.push(`${attribute}={${handlerCallback(handler, sx, type)}}`)
       }
     }
     if (keyed !== undefined) {

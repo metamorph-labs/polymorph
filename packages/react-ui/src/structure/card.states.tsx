@@ -3,8 +3,32 @@ import { Inline } from '../layout/Inline'
 import { Stack } from '../layout/Stack'
 import { Badge } from './Badge'
 import { Card } from './Card'
+import { Carousel } from './Carousel'
+import { Image } from './Image'
 
 /** States fixture, from `design/components/card.md`'s States table. */
+
+/**
+ * The media's pictures are data URIs, as Image's fixture's are, so an entry
+ * draws the same with no network. Each has its own size and the frame's ratio.
+ */
+const svg = (fill: string, sun: string) =>
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+      `<rect width="320" height="180" fill="${fill}"/>` +
+      `<circle cx="236" cy="64" r="26" fill="${sun}"/>` +
+      '<path d="M0 180V126l80-40 70 50 64-36 106 52v28z" fill="#1c2f47"/>' +
+      '</svg>',
+  )
+
+const PICTURES = [
+  { id: 'harbour', label: 'Harbour', src: svg('#2f4a6b', '#f2c879'), alt: 'A harbour at dusk' },
+  { id: 'ridge', label: 'Ridge', src: svg('#3d5a3a', '#e9e2c4'), alt: 'A pine ridge at noon' },
+  { id: 'cliffs', label: 'Cliffs', src: svg('#6b3a2f', '#f6d6a8'), alt: 'Red cliffs at sunset' },
+] as const
+
+const RATIO = 16 / 9
 
 function Content() {
   return (
@@ -94,9 +118,49 @@ export const states: ComponentStates = {
       ),
       expect: { 'data-interactive': '' },
     },
+    {
+      name: 'with media — a picture edge to edge at the top, clipped to the corners',
+      render: () => (
+        <Card
+          title="Billing"
+          media={
+            <Image src={PICTURES[0].src} alt={PICTURES[0].alt} aspectRatio={RATIO} fit="cover" />
+          }
+        >
+          <Content />
+        </Card>
+      ),
+      expect: { 'data-media': '' },
+    },
+    {
+      name: 'a Carousel in a linked card’s media — its controls stay operable',
+      render: () => (
+        <Card
+          href="#ticket-4182"
+          label="Open ticket 4182"
+          media={
+            <Carousel
+              label="Photographs"
+              previousLabel="Previous photograph"
+              nextLabel="Next photograph"
+              slides={PICTURES.map((picture) => ({
+                id: picture.id,
+                label: picture.label,
+                content: (
+                  <Image src={picture.src} alt={picture.alt} aspectRatio={RATIO} fit="cover" />
+                ),
+              }))}
+            />
+          }
+        >
+          <Content />
+        </Card>
+      ),
+      expect: { 'data-interactive': '', 'data-media': '' },
+    },
   ],
 
   // Hover and focus on the linked card. The plain card is static and has
   // neither.
-  requiredSelectors: ['[data-interactive]:hover', '[data-interactive]:has(:focus-visible)'],
+  requiredSelectors: ['[data-interactive]:hover', '[data-interactive]:has(.cover:focus-visible)'],
 }

@@ -6,7 +6,9 @@
 // has no scroll bar, because the controls show the position. Under it, `space.3`
 // below and `space.3` apart, centred: the previous Button, the dot rail and the
 // next Button, the Buttons `ghost`/`neutral`/`sm` icon-only and named by
-// `previousLabel` and `nextLabel`.
+// `previousLabel` and `nextLabel`, "Previous slide" and "Next slide" when the
+// app passes none (`PMStrings`), which an app translates as it does every
+// default.
 //
 // Swipes, the Buttons and the dots move one position, `index` when the app
 // controls it and the carousel's own otherwise (from `defaultIndex`), and
@@ -69,13 +71,14 @@ public struct PMCarousel: PMCarouselRendering {
           PMButton(
             props: PMButtonProps(
               disabled: !loop && index == 0, icon: .previous, iconOnly: true,
-              label: props.previousLabel, onClick: { step(-1) }, size: .sm,
+              label: props.previousLabel ?? PMStrings.carouselPrevious, onClick: { step(-1) },
+              size: .sm,
               appearance: .ghostNeutral))
           rail
           PMButton(
             props: PMButtonProps(
               disabled: !loop && index == props.slides.count - 1, icon: .next, iconOnly: true,
-              label: props.nextLabel, onClick: { step(1) }, size: .sm,
+              label: props.nextLabel ?? PMStrings.carouselNext, onClick: { step(1) }, size: .sm,
               appearance: .ghostNeutral))
         }
       }

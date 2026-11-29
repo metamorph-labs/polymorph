@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentStates } from '@polymorph/react'
 import { Grid } from '../layout/Grid'
 import { Image } from './Image'
@@ -48,6 +50,13 @@ export const states: ComponentStates = {
   component: 'Image',
 
   entries: [
+    {
+      name: 'a picture that takes a press — a button named by its alt',
+      render: () => (
+        <Image src={HARBOUR} alt={HARBOUR_ALT} aspectRatio={1.6} fit="cover" onClick={() => {}} />
+      ),
+      expect: { 'data-pressable': '' },
+    },
     {
       name: 'a picture at its own size — the box is held before it arrives',
       render: () => <Image src={HARBOUR} alt={HARBOUR_ALT} width={320} height={200} />,
@@ -145,5 +154,5 @@ export const states: ComponentStates = {
 
   // Every state is a prop or the outcome of the request: a picture has no
   // hover, no focus and no substrate.
-  requiredSelectors: [],
+  requiredSelectors: ['[data-pressable]:focus-visible'],
 }

@@ -311,6 +311,20 @@ enum PMStrings {
       comment: "Opens the filters of a list, which sit behind one control.")
   }
 
+  /// Carousel's `previousLabel`: the previous Button's name (`design/components/carousel.md`).
+  static var carouselPrevious: String {
+    String(
+      localized: "Previous slide",
+      comment: "The accessible name of the button that shows the slide before this one.")
+  }
+
+  /// Carousel's `nextLabel`: the next Button's name (`design/components/carousel.md`).
+  static var carouselNext: String {
+    String(
+      localized: "Next slide",
+      comment: "The accessible name of the button that shows the slide after this one.")
+  }
+
   /// Carousel's `roleDescriptions`: what a screen reader calls the carousel and each slide
   /// (`design/components/carousel.md`).
   static var carouselRoleDescriptions: PMCarouselRoleDescriptions {

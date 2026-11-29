@@ -14,6 +14,11 @@ export type SkeletonShape = NonNullable<SkeletonProps['shape']>
 
 export interface SkeletonProps {
   /**
+   * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+   * the picture's box.
+   */
+  aspectRatio?: number
+  /**
    * Set when the skeleton stands for a named region; makes the root a `role="status"` with this
    * name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
    */
@@ -25,14 +30,21 @@ export interface SkeletonProps {
    */
   textStep?: 'sm' | 'md' | 'lg' | 'xs' | 'xl' | '2xl' | '3xl'
   /**
-   * A space step, or the full width of whatever holds it.
+   * A space step, the full width of whatever holds it, or a share of that width.
    */
-  width?: SpaceStep | 'full'
+  width?: SpaceStep | 'full' | 'quarter' | 'third' | 'half' | 'twoThirds' | 'threeQuarters'
 }
 </script>
 
 <script lang="ts">
-let { label: labelOwn, shape = 'text', size, textStep, width }: SkeletonProps = $props()
+let {
+  aspectRatio,
+  label: labelOwn,
+  shape = 'text',
+  size,
+  textStep,
+  width,
+}: SkeletonProps = $props()
 const joined = joinSlot(undefined, () => ({ label: labelOwn, size: size }))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
@@ -40,16 +52,27 @@ const label = $derived(
 const step = $derived(shape === 'text' ? (textStep ?? 'md') : undefined)
 const span = $derived(shape === 'circle' ? undefined : (width ?? 'full'))
 const named = $derived(label !== undefined)
+const ratio = $derived(
+  shape === 'rect' &&
+    size === undefined &&
+    aspectRatio !== undefined &&
+    aspectRatio > 0 &&
+    Number.isFinite(aspectRatio)
+    ? aspectRatio
+    : undefined,
+)
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
   }<div
     class={styles.skeleton}
+    style:aspect-ratio={ratio}
     data-shape={shape}
     data-text-step={step}
     data-width={span === undefined ? undefined : String(span)}
     data-size={size === undefined ? undefined : String(size)}
+    data-ratio={(ratio !== undefined) ? '' : undefined}
     role={(named) ? 'status' : undefined}
     aria-label={label}
     aria-hidden={(!named) ? true : undefined}

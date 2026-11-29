@@ -618,6 +618,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Alert: ['onDismiss'],
   Banner: ['onDismiss'],
   Carousel: ['onIndexChange'],
+  // A picture that takes a press is a button that runs `onClick`.
+  Image: ['onClick'],
   // An arrow moves to another picture, which the panel shows and `onIndexChange` reports.
   Lightbox: ['onIndexChange'],
   // Previous and Next report the step, and Close and Done the end.

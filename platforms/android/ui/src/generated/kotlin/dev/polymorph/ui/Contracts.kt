@@ -953,6 +953,12 @@ data class PMCardProps(
     /** The navigation's accessible name. */
     val label: String? = null,
     /**
+     * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
+     * or a Carousel of them. In a linked card its controls stay operable, and a press on the
+     * picture opens the card.
+     */
+    val media: PMContent? = null,
+    /**
      * The app's router. A click the browser would follow in this tab calls it with `href` in place
      * of the browser's navigation; a click with a modifier key or another button stays the
      * browser's (`link.md` §Routing).
@@ -988,12 +994,14 @@ data class PMCarouselProps(
     val label: String,
     /** Wraps from the first slide to the last and back; when off, the end buttons are disabled. */
     val loop: Boolean? = null,
-    val nextLabel: String,
+    /** The next button's accessible name, "Next slide" by default. */
+    val nextLabel: String? = null,
     val onIndexChange: ((Double) -> Unit)? = null,
     /**
-     * Accessible names for the previous and next buttons, in the app's language, with no default.
+     * The previous button's accessible name, "Previous slide" by default. A localized host passes
+     * both names or neither, so one row never mixes two languages.
      */
-    val previousLabel: String,
+    val previousLabel: String? = null,
     /**
      * Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
      * terms); localized hosts pass both or neither.
@@ -2156,6 +2164,11 @@ data class PMDetailPageProps(
     val backLabel: String,
     /** The plain body, omitted when `tabs` provides it. */
     val children: PMContent? = null,
+    /**
+     * The entity's picture, drawn above the header at the width of the page's content box: an
+     * Image, or a Carousel of them. Its height is the picture's ratio.
+     */
+    val media: PMContent? = null,
     /** The identity row, such as Badges, an Avatar and timestamps. */
     val meta: PMContent? = null,
     val onBack: () -> Unit,
@@ -2865,6 +2878,12 @@ data class PMImageProps(
      * Defaults to `lazy`.
      */
     val loading: PMImageLoading? = null,
+    /**
+     * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+     * opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+     * this press, as it hands one to a Button.
+     */
+    val onClick: (() -> Unit)? = null,
     /** The element's referrer policy. Absent, the page's own policy applies. */
     val referrerPolicy: PMImageReferrerPolicy? = null,
     /** The picture's URL. An empty string is the failed state: there is nothing to request. */
@@ -4799,6 +4818,11 @@ data class PMSearchPageProps(
      * kind are told apart only by their names.
      */
     val searchLabel: String,
+    /**
+     * Keeps the search landmark, the field with its filters, in view while the results scroll under
+     * it. Default `false`: the landmark scrolls with the page.
+     */
+    val stickySearch: Boolean? = null,
     val title: String,
 )
 
@@ -5067,6 +5091,11 @@ enum class PMSkeletonWidth(val value: String) {
     Width9("9"),
     Width10("10"),
     Full("full"),
+    Quarter("quarter"),
+    Third("third"),
+    Half("half"),
+    TwoThirds("twoThirds"),
+    ThreeQuarters("threeQuarters"),
 }
 
 /**
@@ -5074,6 +5103,11 @@ enum class PMSkeletonWidth(val value: String) {
  * while content arrives.
  */
 data class PMSkeletonProps(
+    /**
+     * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+     * the picture's box.
+     */
+    val aspectRatio: Double? = null,
     /**
      * Set when the skeleton stands for a named region; makes the root a `role="status"` with this
      * name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
@@ -5083,7 +5117,7 @@ data class PMSkeletonProps(
     val size: PMSpaceStep? = null,
     /** The step whose line box this stands in for. */
     val textStep: PMSkeletonTextStep? = null,
-    /** A space step, or the full width of whatever holds it. */
+    /** A space step, the full width of whatever holds it, or a share of that width. */
     val width: PMSkeletonWidth? = null,
 )
 

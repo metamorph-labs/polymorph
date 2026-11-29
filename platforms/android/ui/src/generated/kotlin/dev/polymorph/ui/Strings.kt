@@ -205,6 +205,10 @@ data class PMStrings(
      * (`design/components/filter-bar.md`).
      */
     val filters: String = "Filters",
+    /** Carousel's `previousLabel`: the previous Button's name (`design/components/carousel.md`). */
+    val carouselPrevious: String = "Previous slide",
+    /** Carousel's `nextLabel`: the next Button's name (`design/components/carousel.md`). */
+    val carouselNext: String = "Next slide",
     /**
      * Carousel's `roleDescriptions`: what a screen reader calls the carousel and each slide
      * (`design/components/carousel.md`).

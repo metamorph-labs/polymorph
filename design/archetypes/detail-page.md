@@ -1,7 +1,8 @@
 # DetailPage (archetype)
 
-One entity in full: a ticket, a customer, a deployment. Back control, identity header,
-optional tabbed sections, and a main column with an aside. A detail read beside the list it was
+One entity in full: a ticket, a customer, a deployment, a product, a listing. Back control, the
+entity's picture when it has one, identity header, optional tabbed sections, and a main column
+with an aside. A detail read beside the list it was
 picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 
 ## Anatomy & API
@@ -9,6 +10,7 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 ```
 [root — inside AppShell content]
   [back — ghost/neutral/sm Button icon="back" label from prop]
+  [media? — the entity's picture: an Image, or a Carousel of them]
   [header row: [title + meta] ......... [actions]]
     title: the <h1>, or with `titleEdit` a title row: [<h1>] [the app's InlineEdit]
     meta: Inline gap 3 of Badges / Avatar+name / text.sm secondary items
@@ -20,6 +22,7 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 | --- | --- | --- |
 | `backLabel` / `onBack` | `string` / `() => void` | required, because a detail page is always reached from somewhere. Renders the back Button |
 | `title` | `string` required | the entity's name, rendered as `<h1>` |
+| `media` | `ReactNode` | the entity's picture, above the header at the width of the page's content box: an Image, or a Carousel of Images (§The page's picture) |
 | `titleEdit` | `ReactNode` | an InlineEdit of the entity's name, drawn beside the `<h1>`, so the reader renames the entity in its title (§The name edited in place) |
 | `meta` | `ReactNode` | the identity row: Badges, Avatar, timestamps |
 | `actions` | `ReactNode` | PageHeader's law: at most one solid. Entity deletion goes behind Menu `overflow` + ConfirmDialog |
@@ -42,6 +45,7 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 | Part | Tokens |
 | --- | --- |
 | back | Button ghost/neutral/sm, margin-bottom `--pm-space-2` |
+| media | the content box's width · no padding, border, radius or fill of its own · the page's gutter below it, to the header |
 | title | `text.2xl` quartet · `--pm-text-primary`; meta row below at gap `--pm-space-2`, items `text.sm` `--pm-text-secondary` |
 | header row | title and meta at the start, actions at the end, column-gap `--pm-space-6`. The row wraps: the identity column grows from a basis of `calc(var(--pm-space-10) * 3)`, and actions that cannot share the line with that basis move under the title, at the start of their own line, row-gap `--pm-space-4`. The actions are at most the page's width and wrap among themselves *(the actions never shrink, so on a phone-width page a row that kept them beside the title would leave the title less width than one of its words. On a wide page a long title still wraps beside the actions)* |
 | body grid | `minmax(0, 1fr) var(--pm-page-aside-width)` · column-gap `--pm-content-gutter`; no aside ⇒ single column |
@@ -54,6 +58,33 @@ Container-first responsiveness (`docs/layout.md`): the root declares
 `container-type: inline-size` and steps `--pm-page-padding-x` / `-y` one space token
 down below a `40rem` region. The rule and its reasoning are stated once in
 `list-page.md` §In a narrow region.
+
+## The page's picture
+
+A page for one thing opens with its picture when it has one: a product's photographs, a listing's,
+an article's lead picture, a person's cover. `media` is drawn after the back control and before
+the header, so the reader sees the picture and then its name.
+
+- **Its width** is the page's content box, inside the page's padding, at every width, so its
+  edges line up with the header's and the body's.
+- **Its height** is the picture's. The page sets no ratio and caps no height: an Image's
+  `aspectRatio`, or the ratio of a Carousel's slides, holds the box before the picture loads, and
+  `fit` says whether it is shown whole or cropped to fill. A picture for a page that is also read
+  on a wide screen is given a wide ratio, 16:9 or wider, which keeps the header in the first view
+  there; a square picture is as tall as the content box is wide.
+- **On a phone**, below the page's `40rem` step, the content box is the window less the narrow
+  padding, and the picture keeps its ratio, so it is the most of the first screen a wide ratio
+  gives.
+- **Around it.** The back control sits `--pm-space-2` above it, as it sits above the header
+  without one, and the page's gutter separates it from the header. The tabs and the body follow
+  the header as they do without it. The slot draws no border, radius or fill of its own: Image and
+  Carousel draw their own, and a picture that needs a surface sits in a Card.
+- **The back control stays first.** It is the first stop after the skip target, before the
+  picture's controls, as the page's way back belongs to the page's top.
+
+The native renderings draw the same order inside the page's column: the back Button, the
+picture, the header. The picture is drawn in every load state, as the header is, because the app
+passes it once it has the picture, and Image draws its own loading and failed states.
 
 ## The aside that stays in view
 
@@ -106,10 +137,14 @@ an action.
 ## States
 
 Entries: full (back+meta+actions+tabs+aside), no tabs, no aside, minimal
-(back+title+children), an aside that stays in view (`stickyAside`, a TableOfContents and a
+(back+title+children), a picture above the title (`media`, an Image at 16:9, with meta and an
+aside), an aside that stays in view (`stickyAside`, a TableOfContents and a
 Card beside a runbook whose sections are Headings with ids), a name edited in place
 (`titleEdit` with meta and actions). `requiredSelectors`: —.
 
 ## Motion — Tabs' own; nothing archetype-level. Icons — `back`, plus composed.
 A11y — back is a real button before the `<h1>` in DOM (first tab stop after the
-skip target); tabs own the section outline below the h1.
+skip target), and before the picture's controls; tabs own the section outline below the h1.
+Where the picture is drawn is held by `detailPageMediaLaw`
+(`packages/conformance/src/detail-page-media.ts`), which every web shell's DetailPage test calls
+with its adapter.

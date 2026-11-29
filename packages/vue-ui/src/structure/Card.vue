@@ -48,7 +48,10 @@ defineOptions({ name: 'Card', inheritAttrs: false })
 
 const props = withDefaults(defineProps<CardProps>(), { as: 'div', headingLevel: 2 })
 const emit = defineEmits<{ navigate: [href: string] }>()
-defineSlots<{ default?: (props: Record<string, never>) => unknown }>()
+defineSlots<{
+  default?: (props: Record<string, never>) => unknown
+  media?: (props: Record<string, never>) => unknown
+}>()
 const uid = useId()
 const listening = useListening()
 const cover = useTemplateRef<HTMLElement>('cover')
@@ -67,6 +70,25 @@ const route = computed(() => (event: MouseEvent): void => {
   if (props.href === undefined || !navigatesHere.value(event)) return
   event.preventDefault()
   emit('navigate', props.href)
+})
+const pressMedia = computed(() => (event: MouseEvent): void => {
+  const link = cover.value
+  if (props.href === undefined || !link || event.defaultPrevented) return
+  const control = (event.target as Element).closest(
+    'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]',
+  )
+  if (control !== null && (event.currentTarget as Element).contains(control)) return
+  link.dispatchEvent(
+    new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      button: event.button,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey,
+    }),
+  )
 })
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -91,30 +113,67 @@ onBeforeUnmount(() => release1?.())
     :class="styles.card"
     :aria-labelledby="title !== undefined && as !== 'div' ? titleId : undefined"
     :data-interactive="href !== undefined ? '' : undefined"
-    :data-p="patch?.p === undefined ? undefined : String(patch.p)"
-    :data-px="patch?.px === undefined ? undefined : String(patch.px)"
-    :data-py="patch?.py === undefined ? undefined : String(patch.py)"
+    :data-media="$slots.media ? '' : undefined"
+    :data-p="$slots.media || patch?.p === undefined ? undefined : String(patch.p)"
+    :data-px="$slots.media || patch?.px === undefined ? undefined : String(patch.px)"
+    :data-py="$slots.media || patch?.py === undefined ? undefined : String(patch.py)"
     :data-radius="patch?.radius"
     data-member="card"
   >
-    <!-- title -->
-    <component
-      v-if="title !== undefined"
-      :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
-      :class="styles.title"
-      :id="titleId"
-    >
-      {{ title }}
-    </component>
-    <slot />
-    <!-- cover -->
-    <a
-      v-if="href !== undefined"
-      ref="cover"
-      :class="styles.cover"
-      :href="href"
-      :aria-label="label"
-      @click="listening.navigate && route($event)"
-    />
+    <template v-if="$slots.media">
+      <!-- media -->
+      <div :class="styles.media" data-card-part="media" @click="pressMedia($event)">
+        <slot name="media" />
+      </div>
+      <!-- body -->
+      <div
+        :class="styles.body"
+        data-card-part="body"
+        :data-p="!$slots.media || patch?.p === undefined ? undefined : String(patch.p)"
+        :data-px="!$slots.media || patch?.px === undefined ? undefined : String(patch.px)"
+        :data-py="!$slots.media || patch?.py === undefined ? undefined : String(patch.py)"
+      >
+        <!-- title -->
+        <component
+          v-if="title !== undefined"
+          :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
+          :class="styles.title"
+          :id="titleId"
+        >
+          {{ title }}
+        </component>
+        <slot />
+        <!-- cover -->
+        <a
+          v-if="href !== undefined"
+          ref="cover"
+          :class="styles.cover"
+          :href="href"
+          :aria-label="label"
+          @click="listening.navigate && route($event)"
+        />
+      </div>
+    </template>
+    <template v-else>
+      <!-- title -->
+      <component
+        v-if="title !== undefined"
+        :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
+        :class="styles.title"
+        :id="titleId"
+      >
+        {{ title }}
+      </component>
+      <slot />
+      <!-- cover -->
+      <a
+        v-if="href !== undefined"
+        ref="cover"
+        :class="styles.cover"
+        :href="href"
+        :aria-label="label"
+        @click="listening.navigate && route($event)"
+      />
+    </template>
   </component>
 </template>

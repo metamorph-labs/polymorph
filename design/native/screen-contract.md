@@ -269,7 +269,7 @@ What each state draws in the body:
 | `FormPage` | `Skeleton` in place of the cards; the actions row is disabled | as `ready`: a blank form is its empty form | an `Alert` above the cards, which keep their input |
 | `Dashboard` | `Skeleton` stats and regions | as `ready`: each panel's members carry their own empty states | an `Alert` in place of the body |
 | `SettingsPage` | `Skeleton` rows | as `ready` | an `Alert` in place of the groups |
-| `SearchPage` | its own: `pending` is true, and the results region keeps what it holds | its own: `empty` is true and `emptyState` is drawn | an `Alert` in place of the results; the field keeps the query |
+| `SearchPage` | its own: `pending` is true, and the results region keeps what it holds; with no `children` to keep, as on a first search, `Skeleton` rows | its own: `empty` is true and `emptyState` is drawn | an `Alert` in place of the results; the field keeps the query |
 | `ConversationPage` | `Skeleton` turns in the thread; the composer is disabled | as `ready`: a thread with no turns draws its `ChatThread`'s `empty` | an `Alert` above the composer; the thread stays |
 | `MasterDetailPage` | `Skeleton` rows in the list pane | as `ready`: the list's members draw their own empty state | an `Alert` in place of the list |
 | `AuthPage` | its own: `pending` is true, and the fields stay | as `ready` | an `Alert` above the fields, which keep their input |

@@ -6,9 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { type Snippet } from 'svelte'
+import { onDestroy, type Snippet } from 'svelte'
 
-import { Render, joinSlot } from '@polymorph/svelte'
+import { Render, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
 import EmptyState from '../structure/EmptyState.svelte'
 import Inline from '../layout/Inline.svelte'
@@ -56,6 +56,11 @@ export interface SearchPageProps {
    * kind are told apart only by their names.
    */
   searchLabel: string
+  /**
+   * Keeps the search landmark, the field with its filters, in view while the results scroll
+   * under it. Default `false`: the landmark scrolls with the page.
+   */
+  stickySearch?: boolean
   title: string
 }
 </script>
@@ -72,6 +77,7 @@ let {
   pending = false,
   search,
   searchLabel,
+  stickySearch = false,
   title,
 }: SearchPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
@@ -94,23 +100,43 @@ const slots = {
     return search
   },
 }
+let block = $state(0)
+let landmark = $state<HTMLElement | null>(null)
 const submit = $derived((event: Event) => {
   event.preventDefault()
   onSubmit?.()
 })
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const run = () => {
+    block = stickySearch && landmark ? (landmark as HTMLElement).offsetHeight : 0
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [landmark]) if (element) resize?.observe(element)
+  release1 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+watchEffect(effect1, { watch: () => [stickySearch] })
+onDestroy(() => release1?.())
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
   }<div
     class={styles.page}
+    style:--pm-page-search-block={stickySearch ? `${block}px` : undefined}
     data-empty={(empty) ? '' : undefined}
     data-pending={(pending) ? '' : undefined}
+    data-sticky-search={(stickySearch) ? '' : undefined}
     data-member="search-page"
     >{#snippet actionsOfPageHeader1()}{@render actions?.()}{/snippet
     }<PageHeader {title} {description} actions={slots.actions ? actionsOfPageHeader1 : undefined}
     />{#if listening.submit
       }<form
+        bind:this={landmark}
         class={styles.search}
         role="search"
         aria-label={searchLabel}
@@ -122,6 +148,7 @@ const submit = $derived((event: Event) => {
       }</form
     >{:else
       }<div
+        bind:this={landmark}
         class={styles.search}
         role="search"
         aria-label={searchLabel}

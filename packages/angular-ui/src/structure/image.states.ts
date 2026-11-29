@@ -21,103 +21,111 @@ import { Image, type ImageProps } from './Image'
 @case (0) {<pm-image
 src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
 alt="A harbour at dusk"
-[width]="e1()"
-[height]="e2()"
+[aspectRatio]="e1()"
+fit="cover"
+(click)="e2()($event)"
 [pmOverrides]="overrides()"
 ></pm-image>}
 @case (1) {<pm-image
-src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f4a6b%22%2F%3E%3Cpath%20d%3D%22M22%2046V18h12a9%209%200%200%201%200%2018H22m12%200%2010%2010%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3C%2Fsvg%3E"
-alt="Relay"
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+alt="A harbour at dusk"
 [width]="e3()"
 [height]="e4()"
-loading="eager"
 [pmOverrides]="overrides()"
 ></pm-image>}
 @case (2) {<pm-image
-src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
-srcSet="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 1x, data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 2x"
-alt="A harbour at dusk"
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2264%22%20height%3D%2264%22%20viewBox%3D%220%200%2064%2064%22%3E%3Crect%20width%3D%2264%22%20height%3D%2264%22%20rx%3D%2214%22%20fill%3D%22%232f4a6b%22%2F%3E%3Cpath%20d%3D%22M22%2046V18h12a9%209%200%200%201%200%2018H22m12%200%2010%2010%22%20fill%3D%22none%22%20stroke%3D%22%23fff%22%20stroke-width%3D%225%22%2F%3E%3C%2Fsvg%3E"
+alt="Relay"
 [width]="e5()"
 [height]="e6()"
+loading="eager"
 [pmOverrides]="overrides()"
 ></pm-image>}
 @case (3) {<pm-image
 src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
-srcSet="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 320w, data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 640w"
+srcSet="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 1x, data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 2x"
 alt="A harbour at dusk"
 [width]="e7()"
 [height]="e8()"
-loading="eager"
-fetchPriority="high"
 [pmOverrides]="overrides()"
 ></pm-image>}
 @case (4) {<pm-image
 src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
-[alt]="e9()"
-[width]="e10()"
-[height]="e11()"
+srcSet="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 320w, data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22640%22%20height%3D%22400%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E 640w"
+alt="A harbour at dusk"
+[width]="e9()"
+[height]="e10()"
+loading="eager"
+fetchPriority="high"
 [pmOverrides]="overrides()"
 ></pm-image>}
 @case (5) {<pm-image
 src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
-alt="A harbour at dusk"
+[alt]="e11()"
 [width]="e12()"
 [height]="e13()"
-[aspectRatio]="e14()"
 [pmOverrides]="overrides()"
 ></pm-image>}
 @case (6) {<pm-image
 src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
 alt="A harbour at dusk"
-[width]="e15()"
-[height]="e16()"
-[aspectRatio]="e17()"
+[width]="e14()"
+[height]="e15()"
+[aspectRatio]="e16()"
+[pmOverrides]="overrides()"
+></pm-image>}
+@case (7) {<pm-image
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+alt="A harbour at dusk"
+[width]="e17()"
+[height]="e18()"
+[aspectRatio]="e19()"
 fit="cover"
 [pmOverrides]="overrides()"
 ></pm-image>}
-@case (7) {<pm-grid
-[columns]="e21()"
-[gap]="e22()"
+@case (8) {<pm-grid
+[columns]="e23()"
+[gap]="e24()"
 ><pm-image
-src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
-alt="A harbour at dusk"
-[aspectRatio]="e18()"
-fit="cover"
-[pmOverrides]="overrides()"
-></pm-image>
-<pm-image
-src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
-alt="A harbour at dusk"
-[aspectRatio]="e19()"
-fit="cover"
-></pm-image>
-<pm-image
 src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
 alt="A harbour at dusk"
 [aspectRatio]="e20()"
 fit="cover"
+[pmOverrides]="overrides()"
+></pm-image>
+<pm-image
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+alt="A harbour at dusk"
+[aspectRatio]="e21()"
+fit="cover"
+></pm-image>
+<pm-image
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+alt="A harbour at dusk"
+[aspectRatio]="e22()"
+fit="cover"
 ></pm-image></pm-grid>}
-@case (8) {<pm-image
+@case (9) {<pm-image
 src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22200%22%20viewBox%3D%220%200%20320%20200%22%3E%3Crect%20width%3D%22320%22%20height%3D%22200%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2272%22%20r%3D%2228%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20200V140L80%2096l70%2054%2064-40%20106%2058v32z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
 alt="A harbour at dusk"
 [pmOverrides]="overrides()"
 ></pm-image>}
-@case (9) {<pm-image
-[src]="e23()"
-alt="A harbour at dusk"
-[width]="e24()"
-[height]="e25()"
-[pmOverrides]="overrides()"
-></pm-image>}
 @case (10) {<pm-image
-[src]="e26()"
-[alt]="e27()"
-[width]="e28()"
-[height]="e29()"
+[src]="e25()"
+alt="A harbour at dusk"
+[width]="e26()"
+[height]="e27()"
 [pmOverrides]="overrides()"
 ></pm-image>}
 @case (11) {<pm-image
-[src]="e30()"
+[src]="e28()"
+[alt]="e29()"
+[width]="e30()"
+[height]="e31()"
+[pmOverrides]="overrides()"
+></pm-image>}
+@case (12) {<pm-image
+[src]="e32()"
 alt="A harbour at dusk"
 [pmOverrides]="overrides()"
 ></pm-image>}
@@ -127,28 +135,28 @@ export class ImageStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
 
-  protected e1(): ImageProps['width'] {
-    return 320
+  protected e1(): ImageProps['aspectRatio'] {
+    return 1.6
   }
 
-  protected e2(): ImageProps['height'] {
-    return 200
+  protected e2() {
+    return (() => {}) as (...args: unknown[]) => unknown
   }
 
   protected e3(): ImageProps['width'] {
-    return 32
-  }
-
-  protected e4(): ImageProps['height'] {
-    return 32
-  }
-
-  protected e5(): ImageProps['width'] {
     return 320
   }
 
-  protected e6(): ImageProps['height'] {
+  protected e4(): ImageProps['height'] {
     return 200
+  }
+
+  protected e5(): ImageProps['width'] {
+    return 32
+  }
+
+  protected e6(): ImageProps['height'] {
+    return 32
   }
 
   protected e7(): ImageProps['width'] {
@@ -159,91 +167,99 @@ export class ImageStates {
     return 200
   }
 
-  protected e9(): ImageProps['alt'] {
-    return ''
-  }
-
-  protected e10(): ImageProps['width'] {
+  protected e9(): ImageProps['width'] {
     return 320
   }
 
-  protected e11(): ImageProps['height'] {
+  protected e10(): ImageProps['height'] {
     return 200
   }
 
+  protected e11(): ImageProps['alt'] {
+    return ''
+  }
+
   protected e12(): ImageProps['width'] {
-    return 240
+    return 320
   }
 
   protected e13(): ImageProps['height'] {
-    return 150
+    return 200
   }
 
-  protected e14(): ImageProps['aspectRatio'] {
-    return 1
-  }
-
-  protected e15(): ImageProps['width'] {
+  protected e14(): ImageProps['width'] {
     return 240
   }
 
-  protected e16(): ImageProps['height'] {
+  protected e15(): ImageProps['height'] {
     return 150
   }
 
-  protected e17(): ImageProps['aspectRatio'] {
+  protected e16(): ImageProps['aspectRatio'] {
     return 1
   }
 
-  protected e18(): ImageProps['aspectRatio'] {
-    return 1.5
+  protected e17(): ImageProps['width'] {
+    return 240
+  }
+
+  protected e18(): ImageProps['height'] {
+    return 150
   }
 
   protected e19(): ImageProps['aspectRatio'] {
-    return 1.5
+    return 1
   }
 
   protected e20(): ImageProps['aspectRatio'] {
     return 1.5
   }
 
-  protected e21(): GridProps['columns'] {
+  protected e21(): ImageProps['aspectRatio'] {
+    return 1.5
+  }
+
+  protected e22(): ImageProps['aspectRatio'] {
+    return 1.5
+  }
+
+  protected e23(): GridProps['columns'] {
     return 3
   }
 
-  protected e22(): GridProps['gap'] {
+  protected e24(): GridProps['gap'] {
     return 4
   }
 
-  protected e23(): ImageProps['src'] {
+  protected e25(): ImageProps['src'] {
     return ''
   }
 
-  protected e24(): ImageProps['width'] {
+  protected e26(): ImageProps['width'] {
     return 320
   }
 
-  protected e25(): ImageProps['height'] {
+  protected e27(): ImageProps['height'] {
     return 200
   }
 
-  protected e26(): ImageProps['src'] {
+  protected e28(): ImageProps['src'] {
     return ''
   }
 
-  protected e27(): ImageProps['alt'] {
+  protected e29(): ImageProps['alt'] {
     return ''
   }
 
-  protected e28(): ImageProps['width'] {
+  protected e30(): ImageProps['width'] {
     return 320
   }
 
-  protected e29(): ImageProps['height'] {
+  protected e31(): ImageProps['height'] {
     return 200
   }
 
-  protected e30(): ImageProps['src'] {
+  protected e32(): ImageProps['src'] {
     return ''
   }
 }
@@ -252,6 +268,10 @@ export const states: ComponentStates = {
   component: 'Image',
   fixture: ImageStates,
   entries: [
+    {
+      name: 'a picture that takes a press — a button named by its alt',
+      expect: { 'data-pressable': '' },
+    },
     {
       name: 'a picture at its own size — the box is held before it arrives',
       expect: { 'data-fit': 'contain', 'data-sized': '' },

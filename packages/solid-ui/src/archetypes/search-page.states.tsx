@@ -581,5 +581,176 @@ export const states: ComponentStates = {
         </SearchPage>
       ),
     },
+    {
+      name: 'a search that stays in view — the results scroll under it',
+      render: (overrides = {}) => (
+        <SearchPage
+          title="Search"
+          searchLabel="Workspace"
+          stickySearch={true}
+          emptyState={{
+            icon: 'search',
+            title: 'Nothing matches that search',
+            description: 'Check the spelling, or search with fewer filters.',
+            secondaryAction: <Button variant="ghost" tone="neutral" label="Clear filters" />,
+          }}
+          search={
+            <SearchInput
+              aria-label="Search the workspace"
+              placeholder="Search tickets and articles…"
+              defaultValue="webhook"
+            />
+          }
+          filters={
+            <>
+              <Select
+                size="sm"
+                aria-label="Kind"
+                emptyOption="Any kind"
+                options={[
+                  { value: 'tickets', label: 'Tickets' },
+                  { value: 'articles', label: 'Articles' },
+                ]}
+              />
+              <Select
+                size="sm"
+                aria-label="Status"
+                emptyOption="Any status"
+                options={[
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'solved', label: 'Solved' },
+                ]}
+              />
+              <Select
+                size="sm"
+                aria-label="Assignee"
+                emptyOption="Anyone"
+                options={[
+                  { value: 'me', label: 'Me' },
+                  { value: 'my team', label: 'My team' },
+                  { value: 'unassigned', label: 'Unassigned' },
+                ]}
+              />
+              <Select
+                size="sm"
+                aria-label="Updated"
+                emptyOption="Any time"
+                options={[
+                  { value: 'today', label: 'Today' },
+                  { value: 'this week', label: 'This week' },
+                  { value: 'this month', label: 'This month' },
+                ]}
+              />
+            </>
+          }
+          {...overrides}
+        >
+          <List label="Tickets">
+            <ListItem
+              title="Webhook delivery 1 failed with a timeout"
+              description="T-1100 · Northwind · open"
+              href="#t-1100"
+            />
+            <ListItem
+              title="Webhook delivery 2 failed with a timeout"
+              description="T-1101 · Northwind · open"
+              href="#t-1101"
+            />
+            <ListItem
+              title="Webhook delivery 3 failed with a timeout"
+              description="T-1102 · Northwind · open"
+              href="#t-1102"
+            />
+            <ListItem
+              title="Webhook delivery 4 failed with a timeout"
+              description="T-1103 · Northwind · open"
+              href="#t-1103"
+            />
+            <ListItem
+              title="Webhook delivery 5 failed with a timeout"
+              description="T-1104 · Northwind · open"
+              href="#t-1104"
+            />
+            <ListItem
+              title="Webhook delivery 6 failed with a timeout"
+              description="T-1105 · Northwind · open"
+              href="#t-1105"
+            />
+            <ListItem
+              title="Webhook delivery 7 failed with a timeout"
+              description="T-1106 · Northwind · open"
+              href="#t-1106"
+            />
+            <ListItem
+              title="Webhook delivery 8 failed with a timeout"
+              description="T-1107 · Northwind · open"
+              href="#t-1107"
+            />
+            <ListItem
+              title="Webhook delivery 9 failed with a timeout"
+              description="T-1108 · Northwind · open"
+              href="#t-1108"
+            />
+            <ListItem
+              title="Webhook delivery 10 failed with a timeout"
+              description="T-1109 · Northwind · open"
+              href="#t-1109"
+            />
+            <ListItem
+              title="Webhook delivery 11 failed with a timeout"
+              description="T-1110 · Northwind · open"
+              href="#t-1110"
+            />
+            <ListItem
+              title="Webhook delivery 12 failed with a timeout"
+              description="T-1111 · Northwind · open"
+              href="#t-1111"
+            />
+            <ListItem
+              title="Webhook delivery 13 failed with a timeout"
+              description="T-1112 · Northwind · open"
+              href="#t-1112"
+            />
+            <ListItem
+              title="Webhook delivery 14 failed with a timeout"
+              description="T-1113 · Northwind · open"
+              href="#t-1113"
+            />
+            <ListItem
+              title="Webhook delivery 15 failed with a timeout"
+              description="T-1114 · Northwind · open"
+              href="#t-1114"
+            />
+            <ListItem
+              title="Webhook delivery 16 failed with a timeout"
+              description="T-1115 · Northwind · open"
+              href="#t-1115"
+            />
+            <ListItem
+              title="Webhook delivery 17 failed with a timeout"
+              description="T-1116 · Northwind · open"
+              href="#t-1116"
+            />
+            <ListItem
+              title="Webhook delivery 18 failed with a timeout"
+              description="T-1117 · Northwind · open"
+              href="#t-1117"
+            />
+            <ListItem
+              title="Webhook delivery 19 failed with a timeout"
+              description="T-1118 · Northwind · open"
+              href="#t-1118"
+            />
+            <ListItem
+              title="Webhook delivery 20 failed with a timeout"
+              description="T-1119 · Northwind · open"
+              href="#t-1119"
+            />
+          </List>
+        </SearchPage>
+      ),
+      expect: { 'data-sticky-search': '' },
+    },
   ],
 }

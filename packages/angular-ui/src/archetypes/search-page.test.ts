@@ -1,9 +1,11 @@
 import { Component, signal } from '@angular/core'
 
 import { searchPageLaw, type SearchPageState } from '@polymorph/conformance/search-page'
+import { searchPageStickyLaw } from '@polymorph/conformance/search-page-sticky'
 
 import { Input } from '../controls/Input'
 import { mountComponent } from '../mount'
+import { angularAdapter } from '../conformance/angular'
 import { SearchPage } from './SearchPage'
 
 /**
@@ -65,3 +67,9 @@ searchPageLaw({
     }
   },
 })
+
+/**
+ * The search that stays in view (`design/archetypes/search-page.md`), as
+ * `@polymorph/conformance/search-page-sticky` reads it from the states fixture.
+ */
+searchPageStickyLaw({ shell: 'Angular', adapter: angularAdapter })

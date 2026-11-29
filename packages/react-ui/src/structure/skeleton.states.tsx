@@ -35,6 +35,31 @@ export const states: ComponentStates = {
       expect: { 'data-shape': 'circle' },
     },
     {
+      name: 'rect at a ratio — the box of the picture it stands in for',
+      render: () => <Skeleton shape="rect" aspectRatio={16 / 9} />,
+      expect: { 'data-shape': 'rect', 'data-ratio': '' },
+    },
+    {
+      name: 'a paragraph — full lines and a last line at a share of the width',
+      render: () => (
+        <Stack gap={2}>
+          <Skeleton />
+          <Skeleton />
+          <Skeleton width="twoThirds" />
+        </Stack>
+      ),
+    },
+    {
+      name: 'every share of the width',
+      render: () => (
+        <Stack gap={2}>
+          {(['quarter', 'third', 'half', 'twoThirds', 'threeQuarters'] as const).map((share) => (
+            <Skeleton key={share} textStep="sm" width={share} />
+          ))}
+        </Stack>
+      ),
+    },
+    {
       name: 'a loading row, the way a page would use it',
       render: () => (
         <Inline gap={4}>

@@ -38,6 +38,12 @@ export interface CardProps {
    */
   label?: string
   /**
+   * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
+   * or a Carousel of them. In a linked card its controls stay operable, and a press on the
+   * picture opens the card.
+   */
+  media?: Snippet
+  /**
    * The app's router. A click the browser would follow in this tab calls it with `href` in place
    * of the browser's navigation; a click with a modifier key or another button stays the
    * browser's (`link.md` §Routing).
@@ -59,6 +65,7 @@ let {
   headingLevel = 2,
   href,
   label: labelOwn,
+  media,
   onNavigate,
   patch,
   title,
@@ -71,6 +78,14 @@ const label = $derived(
 const listening = {
   get navigate() {
     return onNavigate !== undefined
+  },
+}
+const slots = {
+  get default() {
+    return children
+  },
+  get media() {
+    return media
   },
 }
 let cover = $state<HTMLElement | null>(null)
@@ -88,6 +103,25 @@ const route = $derived((event: MouseEvent): void => {
   if (href === undefined || !navigatesHere(event)) return
   event.preventDefault()
   onNavigate?.(href)
+})
+const pressMedia = $derived((event: MouseEvent): void => {
+  const link = cover
+  if (href === undefined || !link || event.defaultPrevented) return
+  const control = (event.target as Element).closest(
+    'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]',
+  )
+  if (control !== null && (event.currentTarget as Element).contains(control)) return
+  link.dispatchEvent(
+    new MouseEvent('click', {
+      bubbles: true,
+      cancelable: true,
+      button: event.button,
+      ctrlKey: event.ctrlKey,
+      metaKey: event.metaKey,
+      shiftKey: event.shiftKey,
+      altKey: event.altKey,
+    }),
+  )
 })
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -113,29 +147,61 @@ onDestroy(() => release1?.())
     class={styles.card}
     aria-labelledby={title !== undefined && as !== 'div' ? titleId : undefined}
     data-interactive={(href !== undefined) ? '' : undefined}
-    data-p={patch?.p === undefined ? undefined : String(patch.p)}
-    data-px={patch?.px === undefined ? undefined : String(patch.px)}
-    data-py={patch?.py === undefined ? undefined : String(patch.py)}
+    data-media={(slots.media) ? '' : undefined}
+    data-p={slots.media || patch?.p === undefined ? undefined : String(patch.p)}
+    data-px={slots.media || patch?.px === undefined ? undefined : String(patch.px)}
+    data-py={slots.media || patch?.py === undefined ? undefined : String(patch.py)}
     data-radius={patch?.radius}
     data-member="card"
-    >{#if title !== undefined
-      }<svelte:element
-        this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
-        class={styles.title}
-        id={titleId}
-        >{title
-      }</svelte:element
-    >{/if
-    }{@render children?.()
-    }{#if href !== undefined
-      }<a
-        bind:this={cover}
-        class={styles.cover}
-        {href}
-        aria-label={label}
-        onclick={(event) => { if (listening.navigate) route(event) }}
-      ></a
-    >{/if
+    >{#if slots.media
+      }<div class={styles.media} data-card-part="media" onclick={(event) => { pressMedia(event) }}
+        >{@render media?.()
+      }</div
+      ><div
+        class={styles.body}
+        data-card-part="body"
+        data-p={!slots.media || patch?.p === undefined ? undefined : String(patch.p)}
+        data-px={!slots.media || patch?.px === undefined ? undefined : String(patch.px)}
+        data-py={!slots.media || patch?.py === undefined ? undefined : String(patch.py)}
+        >{#if title !== undefined
+          }<svelte:element
+            this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
+            class={styles.title}
+            id={titleId}
+            >{title
+          }</svelte:element
+        >{/if
+        }{@render children?.()
+        }{#if href !== undefined
+          }<a
+            bind:this={cover}
+            class={styles.cover}
+            {href}
+            aria-label={label}
+            onclick={(event) => { if (listening.navigate) route(event) }}
+          ></a
+        >{/if
+      }</div
+    >{:else
+      }{#if title !== undefined
+        }<svelte:element
+          this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
+          class={styles.title}
+          id={titleId}
+          >{title
+        }</svelte:element
+      >{/if
+      }{@render children?.()
+      }{#if href !== undefined
+        }<a
+          bind:this={cover}
+          class={styles.cover}
+          {href}
+          aria-label={label}
+          onclick={(event) => { if (listening.navigate) route(event) }}
+        ></a
+      >{/if
+    }{/if
   }</svelte:element
 >{/if
 }{@render joined.end?.()}

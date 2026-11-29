@@ -9,6 +9,8 @@
 import { type ComponentStates, type Overrides } from '@polymorph/svelte'
 import Badge from './Badge.svelte'
 import Card from './Card.svelte'
+import Carousel from './Carousel.svelte'
+import Image from './Image.svelte'
 import Inline from '../layout/Inline.svelte'
 import Stack from '../layout/Stack.svelte'
 
@@ -27,10 +29,23 @@ export const states: ComponentStates = {
       render: entry8,
       expect: { 'data-interactive': '' },
     },
+    {
+      name: 'with media — a picture edge to edge at the top, clipped to the corners',
+      render: entry9,
+      expect: { 'data-media': '' },
+    },
+    {
+      name: 'a Carousel in a linked card’s media — its controls stay operable',
+      render: entry10,
+      expect: { 'data-interactive': '', 'data-media': '' },
+    },
   ],
 }
 </script>
 
+{#snippet node1()}<Image src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="A harbour at dusk" aspectRatio={1.7777777777777777} fit="cover" />{/snippet}
+{#snippet node2()}<Image src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%233d5a3a%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23e9e2c4%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="A pine ridge at noon" aspectRatio={1.7777777777777777} fit="cover" />{/snippet}
+{#snippet node3()}<Image src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%236b3a2f%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f6d6a8%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="Red cliffs at sunset" aspectRatio={1.7777777777777777} fit="cover" />{/snippet}
 {#snippet entry1(overrides: Overrides)}<Card {...overrides}><Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card>{/snippet}
 {#snippet entry2(overrides: Overrides)}<Card patch={{ p: 4 }} {...overrides}><Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card>{/snippet}
 {#snippet entry3(overrides: Overrides)}<Card patch={{ radius: 'sm' }} {...overrides}><Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card>{/snippet}
@@ -39,3 +54,5 @@ export const states: ComponentStates = {
 {#snippet entry6(overrides: Overrides)}<Card as="section" title="Billing" headingLevel={3} {...overrides}><Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card>{/snippet}
 {#snippet entry7(overrides: Overrides)}<Inline gap={4} align="stretch"><Card {...overrides}><Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card><Card><Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card></Inline>{/snippet}
 {#snippet entry8(overrides: Overrides)}<Card href="#ticket-4182" label="Open ticket 4182" {...overrides}><Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card>{/snippet}
+{#snippet entry9(overrides: Overrides)}<Card title="Billing" {...overrides}>{#snippet media()}<Image src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="A harbour at dusk" aspectRatio={1.7777777777777777} fit="cover" />{/snippet}<Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card>{/snippet}
+{#snippet entry10(overrides: Overrides)}<Card href="#ticket-4182" label="Open ticket 4182" {...overrides}>{#snippet media()}<Carousel label="Photographs" previousLabel="Previous photograph" nextLabel="Next photograph" slides={[{ id: 'harbour', label: 'Harbour', content: node1 }, { id: 'ridge', label: 'Ridge', content: node2 }, { id: 'cliffs', label: 'Cliffs', content: node3 }]} />{/snippet}<Stack gap={3}><Inline gap={2}><Badge tone="accent">Open</Badge><Badge>Billing</Badge></Inline><p>A card is a bounded surface. What goes in it composes freely.</p></Stack></Card>{/snippet}

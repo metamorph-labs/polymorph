@@ -439,7 +439,7 @@ describe('the mapping', () => {
 
   it('maps a union of string and integer literals to a string enum of the literals', () => {
     field('Skeleton', 'width: PMSkeletonWidth?')
-    expect(contracts.Skeleton).toContain('  case width10 = "10"\n  case full\n}')
+    expect(contracts.Skeleton).toContain('  case width10 = "10"\n  case full\n  case quarter\n')
   })
 
   it('gives each named object type in SHAPES its struct, and the named literal unions one enum each', () => {

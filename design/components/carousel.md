@@ -31,7 +31,7 @@ belongs to Grid or ScrollArea.
 | --- | --- | --- | --- |
 | `slides` | `CarouselSlide[]` | required | in reading order; empty renders nothing (the page supplies any EmptyState sentence) |
 | `label` | `string` | required | names the carousel — "Product tour", not "Carousel" |
-| `previousLabel` / `nextLabel` | `string` | required | the travel buttons' names, in the app's language; never built in |
+| `previousLabel` / `nextLabel` | `string` | `"Previous slide"` / `"Next slide"` | the travel buttons' names, in the app's language *(the localization seam, as Lightbox's `messages` are: the defaults are English, and a localized host passes its own words, both or neither, so one row never mixes two languages)* |
 | `roleDescriptions` | `{ carousel: string; slide: string }` | `carousel` / `slide` | what a screen reader *calls* the region and each slide (the localization seam). `aria-roledescription` is spoken, so it is prose. The defaults are the APG's own words. Pass both or neither |
 | `index` / `defaultIndex` / `onIndexChange(index)` | `number` | `0` | Slider's controlled trio. Swiping fires it too, because swipes and buttons move the same position |
 | `loop` | `boolean` | `false` | previous from the first slide goes to the last, and next from the last to the first; when off, the end buttons are disabled |
@@ -96,8 +96,8 @@ with one name is a violation. Each slide is a
 `role="group" aria-roledescription="slide"` named by its own label, so a reader
 arriving anywhere knows what this is, which slide this is, and how many there
 are. The dots are real buttons named by their slide's label, with `aria-current`
-on the current one. The travel buttons are vocabulary Buttons named by required
-props. Swipe, buttons, dots and keyboard scrolling all move one shared position,
+on the current one. The travel buttons are vocabulary Buttons named by `previousLabel` and `nextLabel`, "Previous
+slide" and "Next slide" when the app passes none. Swipe, buttons, dots and keyboard scrolling all move one shared position,
 and `onIndexChange` reports it whichever input moved it. The viewport is itself
 a labelled `role="region"` tab stop (ScrollArea's own contract), so the
 browser's native scroll keys page through the slides and snap exactly as a swipe

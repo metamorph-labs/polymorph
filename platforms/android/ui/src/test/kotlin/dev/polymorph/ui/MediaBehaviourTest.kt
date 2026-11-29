@@ -1,10 +1,12 @@
 package dev.polymorph.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * What Lightbox, AudioPlayer and RecordButton do when a reader acts on them,
@@ -45,6 +48,64 @@ class MediaBehaviourTest {
 
     /** The Button named `label`: a Button member is named by its content description. */
     private fun button(label: String) = member("Button") and hasContentDescription(label)
+
+    /* Image --------------------------------------------------------------- */
+
+    /**
+     * `image.md`, Where the picture comes from: `PMImageLoader.decoding` runs
+     * the app's decode off the main thread, once for each `src`, and the
+     * member draws the picture once it has decoded.
+     */
+    @Test
+    fun theDecodingLoaderDecodesOffTheMainThreadOncePerPicture() = runComposeUiTest {
+        val threads = mutableListOf<Thread>()
+        val main = Thread.currentThread()
+        val loader = PMImageLoader.decoding { src ->
+            synchronized(threads) { threads += Thread.currentThread() }
+            if (src == "art/harbour.webp") ImageBitmap(160, 100) else null
+        }
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMImageLoader provides loader) {
+                    Column {
+                        PMImage(alt = "A harbour", src = "art/harbour.webp")
+                        PMImage(alt = "The same harbour", src = "art/harbour.webp")
+                        PMImage(alt = "A ridge", src = "art/ridge.webp")
+                    }
+                }
+            }
+        }
+        val loaded = { name: String ->
+            onAllNodes(member("Image") and hasContentDescription(name)).fetchSemanticsNodes().any {
+                it.config.getOrNull(PMMemberKey)?.attributes?.containsKey("state") == false
+            }
+        }
+        waitUntil(timeoutMillis = 5_000) {
+            loaded("A harbour") && loaded("The same harbour") && synchronized(threads) { threads.size == 2 }
+        }
+        assertTrue(!loaded("A ridge"), "a src the decode cannot read stays loading")
+        synchronized(threads) {
+            assertEquals(2, threads.size, "each src is decoded once")
+            assertTrue(threads.none { it == main }, "the decode runs off the main thread")
+        }
+    }
+
+    /* Carousel ------------------------------------------------------------- */
+
+    /** `carousel.md`: the travel Buttons are "Previous slide" and "Next slide" when the app passes no names. */
+    @Test
+    fun aCarouselsTravelButtonsHaveDefaultNames() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMCarousel(
+                    label = "Photographs",
+                    slides = listOf("One", "Two").map { PMCarouselSlide(id = it, label = it, content = { Text(it) }) },
+                )
+            }
+        }
+        onNode(button("Previous slide")).assertExists()
+        onNode(button("Next slide")).assertExists()
+    }
 
     /* Lightbox ------------------------------------------------------------- */
 

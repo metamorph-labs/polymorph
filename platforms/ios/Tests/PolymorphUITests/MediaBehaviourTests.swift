@@ -108,6 +108,51 @@
       XCTAssertEqual(reported, [1])
     }
 
+    /// `carousel.md`: the travel Buttons are "Previous slide" and "Next slide"
+    /// when the app passes no names, the package's defaults.
+    func testACarouselsTravelButtonsHaveDefaultNames() throws {
+      let slides = ["One", "Two"].map {
+        PMCarouselSlide(id: $0, label: $0, content: AnyView(Text($0)))
+      }
+      let scene = Scene(
+        PMCarousel(props: PMCarouselProps(label: "Photographs", slides: slides)),
+        size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: PMStrings.carouselPrevious))
+      XCTAssertNotNil(scene.element(role: .button, named: PMStrings.carouselNext))
+      XCTAssertEqual(PMStrings.carouselNext, "Next slide")
+    }
+
+    /// `image.md`, Where the picture comes from: the app's loader is asked
+    /// first, so a picture the app holds is drawn at once at its own size,
+    /// and a `src` it does not hold is fetched as a URL.
+    func testTheAppsLoaderGivesAPictureItHolds() throws {
+      let held = NSImage(size: NSSize(width: 160, height: 100), flipped: false) { rect in
+        NSColor.systemBlue.setFill()
+        rect.fill()
+        return true
+      }
+      var asked: [String] = []
+      let loader = PMImageLoader { src in
+        asked.append(src)
+        return src == "harbour" ? Image(nsImage: held) : nil
+      }
+      let scene = Scene(
+        VStack {
+          PMImage(props: PMImageProps(alt: "A harbour", src: "harbour"))
+          PMImage(props: PMImageProps(alt: "A ridge", src: "ridge"))
+        }
+        .environment(\.pmImageLoader, loader),
+        size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      let harbour = (try XCTUnwrap(scene.element(named: "A harbour")) as AnyObject)
+        .accessibilityFrame()
+      XCTAssertEqual(harbour.width, 160, accuracy: 0.5)
+      XCTAssertEqual(harbour.height, 100, accuracy: 0.5)
+      XCTAssertTrue(asked.contains("harbour"))
+      XCTAssertTrue(asked.contains("ridge"), "a src the loader does not hold is asked of it first")
+    }
+
     /// The close Button closes; a press on the picture does not.
     func testTheCloseButtonCloses() throws {
       var closed = 0

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
 
 import { Icon, memberAttr, useDevWarning } from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/image.module.css'
@@ -76,6 +76,12 @@ export interface ImageProps {
    * Absent, the browser decides.
    */
   fetchPriority?: 'high' | 'low' | 'auto'
+  /**
+   * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture
+   * that opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands
+   * it this press, as it hands one to a Button.
+   */
+  onClick?: (event: MouseEvent<HTMLElement>) => void
   /** The element's CORS mode. Absent, the request is made without CORS. */
   crossOrigin?: 'anonymous' | 'use-credentials'
   /** The element's referrer policy. Absent, the page's own policy applies. */
@@ -90,6 +96,26 @@ export interface ImageProps {
     | 'unsafe-url'
 }
 
+/**
+ * Whether a loaded picture has no size of its own: an SVG with a view box and
+ * no width or height has a ratio and no natural size. Engines disagree on what
+ * its `naturalWidth` says (Firefox 0, Chromium and WebKit the default object
+ * size), and an unsized frame, which is the picture's own box, draws it at no
+ * width. So a picture drawn at no width while the frame's container has room
+ * is one.
+ */
+function sizelessIn(element: HTMLImageElement): boolean {
+  if (element.naturalWidth === 0) return true
+  if (element.getBoundingClientRect().width > 0) return false
+  // The frame's container: the nearest element above the frame that draws a
+  // box, past a framework's host element, which draws none.
+  let container = element.parentElement?.parentElement ?? null
+  while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display)) {
+    container = container.parentElement
+  }
+  return (container?.clientWidth ?? 0) > 0
+}
+
 export function Image({
   src,
   srcSet,
@@ -102,7 +128,9 @@ export function Image({
   fetchPriority,
   crossOrigin,
   referrerPolicy,
+  onClick,
 }: ImageProps) {
+  const pressable = onClick !== undefined
   const boxed = width !== undefined && height !== undefined && width > 0 && height > 0
   const ratio =
     aspectRatio !== undefined && aspectRatio > 0 && Number.isFinite(aspectRatio)
@@ -128,6 +156,9 @@ export function Image({
   // empty `src` is failed without a request, because there is nothing to ask for.
   const [loaded, setLoaded] = useState('')
   const [failed, setFailed] = useState('')
+  // The request whose picture loaded with no size of its own: an SVG with a
+  // view box and no width or height, which has a ratio and no natural size.
+  const [sizeless, setSizeless] = useState('')
   const image = useRef<HTMLImageElement>(null)
 
   // A failure is about one request. When the request moves on, the failure is
@@ -142,6 +173,10 @@ export function Image({
 
   const state =
     src === '' || failed === request ? 'failed' : loaded === request ? 'loaded' : 'loading'
+  // An unsized frame is the picture's own box, and a picture with no size of
+  // its own has none, so the frame would be drawn at nothing. It is drawn as
+  // wide as its container instead, at the picture's ratio.
+  const fills = !sized && state === 'loaded' && sizeless === request
 
   // The element's `sizes`, for a set that gives widths: how wide the picture is
   // drawn, which the browser needs to pick a file.
@@ -179,6 +214,10 @@ export function Image({
     'Image: `width` and `height` are given together. One alone gives no ratio and is ignored.',
   )
   useDevWarning(
+    pressable && alt === '',
+    'Image: a picture that takes a press is a button named by its `alt`, and an empty `alt` leaves it with no name.',
+  )
+  useDevWarning(
     widths && !sized,
     'Image: a `srcSet` that gives widths needs a box, from `width` and `height` or from `aspectRatio`. Without one the set is ignored.',
   )
@@ -192,16 +231,24 @@ export function Image({
   useEffect(() => {
     const element = image.current
     if (element === null || !element.complete) return
-    if (element.naturalWidth > 0) setLoaded(request)
-    else element.src = src
+    if (element.naturalWidth > 0) {
+      setLoaded(request)
+      setSizeless(sizelessIn(element) ? request : '')
+    } else element.src = src
   }, [request, src])
 
+  // With `onClick` the frame is a button, the same box with the same parts.
+  const Frame = pressable ? 'button' : 'span'
+
   return (
-    <span
+    <Frame
+      {...(pressable ? { type: 'button' as const, onClick } : {})}
       className={styles.frame}
+      data-pressable={pressable ? '' : undefined}
       data-state={state === 'loaded' ? undefined : state}
       data-fit={fit}
       data-sized={sized ? '' : undefined}
+      data-sizeless={fills ? '' : undefined}
       // Data, not a decision: the ratio and the pixel width are the picture's own.
       style={sized ? { aspectRatio: ratio, inlineSize: boxed ? width : undefined } : undefined}
       {...memberAttr('Image')}
@@ -235,10 +282,13 @@ export function Image({
           srcSet={candidates}
           src={src}
           alt={alt}
-          onLoad={() => setLoaded(request)}
+          onLoad={(event) => {
+            setLoaded(request)
+            setSizeless(sizelessIn(event.currentTarget) ? request : '')
+          }}
           onError={() => setFailed(request)}
         />
       )}
-    </span>
+    </Frame>
   )
 }

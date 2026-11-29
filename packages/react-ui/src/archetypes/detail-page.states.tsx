@@ -8,6 +8,7 @@ import { Badge } from '../structure/Badge'
 import { Stack } from '../layout/Stack'
 import { Card } from '../structure/Card'
 import { Heading } from '../structure/Heading'
+import { Image } from '../structure/Image'
 import { Stat } from '../structure/Stat'
 import { TableOfContents } from '../structure/TableOfContents'
 import { Text } from '../structure/Text'
@@ -17,6 +18,15 @@ import { DetailPage } from './DetailPage'
 /** States fixture, from `design/archetypes/detail-page.md`'s States table. */
 
 const noop = () => {}
+
+/** The entity's picture, a data URI with its own size, so no entry waits on the network. */
+const PICTURE =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+      '<rect width="320" height="180" fill="#2f4a6b"/><circle cx="236" cy="64" r="26" fill="#f2c879"/>' +
+      '<path d="M0 180V126l80-40 70 50 64-36 106 52v28z" fill="#1c2f47"/></svg>',
+  )
 
 const META = (
   <>
@@ -179,6 +189,30 @@ export const states: ComponentStates = {
         <DetailPage backLabel="Back" onBack={noop} title="T-2041">
           <Card>
             <p>The conversation.</p>
+          </Card>
+        </DetailPage>
+      ),
+    },
+    {
+      name: 'a picture above the title — the page opens with it',
+      render: () => (
+        <DetailPage
+          backLabel="Back to the catalogue"
+          onBack={noop}
+          title="Harbour print, large"
+          media={
+            <Image
+              src={PICTURE}
+              alt="A print of a harbour at dusk"
+              aspectRatio={16 / 9}
+              fit="cover"
+            />
+          }
+          meta={<Badge tone="success">In stock</Badge>}
+          aside={ASIDE}
+        >
+          <Card>
+            <p>The description.</p>
           </Card>
         </DetailPage>
       ),

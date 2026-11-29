@@ -3,13 +3,17 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
+import { cardMediaLaw } from '@polymorph/conformance/card-media'
+import { reactAdapter } from '../conformance/react'
 import { tokenColor, tokenLength } from '../controls/token-probe'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Stack } from '../layout/Stack'
 import { Badge, BADGE_TONES, BADGE_VARIANTS, type BadgeProps } from './Badge'
 import { Card, type CardProps } from './Card'
+import { Carousel } from './Carousel'
 import { Code } from './Code'
 import { EmptyState, type EmptyStateProps } from './EmptyState'
+import { Image } from './Image'
 import { PageHeader, type PageHeaderProps } from './PageHeader'
 import { Skeleton, type SkeletonProps } from './Skeleton'
 import { Text } from './Text'
@@ -314,6 +318,92 @@ describe('the linked card under a router (`link.md` §Routing)', () => {
   })
 })
 
+/** The media's picture: a field of one colour, with its own size. */
+const PICTURE =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180"><rect width="320" height="180" fill="#2f4a6b"/></svg>',
+  )
+
+/** Three slides of that picture, as a Carousel takes them. */
+const SLIDES = ['One', 'Two', 'Three'].map((name) => ({
+  id: name,
+  label: name,
+  content: <Image src={PICTURE} alt={`Photograph ${name}`} aspectRatio={16 / 9} fit="cover" />,
+}))
+
+const carousel = (
+  <Carousel
+    label="Photographs"
+    previousLabel="Previous photograph"
+    nextLabel="Next photograph"
+    slides={SLIDES}
+  />
+)
+
+/**
+ * The media (`card.md`, The media). Where it is drawn, which press each part
+ * takes and where focus is marked are `cardMediaLaw`'s, for every shell. These
+ * hold what only the React member has: its development warning, and the
+ * router's part in a press on the picture.
+ */
+describe('the media', () => {
+  it('leaves the warning for the body: a Carousel in a linked card’s media is lawful', () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      mount(
+        <Card href="#ticket" label="Open ticket" media={carousel}>
+          <p>Prose only.</p>
+        </Card>,
+      )
+      expect(warned).not.toHaveBeenCalled()
+      mount(
+        <Card href="#ticket" label="Open ticket" media={carousel}>
+          <button type="button">Unreachable</button>
+        </Card>,
+      )
+      expect(warned).toHaveBeenCalledWith(expect.stringContaining('covers'))
+    } finally {
+      warned.mockRestore()
+    }
+  })
+
+  it('hands a press on the picture to the router, and leaves one with a modifier key to the browser', () => {
+    const onNavigate = vi.fn()
+    const card = mount(
+      <Card href="#ticket" label="Open ticket 4182" onNavigate={onNavigate} media={carousel}>
+        <p>Refund not received</p>
+      </Card>,
+    )
+    // `taken` stops at the document the navigation each click would make, the
+    // cover's own included.
+    const picture = card.querySelector('img') as HTMLElement
+    taken(picture)
+    expect(onNavigate).toHaveBeenCalledExactlyOnceWith('#ticket')
+    onNavigate.mockClear()
+    taken(picture, { metaKey: true })
+    expect(onNavigate).not.toHaveBeenCalled()
+    // A press on one of the media's controls is that control's.
+    const next = screen.getByRole('button', { name: 'Next photograph' })
+    taken(next)
+    expect(onNavigate).not.toHaveBeenCalled()
+  })
+
+  it('moves a padding patch to the body, so the media stays edge to edge', () => {
+    const card = mount(
+      <Card patch={{ p: 4 }} media={<Image src={PICTURE} alt="" aspectRatio={2} />}>
+        <p>Content</p>
+      </Card>,
+    )
+    expect(card.dataset['p']).toBeUndefined()
+    const body = card.querySelector('[data-card-part="body"]') as HTMLElement
+    expect(body.dataset['p']).toBe('4')
+    expect(getComputedStyle(body).paddingTop).toBe(tokenLength('--pm-space-4'))
+  })
+})
+
+cardMediaLaw({ shell: 'React', adapter: reactAdapter })
+
 /**
  * An agent presses a linked card through the bridge, as the spec's `agent`
  * fence declares (`design/components/card.md`, Agent): the card is listed
@@ -505,6 +595,49 @@ describe('Skeleton', () => {
     const box = mount(<Skeleton shape="rect" size={8} width={10} />).getBoundingClientRect()
     expect(box.height).toBeCloseTo(Number.parseFloat(tokenLength('--pm-space-8')), 1)
     expect(box.width).toBeCloseTo(Number.parseFloat(tokenLength('--pm-space-10')), 1)
+  })
+
+  it('draws a rect at the ratio of the picture it stands in for, as wide as its container', () => {
+    const { container } = render(
+      <div style={{ inlineSize: '320px' }}>
+        <Skeleton shape="rect" aspectRatio={16 / 9} />
+      </div>,
+    )
+    const node = container.querySelector('[data-member="skeleton"]') as HTMLElement
+    expect(node.dataset['ratio']).toBe('')
+    const box = node.getBoundingClientRect()
+    expect(box.width).toBeCloseTo(320, 0)
+    expect(box.height).toBeCloseTo(180, 0)
+  })
+
+  it('keeps a size over a ratio, and gives a ratio not above zero no box', () => {
+    // @ts-expect-error — a rect takes `size` or `aspectRatio`, never both.
+    const both = mount(<Skeleton shape="rect" size={8} aspectRatio={2} />)
+    expect(both.dataset['ratio']).toBeUndefined()
+    expect(both.getBoundingClientRect().height).toBeCloseTo(
+      Number.parseFloat(tokenLength('--pm-space-8')),
+      1,
+    )
+    expect(mount(<Skeleton shape="rect" aspectRatio={0} />).dataset['ratio']).toBeUndefined()
+  })
+
+  it('draws a line at each share of the width that holds it', () => {
+    const shares = {
+      quarter: 1 / 4,
+      third: 1 / 3,
+      half: 1 / 2,
+      twoThirds: 2 / 3,
+      threeQuarters: 3 / 4,
+    }
+    for (const [share, part] of Object.entries(shares)) {
+      const { container } = render(
+        <div style={{ inlineSize: '300px' }}>
+          <Skeleton width={share as keyof typeof shares} />
+        </div>,
+      )
+      const node = container.querySelector('[data-member="skeleton"]') as HTMLElement
+      expect(node.getBoundingClientRect().width, share).toBeCloseTo(300 * part, 0)
+    }
   })
 
   it('makes a shape with no size a type error', () => {

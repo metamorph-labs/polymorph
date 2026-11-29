@@ -8,7 +8,7 @@
  */
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { Icon, devWarning } from '@polymorph/vue'
+import { Icon, devWarning, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/image.module.css'
 
 export interface ImageProps {
@@ -81,8 +81,11 @@ export interface ImageProps {
 defineOptions({ name: 'Image', inheritAttrs: false })
 
 const props = withDefaults(defineProps<ImageProps>(), { fit: 'contain', loading: 'lazy' })
+const emit = defineEmits<{ click: [event: MouseEvent] }>()
+const listening = useListening()
 const loaded = ref('')
 const failed = ref('')
+const sizeless = ref('')
 const image = useTemplateRef<HTMLElement>('image')
 const ratio = computed(() =>
   props.aspectRatio !== undefined && props.aspectRatio > 0 && Number.isFinite(props.aspectRatio)
@@ -131,12 +134,29 @@ const sizes = computed(() =>
         : undefined,
 )
 const decorative = computed(() => props.alt === '')
+const fills = computed(
+  () => !sized.value && status.value === 'loaded' && sizeless.value === request.value,
+)
+const sizelessIn = computed(() => (element: HTMLImageElement): boolean => {
+  if (element.naturalWidth === 0) return true
+  if (element.getBoundingClientRect().width > 0) return false
+  let container = element.parentElement?.parentElement ?? null
+  while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display))
+    container = container.parentElement
+  return (container?.clientWidth ?? 0) > 0
+})
+const onLoaded = computed(() => (event: Event): void => {
+  loaded.value = request.value
+  sizeless.value = sizelessIn.value(event.target as HTMLImageElement) ? request.value : ''
+})
 const settle = computed(() => () => {
   if (failed.value !== request.value) failed.value = ''
   const element = image.value as HTMLImageElement | null | undefined
   if (element == null || !element.complete) return
-  if (element.naturalWidth > 0) loaded.value = request.value
-  else element.src = props.src
+  if (element.naturalWidth > 0) {
+    loaded.value = request.value
+    sizeless.value = sizelessIn.value(element) ? request.value : ''
+  } else element.src = props.src
 })
 const effect1 = () => {
   settle.value()
@@ -155,16 +175,25 @@ watch(() => (props.width === undefined) !== (props.height === undefined), effect
 })
 const effect3 = () => {
   devWarning(
+    listening.click === true && props.alt === '',
+    'Image: a picture that takes a press is a button named by its `alt`, and an empty `alt` leaves it with no name.',
+  )
+}
+onMounted(effect3)
+watch(() => listening.click === true && props.alt === '', effect3, { flush: 'post' })
+const effect4 = () => {
+  devWarning(
     widths.value && !sized.value,
     'Image: a `srcSet` that gives widths needs a box, from `width` and `height` or from `aspectRatio`. Without one the set is ignored.',
   )
 }
-onMounted(effect3)
-watch(() => widths.value && !sized.value, effect3, { flush: 'post' })
+onMounted(effect4)
+watch(() => widths.value && !sized.value, effect4, { flush: 'post' })
 </script>
 
 <template>
-  <span
+  <component
+    :is="listening.click ? 'button' : 'span'"
     :class="styles.frame"
     :style="{
       aspectRatio: ratio,
@@ -173,10 +202,14 @@ watch(() => widths.value && !sized.value, effect3, { flush: 'post' })
           ? `${width}px`
           : undefined,
     }"
+    :type="listening.click ? 'button' : undefined"
+    :data-pressable="listening.click ? '' : undefined"
     :data-state="status === 'loaded' ? undefined : status"
     :data-fit="fit"
     :data-sized="sized ? '' : undefined"
+    :data-sizeless="fills ? '' : undefined"
     data-member="image"
+    @click="emit('click', $event)"
   >
     <!-- placeholder -->
     <span v-if="status === 'loading'" :class="styles.placeholder" aria-hidden="true" />
@@ -204,8 +237,8 @@ watch(() => widths.value && !sized.value, effect3, { flush: 'post' })
       :srcset="candidates"
       :src="src"
       :alt="alt"
-      @load="loaded = request"
+      @load="onLoaded($event)"
       @error="failed = request"
     />
-  </span>
+  </component>
 </template>

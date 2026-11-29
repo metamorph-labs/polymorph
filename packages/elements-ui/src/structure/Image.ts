@@ -24,7 +24,7 @@ export const definition: ElementDefinition = {
     srcSet: 'string',
     width: 'number',
   },
-  events: {},
+  events: { onClick: { type: 'poly-click', listened: true } },
   slots: [],
 }
 

@@ -34,6 +34,7 @@ defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   aside?: (props: Record<string, never>) => unknown
   default?: (props: Record<string, never>) => unknown
+  media?: (props: Record<string, never>) => unknown
   meta?: (props: Record<string, never>) => unknown
   tabs?: (props: Record<string, never>) => unknown
   titleEdit?: (props: Record<string, never>) => unknown
@@ -52,6 +53,10 @@ defineSlots<{
         :label="backLabel"
         @click="emit('back')"
       />
+    </div>
+    <!-- media -->
+    <div v-if="$slots.media" :class="styles.media" data-detail-page-part="media">
+      <slot name="media" />
     </div>
     <!-- header -->
     <div :class="styles.header">

@@ -26,6 +26,13 @@
 // name is the same before and after a failure. An empty `alt` declares the
 // picture decorative and hides it from accessibility.
 //
+// With `onClick`, or as a Lightbox's or a Dialog's trigger
+// (`LocalPMTriggerAction`, which Button reads too), the picture is a button:
+// one node named by `alt` with the button role, at least the density's
+// `hitTarget`, with the focus ring on its edge, that runs `onClick` and then
+// the overlay's opening action, as Button runs them. It draws no pressed fill,
+// because the picture's own colours are the content.
+//
 // Not honoured, because the platform has no counterpart: `loading` (the app's
 // loader decides when it fetches), `crossOrigin` (a request from an app has no
 // origin to cross) and `referrerPolicy` (the request carries no referrer).
@@ -33,6 +40,9 @@
 package dev.polymorph.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -42,6 +52,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +67,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.unit.dp
 
@@ -73,10 +86,17 @@ object PMImage : PMImageRendering {
         }
         val given = given(props)
         val ratio = props.aspectRatio?.takeIf { it > 0 }?.toFloat() ?: given?.let { it.width / it.height }
+        // What a press runs: `onClick`, then an overlay's opening action.
+        val onClick = props.onClick
+        val trigger = LocalPMTriggerAction.current
+        val press: (() -> Unit)? = if (onClick == null && trigger == null) null else ({ onClick?.invoke(); trigger?.invoke() })
+        val interaction = remember { MutableInteractionSource() }
+        val focused by interaction.collectIsFocusedAsState()
         val attributes = buildMap {
             put("fit", fit.value)
             if (outcome != Outcome.Loaded) put("state", outcome.value)
             if (ratio != null) put("sized", "true")
+            if (press != null) put("pressable", "true")
         }
         val alt = props.alt
         val fill = theme.colors.bgSubtle.color
@@ -85,7 +105,17 @@ object PMImage : PMImageRendering {
             Modifier
                 .pmMember("Image", attributes)
                 .then(
-                    if (alt.isEmpty()) {
+                    if (press != null) {
+                        Modifier
+                            .clickable(interactionSource = interaction, indication = null) { press() }
+                            .clearAndSetSemantics {
+                                contentDescription = alt
+                                role = Role.Button
+                                onClick { press(); true }
+                            }
+                            .pmHitTarget()
+                            .pmFocusRing(focused, 0.dp)
+                    } else if (alt.isEmpty()) {
                         Modifier.clearAndSetSemantics { hideFromAccessibility() }
                     } else {
                         Modifier.clearAndSetSemantics {
@@ -199,6 +229,10 @@ object ImageStates : PMStates {
                 "loading — the box is held before the picture arrives",
                 expect = mapOf("state" to "loading", "sized" to "true", "label" to alt),
             ) { Loading { PMImage(alt = alt, height = 100.0, src = url, width = 160.0) } },
+            PMStateEntry(
+                "a picture that takes a press",
+                expect = mapOf("pressable" to "true", "sized" to "true", "label" to alt),
+            ) { Loaded { PMImage(alt = alt, aspectRatio = 1.6, fit = PMImageFit.Cover, onClick = {}, src = url) } },
             PMStateEntry("decorative", expect = mapOf("hidden" to "true")) {
                 Loaded { PMImage(alt = "", height = 100.0, src = url, width = 160.0) }
             },

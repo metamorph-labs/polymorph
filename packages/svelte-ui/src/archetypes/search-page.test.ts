@@ -1,10 +1,12 @@
 import { tick } from 'svelte'
 
 import { searchPageLaw } from '@polymorph/conformance/search-page'
+import { searchPageStickyLaw } from '@polymorph/conformance/search-page-sticky'
 
 import { render } from '../mount'
 import SearchPageHarness from '../testing/SearchPageHarness.svelte'
 import { live } from '../testing/live.svelte'
+import { svelteAdapter } from '../conformance/svelte'
 
 /**
  * What a SearchPage does around its query, in the Svelte shell
@@ -24,3 +26,9 @@ searchPageLaw({
     }
   },
 })
+
+/**
+ * The search that stays in view (`design/archetypes/search-page.md`), as
+ * `@polymorph/conformance/search-page-sticky` reads it from the states fixture.
+ */
+searchPageStickyLaw({ shell: 'Svelte', adapter: svelteAdapter })

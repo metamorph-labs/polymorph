@@ -484,6 +484,168 @@ pmListItem
 [description]="'Help centre · updated in March'"
 [href]="'#a-signatures'"
 ></li></pm-list></pm-stack></pm-search-page>}
+@case (6) {<ng-template #t7><pm-button
+variant="ghost"
+tone="neutral"
+label="Clear filters"
+></pm-button></ng-template>
+<pm-search-page
+title="Search"
+searchLabel="Workspace"
+[stickySearch]="e53()"
+[emptyState]="e54(t7)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=search]"><pm-search-input
+aria-label="Search the workspace"
+placeholder="Search tickets and articles…"
+defaultValue="webhook"
+></pm-search-input></ng-container>
+<ng-container ngProjectAs="[slot=filters]"><pm-select
+size="sm"
+aria-label="Kind"
+emptyOption="Any kind"
+[options]="e55()"
+></pm-select>
+<pm-select
+size="sm"
+aria-label="Status"
+emptyOption="Any status"
+[options]="e56()"
+></pm-select>
+<pm-select
+size="sm"
+aria-label="Assignee"
+emptyOption="Anyone"
+[options]="e57()"
+></pm-select>
+<pm-select
+size="sm"
+aria-label="Updated"
+emptyOption="Any time"
+[options]="e58()"
+></pm-select></ng-container>
+<pm-list
+label="Tickets"
+><li
+pmListItem
+[title]="'Webhook delivery 1 failed with a timeout'"
+[description]="'T-1100 · Northwind · open'"
+[href]="'#t-1100'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 2 failed with a timeout'"
+[description]="'T-1101 · Northwind · open'"
+[href]="'#t-1101'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 3 failed with a timeout'"
+[description]="'T-1102 · Northwind · open'"
+[href]="'#t-1102'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 4 failed with a timeout'"
+[description]="'T-1103 · Northwind · open'"
+[href]="'#t-1103'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 5 failed with a timeout'"
+[description]="'T-1104 · Northwind · open'"
+[href]="'#t-1104'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 6 failed with a timeout'"
+[description]="'T-1105 · Northwind · open'"
+[href]="'#t-1105'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 7 failed with a timeout'"
+[description]="'T-1106 · Northwind · open'"
+[href]="'#t-1106'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 8 failed with a timeout'"
+[description]="'T-1107 · Northwind · open'"
+[href]="'#t-1107'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 9 failed with a timeout'"
+[description]="'T-1108 · Northwind · open'"
+[href]="'#t-1108'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 10 failed with a timeout'"
+[description]="'T-1109 · Northwind · open'"
+[href]="'#t-1109'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 11 failed with a timeout'"
+[description]="'T-1110 · Northwind · open'"
+[href]="'#t-1110'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 12 failed with a timeout'"
+[description]="'T-1111 · Northwind · open'"
+[href]="'#t-1111'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 13 failed with a timeout'"
+[description]="'T-1112 · Northwind · open'"
+[href]="'#t-1112'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 14 failed with a timeout'"
+[description]="'T-1113 · Northwind · open'"
+[href]="'#t-1113'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 15 failed with a timeout'"
+[description]="'T-1114 · Northwind · open'"
+[href]="'#t-1114'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 16 failed with a timeout'"
+[description]="'T-1115 · Northwind · open'"
+[href]="'#t-1115'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 17 failed with a timeout'"
+[description]="'T-1116 · Northwind · open'"
+[href]="'#t-1116'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 18 failed with a timeout'"
+[description]="'T-1117 · Northwind · open'"
+[href]="'#t-1117'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 19 failed with a timeout'"
+[description]="'T-1118 · Northwind · open'"
+[href]="'#t-1118'"
+></li>
+<li
+pmListItem
+[title]="'Webhook delivery 20 failed with a timeout'"
+[description]="'T-1119 · Northwind · open'"
+[href]="'#t-1119'"
+></li></pm-list></pm-search-page>}
 }`,
 })
 export class SearchPageStates {
@@ -790,6 +952,50 @@ export class SearchPageStates {
   protected e52(): StackProps['gap'] {
     return 3
   }
+
+  protected e53(): SearchPageProps['stickySearch'] {
+    return true
+  }
+
+  protected e54(t7: TemplateRef<unknown>): SearchPageProps['emptyState'] {
+    return {
+      icon: 'search',
+      title: 'Nothing matches that search',
+      description: 'Check the spelling, or search with fewer filters.',
+      secondaryAction: t7 as TemplateRef<never>,
+    }
+  }
+
+  protected e55(): SelectProps['options'] {
+    return [
+      { value: 'tickets', label: 'Tickets' },
+      { value: 'articles', label: 'Articles' },
+    ]
+  }
+
+  protected e56(): SelectProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'waiting', label: 'Waiting' },
+      { value: 'solved', label: 'Solved' },
+    ]
+  }
+
+  protected e57(): SelectProps['options'] {
+    return [
+      { value: 'me', label: 'Me' },
+      { value: 'my team', label: 'My team' },
+      { value: 'unassigned', label: 'Unassigned' },
+    ]
+  }
+
+  protected e58(): SelectProps['options'] {
+    return [
+      { value: 'today', label: 'Today' },
+      { value: 'this week', label: 'This week' },
+      { value: 'this month', label: 'This month' },
+    ]
+  }
 }
 
 export const states: ComponentStates = {
@@ -802,5 +1008,9 @@ export const states: ComponentStates = {
     { name: 'nothing found — the way out is a secondary action', expect: { 'data-empty': '' } },
     { name: 'searching — the last results stay, marked busy', expect: { 'data-pending': '' } },
     { name: 'submitted with a button — Enter and the Button submit the form' },
+    {
+      name: 'a search that stays in view — the results scroll under it',
+      expect: { 'data-sticky-search': '' },
+    },
   ],
 }

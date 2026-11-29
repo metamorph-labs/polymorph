@@ -1,9 +1,11 @@
 import { h, nextTick, reactive } from 'vue'
 
 import { searchPageLaw, type SearchPageState } from '@polymorph/conformance/search-page'
+import { searchPageStickyLaw } from '@polymorph/conformance/search-page-sticky'
 
 import Input from '../controls/Input.vue'
 import { mount } from '../mount'
+import { vueAdapter } from '../conformance/vue'
 import SearchPage from './SearchPage.vue'
 
 /**
@@ -40,3 +42,9 @@ searchPageLaw({
     }
   },
 })
+
+/**
+ * The search that stays in view (`design/archetypes/search-page.md`), as
+ * `@polymorph/conformance/search-page-sticky` reads it from the states fixture.
+ */
+searchPageStickyLaw({ shell: 'Vue', adapter: vueAdapter })

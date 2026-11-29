@@ -16,6 +16,12 @@
 import PolymorphTokens
 import SwiftUI
 
+#if canImport(UIKit)
+  import UIKit
+#elseif canImport(AppKit)
+  import AppKit
+#endif
+
 // MARK: - Content
 
 /// A renderable child: what the web types as `ReactNode` or an element.
@@ -1082,6 +1088,56 @@ struct PMSVGShape: Shape {
       }
       return Double(text).map { CGFloat($0) }
     }
+  }
+}
+
+// MARK: - Pictures the app holds
+
+/// How an app hands Image, and the Lightbox that draws through it, a picture
+/// it holds itself: a picture in its asset catalog, one it drew or one it
+/// cached. The loader returns a SwiftUI `Image` for a `src` it holds and `nil`
+/// for one it does not, which Image then fetches as a URL. Set it once around
+/// the app's root with `.environment(\.pmImageLoader, …)`.
+public struct PMImageLoader {
+  private let load: @MainActor (String) -> Image?
+
+  /// A loader from a function: the picture for a `src` the app holds, `nil` otherwise.
+  public init(_ load: @escaping @MainActor (String) -> Image?) {
+    self.load = load
+  }
+
+  /// The picture for `src`, or `nil` when the app does not hold it.
+  @MainActor public func image(_ src: String) -> Image? {
+    load(src)
+  }
+
+  /// The pictures of an asset catalog, by name: a `src` that names an image
+  /// set in `bundle` is that picture, and any other `src` is a URL. An
+  /// asset catalog keeps a vector picture as one, so an SVG drawn this way is
+  /// sharp at every size.
+  public static func assets(in bundle: Bundle = .main) -> PMImageLoader {
+    PMImageLoader { name in
+      #if canImport(UIKit)
+        UIImage(named: name, in: bundle, with: nil).map { Image(uiImage: $0) }
+      #elseif canImport(AppKit)
+        bundle.image(forResource: name).map { Image(nsImage: $0) }
+      #else
+        nil
+      #endif
+    }
+  }
+}
+
+private struct PMImageLoaderKey: EnvironmentKey {
+  static let defaultValue: PMImageLoader? = nil
+}
+
+extension EnvironmentValues {
+  /// The app's loader for the pictures it holds itself (`PMImageLoader`). With
+  /// none, every `src` is a URL.
+  public var pmImageLoader: PMImageLoader? {
+    get { self[PMImageLoaderKey.self] }
+    set { self[PMImageLoaderKey.self] = newValue }
   }
 }
 

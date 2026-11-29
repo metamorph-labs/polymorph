@@ -167,6 +167,21 @@ const query: Node[] = [
   ]),
 ]
 
+/** Twenty tickets, so the results scroll past a window under a search that stays in view. */
+const MANY = fx(
+  'List',
+  { label: 'Tickets' },
+  {
+    default: Array.from({ length: 20 }, (_, at) =>
+      fx('ListItem', {
+        title: `Webhook delivery ${at + 1} failed with a timeout`,
+        description: `T-${1100 + at} · Northwind · open`,
+        href: `#t-${1100 + at}`,
+      }),
+    ),
+  },
+)
+
 const landmark = {
   role: lit('search'),
   'aria-label': 'searchLabel',
@@ -186,7 +201,16 @@ export default describeMember({
   dir: 'archetypes',
   recipe: 'archetypes/search-page',
   uses: ['EmptyStateProps'],
-  defaults: { empty: 'false', pending: 'false' },
+  defaults: { empty: 'false', pending: 'false', stickySearch: 'false' },
+  // The search block's height while it stays in view, which the results' scroll margin reads.
+  state: { block: '0' },
+  effects: [
+    {
+      run: 'block = stickySearch && landmark ? (landmark as HTMLElement).offsetHeight : 0',
+      watch: '[stickySearch]',
+      resize: ['landmark'],
+    },
+  ],
   derived: {
     // The page owns the submit, so the browser never navigates.
     submit: "(event: Event) => { event.preventDefault(); emit('submit') }",
@@ -198,8 +222,11 @@ export default describeMember({
       attrs: {
         'data-empty': flag('empty'),
         'data-pending': flag('pending'),
+        'data-sticky-search': flag('stickySearch'),
         ...identity('SearchPage'),
       },
+      // The measured block, data the recipe's scroll margin reads.
+      geometry: { '--pm-page-search-block': 'stickySearch ? `${block}px` : undefined' },
     },
     [
       member(
@@ -215,13 +242,14 @@ export default describeMember({
             {
               part: 'search',
               class: ['search'],
+              ref: 'landmark',
               attrs: { ...landmark, novalidate: 'true' },
               on: { submit: run('submit($event)') },
             },
             query,
           ),
         ],
-        [el('div', { part: 'search', class: ['search'], attrs: landmark }, query)],
+        [el('div', { part: 'search', class: ['search'], ref: 'landmark', attrs: landmark }, query)],
       ),
       el(
         'div',
@@ -327,6 +355,12 @@ export default describeMember({
       name: 'submitted with a button — Enter and the Button submit the form',
       props: { title: 'Search', searchLabel: 'Workspace', onSubmit: noop, emptyState: NOTHING },
       slots: { search: submitted(), filters: SELECTS, default: GROUPS },
+    },
+    {
+      name: 'a search that stays in view — the results scroll under it',
+      props: { title: 'Search', searchLabel: 'Workspace', stickySearch: true, emptyState: NOTHING },
+      slots: { search: FIELD, filters: SELECTS, default: [MANY] },
+      expect: { 'data-sticky-search': '' },
     },
   ],
 })

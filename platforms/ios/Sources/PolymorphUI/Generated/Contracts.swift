@@ -1515,6 +1515,10 @@ public struct PMCardProps {
   public var href: String?
   /// The navigation's accessible name.
   public var label: String?
+  /// A picture at the top of the card, edge to edge and clipped to the card's corners: an Image, or
+  /// a Carousel of them. In a linked card its controls stay operable, and a press on the picture
+  /// opens the card.
+  public var media: PMContent?
   /// The app's router. A click the browser would follow in this tab calls it with `href` in place
   /// of the browser's navigation; a click with a modifier key or another button stays the browser's
   /// (`link.md` §Routing).
@@ -1530,6 +1534,7 @@ public struct PMCardProps {
     headingLevel: PMCardHeadingLevel? = nil,
     href: String? = nil,
     label: String? = nil,
+    media: PMContent? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil,
     patch: PMCardPatch? = nil,
     title: String? = nil
@@ -1539,6 +1544,7 @@ public struct PMCardProps {
     self.headingLevel = headingLevel
     self.href = href
     self.label = label
+    self.media = media
     self.onNavigate = onNavigate
     self.patch = patch
     self.title = title
@@ -1563,10 +1569,12 @@ public struct PMCarouselProps {
   public var label: String
   /// Wraps from the first slide to the last and back; when off, the end buttons are disabled.
   public var loop: Bool?
-  public var nextLabel: String
+  /// The next button's accessible name, "Next slide" by default.
+  public var nextLabel: String?
   public var onIndexChange: (@MainActor (Double) -> Void)?
-  /// Accessible names for the previous and next buttons, in the app's language, with no default.
-  public var previousLabel: String
+  /// The previous button's accessible name, "Previous slide" by default. A localized host passes
+  /// both names or neither, so one row never mixes two languages.
+  public var previousLabel: String?
   /// Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
   /// terms); localized hosts pass both or neither.
   public var roleDescriptions: PMCarouselRoleDescriptions?
@@ -1578,9 +1586,9 @@ public struct PMCarouselProps {
     index: Double? = nil,
     label: String,
     loop: Bool? = nil,
-    nextLabel: String,
+    nextLabel: String? = nil,
     onIndexChange: (@MainActor (Double) -> Void)? = nil,
-    previousLabel: String,
+    previousLabel: String? = nil,
     roleDescriptions: PMCarouselRoleDescriptions? = nil,
     slides: [PMCarouselSlide]
   ) {
@@ -3121,6 +3129,9 @@ public struct PMDetailPageProps {
   public var backLabel: String
   /// The plain body, omitted when `tabs` provides it.
   public var children: PMContent?
+  /// The entity's picture, drawn above the header at the width of the page's content box: an Image,
+  /// or a Carousel of them. Its height is the picture's ratio.
+  public var media: PMContent?
   /// The identity row, such as Badges, an Avatar and timestamps.
   public var meta: PMContent?
   public var onBack: @MainActor () -> Void
@@ -3146,6 +3157,7 @@ public struct PMDetailPageProps {
     aside: PMContent? = nil,
     backLabel: String,
     children: PMContent? = nil,
+    media: PMContent? = nil,
     meta: PMContent? = nil,
     onBack: @escaping @MainActor () -> Void,
     stickyAside: Bool? = nil,
@@ -3159,6 +3171,7 @@ public struct PMDetailPageProps {
     self.aside = aside
     self.backLabel = backLabel
     self.children = children
+    self.media = media
     self.meta = meta
     self.onBack = onBack
     self.stickyAside = stickyAside
@@ -4260,6 +4273,10 @@ public struct PMImageProps {
   /// When the browser fetches the picture: `lazy` as the reader nears it, `eager` at once. Defaults
   /// to `lazy`.
   public var loading: PMImageLoading?
+  /// Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+  /// opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+  /// this press, as it hands one to a Button.
+  public var onClick: (@MainActor () -> Void)?
   /// The element's referrer policy. Absent, the page's own policy applies.
   public var referrerPolicy: PMImageReferrerPolicy?
   /// The picture's URL. An empty string is the failed state: there is nothing to request.
@@ -4283,6 +4300,7 @@ public struct PMImageProps {
     fit: PMImageFit? = nil,
     height: Double? = nil,
     loading: PMImageLoading? = nil,
+    onClick: (@MainActor () -> Void)? = nil,
     referrerPolicy: PMImageReferrerPolicy? = nil,
     src: String,
     srcSet: String? = nil,
@@ -4295,6 +4313,7 @@ public struct PMImageProps {
     self.fit = fit
     self.height = height
     self.loading = loading
+    self.onClick = onClick
     self.referrerPolicy = referrerPolicy
     self.src = src
     self.srcSet = srcSet
@@ -7071,6 +7090,9 @@ public struct PMSearchPageProps {
   /// The search landmark's name. A shell often has a search of its own, and two landmarks of one
   /// kind are told apart only by their names.
   public var searchLabel: String
+  /// Keeps the search landmark, the field with its filters, in view while the results scroll under
+  /// it. Default `false`: the landmark scrolls with the page.
+  public var stickySearch: Bool?
   public var title: String
 
   public init(
@@ -7084,6 +7106,7 @@ public struct PMSearchPageProps {
     onSubmit: (@MainActor () -> Void)? = nil,
     search: PMContent,
     searchLabel: String,
+    stickySearch: Bool? = nil,
     title: String
   ) {
     self.loadStatus = loadStatus
@@ -7096,6 +7119,7 @@ public struct PMSearchPageProps {
     self.onSubmit = onSubmit
     self.search = search
     self.searchLabel = searchLabel
+    self.stickySearch = stickySearch
     self.title = title
   }
 }
@@ -7424,11 +7448,19 @@ public enum PMSkeletonWidth: String, CaseIterable, Sendable {
   case width9 = "9"
   case width10 = "10"
   case full
+  case quarter
+  case third
+  case half
+  case twoThirds
+  case threeQuarters
 }
 
 /// Skeleton's props (`design/components/skeleton.md`): Loading placeholder that holds the layout
 /// while content arrives.
 public struct PMSkeletonProps {
+  /// Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+  /// the picture's box.
+  public var aspectRatio: Double?
   /// Set when the skeleton stands for a named region; makes the root a `role="status"` with this
   /// name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
   public var label: String?
@@ -7436,16 +7468,18 @@ public struct PMSkeletonProps {
   public var size: PMSpaceStep?
   /// The step whose line box this stands in for.
   public var textStep: PMSkeletonTextStep?
-  /// A space step, or the full width of whatever holds it.
+  /// A space step, the full width of whatever holds it, or a share of that width.
   public var width: PMSkeletonWidth?
 
   public init(
+    aspectRatio: Double? = nil,
     label: String? = nil,
     shape: PMSkeletonShape? = nil,
     size: PMSpaceStep? = nil,
     textStep: PMSkeletonTextStep? = nil,
     width: PMSkeletonWidth? = nil
   ) {
+    self.aspectRatio = aspectRatio
     self.label = label
     self.shape = shape
     self.size = size

@@ -220,6 +220,17 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['DetailPage'],
   },
   {
+    props: ['stickySearch'],
+    reason:
+      'The native SearchPage draws its search block inside the page’s one scroll container, ' +
+      'which pins nothing: SwiftUI pins only a section header of a lazy stack, and Compose only ' +
+      'a sticky header of a lazy list. The platforms’ own search that stays in view is the ' +
+      'navigation bar’s (`searchable`, a search bar in the top app bar), which is the app’s ' +
+      'frame and not the page’s, so the field and the filters scroll with the page.',
+    ios: ['SearchPage'],
+    android: ['SearchPage'],
+  },
+  {
     props: ['titleEdit'],
     reason:
       'It holds an InlineEdit of the page’s title. Beside the heading, the heading would have to ' +

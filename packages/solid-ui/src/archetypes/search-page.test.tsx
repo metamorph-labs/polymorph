@@ -1,9 +1,11 @@
 import { createSignal } from 'solid-js'
 
 import { searchPageLaw, type SearchPageState } from '@polymorph/conformance/search-page'
+import { searchPageStickyLaw } from '@polymorph/conformance/search-page-sticky'
 
 import Input from '../controls/Input'
 import { mount } from '../mount'
+import { solidAdapter } from '../conformance/solid'
 import SearchPage from './SearchPage'
 
 /**
@@ -35,3 +37,9 @@ searchPageLaw({
     }
   },
 })
+
+/**
+ * The search that stays in view (`design/archetypes/search-page.md`), as
+ * `@polymorph/conformance/search-page-sticky` reads it from the states fixture.
+ */
+searchPageStickyLaw({ shell: 'Solid', adapter: solidAdapter })

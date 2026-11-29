@@ -43,6 +43,35 @@ export const states: ComponentStates = {
       expect: { 'data-shape': 'circle' },
     },
     {
+      name: 'rect at a ratio — the box of the picture it stands in for',
+      render: (overrides = {}) => (
+        <Skeleton shape="rect" aspectRatio={1.7777777777777777} {...overrides} />
+      ),
+      expect: { 'data-shape': 'rect', 'data-ratio': '' },
+    },
+    {
+      name: 'a paragraph — full lines and a last line at a share of the width',
+      render: (overrides = {}) => (
+        <Stack gap={2}>
+          <Skeleton {...overrides} />
+          <Skeleton />
+          <Skeleton width="twoThirds" />
+        </Stack>
+      ),
+    },
+    {
+      name: 'every share of the width',
+      render: (overrides = {}) => (
+        <Stack gap={2}>
+          <Skeleton textStep="sm" width="quarter" {...overrides} />
+          <Skeleton textStep="sm" width="third" />
+          <Skeleton textStep="sm" width="half" />
+          <Skeleton textStep="sm" width="twoThirds" />
+          <Skeleton textStep="sm" width="threeQuarters" />
+        </Stack>
+      ),
+    },
+    {
       name: 'a loading row, the way a page would use it',
       render: (overrides = {}) => (
         <Inline gap={4}>
