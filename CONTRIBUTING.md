@@ -82,6 +82,7 @@ written. `Timeline` is small and representative:
 | --- | --- |
 | `design/components/timeline.md` | the spec: what it is, what it is *not*, exact tokens, states, accessibility |
 | `packages/react-ui/src/structure/Timeline.tsx` | the React member |
+| `packages/react-ui/src/structure/timeline-parts.tsx` | the parts that need a browser, behind `'use client'`: an interactive event's link or button, and the list that registers with the agent bridge |
 | `packages/recipes/src/structure/timeline.module.css` | the recipe, tokens only, imported as `@polymorph/recipes/structure/timeline.module.css` |
 | `packages/react-ui/src/structure/timeline.states.tsx` | the states fixture the laws render |
 | `packages/react-ui/src/structure/timeline.test.tsx` | the claims that need a real browser |

@@ -12,7 +12,7 @@ export const definition: ElementDefinition = {
   tag: 'poly-timeline',
   member: 'Timeline',
   props: { events: 'json', label: 'string' },
-  events: {},
+  events: { onNavigate: { type: 'poly-navigate', listened: true } },
   slots: [],
 }
 

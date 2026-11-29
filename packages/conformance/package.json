@@ -53,6 +53,7 @@
     "./rating": "./src/rating.ts",
     "./inline-edit": "./src/inline-edit.ts",
     "./table-of-contents": "./src/table-of-contents.ts",
+    "./timeline": "./src/timeline.ts",
     "./detail-page-aside": "./src/detail-page-aside.ts",
     "./page-title": "./src/page-title.ts",
     "./tour": "./src/tour.ts",

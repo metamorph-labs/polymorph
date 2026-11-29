@@ -39,6 +39,7 @@ provider has mounted. In Vue the prop is `@navigate`, in Svelte and Solid `onNav
 Angular the output `(navigate)`.
 
 In React every link that routes through the shared click handler reads it: Link,
-`AppShell.NavItem`, Card's link, `List.Item`, SectionNav and a Breadcrumbs crumb. In Vue, Svelte, Solid, Angular and the elements, `AppShell.NavItem` reads it, and the
-other members take a click from their own `navigate` only.
+`AppShell.NavItem`, Card's link, `List.Item`, SectionNav, a Breadcrumbs crumb and a Timeline
+event's link. In Vue, Svelte, Solid, Angular and the elements, `AppShell.NavItem` and a Timeline
+event's link read it, and the other members take a click from their own `navigate` only.
 

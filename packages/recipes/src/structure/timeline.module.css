@@ -3,8 +3,10 @@
  * Tone is emphasis, never meaning: the marker column is `aria-hidden`, so every
  * rule below shows something the title already says in words.
  *
- * No motion, on purpose. Nothing here changes state, and the state-feedback
- * convention would suggest interactivity this component does not offer. */
+ * An event that is read has no state and no motion. An event that opens its
+ * detail or is picked is a row whose press one element takes: the title's link
+ * or button, whose `::after` covers the event. Its fill and its focus mark are
+ * drawn on the event, and nothing in it moves. */
 
 .root {
   display: flex;
@@ -116,6 +118,109 @@
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
   color: var(--pm-text-secondary);
+}
+
+/* The interactive event --------------------------------------------------
+ *
+ * A Timeline with an interactive event gives every event the same box: room on
+ * every side for the fill and the focus mark, the events a small step apart,
+ * and the copy with no bottom padding. Every event takes it, the read ones
+ * too, so the marks stay on one axis. The rule then has the event's bottom
+ * padding and the gap to cross, and the next event's top padding, so it runs
+ * on through the first two and a segment above the next mark covers the third.
+ * Each part is drawn inside its own event, so a filled event never covers the
+ * rule of the event before it. */
+
+.root:has(> .event[data-interactive]) {
+  gap: var(--pm-space-1);
+}
+
+.root:has(> .event[data-interactive]) > .event {
+  padding: var(--pm-space-2);
+}
+
+.root:has(> .event[data-interactive]) .copy {
+  padding-block-end: 0;
+}
+
+.root:has(> .event[data-interactive]) .marker::after {
+  margin-block-end: calc(-1 * (var(--pm-space-2) + var(--pm-space-1)));
+}
+
+/* The rule above a mark, through the event's top padding. Its negative margin
+   is its own height, so the mark keeps its place at the top of the column. */
+.root:has(> .event[data-interactive]) > .event + .event .marker::before {
+  flex: none;
+  inline-size: 1px;
+  block-size: var(--pm-space-2);
+  margin-block-start: calc(-1 * var(--pm-space-2));
+  content: '';
+  background: var(--pm-border-subtle);
+}
+
+/* Containing block for the title's stretched target. */
+.event[data-interactive] {
+  position: relative;
+  cursor: pointer;
+  border-radius: var(--pm-radius-md);
+  transition: background-color var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
+}
+
+/* The link or the button that takes the event's press. A Timeline is not
+   prose, so a link's underline is removed, and a button's own box is removed,
+   so that both draw the title's recipe. Its own focus mark is suppressed,
+   because the event draws it. */
+.primary {
+  padding: 0;
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+
+.primary::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+/* The current event uses the selection colours, not the hover colours, as List
+   does. Its fill is the selected surface, on which the contrast law holds every
+   text role, so the title, the time and the detail keep their colours. With a
+   hue the selected surface has a hover step, so pointing at the current event
+   still gives feedback. */
+.event[data-current] {
+  background: var(--pm-selection-surface);
+}
+
+.event[data-interactive][data-current]:hover {
+  background: var(--pm-selection-surface-hover);
+}
+
+.event[data-interactive][data-current]:active {
+  background: var(--pm-selection-surface-hover);
+}
+
+/* After selection and excluding it, because the state the reader chose wins
+   over the pointer position. A press shows the same fill, for a touch that
+   has no hover. */
+.event[data-interactive]:hover:not([data-current]) {
+  background: var(--pm-bg-subtle);
+}
+
+.event[data-interactive]:active:not([data-current]) {
+  background: var(--pm-bg-subtle);
+}
+
+/* The focus mark on the event via `:has()`, with the shared convention's
+   tokens, because the focusable element is the title. It is drawn inside the
+   event's edge by its width at every system's offset: the events are a small
+   step apart, and a mark outside one would reach the next. */
+.event:has(> .copy > .primary:focus-visible) {
+  outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
+  outline-offset: calc(var(--pm-focus-width) * -1);
 }
 
 /* Tones — the status roles, which exist for exactly this --------------------

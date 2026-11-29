@@ -5,8 +5,9 @@ import { agentPress } from './agent'
  * List (`design/components/list.md`, Agent). The application composes the
  * items as children, so the List holds no list of them: these read the items
  * from the List's `<ul>` in the document. ErrorSummary reads its errors' links
- * from its `<ul>` with the same functions (`error-summary.md`, Agent), so the
- * two read a link and its id the same way.
+ * from its `<ul>`, and Timeline the events that open their detail from its
+ * `<ol>`, with the same functions (`error-summary.md` and `timeline.md`,
+ * Agent), so each reads a link and its id the same way.
  *
  * Each takes the class the List's recipe gives the link or the button that
  * takes an item's press, as the member reads it from its CSS module, where a
@@ -40,9 +41,10 @@ const words = (text: string | null | undefined): string => (text ?? '').replace(
 function found(list: Element | null | undefined, target: string | undefined): Found[] {
   if (!list || !target || selectorOf(target) === '') return []
   // `Array.from`, not a spread: the packages that build the engine's source type it without the
-  // DOM's iterables. An item of a List drawn inside this one belongs to that List.
+  // DOM's iterables. An item of a list drawn inside this one belongs to that list, whichever of
+  // the two list elements each is.
   const items = Array.from(list.querySelectorAll<HTMLElement>(selectorOf(target))).filter(
-    (element) => element.closest('ul') === list,
+    (element) => element.closest('ul, ol') === list,
   )
   const taken = new Set<string>()
   return items.map((element) => {

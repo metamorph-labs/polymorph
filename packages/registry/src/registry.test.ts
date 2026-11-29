@@ -713,10 +713,12 @@ describe('the attribute contract comes from the stylesheet', () => {
   const valuesOf = (component: string, name: string) =>
     byName.get(component)?.dataAttributes.find((attribute) => attribute.name === name)?.values
 
-  it('reads Timeline’s marks and tones out of its own selectors', () => {
+  it('reads Timeline’s marks, tones and interactive events out of its own selectors', () => {
     // This case shows the defect. `mark` and `tone` are props, so neither is in
     // `requiredSelectors`, and every attribute here comes from CSS.
     expect(byName.get('Timeline')?.dataAttributes).toEqual([
+      { name: 'data-current' },
+      { name: 'data-interactive' },
       { name: 'data-mark', values: ['dot', 'icon'] },
       { name: 'data-tone', values: ['accent', 'danger', 'info', 'success', 'warning'] },
     ])

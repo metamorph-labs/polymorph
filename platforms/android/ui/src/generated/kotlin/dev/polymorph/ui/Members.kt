@@ -2683,8 +2683,9 @@ fun PMTimeInput(
 fun PMTimeline(
     events: List<PMTimelineEvent>,
     label: String,
+    onNavigate: ((String) -> Unit)? = null,
 ) {
-    PMTimeline.Render(PMTimelineProps(events = events, label = label))
+    PMTimeline.Render(PMTimelineProps(events = events, label = label, onNavigate = onNavigate))
 }
 
 /**

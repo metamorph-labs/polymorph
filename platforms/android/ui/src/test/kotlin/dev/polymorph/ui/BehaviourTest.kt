@@ -347,6 +347,64 @@ class BehaviourTest {
     }
 
     /**
+     * Timeline (`timeline.md`): a press on an event with an `href` runs
+     * `onSelect` and then follows the `href`, to `onNavigate` or through the
+     * URI handler; an event with `onSelect` alone is a Button, selected while
+     * it is current; an event with neither is text and takes no press. Each
+     * interactive event is at least the hit target tall and carries its part,
+     * and the read event stays one node of text, as it was.
+     */
+    @Test
+    fun aTimelineEventOpensItsDetailOrIsPickedAndAReadEventIsNoControl() = runComposeUiTest {
+        val did = mutableListOf<String>()
+        val handler = object : UriHandler {
+            override fun openUri(uri: String) {
+                did += "opened $uri"
+            }
+        }
+        var routed by mutableStateOf(true)
+        val route: (String) -> Unit = { did += "routed $it" }
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalUriHandler provides handler) {
+                    PMTimeline(
+                        events = listOf(
+                            PMTimelineEvent("Order placed", "Monday", href = "/orders/7/placed", onSelect = { did += "selected placed" }),
+                            PMTimelineEvent("Packed", "Tuesday"),
+                            PMTimelineEvent("Shipped", "Wednesday", onSelect = { did += "picked shipped" }, current = true),
+                        ),
+                        label = "Order history",
+                        onNavigate = if (routed) route else null,
+                    )
+                }
+            }
+        }
+        onNode(hasText("Order placed") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        val shipped = onNode(hasText("Shipped") and hasClickAction())
+        shipped.assertIsSelected()
+        assertEquals(Role.Button, shipped.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Role))
+        shipped.performClick()
+        waitForIdle()
+        assertEquals(listOf("selected placed", "routed /orders/7/placed", "picked shipped"), did)
+
+        onAllNodes(hasText("Packed") and hasClickAction()).assertCountEquals(0)
+        onNode(hasText("Packed")).assert(hasText("Tuesday"))
+        onAllNodes(member("Timeline", "part" to "event", "interactive" to "true")).assertCountEquals(2)
+        onNode(member("Timeline", "part" to "event", "current" to "true")).assert(hasText("Shipped"))
+        val least = PMThemes.default.defaultDensity.hitTarget
+        for (title in listOf("Order placed", "Shipped")) {
+            val bounds = onNode(hasText(title) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.height >= least * density.density - 0.5f, "$title is ${bounds.height}px tall")
+        }
+
+        routed = false
+        waitForIdle()
+        onNode(hasText("Order placed") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("selected placed", "routed /orders/7/placed", "picked shipped", "selected placed", "opened /orders/7/placed"), did)
+    }
+
+    /**
      * Tree (`tree.md`): opening and selecting are separate acts. A press on a
      * branch's chevron opens it and selects nothing, and adds no node; a press
      * on the rest of the row selects the item, once, and the row is selected;

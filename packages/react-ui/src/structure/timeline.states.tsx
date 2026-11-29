@@ -33,6 +33,25 @@ const EVERY_TONE: TimelineEvent[] = TONES.map((tone) => ({
   tone,
 }))
 
+/** The history with three events that open their detail, and the assignment read between them. */
+const LINKED: TimelineEvent[] = HISTORY.map((event, at) =>
+  at === 1 ? event : { ...event, href: `#event-${at + 1}` },
+)
+
+/** Three events that open their detail, the first of them open. */
+const OPEN: TimelineEvent[] = HISTORY.slice(0, 3).map((event, at) => ({
+  ...event,
+  href: `#event-${at + 1}`,
+  current: at === 0,
+}))
+
+/** Three events that are picked, the first of them current. */
+const PICKED: TimelineEvent[] = HISTORY.slice(0, 3).map((event, at) => ({
+  ...event,
+  onSelect: () => {},
+  current: at === 0,
+}))
+
 export const states: ComponentStates = {
   component: 'Timeline',
 
@@ -64,12 +83,24 @@ export const states: ComponentStates = {
       render: () => <Timeline events={[]} label="Ticket history" />,
       rendersNothing: true,
     },
+    {
+      name: 'events that open their detail — a read event between them',
+      render: () => <Timeline events={LINKED} label="Ticket history" />,
+    },
+    {
+      name: 'the event whose detail is open is current',
+      render: () => <Timeline events={OPEN} label="Ticket history" />,
+    },
+    {
+      name: 'events that are picked — the first is current',
+      render: () => <Timeline events={PICKED} label="Ticket history" />,
+    },
   ],
 
   /*
-   * No pseudo-class states, because nothing in a record of the past can be
-   * pressed. Instead, every tone value, to show each has a recipe and not only a
-   * type.
+   * Every tone value, to show each has a recipe and not only a type, and the
+   * states of an interactive event: hovered, focused and current. An event that
+   * is read has no pseudo-class state.
    *
    * `neutral` is absent on purpose: it is the default, sets no attribute, and
    * uses the base rule, so listing it would force a selector against the
@@ -83,5 +114,8 @@ export const states: ComponentStates = {
     '[data-tone="success"]',
     '[data-tone="warning"]',
     '[data-tone="danger"]',
+    '[data-interactive]:hover',
+    ':focus-visible',
+    '[data-current]',
   ],
 }

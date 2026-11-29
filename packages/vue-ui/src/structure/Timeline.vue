@@ -6,8 +6,18 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 
-import { Icon, type IconRole } from '@polymorph/vue'
+import {
+  Icon,
+  agentMember,
+  appNavigation,
+  chooseListItem,
+  currentListItem,
+  listItems,
+  useListening,
+  type IconRole,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/timeline.module.css'
 
 export type TimelineTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'
@@ -18,6 +28,9 @@ export interface TimelineEvent {
   detail?: string
   icon?: IconRole
   tone?: TimelineTone
+  href?: string
+  onSelect?: () => void
+  current?: boolean
 }
 
 export interface TimelineProps {
@@ -33,37 +46,114 @@ export interface TimelineProps {
 
 defineOptions({ name: 'Timeline', inheritAttrs: false })
 
-defineProps<TimelineProps>()
+const props = defineProps<TimelineProps>()
+const emit = defineEmits<{ navigate: [href: string] }>()
+const listening = useListening()
+const list = useTemplateRef<HTMLElement>('list')
+const opens = computed(
+  () =>
+    (entry: TimelineEvent): boolean =>
+      entry.href !== undefined || entry.onSelect !== undefined,
+)
+const navigatesHere = computed(
+  () =>
+    (event: MouseEvent): boolean =>
+      !event.defaultPrevented &&
+      event.button === 0 &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.shiftKey &&
+      !event.altKey,
+)
+const route = computed(() => (click: MouseEvent, href: string | undefined): void => {
+  if (href === undefined || !navigatesHere.value(click)) return
+  if (listening.navigate) {
+    click.preventDefault()
+    emit('navigate', href)
+    return
+  }
+  if (appNavigation() === undefined) return
+  click.preventDefault()
+  appNavigation()?.(href)
+})
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = agentMember({
+    member: 'Timeline',
+    element: () => (props.events.some(opens.value) ? list.value : null),
+    state: () => ({
+      items: listItems(list.value, styles.primary),
+      current: currentListItem(list.value, styles.primary),
+    }),
+    actions: {
+      choose: { argument: 'id', run: (value) => chooseListItem(list.value, styles.primary, value) },
+    },
+  })
+  release1 = () => {
+    ran()
+  }
+}
+onMounted(effect1)
+onBeforeUnmount(() => release1?.())
 </script>
 
 <template>
-  <ol v-if="events.length > 0" :class="styles.root" :aria-label="label" data-member="timeline">
-    <template v-for="(event, at) in events" :key="at">
+  <ol
+    v-if="events.length > 0"
+    ref="list"
+    :class="styles.root"
+    :aria-label="label"
+    data-member="timeline"
+  >
+    <template v-for="(entry, at) in events" :key="at">
       <!-- event -->
       <li
         :class="styles.event"
-        :data-tone="event.tone === undefined || event.tone === 'neutral' ? undefined : event.tone"
+        :data-tone="entry.tone === undefined || entry.tone === 'neutral' ? undefined : entry.tone"
+        :data-interactive="opens(entry) ? '' : undefined"
+        :data-current="entry.current === true && opens(entry) ? '' : undefined"
       >
         <!-- marker -->
         <span :class="styles.marker" aria-hidden="true">
           <!-- mark -->
-          <span :class="styles.mark" :data-mark="event.icon === undefined ? 'dot' : 'icon'">
-            <Icon v-if="event.icon !== undefined" :name="event.icon" size="sm" />
+          <span :class="styles.mark" :data-mark="entry.icon === undefined ? 'dot' : 'icon'">
+            <Icon v-if="entry.icon !== undefined" :name="entry.icon" size="sm" />
           </span>
         </span>
         <!-- copy -->
         <span :class="styles.copy">
+          <!-- link -->
+          <a
+            v-if="entry.href !== undefined"
+            :class="[styles.title, styles.primary]"
+            :href="entry.href"
+            :aria-current="entry.current === true ? 'page' : undefined"
+            @click="(entry.onSelect?.(), route($event, entry.href))"
+          >
+            {{ entry.title }}
+          </a>
+          <!-- button -->
+          <button
+            v-else-if="entry.onSelect !== undefined"
+            :class="[styles.title, styles.primary]"
+            type="button"
+            :aria-current="entry.current === true ? 'true' : undefined"
+            @click="entry.onSelect?.()"
+          >
+            {{ entry.title }}
+          </button>
           <!-- title -->
-          <span :class="styles.title">
-            {{ event.title }}
+          <span v-else :class="styles.title">
+            {{ entry.title }}
           </span>
           <!-- time -->
           <span :class="styles.time">
-            {{ event.time }}
+            {{ entry.time }}
           </span>
           <!-- detail -->
-          <span v-if="event.detail !== undefined" :class="styles.detail">
-            {{ event.detail }}
+          <span v-if="entry.detail !== undefined" :class="styles.detail">
+            {{ entry.detail }}
           </span>
         </span>
       </li>

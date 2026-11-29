@@ -388,6 +388,12 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     title:
       ':scope [data-member="list"] li a:not([data-member]), :scope [data-member="list"] li button:not([data-member])',
   },
+  Timeline: {
+    link: ':scope [data-member="timeline"] > li a',
+    button: ':scope [data-member="timeline"] > li button',
+    // The link or the button that takes an event's press.
+    title: ':scope [data-member="timeline"] > li a, :scope [data-member="timeline"] > li button',
+  },
   CommentThread: {
     replies: ':scope [data-member="comment-thread"] li ol',
   },
