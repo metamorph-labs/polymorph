@@ -144,14 +144,17 @@ export function ChatThread({
           together. It floats over the bottom of the thread, where the newest
           turn would be. */}
       <div ref={jumpRef} className={styles.jump}>
-        <Button
-          variant="outline"
-          tone="neutral"
-          size="sm"
-          icon="down"
-          label={messages.jumpToLatest}
-          onClick={jump}
-        />
+        {/* The backing, so the turn under the control does not show through it. */}
+        <span className={styles.backing}>
+          <Button
+            variant="outline"
+            tone="neutral"
+            size="sm"
+            icon="down"
+            label={messages.jumpToLatest}
+            onClick={jump}
+          />
+        </span>
       </div>
     </div>
   )

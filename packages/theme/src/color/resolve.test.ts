@@ -63,9 +63,10 @@ describe('resolveColors', () => {
 
   it('emits alpha only where translucency is intended', () => {
     // The scrim covers the page, and glows must let the surface show through.
-    // The focus ring is a half-alpha halo, and dark borders are white with
-    // alpha. Nothing else is translucent, because a sometimes-transparent role
-    // could not be measured. The law measures the composite, so these are.
+    // The focus ring is a half-alpha halo, and dark borders and a dark
+    // field's edge are white with alpha. Nothing else is translucent, because
+    // a sometimes-transparent role could not be measured. The law measures the
+    // composite, so these are.
     const resolved = resolveColors(exampleQuietTheme)
     const translucent = (mode: 'light' | 'dark') =>
       (Object.entries(resolved[mode]) as [ColorRole, string][])
@@ -90,7 +91,6 @@ describe('resolveColors', () => {
       'border.default',
       'border.field',
       'border.focus',
-      'border.strong',
       'border.subtle',
       'danger.glow',
       'info.glow',

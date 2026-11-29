@@ -13,6 +13,7 @@ export const definition: ElementDefinition = {
   member: 'AppShell',
   props: {
     collapsed: 'boolean',
+    compactNavigation: 'string',
     contentLayout: 'string',
     defaultCollapsed: 'boolean',
     messages: 'json',
@@ -31,6 +32,7 @@ export const definition: ElementDefinition = {
 export type PolyAppShellElement = MemberElement<
   AppShellProps,
   | 'collapsed'
+  | 'compactNavigation'
   | 'contentLayout'
   | 'defaultCollapsed'
   | 'messages'

@@ -6,6 +6,7 @@
  * run `pnpm shells`.
  */
 import { createMemo, mergeProps, type JSX } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
 
 import {
   Icon,
@@ -56,6 +57,12 @@ export interface ImageProps {
    */
   loading?: 'lazy' | 'eager'
   /**
+   * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+   * opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+   * this press, as it hands one to a Button.
+   */
+  onClick?: (event: MouseEvent) => void
+  /**
    * The element's referrer policy. Absent, the page's own policy applies.
    */
   referrerPolicy?:
@@ -97,6 +104,7 @@ export default function Image(given: ImageProps): JSX.Element {
     const image = elementRef<HTMLElement>()
     const loaded = createCell('')
     const failed = createCell('')
+    const sizeless = createCell('')
     const ratio = createDerived(() =>
       props.aspectRatio !== undefined && props.aspectRatio > 0 && Number.isFinite(props.aspectRatio)
         ? props.aspectRatio
@@ -154,12 +162,32 @@ export default function Image(given: ImageProps): JSX.Element {
             : undefined,
     )
     const decorative = createDerived(() => props.alt === '')
+    const fills = createDerived(
+      () => !sized.value && status.value === 'loaded' && sizeless.value === request.value,
+    )
+    const sizelessIn = createDerived(() => (element: HTMLImageElement): boolean => {
+      if (element.naturalWidth === 0) return true
+      if (element.getBoundingClientRect().width > 0) return false
+      let container = element.parentElement?.parentElement ?? null
+      while (
+        container !== null &&
+        /^(?:contents|inline)$/.test(getComputedStyle(container).display)
+      )
+        container = container.parentElement
+      return (container?.clientWidth ?? 0) > 0
+    })
+    const onLoaded = createDerived(() => (event: Event): void => {
+      loaded.value = request.value
+      sizeless.value = sizelessIn.value(event.target as HTMLImageElement) ? request.value : ''
+    })
     const settle = createDerived(() => () => {
       if (failed.value !== request.value) failed.value = ''
       const element = image.value as HTMLImageElement | null | undefined
       if (element == null || !element.complete) return
-      if (element.naturalWidth > 0) loaded.value = request.value
-      else element.src = props.src
+      if (element.naturalWidth > 0) {
+        loaded.value = request.value
+        sizeless.value = sizelessIn.value(element) ? request.value : ''
+      } else element.src = props.src
     })
     const effect1 = () => {
       settle.value()
@@ -182,17 +210,29 @@ export default function Image(given: ImageProps): JSX.Element {
     )
     const effect3 = () => {
       devWarning(
+        (props.onClick !== undefined) === true && props.alt === '',
+        'Image: a picture that takes a press is a button named by its `alt`, and an empty `alt` leaves it with no name.',
+      )
+    }
+    watchEffect(
+      createMemo(() => (props.onClick !== undefined) === true && props.alt === ''),
+      effect3,
+      true,
+    )
+    const effect4 = () => {
+      devWarning(
         widths.value && !sized.value,
         'Image: a `srcSet` that gives widths needs a box, from `width` and `height` or from `aspectRatio`. Without one the set is ignored.',
       )
     }
     watchEffect(
       createMemo(() => widths.value && !sized.value),
-      effect3,
+      effect4,
       true,
     )
     return (
-      <span
+      <Dynamic
+        component={props.onClick !== undefined ? 'button' : 'span'}
         class={styles.frame}
         style={{
           'aspect-ratio': ratio.value,
@@ -204,10 +244,14 @@ export default function Image(given: ImageProps): JSX.Element {
               ? `${props.width}px`
               : undefined,
         }}
+        type={props.onClick !== undefined ? 'button' : undefined}
+        data-pressable={props.onClick !== undefined ? '' : undefined}
         data-state={status.value === 'loaded' ? undefined : status.value}
         data-fit={props.fit}
         data-sized={sized.value ? '' : undefined}
+        data-sizeless={fills.value ? '' : undefined}
         data-member="image"
+        onclick={($event: MouseEvent) => props.onClick?.($event)}
       >
         {status.value === 'loading' ? <span class={styles.placeholder} aria-hidden="true" /> : null}
         {status.value === 'failed' ? (
@@ -231,12 +275,12 @@ export default function Image(given: ImageProps): JSX.Element {
             srcset={candidates.value}
             src={props.src}
             alt={props.alt}
-            onload={() => (loaded.value = request.value)}
+            onload={($event: Event) => onLoaded.value($event)}
             onerror={() => (failed.value = request.value)}
             ref={image.attach}
           />
         )}
-      </span>
+      </Dynamic>
     )
   })
 }

@@ -25,12 +25,13 @@ import styles from '@polymorph/recipes/ai/tool-call.module.css'
 import CodeBlock from '../structure/CodeBlock.svelte'
 import JsonTree from '../structure/JsonTree.svelte'
 
-export type ToolCallStatus = 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval'
+export type ToolCallStatus =
+  'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
 
 export interface ToolCallMessages {
   input: string
   output: string
-  status: Record<ToolCallStatus, string>
+  status: Record<Exclude<ToolCallStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface ToolCallProps {
@@ -66,7 +67,7 @@ export interface ToolCallProps {
    * The result, such as a CodeBlock, a JsonTree or a Markdown.
    */
   output?: Snippet
-  status: 'error' | 'denied' | 'done' | 'pending' | 'running' | 'approval'
+  status: 'error' | 'denied' | 'done' | 'stopped' | 'pending' | 'running' | 'approval'
   /**
    * One line describing the call, such as the file read or the query run.
    */
@@ -91,6 +92,7 @@ let {
       error: 'Failed',
       denied: 'Denied',
       approval: 'Awaiting approval',
+      stopped: 'Stopped',
     },
   }))(),
   name,
@@ -119,8 +121,12 @@ const statusIcon = $derived(
       error: 'error',
       denied: 'denied',
       approval: 'help',
+      stopped: 'stop',
     } as const
   )[status],
+)
+const statusWords = $derived(
+  status === 'stopped' ? (messages.status.stopped ?? 'Stopped') : messages.status[status],
 )
 const documentDirection = useDirection(() => trigger)
 const service = useMachine(
@@ -183,7 +189,7 @@ onDestroy(() => release1?.())
         }<span class={[styles.status, running ? styles.spinning : undefined]}
           ><Icon name={statusIcon} size="sm"
         /></span
-        ><span class={styles.reader}>{messages.status[status]}</span
+        ><span class={styles.reader}>{statusWords}</span
         >{#if hasBody}<span class={styles.chevron}><Icon name="down" size="sm" /></span>{/if
       }</span
     ></button

@@ -211,8 +211,11 @@ describe(`the generated contracts (${GENERATED})`, () => {
   it('write every number the recipes write into PMRecipe, by its unit', () => {
     const file = set.files['Recipes.swift'] ?? ''
     for (const { number } of readRecipeNumbers(recipes))
-      expect(file, number.name).toContain(`  static let ${number.name}: CGFloat = `)
+      expect(file, number.name).toContain(
+        `  static let ${number.name}: ${number.unit === 'count' ? 'Int' : 'CGFloat'} = `,
+      )
     expect(file).toContain('  static let listPageMeasure: CGFloat = 13\n')
+    expect(file).toContain('  static let appShellBarMost: Int = 5\n')
     expect(file).toContain('  static let dialogBelow: CGFloat = 30 * PMGeometry.rem\n')
     expect(file).toContain('  static let sheetHeight: CGFloat = 0.66\n')
     // Without the recipes, the file is not written.
@@ -439,7 +442,7 @@ describe('the mapping', () => {
 
   it('maps a union of string and integer literals to a string enum of the literals', () => {
     field('Skeleton', 'width: PMSkeletonWidth?')
-    expect(contracts.Skeleton).toContain('  case width10 = "10"\n  case full\n}')
+    expect(contracts.Skeleton).toContain('  case width10 = "10"\n  case full\n  case quarter\n')
   })
 
   it('gives each named object type in SHAPES its struct, and the named literal unions one enum each', () => {
@@ -452,7 +455,10 @@ describe('the mapping', () => {
     expect(file).toContain(
       'public enum PMSpaceStep: Int, CaseIterable, Sendable {\n  case s0 = 0\n',
     )
-    expect(file).toContain('  public var resultCount: @MainActor (PMFilterResultCount) -> String\n')
+    expect(file).toContain('  public var announcement: @MainActor (PMFileUploadItem) -> String\n')
+    expect(file).toContain(
+      '  public var resultCount: (@MainActor (PMFilterResultCount) -> String)?\n',
+    )
     for (const [name, shape] of Object.entries(SHAPES)) {
       // A shape that only members absent on iOS read (ModeSwitch's messages) is not declared, as
       // the Kotlin law skips a shape no Android member reads.
@@ -781,9 +787,11 @@ describe('the shapes (SHAPES in contracts.ts)', () => {
       'ToolCallStatus',
       'TooltipIndicator',
     ]) {
+      // A union too long for one line is written one member to a line, after a leading `|`.
       const literals = (web.aliases[name] ?? '')
         .split('|')
         .map((part) => part.trim().replace(/'/g, ''))
+        .filter((part) => part !== '')
       expect(literals, name).toEqual(LITERAL_ALIASES[name]?.(registry))
     }
     // A union of numbers: Calendar's, DatePicker's and DateRangePicker's week start.

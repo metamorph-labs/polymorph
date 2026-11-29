@@ -19,9 +19,10 @@ export const states: ComponentStates = {
     },
     { name: 'titles only — the app knew nothing more', render: entry2 },
     { name: 'one source', render: entry3 },
+    { name: 'a source with no address — its title as text', render: entry4 },
     {
       name: 'empty — a reply with no sources says nothing about sources',
-      render: entry4,
+      render: entry5,
       rendersNothing: true,
     },
   ],
@@ -31,4 +32,5 @@ export const states: ComponentStates = {
 {#snippet entry1(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries', domain: 'docs.example.org', snippet: 'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.' }, { title: 'Idempotency keys', href: 'https://docs.example.org/idempotency', domain: 'docs.example.org', snippet: 'A key is honoured for 24 hours after the first request that carried it.' }, { title: 'Incident 2026-08-14: duplicate promo codes on retry', href: 'https://status.example.org/incidents/2026-08-14', domain: 'status.example.org' }]} label="Sources" {...overrides} />{/snippet}
 {#snippet entry2(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries' }, { title: 'Idempotency keys', href: 'https://docs.example.org/idempotency' }, { title: 'Incident 2026-08-14: duplicate promo codes on retry', href: 'https://status.example.org/incidents/2026-08-14' }]} label="Sources" {...overrides} />{/snippet}
 {#snippet entry3(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries', domain: 'docs.example.org', snippet: 'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.' }]} label="Sources" {...overrides} />{/snippet}
-{#snippet entry4(overrides: Overrides)}<SourceList sources={[]} label="Sources" {...overrides} />{/snippet}
+{#snippet entry4(overrides: Overrides)}<SourceList sources={[{ title: 'Webhook delivery and retries', href: 'https://docs.example.org/webhooks/retries', domain: 'docs.example.org', snippet: 'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.' }, { title: 'Retry policy (uploaded PDF)', snippet: 'Five attempts.' }]} label="Sources" {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<SourceList sources={[]} label="Sources" {...overrides} />{/snippet}

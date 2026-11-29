@@ -1,0 +1,97 @@
+<script setup lang="ts">
+/**
+ * One Relay ticket: its status and assignee, its replies in order, and its history beside them.
+ *
+ * Emitted from a screen spec (`polymorph-screen/1`). Composition and bindings only:
+ * this file holds no state, computes nothing, and expresses no style — the
+ * container that renders it owns all three.
+ */
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  DetailPage,
+  Inline,
+  Stack,
+  Text,
+  Timeline,
+  type TimelineEvent,
+} from '@polymorph/vue-ui'
+import type { Reply } from './tickets'
+
+export interface TicketViewProps {
+  subject: string
+  /** Where the ticket stands; each status draws its own Badge. */
+  status: 'open' | 'pending' | 'solved'
+  isAssigned: boolean
+  /** Who handles it; empty while nobody does. */
+  assignee: string
+  /** Every reply, oldest first, each with an id the list keys it by. */
+  replies: Reply[]
+  history: TimelineEvent[]
+  onBack: () => void
+  onReply: () => void
+  /** Starts a reply that quotes the one with this id. */
+  onQuote: (replyId: string) => void
+}
+
+const props = defineProps<TicketViewProps>()
+</script>
+
+<template>
+  <DetailPage :title="props.subject" backLabel="Back to inbox" @back="props.onBack">
+    <template #meta>
+      <template v-if="props.status === 'open'">
+        <Badge variant="soft" tone="info">Open</Badge>
+      </template>
+      <template v-else-if="props.status === 'pending'">
+        <Badge variant="soft" tone="warning">Waiting on the customer</Badge>
+      </template>
+      <template v-else-if="props.status === 'solved'">
+        <Badge variant="soft" tone="success">Solved</Badge>
+      </template>
+      <template v-if="props.isAssigned">
+        <Inline :gap="2" align="center">
+          <Avatar :name="props.assignee" size="sm" />
+          <Text>{{ props.assignee }}</Text>
+        </Inline>
+      </template>
+      <template v-else>
+        <Text tone="secondary">Unassigned</Text>
+      </template>
+    </template>
+    <template #actions>
+      <Button icon="comment" label="Reply" @click="props.onReply" />
+    </template>
+    <template #aside>
+      <Card>
+        <Timeline :events="props.history" label="Ticket history" />
+      </Card>
+    </template>
+    <Stack :gap="4">
+      <Card v-for="reply in props.replies" :key="reply.id">
+        <Stack :gap="3">
+          <Inline :gap="2" align="center">
+            <Avatar :name="reply.author" size="sm" />
+            <Text>{{ reply.author }}</Text>
+            <template v-if="reply.isInternal">
+              <Badge variant="outline" tone="neutral">Internal note</Badge>
+            </template>
+          </Inline>
+          <Text>{{ reply.body }}</Text>
+          <Inline>
+            <Button
+              icon="quote"
+              label="Quote"
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              @click="() => props.onQuote(reply.id)"
+            />
+          </Inline>
+        </Stack>
+      </Card>
+    </Stack>
+  </DetailPage>
+</template>

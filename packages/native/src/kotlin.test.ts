@@ -230,7 +230,9 @@ describe('the Kotlin mapping', () => {
       field(member, `${prop}: PMSpaceStep? = null`)
     field('Stack', '`as`: PMStackAs? = null')
     expect(contracts.Skeleton).toContain('    TextStep2xl("2xl"),\n')
-    expect(contracts.Skeleton).toContain('    Width10("10"),\n    Full("full"),\n}')
+    expect(contracts.Skeleton).toContain(
+      '    Width10("10"),\n    Full("full"),\n    Quarter("quarter"),\n',
+    )
   })
 
   it('maps a grid to one enum of its lawful cells, in place of the variant and the tone', () => {

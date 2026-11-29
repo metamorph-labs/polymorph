@@ -315,21 +315,18 @@ export default describeMember({
       name: 'Head',
       public: true,
       purpose: 'the header rows, a `<thead>`',
-      props: { children: { type: 'ReactNode', optional: true } },
       template: el('thead', { class: ['head'] }, [slot()]),
     },
     {
       name: 'Body',
       public: true,
       purpose: 'the body rows, a `<tbody>`',
-      props: { children: { type: 'ReactNode', optional: true } },
       template: el('tbody', {}, [slot()]),
     },
     {
       name: 'Foot',
       public: true,
       purpose: 'totals for numeric columns, a `<tfoot>`',
-      props: { children: { type: 'ReactNode', optional: true } },
       template: el('tfoot', { class: ['foot'] }, [slot()]),
     },
     {

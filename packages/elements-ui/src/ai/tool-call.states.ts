@@ -72,6 +72,12 @@ export const FIRST_RETRY_MS = 2_000</poly-code-block>
       expect: { 'data-status': 'denied' },
     },
     {
+      name: 'stopped — the reply was stopped while it ran',
+      html: `<poly-tool-call name="search_web" icon="network" summary="webhook retry idempotency" status="stopped" input='{"query":"webhook retry idempotency"}'></poly-tool-call>`,
+      subject: 'poly-tool-call',
+      expect: { 'data-status': 'stopped', 'aria-busy': null },
+    },
+    {
       name: 'nothing inside — a row, not a button',
       html: `<poly-tool-call name="list_tools" status="done" duration="0.1s"></poly-tool-call>`,
       subject: 'poly-tool-call',

@@ -17,7 +17,8 @@ import styles from '@polymorph/recipes/structure/countdown.module.css'
  * Time left until a moment, ticking each second (`design/components/countdown.md`).
  *
  * It writes `4:59`, then `1:02:05` from an hour, in tabular figures, until
- * `0:00`, when it calls `onEnd` once. The time is read from the page's one
+ * `0:00`, when it calls `onEnd` once. With `largestUnit="day"` it writes the
+ * days from a day on (`5d 15:53:00`). The time is read from the page's one
  * clock (`followCountdown` in the engine), which every Countdown shares.
  *
  * Not RelativeTime, which writes a moment as words relative to now and never
@@ -40,8 +41,22 @@ export interface CountdownProps {
    * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its
    * value. Not a number of seconds, which would start again on every render.
    * A server's "retry after 30" becomes a moment once, where the app receives it.
+   * The forms read: a date and a time with an offset (`Z` or `+01:00`, with or
+   * without fractions of a second, as `toISOString()` and `Instant.toString()`
+   * write it), and one without an offset, read by the platform's parser. A date
+   * alone, a time followed by a zone's name in brackets (`[Europe/London]`, as
+   * `ZonedDateTime.toString()` writes it) or anything else names no moment, and
+   * nothing renders (the web warns in development).
    */
   until: string
+  /**
+   * The largest unit the time left is written in. `hour`, the default, counts
+   * the hours past a day (`135:53:00`), for a code or a session that ends
+   * within hours. `day` writes the days from a day on, in front of the clock
+   * (`5d 15:53:00`), and says them ("5 days, 15 hours, 53 minutes"), for a
+   * moment days away.
+   */
+  largestUnit?: 'hour' | 'day'
   /** What it counts to, for assistive technology: "Time until you can send a new code". */
   label: string
   /** Called once when the moment is reached, and once after mount when it has already passed. */
@@ -67,6 +82,7 @@ export function Countdown({
   onEnd,
   announce = false,
   locale,
+  largestUnit = 'hour',
   messages = MESSAGES,
 }: CountdownProps) {
   const moment = countdownMoment(until)
@@ -76,9 +92,9 @@ export function Countdown({
   const [said, setSaid] = useState<{ moment: number; text: string } | null>(null)
 
   // Read by the clock's listener, which lives as long as the moment does.
-  const latest = useRef({ onEnd, announce, label, locale, messages })
+  const latest = useRef({ onEnd, announce, label, locale, largestUnit, messages })
   useEffect(() => {
-    latest.current = { onEnd, announce, label, locale, messages }
+    latest.current = { onEnd, announce, label, locale, largestUnit, messages }
   })
 
   // The moment `onEnd` was called for, so a listener that starts again for the same moment
@@ -90,7 +106,8 @@ export function Countdown({
       setReading({ moment, left })
       const now = latest.current
       if (marked && now.announce) {
-        setSaid({ moment, text: now.messages.mark(now.label, countdownSpoken(left, now.locale)) })
+        const time = countdownSpoken(left, now.locale, now.largestUnit)
+        setSaid({ moment, text: now.messages.mark(now.label, time) })
       }
       if (left === 0 && ended.current !== moment) {
         ended.current = moment
@@ -124,10 +141,10 @@ export function Countdown({
           announced. Assistive technology reads the time in words; the digits are for the eye. */}
       <time role="timer" aria-label={label} dateTime={`PT${left}S`} suppressHydrationWarning>
         <span className={styles.digits} aria-hidden="true" suppressHydrationWarning>
-          {countdownClock(left, locale)}
+          {countdownClock(left, locale, largestUnit)}
         </span>
         <span className={styles.spoken} suppressHydrationWarning>
-          {countdownSpoken(left, locale)}
+          {countdownSpoken(left, locale, largestUnit)}
         </span>
       </time>
       {/* Present from mount, so its first line is announced. */}

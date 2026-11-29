@@ -2,11 +2,45 @@ import { userEvent } from 'vitest/browser'
 import { describe, expect, it, vi } from 'vitest'
 
 import { promptTriggersLaw } from '@polymorph/conformance/prompt-triggers'
+import { suggestedPromptsLaw } from '@polymorph/conformance/prompt-suggestions'
 import { create } from '@polymorph/elements'
 
 import { mountElement, mountNodes } from '../mount'
 import '../overlays/Dialog'
 import './PromptInput'
+
+/** The required messages in English, beside the suggested prompts' name the law sets. */
+const ENGLISH = {
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach',
+  remove: (name: string) => `Remove ${name}`,
+  uploading: (name: string) => `${name}: uploading`,
+}
+
+/** The messages for the row's name the law sets: none, so the default stays, or the English set with it. */
+const named = (name: string | undefined) =>
+  name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: name }
+
+/** PromptInput's suggested prompts as an element, as the law states them for every web shell. */
+suggestedPromptsLaw({
+  shell: 'Elements',
+  async mount({ props, onSubmit }) {
+    const { name, ...rest } = props
+    const { set } = await mountElement('poly-prompt-input', {
+      label: 'Message',
+      ...rest,
+      messages: named(name),
+      onSubmit,
+    })
+    return {
+      set(next) {
+        const { name: nextName, ...others } = next
+        return set({ ...others, ...('name' in next ? { messages: named(nextName) } : {}) })
+      },
+    }
+  },
+})
 
 /**
  * PromptInput's mentions and commands: where a trigger opens its list, the

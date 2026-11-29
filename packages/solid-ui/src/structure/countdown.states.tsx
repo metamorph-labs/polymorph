@@ -38,6 +38,17 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'days — the days in front of the clock, with largestUnit day',
+      render: (overrides = {}) => (
+        <Countdown
+          until={new Date(Date.now() + 5 * 86_400_000 + 3_725_000).toISOString()}
+          label="Time until departure"
+          largestUnit="day"
+          {...overrides}
+        />
+      ),
+    },
+    {
       name: 'ended — 0:00 once the moment is reached',
       render: (overrides = {}) => (
         <Countdown

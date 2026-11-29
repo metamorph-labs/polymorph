@@ -30,8 +30,9 @@
 }
 
 /* Hover moves the wash one step, as Button's soft cell does, because the mark
-   is a control and responds to the pointer. */
-.mark:hover {
+   is a control and responds to the pointer. A mark with no address is text,
+   and takes none. */
+.mark[href]:hover {
   background: var(--pm-accent-subtle-hover);
 }
 

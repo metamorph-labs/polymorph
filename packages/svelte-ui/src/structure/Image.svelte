@@ -7,7 +7,7 @@
  * run `pnpm shells`.
  */
 
-import { Icon, devWarning, joinSlot, watchEffect } from '@polymorph/svelte'
+import { Icon, chainHandlers, devWarning, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/image.module.css'
 
 export interface ImageProps {
@@ -45,6 +45,12 @@ export interface ImageProps {
    * Defaults to `lazy`.
    */
   loading?: 'lazy' | 'eager'
+  /**
+   * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+   * opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+   * this press, as it hands one to a Button.
+   */
+  onClick?: (event: MouseEvent) => void
   /**
    * The element's referrer policy. Absent, the page's own policy applies.
    */
@@ -87,14 +93,22 @@ let {
   fit = 'contain',
   height,
   loading = 'lazy',
+  onClick: onClickOwn,
   referrerPolicy,
   src,
   srcSet,
   width,
 }: ImageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const onClick = $derived(chainHandlers(onClickOwn, joined.passed['onClick']))
+const listening = {
+  get click() {
+    return onClick !== undefined
+  },
+}
 let loaded = $state('')
 let failed = $state('')
+let sizeless = $state('')
 let image = $state<HTMLElement | null>(null)
 const ratio = $derived(
   aspectRatio !== undefined && aspectRatio > 0 && Number.isFinite(aspectRatio)
@@ -137,12 +151,27 @@ const sizes = $derived(
         : undefined,
 )
 const decorative = $derived(alt === '')
+const fills = $derived(!sized && status === 'loaded' && sizeless === request)
+const sizelessIn = $derived((element: HTMLImageElement): boolean => {
+  if (element.naturalWidth === 0) return true
+  if (element.getBoundingClientRect().width > 0) return false
+  let container = element.parentElement?.parentElement ?? null
+  while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display))
+    container = container.parentElement
+  return (container?.clientWidth ?? 0) > 0
+})
+const onLoaded = $derived((event: Event): void => {
+  loaded = request
+  sizeless = sizelessIn(event.target as HTMLImageElement) ? request : ''
+})
 const settle = $derived(() => {
   if (failed !== request) failed = ''
   const element = image as HTMLImageElement | null | undefined
   if (element == null || !element.complete) return
-  if (element.naturalWidth > 0) loaded = request
-  else element.src = src
+  if (element.naturalWidth > 0) {
+    loaded = request
+    sizeless = sizelessIn(element) ? request : ''
+  } else element.src = src
 })
 const effect1 = () => {
   settle()
@@ -157,23 +186,35 @@ const effect2 = () => {
 watchEffect(effect2, { watch: () => (width === undefined) !== (height === undefined) })
 const effect3 = () => {
   devWarning(
+    listening.click === true && alt === '',
+    'Image: a picture that takes a press is a button named by its `alt`, and an empty `alt` leaves it with no name.',
+  )
+}
+watchEffect(effect3, { watch: () => listening.click === true && alt === '' })
+const effect4 = () => {
+  devWarning(
     widths && !sized,
     'Image: a `srcSet` that gives widths needs a box, from `width` and `height` or from `aspectRatio`. Without one the set is ignored.',
   )
 }
-watchEffect(effect3, { watch: () => widths && !sized })
+watchEffect(effect4, { watch: () => widths && !sized })
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
-  }<span
+  }<svelte:element
+    this={listening.click ? 'button' : 'span'}
     class={styles.frame}
     style:aspect-ratio={ratio}
     style:inline-size={width !== undefined && height !== undefined && width > 0 && height > 0 ? `${width}px` : undefined}
+    type={(listening.click) ? 'button' : undefined}
+    data-pressable={(listening.click) ? '' : undefined}
     data-state={status === 'loaded' ? undefined : status}
     data-fit={fit}
     data-sized={(sized) ? '' : undefined}
+    data-sizeless={(fills) ? '' : undefined}
     data-member="image"
+    onclick={(event: MouseEvent) => { onClick?.(event) }}
     >{#if status === 'loading'}<span class={styles.placeholder} aria-hidden="true"></span>{/if
     }{#if status === 'failed'
       }<span
@@ -196,9 +237,9 @@ watchEffect(effect3, { watch: () => widths && !sized })
         srcset={candidates}
         {src}
         {alt}
-        onload={() => { loaded = request }}
+        onload={(event) => { onLoaded(event) }}
         onerror={() => { failed = request }}
     />{/if
-  }</span
+  }</svelte:element
 >{/if
 }{@render joined.end?.()}

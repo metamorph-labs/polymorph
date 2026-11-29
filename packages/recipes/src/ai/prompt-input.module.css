@@ -139,6 +139,39 @@
   color: var(--pm-text-muted);
 }
 
+/* suggested prompts --------------------------------------------------------- *
+ *
+ * One row of Buttons above the frame. It never wraps: wider than the composer,
+ * it scrolls on its inline axis inside itself, as Menubar's row does. A scroll
+ * container clips at its padding edge, so the row is larger than its Buttons
+ * by how far a focused Button's mark reaches outside its box (at least
+ * `--pm-space-1`), and negative margins keep the Buttons where they would be
+ * without the padding. The inline end takes no negative margin: a box that
+ * passes its container's end edge lets the page scroll sideways. */
+
+.prompts {
+  --pm-prompt-reach: max(calc(var(--pm-focus-offset) + var(--pm-focus-width)), var(--pm-space-1));
+
+  display: flex;
+  gap: var(--pm-space-2);
+  align-items: center;
+  min-inline-size: 0;
+  padding: var(--pm-prompt-reach);
+  margin-block: calc(var(--pm-prompt-reach) * -1);
+  margin-inline-start: calc(var(--pm-prompt-reach) * -1);
+  overflow: auto hidden;
+
+  /* A thin scrollbar shows that a row longer than its box scrolls. Its thumb is
+     the ramp's strongest step, as ScrollArea's is. */
+  scrollbar-color: var(--pm-border-strong) transparent;
+  scrollbar-width: thin;
+}
+
+/* A prompt keeps its whole label: the row scrolls instead of shortening it. */
+.prompts > * {
+  flex: none;
+}
+
 /* suggestions -------------------------------------------------------------- *
  *
  * The list a trigger opens. Three recipes are restated here, as Combobox and

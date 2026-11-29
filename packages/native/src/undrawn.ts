@@ -64,6 +64,7 @@ const RELATED_BY_ID = [
   'Calendar',
   'Checkbox',
   'CheckboxGroup',
+  'ChoiceCard',
   'ColorInput',
   'Combobox',
   'DatePicker',
@@ -94,6 +95,7 @@ const RELATED_BY_ID = [
 /** The controls that say they are required only through their FormField, on both platforms. */
 const REQUIRED_BY_FIELD = [
   'CheckboxGroup',
+  'ChoiceCard',
   'ColorInput',
   'Combobox',
   'DatePicker',
@@ -128,8 +130,8 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'describes its control through the field context (`\\.pmField`, `LocalPMField`). ' +
       'SwiftUI’s FormField reads its own `id` into that context and its identifier, and ' +
       'Compose’s does not.',
-    ios: [...NAMED_CONTROLS, 'ImageEditor'],
-    android: [...NAMED_CONTROLS, 'FormField', 'ImageEditor'],
+    ios: [...NAMED_CONTROLS, 'ChoiceCard', 'ImageEditor'],
+    android: [...NAMED_CONTROLS, 'ChoiceCard', 'FormField', 'ImageEditor'],
   },
   {
     props: ['id'],
@@ -218,6 +220,17 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['DetailPage'],
   },
   {
+    props: ['stickySearch'],
+    reason:
+      'The native SearchPage draws its search block inside the page’s one scroll container, ' +
+      'which pins nothing: SwiftUI pins only a section header of a lazy stack, and Compose only ' +
+      'a sticky header of a lazy list. The platforms’ own search that stays in view is the ' +
+      'navigation bar’s (`searchable`, a search bar in the top app bar), which is the app’s ' +
+      'frame and not the page’s, so the field and the filters scroll with the page.',
+    ios: ['SearchPage'],
+    android: ['SearchPage'],
+  },
+  {
     props: ['titleEdit'],
     reason:
       'It holds an InlineEdit of the page’s title. Beside the heading, the heading would have to ' +
@@ -260,10 +273,10 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     props: ['navigation'],
     reason:
       'It lays the web’s rail along the top row of a wide window. Each platform draws its own ' +
-      'frame instead: a stack with the rail in a drawer on a phone, and the rail beside the ' +
-      'content on a tablet. Neither has a bar of first-level destinations for one view the ' +
-      'app composes: iPadOS’s tab bar is a `TabView`, which needs each destination’s label and ' +
-      'view.',
+      'frame instead: a stack with the rail in a drawer, or the bar, on a phone, and the rail ' +
+      'beside the content on a tablet. Neither draws a row of destinations along the top of a ' +
+      'wide window: Material has none, and iPadOS’s tab bar at the top is a `TabView`’s, which ' +
+      'would replace the split view an iPad’s frame is.',
     ios: ['AppShell'],
     android: ['AppShell'],
   },
@@ -353,9 +366,10 @@ export const UNDRAWN: readonly UndrawnProps[] = [
   {
     props: ['headingLevel'],
     reason:
-      'Android’s headings have no level. An Accordion’s triggers and a Card’s title are ' +
-      'headings, and TalkBack moves between them. Card records the level in its identifier.',
-    android: ['Accordion', 'Card'],
+      'Android’s headings have no level. An Accordion’s triggers, a Card’s title and an ' +
+      'EmptyState’s title are headings, and TalkBack moves between them. Card and EmptyState ' +
+      'record the level in their identifiers.',
+    android: ['Accordion', 'Card', 'EmptyState'],
   },
   {
     props: ['streaming'],

@@ -493,6 +493,65 @@
       }
     }
 
+    /// The rendered size of `view` at `width`, or at its own width when `nil`,
+    /// under the default pairing.
+    private func rendered(_ view: some View, width: CGFloat? = nil) -> CGSize {
+      let renderer = ImageRenderer(
+        content: view
+          .frame(width: width)
+          .fixedSize(horizontal: width == nil, vertical: true)
+          .pmTheme(EnvironmentValues().pmTheme))
+      renderer.scale = 2
+      guard let image = renderer.cgImage else { return .zero }
+      return CGSize(width: CGFloat(image.width) / 2, height: CGFloat(image.height) / 2)
+    }
+
+    /// A Stat's value is a figure (`stat.md`, The value's fit): in a stat
+    /// narrower than the figure, it steps down and stays on one line, so the
+    /// stat is as tall as one whose value fits.
+    func testAStatsValueStaysOnOneLineInANarrowStat() {
+      let short = rendered(PMStat(props: PMStatProps(label: "Spent", value: "42")), width: 140)
+      let long = rendered(PMStat(props: PMStatProps(label: "Spent", value: "¥1,158,460")), width: 140)
+      XCTAssertEqual(long.height, short.height, accuracy: 0.5, "the value broke")
+    }
+
+    /// A figure that fits is drawn at the ladder's first step, and one that
+    /// does not is drawn smaller on the same line box, never on two lines.
+    func testAFigureKeepsItsFirstStepWhenItFitsAndItsLineWhenItDoesNot() {
+      let theme = EnvironmentValues().pmTheme
+      let ladder = [theme.text.text2xl, theme.text.xl, theme.text.lg]
+      let fits = rendered(PMFigure(text: "369", ladder: ladder))
+      let top = rendered(Text(verbatim: "369").pmTextStyle(theme.text.text2xl))
+      XCTAssertEqual(fits.width, top.width, accuracy: 0.5)
+      let crowded = rendered(PMFigure(text: "JP¥158,460", ladder: ladder), width: 48)
+      XCTAssertEqual(crowded.height, fits.height, accuracy: 0.5, "the figure broke")
+    }
+
+    /// A DataTable's list draws a cell the column draws itself at the body
+    /// cell's step, as it draws a text cell: a word that takes the text around
+    /// it is the size of the cells beside it.
+    func testADataTablesDrawnCellTakesTheBodyCellsStep() {
+      struct Ticket { let id: String; let when: String }
+      func table(drawn: Bool) -> AnyView {
+        var when = PMDataTableColumn<Ticket>(key: "when", header: "Starts", value: { $0.when })
+        if drawn { when.cell = { AnyView(Text(verbatim: $0.when)) } }
+        return AnyView(
+          PMDataTable(
+          props: PMDataTableProps<Ticket>(
+            columns: [
+              PMDataTableColumn(key: "id", header: "Ticket", value: { $0.id }),
+              when,
+            ],
+            data: [Ticket(id: "Refund request", when: "in 6 days")],
+            emptyState: PMEmptyStateProps(title: "No tickets"), getRowId: { $0.id }, label: "Tickets")
+          )
+          .environment(\.pmDataTableLayout, .list))
+      }
+      XCTAssertEqual(
+        rendered(table(drawn: true), width: 320).height,
+        rendered(table(drawn: false), width: 320).height, accuracy: 0.5)
+    }
+
     /// `loadingLabel` names the value's placeholder in the app's words.
     func testALoadingStatReadsItsLoadingLabel() {
       let scene = Scene(

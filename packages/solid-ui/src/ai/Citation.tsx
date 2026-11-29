@@ -28,31 +28,39 @@ export default function Citation(given: CitationProps): JSX.Element {
   const props = claimSlot(given)
   return scope(() => {
     return (
-      <HoverCard
-        content={
-          <span class={styles.preview}>
-            <span class={styles.previewTitle}>{props.source.title}</span>
-            {props.source.domain !== undefined ? (
-              <span class={styles.previewDomain}>{props.source.domain}</span>
-            ) : null}
-            {props.source.snippet !== undefined ? (
-              <span class={styles.previewSnippet}>{props.source.snippet}</span>
-            ) : null}
+      <>
+        {props.source.href === undefined ? (
+          <span class={styles.mark} data-member="citation">
+            {props.index}
           </span>
-        }
-      >
-        {/* mark */}
-        <a
-          class={styles.mark}
-          href={props.source.href}
-          target="_blank"
-          rel="noreferrer"
-          aria-label={`${props.index}. ${props.source.title}`}
-          data-member="citation"
-        >
-          {props.index}
-        </a>
-      </HoverCard>
+        ) : (
+          <HoverCard
+            content={
+              <span class={styles.preview}>
+                <span class={styles.previewTitle}>{props.source.title}</span>
+                {props.source.domain !== undefined ? (
+                  <span class={styles.previewDomain}>{props.source.domain}</span>
+                ) : null}
+                {props.source.snippet !== undefined ? (
+                  <span class={styles.previewSnippet}>{props.source.snippet}</span>
+                ) : null}
+              </span>
+            }
+          >
+            {/* mark */}
+            <a
+              class={styles.mark}
+              href={props.source.href}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`${props.index}. ${props.source.title}`}
+              data-member="citation"
+            >
+              {props.index}
+            </a>
+          </HoverCard>
+        )}
+      </>
     )
   })
 }

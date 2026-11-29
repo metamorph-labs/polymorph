@@ -15,6 +15,7 @@ export const definition: ElementDefinition = {
     disabled: 'boolean',
     label: 'string',
     messages: 'json',
+    order: 'json',
     size: 'string',
     value: 'string',
   },
@@ -26,7 +27,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-mode-switch>` element. */
 export type PolyModeSwitchElement = MemberElement<
   ModeSwitchProps,
-  'disabled' | 'label' | 'messages' | 'size' | 'value'
+  'disabled' | 'label' | 'messages' | 'order' | 'size' | 'value'
 >
 
 export const PolyModeSwitch = define(definition, ModeSwitch)

@@ -12,7 +12,7 @@ import styles from '@polymorph/recipes/ai/source-list.module.css'
 
 export interface CitationSource {
   title: string
-  href: string
+  href?: string
   domain?: string
   snippet?: string
 }
@@ -63,26 +63,29 @@ aria-hidden="true"
 <!-- body -->
 <span
 [attr.class]="e11()"
-><!-- title -->
+>@if (e12(source)) {<!-- title -->
 <a
-[attr.class]="e12()"
-[attr.href]="e13(source)"
+[attr.class]="e13(source)"
+[attr.href]="e14(source)"
 target="_blank"
 rel="noreferrer"
->{{ e14(source) }}<span
-[attr.class]="e15()"
+>{{ e15(source) }}<span
+[attr.class]="e16(source)"
 ><pm-icon
 name="open-external"
 size="sm"
-></pm-icon></span></a>
-@if (e16(source)) {<!-- domain -->
+></pm-icon></span></a>} @else {<!-- title -->
 <span
 [attr.class]="e17(source)"
 >{{ e18(source) }}</span>}
-@if (e19(source)) {<!-- snippet -->
+@if (e19(source)) {<!-- domain -->
 <span
 [attr.class]="e20(source)"
->{{ e21(source) }}</span>}</span></li>}</ol></section>}`,
+>{{ e21(source) }}</span>}
+@if (e22(source)) {<!-- snippet -->
+<span
+[attr.class]="e23(source)"
+>{{ e24(source) }}</span>}</span></li>}</ol></section>}`,
 })
 export class SourceList {
   /**
@@ -152,55 +155,76 @@ export class SourceList {
     return styles.body
   }
 
-  protected e12() {
+  protected e12(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    return styles.title
+    return source.href !== undefined
   }
 
   protected e13(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    return source.href
+    if (!(source.href !== undefined)) return undefined as never
+    return styles.title
   }
 
   protected e14(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    return source.title
+    if (!(source.href !== undefined)) return undefined as never
+    return source.href
   }
 
-  protected e15() {
+  protected e15(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    return styles.glyph
+    if (!(source.href !== undefined)) return undefined as never
+    return source.title
   }
 
   protected e16(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
-    return source.domain !== undefined
+    if (!(source.href !== undefined)) return undefined as never
+    return styles.glyph
   }
 
   protected e17(source: Each<ReturnType<SourceList['e6']>>) {
+    if (!(this.$p.sources.length > 0)) return undefined as never
+    if (source.href !== undefined) return undefined as never
+    return styles.title
+  }
+
+  protected e18(source: Each<ReturnType<SourceList['e6']>>) {
+    if (!(this.$p.sources.length > 0)) return undefined as never
+    if (source.href !== undefined) return undefined as never
+    return source.title
+  }
+
+  protected e19(source: Each<ReturnType<SourceList['e6']>>) {
+    if (!(this.$p.sources.length > 0)) return undefined as never
+    return source.domain !== undefined
+  }
+
+  protected e20(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
     if (!(source.domain !== undefined)) return undefined as never
     return styles.domain
   }
 
-  protected e18(source: Each<ReturnType<SourceList['e6']>>) {
+  protected e21(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
     if (!(source.domain !== undefined)) return undefined as never
     return source.domain
   }
 
-  protected e19(source: Each<ReturnType<SourceList['e6']>>) {
+  protected e22(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
     return source.snippet !== undefined
   }
 
-  protected e20(source: Each<ReturnType<SourceList['e6']>>) {
+  protected e23(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
     if (!(source.snippet !== undefined)) return undefined as never
     return styles.snippet
   }
 
-  protected e21(source: Each<ReturnType<SourceList['e6']>>) {
+  protected e24(source: Each<ReturnType<SourceList['e6']>>) {
     if (!(this.$p.sources.length > 0)) return undefined as never
     if (!(source.snippet !== undefined)) return undefined as never
     return source.snippet

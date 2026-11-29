@@ -6,8 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
+import { onDestroy } from 'svelte'
 
-import { Icon, joinSlot, type IconRole } from '@polymorph/svelte'
+import { Icon, joinSlot, watchEffect, type IconRole } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/stat.module.css'
 import Badge from './Badge.svelte'
 import Skeleton from './Skeleton.svelte'
@@ -113,9 +114,72 @@ const joined = joinSlot(undefined, () => ({ label: labelOwn }))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
+let figure = $state<HTMLElement | null>(null)
 const positive = $derived(
   delta === undefined ? undefined : (delta.positive ?? delta.direction === 'up'),
 )
+const fitFigure = $derived((figureElement: HTMLElement, figureLadder: readonly string[]): void => {
+  if (figureLadder.length === 0) return
+  if (figureElement.style.fontSize !== '') figureElement.style.fontSize = ''
+  for (const figureStep of figureLadder) {
+    if (figureElement.dataset['fit'] !== figureStep) figureElement.dataset['fit'] = figureStep
+    if (figureElement.scrollWidth <= figureElement.clientWidth) return
+  }
+  let figureSize = Number.parseFloat(getComputedStyle(figureElement).fontSize)
+  for (let figureTry = 0; figureTry < 4; figureTry += 1) {
+    const figureRoom = figureElement.clientWidth
+    const figureText = figureElement.scrollWidth
+    if (
+      figureText <= figureRoom ||
+      figureRoom <= 0 ||
+      figureText <= 0 ||
+      !Number.isFinite(figureSize)
+    )
+      return
+    figureSize = Math.floor(((figureSize * figureRoom) / figureText) * 100) / 100
+    figureElement.style.fontSize = figureSize + 'px'
+  }
+})
+const observeFigure = $derived(
+  (
+    figureElement: HTMLElement | null | undefined,
+    figureLadder: readonly string[],
+  ): (() => void) => {
+    if (figureElement === null || figureElement === undefined) return () => undefined
+    const figureFixed: HTMLElement = figureElement
+    fitFigure(figureFixed, figureLadder)
+    let figureFrame: number | null = null
+    const figureRefit = () => {
+      if (figureFrame !== null) return
+      figureFrame = requestAnimationFrame(() => {
+        figureFrame = null
+        if (figureFixed.isConnected) fitFigure(figureFixed, figureLadder)
+      })
+    }
+    const figureObserver =
+      typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(figureRefit)
+    const figureBox = figureFixed.parentElement
+    if (figureObserver !== null && figureBox !== null) figureObserver.observe(figureBox)
+    const figureFonts = typeof document === 'undefined' ? undefined : document.fonts
+    figureFonts?.addEventListener('loadingdone', figureRefit)
+    return () => {
+      figureObserver?.disconnect()
+      figureFonts?.removeEventListener('loadingdone', figureRefit)
+      if (figureFrame !== null) cancelAnimationFrame(figureFrame)
+      figureFrame = null
+    }
+  },
+)
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = observeFigure(figure, ['3xl', '2xl', 'xl', 'lg'])
+  release1 = () => {
+    ran()
+  }
+}
+watchEffect(effect1, { watch: () => [figure, value, loading] })
+onDestroy(() => release1?.())
 </script>
 
 {@render joined.start?.()
@@ -142,7 +206,9 @@ const positive = $derived(
       >{#if loading
         }<Skeleton textStep="3xl" width={10} label={loadingLabel}
       />{:else
-        }<span class={styles.value} data-numeric={(numeric) ? '' : undefined}>{value}</span
+        }<span bind:this={figure} class={styles.value} data-numeric={(numeric) ? '' : undefined}
+          >{value
+        }</span
       >{/if
       }{#if spark !== undefined
         }<span class={styles.spark}

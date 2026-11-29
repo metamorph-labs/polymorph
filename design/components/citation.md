@@ -22,19 +22,26 @@ in step, usually by giving Markdown the same `sources`.
     [title] [domain?] [snippet?]
 ```
 
+A source with no `href` draws the mark alone: the number in the same shape, as text, with no
+link and no preview, because nothing opens and a preview needs a control to open from.
+
+```
+[mark <span> — the number]
+```
+
 ## API
 
 ```ts
 interface CitationProps {
   index: number // its number in the reply's SourceList — one-based
-  source: CitationSource // { title, href, domain?, snippet? } — the page the mark rests on
+  source: CitationSource // { title, href?, domain?, snippet? } — the page the mark rests on
 }
 ```
 
 ```ts
 interface CitationSource {
   title: string // the page's own title, or the app's name for it
-  href: string // where the reader goes — required: a source nobody can open is not one
+  href?: string // where the reader goes. A source with no address, such as a file the reader uploaded or a record in the app, leaves it out
   domain?: string // the host, already shortened by the app
   snippet?: string // the passage that answered, as the preview's body
 }
@@ -48,7 +55,7 @@ pseudo-classes. The preview carries HoverCard's `data-state` and `data-side`.
 | Part | Tokens |
 | --- | --- |
 | mark | inline-flex, centred · `min-inline-size` the `text.xs` line box (`calc(--pm-text-xs-size * --pm-text-xs-line-height)`) so `1` and `12` get the same square shape · padding-inline `--pm-space-1` · `margin-inline-start --pm-space-1` off the sentence · `text.xs` quartet · `--pm-accent-text` on `--pm-accent-subtle` (Badge's soft/accent cell, as a link) · radius `--pm-radius-detail` · no underline, because the wash signals the link · `vertical-align: top` |
-| mark hover | bg `--pm-accent-subtle-hover`, one step up, as in Button's soft cell |
+| mark hover | bg `--pm-accent-subtle-hover`, one step up, as in Button's soft cell; a mark with no `href` takes no hover, because it is not a control |
 | mark focus | the shared focus ring (conventions §4) |
 | preview | HoverCard's panel verbatim; inside it a column at gap `--pm-space-1`. Title: `text.sm` at `--pm-text-xl-weight` · `--pm-text-primary`. Domain: `text.xs` · `--pm-text-muted`. Snippet: `text.sm` · `--pm-text-secondary`, `--pm-space-1` above |
 
@@ -91,7 +98,9 @@ when the reader returns). The visible text is the number. The accessible name is
 integer. The preview is HoverCard's and follows its rules. It is never
 essential, because the title, domain and passage are all on the destination, and
 it must contain nothing interactive, which it does not. Keyboard focus on the
-mark opens the preview. Touch users get the link and miss only the preview.
+mark opens the preview. Touch users get the link and miss only the preview. A mark with no
+`href` is text and not a tab stop: its number is read in the sentence, and the SourceList under
+the reply holds the source's title and passage.
 
 ## Agent
 

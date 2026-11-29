@@ -208,3 +208,33 @@ describe('the absolute and both modes', () => {
     expect(phrase('2026-02-30', { mode: 'both' })).toBeNull()
   })
 })
+
+/**
+ * What each platform's RelativeTime counts for the same value and props. The
+ * table is the one `RelativeTimeTests.swift` and `RelativeTimeTest.kt` hold
+ * SwiftUI's and Compose's members to: a timestamp counts the time from now,
+ * rounded to the nearest unit, and a date alone counts calendar days, so a
+ * moment five days and four hours away is "in 5 days" while the date six days
+ * away is "in 6 days". The long English is the same on every platform.
+ */
+describe('the same value counts the same on every platform', () => {
+  const TABLE: [string, string][] = [
+    [at(5 * DAY_MS + 4 * HOUR_MS), 'in 5 days'],
+    [calendar(6), 'in 6 days'],
+    [at(90 * MINUTE_MS), 'in 2 hours'],
+    [at(-(59 * MINUTE_MS + 40_000)), '1 hour ago'],
+    [at(45_000), 'now'],
+    [calendar(0), 'today'],
+    [at(10 * DAY_MS), 'in 1 week'],
+    [at(25 * DAY_MS), 'in 4 weeks'],
+    [at(-45 * DAY_MS), '1 month ago'],
+    [calendar(-400), '1 year ago'],
+  ]
+
+  it('writes the table’s long English', () => {
+    pin()
+    for (const [value, words] of TABLE) {
+      expect(phrase(value, { format: 'long' }), value).toBe(words)
+    }
+  })
+})

@@ -63,6 +63,10 @@ enum PMRecipe {
   /// `archetypes/app-shell.module.css`.
   static let appShellDrawerBelow: CGFloat = 48 * PMGeometry.rem
 
+  /// The most destinations AppShell's bar on a phone holds; a rail with more is the drawer, the
+  /// engine's `APP_SHELL_BAR_MOST`. 5, from `packages/engine/src/conventions/rail-destinations.ts`.
+  static let appShellBarMost: Int = 5
+
   /// The measure of AppShell's reading column, `contentLayout: page`. In multiples of `space.10`:
   /// 16, from `archetypes/app-shell.module.css`.
   static let appShellReadingMeasure: CGFloat = 16
@@ -95,6 +99,11 @@ enum PMRecipe {
   /// The measure of a SettingsRow's description. In multiples of `space.10`: 5, from
   /// `structure/settings-row.module.css`.
   static let settingsRowMeasure: CGFloat = 5
+
+  /// The basis of a SettingsRow's text column: the narrowest it is beside its control, below which
+  /// the control moves under it. In multiples of `space.9`: 2, from
+  /// `structure/settings-row.module.css`.
+  static let settingsRowTextBasis: CGFloat = 2
 
   /// The width below which each of a FilterBar's clusters takes a line of its own. 36rem, from
   /// `structure/filter-bar.module.css`.
@@ -224,9 +233,9 @@ enum PMRecipe {
 
   /// The narrowest PhoneInput's number is, its frame's padding aside: room for a national number's
   /// digits. The web multiplies its text-entry size; a native field, which has no zoom floor,
-  /// multiplies its own type size. In multiples of `text-entry-size`: 7, from
+  /// multiplies its own type size. In multiples of `text-entry-size`: 9, from
   /// `controls/phone-input.module.css`.
-  static let phoneNumberEms: CGFloat = 7
+  static let phoneNumberEms: CGFloat = 9
 
   /// A small QRCode's side, with one `space.8` more. In multiples of `space.10`: 1, from
   /// `structure/qr-code.module.css`.

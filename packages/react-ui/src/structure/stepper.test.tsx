@@ -1,12 +1,16 @@
 import { render, screen } from '@testing-library/react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
+import { AppShell } from '../archetypes/AppShell'
+import { FormPage } from '../archetypes/FormPage'
+import { Button } from '../controls/Button'
 import { tokenColor } from '../controls/token-probe'
+import { Stack } from '../layout/Stack'
 import { Stepper, type StepperProps } from './Stepper'
 
 /**
@@ -321,6 +325,70 @@ describe('in a narrow container', () => {
     expect([...tops].sort((a, b) => a - b)).toEqual(tops)
     host.remove()
   })
+
+  /** The width of `text` set in the label's own type, on one line. */
+  const widthOf = (text: string, like: Element) => {
+    const probe = document.createElement('span')
+    probe.style.font = getComputedStyle(like).font
+    probe.style.letterSpacing = getComputedStyle(like).letterSpacing
+    probe.style.whiteSpace = 'nowrap'
+    probe.style.position = 'absolute'
+    probe.textContent = text
+    document.body.append(probe)
+    const width = probe.getBoundingClientRect().width
+    probe.remove()
+    return width
+  }
+
+  it.each([
+    ['static steps', undefined],
+    ['revisitable steps', () => {}],
+  ])(
+    'never breaks a word of a label, with %s in a form in the shell on a phone',
+    async (_, onStepSelect) => {
+      await page.viewport(375, 800)
+      const view = render(
+        <AppShell
+          sidebar={<p>Rail</p>}
+          messages={{
+            primaryNavigation: 'Primary',
+            expandSidebar: 'Expand',
+            collapseSidebar: 'Collapse',
+            closeNavigation: 'Close',
+            openNavigation: 'Open',
+          }}
+        >
+          <FormPage
+            title="Check out"
+            onSubmit={() => {}}
+            actions={<Button type="submit" label="Next" />}
+          >
+            <Stack gap={5}>
+              <Stepper
+                steps={[
+                  { label: 'Address and contact' },
+                  { label: 'Delivery and extras' },
+                  { label: 'Your payment' },
+                ]}
+                activeIndex={1}
+                {...(onStepSelect === undefined ? {} : { onStepSelect })}
+              />
+            </Stack>
+          </FormPage>
+        </AppShell>,
+      )
+      for (const step of steps()) {
+        const label = step.querySelector('span[class*="label"]') as HTMLElement
+        const longest = Math.max(
+          ...(label.textContent ?? '').split(' ').map((word) => widthOf(word, label)),
+        )
+        expect(box(label).width, label.textContent ?? '').toBeGreaterThanOrEqual(longest - 0.5)
+      }
+      expect(overlapping()).toBe(false)
+      view.unmount()
+      await page.viewport(1280, 800)
+    },
+  )
 
   it('stays one row where the steps fit', () => {
     const host = fixedWidthHost(900)

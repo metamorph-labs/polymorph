@@ -534,7 +534,10 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   follows what a reader types and the options the app loads for it: where a trigger opens, the
   filter, a pick's text and the query the app hears are held by `promptTriggersLaw`
   (`packages/conformance/src/prompt-triggers.ts`), which every shell's `prompt-input.test`
-  calls with a mount of its own. RichTextInput's editor holds a document that real input
+  calls with a mount of its own. Its suggested prompts are held at two widths: a press sends a
+  prompt and keeps the field's text, the row is a group with its name at both, and it scrolls
+  sideways inside itself at a phone's width with each label whole (`suggestedPromptsLaw`,
+  `packages/conformance/src/prompt-suggestions.ts`), called the same way. RichTextInput's editor holds a document that real input
   changes: what the field draws and reports, a format from a key and from its control with the
   words that announce it, the link form, the text style Menu, a pick from the suggestion list,
   the selection bar at selected words, the handle its slots receive and a submit are held by
@@ -671,6 +674,12 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   digit, its bounds, its read-only form and a value the application holds are held by
   `monthInputLaw` (`packages/conformance/src/month-input.ts`), which every shell's
   `month-input.test` calls with a mount of its own.
+- **Text inserted whole.** The grammar has keys and clicks, and no word for text that arrives
+  as one insertion. What a pasted or dictated date, range, time, month or duration fills in a
+  segmented field, that the browser's own insertion is stopped, where focus goes and what the
+  field reports are held by `segmentTextLaw` (`packages/conformance/src/segment-text.ts`), which
+  every shell's `segment-text.test` calls with a mount of its own. It dispatches the browser's
+  `beforeinput` in the form a paste has and in the form a keyboard's insertion has.
 - **Moving between two menus.** A statement opens one menu from one trigger. Menubar's
   hand-off between neighbouring menus and its submenu exceptions, its row in a right-to-left
   document, its typeahead, the pointer rule and its phone form are held by `menubarLaw`

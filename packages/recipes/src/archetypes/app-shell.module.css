@@ -18,7 +18,7 @@
   display: grid;
   grid-template:
     'banner banner' auto
-    'sidebar topbar' minmax(var(--pm-shell-topbar-height), auto)
+    'sidebar topbar' auto
     'sidebar content' minmax(0, 1fr)
     / var(--pm-shell-sidebar-width) minmax(0, 1fr);
   min-inline-size: 0;
@@ -293,6 +293,7 @@
   align-items: center;
   justify-content: space-between;
   min-inline-size: 0;
+  min-block-size: var(--pm-shell-topbar-height);
   padding-block: var(--pm-space-2);
   padding-inline: var(--pm-space-6);
   background: var(--pm-shell-topbar-bg);
@@ -306,6 +307,28 @@
   gap: var(--pm-space-3);
   align-items: center;
   min-inline-size: 0;
+}
+
+/* A topbar that holds nothing is not drawn ------------------------------------
+ *
+ * The page draws its title, and the topbar holds the app's slots and the
+ * drawer's `menu` button, never a title. A topbar with no slot and no button is
+ * an empty band across the frame, so it is not drawn and its row takes no
+ * height: at frame widths with the rail, and on a phone with the bar. With the
+ * navigation on top it is drawn, because it continues the navigation's row,
+ * and on a phone with the drawer it holds the `menu` button. A slot is filled
+ * when it holds an element; the drawer's button is the only element the shell
+ * puts there itself. */
+@media (width >= 48rem) {
+  .shell:not([data-navigation='top']) > .topbar:not(:has(> .topbarSlot > :not(.drawerToggle))) {
+    display: none;
+  }
+}
+
+@media (width < 48rem) {
+  .shell[data-bar] > .topbar:not(:has(> .topbarSlot > :not(.drawerToggle))) {
+    display: none;
+  }
 }
 
 /* The content region, and the container the page inside it measures.
@@ -327,6 +350,13 @@
  * background attachment pins it to the region's box, so the page scrolls over
  * a still surface.
  *
+ * A word wider than the region breaks where it would overflow (`break-word`),
+ * so a long address or identifier in a page's text never widens the region.
+ * It is not `anywhere`, which would also shrink every member's text minimum
+ * inside the shell to one letter, so a label in a narrow cell (a Stepper's
+ * step, a segment, a table's header) would break letter by letter before its
+ * words did. A member whose own text must break anywhere says so itself.
+ *
  * It is positioned, so it is the containing block of everything it scrolls. A
  * member that hides text from the eye positions it absolutely
  * (`conventions/a11y.module.css`), and an absolutely positioned box belongs to
@@ -339,7 +369,7 @@
   grid-area: content;
   min-inline-size: 0;
   min-block-size: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   overflow-y: auto;
   background: var(--pm-texture-page) var(--pm-bg-app);
 }
@@ -452,7 +482,7 @@
   .shell {
     grid-template:
       'banner' auto
-      'topbar' minmax(var(--pm-shell-topbar-height), auto)
+      'topbar' auto
       'content' minmax(0, 1fr)
       / minmax(0, 1fr);
   }
@@ -540,6 +570,120 @@
     from {
       opacity: 0;
     }
+  }
+}
+
+/* The bar on a phone -----------------------------------------------------------
+ *
+ * `compactNavigation: 'bar'`, with a rail the bar holds (`data-bar`): below the
+ * breakpoint the same `<nav>` is a row of its own at the frame's foot, in place
+ * of the drawer. It stays where it is in the document, before the topbar and
+ * the content region, so the landmark and the keyboard's order are the rail's.
+ * It is a grid row and not a layer over the page, so the content region ends
+ * where the bar starts, and the page's foot and the dock sit above it.
+ *
+ * The rail's head (the brand and the collapse toggle) and its foot have no
+ * place in a bar. The member draws the bar only for a rail with no foot. */
+@media (width < 48rem) {
+  .shell[data-bar] {
+    grid-template:
+      'banner' auto
+      'topbar' auto
+      'content' minmax(0, 1fr)
+      'sidebar' auto
+      / minmax(0, 1fr);
+  }
+
+  /* In the grid, on the topbar's surface and edge, and clear of the home
+     indicator: a surface fixed to a screen edge adds the safe-area inset to its
+     own padding (`docs/layout.md`). */
+  .shell[data-bar] .sidebar {
+    position: static;
+    z-index: auto;
+    flex-direction: row;
+    inline-size: auto;
+    padding: var(--pm-space-1) var(--pm-space-2)
+      calc(var(--pm-space-1) + env(safe-area-inset-bottom, 0px));
+    overflow: visible;
+    visibility: visible;
+    background: var(--pm-shell-topbar-bg);
+    border-inline-end: 0;
+    border-block-start: 1px solid var(--pm-shell-topbar-border);
+    box-shadow: none;
+    transform: none;
+    transition: none;
+  }
+
+  .shell[data-bar] .railHead,
+  .shell[data-bar] .sidebarFooter,
+  .shell[data-bar] .drawerToggle {
+    display: none;
+  }
+
+  /* A row of equal cells. It is not a scroll container: every destination is
+     in view, because the member draws the bar only for as many as fit. */
+  .shell[data-bar] .nav {
+    flex: 1;
+    flex-direction: row;
+    gap: var(--pm-space-1);
+    overflow: visible;
+  }
+
+  /* A group's items join the bar. The group draws no box, so its items are
+     cells of the bar's row, and it keeps `role="group"` and its name. */
+  .shell[data-bar] .navGroup {
+    display: contents;
+  }
+
+  .shell[data-bar] .navGroupLabel {
+    display: none;
+  }
+
+  /* The glyph over the label, centred in an equal cell. A count or a dot shares
+     the glyph's row, at its top, past the glyph's end, as a phone's bar draws a
+     badge. */
+  .shell[data-bar] .navItem {
+    display: grid;
+    flex: 1 1 0;
+    grid-template:
+      'glyph' auto
+      'label' auto
+      / minmax(0, 1fr);
+    row-gap: var(--pm-space-1);
+    place-content: center stretch;
+    justify-items: center;
+    min-inline-size: 0;
+    inline-size: auto;
+    block-size: auto;
+    min-block-size: var(--pm-control-height-lg);
+    padding: var(--pm-space-1);
+    font-family: var(--pm-text-xs-family);
+    font-size: var(--pm-text-xs-size);
+    font-weight: var(--pm-text-xs-weight);
+    line-height: var(--pm-text-xs-line-height);
+    letter-spacing: var(--pm-text-xs-tracking);
+    text-align: center;
+  }
+
+  .shell[data-bar] .navGlyph {
+    grid-area: glyph;
+  }
+
+  .shell[data-bar] .navLabel {
+    grid-area: label;
+    max-inline-size: 100%;
+  }
+
+  .shell[data-bar] .navEnd {
+    grid-area: glyph;
+    align-self: start;
+    margin-inline-start: var(--pm-space-7);
+  }
+
+  /* The bar is on `bg.surface`, the rail's hover fill, so hover steps to
+     `bg.subtle`, as along the top. */
+  .shell[data-bar] .navItem:hover:not([data-current]) {
+    background: var(--pm-bg-subtle);
   }
 }
 
@@ -643,7 +787,7 @@
   .shell[data-navigation='top'] {
     grid-template:
       'banner banner' auto
-      'sidebar topbar' minmax(var(--pm-shell-topbar-height), auto)
+      'sidebar topbar' auto
       'content content' minmax(0, 1fr)
       / auto minmax(min-content, 1fr);
   }

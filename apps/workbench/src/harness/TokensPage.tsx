@@ -242,7 +242,7 @@ export function TokensPage() {
             <ValueRow
               key={gradientPairingId(result.pairing)}
               name={gradientPairingId(result.pairing)}
-              value={`Lc ${result.lc.toFixed(1)} / ${result.pairing.minLc} — worst stop '${result.worstStop}'${
+              value={`Lc ${result.lc.toFixed(1)} / ${result.pairing.minLc}, ${result.ratio.toFixed(2)}:1 / ${result.pairing.minRatio}:1 — worst stop '${result.worstStop}'${
                 result.passes ? '' : ' — FAILS'
               }`}
             />

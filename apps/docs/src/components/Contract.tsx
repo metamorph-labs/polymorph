@@ -18,7 +18,7 @@ type Statement = RegistryComponent['behaviour'][number]
 type KeyStatement = Extract<Statement, { kind: 'key' }>
 
 /** A part's name in a sentence: `close-button` reads as "close button". */
-function partName(part: string): string {
+export function partName(part: string): string {
   return part.replace(/-/g, ' ')
 }
 
@@ -27,7 +27,7 @@ function article(word: string): string {
 }
 
 /** What the key does, as the second column of the keyboard table says it. */
-function keyEffect(statement: KeyStatement): string {
+export function keyEffect(statement: Pick<KeyStatement, 'effect' | 'on' | 'into'>): string {
   const part = statement.on === undefined || statement.on === 'root' ? null : partName(statement.on)
   const item = part ?? 'item'
   switch (statement.effect) {
@@ -65,7 +65,7 @@ function keyEffect(statement: KeyStatement): string {
 }
 
 /** `Shift+F10` as two keycaps. `Space` is the space bar's name in the contract. */
-function keycaps(key: string): ReactNode {
+export function keycaps(key: string): ReactNode {
   return (
     <Inline gap={1} align="center">
       {key.split('+').map((part) => (

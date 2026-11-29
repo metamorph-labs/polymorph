@@ -335,11 +335,15 @@ export class Button {
   }
 
   protected e7() {
-    return this.$p['aria-labelledby']
+    return this.$p.iconOnly ? this.$p['aria-labelledby'] : undefined
   }
 
   protected e8() {
-    return this.$p['aria-describedby']
+    return (
+      [this.$p.iconOnly ? undefined : this.$p['aria-labelledby'], this.$p['aria-describedby']]
+        .filter(Boolean)
+        .join(' ') || undefined
+    )
   }
 
   protected e9() {

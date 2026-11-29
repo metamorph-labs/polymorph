@@ -66,6 +66,26 @@ class CountdownTimeTest {
         assertEquals("0 seconds", PMCountdownTime.spoken(0, strings))
     }
 
+    /**
+     * `largestUnit` `Day` writes the days in front of the clock from a day on
+     * (`countdown.md`, Time and rounding); by default the hours count past a day.
+     */
+    @Test
+    fun theDaysAreWrittenFromADayOnWhenTheLargestUnitIsTheDay() {
+        val strings = PMStrings()
+        val fiveDays = 5L * 86_400 + 3725
+        assertEquals("121:02:05", PMCountdownTime.clock(fiveDays))
+        assertEquals("5d 01:02:05", PMCountdownTime.clock(fiveDays, strings, PMCountdownLargestUnit.Day))
+        assertEquals("1d 00:00:00", PMCountdownTime.clock(86_400, strings, PMCountdownLargestUnit.Day))
+        assertEquals("23:59:59", PMCountdownTime.clock(86_399, strings, PMCountdownLargestUnit.Day))
+        assertEquals(
+            "5 days, 1 hour, 2 minutes, 5 seconds",
+            PMCountdownTime.spoken(fiveDays, strings, PMCountdownLargestUnit.Day),
+        )
+        assertEquals("1 day", PMCountdownTime.spoken(86_400, strings, PMCountdownLargestUnit.Day))
+        assertEquals("120 hours", PMCountdownTime.spoken(5L * 86_400, strings))
+    }
+
     @Test
     fun aChangeMarksOneMinuteAndTenSecondsButNotTheEnd() {
         assertTrue(PMCountdownTime.marked(61, 60))

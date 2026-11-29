@@ -26,7 +26,7 @@ import { SPEC_ID, type ScreenSpec } from './schema'
 const ROOT = resolve(import.meta.dirname, '../../..')
 const registry: Registry = buildRegistry(ROOT)
 
-const SCREENS = ['inbox', 'new-ticket', 'settings']
+const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 
 const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec
@@ -41,12 +41,16 @@ const emitSolid = (spec: ScreenSpec, name = 'probe') =>
  * Every error TypeScript reports in the emitted files, checked as Solid TSX
  * (`jsxImportSource: 'solid-js'`) against `@polymorph/solid-ui`'s source.
  * The files are virtual, placed in this package so `@internationalized/date`
- * resolves, beside a `tickets` module that declares the Relay ticket.
+ * resolves, beside a `tickets` module that declares the Relay ticket and its reply.
  */
 function solidTypeErrors(files: Record<string, string>): Record<string, string[]> {
   const at = (name: string) => resolve(import.meta.dirname, '__emitted__', name)
   const virtual = new Map<string, string>([
-    [at('tickets.ts'), 'export interface Ticket {\n  id: string\n  subject: string\n}\n'],
+    [
+      at('tickets.ts'),
+      'export interface Ticket {\n  id: string\n  subject: string\n}\n' +
+        'export interface Reply {\n  id: string\n  author: string\n  body: string\n  isInternal: boolean\n}\n',
+    ],
     ...Object.entries(files).map(([name, code]) => [at(`${name}.view.tsx`), code] as const),
   ])
   const options: ts.CompilerOptions = {

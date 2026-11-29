@@ -29,12 +29,15 @@ import {
   elementRef,
   eraseSegment,
   fieldSegments,
+  insertedText,
+  isSegmentText,
   itemOf,
   mergeParts,
   scope,
   stepSegment,
   syncTriggerAnchor,
   typeIntoSegment,
+  typeTextIntoSegments,
   useDirection,
   useMachine,
   useMediaQuery,
@@ -220,7 +223,11 @@ export default function DatePicker(given: DatePickerProps): JSX.Element {
         (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
           event.preventDefault()
           if (segment.type === 'literal' || !!props.disabled) return
-          const data = (event as InputEvent).data ?? ''
+          const data = insertedText(event as InputEvent)
+          if (isSegmentText(data, (event as InputEvent).inputType)) {
+            segmentText.value(data, segment.type, event.currentTarget)
+            return
+          }
           for (const key of data) {
             const next = typeIntoSegment(
               draft.value,
@@ -236,6 +243,23 @@ export default function DatePicker(given: DatePickerProps): JSX.Element {
               break
             }
           }
+        },
+    )
+    const segmentText = createDerived(
+      () =>
+        (
+          text: string,
+          type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+          from: EventTarget | null,
+        ): void => {
+          const next = typeTextIntoSegments(
+            text,
+            [{ draft: draft.value, options: fieldOptions.value }],
+            { field: 0, type },
+          )
+          typed.value = ''
+          commit.value(next.drafts[0] ?? draft.value)
+          moveSegment.value(from, next.move)
         },
     )
     const documentDirection = useDirection(() => field.value)

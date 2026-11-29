@@ -28,6 +28,8 @@ import {
   eraseSegment,
   fieldSegments,
   fieldValue,
+  insertedText,
+  isSegmentText,
   mergeParts,
   mountEffect,
   normalizeProps,
@@ -36,6 +38,7 @@ import {
   stepSegment,
   syncTriggerAnchor,
   typeIntoSegment,
+  typeTextIntoSegments,
   uniqueId,
   useDirection,
   useMachine,
@@ -557,7 +560,11 @@ export class DateRangePicker {
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
         if (segment.type === 'literal' || !!this.$p.disabled) return
-        const data = (event as InputEvent).data ?? ''
+        const data = insertedText(event as InputEvent)
+        if (isSegmentText(data, (event as InputEvent).inputType)) {
+          this.startText.value(data, segment.type, event.currentTarget)
+          return
+        }
         for (const key of data) {
           const next = typeIntoSegment(
             this.startDraft.value,
@@ -575,12 +582,39 @@ export class DateRangePicker {
         }
       },
   )
+  protected readonly startText = derived(
+    () =>
+      (
+        text: string,
+        type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+        from: EventTarget | null,
+      ): void => {
+        const next = typeTextIntoSegments(
+          text,
+          [
+            { draft: this.startDraft.value, options: this.fieldOptions.value },
+            { draft: this.endDraft.value, options: this.fieldOptions.value },
+          ],
+          { field: 0, type },
+        )
+        this.typed.value = ''
+        this.report.value(
+          next.drafts[0] ?? this.startDraft.value,
+          next.drafts[1] ?? this.endDraft.value,
+        )
+        this.moveSegment.value(from, next.move)
+      },
+  )
   protected readonly endInput = derived(
     () =>
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
         if (segment.type === 'literal' || !!this.$p.disabled) return
-        const data = (event as InputEvent).data ?? ''
+        const data = insertedText(event as InputEvent)
+        if (isSegmentText(data, (event as InputEvent).inputType)) {
+          this.endText.value(data, segment.type, event.currentTarget)
+          return
+        }
         for (const key of data) {
           const next = typeIntoSegment(
             this.endDraft.value,
@@ -596,6 +630,29 @@ export class DateRangePicker {
             break
           }
         }
+      },
+  )
+  protected readonly endText = derived(
+    () =>
+      (
+        text: string,
+        type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+        from: EventTarget | null,
+      ): void => {
+        const next = typeTextIntoSegments(
+          text,
+          [
+            { draft: this.startDraft.value, options: this.fieldOptions.value },
+            { draft: this.endDraft.value, options: this.fieldOptions.value },
+          ],
+          { field: 1, type },
+        )
+        this.typed.value = ''
+        this.report.value(
+          next.drafts[0] ?? this.startDraft.value,
+          next.drafts[1] ?? this.endDraft.value,
+        )
+        this.moveSegment.value(from, next.move)
       },
   )
   protected readonly documentDirection = useDirection(() => this.field.value)

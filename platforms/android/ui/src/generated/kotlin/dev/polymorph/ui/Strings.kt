@@ -201,6 +201,15 @@ data class PMStrings(
     val resultsOf: (shown: Double, total: Double) -> String =
         { shown, total -> "${shown.toInt()} of ${total.toInt()} results" },
     /**
+     * FilterBar's `messages.filters`: the fold control's label and the panel's name
+     * (`design/components/filter-bar.md`).
+     */
+    val filters: String = "Filters",
+    /** Carousel's `previousLabel`: the previous Button's name (`design/components/carousel.md`). */
+    val carouselPrevious: String = "Previous slide",
+    /** Carousel's `nextLabel`: the next Button's name (`design/components/carousel.md`). */
+    val carouselNext: String = "Next slide",
+    /**
      * Carousel's `roleDescriptions`: what a screen reader calls the carousel and each slide
      * (`design/components/carousel.md`).
      */
@@ -244,6 +253,11 @@ data class PMStrings(
         loadingSuggestions = "Loading suggestions…",
         noSuggestions = "No results",
     ),
+    /**
+     * PromptInput's `messages.suggestedPrompts`: the name of the row of suggested prompts
+     * (`design/components/prompt-input.md`).
+     */
+    val promptInputSuggestedPrompts: String = "Suggested prompts",
     /** ChatThread's `messages` (`design/components/chat-thread.md`). */
     val chatThreadMessages: PMChatThreadMessages = PMChatThreadMessages(
         jumpToLatest = "Jump to latest",
@@ -279,6 +293,8 @@ data class PMStrings(
     val toolFailed: String = "failed",
     /** ToolCall's words for `denied` (`design/components/tool-call.md`). */
     val toolDenied: String = "denied",
+    /** ToolCall's words for `stopped` (`design/components/tool-call.md`). */
+    val toolStopped: String = "stopped",
     /** ToolCall's words for `approval` (`design/components/tool-call.md`). */
     val toolAwaitingApproval: String = "awaiting approval",
     /**
@@ -293,6 +309,8 @@ data class PMStrings(
     val planFailed: String = "Failed",
     /** Plan's `messages.status.skipped` (`design/components/plan.md`). */
     val planSkipped: String = "Skipped",
+    /** Plan's `messages.status.stopped` (`design/components/plan.md`). */
+    val planStopped: String = "Stopped",
     /**
      * CommentThread's `messages`: the words the thread writes for every comment in it
      * (`design/components/comment-thread.md`).

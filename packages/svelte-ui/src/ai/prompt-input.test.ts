@@ -3,11 +3,48 @@ import { describe, expect, it, vi } from 'vitest'
 import { tick } from 'svelte'
 
 import { promptTriggersLaw } from '@polymorph/conformance/prompt-triggers'
+import { suggestedPromptsLaw } from '@polymorph/conformance/prompt-suggestions'
 
 import { render } from '../mount'
 import PromptInputDialogHarness from '../testing/PromptInputDialogHarness.svelte'
 import { live, liveRaw } from '../testing/live.svelte'
 import PromptInput, { type PromptTrigger } from './PromptInput.svelte'
+
+/** The required messages in English, beside the suggested prompts' name the law sets. */
+const ENGLISH = {
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach',
+  remove: (name: string) => `Remove ${name}`,
+  uploading: (name: string) => `${name}: uploading`,
+}
+
+/** The messages for the row's name the law sets: none, so the default stays, or the English set with it. */
+const named = (name: string | undefined) =>
+  name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: name }
+
+/** PromptInput's suggested prompts in the Svelte shell, as the law states them for every web shell. */
+suggestedPromptsLaw({
+  shell: 'Svelte',
+  async mount({ props, onSubmit }) {
+    const held = live({
+      label: 'Message',
+      suggestedPrompts: props.suggestedPrompts,
+      streaming: props.streaming,
+      disabled: props.disabled,
+      messages: named(props.name),
+      onSubmit,
+    })
+    await render(PromptInput, held)
+    return {
+      set(next) {
+        const { name, ...rest } = next
+        Object.assign(held, rest, 'name' in next ? { messages: named(name) } : {})
+        return tick()
+      },
+    }
+  },
+})
 
 /**
  * PromptInput's mentions and commands in the Svelte shell

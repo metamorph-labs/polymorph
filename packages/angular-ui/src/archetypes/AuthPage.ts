@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, DestroyRef, ViewEncapsulation, inject, input, output } from '@angular/core'
 
 import {
   MEMBER_PROVIDERS,
@@ -13,9 +13,11 @@ import {
   Ref,
   SlotOutlet,
   SlotTemplate,
+  arriveAtPage,
   classes,
   derived,
   elementRef,
+  presence,
   useMember,
   watchEffect,
 } from '@polymorph/angular'
@@ -58,6 +60,7 @@ export interface AuthPageProps {
 [attr.aria-busy]="e2()"
 [attr.data-auth-layout]="e3()"
 data-member="auth-page"
+[pmRef]="page"
 >@if (e4()) {<!-- topbar -->
 <div
 [attr.class]="e5()"
@@ -110,40 +113,52 @@ aria-hidden="true"
 <p
 [attr.class]="e27()"
 ><ng-container [pmSlotOutlet]="'description'" [pmSlotOf]="$" /></p>}</div>
-<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e28()) {<!-- cardFooter -->
-<div
+@if (e28()) {<!-- form -->
+<form
 [attr.class]="e29()"
+[attr.novalidate]="e30()"
+(submit)="h1($event)"
+[pmRef]="form"
+><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></form>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}
+@if (e31()) {<!-- cardFooter -->
+<div
+[attr.class]="e32()"
 ><ng-container [pmSlotOutlet]="'cardFooter'" [pmSlotOf]="$" /></div>}</div></div>} @else {<pm-card><!-- card -->
 <div
-[attr.class]="e30()"
+[attr.class]="e33()"
 ><!-- heading -->
 <div
-[attr.class]="e31()"
-[attr.data-auth-enter]="e32()"
+[attr.class]="e34()"
+[attr.data-auth-enter]="e35()"
 ><!-- titleRow -->
 <div
-[attr.class]="e33()"
->@if (e34()) {<!-- backAction -->
+[attr.class]="e36()"
+>@if (e37()) {<!-- backAction -->
 <div
-[attr.class]="e35()"
+[attr.class]="e38()"
 ><ng-container [pmSlotOutlet]="'backAction'" [pmSlotOf]="$" pmSlotInto="default" /></div>}
 <!-- title -->
 <h1
-[attr.class]="e36()"
->{{ e37() }}</h1></div>
-@if (e38()) {<!-- description -->
-<p
 [attr.class]="e39()"
+>{{ e40() }}</h1></div>
+@if (e41()) {<!-- description -->
+<p
+[attr.class]="e42()"
 ><ng-container [pmSlotOutlet]="'description'" [pmSlotOf]="$" pmSlotInto="default" /></p>}</div>
-<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" />
-@if (e40()) {<!-- cardFooter -->
+@if (e43()) {<!-- form -->
+<form
+[attr.class]="e44()"
+[attr.novalidate]="e45()"
+(submit)="h2($event)"
+[pmRef]="form"
+><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" /></form>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" />}
+@if (e46()) {<!-- cardFooter -->
 <div
-[attr.class]="e41()"
+[attr.class]="e47()"
 ><ng-container [pmSlotOutlet]="'cardFooter'" [pmSlotOf]="$" pmSlotInto="default" /></div>}</div></pm-card>}
-@if (e42()) {<!-- footer -->
+@if (e48()) {<!-- footer -->
 <div
-[attr.class]="e43()"
+[attr.class]="e49()"
 ><ng-container [pmSlotOutlet]="'footer'" [pmSlotOf]="$" /></div>}</div></div></div></main>`,
 })
 export class AuthPage {
@@ -163,8 +178,13 @@ export class AuthPage {
    */
   readonly title = input.required<AuthPageProps['title']>()
   readonly transitionKey = input<AuthPageProps['transitionKey']>(undefined)
+  /**
+   * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+   * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+   */
+  readonly onSubmit = output<void>({ alias: 'submit' })
   protected readonly $ = useMember({
-    events: [],
+    events: ['submit'],
     props: {
       layout: () => this.layout(),
       pending: () => this.pending(),
@@ -174,12 +194,30 @@ export class AuthPage {
   })
   protected readonly $p = this.$.props
   protected readonly body = elementRef<HTMLElement>()
+  protected readonly form = elementRef<HTMLElement>()
+  protected readonly page = elementRef<HTMLElement>()
   protected readonly illustrated = derived(() => this.$p.layout === 'illustrated')
+  protected readonly submit = derived(() => (event: Event) => {
+    event.preventDefault()
+    const invalid = this.form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (invalid) {
+      invalid.focus()
+      return
+    }
+    this.$.emit(this.onSubmit, 'onSubmit')
+  })
+  private release1: (() => void) | undefined
 
   constructor() {
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    watchEffect(
+      () => [this.$p.transitionKey, this.$p.pending],
+      () => this.effect1(),
+      true,
+    )
     watchEffect(
       () => [this.illustrated.value, this.$p.transitionKey],
-      () => this.effect1(),
+      () => this.effect2(),
       true,
     )
   }
@@ -313,88 +351,142 @@ export class AuthPage {
 
   protected e28() {
     if (!this.illustrated.value) return undefined as never
-    return this.$.filled('cardFooter')
+    return this.$.listening(this.onSubmit, 'onSubmit')
   }
 
   protected e29() {
+    if (!this.illustrated.value) return undefined as never
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return styles.form
+  }
+
+  protected e30() {
+    if (!this.illustrated.value) return undefined as never
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return presence(true)
+  }
+
+  protected h1($event: SubmitEvent): void {
+    if (!this.illustrated.value) return
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return
+    this.submit.value($event)
+  }
+
+  protected e31() {
+    if (!this.illustrated.value) return undefined as never
+    return this.$.filled('cardFooter')
+  }
+
+  protected e32() {
     if (!this.illustrated.value) return undefined as never
     if (!this.$.filled('cardFooter')) return undefined as never
     return styles.cardFooter
   }
 
-  protected e30() {
+  protected e33() {
     if (this.illustrated.value) return undefined as never
     return styles.card
   }
 
-  protected e31() {
+  protected e34() {
     if (this.illustrated.value) return undefined as never
     return styles.heading
   }
 
-  protected e32() {
+  protected e35() {
     if (this.illustrated.value) return undefined as never
     return ''
   }
 
-  protected e33() {
+  protected e36() {
     if (this.illustrated.value) return undefined as never
     return classes(styles.titleRow, this.$.filled('backAction') ? styles.withBack : undefined)
   }
 
-  protected e34() {
+  protected e37() {
     if (this.illustrated.value) return undefined as never
     return this.$.filled('backAction')
   }
 
-  protected e35() {
+  protected e38() {
     if (this.illustrated.value) return undefined as never
     if (!this.$.filled('backAction')) return undefined as never
     return styles.backAction
   }
 
-  protected e36() {
+  protected e39() {
     if (this.illustrated.value) return undefined as never
     return styles.title
   }
 
-  protected e37() {
+  protected e40() {
     if (this.illustrated.value) return undefined as never
     return this.$p.title
   }
 
-  protected e38() {
+  protected e41() {
     if (this.illustrated.value) return undefined as never
     return this.$.filled('description')
   }
 
-  protected e39() {
+  protected e42() {
     if (this.illustrated.value) return undefined as never
     if (!this.$.filled('description')) return undefined as never
     return styles.description
   }
 
-  protected e40() {
+  protected e43() {
+    if (this.illustrated.value) return undefined as never
+    return this.$.listening(this.onSubmit, 'onSubmit')
+  }
+
+  protected e44() {
+    if (this.illustrated.value) return undefined as never
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return styles.form
+  }
+
+  protected e45() {
+    if (this.illustrated.value) return undefined as never
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return presence(true)
+  }
+
+  protected h2($event: SubmitEvent): void {
+    if (this.illustrated.value) return
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return
+    this.submit.value($event)
+  }
+
+  protected e46() {
     if (this.illustrated.value) return undefined as never
     return this.$.filled('cardFooter')
   }
 
-  protected e41() {
+  protected e47() {
     if (this.illustrated.value) return undefined as never
     if (!this.$.filled('cardFooter')) return undefined as never
     return styles.cardFooter
   }
 
-  protected e42() {
+  protected e48() {
     return this.$.filled('footer')
   }
 
-  protected e43() {
+  protected e49() {
     if (!this.$.filled('footer')) return undefined as never
     return styles.footer
   }
 
   private effect1(): void {
+    this.release1?.()
+    const ran = arriveAtPage(this.page.value, null, this.$p.transitionKey, this.$p.pending)
+    this.release1 = () => {
+      ran()
+    }
+  }
+
+  private effect2(): void {
     void (
       this.illustrated.value &&
       this.body.value

@@ -103,13 +103,33 @@ tester.run('no-raw-styles in Solid TSX', noRawStyles, {
       filename: FILE,
       code: solid('<Button class="wide" label="Go" />'),
       output: solid('<Button label="Go" />'),
-      errors: [{ messageId: 'deadProp', data: { prop: 'class', component: 'Button' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'class',
+            component: 'Button',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       filename: FILE,
       code: solid('<Card classList={{ wide: true }} />'),
       output: solid('<Card />'),
-      errors: [{ messageId: 'deadProp', data: { prop: 'classList', component: 'Card' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'classList',
+            component: 'Card',
+            advice:
+              '`<Card patch={{ … }}>` sets a space or radius step (rung 3). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       // A parameter called `Card` is whatever was passed in.
@@ -118,7 +138,7 @@ tester.run('no-raw-styles in Solid TSX', noRawStyles, {
       errors: [
         {
           message:
-            'Unexpected `class` on <Card>, a name the vocabulary governs. Members take no `class`: set the member\'s own `variant="…"`, `tone="…"` or `size="…"` (rung 1).',
+            'Unexpected `class` on <Card>, a name the vocabulary governs. A member takes none. `<Card patch={{ … }}>` sets a space or radius step (rung 3).',
         },
       ],
     },

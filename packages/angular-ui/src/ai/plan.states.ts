@@ -47,6 +47,11 @@ label="Plan for this run"
 [steps]="e6()"
 [pmOverrides]="overrides()"
 ></pm-plan>}
+@case (6) {<pm-plan
+label="Plan for this run"
+[steps]="e7()"
+[pmOverrides]="overrides()"
+></pm-plan>}
 }`,
 })
 export class PlanStates {
@@ -84,6 +89,7 @@ export class PlanStates {
       { id: 'running', title: 'A step that is running', status: 'running' },
       { id: 'error', title: 'A step that failed', status: 'error' },
       { id: 'skipped', title: 'A step that was skipped', status: 'skipped' },
+      { id: 'stopped', title: 'A step that was stopped', status: 'stopped' },
       { id: 'pending', title: 'A step that has not started', status: 'pending' },
     ]
   }
@@ -108,6 +114,31 @@ export class PlanStates {
         id: 'read',
         title: 'Read the webhook retry code',
         description: 'src/webhooks/retry.ts and its two callers',
+        status: 'done',
+      },
+      {
+        id: 'cause',
+        title: 'Find why a retry reuses the promo code',
+        description: 'The idempotency key is built before the code is applied.',
+        status: 'done',
+      },
+      {
+        id: 'fix',
+        title: 'Build the idempotency key after the code is applied',
+        description: 'Editing src/webhooks/deliver.ts',
+        status: 'stopped',
+      },
+      { id: 'test', title: 'Run the webhook tests', status: 'skipped' },
+      { id: 'review', title: 'Open a pull request for review', status: 'skipped' },
+    ]
+  }
+
+  protected e5(): PlanProps['steps'] {
+    return [
+      {
+        id: 'read',
+        title: 'Read the webhook retry code',
+        description: 'src/webhooks/retry.ts and its two callers',
         status: 'pending',
       },
       {
@@ -127,7 +158,7 @@ export class PlanStates {
     ]
   }
 
-  protected e5(): PlanProps['steps'] {
+  protected e6(): PlanProps['steps'] {
     return [
       {
         id: 'read',
@@ -152,7 +183,7 @@ export class PlanStates {
     ]
   }
 
-  protected e6(): PlanProps['steps'] {
+  protected e7(): PlanProps['steps'] {
     return []
   }
 }
@@ -164,6 +195,7 @@ export const states: ComponentStates = {
     { name: 'running — two steps done, one running, two to come' },
     { name: 'every status — one step of each' },
     { name: 'failed — the run stopped, and the rest was skipped' },
+    { name: 'stopped by the reader — the running step stopped, the rest skipped' },
     { name: 'pending — nothing has started' },
     { name: 'done — every step finished' },
     { name: 'empty — the page tells that story, not the list', rendersNothing: true },

@@ -4,8 +4,10 @@
 // keep reading, scroll back, or answer another one first.
 //
 // Alert's family: a column `space.4` apart inside `space.4` of padding, on the
-// tone's wash inside its border at `radius.lg`. The head is the tone's glyph
-// (`warning`, or `error` at `danger`), `md`, one `text.sm` line tall beside the
+// tone's wash inside its border at `radius.lg`: Banner's `bg.subtle` inside
+// `border.default` at `neutral`, Alert's cells at `warning` and `danger`. The
+// head is the tone's glyph (`help` at `neutral`, `warning`, or `error` at
+// `danger`), `md`, one `text.sm` line tall beside the
 // title in `text.primary` and the description in `text.secondary`, both
 // `text.sm`, `space.1` apart: hierarchy from colour, never from weight. The
 // details are the app's children, on their own surfaces inside the wash.
@@ -64,8 +66,11 @@ object PMApprovalCard : PMApprovalCardRendering {
         val wash by animateColorAsState(
             when {
                 decided -> colors.bgSurface
-                danger -> colors.dangerSubtle
-                else -> colors.warningSubtle
+                else -> when (tone) {
+                    PMApprovalCardTone.Neutral -> colors.bgSubtle
+                    PMApprovalCardTone.Warning -> colors.warningSubtle
+                    PMApprovalCardTone.Danger -> colors.dangerSubtle
+                }
             }.color,
             spec,
             label = "wash",
@@ -73,16 +78,28 @@ object PMApprovalCard : PMApprovalCardRendering {
         val border by animateColorAsState(
             when {
                 decided -> colors.borderSubtle
-                danger -> colors.dangerBorder
-                else -> colors.warningBorder
+                else -> when (tone) {
+                    PMApprovalCardTone.Neutral -> colors.borderDefault
+                    PMApprovalCardTone.Warning -> colors.warningBorder
+                    PMApprovalCardTone.Danger -> colors.dangerBorder
+                }
             }.color,
             spec,
             label = "border",
         )
         val glyph = when {
             decided -> colors.textMuted
-            danger -> colors.dangerText
-            else -> colors.warningText
+            else -> when (tone) {
+                PMApprovalCardTone.Neutral -> colors.textSecondary
+                PMApprovalCardTone.Warning -> colors.warningText
+                PMApprovalCardTone.Danger -> colors.dangerText
+            }
+        }
+        // A question for an everyday request, Alert's glyphs for the other tones.
+        val role = when (tone) {
+            PMApprovalCardTone.Neutral -> PMIconRole.Help
+            PMApprovalCardTone.Warning -> PMIconRole.Warning
+            PMApprovalCardTone.Danger -> PMIconRole.Error
         }
         val shape = theme.rounded(theme.radius.lg)
         val attributes = buildMap {
@@ -106,7 +123,7 @@ object PMApprovalCard : PMApprovalCardRendering {
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(space.s3)) {
                 Box(Modifier.heightIn(min = theme.text.sm.lineBox.dp), contentAlignment = Alignment.Center) {
-                    PMIconView(if (danger) PMIconRole.Error else PMIconRole.Warning, PMControlSize.Md, tint = glyph.color)
+                    PMIconView(role, PMControlSize.Md, tint = glyph.color)
                 }
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(space.s1)) {
                     Text(props.title, style = theme.text.sm.textStyle, color = colors.textPrimary.color)
@@ -165,6 +182,17 @@ object ApprovalCardStates : PMStates {
         get() = listOf(
             PMStateEntry("asking", expect = mapOf("tone" to "warning", "label" to title, "contains" to "CodeBlock,Button")) {
                 PMApprovalCard(description = description, onApprove = {}, onDeny = {}, title = title) { Details() }
+            },
+            PMStateEntry("neutral — an everyday request", expect = mapOf("tone" to "neutral")) {
+                PMApprovalCard(
+                    approveLabel = "Send",
+                    denyLabel = "Not now",
+                    description = "The agent wrote a three-line summary of this conversation.",
+                    onApprove = {},
+                    onDeny = {},
+                    title = "Send the summary to the team channel?",
+                    tone = PMApprovalCardTone.Neutral,
+                )
             },
             PMStateEntry("danger — custom labels", expect = mapOf("tone" to "danger")) {
                 PMApprovalCard(

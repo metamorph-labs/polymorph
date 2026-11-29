@@ -33,6 +33,16 @@ export interface CitationProps {
 }
 
 export function Citation({ index, source }: CitationProps) {
+  // A source with no address draws the number alone, as text: nothing opens, and a preview
+  // needs a control to open from. The SourceList under the reply holds its title and passage.
+  if (source.href === undefined) {
+    return (
+      <span className={styles.mark} {...memberAttr('Citation')}>
+        {index}
+      </span>
+    )
+  }
+
   return (
     <HoverCard
       content={

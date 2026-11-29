@@ -6,10 +6,13 @@
  * run `pnpm shells`.
  */
 import { mergeProps, type JSX } from 'solid-js'
+import { Dynamic } from 'solid-js/web'
 
 import { Icon, claimSlot, resolveSlot, scope, type Defaults, type IconRole } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/empty-state.module.css'
 import Inline from '../layout/Inline'
+
+export type EmptyStateHeadingLevel = NonNullable<EmptyStateProps['headingLevel']>
 
 export interface EmptyStateProps {
   /**
@@ -20,6 +23,10 @@ export interface EmptyStateProps {
    * What to do about it.
    */
   description?: string
+  /**
+   * The title's element, by the page's outline; every level draws the same recipe.
+   */
+  headingLevel?: 2 | 3 | 4
   icon?: IconRole
   /**
    * A `ghost` Button, such as "Clear filters".
@@ -33,7 +40,10 @@ export interface EmptyStateProps {
 
 /** The mandatory message for a view with nothing to show. */
 export default function EmptyState(given: EmptyStateProps): JSX.Element {
-  const props = mergeProps({ icon: 'inbox' } as Defaults<EmptyStateProps, 'icon'>, claimSlot(given))
+  const props = mergeProps(
+    { icon: 'inbox', headingLevel: 2 } as Defaults<EmptyStateProps, 'icon' | 'headingLevel'>,
+    claimSlot(given),
+  )
   return scope(() => {
     const actionSlot = resolveSlot(() => props.action)
     const secondaryActionSlot = resolveSlot(() => props.secondaryAction)
@@ -44,7 +54,12 @@ export default function EmptyState(given: EmptyStateProps): JSX.Element {
           <Icon name={props.icon} size="lg" />
         </span>
         {/* title */}
-        <h2 class={styles.title}>{props.title}</h2>
+        <Dynamic
+          component={props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'}
+          class={styles.title}
+        >
+          {props.title}
+        </Dynamic>
         {props.description !== undefined ? (
           <p class={styles.description}>{props.description}</p>
         ) : null}

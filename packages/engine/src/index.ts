@@ -61,10 +61,13 @@ export {
   menubarChoices,
 } from './conventions/menu-choices'
 export type { MenuChoice, MenuChoiceEntry, MenubarChoiceMenu } from './conventions/menu-choices'
+export { appNavigation, provideAppNavigation } from './conventions/app-navigation'
 export {
+  APP_SHELL_BAR_MOST,
   currentRailDestination,
   goToRailDestination,
   railDestinations,
+  railFitsBar,
 } from './conventions/rail-destinations'
 export type { RailClasses, RailDestination } from './conventions/rail-destinations'
 export { chooseListItem, currentListItem, listItems } from './conventions/list-items'
@@ -137,6 +140,21 @@ export {
   timeOfDraft,
   typeIntoSegment,
 } from './dates/segments'
+// Text that arrives in a segmented field as one insertion, read whole.
+export {
+  insertedText,
+  isSegmentText,
+  readSegmentText,
+  typeTextIntoSegments,
+} from './dates/segment-text'
+export type {
+  DraftField,
+  SegmentText,
+  SegmentWrite,
+  TextField,
+  TextInsertion,
+  TextSegment,
+} from './dates/segment-text'
 // The values an agent sets on a date member, read from their ISO 8601 text.
 export { agentDate, agentDateRange, agentDateTime, agentMonth, agentTime } from './dates/agent'
 export type {
@@ -234,6 +252,7 @@ export {
   durationKey,
   durationSegments,
   typeIntoDuration,
+  typeTextIntoDuration,
 } from './conventions/duration'
 export type {
   DurationDraft,

@@ -28,6 +28,11 @@ export interface DetailPageProps {
    */
   children?: Snippet
   /**
+   * The entity's picture, drawn above the header at the width of the page's content box: an
+   * Image, or a Carousel of them. Its height is the picture's ratio.
+   */
+  media?: Snippet
+  /**
    * The identity row, such as Badges, an Avatar and timestamps.
    */
   meta?: Snippet
@@ -64,6 +69,7 @@ let {
   aside,
   backLabel,
   children,
+  media,
   meta,
   onBack,
   stickyAside = false,
@@ -81,6 +87,9 @@ const slots = {
   },
   get default() {
     return children
+  },
+  get media() {
+    return media
   },
   get meta() {
     return meta
@@ -109,7 +118,10 @@ const titleEditScope: SlotScope = new SlotScope({
         label={backLabel}
         onClick={() => { onBack?.() }}
     /></div
-    ><div class={styles.header}
+    >{#if slots.media
+      }<div class={styles.media} data-detail-page-part="media">{@render media?.()}</div
+    >{/if
+    }<div class={styles.header}
       ><div class={styles.identity}
         >{#if slots.titleEdit
           }<div class={styles.titleRow}

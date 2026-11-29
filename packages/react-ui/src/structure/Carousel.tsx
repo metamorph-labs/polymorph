@@ -32,9 +32,13 @@ export interface CarouselProps {
   slides: CarouselSlide[]
   /** Names the carousel, such as "Product tour" rather than "Carousel". */
   label: string
-  /** Accessible names for the previous and next buttons, in the app's language, with no default. */
-  previousLabel: string
-  nextLabel: string
+  /**
+   * The previous button's accessible name, "Previous slide" by default. A localized host passes
+   * both names or neither, so one row never mixes two languages.
+   */
+  previousLabel?: string
+  /** The next button's accessible name, "Next slide" by default. */
+  nextLabel?: string
   /**
    * Spoken role names for the region and each slide (default `carousel` and
    * `slide`, the APG's terms); localized hosts pass both or neither.
@@ -56,8 +60,8 @@ const DEFAULT_ROLE_DESCRIPTIONS = { carousel: 'carousel', slide: 'slide' }
 export function Carousel({
   slides,
   label,
-  previousLabel,
-  nextLabel,
+  previousLabel = 'Previous slide',
+  nextLabel = 'Next slide',
   roleDescriptions = DEFAULT_ROLE_DESCRIPTIONS,
   index: controlled,
   defaultIndex = 0,

@@ -11,6 +11,7 @@ import {
   DetailPage,
   Grid,
   Heading,
+  Icon,
   Inline,
   Link,
   PageHeader,
@@ -19,6 +20,7 @@ import {
   TableOfContents,
   Text,
 } from '@polymorph/react-ui'
+import { ICON_ROLE_META, ICON_ROLES } from '@polymorph/react'
 import { Fragment, type ReactNode } from 'react'
 
 import {
@@ -69,6 +71,7 @@ const SECTION = {
   reach: 'renderers',
   props: 'props',
   states: 'states',
+  roles: 'roles',
   anatomy: 'anatomy',
   tokens: 'tokens',
   selectors: 'selectors',
@@ -166,6 +169,7 @@ function MemberPage({ component }: { component: RegistryComponent }) {
       shown: props.length > 0 || component.parts.length > 0 || component.exports.length > 0,
     },
     { id: SECTION.states, label: 'States', shown: rest.length > 0 || undrawn.length > 0 },
+    { id: SECTION.roles, label: 'Every role', shown: component.name === 'Icon' },
     { id: SECTION.anatomy, label: 'Anatomy', shown: component.anatomy !== null },
     { id: SECTION.tokens, label: 'Theme tokens', shown: component.tokens.length > 0 },
     {
@@ -288,6 +292,8 @@ function MemberPage({ component }: { component: RegistryComponent }) {
             )}
           </Section>
         ) : null}
+
+        {shown(SECTION.roles) ? <Roles /> : null}
 
         {component.anatomy === null ? null : (
           <Section
@@ -676,5 +682,38 @@ function Neighbour({
         <Text>{component.name}</Text>
       </Stack>
     </Card>
+  )
+}
+
+/** The order the icon roles' groups are listed in, as `design/icons.md` lists them. */
+const ROLE_GROUPS = ['action', 'navigation', 'status', 'object', 'form'] as const
+
+/**
+ * Icon's every role, drawn in the theme the reader picked, under its group. An icon is named by
+ * what it means, so the picture is how a reader finds the role they want.
+ */
+function Roles() {
+  return (
+    <Section
+      id={SECTION.roles}
+      title="Every role"
+      lede="An icon is named by what it means, not by its picture. Here’s every role with the picture your theme draws for it, so you can find the one you want."
+    >
+      <Stack gap={6}>
+        {ROLE_GROUPS.map((group) => (
+          <Stack key={group} gap={3}>
+            <Heading level={3}>{group.charAt(0).toUpperCase() + group.slice(1)}</Heading>
+            <Grid columns={4} gap={3}>
+              {ICON_ROLES.filter((role) => ICON_ROLE_META[role].group === group).map((role) => (
+                <Inline key={role} gap={2}>
+                  <Icon name={role} size="lg" />
+                  <Code>{role}</Code>
+                </Inline>
+              ))}
+            </Grid>
+          </Stack>
+        ))}
+      </Stack>
+    </Section>
   )
 }

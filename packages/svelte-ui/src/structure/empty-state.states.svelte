@@ -15,15 +15,17 @@ export const states: ComponentStates = {
   entries: [
     { name: 'minimal', render: entry1 },
     { name: 'standard', render: entry2 },
-    { name: 'with an action — soft, because the page keeps its primary', render: entry3 },
-    { name: 'filtered dry', render: entry4 },
-    { name: 'error-empty — the well stays quiet, the title carries the news', render: entry5 },
+    { name: 'inside a titled section, level 3 — the same look', render: entry3 },
+    { name: 'with an action — soft, because the page keeps its primary', render: entry4 },
+    { name: 'filtered dry', render: entry5 },
+    { name: 'error-empty — the well stays quiet, the title carries the news', render: entry6 },
   ],
 }
 </script>
 
 {#snippet entry1(overrides: Overrides)}<EmptyState title="No tickets yet" {...overrides} />{/snippet}
 {#snippet entry2(overrides: Overrides)}<EmptyState title="No tickets yet" description="When a customer writes in, their ticket will show up here." {...overrides} />{/snippet}
-{#snippet entry3(overrides: Overrides)}<EmptyState title="No tickets yet" description="When a customer writes in, their ticket will show up here." {...overrides}>{#snippet action()}<Button variant="soft" icon="add" label="New ticket" />{/snippet}</EmptyState>{/snippet}
-{#snippet entry4(overrides: Overrides)}<EmptyState icon="search" title="No results match" description="Nothing here answers to those filters." {...overrides}>{#snippet action()}<Button variant="soft" label="New ticket" />{/snippet}{#snippet secondaryAction()}<Button variant="ghost" tone="neutral" label="Clear filters" />{/snippet}</EmptyState>{/snippet}
-{#snippet entry5(overrides: Overrides)}<EmptyState icon="error" title="Could not load tickets" description="The request timed out. Trying again usually works." {...overrides}>{#snippet action()}<Button variant="soft" icon="refresh" label="Try again" />{/snippet}</EmptyState>{/snippet}
+{#snippet entry3(overrides: Overrides)}<EmptyState title="No tickets yet" headingLevel={3} {...overrides} />{/snippet}
+{#snippet entry4(overrides: Overrides)}<EmptyState title="No tickets yet" description="When a customer writes in, their ticket will show up here." {...overrides}>{#snippet action()}<Button variant="soft" icon="add" label="New ticket" />{/snippet}</EmptyState>{/snippet}
+{#snippet entry5(overrides: Overrides)}<EmptyState icon="search" title="No results match" description="Nothing here answers to those filters." {...overrides}>{#snippet action()}<Button variant="soft" label="New ticket" />{/snippet}{#snippet secondaryAction()}<Button variant="ghost" tone="neutral" label="Clear filters" />{/snippet}</EmptyState>{/snippet}
+{#snippet entry6(overrides: Overrides)}<EmptyState icon="error" title="Could not load tickets" description="The request timed out. Trying again usually works." {...overrides}>{#snippet action()}<Button variant="soft" icon="refresh" label="Try again" />{/snippet}</EmptyState>{/snippet}

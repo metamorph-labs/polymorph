@@ -16,12 +16,13 @@ import styles from '@polymorph/recipes/ai/tool-call.module.css'
 import CodeBlock from '../structure/CodeBlock.vue'
 import JsonTree from '../structure/JsonTree.vue'
 
-export type ToolCallStatus = 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval'
+export type ToolCallStatus =
+  'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
 
 export interface ToolCallMessages {
   input: string
   output: string
-  status: Record<ToolCallStatus, string>
+  status: Record<Exclude<ToolCallStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface ToolCallProps {
@@ -52,7 +53,7 @@ export interface ToolCallProps {
    */
   name: string
   open?: boolean
-  status: 'error' | 'denied' | 'done' | 'pending' | 'running' | 'approval'
+  status: 'error' | 'denied' | 'done' | 'stopped' | 'pending' | 'running' | 'approval'
   /**
    * One line describing the call, such as the file read or the query run.
    */
@@ -74,6 +75,7 @@ const props = withDefaults(defineProps<ToolCallProps>(), {
       error: 'Failed',
       denied: 'Denied',
       approval: 'Awaiting approval',
+      stopped: 'Stopped',
     },
   }),
   open: undefined,
@@ -97,8 +99,14 @@ const statusIcon = computed(
         error: 'error',
         denied: 'denied',
         approval: 'help',
+        stopped: 'stop',
       }) as const
     )[props.status],
+)
+const statusWords = computed(() =>
+  props.status === 'stopped'
+    ? (props.messages.status.stopped ?? 'Stopped')
+    : props.messages.status[props.status],
 )
 const documentDirection = useDirection(() => trigger.value)
 const service = useMachine(
@@ -171,7 +179,7 @@ onBeforeUnmount(() => release1?.())
           <Icon :name="statusIcon" size="sm" />
         </span>
         <span :class="styles.reader">
-          {{ messages.status[status] }}
+          {{ statusWords }}
         </span>
         <span v-if="hasBody" :class="styles.chevron">
           <Icon name="down" size="sm" />

@@ -6,6 +6,7 @@ import {
   fx,
   identity,
   lit,
+  node,
   run,
   slot,
   text,
@@ -39,6 +40,61 @@ const content: readonly FixtureChild[] = [
   ),
 ]
 
+/** The media's pictures, as the React fixture draws them: data URIs, each with its own size. */
+const svg = (fill: string, sun: string) =>
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+      `<rect width="320" height="180" fill="${fill}"/>` +
+      `<circle cx="236" cy="64" r="26" fill="${sun}"/>` +
+      '<path d="M0 180V126l80-40 70 50 64-36 106 52v28z" fill="#1c2f47"/>' +
+      '</svg>',
+  )
+
+const PICTURES = [
+  { id: 'harbour', label: 'Harbour', src: svg('#2f4a6b', '#f2c879'), alt: 'A harbour at dusk' },
+  { id: 'ridge', label: 'Ridge', src: svg('#3d5a3a', '#e9e2c4'), alt: 'A pine ridge at noon' },
+  { id: 'cliffs', label: 'Cliffs', src: svg('#6b3a2f', '#f6d6a8'), alt: 'Red cliffs at sunset' },
+]
+
+const RATIO = 16 / 9
+
+const picture = (at: number) =>
+  fx('Image', {
+    src: PICTURES[at]?.src,
+    alt: PICTURES[at]?.alt,
+    aspectRatio: RATIO,
+    fit: 'cover',
+  })
+
+/** The title, before the children. */
+const heading = cond('title !== undefined', [
+  el(
+    // The element and the level are the same number, as on Heading.
+    { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
+    { part: 'title', class: ['title'], attrs: { id: 'titleId' } },
+    [text('title')],
+  ),
+])
+
+/** Last child, so it paints over the content without a z-index: one tab stop and one name. */
+const cover = cond('href !== undefined', [
+  el('a', {
+    part: 'cover',
+    ref: 'cover',
+    class: ['cover'],
+    attrs: { href: 'href', 'aria-label': 'label' },
+    on: { click: run('route($event)', 'listening.navigate') },
+  }),
+])
+
+/** The padding patch's attributes: on the card, or on the body under a media part. */
+const padding = (where: string) => ({
+  'data-p': `${where} || patch?.p === undefined ? undefined : String(patch.p)`,
+  'data-px': `${where} || patch?.px === undefined ? undefined : String(patch.px)`,
+  'data-py': `${where} || patch?.py === undefined ? undefined : String(patch.py)`,
+})
+
 /**
  * Card (`design/components/card.md`): a bordered surface that groups related content. Its
  * `title` is its one heading, in the section-heading recipe Dashboard.Panel draws, at the
@@ -46,6 +102,12 @@ const content: readonly FixtureChild[] = [
  * A caller that listens for `navigate` gets the cover's clicks that would
  * navigate this tab, with the browser's navigation stopped, as Link's caller
  * does (`link.md` §Routing).
+ *
+ * `media` is a picture at the top, edge to edge: the padding moves to a body
+ * under it. In a linked card a media part that holds a control keeps it
+ * operable, because the recipe makes the body the cover's containing block,
+ * and a press on the media that lands on none of its controls is handed to
+ * the cover with its button and modifier keys, so the picture opens the card.
  */
 export default describeMember({
   member: 'Card',
@@ -67,6 +129,9 @@ export default describeMember({
     // The cover's click that would navigate this tab is the app's router's.
     route:
       "(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href) }",
+    // A press on the media that lands on none of its controls is the cover's.
+    pressMedia:
+      '(event: MouseEvent): void => { const link = cover; if (href === undefined || !link || event.defaultPrevented) return; const control = (event.target as Element).closest(\'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]\'); if (control !== null && (event.currentTarget as Element).contains(control)) return; link.dispatchEvent(new MouseEvent(\'click\', { bubbles: true, cancelable: true, button: event.button, ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey, altKey: event.altKey })) }',
   },
   // The spec's `agent` fence. The element is the cover, which only a linked card draws, so a
   // card without `href` is not listed. A press is the cover's own click, so the router gets it
@@ -85,33 +150,39 @@ export default describeMember({
         'aria-labelledby': "title !== undefined && as !== 'div' ? titleId : undefined",
         // The same attribute name Table.Row uses.
         'data-interactive': flag('href !== undefined'),
-        'data-p': 'patch?.p === undefined ? undefined : String(patch.p)',
-        'data-px': 'patch?.px === undefined ? undefined : String(patch.px)',
-        'data-py': 'patch?.py === undefined ? undefined : String(patch.py)',
+        'data-media': flag('slots.media'),
+        // With media the padding is the body's, so the media is edge to edge.
+        ...padding('slots.media'),
         'data-radius': 'patch?.radius',
         ...identity('Card'),
       },
     },
     [
-      cond('title !== undefined', [
-        el(
-          // The element and the level are the same number, as on Heading.
-          { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
-          { part: 'title', class: ['title'], attrs: { id: 'titleId' } },
-          [text('title')],
-        ),
-      ]),
-      slot(),
-      // Last child, so it paints over the content without a z-index: one tab stop and one name.
-      cond('href !== undefined', [
-        el('a', {
-          part: 'cover',
-          ref: 'cover',
-          class: ['cover'],
-          attrs: { href: 'href', 'aria-label': 'label' },
-          on: { click: run('route($event)', 'listening.navigate') },
-        }),
-      ]),
+      cond(
+        'slots.media',
+        [
+          el(
+            'div',
+            {
+              part: 'media',
+              class: ['media'],
+              attrs: { 'data-card-part': lit('media') },
+              on: { click: run('pressMedia($event)') },
+            },
+            [slot('media')],
+          ),
+          el(
+            'div',
+            {
+              part: 'body',
+              class: ['body'],
+              attrs: { 'data-card-part': lit('body'), ...padding('!slots.media') },
+            },
+            [heading, slot(), cover],
+          ),
+        ],
+        [heading, slot(), cover],
+      ),
     ],
   ),
   states: [
@@ -151,6 +222,32 @@ export default describeMember({
       props: { href: '#ticket-4182', label: 'Open ticket 4182' },
       slots: { default: content },
       expect: { 'data-interactive': '' },
+    },
+    {
+      name: 'with media — a picture edge to edge at the top, clipped to the corners',
+      props: { title: 'Billing' },
+      slots: { media: [picture(0)], default: content },
+      expect: { 'data-media': '' },
+    },
+    {
+      name: 'a Carousel in a linked card’s media — its controls stay operable',
+      props: { href: '#ticket-4182', label: 'Open ticket 4182' },
+      slots: {
+        media: [
+          fx('Carousel', {
+            label: 'Photographs',
+            previousLabel: 'Previous photograph',
+            nextLabel: 'Next photograph',
+            slides: PICTURES.map((each, at) => ({
+              id: each.id,
+              label: each.label,
+              content: node(picture(at)),
+            })),
+          }),
+        ],
+        default: content,
+      },
+      expect: { 'data-interactive': '', 'data-media': '' },
     },
   ],
 })

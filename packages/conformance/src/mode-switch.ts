@@ -40,6 +40,8 @@ export interface ModeSwitchLawMount {
   readonly props: ModeSwitchLawProps
   /** Its `messages`, or `undefined` for the defaults. */
   readonly messages: { light: string; dark: string; system: string } | undefined
+  /** Its `order`, or `undefined` for the default order. */
+  readonly order: readonly ModeSwitchLawValue[] | undefined
   /** Its `onChange`. */
   readonly onChange: (value: ModeSwitchLawValue) => void
 }
@@ -115,11 +117,13 @@ export function modeSwitchLaw({ shell, mount }: ModeSwitchLaw): void {
       props: Partial<ModeSwitchLawProps> = {},
       label = 'Appearance',
       messages?: ModeSwitchLawMount['messages'],
+      order?: ModeSwitchLawMount['order'],
     ) {
       const onChange = vi.fn<(value: ModeSwitchLawValue) => void>()
       const handle = await mount({
         label,
         messages,
+        order,
         props: { value: undefined, disabled: false, ...props },
         onChange,
       })
@@ -133,6 +137,26 @@ export function modeSwitchLaw({ shell, mount }: ModeSwitchLaw): void {
         'Dark',
         'System',
       ])
+    })
+
+    it('draws its segments in the order it is given', async () => {
+      await mounted({}, 'Appearance', undefined, ['system', 'light', 'dark'])
+      expect(getAllByRole(group(), 'radio').map((radio) => radio.textContent?.trim())).toEqual([
+        'System',
+        'Light',
+        'Dark',
+      ])
+    })
+
+    it('draws the default order for an order that leaves a mode out', async () => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      await mounted({}, 'Appearance', undefined, ['dark', 'light'])
+      expect(getAllByRole(group(), 'radio').map((radio) => radio.textContent?.trim())).toEqual([
+        'Light',
+        'Dark',
+        'System',
+      ])
+      warn.mockRestore()
     })
 
     it('names its segments from the messages it is passed', async () => {

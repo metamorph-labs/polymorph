@@ -23,14 +23,15 @@ export default describeMember({
   dir: 'ai',
   recipe: 'ai/tool-call',
   types: {
-    ToolCallStatus: "'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval'",
-    ToolCallMessages: '{ input: string; output: string; status: Record<ToolCallStatus, string> }',
+    ToolCallStatus: "'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'",
+    ToolCallMessages:
+      "{ input: string; output: string; status: Record<Exclude<ToolCallStatus, 'stopped'>, string> & { stopped?: string } }",
   },
   defaults: {
     icon: lit('tool'),
     defaultOpen: 'false',
     messages:
-      "() => ({ input: 'Input', output: 'Output', status: { pending: 'Pending', running: 'Running', done: 'Done', error: 'Failed', denied: 'Denied', approval: 'Awaiting approval' } })",
+      "() => ({ input: 'Input', output: 'Output', status: { pending: 'Pending', running: 'Running', done: 'Done', error: 'Failed', denied: 'Denied', approval: 'Awaiting approval', stopped: 'Stopped' } })",
   },
   derived: {
     running: "status === 'running'",
@@ -39,7 +40,10 @@ export default describeMember({
     hasBody: 'input !== undefined || Boolean(slots.output) || message !== undefined',
     // The glyph for each status, matching the status text beside it.
     statusIcon:
-      "({ pending: 'time', running: 'loading', done: 'success', error: 'error', denied: 'denied', approval: 'help' } as const)[status]",
+      "({ pending: 'time', running: 'loading', done: 'success', error: 'error', denied: 'denied', approval: 'help', stopped: 'stop' } as const)[status]",
+    // A `stopped` a catalog written before it leaves out says the English default.
+    statusWords:
+      "status === 'stopped' ? (messages.status.stopped ?? 'Stopped') : messages.status[status]",
   },
   machine: {
     of: 'collapsible',
@@ -94,7 +98,7 @@ export default describeMember({
             el('span', { class: ['status', { name: 'spinning', when: 'running' }] }, [
               member('Icon', { name: 'statusIcon', size: lit('sm') }),
             ]),
-            el('span', { class: ['reader'] }, [text('messages.status[status]')]),
+            el('span', { class: ['reader'] }, [text('statusWords')]),
             cond('hasBody', [
               el('span', { class: ['chevron'] }, [
                 member('Icon', { name: lit('down'), size: lit('sm') }),
@@ -244,6 +248,17 @@ export default describeMember({
         message: 'Denied by you.',
       },
       expect: { 'data-status': 'denied' },
+    },
+    {
+      name: 'stopped — the reply was stopped while it ran',
+      props: {
+        name: 'search_web',
+        icon: 'network',
+        summary: 'webhook retry idempotency',
+        status: 'stopped',
+        input: { query: 'webhook retry idempotency' },
+      },
+      expect: { 'data-status': 'stopped', 'aria-busy': null },
     },
     {
       name: 'nothing inside — a row, not a button',

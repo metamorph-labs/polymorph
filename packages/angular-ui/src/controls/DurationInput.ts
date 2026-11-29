@@ -20,9 +20,12 @@ import {
   durationSegments,
   elementRef,
   fieldValue,
+  insertedText,
+  isSegmentText,
   mountEffect,
   presence,
   typeIntoDuration,
+  typeTextIntoDuration,
   uniqueId,
   useMember,
   watchEffect,
@@ -356,7 +359,19 @@ export class DurationInput {
       (event: Event, segment: ReturnType<typeof durationSegments>[number]): void => {
         event.preventDefault()
         if (!this.editable.value) return
-        const data = (event as InputEvent).data ?? ''
+        const data = insertedText(event as InputEvent)
+        if (isSegmentText(data, (event as InputEvent).inputType)) {
+          const read = typeTextIntoDuration(
+            this.draft.value,
+            segment.unit,
+            data,
+            this.fieldOptions.value,
+          )
+          this.typed.value = ''
+          this.draft.value = read.draft
+          this.moveSegment.value(event.currentTarget, read.move)
+          return
+        }
         for (const key of data) {
           const next = typeIntoDuration(
             this.draft.value,

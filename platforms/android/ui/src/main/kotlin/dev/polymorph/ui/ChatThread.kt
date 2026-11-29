@@ -9,8 +9,9 @@
 // turn that joins arrives as `chat.message`, which the thread hands its turns
 // (`LocalPMChatThread`, `pmArrival`): `slide-fade` at the `sm` distance from
 // the bottom edge over the control duration, enter only. A thread with no
-// turns (`children` is null) draws the app's `empty` slot, centred in the box;
-// this member writes no empty text of its own.
+// turns draws the app's `empty` slot, centred in the box: `children` is null,
+// or the slot composes no turn, which the column of turns reports as it
+// measures them. This member writes no empty text of its own.
 //
 // Follow is two observations, as on the web, with no scheduler: where the
 // reader is against the end, and how far the content reaches. While the reader
@@ -22,7 +23,10 @@
 // followed when the drag ends, if they are still following then. Once the
 // reader has scrolled up, nothing moves until they press the jump control:
 // Button `outline/neutral/sm` with the `down` glyph, named by
-// `messages.jumpToLatest`, centred `space.4` above the bottom edge. It exists
+// `messages.jumpToLatest`, centred `space.4` above the bottom edge, on a
+// backing (`bg.overlay` at the control radius with the transient shadow), so
+// the turn under it does not show through, as Lightbox's controls stand on
+// theirs. It exists
 // only while the reader is detached, so it is out of the tree, and TalkBack's,
 // while it would do nothing. The thread starts at its end.
 //
@@ -42,7 +46,9 @@
 
 package dev.polymorph.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -50,6 +56,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -59,6 +66,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -70,7 +78,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -102,6 +113,8 @@ object PMChatThread : PMChatThreadRendering {
         var missed by remember { mutableStateOf(false) }
         val slack = with(LocalDensity.current) { space.s6.roundToPx() }
         val streaming = props.streaming ?: false
+        // How many turns the slot composed, which the column reports as it measures them.
+        var turns by remember { mutableIntStateOf(-1) }
         val detached = !following && scroll.maxValue > 0
         val attributes = buildMap {
             if (detached) put("state", "detached")
@@ -148,7 +161,17 @@ object PMChatThread : PMChatThreadRendering {
             }
         }
         val jump: @Composable () -> Unit = {
-            Box(Modifier.padding(bottom = space.s4)) {
+            val backing = theme.rounded(theme.radius.control)
+            Box(Modifier.padding(bottom = space.s4).width(IntrinsicSize.Max), contentAlignment = Alignment.Center) {
+                // The backing is the drawn control's height: the Button's layout is the
+                // touch target, taller than what it draws.
+                Box(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(theme.defaultDensity.controlHeight.sm.dp)
+                        .pmShadow(theme.shadows.transient, backing)
+                        .background(theme.colors.bgOverlay.color, backing),
+                )
                 PMButton(
                     icon = PMIconRole.Down,
                     label = props.messages?.jumpToLatest ?: strings.chatThreadMessages.jumpToLatest,
@@ -189,20 +212,49 @@ object PMChatThread : PMChatThreadRendering {
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     CompositionLocalProvider(LocalPMChatThread provides context) {
-                        Column(
-                            Modifier
+                        TurnColumn(
+                            gap = space.s6,
+                            onCount = { count -> if (turns != count) turns = count },
+                            modifier = Modifier
                                 .widthIn(max = space.s10 * PMRecipe.chatThreadMeasure)
                                 .fillMaxWidth()
                                 .padding(space.s5),
-                            verticalArrangement = Arrangement.spacedBy(space.s6),
                         ) { children() }
                     }
+                }
+                // A slot that composes no turn draws the app's empty state, as no slot does.
+                if (turns == 0) {
+                    Box(Modifier.fillMaxSize().padding(space.s5), contentAlignment = Alignment.Center) { props.empty?.invoke() }
                 }
                 if (detached && overlay == null) Box(Modifier.align(Alignment.BottomCenter)) { jump() }
             }
         }
         // The thread starts at its end.
         LaunchedEffect(Unit) { scroll.scrollTo(scroll.maxValue) }
+    }
+}
+
+/**
+ * The turns in a column `gap` apart, as `Column` with `spacedBy` lays them out,
+ * reporting how many the slot composed, so a slot that composes none draws the
+ * app's empty state.
+ */
+@Composable
+private fun TurnColumn(gap: Dp, onCount: (Int) -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        onCount(measurables.size)
+        val loose = constraints.copy(minHeight = 0)
+        val placeables = measurables.map { it.measure(loose) }
+        val between = gap.roundToPx()
+        val tall = placeables.sumOf { it.height } + between * (placeables.size - 1).coerceAtLeast(0)
+        val wide = maxOf(constraints.minWidth, placeables.maxOfOrNull { it.width } ?: 0)
+        layout(wide, tall.coerceIn(constraints.minHeight, constraints.maxHeight)) {
+            var y = 0
+            for (placeable in placeables) {
+                placeable.placeRelative(0, y)
+                y += placeable.height + between
+            }
+        }
     }
 }
 
@@ -261,6 +313,14 @@ object ChatThreadStates : PMStates {
                         empty = { PMEmptyState(description = "Ask about a ticket, a customer or a delivery.", title = "Start a conversation") },
                         label = label,
                     )
+                }
+            },
+            PMStateEntry("empty, with a list of no turns — the app's slot", expect = mapOf("contains" to "EmptyState")) {
+                Sized {
+                    PMChatThread(
+                        empty = { PMEmptyState(description = "Ask about a ticket, a customer or a delivery.", title = "Start a conversation") },
+                        label = label,
+                    ) { Turns(0) }
                 }
             },
         )

@@ -15,7 +15,11 @@
     "./webmcp": "./src/webmcp.ts",
     "./testing": "./src/testing.ts",
     "./runtime": "./src/runtime.ts",
-    "./vite": "./src/vite.ts",
+    "./vite": {
+      "types": "./src/vite.ts",
+      "node": "./vite-source.mjs",
+      "default": "./src/vite.ts"
+    },
     "./vite-env": {
       "types": "./src/vite-env.d.ts"
     }

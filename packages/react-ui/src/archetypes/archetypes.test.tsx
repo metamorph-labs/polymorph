@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
@@ -22,6 +23,7 @@ import {
   type UserCardProps,
 } from './AppShell'
 import { reactAdapter } from '../conformance/react'
+import { PageTransitions } from '../conventions/PageTransitions'
 import { states as appShellStates } from './app-shell.states'
 import { ListPage, type ListPageProps } from './ListPage'
 
@@ -101,7 +103,7 @@ describe('AppShell — the pattern scope', () => {
   })
 
   it('builds the frame from them, so a change is a one-line edit', () => {
-    const root = shell()
+    const root = shell({ topbar: { trailing: <Button size="sm" label="New" /> } })
     const topbar = root.querySelector('header') as HTMLElement
     expect(topbar.getBoundingClientRect().height).toBeCloseTo(
       scopedLength(root, '--pm-shell-topbar-height'),
@@ -138,11 +140,58 @@ describe('AppShell — the frame', () => {
     expect(root.querySelector('h1')).toBeNull()
   })
 
-  it('renders the topbar whether or not it was given anything', () => {
+  it('draws no topbar that holds nothing at frame widths, so the page starts at the top', () => {
     const bare = shell()
+    const header = bare.querySelector('header') as HTMLElement
+    expect(getComputedStyle(header).display).toBe('none')
+    expect(screen.getByRole('main').getBoundingClientRect().top).toBeCloseTo(
+      bare.getBoundingClientRect().top,
+      0,
+    )
+  })
+
+  it('draws the topbar that holds a slot, at the topbar’s height', () => {
+    const root = shell({ topbar: { trailing: <Button size="sm" label="New" /> } })
+    const header = root.querySelector('header') as HTMLElement
+    expect(header.getBoundingClientRect().height).toBeCloseTo(
+      scopedLength(root, '--pm-shell-topbar-height'),
+      0,
+    )
+  })
+
+  it('draws the topbar along the top, with the navigation on top, whatever it holds', () => {
+    const root = shell({ navigation: 'top' })
     expect(
-      (bare.querySelector('header') as HTMLElement).getBoundingClientRect().height,
+      (root.querySelector('header') as HTMLElement).getBoundingClientRect().height,
     ).toBeGreaterThan(0)
+  })
+
+  it('draws the topbar on a phone with the drawer, for its menu button', async () => {
+    await page.viewport(375, 740)
+    try {
+      shell()
+      await vi.waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'Open navigation' }).getBoundingClientRect().width,
+        ).toBeGreaterThan(0),
+      )
+    } finally {
+      await page.viewport(1280, 800)
+    }
+  })
+
+  it('draws no topbar on a phone with the bar when it holds nothing', async () => {
+    await page.viewport(375, 740)
+    try {
+      const root = shell({
+        compactNavigation: 'bar',
+        sidebar: <AppShell.NavItem icon="inbox" label="Inbox" href="#inbox" current />,
+      })
+      const header = root.querySelector('header') as HTMLElement
+      await vi.waitFor(() => expect(getComputedStyle(header).display).toBe('none'))
+    } finally {
+      await page.viewport(1280, 800)
+    }
   })
 
   it('starts with a skip link that stays hidden until it is focused', async () => {
@@ -790,6 +839,45 @@ describe('AppShell.NavItem', () => {
  * AppShell.NavGroup. A rail is made of labelled sections, as in the spec and
  * the common sidebar composition.
  */
+describe('AppShell.NavItem — the application’s navigation', () => {
+  afterEach(cleanup)
+
+  it('routes through the navigation the application gave PageTransitions, and its own wins', async () => {
+    const app = vi.fn()
+    const own = vi.fn()
+    render(
+      <PageTransitions onNavigate={app}>
+        <AppShell
+          sidebar={
+            <>
+              <AppShell.NavItem label="Inbox" href="/inbox" />
+              <AppShell.NavItem label="Archive" href="/archive" onNavigate={own} />
+            </>
+          }
+        >
+          <p>page</p>
+        </AppShell>
+      </PageTransitions>,
+    )
+    await userEvent.click(screen.getByRole('link', { name: 'Inbox' }))
+    expect(app).toHaveBeenCalledWith('/inbox')
+    await userEvent.click(screen.getByRole('link', { name: 'Archive' }))
+    expect(own).toHaveBeenCalledWith('/archive')
+    expect(app).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves a click to the browser where no navigation was given', () => {
+    render(
+      <AppShell sidebar={<AppShell.NavItem label="Inbox" href="#inbox" />}>
+        <p>page</p>
+      </AppShell>,
+    )
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
+    screen.getByRole('link', { name: 'Inbox' }).dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+  })
+})
+
 describe('AppShell.NavGroup', () => {
   function grouped(props?: Partial<AppShellProps>) {
     const { container } = render(
@@ -1428,6 +1516,42 @@ describe('AppShell — a new page', () => {
  * breakpoint. `appShellTopLaw`, below, holds the row, the groups and the
  * drawer. These tests hold what the React frame adds to it.
  */
+describe('AppShell — a window that changes width, and a new page', () => {
+  afterEach(async () => {
+    cleanup()
+    await page.viewport(1280, 800)
+  })
+
+  it('draws the rail closed when the window narrows past the breakpoint', async () => {
+    await page.viewport(1280, 800)
+    shell({ sidebar: <AppShell.NavItem icon="inbox" label="Inbox" href="#inbox" current /> })
+    const nav = screen.getByRole('navigation', { name: 'Primary', hidden: true })
+    await page.viewport(375, 740)
+    await vi.waitFor(() => expect(getComputedStyle(nav).position).toBe('fixed'))
+    // In the first frame the narrow window draws: off screen and out of reach, not sliding away.
+    expect(getComputedStyle(nav).visibility).toBe('hidden')
+    expect(nav.getBoundingClientRect().right).toBeLessThanOrEqual(0)
+  })
+
+  it('starts a new page at its top, and keeps the scroll of the page it is on', async () => {
+    function Frame({ at }: { at: string }) {
+      return (
+        <AppShell transitionKey={at} sidebar={<AppShell.NavItem label="Inbox" href="#inbox" />}>
+          <div style={{ blockSize: '4000px' }}>{at}</div>
+        </AppShell>
+      )
+    }
+    const { rerender } = render(<Frame at="/tickets" />)
+    const main = screen.getByRole('main')
+    main.scrollTop = 600
+    expect(main.scrollTop).toBe(600)
+    rerender(<Frame at="/tickets" />)
+    expect(main.scrollTop).toBe(600)
+    rerender(<Frame at="/settings" />)
+    await vi.waitFor(() => expect(main.scrollTop).toBe(0))
+  })
+})
+
 describe('AppShell — the navigation on top', () => {
   const WIDE = 1280
 
@@ -1524,6 +1648,96 @@ describe('AppShell — the navigation on top', () => {
 /* Where the row and the drawer are drawn, from the fixture's two entries, as every web shell's
    AppShell test states it. */
 appShellTopLaw({ shell: 'React', adapter: reactAdapter })
+
+/* Where the bar on a phone is drawn, from the fixture's three entries, as every web shell's
+   AppShell test states it. */
+appShellBarLaw({ shell: 'React', adapter: reactAdapter })
+
+describe('AppShell — which rails become the bar on a phone', () => {
+  const PHONE = 375
+
+  beforeEach(async () => {
+    await page.viewport(PHONE, 740)
+  })
+
+  afterEach(async () => {
+    cleanup()
+    await page.viewport(1280, 800)
+  })
+
+  const items = (count: number) =>
+    Array.from({ length: count }, (_, index) => (
+      <AppShell.NavItem
+        key={index}
+        icon="inbox"
+        label={`Destination ${index + 1}`}
+        href={`#d${index + 1}`}
+        current={index === 0}
+      />
+    ))
+
+  it('keeps the drawer for a frame that does not ask for the bar', () => {
+    const root = shell({ sidebar: items(3) })
+    expect(root.hasAttribute('data-bar')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Open navigation' })).toBeTruthy()
+  })
+
+  it('keeps the drawer for a rail with a foot, which has no place in a bar', () => {
+    const root = shell({
+      compactNavigation: 'bar',
+      sidebar: items(3),
+      sidebarFooter: <AppShell.UserCard name="Rowan Ellis" detail="rowan@example.com" />,
+    })
+    expect(root.hasAttribute('data-bar')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Open navigation' })).toBeTruthy()
+  })
+
+  it('counts the rail again when its destinations change', async () => {
+    function Frame({ count }: { count: number }) {
+      return (
+        <AppShell compactNavigation="bar" sidebar={items(count)}>
+          <p>page</p>
+        </AppShell>
+      )
+    }
+    const { container, rerender } = render(<Frame count={5} />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.hasAttribute('data-bar')).toBe(true)
+    rerender(<Frame count={6} />)
+    await vi.waitFor(() => expect(root.hasAttribute('data-bar')).toBe(false))
+    rerender(<Frame count={4} />)
+    await vi.waitFor(() => expect(root.hasAttribute('data-bar')).toBe(true))
+  })
+
+  it('pads the bar for the home indicator, as every surface on a screen edge does', () => {
+    shell({ compactNavigation: 'bar', sidebar: items(3) })
+    const nav = screen.getByRole('navigation', { name: 'Primary' })
+    // `env(safe-area-inset-bottom)` is zero where there is no indicator, so the padding is the
+    // bar's own step on both edges.
+    const style = getComputedStyle(nav)
+    expect(style.paddingBlockEnd).toBe(style.paddingBlockStart)
+    expect(Number.parseFloat(style.paddingBlockEnd)).toBeGreaterThan(0)
+  })
+
+  it('refuses an agent’s open and close, because a phone with the bar has no drawer', async () => {
+    shell({ compactNavigation: 'bar', sidebar: items(3) })
+    const bridge = createAgentBridge()
+    try {
+      const [frame] = bridge.snapshot().members
+      for (const action of ['open', 'close']) {
+        const { results } = await bridge.act([{ id: frame?.id, action }])
+        expect(results[0]).toMatchObject({
+          ok: false,
+          error: { code: 'failed', message: expect.stringContaining('on a phone with the bar') },
+        })
+      }
+      // The destinations are the bar's, and an agent goes to one by pressing it.
+      expect(frame?.state['destinations']).toHaveLength(3)
+    } finally {
+      bridge.dispose()
+    }
+  })
+})
 
 describe('ListPage', () => {
   function page(props?: Partial<ListPageProps>) {

@@ -12,6 +12,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.v2.runComposeUiTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 /**
  * Rating's presses and TalkBack's increment and decrement, and ModeSwitch's
@@ -73,5 +74,26 @@ class ChoiceBehaviourTest {
         assertEquals("dark", identity.attributes["checked"], "the mode the app provides")
         onNode(hasContentDescription("Light")).performSemanticsAction(SemanticsActions.OnClick)
         assertEquals(listOf(PMModePreference.Light), chosen)
+    }
+
+    /** `order` draws the three modes in its order; one that leaves a mode out draws the default. */
+    @Test
+    fun aModeSwitchDrawsItsModesInTheOrderGiven() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMModeSwitch(
+                    label = "Appearance",
+                    order = listOf(PMModePreference.System, PMModePreference.Light, PMModePreference.Dark),
+                    value = PMModePreference.System,
+                )
+            }
+        }
+        val left = { name: String -> onNode(hasContentDescription(name)).fetchSemanticsNode().boundsInRoot.left }
+        assertTrue(left("System") < left("Light") && left("Light") < left("Dark"), "the segments are not in the order given")
+        assertEquals(
+            listOf(PMModePreference.Light, PMModePreference.Dark, PMModePreference.System),
+            PMModeSwitch.drawn(listOf(PMModePreference.Dark, PMModePreference.Light)),
+            "an order that leaves a mode out draws the default",
+        )
     }
 }

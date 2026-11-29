@@ -32,37 +32,43 @@ label="Time until the session ends"
 ></pm-countdown>}
 @case (2) {<pm-countdown
 [until]="e3()"
-label="Time until the code expires"
+label="Time until departure"
+largestUnit="day"
 [pmOverrides]="overrides()"
 ></pm-countdown>}
 @case (3) {<pm-countdown
 [until]="e4()"
 label="Time until the code expires"
-locale="ar-EG"
 [pmOverrides]="overrides()"
 ></pm-countdown>}
 @case (4) {<pm-countdown
 [until]="e5()"
 label="Time until the code expires"
-[announce]="e6()"
+locale="ar-EG"
 [pmOverrides]="overrides()"
 ></pm-countdown>}
-@case (5) {<pm-inline
-[gap]="e11()"
+@case (5) {<pm-countdown
+[until]="e6()"
+label="Time until the code expires"
+[announce]="e7()"
+[pmOverrides]="overrides()"
+></pm-countdown>}
+@case (6) {<pm-inline
+[gap]="e12()"
 align="center"
-><pm-text>{{ e7() }}<pm-countdown
-[until]="e8()"
+><pm-text>{{ e8() }}<pm-countdown
+[until]="e9()"
 label="Time until a new code can be sent"
-(end)="e9()($event)"
+(end)="e10()($event)"
 ></pm-countdown></pm-text>
 <pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 label="Send a new code"
-[disabled]="e10()"
+[disabled]="e11()"
 ></pm-button></pm-inline>}
-@case (6) {<pm-countdown
+@case (7) {<pm-countdown
 until="not-a-moment"
 label="Time until the code expires"
 [pmOverrides]="overrides()"
@@ -72,8 +78,8 @@ label="Time until the code expires"
 export class CountdownStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
-  protected readonly held5_locked = signal(true)
-  protected readonly held5_until = signal(new Date(Date.now() + 30_000).toISOString())
+  protected readonly held6_locked = signal(true)
+  protected readonly held6_until = signal(new Date(Date.now() + 30_000).toISOString())
 
   protected e1(): CountdownProps['until'] {
     return new Date(Date.now() + 299_000).toISOString()
@@ -84,38 +90,42 @@ export class CountdownStates {
   }
 
   protected e3(): CountdownProps['until'] {
-    return new Date(Date.now() - 5_000).toISOString()
+    return new Date(Date.now() + 5 * 86_400_000 + 3_725_000).toISOString()
   }
 
   protected e4(): CountdownProps['until'] {
-    return new Date(Date.now() + 299_000).toISOString()
+    return new Date(Date.now() - 5_000).toISOString()
   }
 
   protected e5(): CountdownProps['until'] {
+    return new Date(Date.now() + 299_000).toISOString()
+  }
+
+  protected e6(): CountdownProps['until'] {
     return new Date(Date.now() + 65_000).toISOString()
   }
 
-  protected e6(): CountdownProps['announce'] {
+  protected e7(): CountdownProps['announce'] {
     return true
   }
 
-  protected e7() {
+  protected e8() {
     return 'Send a new code in '
   }
 
-  protected e8(): CountdownProps['until'] {
-    return this.held5_until()
+  protected e9(): CountdownProps['until'] {
+    return this.held6_until()
   }
 
-  protected e9() {
-    return (_?: unknown) => this.held5_locked.set(false)
+  protected e10() {
+    return (_?: unknown) => this.held6_locked.set(false)
   }
 
-  protected e10(): ButtonProps['disabled'] {
-    return this.held5_locked()
+  protected e11(): ButtonProps['disabled'] {
+    return this.held6_locked()
   }
 
-  protected e11(): InlineProps['gap'] {
+  protected e12(): InlineProps['gap'] {
     return 3
   }
 }
@@ -126,6 +136,7 @@ export const states: ComponentStates = {
   entries: [
     { name: 'minutes — m:ss', expect: { 'data-ended': null } },
     { name: 'hours — h:mm:ss from an hour' },
+    { name: 'days — the days in front of the clock, with largestUnit day' },
     { name: 'ended — 0:00 once the moment is reached', expect: { 'data-ended': '' } },
     { name: 'locale — the locale’s numerals and words' },
     { name: 'announced — a polite line at one minute and at ten seconds' },

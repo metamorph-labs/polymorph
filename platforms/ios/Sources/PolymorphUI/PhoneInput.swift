@@ -16,16 +16,18 @@
 // codes generated from the engine's table (`Generated/Phones.swift`). Typing
 // keeps digits only, or a `+` and digits for a number written with its calling
 // code, up to the E.164 limit. The number is committed when the field loses
-// focus (Return ends editing), when a country is chosen, and at once when a
-// number written with a calling code the table holds arrives whole, pasted or
-// filled by the system: a trunk zero is dropped where the country dials one,
-// and a shared calling code keeps the country the field shows when it dials
-// it. `onChange` reports only a value that differs from the one the field
-// holds, and the empty string while the national number has no digits.
-// `defaultCountry`, else the first of `countries`, else the United States, is
-// the country before the value names one. `readOnly` shows the country as a
-// read-only Input, Combobox having no read-only state, and the number as
-// selectable text. `value` with `onChange` is the controlled pair.
+// focus, when a Button or ProviderButton is pressed (before the press's own
+// action, because a tap moves no focus and the phone pad has no Return key:
+// `PMEditing`), when a country is chosen, and at once when a number written
+// with a calling code the table holds arrives whole, pasted or filled by the
+// system: a trunk zero is dropped where the country dials one, and a shared
+// calling code keeps the country the field shows when it dials it. `onChange`
+// reports only a value that differs from the one the field holds, and the empty
+// string while the national number has no digits. `defaultCountry`, else the
+// first of `countries`, else the United States, is the country before the value
+// names one. `readOnly` shows the country as a read-only Input, Combobox having
+// no read-only state, and the number as selectable text. `value` with
+// `onChange` is the controlled pair.
 //
 // The country is named by `messages.country` and then the field's name ("Country
 // calling code, Phone"), so two phone fields name their country controls apart;
@@ -91,6 +93,8 @@ public struct PMPhoneInput: PMPhoneInputRendering {
           readOnly: readOnly, size: size, type: .tel, value: national))
     }
     .frame(maxWidth: .infinity, alignment: .leading)
+    // A press of a Button commits the number being typed before its action.
+    .pmHoldsCommit(draft != nil) { commitDraft(country: country) }
     .accessibilityElement(children: .contain)
     .pmMember(
       "PhoneInput",
@@ -151,12 +155,15 @@ public struct PMPhoneInput: PMPhoneInputRendering {
   /// calling code the table holds that arrives whole commits at once, as a
   /// paste does on the web; anything else is kept as `PMPhones.draft` keeps it.
   private func type(_ text: String, country: String, national: String) {
+    // A number written with its calling code replaces the digits the field
+    // held, as a paste does on the web, wherever in them it arrives.
     let whole = text.count - national.count > 1
-    if whole, text.drop(while: \.isWhitespace).hasPrefix("+"),
-      !PMPhones.commit(country, text, countries: props.countries).value.isEmpty
-    {
-      commit(country, text)
-      return
+    if whole, let plus = text.firstIndex(of: "+") {
+      let written = String(text[plus...])
+      if !PMPhones.commit(country, written, countries: props.countries).value.isEmpty {
+        commit(country, written)
+        return
+      }
     }
     draft = PMPhones.draft(text, country)
   }

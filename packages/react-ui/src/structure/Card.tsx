@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
 
 import {
   agentPress,
@@ -36,6 +36,12 @@ import { routeClick } from '../controls/navigate'
  * covers it. The pattern accepts that cost once. An app with a router passes
  * `onNavigate`, and the cover hands it the clicks that would navigate this tab,
  * as Link does (`navigate.ts`).
+ *
+ * `media` is a picture at the top of the card, edge to edge and clipped to its
+ * corners: an Image, or a Carousel of them. A media part that holds controls
+ * stays operable in a linked card. The cover then covers the card's body and
+ * not the media, and a press on the media that lands on none of its controls
+ * is the cover's click, so the picture still opens the card.
  */
 
 /**
@@ -70,6 +76,12 @@ export type CardProps = {
   title?: string
   /** The title's element, `2` by default; it changes the outline, never the look. */
   headingLevel?: CardHeadingLevel
+  /**
+   * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
+   * or a Carousel of them. In a linked card its controls stay operable, and a press on the
+   * picture opens the card.
+   */
+  media?: ReactNode
 } & (
   | { href?: undefined; label?: undefined; onNavigate?: undefined }
   | {
@@ -88,18 +100,27 @@ export type CardProps = {
 
 declare const process: { env: { NODE_ENV?: string } }
 
+/**
+ * What a press on the media is a press on: a control of the media's own. A press anywhere else
+ * on the media, such as on a picture or a Carousel's viewport, is the cover's.
+ */
+const PRESSABLE =
+  'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]'
+
 export function Card({
   children,
   patch,
   as = 'div',
   title,
   headingLevel = 2,
+  media,
   href,
   label,
   onNavigate,
 }: CardProps) {
   const root = useRef<HTMLElement | null>(null)
   const cover = useRef<HTMLAnchorElement>(null)
+  const mediaPart = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const interactive = href !== undefined
 
@@ -117,14 +138,15 @@ export function Card({
    * Development warning: the stretched link covers the surface, so a control
    * under it is unreachable. That needs a different composition, not a z-index.
    * Reads the DOM rather than `children`, because the control is usually nested
-   * inside other components.
+   * inside other components. The media's controls are left out: the cover does
+   * not cover a media part that holds them.
    */
   useEffect(() => {
     if (process.env.NODE_ENV === 'production') return
     if (!interactive || !root.current) return
     const nested = [
       ...root.current.querySelectorAll('a, button, input, select, textarea, [tabindex]'),
-    ].filter((node) => node !== cover.current)
+    ].filter((node) => node !== cover.current && !mediaPart.current?.contains(node))
     if (nested.length > 0) {
       console.warn(
         'polymorph: Card: a linked card contains interactive content the stretched link ' +
@@ -132,7 +154,7 @@ export function Card({
           'controls is a composition problem — split them.',
       )
     }
-  }, [interactive, children])
+  }, [interactive, children, media])
 
   /*
    * Development warning: cards do not nest (`card.md`). A Card inside another
@@ -170,6 +192,55 @@ export function Card({
   // A titled section or article is named by its title, which makes a section a
   // region landmark. A div takes no name, so it is not given one.
   const named = title !== undefined && as !== 'div'
+  const framed = media !== undefined
+
+  /*
+   * A press on the media that lands on none of its controls is the cover's, so
+   * the picture opens the card. It reaches here only where the media holds a
+   * control, because the cover covers a media part that holds none. The click
+   * keeps its button and modifier keys, so the cover's routing reads it as it
+   * reads a click of its own.
+   */
+  function pressMedia(event: MouseEvent<HTMLDivElement>) {
+    const link = cover.current
+    if (link === null || event.defaultPrevented) return
+    const control = (event.target as Element).closest(PRESSABLE)
+    if (control !== null && event.currentTarget.contains(control)) return
+    link.dispatchEvent(
+      new window.MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        button: event.button,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+      }),
+    )
+  }
+
+  const heading =
+    title === undefined ? null : (
+      <Title id={titleId} className={styles.title}>
+        {title}
+      </Title>
+    )
+  // Last child, so it paints over the content without a z-index. One tab stop
+  // and one name, and the visible content is still read normally.
+  const link = interactive ? (
+    <a
+      ref={cover}
+      className={styles.cover}
+      href={href}
+      aria-label={label}
+      onClick={routeClick(href, onNavigate)}
+    />
+  ) : null
+  const padding = {
+    'data-p': patch?.p === undefined ? undefined : String(patch.p),
+    'data-px': patch?.px === undefined ? undefined : String(patch.px),
+    'data-py': patch?.py === undefined ? undefined : String(patch.py),
+  }
 
   return (
     <Element
@@ -180,29 +251,35 @@ export function Card({
       aria-labelledby={named ? titleId : undefined}
       // The same attribute name Table.Row uses.
       data-interactive={interactive ? '' : undefined}
-      data-p={patch?.p === undefined ? undefined : String(patch.p)}
-      data-px={patch?.px === undefined ? undefined : String(patch.px)}
-      data-py={patch?.py === undefined ? undefined : String(patch.py)}
+      data-media={framed ? '' : undefined}
+      // With media the padding is the body's, so the media is edge to edge.
+      {...(framed ? {} : padding)}
       data-radius={patch?.radius}
       {...memberAttr('Card')}
     >
-      {title === undefined ? null : (
-        <Title id={titleId} className={styles.title}>
-          {title}
-        </Title>
+      {framed ? (
+        <>
+          <div
+            ref={mediaPart}
+            className={styles.media}
+            data-card-part="media"
+            onClick={interactive ? pressMedia : undefined}
+          >
+            {media}
+          </div>
+          <div className={styles.body} data-card-part="body" {...padding}>
+            {heading}
+            {children}
+            {link}
+          </div>
+        </>
+      ) : (
+        <>
+          {heading}
+          {children}
+          {link}
+        </>
       )}
-      {children}
-      {/* Last child, so it paints over the content without a z-index. One tab
-          stop and one name, and the visible content is still read normally. */}
-      {interactive ? (
-        <a
-          ref={cover}
-          className={styles.cover}
-          href={href}
-          aria-label={label}
-          onClick={routeClick(href, onNavigate)}
-        />
-      ) : null}
     </Element>
   )
 }

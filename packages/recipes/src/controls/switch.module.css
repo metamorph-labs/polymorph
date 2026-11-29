@@ -54,12 +54,16 @@
    overshoot. The motion engine can take over this binding if a thumb ever needs one.
 
    Position is the primary signal and colour the secondary, so the state stays readable
-   at temperament `none`, where the duration token is 0s and the thumb jumps. */
+   at temperament `none`, where the duration token is 0s and the thumb jumps.
+
+   Off, the thumb is `text.muted`, which stands at 3:1 or more against the track and the
+   surface around it (the spec's recipe), so its position can be seen. A thumb in the
+   surface colour is invisible on a dark card. */
 .thumb {
   inline-size: var(--pm-icon-size-md);
   block-size: var(--pm-icon-size-md);
-  background: var(--pm-bg-surface);
-  border: 1px solid var(--pm-border-default);
+  background: var(--pm-text-muted);
+  border: 1px solid transparent;
   border-radius: var(--pm-radius-pill);
   box-shadow: var(--pm-shadow-raised);
   transition: transform var(--pm-motion-duration-control) var(--pm-motion-easing-standard);

@@ -72,6 +72,7 @@ object PMPlan : PMPlanRendering {
                 PMPlanStatus.Done -> strings.planDone
                 PMPlanStatus.Error -> strings.planFailed
                 PMPlanStatus.Skipped -> strings.planSkipped
+                PMPlanStatus.Stopped -> strings.planStopped
             }
         }
         val current = steps.indexOfFirst { it.status == PMPlanStatus.Running }
@@ -110,12 +111,13 @@ object PMPlan : PMPlanRendering {
 
     /**
      * The step at the front of the run, which the status line names: the
-     * first running step; with none running, the first failed one; with
-     * neither, the last one done or skipped. None while every step is pending.
+     * first running step; with none running, the first failed or stopped one;
+     * with neither, the last one done or skipped. None while every step is
+     * pending.
      */
     internal fun front(steps: List<PMPlanStep>): PMPlanStep? =
         steps.firstOrNull { it.status == PMPlanStatus.Running }
-            ?: steps.firstOrNull { it.status == PMPlanStatus.Error }
+            ?: steps.firstOrNull { it.status == PMPlanStatus.Error || it.status == PMPlanStatus.Stopped }
             ?: steps.lastOrNull { it.status == PMPlanStatus.Done || it.status == PMPlanStatus.Skipped }
 
     /** One step: the glyph column beside the title and the description, read as one node. */
@@ -177,6 +179,7 @@ object PMPlan : PMPlanRendering {
             PMPlanStatus.Done -> PMIconRole.Success to colors.successText
             PMPlanStatus.Error -> PMIconRole.Error to colors.dangerText
             PMPlanStatus.Skipped -> PMIconRole.Remove to colors.textMuted
+            PMPlanStatus.Stopped -> PMIconRole.Stop to colors.textMuted
         }
         if (status == PMPlanStatus.Running) PMSpinGlyph(PMControlSize.Sm, tint.color) else PMIconView(role, PMControlSize.Sm, tint = tint.color)
     }
@@ -217,6 +220,7 @@ object PlanStates : PMStates {
         PMPlanStep("running", "A step that is running", status = PMPlanStatus.Running),
         PMPlanStep("error", "A step that failed", status = PMPlanStatus.Error),
         PMPlanStep("skipped", "A step that was skipped", status = PMPlanStatus.Skipped),
+        PMPlanStep("stopped", "A step that was stopped", status = PMPlanStatus.Stopped),
         PMPlanStep("pending", "A step that has not started", status = PMPlanStatus.Pending),
     )
 

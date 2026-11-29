@@ -17,6 +17,7 @@ import {
   paletteSchema,
   pairingId,
   pairingMeasure,
+  textPairingMeasure,
   resolveTheme,
   systemNameSchema,
   systemSchema,
@@ -203,9 +204,8 @@ export function deriveDraft(draft: Draft): Derivation {
       checked += 1
       if (result.passes) continue
       faults.push(
-        `${theme.name} (${mode}): ${gradientPairingId(result.pairing)} reached Lc ` +
-          `${result.lc.toFixed(1)} at its '${result.worstStop}' stop, floor is ` +
-          `${result.pairing.minLc}.`,
+        `${theme.name} (${mode}): ${gradientPairingId(result.pairing)} reached ` +
+          `${textPairingMeasure(result.pairing, result, `at its '${result.worstStop}' stop`)}.`,
       )
     }
 
@@ -217,8 +217,7 @@ export function deriveDraft(draft: Draft): Derivation {
         if (result.passes) continue
         faults.push(
           `${theme.name} (${mode}, pane over ${result.extreme}): ` +
-            `${pairingId(result.pairing)} reached Lc ${result.lc.toFixed(1)}, floor is ` +
-            `${result.pairing.minLc}.`,
+            `${pairingId(result.pairing)} reached ${textPairingMeasure(result.pairing, result)}.`,
         )
       }
     }

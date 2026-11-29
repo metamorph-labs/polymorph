@@ -401,8 +401,12 @@ describe('it lists each member’s whole surface', () => {
       expect(line(rendered, 'Table'), platform).toContain(
         'Table.Row: interactive, onClick, selected',
       )
-      expect(line(rendered, 'Table'), platform).not.toMatch(/ · Table\.Head( ·|$)/)
-      expect(line(rendered, 'AppShell'), platform).not.toContain('AppShell.NavItem')
+      // Head, Body and Foot hold rows and nothing else, and their contracts carry that, so a
+      // native screen can name them, as it names Dashboard's Panel.
+      expect(line(rendered, 'Table'), platform).toMatch(/ · Table\.Head( ·|$)/)
+      expect(line(rendered, 'Dashboard'), platform).toContain(' · Dashboard.Panel: title')
+      expect(line(rendered, 'AppShell'), platform).toContain('AppShell.NavItem: current, end, href')
+      expect(line(rendered, 'AppShell'), platform).not.toContain('AppShell.NavGroup')
     }
   })
 })

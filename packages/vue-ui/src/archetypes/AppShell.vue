@@ -27,6 +27,8 @@ import {
   focusFromScript,
   goToRailDestination,
   railDestinations,
+  railFitsBar,
+  useTrackedSlots,
 } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
 import transitions from '@polymorph/recipes/conventions/page-transitions.module.css'
@@ -48,6 +50,13 @@ export interface AppShellTopbar {
 
 export interface AppShellProps {
   collapsed?: boolean
+  /**
+   * What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's
+   * menu button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a
+   * rail of one to five NavItems with no `sidebarFooter`; any other rail stays the drawer, so a
+   * phone never loses a destination. At frame widths it changes nothing.
+   */
+  compactNavigation?: 'bar' | 'drawer'
   /**
    * A bounded, responsive reading surface for pages composed directly from controls.
    */
@@ -84,13 +93,14 @@ defineOptions({ name: 'AppShell', inheritAttrs: false })
 
 const props = withDefaults(defineProps<AppShellProps>(), {
   collapsed: undefined,
+  compactNavigation: 'drawer',
   contentLayout: 'full',
   defaultCollapsed: undefined,
   navigation: 'rail',
   pending: false,
 })
 const emit = defineEmits<{ collapsedChange: [collapsed: boolean] }>()
-defineSlots<{
+const callerSlots = defineSlots<{
   banner?: (props: Record<string, never>) => unknown
   brand?: (props: Record<string, never>) => unknown
   default: (props: Record<string, never>) => unknown
@@ -98,15 +108,19 @@ defineSlots<{
   sidebar: (props: Record<string, never>) => unknown
   sidebarFooter?: (props: Record<string, never>) => unknown
 }>()
+const slots = useTrackedSlots(callerSlots)
 const uid = useId()
 const uncontrolled = ref(props.defaultCollapsed ?? false)
 const drawer = ref(false)
+const fits = ref(true)
 const announcer = useTemplateRef<HTMLElement>('announcer')
 const drawerToggle = useTemplateRef<HTMLElement>('drawerToggle')
 const frame = useTemplateRef<HTMLElement>('frame')
 const rail = useTemplateRef<HTMLElement>('rail')
 const railToggle = useTemplateRef<HTMLElement>('railToggle')
 const held = computed(() => props.collapsed ?? uncontrolled.value)
+const wantsBar = computed(() => props.compactNavigation === 'bar' && !slots.sidebarFooter)
+const bar = computed(() => wantsBar.value && fits.value)
 const isCollapsed = computed(() => props.navigation === 'rail' && held.value)
 const say = computed(
   () =>
@@ -166,28 +180,67 @@ const effect3 = () => {
 onMounted(effect3)
 onBeforeUnmount(() => release3?.())
 const effect4 = () => {
-  drawer.value = false
+  ;((drawer.value = false),
+    frame.value?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
 }
 watch(() => props.transitionKey, effect4, { flush: 'post' })
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
+  const run = () => {
+    !drawer.value &&
+      rail.value &&
+      drawerToggle.value &&
+      window.getComputedStyle(drawerToggle.value).display !== 'none' &&
+      rail.value.getAnimations().forEach((animation) => animation.finish())
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
+  release5 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+onMounted(effect5)
+onBeforeUnmount(() => release5?.())
+let release6: (() => void) | undefined
+const effect6 = () => {
+  release6?.()
+  const run = () => {
+    wantsBar.value &&
+      rail.value &&
+      (fits.value = railFitsBar(rail.value, { item: styles.navItem, label: styles.navLabel }))
+  }
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [rail.value])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release6 = () => {
+    mutation?.disconnect()
+  }
+  run()
+}
+onMounted(effect6)
+watch(() => wantsBar.value, effect6, { flush: 'post' })
+onBeforeUnmount(() => release6?.())
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
   const ran = arriveAtPage(
     frame.value?.querySelector<HTMLElement>(':scope > main'),
     announcer.value,
     props.transitionKey,
     props.pending,
   )
-  release5 = () => {
+  release7 = () => {
     ran()
   }
 }
-onMounted(effect5)
-watch(() => [props.transitionKey, props.pending], effect5, { flush: 'post' })
-onBeforeUnmount(() => release5?.())
-let release6: (() => void) | undefined
-const effect6 = () => {
-  release6?.()
+onMounted(effect7)
+watch(() => [props.transitionKey, props.pending], effect7, { flush: 'post' })
+onBeforeUnmount(() => release7?.())
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
   const ran = agentMember({
     member: 'AppShell',
     element: () => rail.value,
@@ -218,7 +271,7 @@ const effect6 = () => {
         (() => {
           if (!drawerToggle.value || window.getComputedStyle(drawerToggle.value).display === 'none')
             throw new Error(
-              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.',
+              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.',
             )
           drawer.value = true
         })(),
@@ -226,7 +279,7 @@ const effect6 = () => {
         (() => {
           if (!drawerToggle.value || window.getComputedStyle(drawerToggle.value).display === 'none')
             throw new Error(
-              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.',
+              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.',
             )
           drawer.value = false
         })(),
@@ -238,12 +291,12 @@ const effect6 = () => {
     },
     withholds: () => [railToggle.value, drawerToggle.value],
   })
-  release6 = () => {
+  release8 = () => {
     ran()
   }
 }
-onMounted(effect6)
-onBeforeUnmount(() => release6?.())
+onMounted(effect8)
+onBeforeUnmount(() => release8?.())
 </script>
 
 <template>
@@ -252,6 +305,7 @@ onBeforeUnmount(() => release6?.())
     :class="styles.shell"
     :data-collapsed="isCollapsed ? '' : undefined"
     :data-navigation="navigation === 'top' ? 'top' : undefined"
+    :data-bar="bar ? '' : undefined"
     :data-drawer="drawer ? '' : undefined"
     data-member="app-shell"
   >

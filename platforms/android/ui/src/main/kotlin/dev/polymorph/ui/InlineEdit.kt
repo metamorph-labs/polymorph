@@ -33,7 +33,9 @@
 //
 // The field is named by `label` and carries `error` as its accessibility
 // error while it shows, through the field context Input reads from a
-// FormField; `required` has no semantics on Android. The error is announced
+// FormField; `required` has no semantics on Android. A field context from
+// around the member, a SettingsRow's, reaches none of its parts, so the edit,
+// save and cancel controls keep their own names inside a row. The error is announced
 // politely when it arrives (`PMAnnouncement`), as the web's live region does.
 // The `aria-*by` ids have no Compose counterpart.
 
@@ -118,12 +120,17 @@ object PMInlineEdit : PMInlineEditRendering {
         }
 
         Box(Modifier.pmMember("InlineEdit", attributes).fillMaxWidth()) {
-            if (open) {
-                Panel(props, size, disabled, draft, { draft = it }, focusField, { within = it }, commit, cancel)
-            } else {
-                Reading(props, size, disabled, edit) {
-                    focusField = true
-                    setOpen(true)
+            // A field context from around the member (a SettingsRow's) names a control that draws
+            // no words of its own. The edit, save and cancel controls have their own names, so they
+            // read none; the field takes its own context below.
+            CompositionLocalProvider(LocalPMField provides null) {
+                if (open) {
+                    Panel(props, size, disabled, draft, { draft = it }, focusField, { within = it }, commit, cancel)
+                } else {
+                    Reading(props, size, disabled, edit) {
+                        focusField = true
+                        setOpen(true)
+                    }
                 }
             }
         }

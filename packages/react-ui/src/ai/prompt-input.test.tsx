@@ -4,6 +4,10 @@ import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { promptTriggersLaw, type PromptLawProps } from '@polymorph/conformance/prompt-triggers'
+import {
+  suggestedPromptsLaw,
+  type SuggestedPromptsLawProps,
+} from '@polymorph/conformance/prompt-suggestions'
 import { assertGoverned } from '@polymorph/react'
 import {
   appendThemeCSS,
@@ -315,6 +319,40 @@ describe('the phone minimum font size, below 30rem', () => {
       expect(getComputedStyle(field()).fontSize).toBe(tokenLength('--pm-text-entry-size'))
     })
   })
+})
+
+/** The required messages in English, beside the suggested prompts' name the law sets. */
+const ENGLISH = {
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach',
+  remove: (name: string) => `Remove ${name}`,
+  uploading: (name: string) => `${name}: uploading`,
+}
+
+suggestedPromptsLaw({
+  shell: 'React',
+  mount({ props, onSubmit }) {
+    let change: (next: Partial<SuggestedPromptsLawProps>) => void = () => {}
+    function Held() {
+      const [held, setHeld] = useState(props)
+      change = (next) => setHeld((was) => ({ ...was, ...next }))
+      return (
+        <PromptInput
+          label="Message"
+          suggestedPrompts={held.suggestedPrompts}
+          streaming={held.streaming}
+          disabled={held.disabled}
+          messages={
+            held.name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: held.name }
+          }
+          onSubmit={onSubmit}
+        />
+      )
+    }
+    render(<Held />)
+    return Promise.resolve({ set: (next) => change(next) })
+  },
 })
 
 promptTriggersLaw({

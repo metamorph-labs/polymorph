@@ -49,9 +49,13 @@ import styles from '@polymorph/recipes/controls/number-input.module.css'
  *   compact field would corrupt the value it displays. Display-only surfaces may use
  *   compact. Editable ones may not.
  *
- * `granularity` applies only to `'date'`, so it is removed too.
+ * `granularity` applies only to `'date'`, so it is removed too. `currencyDisplay` is the
+ * chart tier's alone for now: the field writes the locale's symbol.
  */
-export interface NumberFormat extends Omit<ValueFormat, 'style' | 'granularity'> {
+export interface NumberFormat extends Omit<
+  ValueFormat,
+  'style' | 'granularity' | 'currencyDisplay'
+> {
   style?: Exclude<ValueFormat['style'], 'date' | 'compact'> // 'decimal' | 'percent' | 'currency'
 }
 

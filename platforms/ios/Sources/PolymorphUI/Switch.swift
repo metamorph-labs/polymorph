@@ -110,7 +110,7 @@ private struct PMSwitchRow: View {
         .overlay(alignment: on ? .trailing : .leading) {
           Circle()
             .fill(thumbFill(on).color)
-            .overlay { Circle().strokeBorder(thumbBorder(on).color, lineWidth: 1) }
+            .overlay { Circle().strokeBorder(thumbBorder.color, lineWidth: 1) }
             .pmShadow(enabled ? theme.shadows.raised : PMShadow(layers: []))
             .frame(width: thumb, height: thumb)
             .padding(.horizontal, inset)
@@ -145,13 +145,14 @@ private struct PMSwitchRow: View {
   private func thumbFill(_ on: Bool) -> PMDynamicColor {
     let colors = theme.colors
     if !enabled { return on ? colors.bgSurface : colors.bgSubtle }
-    return on ? colors.accentContrast : colors.bgSurface
+    // Off, `text.muted`, which stands at 3:1 or more against the track and the surface, so the
+    // thumb's position, the state's first signal, can be seen on a dark card.
+    return on ? colors.accentContrast : colors.textMuted
   }
 
-  private func thumbBorder(_ on: Bool) -> PMDynamicColor? {
-    let colors = theme.colors
-    if !enabled { return colors.borderSubtle }
-    return on ? nil : colors.borderDefault
+  /// A disabled thumb's hairline; an enabled one, off or on, has none.
+  private var thumbBorder: PMDynamicColor? {
+    enabled ? nil : theme.colors.borderSubtle
   }
 }
 

@@ -10,7 +10,9 @@ import {
   capitalise,
   codeOnly,
   comment,
+  CONTENT,
   element,
+  flow,
   genericsOf,
   layout,
   mapInput,
@@ -21,6 +23,7 @@ import {
   Unmapped,
   unparenthesised,
   violationsIn,
+  walkInput,
   WIDTH,
   wrapped,
   type Contract,
@@ -30,7 +33,6 @@ import {
   type ContractStruct,
   type Dialect,
   type Forbidden,
-  type InputRole,
   type MappedInput,
   type NativeType,
   type Shape,
@@ -233,7 +235,7 @@ export const KOTLIN_RULES: TypeRules = {
  * A type of the table, spelled in Kotlin. A nested enum is written as its
  * record names it, or, outside the record, through `owner`: `InboxActions.Stage`.
  */
-function kotlinType(type: NativeType, owner: string | null = null): string {
+export function kotlinType(type: NativeType, owner: string | null = null): string {
   const spell = (inner: NativeType) => kotlinType(inner, owner)
   switch (type.kind) {
     case 'string':
@@ -248,6 +250,8 @@ function kotlinType(type: NativeType, owner: string | null = null): string {
       return `List<${spell(type.element)}>`
     case 'set':
       return `Set<${spell(type.element)}>`
+    case 'map':
+      return `Map<String, ${spell(type.value)}>`
     case 'named': {
       const name = type.nested === true && owner !== null ? `${owner}.${type.name}` : type.name
       return type.args.length === 0 ? name : `${name}<${type.args.map(spell).join(', ')}>`
@@ -258,10 +262,6 @@ function kotlinType(type: NativeType, owner: string | null = null): string {
       return `(${type.params.map((param) => spell(param.type)).join(', ')}) -> ${spell(type.result)}`
   }
 }
-
-/** The input's role in the records, from its mapped type. */
-const roleOf = (mapped: MappedInput): InputRole =>
-  mapped.role === 'data' ? 'data' : mapped.type.kind === 'optional' ? 'optionalAction' : 'action'
 
 /* -------------------------------------------------------------------------- */
 /* The contract, read                                                         */
@@ -472,7 +472,66 @@ export const KOTLIN: Dialect = {
   text: (value) => call('Text', [{ label: null, value }]),
   content: (drawn, optional) => (drawn.length === 0 && optional ? null : block('', drawn)),
   binding: (path, role) =>
-    role === 'data' ? `model.${path}` : role === 'action' ? `actions::${path}` : `actions.${path}`,
+    role === 'item'
+      ? path
+      : role === 'data'
+        ? `model.${path}`
+        : role === 'action'
+          ? `actions::${path}`
+          : `actions.${path}`,
+  // `key` tells Compose which item a view belongs to, so a list that changes keeps each item's state.
+  each: (list, item, key, body) =>
+    call(
+      `${list}.forEach`,
+      [],
+      null,
+      block(
+        '',
+        [
+          call(
+            'key',
+            [{ label: null, value: atom(key === null ? item : `${item}.${key}`) }],
+            null,
+            block('', [body]),
+          ),
+        ],
+        `${item} ->`,
+      ),
+    ),
+  ifElse: (condition, then, otherwise) =>
+    flow([
+      { text: `if (${condition}) {`, depth: 0 },
+      ...then.map((code) => ({ code, depth: 1 })),
+      ...(otherwise === null
+        ? []
+        : [{ text: '} else {', depth: 0 }, ...otherwise.map((code) => ({ code, depth: 1 }))]),
+      { text: '}', depth: 0 },
+    ]),
+  switchOn: (subject, owner, enumName, cases, rest) =>
+    flow([
+      { text: `when (${subject}) {`, depth: 0 },
+      ...[
+        ...cases.map(({ name, body }) => ({ test: `${owner}.${enumName}.${name}`, body })),
+        ...(rest ? [{ test: 'else', body: [] }] : []),
+      ].flatMap(({ test, body }) =>
+        body.length === 0
+          ? [{ text: `${test} -> {}`, depth: 1 }]
+          : [
+              { text: `${test} -> {`, depth: 1 },
+              ...body.map((code) => ({ code, depth: 2 })),
+              { text: '}', depth: 1 },
+            ],
+      ),
+      { text: '}', depth: 0 },
+    ]),
+  closure: (params, body) =>
+    atom(params.length === 0 ? `{ ${body} }` : `{ ${params.join(', ')} -> ${body} }`),
+  invoke: (path, role, args) =>
+    role === 'optionalAction'
+      ? `actions.${path}?.invoke(${args.join(', ')})`
+      : `actions.${path}(${args.join(', ')})`,
+  nothing: block('', []),
+  slot: (name) => call(declared(name), []),
 }
 
 /* -------------------------------------------------------------------------- */
@@ -498,6 +557,8 @@ function inertResult(result: NativeType, action: string, inert: string): string 
       return 'emptyList()'
     case 'set':
       return 'emptySet()'
+    case 'map':
+      return 'emptyMap()'
     default:
       return `error(${kotlinString(`${inert}: \`${action}\` answers with a value it has no empty form of`)})`
   }
@@ -566,6 +627,7 @@ export function kotlinScreen(
   })
   const data = inputs.filter(({ mapped }) => mapped.role === 'data')
   const actions = inputs.filter(({ mapped }) => mapped.role === 'action')
+  const views = inputs.filter(({ mapped }) => mapped.role === 'view')
   const walk: Walk = {
     dialect: KOTLIN,
     contract,
@@ -573,9 +635,11 @@ export function kotlinScreen(
     inputs: new Map(
       inputs.map(({ input, mapped }) => [
         input.name,
-        { role: roleOf(mapped), printed: kotlinType(mapped.type) },
+        walkInput(mapped, (type) => kotlinType(type)),
       ]),
     ),
+    model: names.model,
+    items: [],
   }
 
   const enums = (list: typeof inputs) =>
@@ -670,10 +734,25 @@ export function kotlinScreen(
   ]
 
   const body = layout(element(spec.root, walk), 4, KOTLIN.style)
+  // A view the app passes is the screen's own parameter, after the model and the actions, and
+  // its doc is the parameter's in the screen's KDoc.
+  const viewDocs = views.flatMap(({ input }) =>
+    input.doc === undefined ? [] : [`@param ${input.name} ${input.doc}`],
+  )
   const screen = [
-    ...kdoc(spec.purpose, 0),
+    ...kdoc([spec.purpose, ...(viewDocs.length === 0 ? [] : ['', ...viewDocs])].join('\n'), 0),
     '@Composable',
-    `fun ${names.screen}(model: ${names.model}, actions: ${names.actions}) {`,
+    ...declaration(
+      `fun ${names.screen}`,
+      [
+        `model: ${names.model}`,
+        `actions: ${names.actions}`,
+        ...views.map(({ input }) => `${declared(input.name)}: ${CONTENT}`),
+      ],
+      '',
+      ' {',
+      0,
+    ),
     ...body,
     '}',
   ]
@@ -697,6 +776,7 @@ export function kotlinScreen(
   const imports = [
     ...(/(?<![.\w])Text\(/.test(codeOnly(code)) ? ['androidx.compose.material3.Text'] : []),
     'androidx.compose.runtime.Composable',
+    ...(/(?<![.\w:])key\(/.test(codeOnly(code)) ? ['androidx.compose.runtime.key'] : []),
     ...packageNames(code, new Set(Object.values(names))).map((name) => `${KOTLIN_PACKAGE}.${name}`),
   ].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))
 

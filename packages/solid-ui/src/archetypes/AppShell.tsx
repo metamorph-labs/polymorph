@@ -25,6 +25,7 @@ import {
   ownerContext,
   provide,
   railDestinations,
+  railFitsBar,
   resolveSlot,
   scope,
   watchEffect,
@@ -58,6 +59,13 @@ export interface AppShellProps {
   brand?: JSX.Element
   children: JSX.Element
   collapsed?: boolean
+  /**
+   * What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's
+   * menu button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a
+   * rail of one to five NavItems with no `sidebarFooter`; any other rail stays the drawer, so a
+   * phone never loses a destination. At frame widths it changes nothing.
+   */
+  compactNavigation?: 'bar' | 'drawer'
   /**
    * A bounded, responsive reading surface for pages composed directly from controls.
    */
@@ -114,10 +122,12 @@ export interface AppShellOwner {
 /** The application frame. */
 export default function AppShell(given: AppShellProps): JSX.Element {
   const props = mergeProps(
-    { contentLayout: 'full', navigation: 'rail', pending: false } as Defaults<
-      AppShellProps,
-      'contentLayout' | 'navigation' | 'pending'
-    >,
+    {
+      contentLayout: 'full',
+      navigation: 'rail',
+      compactNavigation: 'drawer',
+      pending: false,
+    } as Defaults<AppShellProps, 'contentLayout' | 'navigation' | 'compactNavigation' | 'pending'>,
     claimSlot(given),
   )
   return scope(() => {
@@ -139,7 +149,12 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     const sidebarFooterSlot = resolveSlot(() => props.sidebarFooter)
     const uncontrolled = createCell(props.defaultCollapsed ?? false)
     const drawer = createCell(false)
+    const fits = createCell(true)
     const held = createDerived(() => props.collapsed ?? uncontrolled.value)
+    const wantsBar = createDerived(
+      () => props.compactNavigation === 'bar' && !sidebarFooterSlot.filled(),
+    )
+    const bar = createDerived(() => wantsBar.value && fits.value)
     const isCollapsed = createDerived(() => props.navigation === 'rail' && held.value)
     const say = createDerived(
       () =>
@@ -205,7 +220,8 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     onMount(effect3)
     onCleanup(() => release3?.())
     const effect4 = () => {
-      drawer.value = false
+      void ((drawer.value = false),
+      frame.value?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
     }
     watchEffect(
       createMemo(() => props.transitionKey),
@@ -215,25 +231,72 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     let release5: (() => void) | undefined
     const effect5 = () => {
       release5?.()
+      const run = () => {
+        void (
+          !drawer.value &&
+          rail.value &&
+          drawerToggle.value &&
+          window.getComputedStyle(drawerToggle.value).display !== 'none' &&
+          rail.value.getAnimations().forEach((animation) => animation.finish())
+        )
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
+      release5 = () => {
+        resize?.disconnect()
+      }
+      run()
+    }
+    onMount(effect5)
+    onCleanup(() => release5?.())
+    let release6: (() => void) | undefined
+    const effect6 = () => {
+      release6?.()
+      const run = () => {
+        void (
+          wantsBar.value &&
+          rail.value &&
+          (fits.value = railFitsBar(rail.value, { item: styles.navItem, label: styles.navLabel }))
+        )
+      }
+      const mutation =
+        typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+      for (const element of [rail.value])
+        if (element)
+          mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+      release6 = () => {
+        mutation?.disconnect()
+      }
+      run()
+    }
+    watchEffect(
+      createMemo(() => wantsBar.value),
+      effect6,
+      true,
+    )
+    onCleanup(() => release6?.())
+    let release7: (() => void) | undefined
+    const effect7 = () => {
+      release7?.()
       const ran = arriveAtPage(
         frame.value?.querySelector<HTMLElement>(':scope > main'),
         announcer.value,
         props.transitionKey,
         props.pending,
       )
-      release5 = () => {
+      release7 = () => {
         ran()
       }
     }
     watchEffect(
       createMemo(() => [props.transitionKey, props.pending]),
-      effect5,
+      effect7,
       true,
     )
-    onCleanup(() => release5?.())
-    let release6: (() => void) | undefined
-    const effect6 = () => {
-      release6?.()
+    onCleanup(() => release7?.())
+    let release8: (() => void) | undefined
+    const effect8 = () => {
+      release8?.()
       const ran = agentMember({
         member: 'AppShell',
         element: () => rail.value,
@@ -273,7 +336,7 @@ export default function AppShell(given: AppShellProps): JSX.Element {
                 window.getComputedStyle(drawerToggle.value).display === 'none'
               )
                 throw new Error(
-                  'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.',
+                  'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.',
                 )
               drawer.value = true
             })(),
@@ -284,7 +347,7 @@ export default function AppShell(given: AppShellProps): JSX.Element {
                 window.getComputedStyle(drawerToggle.value).display === 'none'
               )
                 throw new Error(
-                  'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.',
+                  'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.',
                 )
               drawer.value = false
             })(),
@@ -300,17 +363,18 @@ export default function AppShell(given: AppShellProps): JSX.Element {
         },
         withholds: () => [railToggle.value, drawerToggle.value],
       })
-      release6 = () => {
+      release8 = () => {
         ran()
       }
     }
-    onMount(effect6)
-    onCleanup(() => release6?.())
+    onMount(effect8)
+    onCleanup(() => release8?.())
     return (
       <div
         class={styles.shell}
         data-collapsed={isCollapsed.value ? '' : undefined}
         data-navigation={props.navigation === 'top' ? 'top' : undefined}
+        data-bar={bar.value ? '' : undefined}
         data-drawer={drawer.value ? '' : undefined}
         data-member="app-shell"
         ref={frame.attach}

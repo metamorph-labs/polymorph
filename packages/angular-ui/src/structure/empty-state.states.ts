@@ -9,7 +9,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
 import { Button } from '../controls/Button'
-import { EmptyState } from './EmptyState'
+import { EmptyState, type EmptyStateProps } from './EmptyState'
 
 /** EmptyState's entries, the one `entry` names. */
 @Component({
@@ -29,6 +29,11 @@ description="When a customer writes in, their ticket will show up here."
 ></pm-empty-state>}
 @case (2) {<pm-empty-state
 title="No tickets yet"
+[headingLevel]="e1()"
+[pmOverrides]="overrides()"
+></pm-empty-state>}
+@case (3) {<pm-empty-state
+title="No tickets yet"
 description="When a customer writes in, their ticket will show up here."
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=action]"><pm-button
@@ -36,7 +41,7 @@ variant="soft"
 icon="add"
 label="New ticket"
 ></pm-button></ng-container></pm-empty-state>}
-@case (3) {<pm-empty-state
+@case (4) {<pm-empty-state
 icon="search"
 title="No results match"
 description="Nothing here answers to those filters."
@@ -50,7 +55,7 @@ variant="ghost"
 tone="neutral"
 label="Clear filters"
 ></pm-button></ng-container></pm-empty-state>}
-@case (4) {<pm-empty-state
+@case (5) {<pm-empty-state
 icon="error"
 title="Could not load tickets"
 description="The request timed out. Trying again usually works."
@@ -65,6 +70,10 @@ label="Try again"
 export class EmptyStateStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
+
+  protected e1(): EmptyStateProps['headingLevel'] {
+    return 3
+  }
 }
 
 export const states: ComponentStates = {
@@ -73,6 +82,7 @@ export const states: ComponentStates = {
   entries: [
     { name: 'minimal' },
     { name: 'standard' },
+    { name: 'inside a titled section, level 3 — the same look' },
     { name: 'with an action — soft, because the page keeps its primary' },
     { name: 'filtered dry' },
     { name: 'error-empty — the well stays quiet, the title carries the news' },

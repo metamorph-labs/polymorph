@@ -3,10 +3,10 @@
 // with the one-time-code content type, so iOS offers the code from Messages
 // above the keyboard, and the number pad; the field draws nothing itself, and
 // the cells paint its digits. Every write is filtered to digits and cut at
-// `length` (4 or 6, 6 by default), so pasted or offered text fills the cells
-// from the first, and typing into a full code changes nothing. `onChange`
-// reports the digits; `onComplete` follows it once, when the code becomes
-// full.
+// `length` (4 or 6, 6 by default). Text that arrives whole (a paste, or the
+// code the keyboard offers) replaces the code and fills the cells from the
+// first, and typing into a full code changes nothing. `onChange` reports the
+// digits; `onComplete` follows it once, when the code becomes full.
 //
 // A cell is a square of the large control height in Input's rest recipe,
 // `bg.surface` in a `border.default` hairline with the control seat and the
@@ -93,12 +93,22 @@ public struct PMOTPInput: PMOTPInputRendering {
       current
     } set: { next in
       let length = (props.length ?? .length6).rawValue
-      let digits = Self.digits(next, length)
-      guard digits != current else { return }
+      let before = current
+      let digits = Self.entered(before, next, length)
+      guard digits != before else { return }
       draft = digits
       props.onChange?(digits)
-      if digits.count == length { props.onComplete?(digits) }
+      if digits.count == length, before.count < length { props.onComplete?(digits) }
     }
+  }
+
+  /// The code after an edit. Text that arrives whole, more than one digit at
+  /// once (a paste, the code the keyboard offers from Messages), replaces the
+  /// code, so it fills the cells from the first whatever they held; a typed
+  /// digit is added at the end, and a full code takes no more.
+  private static func entered(_ code: String, _ next: String, _ length: Int) -> String {
+    let added = next.hasPrefix(code) ? digits(String(next.dropFirst(code.count)), length) : ""
+    return added.count > 1 ? added : digits(next, length)
   }
 
   /// `text` with everything but the ASCII digits left out, cut at `length`.

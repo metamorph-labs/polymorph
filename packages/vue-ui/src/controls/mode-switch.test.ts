@@ -12,12 +12,13 @@ import ModeSwitch from './ModeSwitch.vue'
  */
 modeSwitchLaw({
   shell: 'Vue',
-  async mount({ label, props, messages, onChange }) {
+  async mount({ label, props, messages, order, onChange }) {
     const held = reactive<ModeSwitchLawProps>({ ...props })
     await mount(() =>
       h(ModeSwitch, {
         label,
         messages,
+        order,
         value: held.value,
         disabled: held.disabled,
         onChange,

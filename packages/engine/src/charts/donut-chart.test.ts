@@ -128,14 +128,16 @@ describe('donutChartModel', () => {
     expect(sliver?.hit).not.toBe(sliver?.d)
   })
 
-  it('places the centre figure at the centre, with its label below', () => {
+  it('places the centre figure at the centre, in the square inscribed in the hole', () => {
     const plot = donutChartModel(input({ center: { value: '369', label: 'Open tickets' } })).plot
+    // A 400×200 plot: the ring's radius is 100, the hole's 76, and the square in it 107px wide.
     expect(plot?.center).toEqual({
       value: '369',
       label: 'Open tickets',
       x: 200,
       y: 100,
       labelY: 118,
+      width: 107,
     })
     expect(donutChartModel(input({ center: { value: '369' } })).plot?.center).not.toHaveProperty(
       'label',

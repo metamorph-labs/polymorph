@@ -6,7 +6,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
-import { installTestTheme } from '@polymorph/engine/testing'
+import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import {
   SegmentedControl,
   type SegmentedControlOption,
@@ -158,6 +158,45 @@ describe('accessibility', () => {
     const withIcon = segment('Light')
     const svg = withIcon.querySelector('svg')
     expect(svg?.getAttribute('aria-hidden')).toBe('true')
+  })
+})
+
+/**
+ * The track is never wider than what holds it (`segmented-control.md`, Recipe): offered less
+ * than its natural width, the segments share what it is offered and a label that does not fit
+ * ends in an ellipsis, its whole text still the segment's name.
+ */
+describe('a container narrower than the track', () => {
+  const LONG: SegmentedControlOption[] = [
+    { value: 'upcoming', label: 'Upcoming', icon: 'calendar' },
+    { value: 'past', label: 'Past', icon: 'time' },
+    { value: 'cancelled', label: 'Cancelled', icon: 'close' },
+  ]
+
+  it('keeps its natural width where there is room', () => {
+    const host = fixedWidthHost(900)
+    render(<SegmentedControl options={LONG} label="Show" />, { container: host })
+    const widths = ['Upcoming', 'Past', 'Cancelled'].map((name) =>
+      Math.round(segment(name).getBoundingClientRect().width),
+    )
+    expect(new Set(widths).size).toBe(1)
+    const label = segment('Cancelled').lastElementChild as HTMLElement
+    expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth)
+    host.remove()
+  })
+
+  it('takes the width it is offered, the segments equal, and keeps every name whole', () => {
+    const host = fixedWidthHost(180)
+    render(<SegmentedControl options={LONG} label="Show" />, { container: host })
+    expect(track().getBoundingClientRect().right).toBeLessThanOrEqual(
+      host.getBoundingClientRect().right + 0.5,
+    )
+    const widths = ['Upcoming', 'Past', 'Cancelled'].map((name) =>
+      Math.round(segment(name).getBoundingClientRect().width),
+    )
+    expect(new Set(widths).size, `the segments are ${widths.join(', ')} wide`).toBe(1)
+    expect(segment('Cancelled')).toBeTruthy()
+    host.remove()
   })
 })
 

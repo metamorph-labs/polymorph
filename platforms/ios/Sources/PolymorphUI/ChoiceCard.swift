@@ -28,6 +28,7 @@ import PolymorphTokens
 import SwiftUI
 
 public struct PMChoiceCard: PMChoiceCardRendering {
+  @Environment(\.pmField) private var field
   @Environment(\.pmTheme) private var theme
   @State private var draft: [String]
   private let props: PMChoiceCardProps
@@ -39,6 +40,7 @@ public struct PMChoiceCard: PMChoiceCardRendering {
 
   public var body: some View {
     let disabled = props.disabled ?? false
+    let invalid = (props.invalid ?? false) || (field?.invalid ?? false)
     let current = checked
     let columns = PMGridColumns(rawValue: (props.columns ?? .columns1).rawValue) ?? .columns1
 
@@ -52,7 +54,7 @@ public struct PMChoiceCard: PMChoiceCardRendering {
             } label: {
               PMChoiceCardCopy(option: option)
             }
-            .buttonStyle(PMChoiceCardStyle(checked: on))
+            .buttonStyle(PMChoiceCardStyle(checked: on, invalid: invalid))
             .disabled(disabled || option.disabled == true)
             .accessibilityLabel(Text(option.label))
             .pmAccessibilityHint(option.description)
@@ -60,7 +62,9 @@ public struct PMChoiceCard: PMChoiceCardRendering {
           }), columns: columns, gap: .s4))
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.label))
-    .pmMember("ChoiceCard", attributes(current, disabled: disabled, columns: columns))
+    .pmFieldHint(invalid: invalid, field?.hint)
+    .pmMember(
+      "ChoiceCard", attributes(current, disabled: disabled, invalid: invalid, columns: columns))
   }
 
   private var multiple: Bool { props.mode == .multiple }
@@ -96,7 +100,9 @@ public struct PMChoiceCard: PMChoiceCardRendering {
     props.onChange?(multiple ? .multiple(next) : .single(value))
   }
 
-  private func attributes(_ current: [String], disabled: Bool, columns: PMGridColumns)
+  private func attributes(
+    _ current: [String], disabled: Bool, invalid: Bool, columns: PMGridColumns
+  )
     -> [String: String]
   {
     var attributes = [
@@ -104,6 +110,7 @@ public struct PMChoiceCard: PMChoiceCardRendering {
       "checked": String(current.count),
     ]
     if disabled { attributes["disabled"] = "true" }
+    if invalid { attributes["invalid"] = "true" }
     return attributes
   }
 }
@@ -143,9 +150,10 @@ private struct PMChoiceCardCopy: View {
 
 private struct PMChoiceCardStyle: ButtonStyle {
   let checked: Bool
+  let invalid: Bool
 
   func makeBody(configuration: Configuration) -> some View {
-    PMChoiceCardSurface(checked: checked, pressed: configuration.isPressed) {
+    PMChoiceCardSurface(checked: checked, invalid: invalid, pressed: configuration.isPressed) {
       configuration.label
     }
   }
@@ -158,6 +166,7 @@ private struct PMChoiceCardSurface<Label: View>: View {
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var hovering = false
   let checked: Bool
+  let invalid: Bool
   let pressed: Bool
   @ViewBuilder let label: () -> Label
 
@@ -169,7 +178,11 @@ private struct PMChoiceCardSurface<Label: View>: View {
     let fill =
       !enabled
       ? colors.bgSubtle : checked ? colors.accentSubtle : hovering || pressed ? colors.bgSubtle : colors.bgSurface
-    let border = !enabled ? colors.borderSubtle : checked ? colors.accentBg : colors.borderSubtle
+    // An invalid group draws every card not chosen in the danger border, which
+    // outranks the disabled one, as RadioGroup's ring does.
+    let border =
+      checked && enabled
+      ? colors.accentBg : invalid && !checked ? colors.dangerBorder : colors.borderSubtle
 
     label()
       .padding(space.s6)
@@ -252,6 +265,10 @@ public struct ChoiceCardStates: PMStates {
       PMStateEntry("descriptions and icons", expect: ["checked": "0"]) {
         PMChoiceCard(
           props: PMChoiceCardProps(label: "Channels", mode: .multiple, options: Self.channels))
+      },
+      PMStateEntry("invalid — no choice made", expect: ["invalid": "true", "checked": "0"]) {
+        PMChoiceCard(
+          props: PMChoiceCardProps(invalid: true, label: "Plan", mode: .single, options: Self.plans))
       },
       PMStateEntry("disabled option", expect: ["checked": "1"]) {
         PMChoiceCard(

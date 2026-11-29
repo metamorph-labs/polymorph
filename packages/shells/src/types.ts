@@ -174,6 +174,10 @@ export const ENGINE_HELPERS: readonly string[] = [
   'railDestinations',
   'currentRailDestination',
   'goToRailDestination',
+  // Whether the rail's destinations fit the bar AppShell draws on a phone.
+  'railFitsBar',
+  // The application's navigation, which the application provider gives every member that routes.
+  'appNavigation',
   // What an agent picks in a List, read from the list in the document, and how.
   'listItems',
   'currentListItem',
@@ -253,6 +257,7 @@ export const ENGINE_HELPERS: readonly string[] = [
   'durationKey',
   'durationSegments',
   'typeIntoDuration',
+  'typeTextIntoDuration',
   'countdownMoment',
   'countdownLeft',
   'countdownClock',

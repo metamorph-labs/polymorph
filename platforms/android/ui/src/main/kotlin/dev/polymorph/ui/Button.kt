@@ -20,7 +20,9 @@
 // What the web's attributes become: the click is the button's action, and a
 // disabled button reports itself disabled; `aria-busy` is the state
 // description (the spinner's "Loading"), `aria-pressed` is the toggleable
-// state, and `aria-current` is the selected state. A `submit` button runs
+// state, and `aria-current` is the selected state. A press first commits the
+// field being edited (`PMEditing`), because a tap moves no focus and the web's
+// press blurs the field before its click. A `submit` button runs
 // `LocalPMSubmitAction` after its own `onClick`, which FormPage sets around its
 // actions row, as a web submit button submits its `<form>`; an overlay's
 // trigger runs `LocalPMTriggerAction`. `aria-expanded` is the platform's
@@ -29,6 +31,11 @@
 // instead. The `aria-controls`, `aria-describedby` and `aria-labelledby` props
 // name element ids, which Compose has none of, so they have no effect here: a
 // row that labels a button names it through `ariaLabel`.
+//
+// A Button is as wide as its label unless the layout it is in stretches it:
+// in a Stack whose `align` is `stretch`, the default, it fills the column, as
+// the web's flex column stretches it (`button.md`, Width). An icon-only
+// Button stays square.
 //
 // A `count` above zero draws a Badge in its count form, from the centre of an
 // icon-only button's top edge toward its end edge, or after the label of any
@@ -86,13 +93,23 @@ object PMButton : PMButtonRendering {
             count?.let { put("count", countText(it.value)) }
         }
 
-        Box(contentAlignment = Alignment.Center) {
+        // A layout that stretches its children (a Stack with `align = stretch`, as on the web) sets
+        // the least width, and the button fills it; anywhere else the button is its label's width.
+        // An icon-only button stays square.
+        Box(contentAlignment = Alignment.Center, propagateMinConstraints = !iconOnly) {
             PMButtonFrame(
                 appearance = appearance,
                 size = size,
-                // A settings row names its control by the row's label (`PMFieldContext.nameOnly`).
-                name = props.ariaLabel ?: LocalPMField.current?.takeIf { it.nameOnly }?.label ?: count?.label ?: props.label,
+                // A settings row names an icon-only Button by the row's label
+                // (`PMFieldContext.nameOnly`). A Button that draws its label keeps it as its
+                // name, so a person who speaks the words they see names it (WCAG 2.5.3).
+                name = props.ariaLabel
+                    ?: LocalPMField.current?.takeIf { it.nameOnly && iconOnly }?.label
+                    ?: count?.label
+                    ?: props.label,
                 onClick = {
+                    // The field being edited commits first, as the web's press blurs it.
+                    PMEditing.commit()
                     props.onClick?.invoke()
                     trigger?.invoke()
                     if (props.type == PMButtonType.Submit) submit?.invoke()

@@ -13,6 +13,7 @@ import {
 } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 
+import { provideAppNavigation } from '@polymorph/engine'
 import { readMotionEnvironment } from '@polymorph/engine/motion'
 
 /**
@@ -49,7 +50,29 @@ interface TransitionContext {
 const CONTEXT = createContext<TransitionContext | undefined>(undefined)
 
 /** One viewport ribbon for the application's navigation and loading states. */
-export function PageTransitions(props: { children?: JSX.Element }): JSX.Element {
+export function PageTransitions(props: {
+  children?: JSX.Element
+  /**
+   * The application's router, given once for every member that takes an
+   * `href`: a click on a member's link that would navigate this tab calls it in
+   * place of the browser. A member's own `onNavigate` wins.
+   */
+  onNavigate?: (href: string) => void
+}): JSX.Element {
+  // The router is given to the members through the engine, which a member reads when a click
+  // comes. It is given in the browser only, once mounted, and taken back on cleanup.
+  onMount(() => {
+    createEffect(
+      on(
+        () => props.onNavigate !== undefined,
+        (routes) => {
+          if (!routes) return
+          onCleanup(provideAppNavigation((href) => props.onNavigate?.(href)))
+        },
+      ),
+    )
+  })
+
   const [requests, setRequests] = createSignal<ReadonlyMap<string, Request>>(new Map())
   const [departing, setDeparting] = createSignal(false)
   const [ribbon, setRibbon] = createSignal<string | undefined>(undefined)

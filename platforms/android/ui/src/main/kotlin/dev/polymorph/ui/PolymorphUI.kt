@@ -46,10 +46,12 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
@@ -1098,6 +1100,51 @@ val LocalPMTriggerAction = compositionLocalOf<(() -> Unit)?> { null }
  * `type` is `submit`.
  */
 val LocalPMSubmitAction = compositionLocalOf<(() -> Unit)?> { null }
+
+/**
+ * The commits the fields being edited hold back (`docs/native.md`, "A press
+ * commits the field being edited"). PhoneInput and NumberInput report a typed
+ * value when it commits, not while it is a draft, and their field commits when
+ * it loses focus. On the web a press moves focus to the button, so the field
+ * commits before the button's click. A tap on a Compose button moves no focus,
+ * so a field holds its commit here while it has a draft, and Button and
+ * ProviderButton run every held commit before their own action. The commit
+ * reports in the same call as the press, so the action reads the value the
+ * app was just given. One field has focus at a time, so there is one registry.
+ */
+internal object PMEditing {
+    private val holds = mutableListOf<() -> Unit>()
+
+    /** Runs every held commit, as the fields' blur would. */
+    fun commit() {
+        holds.toList().forEach { it() }
+    }
+
+    fun hold(commit: () -> Unit) {
+        holds += commit
+    }
+
+    fun release(commit: () -> Unit) {
+        holds.remove(commit)
+    }
+}
+
+/**
+ * Holds `commit` while `active`, so a press runs it before its own action
+ * (`PMEditing`). The commit run is the latest one composed, so it commits the
+ * field's latest draft under its latest props.
+ */
+@Composable
+internal fun PMHoldsCommit(active: Boolean, commit: () -> Unit) {
+    val latest = rememberUpdatedState(commit)
+    if (active) {
+        DisposableEffect(Unit) {
+            val hold = { latest.value() }
+            PMEditing.hold(hold)
+            onDispose { PMEditing.release(hold) }
+        }
+    }
+}
 
 /**
  * Whether the controls under it accept input: SwiftUI's `isEnabled`. A page

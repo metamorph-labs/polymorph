@@ -314,6 +314,41 @@ export function lightboxLaw({ shell, mount }: LightboxLaw): void {
       expect([box.width, box.height]).toEqual([120, 80])
     })
 
+    it('fits a picture with no size of its own inside the window, at its ratio', async () => {
+      // A view box and no width or height: the picture has a ratio and no natural size.
+      const drawn = {
+        src:
+          'data:image/svg+xml;utf8,' +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 800"><rect width="1200" height="800" fill="#2f4a6b"/></svg>',
+          ),
+        alt: 'A drawn map of the bay',
+      }
+      await lightbox({ props: { images: [drawn] } })
+      await settled()
+      const image = await vi.waitFor(() => {
+        const element = open().querySelector('img')
+        expect(element?.getAttribute('alt')).toBe(drawn.alt)
+        expect(
+          element?.closest('[data-sizeless]'),
+          'the frame knows the picture has no size',
+        ).not.toBeNull()
+        return element as HTMLImageElement
+      })
+      const box = image.getBoundingClientRect()
+      // Drawn, inside the window, and as large as the window allows on one axis.
+      expect(box.width).toBeGreaterThan(0)
+      expect(box.height).toBeGreaterThan(0)
+      expect(box.left).toBeGreaterThanOrEqual(0)
+      expect(box.top).toBeGreaterThanOrEqual(0)
+      expect(box.right).toBeLessThanOrEqual(window.innerWidth)
+      expect(box.bottom).toBeLessThanOrEqual(window.innerHeight)
+      expect(
+        Math.max(box.width / window.innerWidth, box.height / window.innerHeight),
+      ).toBeGreaterThan(0.85)
+      expect(Math.abs(box.left + box.width / 2 - window.innerWidth / 2)).toBeLessThan(2)
+    })
+
     it('draws Image’s fallback, named by the picture’s alt, for a picture that fails', async () => {
       await lightbox({ props: { images: [{ src: '', alt: 'The uploaded receipt' }] } })
 

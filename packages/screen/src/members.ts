@@ -192,6 +192,35 @@ export const inheritedNameFault = (name: string): string =>
   `a control may not be named \`${name}\`, a name every object has, as a host reads \`values\` ` +
   'as an object; it is left out of `values`'
 
+/**
+ * The form a value of the document draws from an input, `$each` or `$when`,
+ * or `null`. A screen drawn at run time draws neither.
+ */
+export function drawnForm(value: unknown): '$each' | '$when' | null {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return null
+  const record = value as Record<string, unknown>
+  return typeof record['$each'] === 'string'
+    ? '$each'
+    : typeof record['$when'] === 'string'
+      ? '$when'
+      : null
+}
+
+/**
+ * The fault for `$each` or `$when` in a screen drawn at run time. A model
+ * writes the screen for the data it was told of, and writes it again when that
+ * changes; a list and a choice are for a screen emitted as code, whose store
+ * decides at run time.
+ */
+export const drawnFormFault = (form: '$each' | '$when'): string =>
+  `a screen drawn at run time draws no \`${form}\` — ` +
+  (form === '$each'
+    ? 'write an element for each item, or bind the list to the prop of a member that takes it ' +
+      '(a `DataTable`’s `data`)'
+    : 'write the screen for the state it shows, and answer with another screen when the state ' +
+      'changes') +
+  '; nothing is drawn in its place'
+
 /** The fault for a control named as one before it is, at `before`. */
 export const sharedNameFault = (name: string, before: string): string =>
   `the control at \`${before}\` is named \`${name}\` too; \`values\` holds the last of them, ` +

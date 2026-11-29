@@ -28,7 +28,10 @@ defineProps<CitationProps>()
 </script>
 
 <template>
-  <HoverCard>
+  <span v-if="source.href === undefined" :class="styles.mark" data-member="citation">
+    {{ index }}
+  </span>
+  <HoverCard v-else>
     <template #default>
       <!-- mark -->
       <a

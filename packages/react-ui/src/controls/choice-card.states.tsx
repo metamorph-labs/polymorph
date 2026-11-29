@@ -84,6 +84,11 @@ export const states: ComponentStates = {
       expect: { 'data-disabled': '' },
     },
     {
+      name: 'invalid — no choice made',
+      render: () => <ChoiceCard mode="single" options={PLANS} invalid label="Plan" />,
+      expect: { 'data-invalid': '' },
+    },
+    {
       name: '2-column — the ceiling, container-resolved',
       render: () => (
         <ChoiceCard mode="single" options={PLANS} columns={2} defaultValue="starter" label="Plan" />
@@ -102,5 +107,6 @@ export const states: ComponentStates = {
     ':has(:focus-visible)',
     '[data-state="checked"]',
     '[data-disabled]',
+    '[data-invalid]',
   ],
 }

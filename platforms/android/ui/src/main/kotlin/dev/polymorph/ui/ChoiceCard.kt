@@ -76,12 +76,15 @@ object PMChoiceCard : PMChoiceCardRendering {
         val current = PMChoices.ordered(values, props.value?.let { listed(it) } ?: own)
             .let { if (multiple) it else it.take(1) }
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
+        val field = LocalPMField.current
+        val invalid = (props.invalid ?: false) || (field?.invalid ?: false)
         val columns = props.columns ?: PMChoiceCardColumns.Columns1
         val attributes = buildMap {
             put("mode", props.mode.value)
             put("columns", columns.value.toString())
             put("checked", current.size.toString())
             if (disabled) put("disabled", "true")
+            if (invalid) put("invalid", "true")
         }
         val choose: (String) -> Unit = { value ->
             val on = value in current
@@ -99,11 +102,15 @@ object PMChoiceCard : PMChoiceCardRendering {
             align = PMCrossAlign.Stretch,
             modifier = Modifier
                 .pmMember("ChoiceCard", attributes)
-                .pmChoiceGroup(name = props.label, error = null, single = !multiple),
+                .pmChoiceGroup(
+                    name = props.label,
+                    error = if (invalid) field?.error ?: PMSpecDefault.strings.invalid else null,
+                    single = !multiple,
+                ),
         ) {
             for (option in props.options) {
                 key(option.value) {
-                    Option(option, option.value in current, disabled || option.disabled == true, multiple) {
+                    Option(option, option.value in current, disabled || option.disabled == true, invalid, multiple) {
                         choose(option.value)
                     }
                 }
@@ -120,7 +127,7 @@ object PMChoiceCard : PMChoiceCardRendering {
 
     /** One card: the surface by state, the copy, and the glyph. */
     @Composable
-    private fun Option(option: PMChoiceCardOption, checked: Boolean, disabled: Boolean, multiple: Boolean, choose: () -> Unit) {
+    private fun Option(option: PMChoiceCardOption, checked: Boolean, disabled: Boolean, invalid: Boolean, multiple: Boolean, choose: () -> Unit) {
         val theme = PM.theme
         val colors = theme.colors
         val space = theme.defaultDensity.spacing
@@ -140,7 +147,13 @@ object PMChoiceCard : PMChoiceCardRendering {
             label = "fill",
         )
         val border by animateColorAsState(
-            (if (checked && !disabled) colors.accentBg else colors.borderSubtle).color,
+            // An invalid group draws every card not chosen in the danger border, which
+            // outranks the disabled one, as RadioGroup's ring does.
+            when {
+                checked && !disabled -> colors.accentBg
+                invalid && !checked -> colors.dangerBorder
+                else -> colors.borderSubtle
+            }.color,
             spec,
             label = "border",
         )
@@ -279,6 +292,9 @@ object ChoiceCardStates : PMStates {
             },
             PMStateEntry("descriptions and icons, none selected", expect = mapOf("checked" to "0")) {
                 PMChoiceCard(label = "Channels", mode = PMChoiceCardMode.Multiple, options = channels)
+            },
+            PMStateEntry("invalid — no choice made", expect = mapOf("invalid" to "true", "checked" to "0")) {
+                PMChoiceCard(invalid = true, label = "Plan", mode = PMChoiceCardMode.Single, options = plans)
             },
             PMStateEntry("disabled option", expect = mapOf("checked" to "1")) {
                 PMChoiceCard(

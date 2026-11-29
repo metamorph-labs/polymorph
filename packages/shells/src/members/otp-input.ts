@@ -40,7 +40,11 @@ export default describeMember({
     // `complete` fires once, after `change`, when the code becomes full.
     commit:
       "(next: string) => ((before: string) => (uncontrolled = next, next !== before && emit('change', next), next.length === length && before.length < length && emit('complete', next)))(code)",
-    receive: `(event: Event) => ((input: HTMLInputElement) => (commit(${sanitize('input.value')}), (input.value = code)))(event.target as HTMLInputElement)`,
+    // Text that arrives whole, more than one digit at once (a drop, the code a keyboard's
+    // suggestion or autofill writes), replaces the code, as a paste does; a typed digit is added
+    // at the end.
+    entered: `(next: string) => ((added: string) => (added.length > 1 ? added : ${sanitize('next')}))(next.startsWith(code) ? ${sanitize('next.slice(code.length)')} : '')`,
+    receive: `(event: Event) => ((input: HTMLInputElement) => (commit(entered(input.value)), (input.value = code)))(event.target as HTMLInputElement)`,
     // A pasted code fills from the first cell and replaces what was there.
     receivePaste: `(event: ClipboardEvent) => (event.preventDefault(), commit(${sanitize("event.clipboardData?.getData('text') ?? ''")}), ((event.target as HTMLInputElement).value = code))`,
     pinCaret:
@@ -81,7 +85,8 @@ export default describeMember({
           spellcheck: lit('false'),
           autocapitalize: lit('off'),
           autocorrect: lit('off'),
-          maxlength: 'length',
+          // No `maxlength`: the browser would cut text that arrives whole before its digits are
+          // read. Every write is cut at `length` instead.
           'aria-label': 'ariaLabel',
           'aria-labelledby': 'ariaLabelledby',
           'aria-describedby': 'ariaDescribedby',

@@ -12,6 +12,8 @@ import { Icon, joinSlot, type IconRole } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/empty-state.module.css'
 import Inline from '../layout/Inline.svelte'
 
+export type EmptyStateHeadingLevel = NonNullable<EmptyStateProps['headingLevel']>
+
 export interface EmptyStateProps {
   /**
    * One Button, `soft`/`accent` by convention, so the page's own primary stays primary.
@@ -21,6 +23,10 @@ export interface EmptyStateProps {
    * What to do about it.
    */
   description?: string
+  /**
+   * The title's element, by the page's outline; every level draws the same recipe.
+   */
+  headingLevel?: 2 | 3 | 4
   icon?: IconRole
   /**
    * A `ghost` Button, such as "Clear filters".
@@ -34,7 +40,14 @@ export interface EmptyStateProps {
 </script>
 
 <script lang="ts">
-let { action, description, icon = 'inbox', secondaryAction, title }: EmptyStateProps = $props()
+let {
+  action,
+  description,
+  headingLevel = 2,
+  icon = 'inbox',
+  secondaryAction,
+  title,
+}: EmptyStateProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 const slots = {
   get action() {
@@ -50,7 +63,11 @@ const slots = {
 }{#if joined.shown
   }<div class={styles.empty} data-member="empty-state"
     ><span class={styles.well}><Icon name={icon} size="lg" /></span
-    ><h2 class={styles.title}>{title}</h2
+    ><svelte:element
+      this={headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'}
+      class={styles.title}
+      >{title
+    }</svelte:element
     >{#if description !== undefined}<p class={styles.description}>{description}</p>{/if
     }{#if slots.action || slots.secondaryAction
       }<div class={styles.actions}

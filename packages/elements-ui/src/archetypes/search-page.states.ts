@@ -194,5 +194,40 @@ export const states: ComponentStates = {
         listen(e1, 'poly-next', () => {})
       },
     },
+    {
+      name: 'a search that stays in view — the results scroll under it',
+      html: `<poly-search-page title="Search" search-label="Workspace" sticky-search empty-state='{"icon":"search","title":"Nothing matches that search","description":"Check the spelling, or search with fewer filters."}'>
+  <poly-search-input slot="search" aria-label="Search the workspace" placeholder="Search tickets and articles…" default-value="webhook"></poly-search-input>
+  <poly-select slot="filters" size="sm" aria-label="Kind" empty-option="Any kind" options='[{"value":"tickets","label":"Tickets"},{"value":"articles","label":"Articles"}]'></poly-select>
+  <poly-select slot="filters" size="sm" aria-label="Status" empty-option="Any status" options='[{"value":"open","label":"Open"},{"value":"waiting","label":"Waiting"},{"value":"solved","label":"Solved"}]'></poly-select>
+  <poly-select slot="filters" size="sm" aria-label="Assignee" empty-option="Anyone" options='[{"value":"me","label":"Me"},{"value":"my team","label":"My team"},{"value":"unassigned","label":"Unassigned"}]'></poly-select>
+  <poly-select slot="filters" size="sm" aria-label="Updated" empty-option="Any time" options='[{"value":"today","label":"Today"},{"value":"this week","label":"This week"},{"value":"this month","label":"This month"}]'></poly-select>
+  <poly-list label="Tickets">
+    <poly-list-item title="Webhook delivery 1 failed with a timeout" description="T-1100 · Northwind · open" href="#t-1100"></poly-list-item>
+    <poly-list-item title="Webhook delivery 2 failed with a timeout" description="T-1101 · Northwind · open" href="#t-1101"></poly-list-item>
+    <poly-list-item title="Webhook delivery 3 failed with a timeout" description="T-1102 · Northwind · open" href="#t-1102"></poly-list-item>
+    <poly-list-item title="Webhook delivery 4 failed with a timeout" description="T-1103 · Northwind · open" href="#t-1103"></poly-list-item>
+    <poly-list-item title="Webhook delivery 5 failed with a timeout" description="T-1104 · Northwind · open" href="#t-1104"></poly-list-item>
+    <poly-list-item title="Webhook delivery 6 failed with a timeout" description="T-1105 · Northwind · open" href="#t-1105"></poly-list-item>
+    <poly-list-item title="Webhook delivery 7 failed with a timeout" description="T-1106 · Northwind · open" href="#t-1106"></poly-list-item>
+    <poly-list-item title="Webhook delivery 8 failed with a timeout" description="T-1107 · Northwind · open" href="#t-1107"></poly-list-item>
+    <poly-list-item title="Webhook delivery 9 failed with a timeout" description="T-1108 · Northwind · open" href="#t-1108"></poly-list-item>
+    <poly-list-item title="Webhook delivery 10 failed with a timeout" description="T-1109 · Northwind · open" href="#t-1109"></poly-list-item>
+    <poly-list-item title="Webhook delivery 11 failed with a timeout" description="T-1110 · Northwind · open" href="#t-1110"></poly-list-item>
+    <poly-list-item title="Webhook delivery 12 failed with a timeout" description="T-1111 · Northwind · open" href="#t-1111"></poly-list-item>
+    <poly-list-item title="Webhook delivery 13 failed with a timeout" description="T-1112 · Northwind · open" href="#t-1112"></poly-list-item>
+    <poly-list-item title="Webhook delivery 14 failed with a timeout" description="T-1113 · Northwind · open" href="#t-1113"></poly-list-item>
+    <poly-list-item title="Webhook delivery 15 failed with a timeout" description="T-1114 · Northwind · open" href="#t-1114"></poly-list-item>
+    <poly-list-item title="Webhook delivery 16 failed with a timeout" description="T-1115 · Northwind · open" href="#t-1115"></poly-list-item>
+    <poly-list-item title="Webhook delivery 17 failed with a timeout" description="T-1116 · Northwind · open" href="#t-1116"></poly-list-item>
+    <poly-list-item title="Webhook delivery 18 failed with a timeout" description="T-1117 · Northwind · open" href="#t-1117"></poly-list-item>
+    <poly-list-item title="Webhook delivery 19 failed with a timeout" description="T-1118 · Northwind · open" href="#t-1118"></poly-list-item>
+    <poly-list-item title="Webhook delivery 20 failed with a timeout" description="T-1119 · Northwind · open" href="#t-1119"></poly-list-item>
+  </poly-list>
+  <poly-button slot="empty-state.secondary-action" variant="ghost" tone="neutral" label="Clear filters"></poly-button>
+</poly-search-page>`,
+      subject: 'poly-search-page',
+      expect: { 'data-sticky-search': '' },
+    },
   ],
 }

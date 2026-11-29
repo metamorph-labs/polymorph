@@ -32,27 +32,31 @@ export interface CitationProps {
   providers: [...MEMBER_PROVIDERS],
   imports: [HoverCard],
   // prettier-ignore
-  template: `<pm-hover-card><!-- mark -->
+  template: `@if (e1()) {<!-- mark -->
+<span
+[attr.class]="e2()"
+data-member="citation"
+>{{ e3() }}</span>} @else {<pm-hover-card><!-- mark -->
 <a
-[attr.class]="e1()"
-[attr.href]="e2()"
+[attr.class]="e4()"
+[attr.href]="e5()"
 target="_blank"
 rel="noreferrer"
-[attr.aria-label]="e3()"
+[attr.aria-label]="e6()"
 data-member="citation"
->{{ e4() }}</a>
+>{{ e7() }}</a>
 <ng-container ngProjectAs="[slot=content]"><!-- preview -->
 <span
-[attr.class]="e5()"
+[attr.class]="e8()"
 ><span
-[attr.class]="e6()"
->{{ e7() }}</span>
-@if (e8()) {<span
 [attr.class]="e9()"
->{{ e10() }}</span>}
+>{{ e10() }}</span>
 @if (e11()) {<span
 [attr.class]="e12()"
->{{ e13() }}</span>}</span></ng-container></pm-hover-card>`,
+>{{ e13() }}</span>}
+@if (e14()) {<span
+[attr.class]="e15()"
+>{{ e16() }}</span>}</span></ng-container></pm-hover-card>}`,
 })
 export class Citation {
   /**
@@ -70,57 +74,84 @@ export class Citation {
   protected readonly $p = this.$.props
 
   protected e1() {
-    return styles.mark
+    return this.$p.source.href === undefined
   }
 
   protected e2() {
-    return this.$p.source.href
+    if (!(this.$p.source.href === undefined)) return undefined as never
+    return styles.mark
   }
 
   protected e3() {
-    return `${this.$p.index}. ${this.$p.source.title}`
-  }
-
-  protected e4() {
+    if (!(this.$p.source.href === undefined)) return undefined as never
     return this.$p.index
   }
 
+  protected e4() {
+    if (this.$p.source.href === undefined) return undefined as never
+    return styles.mark
+  }
+
   protected e5() {
-    return styles.preview
+    if (this.$p.source.href === undefined) return undefined as never
+    return this.$p.source.href
   }
 
   protected e6() {
-    return styles.previewTitle
+    if (this.$p.source.href === undefined) return undefined as never
+    return `${this.$p.index}. ${this.$p.source.title}`
   }
 
   protected e7() {
-    return this.$p.source.title
+    if (this.$p.source.href === undefined) return undefined as never
+    return this.$p.index
   }
 
   protected e8() {
-    return this.$p.source.domain !== undefined
+    if (this.$p.source.href === undefined) return undefined as never
+    return styles.preview
   }
 
   protected e9() {
+    if (this.$p.source.href === undefined) return undefined as never
+    return styles.previewTitle
+  }
+
+  protected e10() {
+    if (this.$p.source.href === undefined) return undefined as never
+    return this.$p.source.title
+  }
+
+  protected e11() {
+    if (this.$p.source.href === undefined) return undefined as never
+    return this.$p.source.domain !== undefined
+  }
+
+  protected e12() {
+    if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.domain !== undefined)) return undefined as never
     return styles.previewDomain
   }
 
-  protected e10() {
+  protected e13() {
+    if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.domain !== undefined)) return undefined as never
     return this.$p.source.domain
   }
 
-  protected e11() {
+  protected e14() {
+    if (this.$p.source.href === undefined) return undefined as never
     return this.$p.source.snippet !== undefined
   }
 
-  protected e12() {
+  protected e15() {
+    if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.snippet !== undefined)) return undefined as never
     return styles.previewSnippet
   }
 
-  protected e13() {
+  protected e16() {
+    if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.snippet !== undefined)) return undefined as never
     return this.$p.source.snippet
   }

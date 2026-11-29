@@ -56,6 +56,7 @@ export interface PromptInputMessages {
   suggestions?: (count: number) => string
   loadingSuggestions?: string
   noSuggestions?: string
+  suggestedPrompts?: string
 }
 
 export interface PromptTriggerOption {
@@ -150,6 +151,11 @@ export interface PromptInputProps {
    */
   streaming?: boolean
   /**
+   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   */
+  suggestedPrompts?: string[]
+  /**
    * The toolbar's end, before the send control.
    */
   trailing?: JSX.Element
@@ -169,6 +175,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
       maxRows: 8,
       attachments: (() => [])(),
       triggers: (() => [])(),
+      suggestedPrompts: (() => [])(),
       multiple: true,
       autoFocus: false,
       messages: (() => ({
@@ -185,6 +192,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
       | 'maxRows'
       | 'attachments'
       | 'triggers'
+      | 'suggestedPrompts'
       | 'multiple'
       | 'autoFocus'
       | 'messages'
@@ -197,6 +205,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
     const end = elementRef<HTMLElement>()
     const field = elementRef<HTMLElement>()
     const picker = elementRef<HTMLElement>()
+    const prompts = elementRef<HTMLElement>()
     const root = elementRef<HTMLElement>()
     const toolbar = elementRef<HTMLElement>()
     const uncontrolled = createCell(props.defaultValue ?? '')
@@ -220,6 +229,10 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
         !props.streaming &&
         !empty.value &&
         (props.onSubmit?.(text.value), props.value === undefined && (uncontrolled.value = '')),
+    )
+    const suggest = createDerived(
+      () => (prompt: string) =>
+        !props.disabled && !props.streaming && prompt.trim() !== '' && props.onSubmit?.(prompt),
     )
     const add = createDerived(
       () => (list: FileList | File[] | null | undefined) =>
@@ -298,6 +311,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
         ((count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`)),
       loadingSuggestions: props.messages.loadingSuggestions ?? 'Loading suggestions…',
       noSuggestions: props.messages.noSuggestions ?? 'No results',
+      suggestedPrompts: props.messages.suggestedPrompts ?? 'Suggested prompts',
     }))
     const announcement = createDerived(() =>
       !open.value
@@ -483,6 +497,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
         },
         withholds: () => [
           chips.value,
+          prompts.value,
           props.onAttach !== undefined ? toolbar.value?.firstElementChild : null,
           end.value?.lastElementChild,
         ],
@@ -503,6 +518,28 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
         data-member="prompt-input"
         ref={root.attach}
       >
+        {props.suggestedPrompts.length > 0 ? (
+          <div
+            class={styles.prompts}
+            role="group"
+            aria-label={say.value.suggestedPrompts}
+            data-prompt-part="prompts"
+            ref={prompts.attach}
+          >
+            <Each of={props.suggestedPrompts} by={(prompt, index) => `${index}:${prompt}`} renew>
+              {(prompt) => (
+                <Button
+                  variant="outline"
+                  tone="neutral"
+                  size="sm"
+                  label={prompt}
+                  disabled={props.disabled || props.streaming}
+                  onClick={() => suggest.value(itemOf(prompt))}
+                />
+              )}
+            </Each>
+          </div>
+        ) : null}
         {/* frame */}
         <div
           class={styles.frame}

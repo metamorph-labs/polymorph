@@ -168,6 +168,16 @@ the group announces each completed date once. RTL: segment order, popper alignme
 band's direction flip together. `data-range-start` stays the *earlier* date, because it
 describes time, not position.
 
+**Text inserted whole** follows `date-picker.md`'s rule, and the text runs on from the start
+field into the end field. One paste of two dates at a start segment fills the range, whatever
+stands between them: `10/12/2026 – 14/12/2026`, `2026-12-10/2026-12-14`, sixteen digits with
+no separator, or two dates written with their months' names in the field's locale
+(`Dec 10, 2026 – Dec 14, 2026`, `10. Dezember 2026 – 14. Januar 2027` in `de-DE`). A word
+between the dates that the reader does not know, `to` or `bis`, writes nothing, as any such
+word does. Text inserted at an end segment fills the end alone. A value a segment cannot hold
+ends the reading in either field, and the end keeps what it held. The range is reported once,
+when the text leaves both dates filled. `@polymorph/conformance/segment-text` holds every web renderer to it.
+
 ## Agent
 
 An agent reads the range, whether the popup is open and whether the field is disabled or

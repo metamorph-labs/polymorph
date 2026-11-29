@@ -2,6 +2,7 @@ import { getByRole } from '@testing-library/dom'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { installTestTheme } from '@polymorph/engine/testing'
 
@@ -13,6 +14,10 @@ import { elementsAdapter } from '../conformance/elements'
  * shell, through the elements' adapter.
  */
 appShellTopLaw({ shell: 'Elements', adapter: elementsAdapter })
+
+/** The bar on a phone (`design/archetypes/app-shell.md`, The bar on a phone), as
+ * `@polymorph/conformance/app-shell-bar` states it for every web shell. */
+appShellBarLaw({ shell: 'Elements', adapter: elementsAdapter })
 
 /**
  * The drawer below the breakpoint, from the keyboard (`design/archetypes/app-shell.md`, A11y):

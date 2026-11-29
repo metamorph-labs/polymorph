@@ -5,12 +5,20 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { onCleanup, onMount, type JSX } from 'solid-js'
 
-import { agentMember, claimSlot, elementRef, scope, type Defaults } from '@polymorph/solid'
+import {
+  agentMember,
+  claimSlot,
+  createCell,
+  createDerived,
+  elementRef,
+  scope,
+} from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/filter-bar.module.css'
 import Button from '../controls/Button'
 import Inline from '../layout/Inline'
+import Popover from '../overlays/Popover'
 
 export interface FilterResultCount {
   shown: number
@@ -18,8 +26,9 @@ export interface FilterResultCount {
 }
 
 export interface FilterBarMessages {
-  clear: string
-  resultCount: (count: FilterResultCount) => string
+  clear?: string
+  resultCount?: (count: FilterResultCount) => string
+  filters?: string
 }
 
 export interface FilterBarProps {
@@ -28,11 +37,17 @@ export interface FilterBarProps {
    */
   children?: JSX.Element
   /**
+   * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+   * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+   * the count stay in the row.
+   */
+  fold?: 'always' | 'narrow'
+  /**
    * The only input that shows or hides the clear button.
    */
   isFiltered: boolean
   /**
-   * Omit for the generic English defaults; localized hosts pass their own.
+   * Omit for the generic English defaults; a key left out keeps its default.
    */
   messages?: FilterBarMessages
   onClear: () => void
@@ -45,29 +60,64 @@ export interface FilterBarProps {
 
 /** Search and filters with a clear button and result count. */
 export default function FilterBar(given: FilterBarProps): JSX.Element {
-  const props = mergeProps(
-    {
-      messages: (() => ({
-        clear: 'Clear filters',
-        resultCount: ({ shown, total }: FilterResultCount) =>
-          total === undefined ? `${shown} results` : `${shown} of ${total} results`,
-      }))(),
-    } as Defaults<FilterBarProps, 'messages'>,
-    claimSlot(given),
-  )
+  const props = claimSlot(given)
   return scope(() => {
     const clearRegion = elementRef<HTMLElement>()
     const root = elementRef<HTMLElement>()
+    const narrow = createCell(false)
+    const panelOpen = createCell(false)
+    const say = createDerived(
+      () =>
+        ({
+          ...{
+            clear: 'Clear filters',
+            resultCount: ({ shown, total }: FilterResultCount) =>
+              total === undefined ? `${shown} results` : `${shown} of ${total} results`,
+            filters: 'Filters',
+          },
+          ...(props.messages === undefined
+            ? {}
+            : Object.fromEntries(
+                Object.entries(props.messages).filter(([, words]) => words !== undefined),
+              )),
+        }) as Required<FilterBarMessages>,
+    )
+    const folded = createDerived(
+      () => props.fold === 'always' || (props.fold === 'narrow' && narrow.value),
+    )
+    const measure = createDerived(() => () => {
+      if (root.value === null || props.fold !== 'narrow') return
+      const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+      const below = root.value.getBoundingClientRect().width < 36 * rem
+      narrow.value = below
+      if (!below) panelOpen.value = false
+    })
     let release1: (() => void) | undefined
     const effect1 = () => {
       release1?.()
+      const run = () => {
+        measure.value()
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [root.value]) if (element) resize?.observe(element)
+      release1 = () => {
+        resize?.disconnect()
+      }
+      run()
+    }
+    onMount(effect1)
+    onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
       const ran = agentMember({
         member: 'FilterBar',
         element: () => root.value,
         state: () => ({
           filtered: props.isFiltered,
+          folded: folded.value,
           'result-count':
-            props.resultCount === undefined ? '' : props.messages.resultCount(props.resultCount),
+            props.resultCount === undefined ? '' : say.value.resultCount(props.resultCount),
         }),
         actions: {
           clear: () =>
@@ -79,22 +129,48 @@ export default function FilterBar(given: FilterBarProps): JSX.Element {
         },
         withholds: () => clearRegion.value,
       })
-      release1 = () => {
+      release2 = () => {
         ran()
       }
     }
-    onMount(effect1)
-    onCleanup(() => release1?.())
+    onMount(effect2)
+    onCleanup(() => release2?.())
     return (
       <div
         class={styles.bar}
         data-filtered={props.isFiltered ? '' : undefined}
+        data-folded={folded.value ? '' : undefined}
         data-member="filter-bar"
         ref={root.attach}
       >
         <Inline gap={3} align="center" wrap={true}>
           {props.search}
-          {props.children}
+          {folded.value ? (
+            <span class={styles.fold}>
+              <Popover
+                label={say.value.filters}
+                presentation="sheet"
+                open={panelOpen.value}
+                onOpenChange={($event) => (panelOpen.value = $event)}
+                trigger={
+                  <Button
+                    variant="outline"
+                    tone="neutral"
+                    size="sm"
+                    icon="filter"
+                    label={say.value.filters}
+                  />
+                }
+              >
+                {/* panel */}
+                <div class={styles.panel}>{props.children}</div>
+              </Popover>
+            </span>
+          ) : props.fold === 'narrow' ? (
+            <div class={styles.filters}>{props.children}</div>
+          ) : (
+            props.children
+          )}
           {props.isFiltered ? (
             <span class={styles.clear} ref={clearRegion.attach}>
               <Button
@@ -102,14 +178,14 @@ export default function FilterBar(given: FilterBarProps): JSX.Element {
                 tone="neutral"
                 size="sm"
                 icon="clear"
-                label={props.messages.clear}
+                label={say.value.clear}
                 onClick={() => props.onClear?.()}
               />
             </span>
           ) : null}
           {props.resultCount !== undefined ? (
             <span class={styles.count} aria-live="polite">
-              {props.messages.resultCount(props.resultCount)}
+              {say.value.resultCount(props.resultCount)}
             </span>
           ) : null}
         </Inline>

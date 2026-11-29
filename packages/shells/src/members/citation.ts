@@ -30,41 +30,53 @@ export default describeMember({
   dir: 'ai',
   recipe: 'ai/citation',
   uses: ['CitationSource'],
-  template: member(
-    'HoverCard',
-    {},
-    {
-      slots: {
-        default: [
-          el(
-            'a',
-            {
-              part: 'mark',
-              class: ['mark'],
-              attrs: {
-                href: 'source.href',
-                target: lit('_blank'),
-                rel: lit('noreferrer'),
-                'aria-label': '`${index}. ${source.title}`',
-                ...identity('Citation'),
-              },
-            },
-            [text('index')],
-          ),
-        ],
-        content: [
-          el('span', { part: 'preview', class: ['preview'] }, [
-            el('span', { class: ['previewTitle'] }, [text('source.title')]),
-            cond('source.domain !== undefined', [
-              el('span', { class: ['previewDomain'] }, [text('source.domain')]),
-            ]),
-            cond('source.snippet !== undefined', [
-              el('span', { class: ['previewSnippet'] }, [text('source.snippet')]),
-            ]),
-          ]),
-        ],
-      },
-    },
+  // A source with no address draws the number alone, as text: nothing opens, and a preview
+  // needs a control to open from.
+  template: cond(
+    'source.href === undefined',
+    [
+      el('span', { part: 'mark', class: ['mark'], attrs: { ...identity('Citation') } }, [
+        text('index'),
+      ]),
+    ],
+    [
+      member(
+        'HoverCard',
+        {},
+        {
+          slots: {
+            default: [
+              el(
+                'a',
+                {
+                  part: 'mark',
+                  class: ['mark'],
+                  attrs: {
+                    href: 'source.href',
+                    target: lit('_blank'),
+                    rel: lit('noreferrer'),
+                    'aria-label': '`${index}. ${source.title}`',
+                    ...identity('Citation'),
+                  },
+                },
+                [text('index')],
+              ),
+            ],
+            content: [
+              el('span', { part: 'preview', class: ['preview'] }, [
+                el('span', { class: ['previewTitle'] }, [text('source.title')]),
+                cond('source.domain !== undefined', [
+                  el('span', { class: ['previewDomain'] }, [text('source.domain')]),
+                ]),
+                cond('source.snippet !== undefined', [
+                  el('span', { class: ['previewSnippet'] }, [text('source.snippet')]),
+                ]),
+              ]),
+            ],
+          },
+        },
+      ),
+    ],
   ),
   states: [
     {

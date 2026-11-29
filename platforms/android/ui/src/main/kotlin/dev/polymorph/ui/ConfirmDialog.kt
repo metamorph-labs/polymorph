@@ -2,7 +2,8 @@
 // confirmation as a modal bottom sheet, the platform map's form, at every
 // window width, where Material's sheet keeps its own greatest width. The
 // sheet (`PMBottomSheet`) asks the question: the title in `text.xl`, a
-// heading, the description in `text.sm` `text.secondary`, and the footer,
+// heading, the description in `text.sm` `text.secondary` when there is one,
+// and the footer,
 // Dialog's `sm` footer: cancel (`outline/neutral`, `cancelLabel`, default
 // "Cancel") and confirm (`solid` in the tone, `confirmLabel`) at the trailing
 // end, confirm last. The `danger` tone, the default, guards a destruction;
@@ -151,13 +152,15 @@ object PMConfirmDialog : PMConfirmDialogRendering {
             // The description scrolls when the sheet's cap is too short for it
             // (a large font scale, a landscape phone), so the buttons below it
             // stay on screen.
-            Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                Text(
-                    text = props.description,
-                    style = theme.text.sm.textStyle,
-                    color = theme.colors.textSecondary.color,
-                    modifier = Modifier.padding(top = space.s2),
-                )
+            props.description?.let { description ->
+                Box(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    Text(
+                        text = description,
+                        style = theme.text.sm.textStyle,
+                        color = theme.colors.textSecondary.color,
+                        modifier = Modifier.padding(top = space.s2),
+                    )
+                }
             }
             if (phrase != null) {
                 val strings = PMSpecDefault.strings
@@ -283,6 +286,19 @@ object ConfirmDialogStates : PMStates {
                             trigger = { Trigger("Delete project") },
                         ),
                         typed = "acme-biling",
+                    )
+                }
+            },
+            PMStateEntry("open, a question with no consequence to state", expect = mapOf("state" to "open", "tone" to "accent", "presentation" to "sheet")) {
+                PMFixturePhone {
+                    PMConfirmDialog(
+                        cancelLabel = "Stay signed in",
+                        confirmLabel = "Sign out",
+                        onConfirm = {},
+                        open = true,
+                        title = "Sign out?",
+                        tone = PMConfirmDialogTone.Accent,
+                        trigger = { Trigger("Sign out") },
                     )
                 }
             },

@@ -1,8 +1,10 @@
 // Countdown (`design/components/countdown.md`): the time left until a moment,
 // ticking each second, for a code that expires or a resend that unlocks. It
 // writes `4:59`, then `1:02:05` from an hour, until `0:00`, in tabular
-// figures, and calls `onEnd` once when the moment is reached. It takes the
-// type step and the colour of the text around it, as RelativeTime does.
+// figures, and calls `onEnd` once when the moment is reached. With
+// `largestUnit` `.day` it writes the days from a day on (`5d 15:53:00`). It
+// takes the type step and the colour of the text around it, as RelativeTime
+// does.
 //
 // The time left is whole seconds, rounded up, read from the clock at each
 // change and never counted down by subtraction (`PMCountdownTime`), so a late
@@ -10,10 +12,11 @@
 // time left reaches its next whole second, so the digits change on the second
 // of the time left, and stops at the end. A moment already past when the
 // member appears draws `0:00` and calls `onEnd` once after it appears. `until`
-// is an ISO-8601 instant: one with an offset keeps it, one without is read in
-// the reader's time zone. A calendar date or a value that is not a moment
-// draws nothing, and a debug build says so in the console, as the web warns
-// in development.
+// is an ISO-8601 instant: one with an offset keeps it, with or without
+// fractions of a second, and one without is read in the reader's time zone. A
+// calendar date, a time followed by a zone's name in brackets
+// (`…Z[Europe/London]`) or a value that is not a moment draws nothing, and a
+// debug build says so in the console, as the web warns in development.
 //
 // The digits are the locale's numerals (`locale`, or the environment's) with
 // a colon in every locale. To VoiceOver the countdown is one element with the
@@ -44,10 +47,11 @@ public struct PMCountdown: PMCountdownRendering {
     let locale = props.locale.map { Locale(identifier: $0) } ?? environmentLocale
     if let moment = PMCountdownTime.moment(props.until, timeZone: timeZone) {
       let left = ticked ?? PMCountdownTime.left(moment, now: Date())
-      Text(PMCountdownTime.clock(left, locale: locale))
+      let unit = props.largestUnit ?? .hour
+      Text(PMCountdownTime.clock(left, locale: locale, largestUnit: unit))
         .pmTabularFigures(theme.numeric.tabular)
         .accessibilityLabel(Text(props.label))
-        .accessibilityValue(Text(PMCountdownTime.spoken(left, locale: locale)))
+        .accessibilityValue(Text(PMCountdownTime.spoken(left, locale: locale, largestUnit: unit)))
         .accessibilityAddTraits(.updatesFrequently)
         .pmLiveAnnouncement(announced, assertive: false)
         .task(id: moment) { await follow(moment, locale: locale) }
@@ -68,7 +72,9 @@ public struct PMCountdown: PMCountdownRendering {
       let left = PMCountdownTime.left(moment, now: now)
       ticked = left
       if let previous, props.announce == true, PMCountdownTime.marked(from: previous, to: left) {
-        announced = mark(props.label, PMCountdownTime.spoken(left, locale: locale))
+        let time = PMCountdownTime.spoken(
+          left, locale: locale, largestUnit: props.largestUnit ?? .hour)
+        announced = mark(props.label, time)
       }
       if left == 0 {
         props.onEnd?()
@@ -123,6 +129,15 @@ public struct CountdownStates: PMStates {
         CountdownInText(
           props: PMCountdownProps(
             label: "Time until the session ends", locale: "en-US", until: Self.moment(3725)))
+      },
+      PMStateEntry(
+        "days — the days in front of the clock, with largestUnit day",
+        expect: ["value": "5 days, 1 hour, 2 minutes, 5 seconds"]
+      ) {
+        CountdownInText(
+          props: PMCountdownProps(
+            label: "Time until departure", largestUnit: .day, locale: "en-US",
+            until: Self.moment(5 * 86_400 + 3725)))
       },
       PMStateEntry(
         "ended — 0:00 once the moment is reached", expect: ["ended": "true", "value": "0 seconds"]

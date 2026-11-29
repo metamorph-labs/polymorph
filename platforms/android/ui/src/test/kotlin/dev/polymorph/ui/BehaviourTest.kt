@@ -694,6 +694,68 @@ class BehaviourTest {
     }
 
     /**
+     * Card (`card.md`, API): several children are drawn one under another, as
+     * block content flows on the web, with and without a title.
+     */
+    @Test
+    fun aCardsChildrenStackInAColumn() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column {
+                    PMCard { Text("First line"); Text("Second line") }
+                    PMCard(title = "Billing") { Text("Third line"); Text("Fourth line") }
+                }
+            }
+        }
+        for ((first, second) in listOf("First line" to "Second line", "Third line" to "Fourth line")) {
+            val above = onNode(hasText(first)).fetchSemanticsNode().boundsInRoot
+            val below = onNode(hasText(second)).fetchSemanticsNode().boundsInRoot
+            assertTrue(below.top >= above.bottom, "$second is drawn under $first, not over it")
+        }
+    }
+
+    /**
+     * Card's media (`card.md`, The media): in a linked card, a Carousel's
+     * Buttons take their own presses and move it, and a tap on the picture
+     * opens the card, as the web hands it to the link.
+     */
+    @Test
+    fun aLinkedCardsMediaKeepsItsControlsAndItsPictureOpensTheCard() = runComposeUiTest {
+        val did = mutableListOf<String>()
+        val moved = mutableListOf<Double>()
+        setContent {
+            Scene {
+                PMCard(
+                    href = "/listings/7",
+                    label = "Open the listing",
+                    onNavigate = { did += it },
+                    media = {
+                        PMCarousel(
+                            label = "Photographs",
+                            nextLabel = "Next photograph",
+                            previousLabel = "Previous photograph",
+                            onIndexChange = { moved += it },
+                            slides = listOf("One", "Two").map { name ->
+                                PMCarouselSlide(id = name, label = name, content = {
+                                    PMImage(alt = "Photograph $name", aspectRatio = 16.0 / 9.0, src = "")
+                                })
+                            },
+                        )
+                    },
+                ) { Text("A flat by the river.") }
+            }
+        }
+        onNode(hasContentDescription("Next photograph") and hasClickAction()).performTouchInput { click() }
+        waitForIdle()
+        assertEquals(listOf(1.0), moved, "the Carousel's next Button moves it")
+        assertEquals(emptyList<String>(), did, "a press on a control of the media is not the card's")
+        onNode(hasContentDescription("Photograph Two")).performTouchInput { click() }
+        waitForIdle()
+        assertEquals(listOf("/listings/7"), did, "a tap on the picture opens the card")
+        onNode(hasContentDescription("Open the listing") and hasClickAction()).assertExists()
+    }
+
+    /**
      * ConfirmDialog: the phrase's field asks the keyboard for no correction,
      * as an `exact` Input does, where a plain Input asks for it, because a
      * correction can change a phrase such as "acme-billing" as it is typed.
@@ -1001,6 +1063,216 @@ class BehaviourTest {
             }
         }
         assertEquals(listOf("a" to 1.0), given)
+    }
+
+    /**
+     * A press of a Button or a ProviderButton commits the field being edited
+     * before the press's own action runs (`docs/native.md`, "A press commits
+     * the field being edited"): a tap on a Compose button moves no focus, so
+     * PhoneInput's and NumberInput's blur never comes.
+     */
+    @Test
+    fun aPressCommitsTheFieldBeingEditedBeforeItsAction() = runComposeUiTest {
+        val events = mutableListOf<String>()
+        setContent {
+            Scene {
+                Column {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { events += "phone $it" })
+                    PMNumberInput(ariaLabel = "Seats", max = 10.0, onChange = { events += "seats $it" })
+                    PMButton(label = "Send code", onClick = { events += "send" })
+                    PMProviderButton(label = "Continue with GitHub", onClick = { events += "continue" }, provider = PMProviderButtonProvider.Github)
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("02079460958")
+        waitForIdle()
+        assertEquals(emptyList(), events, "typing reports no draft")
+        onNode(button("Send code")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "send"), events, "the press commits the number, then runs its action")
+        onNode(button("Send code")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "send", "send"), events, "a second press commits nothing new")
+
+        events.clear()
+        val seats = onNode(member("NumberInput"))
+        seats.performSemanticsAction(SemanticsActions.RequestFocus)
+        seats.performTextInput("12")
+        waitForIdle()
+        assertEquals(emptyList(), events, "typing reports no draft")
+        onNode(member("ProviderButton")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("seats 10.0", "continue"), events, "the press commits the clamped number, then continues")
+    }
+
+    /**
+     * On a phone's row the number keeps room for fourteen digits and the
+     * country gives up the shortfall (`phone-input.md`, Recipes).
+     */
+    @Test
+    fun onAPhonesRowTheNumberTakesMoreOfTheRowThanTheCountry() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(311.dp)) {
+                    PMPhoneInput(ariaLabel = "Phone", defaultValue = "+442079460958", locale = "en-GB")
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction()).fetchSemanticsNode().boundsInRoot.width
+        val country = onNode(member("Combobox")).fetchSemanticsNode().boundsInRoot.width
+        assertTrue(number > country, "the number is $number wide, the country $country")
+    }
+
+    /**
+     * In a SettingsRow a Button that draws its own words keeps them as its
+     * name, so a person who speaks the words they see names it (WCAG 2.5.3); an
+     * icon-only Button, which shows none, takes the row's label.
+     */
+    @Test
+    fun aSettingsRowNamesOnlyAnIconOnlyButton() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column {
+                    PMSettingsRow(label = "Signed in as Ada Lovelace", control = { PMButton(label = "Sign out") })
+                    PMSettingsRow(label = "Display name", control = { PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit") })
+                }
+            }
+        }
+        onNode(button("Sign out")).assertExists()
+        onAllNodes(button("Signed in as Ada Lovelace")).assertCountEquals(0)
+        onNode(button("Display name")).assertExists()
+    }
+
+    /**
+     * A Button fills the column of a Stack that stretches its children, as the
+     * web's flex column stretches it, and is its label's width in a Stack
+     * aligned to the start and in an Inline (`button.md`, Width). An icon-only
+     * Button stays square.
+     */
+    @Test
+    fun aStretchingStackWidensAButtonAndNothingElseDoes() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(311.dp)) {
+                    PMStack(gap = PMSpaceStep.S3) {
+                        PMButton(label = "Stretched")
+                        PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit")
+                        PMStack(align = PMStackAlign.Start) { PMButton(label = "At the start") }
+                        PMInline { PMButton(label = "In a row") }
+                    }
+                }
+            }
+        }
+        val width = { label: String -> onNode(button(label)).fetchSemanticsNode().boundsInRoot.width }
+        val column = with(density) { 311.dp.toPx() }
+        assertEquals(column, width("Stretched"), 1f, "a stretching Stack widens its Button")
+        assertTrue(width("Edit") < column / 2, "an icon-only Button stays square")
+        assertTrue(width("At the start") < column, "a Stack aligned to the start does not")
+        assertTrue(width("In a row") < column, "an Inline does not")
+    }
+
+    /**
+     * A code that arrives whole, as a paste or autofill's does, replaces the
+     * digits the field holds and completes once (`otp-input.md`, API); a full
+     * code replaced by another does not complete again.
+     */
+    @Test
+    fun aCodeThatArrivesWholeReplacesTheDigitsAndCompletesOnce() = runComposeUiTest {
+        val changes = mutableListOf<String>()
+        val completes = mutableListOf<String>()
+        setContent {
+            Scene { PMOTPInput(ariaLabel = "Code", onChange = { changes += it }, onComplete = { completes += it }) }
+        }
+        val field = onNode(member("OTPInput"))
+        field.performSemanticsAction(SemanticsActions.RequestFocus)
+        field.performTextInput("42")
+        field.performTextInput("Your code is 123-456.")
+        waitForIdle()
+        assertEquals("123456", changes.last(), "the pasted code replaces the two digits typed")
+        assertEquals(listOf("123456"), completes)
+        field.performTextInput("111 222")
+        waitForIdle()
+        assertEquals("111222", changes.last())
+        assertEquals(listOf("123456"), completes, "a full code replaced by another completes once")
+    }
+
+    /**
+     * A number written with its calling code that arrives whole sets the
+     * country and replaces the digits the field held, and a national number
+     * with spaces keeps its digits, under the country shown.
+     */
+    @Test
+    fun aPastedNumberWithItsCallingCodeReplacesTheDigitsAndSetsTheCountry() = runComposeUiTest {
+        val reported = mutableListOf<String>()
+        setContent {
+            Scene {
+                Column {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "US", locale = "en-GB", onChange = { reported += it })
+                    PMButton(label = "Save")
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("207")
+        number.performTextInput("+44 7700 900123")
+        waitForIdle()
+        assertEquals(listOf("+447700900123"), reported)
+        number.performTextReplacement("")
+        reported.clear()
+        number.performTextInput("020 7946 0958")
+        onNode(button("Save")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("+442079460958"), reported, "a national number with spaces, under the country shown")
+    }
+
+    /**
+     * A pasted figure is read in either way of writing it: the last `.` or `,`
+     * is the decimal point when the text has both, a lone `,` is one unless
+     * three digits follow it, and a separator written twice groups.
+     */
+    @Test
+    fun aPastedFigureIsReadInEitherWayOfWritingIt() {
+        for ((text, number) in listOf(
+            "1,234.50" to 1234.5, "1.234,50" to 1234.5, "1,5" to 1.5, "1,234" to 1234.0,
+            "1.234.567" to 1234567.0, "1,234,567" to 1234567.0, "1.234.567,89" to 1234567.89, "€ 12,30" to 12.3,
+        )) {
+            runComposeUiTest {
+                var reported: Double? = null
+                setContent { Scene { PMNumberInput(ariaLabel = "Amount", format = PMNumberFormat(maximumFractionDigits = 2.0), onChange = { reported = it }) } }
+                val field = onNode(member("NumberInput"))
+                field.performSemanticsAction(SemanticsActions.RequestFocus)
+                field.performTextInput(text)
+                field.performImeAction()
+                waitForIdle()
+                assertEquals(number, reported, "\"$text\"")
+            }
+        }
+    }
+
+    /**
+     * The keyboard's action key in PhoneInput's number submits the form it is
+     * in after the number commits, so the form's `onSubmit` reads the number
+     * typed.
+     */
+    @Test
+    fun theActionKeyCommitsTheNumberBeforeTheFormSubmits() = runComposeUiTest {
+        val events = mutableListOf<String>()
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMSubmitAction provides { events += "submit" }) {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { events += "phone $it" })
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("2079460958")
+        number.performImeAction()
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "submit"), events)
     }
 
     /**
@@ -1564,6 +1836,78 @@ class BehaviourTest {
     }
 
     /**
+     * SettingsRow (`settings-row.md`): a control that leaves the text column less than its basis
+     * moves under the label, at the row's start and inside it; a Switch stays beside its label.
+     */
+    @Test
+    fun aSettingsRowStacksWhenItsControlDoesNotFitBesideTheLabel() {
+        runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+            setContent {
+                Scene {
+                    Column(Modifier.width(PHONE_WIDTH.dp)) {
+                        PMSettingsRow(
+                            control = { PMButton(label = "Choose one of the longest options", appearance = PMButtonAppearance.OutlineNeutral) },
+                            label = "Currency",
+                        )
+                        PMSettingsRow(control = { PMSwitch() }, label = "Mobile push")
+                    }
+                }
+            }
+            val label = onNode(hasText("Currency")).fetchSemanticsNode().boundsInRoot
+            val wide = onNode(member("Button")).fetchSemanticsNode().boundsInRoot
+            assertTrue(wide.top >= label.bottom, "the wide control did not move under its label")
+            assertTrue(wide.right <= PHONE_WIDTH.dp.value * density.density + 1, "the control ran past the row")
+            val pushLabel = onNode(hasText("Mobile push")).fetchSemanticsNode().boundsInRoot
+            val switch = onNode(member("Switch")).fetchSemanticsNode().boundsInRoot
+            assertTrue(switch.left > pushLabel.right, "the Switch left its label's line")
+        }
+    }
+
+    @Composable
+    private fun FoldingBar(fold: PMFilterBarFold, messages: PMFilterBarMessages? = null) {
+        PMFilterBar(
+            fold = fold,
+            isFiltered = true,
+            messages = messages,
+            onClear = {},
+            resultCount = PMFilterResultCount(4.0, 27.0),
+        ) {
+            PMButton(label = "Status", size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral)
+            PMButton(label = "Assignee", size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral)
+        }
+    }
+
+    /**
+     * FilterBar's fold (`filter-bar.md`): below the 36rem line, measured from the bar's own width,
+     * the filters are behind one control and the clear button stays in the row; a wide bar keeps
+     * them in the row unless it folds at every width; and the bar takes its words one at a time.
+     */
+    @Test
+    fun aNarrowFilterBarFoldsItsFiltersBehindOneControl() {
+        runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+            setContent { Scene { FoldingBar(PMFilterBarFold.Narrow) } }
+            onNode(button("Filters")).assertExists()
+            onAllNodes(button("Status")).assertCountEquals(0)
+            onNode(button("Clear filters")).assertExists()
+            assertEquals("true", attribute("FilterBar", "folded"))
+        }
+        runDesktopComposeUiTest(900, PHONE_HEIGHT) {
+            setContent { Scene { FoldingBar(PMFilterBarFold.Narrow) } }
+            onNode(button("Status")).assertExists()
+            onAllNodes(button("Filters")).assertCountEquals(0)
+        }
+        runDesktopComposeUiTest(900, PHONE_HEIGHT) {
+            setContent {
+                Scene {
+                    FoldingBar(PMFilterBarFold.Always, PMFilterBarMessages(filters = "Filtres"))
+                }
+            }
+            onNode(button("Filtres")).assertExists()
+            onNode(button("Clear filters")).assertExists()
+        }
+    }
+
+    /**
      * A Slider whose parent asks for its intrinsic width, as FilterBar's row does of each filter:
      * the track is measured with no width to fill, and takes none.
      */
@@ -1580,6 +1924,37 @@ class BehaviourTest {
         }
         waitForIdle()
         assertEquals("40", attribute("Slider", "valuenow"))
+    }
+
+    /**
+     * A SegmentedControl at a large font scale is taller than at 1, so its labels are not cut, as
+     * Material's segmented buttons grow with their text; ModeSwitch draws the same track. The scale
+     * is 3, so the track outgrows the hit target the member's bounds already reserve.
+     */
+    @Test
+    fun aSegmentedControlGrowsWithItsText() = runComposeUiTest {
+        var scale by mutableStateOf(1f)
+        setContent {
+            Scene {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, scale),
+                ) {
+                    PMSegmentedControl(
+                        label = "Show",
+                        options = listOf(
+                            PMSegmentedControlOption(value = "upcoming", label = "Upcoming"),
+                            PMSegmentedControlOption(value = "past", label = "Past"),
+                        ),
+                    )
+                }
+            }
+        }
+        val track = { onNode(member("SegmentedControl")).fetchSemanticsNode().boundsInRoot.height }
+        val atOne = track()
+        scale = 3f
+        waitForIdle()
+        assertTrue(track() > atOne, "the track kept its height (${track()}) while its text grew")
     }
 
     /**
@@ -1605,6 +1980,130 @@ class BehaviourTest {
         }
         waitForIdle()
         assertEquals("upcoming", attribute("SegmentedControl", "checked"))
+    }
+
+    /**
+     * A Grid whose cells hold a pager or a lazy list, which Compose cannot ask for an intrinsic
+     * height (a `SubcomposeLayout`): the Grid measures them without asking, so a Carousel or a
+     * lazy row can be a card's content in a Grid of cards.
+     */
+    @Test
+    fun aGridHoldsCellsThatCannotAnswerAnIntrinsicHeight() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMFixtureWidth(gridWideWidth) {
+                    PMGrid(columns = PMGridColumns.Columns2) {
+                        PMCard { androidx.compose.foundation.layout.BoxWithConstraints { Text("Measured") } }
+                        PMCard {
+                            androidx.compose.foundation.lazy.LazyRow {
+                                item { Text("Listed") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasText("Measured")).assertExists()
+        onNode(hasText("Listed")).assertExists()
+    }
+
+    /**
+     * A Grid's cells in one row are as tall as the row's tallest by default (`align` stretch).
+     */
+    @Test
+    fun aGridStretchesTheCellsOfARowToItsTallest() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMFixtureWidth(gridWideWidth) {
+                    PMGrid(columns = PMGridColumns.Columns2) {
+                        Box(Modifier.testTag("short")) { Text("One line") }
+                        Box(Modifier.testTag("tall")) { Column { Text("One"); Text("Two"); Text("Three") } }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val short = onNode(hasTestTag("short"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val tall = onNode(hasTestTag("tall"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals(tall.height, short.height, 0.5f)
+    }
+
+    /**
+     * A DataTable's list form whose parent asks for its intrinsic width, as a row of a page's
+     * actions does of each child: each row's terms and values are measured with no width to fill.
+     */
+    @Test
+    fun aDataTablesListIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                    ) {
+                        Invoices(detail = false)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasText("40.00"), useUnmergedTree = true).assertExists()
+    }
+
+    /**
+     * A DataTable row's name leaves out a column the app draws itself: TalkBack reads that cell
+     * as what it draws, not as its `value` (a date the column sorts by, here).
+     */
+    @Test
+    fun aDataTableRowIsNotNamedByADrawnCellsValue() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    PMDataTable(
+                        columns = listOf(
+                            PMDataTableColumn<Invoice>("name", "Invoice", { it.name }),
+                            PMDataTableColumn("due", "Due", { "2026-12-05" }, cell = { Text("in 6 days") }),
+                        ),
+                        data = INVOICES,
+                        emptyState = PMEmptyStateProps(title = "No invoices"),
+                        getRowId = { it.id },
+                        label = "Invoices",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(hasContentDescription("2026-12-05", substring = true), useUnmergedTree = true).assertCountEquals(0)
+        onAllNodes(hasContentDescription("Invoice: Invoice 12", substring = true), useUnmergedTree = true).assertCountEquals(1)
+        onAllNodes(hasText("in 6 days"), useUnmergedTree = true).assertCountEquals(INVOICES.size)
+    }
+
+    /** A DataTable in a narrow region of a wide window is a list, as a Table there is. */
+    @Test
+    fun aDataTableInANarrowRegionOfAWideWindowIsAList() = runComposeUiTest {
+        setContent { Scene { Box(Modifier.width(300.dp)) { Invoices(detail = false) } } }
+        waitForIdle()
+        onAllNodes(member("DataTable", "layout" to "list")).assertCountEquals(1)
+    }
+
+    /**
+     * A Table in a narrow region of a wide window (a Dashboard's second column on a tablet) is a
+     * list, where equal columns would break each header inside a word.
+     */
+    @Test
+    fun aTableInANarrowRegionOfAWideWindowIsAList() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(300.dp)) {
+                    PMTable(label = "Spending") {
+                        PMTableRow { PMTableHeader { Text("Category") }; PMTableHeader { Text("Amount") } }
+                        PMTableRow { PMTableCell { Text("Flights") }; PMTableCell { Text("£420") } }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(member("Table", "layout" to "list")).assertCountEquals(1)
     }
 
     /** A range slider without steps: the focused thumb moves by the step and stops at the other. */

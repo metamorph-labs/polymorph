@@ -113,6 +113,87 @@
       XCTAssertEqual(width, natural, accuracy: 0.5, "the segment keeps its natural width")
     }
 
+    // MARK: FilterBar
+
+    private func filterBar(fold: PMFilterBarFold, messages: PMFilterBarMessages? = nil)
+      -> PMFilterBar
+    {
+      PMFilterBar(
+        props: PMFilterBarProps(
+          children: AnyView(
+            ForEach(["Status", "Assignee"], id: \.self) {
+              PMButton(props: PMButtonProps(label: $0, size: .sm, appearance: .outlineNeutral))
+            }),
+          fold: fold, isFiltered: true, messages: messages, onClear: {},
+          resultCount: PMFilterResultCount(shown: 4, total: 27)))
+    }
+
+    /// Below the 36rem line, measured from the bar's own width, the filters are
+    /// behind one control, and the clear button stays in the row.
+    func testANarrowBarFoldsItsFiltersBehindOneControl() throws {
+      let scene = Scene(filterBar(fold: .narrow), size: CGSize(width: 360, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filters"))
+      XCTAssertNil(scene.element(role: .button, named: "Status"), "a filter stayed in the row")
+      XCTAssertNotNil(scene.element(role: .button, named: "Clear filters"))
+    }
+
+    func testAWideBarKeepsItsFiltersInTheRow() throws {
+      let scene = Scene(filterBar(fold: .narrow), size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Status"))
+      XCTAssertNil(scene.element(role: .button, named: "Filters"))
+    }
+
+    func testABarFoldedAtEveryWidthFoldsWhenWide() throws {
+      let scene = Scene(filterBar(fold: .always), size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filters"))
+      XCTAssertNil(scene.element(role: .button, named: "Status"))
+    }
+
+    /// A key the app gives replaces its default, and a key it leaves out keeps it.
+    func testTheBarTakesItsWordsOneAtATime() throws {
+      let scene = Scene(
+        filterBar(fold: .always, messages: PMFilterBarMessages(filters: "Filtres")),
+        size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filtres"))
+      XCTAssertNotNil(scene.element(role: .button, named: "Clear filters"))
+    }
+
+    // MARK: SettingsRow
+
+    /// A control that leaves the text column less than its basis moves under
+    /// the text and stays inside the row; a narrow one stays beside the label.
+    func testASettingsRowStacksWhenItsControlDoesNotFitBesideTheLabel() throws {
+      let wide = "Choose one of the longest options"
+      let scene = Scene(
+        VStack(spacing: 0) {
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(label: wide, appearance: .outlineNeutral))),
+              label: "Currency"))
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(label: "On", size: .sm, appearance: .outlineNeutral))),
+              label: "Mobile push"))
+        }.frame(width: 320), size: CGSize(width: 320, height: 400))
+      defer { scene.close() }
+      let rows = Scene.elements(in: scene.host).filter {
+        ($0.value(forKey: "accessibilityIdentifier") as? String)?.hasPrefix("member:SettingsRow")
+          == true
+      }
+      XCTAssertEqual(rows.count, 2)
+      let stacked = try XCTUnwrap(rows.first.map(frame))
+      let beside = try XCTUnwrap(rows.last.map(frame))
+      XCTAssertGreaterThan(
+        stacked.height, beside.height * 1.5, "the wide control did not move under the label")
+      XCTAssertLessThanOrEqual(stacked.maxX, 320.5)
+    }
+
     func testSegmentsMirrorRightToLeft() throws {
       let scene = Scene(
         PMSegmentedControl(
@@ -309,6 +390,218 @@
         english.element(role: .button, named: "Stay, \(PMStrings.dateRangePickerStart)"))
       XCTAssertNotNil(english.element(role: .button, named: "Stay, \(PMStrings.dateRangePickerEnd)"))
       XCTAssertEqual(attribute(start, "accessibilityValue") ?? "", "", "an empty end has no value")
+    }
+
+    /// A press of a Button commits the field being edited before the
+    /// Button's own action runs (`docs/native.md`, "A press commits the field
+    /// being edited"). A press moves no focus here, as a tap on iOS moves
+    /// none, so the field's blur never comes, and the phone pad and the
+    /// number pad have no Return key.
+    func testAButtonPressCommitsTheTypedNumberBeforeItsAction() throws {
+      var events: [String] = []
+      let scene = Scene(
+        VStack {
+          PMPhoneInput(
+            props: PMPhoneInputProps(
+              ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
+              onChange: { events.append("phone \($0)") }))
+          PMButton(props: PMButtonProps(label: "Send code", onClick: { events.append("send") }))
+        })
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("02079460958", into: field)
+      XCTAssertEqual(events, [], "typing reports no draft")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Send code")))
+      XCTAssertEqual(
+        events, ["phone +442079460958", "send"],
+        "the press commits the number, then runs its action")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Send code")))
+      XCTAssertEqual(
+        events, ["phone +442079460958", "send", "send"], "a second press commits nothing new")
+    }
+
+    func testAProviderButtonPressCommitsATypedQuantityBeforeItsAction() throws {
+      var events: [String] = []
+      let scene = Scene(
+        VStack {
+          PMNumberInput(
+            props: PMNumberInputProps(
+              ariaLabel: "Seats", max: 10, onChange: { events.append("seats \($0.map(String.init(describing:)) ?? "nil")") }))
+          PMProviderButton(
+            props: PMProviderButtonProps(
+              label: "Continue with GitHub", onClick: { events.append("continue") }, provider: .github))
+        })
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("12", into: field)
+      XCTAssertEqual(events, [], "typing reports no draft")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Continue with GitHub")))
+      XCTAssertEqual(
+        events, ["seats 10.0", "continue"], "the press commits the clamped number, then continues")
+    }
+
+    /// On a phone's row the number keeps room for fourteen digits and the
+    /// country gives up the shortfall (`phone-input.md`, Recipes).
+    func testOnAPhonesRowTheNumberTakesMoreOfTheRowThanTheCountry() throws {
+      let scene = Scene(
+        PMPhoneInput(
+          props: PMPhoneInputProps(
+            ariaLabel: "Phone", defaultValue: "+442079460958", locale: "en-GB")),
+        size: CGSize(width: 311, height: 120))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      let number = field.convert(field.bounds, to: nil).width
+      let country = try XCTUnwrap(
+        scene.element(role: .button, named: "\(PMStrings.phoneInputCountry), Phone").map(frame)
+      ).width
+      XCTAssertGreaterThan(number, country, "the number is \(number) wide, the country \(country)")
+    }
+
+    /// At the accessibility text sizes a Button's and a ProviderButton's label
+    /// wraps, so a long label makes the control taller than a short one, where
+    /// below them it keeps to one line.
+    func testALabelWrapsAtTheAccessibilityTextSizes() {
+      let long = "Continue with the workspace your whole team shares"
+      func height(_ view: some View, _ size: DynamicTypeSize) -> CGFloat {
+        let renderer = ImageRenderer(
+          content: view.frame(width: 150).fixedSize(horizontal: false, vertical: true)
+            .pmTheme(PMTheme.default).dynamicTypeSize(size))
+        return renderer.cgImage.map { CGFloat($0.height) / renderer.scale } ?? 0
+      }
+      for size in [DynamicTypeSize.large, .accessibility3] {
+        let short = height(PMButton(props: PMButtonProps(label: "Go")), size)
+        let button = height(PMButton(props: PMButtonProps(label: long)), size)
+        let provider = height(
+          PMProviderButton(props: PMProviderButtonProps(label: long, provider: .github)), size)
+        if size.isAccessibilitySize {
+          XCTAssertGreaterThan(button, short + 1, "the Button's label wraps at \(size)")
+          XCTAssertGreaterThan(provider, short + 1, "the ProviderButton's label wraps at \(size)")
+        } else {
+          XCTAssertEqual(button, short, accuracy: 1, "the Button's label keeps to one line")
+        }
+      }
+    }
+
+    /// A Button fills the column of a Stack that stretches its children, as
+    /// the web's flex column stretches it, and is its label's width in a
+    /// Stack aligned to the start, in an Inline and inside another member
+    /// (`button.md`, Width). An icon-only Button stays square.
+    func testAStretchingStackWidensAButtonAndNothingElseDoes() throws {
+      let scene = Scene(
+        PMStack(
+          props: PMStackProps(
+            children: AnyView(
+              Group {
+                PMButton(props: PMButtonProps(label: "Stretched"))
+                PMButton(props: PMButtonProps(icon: .edit, iconOnly: true, label: "Edit"))
+                PMStack(
+                  props: PMStackProps(
+                    align: .start,
+                    children: AnyView(PMButton(props: PMButtonProps(label: "At the start")))))
+                PMInline(props: PMInlineProps(children: AnyView(PMButton(props: PMButtonProps(label: "In a row")))))
+                PMCard(props: PMCardProps(children: AnyView(PMButton(props: PMButtonProps(label: "In a card")))))
+              }),
+            gap: .s3)
+        )
+        .frame(width: 311),
+        size: CGSize(width: 311, height: 480))
+      defer { scene.close() }
+      let width = { (name: String) in
+        try XCTUnwrap(scene.element(role: .button, named: name).map(self.frame)).width
+      }
+      XCTAssertEqual(try width("Stretched"), 311, accuracy: 1, "a stretching Stack widens its Button")
+      XCTAssertLessThan(try width("Edit"), 100, "an icon-only Button stays square")
+      XCTAssertLessThan(try width("At the start"), 200, "a Stack aligned to the start does not")
+      XCTAssertLessThan(try width("In a row"), 200, "an Inline does not")
+      XCTAssertLessThan(try width("In a card"), 200, "a member inside the Stack does not")
+    }
+
+    /// A code that arrives whole, as a paste or the code the keyboard offers
+    /// from Messages does, replaces the digits the field holds and completes
+    /// once (`otp-input.md`, API); a full code replaced by another does not
+    /// complete again.
+    func testACodeThatArrivesWholeReplacesTheDigitsAndCompletesOnce() throws {
+      var changes: [String] = []
+      var completes: [String] = []
+      let scene = Scene(
+        PMOTPInput(
+          props: PMOTPInputProps(
+            ariaLabel: "Code", onChange: { changes.append($0) },
+            onComplete: { completes.append($0) })))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("42", into: field)
+      scene.type("Your code is 123-456.", into: field)
+      XCTAssertEqual(changes.last, "123456", "the pasted code replaces the two digits typed")
+      XCTAssertEqual(completes, ["123456"])
+
+      // A full code, and another pasted over it. A field of its own, because the
+      // macOS host's field editor keeps the raw text it was given while it edits.
+      var full: [String] = []
+      var again: [String] = []
+      let second = Scene(
+        PMOTPInput(
+          props: PMOTPInputProps(
+            ariaLabel: "Code", defaultValue: "428051", onChange: { full.append($0) },
+            onComplete: { again.append($0) })))
+      defer { second.close() }
+      second.type("111 222", into: try XCTUnwrap(second.textField()))
+      XCTAssertEqual(full, ["111222"], "the pasted code replaces the full one")
+      XCTAssertEqual(again, [], "a full code replaced by another does not complete again")
+    }
+
+    /// A number written with its calling code that arrives whole sets the
+    /// country and replaces the digits the field held, and a national number
+    /// with spaces keeps its digits, under the country shown.
+    func testAPastedNumberWithItsCallingCodeReplacesTheDigitsAndSetsTheCountry() throws {
+      var reported: [String] = []
+      let scene = Scene(
+        VStack {
+          PMPhoneInput(
+            props: PMPhoneInputProps(
+              ariaLabel: "Phone", defaultCountry: "US", locale: "en-GB",
+              onChange: { reported.append($0) }))
+          PMButton(props: PMButtonProps(label: "Save"))
+        })
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("207", into: field)
+      scene.type("+44 7700 900123", into: field)
+      XCTAssertEqual(reported, ["+447700900123"])
+      XCTAssertEqual(field.stringValue, "7700900123")
+    }
+
+    func testANationalNumberPastedWithSpacesKeepsItsDigits() throws {
+      var reported: [String] = []
+      let scene = Scene(
+        VStack {
+          PMPhoneInput(
+            props: PMPhoneInputProps(
+              ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
+              onChange: { reported.append($0) }))
+          PMButton(props: PMButtonProps(label: "Save"))
+        })
+      defer { scene.close() }
+      scene.type("020 7946 0958", into: try XCTUnwrap(scene.textField()))
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      XCTAssertEqual(reported, ["+442079460958"])
+    }
+
+    /// A pasted figure is read in the locale's own way of writing it.
+    func testAPastedFigureIsReadInTheLocalesWayOfWritingIt() throws {
+      for (locale, text) in [("en_US", "1,234.50"), ("de_DE", "1.234,50")] {
+        var reported: [Double?] = []
+        let scene = Scene(
+          VStack {
+            PMNumberInput(props: PMNumberInputProps(ariaLabel: "Amount", onChange: { reported.append($0) }))
+            PMButton(props: PMButtonProps(label: "Save"))
+          }
+          .environment(\.locale, Locale(identifier: locale)))
+        defer { scene.close() }
+        scene.type(text, into: try XCTUnwrap(scene.textField()))
+        press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+        XCTAssertEqual(reported, [1234.5], "\(text) in \(locale)")
+      }
     }
 
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
@@ -1178,6 +1471,69 @@
       defer { unrouted.close() }
       press(try XCTUnwrap(unrouted.element(named: "Open billing settings")))
       XCTAssertEqual(opened, ["/settings/billing"], "without a router, the card opens its href")
+    }
+
+    /// Card (`card.md`, API): several children are drawn one under another,
+    /// as block content flows on the web, with and without a title.
+    func testACardsChildrenStackInAColumn() throws {
+      let scene = Scene(
+        VStack {
+          PMCard(
+            props: PMCardProps(
+              children: AnyView(
+                Group {
+                  Text("First line")
+                  Text("Second line")
+                })))
+          PMCard(
+            props: PMCardProps(
+              children: AnyView(
+                Group {
+                  Text("Third line")
+                  Text("Fourth line")
+                }), title: "Billing"))
+        }, size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      for (first, second) in [("First line", "Second line"), ("Third line", "Fourth line")] {
+        let above = (try XCTUnwrap(scene.element(named: first)) as AnyObject).accessibilityFrame()
+        let below = (try XCTUnwrap(scene.element(named: second)) as AnyObject).accessibilityFrame()
+        // AppKit's screen coordinates grow upwards.
+        XCTAssertLessThanOrEqual(below.maxY, above.minY + 0.5, "\(second) is under \(first)")
+      }
+    }
+
+    /// Card's media (`card.md`, The media): in a linked card a Carousel in the
+    /// media keeps its Buttons, which move it and do not open the card, and the
+    /// card is still one link named by its label.
+    func testALinkedCardsMediaKeepsItsControls() throws {
+      var routed: [String] = []
+      var moved: [Double] = []
+      let slides = ["One", "Two"].map { name in
+        PMCarouselSlide(
+          id: name, label: name,
+          content: AnyView(
+            PMImage(props: PMImageProps(alt: "Photograph \(name)", aspectRatio: 16.0 / 9.0, src: ""))
+          ))
+      }
+      let scene = Scene(
+        PMCard(
+          props: PMCardProps(
+            children: AnyView(Text("A flat by the river.")), href: "/listings/7",
+            label: "Open the listing",
+            media: AnyView(
+              PMCarousel(
+                props: PMCarouselProps(
+                  label: "Photographs", nextLabel: "Next photograph",
+                  onIndexChange: { moved.append($0) }, previousLabel: "Previous photograph",
+                  slides: slides))),
+            onNavigate: { routed.append($0) })),
+        size: CGSize(width: 360, height: 640))
+      defer { scene.close() }
+      press(try XCTUnwrap(scene.element(role: .button, named: "Next photograph")))
+      XCTAssertEqual(moved, [1], "the Carousel's next Button moves it")
+      XCTAssertEqual(routed, [], "a press on a control of the media is not the card's")
+      press(try XCTUnwrap(scene.element(named: "Open the listing")))
+      XCTAssertEqual(routed, ["/listings/7"])
     }
 
     /// List (`list.md`): an item with an `href` is a link that runs `onSelect`

@@ -40,12 +40,21 @@ arguments (`Members.kt`): `PMButton(label = "Save", onClick = actions::onSave)`.
 
 ## The partition of inputs
 
-Every input the spec declares lands in exactly one of the two records, decided by its type alone.
+Every input the spec declares lands in exactly one of the two records, or is a view the app
+passes beside them, decided by its type alone.
 
 | Input type | Role | Becomes | A binding to it emits |
 | --- | --- | --- | --- |
 | a function type `(…) => R`, alone or in a union with `null` or `undefined` | an **action** | one member of `<Screen>Actions`, with the input's name | `actions.<name>` in Swift; in Kotlin `actions::<name>` for a required action, `actions.<name>` for an optional one |
+| `ReactNode` or `ReactElement` by itself, which `types` names from `react` | a **view** the app passes | a parameter of the view after the model and the actions: `let <name>: PMContent` in Swift, `<name>: PMContent` in Kotlin, with the input's `doc` as its doc | `<name>` in Swift; `<name>()` in Kotlin |
 | any other type | **model data** | one field of `<Screen>Model`, with the input's name | `model.<path>` |
+
+A view is the web's node input: what a spec cannot say (a map, a chart from another library, a
+form the app owns) is drawn by the app and placed by the spec. It is bound only where a member
+draws a node, among children or in a prop whose type takes one; it has no fields, and a view in a
+list, a union or a function is a fault, so each view is an input of its own. The view takes it
+as it is created: `TicketView(model: model, actions: actions, composer: AnyView(ReplyForm()))`,
+`TicketScreen(model, actions, composer = { ReplyForm() })`.
 
 An action is any code the app supplies, whether it reports an event (`onRowClick`) or answers a
 question (`getRowId`).
@@ -110,12 +119,14 @@ result. A type the table does not map is a fault naming the input.
 | `boolean` | `Bool` | `Boolean` |
 | `T[]`, `readonly T[]`, `Array<T>` | `[T]` | `List<T>` |
 | `Set<T>`, `ReadonlySet<T>` | `Set<T>` | `Set<T>` |
+| `Record<string, V>` | `[String: V]` | `Map<String, V>` |
+| `Readonly<T>` | `T`: a value type does not change under the view | the same |
 | `File` | `PMFile`, the member package's: a file's URL, name, size in bytes and media type | `PMFile`, the same |
 | `unknown` | `PMJSONValue`, the member package's: any JSON value, an object's keys in order | `PMJSONValue`, the same |
 | `T \| null`, `T \| undefined` | `T?` | `T?` |
 | a union of string literals, `'low' \| 'high'` | an enum named after the input, nested in the record that holds it: `enum Priority: String { case low, high }` | `enum class Priority(val value: String) { Low("low"), High("high") }` |
 | an identifier the spec's `types` names from `@polymorph/react-ui` | `PM` + its name, as the member package declares it: `PMDataTableSort`, `PMEmptyStateProps` | the same |
-| a union of vocabulary types the member package names (`SelectOption \| SelectOptionGroup`, `CheckedState`) | the member package's enum of one case per branch: `PMSelectOptionEntry`, `PMCheckedState` | the same |
+| a union of vocabulary types the member package names (`SelectOption \| SelectOptionGroup`, `CheckedState`), or of text, numbers and booleans (`string \| number`) | the member package's enum of one case per branch: `PMSelectOptionEntry`, `PMCheckedState`, `PMChartValue` | the same |
 | an identifier the spec's `types` names from another package, which the member package also declares as `PM` + its name (`CalendarDate` from `@internationalized/date`) | the member package's type: `PMCalendarDate` | the same |
 | an identifier the spec's `types` names from any other module | the app's type of the same name: `Ticket` | the same |
 | type arguments, `X<T>` | each mapped by this table: `PMDataTableColumn<Ticket>` | the same |
@@ -203,6 +214,34 @@ The view is the spec's tree and nothing more:
 The spec's `purpose` is the view's doc comment. An exception's `because` is a comment above the
 node that takes it, as in the emitted TSX.
 
+### Lists and cases
+
+A spec's `$each` and `$when` (`docs/tooling.md`) are written as the platform's own control flow
+inside a view slot, so the view still holds no state and computes nothing: the list and the value
+that decides are the model's.
+
+| Spec | Swift | Kotlin |
+| --- | --- | --- |
+| `{ "$each": "replies", "as": "reply", "key": "id", "element": … }` | `ForEach(model.replies, id: \.id) { reply in … }` | `model.replies.forEach { reply -> key(reply.id) { … } }` |
+| the same with no `key` | `ForEach(…, id: \.self)` | `key(reply)` |
+| `{ "$when": "isOpen", "cases": { "true": …, "false": … } }` | `if model.isOpen { … } else { … }`, in a `Group` | `if (model.isOpen) { … } else { … }` |
+| only `"false"` | `if !model.isOpen { … }` | `if (!model.isOpen) { … }` |
+| `{ "$when": "status", "cases": { "open": …, … } }` | `switch model.status { case .open: … }`, with `default: EmptyView()` when a literal has no case | `when (model.status) { TicketModel.Status.Open -> { … } }`, with `else -> {}` when a literal has no case |
+| a binding to the item, `reply.author` | `reply.author` | `reply.author` |
+| `"onClick": { "$": "onQuote", "with": ["reply.id"] }` | `onClick: { actions.onQuote(reply.id) }` | `onClick = { actions.onQuote(reply.id) }` |
+
+- The list is a model field whose type maps to a list (`[Reply]`, `List<Reply>`); its item type
+  is the list's. A key path must name a field of the item that is `Hashable` in Swift; a `key`
+  in Compose is any value, compared by equality.
+- A union's cases are the cases of the enum the model declares for the input
+  (`TicketModel.Status`), so a `$when` by literals reads an input of its own, never a path.
+- An action called with items is a closure: the items first, then as many of the event's
+  arguments as the action takes after them, each named as the action's parameter; an event
+  argument it does not take is `_`. An action that would take more than the event gives is a
+  refusal.
+- A member whose children are one text (`Badge`) takes no `$each` or `$when` among them; the
+  validator says so at the child.
+
 ## The four load states
 
 The view passes `model.loadStatus` to its root archetype as `loadStatus`. Each native archetype
@@ -230,7 +269,7 @@ What each state draws in the body:
 | `FormPage` | `Skeleton` in place of the cards; the actions row is disabled | as `ready`: a blank form is its empty form | an `Alert` above the cards, which keep their input |
 | `Dashboard` | `Skeleton` stats and regions | as `ready`: each panel's members carry their own empty states | an `Alert` in place of the body |
 | `SettingsPage` | `Skeleton` rows | as `ready` | an `Alert` in place of the groups |
-| `SearchPage` | its own: `pending` is true, and the results region keeps what it holds | its own: `empty` is true and `emptyState` is drawn | an `Alert` in place of the results; the field keeps the query |
+| `SearchPage` | its own: `pending` is true, and the results region keeps what it holds; with no `children` to keep, as on a first search, `Skeleton` rows | its own: `empty` is true and `emptyState` is drawn | an `Alert` in place of the results; the field keeps the query |
 | `ConversationPage` | `Skeleton` turns in the thread; the composer is disabled | as `ready`: a thread with no turns draws its `ChatThread`'s `empty` | an `Alert` above the composer; the thread stays |
 | `MasterDetailPage` | `Skeleton` rows in the list pane | as `ready`: the list's members draw their own empty state | an `Alert` in place of the list |
 | `AuthPage` | its own: `pending` is true, and the fields stay | as `ready` | an `Alert` above the fields, which keep their input |

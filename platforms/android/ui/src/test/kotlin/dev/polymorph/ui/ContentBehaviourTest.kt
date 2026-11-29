@@ -1,6 +1,10 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -8,10 +12,15 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.test.getBoundsInRoot
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -632,6 +641,50 @@ class ContentBehaviourTest {
             onAllNodes(hasText(words, substring = true), useUnmergedTree = true).assertCountEquals(0)
             onAllNodes(hasContentDescription(words, substring = true), useUnmergedTree = true).assertCountEquals(0)
         }
+    }
+
+    /** The height of the Stat drawn in a box 140dp wide at `fontScale`, with `value` as its value. */
+    private fun ComposeUiTest.statHeight(value: String, fontScale: Float): Float {
+        setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, fontScale)) {
+                Scene { Box(Modifier.width(140.dp)) { PMStat(label = "Spent", value = value) } }
+            }
+        }
+        waitForIdle()
+        val bounds = onNode(member("Stat")).getBoundsInRoot()
+        return (bounds.bottom - bounds.top).value
+    }
+
+    /**
+     * A Stat's value is a figure (`stat.md`, The value's fit): in a stat
+     * narrower than the figure, it steps down and stays on one line, so the
+     * stat is as tall as one whose value fits, at the default font scale and
+     * at twice it.
+     */
+    @Test
+    fun aStatsValueStaysOnOneLineInANarrowStat() {
+        for (scale in listOf(1f, 2f)) {
+            val short = runComposeUiTestFor { statHeight("42", scale) }
+            val long = runComposeUiTestFor { statHeight("¥1,158,460", scale) }
+            assertEquals(short, long, 0.5f, "the value broke at font scale $scale")
+        }
+    }
+
+    /** Runs `block` in a test host of its own and returns what it returns. */
+    private fun <T> runComposeUiTestFor(block: ComposeUiTest.() -> T): T {
+        var result: T? = null
+        runComposeUiTest { result = block() }
+        @Suppress("UNCHECKED_CAST")
+        return result as T
+    }
+
+    /** A Stat whose parent asks for its intrinsic width is measured, and draws its value. */
+    @Test
+    fun aStatIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
+        setContent { Scene { Row(Modifier.width(IntrinsicSize.Max)) { PMStat(label = "Spent", value = "¥158,460") } } }
+        waitForIdle()
+        onNode(member("Stat") and hasText("¥158,460")).assertExists()
     }
 
     /** `loadingLabel` names the value's placeholder in the app's words. */

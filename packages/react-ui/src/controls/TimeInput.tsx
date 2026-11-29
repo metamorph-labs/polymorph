@@ -13,7 +13,7 @@ import {
   memberAttr,
   useAgentMember,
 } from '@polymorph/react'
-import { Segment, type SegmentStyles } from './date-segments'
+import { Segment, type SegmentStyles, useSegmentText } from './date-segments'
 import styles from '@polymorph/recipes/controls/time-input.module.css'
 
 /**
@@ -145,6 +145,9 @@ function TimeField({
 
   const state = useTimeFieldState({ ...shared, locale: resolvedLocale })
   const { fieldProps, inputProps } = useTimeField(shared, state, fieldRef)
+  // Text inserted whole, a pasted time among it, is read by the row (`useSegmentText`).
+  const rowRef = useRef<HTMLDivElement>(null)
+  useSegmentText(rowRef, state, resolvedLocale)
 
   /*
    * An agent reads the time in `Time`'s own form and sets or clears it through React Aria's own
@@ -195,7 +198,7 @@ function TimeField({
       {/* The segments are the whole control. `date-picker.md` treats the segments as the
           primary input and the calendar as an aid. Here the calendar is absent, and entry
           works the same without it. */}
-      <div className={styles.segments}>
+      <div ref={rowRef} className={styles.segments}>
         {state.segments.map((segment, index) => (
           <Segment
             key={`${segment.type}-${index}`}

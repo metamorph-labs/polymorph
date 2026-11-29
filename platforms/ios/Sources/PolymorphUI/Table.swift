@@ -80,7 +80,43 @@ public struct PMTable: PMTableRendering {
   }
 }
 
+/// `Table.Body`: the body rows, drawn as they are. It is not nested as
+/// `PMTable.Body`, as Head and Foot are, because `Body` is the name SwiftUI's
+/// `View` gives the type of a view's `body`, and a `PMTable.Body` would stand
+/// in for the table's own.
+public struct PMTableBody: View {
+  private let props: PMTableBodyProps
+
+  public init(props: PMTableBodyProps) {
+    self.props = props
+  }
+
+  public var body: some View { props.children ?? AnyView(EmptyView()) }
+}
+
 extension PMTable {
+  /// The header rows: they draw as rows of headers, so the group adds nothing.
+  public struct Head: View {
+    private let props: PMTableHeadProps
+
+    public init(props: PMTableHeadProps) {
+      self.props = props
+    }
+
+    public var body: some View { props.children ?? AnyView(EmptyView()) }
+  }
+
+  /// The totals rows, drawn as they are, after the body.
+  public struct Foot: View {
+    private let props: PMTableFootProps
+
+    public init(props: PMTableFootProps) {
+      self.props = props
+    }
+
+    public var body: some View { props.children ?? AnyView(EmptyView()) }
+  }
+
   /// One row: header cells or body cells.
   public struct Row: View {
     @Environment(\.pmTheme) private var theme

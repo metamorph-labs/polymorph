@@ -76,6 +76,17 @@ describe('nearestFocusable', () => {
     expect(place && nearestFocusable(place, [panel])).toBe(after)
   })
 
+  it('passes over a toast, which a reader enters with F8', () => {
+    const { main, row } = draw(`
+      <main id="main"><div id="row"><button id="opener">Cancel the order</button></div></main>
+      <div role="region" aria-label="Notifications (F8)">
+        <ol tabindex="-1"><li data-member="toast"><p>Order cancelled</p><button>Undo</button></li></ol>
+      </div>`)
+    const place = focusPlace(page.querySelector('#opener'))
+    row?.remove()
+    expect(place && nearestFocusable(place)).toBe(main)
+  })
+
   it('leaves the page’s main as it was when focus does not land on it', async () => {
     const { main, row } = draw(
       `<main id="main"><div id="row"><button id="opener">Only</button></div></main>`,

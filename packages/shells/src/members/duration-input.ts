@@ -68,8 +68,12 @@ export default describeMember({
     // What a key does, as the engine decides it.
     act: `(action: ReturnType<typeof durationKey>, from: EventTarget | null): void => { if (action.kind === 'move') { typed = ''; moveSegment(from, action.by) } else if (action.kind === 'type') { typed = action.typed; draft = action.draft; if (action.advance) moveSegment(from, 1) } else if (action.kind === 'step') { typed = ''; commit(action.draft) } else if (action.kind === 'commit') { typed = ''; commit(draft) } }`,
     segmentKeys: `(event: KeyboardEvent, segment: ${SEGMENT}): void => { const action = durationKey(draft, segment.unit, typed, event, { editable, rtl: getComputedStyle(event.currentTarget as HTMLElement).direction === 'rtl' }, fieldOptions); if (action.kind === 'pass') return; event.preventDefault(); act(action, event.currentTarget) }`,
-    // Text that arrives without a key a keyboard names (a phone's keyboard): each character, typed.
-    segmentInput: `(event: Event, segment: ${SEGMENT}): void => { event.preventDefault(); if (!editable) return; const data = (event as InputEvent).data ?? ''; for (const key of data) { const next = typeIntoDuration(draft, segment.unit, typed, key, fieldOptions); typed = next.typed; draft = next.draft; if (next.advance) { moveSegment(event.currentTarget, 1); break } } }`,
+    // Text that arrives without a key a keyboard names. The browser's own insertion is always
+    // stopped. More than one character (a paste, dictated words) is read whole by the engine and
+    // spread over the counts, and focus moves to the last count written. One character (a phone's
+    // keyboard) is typed, and so is each character of a composition's text, which is never read
+    // whole (`isSegmentText`). Either is committed as typed digits are.
+    segmentInput: `(event: Event, segment: ${SEGMENT}): void => { event.preventDefault(); if (!editable) return; const data = insertedText(event as InputEvent); if (isSegmentText(data, (event as InputEvent).inputType)) { const read = typeTextIntoDuration(draft, segment.unit, data, fieldOptions); typed = ''; draft = read.draft; moveSegment(event.currentTarget, read.move); return } for (const key of data) { const next = typeIntoDuration(draft, segment.unit, typed, key, fieldOptions); typed = next.typed; draft = next.draft; if (next.advance) { moveSegment(event.currentTarget, 1); break } } }`,
     // Focus leaving the field commits what has been typed; a move between its counts does not.
     leave: `(event: FocusEvent): void => { const to = event.relatedTarget; if (to instanceof Node && (event.currentTarget as HTMLElement).contains(to)) return; typed = ''; commit(draft) }`,
   },

@@ -337,6 +337,8 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     next: ':scope [data-member="carousel"] > :last-child > button:last-child, :scope [data-member="carousel"] > :last-child > :last-child > button',
   },
   Table: {
+    // The `<table>` element: the root is its scroll region.
+    table: ':scope [data-member="table"] table',
     row: ':scope [data-member="table"] tbody tr',
     // A sortable header's own sort button, found by the header's `data-sortable`.
     sort: ':scope [data-member="table"] th[data-sortable] > button',
@@ -395,6 +397,9 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     trigger: ':scope [data-member="prompt-input"] textarea',
     panel: ':scope [data-member="prompt-input"] [data-prompt-part="suggestions"]',
     list: ':scope [data-member="prompt-input"] [data-prompt-part="suggestions"] ul',
+    // The row of suggested prompts, by its hook, and its first prompt.
+    prompts: ':scope [data-member="prompt-input"] [data-prompt-part="prompts"]',
+    prompt: ':scope [data-member="prompt-input"] [data-prompt-part="prompts"] button',
   },
   ReasoningDisclosure: {
     trigger: ':scope [data-member="reasoning-disclosure"] > button',
@@ -618,6 +623,8 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Alert: ['onDismiss'],
   Banner: ['onDismiss'],
   Carousel: ['onIndexChange'],
+  // A picture that takes a press is a button that runs `onClick`.
+  Image: ['onClick'],
   // An arrow moves to another picture, which the panel shows and `onIndexChange` reports.
   Lightbox: ['onIndexChange'],
   // Previous and Next report the step, and Close and Done the end.

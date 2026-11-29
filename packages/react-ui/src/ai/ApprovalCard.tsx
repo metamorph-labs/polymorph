@@ -30,14 +30,17 @@ import styles from '@polymorph/recipes/ai/approval-card.module.css'
  * approval the app did not record does not count.
  */
 
-export type ApprovalTone = 'warning' | 'danger'
+export type ApprovalTone = 'neutral' | 'warning' | 'danger'
 export type ApprovalDecision = 'approved' | 'denied'
 
 export interface ApprovalCardProps {
   /** The action, phrased as a question the reader can answer, such as "Run `rm -rf dist`?" */
   title: string
   description?: string
-  /** `warning` for a normal request, `danger` for an action that cannot be undone. */
+  /**
+   * `neutral` for an everyday request (send a message, add an event), `warning` for one that
+   * needs care, `danger` for an action that cannot be undone.
+   */
   tone?: ApprovalTone
   /** The details, such as a ToolCall, a CodeBlock or a DescriptionList. */
   children?: ReactNode
@@ -54,6 +57,9 @@ export interface ApprovalCardProps {
   /** The outcome text for each decision (generic defaults `Allowed` / `Denied`). */
   messages?: { approved: string; denied: string }
 }
+
+/** The head's glyph by tone: a question for an everyday request, Alert's glyphs for the others. */
+const GLYPHS = { neutral: 'help', warning: 'warning', danger: 'error' } as const
 
 export function ApprovalCard({
   title,
@@ -98,7 +104,7 @@ export function ApprovalCard({
         {/* Decorative. The title and the tone wash already state the request,
             so a named glyph would repeat it. */}
         <span className={styles.glyph}>
-          <Icon name={tone === 'danger' ? 'error' : 'warning'} />
+          <Icon name={GLYPHS[tone]} />
         </span>
         <div className={styles.copy}>
           <p id={titleId} className={styles.title}>

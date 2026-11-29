@@ -18,9 +18,11 @@ export default describeMember({
   derived: {
     // A fragment link scrolls and does not move focus, so the link puts focus in the field,
     // where its own error is announced with it. The anchor stays real: navigation is
-    // prevented only when the control exists.
+    // prevented only when the control exists. A field made of several controls (a date range's
+    // segments) puts FormField's id on the group around them, and a group takes no focus, so its
+    // first control takes it.
     follow:
-      "(event: MouseEvent, fieldId: string) => { const control = document.getElementById(fieldId); if (control === null) return; event.preventDefault(); control.focus(); control.scrollIntoView({ block: 'nearest' }) }",
+      '(event: MouseEvent, fieldId: string) => { const control = document.getElementById(fieldId); if (control === null) return; event.preventDefault(); control.focus(); if (document.activeElement !== control) control.querySelector<HTMLElement>(\'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])\')?.focus(); control.scrollIntoView({ block: \'nearest\' }) }',
   },
   // The spec's `agent` fence. The summary reads its errors from its own list in the document, by
   // the class of the links, as List reads its items, and `choose` presses an error's link, so

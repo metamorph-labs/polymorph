@@ -139,6 +139,13 @@ export const GUIDES: readonly Guide[] = [
       'Let an AI model build a screen right inside your product, drawn in your theme as its answer streams in, and hear back what people do with it.',
   },
   {
+    slug: 'screen-spec',
+    title: 'Screen spec reference',
+    group: 'agents',
+    description:
+      'Every field a screen spec has, every input type and what it becomes in Swift and Kotlin, and every refusal the check gives, in its own words.',
+  },
+  {
     slug: 'tooling',
     title: 'Tooling',
     group: 'agents',

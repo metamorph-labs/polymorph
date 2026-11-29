@@ -117,7 +117,17 @@ tester.run('no-raw-styles in Svelte markup', noRawStyles, {
       filename: FILE,
       code: component('<Button class="wide" label="Go" />'),
       output: component('<Button label="Go" />'),
-      errors: [{ messageId: 'deadProp', data: { prop: 'class', component: 'Button' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'class',
+            component: 'Button',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       // In braces or shorthand, each removed with the space before it. Two
@@ -126,8 +136,24 @@ tester.run('no-raw-styles in Svelte markup', noRawStyles, {
       code: component('<Card\n  class={wide}\n  {style}\n/>'),
       output: component('<Card\n  {style}\n/>'),
       errors: [
-        { messageId: 'deadProp', data: { prop: 'class', component: 'Card' } },
-        { messageId: 'deadProp', data: { prop: 'style', component: 'Card' } },
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'class',
+            component: 'Card',
+            advice:
+              '`<Card patch={{ … }}>` sets a space or radius step (rung 3). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'style',
+            component: 'Card',
+            advice:
+              '`<Card patch={{ … }}>` sets a space or radius step (rung 3). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
       ],
     },
     {
@@ -135,13 +161,32 @@ tester.run('no-raw-styles in Svelte markup', noRawStyles, {
       filename: FILE,
       code: `<Card style="x" />\n\n<script lang="ts">\n  import { Card } from '@polymorph/svelte-ui'\n</script>\n`,
       output: `<Card />\n\n<script lang="ts">\n  import { Card } from '@polymorph/svelte-ui'\n</script>\n`,
-      errors: [{ messageId: 'deadProp', data: { prop: 'style', component: 'Card' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'style',
+            component: 'Card',
+            advice:
+              '`<Card patch={{ … }}>` sets a space or radius step (rung 3). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       // An `{#each}` variable named `Card` is whatever the list holds.
       filename: FILE,
       code: component('{#each cards as Card}<Card class="x" />{/each}'),
-      errors: [{ messageId: 'memberClass', data: { prop: 'class', component: 'Card' } }],
+      errors: [
+        {
+          messageId: 'memberClass',
+          data: {
+            prop: 'class',
+            component: 'Card',
+            advice: '`<Card patch={{ … }}>` sets a space or radius step (rung 3).',
+          },
+        },
+      ],
     },
     {
       // A `class` on a member stays red inside a zone, as in TSX.

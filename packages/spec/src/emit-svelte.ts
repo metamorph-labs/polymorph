@@ -2,14 +2,22 @@ import { FRAMEWORK_VOCABULARY, type VueBinding } from '@polymorph/registry/frame
 import type { Registry } from '@polymorph/registry'
 import { format, type Options } from 'prettier'
 
+import { restParameters } from './action-type'
 import { bindingReader, jsString } from './emit-vue'
 import {
   isBinding,
+  isDrawnFrom,
+  isEach,
   isElement,
   isObjectValue,
+  isWhen,
+  itemNames,
+  whenForm,
   type ScreenSpec,
+  type SpecEach,
   type SpecElement,
   type SpecValue,
+  type SpecWhen,
 } from './schema'
 
 /**
@@ -83,9 +91,13 @@ interface Walk {
   names: Map<SpecElement, Map<string, string>>
   /** The inputs, which a snippet declared inside a member's tags would hide. */
   inputs: Set<string>
-  /** Names in the markup's scope: the inputs and the hoisted snippets. */
+  /** Names in the markup's scope: the inputs, the hoisted snippets and the items. */
   taken: Set<string>
   width: number
+  /** The items of the `$each`es around what is being written, innermost last. */
+  items: string[]
+  /** Each input's written type, by name: an action's parameters are read from it. */
+  types: ReadonlyMap<string, string>
 }
 
 /** The component, formatted. `header` is the doc comment the React emitter writes. */
@@ -102,8 +114,10 @@ export async function svelteScreen(
     hoisted: [],
     names: new Map(),
     inputs,
-    taken: new Set(inputs),
+    taken: new Set([...inputs, ...itemNames(spec.root)]),
     width: local?.printWidth ?? 80,
+    items: [],
+    types: new Map(spec.inputs.map((input) => [input.name, input.type])),
   }
   const root = elementMarkup(spec.root, walk, 0)
   const markup = topLevel([...walk.hoisted, root], walk)
@@ -340,8 +354,12 @@ function joined(
  * binding, one run on a single line with nothing between its parts.
  */
 function children(nodes: SpecValue[], walk: Walk, depth: number): Markup[] {
-  if (nodes.every((item) => isElement(item))) {
-    return nodes.map((item) => elementMarkup(item as SpecElement, walk, depth))
+  if (nodes.every((item) => isElement(item) || isDrawnFrom(item))) {
+    return nodes.map((item) =>
+      isElement(item)
+        ? elementMarkup(item, walk, depth)
+        : drawnFrom(item as SpecEach | SpecWhen, walk, depth),
+    )
   }
   let afterText = false
   const text = nodes
@@ -355,11 +373,68 @@ function children(nodes: SpecValue[], walk: Walk, depth: number): Markup[] {
       }
       afterText = false
       if (isElement(item)) return elementMarkup(item, walk, 0).flat
+      if (isEach(item) || isWhen(item)) return drawnFrom(item, walk, 0).flat
       if (isBinding(item)) return `{${item.$}}`
       return `{${JSON.stringify(item)}}`
     })
     .join('')
   return [{ lines: [text], tail: '', flat: text }]
+}
+
+/**
+ * `$each` and `$when` as Svelte's blocks: `{#each list as item (key)}…{/each}`
+ * keyed by the item's key, or by the item, and `{#if …}…{:else}…{/if}` for a
+ * boolean's two cases, or `{#if …}…{:else if …}…{/if}` comparing the input
+ * with each literal. Each line break falls inside a block tag's braces, where
+ * Svelte reads no text.
+ */
+function drawnFrom(form: SpecEach | SpecWhen, walk: Walk, indent: number): Markup {
+  if (isEach(form)) {
+    walk.taken.add(form.as)
+    walk.items.push(form.as)
+    try {
+      const key = form.key === undefined ? form.as : `${form.as}.${form.key}`
+      const inner = [elementMarkup(form.element, walk, indent + 2)]
+      return block(
+        `{#each ${form.$each} as ${form.as} (${key})`,
+        '}',
+        '{/each',
+        '}',
+        inner,
+        indent,
+        walk,
+      )
+    } finally {
+      walk.items.pop()
+    }
+  }
+  const chosen = whenForm(form)
+  const segments: { open: string; value: SpecValue | undefined }[] =
+    chosen.kind === 'boolean'
+      ? [
+          { open: `{#if ${chosen.negated ? '!' : ''}${form.$when}`, value: chosen.then },
+          ...(chosen.otherwise === undefined ? [] : [{ open: '{:else', value: chosen.otherwise }]),
+        ]
+      : chosen.cases.map(([literal, value], index) => ({
+          open: `${index === 0 ? '{#if' : '{:else if'} ${form.$when} === ${jsString(literal)}`,
+          value,
+        }))
+  const inners = segments.map(({ value }) =>
+    children(value === undefined ? [] : nodesOf(value), walk, indent + 2),
+  )
+  const flat =
+    segments
+      .map(
+        ({ open }, index) => `${open}}${(inners[index] ?? []).map((item) => item.flat).join('')}`,
+      )
+      .join('') + '{/if}'
+  if (indent + flat.length <= walk.width) return { lines: [flat.slice(0, -1)], tail: '}', flat }
+  let lines: string[] = []
+  segments.forEach(({ open }, index) => {
+    const close = index + 1 < segments.length ? (segments[index + 1]?.open ?? '') : '{/if'
+    lines = joined(index === 0 ? [open] : lines, '}', close, inners[index] ?? [], indent + 2).lines
+  })
+  return { lines, tail: '}', flat }
 }
 
 /**
@@ -421,7 +496,15 @@ function expression(
     return structure('[', items, ']', indent, flat, walk)
   }
   if (isElement(value)) return hoist(value, key, [value], walk)
-  if (isBinding(value)) return value.$
+  if (isBinding(value)) {
+    if (value.with === undefined) return value.$
+    // An action called with the items first, then as many of the event's arguments as it takes.
+    const rest = restParameters(walk.types.get(value.$.split('.')[0] ?? ''), value.with.length, [
+      ...walk.items,
+      ...walk.taken,
+    ])
+    return `(${rest.join(', ')}) => ${value.$}(${[...value.with, ...rest].join(', ')})`
+  }
   if (isObjectValue(value)) {
     const fields = Object.entries(value.$object).map(
       ([field, item]) => `${quoteKey(field)}: ${expression(item, walk, indent + 2, flat, field)}`,

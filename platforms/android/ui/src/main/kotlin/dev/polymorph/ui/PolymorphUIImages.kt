@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
@@ -37,6 +38,7 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
@@ -47,6 +49,10 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 /* Images ------------------------------------------------------------------- */
 
@@ -62,6 +68,43 @@ import kotlin.math.roundToInt
 fun interface PMImageLoader {
     @Composable
     fun painter(url: String): Painter?
+
+    companion object {
+        /**
+         * A loader for pictures the app reads itself, such as files in its
+         * `assets` folder or its own cache: `decode` reads and decodes the
+         * picture a `src` names (Android's `BitmapFactory`, for one). It runs
+         * off the main thread, once for each `src` while the loader lives, so a
+         * picture several members draw is decoded once. Until it has decoded,
+         * the painter has no size and the member draws its loading state; a
+         * `src` it cannot decode (`null`, or what it throws) stays in that
+         * state, as a URL that fails does. Create it once, around the app's
+         * root, so its pictures are kept for the app's life.
+         */
+        fun decoding(decode: (String) -> ImageBitmap?): PMImageLoader {
+            // Written from the decoding threads, read in composition: snapshot
+            // state, so a member that draws a `src` is composed again when its
+            // picture arrives. The scope is the loader's own, so a member that
+            // leaves before its picture arrives leaves it to the next.
+            val decoded = mutableStateMapOf<String, ImageBitmap>()
+            val asked = HashSet<String>()
+            val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+            return PMImageLoader { src ->
+                remember(src) {
+                    if (asked.add(src)) scope.launch { runCatching { decode(src) }.getOrNull()?.let { decoded[src] = it } }
+                }
+                val bitmap = decoded[src]
+                remember(bitmap) { bitmap?.let { BitmapPainter(it) } ?: PMUndecodedPicture }
+            }
+        }
+    }
+}
+
+/** A picture that has not been decoded: a painter with no size, which a member draws as loading. */
+private object PMUndecodedPicture : Painter() {
+    override val intrinsicSize = Size.Unspecified
+
+    override fun DrawScope.onDraw() {}
 }
 
 /** The app's image loader; unprovided, none, and every member draws its fallback. */

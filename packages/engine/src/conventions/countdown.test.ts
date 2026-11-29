@@ -112,6 +112,22 @@ describe('the digits', () => {
     expect(countdownClock(4.9, 'en-US')).toBe('0:04')
     expect(countdownClock(-3, 'en-US')).toBe('0:00')
   })
+  it('counts the hours past a day unless its largest unit is the day', () => {
+    const fiveDays = 5 * 86_400 + 3725
+    expect(countdownClock(fiveDays, 'en-US')).toBe('121:02:05')
+    expect(countdownClock(fiveDays, 'en-US', 'hour')).toBe('121:02:05')
+    expect(countdownClock(fiveDays, 'en-US', 'day')).toBe('5d 01:02:05')
+    expect(countdownClock(86_400, 'en-US', 'day')).toBe('1d 00:00:00')
+  })
+
+  it('writes the clock without days below a day, whatever its largest unit', () => {
+    expect(countdownClock(86_399, 'en-US', 'day')).toBe('23:59:59')
+    expect(countdownClock(299, 'en-US', 'day')).toBe('4:59')
+  })
+
+  it('writes the days as the locale abbreviates them, in its numerals', () => {
+    expect(countdownClock(2 * 86_400 + 5, 'ar-EG', 'day')).toMatch(/^.*٢.* ٠٠:٠٠:٠٥$/)
+  })
 })
 
 describe('the words', () => {
@@ -124,6 +140,14 @@ describe('the words', () => {
 
   it('says no time at all as zero seconds', () => {
     expect(countdownSpoken(0, 'en-US')).toBe('0 seconds')
+  })
+
+  it('says the days first when its largest unit is the day', () => {
+    expect(countdownSpoken(5 * 86_400 + 3725, 'en-US', 'day')).toBe(
+      '5 days, 1 hour, 2 minutes, 5 seconds',
+    )
+    expect(countdownSpoken(86_400, 'en-US', 'day')).toBe('1 day')
+    expect(countdownSpoken(5 * 86_400, 'en-US')).toBe('120 hours')
   })
 
   it('says the words of the locale it is given', () => {

@@ -5,12 +5,18 @@ import ts from 'typescript'
 
 import {
   isBinding,
+  isEach,
   isElement,
   isObjectValue,
+  isWhen,
+  whenForm,
+  type Binding,
   type ScreenInput,
   type ScreenSpec,
+  type SpecEach,
   type SpecElement,
   type SpecValue,
+  type SpecWhen,
 } from './schema'
 import {
   EVENT_HANDLER_ALIAS,
@@ -183,6 +189,8 @@ export type NativeType =
   | { kind: 'named'; name: string; args: NativeType[]; nested?: boolean }
   | { kind: 'list'; element: NativeType }
   | { kind: 'set'; element: NativeType }
+  /** `Record<string, V>`: a dictionary from text to `value`. */
+  | { kind: 'map'; value: NativeType }
   | { kind: 'optional'; inner: NativeType }
   | { kind: 'function'; params: NativeParam[]; result: NativeType }
 
@@ -203,12 +211,22 @@ export interface NativeEnum {
   cases: { name: string; value: string }[]
 }
 
-/** An input's place in the two records, and its type. */
+/**
+ * An input's place: one of the two records, or a view the app passes to the
+ * view beside them, and its type.
+ */
 export interface MappedInput {
-  role: 'action' | 'data'
+  role: 'action' | 'data' | 'view'
   type: NativeType
   enumeration: NativeEnum | null
 }
+
+/** The module and the names an input's type has when it is a view the app passes. */
+const VIEW_MODULE = 'react'
+const VIEW_TYPES = new Set(['ReactNode', 'ReactElement'])
+
+/** The member packages' type for a view a member draws: `AnyView` in Swift, a composable lambda in Kotlin. */
+export const CONTENT = 'PMContent'
 
 /** What a language decides about the type table. */
 export interface TypeRules {
@@ -247,6 +265,14 @@ export function modulesOf(spec: Pick<ScreenSpec, 'types'>): Map<string, string> 
 const FOUNDATION_TYPES: ReadonlyMap<string, readonly string[]> = new Map([
   ['PMControlSize', ['sm', 'md', 'lg']],
 ])
+
+/** A scalar keyword's web name and the type each language's case carries it as. */
+const SCALAR_NAMES: Partial<Record<ts.SyntaxKind, { web: string; swift: string; kotlin: string }>> =
+  {
+    [ts.SyntaxKind.StringKeyword]: { web: 'string', swift: 'String', kotlin: 'String' },
+    [ts.SyntaxKind.NumberKeyword]: { web: 'number', swift: 'Double', kotlin: 'Double' },
+    [ts.SyntaxKind.BooleanKeyword]: { web: 'boolean', swift: 'Bool', kotlin: 'Boolean' },
+  }
 
 /** The text of a node, for a fault. */
 const textOf = (node: ts.Node, file: ts.SourceFile) => node.getText(file).replace(/\s+/g, ' ')
@@ -320,6 +346,22 @@ export function mapInput(input: ScreenInput, context: TypeContext): MappedInput 
     throw new Unmapped('is not a type')
   }
 
+  // A view the app passes, as a web screen takes a node: an input of its own, the view's
+  // parameter beside the model and the actions, drawn where it is bound.
+  const isView = (node: ts.TypeNode): boolean => {
+    const type = stripParens(node)
+    return (
+      ts.isTypeReferenceNode(type) &&
+      ts.isIdentifier(type.typeName) &&
+      VIEW_TYPES.has(type.typeName.text) &&
+      modules.get(type.typeName.text) === VIEW_MODULE &&
+      type.typeArguments === undefined
+    )
+  }
+  if (isView(alias.type)) {
+    return { role: 'view', type: { kind: 'named', name: CONTENT, args: [] }, enumeration: null }
+  }
+
   let enumeration: NativeEnum | null = null
 
   const literalUnion = (values: string[]): NativeType => {
@@ -386,28 +428,42 @@ export function mapInput(input: ScreenInput, context: TypeContext): MappedInput 
       } else if (solid.length === 1) {
         mapped = map(solid[0] as ts.TypeNode, position)
       } else {
-        const names = strings.map((part) =>
-          ts.isTypeReferenceNode(part) &&
-          ts.isIdentifier(part.typeName) &&
-          part.typeArguments === undefined &&
-          modules.get(part.typeName.text) === VOCABULARY
-            ? part.typeName.text
-            : null,
-        )
-        if (names.some((name) => name === null)) {
+        // Each branch as the payload of a case: a vocabulary type is `PM` + its name, and text,
+        // a number or a boolean the language's own, as a chart's `string | number` is.
+        const payloads = strings.map((part) => {
+          if (
+            ts.isTypeReferenceNode(part) &&
+            ts.isIdentifier(part.typeName) &&
+            part.typeArguments === undefined &&
+            modules.get(part.typeName.text) === VOCABULARY
+          ) {
+            return { name: part.typeName.text, payload: `PM${part.typeName.text}` }
+          }
+          const scalar = SCALAR_NAMES[part.kind]
+          return scalar === undefined
+            ? null
+            : { name: scalar.web, payload: scalar[rules.language === 'Swift' ? 'swift' : 'kotlin'] }
+        })
+        if (payloads.some((branch) => branch === null)) {
           throw new Unmapped(
             `is a union of unlike types (\`${textOf(type, file)}\`), which no one ${rules.language} ` +
               'type holds — name one type for it: a vocabulary type such as `CheckedState`, or one ' +
               'of the app’s, in `types`',
           )
         }
-        const branches = names as string[]
+        const branches = payloads as { name: string; payload: string }[]
         const named =
-          contract === null ? `PM${branches.join('Or')}` : unionNamed(contract, branches)
+          contract === null
+            ? `PM${branches.map(({ name }) => capitalise(name)).join('Or')}`
+            : unionNamed(
+                contract,
+                branches.map(({ payload }) => payload),
+              )
         if (named === null) {
           throw new Unmapped(
-            `is a union of ${branches.map((name) => `\`${name}\``).join(', ')}, and the member ` +
-              'package declares no enum of those branches',
+            `is a union of ${branches.map(({ name }) => `\`${name}\``).join(', ')}, and the member ` +
+              'package declares no enum of those branches — name a vocabulary type that holds ' +
+              'them in `types`, or one of the app’s',
           )
         }
         mapped = { kind: 'named', name: named, args: [] }
@@ -454,6 +510,13 @@ export function mapInput(input: ScreenInput, context: TypeContext): MappedInput 
       return map(type.type, 'value')
     }
 
+    if (isView(type)) {
+      throw new Unmapped(
+        `holds a view, and a view the app passes is an input by itself (\`"type": "${textOf(type, file)}"\`), ` +
+          'not part of a list, a union or a function — declare one input for each view',
+      )
+    }
+
     if (ts.isTypeReferenceNode(type)) {
       const name = referenceName(type)
       // React's handler aliases are each a function of one DOM event, which a
@@ -463,6 +526,21 @@ export function mapInput(input: ScreenInput, context: TypeContext): MappedInput 
       }
       if (name !== null && ts.isIdentifier(type.typeName)) {
         if (position === 'result' && isNothing(type)) return { kind: 'void' }
+        // `Readonly<T>` says the screen does not change the value, which a native value type
+        // already holds: it is `T`.
+        if (name === 'Readonly' && type.typeArguments?.length === 1 && !modules.has(name)) {
+          return map(type.typeArguments[0] as ts.TypeNode, position)
+        }
+        // `Record<string, V>`: a dictionary from text, as a chart's row is.
+        if (name === 'Record' && type.typeArguments?.length === 2 && !modules.has(name)) {
+          const [key, value] = type.typeArguments as unknown as [ts.TypeNode, ts.TypeNode]
+          if (stripParens(key).kind !== ts.SyntaxKind.StringKeyword) {
+            throw new Unmapped(
+              `is a \`Record\` keyed by \`${textOf(key, file)}\`; only a \`Record\` keyed by \`string\` maps, as a dictionary`,
+            )
+          }
+          return { kind: 'map', value: map(value, 'value') }
+        }
         const args = (type.typeArguments ?? []).map((arg) => map(arg, 'value'))
         if ((name === 'Array' || name === 'ReadonlyArray') && args.length === 1) {
           return { kind: 'list', element: args[0] as NativeType }
@@ -581,12 +659,13 @@ export function nativeInputFault(
 }
 
 /**
- * The union enum of `branches`, by its payloads: `SelectOption |
+ * The union enum of `payloads`, by the type each case carries: `SelectOption |
  * SelectOptionGroup` is the enum whose cases hold `PMSelectOption` and
- * `PMSelectOptionGroup`.
+ * `PMSelectOptionGroup`, and a chart's `string | number` the one whose cases
+ * hold `String` and `Double`.
  */
-function unionNamed(contract: Contract, branches: string[]): string | null {
-  const wanted = new Set(branches.map((name) => `PM${name}`))
+function unionNamed(contract: Contract, payloads: string[]): string | null {
+  const wanted = new Set(payloads)
   for (const [name, union] of contract.enums) {
     const payloads = union.cases.map((entry) => entry.payload)
     if (
@@ -663,8 +742,18 @@ export const genericsOf = (text: string | undefined) =>
 export type Code =
   | { kind: 'atom'; text: string }
   | { kind: 'call'; callee: string; args: Arg[]; trailing: Code | null; comment: string | null }
-  | { kind: 'block'; opener: string; items: Code[] }
+  /** `{ … }`, `opener` before it (`Group `), and `params` after it (`message in`). */
+  | { kind: 'block'; opener: string; items: Code[]; params?: string }
   | { kind: 'array'; items: Code[] }
+  /**
+   * A statement a view builder or a composable body reads, never a value: an
+   * `if`, a `switch` or a `when`, line by line, each line at its depth below
+   * the statement's own.
+   */
+  | { kind: 'flow'; lines: FlowLine[] }
+
+/** One line of a statement: text, or code laid out at `depth` levels below the statement. */
+export type FlowLine = { text: string; depth: number } | { code: Code; depth: number }
 
 export interface Arg {
   label: string | null
@@ -678,7 +767,16 @@ export const call = (
   note: string | null = null,
   trailing: Code | null = null,
 ): Code => ({ kind: 'call', callee, args, trailing, comment: note })
-export const block = (opener: string, items: Code[]): Code => ({ kind: 'block', opener, items })
+export const block = (opener: string, items: Code[], params?: string): Code => ({
+  kind: 'block',
+  opener,
+  items,
+  ...(params === undefined ? {} : { params }),
+})
+export const flow = (lines: FlowLine[]): Code => ({ kind: 'flow', lines })
+
+/** Whether code is a statement that only a view builder or a composable body holds. */
+export const isFlow = (code: Code): boolean => code.kind === 'flow'
 
 /** How a language writes the parts of a call. */
 export interface Style {
@@ -697,7 +795,10 @@ function flat(code: Code, style: Style): string | null {
   switch (code.kind) {
     case 'atom':
       return code.text
+    case 'flow':
+      return null
     case 'block': {
+      if (code.params !== undefined) return null
       if (!style.flatBlocks || code.opener !== '') return null
       if (code.items.length === 0) return '{}'
       if (code.items.length > 1) return null
@@ -744,11 +845,24 @@ export function layout(code: Code, indent: number, style: Style, lead = '', tail
     return [...above, `${pad}${lead}${oneLine}${tail}`]
   }
   const items = (list: Code[]) => list.flatMap((item) => layout(item, inner, style))
+  const opens = (params: string | undefined) => (params === undefined ? '{' : `{ ${params}`)
   switch (code.kind) {
     case 'atom':
       return [`${pad}${lead}${code.text}${tail}`]
+    case 'flow':
+      return code.lines.flatMap((line, index) => {
+        const at = indent + line.depth * style.indent
+        if ('text' in line) {
+          return [`${' '.repeat(at)}${index === 0 ? lead : ''}${line.text}`]
+        }
+        return layout(line.code, at, style)
+      })
     case 'block':
-      return [`${pad}${lead}${code.opener}{`, ...items(code.items), `${pad}}${tail}`]
+      return [
+        `${pad}${lead}${code.opener}${opens(code.params)}`,
+        ...items(code.items),
+        `${pad}}${tail}`,
+      ]
     case 'array':
       return [
         `${pad}${lead}[`,
@@ -769,14 +883,16 @@ export function layout(code: Code, indent: number, style: Style, lead = '', tail
         return [...above, `${pad}${lead}${code.callee}(`, ...args, `${pad})${tail}`]
       }
       const body = code.trailing.kind === 'block' ? items(code.trailing.items) : []
+      const brace = opens(code.trailing.kind === 'block' ? code.trailing.params : undefined)
       const together = flatArgs(code.args, style)
       const head =
         code.args.length === 0
-          ? [`${pad}${lead}${code.callee} {`]
+          ? [`${pad}${lead}${code.callee} ${brace}`]
           : together !== null &&
-              pad.length + lead.length + code.callee.length + together.length + 4 <= WIDTH
-            ? [`${pad}${lead}${code.callee}(${together}) {`]
-            : [`${pad}${lead}${code.callee}(`, ...args, `${pad}) {`]
+              pad.length + lead.length + code.callee.length + together.length + brace.length + 3 <=
+                WIDTH
+            ? [`${pad}${lead}${code.callee}(${together}) ${brace}`]
+            : [`${pad}${lead}${code.callee}(`, ...args, `${pad}) ${brace}`]
       return [...above, ...head, ...body, `${pad}}${tail}`]
     }
   }
@@ -908,32 +1024,154 @@ export interface Dialect {
   text: (value: Code) => Code
   /** What a content slot draws, or `null` when it draws nothing and may be left out. */
   content: (drawn: Code[], optional: boolean) => Code | null
-  /** The code a binding to an input reads. */
+  /** The code a binding to an input reads; an item of an enclosing `$each` is read by its name. */
   binding: (path: string, role: InputRole) => string
+  /** One view for each item of a list, told apart by `key` into the item, or by the item. */
+  each: (list: string, item: string, key: string | null, body: Code) => Code
+  /** `then` while a condition holds, and `otherwise`, if any, while it does not. */
+  ifElse: (condition: string, then: Code[], otherwise: Code[] | null) => Code
+  /**
+   * What each case of an input's enum draws, and nothing for the others when
+   * `rest` says some are left: the enum is the one the model declares for the
+   * input, named `owner.enumName`.
+   */
+  switchOn: (
+    subject: string,
+    owner: string,
+    enumName: string,
+    cases: { name: string; body: Code[] }[],
+    rest: boolean,
+  ) => Code
+  /** A closure that takes `params` (`_` for one it does not read) and runs `body`. */
+  closure: (params: string[], body: string) => Code
+  /** An action called with `args`: `actions.onOpen(ticket)`, an optional one only when it is set. */
+  invoke: (path: string, role: InputRole, args: string[]) => string
+  /** What a slot that draws nothing holds, where the language needs a view. */
+  nothing: Code
+  /** A view the app passes, drawn where it is bound: `composer` in Swift, `composer()` in Kotlin. */
+  slot: (name: string) => Code
 }
 
-/** A binding's input: model data, an action, or an action the app may leave unset. */
-export type InputRole = 'data' | 'action' | 'optionalAction'
+/**
+ * A binding's input: model data, an action, an action the app may leave
+ * unset, the item of an enclosing `$each`, or a view the app passes.
+ */
+export type InputRole = 'data' | 'action' | 'optionalAction' | 'item' | 'view'
+
+/** An input as the walk reads it. */
+export interface WalkInput {
+  role: InputRole
+  /** Its type as the language prints it, so a binding is checked. */
+  printed: string
+  /** An action's parameter names, in order: what a closure that passes an item names the rest. */
+  params?: (string | null)[]
+  /** A union of string literals: the enum the record declares for it. */
+  enumeration?: NativeEnum | null
+  /** A list's or a set's item type, as the language prints it. */
+  element?: string
+}
 
 /** What the walk reads beside the tree. */
 export interface Walk {
   dialect: Dialect
   contract: Contract
   rendered: ReadonlySet<string>
-  /** Each input's role and its type as the language prints it, so a binding is checked. */
-  inputs: ReadonlyMap<string, { role: InputRole; printed: string }>
+  /** Each input by name: its role, its printed type and what a list or a choice reads of it. */
+  inputs: ReadonlyMap<string, WalkInput>
+  /** The model's name, which a nested enum of one of its inputs is named under. */
+  model: string
+  /** The items of the `$each`es around what is being written, innermost last. */
+  items: { name: string; printed: string | undefined }[]
 }
+
+/** `a`, `a and b`, `a, b and c`. */
+const listed = (items: readonly string[]): string =>
+  items.length <= 1
+    ? items.join('')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1] as string}`
+
+/**
+ * What to write where a value or an input is not of the type a contract's
+ * prop declares: the input typed as the prop is on the web, with each
+ * vocabulary type it names, which `types` imports from the vocabulary.
+ */
+function typedAs(type: string): string {
+  const vocabulary = [
+    ...new Set(
+      [...type.matchAll(/\bPM([A-Z]\w*)/g)]
+        .map((match) => match[1] as string)
+        .filter((name) => !NATIVE_ONLY.has(name)),
+    ),
+  ]
+  return vocabulary.length === 0
+    ? 'give it a value of that type, or bind an input of that type'
+    : `bind an input of that type, which names ${listed(vocabulary.map((name) => `\`${name}\``))}: declare ${vocabulary.length === 1 ? 'it' : 'them'} in \`types\` under \`${VOCABULARY}\`, and write ${vocabulary.length === 1 ? 'it' : 'each'} in the input's type by ${vocabulary.length === 1 ? 'its' : 'their'} web name`
+}
+
+/** The member packages' types with no web name, which a spec cannot import. */
+const NATIVE_ONLY = new Set(['Content', 'LoadStatus', 'Some'])
 
 /** A value the contract has no place for. */
 const fault = (walk: Walk, message: string): never => {
   throw new NativeContractError(walk.dialect.language, message)
 }
 
-/** `onSave` → its role and printed type; a dotted path into model data has neither. */
-function inputOf(path: string, walk: Walk) {
+/**
+ * `onSave` → its role and printed type; a dotted path into model data has
+ * neither. An item of an enclosing `$each` is an item, whose type is its
+ * list's item type when the list is an input.
+ */
+function inputOf(path: string, walk: Walk): { role: InputRole; printed: string | undefined } {
   const [head = path, ...rest] = path.split('.')
+  const item = [...walk.items].reverse().find((entry) => entry.name === head)
+  if (item !== undefined) {
+    return { role: 'item', printed: rest.length === 0 ? item.printed : undefined }
+  }
   const input = walk.inputs.get(head)
   return { role: input?.role ?? 'data', printed: rest.length === 0 ? input?.printed : undefined }
+}
+
+/**
+ * An input as the walk reads it, from its mapped type: its role, its printed
+ * type, an action's parameter names, a literal union's enum and a list's item
+ * type. `print` is the language's spelling of a mapped type.
+ */
+export function walkInput(mapped: MappedInput, print: (type: NativeType) => string): WalkInput {
+  const solid = mapped.type.kind === 'optional' ? mapped.type.inner : mapped.type
+  const role: InputRole =
+    mapped.role === 'view'
+      ? 'view'
+      : mapped.role === 'data'
+        ? 'data'
+        : mapped.type.kind === 'optional'
+          ? 'optionalAction'
+          : 'action'
+  return {
+    role,
+    printed: print(mapped.type),
+    ...(solid.kind === 'function' ? { params: solid.params.map((param) => param.name) } : {}),
+    enumeration: mapped.enumeration,
+    ...(mapped.type.kind === 'list' || mapped.type.kind === 'set'
+      ? { element: print(mapped.type.element) }
+      : {}),
+  }
+}
+
+/** The number of parameters a closure type the contract prints takes: `@MainActor (Bool) -> Void` is 1. */
+export function closureArity(type: string): number {
+  const text = unparenthesised(type.trim()).replace(/^@MainActor\s+/, '')
+  if (!text.startsWith('(')) return 0
+  const inside = text.slice(1, closes(text)).trim()
+  if (inside === '') return 0
+  let depth = 0
+  let count = 1
+  for (let at = 0; at < inside.length; at += 1) {
+    const char = inside[at] as string
+    if ('(<['.includes(char)) depth += 1
+    else if (')>]'.includes(char) && !(char === '>' && inside[at - 1] === '-')) depth -= 1
+    else if (char === ',' && depth === 0) count += 1
+  }
+  return count
 }
 
 /** A binding, checked against the type the contract wants where it lands. */
@@ -946,7 +1184,7 @@ function bound(
 ): { code: string; role: InputRole } {
   const { role, printed } = inputOf(path, walk)
   if (printed !== undefined && !fits(printed, type, generics, walk.dialect.unwrap)) {
-    fault(walk, `${where} is \`${type}\`, and \`${path}\` is \`${printed}\``)
+    fault(walk, `${where} is \`${type}\`, and \`${path}\` is \`${printed}\` — ${typedAs(type)}`)
   }
   return { code: walk.dialect.binding(path, role), role }
 }
@@ -958,13 +1196,19 @@ export function element(node: SpecElement, walk: Walk): Code {
   const propsName = `PM${owner}${part ?? ''}Props`
   const struct = walk.contract.structs.get(propsName)
   if (struct === undefined) {
-    return fault(walk, `the contract declares no \`${propsName}\` for \`${node.component}\``)
+    return fault(
+      walk,
+      `the contract declares no \`${propsName}\` for \`${node.component}\` — compose the screen ` +
+        'from members and parts the system card lists for the platform, or regenerate the ' +
+        'contracts (`pnpm native:contracts`)',
+    )
   }
   if (!walk.rendered.has(dialect.drawnBy(node.component))) {
     fault(
       walk,
       `\`${node.component}\` has no ${dialect.platform === 'ios' ? 'SwiftUI' : 'Compose'} ` +
-        'rendering yet, so a call to it would not compile',
+        'rendering yet, so a call to it would not compile — leave it out until it is drawn, or ' +
+        'compose the screen from members that are',
     )
   }
 
@@ -997,7 +1241,11 @@ export function element(node: SpecElement, walk: Walk): Code {
       }
     }
     if (value === null && !param.defaulted) {
-      fault(walk, `${where} is required, and the spec gives it nothing to hold`)
+      fault(
+        walk,
+        `${where} is required, and the spec gives it nothing to hold — write it in \`props\`, or ` +
+          'bind it to an input',
+      )
     }
     return value
   }
@@ -1009,7 +1257,12 @@ export function element(node: SpecElement, walk: Walk): Code {
   }
   const trailed = trailing === null ? null : valueFor(trailing)
   for (const [label, prop] of given) {
-    fault(walk, `\`${propsName}\` declares no \`${label}\` for the prop \`${prop.name}\``)
+    fault(
+      walk,
+      `\`${propsName}\` declares no \`${label}\` for the prop \`${prop.name}\` — the member takes ` +
+        `${listed(struct.params.map((param) => `\`${param.label}\``))} on this platform; leave the ` +
+        'prop out of a screen for it',
+    )
   }
 
   const reason =
@@ -1051,7 +1304,8 @@ function appearance(
     fault(
       walk,
       `\`${owner}\` has ${matches.length === 0 ? 'no' : 'more than one'} lawful cell for ` +
-        `${[variant, tone].filter((half) => half !== undefined).join(' and ')} in \`${name}\``,
+        `${[variant, tone].filter((half) => half !== undefined).join(' and ')} in \`${name}\` — ` +
+        `name one: ${listed(cells.map((cell) => `\`${String(cell.raw)}\``))}`,
     )
   }
   return atom(walk.dialect.enumCase(name, (matches[0] as ContractCase).name))
@@ -1072,7 +1326,7 @@ function valueOf(
   const shape = dialect.shape(type)
   const { base } = shape
   const refuse = (what: string): never =>
-    fault(walk, `${where} is \`${type}\`, and the spec gives it ${what}`)
+    fault(walk, `${where} is \`${type}\`, and the spec gives it ${what} — ${typedAs(type)}`)
 
   if (base.startsWith('PMUnsupported')) {
     fault(
@@ -1084,10 +1338,16 @@ function valueOf(
   if (shape.content) {
     return content(Array.isArray(raw) ? raw : [raw], shape.optional > 0, where, walk)
   }
+  if (isEach(raw) || isWhen(raw)) {
+    return refuse(`\`${isEach(raw) ? '$each' : '$when'}\`, which draws views`)
+  }
 
+  if (isBinding(raw) && raw.with !== undefined) {
+    return dialect.given(passing(raw, shape.base, where, walk), shape, 'action')
+  }
   if (isBinding(raw)) {
     const { code, role } = bound(raw.$, type, generics, where, walk)
-    return dialect.given(atom(code), shape, role === 'data' ? 'model' : 'action')
+    return dialect.given(atom(code), shape, role === 'data' || role === 'item' ? 'model' : 'action')
   }
   if (raw === null) return dialect.none(shape) ?? refuse('`null`')
 
@@ -1142,7 +1402,10 @@ function enumCase(base: string, raw: string | number, where: string, walk: Walk)
     const foundation = FOUNDATION_TYPES.get(base)
     if (foundation === undefined) return null
     if (typeof raw !== 'string' || !foundation.includes(raw)) {
-      return fault(walk, `${where} has no case for ${JSON.stringify(raw)} in \`${base}\``)
+      return fault(
+        walk,
+        `${where} has no case for ${JSON.stringify(raw)} in \`${base}\` — its cases are ${listed(foundation.map((value) => `"${value}"`))}`,
+      )
     }
     return atom(walk.dialect.foundationCase(base, raw))
   }
@@ -1151,7 +1414,10 @@ function enumCase(base: string, raw: string | number, where: string, walk: Walk)
   )
   if (found === undefined) {
     if (declaredEnum.cases.some((entry) => entry.raw !== null)) {
-      fault(walk, `${where} has no case for ${JSON.stringify(raw)} in \`${base}\``)
+      fault(
+        walk,
+        `${where} has no case for ${JSON.stringify(raw)} in \`${base}\` — its cases are ${listed(declaredEnum.cases.map((entry) => JSON.stringify(entry.raw)))}`,
+      )
     }
     return null
   }
@@ -1165,7 +1431,10 @@ function branch(base: string, written: string, where: string, walk: Walk): Code 
   const alternatives = new Set([written, written.replace(/^'(.*)'$/, '"$1"')])
   const index = union.branches.findIndex((entry) => alternatives.has(entry))
   if (index === -1) {
-    fault(walk, `${where} has no case for ${written} in \`${base}\``)
+    fault(
+      walk,
+      `${where} has no case for ${written} in \`${base}\` — its cases are ${listed(union.branches)}`,
+    )
   }
   return atom(walk.dialect.enumCase(base, (union.cases[index] as ContractCase).name))
 }
@@ -1223,12 +1492,18 @@ function structured(
           : valueOf(value, param.type, struct.generics, `${where}’s \`${param.label}\``, walk)
       if (code !== null) args.push({ label: param.label, value: code })
       else if (!param.defaulted) {
-        fault(walk, `${where}’s \`${param.label}\` is required in \`${name}\``)
+        fault(
+          walk,
+          `${where}’s \`${param.label}\` is required in \`${name}\` — write it in the \`$object\``,
+        )
       }
     }
     const [stray] = given.keys()
     if (stray !== undefined) {
-      fault(walk, `${where} is \`${name}\`, which declares no \`${stray}\``)
+      fault(
+        walk,
+        `${where} is \`${name}\`, which declares no \`${stray}\` — its fields are ${listed(struct.params.map((param) => `\`${param.label}\``))}`,
+      )
     }
     return walk.dialect.struct(name, args)
   }
@@ -1256,21 +1531,141 @@ function structured(
   return walk.dialect.unionCase(name, chosen.name, payload)
 }
 
-/** What one content slot draws: each element's call, and each text as text. */
-function content(items: SpecValue[], optional: boolean, where: string, walk: Walk): Code | null {
+/**
+ * An action bound to an event with `with`: a closure that calls it with the
+ * items first, then with as many of the event's own arguments as the action
+ * takes after them. An event argument the action does not take is `_`.
+ */
+function passing(binding: Binding, eventType: string, where: string, walk: Walk): Code {
   const { dialect } = walk
-  const drawn = (items.flat(Infinity as 1) as SpecValue[])
+  const [head = binding.$] = binding.$.split('.')
+  const input = walk.inputs.get(head)
+  if (input === undefined || (input.role !== 'action' && input.role !== 'optionalAction')) {
+    return fault(walk, `${where} is an event, and \`${binding.$}\` is no action to call`)
+  }
+  const passed = (binding.with ?? []).map((path) => dialect.binding(path, 'item'))
+  const taken = new Set([...walk.items.map(({ name }) => name), 'model', 'actions'])
+  const rest = (input.params ?? []).slice(passed.length).map((name, index) => {
+    let written = name ?? `argument${index + 1}`
+    for (let count = 2; taken.has(written); count += 1) written = `${name ?? 'argument'}${count}`
+    taken.add(written)
+    return written
+  })
+  const given = closureArity(eventType)
+  if (rest.length > given) {
+    return fault(
+      walk,
+      `${where} gives its action ${given} argument${given === 1 ? '' : 's'}, and ` +
+        `\`${binding.$}\` takes ${rest.length} after the item${passed.length === 1 ? '' : 's'} ` +
+        'it is called with — declare the action with no more parameters than that',
+    )
+  }
+  const params = [...rest, ...Array.from({ length: given - rest.length }, () => '_')]
+  return dialect.closure(params, dialect.invoke(binding.$, input.role, [...passed, ...rest]))
+}
+
+/** What one content slot draws: each element's call, each text as text, each list and choice. */
+function content(items: SpecValue[], optional: boolean, where: string, walk: Walk): Code | null {
+  return walk.dialect.content(drawnCodes(items, where, walk), optional)
+}
+
+/** The views a list of values draws, in order. */
+function drawnCodes(items: SpecValue[], where: string, walk: Walk): Code[] {
+  const { dialect } = walk
+  return (items.flat(Infinity as 1) as SpecValue[])
     .filter((item) => item !== null && typeof item !== 'boolean')
     .map((item): Code => {
       if (isElement(item)) return element(item, walk)
+      if (isEach(item)) return eachCode(item, where, walk)
+      if (isWhen(item)) return whenCode(item, where, walk)
       if (typeof item === 'string') return dialect.text(atom(dialect.string(item)))
       if (typeof item === 'number') return dialect.text(atom(dialect.string(String(item))))
+      if (isBinding(item) && inputOf(item.$, walk).role === 'view') {
+        if (item.$.includes('.')) {
+          return fault(
+            walk,
+            `${where} draws \`${item.$}\`, and a view the app passes has no fields`,
+          )
+        }
+        return dialect.slot(item.$)
+      }
       if (isBinding(item)) {
         return dialect.text(atom(bound(item.$, dialect.scalars.string, [], where, walk).code))
       }
-      return fault(walk, `${where} draws views, and the spec gives it a structured object`)
+      return fault(
+        walk,
+        `${where} draws views, and the spec gives it a structured object — pass the object to ` +
+          'the prop that takes it',
+      )
     })
-  return dialect.content(drawn, optional)
+}
+
+/** `$each`: the list read from the model or an item, and the element drawn for each item. */
+function eachCode(each: SpecEach, where: string, walk: Walk): Code {
+  const { dialect } = walk
+  const [head = each.$each] = each.$each.split('.')
+  const { role } = inputOf(each.$each, walk)
+  if (role === 'action' || role === 'optionalAction') {
+    return fault(walk, `${where} draws the list \`${each.$each}\`, and \`${head}\` is an action`)
+  }
+  const input = role === 'data' && each.$each === head ? walk.inputs.get(head) : undefined
+  if (input !== undefined && input.element === undefined) {
+    return fault(
+      walk,
+      `${where} draws the list \`${each.$each}\`, and the model holds it as \`${input.printed}\``,
+    )
+  }
+  const list = dialect.binding(each.$each, role)
+  walk.items.push({ name: each.as, printed: input?.element })
+  try {
+    return dialect.each(list, each.as, each.key ?? null, element(each.element, walk))
+  } finally {
+    walk.items.pop()
+  }
+}
+
+/** `$when`: a condition read from the model or an item, and what each answer draws. */
+function whenCode(when: SpecWhen, where: string, walk: Walk): Code {
+  const { dialect } = walk
+  const [head = when.$when] = when.$when.split('.')
+  const { role, printed } = inputOf(when.$when, walk)
+  if (role === 'action' || role === 'optionalAction') {
+    return fault(walk, `${where} decides by \`${when.$when}\`, and \`${head}\` is an action`)
+  }
+  const subject = dialect.binding(when.$when, role)
+  const drawnOf = (value: SpecValue) => drawnCodes([value], where, walk)
+  const form = whenForm(when)
+  if (form.kind === 'boolean') {
+    if (printed !== undefined && printed !== dialect.scalars.boolean) {
+      return fault(
+        walk,
+        `${where} decides by \`${when.$when}\`, which is \`${printed}\`, not a boolean`,
+      )
+    }
+    return dialect.ifElse(
+      form.negated ? `!${subject}` : subject,
+      drawnOf(form.then),
+      form.otherwise === undefined ? null : drawnOf(form.otherwise),
+    )
+  }
+  const enumeration = role === 'data' ? walk.inputs.get(head)?.enumeration : null
+  if (enumeration === null || enumeration === undefined || when.$when !== head) {
+    return fault(
+      walk,
+      `${where} chooses by the cases of \`${when.$when}\`, which the model does not declare as an enum`,
+    )
+  }
+  const cases = form.cases.map(([literal, value]) => {
+    const found = enumeration.cases.find((entry) => entry.value === literal)
+    if (found === undefined) {
+      return fault(walk, `${where} has a case \`${literal}\`, which \`${head}\` never is`)
+    }
+    return { name: found.name, body: drawnOf(value) }
+  })
+  // A literal no case names draws nothing. When every literal has a case, there is no other
+  // branch, which both languages would report as unreachable.
+  const exhaustive = enumeration.cases.every((entry) => entry.value in when.cases)
+  return dialect.switchOn(subject, walk.model, enumeration.name, cases, !exhaustive)
 }
 
 /** Children a member takes as one string: one text, one number, or one binding. */
@@ -1288,7 +1683,11 @@ function textOnly(items: SpecValue[], where: string, walk: Walk): Code {
   if (typeof only === 'string') return atom(dialect.string(only))
   if (typeof only === 'number') return atom(dialect.string(String(only)))
   if (isBinding(only)) return atom(bound(only.$, kind, [], where, walk).code)
-  return fault(walk, `${where} is one \`${kind}\`, and the spec gives it a view`)
+  return fault(
+    walk,
+    `${where} is one \`${kind}\`, and the spec gives it a view — bind one text, or draw the view ` +
+      'beside the member',
+  )
 }
 
 /* -------------------------------------------------------------------------- */

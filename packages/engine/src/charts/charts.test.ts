@@ -30,7 +30,7 @@ import {
   stackSegments,
   valueAt,
 } from './series'
-import type { ChartDatum } from './types'
+import type { ChartDatum, ValueFormat } from './types'
 
 /**
  * Tests for the chart engine.
@@ -75,6 +75,38 @@ describe('formatting with Intl, not d3-format', () => {
     expect(formatValue(0.42, { style: 'percent' }, 'en-US')).toBe('42%')
     expect(formatValue(12.5, { style: 'currency', currency: 'USD' }, 'en-US')).toBe('$12.50')
     expect(formatValue(3.14159, { maximumFractionDigits: 2 }, 'en-US')).toBe('3.14')
+  })
+
+  /**
+   * The same `ValueFormat` writes the same text on the web and on iOS for the
+   * same locale. The table is the one `ChartTextTests.swift` holds SwiftUI's
+   * charts to: a half rounds away from zero, as `Intl` rounds it, and
+   * `currencyDisplay` picks the currency's mark.
+   */
+  it('writes what the iOS charts write for the same format and locale', () => {
+    const table: [number, ValueFormat, string, string][] = [
+      [208.5, { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }, 'en-GB', '£209'],
+      [2.5, { maximumFractionDigits: 0 }, 'en-US', '3'],
+      [0.125, { style: 'percent' }, 'en-US', '13%'],
+      [1234.5, { style: 'currency', currency: 'USD' }, 'en-US', '$1,234.50'],
+      [158_460, { style: 'currency', currency: 'JPY' }, 'en-GB', 'JP¥158,460'],
+      [
+        158_460,
+        { style: 'currency', currency: 'JPY', currencyDisplay: 'narrowSymbol' },
+        'en-GB',
+        '¥158,460',
+      ],
+      [
+        12,
+        { style: 'currency', currency: 'USD', currencyDisplay: 'name' },
+        'en-US',
+        '12.00 US dollars',
+      ],
+      [1_240_000, { style: 'compact' }, 'en-US', '1.2M'],
+    ]
+    for (const [value, format, locale, text] of table) {
+      expect(formatValue(value, format, locale), `${value} ${JSON.stringify(format)}`).toBe(text)
+    }
   })
 
   it('formats a calendar date at the requested granularity', () => {

@@ -18,7 +18,7 @@ import {
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/ai/plan.module.css'
 
-export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
+export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'
 
 export interface PlanStep {
   id: string
@@ -28,7 +28,7 @@ export interface PlanStep {
 }
 
 export interface PlanMessages {
-  status: Record<PlanStatus, string>
+  status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface PlanProps {
@@ -57,6 +57,7 @@ export default function Plan(given: PlanProps): JSX.Element {
           done: 'Done',
           error: 'Failed',
           skipped: 'Skipped',
+          stopped: 'Stopped',
         },
       }))(),
     } as Defaults<PlanProps, 'messages'>,
@@ -64,11 +65,17 @@ export default function Plan(given: PlanProps): JSX.Element {
   )
   return scope(() => {
     const currentId = createDerived(() => props.steps.find((step) => step.status === 'running')?.id)
+    const words = createDerived(
+      () => (status: PlanStatus) =>
+        status === 'stopped'
+          ? (props.messages.status.stopped ?? 'Stopped')
+          : props.messages.status[status],
+    )
     const announcement = createDerived(() =>
       ((front: PlanStep | undefined) =>
-        front === undefined ? '' : `${front.title}, ${props.messages.status[front.status]}`)(
+        front === undefined ? '' : `${front.title}, ${words.value(front.status)}`)(
         props.steps.find((step) => step.status === 'running') ??
-          props.steps.find((step) => step.status === 'error') ??
+          props.steps.find((step) => step.status === 'error' || step.status === 'stopped') ??
           [...props.steps]
             .reverse()
             .find((step) => step.status === 'done' || step.status === 'skipped'),
@@ -106,6 +113,10 @@ export default function Plan(given: PlanProps): JSX.Element {
                         <span class={styles.glyph}>
                           <Icon name="remove" size="sm" />
                         </span>
+                      ) : step.status === 'stopped' ? (
+                        <span class={styles.glyph}>
+                          <Icon name="stop" size="sm" />
+                        </span>
                       ) : (
                         <span class={styles.glyph}>
                           <Icon name="time" size="sm" />
@@ -116,7 +127,7 @@ export default function Plan(given: PlanProps): JSX.Element {
                     <span class={styles.copy}>
                       {/* title */}
                       <span class={styles.title}>{step.title}</span>
-                      <span class={styles.reader}>{`, ${props.messages.status[step.status]}`}</span>
+                      <span class={styles.reader}>{`, ${words.value(step.status)}`}</span>
                       {step.description !== undefined ? (
                         <span class={styles.description}>{step.description}</span>
                       ) : null}

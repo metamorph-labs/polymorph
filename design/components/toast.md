@@ -250,6 +250,10 @@ the toasts a region said is showing, the region is emptied. The rule is the engi
 already in it is not reliably read.
 
 F8 focuses the notifications from anywhere on the page: the list, inside a labelled `region`.
+F8 and Tab are the only ways in. Focus that has lost its place, as a dialog's does when the
+control that opened it has left the page, goes to the nearest focusable element of the page and
+never into a toast, even one that appeared as the dialog closed (the engine's
+`nearestFocusable`).
 Escape on a focused toast dismisses it when it is dismissible. With focus anywhere else Escape is
 the page's, so a toast never takes it from a field or an open Dialog. An Escape that a control in
 the toast's content has already handled, such as a Select or a Menu closing its list, and an

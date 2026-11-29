@@ -474,16 +474,16 @@ internal object Journal_Umber {
                 dark = PMRgba(252, 250, 246, 1f),
             ),
             accentBg = PMDynamicColor(
-                light = PMRgba(147, 132, 111, 1f),
-                dark = PMRgba(147, 132, 111, 1f),
+                light = PMRgba(126, 111, 91, 1f),
+                dark = PMRgba(126, 111, 91, 1f),
             ),
             accentBgHover = PMDynamicColor(
-                light = PMRgba(137, 122, 102, 1f),
-                dark = PMRgba(137, 122, 102, 1f),
+                light = PMRgba(114, 100, 80, 1f),
+                dark = PMRgba(114, 100, 80, 1f),
             ),
             accentBgActive = PMDynamicColor(
-                light = PMRgba(124, 113, 99, 1f),
-                dark = PMRgba(124, 113, 99, 1f),
+                light = PMRgba(99, 89, 75, 1f),
+                dark = PMRgba(99, 89, 75, 1f),
             ),
             accentSubtle = PMDynamicColor(
                 light = PMRgba(248, 244, 240, 1f),
@@ -498,11 +498,11 @@ internal object Journal_Umber {
                 dark = PMRgba(45, 41, 36, 1f),
             ),
             accentText = PMDynamicColor(
-                light = PMRgba(124, 113, 99, 1f),
+                light = PMRgba(99, 89, 75, 1f),
                 dark = PMRgba(212, 201, 185, 1f),
             ),
             accentUnderline = PMDynamicColor(
-                light = PMRgba(124, 113, 99, 0.4f),
+                light = PMRgba(99, 89, 75, 0.4f),
                 dark = PMRgba(212, 201, 185, 0.4f),
             ),
             accentContrast = PMDynamicColor(
@@ -510,20 +510,20 @@ internal object Journal_Umber {
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             accentGlow = PMDynamicColor(
-                light = PMRgba(147, 132, 111, 0.22f),
-                dark = PMRgba(147, 132, 111, 0.22f),
+                light = PMRgba(126, 111, 91, 0.22f),
+                dark = PMRgba(126, 111, 91, 0.22f),
             ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(11, 10, 8, 1f),
                 dark = PMRgba(252, 250, 246, 1f),
             ),
             textSecondary = PMDynamicColor(
-                light = PMRgba(125, 121, 117, 1f),
-                dark = PMRgba(190, 186, 181, 1f),
+                light = PMRgba(93, 90, 87, 1f),
+                dark = PMRgba(205, 202, 198, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(137, 133, 129, 1f),
-                dark = PMRgba(161, 158, 153, 1f),
+                light = PMRgba(105, 101, 97, 1f),
+                dark = PMRgba(180, 176, 172, 1f),
             ),
             textDisabled = PMDynamicColor(
                 light = PMRgba(202, 199, 194, 1f),
@@ -542,32 +542,32 @@ internal object Journal_Umber {
                 dark = PMRgba(255, 255, 255, 0.06f),
             ),
             borderStrong = PMDynamicColor(
-                light = PMRgba(229, 225, 220, 1f),
-                dark = PMRgba(255, 255, 255, 0.1f),
+                light = PMRgba(93, 90, 87, 1f),
+                dark = PMRgba(155, 152, 147, 1f),
             ),
             borderField = PMDynamicColor(
-                light = PMRgba(238, 234, 229, 1f),
-                dark = PMRgba(255, 255, 255, 0.1f),
+                light = PMRgba(116, 113, 108, 1f),
+                dark = PMRgba(255, 255, 255, 0.42f),
             ),
             borderFocus = PMDynamicColor(
-                light = PMRgba(147, 132, 111, 0.5f),
-                dark = PMRgba(147, 132, 111, 0.5f),
+                light = PMRgba(126, 111, 91, 0.5f),
+                dark = PMRgba(126, 111, 91, 0.5f),
             ),
             borderFocusSolid = PMDynamicColor(
-                light = PMRgba(147, 132, 111, 1f),
-                dark = PMRgba(147, 132, 111, 1f),
+                light = PMRgba(126, 111, 91, 1f),
+                dark = PMRgba(191, 174, 153, 1f),
             ),
             dangerSolid = PMDynamicColor(
-                light = PMRgba(182, 112, 107, 1f),
-                dark = PMRgba(182, 112, 107, 1f),
+                light = PMRgba(160, 92, 87, 1f),
+                dark = PMRgba(160, 92, 87, 1f),
             ),
             dangerSolidHover = PMDynamicColor(
-                light = PMRgba(172, 103, 97, 1f),
-                dark = PMRgba(172, 103, 97, 1f),
+                light = PMRgba(147, 80, 75, 1f),
+                dark = PMRgba(147, 80, 75, 1f),
             ),
             dangerSolidActive = PMDynamicColor(
-                light = PMRgba(150, 100, 96, 1f),
-                dark = PMRgba(150, 100, 96, 1f),
+                light = PMRgba(123, 76, 72, 1f),
+                dark = PMRgba(123, 76, 72, 1f),
             ),
             dangerSubtle = PMDynamicColor(
                 light = PMRgba(255, 242, 240, 1f),
@@ -582,32 +582,32 @@ internal object Journal_Umber {
                 dark = PMRgba(55, 37, 35, 1f),
             ),
             dangerText = PMDynamicColor(
-                light = PMRgba(150, 100, 96, 1f),
+                light = PMRgba(123, 76, 72, 1f),
                 dark = PMRgba(242, 187, 181, 1f),
             ),
             dangerBorder = PMDynamicColor(
-                light = PMRgba(254, 228, 226, 1f),
-                dark = PMRgba(70, 46, 44, 1f),
+                light = PMRgba(160, 92, 87, 1f),
+                dark = PMRgba(202, 130, 124, 1f),
             ),
             dangerContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             dangerGlow = PMDynamicColor(
-                light = PMRgba(182, 112, 107, 0.22f),
-                dark = PMRgba(182, 112, 107, 0.22f),
+                light = PMRgba(160, 92, 87, 0.22f),
+                dark = PMRgba(160, 92, 87, 0.22f),
             ),
             warningSolid = PMDynamicColor(
-                light = PMRgba(166, 126, 68, 1f),
-                dark = PMRgba(166, 126, 68, 1f),
+                light = PMRgba(144, 105, 47, 1f),
+                dark = PMRgba(144, 105, 47, 1f),
             ),
             warningSolidHover = PMDynamicColor(
-                light = PMRgba(156, 117, 59, 1f),
-                dark = PMRgba(156, 117, 59, 1f),
+                light = PMRgba(132, 94, 34, 1f),
+                dark = PMRgba(132, 94, 34, 1f),
             ),
             warningSolidActive = PMDynamicColor(
-                light = PMRgba(138, 110, 71, 1f),
-                dark = PMRgba(138, 110, 71, 1f),
+                light = PMRgba(112, 85, 47, 1f),
+                dark = PMRgba(112, 85, 47, 1f),
             ),
             warningSubtle = PMDynamicColor(
                 light = PMRgba(252, 244, 232, 1f),
@@ -622,32 +622,32 @@ internal object Journal_Umber {
                 dark = PMRgba(51, 40, 26, 1f),
             ),
             warningText = PMDynamicColor(
-                light = PMRgba(138, 110, 71, 1f),
+                light = PMRgba(112, 85, 47, 1f),
                 dark = PMRgba(228, 197, 156, 1f),
             ),
             warningBorder = PMDynamicColor(
-                light = PMRgba(247, 233, 214, 1f),
-                dark = PMRgba(64, 51, 32, 1f),
+                light = PMRgba(144, 105, 47, 1f),
+                dark = PMRgba(185, 144, 86, 1f),
             ),
             warningContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             warningGlow = PMDynamicColor(
-                light = PMRgba(166, 126, 68, 0.22f),
-                dark = PMRgba(166, 126, 68, 0.22f),
+                light = PMRgba(144, 105, 47, 0.22f),
+                dark = PMRgba(144, 105, 47, 0.22f),
             ),
             successSolid = PMDynamicColor(
-                light = PMRgba(102, 147, 111, 1f),
-                dark = PMRgba(102, 147, 111, 1f),
+                light = PMRgba(81, 126, 91, 1f),
+                dark = PMRgba(81, 126, 91, 1f),
             ),
             successSolidHover = PMDynamicColor(
-                light = PMRgba(92, 137, 101, 1f),
-                dark = PMRgba(92, 137, 101, 1f),
+                light = PMRgba(70, 114, 79, 1f),
+                dark = PMRgba(70, 114, 79, 1f),
             ),
             successSolidActive = PMDynamicColor(
-                light = PMRgba(93, 124, 99, 1f),
-                dark = PMRgba(93, 124, 99, 1f),
+                light = PMRgba(69, 99, 75, 1f),
+                dark = PMRgba(69, 99, 75, 1f),
             ),
             successSubtle = PMDynamicColor(
                 light = PMRgba(239, 248, 240, 1f),
@@ -662,32 +662,32 @@ internal object Journal_Umber {
                 dark = PMRgba(34, 46, 36, 1f),
             ),
             successText = PMDynamicColor(
-                light = PMRgba(93, 124, 99, 1f),
+                light = PMRgba(69, 99, 75, 1f),
                 dark = PMRgba(179, 213, 185, 1f),
             ),
             successBorder = PMDynamicColor(
-                light = PMRgba(225, 240, 227, 1f),
-                dark = PMRgba(43, 58, 45, 1f),
+                light = PMRgba(81, 126, 91, 1f),
+                dark = PMRgba(119, 166, 128, 1f),
             ),
             successContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             successGlow = PMDynamicColor(
-                light = PMRgba(102, 147, 111, 0.22f),
-                dark = PMRgba(102, 147, 111, 0.22f),
+                light = PMRgba(81, 126, 91, 0.22f),
+                dark = PMRgba(81, 126, 91, 0.22f),
             ),
             infoSolid = PMDynamicColor(
-                light = PMRgba(83, 141, 181, 1f),
-                dark = PMRgba(83, 141, 181, 1f),
+                light = PMRgba(62, 120, 158, 1f),
+                dark = PMRgba(62, 120, 158, 1f),
             ),
             infoSolidHover = PMDynamicColor(
-                light = PMRgba(74, 131, 170, 1f),
-                dark = PMRgba(74, 131, 170, 1f),
+                light = PMRgba(50, 108, 146, 1f),
+                dark = PMRgba(50, 108, 146, 1f),
             ),
             infoSolidActive = PMDynamicColor(
-                light = PMRgba(81, 120, 148, 1f),
-                dark = PMRgba(81, 120, 148, 1f),
+                light = PMRgba(57, 95, 122, 1f),
+                dark = PMRgba(57, 95, 122, 1f),
             ),
             infoSubtle = PMDynamicColor(
                 light = PMRgba(236, 247, 255, 1f),
@@ -702,20 +702,20 @@ internal object Journal_Umber {
                 dark = PMRgba(30, 44, 54, 1f),
             ),
             infoText = PMDynamicColor(
-                light = PMRgba(81, 120, 148, 1f),
+                light = PMRgba(57, 95, 122, 1f),
                 dark = PMRgba(167, 209, 239, 1f),
             ),
             infoBorder = PMDynamicColor(
-                light = PMRgba(220, 238, 252, 1f),
-                dark = PMRgba(37, 56, 69, 1f),
+                light = PMRgba(62, 120, 158, 1f),
+                dark = PMRgba(101, 160, 200, 1f),
             ),
             infoContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             infoGlow = PMDynamicColor(
-                light = PMRgba(83, 141, 181, 0.22f),
-                dark = PMRgba(83, 141, 181, 0.22f),
+                light = PMRgba(62, 120, 158, 0.22f),
+                dark = PMRgba(62, 120, 158, 0.22f),
             ),
             selectionBg = PMDynamicColor(
                 light = PMRgba(248, 244, 240, 1f),
@@ -726,7 +726,7 @@ internal object Journal_Umber {
                 dark = PMRgba(35, 32, 28, 1f),
             ),
             selectionText = PMDynamicColor(
-                light = PMRgba(124, 113, 99, 1f),
+                light = PMRgba(99, 89, 75, 1f),
                 dark = PMRgba(212, 201, 185, 1f),
             ),
             selectionBorder = PMDynamicColor(
@@ -764,7 +764,7 @@ internal object Journal_Umber {
             ),
             chart8 = PMDynamicColor(light = PMRgba(0, 118, 80, 1f), dark = PMRgba(0, 185, 129, 1f)),
             other = PMDynamicColor(
-                light = PMRgba(137, 133, 129, 1f),
+                light = PMRgba(116, 113, 108, 1f),
                 dark = PMRgba(155, 152, 147, 1f),
             ),
             seq1 = PMDynamicColor(light = PMRgba(255, 211, 195, 1f), dark = PMRgba(62, 17, 0, 1f)),
@@ -799,16 +799,16 @@ internal object Journal_Umber {
                     solid = true,
                     angle = 135f,
                     stops = listOf(
-                        PMGradientStop(color = PMRgba(147, 132, 111, 1f), at = 0f),
-                        PMGradientStop(color = PMRgba(147, 132, 111, 1f), at = 1f),
+                        PMGradientStop(color = PMRgba(126, 111, 91, 1f), at = 0f),
+                        PMGradientStop(color = PMRgba(126, 111, 91, 1f), at = 1f),
                     ),
                 ),
                 dark = PMGradient(
                     solid = true,
                     angle = 135f,
                     stops = listOf(
-                        PMGradientStop(color = PMRgba(147, 132, 111, 1f), at = 0f),
-                        PMGradientStop(color = PMRgba(147, 132, 111, 1f), at = 1f),
+                        PMGradientStop(color = PMRgba(126, 111, 91, 1f), at = 0f),
+                        PMGradientStop(color = PMRgba(126, 111, 91, 1f), at = 1f),
                     ),
                 ),
             ),
@@ -840,7 +840,7 @@ internal object Journal_Umber {
                             y = 0f,
                             blur = 0f,
                             spread = 4f,
-                            color = PMRgba(147, 132, 111, 0.22f),
+                            color = PMRgba(126, 111, 91, 0.22f),
                             inset = false,
                         ),
                     ),
@@ -852,7 +852,7 @@ internal object Journal_Umber {
                             y = 0f,
                             blur = 0f,
                             spread = 4f,
-                            color = PMRgba(147, 132, 111, 0.22f),
+                            color = PMRgba(126, 111, 91, 0.22f),
                             inset = false,
                         ),
                     ),
@@ -866,7 +866,7 @@ internal object Journal_Umber {
                             y = 2f,
                             blur = 12f,
                             spread = 0f,
-                            color = PMRgba(147, 132, 111, 0.22f),
+                            color = PMRgba(126, 111, 91, 0.22f),
                             inset = false,
                         ),
                     ),
@@ -878,7 +878,7 @@ internal object Journal_Umber {
                             y = 2f,
                             blur = 12f,
                             spread = 0f,
-                            color = PMRgba(147, 132, 111, 0.22f),
+                            color = PMRgba(126, 111, 91, 0.22f),
                             inset = false,
                         ),
                     ),

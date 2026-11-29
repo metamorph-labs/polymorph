@@ -123,14 +123,16 @@ childrenScope.probe(() => children)
       >{/if
     }</div
     ><div bind:this={jump} class={styles.jump}
-      ><Button
-        variant="outline"
-        tone="neutral"
-        size="sm"
-        icon="down"
-        label={messages.jumpToLatest}
-        onClick={() => { jumpToEnd(viewport) }}
-    /></div
+      ><span class={styles.backing}
+        ><Button
+          variant="outline"
+          tone="neutral"
+          size="sm"
+          icon="down"
+          label={messages.jumpToLatest}
+          onClick={() => { jumpToEnd(viewport) }}
+      /></span
+    ></div
   ></div
 >{/if
 }{@render joined.end?.()}

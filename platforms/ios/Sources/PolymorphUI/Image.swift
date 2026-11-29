@@ -2,7 +2,10 @@
 // photograph, a brand mark, artwork or a preview. It is not Avatar, a round
 // identity mark, not ImageEditor, which crops, and not Icon, which draws a role.
 //
-// SwiftUI's `AsyncImage` loads the picture, as Avatar's does. `width` and
+// The app's loader in the environment (`pmImageLoader`) is asked first, for a
+// picture the app holds itself, such as one in its asset catalog; a `src` it
+// does not hold is a URL, which SwiftUI's `AsyncImage` loads, as Avatar's
+// does. `width` and
 // `height` are the picture's size in points and `aspectRatio` a frame's ratio.
 // With either, the member holds the box before the picture arrives: the given
 // width at most and never wider than the room offered, at the ratio. With
@@ -19,6 +22,12 @@
 // name is the same before and after a failure. An empty `alt` declares the
 // picture decorative and hides it from assistive technology.
 //
+// With `onClick`, or as a Lightbox's or a Dialog's trigger (`pmTriggerAction`,
+// which Button reads too), the picture is a button: one element named by
+// `alt` with the button trait, at least the density's `hitTarget`, that runs
+// `onClick` and then the overlay's opening action, as Button runs them. It
+// draws no pressed fill, because the picture's own colours are the content.
+//
 // Not honoured, because the platform has no counterpart: `loading` (a view
 // loads its picture when it appears, which a lazy stack already delays),
 // `crossOrigin` (a request from an app has no origin to cross) and
@@ -30,6 +39,8 @@ import SwiftUI
 public struct PMImage: PMImageRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmImageFitsHeight) private var fitsHeight
+  @Environment(\.pmImageLoader) private var loader
+  @Environment(\.pmTriggerAction) private var triggerAction
   private let props: PMImageProps
 
   public init(props: PMImageProps) {
@@ -37,7 +48,10 @@ public struct PMImage: PMImageRendering {
   }
 
   public var body: some View {
-    if let url = props.src.isEmpty ? nil : URL(string: props.src) {
+    if !props.src.isEmpty, let picture = loader?.image(props.src) {
+      // The app holds the picture: it is there at once.
+      framed(.loaded, picture)
+    } else if let url = props.src.isEmpty ? nil : URL(string: props.src) {
       AsyncImage(url: url) { phase in
         switch phase {
         case .success(let picture): framed(.loaded, picture)
@@ -72,8 +86,21 @@ public struct PMImage: PMImageRendering {
     return natural.map { $0.width / $0.height }
   }
 
+  /// What a press runs: `onClick`, then an overlay's opening action. None
+  /// without either, and the picture takes no press.
+  private var press: (@MainActor () -> Void)? {
+    let onClick = props.onClick
+    let trigger = triggerAction
+    guard onClick != nil || trigger != nil else { return nil }
+    return {
+      onClick?()
+      trigger?()
+    }
+  }
+
   private func attributes(_ outcome: Outcome) -> [String: String] {
     var attributes = ["fit": (props.fit ?? .contain).rawValue]
+    if press != nil { attributes["pressable"] = "true" }
     if outcome != .loaded { attributes["state"] = outcome.rawValue }
     if ratio != nil { attributes["sized"] = "true" }
     return attributes
@@ -95,7 +122,14 @@ public struct PMImage: PMImageRendering {
         unsized(outcome, picture)
       }
     }
-    if props.alt.isEmpty {
+    if let press {
+      Button(action: press) { box }
+        .buttonStyle(PMImagePress())
+        .pmHitTarget()
+        .accessibilityLabel(Text(props.alt))
+        .accessibilityAddTraits(.isImage)
+        .pmMember("Image", attributes(outcome))
+    } else if props.alt.isEmpty {
       box
         .accessibilityHidden(true)
         .pmMember("Image", attributes(outcome))
@@ -173,6 +207,14 @@ private struct PMImageNaturalSize: Layout {
   }
 }
 
+/// A picture's press draws nothing of its own: the picture's colours are the
+/// content.
+private struct PMImagePress: ButtonStyle {
+  func makeBody(configuration: Configuration) -> some View {
+    configuration.label
+  }
+}
+
 private struct PMImageFitsHeightKey: EnvironmentKey {
   static let defaultValue = false
 }
@@ -214,6 +256,14 @@ public struct ImageStates: PMStates {
         "a picture at its own size", expect: ["fit": "contain", "sized": "true", "label": Self.alt]
       ) {
         PMImage(props: PMImageProps(alt: Self.alt, height: 100, src: Self.picture, width: 160))
+      },
+      PMStateEntry(
+        "a picture that takes a press",
+        expect: ["pressable": "true", "sized": "true", "label": Self.alt]
+      ) {
+        PMImage(
+          props: PMImageProps(
+            alt: Self.alt, aspectRatio: 1.6, fit: .cover, onClick: {}, src: Self.picture))
       },
       PMStateEntry("decorative", expect: ["hidden": "true"]) {
         PMImage(props: PMImageProps(alt: "", height: 100, src: Self.picture, width: 160))

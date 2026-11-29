@@ -90,6 +90,7 @@ export const states: ComponentStates = {
   <poly-icon name="undo" label="undo"></poly-icon>
   <poly-icon name="connect" label="connect"></poly-icon>
   <poly-icon name="click" label="click"></poly-icon>
+  <poly-icon name="signout" label="signout"></poly-icon>
   <poly-icon name="send" label="send"></poly-icon>
   <poly-icon name="stop" label="stop"></poly-icon>
   <poly-icon name="attach" label="attach"></poly-icon>
@@ -179,6 +180,7 @@ export const states: ComponentStates = {
   <poly-icon name="diff" label="diff"></poly-icon>
   <poly-icon name="browser" label="browser"></poly-icon>
   <poly-icon name="delivery" label="delivery"></poly-icon>
+  <poly-icon name="location" label="location"></poly-icon>
   <poly-icon name="reasoning" label="reasoning"></poly-icon>
   <poly-icon name="cite" label="cite"></poly-icon>
   <poly-icon name="artifact" label="artifact"></poly-icon>

@@ -51,7 +51,10 @@ export interface RelativeTimeProps {
   /**
    * ISO-8601 with the chart tier's calendar-date rules (`docs/charts.md`): a date-only string is
    * a **calendar date**, not shifted by timezone ("2026-08-04" is the 4th everywhere), and a
-   * full timestamp keeps its offset.
+   * full timestamp keeps its offset. The two count differently. A timestamp counts the time from
+   * now, rounded to the nearest unit: five days and four hours away is "in 5 days". A date
+   * counts calendar days from today in the reader's time zone: the date six days away is "in 6
+   * days" at any hour. To say how many days until a day, pass the date.
    */
   value: string
 }

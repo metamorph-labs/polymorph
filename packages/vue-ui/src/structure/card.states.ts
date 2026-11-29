@@ -10,6 +10,8 @@ import type { ComponentStates } from '@polymorph/vue'
 
 import Badge from './Badge.vue'
 import Card from './Card.vue'
+import Carousel from './Carousel.vue'
+import Image from './Image.vue'
 import Inline from '../layout/Inline.vue'
 import Stack from '../layout/Stack.vue'
 
@@ -305,6 +307,117 @@ export const states: ComponentStates = {
           },
         ),
       expect: { 'data-interactive': '' },
+    },
+    {
+      name: 'with media — a picture edge to edge at the top, clipped to the corners',
+      render: (overrides = {}) =>
+        h(
+          Card,
+          { title: 'Billing', ...overrides },
+          {
+            media: () => [
+              h(Image, {
+                src: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E',
+                alt: 'A harbour at dusk',
+                aspectRatio: 1.7777777777777777,
+                fit: 'cover',
+              }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 3 },
+                {
+                  default: () => [
+                    h(
+                      Inline,
+                      { gap: 2 },
+                      {
+                        default: () => [
+                          h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          h(Badge, {}, { default: () => ['Billing'] }),
+                        ],
+                      },
+                    ),
+                    h('p', {}, ['A card is a bounded surface. What goes in it composes freely.']),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-media': '' },
+    },
+    {
+      name: 'a Carousel in a linked card’s media — its controls stay operable',
+      render: (overrides = {}) =>
+        h(
+          Card,
+          { href: '#ticket-4182', label: 'Open ticket 4182', ...overrides },
+          {
+            media: () => [
+              h(Carousel, {
+                label: 'Photographs',
+                previousLabel: 'Previous photograph',
+                nextLabel: 'Next photograph',
+                slides: [
+                  {
+                    id: 'harbour',
+                    label: 'Harbour',
+                    content: h(Image, {
+                      src: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E',
+                      alt: 'A harbour at dusk',
+                      aspectRatio: 1.7777777777777777,
+                      fit: 'cover',
+                    }),
+                  },
+                  {
+                    id: 'ridge',
+                    label: 'Ridge',
+                    content: h(Image, {
+                      src: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%233d5a3a%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23e9e2c4%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E',
+                      alt: 'A pine ridge at noon',
+                      aspectRatio: 1.7777777777777777,
+                      fit: 'cover',
+                    }),
+                  },
+                  {
+                    id: 'cliffs',
+                    label: 'Cliffs',
+                    content: h(Image, {
+                      src: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%236b3a2f%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f6d6a8%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E',
+                      alt: 'Red cliffs at sunset',
+                      aspectRatio: 1.7777777777777777,
+                      fit: 'cover',
+                    }),
+                  },
+                ],
+              }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 3 },
+                {
+                  default: () => [
+                    h(
+                      Inline,
+                      { gap: 2 },
+                      {
+                        default: () => [
+                          h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          h(Badge, {}, { default: () => ['Billing'] }),
+                        ],
+                      },
+                    ),
+                    h('p', {}, ['A card is a bounded surface. What goes in it composes freely.']),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-interactive': '', 'data-media': '' },
     },
   ],
 }

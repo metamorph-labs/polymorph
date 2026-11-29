@@ -6,9 +6,30 @@
   import { onMount, type Snippet } from 'svelte'
   import { SvelteMap } from 'svelte/reactivity'
 
+  import { provideAppNavigation } from '@polymorph/engine'
+
   import { providePageTransitions, type TransitionRequest } from './page-transitions.svelte'
 
-  let { children }: { children?: Snippet } = $props()
+  let {
+    children,
+    onNavigate,
+  }: {
+    children?: Snippet
+    /**
+     * The application's router, given once for every member that takes an `href`: a click on a
+     * member's link that would navigate this tab calls it in place of the browser. A member's own
+     * `onNavigate` wins.
+     */
+    onNavigate?: (href: string) => void
+  } = $props()
+
+  // The router is given to the members through the engine, which a member reads when a click
+  // comes. An effect runs in the browser only, and its cleanup takes the router back.
+  const routes = $derived(onNavigate !== undefined)
+  $effect(() => {
+    if (!routes) return
+    return provideAppNavigation((href) => onNavigate?.(href))
+  })
 
   const requests = new SvelteMap<string, TransitionRequest>()
   let departing = $state(false)

@@ -68,6 +68,16 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'days — the days in front of the clock, with largestUnit day',
+      render: () => (
+        <Countdown
+          until={ahead((5 * 86_400 + 3725) * SECOND_MS)}
+          label="Time until departure"
+          largestUnit="day"
+        />
+      ),
+    },
+    {
       name: 'ended — 0:00 once the moment is reached',
       render: () => <Countdown until={back(5 * SECOND_MS)} label="Time until the code expires" />,
       expect: { 'data-ended': '' },

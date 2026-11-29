@@ -3,10 +3,47 @@ import { describe, expect, it, vi } from 'vitest'
 import { createSignal } from 'solid-js'
 
 import { promptTriggersLaw } from '@polymorph/conformance/prompt-triggers'
+import { suggestedPromptsLaw } from '@polymorph/conformance/prompt-suggestions'
 
 import { mount } from '../mount'
 import Dialog from '../overlays/Dialog'
 import PromptInput, { type PromptTrigger } from './PromptInput'
+
+/** The required messages in English, beside the suggested prompts' name the law sets. */
+const ENGLISH = {
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach',
+  remove: (name: string) => `Remove ${name}`,
+  uploading: (name: string) => `${name}: uploading`,
+}
+
+/** The messages for the row's name the law sets: none, so the default stays, or the English set with it. */
+const named = (name: string | undefined) =>
+  name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: name }
+
+/** PromptInput's suggested prompts in the Solid shell, as the law states them for every web shell. */
+suggestedPromptsLaw({
+  shell: 'Solid',
+  async mount({ props, onSubmit }) {
+    const [held, setHeld] = createSignal(props)
+    await mount(() => (
+      <PromptInput
+        label="Message"
+        suggestedPrompts={held().suggestedPrompts}
+        streaming={held().streaming}
+        disabled={held().disabled}
+        messages={named(held().name)}
+        onSubmit={onSubmit}
+      />
+    ))
+    return {
+      set(next) {
+        setHeld((was) => ({ ...was, ...next }))
+      },
+    }
+  },
+})
 
 /**
  * PromptInput's mentions and commands in the Solid shell

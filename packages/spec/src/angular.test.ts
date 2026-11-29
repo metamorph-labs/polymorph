@@ -35,7 +35,7 @@ const ROOT = resolve(import.meta.dirname, '../../..')
 const registry: Registry = buildRegistry(ROOT)
 const VOCABULARY = resolve(ROOT, 'packages/angular-ui')
 
-const SCREENS = ['inbox', 'new-ticket', 'settings']
+const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 
 const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec
@@ -55,7 +55,7 @@ afterAll(() => {
  * Every error Angular's compiler reports in the emitted modules, by module.
  *
  * The modules are written to a temporary project beside a `tickets` module
- * that declares the Relay ticket, and `ngc` checks them with the options the
+ * that declares the Relay ticket and its reply, and `ngc` checks them with the options the
  * vocabulary is checked with (`strictTemplates`). `@polymorph/angular-ui`
  * resolves to the vocabulary's source and every other package to the
  * vocabulary's own install, which holds Angular and the TypeScript it needs.
@@ -65,7 +65,8 @@ function angularErrors(files: Record<string, string>): Record<string, string[]> 
   temporaries.push(project)
   writeFileSync(
     resolve(project, 'tickets.ts'),
-    'export interface Ticket {\n  id: string\n  subject: string\n}\n',
+    'export interface Ticket {\n  id: string\n  subject: string\n}\n' +
+      'export interface Reply {\n  id: string\n  author: string\n  body: string\n  isInternal: boolean\n}\n',
   )
   for (const [name, code] of Object.entries(files)) {
     writeFileSync(resolve(project, `${name}.view.ts`), code)

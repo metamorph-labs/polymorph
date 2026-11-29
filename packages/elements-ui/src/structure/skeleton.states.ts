@@ -47,6 +47,32 @@ export const states: ComponentStates = {
       expect: { 'data-shape': 'circle' },
     },
     {
+      name: 'rect at a ratio — the box of the picture it stands in for',
+      html: `<poly-skeleton shape="rect" aspect-ratio="1.7777777777777777"></poly-skeleton>`,
+      subject: 'poly-skeleton',
+      expect: { 'data-shape': 'rect', 'data-ratio': '' },
+    },
+    {
+      name: 'a paragraph — full lines and a last line at a share of the width',
+      html: `<poly-stack gap="2">
+  <poly-skeleton></poly-skeleton>
+  <poly-skeleton></poly-skeleton>
+  <poly-skeleton width="twoThirds"></poly-skeleton>
+</poly-stack>`,
+      subject: 'poly-skeleton',
+    },
+    {
+      name: 'every share of the width',
+      html: `<poly-stack gap="2">
+  <poly-skeleton text-step="sm" width="quarter"></poly-skeleton>
+  <poly-skeleton text-step="sm" width="third"></poly-skeleton>
+  <poly-skeleton text-step="sm" width="half"></poly-skeleton>
+  <poly-skeleton text-step="sm" width="twoThirds"></poly-skeleton>
+  <poly-skeleton text-step="sm" width="threeQuarters"></poly-skeleton>
+</poly-stack>`,
+      subject: 'poly-skeleton',
+    },
+    {
       name: 'a loading row, the way a page would use it',
       html: `<poly-inline gap="4">
   <poly-skeleton shape="circle" size="7"></poly-skeleton>

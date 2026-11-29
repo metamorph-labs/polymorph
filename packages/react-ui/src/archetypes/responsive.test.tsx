@@ -4,7 +4,9 @@ import { afterEach, beforeAll, expect, it, vi } from 'vitest'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { FormField } from '../controls/FormField'
 import { OTPInput } from '../controls/OTPInput'
+import { SegmentedControl } from '../controls/SegmentedControl'
 import { Stack } from '../layout/Stack'
+import { Stepper } from '../structure/Stepper'
 import { Table } from '../structure/Table'
 import { AppShell } from './AppShell'
 import { AuthPage } from './AuthPage'
@@ -96,4 +98,69 @@ it('contains wide records inside the table while long page text wraps', async ()
   expect(wrapper.getBoundingClientRect().right).toBeLessThanOrEqual(320)
   wrapper.scrollLeft = wrapper.scrollWidth
   expect(wrapper.scrollLeft).toBeGreaterThan(0)
+})
+
+/** How many lines an element's text is drawn on. */
+function lines(element: Element): number {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+}
+
+it('keeps each member’s text minimum inside the shell, so words break between them at 320px', async () => {
+  await page.viewport(320, 740)
+  render(
+    <AppShell sidebar={<AppShell.NavItem label="Inbox" href="#inbox" />} contentLayout="page">
+      <Stack gap={4}>
+        <Stepper
+          activeIndex={1}
+          steps={[{ label: 'Choose dates' }, { label: 'Pick a room' }, { label: 'Your details' }]}
+        />
+        <SegmentedControl
+          label="Show"
+          value="upcoming"
+          options={[
+            { value: 'upcoming', label: 'Upcoming' },
+            { value: 'archived', label: 'Archived' },
+            { value: 'cancelled', label: 'Cancelled' },
+          ]}
+        />
+        <Table label="Records">
+          <Table.Head>
+            <Table.Row>
+              <Table.Header>Requester</Table.Header>
+              <Table.Header>Subject</Table.Header>
+              <Table.Header>Assignee</Table.Header>
+              <Table.Header>Opened</Table.Header>
+            </Table.Row>
+          </Table.Head>
+          <Table.Body>
+            <Table.Row>
+              <Table.Cell>Rowan Ellis</Table.Cell>
+              <Table.Cell>Refund for a duplicate charge</Table.Cell>
+              <Table.Cell>Ada Lovelace</Table.Cell>
+              <Table.Cell>Yesterday</Table.Cell>
+            </Table.Row>
+          </Table.Body>
+        </Table>
+      </Stack>
+    </AppShell>,
+  )
+  const main = screen.getByRole('main')
+  await vi.waitFor(() => expect(main.scrollWidth).toBe(main.clientWidth))
+  // A word is never broken letter by letter: a label of N words is on N lines at most.
+  const labels = [
+    'Choose dates',
+    'Pick a room',
+    'Your details',
+    'Upcoming',
+    'Archived',
+    'Cancelled',
+    'Requester',
+    'Assignee',
+  ]
+  for (const text of labels) {
+    const element = screen.getAllByText(text)[0] as HTMLElement
+    expect(lines(element), text).toBeLessThanOrEqual(text.split(' ').length)
+  }
 })

@@ -33,7 +33,7 @@ name tip on hover and keyboard focus, in a bubble outside the button (below).
 | `type` | `'button' \| 'submit'` | `'button'` | |
 | `onClick` | `(e) => void` | — | detached while `loading`. A loading button that still fires on Enter causes a double submit, so the handler is removed instead of relying on it to check |
 | `current` | `boolean` | `false` | `aria-current="page"`, for a Button standing where a link would; promoted by Pagination |
-| `aria-labelledby` | `string` | — | external label association; promoted by SettingsRow's action slot |
+| `aria-labelledby` | `string` | — | external label association; promoted by SettingsRow's action slot. It names an icon-only Button. A Button that draws its label keeps the label as its name, and the ids describe it (`aria-describedby`), because a name that leaves out the words a person sees breaks WCAG 2.5.3 |
 | `aria-label` | `string` | — | contextual accessible-name override; visible `label` remains unchanged |
 | `aria-describedby` | `string` | — | associates supporting help, cooldown, or status copy with the action |
 | `pressed` | `boolean` | — | makes the button a toggle: `aria-pressed` mirrors it, and `data-state="on\|off"` exposes it to CSS. Omitted means not a toggle, and neither attribute renders *(so a toolbar toggle never writes `aria-pressed` by hand)* |
@@ -79,12 +79,28 @@ AvatarButton's face is, because its fill would otherwise be the only part at ful
 
 An `aria-label` the caller passes names the button over `count.label`, as it does over `label`.
 
+**A press commits the field being edited, on iOS and Android.** A web press moves focus to the
+button, so a field that commits when it loses focus (PhoneInput, NumberInput) has committed
+before `onClick` runs. A tap on iOS or Android moves no focus, so the SwiftUI and Compose Buttons
+run the commit those fields hold before `onClick`, the overlay a trigger opens and the form a
+`submit` button submits (`docs/native.md`, "A press commits the field being edited").
+ProviderButton does the same.
+
 No `className`/`style`/`css` (red rules). Attributes: `data-variant`, `data-tone`,
 `data-size`, `data-state="loading|on|off"?`, `data-disabled?`, `data-icon-only?`.
 `loading` takes precedence over the toggle in `data-state`, so a busy toggle reports
 busy. `aria-pressed` still reports the toggle's value.
 `expanded` sets `aria-expanded` and no `data-state`: the recipe draws no expanded cell,
 and the icon the caller passes shows the state.
+
+**Width.** A Button is as wide as its label, its padding and its icons, unless the layout it
+sits in stretches its children across. In a Stack whose `align` is `stretch`, the default, a
+Button fills the column, on every platform: the web's flex column stretches it, the Compose
+Button fills the least width the Stack sets, and the SwiftUI Button fills when the Stack tells it
+to (`\.pmStretched`, which every other member resets for what it holds). In an Inline, a Stack
+with another `align`, or any other member, it keeps its own width. An icon-only Button stays
+square. There is no width prop: where a child sits and how wide it is belongs to the layout, as it
+does for every other child, and a prop would make each call site decide it again.
 
 **No alignment prop (considered and rejected).** Button centres its content. Alignment
 only matters when a container stretches a Button, and a stretched Button is always some
@@ -189,7 +205,9 @@ says what happens ("Delete volume", not "OK").
 
 Conventions §2 exactly. `iconOnly`: width equals the control height token, padding-x 0,
 icon per the size table. Label text never wraps. Overflow is a caller bug, made visible
-by ellipsis (`text-overflow: ellipsis`).
+by ellipsis (`text-overflow: ellipsis`). On iOS, at the accessibility text sizes, the label
+wraps and the button grows to hold it, as the system's buttons do, because a label that large
+cut to one line loses most of its words.
 
 ## Recipes (exact tokens)
 

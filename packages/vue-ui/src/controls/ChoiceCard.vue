@@ -20,6 +20,12 @@ export interface ChoiceCardOption {
 }
 
 export interface ChoiceCardProps {
+  ariaDescribedby?: string
+  /**
+   * Wired by FormField, because the group's question is the field's label.
+   */
+  ariaLabelledby?: string
+  ariaRequired?: boolean
   /**
    * The maximum column count. The container resolves the actual count on Grid's scale
    * (`grid.md`).
@@ -27,6 +33,14 @@ export interface ChoiceCardProps {
   columns?: 1 | 2 | 3
   defaultValue?: string | string[]
   disabled?: boolean
+  /**
+   * On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
+   */
+  id?: string
+  /**
+   * The choice is wrong or missing: set by FormField from its `error`.
+   */
+  invalid?: boolean
   /**
    * The group's accessible name (`aria-label` on the root).
    */
@@ -39,9 +53,14 @@ export interface ChoiceCardProps {
   value?: string | string[]
 }
 
-defineOptions({ name: 'ChoiceCard', inheritAttrs: false })
+defineOptions({ name: 'ChoiceCard', inheritAttrs: false, controlKind: 'group' })
 
-const props = withDefaults(defineProps<ChoiceCardProps>(), { columns: 1, disabled: false })
+const props = withDefaults(defineProps<ChoiceCardProps>(), {
+  ariaRequired: undefined,
+  columns: 1,
+  disabled: false,
+  invalid: false,
+})
 const emit = defineEmits<{ change: [values: string | string[]] }>()
 const uid = useId()
 const singleMirror = ref(
@@ -150,6 +169,12 @@ onBeforeUnmount(() => release1?.())
     :class="styles.grid"
     role="radiogroup"
     :aria-label="label"
+    :id="id"
+    :aria-labelledby="ariaLabelledby"
+    :aria-describedby="ariaDescribedby"
+    :aria-required="ariaRequired"
+    :aria-invalid="invalid ? true : undefined"
+    :data-invalid="invalid ? '' : undefined"
     :data-columns="String(columns)"
     :data-disabled="disabled ? '' : undefined"
     data-member="choice-card"
@@ -208,6 +233,12 @@ onBeforeUnmount(() => release1?.())
     :class="styles.grid"
     role="group"
     :aria-label="label"
+    :id="id"
+    :aria-labelledby="ariaLabelledby"
+    :aria-describedby="ariaDescribedby"
+    :aria-required="ariaRequired"
+    :aria-invalid="invalid ? true : undefined"
+    :data-invalid="invalid ? '' : undefined"
     :data-columns="String(columns)"
     :data-disabled="disabled ? '' : undefined"
     data-member="choice-card"

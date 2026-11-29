@@ -81,6 +81,23 @@ export const states: ComponentStates = {
         ),
     },
     {
+      name: 'open, a question with no consequence to state',
+      render: (overrides = {}) =>
+        h(
+          ConfirmDialog,
+          {
+            open: true,
+            tone: 'accent',
+            title: 'Sign out?',
+            confirmLabel: 'Sign out',
+            cancelLabel: 'Stay signed in',
+            onConfirm: () => {},
+            ...overrides,
+          },
+          { trigger: () => [h(Button, { variant: 'ghost', tone: 'neutral', label: 'Discard' })] },
+        ),
+    },
+    {
       name: 'pending — the confirm is in flight and there is no way out of it',
       render: (overrides = {}) =>
         h(

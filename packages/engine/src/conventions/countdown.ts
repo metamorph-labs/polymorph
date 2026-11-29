@@ -1,6 +1,6 @@
 import { parseAbsoluteToLocal } from '@internationalized/date'
 
-import { timeDigits, timeWords } from './time-text'
+import { type ClockUnit, timeDigits, timeWords } from './time-text'
 
 /**
  * Countdown's time (`design/components/countdown.md`): the moment it counts
@@ -61,10 +61,15 @@ function whole(seconds: number): number {
  * `299` -> `4:59`, and `3725` -> `1:02:05` from an hour: the time left as a
  * clock, in the locale's numerals. The minutes and seconds after the first
  * field take two digits, so the text keeps its length while it counts. The
- * text is AudioPlayer's clock (`time-text.ts`).
+ * text is AudioPlayer's clock (`time-text.ts`). With `largestUnit` the day, a
+ * day or more is the days and then the clock (`5d 01:02:05`).
  */
-export function countdownClock(seconds: number, locale?: string): string {
-  return timeDigits(whole(seconds), locale)
+export function countdownClock(
+  seconds: number,
+  locale?: string,
+  largestUnit: ClockUnit = 'hour',
+): string {
+  return timeDigits(whole(seconds), locale, largestUnit)
 }
 
 /**
@@ -72,8 +77,13 @@ export function countdownClock(seconds: number, locale?: string): string {
  * `Intl`'s unit names joined as a list of units, so a screen reader says words
  * and not "4 colon 59", and no word comes from the vocabulary. A unit that is
  * zero is left out, and no time at all is `0 seconds`. The words are
- * AudioPlayer's (`time-text.ts`).
+ * AudioPlayer's (`time-text.ts`). With `largestUnit` the day, the days are
+ * said first.
  */
-export function countdownSpoken(seconds: number, locale?: string): string {
-  return timeWords(whole(seconds), locale)
+export function countdownSpoken(
+  seconds: number,
+  locale?: string,
+  largestUnit: ClockUnit = 'hour',
+): string {
+  return timeWords(whole(seconds), locale, largestUnit)
 }

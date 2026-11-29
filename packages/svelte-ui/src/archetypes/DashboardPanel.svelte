@@ -12,16 +12,16 @@ import { joinSlot } from '@polymorph/svelte'
 import Card from '../structure/Card.svelte'
 
 export interface DashboardPanelProps {
+  children: Snippet
   /**
    * Rendered as an `h2` with the system's section-heading recipe.
    */
   title?: string
-  children: Snippet
 }
 </script>
 
 <script lang="ts">
-let { title, children }: DashboardPanelProps = $props()
+let { children, title }: DashboardPanelProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 </script>
 

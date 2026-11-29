@@ -126,14 +126,17 @@ export default function ChatThread(given: ChatThreadProps): JSX.Element {
         </div>
         {/* jump */}
         <div class={styles.jump} ref={jump.attach}>
-          <Button
-            variant="outline"
-            tone="neutral"
-            size="sm"
-            icon="down"
-            label={props.messages.jumpToLatest}
-            onClick={() => jumpToEnd(viewport.value)}
-          />
+          {/* backing */}
+          <span class={styles.backing}>
+            <Button
+              variant="outline"
+              tone="neutral"
+              size="sm"
+              icon="down"
+              label={props.messages.jumpToLatest}
+              onClick={() => jumpToEnd(viewport.value)}
+            />
+          </span>
         </div>
       </div>
     )

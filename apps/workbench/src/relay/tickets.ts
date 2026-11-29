@@ -27,6 +27,15 @@ export interface Ticket {
   assignee?: string
 }
 
+/** One message in a ticket's thread: the customer's, or an agent's reply. */
+export interface Reply {
+  id: string
+  author: string
+  body: string
+  /** A note only the team sees, which the customer is never sent. */
+  isInternal: boolean
+}
+
 /**
  * The people a ticket can be assigned to.
  *

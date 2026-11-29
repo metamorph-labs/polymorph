@@ -119,6 +119,13 @@
   border-color: var(--pm-accent-bg);
 }
 
+/* An invalid group: every card the reader has not chosen takes the danger border, as an invalid
+   field's frame does, so the group shows what is wrong without a choice. A chosen card keeps its
+   accent border, which shows the choice. */
+.grid[data-invalid] .option:not([data-state='checked']) {
+  border-color: var(--pm-danger-border);
+}
+
 /* The conventions' disabled treatment. It comes after `checked`, so a checked and disabled card
    loses its accent colours while the glyph still shows the state. */
 .option[data-disabled] {

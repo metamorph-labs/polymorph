@@ -139,7 +139,7 @@ object PMSwitch : PMSwitchRendering {
                             Modifier.requiredSize(density.hitTarget.dp).clip(pill),
                         )
                     }
-                    val border = thumbBorder(on, disabled)
+                    val border = thumbBorder(disabled)
                     Box(
                         Modifier
                             .size(thumb)
@@ -172,15 +172,14 @@ object PMSwitch : PMSwitchRendering {
     private fun thumbFill(on: Boolean, disabled: Boolean): PMDynamicColor {
         val colors = PM.theme.colors
         if (disabled) return if (on) colors.bgSurface else colors.bgSubtle
-        return if (on) colors.accentContrast else colors.bgSurface
+        // Off, `text.muted`, which stands at 3:1 or more against the track and the surface, so
+        // the thumb's position, the state's first signal, can be seen on a dark card.
+        return if (on) colors.accentContrast else colors.textMuted
     }
 
     @Composable
-    private fun thumbBorder(on: Boolean, disabled: Boolean): PMDynamicColor? {
-        val colors = PM.theme.colors
-        if (disabled) return colors.borderSubtle
-        return if (on) null else colors.borderDefault
-    }
+    private fun thumbBorder(disabled: Boolean): PMDynamicColor? =
+        if (disabled) PM.theme.colors.borderSubtle else null
 }
 
 /** Switch's states, from the spec's States table. */

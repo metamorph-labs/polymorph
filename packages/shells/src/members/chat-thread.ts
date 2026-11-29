@@ -152,17 +152,20 @@ export default describeMember({
       // Always in the tree; the recipe shows it on `data-state="detached"`, and `display: none`
       // keeps it out of the tab order and the accessibility tree otherwise.
       el('div', { part: 'jump', ref: 'jump', class: ['jump'] }, [
-        member(
-          'Button',
-          {
-            variant: lit('outline'),
-            tone: lit('neutral'),
-            size: lit('sm'),
-            icon: lit('down'),
-            label: 'messages.jumpToLatest',
-          },
-          { on: { click: run('jumpToEnd(viewport)') } },
-        ),
+        // The backing, so the turn under the control does not show through it.
+        el('span', { part: 'backing', class: ['backing'] }, [
+          member(
+            'Button',
+            {
+              variant: lit('outline'),
+              tone: lit('neutral'),
+              size: lit('sm'),
+              icon: lit('down'),
+              label: 'messages.jumpToLatest',
+            },
+            { on: { click: run('jumpToEnd(viewport)') } },
+          ),
+        ]),
       ]),
     ],
   ),

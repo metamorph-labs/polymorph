@@ -30,15 +30,19 @@ import styles from '@polymorph/recipes/ai/tool-call.module.css'
  * cannot see the spinner must still hear "running".
  */
 
-export type ToolCallStatus = 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval'
+export type ToolCallStatus =
+  'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
 
 export interface ToolCallMessages {
   /** The heading over the call's arguments. */
   input: string
   /** The heading over what came back. */
   output: string
-  /** The text for each status, as announced to the reader. */
-  status: Record<ToolCallStatus, string>
+  /**
+   * The text for each status, as announced to the reader. `stopped` may be left out, so a catalog
+   * written before it still type-checks, and says `Stopped` then.
+   */
+  status: Record<Exclude<ToolCallStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface ToolCallProps {
@@ -74,8 +78,15 @@ const DEFAULT_MESSAGES: ToolCallMessages = {
     error: 'Failed',
     denied: 'Denied',
     approval: 'Awaiting approval',
+    stopped: 'Stopped',
   },
 }
+
+/** A status's words: the app's, or for a `stopped` its catalog leaves out, the English default. */
+const statusWords = (messages: ToolCallMessages, status: ToolCallStatus): string =>
+  status === 'stopped'
+    ? (messages.status.stopped ?? DEFAULT_MESSAGES.status.stopped ?? status)
+    : messages.status[status]
 
 /** The glyph for each status, matching the status text beside it. */
 const STATUS_ICON: Record<ToolCallStatus, IconRole> = {
@@ -85,6 +96,7 @@ const STATUS_ICON: Record<ToolCallStatus, IconRole> = {
   error: 'error',
   denied: 'denied',
   approval: 'help',
+  stopped: 'stop',
 }
 
 export function ToolCall({
@@ -155,7 +167,7 @@ export function ToolCall({
           >
             <Icon name={STATUS_ICON[status]} size="sm" />
           </span>
-          <span className={styles.reader}>{messages.status[status]}</span>
+          <span className={styles.reader}>{statusWords(messages, status)}</span>
           {hasBody ? (
             <span className={styles.chevron}>
               <Icon name="down" size="sm" />

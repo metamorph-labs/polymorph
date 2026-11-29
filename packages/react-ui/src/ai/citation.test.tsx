@@ -40,6 +40,17 @@ describe('a real link to the source', () => {
   })
 })
 
+describe('a source with no address', () => {
+  it('draws the number as text: no link and no tab stop', () => {
+    render(<Citation index={2} source={{ title: 'Retry policy (uploaded PDF)' }} />)
+    expect(screen.queryByRole('link')).toBeNull()
+    const mark = document.querySelector<HTMLElement>('[data-member="citation"]')
+    expect(mark?.tagName).toBe('SPAN')
+    expect(mark?.textContent).toBe('2')
+    expect(mark?.tabIndex).toBe(-1)
+  })
+})
+
 describe('the preview', () => {
   it('opens on focus with the title, the host and the passage, and nothing interactive', async () => {
     render(<Citation index={1} source={RETRY_SOURCE} />)

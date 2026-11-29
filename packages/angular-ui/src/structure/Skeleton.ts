@@ -15,6 +15,11 @@ export type SkeletonShape = NonNullable<SkeletonProps['shape']>
 /** Loading placeholder that holds the layout while content arrives: the inputs it takes, by the React member's prop names. */
 export interface SkeletonProps {
   /**
+   * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+   * the picture's box.
+   */
+  aspectRatio?: number
+  /**
    * Set when the skeleton stands for a named region; makes the root a `role="status"` with this
    * name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
    */
@@ -26,9 +31,9 @@ export interface SkeletonProps {
    */
   textStep?: 'sm' | 'md' | 'lg' | 'xs' | 'xl' | '2xl' | '3xl'
   /**
-   * A space step, or the full width of whatever holds it.
+   * A space step, the full width of whatever holds it, or a share of that width.
    */
-  width?: SpaceStep | 'full'
+  width?: SpaceStep | 'full' | 'quarter' | 'third' | 'half' | 'twoThirds' | 'threeQuarters'
 }
 
 /** Loading placeholder that holds the layout while content arrives. */
@@ -40,17 +45,24 @@ export interface SkeletonProps {
   // prettier-ignore
   template: `<div
 [attr.class]="e1()"
-[attr.data-shape]="e2()"
-[attr.data-text-step]="e3()"
-[attr.data-width]="e4()"
-[attr.data-size]="e5()"
-[attr.role]="e6()"
-[attr.aria-label]="e7()"
-[attr.aria-hidden]="e8()"
+[style.aspect-ratio]="e2()"
+[attr.data-shape]="e3()"
+[attr.data-text-step]="e4()"
+[attr.data-width]="e5()"
+[attr.data-size]="e6()"
+[attr.data-ratio]="e7()"
+[attr.role]="e8()"
+[attr.aria-label]="e9()"
+[attr.aria-hidden]="e10()"
 data-member="skeleton"
 ></div>`,
 })
 export class Skeleton {
+  /**
+   * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+   * the picture's box.
+   */
+  readonly aspectRatio = input<SkeletonProps['aspectRatio']>(undefined)
   /**
    * Set when the skeleton stands for a named region; makes the root a `role="status"` with this
    * name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
@@ -66,12 +78,13 @@ export class Skeleton {
    */
   readonly textStep = input<SkeletonProps['textStep']>(undefined)
   /**
-   * A space step, or the full width of whatever holds it.
+   * A space step, the full width of whatever holds it, or a share of that width.
    */
   readonly width = input<SkeletonProps['width']>(undefined)
   protected readonly $ = useMember({
     events: [],
     props: {
+      aspectRatio: () => this.aspectRatio(),
       label: () => this.label(),
       shape: () => this.shape(),
       size: () => this.size(),
@@ -87,36 +100,53 @@ export class Skeleton {
     this.$p.shape === 'circle' ? undefined : (this.$p.width ?? 'full'),
   )
   protected readonly named = derived(() => this.$p.label !== undefined)
+  protected readonly ratio = derived(() =>
+    this.$p.shape === 'rect' &&
+    this.$p.size === undefined &&
+    this.$p.aspectRatio !== undefined &&
+    this.$p.aspectRatio > 0 &&
+    Number.isFinite(this.$p.aspectRatio)
+      ? this.$p.aspectRatio
+      : undefined,
+  )
 
   protected e1() {
     return styles.skeleton
   }
 
   protected e2() {
-    return this.$p.shape
+    return this.ratio.value
   }
 
   protected e3() {
-    return this.step.value
+    return this.$p.shape
   }
 
   protected e4() {
-    return this.span.value === undefined ? undefined : String(this.span.value)
+    return this.step.value
   }
 
   protected e5() {
-    return this.$p.size === undefined ? undefined : String(this.$p.size)
+    return this.span.value === undefined ? undefined : String(this.span.value)
   }
 
   protected e6() {
-    return this.named.value ? 'status' : undefined
+    return this.$p.size === undefined ? undefined : String(this.$p.size)
   }
 
   protected e7() {
-    return this.$p.label
+    return this.ratio.value !== undefined ? '' : undefined
   }
 
   protected e8() {
+    return this.named.value ? 'status' : undefined
+  }
+
+  protected e9() {
+    return this.$p.label
+  }
+
+  protected e10() {
     return !this.named.value ? true : undefined
   }
 }

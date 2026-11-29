@@ -115,6 +115,47 @@ size="sm"
 emptyOption="Any channel"
 aria-label="Channel"
 ></pm-select></pm-filter-bar>}
+@case (5) {<pm-filter-bar
+[isFiltered]="e21()"
+(clear)="e22()($event)"
+[resultCount]="e23()"
+fold="always"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=search]"><pm-search-input
+size="sm"
+shortcut="⌘K"
+aria-label="Search tickets"
+></pm-search-input></ng-container>
+<pm-select
+size="sm"
+[options]="e24()"
+emptyOption="Any status"
+aria-label="Status"
+defaultValue="open"
+></pm-select>
+<pm-select
+size="sm"
+[options]="e25()"
+emptyOption="Any priority"
+aria-label="Priority"
+defaultValue="urgent"
+></pm-select></pm-filter-bar>}
+@case (6) {<pm-filter-bar
+[isFiltered]="e26()"
+(clear)="e27()($event)"
+fold="always"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=search]"><pm-search-input
+size="sm"
+shortcut="⌘K"
+aria-label="Search tickets"
+></pm-search-input></ng-container>
+<pm-select
+size="sm"
+[options]="e28()"
+emptyOption="Any status"
+aria-label="Status"
+></pm-select></pm-filter-bar>}
 }`,
 })
 export class FilterBarStates {
@@ -229,6 +270,49 @@ export class FilterBarStates {
       { value: 'normal', label: 'Normal' },
     ]
   }
+
+  protected e21(): FilterBarProps['isFiltered'] {
+    return true
+  }
+
+  protected e22() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e23(): FilterBarProps['resultCount'] {
+    return { shown: 4, total: 27 }
+  }
+
+  protected e24(): SelectProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'pending', label: 'Pending' },
+      { value: 'solved', label: 'Solved' },
+    ]
+  }
+
+  protected e25(): SelectProps['options'] {
+    return [
+      { value: 'urgent', label: 'Urgent' },
+      { value: 'normal', label: 'Normal' },
+    ]
+  }
+
+  protected e26(): FilterBarProps['isFiltered'] {
+    return false
+  }
+
+  protected e27() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e28(): SelectProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'pending', label: 'Pending' },
+      { value: 'solved', label: 'Solved' },
+    ]
+  }
 }
 
 export const states: ComponentStates = {
@@ -243,5 +327,10 @@ export const states: ComponentStates = {
     { name: 'with a count, which is what a reader hears when it changes' },
     { name: 'search alone' },
     { name: 'enough controls to wrap' },
+    {
+      name: 'folded while filtered — the clear control beside the fold control',
+      expect: { 'data-folded': '' },
+    },
+    { name: 'folded with nothing filtered', expect: { 'data-folded': '' } },
   ],
 }

@@ -74,7 +74,44 @@ export const states: ComponentStates = {
         </FilterBar>
       ),
     },
+    {
+      name: 'folded while filtered — the clear control beside the fold control',
+      render: () => (
+        <FilterBar
+          search={SEARCH}
+          isFiltered
+          onClear={noop}
+          resultCount={{ shown: 4, total: 27 }}
+          fold="always"
+        >
+          <Select
+            size="sm"
+            options={STATUS}
+            emptyOption="Any status"
+            defaultValue="open"
+            aria-label="Status"
+          />
+          <Select
+            size="sm"
+            options={PRIORITY}
+            emptyOption="Any priority"
+            defaultValue="urgent"
+            aria-label="Priority"
+          />
+        </FilterBar>
+      ),
+      expect: { 'data-folded': '' },
+    },
+    {
+      name: 'folded with nothing filtered',
+      render: () => (
+        <FilterBar search={SEARCH} isFiltered={false} onClear={noop} fold="always">
+          <Select size="sm" options={STATUS} emptyOption="Any status" aria-label="Status" />
+        </FilterBar>
+      ),
+      expect: { 'data-folded': '' },
+    },
   ],
 
-  requiredSelectors: ['[data-filtered]'],
+  requiredSelectors: ['[data-filtered]', '[data-folded]'],
 }

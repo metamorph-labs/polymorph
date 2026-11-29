@@ -7,6 +7,7 @@ import { assertGoverned } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { Checkbox } from '../controls/Checkbox'
 import { Input } from '../controls/Input'
+import { ModeSwitch } from '../controls/ModeSwitch'
 import { NumberInput } from '../controls/NumberInput'
 import { RadioGroup } from '../controls/Radio'
 import { Select } from '../controls/Select'
@@ -615,9 +616,9 @@ describe('SettingsRow', () => {
       { name: 'Input', role: 'textbox', control: <Input /> },
       { name: 'Textarea', role: 'textbox', control: <Textarea /> },
       {
-        name: 'Button',
+        name: 'an icon-only Button',
         role: 'button',
-        control: <Button variant="outline" tone="neutral" label="Do it" />,
+        control: <Button variant="ghost" tone="neutral" icon="edit" iconOnly label="Edit" />,
       },
       {
         name: 'RadioGroup',
@@ -638,6 +639,25 @@ describe('SettingsRow', () => {
     }
   })
 
+  /**
+   * A Button that draws its own words keeps them as its name, so a person who speaks the words
+   * they see names it (WCAG 2.5.3); the row's label describes it. An icon-only Button shows no
+   * words, so the row's label names it.
+   */
+  it('keeps a Button’s own words as its name and describes it by the row', () => {
+    render(
+      <SettingsRow.Group title="Account">
+        <SettingsRow
+          label="Signed in as Ada Lovelace"
+          control={<Button variant="outline" tone="neutral" size="sm" label="Sign out" />}
+        />
+      </SettingsRow.Group>,
+    )
+    expect(
+      screen.getByRole('button', { name: 'Sign out', description: 'Signed in as Ada Lovelace' }),
+    ).toBeTruthy()
+  })
+
   it('keeps the control from growing into the text column', () => {
     render(
       <SettingsRow.Group title="Data">
@@ -648,7 +668,7 @@ describe('SettingsRow', () => {
         />
       </SettingsRow.Group>,
     )
-    const control = screen.getByRole('button', { name: 'Export your data' }).parentElement
+    const control = screen.getByRole('button', { name: 'Request export' }).parentElement
     expect(getComputedStyle(control as HTMLElement).flexGrow).toBe('0')
   })
 
@@ -703,6 +723,29 @@ describe('SettingsRow', () => {
         row.getBoundingClientRect().right - padding,
       )
       expect(row.scrollWidth).toBe(row.clientWidth)
+    })
+
+    it('keeps a SegmentedControl wider than the row inside it, under its label', () => {
+      // ModeSwitch at `md` draws the same track, whose natural width is about 280px.
+      render(
+        <div style={{ inlineSize: '300px' }}>
+          <SettingsRow.Group title="Appearance">
+            <SettingsRow
+              label="Mode"
+              control={<ModeSwitch label="Mode" value="system" onChange={() => {}} />}
+            />
+          </SettingsRow.Group>
+        </div>,
+      )
+      const track = screen.getByRole('radiogroup', { name: 'Mode' })
+      const row = track.closest('[data-member="settings-row"]') as HTMLElement
+      const padding = Number.parseFloat(getComputedStyle(row).paddingInlineEnd)
+      expect(track.getBoundingClientRect().right).toBeLessThanOrEqual(
+        row.getBoundingClientRect().right - padding + 0.5,
+      )
+      expect(track.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        screen.getByText('Mode').getBoundingClientRect().bottom,
+      )
     })
 
     it('keeps a small control beside its text', () => {

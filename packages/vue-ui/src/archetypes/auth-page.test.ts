@@ -36,6 +36,36 @@ function page(key: { value: string }, pending: { value: boolean }) {
   )
 }
 
+describe('AuthPage — a new step', () => {
+  it('moves focus to its title when the control that was pressed leaves', async () => {
+    const step = ref<'phone' | 'code'>('phone')
+    await mount(() =>
+      h(PageTransitions, null, {
+        default: () => [
+          h(
+            AuthPage,
+            {
+              title: step.value === 'phone' ? 'Sign in' : 'Enter the code',
+              transitionKey: step.value,
+            },
+            {
+              default: () =>
+                step.value === 'phone'
+                  ? [h('button', { onClick: () => (step.value = 'code') }, 'Send code')]
+                  : [h('input', { 'aria-label': 'Code' })],
+            },
+          ),
+        ],
+      }),
+    )
+    await userEvent.click(
+      [...document.querySelectorAll('button')].find((b) => b.textContent === 'Send code')!,
+    )
+    await vi.waitFor(() => expect(document.activeElement?.textContent).toBe('Enter the code'))
+    expect(document.activeElement?.tagName).toBe('H1')
+  })
+})
+
 describe('AuthPage — the page-transition convention', () => {
   it('replays the arrival on a new key without replacing the focused field', async () => {
     const key = ref('first')

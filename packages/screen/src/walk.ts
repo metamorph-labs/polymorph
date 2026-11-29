@@ -26,6 +26,8 @@ import { MAX_DEPTH, TOO_DEEP } from './depth'
 import { MAX_JSON_VALUES, reduceArguments, reduceToJson, type JsonValue } from './json'
 import {
   allowedMembers,
+  drawnForm,
+  drawnFormFault,
   formPropOf,
   INHERITED_NAMES,
   inheritedNameFault,
@@ -943,6 +945,9 @@ export function createScreen(options: ScreenOptions): Screen {
         const made = drawable(value, path, depth) ? node(value, path, depth) : null
         return made === null ? undefined : { kind: 'node', node: made }
       }
+      // A list or a choice drawn from an input is for a screen emitted as code (`drawnFormFault`).
+      const form = drawnForm(value)
+      if (form !== null) return faulted({ path, message: drawnFormFault(form) }, drawn)
       // An object of no form the format has is passed nowhere: a member would read it unchecked.
       if (isRecord(value)) return faulted({ path, message: PLAIN_OBJECT }, drawn)
       if (value !== null && !['string', 'number', 'boolean'].includes(typeof value)) {

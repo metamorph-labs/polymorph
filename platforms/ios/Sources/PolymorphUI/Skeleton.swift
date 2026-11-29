@@ -2,7 +2,10 @@
 // layout while content arrives. Every size is a token: a `text` skeleton is
 // exactly the line box of the step it stands in for, so nothing moves when the
 // text arrives; `rect` and `circle` take a space step, and `width` is a space
-// step or the full width.
+// step, the full width, or a share of the width offered (a quarter, a third, a
+// half, two thirds, three quarters). A `rect` with `aspectRatio` in place of
+// `size` is as wide as `width` gives and as tall as the ratio gives, as Image's
+// box is, so a picture takes its placeholder's place without a jump.
 //
 // The `shimmer` sweep moves a band of `bg.raised` across the `bg.subtle` fill
 // over the temperament's ambient period (a calmer temperament sweeps slower).
@@ -31,8 +34,13 @@ public struct PMSkeleton: PMSkeletonRendering {
     let step = props.textStep ?? .md
     let side = props.size.map { space[$0] }
     let width = props.width.flatMap { width -> CGFloat? in
-      width == .full ? nil : Int(width.rawValue).map { space[$0] }
+      Int(width.rawValue).map { space[$0] }
     }
+    let share = props.width.flatMap(Self.share)
+    // A rect's ratio holds its box in place of a size step; a size wins.
+    let ratio =
+      shape == .rect && side == nil
+      ? props.aspectRatio.flatMap { $0 > 0 && $0.isFinite ? CGFloat($0) : nil } : nil
     let height: CGFloat =
       switch shape {
       case .text: lineBox(step)
@@ -45,11 +53,9 @@ public struct PMSkeleton: PMSkeletonRendering {
       case .circle: theme.radius.pill
       }
     let period = theme.defaultMotion.ambient.shimmer
-    let attributes =
-      shape == .text
-      ? ["shape": shape.rawValue, "text-step": step.rawValue] : ["shape": shape.rawValue]
+    let attributes = Self.attributes(shape: shape, step: step, ratio: ratio != nil)
 
-    let block = RoundedRectangle(cornerRadius: corner)
+    let fill = RoundedRectangle(cornerRadius: corner)
       .fill(theme.colors.bgSubtle.color)
       .overlay {
         if period > 0 && !reduceMotion {
@@ -58,11 +64,20 @@ public struct PMSkeleton: PMSkeletonRendering {
         }
       }
       .clipShape(RoundedRectangle(cornerRadius: corner))
-      .frame(
-        width: shape == .circle ? height : width,
-        height: height)
-      .frame(maxWidth: shape == .circle || width != nil ? nil : .infinity, alignment: .leading)
-      .contentShape(.rect)
+    let block = Group {
+      if let ratio {
+        // As wide as `width` gives, and as tall as the ratio gives.
+        fill
+          .aspectRatio(ratio, contentMode: .fit)
+          .frame(width: width)
+          .modifier(PMSkeletonShare(share: width == nil ? share ?? 1 : nil))
+      } else {
+        fill
+          .frame(width: shape == .circle ? height : width, height: height)
+          .modifier(PMSkeletonShare(share: shape == .circle || width != nil ? nil : share ?? 1))
+      }
+    }
+    .contentShape(.rect)
 
     if let label = props.label {
       block
@@ -74,6 +89,30 @@ public struct PMSkeleton: PMSkeletonRendering {
       block
         .accessibilityHidden(true)
         .pmMember("Skeleton", attributes)
+    }
+  }
+
+  /// The identity's attributes: the shape, a text shape's step, and whether a
+  /// rect is drawn at a ratio.
+  private static func attributes(shape: PMSkeletonShape, step: PMSkeletonTextStep, ratio: Bool)
+    -> [String: String]
+  {
+    var found = ["shape": shape.rawValue]
+    if shape == .text { found["text-step"] = step.rawValue }
+    if ratio { found["ratio"] = "true" }
+    return found
+  }
+
+  /// The share of the width offered that a fraction names; a space step and
+  /// the full width name none.
+  private static func share(_ width: PMSkeletonWidth) -> CGFloat? {
+    switch width {
+    case .quarter: 1 / 4
+    case .third: 1 / 3
+    case .half: 1 / 2
+    case .twoThirds: 2 / 3
+    case .threeQuarters: 3 / 4
+    default: nil
     }
   }
 
@@ -89,6 +128,44 @@ public struct PMSkeleton: PMSkeletonRendering {
     case .textStep2xl: return text.text2xl.lineBox
     case .textStep3xl: return text.text3xl.lineBox
     }
+  }
+}
+
+/// The block at a share of the width offered, at the leading edge: the full
+/// width is a share of one. Without a share the block keeps its own width.
+private struct PMSkeletonShare: ViewModifier {
+  let share: CGFloat?
+
+  func body(content: Content) -> some View {
+    if share == 1 {
+      content.frame(maxWidth: .infinity, alignment: .leading)
+    } else if let share {
+      PMSkeletonShareLayout(share: share) { content }
+    } else {
+      content
+    }
+  }
+}
+
+/// Offers its one subview `share` of the width it is offered, and takes the
+/// whole width itself, so the block sits at the leading edge of its row.
+private struct PMSkeletonShareLayout: Layout {
+  let share: CGFloat
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard let content = subviews.first else { return .zero }
+    let offered = proposal.width
+    let size = content.sizeThatFits(
+      ProposedViewSize(width: offered.map { $0 * share }, height: proposal.height))
+    return CGSize(width: offered ?? size.width, height: size.height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    subviews.first?.place(
+      at: bounds.origin, anchor: .topLeading,
+      proposal: ProposedViewSize(width: bounds.width * share, height: bounds.height))
   }
 }
 
@@ -147,6 +224,17 @@ public struct SkeletonStates: PMStates {
       },
       PMStateEntry("circle", expect: ["hidden": "true"]) {
         PMSkeleton(props: PMSkeletonProps(shape: .circle, size: .s7))
+      },
+      PMStateEntry(
+        "rect at a ratio",
+        expect: ["shape": "rect", "ratio": "true", "label": "Loading a photograph"]
+      ) {
+        PMSkeleton(
+          props: PMSkeletonProps(
+            aspectRatio: 16.0 / 9.0, label: "Loading a photograph", shape: .rect))
+      },
+      PMStateEntry("a line at a share of the width", expect: ["hidden": "true"]) {
+        PMSkeleton(props: PMSkeletonProps(width: .twoThirds))
       },
       PMStateEntry("labelled region", expect: ["shape": "text", "label": Self.label]) {
         PMSkeleton(props: PMSkeletonProps(label: Self.label))

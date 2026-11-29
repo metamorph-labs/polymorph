@@ -12,6 +12,7 @@ import {
   MEMBER_PROVIDERS,
   SlotOutlet,
   SlotTemplate,
+  appNavigation,
   derived,
   ownerOf,
   useMember,
@@ -25,6 +26,17 @@ import type { AppShellOwner } from './AppShell'
 /** AppShell.NavItem: a row of the rail, start-aligned, a link or a button: the inputs it takes, by the React member's prop names. */
 export interface AppShellNavItemProps {
   /**
+   * Marks the current page, with exactly one per rail.
+   */
+  current?: boolean
+  /**
+   * The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+   * and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+   * click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in
+   * a new tab.
+   */
+  href?: string
+  /**
    * Expected in practice, because a collapsed rail is unusable without icons.
    */
   icon?: IconRole
@@ -32,14 +44,6 @@ export interface AppShellNavItemProps {
    * The accessible name in every mode, including collapsed.
    */
   label: string
-  /**
-   * Marks the current page, with exactly one per rail.
-   */
-  current?: boolean
-  /**
-   * With an `href`, the row is an `<a>` with Link's semantics and NavItem's styling.
-   */
-  href?: string
 }
 
 /** AppShell.NavItem: a row of the rail, start-aligned, a link or a button. */
@@ -138,14 +142,6 @@ type="button"
 })
 export class AppShellNavItem {
   /**
-   * Expected in practice, because a collapsed rail is unusable without icons.
-   */
-  readonly icon = input<AppShellNavItemProps['icon']>(undefined)
-  /**
-   * The accessible name in every mode, including collapsed.
-   */
-  readonly label = input.required<AppShellNavItemProps['label']>()
-  /**
    * Marks the current page, with exactly one per rail.
    */
   readonly current = input<
@@ -155,26 +151,39 @@ export class AppShellNavItem {
     transform: (value: AppShellNavItemProps['current']) => (value === undefined ? false : value),
   })
   /**
-   * With an `href`, the row is an `<a>` with Link's semantics and NavItem's styling.
+   * The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+   * and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+   * click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in
+   * a new tab.
    */
   readonly href = input<AppShellNavItemProps['href']>(undefined)
   /**
-   * The app's router, on a row with an `href`: a click that would navigate this tab calls it in
-   * place of the browser.
+   * Expected in practice, because a collapsed rail is unusable without icons.
+   */
+  readonly icon = input<AppShellNavItemProps['icon']>(undefined)
+  /**
+   * The accessible name in every mode, including collapsed.
+   */
+  readonly label = input.required<AppShellNavItemProps['label']>()
+  /**
+   * The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that
+   * would navigate this tab calls it in place of the browser, and a click that opens a tab or a
+   * window stays the browser's.
    */
   readonly onNavigate = output<string>({ alias: 'navigate' })
   /**
-   * For a rail of buttons that routes in script with no `href`; it also fires on every click of
-   * a row with one.
+   * For a rail of buttons that routes in JavaScript with no `href`. It also fires on every click
+   * of a row with an `href`, one that opens a new tab included, so a router uses `onNavigate`
+   * there.
    */
   readonly onSelect = output<void>({ alias: 'select' })
   protected readonly $ = useMember({
     events: ['navigate', 'select'],
     props: {
-      icon: () => this.icon(),
-      label: () => this.label(),
       current: () => this.current(),
       href: () => this.href(),
+      icon: () => this.icon(),
+      label: () => this.label(),
     },
   })
   protected readonly $p = this.$.props
@@ -190,14 +199,15 @@ export class AppShellNavItem {
         !event.altKey,
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
-    if (
-      this.$p.href === undefined ||
-      !this.$.listening(this.onNavigate, 'onNavigate') ||
-      !this.navigatesHere.value(event)
-    )
+    if (this.$p.href === undefined || !this.navigatesHere.value(event)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      event.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
       return
+    }
+    if (appNavigation() === undefined) return
     event.preventDefault()
-    this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
+    appNavigation()?.(this.$p.href)
   })
 
   protected e1() {

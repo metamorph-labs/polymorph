@@ -1,7 +1,9 @@
 // ModeSwitch (`design/components/mode-switch.md`): SegmentedControl's preset
-// for the app's colour mode, Light, Dark and System, in that order, with the
-// `mode-light`, `mode-dark` and `mode-system` glyphs, as Android's dark theme
-// guidance has an app offer them. It draws SegmentedControl (`PMSegmentedControl`)
+// for the app's colour mode, Light, Dark and System, in that order unless
+// `order` names the three in another, with the `mode-light`, `mode-dark` and
+// `mode-system` glyphs, as Android's dark theme guidance has an app offer
+// them. An `order` that leaves a mode out or names one twice draws the default
+// order, because a mode choice offers all three. It draws SegmentedControl (`PMSegmentedControl`)
 // at `size` and carries its own identity on the track's box: the track, the
 // segments, the chip, the press and the focus ring are SegmentedControl's, and
 // so are the semantics, a selectable group named by `label` whose segments are
@@ -56,16 +58,25 @@ object PMModeSwitch : PMModeSwitchRendering {
                 onChange = { choice ->
                     PMModePreference.entries.firstOrNull { it.value == choice }?.let { props.onChange?.invoke(it) }
                 },
-                options = listOf(
-                    PMSegmentedControlOption(PMModePreference.Light.value, words.light, PMIconRole.ModeLight),
-                    PMSegmentedControlOption(PMModePreference.Dark.value, words.dark, PMIconRole.ModeDark),
-                    PMSegmentedControlOption(PMModePreference.System.value, words.system, PMIconRole.ModeSystem),
-                ),
+                options = drawn(props.order).map { mode ->
+                    when (mode) {
+                        PMModePreference.Light -> PMSegmentedControlOption(mode.value, words.light, PMIconRole.ModeLight)
+                        PMModePreference.Dark -> PMSegmentedControlOption(mode.value, words.dark, PMIconRole.ModeDark)
+                        PMModePreference.System -> PMSegmentedControlOption(mode.value, words.system, PMIconRole.ModeSystem)
+                    }
+                },
                 size = if (size == PMModeSwitchSize.Sm) PMSegmentedControlSize.Sm else PMSegmentedControlSize.Md,
                 value = chosen.value,
             )
         }
     }
+
+    /** The default order: the two modes a reader pins, then the one that follows the system. */
+    private val CHOICES = listOf(PMModePreference.Light, PMModePreference.Dark, PMModePreference.System)
+
+    /** The modes in the order they are drawn: `order` when it names each of the three once. */
+    internal fun drawn(order: List<PMModePreference>?): List<PMModePreference> =
+        if (order != null && order.size == CHOICES.size && order.toSet() == CHOICES.toSet()) order else CHOICES
 }
 
 /**
@@ -97,6 +108,13 @@ object ModeSwitchStates : PMStates {
                     label = "Apparence",
                     messages = PMModeSwitchMessages(light = "Clair", dark = "Sombre", system = "Système"),
                     value = PMModePreference.Light,
+                )
+            },
+            PMStateEntry("system first", expect = mapOf("checked" to "system")) {
+                PMModeSwitch(
+                    label = LABEL,
+                    order = listOf(PMModePreference.System, PMModePreference.Light, PMModePreference.Dark),
+                    value = PMModePreference.System,
                 )
             },
         )

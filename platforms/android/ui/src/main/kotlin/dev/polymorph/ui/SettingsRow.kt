@@ -8,7 +8,12 @@
 // A row is the label (`text.sm`, primary) over the description (`text.xs`,
 // secondary, no wider than the recipe's measure), `space.1` apart, beside the
 // control, `space.6` across, inside `space.4` and `space.6`. The control is
-// centred on the row and never grows; the text column takes the room.
+// centred on the row and never grows; the text column takes the room. When the
+// room beside the control is less than the text column's basis, twice
+// `space.9`, the control moves under the text, at its start, `space.3` below,
+// and is at most the row's width, as the web's row wraps: a wide control or a
+// large font scale stacks the row instead of squeezing the label to a letter a
+// line.
 //
 // The row labels its control, as the web sets `aria-labelledby` on it: it
 // hands the control its label through `LocalPMField` with `nameOnly`, so a
@@ -28,19 +33,16 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -49,6 +51,8 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 
 /** Whether a SettingsRow draws the rule above it: inside a group, where rows are separated. */
 private val LocalRuledRows = compositionLocalOf { false }
@@ -68,12 +72,13 @@ object PMSettingsRow : PMSettingsRowRendering {
                 .fillMaxWidth(),
         ) {
             if (ruled) PMRule(theme.colors.borderSubtle)
-            Row(
+            RowLayout(
                 Modifier.fillMaxWidth().padding(horizontal = space.s6, vertical = space.s4),
-                horizontalArrangement = Arrangement.spacedBy(space.s6),
-                verticalAlignment = Alignment.CenterVertically,
+                gap = space.s6,
+                rowGap = space.s3,
+                basis = space.s9 * PMRecipe.settingsRowTextBasis,
             ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(space.s1)) {
+                Column(verticalArrangement = Arrangement.spacedBy(space.s1)) {
                     Text(
                         text = props.label,
                         style = theme.text.sm.textStyle,
@@ -92,8 +97,42 @@ object PMSettingsRow : PMSettingsRowRendering {
                 }
                 // The control's own width, never more: a field that fills what it
                 // is offered (a Select) would take the text column's room.
-                Box(Modifier.width(IntrinsicSize.Max)) {
+                Box {
                     CompositionLocalProvider(LocalPMField provides field) { props.control() }
+                }
+            }
+        }
+    }
+
+    /**
+     * The text column and the control: side by side, the control at its own
+     * width at the end and both centred on the row, or, when the room beside
+     * the control is less than `basis`, the control under the text at the
+     * start, at most the row's width.
+     */
+    @Composable
+    private fun RowLayout(modifier: Modifier, gap: Dp, rowGap: Dp, basis: Dp, content: @Composable () -> Unit) {
+        Layout(content, modifier) { measurables, constraints ->
+            val (text, control) = measurables
+            val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+            val across = gap.roundToPx()
+            // The control's own width: what it asks for, never what it is offered.
+            val natural = control.maxIntrinsicWidth(Constraints.Infinity).coerceAtMost(width)
+            val stacked = width - natural - across < basis.roundToPx()
+            val loose = constraints.copy(minWidth = 0, minHeight = 0)
+            val controlPlaced = control.measure(loose.copy(maxWidth = natural))
+            val textPlaced = text.measure(
+                loose.copy(maxWidth = if (stacked) width else (width - natural - across).coerceAtLeast(0)),
+            )
+            val down = rowGap.roundToPx()
+            val height = if (stacked) textPlaced.height + down + controlPlaced.height else maxOf(textPlaced.height, controlPlaced.height)
+            layout(width, height) {
+                if (stacked) {
+                    textPlaced.placeRelative(0, 0)
+                    controlPlaced.placeRelative(0, textPlaced.height + down)
+                } else {
+                    textPlaced.placeRelative(0, (height - textPlaced.height) / 2)
+                    controlPlaced.placeRelative(width - controlPlaced.width, (height - controlPlaced.height) / 2)
                 }
             }
         }

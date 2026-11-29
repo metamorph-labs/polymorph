@@ -12,6 +12,8 @@
 // What the web's attributes become: `aria-busy` is the accessibility value
 // (the spinner's "Loading"), `aria-pressed` is the toggle trait with the
 // selected trait while on, `aria-current` is the selected trait, and a
+// press first commits the field being edited (`PMEditing`), because a tap
+// moves no focus and the web's press blurs the field before its click. A
 // `submit` button answers the keyboard's default action (Return) and submits
 // the form it is in: after its own `onClick` it runs the environment's
 // `pmSubmitAction`, which FormPage sets around its actions row, as a web
@@ -21,6 +23,11 @@
 // `aria-describedby` and `aria-labelledby` props name element ids, which
 // SwiftUI has none of, so they have no effect here: a row that labels a button
 // names it through `ariaLabel`.
+//
+// A Button is as wide as its label unless the layout it is in stretches it:
+// in a Stack whose `align` is `stretch`, the default, it fills the column, as
+// the web's flex column stretches it (`pmStretched`, `button.md`, Width). An
+// icon-only Button stays square.
 //
 // A `count` above zero draws a Badge in its count form, from the centre of an
 // icon-only button's top edge toward its trailing edge, or after the label of
@@ -35,6 +42,7 @@ public struct PMButton: PMButtonRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmTriggerAction) private var triggerAction
   @Environment(\.pmSubmitAction) private var submitAction
+  @Environment(\.pmStretched) private var stretched
   private let props: PMButtonProps
 
   public init(props: PMButtonProps) {
@@ -57,6 +65,8 @@ public struct PMButton: PMButtonRendering {
       // Detached while loading, so a second press never fires a command
       // already in flight.
       guard !loading else { return }
+      // The field being edited commits first, as the web's press blurs it.
+      PMEditing.commit()
       props.onClick?()
       triggerAction?()
       if props.type == .submit { submitAction?() }
@@ -65,6 +75,9 @@ public struct PMButton: PMButtonRendering {
         label: props.label, icon: props.icon, trailingIcon: props.trailingIcon, controlSize: size,
         iconOnly: iconOnly, loading: loading, count: iconOnly ? nil : count?.value,
         disabled: disabled)
+        // A Stack that stretches its children widens the button to its column,
+        // as the web's flex column does; an icon-only button stays square.
+        .frame(maxWidth: stretched && !iconOnly ? .infinity : nil)
     }
     .buttonStyle(
       PMButtonStyle(
@@ -150,10 +163,14 @@ private struct PMButtonValue: ViewModifier {
 }
 
 /// The anatomy: the leading slot (the spinner while loading, else the icon),
-/// the label, which never wraps, and the trailing icon. Icon-only draws the
-/// leading slot alone; the label is still the accessible name.
+/// the label, and the trailing icon. The label keeps to one line and is cut
+/// with an ellipsis, as on the web, except at the accessibility text sizes,
+/// where it wraps, as the system's buttons do, so no word of it is lost.
+/// Icon-only draws the leading slot alone; the label is still the accessible
+/// name.
 struct PMButtonLabel: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.dynamicTypeSize) private var typeSize
   let label: String
   let icon: PMIconRole?
   let trailingIcon: PMIconRole?
@@ -173,8 +190,7 @@ struct PMButtonLabel: View {
       }
       if !iconOnly {
         Text(label)
-          .lineLimit(1)
-          .truncationMode(.tail)
+          .pmButtonLine(wraps: typeSize.isAccessibilitySize)
       }
       if let trailingIcon, !iconOnly {
         PMIconView(trailingIcon, size: controlSize)
@@ -183,6 +199,17 @@ struct PMButtonLabel: View {
         PMButtonCountBadge(value: count, disabled: disabled)
       }
     }
+  }
+}
+
+extension Text {
+  /// A control's label: one line cut with an ellipsis, or, when `wraps`, as
+  /// many lines as it needs, centred, with the control growing to hold them.
+  func pmButtonLine(wraps: Bool) -> some View {
+    lineLimit(wraps ? nil : 1)
+      .truncationMode(.tail)
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: wraps)
   }
 }
 

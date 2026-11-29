@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
+import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { tokenLength } from '../controls/token-probe'
 import { Image, type ImageProps } from './Image'
 
 /**
@@ -181,6 +183,32 @@ describe('loading', () => {
     expect(box.height).toBeCloseTo(100, 0)
   })
 
+  it('with no size given, draws a picture with no size of its own as wide as its container, at its ratio', async () => {
+    pictures += 1
+    // A view box and no width or height: a ratio and no natural size.
+    const drawn =
+      'data:image/svg+xml;utf8,' +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" id="picture-${pictures}">` +
+          '<rect width="320" height="200" fill="#2f4a6b"/></svg>',
+      )
+    const { container } = render(<Image src={drawn} alt="A drawn map" />, {
+      container: hostOf(480),
+    })
+    const frame = frameIn(container)
+    await loaded(frame)
+    await vi.waitFor(() => expect(frame.hasAttribute('data-sizeless')).toBe(true))
+    const box = frame.getBoundingClientRect()
+    expect(box.width).toBeCloseTo(480, 0)
+    expect(box.height).toBeCloseTo(300, 0)
+    // A picture with a size of its own is drawn at it, and is not marked.
+    const own = render(<Image src={picture()} alt="A harbour" />, { container: hostOf(480) })
+    const sized = frameIn(own.container)
+    await loaded(sized)
+    expect(sized.hasAttribute('data-sizeless')).toBe(false)
+    expect(sized.getBoundingClientRect().width).toBeCloseTo(320, 0)
+  })
+
   it('warns in development when `width` comes without `height`', () => {
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
     const { container } = render(<Image src={picture()} alt="A harbour" width={320} />)
@@ -345,6 +373,54 @@ describe('what assistive technology is told', () => {
     expect(container.querySelector('img')?.getAttribute('alt')).toBe('')
     await loaded(frameIn(container))
     expect(screen.queryByRole('img')).toBeNull()
+  })
+})
+
+describe('a picture that takes a press', () => {
+  it('is a button named by its alt, at least the hit target, that runs onClick on a press and on Enter', async () => {
+    const onClick = vi.fn()
+    const { container } = render(
+      <Image src={picture()} alt="A harbour" width={32} height={20} onClick={onClick} />,
+      { container: hostOf(400) },
+    )
+    const frame = frameIn(container)
+    const button = screen.getByRole('button', { name: 'A harbour' })
+    expect(button).toBe(frame)
+    expect(frame.getAttribute('type')).toBe('button')
+    const box = frame.getBoundingClientRect()
+    const least = Number.parseFloat(tokenLength('--pm-hit-target'))
+    expect(box.width).toBeGreaterThanOrEqual(least - 0.5)
+    expect(box.height).toBeGreaterThanOrEqual(least - 0.5)
+    await userEvent.click(button)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    button.focus()
+    await userEvent.keyboard('{Enter}')
+    expect(onClick).toHaveBeenCalledTimes(2)
+  })
+
+  it('draws the shared focus mark on its edge, and none without a press', () => {
+    const { container } = render(
+      <Image src={picture()} alt="A harbour" aspectRatio={2} onClick={() => {}} />,
+    )
+    const frame = frameIn(container)
+    frame.focus({ focusVisible: true } as FocusOptions)
+    expect(getComputedStyle(frame).outlineStyle).toBe('solid')
+    expect(getComputedStyle(frame).outlineWidth).toBe(tokenLength('--pm-focus-width'))
+    const still = render(<Image src={picture()} alt="A harbour" aspectRatio={2} />)
+    expect(frameIn(still.container).tagName).toBe('SPAN')
+    expect(screen.queryAllByRole('button')).toHaveLength(1)
+  })
+
+  it('keeps its name when the picture fails, and warns in development for an empty alt', async () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      render(<Image src="" alt="The uploaded receipt" aspectRatio={1} onClick={() => {}} />)
+      expect(screen.getByRole('button', { name: 'The uploaded receipt' })).toBeTruthy()
+      render(<Image src={picture()} alt="" aspectRatio={1} onClick={() => {}} />)
+      expect(warned).toHaveBeenCalledWith(expect.stringContaining('`alt`'))
+    } finally {
+      warned.mockRestore()
+    }
   })
 })
 

@@ -58,7 +58,9 @@ import {
   LoaderCircle,
   Lock,
   LockOpen,
+  LogOut,
   Mail,
+  MapPin,
   Menu,
   MessageSquare,
   Mic,
@@ -155,6 +157,8 @@ export const ICON_MAP: Record<IconRole, Glyph> = {
   settings: Settings,
   overflow: Ellipsis,
   link: Link,
+  // The person ends their session: an account menu's last entry.
+  signout: LogOut,
   // Agent runtime actions: run a tool, pause a run, undo a commit, connect a
   // source.
   run: Play,
@@ -255,6 +259,8 @@ export const ICON_MAP: Record<IconRole, Glyph> = {
   diff: GitCompare,
   browser: AppWindow,
   delivery: Truck,
+  // A place: an address, a store, an office, a shared location.
+  location: MapPin,
   // Conversation objects: the model's reasoning, the source a sentence cites,
   // and the artifact a turn produced beside the thread.
   reasoning: Brain,

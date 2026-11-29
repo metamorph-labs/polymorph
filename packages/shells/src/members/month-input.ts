@@ -25,6 +25,7 @@ const FIELD: SegmentField = {
   segments: 'segments',
   keys: 'segmentKeys',
   input: 'segmentInput',
+  text: 'segmentText',
   editable: '!disabled && !readOnly',
   readOnly: 'readOnly',
   invalid: 'fieldInvalid',

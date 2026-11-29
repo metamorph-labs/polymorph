@@ -130,6 +130,20 @@ key ArrowRight moves-focus-next on segment when filled
 key ArrowLeft moves-focus-previous on segment when filled
 ```
 
+**Text inserted whole** follows `date-picker.md`'s rule: a pasted or dictated time is read as
+runs of digits and spread over the hour and the minute from the focused segment, so `9:30` and
+`0930` fill both. The day period has two sources. Letters in the text that name the morning or
+the afternoon in the field's locale set it, in full, without their punctuation (`a. m.`), or by
+a first letter only one of the two names has, wherever in the text they stand: `9:30 PM`. With
+no such letters, an hour a 12-hour field cannot show, 0 or 13 to 23, is read on a 24-hour clock
+and sets the hour and the day period: `21:30` fills 9, 30 and PM. An hour the field can show
+leaves the day period as it was. A 24-hour field takes the hour as written and reads no day
+period. The time of an ISO 8601 date and time (`2026-12-10T09:30`) fills the field, and its date
+is dropped, as is a date written with its month's name before the time
+(`Dec 10, 2026, 9:30 PM`). Text that holds a word the reader does not know writes nothing:
+`9:30 PM` fills an `en-US` field and `9:30 Uhr` does not. A read-only or disabled field takes nothing. `@polymorph/conformance/segment-text` holds every web
+renderer to it.
+
 ## Agent
 
 An agent reads the time and whether the field is disabled, invalid or read-only, and sets the

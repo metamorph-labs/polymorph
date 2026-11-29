@@ -116,21 +116,27 @@ object PMSourceList : PMSourceListRendering {
                 Text(index.toString(), style = theme.text.xs.textStyle, color = accent, maxLines = 1)
             }
             Column(Modifier.weight(1f).alignByBaseline(), verticalArrangement = Arrangement.spacedBy(space.s1)) {
-                Text(
-                    text = buildAnnotatedString {
-                        append(source.title)
-                        appendMark(EXTERNAL)
-                    },
-                    style = theme.text.sm.textStyle.copy(textDecoration = if (hovered || pressed) TextDecoration.Underline else null),
-                    color = accent,
-                    inlineContent = mapOf(glyph),
-                    modifier = Modifier
-                        // The click before the clearing semantics, so it is the title's action.
-                        .clickable(interactionSource = interaction, indication = null) { runCatching { uri.openUri(source.href) } }
-                        .clearAndSetSemantics { contentDescription = source.title }
-                        .pmHitTarget(horizontal = false, alignment = Alignment.CenterStart)
-                        .pmFocusRing(focused, theme.radius.sm.dp, around = true),
-                )
+                val href = source.href
+                if (href == null) {
+                    // A source with no address: its title as text, with no link and no glyph.
+                    Text(source.title, style = theme.text.sm.textStyle, color = theme.colors.textPrimary.color)
+                } else {
+                    Text(
+                        text = buildAnnotatedString {
+                            append(source.title)
+                            appendMark(EXTERNAL)
+                        },
+                        style = theme.text.sm.textStyle.copy(textDecoration = if (hovered || pressed) TextDecoration.Underline else null),
+                        color = accent,
+                        inlineContent = mapOf(glyph),
+                        modifier = Modifier
+                            // The click before the clearing semantics, so it is the title's action.
+                            .clickable(interactionSource = interaction, indication = null) { runCatching { uri.openUri(href) } }
+                            .clearAndSetSemantics { contentDescription = source.title }
+                            .pmHitTarget(horizontal = false, alignment = Alignment.CenterStart)
+                            .pmFocusRing(focused, theme.radius.sm.dp, around = true),
+                    )
+                }
                 source.domain?.let { Text(it, style = theme.text.xs.textStyle, color = theme.colors.textMuted.color) }
                 source.snippet?.let { Text(it, style = theme.text.sm.textStyle, color = theme.colors.textSecondary.color) }
             }

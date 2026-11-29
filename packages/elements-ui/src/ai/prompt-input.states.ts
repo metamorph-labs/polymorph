@@ -80,6 +80,15 @@ export const states: ComponentStates = {
       },
     },
     {
+      name: 'prompting — three suggested prompts above the frame',
+      html: `<poly-prompt-input label="Message" placeholder="Ask anything…" suggested-prompts='["Summarize this conversation","Draft a reply to the last message","List the open questions"]'></poly-prompt-input>`,
+      subject: 'poly-prompt-input',
+      setup: (find) => {
+        const e0 = find('poly-prompt-input', 0)
+        listen(e0, 'poly-submit', () => {})
+      },
+    },
+    {
       name: 'streaming — send has become stop',
       html: `<poly-prompt-input label="Message" streaming></poly-prompt-input>`,
       subject: 'poly-prompt-input',

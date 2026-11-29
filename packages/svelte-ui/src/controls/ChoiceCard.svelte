@@ -27,6 +27,12 @@ export interface ChoiceCardOption {
 }
 
 export interface ChoiceCardProps {
+  'aria-describedby'?: string
+  /**
+   * Wired by FormField, because the group's question is the field's label.
+   */
+  'aria-labelledby'?: string
+  'aria-required'?: boolean
   /**
    * The maximum column count. The container resolves the actual count on Grid's scale
    * (`grid.md`).
@@ -34,6 +40,14 @@ export interface ChoiceCardProps {
   columns?: 1 | 2 | 3
   defaultValue?: string | string[]
   disabled?: boolean
+  /**
+   * On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
+   */
+  id?: string
+  /**
+   * The choice is wrong or missing: set by FormField from its `error`.
+   */
+  invalid?: boolean
   /**
    * The group's accessible name (`aria-label` on the root).
    */
@@ -46,13 +60,20 @@ export interface ChoiceCardProps {
   options: ChoiceCardOption[]
   value?: string | string[]
 }
+
+export const controlKind = 'group'
 </script>
 
 <script lang="ts">
 let {
+  'aria-describedby': ariaDescribedbyOwn,
+  'aria-labelledby': ariaLabelledbyOwn,
+  'aria-required': ariaRequiredOwn,
   columns = 1,
   defaultValue,
   disabled = false,
+  id: idOwn,
+  invalid: invalidOwn = false,
   label: labelOwn,
   mode,
   onChange,
@@ -60,7 +81,30 @@ let {
   value,
 }: ChoiceCardProps = $props()
 const uid = $props.id()
-const joined = joinSlot(undefined, () => ({ disabled: disabled, label: labelOwn }))
+const joined = joinSlot(controlKind, () => ({ disabled: disabled, label: labelOwn }))
+const ariaDescribedby = $derived(
+  joined.passed['aria-describedby'] === undefined
+    ? ariaDescribedbyOwn
+    : (joined.passed['aria-describedby'] as typeof ariaDescribedbyOwn),
+)
+const ariaLabelledby = $derived(
+  joined.passed['aria-labelledby'] === undefined
+    ? ariaLabelledbyOwn
+    : (joined.passed['aria-labelledby'] as typeof ariaLabelledbyOwn),
+)
+const ariaRequired = $derived(
+  joined.passed['aria-required'] === undefined
+    ? ariaRequiredOwn
+    : (joined.passed['aria-required'] as typeof ariaRequiredOwn),
+)
+const id = $derived(
+  joined.passed['id'] === undefined ? idOwn : (joined.passed['id'] as typeof idOwn),
+)
+const invalid = $derived(
+  joined.passed['invalid'] === undefined
+    ? invalidOwn
+    : (joined.passed['invalid'] as typeof invalidOwn),
+)
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
@@ -160,6 +204,12 @@ onDestroy(() => release1?.())
       class={styles.grid}
       role="radiogroup"
       aria-label={label}
+      {id}
+      aria-labelledby={ariaLabelledby}
+      aria-describedby={ariaDescribedby}
+      aria-required={ariaRequired}
+      aria-invalid={(invalid) ? true : undefined}
+      data-invalid={(invalid) ? '' : undefined}
       data-columns={String(columns)}
       data-disabled={(disabled) ? '' : undefined}
       data-member="choice-card"
@@ -204,6 +254,12 @@ onDestroy(() => release1?.())
       class={styles.grid}
       role="group"
       aria-label={label}
+      {id}
+      aria-labelledby={ariaLabelledby}
+      aria-describedby={ariaDescribedby}
+      aria-required={ariaRequired}
+      aria-invalid={(invalid) ? true : undefined}
+      data-invalid={(invalid) ? '' : undefined}
       data-columns={String(columns)}
       data-disabled={(disabled) ? '' : undefined}
       data-member="choice-card"

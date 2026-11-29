@@ -190,6 +190,51 @@ describe('what the walk refuses of a document, checkScreen reports in the same w
   })
 })
 
+describe('a list or a case drawn from an input', () => {
+  it('is a fault in checkScreen and in the walk, which draws nothing in its place', () => {
+    const document = {
+      ...screen({
+        component: 'Stack',
+        children: [
+          { component: 'Text', children: ['Replies'] },
+          {
+            $each: 'replies',
+            as: 'reply',
+            key: 'id',
+            element: { component: 'Text', children: [{ $: 'reply.body' }] },
+          },
+          { $when: 'isOpen', cases: { true: { component: 'Text', children: ['Open'] } } },
+        ],
+      }),
+      inputs: [
+        { name: 'replies', type: 'Reply[]' },
+        { name: 'isOpen', type: 'boolean' },
+      ],
+    }
+    const expected = [
+      {
+        path: '$.root.children[1]',
+        message:
+          'a screen drawn at run time draws no `$each` — write an element for each item, or bind the list to the prop of a member that takes it (a `DataTable`’s `data`); nothing is drawn in its place',
+      },
+      {
+        path: '$.root.children[2]',
+        message:
+          'a screen drawn at run time draws no `$when` — write the screen for the state it shows, and answer with another screen when the state changes; nothing is drawn in its place',
+      },
+    ]
+    expect(checkScreen(document).faults).toEqual(expected)
+    const drawn = createScreen({
+      document,
+      vocabulary: VOCABULARY,
+      data: { replies: [{ id: 'a', body: 'Hello' }], isOpen: true },
+    })
+    expect(drawn.faults.map(({ path, message }) => ({ path, message }))).toEqual(expected)
+    // A fault where something is drawn is drawn as nothing, or as the fault where the host asks.
+    expect(drawn.root?.children.map((child) => child.kind)).toEqual(['node', 'fault', 'fault'])
+  })
+})
+
 describe('a name two controls share, where one is not drawn', () => {
   it('is no fault in checkScreen, as in the walk, when the control lacks a prop it requires', () => {
     // The Select lacks its required `options`, so the walk does not draw it and it holds no name.

@@ -304,7 +304,7 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
-      name: 'no topbar slots — the bar still holds the frame',
+      name: 'no topbar slots — no empty band across the frame',
       render: (overrides = {}) =>
         h(
           AppShell,
@@ -337,7 +337,7 @@ export const states: ComponentStates = {
                 {
                   default: () => [
                     h('p', {}, [
-                      'An empty topbar is still a topbar: its height and its border are structure.',
+                      'A topbar with nothing in it is not drawn at frame widths, so the page starts at the frame’s top. Below the breakpoint it holds the drawer’s menu button.',
                     ]),
                   ],
                 },
@@ -805,6 +805,156 @@ export const states: ComponentStates = {
             ]
           },
         }),
+    },
+    {
+      name: 'bar on a phone — the rail’s items along the frame’s foot',
+      render: (overrides = {}) =>
+        h(
+          AppShell,
+          {
+            compactNavigation: 'bar',
+            topbar: { trailing: h(Button, { size: 'sm', icon: 'add', label: 'New ticket' }) },
+            ...overrides,
+          },
+          {
+            brand: () => [
+              h(Badge, { variant: 'solid', tone: 'accent' }, { default: () => ['Relay'] }),
+            ],
+            sidebar: () => [
+              h(
+                AppShellNavItem,
+                { icon: 'inbox', label: 'Inbox', current: true },
+                { end: () => [h(Badge, {}, { default: () => ['12'] })] },
+              ),
+              h(AppShellNavItem, { icon: 'archive', label: 'Archive', current: false }),
+              h(AppShellNavItem, { icon: 'settings', label: 'Settings', current: false }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 4, p: 6 },
+                {
+                  default: () => [
+                    h('p', {}, ['Below the breakpoint the destinations are a bar under the page.']),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, grouped — the groups’ items in one bar',
+      render: (overrides = {}) =>
+        h(
+          AppShell,
+          {
+            compactNavigation: 'bar',
+            topbar: {
+              trailing: h(
+                Menu,
+                {
+                  align: 'end',
+                  items: [
+                    { label: 'Account settings', icon: 'settings', onSelect: () => {} },
+                    { kind: 'separator' },
+                    { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
+                  ],
+                },
+                {
+                  trigger: () => [
+                    h(AvatarButton, { name: 'Rowan Ellis', label: 'Account', size: 'sm' }),
+                  ],
+                },
+              ),
+            },
+            ...overrides,
+          },
+          {
+            brand: () => [
+              h(Badge, { variant: 'solid', tone: 'accent' }, { default: () => ['Relay'] }),
+            ],
+            sidebar: () => [
+              h(
+                AppShellNavGroup,
+                { label: 'Platform' },
+                {
+                  default: () => [
+                    h(
+                      AppShellNavItem,
+                      { icon: 'inbox', label: 'Inbox', current: true },
+                      { end: () => [h(Badge, {}, { default: () => ['12'] })] },
+                    ),
+                    h(AppShellNavItem, { icon: 'archive', label: 'Archive' }),
+                  ],
+                },
+              ),
+              h(
+                AppShellNavGroup,
+                { label: 'Workspace' },
+                {
+                  default: () => [
+                    h(AppShellNavItem, { icon: 'team', label: 'Members' }),
+                    h(AppShellNavItem, { icon: 'document', label: 'Reports' }),
+                    h(AppShellNavItem, { icon: 'settings', label: 'Settings' }),
+                  ],
+                },
+              ),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 4, p: 6 },
+                {
+                  default: () => [
+                    h('p', {}, [
+                      'Each group keeps its name for a reader; the account sits at the end of the topbar.',
+                    ]),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, too many for it — six destinations stay a drawer',
+      render: (overrides = {}) =>
+        h(
+          AppShell,
+          {
+            compactNavigation: 'bar',
+            topbar: { trailing: h(Button, { size: 'sm', icon: 'add', label: 'New ticket' }) },
+            ...overrides,
+          },
+          {
+            brand: () => [
+              h(Badge, { variant: 'solid', tone: 'accent' }, { default: () => ['Relay'] }),
+            ],
+            sidebar: () => [
+              h(AppShellNavItem, { icon: 'inbox', label: 'Inbox', current: true }),
+              h(AppShellNavItem, { icon: 'archive', label: 'Archive' }),
+              h(AppShellNavItem, { icon: 'team', label: 'Members' }),
+              h(AppShellNavItem, { icon: 'document', label: 'Reports' }),
+              h(AppShellNavItem, { icon: 'calendar', label: 'Schedule' }),
+              h(AppShellNavItem, { icon: 'settings', label: 'Settings' }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 4, p: 6 },
+                {
+                  default: () => [
+                    h('p', {}, ['Six cells do not fit a phone, so the phone keeps the drawer.']),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-bar': null },
     },
     {
       name: 'nav item — rest',

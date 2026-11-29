@@ -101,16 +101,29 @@
   min-inline-size: 0;
 }
 
+/* The way back sits on its own line above the title, at the card's start edge, as DetailPage
+   draws its back. Beside the title, a labelled back control took the title's width, and the
+   title wrapped into a narrow column. */
 .withBack {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--pm-space-2);
 }
 
 .backAction {
   display: flex;
   align-items: center;
+  justify-content: flex-start;
+}
+
+/* With `onSubmit` the card's fields and actions are inside a real `<form>`, which keeps the
+   card's own rhythm between them. */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: inherit;
+  min-inline-size: 0;
 }
 
 /* `text.2xl`, not a display step, for a measurable reason.
@@ -258,13 +271,6 @@
   padding-inline: var(--pm-space-6);
 }
 
-.illustrated .withBack {
-  grid-template-columns: var(--pm-control-height-md) minmax(0, 1fr) var(--pm-control-height-md);
-}
-
-.illustrated .withBack .title {
-  padding-inline: 0;
-}
 
 .illustrated [data-auth-enter] {
   animation: auth-enter-a var(--pm-page-enter-duration) var(--pm-motion-easing-enter) backwards;

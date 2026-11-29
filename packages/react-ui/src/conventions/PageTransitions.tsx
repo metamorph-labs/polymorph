@@ -6,11 +6,13 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
+import { provideAppNavigation } from '@polymorph/react'
 import { readMotionEnvironment } from '@polymorph/react/motion'
 import styles from '@polymorph/recipes/conventions/page-transitions.module.css'
 
@@ -22,8 +24,34 @@ interface TransitionContext {
 }
 const Context = createContext<TransitionContext | null>(null)
 
+export interface PageTransitionsProps {
+  children: ReactNode
+  /**
+   * The application's router, given once for every member that takes an
+   * `href`: a click on a member's link that would navigate this tab calls it in
+   * place of the browser, as the member's own `onNavigate` does
+   * (`design/components/link.md`, Routing). A member's own `onNavigate` wins.
+   */
+  onNavigate?: (href: string) => void
+}
+
 /** One viewport indicator for the app's existing navigation and loading states. */
-export function PageTransitions({ children }: { children: ReactNode }) {
+export function PageTransitions({ children, onNavigate }: PageTransitionsProps) {
+  /*
+   * The router is given to the members through the engine (`appNavigation`),
+   * which a member reads when a click comes, after this has mounted. The
+   * latest function the app passes is the one called.
+   */
+  const navigate = useRef(onNavigate)
+  useLayoutEffect(() => {
+    navigate.current = onNavigate
+  })
+  const routes = onNavigate !== undefined
+  useEffect(
+    () => (routes ? provideAppNavigation((href) => navigate.current?.(href)) : undefined),
+    [routes],
+  )
+
   const [requests, setRequests] = useState<Record<string, Request>>({})
   const [departing, setDeparting] = useState(false)
   const report = useCallback((id: string, request: Request | null) => {

@@ -12,19 +12,42 @@
 // filtering ends, as the web's unmounts. The count is `text.sm`, muted, and
 // secondary while filtered, because it then reports the reader's change; it is
 // a polite live region, read when it changes, and the page announces nothing
-// itself. Every string is in `messages`; without it the spec's English
-// defaults (`PMStrings`) are used.
+// itself. Every string is in `messages`; a key the app leaves out is the
+// spec's English default (`PMStrings`).
+//
+// With `fold`, the filters sit behind one control, an outline Button with the
+// `filter` glyph, which opens them in Popover: a modal bottom sheet on a phone,
+// anchored on a tablet. `Narrow` folds while
+// the bar is narrower than the same 36rem, measured from the bar's own width
+// (before the first measure, from the window's, which the bar is never wider
+// than); `Always` folds at every width. The search, the clear button and the
+// count stay in the row; folded and narrow, the search takes its own line and
+// the rest share the next. The panel's open state belongs to the folded
+// arrangement, so a bar that widens past the line closes it.
 
 package dev.polymorph.ui
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
@@ -36,21 +59,60 @@ object PMFilterBar : PMFilterBarRendering {
     /** The layout id of the result count, which the bar puts at the end of its line. */
     private object Count
 
+    /** The layout id of the search, which keeps a line of its own while the bar is folded and narrow. */
+    private object Search
+
     @Composable
     override fun Render(props: PMFilterBarProps) {
         val theme = PM.theme
         val motion = theme.defaultMotion
         val strings = PMSpecDefault.strings
-        val messages = props.messages ?: PMFilterBarMessages(
-            clear = strings.clearFilters,
-            resultCount = { count -> count.total?.let { strings.resultsOf(count.shown, it) } ?: strings.results(count.shown) },
-        )
+        val given = props.messages
+        val clear = given?.clear ?: strings.clearFilters
+        val resultCount = given?.resultCount ?: { count: PMFilterResultCount ->
+            count.total?.let { strings.resultsOf(count.shown, it) } ?: strings.results(count.shown)
+        }
+        val filters = given?.filters ?: strings.filters
+        val density = LocalDensity.current
+        // The bar's own width once laid out; before that, the window's, which the bar is never
+        // wider than, and the row while the window has no size yet.
+        val window = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+            .takeIf { it > 0.dp } ?: PMRecipe.filterBarNarrowBelow
+        var barWidth by remember { mutableStateOf<Dp?>(null) }
+        var panelOpen by remember { mutableStateOf(false) }
+        val folded = when (props.fold) {
+            PMFilterBarFold.Always -> true
+            PMFilterBarFold.Narrow -> (barWidth ?: window) < PMRecipe.filterBarNarrowBelow
+            null -> false
+        }
         val gap = theme.defaultDensity.spacing.s3
 
         Layout(
             content = {
-                props.search?.invoke()
-                props.children?.invoke()
+                props.search?.let { search -> Box(Modifier.layoutId(Search)) { search() } }
+                if (folded) {
+                    // The clear button beside the fold control says that something is filtered.
+                    PMPopover(
+                        label = filters,
+                        onOpenChange = { panelOpen = it },
+                        open = panelOpen,
+                        presentation = PMPopoverPresentation.Sheet,
+                        trigger = {
+                            PMButton(
+                                icon = PMIconRole.Filter,
+                                label = filters,
+                                size = PMControlSize.Sm,
+                                appearance = PMButtonAppearance.OutlineNeutral,
+                            )
+                        },
+                    ) {
+                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s4)) {
+                            props.children?.invoke()
+                        }
+                    }
+                } else {
+                    props.children?.invoke()
+                }
                 AnimatedVisibility(
                     visible = props.isFiltered,
                     enter = fadeIn(motion.easing.enter.tween(motion.duration.control)),
@@ -58,7 +120,7 @@ object PMFilterBar : PMFilterBarRendering {
                 ) {
                     PMButton(
                         icon = PMIconRole.Clear,
-                        label = messages.clear,
+                        label = clear,
                         onClick = props.onClear,
                         size = PMControlSize.Sm,
                         appearance = PMButtonAppearance.GhostNeutral,
@@ -66,7 +128,7 @@ object PMFilterBar : PMFilterBarRendering {
                 }
                 props.resultCount?.let { count ->
                     Text(
-                        text = messages.resultCount(count),
+                        text = resultCount(count),
                         style = theme.text.sm.textStyle,
                         color = (if (props.isFiltered) theme.colors.textSecondary else theme.colors.textMuted).color,
                         maxLines = 1,
@@ -77,15 +139,30 @@ object PMFilterBar : PMFilterBarRendering {
                 }
             },
             modifier = Modifier
-                .pmMember("FilterBar", if (props.isFiltered) mapOf("filtered" to "true") else emptyMap())
-                .semantics { isTraversalGroup = true },
+                .pmMember(
+                    "FilterBar",
+                    buildMap {
+                        if (props.isFiltered) put("filtered", "true")
+                        if (folded) put("folded", "true")
+                    },
+                )
+                .semantics { isTraversalGroup = true }
+                .onSizeChanged { size ->
+                    val next = with(density) { size.width.toDp() }
+                    barWidth = next
+                    // The panel belongs to the folded arrangement: widening unmounts it, and
+                    // narrowing again must not show it open when nobody pressed anything.
+                    if (props.fold == PMFilterBarFold.Narrow && next >= PMRecipe.filterBarNarrowBelow) panelOpen = false
+                },
         ) { measurables, constraints ->
             val width = if (constraints.hasBoundedWidth) constraints.maxWidth else PMRecipe.filterBarNarrowBelow.roundToPx()
             val stacked = width < PMRecipe.filterBarNarrowBelow.roundToPx()
             val between = gap.roundToPx()
-            val placeables = measurables.map {
+            // Folded and narrow, only the search takes a line of its own.
+            val ownLine = measurables.map { stacked && (!folded || it.layoutId == Search) }
+            val placeables = measurables.mapIndexed { index, it ->
                 it.measure(
-                    if (stacked) Constraints.fixedWidth(width).copy(minHeight = 0, maxHeight = constraints.maxHeight)
+                    if (ownLine[index]) Constraints.fixedWidth(width).copy(minHeight = 0, maxHeight = constraints.maxHeight)
                     else Constraints(maxWidth = width, maxHeight = constraints.maxHeight),
                 )
             }
@@ -94,7 +171,8 @@ object PMFilterBar : PMFilterBarRendering {
             var used = 0
             placeables.forEachIndexed { index, placeable ->
                 val line = lines.lastOrNull()
-                if (line == null || stacked || used + between + placeable.width > width) {
+                val afterOwnLine = line?.lastOrNull()?.let { ownLine[it] } ?: false
+                if (line == null || ownLine[index] || afterOwnLine || used + between + placeable.width > width) {
                     lines += mutableListOf(index)
                     used = placeable.width
                 } else {
@@ -110,7 +188,7 @@ object PMFilterBar : PMFilterBarRendering {
                     var x = 0
                     for (index in line) {
                         val placeable = placeables[index]
-                        if (measurables[index].layoutId == Count && !stacked) x = width - placeable.width
+                        if (measurables[index].layoutId == Count && (folded || !stacked)) x = width - placeable.width
                         placeable.placeRelative(x, y + (heights[row] - placeable.height) / 2)
                         x += placeable.width + between
                     }
@@ -123,8 +201,9 @@ object PMFilterBar : PMFilterBarRendering {
 
 /**
  * FilterBar's states, from the spec's States table: unfiltered (no clear),
- * filtered (the clear button), a count with and without a total, and the
- * wide bar, laid out at a tablet's width, where the clusters share a line.
+ * filtered (the clear button), a count with and without a total, folded
+ * while filtered and with nothing filtered, and the wide bar, laid out at a tablet's
+ * width, where the clusters share a line.
  */
 object FilterBarStates : PMStates {
     override val member = "FilterBar"
@@ -152,6 +231,17 @@ object FilterBarStates : PMStates {
             },
             PMStateEntry("a count without a total") {
                 PMFilterBar(isFiltered = false, onClear = {}, resultCount = PMFilterResultCount(25.0)) { Controls() }
+            },
+            PMStateEntry("folded while filtered — the clear button beside the fold control", expect = mapOf("filtered" to "true", "folded" to "true")) {
+                PMFilterBar(
+                    fold = PMFilterBarFold.Always,
+                    isFiltered = true,
+                    onClear = {},
+                    resultCount = PMFilterResultCount(12.0, 48.0),
+                ) { Controls() }
+            },
+            PMStateEntry("folded with nothing filtered", expect = mapOf("folded" to "true")) {
+                PMFilterBar(fold = PMFilterBarFold.Always, isFiltered = false, onClear = {}) { Controls() }
             },
             PMStateEntry("wide — the clusters share a line, the count at its end", expect = mapOf("filtered" to "true")) {
                 PMFixtureWidth(PMGeometry.compactWidth) {

@@ -1,8 +1,8 @@
 'use client'
 
-import { useLayoutEffect, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, type FormEvent, type ReactNode } from 'react'
 
-import { memberAttr } from '@polymorph/react'
+import { arriveAtPage, memberAttr } from '@polymorph/react'
 import { Card } from '../structure/Card'
 import styles from '@polymorph/recipes/archetypes/auth-page.module.css'
 import { usePageTransition } from '../conventions/PageTransitions'
@@ -24,6 +24,12 @@ import { usePageTransition } from '../conventions/PageTransitions'
  * It renders a title and a description, not a PageHeader. A PageHeader sits
  * above a screen the user works in. Auth is a single step, and its heading
  * belongs inside the card with the fields it introduces.
+ *
+ * With `onSubmit` the card's form is a real `<form>`, so Enter submits from
+ * any field, and a failed submit focuses the first invalid field, as
+ * FormPage's does. A new `transitionKey` is a new step: once it is drawn,
+ * focus moves to its title unless the step put focus in a field, as AppShell
+ * arrives at a new page (`arriveAtPage`).
  */
 
 export interface AuthPageProps {
@@ -37,8 +43,13 @@ export interface AuthPageProps {
   /** The `<h1>`. */
   title: string
   description?: ReactNode
-  /** An accessible back control, when this step has a return destination. */
+  /** An accessible back control, when this step has a return destination. It sits above the title. */
   backAction?: ReactNode
+  /**
+   * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+   * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+   */
+  onSubmit?: () => void
   /**
    * FormFields and the submit Button. On a status page, the notice and the
    * actions. Omitted when the title and description say everything and the
@@ -71,9 +82,30 @@ export function AuthPage({
   children,
   cardFooter,
   footer,
+  onSubmit,
 }: AuthPageProps) {
   const transition = usePageTransition(transitionKey, pending)
   const illustrated = layout === 'illustrated'
+  const page = useRef<HTMLElement>(null)
+  const form = useRef<HTMLFormElement>(null)
+  // A new step takes focus once it is drawn, unless the step put focus in a field. The first call
+  // names the step the page opened on, which is no arrival. The page has no region of its own to
+  // say the title in: the title takes focus, and a screen reader reads it there.
+  useEffect(
+    () => arriveAtPage(page.current, null, transitionKey, pending),
+    [transitionKey, pending],
+  )
+
+  /** FormPage's submit: a field still invalid takes focus, and the step is not submitted. */
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    const invalid = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (invalid) {
+      invalid.focus()
+      return
+    }
+    onSubmit?.()
+  }
   useLayoutEffect(() => {
     if (!illustrated) return
     // Assign visual order without keying/remounting fields or changing their focus.
@@ -92,12 +124,19 @@ export function AuthPage({
         </div>
         {description === undefined ? null : <p className={styles.description}>{description}</p>}
       </div>
-      {children}
+      {onSubmit === undefined ? (
+        children
+      ) : (
+        <form className={styles.form} ref={form} onSubmit={submit} noValidate>
+          {children}
+        </form>
+      )}
       {cardFooter === undefined ? null : <div className={styles.cardFooter}>{cardFooter}</div>}
     </div>
   )
   return (
     <main
+      ref={page}
       className={[styles.page, illustrated && styles.illustrated].filter(Boolean).join(' ')}
       aria-busy={pending ? true : undefined}
       data-auth-layout={layout}

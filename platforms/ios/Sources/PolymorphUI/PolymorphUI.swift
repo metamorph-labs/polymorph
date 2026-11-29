@@ -16,6 +16,12 @@
 import PolymorphTokens
 import SwiftUI
 
+#if canImport(UIKit)
+  import UIKit
+#elseif canImport(AppKit)
+  import AppKit
+#endif
+
 // MARK: - Content
 
 /// A renderable child: what the web types as `ReactNode` or an element.
@@ -63,9 +69,14 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Renders the subtree under `theme`.
+  /// Renders the subtree under `theme`, and gives the system's own controls
+  /// the pairing's tint, `accent.text`: a tab bar's selected item, a
+  /// navigation bar's Back and buttons, a confirmation dialog's actions, which
+  /// SwiftUI otherwise draws in the platform's blue. The mode is the app's to
+  /// pass (`theme.preferredColorScheme`, or the reader's choice).
   public func pmTheme(_ theme: PMTheme) -> some View {
     environment(\.pmTheme, theme)
+      .tint(theme.colors.accentText.color)
   }
 }
 
@@ -116,7 +127,27 @@ public struct PMMember: ViewModifier {
   }
 
   public func body(content: Content) -> some View {
-    content.accessibilityIdentifier(identifier)
+    // What the member holds is not stretched by the layout around the member:
+    // only a Stack that stretches says so to its own children (`pmStretched`).
+    content
+      .environment(\.pmStretched, false)
+      .accessibilityIdentifier(identifier)
+  }
+}
+
+private struct PMStretchedKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether the layout a view sits in stretches it across: true for the
+  /// children of a Stack whose `align` is `stretch`, as the web's flex column
+  /// stretches them, and false inside every other member, which `pmMember`
+  /// resets. A Button reads it and fills the column (`button.md`, Width); a
+  /// SwiftUI view cannot be widened by its parent, only offered a width.
+  var pmStretched: Bool {
+    get { self[PMStretchedKey.self] }
+    set { self[PMStretchedKey.self] = newValue }
   }
 }
 
@@ -389,16 +420,23 @@ public struct PMFile: Hashable, Sendable {
 /// `Icon`, a view built from `PMIconProps` like every other member.
 public struct PMIconView: View {
   @Environment(\.pmTheme) private var theme
+  /// How much Dynamic Type grows body text: 1 at the default size.
+  @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
   public let role: PMIconRole
   public let size: PMControlSize
+  /// Whether the icon grows with Dynamic Type as the label beside it does, as
+  /// a symbol in a system control's label grows. An icon that stands alone in
+  /// a control keeps its size, and the control's Large Content Viewer shows it.
+  public let scalesWithText: Bool
 
-  public init(_ role: PMIconRole, size: PMControlSize = .md) {
+  public init(_ role: PMIconRole, size: PMControlSize = .md, scalesWithText: Bool = false) {
     self.role = role
     self.size = size
+    self.scalesWithText = scalesWithText
   }
 
   public var body: some View {
-    let box = theme.icon.size[size]
+    let box = theme.icon.size[size] * (scalesWithText ? textScale : 1)
     Image(systemName: role.systemName)
       .resizable()
       .scaledToFit()
@@ -415,6 +453,15 @@ extension Text {
   /// icon is: the run says nothing to assistive technology.
   static func pmIcon(_ role: PMIconRole) -> Text {
     Text(Image(systemName: role.systemName)).accessibilityLabel(Text(verbatim: ""))
+  }
+}
+
+extension Image {
+  /// An icon role as the platform's image, for a system bar that draws only an
+  /// `Image` beside its own label (a tab bar's item), where `PMIconView` would
+  /// not be drawn. The bar sizes and colours it.
+  static func pmIcon(_ role: PMIconRole) -> Image {
+    Image(systemName: role.systemName)
   }
 }
 
@@ -705,14 +752,10 @@ extension PMStrings {
     open ? expanded : collapsed
   }
 
-  /// FilterBar's `messages` (`filter-bar.md`): the count says the total when
-  /// there is one.
-  static var filterBarMessages: PMFilterBarMessages {
-    PMFilterBarMessages(
-      clear: clearFilters,
-      resultCount: { count in
-        count.total.map { resultsOf(shown: count.shown, total: $0) } ?? results(shown: count.shown)
-      })
+  /// FilterBar's `messages.resultCount` (`filter-bar.md`): the count says the
+  /// total when there is one.
+  static func filterBarCount(_ count: PMFilterResultCount) -> String {
+    count.total.map { resultsOf(shown: count.shown, total: $0) } ?? results(shown: count.shown)
   }
 
   /// TagInput's count (`tag-input.md`), which states the maximum once it is reached.
@@ -775,6 +818,7 @@ extension PMStrings {
     case .error: toolFailed
     case .denied: toolDenied
     case .approval: toolAwaitingApproval
+    case .stopped: toolStopped
     }
   }
 
@@ -796,7 +840,7 @@ extension PMStrings {
   }
 
   /// ToolCall's `messages` (`tool-call.md`): the two section headings and the
-  /// six statuses' words.
+  /// seven statuses' words.
   static var toolCallMessages: PMToolCallMessages {
     PMToolCallMessages(
       input: toolInput, output: toolOutput,
@@ -1062,6 +1106,56 @@ struct PMSVGShape: Shape {
   }
 }
 
+// MARK: - Pictures the app holds
+
+/// How an app hands Image, and the Lightbox that draws through it, a picture
+/// it holds itself: a picture in its asset catalog, one it drew or one it
+/// cached. The loader returns a SwiftUI `Image` for a `src` it holds and `nil`
+/// for one it does not, which Image then fetches as a URL. Set it once around
+/// the app's root with `.environment(\.pmImageLoader, …)`.
+public struct PMImageLoader {
+  private let load: @MainActor (String) -> Image?
+
+  /// A loader from a function: the picture for a `src` the app holds, `nil` otherwise.
+  public init(_ load: @escaping @MainActor (String) -> Image?) {
+    self.load = load
+  }
+
+  /// The picture for `src`, or `nil` when the app does not hold it.
+  @MainActor public func image(_ src: String) -> Image? {
+    load(src)
+  }
+
+  /// The pictures of an asset catalog, by name: a `src` that names an image
+  /// set in `bundle` is that picture, and any other `src` is a URL. An
+  /// asset catalog keeps a vector picture as one, so an SVG drawn this way is
+  /// sharp at every size.
+  public static func assets(in bundle: Bundle = .main) -> PMImageLoader {
+    PMImageLoader { name in
+      #if canImport(UIKit)
+        UIImage(named: name, in: bundle, with: nil).map { Image(uiImage: $0) }
+      #elseif canImport(AppKit)
+        bundle.image(forResource: name).map { Image(nsImage: $0) }
+      #else
+        nil
+      #endif
+    }
+  }
+}
+
+private struct PMImageLoaderKey: EnvironmentKey {
+  static let defaultValue: PMImageLoader? = nil
+}
+
+extension EnvironmentValues {
+  /// The app's loader for the pictures it holds itself (`PMImageLoader`). With
+  /// none, every `src` is a URL.
+  public var pmImageLoader: PMImageLoader? {
+    get { self[PMImageLoaderKey.self] }
+    set { self[PMImageLoaderKey.self] = newValue }
+  }
+}
+
 // MARK: - Overlay triggers
 
 private struct PMTriggerActionKey: EnvironmentKey {
@@ -1094,6 +1188,62 @@ extension EnvironmentValues {
   var pmSubmitAction: (@MainActor () -> Void)? {
     get { self[PMSubmitActionKey.self] }
     set { self[PMSubmitActionKey.self] = newValue }
+  }
+}
+
+// MARK: - The field being edited
+
+/// The commits the fields being edited hold back (`docs/native.md`, "A press
+/// commits the field being edited"). PhoneInput and NumberInput report a
+/// typed value when it commits, not while it is a draft, and their field
+/// commits when it loses focus. On the web a press moves focus to the button,
+/// so the field commits before the button's click. A tap on iOS moves no
+/// focus, and the phone pad and the number pad have no Return key, so a
+/// field holds its commit here while it has a draft, and Button and
+/// ProviderButton run every held commit before their own action. The commit
+/// reports in the same turn as the press, so the action reads the value the
+/// app was just given.
+@MainActor
+enum PMEditing {
+  /// A field's hold: its latest commit, which it replaces on every update.
+  final class Hold {
+    var commit: @MainActor () -> Void = {}
+  }
+
+  private static var holds: [ObjectIdentifier: Hold] = [:]
+
+  /// Runs every held commit, as the fields' blur would.
+  static func commit() {
+    for hold in Array(holds.values) { hold.commit() }
+  }
+
+  fileprivate static func hold(_ hold: Hold) { holds[ObjectIdentifier(hold)] = hold }
+  fileprivate static func release(_ hold: Hold) { holds[ObjectIdentifier(hold)] = nil }
+}
+
+/// Holds `commit` while `active`, so a press runs it before its own action
+/// (`PMEditing`). The closure is replaced on every update, so it commits the
+/// field's latest draft under its latest props.
+struct PMHoldsCommit: ViewModifier {
+  let active: Bool
+  let commit: @MainActor () -> Void
+  @State private var hold = PMEditing.Hold()
+
+  func body(content: Content) -> some View {
+    hold.commit = commit
+    return
+      content
+      .onChange(of: active, initial: true) { _, now in
+        if now { PMEditing.hold(hold) } else { PMEditing.release(hold) }
+      }
+      .onDisappear { PMEditing.release(hold) }
+  }
+}
+
+extension View {
+  /// Holds `commit` while `active`: a field's draft that a press commits first.
+  func pmHoldsCommit(_ active: Bool, commit: @escaping @MainActor () -> Void) -> some View {
+    modifier(PMHoldsCommit(active: active, commit: commit))
   }
 }
 
@@ -1301,6 +1451,11 @@ enum PMGeometry {
 
   /// The recipes' `1px` border, one point at every display scale.
   static let hairline: CGFloat = 1
+
+  /// The narrowest width Material calls medium rather than compact, as
+  /// Android's `PMGeometry.compactWidth`: a DataTable narrower than it is a
+  /// list, whatever the window's width class.
+  static let compactWidth: CGFloat = 600
 }
 
 // MARK: - Rules
@@ -1367,6 +1522,73 @@ extension View {
   /// theme's own font: a numeric Stat, a numeric table column.
   func pmTabularFigures(_ on: Bool) -> some View {
     modifier(PMTabularFigures(on: on))
+  }
+}
+
+/// A figure (`design/components/README.md` §14): a number a member draws as its
+/// main fact, a Stat's value or a DonutChart's centre. It is one line and never
+/// breaks inside itself, at any width, in any currency and at any Dynamic Type
+/// size. It is drawn at the first step of `ladder` (largest first) at which it
+/// fits the width it is offered, and when even the last does not fit, at the
+/// last step scaled down to that width.
+///
+/// Every step keeps the first step's family, weight and line box, so a stepped
+/// figure is the same figure smaller and its row keeps its height; a step
+/// changes the size and the tracking only. `ViewThatFits` measures each step
+/// on one line and keeps the first that fits; the last is laid out in the width
+/// there is, scaled by `minimumScaleFactor`, and draws one line whatever that
+/// width is.
+struct PMFigure: View {
+  let text: String
+  let ladder: [PMTextStyle]
+  let tabular: Bool
+  /// The first step's line box at the reader's text size: the height the
+  /// scaled last step keeps, as every other step does.
+  @ScaledMetric private var lineBox: CGFloat
+
+  init(text: String, ladder: [PMTextStyle], tabular: Bool = false) {
+    self.text = text
+    self.ladder = ladder
+    self.tabular = tabular
+    let top = ladder.first
+    _lineBox = ScaledMetric(
+      wrappedValue: top.map { $0.size * $0.lineHeight } ?? 0,
+      relativeTo: top?.relativeTextStyle ?? .body)
+  }
+
+  var body: some View {
+    let steps = Self.steps(ladder)
+    ViewThatFits(in: .horizontal) {
+      ForEach(Array(steps.dropLast().enumerated()), id: \.offset) { _, step in
+        Text(verbatim: text)
+          .pmTextStyle(step)
+          .pmTabularFigures(tabular)
+          .lineLimit(1)
+          .fixedSize(horizontal: true, vertical: false)
+      }
+      if let last = steps.last {
+        Text(verbatim: text)
+          .pmTextStyle(last)
+          .pmTabularFigures(tabular)
+          .lineLimit(1)
+          .minimumScaleFactor(0.01)
+          .frame(minHeight: lineBox)
+      }
+    }
+  }
+
+  /// The ladder's steps as drawn: each one's size and tracking, in the first
+  /// step's family and weight, with a line height that keeps the first step's
+  /// line box (`size × lineHeight`).
+  static func steps(_ ladder: [PMTextStyle]) -> [PMTextStyle] {
+    guard let top = ladder.first else { return [] }
+    let box = top.size * top.lineHeight
+    return ladder.map { step in
+      PMTextStyle(
+        size: step.size, lineHeight: step.size > 0 ? box / step.size : top.lineHeight,
+        wght: top.wght, tracking: step.tracking, family: top.family, fallback: top.fallback,
+        italic: top.italic, opsz: top.opsz)
+    }
   }
 }
 

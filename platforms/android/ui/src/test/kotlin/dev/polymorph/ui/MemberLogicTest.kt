@@ -1,6 +1,7 @@
 package dev.polymorph.ui
 
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -9,6 +10,27 @@ import kotlin.test.assertTrue
 
 /** The members' pure logic, which needs no composition: what each computes from its inputs. */
 class MemberLogicTest {
+    /**
+     * Grid's columns follow its ladder, and Dashboard's stat row keeps a floor of two below
+     * 44rem (`dashboard.md`), never more than its count.
+     */
+    @Test
+    fun aGridsColumnsFollowItsLadderAndTheStatRowKeepsTwo() {
+        val phone = 343.dp
+        val middle = 600.dp
+        val wide = 900.dp
+        assertEquals(1, gridColumns(4, phone))
+        assertEquals(2, gridColumns(4, middle))
+        assertEquals(4, gridColumns(4, wide))
+        assertEquals(1, gridColumns(2, middle))
+        for (count in 2..4) {
+            assertEquals(2, gridColumns(count, phone, floor = 2), "$count stats on a phone")
+            assertEquals(2, gridColumns(count, middle, floor = 2), "$count stats in the middle band")
+            assertEquals(count, gridColumns(count, wide, floor = 2), "$count stats on a wide page")
+        }
+        assertEquals(1, gridColumns(1, phone, floor = 2))
+    }
+
     /** JsonTree prints a number as JavaScript's `String(n)` does. */
     @Test
     fun aJsonNumberReadsAsJavaScriptPrintsIt() {

@@ -126,6 +126,11 @@
   color: var(--pm-text-muted);
 }
 
+/* A step the reader stopped keeps its title's colour, as a failed one does: it ran. */
+.step[data-status='stopped'] .mark {
+  color: var(--pm-text-muted);
+}
+
 .step[data-status='pending'] .title,
 .step[data-status='skipped'] .title {
   color: var(--pm-text-secondary);

@@ -263,25 +263,45 @@ struct PMChartText {
   }
 
   /// `number(_:_:)` off the main actor, for the audio graph's descriptions.
+  /// A half rounds away from zero (`toNearestOrAwayFromZero`), as `Intl`
+  /// rounds on the web, where Foundation's own default rounds a half to even:
+  /// £208.50 is £209 on both.
   nonisolated static func number(_ value: Double, _ format: PMValueFormat?, _ locale: Locale)
     -> String
   {
     guard value.isFinite else { return "" }
     let digits = format?.maximumFractionDigits.map { max(0, Int($0)) }
+    let half = FloatingPointRoundingRule.toNearestOrAwayFromZero
     switch format?.style {
     case .compact:
       return value.formatted(
-        .number.locale(locale).notation(.compactName).precision(.fractionLength(0...(digits ?? 1))))
+        .number.locale(locale).notation(.compactName).precision(.fractionLength(0...(digits ?? 1)))
+          .rounded(rule: half))
     case .percent:
       return value.formatted(
-        .percent.locale(locale).precision(.fractionLength(0...(digits ?? 0))))
+        .percent.locale(locale).precision(.fractionLength(0...(digits ?? 0))).rounded(rule: half))
     case .currency:
       let currency = FloatingPointFormatStyle<Double>.Currency(
-        code: format?.currency ?? PMChartText.defaultCurrency, locale: locale)
+        code: format?.currency ?? PMChartText.defaultCurrency, locale: locale
+      ).presentation(presentation(format?.currencyDisplay)).rounded(rule: half)
       return digits.map { value.formatted(currency.precision(.fractionLength($0))) }
         ?? value.formatted(currency)
     default:
-      return value.formatted(.number.locale(locale).precision(.fractionLength(0...(digits ?? 3))))
+      return value.formatted(
+        .number.locale(locale).precision(.fractionLength(0...(digits ?? 3))).rounded(rule: half))
+    }
+  }
+
+  /// `currencyDisplay` as Foundation's presentation: the locale's symbol by
+  /// default, as `Intl`'s `symbol` is.
+  private nonisolated static func presentation(_ display: PMValueFormatCurrencyDisplay?)
+    -> CurrencyFormatStyleConfiguration.Presentation
+  {
+    switch display {
+    case .narrowSymbol: .narrow
+    case .code: .isoCode
+    case .name: .fullName
+    case .symbol, .none: .standard
     }
   }
 
@@ -2147,5 +2167,19 @@ enum PMPolar {
       drawing = true
     }
     return path
+  }
+}
+
+// MARK: - A figure as a chart writes it
+
+extension PMValueFormat {
+  /// `value` as a chart with this format writes it in `locale`: the same text
+  /// the web's `ValueFormat` writes for the same locale, a half rounded away
+  /// from zero as `Intl` rounds it. An app that writes a figure beside a chart
+  /// (a Stat's value, a total) formats it here, so the two agree. The format's
+  /// `date` style writes no number: a date is text, which a chart formats from
+  /// its ISO string.
+  public func string(_ value: Double, locale: Locale = .autoupdatingCurrent) -> String {
+    PMChartText.number(value, self, locale)
   }
 }

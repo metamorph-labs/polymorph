@@ -20,7 +20,7 @@ export const definition: ElementDefinition = {
     title: 'string',
   },
   events: { onNavigate: { type: 'poly-navigate', listened: true } },
-  slots: ['children'],
+  slots: ['children', 'media'],
 }
 
 /** The `<poly-card>` element. */

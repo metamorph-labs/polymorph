@@ -69,10 +69,19 @@ const commit = computed(
       next.length === props.length && before.length < props.length && emit('complete', next)
     ))(code.value),
 )
+const entered = computed(
+  () => (next: string) =>
+    ((added: string) =>
+      added.length > 1 ? added : next.replace(/\D/g, '').slice(0, props.length))(
+      next.startsWith(code.value)
+        ? next.slice(code.value.length).replace(/\D/g, '').slice(0, props.length)
+        : '',
+    ),
+)
 const receive = computed(
   () => (event: Event) =>
     ((input: HTMLInputElement) => (
-      commit.value(input.value.replace(/\D/g, '').slice(0, props.length)),
+      commit.value(entered.value(input.value)),
       (input.value = code.value)
     ))(event.target as HTMLInputElement),
 )
@@ -132,7 +141,6 @@ onBeforeUnmount(() => release1?.())
       spellcheck="false"
       autocapitalize="off"
       autocorrect="off"
-      :maxlength="length"
       :aria-label="ariaLabel"
       :aria-labelledby="ariaLabelledby"
       :aria-describedby="ariaDescribedby"

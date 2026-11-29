@@ -68,6 +68,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case listNumbered = "list-numbered"
   case loading
   case local
+  case location
   case locked
   case mail
   case menu
@@ -97,6 +98,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case settings
   case share
   case signin
+  case signout
   case sort
   case sortAsc = "sort-asc"
   case sortDesc = "sort-desc"
@@ -182,6 +184,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .listNumbered: "list.number"
     case .loading: "arrow.triangle.2.circlepath"
     case .local: "cpu"
+    case .location: "mappin.and.ellipse"
     case .locked: "lock"
     case .mail: "envelope"
     case .menu: "line.3.horizontal"
@@ -211,6 +214,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .settings: "gearshape"
     case .share: "square.and.arrow.up"
     case .signin: "faceid"
+    case .signout: "rectangle.portrait.and.arrow.right"
     case .sort: "arrow.up.arrow.down"
     case .sortAsc: "arrow.up.to.line.compact"
     case .sortDesc: "arrow.down.to.line.compact"
@@ -350,6 +354,12 @@ public protocol PMAlertRendering: View {
 
 // MARK: - AppShell
 
+/// `AppShell.compactNavigation`.
+public enum PMAppShellCompactNavigation: String, CaseIterable, Sendable {
+  case bar
+  case drawer
+}
+
 /// `AppShell.contentLayout`.
 public enum PMAppShellContentLayout: String, CaseIterable, Sendable {
   case full
@@ -371,6 +381,11 @@ public struct PMAppShellProps {
   public var brand: PMContent?
   public var children: PMContent
   public var collapsed: Bool?
+  /// What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's menu
+  /// button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a rail of
+  /// one to five NavItems with no `sidebarFooter`; any other rail stays the drawer, so a phone
+  /// never loses a destination. At frame widths it changes nothing.
+  public var compactNavigation: PMAppShellCompactNavigation?
   /// A bounded, responsive reading surface for pages composed directly from controls.
   public var contentLayout: PMAppShellContentLayout?
   public var defaultCollapsed: Bool?
@@ -402,6 +417,7 @@ public struct PMAppShellProps {
     brand: PMContent? = nil,
     children: PMContent,
     collapsed: Bool? = nil,
+    compactNavigation: PMAppShellCompactNavigation? = nil,
     contentLayout: PMAppShellContentLayout? = nil,
     defaultCollapsed: Bool? = nil,
     dock: PMContent? = nil,
@@ -418,6 +434,7 @@ public struct PMAppShellProps {
     self.brand = brand
     self.children = children
     self.collapsed = collapsed
+    self.compactNavigation = compactNavigation
     self.contentLayout = contentLayout
     self.defaultCollapsed = defaultCollapsed
     self.dock = dock
@@ -429,6 +446,49 @@ public struct PMAppShellProps {
     self.sidebarFooter = sidebarFooter
     self.topbar = topbar
     self.transitionKey = transitionKey
+  }
+}
+
+/// The props of AppShell's `NavItem` part.
+public struct PMAppShellNavItemProps {
+  /// Marks the current page, with exactly one per rail.
+  public var current: Bool?
+  /// Trailing content, by convention a Badge with a count.
+  public var end: PMContent?
+  /// The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+  /// and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+  /// click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in a
+  /// new tab.
+  public var href: String?
+  /// Expected in practice, because a collapsed rail is unusable without icons.
+  public var icon: PMIconRole?
+  /// The accessible name in every mode, including collapsed.
+  public var label: String
+  /// The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that would
+  /// navigate this tab calls it in place of the browser, and a click that opens a tab or a window
+  /// stays the browser's.
+  public var onNavigate: (@MainActor (String) -> Void)?
+  /// For a rail of buttons that routes in JavaScript with no `href`. It also fires on every click
+  /// of a row with an `href`, one that opens a new tab included, so a router uses `onNavigate`
+  /// there.
+  public var onSelect: (@MainActor () -> Void)?
+
+  public init(
+    current: Bool? = nil,
+    end: PMContent? = nil,
+    href: String? = nil,
+    icon: PMIconRole? = nil,
+    label: String,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    onSelect: (@MainActor () -> Void)? = nil
+  ) {
+    self.current = current
+    self.end = end
+    self.href = href
+    self.icon = icon
+    self.label = label
+    self.onNavigate = onNavigate
+    self.onSelect = onSelect
   }
 }
 
@@ -456,6 +516,7 @@ public enum PMApprovalCardPending: String, CaseIterable, Sendable {
 public enum PMApprovalCardTone: String, CaseIterable, Sendable {
   case warning
   case danger
+  case neutral
 }
 
 /// ApprovalCard's props (`design/components/approval-card.md`): An in-thread request to allow an
@@ -478,7 +539,8 @@ public struct PMApprovalCardProps {
   public var pending: PMApprovalCardPending?
   /// The action, phrased as a question the reader can answer, such as "Run `rm -rf dist`?"
   public var title: String
-  /// `warning` for a normal request, `danger` for an action that cannot be undone.
+  /// `neutral` for an everyday request (send a message, add an event), `warning` for one that needs
+  /// care, `danger` for an action that cannot be undone.
   public var tone: PMApprovalCardTone?
 
   public init(
@@ -817,7 +879,7 @@ public struct PMAuthPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// An accessible back control, when this step has a return destination.
+  /// An accessible back control, when this step has a return destination. It sits above the title.
   public var backAction: PMContent?
   /// The product's wordmark, centred above the card.
   public var brand: PMContent?
@@ -836,6 +898,9 @@ public struct PMAuthPageProps {
   public var illustration: PMContent?
   /// The layout, where `illustrated` is the public account layout with host-supplied artwork.
   public var layout: PMAuthPageLayout?
+  /// Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+  /// `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+  public var onSubmit: (@MainActor () -> Void)?
   /// The `<h1>`.
   public var title: String
   public var transitionKey: String?
@@ -851,6 +916,7 @@ public struct PMAuthPageProps {
     footer: PMContent? = nil,
     illustration: PMContent? = nil,
     layout: PMAuthPageLayout? = nil,
+    onSubmit: (@MainActor () -> Void)? = nil,
     title: String,
     transitionKey: String? = nil
   ) {
@@ -864,6 +930,7 @@ public struct PMAuthPageProps {
     self.footer = footer
     self.illustration = illustration
     self.layout = layout
+    self.onSubmit = onSubmit
     self.title = title
     self.transitionKey = transitionKey
   }
@@ -1506,6 +1573,10 @@ public struct PMCardProps {
   public var href: String?
   /// The navigation's accessible name.
   public var label: String?
+  /// A picture at the top of the card, edge to edge and clipped to the card's corners: an Image, or
+  /// a Carousel of them. In a linked card its controls stay operable, and a press on the picture
+  /// opens the card.
+  public var media: PMContent?
   /// The app's router. A click the browser would follow in this tab calls it with `href` in place
   /// of the browser's navigation; a click with a modifier key or another button stays the browser's
   /// (`link.md` §Routing).
@@ -1521,6 +1592,7 @@ public struct PMCardProps {
     headingLevel: PMCardHeadingLevel? = nil,
     href: String? = nil,
     label: String? = nil,
+    media: PMContent? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil,
     patch: PMCardPatch? = nil,
     title: String? = nil
@@ -1530,6 +1602,7 @@ public struct PMCardProps {
     self.headingLevel = headingLevel
     self.href = href
     self.label = label
+    self.media = media
     self.onNavigate = onNavigate
     self.patch = patch
     self.title = title
@@ -1554,10 +1627,12 @@ public struct PMCarouselProps {
   public var label: String
   /// Wraps from the first slide to the last and back; when off, the end buttons are disabled.
   public var loop: Bool?
-  public var nextLabel: String
+  /// The next button's accessible name, "Next slide" by default.
+  public var nextLabel: String?
   public var onIndexChange: (@MainActor (Double) -> Void)?
-  /// Accessible names for the previous and next buttons, in the app's language, with no default.
-  public var previousLabel: String
+  /// The previous button's accessible name, "Previous slide" by default. A localized host passes
+  /// both names or neither, so one row never mixes two languages.
+  public var previousLabel: String?
   /// Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
   /// terms); localized hosts pass both or neither.
   public var roleDescriptions: PMCarouselRoleDescriptions?
@@ -1569,9 +1644,9 @@ public struct PMCarouselProps {
     index: Double? = nil,
     label: String,
     loop: Bool? = nil,
-    nextLabel: String,
+    nextLabel: String? = nil,
     onIndexChange: (@MainActor (Double) -> Void)? = nil,
-    previousLabel: String,
+    previousLabel: String? = nil,
     roleDescriptions: PMCarouselRoleDescriptions? = nil,
     slides: [PMCarouselSlide]
   ) {
@@ -1839,10 +1914,18 @@ public enum PMChoiceCardMode: String, CaseIterable, Sendable {
 /// ChoiceCard's props (`design/components/choice-card.md`): Radio or checkbox options as cards with
 /// room for a description.
 public struct PMChoiceCardProps {
+  public var ariaDescribedby: String?
+  /// Wired by FormField, because the group's question is the field's label.
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
   /// The maximum column count. The container resolves the actual count on Grid's scale (`grid.md`).
   public var columns: PMChoiceCardColumns?
   public var defaultValue: PMChoiceValue?
   public var disabled: Bool?
+  /// On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
+  public var id: String?
+  /// The choice is wrong or missing: set by FormField from its `error`.
+  public var invalid: Bool?
   /// The group's accessible name (`aria-label` on the root).
   public var label: String
   public var mode: PMChoiceCardMode
@@ -1852,18 +1935,28 @@ public struct PMChoiceCardProps {
   public var value: PMChoiceValue?
 
   public init(
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil,
     columns: PMChoiceCardColumns? = nil,
     defaultValue: PMChoiceValue? = nil,
     disabled: Bool? = nil,
+    id: String? = nil,
+    invalid: Bool? = nil,
     label: String,
     mode: PMChoiceCardMode,
     onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
     options: [PMChoiceCardOption],
     value: PMChoiceValue? = nil
   ) {
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
     self.columns = columns
     self.defaultValue = defaultValue
     self.disabled = disabled
+    self.id = id
+    self.invalid = invalid
     self.label = label
     self.mode = mode
     self.onChange = onChange
@@ -2302,8 +2395,9 @@ public struct PMConfirmDialogProps {
   /// The phrase field's label, `Type {confirmWith} to confirm` by default. Localized hosts pass
   /// their own, with the phrase in it.
   public var confirmWithLabel: String?
-  /// Required, because a confirm must say what is at stake.
-  public var description: String
+  /// What happens, when the title does not say it. A confirm that destroys something says what is
+  /// lost; one whose consequence is plain from its question ("Sign out?") needs none.
+  public var description: String?
   /// A Promise puts the dialog into its pending state until it settles.
   public var onConfirm: @MainActor () -> Void
   public var onOpenChange: (@MainActor (Bool) -> Void)?
@@ -2325,7 +2419,7 @@ public struct PMConfirmDialogProps {
     confirmWith: String? = nil,
     confirmWithError: String? = nil,
     confirmWithLabel: String? = nil,
-    description: String,
+    description: String? = nil,
     onConfirm: @escaping @MainActor () -> Void,
     onOpenChange: (@MainActor (Bool) -> Void)? = nil,
     open: Bool? = nil,
@@ -2504,6 +2598,12 @@ public protocol PMCopyButtonRendering: View {
 
 // MARK: - Countdown
 
+/// `Countdown.largestUnit`.
+public enum PMCountdownLargestUnit: String, CaseIterable, Sendable {
+  case hour
+  case day
+}
+
 /// Countdown's props (`design/components/countdown.md`): Time left until a moment, ticking each
 /// second.
 public struct PMCountdownProps {
@@ -2511,6 +2611,11 @@ public struct PMCountdownProps {
   public var announce: Bool?
   /// What it counts to, for assistive technology: "Time until you can send a new code".
   public var label: String
+  /// The largest unit the time left is written in. `hour`, the default, counts the hours past a day
+  /// (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from a
+  /// day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53 minutes"),
+  /// for a moment days away.
+  public var largestUnit: PMCountdownLargestUnit?
   /// The locale `Intl` writes the digits and the words in; the page's own when absent.
   public var locale: String?
   /// Omit for the generic English defaults; localized hosts pass their own.
@@ -2519,12 +2624,17 @@ public struct PMCountdownProps {
   public var onEnd: (@MainActor () -> Void)?
   /// The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number of
   /// seconds, which would start again on every render. A server's "retry after 30" becomes a moment
-  /// once, where the app receives it.
+  /// once, where the app receives it. The forms read: a date and a time with an offset (`Z` or
+  /// `+01:00`, with or without fractions of a second, as `toISOString()` and `Instant.toString()`
+  /// write it), and one without an offset, read by the platform's parser. A date alone, a time
+  /// followed by a zone's name in brackets (`[Europe/London]`, as `ZonedDateTime.toString()` writes
+  /// it) or anything else names no moment, and nothing renders (the web warns in development).
   public var until: String
 
   public init(
     announce: Bool? = nil,
     label: String,
+    largestUnit: PMCountdownLargestUnit? = nil,
     locale: String? = nil,
     messages: PMCountdownMessages? = nil,
     onEnd: (@MainActor () -> Void)? = nil,
@@ -2532,6 +2642,7 @@ public struct PMCountdownProps {
   ) {
     self.announce = announce
     self.label = label
+    self.largestUnit = largestUnit
     self.locale = locale
     self.messages = messages
     self.onEnd = onEnd
@@ -2670,6 +2781,21 @@ public struct PMDashboardProps {
     self.stats = stats
     self.title = title
     self.titleEdit = titleEdit
+  }
+}
+
+/// The props of Dashboard's `Panel` part.
+public struct PMDashboardPanelProps {
+  public var children: PMContent
+  /// Rendered as an `h2` with the system's section-heading recipe.
+  public var title: String?
+
+  public init(
+    children: PMContent,
+    title: String? = nil
+  ) {
+    self.children = children
+    self.title = title
   }
 }
 
@@ -3094,6 +3220,9 @@ public struct PMDetailPageProps {
   public var backLabel: String
   /// The plain body, omitted when `tabs` provides it.
   public var children: PMContent?
+  /// The entity's picture, drawn above the header at the width of the page's content box: an Image,
+  /// or a Carousel of them. Its height is the picture's ratio.
+  public var media: PMContent?
   /// The identity row, such as Badges, an Avatar and timestamps.
   public var meta: PMContent?
   public var onBack: @MainActor () -> Void
@@ -3119,6 +3248,7 @@ public struct PMDetailPageProps {
     aside: PMContent? = nil,
     backLabel: String,
     children: PMContent? = nil,
+    media: PMContent? = nil,
     meta: PMContent? = nil,
     onBack: @escaping @MainActor () -> Void,
     stickyAside: Bool? = nil,
@@ -3132,6 +3262,7 @@ public struct PMDetailPageProps {
     self.aside = aside
     self.backLabel = backLabel
     self.children = children
+    self.media = media
     self.meta = meta
     self.onBack = onBack
     self.stickyAside = stickyAside
@@ -3285,8 +3416,8 @@ public protocol PMDiffRendering: View {
 
 // MARK: - DonutChart
 
-/// DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
-/// shares at a glance.
+/// DonutChart's props (`design/components/donut-chart.md`): The centre figure's steps, largest
+/// first (`donut-chart.md`, Recipe).
 public struct PMDonutChartProps {
   public var center: PMDonutCenter?
   /// Formats segment values in the tooltip and the twin.
@@ -3493,6 +3624,13 @@ public protocol PMDurationInputRendering: View {
 
 // MARK: - EmptyState
 
+/// `EmptyState.headingLevel`: one of 2, 3, 4.
+public enum PMEmptyStateHeadingLevel: Int, CaseIterable, Sendable {
+  case headingLevel2 = 2
+  case headingLevel3 = 3
+  case headingLevel4 = 4
+}
+
 /// EmptyState's props (`design/components/empty-state.md`): The mandatory message for a view with
 /// nothing to show.
 public struct PMEmptyStateProps {
@@ -3500,6 +3638,8 @@ public struct PMEmptyStateProps {
   public var action: PMContent?
   /// What to do about it.
   public var description: String?
+  /// The title's element, by the page's outline; every level draws the same recipe.
+  public var headingLevel: PMEmptyStateHeadingLevel?
   public var icon: PMIconRole?
   /// A `ghost` Button, such as "Clear filters".
   public var secondaryAction: PMContent?
@@ -3509,12 +3649,14 @@ public struct PMEmptyStateProps {
   public init(
     action: PMContent? = nil,
     description: String? = nil,
+    headingLevel: PMEmptyStateHeadingLevel? = nil,
     icon: PMIconRole? = nil,
     secondaryAction: PMContent? = nil,
     title: String
   ) {
     self.action = action
     self.description = description
+    self.headingLevel = headingLevel
     self.icon = icon
     self.secondaryAction = secondaryAction
     self.title = title
@@ -3643,14 +3785,24 @@ public protocol PMFileUploadRendering: View {
 
 // MARK: - FilterBar
 
+/// `FilterBar.fold`.
+public enum PMFilterBarFold: String, CaseIterable, Sendable {
+  case always
+  case narrow
+}
+
 /// FilterBar's props (`design/components/filter-bar.md`): Search and filters with a clear button
 /// and result count.
 public struct PMFilterBarProps {
   /// Filter controls, each an `sm` `Select` with an `emptyOption`.
   public var children: PMContent?
+  /// Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+  /// below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+  /// the count stay in the row.
+  public var fold: PMFilterBarFold?
   /// The only input that shows or hides the clear button.
   public var isFiltered: Bool
-  /// Omit for the generic English defaults; localized hosts pass their own.
+  /// Omit for the generic English defaults; a key left out keeps its default.
   public var messages: PMFilterBarMessages?
   public var onClear: @MainActor () -> Void
   public var resultCount: PMFilterResultCount?
@@ -3659,6 +3811,7 @@ public struct PMFilterBarProps {
 
   public init(
     children: PMContent? = nil,
+    fold: PMFilterBarFold? = nil,
     isFiltered: Bool,
     messages: PMFilterBarMessages? = nil,
     onClear: @escaping @MainActor () -> Void,
@@ -3666,6 +3819,7 @@ public struct PMFilterBarProps {
     search: PMContent? = nil
   ) {
     self.children = children
+    self.fold = fold
     self.isFiltered = isFiltered
     self.messages = messages
     self.onClear = onClear
@@ -4221,6 +4375,10 @@ public struct PMImageProps {
   /// When the browser fetches the picture: `lazy` as the reader nears it, `eager` at once. Defaults
   /// to `lazy`.
   public var loading: PMImageLoading?
+  /// Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+  /// opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+  /// this press, as it hands one to a Button.
+  public var onClick: (@MainActor () -> Void)?
   /// The element's referrer policy. Absent, the page's own policy applies.
   public var referrerPolicy: PMImageReferrerPolicy?
   /// The picture's URL. An empty string is the failed state: there is nothing to request.
@@ -4244,6 +4402,7 @@ public struct PMImageProps {
     fit: PMImageFit? = nil,
     height: Double? = nil,
     loading: PMImageLoading? = nil,
+    onClick: (@MainActor () -> Void)? = nil,
     referrerPolicy: PMImageReferrerPolicy? = nil,
     src: String,
     srcSet: String? = nil,
@@ -4256,6 +4415,7 @@ public struct PMImageProps {
     self.fit = fit
     self.height = height
     self.loading = loading
+    self.onClick = onClick
     self.referrerPolicy = referrerPolicy
     self.src = src
     self.srcSet = srcSet
@@ -6190,6 +6350,9 @@ public struct PMPromptInputProps {
   public var placeholder: String?
   /// Whether a reply is arriving, which turns send into stop and makes Enter do nothing.
   public var streaming: Bool?
+  /// Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+  /// scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+  public var suggestedPrompts: [String]?
   /// The toolbar's end, before the send control.
   public var trailing: PMContent?
   /// The characters that open a list of suggestions: `@` for people, `/` for commands.
@@ -6219,6 +6382,7 @@ public struct PMPromptInputProps {
     onSubmit: @escaping @MainActor (String) -> Void,
     placeholder: String? = nil,
     streaming: Bool? = nil,
+    suggestedPrompts: [String]? = nil,
     trailing: PMContent? = nil,
     triggers: [PMPromptTrigger]? = nil,
     value: String? = nil
@@ -6245,6 +6409,7 @@ public struct PMPromptInputProps {
     self.onSubmit = onSubmit
     self.placeholder = placeholder
     self.streaming = streaming
+    self.suggestedPrompts = suggestedPrompts
     self.trailing = trailing
     self.triggers = triggers
     self.value = value
@@ -6721,7 +6886,10 @@ public struct PMRelativeTimeProps {
   public var numeric: PMRelativeTimeNumeric?
   /// ISO-8601 with the chart tier's calendar-date rules (`docs/charts.md`): a date-only string is a
   /// **calendar date**, not shifted by timezone ("2026-08-04" is the 4th everywhere), and a full
-  /// timestamp keeps its offset.
+  /// timestamp keeps its offset. The two count differently. A timestamp counts the time from now,
+  /// rounded to the nearest unit: five days and four hours away is "in 5 days". A date counts
+  /// calendar days from today in the reader's time zone: the date six days away is "in 6 days" at
+  /// any hour. To say how many days until a day, pass the date.
   public var value: String
 
   public init(
@@ -7032,6 +7200,9 @@ public struct PMSearchPageProps {
   /// The search landmark's name. A shell often has a search of its own, and two landmarks of one
   /// kind are told apart only by their names.
   public var searchLabel: String
+  /// Keeps the search landmark, the field with its filters, in view while the results scroll under
+  /// it. Default `false`: the landmark scrolls with the page.
+  public var stickySearch: Bool?
   public var title: String
 
   public init(
@@ -7045,6 +7216,7 @@ public struct PMSearchPageProps {
     onSubmit: (@MainActor () -> Void)? = nil,
     search: PMContent,
     searchLabel: String,
+    stickySearch: Bool? = nil,
     title: String
   ) {
     self.loadStatus = loadStatus
@@ -7057,6 +7229,7 @@ public struct PMSearchPageProps {
     self.onSubmit = onSubmit
     self.search = search
     self.searchLabel = searchLabel
+    self.stickySearch = stickySearch
     self.title = title
   }
 }
@@ -7385,11 +7558,19 @@ public enum PMSkeletonWidth: String, CaseIterable, Sendable {
   case width9 = "9"
   case width10 = "10"
   case full
+  case quarter
+  case third
+  case half
+  case twoThirds
+  case threeQuarters
 }
 
 /// Skeleton's props (`design/components/skeleton.md`): Loading placeholder that holds the layout
 /// while content arrives.
 public struct PMSkeletonProps {
+  /// Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+  /// the picture's box.
+  public var aspectRatio: Double?
   /// Set when the skeleton stands for a named region; makes the root a `role="status"` with this
   /// name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
   public var label: String?
@@ -7397,16 +7578,18 @@ public struct PMSkeletonProps {
   public var size: PMSpaceStep?
   /// The step whose line box this stands in for.
   public var textStep: PMSkeletonTextStep?
-  /// A space step, or the full width of whatever holds it.
+  /// A space step, the full width of whatever holds it, or a share of that width.
   public var width: PMSkeletonWidth?
 
   public init(
+    aspectRatio: Double? = nil,
     label: String? = nil,
     shape: PMSkeletonShape? = nil,
     size: PMSpaceStep? = nil,
     textStep: PMSkeletonTextStep? = nil,
     width: PMSkeletonWidth? = nil
   ) {
+    self.aspectRatio = aspectRatio
     self.label = label
     self.shape = shape
     self.size = size
@@ -8082,6 +8265,39 @@ public struct PMTableProps {
     self.label = label
     self.multiselectable = multiselectable
     self.stickyHeader = stickyHeader
+  }
+}
+
+/// The props of Table's `Head` part.
+public struct PMTableHeadProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
+  }
+}
+
+/// The props of Table's `Body` part.
+public struct PMTableBodyProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
+  }
+}
+
+/// The props of Table's `Foot` part.
+public struct PMTableFootProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
   }
 }
 
@@ -9752,7 +9968,8 @@ public enum PMChoiceValue {
 public struct PMCitationSource {
   /// The page’s own title, or the app’s name for it.
   public var title: String
-  public var href: String
+  /// The link target. A source with no address leaves it out, and draws no link.
+  public var href: String?
   /// The host, already shortened by the app, such as `example.org`.
   public var domain: String?
   /// The passage that answered, as the preview’s body.
@@ -9760,7 +9977,7 @@ public struct PMCitationSource {
 
   public init(
     title: String,
-    href: String,
+    href: String? = nil,
     domain: String? = nil,
     snippet: String? = nil
   ) {
@@ -9914,8 +10131,9 @@ public struct PMDataTableColumn<Row> {
   public var key: String
   public var header: String
   /// The cell as text: what a row shows where the column has no `cell`, and what assistive
-  /// technology reads. The web derives it from `row[key]`; a native row type has no field to look
-  /// up by name.
+  /// technology reads of it in the row's name. A column with a `cell` is read as what it draws and
+  /// stays out of the name. The web derives it from `row[key]`; a native row type has no field to
+  /// look up by name.
   public var value: @MainActor (Row) -> String
   /// The cell as a view; `value` as text when absent.
   public var cell: (@MainActor (Row) -> PMContent)?
@@ -10327,15 +10545,18 @@ public enum PMFileUploadStatus: String, CaseIterable, Sendable {
 
 /// The web's `FilterBarMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMFilterBarMessages {
-  public var clear: String
-  public var resultCount: @MainActor (PMFilterResultCount) -> String
+  public var clear: String?
+  public var resultCount: (@MainActor (PMFilterResultCount) -> String)?
+  public var filters: String?
 
   public init(
-    clear: String,
-    resultCount: @escaping @MainActor (PMFilterResultCount) -> String
+    clear: String? = nil,
+    resultCount: (@MainActor (PMFilterResultCount) -> String)? = nil,
+    filters: String? = nil
   ) {
     self.clear = clear
     self.resultCount = resultCount
+    self.filters = filters
   }
 }
 
@@ -11034,13 +11255,14 @@ public struct PMPlanMessages {
   }
 }
 
-/// The web's `PlanStatus`: "pending", "running", "done", "error", "skipped".
+/// The web's `PlanStatus`: "pending", "running", "done", "error", "skipped", "stopped".
 public enum PMPlanStatus: String, CaseIterable, Sendable {
   case pending
   case running
   case done
   case error
   case skipped
+  case stopped
 }
 
 /// The web's `PlanStep`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
@@ -11105,6 +11327,8 @@ public struct PMPromptInputMessages {
   public var loadingSuggestions: String?
   /// The list’s one row, and the status, when no option matches. Default: `No results`.
   public var noSuggestions: String?
+  /// The name of the row of suggested prompts. Default: `Suggested prompts`.
+  public var suggestedPrompts: String?
 
   public init(
     send: String,
@@ -11114,7 +11338,8 @@ public struct PMPromptInputMessages {
     uploading: @escaping @MainActor (String) -> String,
     suggestions: (@MainActor (Double) -> String)? = nil,
     loadingSuggestions: String? = nil,
-    noSuggestions: String? = nil
+    noSuggestions: String? = nil,
+    suggestedPrompts: String? = nil
   ) {
     self.send = send
     self.stop = stop
@@ -11124,6 +11349,7 @@ public struct PMPromptInputMessages {
     self.suggestions = suggestions
     self.loadingSuggestions = loadingSuggestions
     self.noSuggestions = noSuggestions
+    self.suggestedPrompts = suggestedPrompts
   }
 }
 
@@ -11808,7 +12034,8 @@ public struct PMToolCallMessages {
   }
 }
 
-/// The web's `ToolCallStatus`: "pending", "running", "done", "error", "denied", "approval".
+/// The web's `ToolCallStatus`: "pending", "running", "done", "error", "denied", "approval",
+/// "stopped".
 public enum PMToolCallStatus: String, CaseIterable, Sendable {
   case pending
   case running
@@ -11816,6 +12043,7 @@ public enum PMToolCallStatus: String, CaseIterable, Sendable {
   case error
   case denied
   case approval
+  case stopped
 }
 
 /// The web's `TooltipIndicator`: "dot", "line".
@@ -11999,12 +12227,23 @@ public enum PMValueFormatStyle: String, CaseIterable, Sendable {
   case date
 }
 
+/// `ValueFormat.currencyDisplay`.
+public enum PMValueFormatCurrencyDisplay: String, CaseIterable, Sendable {
+  case symbol
+  case narrowSymbol
+  case code
+  case name
+}
+
 /// The web's `ValueFormat`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMValueFormat {
   /// `decimal` by default. `percent` takes ratios; `date` formats ISO values.
   public var style: PMValueFormatStyle?
   /// ISO 4217, for `currency`.
   public var currency: String?
+  /// How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the
+  /// code or the name.
+  public var currencyDisplay: PMValueFormatCurrencyDisplay?
   public var maximumFractionDigits: Double?
   /// The date granularity, for `date` only.
   public var granularity: PMDateGranularity?
@@ -12012,11 +12251,13 @@ public struct PMValueFormat {
   public init(
     style: PMValueFormatStyle? = nil,
     currency: String? = nil,
+    currencyDisplay: PMValueFormatCurrencyDisplay? = nil,
     maximumFractionDigits: Double? = nil,
     granularity: PMDateGranularity? = nil
   ) {
     self.style = style
     self.currency = currency
+    self.currencyDisplay = currencyDisplay
     self.maximumFractionDigits = maximumFractionDigits
     self.granularity = granularity
   }

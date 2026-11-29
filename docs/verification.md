@@ -49,7 +49,7 @@ Terms used on this page:
 
 | Project | Environment | Root | Picks up |
 | --- | --- | --- | --- |
-| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}`, `eval/*.test.ts` |
+| `logic` | node | repository root | `packages/{theme,rules,registry,cli,mcp,spec,screen}/src/**/*.test.ts`, `packages/{engine,react,rules,cli,mcp,spec,screen,tools,conformance,react-ui,vue,vue-ui,solid,solid-ui,svelte,svelte-ui,angular,angular-ui,elements,elements-ui}/*.test.ts`, `packages/shells/src/**/*.test.ts`, `packages/native/src/**/*.test.ts`, `apps/workbench/src/**/*.test.{ts,tsx}`, `apps/docs/src/**/*.test.{ts,tsx}`, each product app's `apps/<name>/src/**/*.test.ts`, `eval/*.test.ts` |
 | `core` | Chromium, through Playwright | `packages/react` | `packages/{engine,react}/src/**/*.test.{ts,tsx}`, the run-time renderer's tests (`packages/react/src/screen/`) among them |
 | `ui` | Chromium, through Playwright | `packages/react-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`. Includes the behaviour conformance law (`src/conformance.test.tsx`), which runs every statement in every spec's `contract` fence against the React shell; [conformance.md](conformance.md) has the grammar, the runner, each shell's adapter and the ledgers |
 | `vue` | Chromium, through Playwright | `packages/vue-ui` | `src/**/*.test.ts`, with `src/test-setup.ts`: the Vue shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`), which runs every contract statement of every member the Vue shell ships through the Vue adapter, with the React law's runner and locators, and is shown a false statement of every kind, and the members' behaviour tests beside them (`src/<tier>/<member>.test.ts`) for what the contract grammar cannot state ([shells.md](shells.md)) |
@@ -57,7 +57,8 @@ Terms used on this page:
 | `solid` | Chromium, through Playwright | `packages/solid-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`, compiled by Solid's plugin: the Solid shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`) through the Solid adapter, the foundation's machine service, effects and slot conventions (`src/conventions/foundation.test.tsx`), and the members' behaviour tests beside them (`src/<tier>/<member>.test.tsx`) ([shells.md](shells.md#the-solid-laws)) |
 | `angular` | Chromium, through Playwright | `packages/angular-ui` | `{angular,angular-ui}/src/**/*.test.ts` under `packages/`, with `packages/angular-ui/src/test-setup.ts`, compiled ahead of time by Angular's compiler (`packages/angular-ui/vitest.plugins.ts`): the foundation's Zag adapter against three machines (`packages/angular/src/zag/zag.test.ts`), the Angular shell's laws over the generated members (completeness, identity, axe), its behaviour conformance law (`src/conformance.test.ts`) through the Angular adapter, and the members' behaviour tests beside them ([shells.md](shells.md#the-angular-laws)) |
 | `elements` | Chromium, through Playwright | `packages/elements-ui` | `src/**/*.test.{ts,tsx}`, with `src/test-setup.ts`: the elements' laws over each fixture entry mounted as a page's markup (completeness, identity, axe), the parity law (`src/parity/`), which compares each entry's document with the Solid member's, the behaviour conformance law (`src/conformance.test.ts`) through the elements adapter, the shared behaviour laws through the elements mount or adapter (`src/<tier>/<member>.test.ts`, and `src/direction.test.ts` for the reading direction), and the bridge's tests (`src/bridge/*.test.ts`), the base class's among them: a slot that keeps the elements it still holds, `fillSlot` and a member that throws ([shells.md](shells.md#the-elements-laws)), and the run-time renderer's tests (`src/screen/`). A change to `packages/solid` or `packages/solid-ui` reaches every element, so it runs this project with the `solid` one |
-| `core-firefox`, `ui-firefox`, `vue-firefox`, `solid-firefox`, `svelte-firefox`, `angular-firefox`, `elements-firefox`, `core-webkit`, `ui-webkit`, `vue-webkit`, `solid-webkit`, `svelte-webkit`, `angular-webkit`, `elements-webkit` | Firefox or WebKit | as above | as above; only defined when `PM_BROWSER_MATRIX=1`, which `pnpm gate:engines` sets |
+| one per product app, named after its folder in `apps/` | Chromium, through Playwright | `apps/<name>` | `src/**/*.test.tsx`, with `src/test/setup.ts` when the app has one, and `virtual:polymorph/theme` resolved to `src/test/theme-module.ts` when the app has one (a product app, below) |
+| the `-firefox` and `-webkit` twin of each project above but `logic`: `core-firefox`, `ui-webkit` and the rest | Firefox or WebKit | as above | as above; only defined when `PM_BROWSER_MATRIX=1`, which `pnpm gate:engines` sets |
 
 **`logic`** is pure logic: schema validation, colour derivation, the lint rules under `RuleTester`,
 the registry generator, the run-time screen core, the CLI and MCP server as subprocesses, the shells' freshness and the Vue,
@@ -109,6 +110,26 @@ explicit line in the test.
 **`hosted`** runs the workbench's two components from other libraries
 (`apps/workbench/src/hosted/**/*.test.tsx`) in the same browser, rooted at the app, which is the
 only package that installs those libraries. `logic` leaves that directory alone.
+
+**A product app.** Every folder in `apps/` but the workbench and the docs site is a product app
+built from the members. The repository reads the apps from the folder, so an app is built,
+typechecked and tested from the commit that adds it:
+
+- `pnpm build` builds every package under `apps/`, one at a time.
+- `pnpm typecheck` checks each `apps/<name>/tsconfig.json` (`scripts/typecheck.mjs`).
+- `vitest.config.ts` gives each product app its logic tests in `logic` and a browser project of
+  its own for its render tests, with the project's Firefox and WebKit twins in the matrix, so
+  `pnpm gate:engines` runs them too.
+
+Two lists still name an app, because neither can read a folder. `ignore` in
+`.changeset/config.json` names it, so the release does not version it, and a law fails until it
+does (`packages/registry/src/install.test.ts`). `.claude/launch.json` names the apps a coding agent
+starts a preview of, each with its port.
+
+An app's `vite.config.ts` imports `polymorphTheme` from `@polymorph/engine/vite`, as an app that
+installs the package does, and Vite's default config loader reads it. Vite leaves the package to
+Node, and inside the repository the entry's `node` condition is
+`packages/engine/vite-source.mjs`, which loads the plugin's TypeScript source with jiti.
 
 **The browser matrix.** `PM_BROWSER_MATRIX=1` adds Firefox and WebKit copies of every browser
 project, and `pnpm gate:engines` runs them ([The engines gate](#the-engines-gate)). They are built
@@ -380,7 +401,7 @@ pnpm layout breadcrumbs '^/pages/'   # only the routes a pattern matches
 
 `pnpm layout` (`scripts/layout.mjs`) opens the workbench's own pages in Chromium and runs the
 layout measure on each. The measure is the one `render_screen` answers with
-(`apps/workbench/src/screen/measure.ts`). The pages are every member's gallery, the Relay screens
+(`packages/engine/src/testing/measure.ts`). The pages are every member's gallery, the Relay screens
 and the sample pages under `/pages`. A gallery draws every entry of its member's states fixture,
 so the scan reads every state the vocabulary declares. Each page is measured twice, in a 375×812
 window and in a 1440×900 one, with reduced motion, so every state is at rest.
@@ -391,6 +412,7 @@ A fault on any page fails the run:
 | --- | --- |
 | `sideways-scroll` | the page scrolls sideways, or a region does that was not built to pan |
 | `clipped-text` | text its own box cuts with no ellipsis, or a word wider than its box |
+| `broken-figure` | a number, with its sign, currency or unit, laid over more than one line, so it reads as two numbers |
 | `cut-off` | a control or text that a box hides, or that is past the page's edge, with nothing that scrolls to it |
 | `small-target` | a control whose hit area is under 24px, with another control inside the 24px circle centred on it (WCAG 2.5.8) |
 | `no-gap` | a member that touches another member with nothing between them in a box that lays its children out in flow, as a field touches a table in a Card, or whose border lies against the inside of a box's border with no inset |
@@ -825,19 +847,20 @@ and each result is internally coherent.
 **Proved by:**
 
 - `packages/theme/src/laws.test.ts`, "contrast law: every system × every palette, both modes":
-  every lawful pairing in `packages/theme/src/pairings.ts` is measured with APCA over every system
-  in `design/systems/` × every palette in `design/palettes/` × light and dark, from the strings the
-  emitter actually writes. The test reads the directories, so a new system or palette is covered as
+  every lawful pairing in `packages/theme/src/pairings.ts` is measured over every system in
+  `design/systems/` × every palette in `design/palettes/` × light and dark, from the strings the
+  emitter actually writes. A text pair is measured with APCA and with the WCAG 2.x ratio and must
+  clear both floors. The test reads the directories, so a new system or palette is covered as
   soon as its file exists. This matters because the product's palette picker offers every palette on
   every system.
 - `packages/theme/src/color/resolve.test.ts`, "property: any valid seed resolves lawfully": a sweep
   of hues × every chroma budget × every temperament, strategy and depth. It shows that the engine
   keeps the law for themes that no file in the catalogue holds.
-- The WCAG 2.1 ledger in the same `laws.test.ts`. APCA is the law, but auditors use WCAG. Everything
-  outside a declared class passes both standards. The declared class (`text.secondary`,
-  `text.muted`, tonal `*.text` roles, on-solid `*.contrast` labels) may fall between AA-large and
-  AA, never below AA-large. `text.primary` and `text.inverse` pass both everywhere. Because of that
-  ledger, axe's `color-contrast` rule is switched off in `packages/react-ui/src/laws.test.tsx`.
+- "WCAG 2.x AA is held alongside APCA" in the same `laws.test.ts`. The platforms' audits use WCAG,
+  so every text pair clears 4.5:1 and every control edge that is the only thing showing a control
+  clears 3:1, in every shipped pairing, both modes, at both gradient stops and on a glass pane over
+  black and white. No role is allowed to diverge; `text.disabled` is the one exemption, as in
+  WCAG.
 
 ### 5. An agent can produce a lawful screen from the registry alone
 
@@ -875,7 +898,7 @@ either on the first attempt or after correcting itself using the system's own fe
   be drawn (an unlawful spec, an unknown system, data for an input the spec does not declare) is
   refused before a browser starts.
 - `packages/mcp/src/measure.test.ts`: the layout measure `render_screen` answers with
-  (`apps/workbench/src/screen/measure.ts`), in a real Chromium over pages written for it. Each fault kind has a page that has the fault and a page that looks like it and is
+  (`packages/engine/src/testing/measure.ts`), in a real Chromium over pages written for it. Each fault kind has a page that has the fault and a page that looks like it and is
   lawful: text a box cuts and text a member shortens with an ellipsis, a region that pans because
   its content is too wide and a region built to pan, a small control with a neighbour and one
   alone.
@@ -1130,8 +1153,9 @@ The requirements follow these rules:
   `SearchInput` or an `Input` of type `search`; a confirmation is a `ConfirmDialog` or an alert
   `Dialog`. Literal text is only ever one of several ways to meet a requirement, because a screen
   may bind its words to an input.
-- **A requirement that cannot be read from the document is left out.** A spec has no loop, so it
-  hands its rows and its chat turns to an input. What each row shows, and how a tool call or an
+- **A requirement that cannot be read from the document is left out.** The eval's contract
+  (`eval/contracts/spec.md`) teaches no `$each`, so a spec hands its rows and its chat turns to an
+  input. What each row shows, and how a tool call or an
   approval request inside a turn is drawn, have no requirement for that reason. A sentence a
   screen can meet by leaving something out has none either: the first onboarding step may show
   no way back at all.
@@ -1817,8 +1841,9 @@ checks that with a script that waits in place of the eval.
   review.
 - **Scale.** Relay is three screens, beside the workbench's page exemplars. The claims are tested
   only on that surface.
-- **The WCAG divergence is an open decision.** The tonal text class sits between AA-large and AA by
-  design. The decision is recorded in `laws.test.ts`, where it can be challenged.
+- **The device audits are not run by the laws.** The theme laws measure WCAG on the emitted
+  colours. Apple's audit and Android's Accessibility Test Framework measure the drawn screen,
+  where a member can draw a role on a surface the table does not name.
 - **Screenshots are evidence, not assertions.** Apart from the phone lane and the two motion probes,
   nothing compares the frames, and a changed frame is not a failure. The shot list is written by
   hand. A system added to `design/systems/` is covered by every law as soon as it exists, but

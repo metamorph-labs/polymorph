@@ -15,8 +15,11 @@ import {
   durationDraft,
   durationKey,
   durationSegments,
+  insertedText,
+  isSegmentText,
   joinSlot,
   typeIntoDuration,
+  typeTextIntoDuration,
   watchEffect,
   type DurationUnit,
 } from '@polymorph/svelte'
@@ -196,7 +199,14 @@ const segmentInput = $derived(
   (event: Event, segment: ReturnType<typeof durationSegments>[number]): void => {
     event.preventDefault()
     if (!editable) return
-    const data = (event as InputEvent).data ?? ''
+    const data = insertedText(event as InputEvent)
+    if (isSegmentText(data, (event as InputEvent).inputType)) {
+      const read = typeTextIntoDuration(draft, segment.unit, data, fieldOptions)
+      typed = ''
+      draft = read.draft
+      moveSegment(event.currentTarget, read.move)
+      return
+    }
     for (const key of data) {
       const next = typeIntoDuration(draft, segment.unit, typed, key, fieldOptions)
       typed = next.typed

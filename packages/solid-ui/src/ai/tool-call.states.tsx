@@ -135,6 +135,20 @@ export const states: ComponentStates = {
       expect: { 'data-status': 'denied' },
     },
     {
+      name: 'stopped — the reply was stopped while it ran',
+      render: (overrides = {}) => (
+        <ToolCall
+          name="search_web"
+          icon="network"
+          summary="webhook retry idempotency"
+          status="stopped"
+          input={{ query: 'webhook retry idempotency' }}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-status': 'stopped', 'aria-busy': null },
+    },
+    {
       name: 'nothing inside — a row, not a button',
       render: (overrides = {}) => (
         <ToolCall name="list_tools" status="done" duration="0.1s" {...overrides} />

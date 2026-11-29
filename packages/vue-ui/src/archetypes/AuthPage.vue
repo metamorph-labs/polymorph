@@ -6,9 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onMounted, useTemplateRef, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
-import { PageTransition } from '@polymorph/vue'
+import { PageTransition, arriveAtPage, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/auth-page.module.css'
 import transitions from '@polymorph/recipes/conventions/page-transitions.module.css'
 import Card from '../structure/Card.vue'
@@ -29,6 +29,7 @@ export interface AuthPageProps {
 defineOptions({ name: 'AuthPage', inheritAttrs: false })
 
 const props = withDefaults(defineProps<AuthPageProps>(), { layout: 'centered', pending: false })
+const emit = defineEmits<{ submit: [] }>()
 defineSlots<{
   backAction?: (props: Record<string, never>) => unknown
   brand?: (props: Record<string, never>) => unknown
@@ -38,9 +39,32 @@ defineSlots<{
   footer?: (props: Record<string, never>) => unknown
   illustration?: (props: Record<string, never>) => unknown
 }>()
+const listening = useListening()
 const body = useTemplateRef<HTMLElement>('body')
+const form = useTemplateRef<HTMLElement>('form')
+const page = useTemplateRef<HTMLElement>('page')
 const illustrated = computed(() => props.layout === 'illustrated')
+const submit = computed(() => (event: Event) => {
+  event.preventDefault()
+  const invalid = form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+  if (invalid) {
+    invalid.focus()
+    return
+  }
+  emit('submit')
+})
+let release1: (() => void) | undefined
 const effect1 = () => {
+  release1?.()
+  const ran = arriveAtPage(page.value, null, props.transitionKey, props.pending)
+  release1 = () => {
+    ran()
+  }
+}
+onMounted(effect1)
+watch(() => [props.transitionKey, props.pending], effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
+const effect2 = () => {
   illustrated.value &&
     body.value
       ?.querySelectorAll('[data-auth-enter]')
@@ -51,12 +75,13 @@ const effect1 = () => {
         ),
       )
 }
-onMounted(effect1)
-watch(() => [illustrated.value, props.transitionKey], effect1, { flush: 'post' })
+onMounted(effect2)
+watch(() => [illustrated.value, props.transitionKey], effect2, { flush: 'post' })
 </script>
 
 <template>
   <main
+    ref="page"
     :class="[styles.page, illustrated ? styles.illustrated : undefined]"
     :aria-busy="pending ? true : undefined"
     :data-auth-layout="layout"
@@ -113,7 +138,19 @@ watch(() => [illustrated.value, props.transitionKey], effect1, { flush: 'post' }
                   <slot name="description" />
                 </p>
               </div>
-              <slot />
+              <!-- form -->
+              <form
+                v-if="listening.submit"
+                ref="form"
+                :class="styles.form"
+                :novalidate="true"
+                @submit="submit($event)"
+              >
+                <slot />
+              </form>
+              <template v-else>
+                <slot />
+              </template>
               <!-- cardFooter -->
               <div v-if="$slots.cardFooter" :class="styles.cardFooter">
                 <slot name="cardFooter" />
@@ -141,7 +178,19 @@ watch(() => [illustrated.value, props.transitionKey], effect1, { flush: 'post' }
                   <slot name="description" />
                 </p>
               </div>
-              <slot />
+              <!-- form -->
+              <form
+                v-if="listening.submit"
+                ref="form"
+                :class="styles.form"
+                :novalidate="true"
+                @submit="submit($event)"
+              >
+                <slot />
+              </form>
+              <template v-else>
+                <slot />
+              </template>
               <!-- cardFooter -->
               <div v-if="$slots.cardFooter" :class="styles.cardFooter">
                 <slot name="cardFooter" />

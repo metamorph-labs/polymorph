@@ -15,9 +15,10 @@
 //
 // Horizontal is the web's row, the label beside each mark and a connector of
 // at least `space.6` between steps, when the row fits; when it does not, as
-// on a phone, each label sits under its mark in an equal column and the
-// connectors join the marks, so the steps stay in one row and a label wraps
-// rather than the row overflowing. Vertical stacks the steps, the connector
+// on a phone, each label sits under its mark in an equal column, inset by
+// half the row's `space.4` step gap on each side so two labels never meet,
+// and the connectors join the marks, so the steps stay in one row and a label
+// wraps rather than the row overflowing. Vertical stacks the steps, the connector
 // running down from under each mark to the next.
 //
 // With `onStepSelect`, a completed step is a button that reports its index,
@@ -114,7 +115,10 @@ public struct PMStepper: PMStepperRendering {
                 .opacity(model.index < model.count - 1 ? 1 : 0)
             }
             .frame(height: space.s6)
+            // Half the row's step gap on each side, so two labels are at least the web's
+            // `space.4` apart however long they run.
             copy(model, centred: true)
+              .padding(.horizontal, space.s2)
           }
         }
         .frame(maxWidth: .infinity)

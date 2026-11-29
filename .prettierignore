@@ -6,3 +6,7 @@ pnpm-lock.yaml
 *.md
 apps/*/src/fonts.gen.ts
 packages/screen/src/vocabulary.gen.ts
+# An example app's bundled files are the product's own, kept byte for byte as the app reads them.
+platforms/ios/Examples/*/Resources
+platforms/android/examples/*/**/src/main/resources
+platforms/android/examples/*/**/src/main/assets

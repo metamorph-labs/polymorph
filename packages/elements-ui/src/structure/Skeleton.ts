@@ -12,11 +12,32 @@ export const definition: ElementDefinition = {
   tag: 'poly-skeleton',
   member: 'Skeleton',
   props: {
+    aspectRatio: 'number',
     label: 'string',
     shape: 'string',
     size: 'number',
     textStep: 'string',
-    width: { union: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 'full'] },
+    width: {
+      union: [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        'full',
+        'quarter',
+        'third',
+        'half',
+        'twoThirds',
+        'threeQuarters',
+      ],
+    },
   },
   events: {},
   slots: [],
@@ -25,7 +46,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-skeleton>` element. */
 export type PolySkeletonElement = MemberElement<
   SkeletonProps,
-  'label' | 'shape' | 'size' | 'textStep' | 'width'
+  'aspectRatio' | 'label' | 'shape' | 'size' | 'textStep' | 'width'
 >
 
 export const PolySkeleton = define(definition, Skeleton)

@@ -44,6 +44,22 @@
       }.first { $0.name == "MasterDetailPage" }?.attributes ?? [:]
     }
 
+    /// Grid's columns follow its ladder, and Dashboard's stat row keeps a floor
+    /// of two below 44rem (`dashboard.md`), never more than its count.
+    func testAGridsColumnsFollowItsLadderAndTheStatRowKeepsTwo() {
+      let (phone, middle, wide): (CGFloat, CGFloat, CGFloat) = (343, 600, 900)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 4, width: phone), 1)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 4, width: middle), 2)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 4, width: wide), 4)
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 2, width: middle), 1)
+      for count in 2...4 {
+        XCTAssertEqual(PMGridLayout.columns(ceiling: count, width: phone, floor: 2), 2)
+        XCTAssertEqual(PMGridLayout.columns(ceiling: count, width: middle, floor: 2), 2)
+        XCTAssertEqual(PMGridLayout.columns(ceiling: count, width: wide, floor: 2), count)
+      }
+      XCTAssertEqual(PMGridLayout.columns(ceiling: 1, width: phone, floor: 2), 1)
+    }
+
     /// Below 48rem the detail is drawn alone under the way back, which calls
     /// `onBack` once, and the list is out of the tree meanwhile; from 48rem
     /// the list and the detail are SplitPane's two panes, with no way back.

@@ -91,6 +91,13 @@ object PMRecipe {
     val appShellDrawerBelow: Dp get() = PMGeometry.rem * 48
 
     /**
+     * The most destinations AppShell's bar on a phone holds; a rail with more is the drawer, the
+     * engine's `APP_SHELL_BAR_MOST`. 5, from
+     * `packages/engine/src/conventions/rail-destinations.ts`.
+     */
+    const val appShellBarMost: Int = 5
+
+    /**
      * The measure of AppShell's reading column, `contentLayout: page`. In multiples of `space.10`:
      * 16, from `archetypes/app-shell.module.css`.
      */
@@ -138,6 +145,13 @@ object PMRecipe {
      * `structure/settings-row.module.css`.
      */
     const val settingsRowMeasure: Int = 5
+
+    /**
+     * The basis of a SettingsRow's text column: the narrowest it is beside its control, below which
+     * the control moves under it. In multiples of `space.9`: 2, from
+     * `structure/settings-row.module.css`.
+     */
+    const val settingsRowTextBasis: Int = 2
 
     /**
      * The width below which each of a FilterBar's clusters takes a line of its own. 36rem, from
@@ -330,10 +344,10 @@ object PMRecipe {
     /**
      * The narrowest PhoneInput's number is, its frame's padding aside: room for a national number's
      * digits. The web multiplies its text-entry size; a native field, which has no zoom floor,
-     * multiplies its own type size. In multiples of `text-entry-size`: 7, from
+     * multiplies its own type size. In multiples of `text-entry-size`: 9, from
      * `controls/phone-input.module.css`.
      */
-    const val phoneNumberEms: Int = 7
+    const val phoneNumberEms: Int = 9
 
     /**
      * A small QRCode's side, with one `space.8` more. In multiples of `space.10`: 1, from

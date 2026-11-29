@@ -113,15 +113,17 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 
 | Line | Kind | Member | What changes below the line |
 | --- | --- | --- | --- |
-| `48rem` | viewport | `AppShell` | the rail leaves the grid and becomes an off-canvas drawer (hidden from tab order when closed); the topbar gains a menu button; the collapsed rail only exists at or above the line; with `navigation="top"` the row of destinations along the top becomes the same drawer |
+| `48rem` | viewport | `AppShell` | the rail leaves the grid and becomes an off-canvas drawer (hidden from tab order when closed); the topbar gains a menu button; the collapsed rail only exists at or above the line; with `navigation="top"` the row of destinations along the top becomes the same drawer; with `compactNavigation="bar"` and a rail of one to five NavItems and no foot, the rail is instead a bar of the destinations along the frame's foot, padded for the bottom safe area |
 | `48rem` | container (measured) | `ConversationPage` | the aside leaves the split and opens in a `Drawer` from a header control |
 | `48rem` | container (measured) | `MasterDetailPage` | the split becomes one pane: the list, or the selected item's detail under a way back |
 | `44rem` / `28rem` | container | `Grid` | `columns` is a ceiling: N columns at ≥ 44rem, ⌈N/2⌉ from 28 to 44rem, 1 below 28rem |
-| `44rem` / `28rem` | container | `Dashboard` stat row | the same rule as `Grid`, written in the archetype because the row's gap is the page-scoped `--pm-content-gutter` |
+| `44rem` | container | `Dashboard` stat row | N columns at ≥ 44rem and two below it, because a stat's figure steps down to fit a half-width card; written in the archetype because the row's gap is the page-scoped `--pm-content-gutter` |
 | `44rem` | container | `Dashboard` body, `DetailPage` body | two columns stack; the secondary region or aside moves under the main one, and a `DetailPage` aside with `stickyAside` stops staying in view |
 | `40rem` | container | `AppShell` page layout, `ListPage`, `FormPage`, `DetailPage`, `SettingsPage`, `Dashboard`, `MasterDetailPage`, `SearchPage`, `ConversationPage` | page padding steps down one space step on each axis |
 | `36rem` | container | `Table` | the table keeps its `max-content` width and its wrapper pans (`data-overflowing`) instead of crushing columns |
 | `36rem` | container | `FilterBar`, `DataTable` bulk bar | control clusters stop sharing a line and each take a full row |
+| `36rem` | container (measured) | `FilterBar` with `fold="narrow"` | the filters leave the row for a panel opened from one control that carries the count of filters in use; above the line they share the row as compact fields of one width |
+| text column basis | container | `SettingsRow` | a control that leaves the label less than twice `--pm-space-9` moves under the label, at the start of its own line |
 | `30rem` | viewport | overlays | dialogs go full screen, list-shaped overlays become bottom sheets, the toast viewport goes full width ([The phone register](#the-phone-register)) |
 | `30rem` | viewport | text-entry fields | font size steps up to the text-entry floor, the md step or 16px ([The focus-zoom floor](#the-focus-zoom-floor)) |
 | `26rem` | container | `Hero` | the title steps from `display-lg` to `display-md` |
@@ -130,10 +132,47 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 `AuthPage`'s illustrated-layout steps are the only thresholds written in `px` rather than
 `rem`.
 
+`SettingsRow`'s line is not a breakpoint. The row wraps when the control's own width leaves the
+text column less than its basis, so a wide control and a narrow one stack at different widths.
+
 Charts adapt by measurement rather than by breakpoint: the chart frame measures its plot
 width with `ResizeObserver`, lays marks out in real pixels, and thins band labels to fit
 ([charts.md](charts.md#the-frame)). `Inline` wraps when asked (`wrap`). `SplitPane` keeps
 its ratio and pixel floors at every width.
+
+### An application does not follow the width
+
+No foundation exports a width class, and the red rules refuse a media query in application code
+(`polymorph/no-raw-styles` reads its length as a raw value). The phone register's hook
+(`usePhoneViewport` in React, `useMediaQuery('phone')` in the other foundations) is the members'
+own and is not exported either. Three reasons:
+
+- **A breakpoint is a layout decision.** A screen that branches on the width decides, at one call
+  site, an arrangement every screen with the same content would decide again, and two screens
+  then disagree about what a phone is.
+- **The window is the wrong measure.** A member in a drawer, a split pane or a dashboard panel is
+  narrow on a wide window. A member measures its container (rule 1 above); a width class from
+  the window would give it the window's answer.
+- **The member that adapts is tested.** Each line in the table above is held by browser tests and
+  the layout measure at two widths. A branch in application code is held by nothing.
+
+So an application chooses the member, or the member's prop, that adapts:
+
+| The screen needs | Lawful form |
+| --- | --- |
+| filters behind one control on a phone, in a row when wide | `FilterBar` with `fold="narrow"` |
+| a grid with fewer columns when narrow | `Grid` `columns` (a ceiling) |
+| a list beside its detail, one pane when narrow | `MasterDetailPage` |
+| a side region beside the main one, under it when narrow | `DetailPage` `aside`, `Dashboard`'s regions, `ConversationPage` `aside` |
+| a label beside its control, the control under it when they do not fit | `SettingsRow` |
+| a menu or a picker as a bottom sheet on a phone | the overlay's own `presentation` (default `'auto'`) |
+| a form-like popover as a bottom sheet on a phone | `Popover` with `presentation="sheet"` |
+| a row of controls that wraps | `Inline` with `wrap` |
+
+When no member adapts the way the screen needs, the gap is the vocabulary's: a member gains the
+arrangement, or a new prop chooses it, and the screen uses that. A screen that needs a different
+arrangement once takes a `<Bespoke>` zone from the exception ladder ([rules.md](rules.md)), which
+the inventory lists.
 
 ## The phone register
 
@@ -208,7 +247,8 @@ sheet with `size` caps of 50, 66 and 80% of the small viewport.
   height cap is the exception: it is written in `dvh` alone.)
 - **Safe-area insets are additive.** Surfaces fixed to a screen edge add
   `env(safe-area-inset-*, 0px)` to their own edge padding: the full-screen `Dialog`,
-  every sheet's list or body, the bottom `Drawer`, the toast viewport, `Command`. The inset is
+  every sheet's list or body, the bottom `Drawer`, the toast viewport, `Command`, AppShell's bar
+  on a phone. The inset is
   zero where there is no notch. The browser only reports non-zero insets when the host
   page's viewport meta tag includes `viewport-fit=cover`.
 
@@ -271,8 +311,25 @@ coarse pointers; drag-to-dismiss sheets; and disabling user zoom.
 | Shell, auth page and wide tables fit a 320px viewport without sideways scroll | [`packages/react-ui/src/archetypes/responsive.test.tsx`](../packages/react-ui/src/archetypes/responsive.test.tsx) |
 | Sheet anatomy, semantics, `dvh` cap and safe-area padding | [`packages/react-ui/src/overlays/sheet.test.tsx`](../packages/react-ui/src/overlays/sheet.test.tsx) and each overlay's own test; `src/overlays/sheet.test.*` in `packages/vue-ui`, `packages/svelte-ui` and `packages/solid-ui` |
 | Touch-target floor at every density | `packages/theme/src/derive.test.ts`, `packages/theme/src/systems.test.ts` |
-| Every state of every member, and the sample pages, at 375px and at 1440px: no sideways scroll, no cut text or control, no crowded small target | `pnpm layout` ([`scripts/layout.mjs`](../scripts/layout.mjs)), in `pnpm gate` ([verification.md](verification.md#the-layout-scan)) |
+| Every state of every member, and the sample pages, at 375px and at 1440px: no sideways scroll, no cut text or control, no figure broken across lines, no crowded small target | `pnpm layout` ([`scripts/layout.mjs`](../scripts/layout.mjs)), in `pnpm gate` ([verification.md](verification.md#the-layout-scan)) |
+| An application's own screens, at the widths its tests set | `measureLayout` from `@polymorph/engine/testing`, in the application's screen tests ([consuming.md](consuming.md#layout-faults)) |
 | The whole product at phone size | the phone lane of `pnpm proof` |
+
+**The layout measure** is one function, `measureLayout`
+([`packages/engine/src/testing/measure.ts`](../packages/engine/src/testing/measure.ts)). It runs in
+the page it measures and imports nothing. `pnpm layout` loads it into each page of the built
+workbench, `render_screen` calls it in the page it draws a spec in, and an application's screen
+test imports it from `@polymorph/engine/testing` and calls it in the page the test renders into. A
+member that fits its gallery can still fail inside a product: a figure in the product's longest
+currency, a label in its language, a member in a column narrower than any fixture's. The
+application's test is where that is measured. [verification.md](verification.md#the-layout-scan)
+lists the faults.
+
+A figure never breaks across lines, because a number read across a line break reads as two
+numbers. The measure reports one that does as `broken-figure`: digits and the marks a number is
+written with, with a sign, a currency or a unit before or after them, whose characters lie on more
+than one line. A member that lets a word break anywhere so that it never overflows breaks a figure
+too wide for it, so the fault is fixed in the member that holds the figure.
 
 **The phone lane** of `pnpm proof` ([`proof/run.mjs`](../proof/run.mjs), `PHONE_SCENES`)
 renders scenes at 375×812 and saves them as `proof/shots/phone-*.png`. The scenes are

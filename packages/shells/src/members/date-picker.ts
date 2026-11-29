@@ -44,6 +44,7 @@ const FIELD: SegmentField = {
   segments: 'segments',
   keys: 'segmentKeys',
   input: 'segmentInput',
+  text: 'segmentText',
   editable: '!disabled',
   invalid: 'fieldInvalid',
   // React Aria's shortcut: the calendar opens from a segment, with focus on its focused day.

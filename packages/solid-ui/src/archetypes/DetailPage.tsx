@@ -27,6 +27,11 @@ export interface DetailPageProps {
    */
   children?: JSX.Element
   /**
+   * The entity's picture, drawn above the header at the width of the page's content box: an
+   * Image, or a Carousel of them. Its height is the picture's ratio.
+   */
+  media?: JSX.Element
+  /**
    * The identity row, such as Badges, an Avatar and timestamps.
    */
   meta?: JSX.Element
@@ -66,6 +71,7 @@ export default function DetailPage(given: DetailPageProps): JSX.Element {
     const actionsSlot = resolveSlot(() => props.actions)
     const asideSlot = resolveSlot(() => props.aside)
     const childrenSlot = resolveSlot(() => props.children)
+    const mediaSlot = resolveSlot(() => props.media)
     const metaSlot = resolveSlot(() => props.meta)
     const titleEditSlot = resolveSlot(
       () => props.titleEdit,
@@ -84,6 +90,11 @@ export default function DetailPage(given: DetailPageProps): JSX.Element {
             onClick={() => props.onBack?.()}
           />
         </div>
+        {mediaSlot.filled() ? (
+          <div class={styles.media} data-detail-page-part="media">
+            {mediaSlot()}
+          </div>
+        ) : null}
         {/* header */}
         <div class={styles.header}>
           {/* identity */}

@@ -44,6 +44,15 @@
 // The hint is one line under the frame, `text.xs` in `text.muted`, inset
 // `space-3`.
 //
+// `suggestedPrompts` draws a row above the frame, `space-2` from it: one Button
+// `outline/neutral/sm` per prompt, labelled with its words and never cut, `space-2`
+// apart. A press sends the prompt through `onSubmit` and leaves the field's text;
+// while `streaming` or disabled the Buttons are disabled. A row wider than the
+// composer scrolls sideways in a scroll view of the composer's width with its
+// indicator hidden, as Tabs' strip does, and a row that fits draws no scroll
+// view. The row is a container named by `messages.suggestedPrompts` ("Suggested
+// prompts") whether or not it scrolls.
+//
 // Files arrive two ways here, each through FileUpload's gate (`accept`,
 // `maxSize`, `multiple`), exactly as the web's `gateFiles` applies it, with the
 // files that pass going to `onAttach` and the refused, with their reasons, to
@@ -71,6 +80,7 @@ import SwiftUI
 public struct PMPromptInput: PMPromptInputRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.isEnabled) private var enabled
+  @Environment(\.pmPageScrolls) private var scrolls
   @FocusState private var focused: Bool
   @State private var draft: String
   @State private var hovering = false
@@ -89,6 +99,9 @@ public struct PMPromptInput: PMPromptInputRendering {
     let attachable = props.onAttach != nil && !disabled
 
     VStack(alignment: .leading, spacing: space.s2) {
+      if let prompts = props.suggestedPrompts, !prompts.isEmpty {
+        suggestedPrompts(prompts, disabled: disabled)
+      }
       frame(disabled: disabled, attachable: attachable)
       if let hint = props.hint {
         Text(hint)
@@ -109,6 +122,48 @@ public struct PMPromptInput: PMPromptInputRendering {
     .onAppear { if props.autoFocus == true, !disabled { focused = true } }
     .accessibilityElement(children: .contain)
     .pmMember("PromptInput", attributes(disabled: disabled))
+  }
+
+  // MARK: The suggested prompts
+
+  /// The row of suggested prompts: the Buttons in a row, or, when the row is
+  /// wider than the composer, in a scroll view of the composer's width; with
+  /// scroll views off, the row's start.
+  private func suggestedPrompts(_ prompts: [String], disabled: Bool) -> some View {
+    let space = theme.defaultDensity.space
+    let off = disabled || props.streaming == true
+    let row = HStack(spacing: space.s2) {
+      ForEach(Array(prompts.enumerated()), id: \.offset) { _, prompt in
+        PMButton(
+          props: PMButtonProps(
+            disabled: off, label: prompt, onClick: { suggest(prompt) }, size: .sm,
+            appearance: .outlineNeutral)
+        )
+        .fixedSize()
+      }
+    }
+    return ViewThatFits(in: .horizontal) {
+      row
+      if scrolls {
+        ScrollView(.horizontal) { row }
+          .scrollIndicators(.hidden)
+      } else {
+        PMScrollAtRest { row }.clipped()
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .leading)
+    .accessibilityElement(children: .contain)
+    .accessibilityLabel(
+      Text(props.messages?.suggestedPrompts ?? PMStrings.promptInputSuggestedPrompts))
+    .pmMember("PromptInput", ["part": "prompts"])
+  }
+
+  /// A suggested prompt is sent as written, and the field's own text stays.
+  private func suggest(_ prompt: String) {
+    guard !disabled, props.streaming != true,
+      !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    else { return }
+    props.onSubmit(prompt)
   }
 
   // MARK: The frame
@@ -390,6 +445,9 @@ public struct PromptInputStates: PMStates {
     PMPromptAttachment(id: "a", name: "retry-policy.pdf", size: 184_320),
     PMPromptAttachment(id: "b", name: "screenshot.png", size: 48_210, status: .uploading),
   ]
+  private static let prompts = [
+    "Summarize this conversation", "Draft a reply to the last message", "List the open questions",
+  ]
   private static let models: [PMSelectOptionEntry] = [
     .option(PMSelectOption(value: "fast", label: "Fast")),
     .option(PMSelectOption(value: "thorough", label: "Thorough")),
@@ -429,6 +487,15 @@ public struct PromptInputStates: PMStates {
                 props: PMSelectProps(
                   ariaLabel: "Model", defaultValue: "fast", options: Self.models, size: .sm))),
             onSubmit: { _ in }, placeholder: Self.ask))
+      },
+      PMStateEntry(
+        "prompting — three suggested prompts above the frame",
+        expect: ["contains": "PromptInput[part=prompts],Button"]
+      ) {
+        PMPromptInput(
+          props: PMPromptInputProps(
+            label: Self.label, onSubmit: { _ in }, placeholder: Self.ask,
+            suggestedPrompts: Self.prompts))
       },
       PMStateEntry("streaming — send has become stop", expect: ["state": "streaming"]) {
         PMPromptInput(

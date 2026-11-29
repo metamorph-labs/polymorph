@@ -84,6 +84,14 @@ message="Denied by you."
 [pmOverrides]="overrides()"
 ></pm-tool-call>}
 @case (8) {<pm-tool-call
+name="search_web"
+icon="network"
+summary="webhook retry idempotency"
+status="stopped"
+[input]="e9()"
+[pmOverrides]="overrides()"
+></pm-tool-call>}
+@case (9) {<pm-tool-call
 name="list_tools"
 status="done"
 duration="0.1s"
@@ -126,6 +134,10 @@ export class ToolCallStates {
   protected e8(): ToolCallProps['defaultOpen'] {
     return true
   }
+
+  protected e9(): ToolCallProps['input'] {
+    return { query: 'webhook retry idempotency' }
+  }
 }
 
 export const states: ComponentStates = {
@@ -152,6 +164,10 @@ export const states: ComponentStates = {
     },
     { name: 'failed — the app’s words, open', expect: { 'data-status': 'error' } },
     { name: 'denied', expect: { 'data-status': 'denied' } },
+    {
+      name: 'stopped — the reply was stopped while it ran',
+      expect: { 'data-status': 'stopped', 'aria-busy': null },
+    },
     { name: 'nothing inside — a row, not a button' },
   ],
 }

@@ -10,7 +10,7 @@ import { Component, ViewEncapsulation, input } from '@angular/core'
 import { Icon, MEMBER_PROVIDERS, classes, derived, useMember, type Each } from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/plan.module.css'
 
-export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
+export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'
 
 export interface PlanStep {
   id: string
@@ -20,7 +20,7 @@ export interface PlanStep {
 }
 
 export interface PlanMessages {
-  status: Record<PlanStatus, string>
+  status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 /** An agent run's steps, each with its status: the inputs it takes, by the React member's prop names. */
@@ -85,31 +85,36 @@ size="sm"
 ><pm-icon
 name="remove"
 size="sm"
+></pm-icon></span>} @else if (e20(step)) {<span
+[attr.class]="e21(step)"
+><pm-icon
+name="stop"
+size="sm"
 ></pm-icon></span>} @else {<span
-[attr.class]="e20(step)"
+[attr.class]="e22(step)"
 ><pm-icon
 name="time"
 size="sm"
 ></pm-icon></span>}</span>
 <!-- copy -->
 <span
-[attr.class]="e21()"
+[attr.class]="e23()"
 ><!-- title -->
-<span
-[attr.class]="e22()"
->{{ e23(step) }}</span>
 <span
 [attr.class]="e24()"
 >{{ e25(step) }}</span>
-@if (e26(step)) {<!-- description -->
 <span
-[attr.class]="e27(step)"
->{{ e28(step) }}</span>}</span></li>}</ol>
+[attr.class]="e26()"
+>{{ e27(step) }}</span>
+@if (e28(step)) {<!-- description -->
+<span
+[attr.class]="e29(step)"
+>{{ e30(step) }}</span>}</span></li>}</ol>
 <!-- line -->
 <p
-[attr.class]="e29()"
+[attr.class]="e31()"
 role="status"
->{{ e30() }}</p></div>}`,
+>{{ e32() }}</p></div>}`,
 })
 export class Plan {
   /**
@@ -127,6 +132,7 @@ export class Plan {
         done: 'Done',
         error: 'Failed',
         skipped: 'Skipped',
+        stopped: 'Stopped',
       },
     }))(),
     {
@@ -139,6 +145,7 @@ export class Plan {
                 done: 'Done',
                 error: 'Failed',
                 skipped: 'Skipped',
+                stopped: 'Stopped',
               },
             }))()
           : value,
@@ -160,11 +167,17 @@ export class Plan {
   protected readonly currentId = derived(
     () => this.$p.steps.find((step) => step.status === 'running')?.id,
   )
+  protected readonly words = derived(
+    () => (status: PlanStatus) =>
+      status === 'stopped'
+        ? (this.$p.messages.status.stopped ?? 'Stopped')
+        : this.$p.messages.status[status],
+  )
   protected readonly announcement = derived(() =>
     ((front: PlanStep | undefined) =>
-      front === undefined ? '' : `${front.title}, ${this.$p.messages.status[front.status]}`)(
+      front === undefined ? '' : `${front.title}, ${this.words.value(front.status)}`)(
       this.$p.steps.find((step) => step.status === 'running') ??
-        this.$p.steps.find((step) => step.status === 'error') ??
+        this.$p.steps.find((step) => step.status === 'error' || step.status === 'stopped') ??
         [...this.$p.steps]
           .reverse()
           .find((step) => step.status === 'done' || step.status === 'skipped'),
@@ -286,57 +299,77 @@ export class Plan {
     if (step.status === 'done') return undefined as never
     if (step.status === 'error') return undefined as never
     if (step.status === 'skipped') return undefined as never
+    return step.status === 'stopped'
+  }
+
+  protected e21(step: Each<ReturnType<Plan['e5']>>) {
+    if (!(this.$p.steps.length > 0)) return undefined as never
+    if (step.status === 'running') return undefined as never
+    if (step.status === 'done') return undefined as never
+    if (step.status === 'error') return undefined as never
+    if (step.status === 'skipped') return undefined as never
+    if (!(step.status === 'stopped')) return undefined as never
     return styles.glyph
   }
 
-  protected e21() {
+  protected e22(step: Each<ReturnType<Plan['e5']>>) {
+    if (!(this.$p.steps.length > 0)) return undefined as never
+    if (step.status === 'running') return undefined as never
+    if (step.status === 'done') return undefined as never
+    if (step.status === 'error') return undefined as never
+    if (step.status === 'skipped') return undefined as never
+    if (step.status === 'stopped') return undefined as never
+    return styles.glyph
+  }
+
+  protected e23() {
     if (!(this.$p.steps.length > 0)) return undefined as never
     return styles.copy
   }
 
-  protected e22() {
+  protected e24() {
     if (!(this.$p.steps.length > 0)) return undefined as never
     return styles.title
   }
 
-  protected e23(step: Each<ReturnType<Plan['e5']>>) {
+  protected e25(step: Each<ReturnType<Plan['e5']>>) {
     if (!(this.$p.steps.length > 0)) return undefined as never
     return step.title
   }
 
-  protected e24() {
+  protected e26() {
     if (!(this.$p.steps.length > 0)) return undefined as never
     return styles.reader
   }
 
-  protected e25(step: Each<ReturnType<Plan['e5']>>) {
+  protected e27(step: Each<ReturnType<Plan['e5']>>) {
     if (!(this.$p.steps.length > 0)) return undefined as never
-    return `, ${this.$p.messages.status[step.status]}`
+    return `, ${this.words.value(step.status)}`
   }
 
-  protected e26(step: Each<ReturnType<Plan['e5']>>) {
+  protected e28(step: Each<ReturnType<Plan['e5']>>) {
     if (!(this.$p.steps.length > 0)) return undefined as never
     return step.description !== undefined
   }
 
-  protected e27(step: Each<ReturnType<Plan['e5']>>) {
+  protected e29(step: Each<ReturnType<Plan['e5']>>) {
     if (!(this.$p.steps.length > 0)) return undefined as never
     if (!(step.description !== undefined)) return undefined as never
     return styles.description
   }
 
-  protected e28(step: Each<ReturnType<Plan['e5']>>) {
+  protected e30(step: Each<ReturnType<Plan['e5']>>) {
     if (!(this.$p.steps.length > 0)) return undefined as never
     if (!(step.description !== undefined)) return undefined as never
     return step.description
   }
 
-  protected e29() {
+  protected e31() {
     if (!(this.$p.steps.length > 0)) return undefined as never
     return styles.line
   }
 
-  protected e30() {
+  protected e32() {
     if (!(this.$p.steps.length > 0)) return undefined as never
     return this.announcement.value
   }

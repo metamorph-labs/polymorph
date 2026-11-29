@@ -33,10 +33,19 @@ export default describeMember({
     disabled: 'false',
   },
   mode: 'runtime',
+  effects: [
+    {
+      run: "devWarning(!lawful, 'ModeSwitch: `order` names each of light, dark and system once; the default order is drawn.')",
+    },
+  ],
   derived: {
-    // The three choices in reading order: the two the reader pins, then the one that defers.
+    // The three choices; by default in reading order: the two the reader pins, then the one that
+    // defers. `order` draws the same three in another order, and one that leaves a mode out or
+    // names one twice draws the default.
+    // Each of the three is a mode, so three with none named twice are the three.
+    lawful: 'order === undefined || (order.length === 3 && new Set(order).size === 3)',
     options:
-      "[{ value: 'light', label: messages.light, icon: 'mode-light' as const }, { value: 'dark', label: messages.dark, icon: 'mode-dark' as const }, { value: 'system', label: messages.system, icon: 'mode-system' as const }]",
+      "(order !== undefined && lawful ? order : (['light', 'dark', 'system'] as const)).map((choice) => ({ value: choice, label: messages[choice], icon: `mode-${choice}` as const }))",
     shown: 'value ?? runtime.preference',
     choose:
       "(next: string): void => { const picked = next === 'light' || next === 'dark' ? next : 'system'; if (value === undefined) setMode(picked); emit('change', picked) }",
@@ -96,6 +105,10 @@ export default describeMember({
         value: 'light',
         messages: { light: 'Clair', dark: 'Sombre', system: 'Système' },
       },
+    },
+    {
+      name: 'system first',
+      props: { label: 'Appearance', value: 'system', order: ['system', 'light', 'dark'] },
     },
   ],
 })

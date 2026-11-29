@@ -87,7 +87,12 @@
   border-radius: var(--pm-radius-sm);
 }
 
-.title:hover {
+/* A source with no address: its title is text, in the text colour. */
+.title:not([href]) {
+  color: var(--pm-text-primary);
+}
+
+.title[href]:hover {
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 2px;

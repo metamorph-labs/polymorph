@@ -71,7 +71,12 @@ describe('pnpm emit', () => {
   it('prints it instead when no output is named, and nothing else on stdout', async () => {
     const { status, stdout, output } = emit('printed', SPEC, false)
     expect(status).toBe(0)
-    expect(stdout).toBe(await emitScreen(SPEC as ScreenSpec))
+    // Formatted as a file of the screen's name in the directory it runs in would be.
+    expect(stdout).toBe(
+      await emitScreen(SPEC as ScreenSpec, {
+        filepath: resolve(ROOT, `${(SPEC as ScreenSpec).name}.tsx`),
+      }),
+    )
     expect(existsSync(output)).toBe(false)
   }, 60_000)
 

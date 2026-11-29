@@ -32,9 +32,9 @@ export default describeMember({
   dir: 'ai',
   recipe: 'ai/source-list',
   types: {
-    // `href` is required: a source nobody can open is an assertion, not a citation. The app
-    // formats the rest.
-    CitationSource: '{ title: string; href: string; domain?: string; snippet?: string }',
+    // A source with no address leaves `href` out and draws its title as text. The app formats
+    // the rest.
+    CitationSource: '{ title: string; href?: string; domain?: string; snippet?: string }',
   },
   template: cond('sources.length > 0', [
     el(
@@ -63,19 +63,30 @@ export default describeMember({
                 el('span', { part: 'body', class: ['body'] }, [
                   // A plain link, not Link, whose external style does not wrap a sentence-long
                   // title; Link's external behaviour is kept: a new tab, the safe `rel`, the glyph.
-                  el(
-                    'a',
-                    {
-                      part: 'title',
-                      class: ['title'],
-                      attrs: { href: 'source.href', target: lit('_blank'), rel: lit('noreferrer') },
-                    },
+                  cond(
+                    'source.href !== undefined',
                     [
-                      text('source.title'),
-                      el('span', { class: ['glyph'] }, [
-                        member('Icon', { name: lit('open-external'), size: lit('sm') }),
-                      ]),
+                      el(
+                        'a',
+                        {
+                          part: 'title',
+                          class: ['title'],
+                          attrs: {
+                            href: 'source.href',
+                            target: lit('_blank'),
+                            rel: lit('noreferrer'),
+                          },
+                        },
+                        [
+                          text('source.title'),
+                          el('span', { class: ['glyph'] }, [
+                            member('Icon', { name: lit('open-external'), size: lit('sm') }),
+                          ]),
+                        ],
+                      ),
                     ],
+                    // A source with no address: its title as text, with no link and no glyph.
+                    [el('span', { part: 'title', class: ['title'] }, [text('source.title')])],
                   ),
                   cond('source.domain !== undefined', [
                     el('span', { part: 'domain', class: ['domain'] }, [text('source.domain')]),
@@ -103,6 +114,13 @@ export default describeMember({
       props: { sources: SOURCES.map(({ title, href }) => ({ title, href })), label: 'Sources' },
     },
     { name: 'one source', props: { sources: SOURCES.slice(0, 1), label: 'Sources' } },
+    {
+      name: 'a source with no address — its title as text',
+      props: {
+        sources: [SOURCES[0], { title: 'Retry policy (uploaded PDF)', snippet: 'Five attempts.' }],
+        label: 'Sources',
+      },
+    },
     {
       name: 'empty — a reply with no sources says nothing about sources',
       props: { sources: [], label: 'Sources' },

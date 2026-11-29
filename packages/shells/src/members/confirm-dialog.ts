@@ -197,6 +197,18 @@ export default describeMember({
       slots: { trigger: [TRIGGER] },
     },
     {
+      name: 'open, a question with no consequence to state',
+      props: {
+        open: true,
+        tone: 'accent',
+        title: 'Sign out?',
+        confirmLabel: 'Sign out',
+        cancelLabel: 'Stay signed in',
+        onConfirm: noop,
+      },
+      slots: { trigger: [TRIGGER] },
+    },
+    {
       name: 'pending — the confirm is in flight and there is no way out of it',
       // Never settles, so the dialog stays pending once the confirm is pressed.
       props: { open: true, ...DESTRUCTION, onConfirm: js('() => new Promise<void>(() => {})') },

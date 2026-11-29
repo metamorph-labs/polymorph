@@ -58,9 +58,10 @@ small-vocabulary law prevents.
 | footer | column · gap `--pm-space-2` · `margin-block-start --pm-space-5`. The footer sits further from the number than the rows above sit from each other, because label, value and delta form one statement and the footer comments on it |
 | footer primary | `text.sm` quartet · `--pm-text-primary` · flex row, gap `--pm-space-3` · trailing `Icon` `sm` of `trend.direction` when there is a trend (derived, never passed, so the chip and the line always agree on the direction) |
 | footer secondary | `text.sm` quartet · `--pm-text-muted` |
-| value | `text.3xl` quartet (carries the title weight: the personality's, or the system file's `overrides.type.titleWeight`) · `--pm-text-primary` · `numeric`: `font-variant-numeric: var(--pm-font-numeric)` *(figures align in the theme's own font; the value never switches to a mono family)* |
+| value | `text.3xl` quartet (carries the title weight: the personality's, or the system file's `overrides.type.titleWeight`) · `--pm-text-primary` · `numeric`: `font-variant-numeric: var(--pm-font-numeric)` *(figures align in the theme's own font; the value never switches to a mono family)* · a figure (The value's fit, below): `white-space: nowrap`, `min-inline-size: 0`, its line box `text.3xl`'s at every step |
+| value, stepped | `data-fit="2xl"`, `"xl"`, `"lg"`: that step's size and tracking, nothing else |
 | value row | with `spark`: flex row · `align-items: baseline` · `justify-content: space-between` · gap `--pm-space-3` · spark `flex: none` at the inline end. The number comes first and the spark follows it. The spark sits on the value's baseline, as an inline glyph should, and each end of the row holds one of its two items. Centring the spark beside the value at a fixed gap is rejected for these reasons. `space-between` sets the spacing, so the gap is only a minimum. Without `spark` nothing changes, because no wrapper is rendered when there is nothing to wrap |
-| delta | `text.sm` · `Icon "up"/"down"` `sm` + value, gap `--pm-space-1` · `positive` → `--pm-success-text` · not → `--pm-danger-text` |
+| delta | `text.sm` · `Icon "up"/"down"` `sm` + value, gap `--pm-space-1` · `white-space: nowrap`, because its value is a figure · `positive` → `--pm-success-text` · not → `--pm-danger-text` |
 | description | `text.xs` · `--pm-text-muted` |
 | trend placeholder | Badge's box (`composes: badge` from Badge's recipe, with no variant, so no colour) around `<Skeleton textStep="xs" width={7}>`: the chip's padding, border and line, so the label row keeps the chip's height |
 | value placeholder | `<Skeleton textStep="3xl" width={10} label={loadingLabel}>`: the value's line box |
@@ -74,6 +75,22 @@ weight, but the system has no such weight step. Emphasis here comes from case an
 (conventions §6), and adding a weight for two lines in one card would break the type
 scale. Primary over muted gives the same two levels on the colour axis that the system
 uses.
+
+## The value's fit
+
+The value is a figure (`design/components/README.md` §14): one line that never breaks inside
+itself, in any currency, at any width and at the reader's largest text size. Its ladder is
+`text.3xl`, `text.2xl`, `text.xl`, `text.lg`. It is drawn at the first step at which it fits the
+value row (less the spark, which never shrinks), and when even `text.lg` is too wide, at `text.lg`
+scaled down to the row's width. The step is written as `data-fit` on the value.
+
+A value that fits is drawn at `text.3xl`, as before. A step keeps `text.3xl`'s family, weight and
+line box, so a stepped stat is as tall as its neighbours in a Dashboard's row, and its delta and
+footer do not move. The label, the description and the footer are words, and wrap between them.
+
+Rejected: a value that wraps at a break the figure allows (between a symbol and its digits). A
+figure on two lines is read as two numbers. Rejected: a value cut with an ellipsis. A cut figure
+is a wrong figure.
 
 ## Loading
 

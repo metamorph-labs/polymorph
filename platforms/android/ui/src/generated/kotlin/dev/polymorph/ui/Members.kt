@@ -197,6 +197,7 @@ fun PMAppShell(
     banner: PMContent? = null,
     brand: PMContent? = null,
     collapsed: Boolean? = null,
+    compactNavigation: PMAppShellCompactNavigation? = null,
     contentLayout: PMAppShellContentLayout? = null,
     defaultCollapsed: Boolean? = null,
     dock: PMContent? = null,
@@ -210,7 +211,24 @@ fun PMAppShell(
     transitionKey: String? = null,
     children: PMContent,
 ) {
-    PMAppShell.Render(PMAppShellProps(banner = banner, brand = brand, collapsed = collapsed, contentLayout = contentLayout, defaultCollapsed = defaultCollapsed, dock = dock, messages = messages, navigation = navigation, onCollapsedChange = onCollapsedChange, pending = pending, sidebar = sidebar, sidebarFooter = sidebarFooter, topbar = topbar, transitionKey = transitionKey, children = children))
+    PMAppShell.Render(PMAppShellProps(banner = banner, brand = brand, collapsed = collapsed, compactNavigation = compactNavigation, contentLayout = contentLayout, defaultCollapsed = defaultCollapsed, dock = dock, messages = messages, navigation = navigation, onCollapsedChange = onCollapsedChange, pending = pending, sidebar = sidebar, sidebarFooter = sidebarFooter, topbar = topbar, transitionKey = transitionKey, children = children))
+}
+
+/**
+ * AppShell's `NavItem` part, drawn by `PMAppShell` from its props given as arguments: the
+ * properties of `PMAppShellNavItemProps`.
+ */
+@Composable
+fun PMAppShellNavItem(
+    current: Boolean? = null,
+    end: PMContent? = null,
+    href: String? = null,
+    icon: PMIconRole? = null,
+    label: String,
+    onNavigate: ((String) -> Unit)? = null,
+    onSelect: (() -> Unit)? = null,
+) {
+    PMAppShell.RenderNavItem(PMAppShellNavItemProps(current = current, end = end, href = href, icon = icon, label = label, onNavigate = onNavigate, onSelect = onSelect))
 }
 
 /**
@@ -336,11 +354,12 @@ fun PMAuthPage(
     footer: PMContent? = null,
     illustration: PMContent? = null,
     layout: PMAuthPageLayout? = null,
+    onSubmit: (() -> Unit)? = null,
     title: String,
     transitionKey: String? = null,
     children: PMContent? = null,
 ) {
-    PMAuthPage.Render(PMAuthPageProps(loadStatus = loadStatus, onRetry = onRetry, backAction = backAction, brand = brand, cardFooter = cardFooter, description = description, footer = footer, illustration = illustration, layout = layout, title = title, transitionKey = transitionKey, children = children))
+    PMAuthPage.Render(PMAuthPageProps(loadStatus = loadStatus, onRetry = onRetry, backAction = backAction, brand = brand, cardFooter = cardFooter, description = description, footer = footer, illustration = illustration, layout = layout, onSubmit = onSubmit, title = title, transitionKey = transitionKey, children = children))
 }
 
 /**
@@ -522,12 +541,13 @@ fun PMCard(
     headingLevel: PMCardHeadingLevel? = null,
     href: String? = null,
     label: String? = null,
+    media: PMContent? = null,
     onNavigate: ((String) -> Unit)? = null,
     patch: PMCardPatch? = null,
     title: String? = null,
     children: PMContent? = null,
 ) {
-    PMCard.Render(PMCardProps(`as` = `as`, headingLevel = headingLevel, href = href, label = label, onNavigate = onNavigate, patch = patch, title = title, children = children))
+    PMCard.Render(PMCardProps(`as` = `as`, headingLevel = headingLevel, href = href, label = label, media = media, onNavigate = onNavigate, patch = patch, title = title, children = children))
 }
 
 /**
@@ -540,9 +560,9 @@ fun PMCarousel(
     index: Double? = null,
     label: String,
     loop: Boolean? = null,
-    nextLabel: String,
+    nextLabel: String? = null,
     onIndexChange: ((Double) -> Unit)? = null,
-    previousLabel: String,
+    previousLabel: String? = null,
     roleDescriptions: PMCarouselRoleDescriptions? = null,
     slides: List<PMCarouselSlide>,
 ) {
@@ -634,16 +654,21 @@ fun PMCheckboxGroup(
  */
 @Composable
 fun PMChoiceCard(
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
     columns: PMChoiceCardColumns? = null,
     defaultValue: PMChoiceValue? = null,
     disabled: Boolean? = null,
+    id: String? = null,
+    invalid: Boolean? = null,
     label: String,
     mode: PMChoiceCardMode,
     onChange: ((PMChoiceValue) -> Unit)? = null,
     options: List<PMChoiceCardOption>,
     value: PMChoiceValue? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(columns = columns, defaultValue = defaultValue, disabled = disabled, label = label, mode = mode, onChange = onChange, options = options, value = value))
+    PMChoiceCard.Render(PMChoiceCardProps(ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, columns = columns, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, label = label, mode = mode, onChange = onChange, options = options, value = value))
 }
 
 /**
@@ -802,7 +827,7 @@ fun PMConfirmDialog(
     confirmWith: String? = null,
     confirmWithError: String? = null,
     confirmWithLabel: String? = null,
-    description: String,
+    description: String? = null,
     onConfirm: () -> Unit,
     onOpenChange: ((Boolean) -> Unit)? = null,
     open: Boolean? = null,
@@ -870,12 +895,13 @@ fun PMCopyButton(
 fun PMCountdown(
     announce: Boolean? = null,
     label: String,
+    largestUnit: PMCountdownLargestUnit? = null,
     locale: String? = null,
     messages: PMCountdownMessages? = null,
     onEnd: (() -> Unit)? = null,
     until: String,
 ) {
-    PMCountdown.Render(PMCountdownProps(announce = announce, label = label, locale = locale, messages = messages, onEnd = onEnd, until = until))
+    PMCountdown.Render(PMCountdownProps(announce = announce, label = label, largestUnit = largestUnit, locale = locale, messages = messages, onEnd = onEnd, until = until))
 }
 
 /**
@@ -917,6 +943,18 @@ fun PMDashboard(
     titleEdit: PMContent? = null,
 ) {
     PMDashboard.Render(PMDashboardProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, primary = primary, secondary = secondary, stats = stats, title = title, titleEdit = titleEdit))
+}
+
+/**
+ * Dashboard's `Panel` part, drawn by `PMDashboard` from its props given as arguments: the
+ * properties of `PMDashboardPanelProps`, with `children` last.
+ */
+@Composable
+fun PMDashboardPanel(
+    title: String? = null,
+    children: PMContent,
+) {
+    PMDashboard.RenderPanel(PMDashboardPanelProps(title = title, children = children))
 }
 
 /**
@@ -1051,6 +1089,7 @@ fun PMDetailPage(
     actions: PMContent? = null,
     aside: PMContent? = null,
     backLabel: String,
+    media: PMContent? = null,
     meta: PMContent? = null,
     onBack: () -> Unit,
     stickyAside: Boolean? = null,
@@ -1059,7 +1098,7 @@ fun PMDetailPage(
     titleEdit: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, aside = aside, backLabel = backLabel, meta = meta, onBack = onBack, stickyAside = stickyAside, tabs = tabs, title = title, titleEdit = titleEdit, children = children))
+    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, aside = aside, backLabel = backLabel, media = media, meta = meta, onBack = onBack, stickyAside = stickyAside, tabs = tabs, title = title, titleEdit = titleEdit, children = children))
 }
 
 /**
@@ -1177,11 +1216,12 @@ fun PMDurationInput(
 fun PMEmptyState(
     action: PMContent? = null,
     description: String? = null,
+    headingLevel: PMEmptyStateHeadingLevel? = null,
     icon: PMIconRole? = null,
     secondaryAction: PMContent? = null,
     title: String,
 ) {
-    PMEmptyState.Render(PMEmptyStateProps(action = action, description = description, icon = icon, secondaryAction = secondaryAction, title = title))
+    PMEmptyState.Render(PMEmptyStateProps(action = action, description = description, headingLevel = headingLevel, icon = icon, secondaryAction = secondaryAction, title = title))
 }
 
 /**
@@ -1230,6 +1270,7 @@ fun PMFileUpload(
  */
 @Composable
 fun PMFilterBar(
+    fold: PMFilterBarFold? = null,
     isFiltered: Boolean,
     messages: PMFilterBarMessages? = null,
     onClear: () -> Unit,
@@ -1237,7 +1278,7 @@ fun PMFilterBar(
     search: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMFilterBar.Render(PMFilterBarProps(isFiltered = isFiltered, messages = messages, onClear = onClear, resultCount = resultCount, search = search, children = children))
+    PMFilterBar.Render(PMFilterBarProps(fold = fold, isFiltered = isFiltered, messages = messages, onClear = onClear, resultCount = resultCount, search = search, children = children))
 }
 
 /**
@@ -1416,12 +1457,13 @@ fun PMImage(
     fit: PMImageFit? = null,
     height: Double? = null,
     loading: PMImageLoading? = null,
+    onClick: (() -> Unit)? = null,
     referrerPolicy: PMImageReferrerPolicy? = null,
     src: String,
     srcSet: String? = null,
     width: Double? = null,
 ) {
-    PMImage.Render(PMImageProps(alt = alt, aspectRatio = aspectRatio, crossOrigin = crossOrigin, fetchPriority = fetchPriority, fit = fit, height = height, loading = loading, referrerPolicy = referrerPolicy, src = src, srcSet = srcSet, width = width))
+    PMImage.Render(PMImageProps(alt = alt, aspectRatio = aspectRatio, crossOrigin = crossOrigin, fetchPriority = fetchPriority, fit = fit, height = height, loading = loading, onClick = onClick, referrerPolicy = referrerPolicy, src = src, srcSet = srcSet, width = width))
 }
 
 /**
@@ -1765,10 +1807,11 @@ fun PMModeSwitch(
     label: String,
     messages: PMModeSwitchMessages? = null,
     onChange: ((PMModePreference) -> Unit)? = null,
+    order: List<PMModePreference>? = null,
     size: PMModeSwitchSize? = null,
     value: PMModePreference? = null,
 ) {
-    PMModeSwitch.Render(PMModeSwitchProps(disabled = disabled, label = label, messages = messages, onChange = onChange, size = size, value = value))
+    PMModeSwitch.Render(PMModeSwitchProps(disabled = disabled, label = label, messages = messages, onChange = onChange, order = order, size = size, value = value))
 }
 
 /**
@@ -2049,11 +2092,12 @@ fun PMPromptInput(
     onSubmit: (String) -> Unit,
     placeholder: String? = null,
     streaming: Boolean? = null,
+    suggestedPrompts: List<String>? = null,
     trailing: PMContent? = null,
     triggers: List<PMPromptTrigger>? = null,
     value: String? = null,
 ) {
-    PMPromptInput.Render(PMPromptInputProps(accept = accept, attachments = attachments, autoFocus = autoFocus, defaultValue = defaultValue, disabled = disabled, hint = hint, id = id, label = label, leading = leading, maxRows = maxRows, maxSize = maxSize, messages = messages, multiple = multiple, name = name, onAttach = onAttach, onChange = onChange, onReject = onReject, onRemoveAttachment = onRemoveAttachment, onStop = onStop, onSubmit = onSubmit, placeholder = placeholder, streaming = streaming, trailing = trailing, triggers = triggers, value = value))
+    PMPromptInput.Render(PMPromptInputProps(accept = accept, attachments = attachments, autoFocus = autoFocus, defaultValue = defaultValue, disabled = disabled, hint = hint, id = id, label = label, leading = leading, maxRows = maxRows, maxSize = maxSize, messages = messages, multiple = multiple, name = name, onAttach = onAttach, onChange = onChange, onReject = onReject, onRemoveAttachment = onRemoveAttachment, onStop = onStop, onSubmit = onSubmit, placeholder = placeholder, streaming = streaming, suggestedPrompts = suggestedPrompts, trailing = trailing, triggers = triggers, value = value))
 }
 
 /**
@@ -2303,10 +2347,11 @@ fun PMSearchPage(
     onSubmit: (() -> Unit)? = null,
     search: PMContent,
     searchLabel: String,
+    stickySearch: Boolean? = null,
     title: String,
     children: PMContent? = null,
 ) {
-    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, emptyState = emptyState, filters = filters, onSubmit = onSubmit, search = search, searchLabel = searchLabel, title = title, children = children))
+    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, emptyState = emptyState, filters = filters, onSubmit = onSubmit, search = search, searchLabel = searchLabel, stickySearch = stickySearch, title = title, children = children))
 }
 
 /**
@@ -2424,13 +2469,14 @@ fun PMSettingsRowGroup(
  */
 @Composable
 fun PMSkeleton(
+    aspectRatio: Double? = null,
     label: String? = null,
     shape: PMSkeletonShape? = null,
     size: PMSpaceStep? = null,
     textStep: PMSkeletonTextStep? = null,
     width: PMSkeletonWidth? = null,
 ) {
-    PMSkeleton.Render(PMSkeletonProps(label = label, shape = shape, size = size, textStep = textStep, width = width))
+    PMSkeleton.Render(PMSkeletonProps(aspectRatio = aspectRatio, label = label, shape = shape, size = size, textStep = textStep, width = width))
 }
 
 /**
@@ -2639,6 +2685,39 @@ fun PMTable(
     children: PMContent? = null,
 ) {
     PMTable.Render(PMTableProps(caption = caption, captionVisible = captionVisible, grid = grid, label = label, multiselectable = multiselectable, stickyHeader = stickyHeader, children = children))
+}
+
+/**
+ * Table's `Head` part, drawn by `PMTable` from its props given as arguments: the properties of
+ * `PMTableHeadProps`, with `children` last.
+ */
+@Composable
+fun PMTableHead(
+    children: PMContent? = null,
+) {
+    PMTable.RenderHead(PMTableHeadProps(children = children))
+}
+
+/**
+ * Table's `Body` part, drawn by `PMTable` from its props given as arguments: the properties of
+ * `PMTableBodyProps`, with `children` last.
+ */
+@Composable
+fun PMTableBody(
+    children: PMContent? = null,
+) {
+    PMTable.RenderBody(PMTableBodyProps(children = children))
+}
+
+/**
+ * Table's `Foot` part, drawn by `PMTable` from its props given as arguments: the properties of
+ * `PMTableFootProps`, with `children` last.
+ */
+@Composable
+fun PMTableFoot(
+    children: PMContent? = null,
+) {
+    PMTable.RenderFoot(PMTableFootProps(children = children))
 }
 
 /**

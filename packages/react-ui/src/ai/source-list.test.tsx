@@ -22,6 +22,19 @@ describe('the closed surface', () => {
   })
 })
 
+describe('a source with no address', () => {
+  it('draws its title as text, beside the sources that are links', () => {
+    render(
+      <SourceList
+        label="Sources"
+        sources={[SOURCES[0] as (typeof SOURCES)[number], { title: 'Retry policy (uploaded PDF)' }]}
+      />,
+    )
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(screen.getByText('Retry policy (uploaded PDF)').closest('a')).toBeNull()
+  })
+})
+
 describe('the list', () => {
   it('is one named ordered list, in the given order', () => {
     render(<SourceList sources={SOURCES} label="Sources" />)

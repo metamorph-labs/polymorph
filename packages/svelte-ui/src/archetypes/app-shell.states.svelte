@@ -31,7 +31,7 @@ export const states: ComponentStates = {
       render: entry4,
       expect: { 'data-collapsed': '' },
     },
-    { name: 'no topbar slots — the bar still holds the frame', render: entry5 },
+    { name: 'no topbar slots — no empty band across the frame', render: entry5 },
     { name: 'minimal — sidebar and content, nothing else', render: entry6 },
     {
       name: 'with a banner — a notice across the frame, above the rail and the topbar',
@@ -59,19 +59,34 @@ export const states: ComponentStates = {
       name: 'drawer open — below the breakpoint, the rail over the page and the banner',
       render: entry12,
     },
-    { name: 'nav item — rest', render: entry13, expect: { 'data-current': null } },
+    {
+      name: 'bar on a phone — the rail’s items along the frame’s foot',
+      render: entry13,
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, grouped — the groups’ items in one bar',
+      render: entry14,
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, too many for it — six destinations stay a drawer',
+      render: entry15,
+      expect: { 'data-bar': null },
+    },
+    { name: 'nav item — rest', render: entry16, expect: { 'data-current': null } },
     {
       name: 'nav item — current',
-      render: entry14,
+      render: entry17,
       expect: { 'data-current': '', 'aria-current': 'page' },
     },
-    { name: 'nav item — with a count', render: entry15 },
-    { name: 'nav item — no icon', render: entry16 },
-    { name: 'nav item — a real link, for a rail that navigates', render: entry17 },
-    { name: 'nav item — a long label truncates rather than wrapping', render: entry18 },
-    { name: 'nav group — a labelled section', render: entry19 },
-    { name: 'user card — a mark, two lines and an affordance', render: entry20 },
-    { name: 'user card — both lines truncate rather than wrapping the rail', render: entry21 },
+    { name: 'nav item — with a count', render: entry18 },
+    { name: 'nav item — no icon', render: entry19 },
+    { name: 'nav item — a real link, for a rail that navigates', render: entry20 },
+    { name: 'nav item — a long label truncates rather than wrapping', render: entry21 },
+    { name: 'nav group — a labelled section', render: entry22 },
+    { name: 'user card — a mark, two lines and an affordance', render: entry23 },
+    { name: 'user card — both lines truncate rather than wrapping the rail', render: entry24 },
   ],
 }
 </script>
@@ -89,11 +104,14 @@ export const states: ComponentStates = {
 {#snippet node11()}<Menu align="end" items={[{ label: 'Account settings', icon: 'settings', onSelect: () => {} }, { kind: 'separator' }, { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} }]}>{#snippet trigger()}<AvatarButton name="Rowan Ellis" label="Account" size="sm" />{/snippet}</Menu>{/snippet}
 {#snippet node12()}<Button size="sm" icon="add" label="New ticket" />{/snippet}
 {#snippet node13()}<Button size="sm" icon="add" label="New ticket" />{/snippet}
+{#snippet node14()}<Button size="sm" icon="add" label="New ticket" />{/snippet}
+{#snippet node15()}<Menu align="end" items={[{ label: 'Account settings', icon: 'settings', onSelect: () => {} }, { kind: 'separator' }, { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} }]}>{#snippet trigger()}<AvatarButton name="Rowan Ellis" label="Account" size="sm" />{/snippet}</Menu>{/snippet}
+{#snippet node16()}<Button size="sm" icon="add" label="New ticket" />{/snippet}
 {#snippet entry1(overrides: Overrides)}<AppShell topbar={{ leading: node1, trailing: node2 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}{#snippet sidebarFooter()}<AppShellNavItem icon="user" label="Rowan" />{/snippet}<Stack gap={4} p={6}><p>The content region. A page archetype goes here.</p></Stack></AppShell>{/snippet}
 {#snippet entry2(overrides: Overrides)}<AppShell topbar={{ leading: node3, trailing: node4 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<AppShellNavGroup label="Platform"><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="add" label="New ticket" /><AppShellNavItem icon="archive" label="Archive" /></AppShellNavGroup><AppShellNavGroup label="Workspace"><AppShellNavItem icon="team" label="Members" /><AppShellNavItem icon="settings" label="Settings" /></AppShellNavGroup>{/snippet}{#snippet sidebarFooter()}<AppShellUserCard name="Rowan Ellis" detail="rowan@relay.example">{#snippet end()}<Menu align="end" items={[{ label: 'Account settings', icon: 'settings', onSelect: () => {} }, { kind: 'separator' }, { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} }]}>{#snippet trigger()}<Button variant="ghost" tone="neutral" size="sm" iconOnly={true} icon="overflow" label="Account" />{/snippet}</Menu>{/snippet}</AppShellUserCard>{/snippet}<Stack gap={4} p={6}><p>The content region. A page archetype goes here.</p></Stack></AppShell>{/snippet}
 {#snippet entry3(overrides: Overrides)}<AppShell defaultCollapsed={true} topbar={{ trailing: node5 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">R</Badge>{/snippet}{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}<Stack gap={4} p={6}><p>The rail narrows to its glyphs. Every nav item keeps its name — the labels are clipped, not unmounted, so a screen reader still hears the whole rail.</p></Stack></AppShell>{/snippet}
 {#snippet entry4(overrides: Overrides)}<AppShell defaultCollapsed={true} topbar={{ trailing: node6 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">R</Badge>{/snippet}{#snippet sidebar()}<AppShellNavGroup label="Platform"><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="add" label="New ticket" /><AppShellNavItem icon="archive" label="Archive" /></AppShellNavGroup><AppShellNavGroup label="Workspace"><AppShellNavItem icon="team" label="Members" /><AppShellNavItem icon="settings" label="Settings" /></AppShellNavGroup>{/snippet}{#snippet sidebarFooter()}<AppShellUserCard name="Rowan Ellis" detail="rowan@relay.example">{#snippet end()}<Menu align="end" items={[{ label: 'Account settings', icon: 'settings', onSelect: () => {} }, { kind: 'separator' }, { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} }]}>{#snippet trigger()}<Button variant="ghost" tone="neutral" size="sm" iconOnly={true} icon="overflow" label="Account" />{/snippet}</Menu>{/snippet}</AppShellUserCard>{/snippet}<Stack gap={4} p={6}><p>A group’s title is a heading for a boundary the eye can no longer see, so it is hidden rather than clipped — the group keeps its name for a reader through `role="group"`.</p></Stack></AppShell>{/snippet}
-{#snippet entry5(overrides: Overrides)}<AppShell {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}<Stack gap={4} p={6}><p>An empty topbar is still a topbar: its height and its border are structure.</p></Stack></AppShell>{/snippet}
+{#snippet entry5(overrides: Overrides)}<AppShell {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}<Stack gap={4} p={6}><p>A topbar with nothing in it is not drawn at frame widths, so the page starts at the frame’s top. Below the breakpoint it holds the drawer’s menu button.</p></Stack></AppShell>{/snippet}
 {#snippet entry6(overrides: Overrides)}<AppShell {...overrides}>{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}<Stack gap={4} p={6}><p>The least a shell can be.</p></Stack></AppShell>{/snippet}
 {#snippet entry7(overrides: Overrides)}<AppShell topbar={{ trailing: node7 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}{#snippet banner()}<Banner tone="warning">{#snippet action()}<Button variant="soft" tone="accent" size="sm" label="Upgrade plan" />{/snippet}Your trial ends in 3 days.</Banner>{/snippet}<Stack gap={4} p={6}><p>The rail and the content region start under the banner. Nothing scrolls under it.</p></Stack></AppShell>{/snippet}
 {#snippet entry8(overrides: Overrides)}<AppShell topbar={{ trailing: node8 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}<Stack gap={4} p={6}><p>Each count starts at its button’s centre and grows toward the end edge.</p></Stack></AppShell>{/snippet}
@@ -101,12 +119,15 @@ export const states: ComponentStates = {
 {#snippet entry10(overrides: Overrides)}<AppShell navigation="top" topbar={{ trailing: node11 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<AppShellNavGroup label="Platform"><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="add" label="New ticket" /><AppShellNavItem icon="archive" label="Archive" /></AppShellNavGroup><AppShellNavGroup label="Workspace"><AppShellNavItem icon="team" label="Members" /><AppShellNavItem icon="settings" label="Settings" /></AppShellNavGroup>{/snippet}<Stack gap={4} p={6}><p>Each group keeps its name for a reader through `role="group"`, and the account sits at the end of the topbar.</p></Stack></AppShell>{/snippet}
 {#snippet entry11(overrides: Overrides)}<AppShell topbar={{ trailing: node12 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<Stack gap={1}><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} /></Stack>{/snippet}<Stack gap={4} p={6}><p>The rail waits off screen until the menu button opens it over the page.</p></Stack></AppShell>{/snippet}
 {#snippet entry12(overrides: Overrides)}<Held initial={{  }} presses={{ at: '[data-member="app-shell"]:has([data-member="banner"][data-tone="info"]) header button', frames: 60 }}>{#snippet children()}<AppShell topbar={{ trailing: node13 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<AppShellNavGroup label="Platform"><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="add" label="New ticket" /><AppShellNavItem icon="archive" label="Archive" /></AppShellNavGroup><AppShellNavGroup label="Workspace"><AppShellNavItem icon="team" label="Members" /><AppShellNavItem icon="settings" label="Settings" /></AppShellNavGroup>{/snippet}{#snippet sidebarFooter()}<AppShellUserCard name="Rowan Ellis" detail="rowan@relay.example">{#snippet end()}<Menu align="end" items={[{ label: 'Account settings', icon: 'settings', onSelect: () => {} }, { kind: 'separator' }, { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} }]}>{#snippet trigger()}<Button variant="ghost" tone="neutral" size="sm" iconOnly={true} icon="overflow" label="Account" />{/snippet}</Menu>{/snippet}</AppShellUserCard>{/snippet}{#snippet banner()}<Banner tone="info">Scheduled maintenance tonight from 22:00.</Banner>{/snippet}<Stack gap={4} p={6}><p>The drawer opens over the banner and the topbar, with the group labels.</p></Stack></AppShell>{/snippet}</Held>{/snippet}
-{#snippet entry13(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" {...overrides} />{/snippet}
-{#snippet entry14(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" current={true} {...overrides} />{/snippet}
-{#snippet entry15(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" {...overrides}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem>{/snippet}
-{#snippet entry16(overrides: Overrides)}<AppShellNavItem label="All tickets" {...overrides} />{/snippet}
-{#snippet entry17(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" href="#inbox" {...overrides} />{/snippet}
-{#snippet entry18(overrides: Overrides)}<AppShellNavItem icon="archive" label="Escalations awaiting a second reviewer" {...overrides} />{/snippet}
-{#snippet entry19(overrides: Overrides)}<AppShellNavGroup label="Platform" {...overrides}><AppShellNavItem icon="inbox" label="Inbox" current={true} /><AppShellNavItem icon="add" label="New ticket" /></AppShellNavGroup>{/snippet}
-{#snippet entry20(overrides: Overrides)}<AppShellUserCard name="Rowan Ellis" detail="rowan@relay.example" {...overrides}>{#snippet end()}<Button variant="ghost" tone="neutral" size="sm" iconOnly={true} icon="overflow" label="Account" />{/snippet}</AppShellUserCard>{/snippet}
-{#snippet entry21(overrides: Overrides)}<AppShellUserCard name="Aleksandra Wiśniewska-Kowalczyk" detail="aleksandra.wisniewska@northwind-logistics.example" {...overrides} />{/snippet}
+{#snippet entry13(overrides: Overrides)}<AppShell compactNavigation="bar" topbar={{ trailing: node14 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" current={false} /><AppShellNavItem icon="settings" label="Settings" current={false} />{/snippet}<Stack gap={4} p={6}><p>Below the breakpoint the destinations are a bar under the page.</p></Stack></AppShell>{/snippet}
+{#snippet entry14(overrides: Overrides)}<AppShell compactNavigation="bar" topbar={{ trailing: node15 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<AppShellNavGroup label="Platform"><AppShellNavItem icon="inbox" label="Inbox" current={true}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem><AppShellNavItem icon="archive" label="Archive" /></AppShellNavGroup><AppShellNavGroup label="Workspace"><AppShellNavItem icon="team" label="Members" /><AppShellNavItem icon="document" label="Reports" /><AppShellNavItem icon="settings" label="Settings" /></AppShellNavGroup>{/snippet}<Stack gap={4} p={6}><p>Each group keeps its name for a reader; the account sits at the end of the topbar.</p></Stack></AppShell>{/snippet}
+{#snippet entry15(overrides: Overrides)}<AppShell compactNavigation="bar" topbar={{ trailing: node16 }} {...overrides}>{#snippet brand()}<Badge variant="solid" tone="accent">Relay</Badge>{/snippet}{#snippet sidebar()}<AppShellNavItem icon="inbox" label="Inbox" current={true} /><AppShellNavItem icon="archive" label="Archive" /><AppShellNavItem icon="team" label="Members" /><AppShellNavItem icon="document" label="Reports" /><AppShellNavItem icon="calendar" label="Schedule" /><AppShellNavItem icon="settings" label="Settings" />{/snippet}<Stack gap={4} p={6}><p>Six cells do not fit a phone, so the phone keeps the drawer.</p></Stack></AppShell>{/snippet}
+{#snippet entry16(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" {...overrides} />{/snippet}
+{#snippet entry17(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" current={true} {...overrides} />{/snippet}
+{#snippet entry18(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" {...overrides}>{#snippet end()}<Badge>12</Badge>{/snippet}</AppShellNavItem>{/snippet}
+{#snippet entry19(overrides: Overrides)}<AppShellNavItem label="All tickets" {...overrides} />{/snippet}
+{#snippet entry20(overrides: Overrides)}<AppShellNavItem icon="inbox" label="Inbox" href="#inbox" {...overrides} />{/snippet}
+{#snippet entry21(overrides: Overrides)}<AppShellNavItem icon="archive" label="Escalations awaiting a second reviewer" {...overrides} />{/snippet}
+{#snippet entry22(overrides: Overrides)}<AppShellNavGroup label="Platform" {...overrides}><AppShellNavItem icon="inbox" label="Inbox" current={true} /><AppShellNavItem icon="add" label="New ticket" /></AppShellNavGroup>{/snippet}
+{#snippet entry23(overrides: Overrides)}<AppShellUserCard name="Rowan Ellis" detail="rowan@relay.example" {...overrides}>{#snippet end()}<Button variant="ghost" tone="neutral" size="sm" iconOnly={true} icon="overflow" label="Account" />{/snippet}</AppShellUserCard>{/snippet}
+{#snippet entry24(overrides: Overrides)}<AppShellUserCard name="Aleksandra Wiśniewska-Kowalczyk" detail="aleksandra.wisniewska@northwind-logistics.example" {...overrides} />{/snippet}

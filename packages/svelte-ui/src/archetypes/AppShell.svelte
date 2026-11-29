@@ -19,6 +19,7 @@ import {
   goToRailDestination,
   joinSlot,
   railDestinations,
+  railFitsBar,
   watchEffect,
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
@@ -49,6 +50,13 @@ export interface AppShellProps {
   brand?: Snippet
   children: Snippet
   collapsed?: boolean
+  /**
+   * What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's
+   * menu button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a
+   * rail of one to five NavItems with no `sidebarFooter`; any other rail stays the drawer, so a
+   * phone never loses a destination. At frame widths it changes nothing.
+   */
+  compactNavigation?: 'bar' | 'drawer'
   /**
    * A bounded, responsive reading surface for pages composed directly from controls.
    */
@@ -104,6 +112,7 @@ let {
   brand,
   children,
   collapsed,
+  compactNavigation = 'drawer',
   contentLayout = 'full',
   defaultCollapsed,
   dock,
@@ -141,12 +150,15 @@ const slots = {
 // svelte-ignore state_referenced_locally
 let uncontrolled = $state(defaultCollapsed ?? false)
 let drawer = $state(false)
+let fits = $state(true)
 let announcer = $state<HTMLElement | null>(null)
 let drawerToggle = $state<HTMLElement | null>(null)
 let frame = $state<HTMLElement | null>(null)
 let rail = $state<HTMLElement | null>(null)
 let railToggle = $state<HTMLElement | null>(null)
 const held = $derived(collapsed ?? uncontrolled)
+const wantsBar = $derived(compactNavigation === 'bar' && !slots.sidebarFooter)
+const bar = $derived(wantsBar && fits)
 const isCollapsed = $derived(navigation === 'rail' && held)
 const say = $derived(
   messages ?? {
@@ -205,27 +217,62 @@ const effect3 = () => {
 watchEffect(effect3)
 onDestroy(() => release3?.())
 const effect4 = () => {
-  drawer = false
+  ;((drawer = false), frame?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
 }
 watchEffect(effect4, { watch: () => transitionKey, mount: false })
 let release5: (() => void) | undefined
 const effect5 = () => {
   release5?.()
+  const run = () => {
+    !drawer &&
+      rail &&
+      drawerToggle &&
+      window.getComputedStyle(drawerToggle).display !== 'none' &&
+      rail.getAnimations().forEach((animation) => animation.finish())
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [drawerToggle]) if (element) resize?.observe(element)
+  release5 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+watchEffect(effect5)
+onDestroy(() => release5?.())
+let release6: (() => void) | undefined
+const effect6 = () => {
+  release6?.()
+  const run = () => {
+    wantsBar && rail && (fits = railFitsBar(rail, { item: styles.navItem, label: styles.navLabel }))
+  }
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [rail])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release6 = () => {
+    mutation?.disconnect()
+  }
+  run()
+}
+watchEffect(effect6, { watch: () => wantsBar })
+onDestroy(() => release6?.())
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
   const ran = arriveAtPage(
     frame?.querySelector<HTMLElement>(':scope > main'),
     announcer,
     transitionKey,
     pending,
   )
-  release5 = () => {
+  release7 = () => {
     ran()
   }
 }
-watchEffect(effect5, { watch: () => [transitionKey, pending] })
-onDestroy(() => release5?.())
-let release6: (() => void) | undefined
-const effect6 = () => {
-  release6?.()
+watchEffect(effect7, { watch: () => [transitionKey, pending] })
+onDestroy(() => release7?.())
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
   const ran = agentMember({
     member: 'AppShell',
     element: () => rail,
@@ -256,7 +303,7 @@ const effect6 = () => {
         (() => {
           if (!drawerToggle || window.getComputedStyle(drawerToggle).display === 'none')
             throw new Error(
-              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.',
+              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.',
             )
           drawer = true
         })(),
@@ -264,7 +311,7 @@ const effect6 = () => {
         (() => {
           if (!drawerToggle || window.getComputedStyle(drawerToggle).display === 'none')
             throw new Error(
-              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.',
+              'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.',
             )
           drawer = false
         })(),
@@ -276,12 +323,12 @@ const effect6 = () => {
     },
     withholds: () => [railToggle, drawerToggle],
   })
-  release6 = () => {
+  release8 = () => {
     ran()
   }
 }
-watchEffect(effect6)
-onDestroy(() => release6?.())
+watchEffect(effect8)
+onDestroy(() => release8?.())
 </script>
 
 {@render joined.start?.()
@@ -291,6 +338,7 @@ onDestroy(() => release6?.())
     class={styles.shell}
     data-collapsed={(isCollapsed) ? '' : undefined}
     data-navigation={(navigation === 'top') ? 'top' : undefined}
+    data-bar={(bar) ? '' : undefined}
     data-drawer={(drawer) ? '' : undefined}
     data-member="app-shell"
     ><a
