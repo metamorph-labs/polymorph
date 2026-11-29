@@ -14,6 +14,9 @@
 // targets no product exports: `RelayExample` is Relay's inbox and new-ticket
 // form, emitted from `Examples/Relay/Screens/` by `pnpm emit:examples`, with
 // the stores that wire them, and `RelayExampleTests` renders each in its states.
+// `OutboundExample` is the Outbound trip planner's screens, stores and router,
+// which `Examples/Outbound/Outbound.xcodeproj` compiles into an app, and
+// `OutboundExampleTests` holds its logic.
 
 import PackageDescription
 
@@ -38,6 +41,16 @@ let package = Package(
       name: "RelayExampleTests",
       dependencies: ["RelayExample", "PolymorphUI", "PolymorphTokens"],
       path: "Examples/Relay/Tests/RelayExampleTests"
+    ),
+    .target(
+      name: "OutboundExample",
+      dependencies: ["PolymorphUI", "PolymorphTokens"],
+      path: "Examples/Outbound/Sources/OutboundExample"
+    ),
+    .testTarget(
+      name: "OutboundExampleTests",
+      dependencies: ["OutboundExample", "PolymorphUI", "PolymorphTokens"],
+      path: "Examples/Outbound/Tests/OutboundExampleTests"
     ),
   ]
 )

@@ -1,0 +1,207 @@
+// One stay: its pictures first, which open in a Lightbox, then its name, its
+// rating and place, what a night costs and the way to book, then its three
+// tabs, its facts and where it is. Written by hand, because its amenities and
+// its reviews are lists. It is composed from the layout members and not from
+// DetailPage, whose header draws the name before anything the app hands it:
+// the product puts the picture first. The system's bar gives the way back.
+
+import PolymorphTokens
+import PolymorphUI
+import SwiftUI
+
+struct StayScreen: View {
+  @Environment(AppModel.self) private var app
+  let stay: Stay
+  let scenes: SceneLibrary
+  @State private var viewing = false
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  private var words: Words.StayWords { app.words.stay }
+
+  var body: some View {
+    ScrollView {
+      UI.stack(gap: .s6) {
+        switch app.shown(.ready) {
+        case .loading:
+          PMSkeleton(props: .init(label: stay.name, shape: .rect, size: .s10))
+          PMSkeleton(props: .init(shape: .text, textStep: .textStep2xl))
+          PMSkeleton(props: .init(shape: .text, width: .width10))
+          PMSkeleton(props: .init(shape: .text, width: .width10))
+        case .failed(let message):
+          PMAlert(
+            props: .init(
+              action: AnyView(
+                PMButton(
+                  props: .init(
+                    label: "Try again", onClick: { app.retry() }, size: .sm,
+                    appearance: .ghostNeutral))),
+              title: message, tone: .danger))
+        case .ready, .empty:
+          PMGrid(
+            props: .init(
+              children: AnyView(
+                Group {
+                  UI.stack(gap: .s6) {
+                    lead
+                    PMTabs(
+                      props: .init(
+                        children: AnyView(panels),
+                        tabs: zip(["about", "amenities", "reviews"], words.tabs).map {
+                          PMTabDescriptor(value: $0, label: $1)
+                        }))
+                  }
+                  UI.stack(gap: .s5) {
+                    UI.card { PMDescriptionList(props: .init(items: facts, orientation: .vertical)) }
+                    UI.card(title: words.mapLabel) { StayMap(stay: stay) }
+                  }
+                }),
+              columns: .columns2, gap: .s6))
+        }
+      }
+      .padded()
+    }
+  }
+
+  /// The pictures, the name and what leads to a booking.
+  @ViewBuilder
+  private var lead: some View {
+    let pictures = scenes.pictures(of: stay)
+    UI.stack(gap: .s4) {
+      StayPhotos(
+        stay: stay, scenes: scenes, press: StayScreen.viewPhotos, onPress: { viewing = true })
+      PMLightbox(
+        props: .init(
+          images: pictures.map { PMLightboxImage(src: $0.src, alt: $0.alt) },
+          label: "\(stay.name) photos", onOpenChange: { viewing = $0 }, open: viewing))
+      PMPageHeader(props: .init(description: stay.where, title: stay.name))
+      StayRating(stay: stay)
+      UI.inline(justify: .between) {
+        // At the accessibility sizes a Stat's value breaks inside the
+        // number, so the price is a Heading with its words under it.
+        if typeSize.isAccessibilitySize {
+          UI.stack(gap: .s1) {
+            UI.heading(app.money.text(stay.pricePerNightGBP), level: .level2)
+            UI.text(app.words.explore.perNight, tone: .secondary)
+          }
+        } else {
+          PMStat(
+            props: .init(
+              label: app.words.explore.perNight, numeric: true,
+              value: app.money.text(stay.pricePerNightGBP)))
+        }
+        PMButton(
+          props: .init(
+            icon: .calendar, label: words.book,
+            onClick: { app.router.open(.book(stay.id)) }, size: .lg))
+      }
+    }
+  }
+
+  /// What a press on a picture does, for assistive technology. Not in the product's words.
+  static let viewPhotos = "View photos"
+
+  private var facts: [PMDescriptionListItem] {
+    let facts = words.facts
+    return [
+      (facts.checkIn, stay.checkIn), (facts.checkOut, stay.checkOut),
+      (facts.sleeps, String(stay.sleeps)), (facts.host, stay.host),
+      (facts.cancellation, stay.cancellation),
+    ].map { PMDescriptionListItem(term: $0, detail: AnyView(Text(verbatim: $1))) }
+  }
+
+  @ViewBuilder
+  private var panels: some View {
+    PMTabs.Content(props: .init(children: AnyView(UI.text(stay.about)), value: "about"))
+    PMTabs.Content(
+      props: .init(
+        children: AnyView(
+          UI.inline(gap: .s2) {
+            ForEach(stay.amenities, id: \.self) { amenity in
+              PMBadge(props: .init(children: amenity, tone: .neutral))
+            }
+          }),
+        value: "amenities"))
+    PMTabs.Content(
+      props: .init(
+        children: AnyView(
+          PMCommentThread(
+            props: .init(
+              children: AnyView(
+                ForEach(stay.reviews, id: \.author) { review in
+                  PMCommentThread.Comment(
+                    props: .init(
+                      author: review.author,
+                      children: AnyView(
+                        UI.stack(gap: .s2, align: .start) {
+                          PMRating(
+                            props: .init(
+                              label: "Rating", readOnly: true, size: .sm,
+                              value: .some(review.rating)))
+                          UI.text(review.text)
+                        }),
+                      time: AnyView(
+                        PMRelativeTime(
+                          props: .init(
+                            format: .long, mode: .relative,
+                            value: app.clock.isoDay(app.clock.day(-review.daysAgo)))))))
+                }),
+              label: words.tabs[2]))),
+        value: "reviews"))
+  }
+}
+
+/// Where a stay is. The platform's map draws tiles it fetches, and the app
+/// uses no network, so the zone holds a drawn place mark and the coordinates
+/// in the theme's colours.
+struct StayMap: View {
+  @Environment(\.pmTheme) private var theme
+  let stay: Stay
+
+  var body: some View {
+    PMBespoke(
+      props: .init(
+        children: AnyView(
+          UI.stack(gap: .s3) {
+            ZStack {
+              theme.colors.bgSubtle.color
+              Canvas { context, size in
+                // A street grid, drawn from the stay's coordinates so each place differs.
+                let step = size.height / 4
+                let shift = CGFloat(abs(stay.location.longitude).truncatingRemainder(dividingBy: 1))
+                var lines = Path()
+                var x = step * shift
+                while x < size.width {
+                  lines.move(to: CGPoint(x: x, y: 0))
+                  lines.addLine(to: CGPoint(x: x, y: size.height))
+                  x += step
+                }
+                var y = step / 2
+                while y < size.height {
+                  lines.move(to: CGPoint(x: 0, y: y))
+                  lines.addLine(to: CGPoint(x: size.width, y: y))
+                  y += step
+                }
+                context.stroke(lines, with: .color(theme.colors.borderDefault.color))
+              }
+              PMIcon(props: .init(name: .pinned, size: .lg))
+                .foregroundStyle(theme.colors.accentText.color)
+            }
+            .aspectRatio(2, contentMode: .fit)
+            .clipShape(.rect(cornerRadius: theme.radius.md))
+            .accessibilityHidden(true)
+            UI.text(
+              "\(stay.city), \(stay.country) · \(Self.coordinates(stay.location))",
+              tone: .secondary, size: .sm)
+          }),
+        reason:
+          "The vocabulary has no map. MapKit's map fetches its tiles, and this app uses no network, so the zone draws a place mark from the theme."
+      ))
+  }
+
+  /// "38.7118° N, 9.1305° W".
+  static func coordinates(_ location: Stay.Location) -> String {
+    let latitude = "\(abs(location.latitude).formatted())° \(location.latitude >= 0 ? "N" : "S")"
+    let longitude = "\(abs(location.longitude).formatted())° \(location.longitude >= 0 ? "E" : "W")"
+    return "\(latitude), \(longitude)"
+  }
+}
