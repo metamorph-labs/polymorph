@@ -55,6 +55,11 @@ import {
  * text and bindings is written on one line with nothing between, because Vue
  * condenses a line break inside text to a space, where React drops it.
  *
+ * **An input that is a node** (`ReactNode` from `react` in the spec) is a
+ * `VNode` here (`withNodeType`), drawn where the spec binds it as
+ * `<component :is="props.results" />`, because an interpolation would write
+ * the node out as text.
+ *
  * The caller formats the result with Prettier's Vue parser.
  */
 
@@ -84,6 +89,69 @@ export class MissingRegistryError extends Error {
   }
 }
 
+/* -------------------------------------------------------------------------- */
+/* A node the app passes, in each framework's terms                           */
+/* -------------------------------------------------------------------------- */
+
+/** The web frameworks whose screens are written from a spec with a node type of their own. */
+export type NodeFramework = 'vue' | 'svelte' | 'solid' | 'angular'
+
+/**
+ * The type a node takes in each framework's vocabulary (`docs/frameworks.md`):
+ * the name an emitted screen imports, the module it comes from, and the type
+ * an input is written with.
+ */
+export const NODE_TYPES: Readonly<
+  Record<NodeFramework, { readonly module: string; readonly name: string; readonly type: string }>
+> = {
+  vue: { module: 'vue', name: 'VNode', type: 'VNode' },
+  svelte: { module: 'svelte', name: 'Snippet', type: 'Snippet' },
+  solid: { module: 'solid-js', name: 'JSX', type: 'JSX.Element' },
+  angular: { module: FRAMEWORK_VOCABULARY.angular, name: 'NodeTemplate', type: 'NodeTemplate' },
+}
+
+/** React's node types, which a spec names from `react` (`docs/screen-spec.md`). */
+const REACT_NODES = ['ReactNode', 'ReactElement']
+
+/**
+ * The spec with React's node types written as the framework's own. Where
+ * `types` names `ReactNode` or `ReactElement` from `react`, every input's type
+ * says the framework's node type in their place, and `types` names that type
+ * from its module instead. A spec is written once for the web, and a `react`
+ * import in a Vue, Svelte, Solid or Angular file names a package that app
+ * does not install.
+ */
+export function withNodeType(spec: ScreenSpec, framework: NodeFramework): ScreenSpec {
+  const react = spec.types?.['react'] ?? []
+  const named = REACT_NODES.filter((name) => react.includes(name))
+  if (named.length === 0) return spec
+  const node = NODE_TYPES[framework]
+  const word = new RegExp(`(?<![\\w$.])(?:${named.join('|')})(?![\\w$])`, 'g')
+  const types: Record<string, string[]> = {}
+  for (const [module, names] of Object.entries(spec.types ?? {})) {
+    const kept = module === 'react' ? names.filter((name) => !named.includes(name)) : names
+    if (kept.length > 0) types[module] = [...kept]
+  }
+  types[node.module] = [...new Set([...(types[node.module] ?? []), node.name])]
+  return {
+    ...spec,
+    types,
+    inputs: spec.inputs.map((input) => ({ ...input, type: input.type.replace(word, node.type) })),
+  }
+}
+
+/**
+ * The inputs that are a node by themselves, once `withNodeType` has written
+ * the spec: the screen draws each where the spec binds it.
+ */
+export function nodeInputs(spec: ScreenSpec, framework: NodeFramework): Set<string> {
+  const node = NODE_TYPES[framework]
+  if (!(spec.types?.[node.module] ?? []).includes(node.name)) return new Set()
+  return new Set(
+    spec.inputs.filter((input) => input.type.trim() === node.type).map((input) => input.name),
+  )
+}
+
 interface Walk {
   /** The members the template and the render calls name, by owner. */
   used: Set<string>
@@ -96,10 +164,13 @@ interface Walk {
   items: string[]
   /** Each input's written type, by name: an action's parameters are read from it. */
   inputs: ReadonlyMap<string, string>
+  /** The inputs that are a node, drawn as a dynamic component. */
+  nodes: ReadonlySet<string>
 }
 
 /** The SFC, unformatted. `header` is the doc comment the React emitter writes. */
-export function vueScreen(spec: ScreenSpec, registry: Registry, header: string): string {
+export function vueScreen(written: ScreenSpec, registry: Registry, header: string): string {
+  const spec = withNodeType(written, 'vue')
   const walk: Walk = {
     used: new Set(),
     rendersNodes: false,
@@ -107,6 +178,7 @@ export function vueScreen(spec: ScreenSpec, registry: Registry, header: string):
     types: propTypes(registry),
     items: [],
     inputs: new Map(spec.inputs.map((input) => [input.name, input.type])),
+    nodes: nodeInputs(spec, 'vue'),
   }
   const template = elementTag(spec.root, walk, 1)
 
@@ -142,12 +214,19 @@ function imports(spec: ScreenSpec, walk: Walk): string[] {
     .filter((name) => !walk.used.has(name))
     .sort()
   const members = [...[...walk.used].sort(), ...inline.map((name) => `type ${name}`)]
+  // `h` and a type from Vue share one import.
+  const vueTypes = [...(declared.get('vue') ?? [])].sort()
+  const fromVue = walk.rendersNodes
+    ? [`import { ${['h', ...vueTypes.map((name) => `type ${name}`)].join(', ')} } from 'vue'`]
+    : vueTypes.length === 0
+      ? []
+      : [`import type { ${vueTypes.join(', ')} } from 'vue'`]
 
   return [
-    ...(walk.rendersNodes ? ["import { h } from 'vue'"] : []),
+    ...fromVue,
     `import { ${members.join(', ')} } from '${VUE_IMPORT_SOURCE}'`,
     ...[...declared]
-      .filter(([module]) => module !== VUE_IMPORT_SOURCE)
+      .filter(([module]) => module !== VUE_IMPORT_SOURCE && module !== 'vue')
       .sort(([a], [b]) => a.localeCompare(b))
       .map(([module, names]) => `import type { ${[...names].sort().join(', ')} } from '${module}'`),
   ]
@@ -354,6 +433,9 @@ function drawn(items: SpecValue[], walk: Walk, depth: number): Body {
     afterText = false
     if (isElement(item)) return elementTag(item, walk, 0).replace(/\n\s*/g, '')
     if (isEach(item) || isWhen(item)) return drawnFrom(item, walk, 0).replace(/\n\s*/g, '')
+    if (isBinding(item) && walk.nodes.has(item.$)) {
+      return `<component :is="${binding(item.$, walk)}" />`
+    }
     if (isBinding(item)) return `{{ ${binding(item.$, walk)} }}`
     return `{{ ${JSON.stringify(item)} }}`
   })

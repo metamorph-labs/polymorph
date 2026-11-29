@@ -470,7 +470,10 @@ const props = defineProps<InboxViewProps>()
 - **Every input is a prop**, callbacks included, declared with `defineProps`. A binding reads it
   from `props`. A parent passes a callback input as `:onStart` or as `@start`.
 - **Types the React vocabulary exports** are imported from `@polymorph/vue-ui` under the same
-  names. Every other module in `types` is imported as written.
+  names. Every other module in `types` is imported as written, except React's node types.
+- **An input that is a node** (`ReactNode` or `ReactElement` from `react`) is a `VNode` from `vue`,
+  drawn where it is bound as `<component :is="props.results" />`, because an interpolation would
+  write the node out as text.
 - **Text reads back as typed.** A string is written as text or a static attribute only when Vue
   reads it unchanged. Anything else is a string literal in `{{ }}` or a bound attribute, with every
   quote, `&`, `<`, `>` and brace escaped, so no text closes the expression it sits in. Text and the
@@ -616,6 +619,9 @@ let { tickets, summary, onNewTicket, onClearFilters, isEmpty /* … */ }: InboxV
   another name and passed as an attribute, so the input stays readable.
 - **An element inside a value** (`emptyState.secondaryAction`) is a snippet declared at the top of
   the markup and named in the value.
+- **An input that is a node** (`ReactNode` or `ReactElement` from `react`) is a `Snippet` from
+  `svelte`: `{@render results()}` where it is bound among content, and the snippet itself in a
+  member's node-typed prop (`media={preview}`).
 - **No whitespace stands between two nodes.** Svelte keeps one space for any whitespace between
   siblings, where React drops it, so each line break is written inside a tag, before its `>` or
   `/>`, or inside a block tag's braces. Text and the expressions beside it are written on one line.
@@ -627,7 +633,8 @@ let { tickets, summary, onNewTicket, onClearFilters, isEmpty /* … */ }: InboxV
 `emitScreen(spec, { framework: 'solid' })` writes the React emitter's TSX for Solid: the members
 and the vocabulary's types come from `@polymorph/solid-ui`, and the component reads its inputs as
 `props.tickets` instead of destructuring them, because a destructured Solid prop is read once and
-does not follow its updates. It needs no registry, because a Solid member's props are the React
+does not follow its updates. An input that is a node (`ReactNode` or `ReactElement` from `react`) is
+a `JSX.Element` from `solid-js`. It needs no registry, because a Solid member's props are the React
 member's. `emitCheckedScreen` lints a Svelte screen as a `.svelte` file and a Solid one as Solid TSX
 (`verify(…, { framework: 'solid' })`). Validation runs first with the same framework, so a member
 the map marks absent stops the emit with its reason.
@@ -762,6 +769,9 @@ export class InboxView {
   reference hides an input of the same name, so a template is named apart from every input.
 - **A boolean is always bound** (`[stickyHeader]="true"`), because a bare attribute sets an input to
   `''`, and a number or a structure is a bound expression.
+- **An input that is a node** (`ReactNode` or `ReactElement` from `react`) is a `NodeTemplate`, an
+  `ng-template` the container hands in. It is drawn where it is bound with
+  `<ng-container [ngTemplateOutlet]="results()" />`, and the component imports `NgTemplateOutlet`.
 - **Text reads back as typed.** A string is written as text or a static attribute only when Angular
   reads it unchanged. Anything else is a string literal in an interpolation or a bound attribute,
   with every quote, `&`, `<`, `>`, brace, `@`, backtick and `$` written as a `\u` escape, which

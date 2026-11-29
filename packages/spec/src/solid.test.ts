@@ -213,6 +213,42 @@ describe('a screen drawn from its members’ parts, emitted for Solid', () => {
   }, 120_000)
 })
 
+/** A screen that draws views the app passes, typed `ReactNode` in the spec. */
+const VIEWS = JSON.parse(
+  readFileSync(resolve(ROOT, 'packages/spec/fixtures/views.json'), 'utf8'),
+) as ScreenSpec
+
+describe('a view the app passes, emitted for Solid', () => {
+  it('is a `JSX.Element` from Solid, drawn where it is bound, and typechecks', async () => {
+    expect(validateSpec(registry, VIEWS, { framework: 'solid' }).faults).toEqual([])
+    const code = await emitSolid(VIEWS, 'results')
+    expect(code).toContain("import type { JSX } from 'solid-js'")
+    expect(code).not.toContain("from 'react'")
+    expect(code).toContain('results: JSX.Element')
+    expect(code).toContain('{props.results}')
+    expect(code).toContain('<Card media={props.preview}>')
+    expect(solidTypeErrors({ results: code })['results']).toEqual([])
+  }, 120_000)
+
+  it('shares one import from Solid with `For`', async () => {
+    const withList: ScreenSpec = {
+      ...VIEWS,
+      inputs: [...VIEWS.inputs, { name: 'names', type: 'string[]' }],
+      root: {
+        ...VIEWS.root,
+        children: [
+          ...(VIEWS.root.children ?? []),
+          { $each: 'names', as: 'name', element: { component: 'Text', children: [{ $: 'name' }] } },
+        ],
+      },
+    }
+    expect(validateSpec(registry, withList, { framework: 'solid' }).faults).toEqual([])
+    const code = await emitSolid(withList, 'results')
+    expect(code).toContain("import { For, type JSX } from 'solid-js'")
+    expect(solidTypeErrors({ results: code })['results']).toEqual([])
+  }, 120_000)
+})
+
 describe('the framework, checked before anything is emitted', () => {
   it('refuses a member the Solid map marks absent, with the map’s reason', () => {
     const missing: Registry = {

@@ -298,6 +298,47 @@ describe('a screen drawn from its members’ parts, emitted for Vue', () => {
   })
 })
 
+/** A screen that draws views the app passes, typed `ReactNode` in the spec. */
+const VIEWS = JSON.parse(
+  readFileSync(resolve(ROOT, 'packages/spec/fixtures/views.json'), 'utf8'),
+) as ScreenSpec
+
+describe('a view the app passes, emitted for Vue', () => {
+  it('is a `VNode` from Vue, drawn as a dynamic component where it is bound', async () => {
+    expect(validateSpec(registry, VIEWS, { framework: 'vue' }).faults).toEqual([])
+    const code = await emitVue(VIEWS, 'results')
+    expect(compileErrors(code, 'results')).toEqual([])
+    expect(code).toContain("import type { VNode } from 'vue'")
+    expect(code).not.toContain("from 'react'")
+    expect(code).toContain('results: VNode')
+    // An interpolation would write the node out as text.
+    expect(code).toContain('<component :is="props.results" />')
+    expect(code).toContain('<template #media><component :is="props.preview" /></template>')
+    expect(code).not.toContain('{{ props.results')
+  })
+
+  it('shares one import from Vue with `h`', async () => {
+    const withAction: ScreenSpec = {
+      ...VIEWS,
+      root: {
+        ...VIEWS.root,
+        props: {
+          title: 'Results',
+          emptyState: {
+            $object: {
+              title: 'No results',
+              action: { component: 'Button', props: { label: 'Clear' } },
+            },
+          },
+        },
+      },
+    }
+    const code = await emitVue(withAction, 'results')
+    expect(code).toContain("import { h, type VNode } from 'vue'")
+    expect(compileErrors(code, 'results')).toEqual([])
+  })
+})
+
 describe('the framework, checked before anything is emitted', () => {
   it('passes the Relay screens once every member they compose has a Vue shell', () => {
     for (const name of SCREENS) {

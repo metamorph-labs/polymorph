@@ -256,6 +256,27 @@ describe('a screen drawn from its members’ parts, emitted for Svelte', () => {
   })
 })
 
+/** A screen that draws views the app passes, typed `ReactNode` in the spec. */
+const VIEWS = JSON.parse(
+  readFileSync(resolve(ROOT, 'packages/spec/fixtures/views.json'), 'utf8'),
+) as ScreenSpec
+
+describe('a view the app passes, emitted for Svelte', () => {
+  it('is a `Snippet` from Svelte, rendered where it is bound, and compiles with no warning', async () => {
+    expect(validateSpec(registry, VIEWS, { framework: 'svelte' }).faults).toEqual([])
+    const code = await emitSvelte(VIEWS, 'results')
+    const { error, warnings } = compiled(code, 'results')
+    expect(error).toBeNull()
+    expect(warnings).toEqual([])
+    expect(code).toContain("import type { Snippet } from 'svelte'")
+    expect(code).not.toContain("from 'react'")
+    expect(code).toContain('results: Snippet')
+    expect(code).toContain('{@render results()}')
+    // Handed to the member's node prop as the snippet it is.
+    expect(code).toContain('<Card media={preview}>')
+  })
+})
+
 describe('the framework, checked before anything is emitted', () => {
   it('passes the Relay screens once every member they compose has a Svelte shell', () => {
     for (const name of SCREENS) {

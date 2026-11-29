@@ -392,6 +392,30 @@ describe('a screen drawn from its members’ parts, emitted for Angular', () => 
   }, 120_000)
 })
 
+/** A screen that draws views the app passes, typed `ReactNode` in the spec. */
+const VIEWS = JSON.parse(
+  readFileSync(resolve(ROOT, 'packages/spec/fixtures/views.json'), 'utf8'),
+) as ScreenSpec
+
+describe('a view the app passes, emitted for Angular', () => {
+  it('is a `NodeTemplate` drawn by a template outlet, and compiles', async () => {
+    expect(validateSpec(registry, VIEWS, { framework: 'angular' }).faults).toEqual([])
+    const code = await emitAngular(VIEWS, 'results')
+    expect(code).not.toContain("from 'react'")
+    expect(code).toMatch(/import \{ [^}]*type NodeTemplate[^}]* \} from '@polymorph\/angular-ui'/)
+    expect(code).toContain("import { NgTemplateOutlet } from '@angular/common'")
+    expect(code).toMatch(/imports: \[NgTemplateOutlet, /)
+    expect(code).toContain('results: NodeTemplate')
+    const template = templateOf(code)
+    expect(template).toContain('<ng-container [ngTemplateOutlet]="results()" />')
+    // The slot's content, then the card's text flush after it.
+    expect(template.replace(/\s+/g, ' ')).toMatch(
+      /<ng-container ngProjectAs="\[slot=media\]" ?><ng-container \[ngTemplateOutlet\]="preview\(\)" \/><\/ng-container ?>Preview<\/pm-card ?>/,
+    )
+    expect(angularErrors({ results: code })['results']).toEqual([])
+  }, 120_000)
+})
+
 describe('a list, emitted for Angular from its items', () => {
   let code = ''
   beforeAll(async () => {
