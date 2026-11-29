@@ -8,7 +8,7 @@
 // edge.
 //
 // The Card holds the heading, start-aligned on the fields' edge (the title in
-// `text.2xl`, the page's one top-level heading, with `backAction` beside it;
+// `text.2xl`, the page's one top-level heading, with `backAction` above it;
 // the description in `text.md` secondary), the app's fields and actions, and
 // `cardFooter`, the centred `text.sm` line that offers the other account
 // action, `space.6` apart. The archetype adds `space.3` inside Card's own
@@ -195,14 +195,16 @@ object PMAuthPage : PMAuthPageRendering {
         val align = if (centred) TextAlign.Center else TextAlign.Start
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(gap)) {
             Column(verticalArrangement = Arrangement.spacedBy(space.s3)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(space.s2), verticalAlignment = Alignment.CenterVertically) {
+                // The way back on its own line above the title, at the card's start
+                // edge, as DetailPage draws its back, so a labelled back never narrows it.
+                Column(verticalArrangement = Arrangement.spacedBy(space.s2)) {
                     props.backAction?.invoke()
                     Text(
                         text = props.title,
                         style = theme.text.text2xl.textStyle,
                         color = theme.colors.textPrimary.color,
                         textAlign = align,
-                        modifier = Modifier.weight(1f).semantics { heading() },
+                        modifier = Modifier.fillMaxWidth().semantics { heading() },
                     )
                 }
                 props.description?.let { description ->
@@ -217,7 +219,11 @@ object PMAuthPage : PMAuthPageRendering {
             // then the card holds no empty column for the gap to open around.
             props.children?.let { children ->
                 PMPageArrival(props.transitionKey) {
-                    Column(verticalArrangement = Arrangement.spacedBy(space.s6)) { children() }
+                    // With `onSubmit` the fields and buttons submit the step: the keyboard's
+                    // action key in a field, and a `submit` Button, as FormPage's do.
+                    CompositionLocalProvider(LocalPMSubmitAction provides (props.onSubmit ?: LocalPMSubmitAction.current)) {
+                        Column(verticalArrangement = Arrangement.spacedBy(space.s6)) { children() }
+                    }
                 }
             }
             props.cardFooter?.let { line ->

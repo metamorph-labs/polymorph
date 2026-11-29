@@ -75,10 +75,14 @@
   border-radius: var(--pm-radius-pill);
 }
 
+/* A word breaks only where it would otherwise run out of its step. A page that breaks words
+   anywhere (AppShell's content region does, and every member in the shell inherits it) would
+   make each step's floor one letter wide, and the labels would break letter by letter. */
 .copy {
   display: flex;
   flex-direction: column;
   min-inline-size: 0;
+  overflow-wrap: break-word;
 }
 
 .label {

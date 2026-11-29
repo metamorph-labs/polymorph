@@ -49,7 +49,10 @@ description, two groups stacked (gap `--pm-space-6` between groups via page Stac
 
 ## Motion — none of its own. Icons — none. A11y — the control is labelled by the row:
 SettingsRow assigns ids and sets `aria-labelledby` (label) and `aria-describedby`
-(description) on the control it renders. This does FormField's job for the row layout.
+(description) on the control it renders. This does FormField's job for the row layout. A Button
+that draws its own label keeps it as its name, and the row's label describes it instead, because a
+name that leaves out the words a person sees breaks WCAG 2.5.3; an icon-only Button takes the
+row's label as its name (`button.md`).
 FormField is **not** used inside, because two labelling systems on one control would
 announce it twice. The group title is a real heading (`h2`/`h3` per the page outline; the
 archetype states the level).

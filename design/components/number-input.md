@@ -28,7 +28,7 @@ How it differs from its neighbours:
 
 | Prop                                                             | Type                              | Default | Notes                                                                                                                                                                                                                                                                                                       |
 | ---------------------------------------------------------------- | --------------------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `value` / `defaultValue` / `onChange`                            | `number \| null`                  | —       | `null` is the empty field. `onChange(value: number \| null)` reports **committed numbers, never drafts**: typed text parses and clamps on commit (blur, Enter), the steppers commit as they fire, and `NaN` is never reported; unparseable text restores the last committed value |
+| `value` / `defaultValue` / `onChange`                            | `number \| null`                  | —       | `null` is the empty field. `onChange(value: number \| null)` reports **committed numbers, never drafts**: typed text parses and clamps on commit (blur, Enter, and on iOS and Android a press of a Button or ProviderButton, before the press's own action), the steppers commit as they fire, and `NaN` is never reported; unparseable text restores the last committed value |
 | `min` / `max` / `step`                                           | `number`                          | —       | typed values clamp at commit; the steppers snap to the step and stop at the limits, and a button that cannot move is disabled (the substrate's `canIncrement`/`canDecrement`) |
 | `format`                                                         | `NumberFormat`                    | —       | the chart tier's closed descriptor (`ValueFormat`, `docs/charts.md`), narrowed in the fence below to what an editable field can re-parse without loss. It formats the *displayed* text; the committed value is always the raw number. There is no `Intl.NumberFormatOptions` bag: open formatter options are rejected across the system, and `ValueFormat` is the closed alternative |
 | `onBlur` / `onFocus`                                             | `(event) => void`                 | —       | for touched validation (`input.md`'s row). `onBlur` fires after the commit, so touched validation reads the committed number, not the abandoned draft; Combobox uses the same order |
@@ -92,6 +92,15 @@ only the digits change, and digits are information (`date-picker.md`'s law). The
 below `30rem` the inner `<input>` takes the text-entry floor's size and line-height. This is the
 focus-zoom floor from conventions §13, and only metrics change. The steppers are buttons, so
 their size does not change.
+
+**On iOS and Android**: a tap moves no focus, and the number pads have no Return key on iOS, so a
+typed number commits when the field loses focus and when a Button or a ProviderButton is pressed,
+before the press's own action runs (`docs/native.md`, "A press commits the field being edited").
+On Android the keyboard's action key commits it too. The steppers start from the typed number when
+it reads as one. iOS reads typed or pasted text with the locale's number format. Android, whose
+common code has no locale-aware number reader, reads either way of writing a figure: the last `.`
+or `,` is the decimal point when the text has both, a lone `,` is one unless exactly three digits
+follow it, and a separator written twice groups, so `1,234.50` and `1.234,50` both read as 1234.5.
 
 **On Android**: §2's floor is the 48dp touch target, and a stepper's touch area must be its own,
 so each stepper takes a slot 48dp wide. The buttons keep their drawn width and touch where the

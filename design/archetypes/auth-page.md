@@ -18,8 +18,9 @@ of a flow that runs before the shell exists.
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `brand` | `ReactNode` | centred above the card (the product's Badge/wordmark) |
-| `backAction` | `ReactNode` | optional accessible back control beside the heading; the host supplies the permitted action for the current step |
+| `backAction` | `ReactNode` | optional accessible back control on its own line above the title, at the card's start edge, as DetailPage draws its back; the host supplies the permitted action for the current step |
 | `children` | FormFields + the action Stack | inside the Card; the form. Optional: a status page whose title and description say everything, and that leaves the reader nothing to do, has none |
+| `onSubmit` | `() => void` | wraps `children` in a real `<form>`, so Enter in a field submits it and so does a `type="submit"` Button in it. A submit while a field is invalid focuses that field instead, as FormPage's does |
 | `cardFooter` | `ReactNode` | **inside** the Card, under the actions: "Don't have an account? Sign up", the closing line of the reference login block. It is a separate slot because it goes inside the card rather than under it. A sentence offering the *other* account action belongs to the form it is an alternative to. Below the card it would float on the background, attached to nothing |
 | `footer` | `ReactNode` | Links row **below** the card for page-level links: legal, support, a locale switch. *("Forgot password?" is not one of these: it sits in the password field's own label row, FormField's `labelEnd`)* |
 | `title` / `description` | `string` / `ReactNode?` | rendered inside the Card, above the fields: title `text.2xl` *(see "The title stays off the display scale")* / `text.md` `--pm-text-secondary` (a full PageHeader belongs to pages; auth is a single step). The node type lets localized prose isolate user-controlled bidi spans without accepting styling escape hatches. |
@@ -112,10 +113,14 @@ back, and a list or a region with nothing in it draws an `EmptyState`.
 
 A flow that runs before the shell exists (create an account, verify an address, name a
 workspace) is one AuthPage per step. The `title` is the step's question and the `children`
-are its fields and its one `solid` action. `backAction` is the way to the step before it: a
-`ghost`/`neutral` `sm` icon Button beside the title. `transitionKey` replays the arrival
-between steps without remounting the form, and `pending` holds the step still while it
-commits. A choice to skip a step is the `outline` alternative under the primary.
+are its fields and its one `solid` action, and `onSubmit` makes them a real form. `backAction`
+is the way to the step before it: a `ghost`/`neutral` `sm` Button with the `back` icon, on its
+own line above the title, so a labelled back never narrows the title. `transitionKey` replays the
+arrival between steps without remounting the form, and `pending` holds the step still while it
+commits. A new step takes focus once it is drawn: its title, unless the step put focus in one of
+its fields, as AppShell arrives at a new page (`arriveAtPage`), so focus is never left on the
+document when the control that was pressed leaves with the old step. A choice to skip a step is
+the `outline` alternative under the primary.
 
 The steps show no progress strip. Each asks one question, and the title changing is the
 progress a reader of such a flow needs. A flow whose steps the reader can see ahead and
@@ -126,8 +131,8 @@ return to runs inside the shell, as a `FormPage` with a `Stepper` (`form-page.md
 Entries, composed as the reference login block: sign-in (email, password with a `labelEnd`
 reset link, a `Stack` of primary + outline secondary, and the `cardFooter` sign-up line),
 the same plus a below-card `footer` of page-level links, error state (FormField error),
-brand-less. Then a step of a flow (a `backAction` beside the title, one field and one
-action), and three statuses: one way on, a notice with a primary and its alternative, and
+brand-less. Then a step of a flow (a labelled `backAction` above the title, one field and one
+action, in a real form through `onSubmit`), and three statuses: one way on, a notice with a primary and its alternative, and
 the heading alone. `requiredSelectors`: `[data-auth-enter]`, `[data-page-transition-state]`: the
 illustrated layout's entrance marks and the shared page-transition state (below). Neither
 is a prop, so the stylesheet is held to them.

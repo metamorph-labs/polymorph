@@ -80,7 +80,8 @@ object PMOTPInput : PMOTPInputRendering {
             if (next != code) {
                 draft = next
                 props.onChange?.invoke(next)
-                if (next.length == length) props.onComplete?.invoke(next)
+                // Once, when the code becomes full: a full code replaced by another is not completed again.
+                if (next.length == length && code.length < length) props.onComplete?.invoke(next)
             }
         }
         val interaction = remember { MutableInteractionSource() }

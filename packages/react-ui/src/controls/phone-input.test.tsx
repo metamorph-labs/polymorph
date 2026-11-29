@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { useState } from 'react'
-import { userEvent } from 'vitest/browser'
+import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { phoneInputLaw, type PhoneInputLawProps } from '@polymorph/conformance/phone-input'
@@ -173,6 +173,41 @@ describe('PhoneInput — the form and the page', () => {
     expect(number?.getBoundingClientRect().width).toBeGreaterThan(
       country?.getBoundingClientRect().width ?? Infinity,
     )
+  })
+
+  /**
+   * On a phone the number holds the longest national number E.164 allows, fourteen digits, and
+   * the country gives up its name first: a sign-in card on a phone gives the field about 311px.
+   */
+  it.each([280, 311])('gives the number fourteen digits in a %ipx row on a phone', async (row) => {
+    await page.viewport(375, 800)
+    const view = render(
+      <div style={{ inlineSize: `${row}px` }}>
+        <PhoneInput defaultValue="+442079460958" locale="en-GB" aria-label="Phone" />
+      </div>,
+    )
+    const root = document.querySelector<HTMLElement>('[data-member="phone-input"]') as HTMLElement
+    const [country, number] = [...root.children] as HTMLElement[]
+    const input = number?.querySelector('input') as HTMLInputElement
+    const style = getComputedStyle(input)
+    const probe = document.createElement('span')
+    probe.style.font = style.font
+    probe.style.fontVariantNumeric = style.fontVariantNumeric
+    probe.style.position = 'absolute'
+    probe.textContent = '00000000000000'
+    document.body.append(probe)
+    const digits = probe.getBoundingClientRect().width
+    probe.remove()
+    const content =
+      input.getBoundingClientRect().width -
+      parseFloat(style.paddingLeft) -
+      parseFloat(style.paddingRight)
+    expect(content).toBeGreaterThanOrEqual(digits - 0.5)
+    expect(number?.getBoundingClientRect().width).toBeGreaterThan(
+      country?.getBoundingClientRect().width ?? Infinity,
+    )
+    view.unmount()
+    await page.viewport(1280, 800)
   })
 
   it('shows the country as read-only text when the field is read-only', () => {

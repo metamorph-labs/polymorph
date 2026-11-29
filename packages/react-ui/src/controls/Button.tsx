@@ -169,8 +169,13 @@ export function Button({
       aria-busy={loading ? true : undefined}
       aria-current={current ? 'page' : undefined}
       aria-label={ariaLabel ?? (counted ? count.label : iconOnly ? label : undefined)}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
+      // A Button that draws its label keeps it as its name, so a person who speaks the words they
+      // see names it (WCAG 2.5.3). An outside label, as a SettingsRow's, then describes it. Only an
+      // icon-only Button, which shows no words, takes its name from an outside label.
+      aria-labelledby={iconOnly ? labelledBy : undefined}
+      aria-describedby={
+        [iconOnly ? undefined : labelledBy, describedBy].filter(Boolean).join(' ') || undefined
+      }
       aria-pressed={pressed}
       aria-expanded={expanded}
       aria-controls={controls}

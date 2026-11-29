@@ -72,8 +72,15 @@ interface ChoiceCardOption {
 | `columns` | `1 \| 2 \| 3` | `1` | the card grid, container-first. The count is a ceiling that the container resolves on Grid's own ladder (N ≥ `44rem`, `ceil(N/2)` in the middle band, 1 below; `grid.md`) |
 | `label` | `string` | required | the group's accessible name (`aria-label` on the root) |
 | `disabled` | `boolean` | `false` | group-level; per-option `disabled` in `options` |
+| `invalid` | `boolean` | `false` | the choice is wrong or missing; set by FormField from its `error`. Every card not chosen takes the danger border |
+| `id` | native passthrough | — | on the group. FormField sets it, so an ErrorSummary link reaches the field and puts focus on its first card |
 
-Attributes: root `data-disabled?`, `data-columns` *(Grid's published mechanism,
+**In a FormField.** ChoiceCard is a group, as RadioGroup is: FormField names it by association
+(`aria-labelledby` on the root naming the field's label, over `label`), describes it, marks it
+required and invalid, and puts its `id` on the root. A choice the form refuses is its field's
+error, and ErrorSummary's link to it puts focus on the group's first card (`error-summary.md`).
+
+Attributes: root `data-disabled?`, `data-invalid?`, `data-columns` *(Grid's published mechanism,
 exposed by composing Grid's ladder instead of restating it; the spec names what the
 root carries)*; options `data-state="checked|unchecked"`, `data-disabled?`.
 
@@ -92,6 +99,7 @@ root carries)*; options `data-state="checked|unchecked"`, `data-disabled?`.
 | glyph lane | the copy column reserves `padding-inline-end: calc(var(--pm-icon-size-md) + var(--pm-space-2))` in **both** states. The glyph appears in space that was always reserved, so nothing shifts and no first line runs under it |
 | disabled option | text and icon `--pm-text-disabled` · bg `--pm-bg-subtle` · border `--pm-border-subtle` (§5's collapse) · `cursor: not-allowed` · no hover |
 | checked + disabled | the collapse above, with the glyph kept in `--pm-text-disabled`, so the state stays legible while the emphasis drops |
+| invalid | every card that is not checked takes border `--pm-danger-border` at the same `1px`, as an invalid field's frame does; a checked card keeps its accent border, which shows the choice |
 | focus | the shared focus ring (conventions §4) drawn **on the card** via `:has(:focus-visible)`. The hidden control takes focus, but the card is what the eye tracks (this mirrors `card.md`'s interactive contract) |
 
 **Selection is never colour alone: the glyph carries it.** A monochrome reader, or any
@@ -111,10 +119,11 @@ keyboard and serialisation stay with the substrate.
 | descriptions + icons | Email `inbox` "Every public reply, in your inbox" · In-app `notification` "Badges in the sidebar as it happens" · Chat `comment` "Mirror threads to your chat tool" · Webhook `link` "POST every event to your endpoint" | icon top, two-line copy |
 | disabled option | Webhook disabled ("available on Scale") | `data-disabled` on the card |
 | disabled | `disabled`, single | `data-disabled` on the root and every card |
+| invalid | `invalid`, nothing chosen | root `aria-invalid="true"`, `data-invalid`, every card in the danger border |
 | 2-column | `columns={2}` | the ceiling, container-resolved |
 
 `requiredSelectors`: `:hover`, `:has(:focus-visible)`, `[data-state="checked"]`,
-`[data-disabled]`.
+`[data-disabled]`, `[data-invalid]`.
 
 ## Motion
 
@@ -151,6 +160,7 @@ key Space selects on card when single 3-up
 role root group when multiple, 2 selected
 key Tab moves-focus-next on card when multiple, 2 selected
 key ArrowDown nothing on card when multiple, 2 selected
+attr root aria-invalid=true when invalid
 ```
 
 ## Agent

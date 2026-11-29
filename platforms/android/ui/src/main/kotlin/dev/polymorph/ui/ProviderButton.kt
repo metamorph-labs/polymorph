@@ -13,8 +13,8 @@
 // the mark's place, the label stays, and a press does nothing; the button
 // reports "Loading" as its state description. Disabled, the button is
 // Button's disabled cell and the mark is desaturated and half transparent. A
-// `submit` button submits the form it is in (`LocalPMSubmitAction`), as
-// Button's does. `ariaDescribedby` names an element id, which Compose has
+// press first commits the field being edited (`PMEditing`), and a `submit`
+// button submits the form it is in (`LocalPMSubmitAction`), as Button's do. `ariaDescribedby` names an element id, which Compose has
 // none of.
 
 package dev.polymorph.ui
@@ -49,6 +49,7 @@ object PMProviderButton : PMProviderButtonRendering {
             size = size,
             name = props.label,
             onClick = {
+                PMEditing.commit()
                 props.onClick?.invoke()
                 if (props.type == PMProviderButtonType.Submit) submit?.invoke()
             },

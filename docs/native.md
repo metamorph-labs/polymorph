@@ -139,6 +139,23 @@ keeps the column, empty, and never draws a detail. Three things differ from the 
   inside the detail to the row's disclosure. In SwiftUI it moves no focus, because UIKit's focus
   system and VoiceOver each move their own when the element they are on leaves.
 
+### A press commits the field being edited
+
+PhoneInput and NumberInput report committed values, never drafts, on every platform. On the web
+the field commits when it loses focus, and a press moves focus to the button, so the field has
+committed before the button's click runs. A tap on a SwiftUI or a Compose button moves no focus,
+and on iOS the phone pad and the number pads have no Return key. Without more, a form's submit
+would read the value from before the typing.
+
+So a field holds its commit while it has a draft, in the foundation's `PMEditing`, and a press of
+a Button or a ProviderButton runs every held commit before the press's own action, its submit and
+its overlay's opening. The commit reports through the field's `onChange` in the same call as the
+press, so an action that reads the app's store reads the value just reported. A press moves no
+focus and leaves the keyboard up, as the platform's own buttons do. The other members that take a
+press (a Link drawn as a button, SplitButton, CopyButton, a Menu's items) do not commit a field.
+On Android the keyboard's action key in PhoneInput's number commits the number before it submits
+the form the field is in, as NumberInput's does.
+
 ## The screen contract
 
 A native screen for `ios` or `android` is a stateless view of two values. The full contract, with

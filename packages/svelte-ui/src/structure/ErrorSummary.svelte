@@ -45,6 +45,12 @@ const follow = $derived((event: MouseEvent, fieldId: string) => {
   if (control === null) return
   event.preventDefault()
   control.focus()
+  if (document.activeElement !== control)
+    control
+      .querySelector<HTMLElement>(
+        'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )
+      ?.focus()
   control.scrollIntoView({ block: 'nearest' })
 })
 let release1: (() => void) | undefined

@@ -12,7 +12,7 @@ export const definition: ElementDefinition = {
   tag: 'poly-auth-page',
   member: 'AuthPage',
   props: { layout: 'string', pending: 'boolean', title: 'string', transitionKey: 'string' },
-  events: {},
+  events: { onSubmit: { type: 'poly-submit', listened: true } },
   slots: ['backAction', 'brand', 'cardFooter', 'children', 'description', 'footer', 'illustration'],
 }
 

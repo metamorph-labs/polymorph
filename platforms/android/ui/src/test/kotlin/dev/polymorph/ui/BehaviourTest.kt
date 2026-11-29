@@ -1004,6 +1004,216 @@ class BehaviourTest {
     }
 
     /**
+     * A press of a Button or a ProviderButton commits the field being edited
+     * before the press's own action runs (`docs/native.md`, "A press commits
+     * the field being edited"): a tap on a Compose button moves no focus, so
+     * PhoneInput's and NumberInput's blur never comes.
+     */
+    @Test
+    fun aPressCommitsTheFieldBeingEditedBeforeItsAction() = runComposeUiTest {
+        val events = mutableListOf<String>()
+        setContent {
+            Scene {
+                Column {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { events += "phone $it" })
+                    PMNumberInput(ariaLabel = "Seats", max = 10.0, onChange = { events += "seats $it" })
+                    PMButton(label = "Send code", onClick = { events += "send" })
+                    PMProviderButton(label = "Continue with GitHub", onClick = { events += "continue" }, provider = PMProviderButtonProvider.Github)
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("02079460958")
+        waitForIdle()
+        assertEquals(emptyList(), events, "typing reports no draft")
+        onNode(button("Send code")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "send"), events, "the press commits the number, then runs its action")
+        onNode(button("Send code")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "send", "send"), events, "a second press commits nothing new")
+
+        events.clear()
+        val seats = onNode(member("NumberInput"))
+        seats.performSemanticsAction(SemanticsActions.RequestFocus)
+        seats.performTextInput("12")
+        waitForIdle()
+        assertEquals(emptyList(), events, "typing reports no draft")
+        onNode(member("ProviderButton")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("seats 10.0", "continue"), events, "the press commits the clamped number, then continues")
+    }
+
+    /**
+     * On a phone's row the number keeps room for fourteen digits and the
+     * country gives up the shortfall (`phone-input.md`, Recipes).
+     */
+    @Test
+    fun onAPhonesRowTheNumberTakesMoreOfTheRowThanTheCountry() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(311.dp)) {
+                    PMPhoneInput(ariaLabel = "Phone", defaultValue = "+442079460958", locale = "en-GB")
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction()).fetchSemanticsNode().boundsInRoot.width
+        val country = onNode(member("Combobox")).fetchSemanticsNode().boundsInRoot.width
+        assertTrue(number > country, "the number is $number wide, the country $country")
+    }
+
+    /**
+     * In a SettingsRow a Button that draws its own words keeps them as its
+     * name, so a person who speaks the words they see names it (WCAG 2.5.3); an
+     * icon-only Button, which shows none, takes the row's label.
+     */
+    @Test
+    fun aSettingsRowNamesOnlyAnIconOnlyButton() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column {
+                    PMSettingsRow(label = "Signed in as Ada Lovelace", control = { PMButton(label = "Sign out") })
+                    PMSettingsRow(label = "Display name", control = { PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit") })
+                }
+            }
+        }
+        onNode(button("Sign out")).assertExists()
+        onAllNodes(button("Signed in as Ada Lovelace")).assertCountEquals(0)
+        onNode(button("Display name")).assertExists()
+    }
+
+    /**
+     * A Button fills the column of a Stack that stretches its children, as the
+     * web's flex column stretches it, and is its label's width in a Stack
+     * aligned to the start and in an Inline (`button.md`, Width). An icon-only
+     * Button stays square.
+     */
+    @Test
+    fun aStretchingStackWidensAButtonAndNothingElseDoes() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(311.dp)) {
+                    PMStack(gap = PMSpaceStep.S3) {
+                        PMButton(label = "Stretched")
+                        PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit")
+                        PMStack(align = PMStackAlign.Start) { PMButton(label = "At the start") }
+                        PMInline { PMButton(label = "In a row") }
+                    }
+                }
+            }
+        }
+        val width = { label: String -> onNode(button(label)).fetchSemanticsNode().boundsInRoot.width }
+        val column = with(density) { 311.dp.toPx() }
+        assertEquals(column, width("Stretched"), 1f, "a stretching Stack widens its Button")
+        assertTrue(width("Edit") < column / 2, "an icon-only Button stays square")
+        assertTrue(width("At the start") < column, "a Stack aligned to the start does not")
+        assertTrue(width("In a row") < column, "an Inline does not")
+    }
+
+    /**
+     * A code that arrives whole, as a paste or autofill's does, replaces the
+     * digits the field holds and completes once (`otp-input.md`, API); a full
+     * code replaced by another does not complete again.
+     */
+    @Test
+    fun aCodeThatArrivesWholeReplacesTheDigitsAndCompletesOnce() = runComposeUiTest {
+        val changes = mutableListOf<String>()
+        val completes = mutableListOf<String>()
+        setContent {
+            Scene { PMOTPInput(ariaLabel = "Code", onChange = { changes += it }, onComplete = { completes += it }) }
+        }
+        val field = onNode(member("OTPInput"))
+        field.performSemanticsAction(SemanticsActions.RequestFocus)
+        field.performTextInput("42")
+        field.performTextInput("Your code is 123-456.")
+        waitForIdle()
+        assertEquals("123456", changes.last(), "the pasted code replaces the two digits typed")
+        assertEquals(listOf("123456"), completes)
+        field.performTextInput("111 222")
+        waitForIdle()
+        assertEquals("111222", changes.last())
+        assertEquals(listOf("123456"), completes, "a full code replaced by another completes once")
+    }
+
+    /**
+     * A number written with its calling code that arrives whole sets the
+     * country and replaces the digits the field held, and a national number
+     * with spaces keeps its digits, under the country shown.
+     */
+    @Test
+    fun aPastedNumberWithItsCallingCodeReplacesTheDigitsAndSetsTheCountry() = runComposeUiTest {
+        val reported = mutableListOf<String>()
+        setContent {
+            Scene {
+                Column {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "US", locale = "en-GB", onChange = { reported += it })
+                    PMButton(label = "Save")
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("207")
+        number.performTextInput("+44 7700 900123")
+        waitForIdle()
+        assertEquals(listOf("+447700900123"), reported)
+        number.performTextReplacement("")
+        reported.clear()
+        number.performTextInput("020 7946 0958")
+        onNode(button("Save")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("+442079460958"), reported, "a national number with spaces, under the country shown")
+    }
+
+    /**
+     * A pasted figure is read in either way of writing it: the last `.` or `,`
+     * is the decimal point when the text has both, a lone `,` is one unless
+     * three digits follow it, and a separator written twice groups.
+     */
+    @Test
+    fun aPastedFigureIsReadInEitherWayOfWritingIt() {
+        for ((text, number) in listOf(
+            "1,234.50" to 1234.5, "1.234,50" to 1234.5, "1,5" to 1.5, "1,234" to 1234.0,
+            "1.234.567" to 1234567.0, "1,234,567" to 1234567.0, "1.234.567,89" to 1234567.89, "€ 12,30" to 12.3,
+        )) {
+            runComposeUiTest {
+                var reported: Double? = null
+                setContent { Scene { PMNumberInput(ariaLabel = "Amount", format = PMNumberFormat(maximumFractionDigits = 2.0), onChange = { reported = it }) } }
+                val field = onNode(member("NumberInput"))
+                field.performSemanticsAction(SemanticsActions.RequestFocus)
+                field.performTextInput(text)
+                field.performImeAction()
+                waitForIdle()
+                assertEquals(number, reported, "\"$text\"")
+            }
+        }
+    }
+
+    /**
+     * The keyboard's action key in PhoneInput's number submits the form it is
+     * in after the number commits, so the form's `onSubmit` reads the number
+     * typed.
+     */
+    @Test
+    fun theActionKeyCommitsTheNumberBeforeTheFormSubmits() = runComposeUiTest {
+        val events = mutableListOf<String>()
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMSubmitAction provides { events += "submit" }) {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { events += "phone $it" })
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("2079460958")
+        number.performImeAction()
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "submit"), events)
+    }
+
+    /**
      * The steppers and the field's step actions are named by `messages`
      * (`number-input.md`, Icons), the app's words, and by `PMStrings`' names
      * when the app passes none.

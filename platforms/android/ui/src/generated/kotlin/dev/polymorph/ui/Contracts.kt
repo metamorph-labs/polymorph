@@ -498,7 +498,9 @@ data class PMAuthPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
-    /** An accessible back control, when this step has a return destination. */
+    /**
+     * An accessible back control, when this step has a return destination. It sits above the title.
+     */
     val backAction: PMContent? = null,
     /** The product's wordmark, centred above the card. */
     val brand: PMContent? = null,
@@ -521,6 +523,11 @@ data class PMAuthPageProps(
     val illustration: PMContent? = null,
     /** The layout, where `illustrated` is the public account layout with host-supplied artwork. */
     val layout: PMAuthPageLayout? = null,
+    /**
+     * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+     * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+     */
+    val onSubmit: (() -> Unit)? = null,
     /** The `<h1>`. */
     val title: String,
     val transitionKey: String? = null,
@@ -1185,6 +1192,10 @@ enum class PMChoiceCardMode(val value: String) {
  * room for a description.
  */
 data class PMChoiceCardProps(
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField, because the group's question is the field's label. */
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
     /**
      * The maximum column count. The container resolves the actual count on Grid's scale
      * (`grid.md`).
@@ -1192,6 +1203,10 @@ data class PMChoiceCardProps(
     val columns: PMChoiceCardColumns? = null,
     val defaultValue: PMChoiceValue? = null,
     val disabled: Boolean? = null,
+    /** On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField. */
+    val id: String? = null,
+    /** The choice is wrong or missing: set by FormField from its `error`. */
+    val invalid: Boolean? = null,
     /** The group's accessible name (`aria-label` on the root). */
     val label: String,
     val mode: PMChoiceCardMode,

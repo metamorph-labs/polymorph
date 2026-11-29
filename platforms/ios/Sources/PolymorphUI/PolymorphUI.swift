@@ -116,7 +116,27 @@ public struct PMMember: ViewModifier {
   }
 
   public func body(content: Content) -> some View {
-    content.accessibilityIdentifier(identifier)
+    // What the member holds is not stretched by the layout around the member:
+    // only a Stack that stretches says so to its own children (`pmStretched`).
+    content
+      .environment(\.pmStretched, false)
+      .accessibilityIdentifier(identifier)
+  }
+}
+
+private struct PMStretchedKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether the layout a view sits in stretches it across: true for the
+  /// children of a Stack whose `align` is `stretch`, as the web's flex column
+  /// stretches them, and false inside every other member, which `pmMember`
+  /// resets. A Button reads it and fills the column (`button.md`, Width); a
+  /// SwiftUI view cannot be widened by its parent, only offered a width.
+  var pmStretched: Bool {
+    get { self[PMStretchedKey.self] }
+    set { self[PMStretchedKey.self] = newValue }
   }
 }
 
@@ -1097,6 +1117,62 @@ extension EnvironmentValues {
   var pmSubmitAction: (@MainActor () -> Void)? {
     get { self[PMSubmitActionKey.self] }
     set { self[PMSubmitActionKey.self] = newValue }
+  }
+}
+
+// MARK: - The field being edited
+
+/// The commits the fields being edited hold back (`docs/native.md`, "A press
+/// commits the field being edited"). PhoneInput and NumberInput report a
+/// typed value when it commits, not while it is a draft, and their field
+/// commits when it loses focus. On the web a press moves focus to the button,
+/// so the field commits before the button's click. A tap on iOS moves no
+/// focus, and the phone pad and the number pad have no Return key, so a
+/// field holds its commit here while it has a draft, and Button and
+/// ProviderButton run every held commit before their own action. The commit
+/// reports in the same turn as the press, so the action reads the value the
+/// app was just given.
+@MainActor
+enum PMEditing {
+  /// A field's hold: its latest commit, which it replaces on every update.
+  final class Hold {
+    var commit: @MainActor () -> Void = {}
+  }
+
+  private static var holds: [ObjectIdentifier: Hold] = [:]
+
+  /// Runs every held commit, as the fields' blur would.
+  static func commit() {
+    for hold in Array(holds.values) { hold.commit() }
+  }
+
+  fileprivate static func hold(_ hold: Hold) { holds[ObjectIdentifier(hold)] = hold }
+  fileprivate static func release(_ hold: Hold) { holds[ObjectIdentifier(hold)] = nil }
+}
+
+/// Holds `commit` while `active`, so a press runs it before its own action
+/// (`PMEditing`). The closure is replaced on every update, so it commits the
+/// field's latest draft under its latest props.
+struct PMHoldsCommit: ViewModifier {
+  let active: Bool
+  let commit: @MainActor () -> Void
+  @State private var hold = PMEditing.Hold()
+
+  func body(content: Content) -> some View {
+    hold.commit = commit
+    return
+      content
+      .onChange(of: active, initial: true) { _, now in
+        if now { PMEditing.hold(hold) } else { PMEditing.release(hold) }
+      }
+      .onDisappear { PMEditing.release(hold) }
+  }
+}
+
+extension View {
+  /// Holds `commit` while `active`: a field's draft that a press commits first.
+  func pmHoldsCommit(_ active: Bool, commit: @escaping @MainActor () -> Void) -> some View {
+    modifier(PMHoldsCommit(active: active, commit: commit))
   }
 }
 

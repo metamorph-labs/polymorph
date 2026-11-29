@@ -12,19 +12,21 @@
 // locale; a value whose country the list lacks puts that country first.
 //
 // The model is the engine's, in `PolymorphUIPhones.kt`, with the calling codes
-// generated from the engine's table (`Phones.kt`). Typing keeps digits only,
-// or a `+` and digits for a number written with its calling code, up to the
-// E.164 limit. The number is committed when it loses focus, when a country is
-// chosen, and at once when a number written with a calling code the table
-// holds arrives whole, pasted or filled by autofill: a trunk zero is dropped
-// where the country dials one, and a shared calling code keeps the country the
-// field shows when it dials it. `onChange` reports only a value that differs
-// from the one the field holds, and the empty string while the national
-// number has no digits. `defaultCountry`, else the first of `countries`, else
-// the United States, is the country before the value names one. `readOnly`
-// shows the country as a read-only Input, Combobox having no read-only state,
-// and keeps the number focusable and selectable. `value` with `onChange` is
-// the controlled pair.
+// generated from the engine's table (`Phones.kt`). Typing keeps digits only, or
+// a `+` and digits for a number written with its calling code, up to the E.164
+// limit. The number is committed when it loses focus, when a Button or
+// ProviderButton is pressed (before the press's own action, because a tap moves
+// no focus: `PMEditing`), on the keyboard's action key in a form (before the
+// form submits), when a country is chosen, and at once when a number written
+// with a calling code the table holds arrives whole, pasted or filled by
+// autofill: a trunk zero is dropped where the country dials one, and a shared
+// calling code keeps the country the field shows when it dials it. `onChange`
+// reports only a value that differs from the one the field holds, and the empty
+// string while the national number has no digits. `defaultCountry`, else the
+// first of `countries`, else the United States, is the country before the value
+// names one. `readOnly` shows the country as a read-only Input, Combobox having
+// no read-only state, and keeps the number focusable and selectable. `value`
+// with `onChange` is the controlled pair.
 //
 // The country is named by `messages.country` and then the field's name
 // ("Country calling code, Phone"), so two phone fields name their country
@@ -40,6 +42,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -95,12 +98,21 @@ object PMPhoneInput : PMPhoneInputRendering {
         // paste does on the web; anything else is kept as `PMPhones.draft` keeps it.
         val type: (String) -> Unit = { text ->
             val whole = text.length - national.length > 1
-            if (whole && text.trimStart().startsWith(PLUS) && PMPhones.commit(country, text, props.countries).value.isNotEmpty()) {
-                commit(country, text)
+            // A number written with its calling code replaces the digits the field
+            // held, as a paste does on the web, wherever in them it arrives.
+            val written = text.indexOf(PLUS).takeIf { whole && it >= 0 }?.let { text.substring(it) }
+            if (written != null && PMPhones.commit(country, written, props.countries).value.isNotEmpty()) {
+                commit(country, written)
             } else {
                 draft = PMPhones.draft(text, country)
             }
         }
+
+        val commitDraft = { draft?.let { commit(country, it) }; Unit }
+        // A press of a Button commits the number being typed before its action.
+        PMHoldsCommit(draft != null, commitDraft)
+        // The keyboard's action key in a form commits the number, then submits.
+        val submit = LocalPMSubmitAction.current
 
         val label = props.ariaLabel ?: field?.label
         val own = props.messages?.country ?: strings.phoneInputCountry
@@ -155,18 +167,20 @@ object PMPhoneInput : PMPhoneInputRendering {
                 }
             }
             Box {
-                PMInput(
-                    ariaLabel = props.ariaLabel,
-                    autoComplete = TEL_NATIONAL,
-                    disabled = disabled,
-                    invalid = invalid,
-                    onBlur = { draft?.let { commit(country, it) } },
-                    onChange = type,
-                    readOnly = readOnly,
-                    size = size,
-                    type = PMInputType.Tel,
-                    value = national,
-                )
+                CompositionLocalProvider(LocalPMSubmitAction provides submit?.let { { commitDraft(); it() } }) {
+                    PMInput(
+                        ariaLabel = props.ariaLabel,
+                        autoComplete = TEL_NATIONAL,
+                        disabled = disabled,
+                        invalid = invalid,
+                        onBlur = commitDraft,
+                        onChange = type,
+                        readOnly = readOnly,
+                        size = size,
+                        type = PMInputType.Tel,
+                        value = national,
+                    )
+                }
             }
         }
     }

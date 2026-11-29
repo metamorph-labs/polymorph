@@ -11,7 +11,7 @@ import { Overrides, type ComponentStates } from '@polymorph/angular'
 import { Alert } from '../structure/Alert'
 import { AuthPage } from './AuthPage'
 import { Badge } from '../structure/Badge'
-import { Button, type ButtonProps } from '../controls/Button'
+import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
 import { Input, type InputProps } from '../controls/Input'
 import { Link } from '../controls/Link'
@@ -163,6 +163,7 @@ type="submit"
 ></pm-button></pm-auth-page>}
 @case (4) {<pm-auth-page
 title="Your team"
+(submit)="e10()($event)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=brand]"><pm-badge
 variant="solid"
@@ -174,7 +175,6 @@ variant="ghost"
 tone="neutral"
 size="sm"
 icon="back"
-[iconOnly]="e10()"
 label="Back"
 ></pm-button></ng-container>
 <pm-form-field
@@ -267,8 +267,8 @@ export class AuthPageStates {
     return 3
   }
 
-  protected e10(): ButtonProps['iconOnly'] {
-    return true
+  protected e10() {
+    return (() => {}) as (...args: unknown[]) => unknown
   }
 
   protected e11(): StackProps['gap'] {
@@ -284,7 +284,7 @@ export const states: ComponentStates = {
     { name: 'with a footer below the card — furniture, not the form’s own line' },
     { name: 'rejected — the error is the field’s, not a banner’s' },
     { name: 'no brand — the card carries the whole moment' },
-    { name: 'a step of a flow — the way back beside the title' },
+    { name: 'a step of a flow — the way back above the title, a real form' },
     { name: 'a status — nothing is at this address, and one way on' },
     { name: 'a status — it failed, with the notice and a retry' },
     { name: 'a status — the heading alone, with nothing to do here' },

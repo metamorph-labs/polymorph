@@ -80,12 +80,11 @@ autocomplete="one-time-code"
 spellcheck="false"
 autocapitalize="off"
 autocorrect="off"
-[attr.maxlength]="e9()"
-[attr.aria-label]="e10()"
-[attr.aria-labelledby]="e11()"
-[attr.aria-describedby]="e12()"
-[attr.aria-required]="e13()"
-[attr.aria-invalid]="e14()"
+[attr.aria-label]="e9()"
+[attr.aria-labelledby]="e10()"
+[attr.aria-describedby]="e11()"
+[attr.aria-required]="e12()"
+[attr.aria-invalid]="e13()"
 (input)="h1($event)"
 (paste)="h2($event)"
 (keydown)="h3($event)"
@@ -96,15 +95,15 @@ autocorrect="off"
 (blur)="h8()"
 [pmRef]="field"
 />
-@for (index of e15(); track e16(index)) {<!-- cell -->
+@for (index of e14(); track e15(index)) {<!-- cell -->
 <span
-[attr.class]="e17()"
+[attr.class]="e16()"
 aria-hidden="true"
-[attr.data-filled]="e18(index)"
-[attr.data-caret]="e19(index)"
->@if (e20(index)) {@for (digit of e21(index); track $index) {<span
-[attr.class]="e22(index)"
->{{ e23(index, digit) }}</span>}}</span>}</div>`,
+[attr.data-filled]="e17(index)"
+[attr.data-caret]="e18(index)"
+>@if (e19(index)) {@for (digit of e20(index); track $index) {<span
+[attr.class]="e21(index)"
+>{{ e22(index, digit) }}</span>}}</span>}</div>`,
 })
 export class OTPInput {
   static readonly controlKind = 'field'
@@ -201,10 +200,19 @@ export class OTPInput {
           this.$.emit(this.onComplete, 'onComplete', next)
       ))(this.code.value),
   )
+  protected readonly entered = derived(
+    () => (next: string) =>
+      ((added: string) =>
+        added.length > 1 ? added : next.replace(/\D/g, '').slice(0, this.$p.length))(
+        next.startsWith(this.code.value)
+          ? next.slice(this.code.value.length).replace(/\D/g, '').slice(0, this.$p.length)
+          : '',
+      ),
+  )
   protected readonly receive = derived(
     () => (event: Event) =>
       ((input: HTMLInputElement) => (
-        this.commit.value(input.value.replace(/\D/g, '').slice(0, this.$p.length)),
+        this.commit.value(this.entered.value(input.value)),
         (input.value = this.code.value)
       ))(event.target as HTMLInputElement),
   )
@@ -266,26 +274,22 @@ export class OTPInput {
   }
 
   protected e9() {
-    return this.$p.length
-  }
-
-  protected e10() {
     return this.$p['aria-label']
   }
 
-  protected e11() {
+  protected e10() {
     return this.$p['aria-labelledby']
   }
 
-  protected e12() {
+  protected e11() {
     return this.$p['aria-describedby']
   }
 
-  protected e13() {
+  protected e12() {
     return this.$p['aria-required']
   }
 
-  protected e14() {
+  protected e13() {
     return this.$p.invalid ? true : undefined
   }
 
@@ -323,43 +327,43 @@ export class OTPInput {
     this.focused.value = false
   }
 
-  e15() {
+  e14() {
     return this.cells.value
   }
 
-  protected e16(index: Each<ReturnType<OTPInput['e15']>>) {
+  protected e15(index: Each<ReturnType<OTPInput['e14']>>) {
     return index
   }
 
-  protected e17() {
+  protected e16() {
     return styles.cell
   }
 
-  protected e18(index: Each<ReturnType<OTPInput['e15']>>) {
+  protected e17(index: Each<ReturnType<OTPInput['e14']>>) {
     return this.code.value[index] !== undefined ? '' : undefined
   }
 
-  protected e19(index: Each<ReturnType<OTPInput['e15']>>) {
+  protected e18(index: Each<ReturnType<OTPInput['e14']>>) {
     return this.focused.value && index === this.caretIndex.value ? '' : undefined
   }
 
-  protected e20(index: Each<ReturnType<OTPInput['e15']>>) {
+  protected e19(index: Each<ReturnType<OTPInput['e14']>>) {
     return this.code.value[index] !== undefined
   }
 
-  e21(index: Each<ReturnType<OTPInput['e15']>>) {
+  e20(index: Each<ReturnType<OTPInput['e14']>>) {
     if (!(this.code.value[index] !== undefined)) return undefined as never
     return [this.code.value[index]]
   }
 
-  protected e22(index: Each<ReturnType<OTPInput['e15']>>) {
+  protected e21(index: Each<ReturnType<OTPInput['e14']>>) {
     if (!(this.code.value[index] !== undefined)) return undefined as never
     return styles.digit
   }
 
-  protected e23(
-    index: Each<ReturnType<OTPInput['e15']>>,
-    digit: Each<ReturnType<OTPInput['e21']>>,
+  protected e22(
+    index: Each<ReturnType<OTPInput['e14']>>,
+    digit: Each<ReturnType<OTPInput['e20']>>,
   ) {
     if (!(this.code.value[index] !== undefined)) return undefined as never
     return digit

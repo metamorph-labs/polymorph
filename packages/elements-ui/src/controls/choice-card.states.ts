@@ -42,6 +42,12 @@ export const states: ComponentStates = {
       expect: { 'data-disabled': '' },
     },
     {
+      name: 'invalid — no choice made',
+      html: `<poly-choice-card mode="single" options='[{"value":"starter","label":"Starter","description":"For side projects and solo queues"},{"value":"team","label":"Team","description":"Shared inboxes for up to 20 agents"},{"value":"scale","label":"Scale","description":"SSO, audit log, unlimited agents"}]' invalid label="Plan"></poly-choice-card>`,
+      subject: 'poly-choice-card',
+      expect: { 'data-invalid': '' },
+    },
+    {
       name: '2-column — the ceiling, container-resolved',
       html: `<poly-choice-card mode="single" options='[{"value":"starter","label":"Starter","description":"For side projects and solo queues"},{"value":"team","label":"Team","description":"Shared inboxes for up to 20 agents"},{"value":"scale","label":"Scale","description":"SSO, audit log, unlimited agents"}]' columns="2" default-value="starter" label="Plan"></poly-choice-card>`,
       subject: 'poly-choice-card',

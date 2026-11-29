@@ -4,7 +4,14 @@ import * as CheckboxPrimitive from '@radix-ui/react-checkbox'
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
 import { useId, useRef, useState, type ReactNode } from 'react'
 
-import { Icon, type IconRole, memberAttr, useAgentMember, useDirection } from '@polymorph/react'
+import {
+  type ControlKind,
+  Icon,
+  type IconRole,
+  memberAttr,
+  useAgentMember,
+  useDirection,
+} from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 import { useArrowSelection } from './radio-arrows'
 
@@ -42,6 +49,14 @@ export type ChoiceCardProps = {
   /** The maximum column count. The container resolves the actual count on Grid's scale (`grid.md`). */
   columns?: 1 | 2 | 3
   disabled?: boolean
+  /** The choice is wrong or missing: set by FormField from its `error`. */
+  invalid?: boolean
+  /** On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField. */
+  id?: string
+  /** Wired by FormField, because the group's question is the field's label. */
+  'aria-labelledby'?: string
+  'aria-describedby'?: string
+  'aria-required'?: boolean
 } & (
   | { mode: 'single'; value?: string; defaultValue?: string; onChange?: (value: string) => void }
   | {
@@ -57,7 +72,16 @@ export function ChoiceCard(props: ChoiceCardProps) {
   // left-to-right.
   const rootRef = useRef<HTMLDivElement>(null)
   const dir = useDirection(rootRef)
-  const { options, label, columns = 1, disabled = false } = props
+  const { options, label, columns = 1, disabled = false, invalid = false } = props
+  // The group's wiring from FormField, the same on the root in both modes.
+  const group = {
+    id: props.id,
+    'aria-labelledby': props['aria-labelledby'],
+    'aria-describedby': props['aria-describedby'],
+    'aria-required': props['aria-required'],
+    'aria-invalid': invalid ? true : undefined,
+    'data-invalid': invalid ? '' : undefined,
+  }
   const generated = useId()
 
   // The member holds the value when the caller is uncontrolled, and the substrates are controlled
@@ -196,6 +220,7 @@ export function ChoiceCard(props: ChoiceCardProps) {
         disabled={disabled}
         // Radix sets `data-disabled` on the root itself, as in RadioGroup.
         aria-label={label}
+        {...group}
         {...memberAttr('ChoiceCard')}
       >
         {options.map((option, index) =>
@@ -240,6 +265,7 @@ export function ChoiceCard(props: ChoiceCardProps) {
       data-columns={String(columns)}
       data-disabled={disabled ? '' : undefined}
       aria-label={label}
+      {...group}
       {...memberAttr('ChoiceCard')}
     >
       {options.map((option, index) => {
@@ -261,3 +287,5 @@ export function ChoiceCard(props: ChoiceCardProps) {
     </div>
   )
 }
+
+ChoiceCard.controlKind = 'group' satisfies ControlKind

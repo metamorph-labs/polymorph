@@ -64,6 +64,7 @@ const RELATED_BY_ID = [
   'Calendar',
   'Checkbox',
   'CheckboxGroup',
+  'ChoiceCard',
   'ColorInput',
   'Combobox',
   'DatePicker',
@@ -94,6 +95,7 @@ const RELATED_BY_ID = [
 /** The controls that say they are required only through their FormField, on both platforms. */
 const REQUIRED_BY_FIELD = [
   'CheckboxGroup',
+  'ChoiceCard',
   'ColorInput',
   'Combobox',
   'DatePicker',
@@ -128,8 +130,8 @@ export const UNDRAWN: readonly UndrawnProps[] = [
       'describes its control through the field context (`\\.pmField`, `LocalPMField`). ' +
       'SwiftUI’s FormField reads its own `id` into that context and its identifier, and ' +
       'Compose’s does not.',
-    ios: [...NAMED_CONTROLS, 'ImageEditor'],
-    android: [...NAMED_CONTROLS, 'FormField', 'ImageEditor'],
+    ios: [...NAMED_CONTROLS, 'ChoiceCard', 'ImageEditor'],
+    android: [...NAMED_CONTROLS, 'ChoiceCard', 'FormField', 'ImageEditor'],
   },
   {
     props: ['id'],

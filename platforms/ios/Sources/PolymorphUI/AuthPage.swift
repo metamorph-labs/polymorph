@@ -4,7 +4,7 @@
 // room: the brand, the Card, and the footer's links below it.
 //
 // The Card holds the heading, start-aligned on the fields' edge (the title in
-// `text.2xl`, the page's one top-level heading, with `backAction` beside it;
+// `text.2xl`, the page's one top-level heading, with `backAction` above it;
 // the description in `text.md` secondary), the app's fields and actions at
 // `space.6`, and `cardFooter`, the centred `text.sm` line that offers the
 // other account action. The archetype adds `space.3` inside Card's own inset,
@@ -38,6 +38,7 @@ import SwiftUI
 public struct PMAuthPage: PMAuthPageRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmPageScrolls) private var scrolls
+  @Environment(\.pmSubmitAction) private var submitAction
   private let props: PMAuthPageProps
 
   public init(props: PMAuthPageProps) {
@@ -175,7 +176,9 @@ public struct PMAuthPage: PMAuthPageRendering {
       if case .failed(let message) = props.loadStatus {
         PMPageFailure(message: message, onRetry: props.onRetry)
       }
-      props.children
+      // With `onSubmit` a `submit` Button in the fields submits the step, as
+      // FormPage's actions do.
+      props.children.map { $0.environment(\.pmSubmitAction, props.onSubmit ?? submitAction) }
       if let cardFooter = props.cardFooter {
         cardFooter
           .pmTextStyle(theme.text.sm)
@@ -203,8 +206,7 @@ public struct PMAuthPage: PMAuthPageRendering {
     .frame(maxWidth: .infinity, alignment: centred ? .center : .leading)
   }
 
-  /// The title, with the back control before it. Centred, a space as wide as
-  /// the control balances it on the other side, so the title stays centred.
+  /// The title, with the back control on its own line above it.
   @ViewBuilder
   private func titleRow(centred: Bool) -> some View {
     let space = theme.defaultDensity.space
@@ -216,19 +218,13 @@ public struct PMAuthPage: PMAuthPageRendering {
       .accessibilityAddTraits(.isHeader)
       .accessibilityHeading(.h1)
     if let back = props.backAction {
-      if centred {
-        let side = theme.defaultDensity.controlHeight.md
-        HStack(alignment: .top, spacing: 0) {
-          back.frame(width: side)
-          title.frame(maxWidth: .infinity)
-          Color.clear.frame(width: side, height: 0)
-        }
-      } else {
-        HStack(alignment: .top, spacing: space.s2) {
-          back
-          title
-        }
+      // The way back on its own line above the title, at the card's start
+      // edge, as DetailPage draws its back, so a labelled back never narrows it.
+      VStack(alignment: .leading, spacing: space.s2) {
+        back
+        title.frame(maxWidth: .infinity, alignment: centred ? .center : .leading)
       }
+      .frame(maxWidth: .infinity, alignment: .leading)
     } else {
       title
     }

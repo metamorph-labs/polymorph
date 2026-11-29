@@ -33,7 +33,7 @@ the application stores as the reader wrote it.
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `value` / `defaultValue` / `onChange(value)` | `string` | — | an E.164 string, `+` and up to fifteen digits, or the empty string while the national number has no digits. `onChange` reports **commits, never drafts**, as NumberInput does: when the reader leaves the number or presses Enter in it (not the Enter that confirms an input method's candidate), chooses a country, or pastes a number written with its calling code. It reports only a value that differs from the one the field holds |
+| `value` / `defaultValue` / `onChange(value)` | `string` | — | an E.164 string, `+` and up to fifteen digits, or the empty string while the national number has no digits. `onChange` reports **commits, never drafts**, as NumberInput does: when the reader leaves the number or presses Enter in it (not the Enter that confirms an input method's candidate), chooses a country, or pastes a number written with its calling code. On iOS and Android a press of a Button or ProviderButton commits it too, before the press's own action (On iOS and Android, below). It reports only a value that differs from the one the field holds |
 | `defaultCountry` | `string` | first of `countries`, else `US` | ISO 3166-1 alpha-2. The country shown before the reader chooses one, while the value names none. Once the value names a country, the value decides |
 | `countries` | `string[]` | every region | the regions offered, in this order. Omitted, every region in the table, sorted by name in `locale`. A code the table lacks is dropped |
 | `locale` | `string` | the page's | the language of the country names (`Intl.DisplayNames`) and of their order |
@@ -131,20 +131,25 @@ fills with its calling code (`+44…`) is split by the commit like a typed one.
 | --- | --- |
 | root | `display: flex` · gap `--pm-space-2`, ColorInput's gap between a field's two parts · `align-items: center` · as wide as it is given |
 | country | Combobox's recipe verbatim in every state (`combobox.md`), at the field's `size` · basis `calc(var(--pm-space-10) * 3)`, the width ColorInput's picker takes · gives up the row's shortfall, so a narrow field cuts the region's name after its calling code |
-| number | Input's recipe verbatim in every state (`input.md`), at the field's `size` · takes the rest of the row, and never less than `calc(var(--pm-text-entry-size) * 7)` plus the size's padding-x on each side: room for a national number's digits at the phone floor's size, the largest the field's text takes |
+| number | Input's recipe verbatim in every state (`input.md`), at the field's `size` · takes the rest of the row, and never less than `calc(var(--pm-text-entry-size) * 9)` plus the size's padding-x on each side: room for fourteen digits, the longest national number E.164 allows, at the phone floor's size, the largest the field's text takes. On a phone's row the number keeps that room and the country gives up the shortfall, so the country shows its calling code and the start of its name |
 | list | Combobox's panel and sheet, verbatim |
 
 Invalid, disabled and read-only reach both controls, so both frames show the state together.
 The phone floor (conventions §13) applies through both members, which each apply it.
 
-**On iOS and Android**: the number's floor is seven of the field's own type size and its padding,
+**On iOS and Android**: the number's floor is nine of the field's own type size and its padding,
 because a native field has no zoom floor and the themes carry no text-entry size. A native text
 field reports no paste, so a number written with a calling code the table holds that arrives whole,
-pasted or filled by the system, commits at once, and so does one the reader finishes typing when
-the number loses focus. On iOS the number's content type is the telephone number, the platform
-having none for a national number, and Return ends editing, which commits. On Android the number's
-autofill type is the national phone number, and the region names and their order are the
-platform's locale's and its collator's.
+pasted or filled by the system, commits at once, and replaces the digits the field held wherever in
+them it lands, as a paste does on the web. A number the reader types commits when the number
+loses focus, and when a Button or a ProviderButton is pressed, before the press's own action
+runs. A tap on either platform moves no focus, so without that commit a form's submit would read
+the value from before the typing (`docs/native.md`, "A press commits the field being edited"). On
+iOS the phone pad has no Return key, so a press and a change of focus are the only commits. The
+number's content type is the telephone number, the platform having none for a national number. On
+Android the keyboard's action key commits the number, and in a form, a FormPage or any other
+member that submits, it then submits. The number's autofill type is the national phone number,
+and the region names and their order are the platform's locale's and its collator's.
 
 ## Direction
 

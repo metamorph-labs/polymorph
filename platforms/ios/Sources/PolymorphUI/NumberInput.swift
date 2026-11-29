@@ -5,17 +5,21 @@
 // height tall, in the embedded-button recipe; a stepper that cannot move, at
 // `min` or `max`, is disabled and dimmed while the other keeps working.
 //
-// The text is a SwiftUI `TextField` bound to the number through a format
-// style, so typing is a draft and the value is committed on Return or when the
-// field loses focus, as the web's commits on blur and Enter: the committed
-// number is clamped to `min` and `max`, an empty field commits `nil`, and text
-// that does not parse restores the last committed value, so `onChange` only
+// The text is a SwiftUI `TextField` whose typing is a draft, and the value is
+// committed on Return, when the field loses focus and when a Button or
+// ProviderButton is pressed, before the press's own action (`PMEditing`),
+// because a tap moves no focus and the number pad has no Return key; the web
+// commits on blur and Enter. The draft is read by the format's own parse
+// strategy, else as a plain number in the locale: the committed number is
+// clamped to `min` and `max`, an empty field commits `nil`, and text that does
+// not read as a number restores the last committed value, so `onChange` only
 // ever reports a number or `nil`. `format` formats the shown text with the
 // person's locale: `decimal` (the default), `percent`, which shows a ratio
 // multiplied by 100 and steps by 0.01 unless `step` is set, or `currency` in
 // its ISO 4217 code; `maximumFractionDigits` caps the fraction. The steppers
-// snap to `step` (1 by default) and commit as they fire. `onBlur` fires after
-// the commit, so touched validation reads the committed number.
+// snap to `step` (1 by default), from the draft when it reads as a number, and
+// commit as they fire. `onBlur` fires after the commit, so touched validation
+// reads the committed number.
 //
 // VoiceOver steps the field with its adjustable action, the counterpart of
 // the arrow keys, and the steppers are buttons named by `messages`, or else
@@ -32,12 +36,15 @@ public struct PMNumberInput: PMNumberInputRendering {
   @Environment(\.pmField) private var field
   @Environment(\.locale) private var locale
   @FocusState private var focused: Bool
-  @State private var draft: Double?
+  /// The committed number while the app does not hold it.
+  @State private var kept: Double?
+  /// The text being typed, until it commits.
+  @State private var typed: String?
   private let props: PMNumberInputProps
 
   public init(props: PMNumberInputProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _kept = State(initialValue: props.defaultValue ?? nil)
   }
 
   public var body: some View {
@@ -59,22 +66,20 @@ public struct PMNumberInput: PMNumberInputRendering {
           .accessibilityLabel(Text(name ?? ""))
           .accessibilityValue(Text(current.map(formatted) ?? ""))
       } else {
-        PMNumberField(
-          name: name ?? "", value: binding, format: props.format, locale: locale,
-          placeholder: props.placeholder
-        )
-        .focused($focused)
-        .pmFocusWhenNamed($focused)
-        .disabled(disabled)
-        .tint(colors.accentText.color)
-        .pmFieldHint(invalid: invalid, field?.hint)
-        .accessibilityAdjustableAction { direction in
-          switch direction {
-          case .increment: stepBy(1)
-          case .decrement: stepBy(-1)
-          @unknown default: break
+        PMNumberField(name: name ?? "", text: text, placeholder: props.placeholder)
+          .focused($focused)
+          .onSubmit { commitTyped() }
+          .pmFocusWhenNamed($focused)
+          .disabled(disabled)
+          .tint(colors.accentText.color)
+          .pmFieldHint(invalid: invalid, field?.hint)
+          .accessibilityAdjustableAction { direction in
+            switch direction {
+            case .increment: stepBy(1)
+            case .decrement: stepBy(-1)
+            @unknown default: break
+            }
           }
-        }
       }
       if let suffix = props.suffix { affix(suffix, disabled: disabled) }
       if !readOnly {
@@ -101,8 +106,16 @@ public struct PMNumberInput: PMNumberInputRendering {
     // A tap in the frame outside the steppers focuses the field; a stepper's tap is its own.
     .pmOpensOnTap(!disabled && !readOnly) { focused = true }
     .onChange(of: focused) { _, now in
-      if now { props.onFocus?() } else { props.onBlur?() }
+      if now {
+        props.onFocus?()
+      } else {
+        // The commit settles first, so touched validation reads the committed number.
+        commitTyped()
+        props.onBlur?()
+      }
     }
+    // A press of a Button commits the number being typed before its action.
+    .pmHoldsCommit(typed != nil) { commitTyped() }
     .accessibilityElement(children: .contain)
     .pmMember(
       "NumberInput", attributes(size, invalid: invalid, disabled: disabled, readOnly: readOnly))
@@ -112,22 +125,52 @@ public struct PMNumberInput: PMNumberInputRendering {
   /// The committed number: the controlled `value` when given (`nil` inside it
   /// is the empty field), otherwise the field's own.
   private var value: Double? {
-    props.value ?? draft
+    props.value ?? kept
   }
 
-  /// What the text field commits: clamped to the limits, and reported.
-  private var binding: Binding<Double?> {
+  /// The text the field shows: the draft while there is one, otherwise the
+  /// committed number formatted. Setting the shown text unchanged starts no
+  /// draft, so a field that is focused and left reports nothing.
+  private var text: Binding<String> {
     Binding {
-      value
+      typed ?? value.map(formatted) ?? ""
     } set: { next in
-      commit(next.map(clamped))
+      if typed == nil, next == (value.map(formatted) ?? "") { return }
+      typed = next
     }
   }
 
+  /// The draft read as a number, clamped: `nil` inside for an empty draft,
+  /// and `nil` for a draft that does not read as a number.
+  private func read(_ text: String) -> Double?? {
+    let trimmed = text.trimmingCharacters(in: .whitespaces)
+    if trimmed.isEmpty { return .some(nil) }
+    guard let number = PMNumberField.number(trimmed, format: props.format, locale: locale) else {
+      return .none
+    }
+    return .some(clamped(number))
+  }
+
+  /// The draft commits: an empty one as `nil`, one that does not read as a
+  /// number restores the committed value.
+  private func commitTyped() {
+    guard let draft = typed else { return }
+    typed = nil
+    if let next = read(draft) { commit(next) }
+  }
+
   private func commit(_ next: Double?) {
+    typed = nil
     guard next != value else { return }
-    draft = next
+    kept = next
     props.onChange?(next)
+  }
+
+  /// The number a stepper starts from: the draft when it reads as one,
+  /// otherwise the committed number.
+  private var base: Double? {
+    guard let typed, let number = read(typed) else { return value }
+    return number
   }
 
   private var step: Double {
@@ -141,7 +184,7 @@ public struct PMNumberInput: PMNumberInputRendering {
   /// The next value a stepper gives: the next multiple of the step in its
   /// direction, then clamped. An empty field steps to `min`, or to zero.
   private func stepped(_ direction: Double) -> Double {
-    guard let base = value else { return clamped(props.min ?? 0) }
+    guard let base else { return clamped(props.min ?? 0) }
     let ratio = base / step
     // A value on the step moves a whole step; one between steps snaps to the next.
     let onStep = abs(ratio - ratio.rounded()) < 1e-9
@@ -151,7 +194,7 @@ public struct PMNumberInput: PMNumberInputRendering {
   }
 
   private func canStep(_ direction: Double) -> Bool {
-    guard let current = value else { return true }
+    guard let current = base else { return true }
     return stepped(direction) != current
   }
 
@@ -218,46 +261,42 @@ public struct PMNumberInput: PMNumberInputRendering {
   }
 }
 
-/// The text field, bound to the number through the format style `format`
-/// names, so it parses what is typed and commits on Return or on losing focus.
+/// The text field: the draft as text, which NumberInput reads and commits.
 private struct PMNumberField: View {
   @Environment(\.pmTheme) private var theme
   let name: String
-  @Binding var value: Double?
-  let format: PMNumberFormat?
-  let locale: Locale
+  @Binding var text: String
   let placeholder: String?
 
   var body: some View {
     let prompt = placeholder.map { Text($0).foregroundStyle(theme.colors.textMuted.color) }
-    let digits = format?.maximumFractionDigits.map { 0...Int($0) }
-    Group {
-      switch format?.style ?? .decimal {
-      case .decimal:
-        let style = FloatingPointFormatStyle<Double>.number.locale(locale)
-        TextField(
-          name, value: $value,
-          format: digits.map { style.precision(.fractionLength($0)) } ?? style, prompt: prompt)
-      case .percent:
-        let style = FloatingPointFormatStyle<Double>.Percent.percent.locale(locale)
-        TextField(
-          name, value: $value,
-          format: digits.map { style.precision(.fractionLength($0)) } ?? style, prompt: prompt)
-      case .currency:
-        let style = FloatingPointFormatStyle<Double>.Currency(
-          code: format?.currency ?? locale.currency?.identifier ?? "", locale: locale)
-        TextField(
-          name, value: $value,
-          format: digits.map { style.precision(.fractionLength($0)) } ?? style, prompt: prompt)
-      }
+    TextField(name, text: $text, prompt: prompt)
+      .textFieldStyle(.plain)
+      .lineLimit(1)
+      .pmEntryName(name)
+      #if os(iOS)
+        .keyboardType(.decimalPad)
+        .autocorrectionDisabled(true)
+      #endif
+  }
+
+  /// Typed text as a number: read by the format's parse strategy, which
+  /// takes the text the field shows ("$29.00", "90%"), else as a plain number
+  /// in the locale, a percent's as the ratio. `nil` when neither reads it.
+  static func number(_ text: String, format: PMNumberFormat?, locale: Locale) -> Double? {
+    let plain = FloatingPointFormatStyle<Double>.number.locale(locale)
+    switch format?.style ?? .decimal {
+    case .decimal:
+      return try? plain.parseStrategy.parse(text)
+    case .percent:
+      let style = FloatingPointFormatStyle<Double>.Percent.percent.locale(locale)
+      return (try? style.parseStrategy.parse(text))
+        ?? (try? plain.parseStrategy.parse(text)).map { $0 / 100 }
+    case .currency:
+      let style = FloatingPointFormatStyle<Double>.Currency(
+        code: format?.currency ?? locale.currency?.identifier ?? "", locale: locale)
+      return (try? style.parseStrategy.parse(text)) ?? (try? plain.parseStrategy.parse(text))
     }
-    .textFieldStyle(.plain)
-    .lineLimit(1)
-    .pmEntryName(name)
-    #if os(iOS)
-      .keyboardType(.decimalPad)
-      .autocorrectionDisabled(true)
-    #endif
   }
 
   /// A number as the field shows it.

@@ -3,7 +3,9 @@
 // Card's. A custom `Layout` places the children, so `align` and `justify` apply
 // to each child of the content, as flexbox applies them on the web; a `VStack`
 // cannot spread children apart (`between`) or stretch them without wrapping
-// each one.
+// each one. A SwiftUI view takes the width it chooses, so `stretch` also tells
+// its children it stretches them (`pmStretched`), and a Button fills the
+// column, as the web's flex column stretches it.
 //
 // `patch` is the instance patch, rung 3 of the exception ladder: its keys
 // override the props of the same names.
@@ -28,6 +30,9 @@ public struct PMStack: PMStackRendering {
     PMStackLayout(gap: space[spacing.gap ?? .s0], align: align, justify: justify) {
       props.children
     }
+    // A child that fills what it is offered, a Button, fills the column only
+    // when the Stack stretches, as on the web (`pmStretched`).
+    .environment(\.pmStretched, align == .stretch)
     .padding(.horizontal, space[spacing.horizontal])
     .padding(.vertical, space[spacing.vertical])
     // A group, never an element of its own: the children are read one by one,

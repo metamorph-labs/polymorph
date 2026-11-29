@@ -851,9 +851,14 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-choice-card',
     member: 'ChoiceCard',
     props: {
+      'aria-describedby': 'string',
+      'aria-labelledby': 'string',
+      'aria-required': 'boolean',
       columns: 'number',
       defaultValue: { union: [], string: true, json: true },
       disabled: 'boolean',
+      id: 'string',
+      invalid: 'boolean',
       label: 'string',
       mode: 'string',
       options: 'json',
@@ -2497,7 +2502,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-auth-page',
     member: 'AuthPage',
     props: { layout: 'string', pending: 'boolean', title: 'string', transitionKey: 'string' },
-    events: {},
+    events: { onSubmit: { type: 'poly-submit', listened: true } },
     slots: [
       'backAction',
       'brand',

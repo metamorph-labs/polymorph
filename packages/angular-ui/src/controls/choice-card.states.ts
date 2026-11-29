@@ -55,7 +55,14 @@ label="Plan"
 @case (5) {<pm-choice-card
 mode="single"
 [options]="e9()"
-[columns]="e10()"
+[invalid]="e10()"
+label="Plan"
+[pmOverrides]="overrides()"
+></pm-choice-card>}
+@case (6) {<pm-choice-card
+mode="single"
+[options]="e11()"
+[columns]="e12()"
 defaultValue="starter"
 label="Plan"
 [pmOverrides]="overrides()"
@@ -190,7 +197,19 @@ export class ChoiceCardStates {
     ]
   }
 
-  protected e10(): ChoiceCardProps['columns'] {
+  protected e10(): ChoiceCardProps['invalid'] {
+    return true
+  }
+
+  protected e11(): ChoiceCardProps['options'] {
+    return [
+      { value: 'starter', label: 'Starter', description: 'For side projects and solo queues' },
+      { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' },
+      { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' },
+    ]
+  }
+
+  protected e12(): ChoiceCardProps['columns'] {
     return 2
   }
 }
@@ -204,6 +223,7 @@ export const states: ComponentStates = {
     { name: 'descriptions + icons — icon top, two-line copy' },
     { name: 'disabled option — available on Scale' },
     { name: 'disabled', expect: { 'data-disabled': '' } },
+    { name: 'invalid — no choice made', expect: { 'data-invalid': '' } },
     { name: '2-column — the ceiling, container-resolved', expect: { 'data-columns': '2' } },
   ],
 }

@@ -12,9 +12,14 @@ export const definition: ElementDefinition = {
   tag: 'poly-choice-card',
   member: 'ChoiceCard',
   props: {
+    'aria-describedby': 'string',
+    'aria-labelledby': 'string',
+    'aria-required': 'boolean',
     columns: 'number',
     defaultValue: { union: [], string: true, json: true },
     disabled: 'boolean',
+    id: 'string',
+    invalid: 'boolean',
     label: 'string',
     mode: 'string',
     options: 'json',
@@ -28,7 +33,18 @@ export const definition: ElementDefinition = {
 /** The `<poly-choice-card>` element. */
 export type PolyChoiceCardElement = MemberElement<
   ChoiceCardProps,
-  'columns' | 'defaultValue' | 'disabled' | 'label' | 'mode' | 'options' | 'value'
+  | 'aria-describedby'
+  | 'aria-labelledby'
+  | 'aria-required'
+  | 'columns'
+  | 'defaultValue'
+  | 'disabled'
+  | 'id'
+  | 'invalid'
+  | 'label'
+  | 'mode'
+  | 'options'
+  | 'value'
 >
 
 export const PolyChoiceCard = define(definition, ChoiceCard)
