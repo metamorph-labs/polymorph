@@ -6,7 +6,7 @@ supporting text, a trailing fact and a trailing control. An item is read, or it 
 it is picked. It is not Table: a table compares the same fields down its columns, and a list
 item is read as one thing. It is the form a table's rows take where there is no width for
 columns. It is not Menu, whose items are commands behind a trigger, and it is not Timeline,
-whose entries are past events in order and are never controls. There is no substrate: a `<ul>`
+whose entries are past events in order, each drawn on a rail with its time. There is no substrate: a `<ul>`
 of rows.
 
 ## Anatomy

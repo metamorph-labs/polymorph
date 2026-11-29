@@ -61,7 +61,7 @@ closer to their values, but its ragged left edge costs more than that gains.
 
 `requiredSelectors`: `[data-orientation="horizontal"]`.
 
-No pseudo-classes, because nothing here is pressed, hovered or focused (as in Timeline).
+No pseudo-classes, because nothing here is pressed, hovered or focused.
 
 ## Motion
 

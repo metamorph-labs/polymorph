@@ -14,7 +14,7 @@ reader's bubble at the end edge and the model's prose at the start edge (`chat-m
 a third person has no register there, and a turn has no replies. It is not List, whose item is
 read as one title and one line, and is followed or picked (`list.md`): a comment's body is
 paragraphs the app composes, and its actions are several controls. It is not Timeline, whose
-entries are lines about past events and are never controls (`timeline.md`): a comment is the
+entries are lines about past events and hold no controls (`timeline.md`): a comment is the
 thing itself, and it takes actions.
 
 ## Anatomy
