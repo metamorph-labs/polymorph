@@ -197,17 +197,16 @@ struct StayPhotos: View {
     PMCarousel(
       props: .init(
         label: "\(stay.name) photos", nextLabel: "Next photo", previousLabel: "Previous photo",
-        slides: zip(stay.scenes, pictures).enumerated().map { index, pair in
+        slides: pictures.enumerated().map { index, picture in
           PMCarouselSlide(
-            id: "\(stay.id)-\(index)", label: pair.0.subject,
+            id: "\(stay.id)-\(index)", label: picture.subject,
             content: AnyView(
               PMCard(
                 props: .init(
                   children: AnyView(
                     PMImage(
                       props: .init(
-                        alt: SceneLibrary.alt(pair.0, of: stay), aspectRatio: 1.5, fit: .cover,
-                        src: pair.1))),
+                        alt: picture.alt, aspectRatio: 1.5, fit: .cover, src: picture.src))),
                   href: "photos/\(stay.id)/\(index)", label: press,
                   onNavigate: { _ in onPress() }, patch: PMCardPatch(p: .s0, radius: .md)))))
         }))

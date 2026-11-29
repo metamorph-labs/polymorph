@@ -15,6 +15,24 @@ final class DataTests: XCTestCase {
     XCTAssertEqual(data.trips[0].items[0].delay?.minutes, 55)
   }
 
+  func testEverySceneHasABundledPicture() throws {
+    let art = URL(fileURLWithPath: #filePath)
+      .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+      .appendingPathComponent("Resources/art")
+    let library = SceneLibrary(
+      index: try Data(contentsOf: art.appendingPathComponent("pictures.json"))
+    ) { name in
+      let file = art.appendingPathComponent(name)
+      return FileManager.default.fileExists(atPath: file.path) ? file : nil
+    }
+    for stay in Fixture.data.stays {
+      let pictures = library.pictures(of: stay)
+      XCTAssertEqual(pictures.map(\.subject), stay.scenes.map(\.subject), stay.id)
+      XCTAssertTrue(pictures.allSatisfy { !$0.alt.isEmpty }, stay.id)
+    }
+    XCTAssertFalse(library.lead(of: Fixture.data.stays).isEmpty)
+  }
+
   func testEveryTripNamesAStayTheFileHolds() {
     let stays = Set(Fixture.data.stays.map(\.id))
     for trip in Fixture.data.trips { XCTAssertTrue(stays.contains(trip.stayId), trip.id) }

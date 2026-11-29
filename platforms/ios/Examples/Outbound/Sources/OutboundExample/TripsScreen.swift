@@ -53,11 +53,10 @@ struct TripCard: View {
       props: .init(
         children: AnyView(
           UI.stack(gap: .s3) {
-            if let stay, let scene = stay.scenes.first, let picture = scenes.pictures(of: stay).first {
+            if let stay, let picture = scenes.pictures(of: stay).first {
               PMImage(
                 props: .init(
-                  alt: SceneLibrary.alt(scene, of: stay), aspectRatio: 2.4, fit: .cover,
-                  src: picture))
+                  alt: picture.alt, aspectRatio: 2.4, fit: .cover, src: picture.src))
             }
             UI.inline(justify: .between) {
               UI.heading(row.title, level: .level3)

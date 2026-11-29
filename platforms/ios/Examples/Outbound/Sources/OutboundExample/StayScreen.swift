@@ -70,9 +70,7 @@ struct StayScreen: View {
         stay: stay, scenes: scenes, press: StayScreen.viewPhotos, onPress: { viewing = true })
       PMLightbox(
         props: .init(
-          images: zip(stay.scenes, pictures).map {
-            PMLightboxImage(src: $1, alt: SceneLibrary.alt($0, of: stay))
-          },
+          images: pictures.map { PMLightboxImage(src: $0.src, alt: $0.alt) },
           label: "\(stay.name) photos", onOpenChange: { viewing = $0 }, open: viewing))
       PMPageHeader(props: .init(description: stay.where, title: stay.name))
       StayRating(stay: stay)

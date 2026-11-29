@@ -1,6 +1,6 @@
 // Outbound, the trip planning demo: the app's entry. It reads the bundled
-// `data.json`, resolves its day offsets against today, draws the stays'
-// pictures, and shows the root. Everything else is in
+// `data.json`, resolves its day offsets against today, finds the stays'
+// bundled pictures, and shows the root. Everything else is in
 // `Sources/OutboundExample`, which the iOS package also builds and tests.
 
 import SwiftUI
@@ -15,7 +15,7 @@ struct OutboundApp: App {
       let data = try? TripData.decode(Data(contentsOf: file))
     else { fatalError("The app bundle holds no data.json that decodes.") }
     app = AppModel(data: data)
-    scenes = SceneLibrary(stays: data.stays, directory: SceneLibrary.caches)
+    scenes = SceneLibrary(bundle: .main)
     LaunchOptions().apply(to: app)
   }
 
