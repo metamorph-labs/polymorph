@@ -39,6 +39,10 @@ import type { ScreenSpec } from './schema'
  * the problem to `tsc` two steps later, and the path from the fault back to the
  * line in the document would be lost.
  *
+ * A web screen is formatted with the Prettier config that applies to the output's path, or,
+ * printed, to a file of the screen's name in the current directory, so the bytes printed are the
+ * bytes written there.
+ *
  * It checks last. The emitted code is checked before it is written or printed
  * (`lawful.ts` says what a lawful spec can still get wrong): a web screen
  * against the red rules, a native screen against the native screen contract's
@@ -165,11 +169,17 @@ export async function emitCommand(command: EmitCommand): Promise<number> {
   }
 
   const target = output ? resolve(cwd, output) : undefined
+  // A printed web screen is formatted as a file of its name in the current directory would be,
+  // with the Prettier config that applies there, as a written one is with its own path's. A
+  // native screen printed declares no package, which a path would give it.
+  const formatAs =
+    target ??
+    (native ? undefined : resolve(cwd, `${(spec as ScreenSpec).name}${EXTENSIONS[emitted]}`))
   const { code, violations, warnings, fatal } = await emitCheckedScreen(spec as ScreenSpec, {
     framework: emitted,
     registry,
     ...(native ? { native } : {}),
-    ...(target ? { filepath: target } : {}),
+    ...(formatAs ? { filepath: formatAs } : {}),
   })
 
   if (fatal !== null || violations.length > 0) {

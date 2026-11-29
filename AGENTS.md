@@ -58,7 +58,7 @@ pnpm agents                  # regenerate the plugin for coding agents, its mark
 pnpm native:contracts        # regenerate the Swift and Kotlin contracts (--check: fail if stale)
 pnpm native:version          # write the release's version into the Gradle and Dart manifests (--check); version-packages runs it
 pnpm emit:native             # regenerate the native token sources (--check: fail if stale)
-pnpm emit:examples           # regenerate the native example screens from their specs (--check)
+pnpm emit:examples           # regenerate every example app's emitted screens from their specs (--check)
 pnpm emit <spec.json> [out]  # emit a screen for a web framework, SwiftUI or Compose
 pnpm build:packages          # the published builds of the engine, rules, the run-time core, react and each framework's packages
 pnpm size                    # what a consumer ships, against budgets, a page with no build included (needs build:packages; --why)
@@ -160,8 +160,8 @@ uploads a tagged release to npmjs.com. Browser tests need
   - The native token sources, `platforms/ios/Sources/PolymorphTokens/Generated/`,
     `platforms/android/tokens/src/generated/` and `platforms/dart/lib/src/generated/`:
     `pnpm emit:native`.
-  - The native example screens (`InboxView.swift`, `NewTicketView.swift`, `InboxScreen.kt`):
-    `pnpm emit:examples`.
+  - An example app's emitted screens, each found by its header beside the app's `Screens/` or
+    `screens/` specs (`docs/tooling.md`): `pnpm emit:examples`.
   - The plugin for coding agents (`plugins/polymorph/`), its two marketplaces
     (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`) and
     `packages/tools/server.json`: `pnpm agents`, from `packages/cli/src/plugin.ts` and the skill

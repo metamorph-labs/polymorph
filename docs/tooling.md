@@ -1367,9 +1367,10 @@ pnpm emit design/screens/inbox.json src/Inbox.tsx   # or to a file
 is unlawful, printing every fault with its path. A lawful spec becomes a **presentational
 component**: it takes the declared inputs as props and renders the tree. It holds no state and
 computes nothing. A hand-written container renders it and supplies data and handlers. The output
-is formatted with Prettier, using the Prettier config that applies to the output path when one is
-given. Paths are resolved from the current directory, which under `pnpm emit` is the
-repository root.
+is formatted with Prettier, using the Prettier config that applies to the output path, or, when
+the screen is printed, to a file of the screen's name in the current directory. So what is
+printed is what would be written there, and an emitted file needs no formatting after it. Paths
+are resolved from the current directory, which under `pnpm emit` is the repository root.
 
 The emitted code is then checked against the red rules, or a native screen against the native
 screen contract's law (below). A file that breaks one is not written or
@@ -1440,15 +1441,27 @@ among them, and writes nothing. The emitted file is checked against the contract
 the red rules: it holds no state, no asynchronous call, no navigation and no theme. It is laid
 out by the emitter, not by Prettier.
 
-`pnpm emit:examples` (`scripts/emit-examples.mjs`) rewrites the emitted screens of
-`platforms/ios/Examples` and `platforms/android/examples`, and `pnpm emit:examples --check`, a
-step of `pnpm gate:ios` and `pnpm gate:android`, reports one that differs from what the emitter
-writes.
+`pnpm emit:examples` (`scripts/emit-examples.mjs`) rewrites the emitted screens of every example
+app, and `pnpm emit:examples --check`, a step of `pnpm gate:ios` and `pnpm gate:android`, reports
+one that differs from what the emitter writes. The examples and their files are found by a
+convention, with no list to keep:
+
+- An example is a directory `platforms/<platform>/Examples/<name>/`,
+  `platforms/<platform>/examples/<name>/` or `apps/<name>/` that keeps its specs in a `Screens/` or
+  `screens/` directory of its own.
+- A spec's emitted file is the one file in the example that carries the emitter's marker and
+  declares the spec's screen: `struct <Stem>Model` in Swift, `data class <Stem>Model(` in Kotlin,
+  `interface <Name>Props` on the web. Its extension and imports say which web framework it is
+  written in. So a screen emitted once with `pnpm emit <spec> <file>` is held from then on,
+  wherever the app keeps it.
+- A spec with no emitted file in its example is kept to read, and the check lists it without
+  holding it.
 
 ### Where screens live
 
 `design/screens/` holds the web screen specs. `inbox.json`, `new-ticket.json` and `settings.json`
-describe Relay's screens (`apps/workbench/src/relay/`). The workbench composer saves new screens to
+describe Relay's screens (`apps/workbench/src/relay/`), and `ticket.json` Relay's ticket, its
+replies drawn with `$each` and its status with `$when`. The workbench composer saves new screens to
 the same directory. `packages/spec/roundtrip.test.ts` reads every `.json` file at the top of the
 directory: each must validate, emit, and typecheck against the real `@polymorph/react-ui`, and
 Relay's must match the screens they describe. The native examples' specs are in
