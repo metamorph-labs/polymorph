@@ -31,6 +31,12 @@ export interface ChoiceCardOption {
 }
 
 export interface ChoiceCardProps {
+  'aria-describedby'?: string
+  /**
+   * Wired by FormField, because the group's question is the field's label.
+   */
+  'aria-labelledby'?: string
+  'aria-required'?: boolean
   /**
    * The maximum column count. The container resolves the actual count on Grid's scale
    * (`grid.md`).
@@ -38,6 +44,14 @@ export interface ChoiceCardProps {
   columns?: 1 | 2 | 3
   defaultValue?: string | string[]
   disabled?: boolean
+  /**
+   * On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
+   */
+  id?: string
+  /**
+   * The choice is wrong or missing: set by FormField from its `error`.
+   */
+  invalid?: boolean
   /**
    * The group's accessible name (`aria-label` on the root).
    */
@@ -54,8 +68,11 @@ export interface ChoiceCardProps {
 /** Radio or checkbox options as cards with room for a description. */
 export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
   const props = mergeProps(
-    { columns: 1, disabled: false } as Defaults<ChoiceCardProps, 'columns' | 'disabled'>,
-    claimSlot(given),
+    { columns: 1, disabled: false, invalid: false } as Defaults<
+      ChoiceCardProps,
+      'columns' | 'disabled' | 'invalid'
+    >,
+    claimSlot(given, 'group'),
   )
   return scope(() => {
     const uid = createUniqueId()
@@ -174,6 +191,12 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             class={styles.grid}
             role="radiogroup"
             aria-label={props.label}
+            id={props.id}
+            aria-labelledby={props['aria-labelledby']}
+            aria-describedby={props['aria-describedby']}
+            aria-required={props['aria-required']}
+            aria-invalid={props.invalid ? true : undefined}
+            data-invalid={props.invalid ? '' : undefined}
             data-columns={String(props.columns)}
             data-disabled={props.disabled ? '' : undefined}
             data-member="choice-card"
@@ -237,6 +260,12 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             class={styles.grid}
             role="group"
             aria-label={props.label}
+            id={props.id}
+            aria-labelledby={props['aria-labelledby']}
+            aria-describedby={props['aria-describedby']}
+            aria-required={props['aria-required']}
+            aria-invalid={props.invalid ? true : undefined}
+            data-invalid={props.invalid ? '' : undefined}
             data-columns={String(props.columns)}
             data-disabled={props.disabled ? '' : undefined}
             data-member="choice-card"
@@ -297,3 +326,5 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
     )
   })
 }
+
+ChoiceCard.controlKind = 'group'

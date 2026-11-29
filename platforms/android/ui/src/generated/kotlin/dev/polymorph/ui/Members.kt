@@ -570,16 +570,21 @@ fun PMCheckboxGroup(
  */
 @Composable
 fun PMChoiceCard(
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
     columns: PMChoiceCardColumns? = null,
     defaultValue: PMChoiceValue? = null,
     disabled: Boolean? = null,
+    id: String? = null,
+    invalid: Boolean? = null,
     label: String,
     mode: PMChoiceCardMode,
     onChange: ((PMChoiceValue) -> Unit)? = null,
     options: List<PMChoiceCardOption>,
     value: PMChoiceValue? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(columns = columns, defaultValue = defaultValue, disabled = disabled, label = label, mode = mode, onChange = onChange, options = options, value = value))
+    PMChoiceCard.Render(PMChoiceCardProps(ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, columns = columns, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, label = label, mode = mode, onChange = onChange, options = options, value = value))
 }
 
 /**

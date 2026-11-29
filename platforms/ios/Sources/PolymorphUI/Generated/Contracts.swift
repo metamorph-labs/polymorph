@@ -817,7 +817,7 @@ public struct PMAuthPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// An accessible back control, when this step has a return destination.
+  /// An accessible back control, when this step has a return destination. It sits above the title.
   public var backAction: PMContent?
   /// The product's wordmark, centred above the card.
   public var brand: PMContent?
@@ -1844,10 +1844,18 @@ public enum PMChoiceCardMode: String, CaseIterable, Sendable {
 /// ChoiceCard's props (`design/components/choice-card.md`): Radio or checkbox options as cards with
 /// room for a description.
 public struct PMChoiceCardProps {
+  public var ariaDescribedby: String?
+  /// Wired by FormField, because the group's question is the field's label.
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
   /// The maximum column count. The container resolves the actual count on Grid's scale (`grid.md`).
   public var columns: PMChoiceCardColumns?
   public var defaultValue: PMChoiceValue?
   public var disabled: Bool?
+  /// On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
+  public var id: String?
+  /// The choice is wrong or missing: set by FormField from its `error`.
+  public var invalid: Bool?
   /// The group's accessible name (`aria-label` on the root).
   public var label: String
   public var mode: PMChoiceCardMode
@@ -1857,18 +1865,28 @@ public struct PMChoiceCardProps {
   public var value: PMChoiceValue?
 
   public init(
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil,
     columns: PMChoiceCardColumns? = nil,
     defaultValue: PMChoiceValue? = nil,
     disabled: Bool? = nil,
+    id: String? = nil,
+    invalid: Bool? = nil,
     label: String,
     mode: PMChoiceCardMode,
     onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
     options: [PMChoiceCardOption],
     value: PMChoiceValue? = nil
   ) {
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
     self.columns = columns
     self.defaultValue = defaultValue
     self.disabled = disabled
+    self.id = id
+    self.invalid = invalid
     self.label = label
     self.mode = mode
     self.onChange = onChange

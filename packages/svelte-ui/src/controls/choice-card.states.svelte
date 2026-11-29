@@ -25,9 +25,10 @@ export const states: ComponentStates = {
     { name: 'descriptions + icons — icon top, two-line copy', render: entry3 },
     { name: 'disabled option — available on Scale', render: entry4 },
     { name: 'disabled', render: entry5, expect: { 'data-disabled': '' } },
+    { name: 'invalid — no choice made', render: entry6, expect: { 'data-invalid': '' } },
     {
       name: '2-column — the ceiling, container-resolved',
-      render: entry6,
+      render: entry7,
       expect: { 'data-columns': '2' },
     },
   ],
@@ -39,4 +40,5 @@ export const states: ComponentStates = {
 {#snippet entry3(overrides: Overrides)}<ChoiceCard mode="multiple" options={[{ value: 'email', label: 'Email', icon: 'inbox', description: 'Every public reply, in your inbox' }, { value: 'inapp', label: 'In-app', icon: 'notification', description: 'Badges in the sidebar as it happens' }, { value: 'chat', label: 'Chat', icon: 'comment', description: 'Mirror threads to your chat tool' }, { value: 'webhook', label: 'Webhook', icon: 'link', description: 'POST every event to your endpoint' }]} label="Notification channels" {...overrides} />{/snippet}
 {#snippet entry4(overrides: Overrides)}<ChoiceCard mode="multiple" options={[{ value: 'email', label: 'Email', icon: 'inbox', description: 'Every public reply, in your inbox' }, { value: 'inapp', label: 'In-app', icon: 'notification', description: 'Badges in the sidebar as it happens' }, { value: 'chat', label: 'Chat', icon: 'comment', description: 'Mirror threads to your chat tool' }, { value: 'webhook', label: 'Webhook', icon: 'link', description: 'POST every event to your endpoint', disabled: true }]} label="Notification channels" {...overrides} />{/snippet}
 {#snippet entry5(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} defaultValue="team" disabled={true} label="Plan" {...overrides} />{/snippet}
-{#snippet entry6(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} columns={2} defaultValue="starter" label="Plan" {...overrides} />{/snippet}
+{#snippet entry6(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} invalid={true} label="Plan" {...overrides} />{/snippet}
+{#snippet entry7(overrides: Overrides)}<ChoiceCard mode="single" options={[{ value: 'starter', label: 'Starter', description: 'For side projects and solo queues' }, { value: 'team', label: 'Team', description: 'Shared inboxes for up to 20 agents' }, { value: 'scale', label: 'Scale', description: 'SSO, audit log, unlimited agents' }]} columns={2} defaultValue="starter" label="Plan" {...overrides} />{/snippet}

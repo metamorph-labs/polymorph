@@ -7,7 +7,9 @@ import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { ErrorSummary } from '../structure/ErrorSummary'
 import { ChoiceCard, type ChoiceCardOption, type ChoiceCardProps } from './ChoiceCard'
+import { FormField } from './FormField'
 
 /**
  * ChoiceCard, in a real browser.
@@ -207,6 +209,29 @@ describe('disabled, per option and whole', () => {
       expect(radio(option.label).disabled).toBe(true)
       expect(cardOf(radio(option.label)).hasAttribute('data-disabled')).toBe(true)
     }
+  })
+})
+
+describe('in a FormField', () => {
+  it('is the field: named by its label, invalid with its error, and reached by its id', async () => {
+    render(
+      <>
+        <ErrorSummary
+          title="The order cannot be placed yet"
+          errors={[{ label: 'Choose a plan', fieldId: 'plan' }]}
+        />
+        <FormField label="Plan" error="Choose a plan" id="plan">
+          <ChoiceCard mode="single" options={PLANS} label="Plan" />
+        </FormField>
+      </>,
+    )
+    const group = screen.getByRole('radiogroup', { name: 'Plan' })
+    expect(group.id).toBe('plan')
+    expect(group.getAttribute('aria-invalid')).toBe('true')
+    expect(group.getAttribute('aria-describedby')).toBe('plan-error')
+    expect(group.hasAttribute('data-invalid')).toBe(true)
+    await userEvent.click(screen.getByRole('link', { name: 'Choose a plan' }))
+    expect(document.activeElement).toBe(screen.getAllByRole('radio')[0])
   })
 })
 

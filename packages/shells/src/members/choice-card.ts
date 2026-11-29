@@ -89,6 +89,16 @@ const card = (control: Node): Node =>
   )
 
 /** The control's attributes both modes share. */
+/** The group's wiring from FormField, the same on the root in both modes. */
+const GROUP = {
+  id: 'id',
+  'aria-labelledby': 'ariaLabelledby',
+  'aria-describedby': 'ariaDescribedby',
+  'aria-required': 'ariaRequired',
+  'aria-invalid': when('invalid', 'true'),
+  'data-invalid': flag('invalid'),
+}
+
 const control = (role: string) => ({
   type: lit('button'),
   role: lit(role),
@@ -121,7 +131,9 @@ export default describeMember({
     ChoiceCardOption:
       '{ value: string; label: string; description?: string; icon?: IconRole; disabled?: boolean }',
   },
-  defaults: { columns: '1', disabled: 'false' },
+  defaults: { columns: '1', disabled: 'false', invalid: 'false' },
+  // A group: FormField names it by association, as it names RadioGroup.
+  statics: { controlKind: lit('group') },
   state: {
     singleMirror: "mode === 'single' ? (defaultValue as string | undefined) : undefined",
     multipleMirror: "mode === 'multiple' ? ((defaultValue as string[] | undefined) ?? []) : []",
@@ -181,6 +193,7 @@ export default describeMember({
           attrs: {
             role: lit('radiogroup'),
             'aria-label': 'label',
+            ...GROUP,
             'data-columns': 'String(columns)',
             'data-disabled': flag('disabled'),
             ...identity('ChoiceCard'),
@@ -225,6 +238,7 @@ export default describeMember({
           attrs: {
             role: lit('group'),
             'aria-label': 'label',
+            ...GROUP,
             'data-columns': 'String(columns)',
             'data-disabled': flag('disabled'),
             ...identity('ChoiceCard'),
@@ -293,6 +307,11 @@ export default describeMember({
         label: 'Plan',
       },
       expect: { 'data-disabled': '' },
+    },
+    {
+      name: 'invalid — no choice made',
+      props: { mode: 'single', options: PLANS, invalid: true, label: 'Plan' },
+      expect: { 'data-invalid': '' },
     },
     {
       name: '2-column — the ceiling, container-resolved',
