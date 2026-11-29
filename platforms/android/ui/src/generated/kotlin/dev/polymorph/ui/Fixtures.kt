@@ -68,6 +68,7 @@ val PMFixtures.all: List<PMStates>
         HeadingStates,
         HeroStates,
         HighlightStates,
+        HistogramStates,
         IconStates,
         ImageEditorStates,
         ImageStates,

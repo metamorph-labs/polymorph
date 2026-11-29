@@ -376,6 +376,50 @@ class ChartModelTest {
         a.indices.forEach { assertTrue(abs(a[it] - b[it]) <= 2e-3 * max(1.0, abs(a[it])), "$label: $expected, got $raw") }
     }
 
+    @Test
+    fun aHistogramModelIsTheEngines() {
+        for (case in cases("histogram")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            val x = (input["x"] as Map<*, *>?)?.let { PMHistogramXAxis(label = it["label"] as String?, format = format(it["format"])) }
+            val props = PMHistogramProps(
+                bins = input["bins"]?.d(),
+                data = doubles(input["data"]),
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                x = x,
+                y = yAxis(input["y"]),
+            )
+            val model = PMHistogramModel(props, text, messages, box(input["box"]))
+            assertEquals((case["bins"] as List<*>).map { (it as List<*>).map { v -> v.d() } }, model.bins.map { listOf(it.from, it.to, it.count.toDouble()) }, "$label bins")
+            assertEquals(case["ranges"], model.ranges, "$label ranges")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            @Suppress("UNCHECKED_CAST")
+            val axes = case["axes"] as Map<String, Any?>
+            ticks(axes["y"], model.yTicks, "$label y")
+            ticks(axes["x"], model.xTicks, "$label x")
+            near(doubles(case["positions"]), model.positions, "$label positions")
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val drawn = model.plot!!
+            near(plot["zero"].d(), drawn.zero, "$label zero")
+            (plot["grid"] as List<*>).forEachIndexed { index, d -> rule(d as String, drawn.grid[index], "$label gridline $index") }
+            rule(plot["zeroRule"] as String, drawn.zeroRule, "$label zero rule")
+            (plot["bars"] as List<*>).forEachIndexed { index, entry ->
+                val (i, hit, d) = entry as List<*>
+                val bar = drawn.bars[index]
+                assertEquals(i.d().toInt(), bar.index)
+                rect(hit, bar.hit, "$label bar $index hit")
+                if (d == null) assertEquals(null, bar.shape, "$label bar $index draws nothing") else samePath(d as String, barPath(bar.shape!!), "$label bar $index")
+            }
+            (case["readouts"] as List<*>).forEachIndexed { index, entry ->
+                readout(entry, listOfNotNull(model.row(index, props.y?.format, text)), model.announcement(index, props.y?.format, text), model.ranges[index], model.anchor(index), "$label readout $index")
+            }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()

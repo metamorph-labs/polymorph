@@ -392,4 +392,19 @@ class ChartBehaviourTest {
         onAllNodes(member("LineChart")).assertCountEquals(1)
     }
 
+    /** Histogram: the keys walk the bins, and Enter selects the bin read with its edges and count. */
+    @Test
+    fun aHistogramIsWalkedByItsKeysAndSelectsABin() = runComposeUiTest {
+        val chosen = mutableListOf<PMHistogramSelection>()
+        setContent { Scene { PMHistogram(data = listOf(1.0, 2.0, 2.0, 3.0, 3.0, 3.0, 4.0, 9.0), label = "Minutes", onSelect = { chosen += it }) } }
+        val plot = onNode(plot("Minutes"))
+        plot.requestFocus()
+        plot.performKeyInput { pressKey(Key.DirectionRight) }
+        plot.performKeyInput { pressKey(Key.DirectionRight) }
+        plot.performKeyInput { pressKey(Key.Enter) }
+        assertEquals(1, chosen.size)
+        assertEquals(PMHistogramBin(from = 2.0, to = 4.0, count = 5.0), chosen[0].bin)
+        assertEquals("2–4: 5", spoken("Minutes"))
+    }
+
 }

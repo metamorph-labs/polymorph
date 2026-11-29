@@ -2970,6 +2970,58 @@ fun interface PMHighlightRendering {
     fun Render(props: PMHighlightProps)
 }
 
+// Histogram
+
+/**
+ * Histogram's props (`design/components/histogram.md`): A histogram showing the distribution of one
+ * sample.
+ */
+data class PMHistogramProps(
+    /**
+     * A **target** bin count. Defaults to d3's Sturges rule (⌈log₂ n⌉ + 1). `d3-array.bin` may
+     * adjust it to clean thresholds, as tick counts are.
+     */
+    val bins: Double? = null,
+    /** The raw observations, unbinned and in any order; `[]` renders the empty state. */
+    val data: List<Double>,
+    /** The accessible name. */
+    val label: String,
+    /** Shows the previous frame at reduced opacity during a refetch. */
+    val loading: Boolean? = null,
+    /** The locale for `Intl` formatting. */
+    val locale: String? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
+    /** Called with the read bin's edges and count, on Enter, Space or click. */
+    val onSelect: ((PMHistogramSelection) -> Unit)? = null,
+    val size: PMControlSize? = null,
+    /** The per-bin readout: the range and its count. `false` removes the visual layer only. */
+    val tooltip: PMChartTooltip? = null,
+    /**
+     * The measure's axis. It is not a `ChartXAxis`: there is no `key`, because the sample is the
+     * column, and no `scale`, because it is always linear. Ticks sit at bin edges, thinned to clean
+     * steps.
+     */
+    val x: PMHistogramXAxis? = null,
+    /**
+     * The count axis, **always zero-anchored** because a truncated bar misstates a count. `domain:
+     * 'auto'` raises a dev warning and is ignored, as in BarChart.
+     */
+    val y: PMChartYAxis? = null,
+)
+
+/**
+ * Draws Histogram from its props. The member's file declares `PMHistogram`, an object that
+ * implements it.
+ */
+fun interface PMHistogramRendering {
+    @Composable
+    fun Render(props: PMHistogramProps)
+}
+
 // Icon
 
 /** Icon's props (`design/components/icon.md`): The only component that renders icons. */
@@ -7368,6 +7420,32 @@ data class PMHeatmapGrid(
 data class PMHeatmapSummaryFacts(
     val label: String,
     val grid: PMHeatmapGrid? = null,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). A bin in Histogram’s `onSelect` payload, which the web types
+ * inline.
+ */
+data class PMHistogramBin(
+    val from: Double,
+    val to: Double,
+    val count: Double,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). Histogram types the `onSelect` payload inline; a native
+ * closure takes it as a named value.
+ */
+data class PMHistogramSelection(
+    val bin: PMHistogramBin,
+)
+
+/** The web's `HistogramXAxis`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMHistogramXAxis(
+    val label: String? = null,
+    val format: PMValueFormat? = null,
 )
 
 /**

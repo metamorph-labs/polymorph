@@ -70,6 +70,7 @@ val PMRenderings.names: List<String>
         "Heading",
         "Hero",
         "Highlight",
+        "Histogram",
         "Icon",
         "Image",
         "ImageEditor",
@@ -1325,6 +1326,27 @@ fun PMHighlight(
     text: String,
 ) {
     PMHighlight.Render(PMHighlightProps(locale = locale, query = query, ranges = ranges, text = text))
+}
+
+/**
+ * Histogram, drawn by `PMHistogram` from its props given as arguments: the properties of
+ * `PMHistogramProps`.
+ */
+@Composable
+fun PMHistogram(
+    bins: Double? = null,
+    data: List<Double>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMHistogramSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    x: PMHistogramXAxis? = null,
+    y: PMChartYAxis? = null,
+) {
+    PMHistogram.Render(PMHistogramProps(bins = bins, data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip, x = x, y = y))
 }
 
 /** Icon, drawn by `PMIcon` from its props given as arguments: the properties of `PMIconProps`. */
