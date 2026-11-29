@@ -21,7 +21,8 @@ import { routeClick } from '../controls/navigate'
  * shadow. A flat theme's is `none`, and the border separates the card.
  *
  * Cards do not nest. Group inside a Card with a Stack or a section, because two
- * nested surfaces at one elevation hide which plane the reader is on.
+ * nested surfaces at one elevation hide which plane the reader is on. A nested
+ * Card warns in development, and so does one in a ListPage's panelled body.
  *
  * `title` is the card's one heading, in the section-heading recipe, so a titled
  * card needs no Dashboard around it. Dashboard.Panel's title is this one.
@@ -132,6 +133,36 @@ export function Card({
       )
     }
   }, [interactive, children])
+
+  /*
+   * Development warning: cards do not nest (`card.md`). A Card inside another
+   * Card's surface, or inside a ListPage's panelled body, which is the same
+   * surface, is a box inside a box. Reads the DOM on mount, as the warning
+   * above does, because the outer surface is usually several components up. A
+   * member in a portal is not inside the surface it was opened from, and the
+   * DOM says so.
+   */
+  useEffect(() => {
+    if (process.env.NODE_ENV === 'production') return
+    const outside = root.current?.parentElement
+    if (!outside) return
+    if (outside.closest('[data-member="card"]')) {
+      console.warn(
+        'polymorph: Card: a Card is inside another Card. Cards do not nest: two surfaces of ' +
+          'one value hide which plane the reader is on. Group inside a Card with a Stack, or ' +
+          'make the inner region its own section of the screen.',
+      )
+      return
+    }
+    const panel = outside.closest('[data-list-page-part="body"]')
+    if (panel && panel.parentElement?.getAttribute('data-body') !== 'bare') {
+      console.warn(
+        'polymorph: Card: a Card is inside a ListPage’s body panel, which is Card’s own ' +
+          'surface. Cards do not nest. For a collection of Cards, give the ListPage ' +
+          'body="bare", so the Cards sit on the page.',
+      )
+    }
+  }, [])
 
   const Element = as
   // The element and the level are the same number, as on Heading.

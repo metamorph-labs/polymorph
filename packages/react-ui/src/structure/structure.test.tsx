@@ -5,6 +5,7 @@ import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { tokenColor, tokenLength } from '../controls/token-probe'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { Stack } from '../layout/Stack'
 import { Badge, BADGE_TONES, BADGE_VARIANTS, type BadgeProps } from './Badge'
 import { Card, type CardProps } from './Card'
 import { Code } from './Code'
@@ -186,6 +187,47 @@ describe('the interactive card', () => {
         </Card>,
       )
       expect(warned).toHaveBeenCalledWith(expect.stringContaining('Card'))
+    } finally {
+      warned.mockRestore()
+    }
+  })
+
+  it('warns in dev when a Card mounts inside another Card, naming the rule and the way out', () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      render(
+        <Card>
+          <Stack gap={3}>
+            <Card>
+              <p>Inner</p>
+            </Card>
+          </Stack>
+        </Card>,
+      )
+      // Once: the inner card warns, and the outer one is inside nothing.
+      expect(warned).toHaveBeenCalledTimes(1)
+      const message = String(warned.mock.calls[0]?.[0])
+      expect(message).toContain('Cards do not nest')
+      expect(message).toContain('Stack')
+    } finally {
+      warned.mockRestore()
+    }
+  })
+
+  it('does not warn for Cards side by side', () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      render(
+        <Stack gap={3}>
+          <Card>
+            <p>One</p>
+          </Card>
+          <Card>
+            <p>Two</p>
+          </Card>
+        </Stack>,
+      )
+      expect(warned).not.toHaveBeenCalled()
     } finally {
       warned.mockRestore()
     }

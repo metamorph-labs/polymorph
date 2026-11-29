@@ -1780,6 +1780,44 @@ describe('ListPage', () => {
       )
       await vi.waitFor(() => expect(slot.children.length).toBe(1))
     })
+
+    it('lets Cards in a bare body mount without the nesting warning', () => {
+      const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        cards()
+        expect(warned).not.toHaveBeenCalled()
+      } finally {
+        warned.mockRestore()
+      }
+    })
+
+    it('warns in dev for a Card in the panelled body, naming the rule and the prop', () => {
+      const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        render(
+          <ListPage title="Projects" emptyState={EMPTY}>
+            {CARDS}
+          </ListPage>,
+        )
+        // One for each Card in the panel.
+        expect(warned).toHaveBeenCalledTimes(2)
+        const message = String(warned.mock.calls[0]?.[0])
+        expect(message).toContain('Cards do not nest')
+        expect(message).toContain('body="bare"')
+      } finally {
+        warned.mockRestore()
+      }
+    })
+
+    it('does not warn for the summary band’s Cards, which sit on the page', () => {
+      const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+      try {
+        page({ summary: CARDS })
+        expect(warned).not.toHaveBeenCalled()
+      } finally {
+        warned.mockRestore()
+      }
+    })
   })
 })
 
