@@ -1,82 +1,120 @@
-// Emitted from a screen spec (`polymorph-screen/1`): `TripsScreen`, for Android. The screen is the
-// spec's tree and nothing more: it holds no state, launches nothing and navigates nowhere. The app
-// renders it from a store that owns the model, its coroutines and its router, and implements the
-// actions (`design/native/screen-contract.md`).
+// Trips: the person's trips, upcoming or past, each a card that opens its
+// itinerary. It is written by hand, because a spec has no repetition and the
+// one member that takes rows as data, DataTable, draws a trip as a record of
+// labels and values.
 
 package dev.polymorph.examples.outbound
 
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import dev.polymorph.ui.PMDataTable
-import dev.polymorph.ui.PMDataTableColumn
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.platform.LocalConfiguration
+import dev.polymorph.ui.PMBadge
+import dev.polymorph.ui.PMBespoke
+import dev.polymorph.ui.PMButton
+import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMEmptyStateProps
+import dev.polymorph.ui.PMHeading
+import dev.polymorph.ui.PMHeadingLevel
+import dev.polymorph.ui.PMIconRole
+import dev.polymorph.ui.PMImage
+import dev.polymorph.ui.PMImageFit
+import dev.polymorph.ui.PMInline
+import dev.polymorph.ui.PMInlineAlign
+import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMListPage
 import dev.polymorph.ui.PMLoadStatus
+import dev.polymorph.ui.PMRelativeTime
+import dev.polymorph.ui.PMRelativeTimeFormat
 import dev.polymorph.ui.PMSegmentedControl
 import dev.polymorph.ui.PMSegmentedControlOption
+import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMStack
+import dev.polymorph.ui.PMTextTone
+import kotlinx.coroutines.launch
 
-/** What `TripsScreen` shows. `loadStatus` says which of the four load states it is in. */
-data class TripsModel(
-    val loadStatus: PMLoadStatus,
-    val title: String,
-    val filterLabel: String,
-    /** `upcoming` or `past`. */
-    val filter: String,
-    val filterOptions: List<PMSegmentedControlOption>,
-    /** The status and the relative time are cells the app draws. */
-    val columns: List<PMDataTableColumn<TripRow>>,
-    /** The trips the filter keeps. */
-    val trips: List<TripRow>,
-    /** The filter's own empty state: upcoming offers a way to find a stay. */
-    val emptyState: PMEmptyStateProps,
-) {
-    /**
-     * The app extends it with values of its own: `TripsModel.placeholder`, the model before
-     * anything loads.
-     */
-    companion object
-}
+/** A trip card's picture is a band, wider than a stay's. */
+private const val BAND = 2.4
 
-/** The code the app supplies to `TripsScreen`, one function per action. */
-interface TripsActions {
-    fun onFilterChange(value: String)
-    fun getRowId(trip: TripRow): String
-    /** Opens the trip's itinerary. */
-    fun onRowClick(trip: TripRow)
-}
-
-/** The person's trips, upcoming or past, each with its status and how far away it is. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TripsScreen(model: TripsModel, actions: TripsActions) {
-    PMListPage(
-        loadStatus = model.loadStatus,
-        emptyState = model.emptyState,
-        filters = {
-            PMSegmentedControl(
-                label = model.filterLabel,
-                onChange = actions::onFilterChange,
-                options = model.filterOptions,
-                value = model.filter,
-            )
-        },
-        title = model.title,
+fun TripsRoute(app: Outbound) {
+    val state by app.trips.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val words = app.data.words.trips
+    LaunchedEffect(app) { app.trips.load() }
+    val visible = TripsStore.visible(state.trips, state.filter, app.data.today)
+    val status = loadStatus(app, "trips", empty = visible.isEmpty())
+    val upcoming = state.filter == TripFilter.Upcoming
+    val wide = LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH
+    PMBespoke(
+        reason = "Pull to refresh. No member refreshes a page, so Material's pull-to-refresh box wraps " +
+            "the screen and reads the page's own scroll.",
     ) {
-        PMDataTable(
-            columns = model.columns,
-            data = model.trips,
-            emptyState = model.emptyState,
-            getRowId = actions::getRowId,
-            label = model.title,
-            onRowClick = actions::onRowClick,
-        )
+        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { scope.launch { app.trips.refresh() } }) {
+            PMListPage(
+                loadStatus = if (state.loading) PMLoadStatus.Loading else status,
+                onRetry = { app.loads.retry("trips") },
+                title = app.data.words.tabs[Tab.Trips.ordinal],
+                filters = {
+                    PMSegmentedControl(
+                        label = AppWords.TRIP_FILTER,
+                        options = TripFilter.entries.map {
+                            PMSegmentedControlOption(value = it.name, label = words.filters[it.ordinal])
+                        },
+                        value = state.filter.name,
+                        onChange = { app.trips.setFilter(TripFilter.valueOf(it)) },
+                    )
+                },
+                emptyState = PMEmptyStateProps(
+                    title = if (upcoming) words.emptyUpcomingTitle else words.emptyPastTitle,
+                    description = if (upcoming) words.emptyUpcomingBody else words.emptyPastBody,
+                    icon = PMIconRole.Calendar,
+                    action = if (upcoming) {
+                        { PMButton(label = words.findStay, onClick = { app.router.select(Tab.Explore) }) }
+                    } else {
+                        null
+                    },
+                ),
+            ) {
+                PMStack(gap = PMSpaceStep.S4) {
+                    visible.forEach { trip ->
+                        TripCard(app, trip, words, if (wide) BAND * 1.5 else BAND)
+                    }
+                }
+            }
+        }
     }
 }
 
-/**
- * Every action doing nothing, so an app compiles against the screen before it wires its store. An
- * action that answers returns the empty value of its result.
- */
-object TripsInert : TripsActions {
-    override fun onFilterChange(value: String) {}
-    override fun getRowId(trip: TripRow): String = ""
-    override fun onRowClick(trip: TripRow) {}
+/** One trip. The whole card opens the itinerary, and holds nothing else a person can act on. */
+@Composable
+private fun TripCard(app: Outbound, trip: Trip, words: TripsWords, aspectRatio: Double) {
+    val stay = app.data.stays.firstOrNull { it.id == trip.stayId }
+    PMCard(
+        href = "trip:${trip.id}",
+        label = trip.title,
+        onNavigate = { app.router.open(Destination.Itinerary(trip.id)) },
+    ) {
+        PMStack(gap = PMSpaceStep.S3) {
+            stay?.scenes?.firstOrNull()?.let { scene ->
+                PMImage(alt = Scenes.alt(stay, scene), src = Scenes.url(stay, 0), aspectRatio = aspectRatio, fit = PMImageFit.Cover)
+            }
+            PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Start, gap = PMSpaceStep.S3) {
+                PMStack(gap = PMSpaceStep.S1) {
+                    PMHeading(children = trip.title, level = PMHeadingLevel.Level3)
+                    if (stay != null) Paragraph("${stay.name}, ${stay.city}", tone = PMTextTone.Secondary)
+                }
+                PMBadge(children = words.status(trip.status), tone = statusTone(trip.status))
+            }
+            PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
+                Paragraph("${trip.start.short()} to ${trip.end.short()}, ${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}")
+                PMRelativeTime(value = trip.start.toString(), format = PMRelativeTimeFormat.Long)
+            }
+        }
+    }
 }

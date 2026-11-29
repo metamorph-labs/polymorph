@@ -50,6 +50,8 @@ data class BudgetModel(
 interface BudgetActions {
     /** Returns to the itinerary. */
     fun onBack()
+    /** Loads the budget again after a failure. */
+    fun onRetry()
     fun getTotalId(total: BudgetTotal): String
     fun getRowId(row: BudgetRow): String
     fun onSortChange(sort: PMDataTableSort)
@@ -60,6 +62,7 @@ interface BudgetActions {
 fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
     PMDashboard(
         loadStatus = model.loadStatus,
+        onRetry = actions::onRetry,
         actions = {
             PMButton(
                 icon = PMIconRole.Back,
@@ -113,6 +116,7 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
  */
 object BudgetInert : BudgetActions {
     override fun onBack() {}
+    override fun onRetry() {}
     override fun getTotalId(total: BudgetTotal): String = ""
     override fun getRowId(row: BudgetRow): String = ""
     override fun onSortChange(sort: PMDataTableSort) {}

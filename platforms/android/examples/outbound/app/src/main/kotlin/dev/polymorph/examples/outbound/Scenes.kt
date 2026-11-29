@@ -83,7 +83,6 @@ class ScenePainter(private val scene: Scene) : Painter() {
 
     /** A wall with three arches, a tiled floor or a pool, and a tree. */
     private fun DrawScope.courtyard(sky: Color, ground: Color, mark: Color) {
-        sun(mark.copy(alpha = 0.85f), 0.18f + (seed % 5) / 10f, 0.2f)
         block(mark.copy(alpha = 0.55f), 0f, 0.36f, 1f, 0.4f)
         for (arch in 0..2) {
             val x = 0.12f + arch * 0.28f
@@ -97,9 +96,10 @@ class ScenePainter(private val scene: Scene) : Painter() {
         } else {
             for (tile in 0..7) block(ground.copy(alpha = 0.5f), tile * 0.13f + (seed % 3) / 50f, 0.82f, 0.06f, 0.05f)
         }
-        val tree = 0.78f - (seed % 4) / 12f
-        block(sky, tree - 0.008f, 0.56f, 0.016f, 0.24f)
-        drawCircle(sky, radius = size.height * 0.13f, center = Offset(size.width * tree, size.height * 0.5f))
+        // The tree stands in front of the wall, in a gap between two arches.
+        val tree = if (seed % 2 == 0) 0.35f else 0.63f
+        block(mark, tree - 0.007f, 0.34f, 0.014f, 0.42f)
+        drawCircle(mark, radius = size.height * 0.07f, center = Offset(size.width * tree, size.height * 0.33f))
     }
 
     /** A wall, a window onto the sky, a bed or table and a lamp. */

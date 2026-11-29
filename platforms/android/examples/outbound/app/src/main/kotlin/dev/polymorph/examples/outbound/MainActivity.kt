@@ -14,6 +14,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // `--es hold loading|empty|failed` at launch holds every data screen in that state.
+        if (savedInstanceState == null) intent.getStringExtra("hold")?.let { model.app.loads.hold(LoadsStore.holdOf(it)) }
         setContent { OutboundRoot(model.app, onDark = ::styleSystemBars) }
     }
 

@@ -2,7 +2,7 @@
 # Writes each emitted screen of the app from its spec in `Screens/`, with the
 # repository's emitter. Run it from anywhere after changing a spec; `--check`
 # writes nothing and fails when a committed screen differs from what its spec
-# emits. The hand-written screens (Explore, a stay, the itinerary, the
+# emits. The hand-written screens (Explore, a stay, Trips, the itinerary, the
 # assistant) have no spec: README.md says what the emitter could not express.
 set -eu
 here=$(cd "$(dirname "$0")" && pwd)
@@ -12,7 +12,7 @@ cd "$root"
 status=0
 for pair in \
     sign-in:SignInScreen sign-in-code:SignInCodeScreen settings:SettingsScreen \
-    trips:TripsScreen budget:BudgetScreen \
+    budget:BudgetScreen \
     book-dates:BookDatesScreen book-room:BookRoomScreen book-details:BookDetailsScreen; do
     spec="$here/Screens/${pair%%:*}.json"
     file="$out/${pair##*:}.kt"

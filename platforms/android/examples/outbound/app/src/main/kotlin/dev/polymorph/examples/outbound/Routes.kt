@@ -6,20 +6,15 @@
 package dev.polymorph.examples.outbound
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import dev.polymorph.ui.PMBadge
 import dev.polymorph.ui.PMBadgeTone
-import dev.polymorph.ui.PMBespoke
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMChoiceCardOption
 import dev.polymorph.ui.PMChoiceValue
@@ -33,8 +28,6 @@ import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMMeter
 import dev.polymorph.ui.PMModePreference
 import dev.polymorph.ui.PMModeSwitchMessages
-import dev.polymorph.ui.PMRelativeTime
-import dev.polymorph.ui.PMSegmentedControlOption
 import dev.polymorph.ui.PMSelectOption
 import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSortDirection
@@ -42,7 +35,6 @@ import dev.polymorph.ui.PMStatProps
 import dev.polymorph.ui.PMStep
 import dev.polymorph.ui.PMTime
 import java.time.LocalDate
-import kotlinx.coroutines.launch
 
 /* Sign in ------------------------------------------------------------------ */
 
@@ -158,98 +150,12 @@ fun SettingsRoute(app: Outbound) {
 
 /* Trips -------------------------------------------------------------------- */
 
-/** A trip as the list shows it. */
-data class TripRow(
-    val id: String,
-    val title: String,
-    val dates: String,
-    val status: TripStatus,
-    val statusLabel: String,
-    /** The first day as an ISO date, which RelativeTime measures from today. */
-    val start: String,
-)
-
-fun tripRows(trips: List<Trip>, words: TripsWords): List<TripRow> = trips.map {
-    TripRow(
-        id = it.id,
-        title = it.title,
-        dates = "${it.start.short()} to ${it.end.short()}",
-        status = it.status,
-        statusLabel = words.status(it.status),
-        start = it.start.toString(),
-    )
-}
-
 fun statusTone(status: TripStatus): PMBadgeTone = when (status) {
     TripStatus.Confirmed -> PMBadgeTone.Success
     TripStatus.Pending -> PMBadgeTone.Info
     TripStatus.Delayed -> PMBadgeTone.Warning
     TripStatus.Completed -> PMBadgeTone.Neutral
     TripStatus.Cancelled -> PMBadgeTone.Danger
-}
-
-private val tripColumns: List<PMDataTableColumn<TripRow>> = listOf(
-    PMDataTableColumn(key = "trip", header = AppWords.TRIP, value = { it.title }),
-    PMDataTableColumn(key = "dates", header = AppWords.DAYS, value = { it.dates }),
-    PMDataTableColumn(
-        key = "status",
-        header = AppWords.STATUS,
-        value = { it.statusLabel },
-        cell = { PMBadge(children = it.statusLabel, tone = statusTone(it.status)) },
-    ),
-    PMDataTableColumn(
-        key = "starts",
-        header = AppWords.STARTS,
-        value = { it.start },
-        cell = { PMRelativeTime(value = it.start) },
-    ),
-)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun TripsRoute(app: Outbound) {
-    val state by app.trips.state.collectAsState()
-    val scope = rememberCoroutineScope()
-    val words = app.data.words.trips
-    LaunchedEffect(app) { app.trips.load() }
-    val visible = TripsStore.visible(state.trips, state.filter, app.data.today)
-    val upcoming = state.filter == TripFilter.Upcoming
-    val model = TripsModel(
-        loadStatus = when {
-            state.loading -> PMLoadStatus.Loading
-            visible.isEmpty() -> PMLoadStatus.Empty
-            else -> PMLoadStatus.Ready
-        },
-        title = app.data.words.tabs[Tab.Trips.ordinal],
-        filterLabel = AppWords.TRIP_FILTER,
-        filter = state.filter.name,
-        filterOptions = TripFilter.entries.map { PMSegmentedControlOption(value = it.name, label = words.filters[it.ordinal]) },
-        columns = tripColumns,
-        trips = tripRows(visible, words),
-        emptyState = PMEmptyStateProps(
-            title = if (upcoming) words.emptyUpcomingTitle else words.emptyPastTitle,
-            description = if (upcoming) words.emptyUpcomingBody else words.emptyPastBody,
-            icon = PMIconRole.Calendar,
-            action = if (upcoming) {
-                { PMButton(label = words.findStay, onClick = { app.router.select(Tab.Explore) }) }
-            } else {
-                null
-            },
-        ),
-    )
-    val actions = object : TripsActions {
-        override fun onFilterChange(value: String) = app.trips.setFilter(TripFilter.valueOf(value))
-        override fun getRowId(trip: TripRow): String = trip.id
-        override fun onRowClick(trip: TripRow) = app.router.open(Destination.Itinerary(trip.id))
-    }
-    PMBespoke(
-        reason = "Pull to refresh. No member refreshes a page, so Material's pull-to-refresh box wraps " +
-            "the screen and reads the page's own scroll.",
-    ) {
-        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { scope.launch { app.trips.refresh() } }) {
-            TripsScreen(model = model, actions = actions)
-        }
-    }
 }
 
 /* Budget ------------------------------------------------------------------- */
@@ -320,7 +226,7 @@ fun BudgetRoute(app: Outbound, tripId: String) {
     }
     BudgetScreen(
         model = BudgetModel(
-            loadStatus = PMLoadStatus.Ready,
+            loadStatus = loadStatus(app, "budget:$tripId"),
             title = app.data.words.itinerary.budget,
             tripTitle = trip.title,
             words = words,
@@ -356,6 +262,8 @@ fun BudgetRoute(app: Outbound, tripId: String) {
             emptyState = PMEmptyStateProps(title = AppWords.NO_EXPENSES, icon = PMIconRole.Ledger),
         ),
         actions = object : BudgetActions {
+            override fun onRetry() = app.loads.retry("budget:$tripId")
+
             override fun onBack() {
                 app.router.back()
             }

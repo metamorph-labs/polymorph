@@ -23,6 +23,7 @@ class Outbound(today: LocalDate, val scope: CoroutineScope) {
     val booking = BookingStore(data, trips)
     val assistant = AssistantStore(data, trips, scope)
     val router = Router()
+    val loads = LoadsStore()
 
     private val mutableNotice = MutableStateFlow<Notice?>(null)
     val notice: StateFlow<Notice?> = mutableNotice.asStateFlow()

@@ -333,4 +333,23 @@ class RouterTest {
         assertEquals(Tab.Trips, router.place.value.tab)
         assertEquals(listOf(Destination.Itinerary("trip-booked-1")), router.place.value.stack)
     }
+
+    @Test
+    fun aScreenLoadsOnceAndAHoldKeepsItsState() = runTest {
+        val loads = LoadsStore(loadMillis = 100)
+        assertEquals(Load.Loading, LoadsStore.status(loads.state.value, "explore"))
+        loads.load("explore")
+        assertEquals(Load.Ready, LoadsStore.status(loads.state.value, "explore"))
+
+        loads.hold(Hold.Loading)
+        assertEquals(Load.Loading, LoadsStore.status(loads.state.value, "explore"))
+
+        loads.hold(LoadsStore.holdOf("failed"))
+        loads.load("trips")
+        assertEquals(Load.Failed, LoadsStore.status(loads.state.value, "trips"))
+        loads.retry("trips")
+        loads.load("trips")
+        assertEquals(Load.Ready, LoadsStore.status(loads.state.value, "trips"))
+        assertNull(LoadsStore.holdOf("nothing"))
+    }
 }

@@ -27,6 +27,7 @@ import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMHeadingLevel
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMImage
+import dev.polymorph.ui.PMImageFit
 import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMInlineAlign
 import dev.polymorph.ui.PMInlineJustify
@@ -43,6 +44,10 @@ import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSlider
 import dev.polymorph.ui.PMSliderValue
 import dev.polymorph.ui.PMSome
+import dev.polymorph.ui.PMSkeleton
+import dev.polymorph.ui.PMSkeletonShape
+import dev.polymorph.ui.PMSkeletonTextStep
+import dev.polymorph.ui.PMSkeletonWidth
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMTextTone
@@ -58,6 +63,21 @@ const val WIDE_PICTURE = 2.4
 
 private val ratingFloors = listOf(4.5, 4.8)
 
+/** How many results stand in while Explore loads. */
+private const val PLACEHOLDERS = 3
+
+/** A result's place while Explore loads: a picture's block and two lines. */
+@Composable
+private fun ResultPlaceholder() {
+    PMCard {
+        PMStack(gap = PMSpaceStep.S3) {
+            PMSkeleton(shape = PMSkeletonShape.Rect, size = PMSpaceStep.S10, width = PMSkeletonWidth.Full)
+            PMSkeleton(shape = PMSkeletonShape.Text, textStep = PMSkeletonTextStep.Lg, width = PMSkeletonWidth.Full)
+            PMSkeleton(shape = PMSkeletonShape.Text, width = PMSkeletonWidth.Full)
+        }
+    }
+}
+
 @Composable
 fun ExploreRoute(app: Outbound) {
     val state by app.explore.state.collectAsState()
@@ -71,8 +91,11 @@ fun ExploreRoute(app: Outbound) {
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
     val filterCount = listOfNotNull(state.maxPriceGBP, state.minRating, state.amenities.takeIf { it.isNotEmpty() }).size
 
+    val status = loadStatus(app, "explore", empty = results.isEmpty())
+
     PMSearchPage(
-        loadStatus = if (results.isEmpty()) PMLoadStatus.Empty else PMLoadStatus.Ready,
+        loadStatus = status,
+        onRetry = { app.loads.retry("explore") },
         title = app.data.words.tabs[Tab.Explore.ordinal],
         description = app.data.product.tagline,
         searchLabel = words.searchLabel,
@@ -88,7 +111,7 @@ fun ExploreRoute(app: Outbound) {
             PMFilterBar(
                 isFiltered = state.isFiltered,
                 onClear = app.explore::clearFilters,
-                resultCount = PMFilterResultCount(shown = results.size.toDouble(), total = app.data.stays.size.toDouble()),
+                resultCount = if (status == PMLoadStatus.Loading) null else PMFilterResultCount(shown = results.size.toDouble(), total = app.data.stays.size.toDouble()),
             ) {
                 PMFormField(label = words.datesLabel) {
                     PMDateRangePicker(
@@ -144,6 +167,11 @@ fun ExploreRoute(app: Outbound) {
         // picture, so a card does not fill the screen.
         val wide = LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH
         PMStack(gap = PMSpaceStep.S5) {
+            // SearchPage draws its children while it loads, so the placeholders are the screen's.
+            if (status == PMLoadStatus.Loading) {
+                repeat(PLACEHOLDERS) { ResultPlaceholder() }
+                return@PMStack
+            }
             results.forEach { stay ->
                 StayCard(
                     stay = stay,
@@ -226,7 +254,7 @@ fun sceneSlides(stay: Stay, aspectRatio: Double = PICTURE): List<PMCarouselSlide
     PMCarouselSlide(
         id = "${stay.id}-$index",
         label = scene.subject,
-        content = { PMImage(alt = Scenes.alt(stay, scene), src = Scenes.url(stay, index), aspectRatio = aspectRatio) },
+        content = { PMImage(alt = Scenes.alt(stay, scene), src = Scenes.url(stay, index), aspectRatio = aspectRatio, fit = PMImageFit.Cover) },
     )
 }
 

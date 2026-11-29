@@ -20,17 +20,21 @@ and an Android SDK named by `sdk.dir` in `examples/outbound/local.properties`, o
 ./gradlew -p examples/outbound :app:assembleDebug    # the debug APK
 adb install -r examples/outbound/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n dev.polymorph.examples.outbound/.MainActivity
+adb shell am start -n dev.polymorph.examples.outbound/.MainActivity --es hold loading   # or empty, or failed
 ./gradlew -p examples/outbound :app:connectedDebugAndroidTest   # the accessibility check, on a device
 ```
+
+A launch with `--es hold loading`, `empty` or `failed` holds every data screen (Explore, a stay,
+Trips, the itinerary, the budget) in that state. A failed screen's retry ends the hold.
 
 ## What is where
 
 | Path | What |
 | --- | --- |
-| `core/` | A Kotlin module with no Android in it: the data's types and reader, the stores (session, explore, trips, booking, assistant), the router and money, with their tests. |
+| `core/` | A Kotlin module with no Android in it: the data's types and reader, the stores (session, explore, trips, booking, assistant, loads), the router and money, with their tests. |
 | `Screens/*.json` | The screen specs the emitter reads. `emit-screens.sh` writes each to `app/src/main/kotlin/…/<Name>Screen.kt`, and `emit-screens.sh --check` fails when one is stale. |
 | `app/…/Routes.kt` | The app code of each emitted screen: it builds the screen's model from the stores and hands the stores' functions to its actions. |
-| `app/…/ExploreScreen.kt`, `StayScreen.kt`, `ItineraryScreen.kt`, `AssistantScreen.kt` | The screens written by hand, because a spec has no repetition over data and no condition. |
+| `app/…/ExploreScreen.kt`, `StayScreen.kt`, `TripsScreen.kt`, `ItineraryScreen.kt`, `AssistantScreen.kt` | The screens written by hand, because a spec has no repetition over data and no condition. |
 | `app/…/OutboundRoot.kt` | The frame: the theme, the tab bar, which screen is drawn, the system Back and the toast. |
 | `app/src/androidTest` | The Accessibility Test Framework's checks over every screen. |
 

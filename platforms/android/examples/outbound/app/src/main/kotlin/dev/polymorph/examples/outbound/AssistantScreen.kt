@@ -55,15 +55,21 @@ fun AssistantRoute(app: Outbound) {
                 label = words.title,
                 streaming = state.streaming,
                 empty = { PMEmptyState(title = words.emptyTitle, description = words.emptyBody, icon = PMIconRole.Model) },
-            ) {
-                state.messages.forEach { message ->
-                    if (message.fromPerson) {
-                        PMChatMessage(author = session.name, role = PMChatMessageRole.User) { Paragraph(message.text) }
-                    } else {
-                        AssistantTurn(app, message)
+                // The member draws `empty` only when it has no children at all.
+                children = if (state.messages.isEmpty()) {
+                    null
+                } else {
+                    {
+                        state.messages.forEach { message ->
+                            if (message.fromPerson) {
+                                PMChatMessage(author = session.name, role = PMChatMessageRole.User) { Paragraph(message.text) }
+                            } else {
+                                AssistantTurn(app, message)
+                            }
+                        }
                     }
-                }
-            }
+                },
+            )
         },
         composer = {
             PMStack(gap = PMSpaceStep.S3) {

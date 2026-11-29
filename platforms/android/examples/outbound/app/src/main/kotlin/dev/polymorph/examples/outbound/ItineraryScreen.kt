@@ -69,7 +69,8 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
     }
 
     PMMasterDetailPage(
-        loadStatus = PMLoadStatus.Ready,
+        loadStatus = loadStatus(app, "trip:$tripId"),
+        onRetry = { app.loads.retry("trip:$tripId") },
         title = trip.title,
         description = "${trip.start.long()}, ${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}",
         actions = {

@@ -31,6 +31,11 @@
       "doc": "Returns to the itinerary."
     },
     {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the budget again after a failure."
+    },
+    {
       "name": "stats",
       "type": "StatProps[]",
       "doc": "Spent, remaining and per day, in the person's currency."
@@ -88,6 +93,9 @@
     "props": {
       "title": {
         "$": "title"
+      },
+      "onRetry": {
+        "$": "onRetry"
       },
       "description": {
         "$": "tripTitle"

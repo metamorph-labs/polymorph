@@ -56,7 +56,8 @@ fun StayRoute(app: Outbound, stayId: String) {
     var lightbox by rememberSaveable(stayId) { mutableStateOf(false) }
 
     PMDetailPage(
-        loadStatus = PMLoadStatus.Ready,
+        loadStatus = loadStatus(app, "stay:$stayId"),
+        onRetry = { app.loads.retry("stay:$stayId") },
         title = stay.name,
         backLabel = app.data.words.book.back,
         onBack = { app.router.back() },
