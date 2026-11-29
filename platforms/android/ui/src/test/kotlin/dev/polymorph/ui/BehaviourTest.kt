@@ -1117,6 +1117,60 @@ class BehaviourTest {
     }
 
     /**
+     * A number written with its calling code that arrives whole sets the
+     * country and replaces the digits the field held, and a national number
+     * with spaces keeps its digits, under the country shown.
+     */
+    @Test
+    fun aPastedNumberWithItsCallingCodeReplacesTheDigitsAndSetsTheCountry() = runComposeUiTest {
+        val reported = mutableListOf<String>()
+        setContent {
+            Scene {
+                Column {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "US", locale = "en-GB", onChange = { reported += it })
+                    PMButton(label = "Save")
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("207")
+        number.performTextInput("+44 7700 900123")
+        waitForIdle()
+        assertEquals(listOf("+447700900123"), reported)
+        number.performTextReplacement("")
+        reported.clear()
+        number.performTextInput("020 7946 0958")
+        onNode(button("Save")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("+442079460958"), reported, "a national number with spaces, under the country shown")
+    }
+
+    /**
+     * A pasted figure is read in either way of writing it: the last `.` or `,`
+     * is the decimal point when the text has both, a lone `,` is one unless
+     * three digits follow it, and a separator written twice groups.
+     */
+    @Test
+    fun aPastedFigureIsReadInEitherWayOfWritingIt() {
+        for ((text, number) in listOf(
+            "1,234.50" to 1234.5, "1.234,50" to 1234.5, "1,5" to 1.5, "1,234" to 1234.0,
+            "1.234.567" to 1234567.0, "1,234,567" to 1234567.0, "1.234.567,89" to 1234567.89, "€ 12,30" to 12.3,
+        )) {
+            runComposeUiTest {
+                var reported: Double? = null
+                setContent { Scene { PMNumberInput(ariaLabel = "Amount", format = PMNumberFormat(maximumFractionDigits = 2.0), onChange = { reported = it }) } }
+                val field = onNode(member("NumberInput"))
+                field.performSemanticsAction(SemanticsActions.RequestFocus)
+                field.performTextInput(text)
+                field.performImeAction()
+                waitForIdle()
+                assertEquals(number, reported, "\"$text\"")
+            }
+        }
+    }
+
+    /**
      * The keyboard's action key in PhoneInput's number submits the form it is
      * in after the number commits, so the form's `onSubmit` reads the number
      * typed.

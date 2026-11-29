@@ -469,6 +469,60 @@
       XCTAssertEqual(again, [], "a full code replaced by another does not complete again")
     }
 
+    /// A number written with its calling code that arrives whole sets the
+    /// country and replaces the digits the field held, and a national number
+    /// with spaces keeps its digits, under the country shown.
+    func testAPastedNumberWithItsCallingCodeReplacesTheDigitsAndSetsTheCountry() throws {
+      var reported: [String] = []
+      let scene = Scene(
+        VStack {
+          PMPhoneInput(
+            props: PMPhoneInputProps(
+              ariaLabel: "Phone", defaultCountry: "US", locale: "en-GB",
+              onChange: { reported.append($0) }))
+          PMButton(props: PMButtonProps(label: "Save"))
+        })
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("207", into: field)
+      scene.type("+44 7700 900123", into: field)
+      XCTAssertEqual(reported, ["+447700900123"])
+      XCTAssertEqual(field.stringValue, "7700900123")
+    }
+
+    func testANationalNumberPastedWithSpacesKeepsItsDigits() throws {
+      var reported: [String] = []
+      let scene = Scene(
+        VStack {
+          PMPhoneInput(
+            props: PMPhoneInputProps(
+              ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
+              onChange: { reported.append($0) }))
+          PMButton(props: PMButtonProps(label: "Save"))
+        })
+      defer { scene.close() }
+      scene.type("020 7946 0958", into: try XCTUnwrap(scene.textField()))
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      XCTAssertEqual(reported, ["+442079460958"])
+    }
+
+    /// A pasted figure is read in the locale's own way of writing it.
+    func testAPastedFigureIsReadInTheLocalesWayOfWritingIt() throws {
+      for (locale, text) in [("en_US", "1,234.50"), ("de_DE", "1.234,50")] {
+        var reported: [Double?] = []
+        let scene = Scene(
+          VStack {
+            PMNumberInput(props: PMNumberInputProps(ariaLabel: "Amount", onChange: { reported.append($0) }))
+            PMButton(props: PMButtonProps(label: "Save"))
+          }
+          .environment(\.locale, Locale(identifier: locale)))
+        defer { scene.close() }
+        scene.type(text, into: try XCTUnwrap(scene.textField()))
+        press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+        XCTAssertEqual(reported, [1234.5], "\(text) in \(locale)")
+      }
+    }
+
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
       let scene = Scene(
         PMPasswordInput(

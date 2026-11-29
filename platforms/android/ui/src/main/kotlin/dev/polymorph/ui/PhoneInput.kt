@@ -98,8 +98,11 @@ object PMPhoneInput : PMPhoneInputRendering {
         // paste does on the web; anything else is kept as `PMPhones.draft` keeps it.
         val type: (String) -> Unit = { text ->
             val whole = text.length - national.length > 1
-            if (whole && text.trimStart().startsWith(PLUS) && PMPhones.commit(country, text, props.countries).value.isNotEmpty()) {
-                commit(country, text)
+            // A number written with its calling code replaces the digits the field
+            // held, as a paste does on the web, wherever in them it arrives.
+            val written = text.indexOf(PLUS).takeIf { whole && it >= 0 }?.let { text.substring(it) }
+            if (written != null && PMPhones.commit(country, written, props.countries).value.isNotEmpty()) {
+                commit(country, written)
             } else {
                 draft = PMPhones.draft(text, country)
             }

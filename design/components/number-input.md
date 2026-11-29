@@ -97,7 +97,10 @@ their size does not change.
 typed number commits when the field loses focus and when a Button or a ProviderButton is pressed,
 before the press's own action runs (`docs/native.md`, "A press commits the field being edited").
 On Android the keyboard's action key commits it too. The steppers start from the typed number when
-it reads as one.
+it reads as one. iOS reads typed or pasted text with the locale's number format. Android, whose
+common code has no locale-aware number reader, reads either way of writing a figure: the last `.`
+or `,` is the decimal point when the text has both, a lone `,` is one unless exactly three digits
+follow it, and a separator written twice groups, so `1,234.50` and `1.234,50` both read as 1234.5.
 
 **On Android**: §2's floor is the 48dp touch target, and a stepper's touch area must be its own,
 so each stepper takes a slot 48dp wide. The buttons keep their drawn width and touch where the

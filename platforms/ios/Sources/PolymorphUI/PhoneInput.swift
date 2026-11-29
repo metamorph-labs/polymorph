@@ -155,12 +155,15 @@ public struct PMPhoneInput: PMPhoneInputRendering {
   /// calling code the table holds that arrives whole commits at once, as a
   /// paste does on the web; anything else is kept as `PMPhones.draft` keeps it.
   private func type(_ text: String, country: String, national: String) {
+    // A number written with its calling code replaces the digits the field
+    // held, as a paste does on the web, wherever in them it arrives.
     let whole = text.count - national.count > 1
-    if whole, text.drop(while: \.isWhitespace).hasPrefix("+"),
-      !PMPhones.commit(country, text, countries: props.countries).value.isEmpty
-    {
-      commit(country, text)
-      return
+    if whole, let plus = text.firstIndex(of: "+") {
+      let written = String(text[plus...])
+      if !PMPhones.commit(country, written, countries: props.countries).value.isEmpty {
+        commit(country, written)
+        return
+      }
     }
     draft = PMPhones.draft(text, country)
   }

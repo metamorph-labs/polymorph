@@ -140,7 +140,8 @@ The phone floor (conventions §13) applies through both members, which each appl
 **On iOS and Android**: the number's floor is nine of the field's own type size and its padding,
 because a native field has no zoom floor and the themes carry no text-entry size. A native text
 field reports no paste, so a number written with a calling code the table holds that arrives whole,
-pasted or filled by the system, commits at once. A number the reader types commits when the number
+pasted or filled by the system, commits at once, and replaces the digits the field held wherever in
+them it lands, as a paste does on the web. A number the reader types commits when the number
 loses focus, and when a Button or a ProviderButton is pressed, before the press's own action
 runs. A tap on either platform moves no focus, so without that commit a form's submit would read
 the value from before the typing (`docs/native.md`, "A press commits the field being edited"). On
