@@ -102,7 +102,7 @@ private fun TripCard(app: Outbound, trip: Trip, words: TripsWords, aspectRatio: 
     ) {
         PMStack(gap = PMSpaceStep.S3) {
             stay?.scenes?.firstOrNull()?.let { scene ->
-                PMImage(alt = Scenes.alt(stay, scene), src = Scenes.url(stay, 0), aspectRatio = aspectRatio, fit = PMImageFit.Cover)
+                PMImage(alt = scene.alt, src = Scenes.url(stay, 0), aspectRatio = aspectRatio, fit = PMImageFit.Cover)
             }
             PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Start, gap = PMSpaceStep.S3) {
                 PMStack(gap = PMSpaceStep.S1) {
@@ -112,7 +112,10 @@ private fun TripCard(app: Outbound, trip: Trip, words: TripsWords, aspectRatio: 
                 PMBadge(children = words.status(trip.status), tone = statusTone(trip.status))
             }
             PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
-                Paragraph("${trip.start.short()} to ${trip.end.short()}, ${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}")
+                PMStack(gap = PMSpaceStep.S1) {
+                    Paragraph("${trip.start.short()} to ${trip.end.short()}")
+                    Paragraph("${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}", tone = PMTextTone.Secondary)
+                }
                 PMRelativeTime(value = trip.start.toString(), format = PMRelativeTimeFormat.Long)
             }
         }

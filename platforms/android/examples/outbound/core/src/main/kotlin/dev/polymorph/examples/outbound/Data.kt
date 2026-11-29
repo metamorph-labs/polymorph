@@ -12,8 +12,8 @@ data class Person(val name: String, val email: String, val phone: String, val cu
 /** A currency and how many of it one pound buys. */
 data class Currency(val code: String, val name: String, val perGBP: Double)
 
-/** What a stay's picture is drawn from: a subject and three colours, as `#RRGGBB`. */
-data class Scene(val subject: String, val colours: List<String>)
+/** One of a stay's pictures: what it is of, and the words that say what it shows. */
+data class Scene(val subject: String, val alt: String)
 
 data class Room(val id: String, val name: String, val description: String, val extraPerNightGBP: Double)
 

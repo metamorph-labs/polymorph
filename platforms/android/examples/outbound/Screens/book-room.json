@@ -4,7 +4,13 @@
   "purpose": "Booking a stay, second step: the room and the extras.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "ChoiceCardOption", "ChoiceValue"],
+    "@polymorph/react-ui": [
+      "Step",
+      "ErrorSummaryError",
+      "ChoiceCardOption",
+      "ChoiceValue",
+      "DescriptionListItem"
+    ],
     "./words": ["BookWords"]
   },
   "inputs": [
@@ -74,6 +80,15 @@
     {
       "name": "onSubmit",
       "type": "() => void"
+    },
+    {
+      "name": "summaryTitle",
+      "type": "string"
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, dates, nights, guests, room, extras and total so far."
     }
   ],
   "root": {
@@ -211,6 +226,24 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "summaryTitle"
+          }
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
           }
         ]
       }

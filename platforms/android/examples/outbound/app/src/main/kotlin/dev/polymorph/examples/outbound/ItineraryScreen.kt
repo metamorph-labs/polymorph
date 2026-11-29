@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import dev.polymorph.ui.PMBadge
@@ -40,7 +41,10 @@ import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.PMTimeline
 import dev.polymorph.ui.PMTimelineEvent
 import dev.polymorph.ui.PMTimelineTone
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalTime
+import kotlinx.coroutines.delay
 import java.time.ZoneId
 
 private fun kindIcon(kind: String): PMIconRole = when (kind) {
@@ -66,6 +70,14 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
     // The departure: the first booking's time on its day, in the device's zone.
     val departure = first?.let {
         trip.dateOf(it.day).atTime(LocalTime.parse(it.time)).atZone(ZoneId.systemDefault()).toOffsetDateTime()
+    }
+
+    // The time left is written to the minute's hour, so a look once a minute is enough.
+    val now by produceState(Instant.now()) {
+        while (true) {
+            delay(60_000)
+            value = Instant.now()
+        }
     }
 
     PMMasterDetailPage(
@@ -99,9 +111,17 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
             PMStack(gap = PMSpaceStep.S4) {
                 PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Center, wrap = true) {
                     PMBadge(children = app.data.words.trips.status(trip.status), tone = statusTone(trip.status))
-                    if (departure != null && departure.toInstant().isAfter(java.time.Instant.now())) {
+                    val left = departure?.let { Duration.between(now, it.toInstant()).seconds } ?: 0
+                    if (departure != null && left > 0) {
                         Paragraph(words.countdownLabel, tone = PMTextTone.Secondary)
-                        PMCountdown(label = words.countdownLabel, until = departure.toInstant().toString())
+                        // Countdown reads in hours at any length, so the app writes the days
+                        // and hours itself until the last day.
+                        val words = AppWords.daysAndHours(left)
+                        if (words != null) {
+                            Paragraph(words)
+                        } else {
+                            PMCountdown(label = app.data.words.itinerary.countdownLabel, until = departure.toInstant().toString())
+                        }
                     }
                 }
                 delayed?.delay?.let { delay ->

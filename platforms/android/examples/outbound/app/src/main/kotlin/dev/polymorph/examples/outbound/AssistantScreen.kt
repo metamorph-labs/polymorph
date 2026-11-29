@@ -10,10 +10,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import dev.polymorph.ui.PMApprovalCard
-import dev.polymorph.ui.PMApprovalCardDecision
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
+import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMChatMessage
 import dev.polymorph.ui.PMChatMessageRole
 import dev.polymorph.ui.PMChatMessageStatus
@@ -36,6 +35,7 @@ import dev.polymorph.ui.PMScrollArea
 import dev.polymorph.ui.PMScrollAreaOrientation
 import dev.polymorph.ui.PMSourceList
 import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMToolCall
 import dev.polymorph.ui.PMToolCallStatus
@@ -160,23 +160,24 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
                 PMMarkdown(children = message.text, streaming = message.streaming)
             }
             message.approval?.let { approval ->
-                PMApprovalCard(
-                    title = approval.title,
-                    description = approval.summary,
-                    approveLabel = words.approve,
-                    denyLabel = words.decline,
-                    decision = when (message.decision) {
-                        ApprovalDecision.Approved -> PMApprovalCardDecision.Approved
-                        ApprovalDecision.Declined -> PMApprovalCardDecision.Denied
-                        null -> null
-                    },
-                    onApprove = { app.assistant.approve(message.id) },
-                    onDeny = { app.assistant.decline(message.id) },
-                )
-                when (message.decision) {
-                    ApprovalDecision.Approved -> Paragraph(approval.approved)
-                    ApprovalDecision.Declined -> Paragraph(approval.declined)
-                    null -> Unit
+                // ApprovalCard's tones are warning and danger. Booking a table is neither, so the
+                // question is a Card with the two answers.
+                PMCard(title = approval.title) {
+                    PMStack(gap = PMSpaceStep.S4) {
+                        Paragraph(approval.summary, tone = PMTextTone.Secondary)
+                        when (message.decision) {
+                            ApprovalDecision.Approved -> Paragraph(approval.approved)
+                            ApprovalDecision.Declined -> Paragraph(approval.declined)
+                            null -> PMInline(gap = PMSpaceStep.S2, wrap = true) {
+                                PMButton(label = words.approve, onClick = { app.assistant.approve(message.id) })
+                                PMButton(
+                                    label = words.decline,
+                                    appearance = PMButtonAppearance.OutlineNeutral,
+                                    onClick = { app.assistant.decline(message.id) },
+                                )
+                            }
+                        }
+                    }
                 }
             }
             if (message.sources.isNotEmpty()) {

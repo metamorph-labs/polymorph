@@ -38,6 +38,30 @@ object AppWords {
     const val SHARE = "Share"
     const val VIEW_STAY = "View stay"
 
+    const val SUMMARY = "Summary"
+    const val SUMMARY_STAY = "Stay"
+    const val SUMMARY_NIGHTS = "Nights"
+    const val SUMMARY_TOTAL = "Total"
+    const val NOT_CHOSEN = "Not chosen"
+    const val NONE = "None"
+
+    fun budgetLeft(percent: Long): String = "$percent% of the budget left"
+
+    fun overNights(count: Int): String = "Over ${nights(count)}"
+
+    fun totalIs(total: String, body: String): String = "$SUMMARY_TOTAL $total. $body"
+
+    /**
+     * The time left as days and hours, while more than a day is left: "5 days 16 hours". Null in
+     * the last day, which a Countdown draws to the second.
+     */
+    fun daysAndHours(seconds: Long): String? {
+        val days = seconds / 86_400
+        val hours = seconds % 86_400 / 3_600
+        if (days < 1) return null
+        return (if (days == 1L) "1 day" else "$days days") + " " + (if (hours == 1L) "1 hour" else "$hours hours")
+    }
+
     fun percent(share: Double): String = "${Math.round(share)}%"
 
     fun ofBudget(budget: String): String = "of $budget"

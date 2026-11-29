@@ -19,6 +19,7 @@ import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMChoiceCardOption
 import dev.polymorph.ui.PMChoiceValue
 import dev.polymorph.ui.PMDataTableColumn
+import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMDataTableSort
 import dev.polymorph.ui.PMDateRange
 import dev.polymorph.ui.PMEmptyStateProps
@@ -238,8 +239,20 @@ fun BudgetRoute(app: Outbound, tripId: String) {
                     description = AppWords.ofBudget(money(budget.budgetGBP)),
                     numeric = true,
                 ),
-                PMStatProps(label = words.remaining, value = money(budget.remainingGBP), numeric = true),
-                PMStatProps(label = words.perDay, value = money(budget.perDayGBP), numeric = true),
+                PMStatProps(
+                    label = words.remaining,
+                    value = money(budget.remainingGBP),
+                    description = AppWords.budgetLeft(
+                        if (budget.budgetGBP > 0) Math.round(budget.remainingGBP / budget.budgetGBP * 100) else 0,
+                    ),
+                    numeric = true,
+                ),
+                PMStatProps(
+                    label = words.perDay,
+                    value = money(budget.perDayGBP),
+                    description = AppWords.overNights(trip.nights),
+                    numeric = true,
+                ),
             ),
             categoryColumns = totalColumns(words.columnCategory),
             categories = budget.byCategory.map { (category, amount) -> BudgetTotal(category, category, money(amount), share(amount)) },
@@ -304,6 +317,23 @@ fun BookRoute(app: Outbound, stayId: String) {
     }
     val errors = current.errors.filter { it.field.step == current.step }
         .map { PMErrorSummaryError(label = it.message, fieldId = fieldId(it.field)) }
+    val room = stay.rooms.firstOrNull { it.id == current.roomId }
+    val total = Money.format(BookingStore.totalGBP(current, app.data), currency)
+    val summary = listOf(
+        AppWords.SUMMARY_STAY to "${stay.name}, ${stay.city}",
+        app.data.words.explore.datesLabel to
+            if (current.checkIn != null && current.checkOut != null) {
+                "${current.checkIn!!.short()} to ${current.checkOut!!.short()}"
+            } else {
+                AppWords.NOT_CHOSEN
+            },
+        AppWords.SUMMARY_NIGHTS to if (current.nights > 0) AppWords.nights(current.nights) else AppWords.NOT_CHOSEN,
+        app.data.words.explore.guestsLabel to AppWords.guests(current.guests),
+        words.roomLabel to (room?.name ?: AppWords.NOT_CHOSEN),
+        words.extrasLabel to
+            (app.data.extras.filter { it.id in current.extras }.joinToString { it.name }.ifEmpty { AppWords.NONE }),
+        AppWords.SUMMARY_TOTAL to total,
+    ).map { (term, detail) -> PMDescriptionListItem(term = term, detail = { Paragraph(detail) }) }
     val leave = {
         app.booking.close()
         app.router.back()
@@ -321,6 +351,8 @@ fun BookRoute(app: Outbound, stayId: String) {
                 steps = steps,
                 errorTitle = AppWords.ERROR_SUMMARY,
                 errors = errors,
+                summaryTitle = AppWords.SUMMARY,
+                summary = summary,
                 datesLabel = app.data.words.explore.datesLabel,
                 guestsLabel = app.data.words.explore.guestsLabel,
                 dates = range(current.checkIn, current.checkOut),
@@ -348,6 +380,8 @@ fun BookRoute(app: Outbound, stayId: String) {
                 steps = steps,
                 errorTitle = AppWords.ERROR_SUMMARY,
                 errors = errors,
+                summaryTitle = AppWords.SUMMARY,
+                summary = summary,
                 roomOptions = stay.rooms.map { room ->
                     val price = Money.format(stay.pricePerNightGBP + room.extraPerNightGBP, currency)
                     PMChoiceCardOption(
@@ -385,6 +419,8 @@ fun BookRoute(app: Outbound, stayId: String) {
                 steps = steps,
                 errorTitle = AppWords.ERROR_SUMMARY,
                 errors = errors,
+                summaryTitle = AppWords.SUMMARY,
+                summary = summary,
                 name = current.name,
                 nameError = current.error(BookingField.Name),
                 email = current.email,
@@ -392,7 +428,8 @@ fun BookRoute(app: Outbound, stayId: String) {
                 phone = current.phone,
                 arrival = current.arrival?.let(::time),
                 notes = current.notes,
-                total = Money.format(BookingStore.totalGBP(current, app.data), currency),
+                total = total,
+                confirmBody = AppWords.totalIs(total, words.confirmBody),
                 confirming = current.confirming,
             ),
             actions = object : BookDetailsActions {

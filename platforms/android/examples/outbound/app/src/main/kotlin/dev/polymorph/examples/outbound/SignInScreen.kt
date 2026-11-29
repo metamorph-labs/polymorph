@@ -16,6 +16,9 @@ import dev.polymorph.ui.PMPhoneInput
 import dev.polymorph.ui.PMProviderButton
 import dev.polymorph.ui.PMProviderButtonProvider
 import dev.polymorph.ui.PMSeparator
+import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMStack
+import dev.polymorph.ui.PMStackAlign
 
 /** What `SignInScreen` shows. `loadStatus` says which of the four load states it is in. */
 data class SignInModel(
@@ -63,16 +66,18 @@ fun SignInScreen(model: SignInModel, actions: SignInActions) {
         }
         PMButton(label = model.words.sendCode, onClick = actions::onSendCode)
         PMSeparator()
-        PMButton(
-            label = model.appleLabel,
-            onClick = actions::onProvider,
-            appearance = PMButtonAppearance.OutlineNeutral,
-        )
-        PMProviderButton(
-            label = model.googleLabel,
-            onClick = actions::onProvider,
-            provider = PMProviderButtonProvider.Google,
-        )
+        PMStack(align = PMStackAlign.Stretch, gap = PMSpaceStep.S3) {
+            PMButton(
+                label = model.appleLabel,
+                onClick = actions::onProvider,
+                appearance = PMButtonAppearance.OutlineNeutral,
+            )
+            PMProviderButton(
+                label = model.googleLabel,
+                onClick = actions::onProvider,
+                provider = PMProviderButtonProvider.Google,
+            )
+        }
     }
 }
 

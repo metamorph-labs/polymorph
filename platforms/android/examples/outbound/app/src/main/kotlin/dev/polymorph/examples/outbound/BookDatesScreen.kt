@@ -12,6 +12,8 @@ import dev.polymorph.ui.PMCalendarDate
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMDateRange
 import dev.polymorph.ui.PMDateRangePicker
+import dev.polymorph.ui.PMDescriptionList
+import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMErrorSummary
 import dev.polymorph.ui.PMErrorSummaryError
 import dev.polymorph.ui.PMFormField
@@ -45,6 +47,9 @@ data class BookDatesModel(
     val guests: Double?,
     /** How many the stay sleeps. */
     val maxGuests: Double,
+    val summaryTitle: String,
+    /** The stay, dates, nights, guests, room, extras and total so far. */
+    val summary: List<PMDescriptionListItem>,
 ) {
     /**
      * The app extends it with values of its own: `BookDatesModel.placeholder`, the model before
@@ -112,6 +117,7 @@ fun BookDatesScreen(model: BookDatesModel, actions: BookDatesActions) {
                 }
             }
         }
+        PMCard(title = model.summaryTitle) { PMDescriptionList(items = model.summary) }
     }
 }
 

@@ -6,8 +6,10 @@ it. `settings.gradle.kts` includes the library build, so the app compiles agains
 this checkout.
 
 The app reaches no network. Its data is `core/src/main/resources/outbound/data.json.txt`, whose
-day offsets are resolved against the date at launch. The stays' pictures are painted in code
-from each stay's scene (`Scenes.kt`) and reach the `Image` members through `LocalPMImageLoader`.
+day offsets are resolved against the date at launch. The stays' pictures are bundled, one WebP
+file per scene in `app/src/main/assets/pictures`, with their alt text in
+`core/src/main/resources/outbound/pictures.json.txt`. `Scenes.kt` decodes them and hands them to
+the `Image` members through `LocalPMImageLoader`.
 
 ## Build and run
 
@@ -50,6 +52,7 @@ Trips, the itinerary, the budget) in that state. A failed screen's retry ends th
 
 ## The data file's name
 
-`data.json.txt` is the product's `data.json`, byte for byte. It carries a second extension
+`data.json.txt` is the product's `data.json`, byte for byte, and `pictures.json.txt` is the
+picture set's `index.json`. It carries a second extension
 because the repository formats every `.json` file it tracks, and the file must stay as it was
 given.

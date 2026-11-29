@@ -89,7 +89,8 @@ fun ExploreRoute(app: Outbound) {
     val cheapest = floor(app.explore.priceRangeGBP.start / 10) * 10
     val dearest = ceil(app.explore.priceRangeGBP.endInclusive / 10) * 10
     var filtersOpen by rememberSaveable { mutableStateOf(false) }
-    val filterCount = listOfNotNull(state.maxPriceGBP, state.minRating, state.amenities.takeIf { it.isNotEmpty() }).size
+    // The dates count as a filter in use; the guests always hold a number, so they do not.
+    val filterCount = listOfNotNull(state.checkIn, state.maxPriceGBP, state.minRating, state.amenities.takeIf { it.isNotEmpty() }).size
 
     val status = loadStatus(app, "explore", empty = results.isEmpty())
 
@@ -113,29 +114,6 @@ fun ExploreRoute(app: Outbound) {
                 onClear = app.explore::clearFilters,
                 resultCount = if (status == PMLoadStatus.Loading) null else PMFilterResultCount(shown = results.size.toDouble(), total = app.data.stays.size.toDouble()),
             ) {
-                PMFormField(label = words.datesLabel) {
-                    PMDateRangePicker(
-                        clearable = true,
-                        minValue = app.data.today.calendar(),
-                        value = PMSome(
-                            if (state.checkIn != null && state.checkOut != null) {
-                                PMDateRange(state.checkIn!!.calendar(), state.checkOut!!.calendar())
-                            } else {
-                                null
-                            },
-                        ),
-                        onChange = { range -> app.explore.setDates(range?.start?.local(), range?.end?.local()) },
-                    )
-                }
-                PMFormField(label = words.guestsLabel) {
-                    PMNumberInput(
-                        min = 1.0,
-                        max = ExploreStore.MAX_GUESTS.toDouble(),
-                        step = 1.0,
-                        value = PMSome(state.guests.toDouble()),
-                        onChange = { guests -> app.explore.setGuests((guests ?: 1.0).toInt()) },
-                    )
-                }
                 PMButton(
                     label = AppWords.FILTERS,
                     icon = PMIconRole.Filter,
@@ -166,7 +144,7 @@ fun ExploreRoute(app: Outbound) {
         // Carousel cannot answer, so the cards cannot share a row. A wide window gets a wider
         // picture, so a card does not fill the screen.
         val wide = LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH
-        PMStack(gap = PMSpaceStep.S5) {
+        PMStack(gap = PMSpaceStep.S7) {
             // SearchPage draws its children while it loads, so the placeholders are the screen's.
             if (status == PMLoadStatus.Loading) {
                 repeat(PLACEHOLDERS) { ResultPlaceholder() }
@@ -183,8 +161,8 @@ fun ExploreRoute(app: Outbound) {
         }
     }
 
-    // The three filters a search can do without open from the Filters button, so a phone's
-    // first screen keeps room for results.
+    // Every filter opens from the one Filters button, so a phone's first screen holds the
+    // search field and the first result's picture.
     PMDrawer(
         open = filtersOpen,
         onOpenChange = { filtersOpen = it },
@@ -200,6 +178,29 @@ fun ExploreRoute(app: Outbound) {
         },
     ) {
         PMStack(gap = PMSpaceStep.S5) {
+            PMFormField(label = words.datesLabel) {
+                PMDateRangePicker(
+                    clearable = true,
+                    minValue = app.data.today.calendar(),
+                    value = PMSome(
+                        if (state.checkIn != null && state.checkOut != null) {
+                            PMDateRange(state.checkIn!!.calendar(), state.checkOut!!.calendar())
+                        } else {
+                            null
+                        },
+                    ),
+                    onChange = { range -> app.explore.setDates(range?.start?.local(), range?.end?.local()) },
+                )
+            }
+            PMFormField(label = words.guestsLabel) {
+                PMNumberInput(
+                    min = 1.0,
+                    max = ExploreStore.MAX_GUESTS.toDouble(),
+                    step = 1.0,
+                    value = PMSome(state.guests.toDouble()),
+                    onChange = { guests -> app.explore.setGuests((guests ?: 1.0).toInt()) },
+                )
+            }
             PMFormField(label = words.filterPrice) {
                 PMSlider(
                     min = cheapest,
@@ -238,14 +239,14 @@ fun ExploreRoute(app: Outbound) {
 
 /** A stay's rating as the row every screen draws: the marks, then the number and the count. */
 @Composable
-fun StayRating(stay: Stay) {
+fun StayRating(stay: Stay, count: String = "(${stay.reviewCount} ${AppWords.REVIEWS})") {
     PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center) {
         PMRating(
             label = AppWords.RATING,
             readOnly = true,
             value = PMSome(stay.rating),
         )
-        Paragraph("${stay.rating} (${stay.reviewCount} ${AppWords.REVIEWS})", tone = PMTextTone.Secondary)
+        Paragraph("${stay.rating} $count", tone = PMTextTone.Secondary)
     }
 }
 
@@ -254,40 +255,32 @@ fun sceneSlides(stay: Stay, aspectRatio: Double = PICTURE): List<PMCarouselSlide
     PMCarouselSlide(
         id = "${stay.id}-$index",
         label = scene.subject,
-        content = { PMImage(alt = Scenes.alt(stay, scene), src = Scenes.url(stay, index), aspectRatio = aspectRatio, fit = PMImageFit.Cover) },
+        content = { PMImage(alt = scene.alt, src = Scenes.url(stay, index), aspectRatio = aspectRatio, fit = PMImageFit.Cover) },
     )
 }
 
 /**
- * One result. The card is not the link: a Card with an `href` lays its link over everything it
- * holds, which would take the carousel's swipes and buttons, so the stay opens from a Button.
+ * One result: the pictures, then a card with the stay's name, place, rating and price. The card
+ * under the pictures is the link. One Card cannot hold both: a Card with an `href` lays its link
+ * over everything it holds, which would take the carousel's swipes and buttons.
  */
 @Composable
 private fun StayCard(stay: Stay, aspectRatio: Double, price: String, onOpen: () -> Unit) {
-    PMCard {
-        PMStack(gap = PMSpaceStep.S3) {
-            PMCarousel(
-                label = "${stay.name}: ${AppWords.PHOTOS}",
-                previousLabel = AppWords.PREVIOUS_PHOTO,
-                nextLabel = AppWords.NEXT_PHOTO,
-                slides = sceneSlides(stay, aspectRatio),
-            )
-            PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Start, gap = PMSpaceStep.S3) {
-                PMStack(gap = PMSpaceStep.S1) {
-                    PMHeading(children = stay.name, level = PMHeadingLevel.Level3)
-                    Paragraph("${stay.kind} in ${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
+    PMStack(gap = PMSpaceStep.S2) {
+        PMCarousel(
+            label = "${stay.name}: ${AppWords.PHOTOS}",
+            previousLabel = AppWords.PREVIOUS_PHOTO,
+            nextLabel = AppWords.NEXT_PHOTO,
+            slides = sceneSlides(stay, aspectRatio),
+        )
+        PMCard(href = "stay:${stay.id}", label = stay.name, onNavigate = { onOpen() }) {
+            PMStack(gap = PMSpaceStep.S2) {
+                PMHeading(children = stay.name, level = PMHeadingLevel.Level3)
+                Paragraph("${stay.kind} in ${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
+                PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
+                    StayRating(stay, count = "(${stay.reviewCount})")
+                    Paragraph(price)
                 }
-                Paragraph(price)
-            }
-            PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
-                StayRating(stay)
-                PMButton(
-                    label = AppWords.VIEW_STAY,
-                    ariaLabel = "${stay.name}, ${stay.city}",
-                    appearance = PMButtonAppearance.OutlineNeutral,
-                    trailingIcon = PMIconRole.Forward,
-                    onClick = onOpen,
-                )
             }
         }
     }

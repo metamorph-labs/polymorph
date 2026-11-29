@@ -101,29 +101,38 @@
         "component": "Separator"
       },
       {
-        "component": "Button",
+        "component": "Stack",
         "props": {
-          "variant": "outline",
-          "tone": "neutral",
-          "label": {
-            "$": "appleLabel"
+          "gap": 3,
+          "align": "stretch"
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "label": {
+                "$": "appleLabel"
+              },
+              "onClick": {
+                "$": "onProvider"
+              }
+            }
           },
-          "onClick": {
-            "$": "onProvider"
+          {
+            "component": "ProviderButton",
+            "props": {
+              "provider": "google",
+              "label": {
+                "$": "googleLabel"
+              },
+              "onClick": {
+                "$": "onProvider"
+              }
+            }
           }
-        }
-      },
-      {
-        "component": "ProviderButton",
-        "props": {
-          "provider": "google",
-          "label": {
-            "$": "googleLabel"
-          },
-          "onClick": {
-            "$": "onProvider"
-          }
-        }
+        ]
       }
     ]
   }

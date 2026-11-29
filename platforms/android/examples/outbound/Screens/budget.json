@@ -177,44 +177,44 @@
               }
             }
           ]
-        }
-      ],
-      "secondary": {
-        "component": "Card",
-        "props": {
-          "title": {
-            "$": "words.rows"
-          }
         },
-        "children": [
-          {
-            "component": "DataTable",
-            "props": {
-              "label": {
-                "$": "words.rows"
-              },
-              "columns": {
-                "$": "rowColumns"
-              },
-              "data": {
-                "$": "rows"
-              },
-              "getRowId": {
-                "$": "getRowId"
-              },
-              "emptyState": {
-                "$": "emptyState"
-              },
-              "sort": {
-                "$": "sort"
-              },
-              "onSortChange": {
-                "$": "onSortChange"
+        {
+          "component": "Card",
+          "props": {
+            "title": {
+              "$": "words.rows"
+            }
+          },
+          "children": [
+            {
+              "component": "DataTable",
+              "props": {
+                "label": {
+                  "$": "words.rows"
+                },
+                "columns": {
+                  "$": "rowColumns"
+                },
+                "data": {
+                  "$": "rows"
+                },
+                "getRowId": {
+                  "$": "getRowId"
+                },
+                "emptyState": {
+                  "$": "emptyState"
+                },
+                "sort": {
+                  "$": "sort"
+                },
+                "onSortChange": {
+                  "$": "onSortChange"
+                }
               }
             }
-          }
-        ]
-      }
+          ]
+        }
+      ]
     }
   }
 }

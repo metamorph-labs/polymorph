@@ -91,8 +91,6 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
                     label = model.words.byDay,
                 )
             }
-        },
-        secondary = {
             PMCard(title = model.words.rows) {
                 PMDataTable(
                     columns = model.rowColumns,

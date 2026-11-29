@@ -4,7 +4,7 @@
   "purpose": "Booking a stay, third step: the traveller's details, then the confirmation.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "Time"],
+    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "Time", "DescriptionListItem"],
     "./words": ["BookWords"]
   },
   "inputs": [
@@ -108,6 +108,20 @@
       "name": "onSubmit",
       "type": "() => void",
       "doc": "Checks the form and opens the confirm dialog."
+    },
+    {
+      "name": "summaryTitle",
+      "type": "string"
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, dates, nights, guests, room, extras and total so far."
+    },
+    {
+      "name": "confirmBody",
+      "type": "string",
+      "doc": "What the confirm dialog says: the total, and that nothing is charged."
     }
   ],
   "root": {
@@ -307,6 +321,24 @@
         ]
       },
       {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "summaryTitle"
+          }
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
+          }
+        ]
+      },
+      {
         "component": "ConfirmDialog",
         "props": {
           "open": {
@@ -319,7 +351,7 @@
             "$": "words.confirmTitle"
           },
           "description": {
-            "$": "words.confirmBody"
+            "$": "confirmBody"
           },
           "confirmLabel": {
             "$": "words.confirmAction"

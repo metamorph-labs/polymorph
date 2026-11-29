@@ -32,6 +32,7 @@ import dev.polymorph.ui.PMListItem
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMRating
 import dev.polymorph.ui.PMRelativeTime
+import dev.polymorph.ui.PMRelativeTimeFormat
 import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
@@ -65,6 +66,7 @@ fun StayRoute(app: Outbound, stayId: String) {
             PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Center, wrap = true) {
                 PMBadge(children = stay.kind)
                 StayRating(stay)
+                Paragraph("${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
             }
         },
         actions = {
@@ -76,77 +78,42 @@ fun StayRoute(app: Outbound, stayId: String) {
                 },
             )
         },
+        // The pictures and the price come before the tabs. DetailPage has no place above its
+        // title, so the pictures are the first thing under the header.
         tabs = {
-            PMTabs(
-                tabs = tabValues.mapIndexed { index, value -> PMTabDescriptor(value = value, label = words.tabs[index]) },
-                value = tab,
-                onChange = { tab = it },
-            ) {
-                PMTabsContent(value = tabValues[0]) {
-                    PMStack(gap = PMSpaceStep.S5) {
-                        PMCarousel(
-                            label = "${stay.name}: ${AppWords.PHOTOS}",
-                            previousLabel = AppWords.PREVIOUS_PHOTO,
-                            nextLabel = AppWords.NEXT_PHOTO,
-                            // A wide window gets a wide picture, so the words under it stay on the first screen.
-                            slides = sceneSlides(stay, if (LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH) WIDE_PICTURE else PICTURE),
-                            index = photo,
-                            onIndexChange = { photo = it },
+            PMStack(gap = PMSpaceStep.S5) {
+                PMCarousel(
+                    label = "${stay.name}: ${AppWords.PHOTOS}",
+                    previousLabel = AppWords.PREVIOUS_PHOTO,
+                    nextLabel = AppWords.NEXT_PHOTO,
+                    // A wide window gets a wide picture, so the words under it stay on the first screen.
+                    slides = sceneSlides(stay, if (LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH) WIDE_PICTURE else PICTURE),
+                    index = photo,
+                    onIndexChange = { photo = it },
+                )
+                // The lightbox opens at the photo the carousel shows.
+                PMLightbox(
+                    label = "${stay.name}: ${AppWords.PHOTOS}",
+                    images = stay.scenes.mapIndexed { index, scene ->
+                        PMLightboxImage(src = Scenes.url(stay, index), alt = scene.alt)
+                    },
+                    index = photo,
+                    onIndexChange = { photo = it },
+                    open = lightbox,
+                    onOpenChange = { lightbox = it },
+                    trigger = {
+                        PMButton(
+                            label = AppWords.VIEW_PHOTOS,
+                                appearance = PMButtonAppearance.OutlineNeutral,
+                            size = PMControlSize.Sm,
                         )
-                        // The lightbox opens at the photo the carousel shows.
-                        PMLightbox(
-                            label = "${stay.name}: ${AppWords.PHOTOS}",
-                            images = stay.scenes.mapIndexed { index, scene ->
-                                PMLightboxImage(src = Scenes.url(stay, index), alt = Scenes.alt(stay, scene))
-                            },
-                            index = photo,
-                            onIndexChange = { photo = it },
-                            open = lightbox,
-                            onOpenChange = { lightbox = it },
-                            trigger = {
-                                PMButton(
-                                    label = AppWords.VIEW_PHOTOS,
-                                    icon = PMIconRole.Expand,
-                                    appearance = PMButtonAppearance.OutlineNeutral,
-                                    size = PMControlSize.Sm,
-                                )
-                            },
-                        )
-                        Paragraph(stay.about)
-                        Paragraph(
-                            "${Money.format(stay.pricePerNightGBP, currency)} ${app.data.words.explore.perNight}",
-                            tone = PMTextTone.Secondary,
-                        )
-                    }
+                    },
+                )
+                PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Baseline) {
+                    PMHeading(children = Money.format(stay.pricePerNightGBP, currency), level = PMHeadingLevel.Level2)
+                    Paragraph(app.data.words.explore.perNight, tone = PMTextTone.Secondary)
                 }
-                PMTabsContent(value = tabValues[1]) {
-                    PMList(label = words.tabs[1]) {
-                        stay.amenities.forEach { amenity ->
-                            PMListItem(title = amenity, leading = { PMIcon(name = PMIconRole.Confirm) })
-                        }
-                    }
-                }
-                PMTabsContent(value = tabValues[2]) {
-                    PMStack(gap = PMSpaceStep.S5) {
-                        stay.reviews.forEach { review ->
-                            PMStack(gap = PMSpaceStep.S2) {
-                                PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Center, wrap = true) {
-                                    PMHeading(children = review.author, level = PMHeadingLevel.Level4)
-                                    PMRating(
-                                        label = AppWords.RATING,
-                                        readOnly = true,
-                                        size = PMControlSize.Sm,
-                                        value = PMSome(review.rating),
-                                    )
-                                    PMText(tone = PMTextTone.Secondary, size = PMTextSize.Sm) {
-                                        PMRelativeTime(value = review.date.toString())
-                                    }
-                                }
-                                Paragraph(review.text)
-                            }
-                        }
-                    }
-                }
+                StayTabs(stay, words, tab) { tab = it }
             }
         },
         aside = {
@@ -165,4 +132,47 @@ fun StayRoute(app: Outbound, stayId: String) {
             }
         },
     )
+}
+
+@Composable
+private fun StayTabs(stay: Stay, words: StayWords, tab: String, onTab: (String) -> Unit) {
+    PMTabs(
+        tabs = tabValues.mapIndexed { index, value -> PMTabDescriptor(value = value, label = words.tabs[index]) },
+        value = tab,
+        onChange = onTab,
+    ) {
+        PMTabsContent(value = tabValues[0]) {
+            PMStack(gap = PMSpaceStep.S5) {
+                Paragraph(stay.about)
+            }
+        }
+        PMTabsContent(value = tabValues[1]) {
+            PMList(label = words.tabs[1]) {
+                stay.amenities.forEach { amenity ->
+                    PMListItem(title = amenity, leading = { PMIcon(name = PMIconRole.Confirm) })
+                }
+            }
+        }
+        PMTabsContent(value = tabValues[2]) {
+            PMStack(gap = PMSpaceStep.S5) {
+                stay.reviews.forEach { review ->
+                    PMStack(gap = PMSpaceStep.S2) {
+                        PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Center, wrap = true) {
+                            PMHeading(children = review.author, level = PMHeadingLevel.Level4)
+                            PMRating(
+                                label = AppWords.RATING,
+                                readOnly = true,
+                                size = PMControlSize.Sm,
+                                value = PMSome(review.rating),
+                            )
+                            PMText(tone = PMTextTone.Secondary, size = PMTextSize.Sm) {
+                                PMRelativeTime(value = review.date.toString(), format = PMRelativeTimeFormat.Long)
+                            }
+                        }
+                        Paragraph(review.text)
+                    }
+                }
+            }
+        }
+    }
 }

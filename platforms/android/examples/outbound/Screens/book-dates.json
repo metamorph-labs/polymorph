@@ -4,7 +4,7 @@
   "purpose": "Booking a stay, first step: the dates and the guests.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "DateRange"],
+    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "DateRange", "DescriptionListItem"],
     "./words": ["BookWords"],
     "@internationalized/date": ["CalendarDate"]
   },
@@ -86,6 +86,15 @@
       "name": "onSubmit",
       "type": "() => void",
       "doc": "Enter in a field continues."
+    },
+    {
+      "name": "summaryTitle",
+      "type": "string"
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, dates, nights, guests, room, extras and total so far."
     }
   ],
   "root": {
@@ -215,6 +224,24 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "summaryTitle"
+          }
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
           }
         ]
       }

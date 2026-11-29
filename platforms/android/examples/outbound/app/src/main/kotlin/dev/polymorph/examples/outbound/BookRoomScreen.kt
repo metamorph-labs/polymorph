@@ -14,6 +14,8 @@ import dev.polymorph.ui.PMChoiceCardColumns
 import dev.polymorph.ui.PMChoiceCardMode
 import dev.polymorph.ui.PMChoiceCardOption
 import dev.polymorph.ui.PMChoiceValue
+import dev.polymorph.ui.PMDescriptionList
+import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMErrorSummary
 import dev.polymorph.ui.PMErrorSummaryError
 import dev.polymorph.ui.PMFormField
@@ -42,6 +44,9 @@ data class BookRoomModel(
     val roomError: String?,
     val extraOptions: List<PMChoiceCardOption>,
     val extras: PMChoiceValue,
+    val summaryTitle: String,
+    /** The stay, dates, nights, guests, room, extras and total so far. */
+    val summary: List<PMDescriptionListItem>,
 ) {
     /**
      * The app extends it with values of its own: `BookRoomModel.placeholder`, the model before
@@ -111,6 +116,7 @@ fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
                 }
             }
         }
+        PMCard(title = model.summaryTitle) { PMDescriptionList(items = model.summary) }
     }
 }
 

@@ -18,17 +18,34 @@ import kotlinx.serialization.json.jsonPrimitive
 object OutboundDataReader {
     const val RESOURCE = "/outbound/data.json.txt"
 
+    /** The pictures' index: each picture's alt text, by stay and position. */
+    const val PICTURES = "/outbound/pictures.json.txt"
+
     /** The bundled data, its day offsets resolved against `today`. */
     fun bundled(today: LocalDate): OutboundData {
         val stream = checkNotNull(OutboundDataReader::class.java.getResourceAsStream(RESOURCE)) {
             "The bundled data is missing: $RESOURCE"
         }
-        return read(stream.bufferedReader(Charsets.UTF_8).use { it.readText() }, today)
+        val pictures = checkNotNull(OutboundDataReader::class.java.getResourceAsStream(PICTURES)) {
+            "The pictures' index is missing: $PICTURES"
+        }
+        return read(
+            stream.bufferedReader(Charsets.UTF_8).use { it.readText() },
+            today,
+            alts(pictures.bufferedReader(Charsets.UTF_8).use { it.readText() }),
+        )
     }
 
-    fun read(json: String, today: LocalDate): OutboundData {
+    /** Each picture's alt text, keyed `<stayId>-<index>`. */
+    fun alts(json: String): Map<String, String> =
+        Json.parseToJsonElement(json).jsonObject.list("pictures").associate {
+            "${it.text("stayId")}-${it.field("index").jsonPrimitive.int}" to it.text("alt")
+        }
+
+    /** `alts` names what each picture shows. A scene without an entry is described by its subject. */
+    fun read(json: String, today: LocalDate, alts: Map<String, String> = emptyMap()): OutboundData {
         val root = Json.parseToJsonElement(json).jsonObject
-        val stays = root.list("stays").map { stay(it, today) }
+        val stays = root.list("stays").map { stay(it, today, alts) }
         return OutboundData(
             today = today,
             product = root.obj("product").let { Product(it.text("name"), it.text("tagline")) },
@@ -54,7 +71,7 @@ object OutboundDataReader {
         )
     }
 
-    private fun stay(it: JsonObject, today: LocalDate) = Stay(
+    private fun stay(it: JsonObject, today: LocalDate, alts: Map<String, String>) = Stay(
         id = it.text("id"),
         name = it.text("name"),
         city = it.text("city"),
@@ -71,7 +88,10 @@ object OutboundDataReader {
         amenities = it.texts("amenities"),
         about = it.text("about"),
         location = it.obj("location").let { at -> Location(at.number("latitude"), at.number("longitude")) },
-        scenes = it.list("scenes").map { scene -> Scene(scene.text("subject"), scene.texts("colours")) },
+        scenes = it.list("scenes").mapIndexed { index, scene ->
+            val subject = scene.text("subject")
+            Scene(subject, alts["${it.text("id")}-$index"] ?: subject)
+        },
         rooms = it.list("rooms").map { room ->
             Room(room.text("id"), room.text("name"), room.text("description"), room.number("extraPerNightGBP"))
         },

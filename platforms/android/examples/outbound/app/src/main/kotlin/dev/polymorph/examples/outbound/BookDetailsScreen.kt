@@ -11,6 +11,8 @@ import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMConfirmDialog
 import dev.polymorph.ui.PMConfirmDialogTone
+import dev.polymorph.ui.PMDescriptionList
+import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMErrorSummary
 import dev.polymorph.ui.PMErrorSummaryError
 import dev.polymorph.ui.PMFormField
@@ -50,6 +52,11 @@ data class BookDetailsModel(
     val total: String,
     /** True while the confirm dialog is open. */
     val confirming: Boolean,
+    val summaryTitle: String,
+    /** The stay, dates, nights, guests, room, extras and total so far. */
+    val summary: List<PMDescriptionListItem>,
+    /** What the confirm dialog says: the total, and that nothing is charged. */
+    val confirmBody: String,
 ) {
     /**
      * The app extends it with values of its own: `BookDetailsModel.placeholder`, the model before
@@ -133,10 +140,11 @@ fun BookDetailsScreen(model: BookDetailsModel, actions: BookDetailsActions) {
                 }
             }
         }
+        PMCard(title = model.summaryTitle) { PMDescriptionList(items = model.summary) }
         PMConfirmDialog(
             cancelLabel = model.words.cancelAction,
             confirmLabel = model.words.confirmAction,
-            description = model.words.confirmBody,
+            description = model.confirmBody,
             onConfirm = actions::onConfirm,
             onOpenChange = actions::onConfirmOpenChange,
             open = model.confirming,

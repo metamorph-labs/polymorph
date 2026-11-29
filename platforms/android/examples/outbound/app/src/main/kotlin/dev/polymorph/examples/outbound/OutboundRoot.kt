@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.Density
@@ -57,7 +58,8 @@ fun OutboundRoot(app: Outbound, onDark: (Boolean) -> Unit = {}) {
         ModeChoice.Light -> false
         ModeChoice.Dark -> true
     }
-    val loader = remember(app) { SceneLoader(app.data) }
+    val assets = LocalContext.current.assets
+    val loader = remember(assets) { SceneLoader(assets) }
     // A source's link names a site that does not exist, and the app reaches no network.
     val links = remember(app) {
         object : UriHandler {
