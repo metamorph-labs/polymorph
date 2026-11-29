@@ -13,7 +13,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "Alert", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "AppShell", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "ApprovalCard", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "AreaChart", status = PMPlatformStatus.Absent, substitute = "Table"),
+    PMCatalogueEntry(name = "AreaChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "ArtifactPane", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "AttachmentChip", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "AudioPlayer", status = PMPlatformStatus.Native),

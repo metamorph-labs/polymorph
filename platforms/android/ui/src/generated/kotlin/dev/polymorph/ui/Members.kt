@@ -14,6 +14,7 @@ val PMRenderings.names: List<String>
         "Alert",
         "AppShell",
         "ApprovalCard",
+        "AreaChart",
         "ArtifactPane",
         "AttachmentChip",
         "AudioPlayer",
@@ -225,6 +226,33 @@ fun PMApprovalCard(
     children: PMContent? = null,
 ) {
     PMApprovalCard.Render(PMApprovalCardProps(approveLabel = approveLabel, decision = decision, denyLabel = denyLabel, description = description, messages = messages, onApprove = onApprove, onDeny = onDeny, pending = pending, title = title, tone = tone, children = children))
+}
+
+/**
+ * AreaChart, drawn by `PMAreaChart` from its props given as arguments: the properties of
+ * `PMAreaChartProps`.
+ */
+@Composable
+fun PMAreaChart(
+    annotations: List<PMChartAnnotation>? = null,
+    baseline: PMChartBaseline? = null,
+    data: List<Map<String, PMChartValue?>>,
+    emphasis: String? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    syncId: String? = null,
+    tooltip: PMChartTooltip? = null,
+    variant: PMAreaChartVariant? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMAreaChart.Render(PMAreaChartProps(annotations = annotations, baseline = baseline, data = data, emphasis = emphasis, label = label, loading = loading, locale = locale, messages = messages, onBrushEnd = onBrushEnd, onSelect = onSelect, series = series, size = size, syncId = syncId, tooltip = tooltip, variant = variant, x = x, y = y))
 }
 
 /**

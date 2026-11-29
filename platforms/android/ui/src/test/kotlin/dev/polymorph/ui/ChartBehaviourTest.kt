@@ -336,6 +336,48 @@ class ChartBehaviourTest {
         assertTrue(spoken("Opened by day")!!.startsWith("Opened by day showing Opened, 8 points."))
     }
 
+    /**
+     * `syncId` (`line-chart.md`): two charts in one group share a reading by
+     * the x-domain value, so reading a day on one reads the same day on the
+     * other, and Escape clears the group.
+     */
+    @Test
+    fun chartsInOneSyncGroupShareTheirReading() = runComposeUiTest {
+        setContent {
+            Scene {
+                androidx.compose.foundation.layout.Column {
+                    PMLineChart(data = july, label = "Opened", locale = "en-US", series = listOf(PMChartSeries(key = "opened", label = "Opened")), syncId = "week", x = PMChartXAxis(key = "day", scale = PMChartScaleKind.Time))
+                    PMAreaChart(data = july, label = "Workload", locale = "en-US", series = pair, syncId = "week", x = PMChartXAxis(key = "day", scale = PMChartScaleKind.Time))
+                }
+            }
+        }
+        val opened = onNode(plot("Opened"))
+        opened.requestFocus()
+        opened.performKeyInput { pressKey(Key.DirectionRight) }
+        opened.performKeyInput { pressKey(Key.DirectionRight) }
+        waitForIdle()
+        assertEquals("Jul 2: Opened 34, Resolved 30", spoken("Workload"))
+        opened.performKeyInput { pressKey(Key.Escape) }
+        waitForIdle()
+        assertTrue(spoken("Workload")!!.startsWith("Workload showing Opened and Resolved, 8 points."))
+    }
+
+    /** AreaChart: a touch reads the row under it, and a percent stack reads each value with its share. */
+    @Test
+    fun anAreaChartPercentStackReadsEachValueWithItsShare() = runComposeUiTest {
+        val chosen = mutableListOf<PMChartRowSelection>()
+        setContent {
+            Scene { PMAreaChart(data = weekdays, label = "Share", onSelect = { chosen += it }, series = pair, variant = PMAreaChartVariant.Percent, x = PMChartXAxis(key = "day")) }
+        }
+        onAllNodes(hasContentDescription("Mon: Opened 32 · 53%, Resolved 28 · 47%")).assertCountEquals(1)
+        val plot = onNode(plot("Share"))
+        plot.requestFocus()
+        plot.performKeyInput { pressKey(Key.DirectionLeft) }
+        assertEquals("Wed: Opened 37 · 48%, Resolved 40 · 52%", spoken("Share"))
+        plot.performKeyInput { pressKey(Key.Spacebar) }
+        assertEquals(listOf(2.0), chosen.map { it.index })
+    }
+
     /** A LineChart whose parent asks for its intrinsic width measures without one. */
     @Test
     fun aLineChartIsMeasuredWithoutAWidthToFill() = runComposeUiTest {

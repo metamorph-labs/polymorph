@@ -331,6 +331,94 @@ fun interface PMApprovalCardRendering {
     fun Render(props: PMApprovalCardProps)
 }
 
+// AreaChart
+
+/** `AreaChart.variant`. */
+enum class PMAreaChartVariant(val value: String) {
+    Stacked("stacked"),
+    Percent("percent"),
+}
+
+/**
+ * AreaChart's props (`design/components/area-chart.md`): A stacked area chart for part-to-whole
+ * change over time.
+ */
+data class PMAreaChartProps(
+    /**
+     * Annotations from the closed union above: line, band and point, literals only. The frame's
+     * shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
+     * `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
+     * dropped, but the annotation itself always draws because the app asked for it explicitly.
+     */
+    val annotations: List<PMChartAnnotation>? = null,
+    val baseline: PMChartBaseline? = null,
+    /** The data rows. `[]` renders the built-in empty state. */
+    val data: List<Map<String, PMChartValue?>>,
+    /**
+     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+     */
+    val emphasis: String? = null,
+    /**
+     * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
+     * a reader nothing.
+     */
+    val label: String,
+    /**
+     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
+     * state: the app reports errors, and a chart shows only data, never network status.
+     */
+    val loading: Boolean? = null,
+    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
+    val locale: String? = null,
+    /**
+     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
+     * host passes its own, the same object to every chart on the screen.
+     */
+    val messages: PMChartMessages? = null,
+    /**
+     * Enables the range brush, for a `time` x only: this member takes no `linear` x and a band has
+     * no continuum. The brush reports a committed range and never filters the chart itself. It
+     * passes ISO strings and fires on commit only.
+     */
+    val onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    /** Called with the row at the reading position, on Enter, Space or click. */
+    val onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    /**
+     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+     * generated hue, because the wheel has eight seats.
+     */
+    val series: List<PMChartSeries>,
+    /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
+    val size: PMControlSize? = null,
+    /**
+     * Syncs the reading position across sibling charts. The broadcast is the x-domain value, never
+     * the row index, and Escape or blur clears the whole group. The registry works as described in
+     * `line-chart.md`.
+     */
+    val syncId: String? = null,
+    /**
+     * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
+     * removes only the visual layer.
+     */
+    val tooltip: PMChartTooltip? = null,
+    /** `percent` normalizes each x to 100%, to show shares instead of volumes. */
+    val variant: PMAreaChartVariant? = null,
+    val x: PMChartXAxis,
+    /** Y axis configuration. The axis renders by default. */
+    val y: PMChartYAxis? = null,
+)
+
+/**
+ * Draws AreaChart from its props. The member's file declares `PMAreaChart`, an object that
+ * implements it.
+ */
+fun interface PMAreaChartRendering {
+    @Composable
+    fun Render(props: PMAreaChartProps)
+}
+
 // ArtifactPane
 
 /** `ArtifactPane.kind`. */

@@ -15,9 +15,7 @@
       "reason": "Its tooltip names a collapsed rail’s glyphs for pointer users only. On a phone the rail is a drawer that never collapses, so every item keeps its visible label."
     },
     "AreaChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "ArtifactPane": {
       "status": "native"

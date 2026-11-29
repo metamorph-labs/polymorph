@@ -278,6 +278,65 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun anAreaChartModelIsTheEngines() {
+        for (case in cases("area")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            @Suppress("UNCHECKED_CAST")
+            val hidden = (input["hidden"] as List<String>).toSet()
+            val props = PMAreaChartProps(
+                annotations = annotations(input["annotations"]),
+                baseline = (input["baseline"] as Map<*, *>?)?.let { PMChartBaseline(value = it["value"].d(), label = it["label"] as String?) },
+                data = rows(input["data"]),
+                emphasis = input["emphasis"] as String?,
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                series = series(input["series"] as List<*>),
+                variant = (input["variant"] as String?)?.let { variant -> PMAreaChartVariant.entries.first { it.value == variant } },
+                x = xAxis(input["x"]),
+                y = yAxis(input["y"]),
+            )
+            val model = PMAreaChartModel(props, hidden, text, PMSpecDefault.chartRangeMessages, box(input["box"]))
+            assertEquals(case["kind"], model.kind.value, "$label kind")
+            assertEquals(pairs(case["painted"]), model.painted.map { listOf(it.key, role(it.paint)) }, "$label painted")
+            assertEquals(case["categories"], model.categories, "$label categories")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            @Suppress("UNCHECKED_CAST")
+            val axes = case["axes"] as Map<String, Any?>
+            ticks(axes["y"], model.yTicks, "$label y")
+            ticks(axes["x"], model.xTicks, "$label x")
+            near(doubles(case["positions"]), model.positions.map { it ?: Double.NaN }, "$label positions")
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val drawn = model.plot!!
+            (plot["grid"] as List<*>).forEachIndexed { index, d -> rule(d as String, drawn.grid[index], "$label gridline $index") }
+            val bands = plot["bands"] as List<*>
+            assertEquals(bands.size, drawn.bands.size, "$label bands")
+            bands.forEachIndexed { index, entry ->
+                val band = entry as Map<*, *>
+                val got = drawn.bands[index]
+                assertEquals(band["key"], got.key, "$label band $index")
+                assertEquals(band["paint"], role(got.paint), "$label band $index paint")
+                D3Path.samePath((band["fill"] as String).ifEmpty { null }, got.fill, "$label band $index fill")
+                D3Path.samePath((band["edge"] as String).ifEmpty { null }, got.edge, "$label band $index edge")
+            }
+            layers(plot["wash"], plot["ink"], drawn.layers, label)
+            (case["readouts"] as List<*>).forEachIndexed { index, entry ->
+                val readout = entry as Map<*, *>
+                assertEquals(
+                    (readout["rows"] as List<*>).map { it as List<*> },
+                    model.rows(props, text, index, PMSpecDefault.chartRangeMessages.noData).map { listOf(it.key, it.value) },
+                    "$label readout $index",
+                )
+                assertEquals(readout["announcement"], model.announcement(props, text, index, PMSpecDefault.chartRangeMessages.noData), "$label announcement $index")
+                rule(readout["crosshair"] as String, model.crosshair(index)!!, "$label crosshair $index")
+            }
+        }
+    }
+
     /** A readout the vectors hold against the port's row, announcement, header and anchor at one position. */
     private fun readout(
         expected: Any?,

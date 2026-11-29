@@ -12,6 +12,7 @@ val PMFixtures.all: List<PMStates>
         AlertStates,
         AppShellStates,
         ApprovalCardStates,
+        AreaChartStates,
         ArtifactPaneStates,
         AttachmentChipStates,
         AudioPlayerStates,
