@@ -28,7 +28,7 @@ const named = (name: string | undefined) =>
 /** PromptInput's suggested prompts in the Vue shell, as the law states them for every web shell. */
 suggestedPromptsLaw({
   shell: 'Vue',
-  async mount({ props, onSubmit }) {
+  async mount({ props, onChange, onSubmit }) {
     const held = reactive<SuggestedPromptsLawProps>({ ...props })
     await mount(() =>
       h(PromptInput, {
@@ -37,6 +37,8 @@ suggestedPromptsLaw({
         streaming: held.streaming,
         disabled: held.disabled,
         messages: named(held.name),
+        value: held.value,
+        onChange,
         onSubmit,
       }),
     )

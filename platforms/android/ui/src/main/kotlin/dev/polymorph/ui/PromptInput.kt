@@ -43,11 +43,15 @@
 // `space.3`.
 //
 // `suggestedPrompts` draws a row above the frame, `space.2` from it: one Button
-// `outline/neutral/sm` per prompt, labelled with its words, `space.2` apart. A
-// press sends the prompt through `onSubmit` and leaves the field's text; while
-// `streaming` or disabled the Buttons are disabled. A row wider than the
-// composer scrolls sideways, as Tabs' strip does. The row is a group named by
-// `messages.suggestedPrompts` ("Suggested prompts") whether or not it scrolls.
+// `outline/neutral/sm` per prompt, labelled with its words, `space.2` apart,
+// offered while the field is empty, so a press never writes over the reader's
+// words. A press writes the prompt into the field as one change (`onChange`
+// once, with the whole prompt), focuses the field with the caret after the
+// last word, and sends nothing; the row then leaves with the field no longer
+// empty. While `streaming` or disabled the Buttons are disabled. A row wider
+// than the composer scrolls sideways, as Tabs' strip does. The row is a group
+// named by `messages.suggestedPrompts` ("Suggested prompts") whether or not it
+// scrolls.
 //
 // Files arrive two ways, each through FileUpload's gate (`PMFileGate`:
 // `accept`, `maxSize`, `multiple`), the files that pass going to `onAttach` and
@@ -80,6 +84,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -191,12 +197,19 @@ object PMPromptInput : PMPromptInputRendering {
             Modifier.pmMember("PromptInput", attributes).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
-            props.suggestedPrompts?.takeIf { it.isNotEmpty() }?.let { prompts ->
+            // Offered while the field holds no words, so a press never writes over the reader's own.
+            props.suggestedPrompts?.takeIf { it.isNotEmpty() && value.isBlank() }?.let { prompts ->
                 SuggestedPrompts(
                     prompts,
                     name = props.messages?.suggestedPrompts ?: strings.promptInputSuggestedPrompts,
                     off = disabled || streaming,
-                ) { prompt -> if (!disabled && !streaming && prompt.isNotBlank()) props.onSubmit(prompt) }
+                ) { prompt ->
+                    // The prompt as one change, and focus in the field; nothing is sent.
+                    if (!disabled && !streaming && value.isBlank()) {
+                        set(prompt)
+                        focus.requestFocus()
+                    }
+                }
             }
             Column(
                 Modifier
@@ -288,9 +301,16 @@ object PMPromptInput : PMPromptInputRendering {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val step = theme.text.md.textStyle
+        // The field's own text and caret. Text the reader did not type here (a suggested prompt,
+        // a sent prompt cleared, the app's value) is shown with the caret after its last word.
+        var typed by remember { mutableStateOf(TextFieldValue(value, TextRange(value.length))) }
+        val shown = if (typed.text == value) typed else TextFieldValue(value, TextRange(value.length))
         BasicTextField(
-            value = value,
-            onValueChange = set,
+            value = shown,
+            onValueChange = { next ->
+                typed = next
+                if (next.text != value) set(next.text)
+            },
             modifier = Modifier
                 .fillMaxWidth()
                 .focusRequester(focus)
@@ -444,8 +464,11 @@ object PromptInputStates : PMStates {
                     placeholder = placeholder,
                 )
             },
-            PMStateEntry("prompting — three suggested prompts", expect = mapOf("contains" to "PromptInput,Button")) {
+            PMStateEntry("prompting — three suggested prompts", expect = mapOf("contains" to "PromptInput,Button", "empty" to "true")) {
                 PMPromptInput(label = label, onSubmit = {}, placeholder = placeholder, suggestedPrompts = prompts)
+            },
+            PMStateEntry("words typed — the suggested prompts are not offered", expect = mapOf("empty" to "")) {
+                PMPromptInput(defaultValue = prompt, label = label, onSubmit = {}, suggestedPrompts = prompts)
             },
             PMStateEntry("streaming — the stop face", expect = mapOf("state" to "streaming")) {
                 PMPromptInput(defaultValue = prompt, label = label, onStop = {}, onSubmit = {}, streaming = true)

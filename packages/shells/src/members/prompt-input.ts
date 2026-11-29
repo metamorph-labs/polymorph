@@ -159,9 +159,19 @@ export default describeMember({
     // Nothing is sent while a reply arrives, and a sent prompt leaves an uncontrolled field empty.
     submit:
       "() => !disabled && !streaming && !empty && (emit('submit', text), value === undefined && (uncontrolled = ''))",
-    // A suggested prompt is sent as written, and the field's own text stays.
-    suggest:
-      "(prompt: string) => !disabled && !streaming && prompt.trim() !== '' && emit('submit', prompt)",
+    // The suggested prompts are offered while the field holds no words, so a press never writes
+    // over the reader's own.
+    offering: "suggestedPrompts.length > 0 && text.trim() === ''",
+    // A press writes the prompt into the field as one change and moves focus there, before the row
+    // leaves with the Button that had focus; the caret goes after the last word once the text has
+    // rendered. Nothing is sent.
+    suggest: `(prompt: string) => {
+      if (disabled || streaming || text.trim() !== '') return
+      setText(prompt)
+      const element = field as HTMLTextAreaElement | null
+      element?.focus()
+      afterRender(() => element?.setSelectionRange(prompt.length, prompt.length))
+    }`,
     // FileUpload's gate, for the picker, a drop and a paste alike.
     add: "(list: FileList | File[] | null | undefined) => attachable && list != null && list.length > 0 && ((gate) => (gate.accepted.length > 0 && emit('attach', gate.accepted), gate.rejected.length > 0 && emit('reject', gate.rejected)))(gateFiles(Array.from(list), { accept, multiple, maxSize }))",
 
@@ -343,7 +353,7 @@ export default describeMember({
     [
       // The suggested prompts: one row above the frame, named at every width, which scrolls
       // sideways inside itself when its Buttons do not fit.
-      cond('suggestedPrompts.length > 0', [
+      cond('offering', [
         el(
           'div',
           {
@@ -689,7 +699,22 @@ export default describeMember({
           'List the open questions',
         ],
         onSubmit: noop,
+        expect: { 'data-empty': '' },
+    },
+    },
+    {
+      name: 'words typed — the suggested prompts are not offered',
+      props: {
+        label: 'Message',
+        defaultValue: 'Compare the two retry policies',
+        suggestedPrompts: [
+          'Summarize this conversation',
+          'Draft a reply to the last message',
+          'List the open questions',
+        ],
+        onSubmit: noop,
       },
+      expect: { 'data-empty': null },
     },
     {
       name: 'streaming — send has become stop',

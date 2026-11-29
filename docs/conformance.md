@@ -534,9 +534,10 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   follows what a reader types and the options the app loads for it: where a trigger opens, the
   filter, a pick's text and the query the app hears are held by `promptTriggersLaw`
   (`packages/conformance/src/prompt-triggers.ts`), which every shell's `prompt-input.test`
-  calls with a mount of its own. Its suggested prompts are held at two widths: a press sends a
-  prompt and keeps the field's text, the row is a group with its name at both, and it scrolls
-  sideways inside itself at a phone's width with each label whole (`suggestedPromptsLaw`,
+  calls with a mount of its own. Its suggested prompts are held at two widths: a press writes a
+  prompt into the empty field as one change, focuses it with the caret at the end and sends
+  nothing, the row is offered only while the field is empty, it is a group with its name at both
+  widths, and it scrolls sideways inside itself at a phone's width with each label whole (`suggestedPromptsLaw`,
   `packages/conformance/src/prompt-suggestions.ts`), called the same way. RichTextInput's editor holds a document that real input
   changes: what the field draws and reports, a format from a key and from its control with the
   words that announce it, the link form, the text style Menu, a pick from the suggestion list,
