@@ -29,6 +29,7 @@ import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMInlineAlign
 import dev.polymorph.ui.PMInlineJustify
 import dev.polymorph.ui.PMListPage
+import dev.polymorph.ui.PMListPageBody
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMRelativeTime
 import dev.polymorph.ui.PMRelativeTimeFormat
@@ -62,6 +63,8 @@ fun TripsRoute(app: Outbound) {
                 loadStatus = if (state.loading) PMLoadStatus.Loading else status,
                 onRetry = { app.loads.retry("trips") },
                 title = app.data.words.tabs[Tab.Trips.ordinal],
+                // Each trip is a Card, and cards do not nest, so the body draws no panel around them.
+                body = PMListPageBody.Bare,
                 filters = {
                     PMSegmentedControl(
                         label = AppWords.TRIP_FILTER,

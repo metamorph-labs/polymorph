@@ -95,69 +95,63 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
           : { icon: 'calendar', title: words.emptyPastTitle, description: words.emptyPastBody }
       }
       list={
+        // The list page's body is bare, so the cards sit on the page with no panel around them,
+        // and the Grid's edges are the page's content box.
         loading ? (
-          <Stack p={4}>
-            <Grid columns={3} gap={5}>
-              {[0, 1, 2].map((tile) => (
-                <Stack key={tile} gap={3}>
-                  <Skeleton label={tile === 0 ? extra.loading : undefined} shape="rect" size={10} />
-                  <Skeleton textStep="md" width={8} />
-                  <Skeleton textStep="sm" width="full" />
-                </Stack>
-              ))}
-            </Grid>
-          </Stack>
+          <Grid columns={3} gap={5}>
+            {[0, 1, 2].map((tile) => (
+              <Stack key={tile} gap={3}>
+                <Skeleton label={tile === 0 ? extra.loading : undefined} shape="rect" size={10} />
+                <Skeleton textStep="md" width={8} />
+                <Skeleton textStep="sm" width="full" />
+              </Stack>
+            ))}
+          </Grid>
         ) : (
-          // The padding is a Stack's: a Grid with padding of its own grows wider than the list
-          // page's surface on a phone.
-          <Stack p={4}>
-            <Grid columns={3} gap={5}>
-              {trips.map((trip) => {
-                const stay = data.stays.find((candidate) => candidate.id === trip.stayId)
-                const picture = stay === undefined ? undefined : picturesOf(stay.id)[0]
-                return (
-                  // The whole card opens the trip: Card's own link covers it and carries the name.
-                  <Card
-                    key={trip.id}
-                    as="article"
-                    href={paths.itinerary(trip.id)}
-                    label={trip.title}
-                    onNavigate={navigate}
-                  >
-                    <Stack gap={3}>
-                      {picture === undefined ? null : (
-                        <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} />
-                      )}
-                      <Stack gap={2}>
-                        <Heading level={2}>{trip.title}</Heading>
-                        <Inline>
-                          <Badge tone={STATUS_TONE[trip.status]}>
-                            {words.statuses[trip.status]}
-                          </Badge>
-                        </Inline>
-                      </Stack>
-                      <Stack gap={1}>
-                        {/* A trip made by a booking is titled with these words already. */}
-                        {stay === undefined ||
-                        extra.stayIn(stay.name, stay.city) === trip.title ? null : (
-                          <Text>{extra.stayIn(stay.name, stay.city)}</Text>
-                        )}
-                        <Text size="sm" tone="secondary">
-                          {EXTRA.itinerary.dates(dayText(trip.start), dayText(trip.end))}
-                        </Text>
-                        <Text size="sm" tone="secondary">
-                          {`${extra.nights(trip.nights)}, ${extra.guests(trip.guests)}`}
-                        </Text>
-                        <Text size="sm" tone="secondary">
-                          <RelativeTime value={trip.start} mode="relative" format="long" />
-                        </Text>
-                      </Stack>
+          <Grid columns={3} gap={5}>
+            {trips.map((trip) => {
+              const stay = data.stays.find((candidate) => candidate.id === trip.stayId)
+              const picture = stay === undefined ? undefined : picturesOf(stay.id)[0]
+              return (
+                // The whole card opens the trip: Card's own link covers it and carries the name.
+                <Card
+                  key={trip.id}
+                  as="article"
+                  href={paths.itinerary(trip.id)}
+                  label={trip.title}
+                  onNavigate={navigate}
+                >
+                  <Stack gap={3}>
+                    {picture === undefined ? null : (
+                      <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} />
+                    )}
+                    <Stack gap={2}>
+                      <Heading level={2}>{trip.title}</Heading>
+                      <Inline>
+                        <Badge tone={STATUS_TONE[trip.status]}>{words.statuses[trip.status]}</Badge>
+                      </Inline>
                     </Stack>
-                  </Card>
-                )
-              })}
-            </Grid>
-          </Stack>
+                    <Stack gap={1}>
+                      {/* A trip made by a booking is titled with these words already. */}
+                      {stay === undefined ||
+                      extra.stayIn(stay.name, stay.city) === trip.title ? null : (
+                        <Text>{extra.stayIn(stay.name, stay.city)}</Text>
+                      )}
+                      <Text size="sm" tone="secondary">
+                        {EXTRA.itinerary.dates(dayText(trip.start), dayText(trip.end))}
+                      </Text>
+                      <Text size="sm" tone="secondary">
+                        {`${extra.nights(trip.nights)}, ${extra.guests(trip.guests)}`}
+                      </Text>
+                      <Text size="sm" tone="secondary">
+                        <RelativeTime value={trip.start} mode="relative" format="long" />
+                      </Text>
+                    </Stack>
+                  </Stack>
+                </Card>
+              )
+            })}
+          </Grid>
         )
       }
     />
