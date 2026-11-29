@@ -4,9 +4,7 @@
   "purpose": "Outbound's sign-in, second step: the six-digit code sent to the phone.",
   "platform": "android",
   "types": {
-    "./words": [
-      "SignInWords"
-    ]
+    "./words": ["SignInWords"]
   },
   "inputs": [
     {

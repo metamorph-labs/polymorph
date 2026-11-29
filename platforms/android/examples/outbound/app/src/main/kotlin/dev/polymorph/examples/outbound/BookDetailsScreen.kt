@@ -10,6 +10,7 @@ import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMConfirmDialog
+import dev.polymorph.ui.PMConfirmDialogTone
 import dev.polymorph.ui.PMErrorSummary
 import dev.polymorph.ui.PMErrorSummaryError
 import dev.polymorph.ui.PMFormField
@@ -140,6 +141,7 @@ fun BookDetailsScreen(model: BookDetailsModel, actions: BookDetailsActions) {
             onOpenChange = actions::onConfirmOpenChange,
             open = model.confirming,
             title = model.words.confirmTitle,
+            tone = PMConfirmDialogTone.Accent,
         )
     }
 }

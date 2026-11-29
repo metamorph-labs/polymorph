@@ -4,19 +4,9 @@
   "purpose": "A trip's budget: three numbers, the spending by category and by day, and every expense.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "StatProps",
-      "DataTableColumn",
-      "DataTableSort",
-      "EmptyStateProps"
-    ],
-    "./words": [
-      "BudgetWords"
-    ],
-    "./budget": [
-      "BudgetTotal",
-      "BudgetRow"
-    ]
+    "@polymorph/react-ui": ["StatProps", "DataTableColumn", "DataTableSort", "EmptyStateProps"],
+    "./words": ["BudgetWords"],
+    "./budget": ["BudgetTotal", "BudgetRow"]
   },
   "inputs": [
     {

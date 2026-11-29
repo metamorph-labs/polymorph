@@ -4,14 +4,8 @@
   "purpose": "Booking a stay, third step: the traveller's details, then the confirmation.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "Step",
-      "ErrorSummaryError",
-      "Time"
-    ],
-    "./words": [
-      "BookWords"
-    ]
+    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "Time"],
+    "./words": ["BookWords"]
   },
   "inputs": [
     {
@@ -335,7 +329,8 @@
           },
           "onConfirm": {
             "$": "onConfirm"
-          }
+          },
+          "tone": "accent"
         }
       }
     ]

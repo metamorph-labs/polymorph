@@ -4,9 +4,7 @@
   "purpose": "Outbound's sign-in, first step: a phone number, or a provider that signs in at once.",
   "platform": "android",
   "types": {
-    "./words": [
-      "SignInWords"
-    ]
+    "./words": ["SignInWords"]
   },
   "inputs": [
     {

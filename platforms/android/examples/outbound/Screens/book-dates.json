@@ -4,17 +4,9 @@
   "purpose": "Booking a stay, first step: the dates and the guests.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "Step",
-      "ErrorSummaryError",
-      "DateRange"
-    ],
-    "./words": [
-      "BookWords"
-    ],
-    "@internationalized/date": [
-      "CalendarDate"
-    ]
+    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "DateRange"],
+    "./words": ["BookWords"],
+    "@internationalized/date": ["CalendarDate"]
   },
   "inputs": [
     {

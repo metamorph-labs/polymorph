@@ -4,14 +4,8 @@
   "purpose": "The person's trips, upcoming or past, each with its status and how far away it is.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "DataTableColumn",
-      "EmptyStateProps",
-      "SegmentedControlOption"
-    ],
-    "./trips": [
-      "TripRow"
-    ]
+    "@polymorph/react-ui": ["DataTableColumn", "EmptyStateProps", "SegmentedControlOption"],
+    "./trips": ["TripRow"]
   },
   "inputs": [
     {

@@ -10,9 +10,7 @@
       "ModePreference",
       "ModeSwitchMessages"
     ],
-    "./words": [
-      "SettingsWords"
-    ]
+    "./words": ["SettingsWords"]
   },
   "inputs": [
     {
