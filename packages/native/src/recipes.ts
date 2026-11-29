@@ -37,6 +37,8 @@ export type RecipeUnit =
   | 'fraction'
   /** A length in CSS pixels, a dp or a point each: a fact about content, such as a pane's floor, not a theme value. */
   | 'px'
+  /** A count of things, as the source writes it: the most destinations a bar holds. */
+  | 'count'
 
 export interface RecipeNumber {
   /** The constant's name in the generated object. */
@@ -67,6 +69,12 @@ const spaceTen = String.raw`calc\(var\(--pm-space-10\) \* (\d+)\)`
 const conversationPage = {
   root: 'packages/react-ui/src',
   recipes: ['archetypes/ConversationPage.tsx'],
+}
+
+/** The engine's rail conventions, where the web writes how many destinations AppShell's bar holds. */
+const railConventions = {
+  root: 'packages/engine/src',
+  recipes: ['conventions/rail-destinations.ts'],
 }
 
 /** MasterDetailPage's source, where the web writes its split and breakpoint. */
@@ -177,6 +185,13 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     pattern: /@media \(width (?:<|>=) (\d+)rem\)/,
     unit: 'rem',
     doc: "The window width below which AppShell's rail is a drawer.",
+  },
+  {
+    name: 'appShellBarMost',
+    ...railConventions,
+    pattern: /export const APP_SHELL_BAR_MOST = (\d+)/,
+    unit: 'count',
+    doc: "The most destinations AppShell's bar on a phone holds; a rail with more is the drawer, the engine's `APP_SHELL_BAR_MOST`.",
   },
   {
     name: 'appShellReadingMeasure',

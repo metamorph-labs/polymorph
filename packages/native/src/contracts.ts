@@ -761,6 +761,11 @@ function swiftRecipeDeclaration(number: RecipeNumber, value: number): string[] {
         ...doc(`${number.doc} ${value}px, a point each, from ${where}.`, '  '),
         `  static let ${number.name}: CGFloat = ${value}`,
       ]
+    case 'count':
+      return [
+        ...doc(`${number.doc} ${value}, from ${where}.`, '  '),
+        `  static let ${number.name}: Int = ${value}`,
+      ]
   }
 }
 

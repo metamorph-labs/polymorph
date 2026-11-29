@@ -62,9 +62,11 @@ export {
 } from './conventions/menu-choices'
 export type { MenuChoice, MenuChoiceEntry, MenubarChoiceMenu } from './conventions/menu-choices'
 export {
+  APP_SHELL_BAR_MOST,
   currentRailDestination,
   goToRailDestination,
   railDestinations,
+  railFitsBar,
 } from './conventions/rail-destinations'
 export type { RailClasses, RailDestination } from './conventions/rail-destinations'
 export { chooseListItem, currentListItem, listItems } from './conventions/list-items'

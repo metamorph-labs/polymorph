@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
@@ -1524,6 +1525,96 @@ describe('AppShell — the navigation on top', () => {
 /* Where the row and the drawer are drawn, from the fixture's two entries, as every web shell's
    AppShell test states it. */
 appShellTopLaw({ shell: 'React', adapter: reactAdapter })
+
+/* Where the bar on a phone is drawn, from the fixture's three entries, as every web shell's
+   AppShell test states it. */
+appShellBarLaw({ shell: 'React', adapter: reactAdapter })
+
+describe('AppShell — which rails become the bar on a phone', () => {
+  const PHONE = 375
+
+  beforeEach(async () => {
+    await page.viewport(PHONE, 740)
+  })
+
+  afterEach(async () => {
+    cleanup()
+    await page.viewport(1280, 800)
+  })
+
+  const items = (count: number) =>
+    Array.from({ length: count }, (_, index) => (
+      <AppShell.NavItem
+        key={index}
+        icon="inbox"
+        label={`Destination ${index + 1}`}
+        href={`#d${index + 1}`}
+        current={index === 0}
+      />
+    ))
+
+  it('keeps the drawer for a frame that does not ask for the bar', () => {
+    const root = shell({ sidebar: items(3) })
+    expect(root.hasAttribute('data-bar')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Open navigation' })).toBeTruthy()
+  })
+
+  it('keeps the drawer for a rail with a foot, which has no place in a bar', () => {
+    const root = shell({
+      compactNavigation: 'bar',
+      sidebar: items(3),
+      sidebarFooter: <AppShell.UserCard name="Rowan Ellis" detail="rowan@example.com" />,
+    })
+    expect(root.hasAttribute('data-bar')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Open navigation' })).toBeTruthy()
+  })
+
+  it('counts the rail again when its destinations change', async () => {
+    function Frame({ count }: { count: number }) {
+      return (
+        <AppShell compactNavigation="bar" sidebar={items(count)}>
+          <p>page</p>
+        </AppShell>
+      )
+    }
+    const { container, rerender } = render(<Frame count={5} />)
+    const root = container.firstElementChild as HTMLElement
+    expect(root.hasAttribute('data-bar')).toBe(true)
+    rerender(<Frame count={6} />)
+    await vi.waitFor(() => expect(root.hasAttribute('data-bar')).toBe(false))
+    rerender(<Frame count={4} />)
+    await vi.waitFor(() => expect(root.hasAttribute('data-bar')).toBe(true))
+  })
+
+  it('pads the bar for the home indicator, as every surface on a screen edge does', () => {
+    shell({ compactNavigation: 'bar', sidebar: items(3) })
+    const nav = screen.getByRole('navigation', { name: 'Primary' })
+    // `env(safe-area-inset-bottom)` is zero where there is no indicator, so the padding is the
+    // bar's own step on both edges.
+    const style = getComputedStyle(nav)
+    expect(style.paddingBlockEnd).toBe(style.paddingBlockStart)
+    expect(Number.parseFloat(style.paddingBlockEnd)).toBeGreaterThan(0)
+  })
+
+  it('refuses an agent’s open and close, because a phone with the bar has no drawer', async () => {
+    shell({ compactNavigation: 'bar', sidebar: items(3) })
+    const bridge = createAgentBridge()
+    try {
+      const [frame] = bridge.snapshot().members
+      for (const action of ['open', 'close']) {
+        const { results } = await bridge.act([{ id: frame?.id, action }])
+        expect(results[0]).toMatchObject({
+          ok: false,
+          error: { code: 'failed', message: expect.stringContaining('on a phone with the bar') },
+        })
+      }
+      // The destinations are the bar's, and an agent goes to one by pressing it.
+      expect(frame?.state['destinations']).toHaveLength(3)
+    } finally {
+      bridge.dispose()
+    }
+  })
+})
 
 describe('ListPage', () => {
   function page(props?: Partial<ListPageProps>) {

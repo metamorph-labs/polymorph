@@ -418,6 +418,15 @@ extension Text {
   }
 }
 
+extension Image {
+  /// An icon role as the platform's image, for a system bar that draws only an
+  /// `Image` beside its own label (a tab bar's item), where `PMIconView` would
+  /// not be drawn. The bar sizes and colours it.
+  static func pmIcon(_ role: PMIconRole) -> Image {
+    Image(systemName: role.systemName)
+  }
+}
+
 // MARK: - Hit target
 
 /// The hit area of a pressable part: a frame of at least the density's

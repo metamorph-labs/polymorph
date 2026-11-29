@@ -64,6 +64,45 @@ const GROUPED_NAV: FixtureChild[] = [
   ),
 ]
 
+/** Two groups of two and three: five destinations, as many as the bar on a phone holds. */
+const BAR_GROUPS: FixtureChild[] = [
+  fx(
+    'AppShellNavGroup',
+    { label: 'Platform' },
+    {
+      default: [
+        fx(
+          'AppShellNavItem',
+          { icon: 'inbox', label: 'Inbox', current: true },
+          { end: [count('12')] },
+        ),
+        fx('AppShellNavItem', { icon: 'archive', label: 'Archive' }),
+      ],
+    },
+  ),
+  fx(
+    'AppShellNavGroup',
+    { label: 'Workspace' },
+    {
+      default: [
+        fx('AppShellNavItem', { icon: 'team', label: 'Members' }),
+        fx('AppShellNavItem', { icon: 'document', label: 'Reports' }),
+        fx('AppShellNavItem', { icon: 'settings', label: 'Settings' }),
+      ],
+    },
+  ),
+]
+
+/** A rail of six destinations, one more than the bar on a phone holds. */
+const SIX: FixtureChild[] = [
+  fx('AppShellNavItem', { icon: 'inbox', label: 'Inbox', current: true }),
+  fx('AppShellNavItem', { icon: 'archive', label: 'Archive' }),
+  fx('AppShellNavItem', { icon: 'team', label: 'Members' }),
+  fx('AppShellNavItem', { icon: 'document', label: 'Reports' }),
+  fx('AppShellNavItem', { icon: 'calendar', label: 'Schedule' }),
+  fx('AppShellNavItem', { icon: 'settings', label: 'Settings' }),
+]
+
 const ACCOUNT = fx('Button', {
   variant: 'ghost',
   tone: 'neutral',
@@ -241,14 +280,26 @@ export default describeMember({
     UserCardProps: 'AppShellUserCardProps',
     AppShellTopbar: '{ leading?: VNode; trailing?: VNode }',
   },
-  defaults: { contentLayout: lit('full'), navigation: lit('rail'), pending: 'false' },
+  defaults: {
+    contentLayout: lit('full'),
+    navigation: lit('rail'),
+    compactNavigation: lit('drawer'),
+    pending: 'false',
+  },
   state: {
     uncontrolled: 'defaultCollapsed ?? false',
     // The small viewport's drawer, which no prop reaches: the viewport decides it.
     drawer: 'false',
+    // Whether the rail's destinations fit the bar on a phone, counted from the rail in the
+    // document. Until it has counted it takes them to fit, which a frame that asks for a bar does.
+    fits: 'true',
   },
   derived: {
     held: 'collapsed ?? uncontrolled',
+    // The bar on a phone: a foot has no place in it, and it holds one to five destinations, so any
+    // other rail stays the drawer.
+    wantsBar: "compactNavigation === 'bar' && !slots.sidebarFooter",
+    bar: 'wantsBar && fits',
     // A navigation on top has no rail to narrow, so the collapse is kept and not drawn.
     isCollapsed: "navigation === 'rail' && held",
     say: "messages ?? { primaryNavigation: 'Primary', expandSidebar: 'Expand sidebar', collapseSidebar: 'Collapse sidebar', closeNavigation: 'Close navigation', openNavigation: 'Open navigation' }",
@@ -277,6 +328,12 @@ export default describeMember({
     },
     // A new page closes the drawer, as on iOS and Android.
     { watch: 'transitionKey', mount: false, run: 'drawer = false' },
+    // The bar counts the rail's destinations, again whenever the rail's content changes.
+    {
+      watch: 'wantsBar',
+      mutation: ['rail'],
+      run: 'wantsBar && rail && (fits = railFitsBar(rail, { item: styles.navItem, label: styles.navLabel }))',
+    },
     // A new page takes focus and says its title, once it is drawn. The engine follows the pages
     // from these calls: the one on mount, once every renderer has its props, names the page the
     // browser loaded, which is no arrival, and a page that loads arrives once it is drawn.
@@ -315,12 +372,12 @@ export default describeMember({
       })()`,
       open: `(() => {
         if (!drawerToggle || window.getComputedStyle(drawerToggle).display === 'none')
-          throw new Error('There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.')
+          throw new Error('There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.')
         drawer = true
       })()`,
       close: `(() => {
         if (!drawerToggle || window.getComputedStyle(drawerToggle).display === 'none')
-          throw new Error('There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.')
+          throw new Error('There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.')
         drawer = false
       })()`,
       go: {
@@ -339,6 +396,7 @@ export default describeMember({
       attrs: {
         'data-collapsed': flag('isCollapsed'),
         'data-navigation': when("navigation === 'top'", lit('top')),
+        'data-bar': flag('bar'),
         'data-drawer': flag('drawer'),
         ...identity('AppShell'),
       },
@@ -474,39 +532,7 @@ export default describeMember({
       name: 'NavItem',
       public: true,
       purpose: 'a row of the rail, start-aligned, a link or a button',
-      props: {
-        icon: {
-          type: 'IconRole',
-          optional: true,
-          doc: 'Expected in practice, because a collapsed rail is unusable without icons.',
-        },
-        label: { type: 'string', doc: 'The accessible name in every mode, including collapsed.' },
-        current: {
-          type: 'boolean',
-          optional: true,
-          doc: 'Marks the current page, with exactly one per rail.',
-        },
-        href: {
-          type: 'string',
-          optional: true,
-          doc: "With an `href`, the row is an `<a>` with Link's semantics and NavItem's styling.",
-        },
-        onNavigate: {
-          type: '(href: string) => void',
-          optional: true,
-          doc: "The app's router, on a row with an `href`: a click that would navigate this tab calls it in place of the browser.",
-        },
-        onSelect: {
-          type: '() => void',
-          optional: true,
-          doc: 'For a rail of buttons that routes in script with no `href`; it also fires on every click of a row with one.',
-        },
-        end: {
-          type: 'ReactNode',
-          optional: true,
-          doc: 'Trailing content, by convention a Badge with a count.',
-        },
-      },
+      // The props are the registry's, which lists them under AppShell for the native contracts.
       defaults: { current: 'false' },
       derived: {
         navigatesHere: NAVIGATES_HERE,
@@ -750,6 +776,43 @@ export default describeMember({
       },
       presses:
         '[data-member="app-shell"]:has([data-member="banner"][data-tone="info"]) header button',
+    },
+    // The bar on a phone: below the drawer breakpoint the rail's own items are a bar along the
+    // frame's foot, in place of the drawer, and above it the rail. A rail of more than five is the
+    // drawer.
+    {
+      name: 'bar on a phone — the rail’s items along the frame’s foot',
+      props: { compactNavigation: 'bar', topbar: { trailing: NEW_TICKET } },
+      slots: {
+        brand: [BRAND],
+        sidebar: NAV_ITEMS,
+        default: [content('Below the breakpoint the destinations are a bar under the page.')],
+      },
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, grouped — the groups’ items in one bar',
+      props: { compactNavigation: 'bar', topbar: { trailing: node(ACCOUNT_MENU) } },
+      slots: {
+        brand: [BRAND],
+        sidebar: BAR_GROUPS,
+        default: [
+          content(
+            'Each group keeps its name for a reader; the account sits at the end of the topbar.',
+          ),
+        ],
+      },
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, too many for it — six destinations stay a drawer',
+      props: { compactNavigation: 'bar', topbar: { trailing: NEW_TICKET } },
+      slots: {
+        brand: [BRAND],
+        sidebar: SIX,
+        default: [content('Six cells do not fit a phone, so the phone keeps the drawer.')],
+      },
+      expect: { 'data-bar': null },
     },
     // The item on its own: start-aligned, which is why it is not a ghost Button.
     {

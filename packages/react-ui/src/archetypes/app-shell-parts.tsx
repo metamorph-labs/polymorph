@@ -6,6 +6,7 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type ReactNode,
@@ -21,6 +22,7 @@ import {
   Icon,
   memberAttr,
   railDestinations,
+  railFitsBar,
   useAgentMember,
   type IconRole,
   type RailClasses,
@@ -69,6 +71,14 @@ export interface AppShellProps {
    * apply. Below the drawer breakpoint both are the same drawer.
    */
   navigation?: 'rail' | 'top'
+  /**
+   * What the navigation is below the drawer breakpoint. `'drawer'` is the
+   * drawer the topbar's menu button opens. `'bar'` lays the same NavItems in a
+   * bar along the frame's foot, for a rail of one to five NavItems with no
+   * `sidebarFooter`; any other rail stays the drawer, so a phone never loses a
+   * destination. At frame widths it changes nothing.
+   */
+  compactNavigation?: 'drawer' | 'bar'
   brand?: ReactNode
   sidebarFooter?: ReactNode
   topbar?: AppShellTopbar
@@ -135,6 +145,7 @@ export function AppShellRoot({
   },
   sidebar,
   navigation = 'rail',
+  compactNavigation = 'drawer',
   brand,
   sidebarFooter,
   topbar,
@@ -169,6 +180,27 @@ export function AppShellRoot({
   const rail = useRef<HTMLElement>(null)
   const drawerToggle = useRef<HTMLSpanElement>(null)
   const railId = useId()
+
+  /*
+   * The bar on a phone. A foot has no place in a bar, and the bar holds one
+   * to five destinations, so any other rail stays the drawer. The app composes
+   * the items as children, so the shell counts them in its rail in the
+   * document, again whenever the rail's content changes. Until it has counted,
+   * on the server, it takes the rail to fit, which is the case for a frame
+   * that asks for a bar. In the browser it counts before the first paint.
+   */
+  const wantsBar = compactNavigation === 'bar' && sidebarFooter === undefined
+  const [fits, setFits] = useState(true)
+  useLayoutEffect(() => {
+    const nav = rail.current
+    if (!wantsBar || nav === null) return
+    const count = () => setFits(railFitsBar(nav, RAIL_CLASSES))
+    count()
+    const observer = new MutationObserver(count)
+    observer.observe(nav, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [wantsBar])
+  const bar = wantsBar && fits
 
   /*
    * A new page closes the drawer, as it does on iOS and Android. With the app's
@@ -288,7 +320,7 @@ export function AppShellRoot({
     const control = drawerToggle.current
     if (control === null || getComputedStyle(control).display === 'none') {
       throw new Error(
-        'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top.',
+        'There is no drawer here: above the breakpoint the navigation is drawn beside the page or along its top, and on a phone with the bar it is the bar.',
       )
     }
   }
@@ -337,6 +369,7 @@ export function AppShellRoot({
           className={styles.shell}
           data-collapsed={collapsed ? '' : undefined}
           data-navigation={navigation === 'top' ? 'top' : undefined}
+          data-bar={bar ? '' : undefined}
           data-drawer={drawer ? '' : undefined}
           {...memberAttr('AppShell')}
         >

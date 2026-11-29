@@ -11,6 +11,26 @@
 //   not, narrows it to the collapsed width, and the toggle reports through
 //   `onCollapsedChange`.
 //
+// - **The bar on a phone** (`compactNavigation: bar`, below 48rem): Material's
+//   `NavigationBar` at the frame's foot, in place of the drawer, inside the
+//   pairing's Material bridge, on `shell.topbar.bg` with the topbar's border
+//   along its top edge. The shell composes `sidebar` in the bar's row, where
+//   each NavItem is a `NavigationBarItem`: its glyph in a `BadgedBox` with its
+//   `end` as the badge, its label in `text.xs` on one line, Material's
+//   indicator in `selection.bg` behind the current glyph, `Role.Tab` with its
+//   selected state. The NavItems count themselves as they are composed: a
+//   rail of more than five (`PMRecipe.appShellBarMost`), or one with a
+//   `sidebarFooter`, is the drawer, so a phone loses no destination.
+//
+// `PMAppShellNavItem` is a row of the rail, the web's `AppShell.NavItem`:
+// start-aligned, its glyph in `text.muted`, its label in `text.sm`
+// `text.secondary` on one line, and its `end`, `space.3` apart and `space.3`
+// in, the medium control height tall inside the hit target, on `radius.md`.
+// Under the pointer it is `text.primary` on `bg.surface`; the current item is
+// `selection.text` on `selection.bg`, and selected. A press runs `onSelect`,
+// then `onNavigate` with the `href`, or opens the `href` through
+// `LocalUriHandler`; a row with no `href` is a button.
+//
 // `navigation`, which lays the web's rail along the top of a wide window,
 // draws nothing here: Material has no bar of first-level destinations for one
 // composable the app passes, so both frames are drawn whatever it says
@@ -44,13 +64,20 @@
 
 package dev.polymorph.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -66,35 +93,48 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import androidx.compose.material3.rememberDrawerState
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
@@ -111,11 +151,16 @@ val LocalPMShellLayout = compositionLocalOf<PMShellLayout?> { null }
 /** Whether a phone's drawer starts open: a fixture's way to draw it. */
 internal val LocalPMShellDrawerOpen = compositionLocalOf { false }
 
+/** The bar's row, where a NavItem is an item of the bar on a phone; null in the rail. */
+private val LocalPMShellBar = compositionLocalOf<RowScope?> { null }
+
+/** The NavItems the rail holds, which each adds itself to while it is composed. */
+private val LocalPMShellItems = compositionLocalOf<SnapshotStateList<Any>?> { null }
+
 object PMAppShell : PMAppShellRendering {
     @Composable
     override fun Render(props: PMAppShellProps) {
         val theme = PM.theme
-        val space = theme.defaultDensity.spacing
         val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
         val layout = LocalPMShellLayout.current
             ?: if (window < PMRecipe.appShellDrawerBelow) PMShellLayout.Stack else PMShellLayout.Split
@@ -125,16 +170,49 @@ object PMAppShell : PMAppShellRendering {
             if (props.collapsed == null) own = next
             props.onCollapsedChange?.invoke(next)
         }
+        // The bar on a phone: a foot has no place in it, and it holds one to five destinations.
+        // Until the NavItems have counted themselves, in the first frame, the rail is taken to fit.
+        val items = remember { mutableStateListOf<Any>() }
+        var counted by remember { mutableStateOf(false) }
+        LaunchedEffect(Unit) { counted = true }
+        val fits = !counted || items.size in 1..PMRecipe.appShellBarMost
+        val bar = layout == PMShellLayout.Stack && fits &&
+            props.compactNavigation == PMAppShellCompactNavigation.Bar && props.sidebarFooter == null
         val attributes = buildMap {
             put("layout", layout.value)
             put("content", (props.contentLayout ?: PMAppShellContentLayout.Full).value)
             if (collapsed && layout == PMShellLayout.Split) put("collapsed", "true")
             if (props.pending == true) put("pending", "true")
+            if (bar) put("bar", "true")
         }
         val root = Modifier.pmMember("AppShell", attributes).fillMaxSize().background(theme.colors.bgApp.color)
 
-        when (layout) {
-            PMShellLayout.Stack -> PMMaterialTheme {
+        CompositionLocalProvider(LocalPMShellItems provides items) {
+            Frame(props, layout, bar, collapsed, setCollapsed, root)
+        }
+    }
+
+    @Composable
+    private fun Frame(
+        props: PMAppShellProps,
+        layout: PMShellLayout,
+        bar: Boolean,
+        collapsed: Boolean,
+        setCollapsed: (Boolean) -> Unit,
+        root: Modifier,
+    ) {
+        val theme = PM.theme
+        val space = theme.defaultDensity.spacing
+        when {
+            bar -> PMMaterialTheme {
+                Column(root) {
+                    Banner(props)
+                    Topbar(props, menu = null)
+                    Content(props, Modifier.weight(1f))
+                    Bar(props)
+                }
+            }
+            layout == PMShellLayout.Stack -> PMMaterialTheme {
                 val drawer = rememberDrawerState(if (LocalPMShellDrawerOpen.current) DrawerValue.Open else DrawerValue.Closed)
                 val scope = rememberCoroutineScope()
                 // A new page closes the drawer; the first one leaves it as it starts.
@@ -180,7 +258,7 @@ object PMAppShell : PMAppShellRendering {
                     }
                 }
             }
-            PMShellLayout.Split -> {
+            else -> {
                 val railBorder = theme.shell.railBorder.color
                 val width by animateDpAsState(
                     if (collapsed) {
@@ -215,6 +293,166 @@ object PMAppShell : PMAppShellRendering {
                 }
             }
         }
+    }
+
+    /**
+     * The bar on a phone: Material's navigation bar, on the topbar's surface
+     * with its border along the top edge, whose row the NavItems are drawn in.
+     */
+    @Composable
+    private fun Bar(props: PMAppShellProps) {
+        val theme = PM.theme
+        val border = theme.shell.topbarBorder.color
+        NavigationBar(
+            modifier = Modifier.drawBehind {
+                drawRect(border, topLeft = Offset.Zero, size = Size(size.width, PMGeometry.hairline.toPx()))
+            },
+            containerColor = theme.shell.topbarBg.color,
+            contentColor = theme.colors.textSecondary.color,
+            tonalElevation = 0.dp,
+        ) {
+            CompositionLocalProvider(LocalPMShellBar provides this) { props.sidebar() }
+        }
+    }
+
+    /** A row of the rail, or an item of the bar on a phone. */
+    @Composable
+    override fun RenderNavItem(props: PMAppShellNavItemProps) {
+        LocalPMShellItems.current?.let { items ->
+            DisposableEffect(items) {
+                val token = Any()
+                items.add(token)
+                onDispose { items.remove(token) }
+            }
+        }
+        val uri = LocalUriHandler.current
+        val href = props.href
+        val press = {
+            props.onSelect?.invoke()
+            if (href != null) {
+                val route = props.onNavigate
+                if (route != null) route(href) else uri.pmOpen(href)
+            }
+        }
+        val bar = LocalPMShellBar.current
+        if (bar != null) with(bar) { BarItem(props, press) } else RailItem(props, press)
+    }
+
+    /** A NavItem in the bar on a phone: Material's item, its `end` the glyph's badge. */
+    @Composable
+    private fun RowScope.BarItem(props: PMAppShellNavItemProps, press: () -> Unit) {
+        val theme = PM.theme
+        val colors = theme.colors
+        val current = props.current == true
+        // The bar is inside the bridge already. The item says so where it is written, and the
+        // bridge adds no layout, so the item stays a cell of the bar's row.
+        PMMaterialTheme {
+            NavigationBarItem(
+                selected = current,
+                onClick = press,
+                icon = {
+                    val end = props.end
+                    if (end != null) {
+                        BadgedBox(badge = { end() }) { props.icon?.let { PMIconView(it) } }
+                    } else {
+                        props.icon?.let { PMIconView(it) }
+                    }
+                },
+                modifier = Modifier.pmMember("AppShell", navItemAttributes(current)),
+                label = {
+                    Text(props.label, style = theme.text.xs.textStyle, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = colors.selectionText.color,
+                    selectedTextColor = colors.textPrimary.color,
+                    indicatorColor = colors.selectionBg.color,
+                    unselectedIconColor = colors.textMuted.color,
+                    unselectedTextColor = colors.textSecondary.color,
+                ),
+            )
+        }
+    }
+
+    /** A NavItem in the rail: start-aligned, the selection on the current one. */
+    @Composable
+    private fun RailItem(props: PMAppShellNavItemProps, press: () -> Unit) {
+        val theme = PM.theme
+        val density = theme.defaultDensity
+        val space = density.spacing
+        val colors = theme.colors
+        val motion = theme.defaultMotion
+        val current = props.current == true
+        val interaction = remember { MutableInteractionSource() }
+        val hovered by interaction.collectIsHoveredAsState()
+        val pressed by interaction.collectIsPressedAsState()
+        val focused by interaction.collectIsFocusedAsState()
+        val active = !current && hovered
+        val spec = motion.easing.standard.tween<Color>(motion.duration.control)
+        val fill by animateColorAsState(
+            when {
+                current -> colors.selectionBg.color
+                active -> colors.bgSurface.color
+                else -> Color.Transparent
+            },
+            spec,
+            label = "fill",
+        )
+        val label by animateColorAsState(
+            when {
+                current -> colors.selectionText.color
+                active -> colors.textPrimary.color
+                else -> colors.textSecondary.color
+            },
+            spec,
+            label = "label",
+        )
+        val glyph by animateColorAsState(
+            when {
+                current -> colors.selectionText.color
+                active -> colors.textSecondary.color
+                else -> colors.textMuted.color
+            },
+            spec,
+            label = "glyph",
+        )
+        Row(
+            Modifier
+                .pmMember("AppShell", navItemAttributes(current))
+                .fillMaxWidth()
+                // The click first, so the merged node keeps the row's action.
+                .clickable(
+                    interactionSource = interaction,
+                    indication = null,
+                    role = if (props.href == null) Role.Button else null,
+                    onClick = press,
+                )
+                .semantics { if (current) selected = true }
+                .pmHitTarget()
+                .pmPressFeedback(pressed && !current)
+                .pmFocusRing(focused, theme.radius.md.dp, onFill = if (current) label else null)
+                .clip(theme.rounded(theme.radius.md))
+                .background(fill)
+                .heightIn(min = density.controlHeight.md.dp)
+                .padding(horizontal = space.s3),
+            horizontalArrangement = Arrangement.spacedBy(space.s3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            props.icon?.let { PMIconView(it, tint = glyph) }
+            Text(
+                props.label,
+                style = theme.text.sm.textStyle,
+                color = label,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            props.end?.invoke()
+        }
+    }
+
+    private fun navItemAttributes(current: Boolean) = buildMap {
+        put("part", "navItem")
+        if (current) put("current", "true")
     }
 
     /**
@@ -362,7 +600,8 @@ object PMAppShell : PMAppShellRendering {
 object AppShellStates : PMStates {
     override val member = "AppShell"
 
-    private val pages = listOf("Inbox", "Customers", "Reports")
+    private val pages = listOf("Inbox" to PMIconRole.Inbox, "Customers" to PMIconRole.Team, "Reports" to PMIconRole.Document)
+    private val more = listOf("Archive" to PMIconRole.Archive, "Schedule" to PMIconRole.Calendar, "Settings" to PMIconRole.Settings)
     private const val title = "Inbox"
     private const val body = "Every ticket waiting for a reply."
     private const val notice = "Your trial ends in 3 days."
@@ -383,15 +622,28 @@ object AppShellStates : PMStates {
         layout: PMAppShellContentLayout? = null,
         dock: PMContent? = null,
         collapsed: Boolean? = null,
+        compact: PMAppShellCompactNavigation? = null,
+        rail: List<Pair<String, PMIconRole>> = pages,
     ) {
         PMAppShell(
             banner = banner,
             brand = { PMHeading(children = "Relay", level = PMHeadingLevel.Level4) },
+            compactNavigation = compact,
             contentLayout = layout,
             defaultCollapsed = collapsed,
             dock = dock,
             pending = pending,
-            sidebar = { for (page in pages) PMText { Text(page) } },
+            sidebar = {
+                rail.forEachIndexed { index, (label, icon) ->
+                    PMAppShellNavItem(
+                        current = index == 0,
+                        end = if (index == 0) ({ PMBadge(children = "12") }) else null,
+                        href = "#${label.lowercase()}",
+                        icon = icon,
+                        label = label,
+                    )
+                }
+            },
             topbar = PMAppShellTopbar(
                 trailing = {
                     PMButton(
@@ -444,5 +696,24 @@ object AppShellStates : PMStates {
                 "with a banner — a notice across the frame, above the rail and the topbar",
                 expect = mapOf("layout" to "stack", "contains" to "Banner"),
             ) { Shell(banner = { Notice() }) },
+            PMStateEntry("bar on a phone — Material's navigation bar", expect = mapOf("layout" to "stack", "bar" to "true")) {
+                Shell(compact = PMAppShellCompactNavigation.Bar)
+            },
+            PMStateEntry(
+                "bar on a phone, too many for it — six destinations stay a drawer",
+                expect = mapOf("layout" to "stack", "bar" to ""),
+            ) { Shell(compact = PMAppShellCompactNavigation.Bar, rail = pages + more) },
+            PMStateEntry("nav item — rest", expect = mapOf("part" to "navItem", "current" to "")) {
+                PMAppShellNavItem(href = "#archive", icon = PMIconRole.Archive, label = "Archive")
+            },
+            PMStateEntry("nav item — current, with a count", expect = mapOf("part" to "navItem", "current" to "true")) {
+                PMAppShellNavItem(current = true, end = { PMBadge(children = "12") }, href = "#inbox", icon = PMIconRole.Inbox, label = "Inbox")
+            },
+            PMStateEntry("nav item — a button, for a rail that routes in script", expect = mapOf("part" to "navItem")) {
+                PMAppShellNavItem(icon = PMIconRole.Settings, label = "Settings", onSelect = {})
+            },
+            PMStateEntry("nav item — a long label ends in an ellipsis", expect = mapOf("part" to "navItem")) {
+                PMAppShellNavItem(href = "#escalations", icon = PMIconRole.Archive, label = "Escalations awaiting a second reviewer")
+            },
         )
 }

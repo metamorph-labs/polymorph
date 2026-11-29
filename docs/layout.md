@@ -113,7 +113,7 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 
 | Line | Kind | Member | What changes below the line |
 | --- | --- | --- | --- |
-| `48rem` | viewport | `AppShell` | the rail leaves the grid and becomes an off-canvas drawer (hidden from tab order when closed); the topbar gains a menu button; the collapsed rail only exists at or above the line; with `navigation="top"` the row of destinations along the top becomes the same drawer |
+| `48rem` | viewport | `AppShell` | the rail leaves the grid and becomes an off-canvas drawer (hidden from tab order when closed); the topbar gains a menu button; the collapsed rail only exists at or above the line; with `navigation="top"` the row of destinations along the top becomes the same drawer; with `compactNavigation="bar"` and a rail of one to five NavItems and no foot, the rail is instead a bar of the destinations along the frame's foot, padded for the bottom safe area |
 | `48rem` | container (measured) | `ConversationPage` | the aside leaves the split and opens in a `Drawer` from a header control |
 | `48rem` | container (measured) | `MasterDetailPage` | the split becomes one pane: the list, or the selected item's detail under a way back |
 | `44rem` / `28rem` | container | `Grid` | `columns` is a ceiling: N columns at ≥ 44rem, ⌈N/2⌉ from 28 to 44rem, 1 below 28rem |
@@ -208,7 +208,8 @@ sheet with `size` caps of 50, 66 and 80% of the small viewport.
   height cap is the exception: it is written in `dvh` alone.)
 - **Safe-area insets are additive.** Surfaces fixed to a screen edge add
   `env(safe-area-inset-*, 0px)` to their own edge padding: the full-screen `Dialog`,
-  every sheet's list or body, the bottom `Drawer`, the toast viewport, `Command`. The inset is
+  every sheet's list or body, the bottom `Drawer`, the toast viewport, `Command`, AppShell's bar
+  on a phone. The inset is
   zero where there is no notch. The browser only reports non-zero insets when the host
   page's viewport meta tag includes `viewport-fit=cover`.
 

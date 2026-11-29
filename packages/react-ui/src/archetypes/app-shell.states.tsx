@@ -27,6 +27,16 @@ const ITEMS = [
   { icon: 'settings', label: 'Settings', current: false, end: undefined },
 ] as const
 
+/** A rail of six destinations, one more than a bar holds. */
+const SIX = [
+  { icon: 'inbox', label: 'Inbox' },
+  { icon: 'archive', label: 'Archive' },
+  { icon: 'team', label: 'Members' },
+  { icon: 'document', label: 'Reports' },
+  { icon: 'calendar', label: 'Schedule' },
+  { icon: 'settings', label: 'Settings' },
+] as const
+
 /**
  * The rail, built from the shell's own item. Collapse needs nothing from the
  * caller. `AppShell.NavItem` reads the shell's `[data-collapsed]` and hides its
@@ -440,6 +450,89 @@ export const states: ComponentStates = {
     },
 
     /*
+     * The bar on a phone: below the drawer breakpoint the rail's own items are
+     * a bar along the frame's foot, in place of the drawer, and above it the
+     * rail. The items go to `sidebar` directly or in NavGroups, because the
+     * bar lays out the shell's own parts and a Stack keeps its column. A rail
+     * of more than five is the drawer.
+     */
+    {
+      name: 'bar on a phone — the rail’s items along the frame’s foot',
+      render: () => (
+        <AppShell
+          compactNavigation="bar"
+          brand={BRAND}
+          sidebar={ITEMS.map((item) => (
+            <AppShell.NavItem
+              key={item.label}
+              icon={item.icon}
+              label={item.label}
+              current={item.current}
+              end={item.end === undefined ? undefined : <Badge>{item.end}</Badge>}
+            />
+          ))}
+          topbar={{ trailing: <Button size="sm" icon="add" label="New ticket" /> }}
+        >
+          <Stack gap={4} p={6}>
+            <p>Below the breakpoint the destinations are a bar under the page.</p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, grouped — the groups’ items in one bar',
+      render: () => (
+        <AppShell
+          compactNavigation="bar"
+          brand={BRAND}
+          sidebar={
+            <>
+              <AppShell.NavGroup label="Platform">
+                <AppShell.NavItem icon="inbox" label="Inbox" current end={<Badge>12</Badge>} />
+                <AppShell.NavItem icon="archive" label="Archive" />
+              </AppShell.NavGroup>
+              <AppShell.NavGroup label="Workspace">
+                <AppShell.NavItem icon="team" label="Members" />
+                <AppShell.NavItem icon="document" label="Reports" />
+                <AppShell.NavItem icon="settings" label="Settings" />
+              </AppShell.NavGroup>
+            </>
+          }
+          topbar={{ trailing: <Account /> }}
+        >
+          <Stack gap={4} p={6}>
+            <p>Each group keeps its name for a reader; the account sits at the end of the topbar.</p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, too many for it — six destinations stay a drawer',
+      render: () => (
+        <AppShell
+          compactNavigation="bar"
+          brand={BRAND}
+          sidebar={SIX.map((item, index) => (
+            <AppShell.NavItem
+              key={item.label}
+              icon={item.icon}
+              label={item.label}
+              current={index === 0}
+            />
+          ))}
+          topbar={{ trailing: <Button size="sm" icon="add" label="New ticket" /> }}
+        >
+          <Stack gap={4} p={6}>
+            <p>Six cells do not fit a phone, so the phone keeps the drawer.</p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-bar': null },
+    },
+
+    /*
      * The item on its own. It is start-aligned, which is why it is not a ghost
      * Button. A Button centres its content by design, so its glyph would shift
      * with the label's length and the rail would stop reading as a column.
@@ -526,6 +619,7 @@ export const states: ComponentStates = {
     '[data-current]',
     '[data-drawer]',
     '[data-navigation="top"]',
+    '[data-bar]',
     ':hover',
     ':focus-visible',
   ],
