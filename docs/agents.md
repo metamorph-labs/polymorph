@@ -659,7 +659,8 @@ to do what a person at the page can do with the member, through the same path, a
   from its navigation with the engine's `railDestinations`, and `goToRailDestination` presses one.
   A helper that every renderer shares lives in the engine, as `menuChoices` does. A member whose
   links read as a List's reuses List's helpers: ErrorSummary reads its errors' links with
-  `listItems` and presses one with `chooseListItem`. A member whose entries each hold their own
+  `listItems` and presses one with `chooseListItem`, and Timeline reads its events' links and
+  buttons from its `<ol>` the same way. A member whose entries each hold their own
   state reads them the same way: JsonTree reads its branches from their toggles with
   `jsonTreeBranches`, each by the JSON Pointer of its value, and `setJsonTreeBranch` presses one.
 - **A chart's marks are read through its reading.** Its marks are hidden from the tree, and a
@@ -1128,7 +1129,10 @@ The staleness law treats `destructive never` as no `destructive` in the code.
   two frames after it mounts an entry `WINDOW_SIZES` lists (AppShell's open drawer).
 - **A server component stays one.** Registering is a hook, so it would make a member without
   `'use client'` a client component in a React Server Components application. Such a member
-  gets a section with the reason and no fence (Plan, ChatMessage). Citation and SourceList get
+  gets a section with the reason and no fence (Plan, ChatMessage), or registers from a client
+  part it renders only while a person has something to operate in it: Timeline's list is its
+  client part only while an event opens its detail or is picked, and a Timeline of read events
+  stays a server component and is not listed. Citation and SourceList get
   one too: each of their links opens a new tab, which an agent's press cannot open.
 - **An `id` action and an `ids` state.** `sets` compares the argument with the state, so an action
   that takes one id cannot write `sets` on a state that holds several (Accordion's `expand`). It

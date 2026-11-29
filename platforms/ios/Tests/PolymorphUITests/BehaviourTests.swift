@@ -1845,6 +1845,80 @@
       XCTAssertEqual(buttons.count, 3, "the two rows and Resend, and nothing for a trailing box")
     }
 
+    /// Timeline (`timeline.md`): an event with an `href` is a link that runs
+    /// `onSelect` and then goes to `onNavigate` in place of the environment's
+    /// `openURL`, or opens through it without one; an event with `onSelect`
+    /// alone is a button, selected while it is current; an event with neither
+    /// is text and no control. Each interactive event is at least the hit
+    /// target tall and carries its part.
+    func testATimelineEventOpensItsDetailOrIsPickedAndAReadEventIsNoControl() throws {
+      var did: [String] = []
+      var opened: [String] = []
+      func timeline(routed: Bool) -> some View {
+        PMTimeline(
+          props: PMTimelineProps(
+            events: [
+              PMTimelineEvent(
+                title: "Order placed", time: "Monday", href: "/orders/7/placed",
+                onSelect: { did.append("selected placed") }),
+              PMTimelineEvent(title: "Packed", time: "Tuesday"),
+              PMTimelineEvent(
+                title: "Shipped", time: "Wednesday", onSelect: { did.append("picked shipped") },
+                current: true),
+            ], label: "Order history",
+            onNavigate: routed ? { href in did.append("routed \(href)") } : nil)
+        )
+        .environment(
+          \.openURL,
+          OpenURLAction { url in
+            opened.append(url.absoluteString)
+            return .handled
+          })
+      }
+      /// The first element, with `role` when one is given, whose label, title
+      /// or value begins with `title`: the event's element reads its title,
+      /// then its time.
+      func event(_ scene: Scene, _ role: NSAccessibility.Role?, _ title: String) -> NSObject? {
+        Scene.elements(in: scene.host).first { element in
+          let words = ["accessibilityLabel", "accessibilityTitle", "accessibilityValue"].compactMap {
+            attribute(element, $0)
+          }
+          return (role.map { attribute(element, "accessibilityRole") == $0.rawValue } ?? true)
+            && words.contains { $0.hasPrefix(title) }
+        }
+      }
+
+      let scene = Scene(timeline(routed: true))
+      defer { scene.close() }
+      let placed = try XCTUnwrap(event(scene, .link, "Order placed"))
+      press(placed)
+      XCTAssertEqual(did, ["selected placed", "routed /orders/7/placed"])
+      let shipped = try XCTUnwrap(event(scene, .button, "Shipped"))
+      XCTAssertEqual(attribute(shipped, "isAccessibilitySelected"), "1", "the current event is selected")
+      press(shipped)
+      XCTAssertEqual(did, ["selected placed", "routed /orders/7/placed", "picked shipped"])
+      XCTAssertNil(event(scene, .link, "Packed"))
+      XCTAssertNil(event(scene, .button, "Packed"))
+      XCTAssertNotNil(event(scene, nil, "Packed"), "the read event is still read")
+      for element in [placed, shipped] {
+        XCTAssertGreaterThanOrEqual(
+          frame(element).height, PMTheme.default.defaultDensity.hitTarget - 0.5,
+          "an interactive event is at least the hit target tall")
+      }
+      let parts = Scene.elements(in: scene.host).compactMap {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")
+      }.filter { $0.name == "Timeline" && $0.attributes["part"] == "event" }
+      XCTAssertEqual(parts.map(\.attributes), [
+        ["part": "event", "interactive": "true"],
+        ["part": "event", "interactive": "true", "current": "true"],
+      ])
+
+      let unrouted = Scene(timeline(routed: false))
+      defer { unrouted.close() }
+      press(try XCTUnwrap(event(unrouted, .link, "Order placed")))
+      XCTAssertEqual(opened, ["/orders/7/placed"], "without a router, the link opens its href")
+    }
+
     /// Tree (`tree.md`): opening and selecting are separate acts. A branch's
     /// chevron is its disclosure group's label, which the platform publishes as
     /// the disclosure, named by the item's label, with the branch's state as

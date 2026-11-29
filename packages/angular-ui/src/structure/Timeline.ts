@@ -5,11 +5,21 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, DestroyRef, ViewEncapsulation, inject, input, output } from '@angular/core'
 
 import {
   Icon,
   MEMBER_PROVIDERS,
+  Ref,
+  agentMember,
+  appNavigation,
+  chooseListItem,
+  classes,
+  currentListItem,
+  derived,
+  elementRef,
+  listItems,
+  mountEffect,
   useMember,
   type Each,
   type IconProps,
@@ -25,6 +35,9 @@ export interface TimelineEvent {
   detail?: string
   icon?: IconRole
   tone?: TimelineTone
+  href?: string
+  onSelect?: () => void
+  current?: boolean
 }
 
 /** A vertical sequence of dated events: the inputs it takes, by the React member's prop names. */
@@ -45,43 +58,58 @@ export interface TimelineProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Icon],
+  imports: [Ref, Icon],
   // prettier-ignore
   template: `@if (e1()) {<ol
 [attr.class]="e2()"
 [attr.aria-label]="e3()"
 data-member="timeline"
->@for (event of e4(); track e5($index); let at = $index) {<!-- event -->
+[pmRef]="list"
+>@for (entry of e4(); track e5($index); let at = $index) {<!-- event -->
 <li
 [attr.class]="e6()"
-[attr.data-tone]="e7(event)"
+[attr.data-tone]="e7(entry)"
+[attr.data-interactive]="e8(entry)"
+[attr.data-current]="e9(entry)"
 ><!-- marker -->
 <span
-[attr.class]="e8()"
+[attr.class]="e10()"
 aria-hidden="true"
 ><!-- mark -->
 <span
-[attr.class]="e9()"
-[attr.data-mark]="e10(event)"
->@if (e11(event)) {<pm-icon
-[name]="e12(event)"
+[attr.class]="e11()"
+[attr.data-mark]="e12(entry)"
+>@if (e13(entry)) {<pm-icon
+[name]="e14(entry)"
 size="sm"
 ></pm-icon>}</span></span>
 <!-- copy -->
 <span
-[attr.class]="e13()"
-><!-- title -->
+[attr.class]="e15()"
+>@if (e16(entry)) {<!-- link -->
+<a
+[attr.class]="e17(entry)"
+[attr.href]="e18(entry)"
+[attr.aria-current]="e19(entry)"
+(click)="h1($event, entry)"
+>{{ e20(entry) }}</a>} @else if (e21(entry)) {<!-- button -->
+<button
+[attr.class]="e22(entry)"
+type="button"
+[attr.aria-current]="e23(entry)"
+(click)="h2(entry)"
+>{{ e24(entry) }}</button>} @else {<!-- title -->
 <span
-[attr.class]="e14()"
->{{ e15(event) }}</span>
+[attr.class]="e25(entry)"
+>{{ e26(entry) }}</span>}
 <!-- time -->
 <span
-[attr.class]="e16()"
->{{ e17(event) }}</span>
-@if (e18(event)) {<!-- detail -->
+[attr.class]="e27()"
+>{{ e28(entry) }}</span>
+@if (e29(entry)) {<!-- detail -->
 <span
-[attr.class]="e19(event)"
->{{ e20(event) }}</span>}</span></li>}</ol>}`,
+[attr.class]="e30(entry)"
+>{{ e31(entry) }}</span>}</span></li>}</ol>}`,
 })
 export class Timeline {
   /**
@@ -92,11 +120,49 @@ export class Timeline {
    * The list's accessible name, such as "Ticket history" rather than "Timeline".
    */
   readonly label = input.required<TimelineProps['label']>()
+  /**
+   * The app's router, for every event with an `href`, as on Link (`link.md` §Routing): a click
+   * that would navigate this tab calls it in place of the browser.
+   */
+  readonly onNavigate = output<string>({ alias: 'navigate' })
   protected readonly $ = useMember({
-    events: [],
+    events: ['navigate'],
     props: { events: () => this.events(), label: () => this.label() },
   })
   protected readonly $p = this.$.props
+  protected readonly list = elementRef<HTMLElement>()
+  protected readonly opens = derived(
+    () =>
+      (entry: TimelineEvent): boolean =>
+        entry.href !== undefined || entry.onSelect !== undefined,
+  )
+  protected readonly navigatesHere = derived(
+    () =>
+      (event: MouseEvent): boolean =>
+        !event.defaultPrevented &&
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey,
+  )
+  protected readonly route = derived(() => (click: MouseEvent, href: string | undefined): void => {
+    if (href === undefined || !this.navigatesHere.value(click)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      click.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', href)
+      return
+    }
+    if (appNavigation() === undefined) return
+    click.preventDefault()
+    appNavigation()?.(href)
+  })
+  private release1: (() => void) | undefined
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    mountEffect(() => this.effect1())
+  }
 
   protected e1() {
     return this.$p.events.length > 0
@@ -126,76 +192,180 @@ export class Timeline {
     return styles.event
   }
 
-  protected e7(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e7(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    return event.tone === undefined || event.tone === 'neutral' ? undefined : event.tone
+    return entry.tone === undefined || entry.tone === 'neutral' ? undefined : entry.tone
   }
 
-  protected e8() {
+  protected e8(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    return this.opens.value(entry) ? '' : undefined
+  }
+
+  protected e9(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    return entry.current === true && this.opens.value(entry) ? '' : undefined
+  }
+
+  protected e10() {
     if (!(this.$p.events.length > 0)) return undefined as never
     return styles.marker
   }
 
-  protected e9() {
+  protected e11() {
     if (!(this.$p.events.length > 0)) return undefined as never
     return styles.mark
   }
 
-  protected e10(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e12(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    return event.icon === undefined ? 'dot' : 'icon'
+    return entry.icon === undefined ? 'dot' : 'icon'
   }
 
-  protected e11(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e13(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    return event.icon !== undefined
+    return entry.icon !== undefined
   }
 
-  protected e12(event: Each<ReturnType<Timeline['e4']>>): IconProps['name'] {
+  protected e14(entry: Each<ReturnType<Timeline['e4']>>): IconProps['name'] {
     if (!(this.$p.events.length > 0)) return undefined as never
-    if (!(event.icon !== undefined)) return undefined as never
-    return event.icon
+    if (!(entry.icon !== undefined)) return undefined as never
+    return entry.icon
   }
 
-  protected e13() {
+  protected e15() {
     if (!(this.$p.events.length > 0)) return undefined as never
     return styles.copy
   }
 
-  protected e14() {
+  protected e16(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
+    return entry.href !== undefined
+  }
+
+  protected e17(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (!(entry.href !== undefined)) return undefined as never
+    return classes(styles.title, styles.primary)
+  }
+
+  protected e18(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (!(entry.href !== undefined)) return undefined as never
+    return entry.href
+  }
+
+  protected e19(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (!(entry.href !== undefined)) return undefined as never
+    return entry.current === true ? 'page' : undefined
+  }
+
+  protected h1($event: MouseEvent, entry: Each<ReturnType<Timeline['e4']>>): void {
+    if (!(this.$p.events.length > 0)) return
+    if (!(entry.href !== undefined)) return
+    void (entry.onSelect?.(), this.route.value($event, entry.href))
+  }
+
+  protected e20(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (!(entry.href !== undefined)) return undefined as never
+    return entry.title
+  }
+
+  protected e21(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (entry.href !== undefined) return undefined as never
+    return entry.onSelect !== undefined
+  }
+
+  protected e22(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (entry.href !== undefined) return undefined as never
+    if (!(entry.onSelect !== undefined)) return undefined as never
+    return classes(styles.title, styles.primary)
+  }
+
+  protected e23(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (entry.href !== undefined) return undefined as never
+    if (!(entry.onSelect !== undefined)) return undefined as never
+    return entry.current === true ? 'true' : undefined
+  }
+
+  protected h2(entry: Each<ReturnType<Timeline['e4']>>): void {
+    if (!(this.$p.events.length > 0)) return
+    if (entry.href !== undefined) return
+    if (!(entry.onSelect !== undefined)) return
+    entry.onSelect?.()
+  }
+
+  protected e24(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (entry.href !== undefined) return undefined as never
+    if (!(entry.onSelect !== undefined)) return undefined as never
+    return entry.title
+  }
+
+  protected e25(entry: Each<ReturnType<Timeline['e4']>>) {
+    if (!(this.$p.events.length > 0)) return undefined as never
+    if (entry.href !== undefined) return undefined as never
+    if (entry.onSelect !== undefined) return undefined as never
     return styles.title
   }
 
-  protected e15(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e26(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    return event.title
+    if (entry.href !== undefined) return undefined as never
+    if (entry.onSelect !== undefined) return undefined as never
+    return entry.title
   }
 
-  protected e16() {
+  protected e27() {
     if (!(this.$p.events.length > 0)) return undefined as never
     return styles.time
   }
 
-  protected e17(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e28(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    return event.time
+    return entry.time
   }
 
-  protected e18(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e29(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    return event.detail !== undefined
+    return entry.detail !== undefined
   }
 
-  protected e19(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e30(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    if (!(event.detail !== undefined)) return undefined as never
+    if (!(entry.detail !== undefined)) return undefined as never
     return styles.detail
   }
 
-  protected e20(event: Each<ReturnType<Timeline['e4']>>) {
+  protected e31(entry: Each<ReturnType<Timeline['e4']>>) {
     if (!(this.$p.events.length > 0)) return undefined as never
-    if (!(event.detail !== undefined)) return undefined as never
-    return event.detail
+    if (!(entry.detail !== undefined)) return undefined as never
+    return entry.detail
+  }
+
+  private effect1(): void {
+    this.release1?.()
+    const ran = agentMember({
+      member: 'Timeline',
+      element: () => (this.$p.events.some(this.opens.value) ? this.list.value : null),
+      state: () => ({
+        items: listItems(this.list.value, styles.primary),
+        current: currentListItem(this.list.value, styles.primary),
+      }),
+      actions: {
+        choose: {
+          argument: 'id',
+          run: (value) => chooseListItem(this.list.value, styles.primary, value),
+        },
+      },
+    })
+    this.release1 = () => {
+      ran()
+    }
   }
 }

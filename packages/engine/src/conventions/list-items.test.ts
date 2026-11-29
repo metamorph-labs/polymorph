@@ -77,6 +77,22 @@ describe('listItems', () => {
     expect(listItems(ul, TARGET).map((item) => item.id)).toEqual(['#ada', '#bao', 'Dee Mensah'])
   })
 
+  it('reads an ordered list as it reads a List, and leaves out the items of a list inside it', () => {
+    // Timeline's `<ol>` (`design/components/timeline.md`, Agent).
+    const ol = document.createElement('ol')
+    ol.innerHTML = [
+      row('Order placed', 'href="#placed"'),
+      row('Packed', '', 'span'),
+      row('Shipped', 'href="#shipped" aria-current="page"'),
+    ].join('')
+    const inner = document.createElement('ul')
+    inner.innerHTML = row('Nested', 'href="#nested"')
+    ol.querySelector('li')?.append(inner)
+    document.body.append(ol)
+    expect(listItems(ol, TARGET).map((item) => item.id)).toEqual(['#placed', '#shipped'])
+    expect(currentListItem(ol, TARGET)).toBe('#shipped')
+  })
+
   it('reads nothing from a list that is not there, or by a class that is missing', () => {
     expect(listItems(null, TARGET)).toEqual([])
     expect(currentListItem(undefined, TARGET)).toBeNull()

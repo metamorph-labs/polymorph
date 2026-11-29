@@ -1,17 +1,23 @@
 import { render, screen } from '@testing-library/react'
 import { beforeAll, describe, expect, it } from 'vitest'
 
+import { timelineLaw } from '@polymorph/conformance/timeline'
 import { assertGoverned } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { reactAdapter } from '../conformance/react'
 import { Timeline, type TimelineEvent, type TimelineProps } from './Timeline'
 
 /**
  * Timeline, in a real browser.
  *
- * Two things. The marker column carries no information: it is a coloured
- * circle, so it is hidden and the title says what happened. And nothing is
- * focusable, because a list with focusable steps would be a Stepper.
+ * The marker column carries no information: it is a coloured circle, so it is
+ * hidden and the title says what happened. An event with none of `href`,
+ * `onSelect` and `current` is not focusable and is no control. An event that
+ * opens its detail or is picked is held by `@polymorph/conformance/timeline`,
+ * which every web shell's Timeline test calls.
  */
+
+timelineLaw({ shell: 'React', adapter: reactAdapter })
 
 beforeAll(installTestTheme)
 
@@ -110,7 +116,7 @@ describe('tone is emphasis, and neutral is the default', () => {
   })
 })
 
-describe('a record of the past has no controls', () => {
+describe('an event that is read has no controls', () => {
   it('offers nothing to click and nothing to focus', () => {
     render(<Timeline events={HISTORY} label="Ticket history" />)
     expect(screen.queryAllByRole('button')).toHaveLength(0)

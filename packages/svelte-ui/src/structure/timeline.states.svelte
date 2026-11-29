@@ -26,6 +26,9 @@ export const states: ComponentStates = {
       render: entry6,
       rendersNothing: true,
     },
+    { name: 'events that open their detail — a read event between them', render: entry7 },
+    { name: 'the event whose detail is open is current', render: entry8 },
+    { name: 'events that are picked — the first is current', render: entry9 },
   ],
 }
 </script>
@@ -36,3 +39,6 @@ export const states: ComponentStates = {
 {#snippet entry4(overrides: Overrides)}<Timeline events={[{ title: 'Assigned to Ada Okonkwo', time: '2 days ago', detail: 'Moved out of the Platform queue.', icon: 'user' }, { title: 'Escalated to urgent', time: '4 hours ago', detail: 'Second customer reported the same failure.', icon: 'warning', tone: 'danger' }]} label="Ticket history" {...overrides} />{/snippet}
 {#snippet entry5(overrides: Overrides)}<Timeline events={[{ title: 'Ticket opened', time: '3 days ago', icon: 'add', tone: 'info' }]} label="Ticket history" {...overrides} />{/snippet}
 {#snippet entry6(overrides: Overrides)}<Timeline events={[]} label="Ticket history" {...overrides} />{/snippet}
+{#snippet entry7(overrides: Overrides)}<Timeline events={[{ title: 'Ticket opened', time: '3 days ago', icon: 'add', tone: 'info', href: '#event-1' }, { title: 'Assigned to Ada Okonkwo', time: '2 days ago', detail: 'Moved out of the Platform queue.', icon: 'user' }, { title: 'Escalated to urgent', time: '4 hours ago', detail: 'Second customer reported the same failure.', icon: 'warning', tone: 'danger', href: '#event-3' }, { title: 'Replied to the customer', time: '20 minutes ago', icon: 'comment', tone: 'accent', href: '#event-4' }]} label="Ticket history" {...overrides} />{/snippet}
+{#snippet entry8(overrides: Overrides)}<Timeline events={[{ title: 'Ticket opened', time: '3 days ago', icon: 'add', tone: 'info', href: '#event-1', current: true }, { title: 'Assigned to Ada Okonkwo', time: '2 days ago', detail: 'Moved out of the Platform queue.', icon: 'user', href: '#event-2', current: false }, { title: 'Escalated to urgent', time: '4 hours ago', detail: 'Second customer reported the same failure.', icon: 'warning', tone: 'danger', href: '#event-3', current: false }]} label="Ticket history" {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<Timeline events={[{ title: 'Ticket opened', time: '3 days ago', icon: 'add', tone: 'info', onSelect: () => {}, current: true }, { title: 'Assigned to Ada Okonkwo', time: '2 days ago', detail: 'Moved out of the Platform queue.', icon: 'user', onSelect: () => {}, current: false }, { title: 'Escalated to urgent', time: '4 hours ago', detail: 'Second customer reported the same failure.', icon: 'warning', tone: 'danger', onSelect: () => {}, current: false }]} label="Ticket history" {...overrides} />{/snippet}

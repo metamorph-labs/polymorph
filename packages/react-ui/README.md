@@ -123,6 +123,7 @@ A member is a handful of files with the same stem. `Timeline` is a small, comple
 | File | What it is |
 | --- | --- |
 | `src/structure/Timeline.tsx` | The component. Closed props, a `data-member` attribute on its root, and `'use client'` only if it needs a browser. |
+| `src/structure/timeline-parts.tsx` | The parts that need a browser, in a module of their own with `'use client'`, so the member stays a server component where it needs none: an interactive event's link or button, and the list that registers with the agent bridge. |
 | [`packages/recipes/src/structure/timeline.module.css`](../recipes/src/structure/timeline.module.css) | The **recipe**: its styling, in `--pm-*` tokens only, imported as `@polymorph/recipes/structure/timeline.module.css`. Shared conventions arrive through `composes:`. It is in [`@polymorph/recipes`](../recipes/README.md), at the member's path, because it has no framework code. |
 | `src/structure/timeline.states.tsx` | The **states fixture**: one entry per state the member promises, with the attributes each one must render. The laws render it; the workbench draws it. |
 | `src/structure/timeline.test.tsx` | Claims that need a real browser — geometry against a token, focus order, keyboard behaviour. Some families share one file (`layout.test.tsx`, `text-tier.test.tsx`). |

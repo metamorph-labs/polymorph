@@ -6,8 +6,19 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
+import { onDestroy } from 'svelte'
 
-import { Icon, joinSlot, type IconRole } from '@polymorph/svelte'
+import {
+  Icon,
+  agentMember,
+  appNavigation,
+  chooseListItem,
+  currentListItem,
+  joinSlot,
+  listItems,
+  watchEffect,
+  type IconRole,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/timeline.module.css'
 
 export type TimelineTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'
@@ -18,6 +29,9 @@ export interface TimelineEvent {
   detail?: string
   icon?: IconRole
   tone?: TimelineTone
+  href?: string
+  onSelect?: () => void
+  current?: boolean
 }
 
 export interface TimelineProps {
@@ -29,34 +43,108 @@ export interface TimelineProps {
    * The list's accessible name, such as "Ticket history" rather than "Timeline".
    */
   label: string
+  /**
+   * The app's router, for every event with an `href`, as on Link (`link.md` §Routing): a click
+   * that would navigate this tab calls it in place of the browser.
+   */
+  onNavigate?: (href: string) => void
 }
 </script>
 
 <script lang="ts">
-let { events, label: labelOwn }: TimelineProps = $props()
+let { events, label: labelOwn, onNavigate }: TimelineProps = $props()
 const joined = joinSlot(undefined, () => ({ label: labelOwn }))
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
+const listening = {
+  get navigate() {
+    return onNavigate !== undefined
+  },
+}
+let list = $state<HTMLElement | null>(null)
+const opens = $derived(
+  (entry: TimelineEvent): boolean => entry.href !== undefined || entry.onSelect !== undefined,
+)
+const navigatesHere = $derived(
+  (event: MouseEvent): boolean =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey,
+)
+const route = $derived((click: MouseEvent, href: string | undefined): void => {
+  if (href === undefined || !navigatesHere(click)) return
+  if (listening.navigate) {
+    click.preventDefault()
+    onNavigate?.(href)
+    return
+  }
+  if (appNavigation() === undefined) return
+  click.preventDefault()
+  appNavigation()?.(href)
+})
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = agentMember({
+    member: 'Timeline',
+    element: () => (events.some(opens) ? list : null),
+    state: () => ({
+      items: listItems(list, styles.primary),
+      current: currentListItem(list, styles.primary),
+    }),
+    actions: {
+      choose: { argument: 'id', run: (value) => chooseListItem(list, styles.primary, value) },
+    },
+  })
+  release1 = () => {
+    ran()
+  }
+}
+watchEffect(effect1)
+onDestroy(() => release1?.())
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
   }{#if events.length > 0
-    }<ol class={styles.root} aria-label={label} data-member="timeline"
-      >{#each events as event, at (at)
+    }<ol bind:this={list} class={styles.root} aria-label={label} data-member="timeline"
+      >{#each events as entry, at (at)
         }<li
           class={styles.event}
-          data-tone={event.tone === undefined || event.tone === 'neutral' ? undefined : event.tone}
+          data-tone={entry.tone === undefined || entry.tone === 'neutral' ? undefined : entry.tone}
+          data-interactive={(opens(entry)) ? '' : undefined}
+          data-current={(entry.current === true && opens(entry)) ? '' : undefined}
           ><span class={styles.marker} aria-hidden="true"
-            ><span class={styles.mark} data-mark={event.icon === undefined ? 'dot' : 'icon'}
-              >{#if event.icon !== undefined}<Icon name={event.icon} size="sm" />{/if
+            ><span class={styles.mark} data-mark={entry.icon === undefined ? 'dot' : 'icon'}
+              >{#if entry.icon !== undefined}<Icon name={entry.icon} size="sm" />{/if
             }</span
           ></span
           ><span class={styles.copy}
-            ><span class={styles.title}>{event.title}</span
-            ><span class={styles.time}>{event.time}</span
-            >{#if event.detail !== undefined}<span class={styles.detail}>{event.detail}</span>{/if
+            >{#if entry.href !== undefined
+              }<a
+                class={[styles.title, styles.primary]}
+                href={entry.href}
+                aria-current={(entry.current === true) ? 'page' : undefined}
+                onclick={(event) => { (entry.onSelect?.(), route(event, entry.href)) }}
+                >{entry.title
+              }</a
+            >{:else if entry.onSelect !== undefined
+              }<button
+                class={[styles.title, styles.primary]}
+                type="button"
+                aria-current={(entry.current === true) ? 'true' : undefined}
+                onclick={() => { entry.onSelect?.() }}
+                >{entry.title
+              }</button
+            >{:else
+              }<span class={styles.title}>{entry.title}</span
+            >{/if
+            }<span class={styles.time}>{entry.time}</span
+            >{#if entry.detail !== undefined}<span class={styles.detail}>{entry.detail}</span>{/if
           }</span
         ></li
       >{/each

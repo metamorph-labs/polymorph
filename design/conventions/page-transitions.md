@@ -39,8 +39,8 @@ provider has mounted. In Vue the prop is `@navigate`, in Svelte and Solid `onNav
 Angular the output `(navigate)`.
 
 Every member that routes its clicks reads it, in React, Vue, Svelte, Solid and Angular: Link,
-`AppShell.NavItem`, Card's link, `List.Item`, SectionNav, a Breadcrumbs crumb and a crumb chosen
-from the trail's overflow. The elements draw the Solid members and read it the same way, and a page
-with no build has no provider that gives it, so there each element routes through its own
-`navigate` listener or leaves the click to the browser.
+`AppShell.NavItem`, Card's link, `List.Item`, SectionNav, a Breadcrumbs crumb, a crumb chosen
+from the trail's overflow and a Timeline event's link. The elements draw the Solid members and read
+it the same way, and a page with no build has no provider that gives it, so there each element
+routes through its own `navigate` listener or leaves the click to the browser.
 

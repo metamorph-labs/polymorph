@@ -8817,13 +8817,18 @@ public struct PMTimelineProps {
   public var events: [PMTimelineEvent]
   /// The list's accessible name, such as "Ticket history" rather than "Timeline".
   public var label: String
+  /// The app's router, for every event with an `href`, as on Link (`link.md` §Routing): a click
+  /// that would navigate this tab calls it in place of the browser.
+  public var onNavigate: (@MainActor (String) -> Void)?
 
   public init(
     events: [PMTimelineEvent],
-    label: String
+    label: String,
+    onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
     self.events = events
     self.label = label
+    self.onNavigate = onNavigate
   }
 }
 
@@ -11976,19 +11981,32 @@ public struct PMTimelineEvent {
   /// The mark’s icon; a plain dot when absent.
   public var icon: PMIconRole?
   public var tone: PMTimelineTone?
+  /// The event opens its detail: the event is a link, and a router takes it through `onNavigate`.
+  public var href: String?
+  /// The event is picked: without `href` the event is a button; with one it runs before the link
+  /// opens.
+  public var onSelect: (@MainActor () -> Void)?
+  /// The event whose detail is open, at most one; no effect on an event that is only read.
+  public var current: Bool?
 
   public init(
     title: String,
     time: String,
     detail: String? = nil,
     icon: PMIconRole? = nil,
-    tone: PMTimelineTone? = nil
+    tone: PMTimelineTone? = nil,
+    href: String? = nil,
+    onSelect: (@MainActor () -> Void)? = nil,
+    current: Bool? = nil
   ) {
     self.title = title
     self.time = time
     self.detail = detail
     self.icon = icon
     self.tone = tone
+    self.href = href
+    self.onSelect = onSelect
+    self.current = current
   }
 }
 
