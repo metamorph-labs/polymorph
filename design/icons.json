@@ -523,6 +523,12 @@
       "ios": "truck.box",
       "android": "local_shipping"
     },
+    "location": {
+      "glyph": "map-pin",
+      "group": "object",
+      "ios": "mappin.and.ellipse",
+      "android": "location_on"
+    },
     "click": {
       "glyph": "mouse-pointer-click",
       "group": "action",
@@ -540,6 +546,12 @@
       "group": "status",
       "ios": "faceid",
       "android": "fingerprint"
+    },
+    "signout": {
+      "glyph": "log-out",
+      "group": "action",
+      "ios": "rectangle.portrait.and.arrow.right",
+      "android": "logout"
     },
     "send": {
       "glyph": "send-horizontal",

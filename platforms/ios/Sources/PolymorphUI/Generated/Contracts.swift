@@ -68,6 +68,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case listNumbered = "list-numbered"
   case loading
   case local
+  case location
   case locked
   case mail
   case menu
@@ -97,6 +98,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
   case settings
   case share
   case signin
+  case signout
   case sort
   case sortAsc = "sort-asc"
   case sortDesc = "sort-desc"
@@ -182,6 +184,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .listNumbered: "list.number"
     case .loading: "arrow.triangle.2.circlepath"
     case .local: "cpu"
+    case .location: "mappin.and.ellipse"
     case .locked: "lock"
     case .mail: "envelope"
     case .menu: "line.3.horizontal"
@@ -211,6 +214,7 @@ public enum PMIconRole: String, CaseIterable, Sendable {
     case .settings: "gearshape"
     case .share: "square.and.arrow.up"
     case .signin: "faceid"
+    case .signout: "rectangle.portrait.and.arrow.right"
     case .sort: "arrow.up.arrow.down"
     case .sortAsc: "arrow.up.to.line.compact"
     case .sortDesc: "arrow.down.to.line.compact"

@@ -88,6 +88,7 @@ export const states: ComponentStates = {
           <Icon name="undo" label="undo" />
           <Icon name="connect" label="connect" />
           <Icon name="click" label="click" />
+          <Icon name="signout" label="signout" />
           <Icon name="send" label="send" />
           <Icon name="stop" label="stop" />
           <Icon name="attach" label="attach" />
@@ -180,6 +181,7 @@ export const states: ComponentStates = {
           <Icon name="diff" label="diff" />
           <Icon name="browser" label="browser" />
           <Icon name="delivery" label="delivery" />
+          <Icon name="location" label="location" />
           <Icon name="reasoning" label="reasoning" />
           <Icon name="cite" label="cite" />
           <Icon name="artifact" label="artifact" />

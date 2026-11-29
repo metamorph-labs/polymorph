@@ -161,6 +161,7 @@ export const MIRRORED_SYMBOLS = new Set([
   'compare_arrows',
   'format_list_bulleted',
   'help',
+  'logout',
   'navigate_before',
   'navigate_next',
   'open_in_new',
