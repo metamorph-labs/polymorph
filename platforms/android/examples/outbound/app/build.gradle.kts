@@ -43,10 +43,11 @@ dependencies {
     implementation("dev.polymorph:ui")
     implementation("androidx.activity:activity-compose:1.12.2")
 
-    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.10.0")
+    // The Compose test libraries at the release the member module brings.
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.12.1")
+    // The Accessibility Test Framework, through Compose's own checks.
+    androidTestImplementation("androidx.compose.ui:ui-test-junit4-accessibility:1.12.1")
     androidTestImplementation("androidx.test:runner:1.7.0")
     androidTestImplementation("androidx.test.ext:junit:1.3.0")
-    // The Accessibility Test Framework, through Espresso's check.
-    androidTestImplementation("androidx.test.espresso:espresso-accessibility:3.7.0")
-    debugImplementation("androidx.compose.ui:ui-test-manifest:1.10.0")
+    debugImplementation("androidx.compose.ui:ui-test-manifest:1.12.1")
 }
