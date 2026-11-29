@@ -15,6 +15,13 @@ enum UI {
       props: .init(children: AnyView(Text(verbatim: words)), lines: lines, size: size, tone: tone))
   }
 
+  /// Text that holds a member which is a word, such as a RelativeTime.
+  static func text(
+    tone: PMTextTone? = nil, size: PMTextSize? = nil, @ViewBuilder _ content: () -> some View
+  ) -> PMText {
+    PMText(props: .init(children: AnyView(content()), size: size, tone: tone))
+  }
+
   static func heading(_ words: String, level: PMHeadingLevel = .level2) -> PMHeading {
     PMHeading(props: .init(children: words, level: level))
   }
@@ -44,5 +51,14 @@ enum UI {
     _ label: String, id: String? = nil, @ViewBuilder _ control: () -> some View
   ) -> PMFormField {
     PMFormField(props: .init(children: AnyView(control()), id: id, label: label))
+  }
+}
+
+extension PMStack {
+  /// The page's insets, for a screen composed from the layout members and
+  /// not from a page archetype.
+  @MainActor
+  func padded() -> some View {
+    PMStack(props: .init(children: AnyView(self), px: .s6, py: .s5))
   }
 }

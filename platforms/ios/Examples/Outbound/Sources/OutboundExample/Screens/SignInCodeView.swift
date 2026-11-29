@@ -43,7 +43,6 @@ struct SignInCodeView: View {
             )
           )
         ),
-        brand: AnyView(PMHeading(props: .init(children: "Outbound", level: .level2))),
         children: AnyView(
           PMStack(
             props: .init(

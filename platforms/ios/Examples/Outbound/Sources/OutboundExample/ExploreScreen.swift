@@ -129,36 +129,40 @@ struct ExploreScreen: View {
 
 }
 
-/// One stay among the results: its pictures, then a card that opens the stay,
-/// with its name, where it is, its rating and what a night costs. The
-/// pictures sit above the card and not in it, because a card that is a link
-/// covers what it holds, and the Carousel's buttons must take their presses.
+/// One stay among the results: its pictures, then a card with its name, what
+/// and where it is, its rating and what a night costs. A press on a picture
+/// or on the card opens the stay. The pictures sit above the card and not in
+/// it, because a card that is a link covers what it holds, and the Carousel's
+/// buttons must take their presses.
 struct StayCard: View {
   @Environment(AppModel.self) private var app
   let stay: Stay
   let scenes: SceneLibrary
 
   var body: some View {
+    let open = { app.router.open(.stay(stay.id)) }
     UI.stack(gap: .s3) {
-      StayPhotos(stay: stay, scenes: scenes)
+      StayPhotos(stay: stay, scenes: scenes, press: stay.name, onPress: open)
       PMCard(
         props: .init(
           children: AnyView(
-            UI.stack(gap: .s2) {
-              UI.inline(justify: .between) {
-                UI.heading(stay.name, level: .level3)
-                PMIcon(props: .init(name: .forward))
-              }
-              UI.text("\(stay.city), \(stay.country) · \(stay.kind)", tone: .secondary, size: .sm)
+            UI.stack(gap: .s1) {
+              UI.heading(stay.name, level: .level3)
+              UI.text(stay.where, tone: .secondary, size: .sm)
               UI.inline(justify: .between) {
                 StayRating(stay: stay)
                 UI.text("\(app.money.text(stay.pricePerNightGBP)) \(app.words.explore.perNight)")
               }
             }),
           href: "stay/\(stay.id)", label: stay.name,
-          onNavigate: { _ in app.router.open(.stay(stay.id)) }))
+          onNavigate: { _ in open() }))
     }
   }
+}
+
+extension Stay {
+  /// What the stay is and where: "Guesthouse in Lisbon, Portugal".
+  var `where`: String { "\(kind) in \(city), \(country)" }
 }
 
 /// A result while the first search runs: a picture's block, then a card with
@@ -180,10 +184,13 @@ struct StayPlaceholder: View {
   }
 }
 
-/// A stay's pictures, one at a time.
+/// A stay's pictures, one at a time. Each is a card that is a link, because
+/// Image takes no press: `press` names what a press does, and `onPress` does it.
 struct StayPhotos: View {
   let stay: Stay
   let scenes: SceneLibrary
+  let press: String
+  let onPress: @MainActor () -> Void
 
   var body: some View {
     let pictures = scenes.pictures(of: stay)
@@ -194,10 +201,15 @@ struct StayPhotos: View {
           PMCarouselSlide(
             id: "\(stay.id)-\(index)", label: pair.0.subject,
             content: AnyView(
-              PMImage(
+              PMCard(
                 props: .init(
-                  alt: SceneLibrary.alt(pair.0, of: stay), aspectRatio: 1.5, fit: .cover,
-                  src: pair.1))))
+                  children: AnyView(
+                    PMImage(
+                      props: .init(
+                        alt: SceneLibrary.alt(pair.0, of: stay), aspectRatio: 1.5, fit: .cover,
+                        src: pair.1))),
+                  href: "photos/\(stay.id)/\(index)", label: press,
+                  onNavigate: { _ in onPress() }, patch: PMCardPatch(p: .s0, radius: .md)))))
         }))
   }
 }

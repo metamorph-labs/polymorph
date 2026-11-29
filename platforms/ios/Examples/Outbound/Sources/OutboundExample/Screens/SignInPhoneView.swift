@@ -9,6 +9,8 @@ import SwiftUI
 /// What `SignInPhoneView` shows. `loadStatus` says which of the four load states it is in.
 struct SignInPhoneModel {
   var loadStatus: PMLoadStatus
+  /// The address of the picture that opens the card. It is decoration.
+  var picture: String
   /// The number as E.164 text.
   var phone: String
   var phoneError: String?
@@ -32,12 +34,12 @@ struct SignInPhoneView: View {
     PMAuthPage(
       props: .init(
         loadStatus: model.loadStatus,
-        brand: AnyView(PMHeading(props: .init(children: "Outbound", level: .level2))),
         children: AnyView(
           PMStack(
             props: .init(
               children: AnyView(
                 Group {
+                  PMImage(props: .init(alt: "", aspectRatio: 2, fit: .cover, src: model.picture))
                   PMFormField(
                     props: .init(
                       children: AnyView(
@@ -57,19 +59,19 @@ struct SignInPhoneView: View {
                   )
                   PMButton(props: .init(label: "Send code", onClick: actions.onSendCode))
                   PMSeparator(props: .init())
-                  PMButton(
+                  PMList(
                     props: .init(
-                      icon: .signin,
-                      label: "Continue with Apple",
-                      onClick: actions.onApple,
-                      appearance: .outlineNeutral
-                    )
-                  )
-                  PMProviderButton(
-                    props: .init(
-                      label: "Continue with Google",
-                      onClick: actions.onGoogle,
-                      provider: .google
+                      children: AnyView(
+                        Group {
+                          PMList.Item(
+                            props: .init(onSelect: actions.onApple, title: "Continue with Apple")
+                          )
+                          PMList.Item(
+                            props: .init(onSelect: actions.onGoogle, title: "Continue with Google")
+                          )
+                        }
+                      ),
+                      label: "Other ways to sign in"
                     )
                   )
                 }

@@ -17,8 +17,10 @@ struct TripRow: Hashable, Sendable {
   var place: String
   var status: Trip.Status
   var statusLabel: String
-  /// The first day, as ISO 8601 text.
+  /// The first day as a calendar date, in ISO 8601.
   var starts: String
+  /// The first and the last day, as text.
+  var dates: String
   /// The nights and the guests, as text.
   var length: String
 }
@@ -76,7 +78,8 @@ final class TripsStore {
       place: stay.map { "\($0.name), \($0.city)" } ?? "",
       status: trip.status,
       statusLabel: app.words.trips.statuses[trip.status.rawValue] ?? trip.status.rawValue,
-      starts: Clock.iso(app.clock.day(trip.startInDays)),
+      starts: app.clock.isoDay(app.clock.day(trip.startInDays)),
+      dates: app.clock.range(from: app.clock.day(trip.startInDays), nights: trip.nights),
       length: "\(trip.nights) nights, \(trip.guests) \(trip.guests == 1 ? "guest" : "guests")")
   }
 

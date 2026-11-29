@@ -39,6 +39,11 @@ struct SceneLibrary: Sendable {
     files[stay.id] ?? []
   }
 
+  /// The first picture of the first stay, which opens the sign-in card.
+  func lead(of stays: [Stay]) -> String {
+    stays.first.flatMap { pictures(of: $0).first } ?? ""
+  }
+
   /// What a scene's picture is named: "The Tile House: courtyard".
   static func alt(_ scene: Stay.Scene, of stay: Stay) -> String {
     "\(stay.name): \(scene.subject)"

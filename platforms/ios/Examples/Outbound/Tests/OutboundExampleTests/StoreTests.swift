@@ -93,12 +93,17 @@ final class StoreTests: XCTestCase {
     app.router.open(.stay("lisbon-tile-house"))
     app.router.open(.book("lisbon-tile-house"))
     let store = booking(app)
+    // The summary names the stay and the guests from the start, and each choice once it is made.
+    XCTAssertEqual(store.summary.map(\.term), ["Stay", "Guests", "Total"])
     store.dates = PMDateRange(start: Fixture.date(10), end: Fixture.date(13))
     store.room = "terrace"
     store.extras = ["airport-pickup", "breakfast"]
     store.guests = 2
     // 3 nights at 118 + 32, a pickup at 35 and breakfast at 9 a night.
     XCTAssertEqual(store.cost, 450 + 35 + 27)
+    XCTAssertEqual(
+      store.summary.map(\.term), ["Stay", "Dates", "Nights", "Guests", "Room", "Extras", "Total"])
+    XCTAssertTrue(store.detailsModel.confirmBody.hasPrefix("Total "))
     store.submit()
     store.submit()
     store.submit()

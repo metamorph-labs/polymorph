@@ -7,6 +7,7 @@
 import Foundation
 import Observation
 import PolymorphUI
+import SwiftUI
 
 @MainActor @Observable
 final class BookingStore {
@@ -58,6 +59,38 @@ final class BookingStore {
     let night = stay.pricePerNightGBP + (chosenRoom?.extraPerNightGBP ?? 0)
     return night * Double(nights) + chosenExtras.reduce(0) { $0 + $1.cost(nights: nights) }
   }
+
+  /// The booking so far, for the summary every step shows: the stay, then
+  /// each choice once it is made, then the total in the person's currency.
+  /// The total counts from the stay's price while no dates are chosen, so it
+  /// is never an empty line.
+  var summary: [PMDescriptionListItem] {
+    var lines = [(BookingStore.summaryWords.stay, subject)]
+    if let dates, nights > 0 {
+      lines.append(
+        (BookingStore.summaryWords.dates, app.clock.range(from: app.clock.date(dates.start), nights: nights)))
+      lines.append((BookingStore.summaryWords.nights, String(nights)))
+    }
+    lines.append((BookingStore.summaryWords.guests, String(Int(guests ?? 1))))
+    if let chosenRoom { lines.append((words.roomLabel, chosenRoom.name)) }
+    if !chosenExtras.isEmpty {
+      lines.append((words.extrasLabel, chosenExtras.map(\.name).joined(separator: ", ")))
+    }
+    lines.append((BookingStore.summaryWords.total, totalText))
+    return lines.map { PMDescriptionListItem(term: $0, detail: AnyView(Text(verbatim: $1))) }
+  }
+
+  /// The total as text: the cost once there are nights, and the price of a night until then.
+  var totalText: String {
+    nights > 0
+      ? app.money.text(cost)
+      : "\(app.money.text(stay.pricePerNightGBP)) \(app.words.explore.perNight)"
+  }
+
+  /// The summary's terms. `data.json` has no words for them.
+  static let summaryWords = (
+    stay: "Stay", dates: "Dates", nights: "Nights", guests: "Guests", total: "Total"
+  )
 
   // MARK: The steps
 
@@ -112,7 +145,7 @@ final class BookingStore {
     refused[field] = nil
   }
 
-  private func summary(_ order: [String]) -> [PMErrorSummaryError] {
+  private func refusals(_ order: [String]) -> [PMErrorSummaryError] {
     order.compactMap { id in refused[id].map { PMErrorSummaryError(label: $0, fieldId: id) } }
   }
 
@@ -157,7 +190,7 @@ final class BookingStore {
 
   var datesModel: BookDatesModel {
     BookDatesModel(
-      loadStatus: .ready, stay: subject, errors: summary(["dates"]), dates: dates,
+      loadStatus: .ready, stay: subject, summary: summary, errors: refusals(["dates"]), dates: dates,
       datesError: refused["dates"], today: app.clock.calendarDate(inDays: 0), guests: guests,
       sleeps: Double(stay.sleeps))
   }
@@ -174,7 +207,7 @@ final class BookingStore {
 
   var roomModel: BookRoomModel {
     BookRoomModel(
-      loadStatus: .ready, stay: subject, errors: summary(["room"]),
+      loadStatus: .ready, stay: subject, summary: summary, errors: refusals(["room"]),
       room: .single(room ?? ""),
       roomOptions: stay.rooms.map { room in
         PMChoiceCardOption(
@@ -206,7 +239,9 @@ final class BookingStore {
 
   var detailsModel: BookDetailsModel {
     BookDetailsModel(
-      loadStatus: .ready, stay: subject, errors: summary(["name", "email"]), name: name,
+      loadStatus: .ready, stay: subject, summary: summary,
+      confirmBody: "\(BookingStore.summaryWords.total) \(totalText). \(words.confirmBody)",
+      errors: refusals(["name", "email"]), name: name,
       nameError: refused["name"], email: email, emailError: refused["email"], phone: phone,
       arrival: arrival, notes: notes, confirming: confirming)
   }

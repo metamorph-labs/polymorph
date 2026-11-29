@@ -1,5 +1,5 @@
 // One trip's itinerary, as a MasterDetailPage: the trip's days are the list,
-// and the day picked is the detail, its events as a Timeline and a card for
+// each a card of what is on it, and the day picked is the detail, its events as a Timeline and a card for
 // each booking that has a ticket. On a phone the page shows the list, then
 // the day. Written by hand, because the days and the bookings are lists.
 
@@ -66,7 +66,7 @@ struct ItineraryScreen: View {
           }),
         backLabel: trip.title,
         description: stay.map {
-          "\($0.name), \($0.city) · \(app.clock.dayLabel(app.clock.day(trip.startInDays))), \(trip.nights) nights"
+          "\($0.name), \($0.city) · \(app.clock.range(from: app.clock.day(trip.startInDays), nights: trip.nights))"
         },
         detail: shown.map { day in AnyView(DayDetail(trip: trip, day: day)) },
         emptyState: PMEmptyStateProps(icon: .calendar, title: trip.title),
@@ -88,7 +88,13 @@ struct ItineraryScreen: View {
         UI.card {
           UI.inline(justify: .between) {
             UI.text(words.countdownLabel, tone: .secondary)
-            PMCountdown(props: .init(label: words.countdownLabel, until: Clock.iso(departure)))
+            // Countdown's largest unit is the hour, so it shows in the last
+            // day, and until then the days and hours are the app's words.
+            if let left = app.clock.daysAndHours(until: departure) {
+              UI.text(left)
+            } else {
+              PMCountdown(props: .init(label: words.countdownLabel, until: Clock.iso(departure)))
+            }
           }
         }
       }
@@ -98,22 +104,48 @@ struct ItineraryScreen: View {
             icon: .calendar,
             title: app.words.trips.statuses[trip.status.rawValue] ?? trip.title))
       } else {
-        PMList(
-          props: .init(
-            children: AnyView(
-              ForEach(days) { day in
-                PMList.Item(
-                  props: .init(
-                    current: wide && day.day == shown?.day,
-                    description: day.items.map(\.title).joined(separator: ", "),
-                    leading: AnyView(PMIcon(props: .init(name: .calendar))),
-                    meta: "\(day.items.count)",
-                    onSelect: { picked = day.day },
-                    title: app.clock.dayLabel(day.date)))
-              }),
-            label: trip.title))
+        ForEach(days) { day in
+          DayCard(trip: trip, day: day, onPick: { picked = day.day })
+        }
       }
     }
+  }
+}
+
+/// One day in the plan: its date, which day of the trip it is, and each thing
+/// on it with its time. The whole card opens the day.
+struct DayCard: View {
+  @Environment(AppModel.self) private var app
+  let trip: Trip
+  let day: ItineraryDay
+  let onPick: @MainActor () -> Void
+
+  var body: some View {
+    let label = app.clock.dayLabel(day.date)
+    PMCard(
+      props: .init(
+        children: AnyView(
+          UI.stack(gap: .s3) {
+            UI.inline(justify: .between) {
+              UI.heading(label, level: .level3)
+              PMBadge(props: .init(children: "Day \(day.day + 1)", tone: .neutral))
+            }
+            UI.stack(gap: .s2) {
+              ForEach(day.items) { item in
+                UI.inline(gap: .s3, wrap: false) {
+                  PMIcon(props: .init(name: DayDetail.icon(item.kind), size: .sm))
+                  UI.text(item.time, tone: .secondary, size: .sm)
+                  UI.text(item.title, size: .sm, lines: 1)
+                  if item.delay != nil {
+                    PMIcon(props: .init(name: .warning, size: .sm))
+                  }
+                }
+              }
+            }
+          }),
+        href: "day/\(day.day)",
+        label: "\(label): \(day.items.map(\.title).joined(separator: ", "))",
+        onNavigate: { _ in onPick() }))
   }
 }
 

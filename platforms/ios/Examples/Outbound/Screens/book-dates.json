@@ -4,7 +4,7 @@
   "purpose": "Booking a stay, step one: the dates and the number of guests.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": ["DateRange", "ErrorSummaryError"],
+    "@polymorph/react-ui": ["DateRange", "ErrorSummaryError", "DescriptionListItem"],
     "@internationalized/date": ["CalendarDate"]
   },
   "inputs": [
@@ -12,6 +12,11 @@
       "name": "stay",
       "type": "string",
       "doc": "The stay's name and city."
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, the dates, the nights, the room, the extras and the total, as far as they are chosen."
     },
     {
       "name": "errors",
@@ -170,6 +175,22 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": "Your booking"
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
           }
         ]
       }

@@ -14,14 +14,17 @@ final class SignInStore {
   }
 
   private let app: AppModel
+  /// The address of the picture that opens the card.
+  private let picture: String
   private(set) var step: Step = .phone
   var phone = ""
   var code = ""
   private(set) var phoneError: String?
   private(set) var codeError: String?
 
-  init(app: AppModel) {
+  init(app: AppModel, picture: String = "") {
     self.app = app
+    self.picture = picture
   }
 
   /// `data.json` has no words for a refused step, so these two are the app's.
@@ -55,7 +58,8 @@ final class SignInStore {
   }
 
   var phoneModel: SignInPhoneModel {
-    SignInPhoneModel(loadStatus: .ready, phone: phone, phoneError: phoneError)
+    SignInPhoneModel(
+      loadStatus: .ready, picture: picture, phone: phone, phoneError: phoneError)
   }
 
   var phoneActions: SignInPhoneActions {

@@ -8,7 +8,8 @@
       "CheckboxGroupOption",
       "ChoiceCardOption",
       "ChoiceValue",
-      "ErrorSummaryError"
+      "ErrorSummaryError",
+      "DescriptionListItem"
     ]
   },
   "inputs": [
@@ -16,6 +17,11 @@
       "name": "stay",
       "type": "string",
       "doc": "The stay's name and city."
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, the dates, the nights, the room, the extras and the total, as far as they are chosen."
     },
     {
       "name": "errors",
@@ -188,6 +194,22 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": "Your booking"
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
           }
         ]
       }

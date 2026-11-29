@@ -114,15 +114,29 @@ struct AssistantScreen: View {
               && message.sources.isEmpty))
       }
       if let approval = message.approval {
-        PMApprovalCard(
-          props: .init(
-            approveLabel: words.approve,
-            decision: message.decision.map { $0 == .approved ? .approved : .denied },
-            denyLabel: words.decline, description: approval.summary,
-            messages: PMApprovalCardMessages(
-              approved: approval.approved, denied: approval.declined),
-            onApprove: { store.approve(message.id) }, onDeny: { store.decline(message.id) },
-            title: approval.title))
+        // ApprovalCard's two tones are a warning and a danger. Booking a
+        // dinner is neither, so the question is a Card with two Buttons, and
+        // the decision replaces them, as ApprovalCard's outcome does.
+        UI.card {
+          UI.stack(gap: .s3) {
+            UI.heading(approval.title, level: .level3)
+            UI.text(approval.summary, tone: .secondary, size: .sm)
+            if let decision = message.decision {
+              PMBadge(
+                props: .init(
+                  children: decision == .approved ? approval.approved : approval.declined,
+                  tone: decision == .approved ? .success : .neutral))
+            } else {
+              UI.inline(gap: .s2) {
+                PMButton(props: .init(label: words.approve, onClick: { store.approve(message.id) }))
+                PMButton(
+                  props: .init(
+                    label: words.decline, onClick: { store.decline(message.id) },
+                    appearance: .outlineNeutral))
+              }
+            }
+          }
+        }
       }
       if !message.sources.isEmpty {
         PMSourceList(

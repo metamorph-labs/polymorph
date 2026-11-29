@@ -60,11 +60,38 @@ final class DataTests: XCTestCase {
     XCTAssertEqual(text("JPY", 118), "JP¥22,420")
   }
 
+  func testMoneyRoundsAHalfUp() {
+    let pounds = Money(currency: Fixture.data.currencies[0])
+    let locale = Locale(identifier: "en_GB")
+    XCTAssertEqual(pounds.text(208.5, locale: locale), "£209")
+    XCTAssertEqual(pounds.text(209.5, locale: locale), "£210")
+    XCTAssertEqual(pounds.text(208.49, locale: locale), "£208")
+  }
+
+  func testWhatIsLeftReadsInDaysAndHoursUntilTheLastDay() {
+    let clock = Fixture.clock
+    let now = clock.moment(inDays: 0, time: "14:00")
+    XCTAssertEqual(
+      clock.daysAndHours(until: clock.moment(inDays: 6, time: "06:00"), from: now),
+      "5 days 16 hours")
+    XCTAssertEqual(
+      clock.daysAndHours(until: clock.moment(inDays: 1, time: "14:00"), from: now), "1 day")
+    XCTAssertNil(clock.daysAndHours(until: clock.moment(inDays: 1, time: "13:59"), from: now))
+    XCTAssertNil(clock.daysAndHours(until: clock.moment(inDays: -1, time: "13:59"), from: now))
+  }
+
+  func testATripsDaysAsWords() {
+    let clock = Fixture.clock
+    XCTAssertEqual(clock.range(from: clock.day(5), nights: 4), "Sat 15 Mar to Wed 19 Mar")
+    XCTAssertEqual(clock.isoDay(clock.day(5)), "2031-03-15")
+  }
+
   func testBudgetFigures() {
     let figures = BudgetFigures(Fixture.data.trips[0])
     XCTAssertEqual(figures.spent, 834)
     XCTAssertEqual(figures.remaining, 566)
     XCTAssertEqual(figures.perDay, 208.5)
+    XCTAssertEqual(figures.left, "40% of the budget left")
     XCTAssertEqual(figures.categories.map(\.name), ["Travel", "Stay", "Activities", "Other", "Food"])
     XCTAssertEqual(figures.categories.map(\.pounds), [275, 472, 18, 29, 40])
     XCTAssertEqual(figures.days.map(\.day), [-20, -12, -3, -1])

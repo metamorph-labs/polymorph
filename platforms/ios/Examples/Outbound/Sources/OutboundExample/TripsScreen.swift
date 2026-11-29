@@ -63,10 +63,13 @@ struct TripCard: View {
               UI.heading(row.title, level: .level3)
               PMBadge(props: .init(children: row.statusLabel, tone: TripsStore.tone(row.status)))
             }
-            UI.text(row.place, tone: .secondary, size: .sm)
+            UI.stack(gap: .s1) {
+              UI.text(row.place, tone: .secondary, size: .sm)
+              UI.text(row.dates, size: .sm)
+            }
             UI.inline(justify: .between) {
-              UI.text(row.length, size: .sm)
-              PMRelativeTime(props: .init(value: row.starts))
+              UI.text(row.length, tone: .secondary, size: .sm)
+              UI.text(size: .sm) { PMRelativeTime(props: .init(format: .long, value: row.starts)) }
             }
           }),
         href: "trip/\(row.id)", label: row.title,

@@ -6,6 +6,11 @@
   "types": {},
   "inputs": [
     {
+      "name": "picture",
+      "type": "string",
+      "doc": "The address of the picture that opens the card. It is decoration."
+    },
+    {
       "name": "phone",
       "type": "string",
       "doc": "The number as E.164 text."
@@ -35,13 +40,6 @@
     "component": "AuthPage",
     "props": {
       "title": "Sign in to Outbound",
-      "brand": {
-        "component": "Heading",
-        "props": {
-          "level": 2
-        },
-        "children": ["Outbound"]
-      },
       "description": "Plan the trip. Keep the plan."
     },
     "children": [
@@ -51,6 +49,17 @@
           "gap": 5
         },
         "children": [
+          {
+            "component": "Image",
+            "props": {
+              "src": {
+                "$": "picture"
+              },
+              "alt": "",
+              "aspectRatio": 2,
+              "fit": "cover"
+            }
+          },
           {
             "component": "FormField",
             "props": {
@@ -89,26 +98,30 @@
             "component": "Separator"
           },
           {
-            "component": "Button",
+            "component": "List",
             "props": {
-              "variant": "outline",
-              "tone": "neutral",
-              "icon": "signin",
-              "label": "Continue with Apple",
-              "onClick": {
-                "$": "onApple"
+              "label": "Other ways to sign in"
+            },
+            "children": [
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": "Continue with Apple",
+                  "onSelect": {
+                    "$": "onApple"
+                  }
+                }
+              },
+              {
+                "component": "List.Item",
+                "props": {
+                  "title": "Continue with Google",
+                  "onSelect": {
+                    "$": "onGoogle"
+                  }
+                }
               }
-            }
-          },
-          {
-            "component": "ProviderButton",
-            "props": {
-              "provider": "google",
-              "label": "Continue with Google",
-              "onClick": {
-                "$": "onGoogle"
-              }
-            }
+            ]
           }
         ]
       }

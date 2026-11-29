@@ -1,6 +1,9 @@
-// One stay, as a DetailPage: its pictures, which open in a Lightbox, its three
-// tabs, and beside them its facts and where it is. Written by hand, because
-// its amenities and its reviews are lists.
+// One stay: its pictures first, which open in a Lightbox, then its name, its
+// rating and place, what a night costs and the way to book, then its three
+// tabs, its facts and where it is. Written by hand, because its amenities and
+// its reviews are lists. It is composed from the layout members and not from
+// DetailPage, whose header draws the name before anything the app hands it:
+// the product puts the picture first. The system's bar gives the way back.
 
 import PolymorphTokens
 import PolymorphUI
@@ -10,57 +13,84 @@ struct StayScreen: View {
   @Environment(AppModel.self) private var app
   let stay: Stay
   let scenes: SceneLibrary
+  @State private var viewing = false
 
   private var words: Words.StayWords { app.words.stay }
 
   var body: some View {
-    PMDetailPage(
-      props: .init(
-        loadStatus: app.shown(.ready), onRetry: { app.retry() },
-        actions: AnyView(
-          PMButton(
+    ScrollView {
+      UI.stack(gap: .s6) {
+        switch app.shown(.ready) {
+        case .loading:
+          PMSkeleton(props: .init(label: stay.name, shape: .rect, size: .s10))
+          PMSkeleton(props: .init(shape: .text, textStep: .textStep2xl))
+          PMSkeleton(props: .init(shape: .text, width: .width10))
+          PMSkeleton(props: .init(shape: .text, width: .width10))
+        case .failed(let message):
+          PMAlert(
             props: .init(
-              icon: .calendar, label: words.book,
-              onClick: { app.router.open(.book(stay.id)) }))),
-        aside: AnyView(
-          UI.stack(gap: .s5) {
-            UI.card { PMDescriptionList(props: .init(items: facts, orientation: .vertical)) }
-            UI.card(title: words.mapLabel) { StayMap(stay: stay) }
-          }),
-        backLabel: app.words.tabs[0],
-        children: AnyView(
-          UI.stack(gap: .s5) {
-            UI.stack(gap: .s3, align: .start) {
-              StayPhotos(stay: stay, scenes: scenes)
-              PMLightbox(
-                props: .init(
-                  images: zip(stay.scenes, scenes.pictures(of: stay)).map {
-                    PMLightboxImage(src: $1, alt: SceneLibrary.alt($0, of: stay))
-                  },
-                  label: "\(stay.name) photos",
-                  trigger: AnyView(
-                    PMButton(
+              action: AnyView(
+                PMButton(
+                  props: .init(
+                    label: "Try again", onClick: { app.retry() }, size: .sm,
+                    appearance: .ghostNeutral))),
+              title: message, tone: .danger))
+        case .ready, .empty:
+          PMGrid(
+            props: .init(
+              children: AnyView(
+                Group {
+                  UI.stack(gap: .s6) {
+                    lead
+                    PMTabs(
                       props: .init(
-                        icon: .expand, label: "View photos", size: .sm,
-                        appearance: .outlineNeutral)))))
-            }
-            PMTabs(
-              props: .init(
-                children: AnyView(panels),
-                tabs: zip(["about", "amenities", "reviews"], words.tabs).map {
-                  PMTabDescriptor(value: $0, label: $1)
-                }))
-          }),
-        meta: AnyView(
-          Group {
-            StayRating(stay: stay)
-            UI.text("\(stay.city), \(stay.country) · \(stay.kind)", tone: .secondary, size: .sm)
-            UI.text(
-              "\(app.money.text(stay.pricePerNightGBP)) \(app.words.explore.perNight)", size: .sm)
-          }),
-        onBack: { app.router.back() },
-        title: stay.name))
+                        children: AnyView(panels),
+                        tabs: zip(["about", "amenities", "reviews"], words.tabs).map {
+                          PMTabDescriptor(value: $0, label: $1)
+                        }))
+                  }
+                  UI.stack(gap: .s5) {
+                    UI.card { PMDescriptionList(props: .init(items: facts, orientation: .vertical)) }
+                    UI.card(title: words.mapLabel) { StayMap(stay: stay) }
+                  }
+                }),
+              columns: .columns2, gap: .s6))
+        }
+      }
+      .padded()
+    }
   }
+
+  /// The pictures, the name and what leads to a booking.
+  @ViewBuilder
+  private var lead: some View {
+    let pictures = scenes.pictures(of: stay)
+    UI.stack(gap: .s4) {
+      StayPhotos(
+        stay: stay, scenes: scenes, press: StayScreen.viewPhotos, onPress: { viewing = true })
+      PMLightbox(
+        props: .init(
+          images: zip(stay.scenes, pictures).map {
+            PMLightboxImage(src: $1, alt: SceneLibrary.alt($0, of: stay))
+          },
+          label: "\(stay.name) photos", onOpenChange: { viewing = $0 }, open: viewing))
+      PMPageHeader(props: .init(description: stay.where, title: stay.name))
+      StayRating(stay: stay)
+      UI.inline(justify: .between) {
+        PMStat(
+          props: .init(
+            label: app.words.explore.perNight, numeric: true,
+            value: app.money.text(stay.pricePerNightGBP)))
+        PMButton(
+          props: .init(
+            icon: .calendar, label: words.book,
+            onClick: { app.router.open(.book(stay.id)) }, size: .lg))
+      }
+    }
+  }
+
+  /// What a press on a picture does, for assistive technology. Not in the product's words.
+  static let viewPhotos = "View photos"
 
   private var facts: [PMDescriptionListItem] {
     let facts = words.facts
@@ -104,7 +134,8 @@ struct StayScreen: View {
                       time: AnyView(
                         PMRelativeTime(
                           props: .init(
-                            mode: .relative, value: Clock.iso(app.clock.day(-review.daysAgo)))))))
+                            format: .long, mode: .relative,
+                            value: app.clock.isoDay(app.clock.day(-review.daysAgo)))))))
                 }),
               label: words.tabs[2]))),
         value: "reviews"))

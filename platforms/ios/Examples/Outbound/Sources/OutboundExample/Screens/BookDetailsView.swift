@@ -11,6 +11,11 @@ struct BookDetailsModel {
   var loadStatus: PMLoadStatus
   /// The stay's name and city.
   var stay: String
+  /// The stay, the dates, the nights, the room, the extras and the total, as far as they are
+  /// chosen.
+  var summary: [PMDescriptionListItem]
+  /// The total, then that nothing is charged.
+  var confirmBody: String
   /// What the last press refused; empty while nothing is refused.
   var errors: [PMErrorSummaryError]
   var name: String
@@ -57,7 +62,7 @@ struct BookDetailsView: View {
               props: .init(
                 cancelLabel: "Not yet",
                 confirmLabel: "Confirm",
-                description: "Nothing is charged in this demo.",
+                description: model.confirmBody,
                 onConfirm: actions.onConfirm,
                 onOpenChange: actions.onConfirmingChange,
                 open: model.confirming,
@@ -174,6 +179,12 @@ struct BookDetailsView: View {
                     )
                   )
                 )
+              )
+            )
+            PMCard(
+              props: .init(
+                children: AnyView(PMDescriptionList(props: .init(items: model.summary))),
+                title: "Your booking"
               )
             )
           }

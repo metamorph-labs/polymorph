@@ -11,6 +11,9 @@ struct BookDatesModel {
   var loadStatus: PMLoadStatus
   /// The stay's name and city.
   var stay: String
+  /// The stay, the dates, the nights, the room, the extras and the total, as far as they are
+  /// chosen.
+  var summary: [PMDescriptionListItem]
   /// What the last press refused; empty while nothing is refused.
   var errors: [PMErrorSummaryError]
   var dates: PMDateRange?
@@ -103,6 +106,12 @@ struct BookDatesView: View {
                     )
                   )
                 )
+              )
+            )
+            PMCard(
+              props: .init(
+                children: AnyView(PMDescriptionList(props: .init(items: model.summary))),
+                title: "Your booking"
               )
             )
           }

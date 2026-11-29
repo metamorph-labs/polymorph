@@ -67,6 +67,36 @@ struct Clock: Sendable {
     date.formatted(.iso8601)
   }
 
+  /// A day as the date-only ISO 8601 text RelativeTime reads as a calendar
+  /// date, so it counts whole days from today: "2026-12-05".
+  func isoDay(_ date: Date) -> String {
+    let parts = calendar.dateComponents([.year, .month, .day], from: date)
+    return String(
+      format: "%04d-%02d-%02d", parts.year ?? 1, parts.month ?? 1, parts.day ?? 1)
+  }
+
+  /// A trip's first and last day: "Sat 5 Dec to Wed 9 Dec".
+  func range(from start: Date, nights: Int) -> String {
+    let end = calendar.date(byAdding: .day, value: nights, to: start) ?? start
+    return "\(plainDay(start)) to \(plainDay(end))"
+  }
+
+  /// A day with no comma: "Sat 5 Dec".
+  private func plainDay(_ date: Date) -> String {
+    let day = style.weekday(.abbreviated)
+    return "\(date.formatted(day)) \(shortDayLabel(date))"
+  }
+
+  /// What is left until `moment` while more than a day is left: "5 days 16
+  /// hours". Nil in the last day and after it, when a Countdown shows the
+  /// seconds.
+  func daysAndHours(until moment: Date, from now: Date = Date()) -> String? {
+    let left = calendar.dateComponents([.day, .hour], from: now, to: moment)
+    guard let days = left.day, let hours = left.hour, days >= 1 else { return nil }
+    let dayWords = "\(days) \(days == 1 ? "day" : "days")"
+    return hours == 0 ? dayWords : "\(dayWords) \(hours) \(hours == 1 ? "hour" : "hours")"
+  }
+
   /// A day as text: "Sat, 5 Dec".
   func dayLabel(_ date: Date) -> String {
     date.formatted(style.weekday(.abbreviated).day().month(.abbreviated))

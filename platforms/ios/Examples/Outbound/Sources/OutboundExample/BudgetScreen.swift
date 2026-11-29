@@ -18,7 +18,22 @@ struct Expense: Hashable, Sendable {
 
 struct BudgetScreen: View {
   @Environment(AppModel.self) private var app
+  #if os(iOS)
+    @Environment(\.horizontalSizeClass) private var sizeClass
+  #endif
   let trip: Trip
+
+  /// Whether the stats are the app's row. Dashboard gives a phone one Stat a
+  /// line, which fills the first screen before a chart shows, so on a phone
+  /// that has its figures the app lays them out: the spending across the
+  /// width, then what is left and the daily figure side by side.
+  private func tight(_ status: PMLoadStatus) -> Bool {
+    #if os(iOS)
+      sizeClass == .compact && status == .ready
+    #else
+      false
+    #endif
+  }
 
   private var words: Words.Budget { app.words.budget }
 
@@ -27,12 +42,33 @@ struct BudgetScreen: View {
     let money = app.money
     let format = PMValueFormat(
       style: .currency, currency: money.currency.code, maximumFractionDigits: 0)
+    let status = app.shown(.ready)
+    let stats = [
+      PMStatProps(
+        description: "of \(money.text(figures.budget))", icon: .ledger, label: words.spent,
+        numeric: true, value: money.text(figures.spent)),
+      PMStatProps(
+        description: figures.left, label: words.remaining, numeric: true,
+        value: money.text(figures.remaining)),
+      PMStatProps(
+        description: "Over \(trip.nights) \(trip.nights == 1 ? "night" : "nights")",
+        label: words.perDay, numeric: true, value: money.text(figures.perDay)),
+    ]
     PMDashboard(
       props: .init(
-        loadStatus: app.shown(.ready), onRetry: { app.retry() },
+        loadStatus: status, onRetry: { app.retry() },
         description: trip.title,
         primary: AnyView(
           Group {
+            if tight(status) {
+              UI.stack(gap: .s4) {
+                UI.card { PMStat(props: stats[0]) }
+                UI.inline(gap: .s4, align: .stretch, wrap: false) {
+                  UI.card { PMStat(props: stats[1]) }
+                  UI.card { PMStat(props: stats[2]) }
+                }
+              }
+            }
             UI.card(title: words.byCategory) {
               PMDonutChart(
                 props: .init(
@@ -68,11 +104,7 @@ struct BudgetScreen: View {
           // Dashboard's second column is narrow at every width, and DataTable picks its
           // table from the window's width class, so the column says it is compact.
           .environment(\.horizontalSizeClass, .compact)),
-        stats: [
-          PMStatProps(icon: .ledger, label: words.spent, numeric: true, value: money.text(figures.spent)),
-          PMStatProps(label: words.remaining, numeric: true, value: money.text(figures.remaining)),
-          PMStatProps(label: words.perDay, numeric: true, value: money.text(figures.perDay)),
-        ],
+        stats: tight(status) ? nil : stats,
         title: app.words.itinerary.budget))
   }
 

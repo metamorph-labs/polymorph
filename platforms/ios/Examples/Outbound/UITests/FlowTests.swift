@@ -106,29 +106,28 @@ final class FlowTests: XCTestCase {
     dump(app, "stay-reviews")
     Audit.check(app, "stay-reviews", in: self)
 
-    app.buttons["View photos"].tap()
+    // A press on the picture opens the Lightbox.
+    app.descendants(matching: .any).matching(NSPredicate(format: "label == 'View photos'"))
+      .firstMatch.tap()
     sleep(1)
     dump(app, "stay-lightbox")
     Audit.check(app, "stay-lightbox", in: self)
     Output.shoot("flow-stay-lightbox")
     app.buttons["Close"].firstMatch.waited().tap()
 
-    // The page's own way back returns to Explore.
-    app.buttons.matching(identifier: "member:Button size=sm tone=neutral variant=ghost")
-      .matching(NSPredicate(format: "label == 'Explore'")).firstMatch.tap()
+    // The bar's way back returns to Explore.
+    app.navigationBars.buttons.firstMatch.tap()
     app.staticTexts["6 of 6"].waited()
   }
 
-  /// The edge swipe goes back from a page under the system's navigation bar.
-  /// A stay's page hides the bar, because DetailPage draws its own way back,
-  /// and SwiftUI offers no edge swipe without the bar: that page goes back by
-  /// its Button, which `testAStayShowsItsPartsAndItsPhotos` presses.
+  /// The edge swipe goes back from a pushed page, each of which is under the
+  /// system's navigation bar.
   @MainActor
   func testTheEdgeSwipeGoesBackUnderTheBar() {
-    let app = XCUIApplication.outbound(.book)
-    app.buttons["Continue"].waited()
-    edgeSwipe(app)
+    let app = XCUIApplication.outbound(.stay)
     app.buttons["Book"].waited()
+    edgeSwipe(app)
+    app.staticTexts["6 of 6"].waited()
   }
 
   @MainActor
@@ -251,7 +250,7 @@ final class FlowTests: XCTestCase {
     app.buttons["Budget"].waited()
 
     // A day opens its events and its bookings.
-    app.buttons.matching(NSPredicate(format: "label CONTAINS 'LHR to LIS'")).firstMatch.tap()
+    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'LHR to LIS'")).firstMatch.tap()
     app.buttons["Show ticket"].firstMatch.waited()
     Output.shoot("flow-itinerary-day")
     dump(app, "itinerary-day")

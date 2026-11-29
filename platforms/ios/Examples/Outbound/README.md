@@ -30,16 +30,17 @@ xcrun simctl launch booted dev.polymorph.examples.outbound \
 ```
 
 `outbound.screen` is `explore`, `stay`, `book`, `trips`, `itinerary`, `budget`, `assistant` or
-`settings`. `outbound.pairing` is a catalogue pairing as `system_palette`.
+`settings`. `outbound.pairing` is a catalogue pairing as `system_palette`. `-outbound.state loading`,
+`empty` or `failed` holds every data screen in that state, so each one can be looked at.
 
 ## What is where
 
 | Path | |
 | --- | --- |
 | `Resources/data.json` | The product's data and words, with every value unchanged and the layout Prettier gives a JSON file. Its days are offsets from today, which `Clock` resolves at launch. |
-| `Screens/` | The screen specs the emitter reads: Settings, Trips, the two steps of Sign in and the three steps of Book. |
+| `Screens/` | The screen specs the emitter reads: Settings, the two steps of Sign in and the three steps of Book. |
 | `Sources/OutboundExample/Screens/` | The views emitted from those specs by `emit.sh`. Never edited by hand. |
-| `Sources/OutboundExample/` | The app's own code: the data's types, the clock, money, the stores, the router, the screens written by hand (Explore, a stay, the itinerary, the budget, the assistant) and the root. `platforms/ios/Package.swift` builds it as the target `OutboundExample`, which no product exports. |
+| `Sources/OutboundExample/` | The app's own code: the data's types, the clock, money, the stores, the router, the screens written by hand (Explore, a stay, Trips, the itinerary, the budget, the assistant) and the root. `platforms/ios/Package.swift` builds it as the target `OutboundExample`, which no product exports. |
 | `App/OutboundApp.swift` | The app's entry. The Xcode project compiles it with `Sources/` into the app. |
 | `Tests/OutboundExampleTests/` | The logic's tests, which `swift test --package-path platforms/ios` runs on macOS: the data and its day offsets, currency, Explore's filters, the booking steps, the trips list, the assistant's script player and the budget's figures. |
 | `UITests/` | UI tests for the simulator: Xcode's accessibility audit over every screen, and a walk through each flow. |
@@ -49,8 +50,8 @@ xcrun simctl launch booted dev.polymorph.examples.outbound \
 
 A screen spec is one tree of members with bindings. It has no way to repeat an element over a
 list and no condition. So a screen whose body is a list of the app's records is written by hand:
-Explore's results, a stay's amenities and reviews, the itinerary's days and bookings, and the
-assistant's turns. The budget is written by hand because a spec cannot hand `BarChart` its rows.
+Explore's results, a stay's amenities and reviews, the trips, the itinerary's days and bookings,
+and the assistant's turns. The budget is written by hand because a spec cannot hand `BarChart` its rows.
 Sign in and Book are a spec for each step, and a store shows the step it is on.
 
 `sh platforms/ios/Examples/Outbound/emit.sh` writes the emitted views again after a spec changes.
@@ -85,6 +86,10 @@ does not build the Xcode project or run the UI tests.
 - The tab bar and the navigation stacks are SwiftUI's own, because AppShell has no form with a
   tab bar. A page that draws no way back of its own (Book, the itinerary, the budget) is shown
   under the system's navigation bar, and the others hide it.
+- Explore's five filters open from one Button in a sheet (Dialog), because FilterBar puts its
+  controls in a column on a phone, which pushes the first stay off the screen.
+- Explore waits a moment before its first results and shows placeholders, so the loading state is
+  seen in a run with no network.
 - A stay's pictures are drawn in code from the stay's `scene` and written to the caches folder,
   because Image and Lightbox take an address and no drawing.
 - The map on a stay's page is a drawing in the vocabulary's Bespoke zone. MapKit loads its tiles

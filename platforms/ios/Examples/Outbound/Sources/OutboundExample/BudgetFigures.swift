@@ -25,6 +25,14 @@ struct BudgetFigures: Hashable, Sendable {
   /// Earliest first.
   var days: [Day]
 
+  /// The share of the budget that is left, or how far over it the spending is:
+  /// "40% of the budget left", "5% over the budget".
+  var left: String {
+    guard budget > 0 else { return "" }
+    let share = Int((abs(remaining) / budget * 100).rounded(.toNearestOrAwayFromZero))
+    return remaining >= 0 ? "\(share)% of the budget left" : "\(share)% over the budget"
+  }
+
   init(_ trip: Trip) {
     budget = trip.budgetGBP
     spent = trip.spending.reduce(0) { $0 + $1.amountGBP }

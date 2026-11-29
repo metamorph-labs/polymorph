@@ -4,13 +4,23 @@
   "purpose": "Booking a stay, step three: the traveller's details, then a confirmation.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": ["ErrorSummaryError", "Time"]
+    "@polymorph/react-ui": ["ErrorSummaryError", "Time", "DescriptionListItem"]
   },
   "inputs": [
     {
       "name": "stay",
       "type": "string",
       "doc": "The stay's name and city."
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, the dates, the nights, the room, the extras and the total, as far as they are chosen."
+    },
+    {
+      "name": "confirmBody",
+      "type": "string",
+      "doc": "The total, then that nothing is charged."
     },
     {
       "name": "errors",
@@ -120,7 +130,9 @@
               "$": "onConfirmingChange"
             },
             "title": "Confirm this booking?",
-            "description": "Nothing is charged in this demo.",
+            "description": {
+              "$": "confirmBody"
+            },
             "confirmLabel": "Confirm",
             "cancelLabel": "Not yet",
             "onConfirm": {
@@ -294,6 +306,22 @@
                 ]
               }
             ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": "Your booking"
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
           }
         ]
       }

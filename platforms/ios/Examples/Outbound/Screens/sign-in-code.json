@@ -34,13 +34,6 @@
     "component": "AuthPage",
     "props": {
       "title": "Sign in to Outbound",
-      "brand": {
-        "component": "Heading",
-        "props": {
-          "level": 2
-        },
-        "children": ["Outbound"]
-      },
       "backAction": {
         "component": "Button",
         "props": {

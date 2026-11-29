@@ -22,7 +22,7 @@ struct OutboundRoot: View {
 
   init(app: AppModel, scenes: SceneLibrary) {
     _app = State(initialValue: app)
-    _signIn = State(initialValue: SignInStore(app: app))
+    _signIn = State(initialValue: SignInStore(app: app, picture: scenes.lead(of: app.data.stays)))
     _explore = State(initialValue: ExploreStore(stays: app.data.stays))
     _trips = State(initialValue: TripsStore(app: app))
     _assistant = State(initialValue: AssistantStore(app: app))
@@ -48,7 +48,7 @@ struct OutboundRoot: View {
     // The sources the assistant cites are addresses that do not exist, and the app uses no network.
     .environment(\.openURL, OpenURLAction { _ in .discarded })
     .onChange(of: app.signedIn) { _, signedIn in
-      if !signedIn { signIn = SignInStore(app: app) }
+      if !signedIn { signIn = SignInStore(app: app, picture: scenes.lead(of: app.data.stays)) }
     }
   }
 
@@ -96,8 +96,7 @@ struct OutboundRoot: View {
     switch destination {
     case .stay(let id):
       if let stay = app.stay(id) {
-        // DetailPage draws its own way back, so the bar's is hidden.
-        StayScreen(stay: stay, scenes: scenes).page()
+        StayScreen(stay: stay, scenes: scenes).page(bar: true)
       }
     case .book(let id):
       if let stay = app.stay(id) {

@@ -11,10 +11,17 @@ struct Money: Hashable, Sendable {
     pounds * currency.perGBP
   }
 
-  /// An amount of pounds as text in the chosen currency, with no fraction:
-  /// "£118", "€138", "¥22,420".
+  /// An amount of pounds as text in the chosen currency, in whole units with
+  /// a half rounded up: "£118", "€138", "¥22,420", and £208.50 as "£209". The
+  /// formatter's own rounding takes a half to the even unit, so the amount is
+  /// rounded before it is formatted.
   func text(_ pounds: Double, locale: Locale = .current) -> String {
-    convert(pounds).formatted(
+    whole(pounds).formatted(
       .currency(code: currency.code).precision(.fractionLength(0)).locale(locale))
+  }
+
+  /// An amount of pounds in the chosen currency's whole units, a half rounded up.
+  func whole(_ pounds: Double) -> Double {
+    convert(pounds).rounded(.toNearestOrAwayFromZero)
   }
 }
