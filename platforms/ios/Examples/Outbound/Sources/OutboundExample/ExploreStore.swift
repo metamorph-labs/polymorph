@@ -39,7 +39,7 @@ final class ExploreStore {
   /// The price ceilings the filter offers, in pounds.
   static let priceSteps: [Double] = [100, 150, 200]
   /// The rating floors the filter offers.
-  static let ratingSteps: [Double] = [4.5, 4.7, 4.8]
+  static let ratingSteps: [Double] = [4.5, 4.8]
 
   /// Whether a filter, as opposed to the query, the dates or the guests, is set.
   var isFiltered: Bool {

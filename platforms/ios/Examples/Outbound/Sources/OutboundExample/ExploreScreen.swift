@@ -87,6 +87,9 @@ struct ExploreScreen: View {
         }))
   }
 
+  /// The rating filter's choice that filters nothing. Not in the product's words.
+  static let anyRating = "Any rating"
+
   /// The word on the Button and the sheet. The product names each filter and not the set.
   static let filtersTitle = "Filters"
 
@@ -114,7 +117,7 @@ struct ExploreScreen: View {
           size: .sm, value: .some(store.maxPrice.map { String($0) })))
       PMSelect(
         props: .init(
-          ariaLabel: words.filters.rating, emptyOption: words.filters.rating,
+          ariaLabel: words.filters.rating, emptyOption: ExploreScreen.anyRating,
           onChange: { store.minRating = $0.flatMap(Double.init) },
           options: ExploreStore.ratingSteps.map {
             .option(PMSelectOption(value: String($0), label: "\($0) or more"))

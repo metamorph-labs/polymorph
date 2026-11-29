@@ -19,16 +19,16 @@ struct AssistantScreen: View {
         loadStatus: app.shown(.ready), onRetry: { app.retry() },
         composer: AnyView(
           UI.stack(gap: .s3) {
-            // The suggestions start a thread. Under one they would take the room its turns need.
+            // The suggestions wrap under an empty thread. After the first
+            // turn they are one row that scrolls sideways, so they stay in
+            // reach and take one line from the thread.
             if store.messages.isEmpty {
-              UI.inline(gap: .s2) {
-                ForEach(store.suggestions) { suggestion in
-                  PMButton(
-                    props: .init(
-                      label: suggestion.prompt, onClick: { store.send(suggestion.prompt) },
-                      size: .sm, appearance: .softAccent))
-                }
-              }
+              UI.inline(gap: .s2) { suggestions }
+            } else {
+              PMScrollArea(
+                props: .init(
+                  children: AnyView(UI.inline(gap: .s2, wrap: false) { suggestions }),
+                  label: AssistantScreen.suggestionsLabel, orientation: .horizontal))
             }
             PMPromptInput(
               props: .init(
@@ -49,6 +49,19 @@ struct AssistantScreen: View {
                     description: words.emptyBody, icon: .comment, title: words.emptyTitle))),
               label: words.title, streaming: store.streaming))),
         title: words.title))
+  }
+
+  /// The suggested prompts' row, for assistive technology. Not in the product's words.
+  static let suggestionsLabel = "Suggestions"
+
+  @ViewBuilder
+  private var suggestions: some View {
+    ForEach(store.suggestions) { suggestion in
+      PMButton(
+        props: .init(
+          disabled: store.streaming, label: suggestion.prompt,
+          onClick: { store.send(suggestion.prompt) }, size: .sm, appearance: .softAccent))
+    }
   }
 
   @ViewBuilder

@@ -21,7 +21,7 @@ final class StoreTests: XCTestCase {
     store.guests = nil
     store.maxPrice = 100
     XCTAssertEqual(store.results.map(\.id), ["oaxaca-patio", "marrakech-riad"])
-    store.minRating = 4.7
+    store.minRating = 4.8
     XCTAssertTrue(store.results.isEmpty)
     XCTAssertTrue(store.isFiltered)
     store.clearFilters()
@@ -115,12 +115,14 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(trip.title, "The Tile House, Lisbon")
     XCTAssertEqual(trip.status, .confirmed)
     XCTAssertEqual([trip.startInDays, trip.nights, trip.guests], [10, 3, 2])
-    XCTAssertEqual(trip.budgetGBP, 1024)
+    XCTAssertEqual(trip.budgetGBP, 1100)
     XCTAssertEqual(trip.items.map(\.title), ["Check in at The Tile House"])
     XCTAssertEqual(trip.items[0].detail, "Terrace room, 3 nights")
     XCTAssertEqual(trip.items[0].time, "15:00")
-    XCTAssertEqual(trip.spending.map(\.amountGBP), [450, 35, 27])
-    XCTAssertEqual(trip.spending.map(\.day), [-10, -10, -10])
+    XCTAssertEqual(trip.spending.map(\.amountGBP), [512])
+    XCTAssertEqual(trip.spending.map(\.category), ["Stay"])
+    XCTAssertEqual(trip.spending.map(\.day), [-10])
+    XCTAssertEqual(BookingStore.budget(for: 500), 1000)
     XCTAssertEqual(app.notice?.title, "Booked. It is in your trips.")
     XCTAssertEqual(app.router.tab, .trips)
     XCTAssertTrue(app.router.explore.isEmpty)

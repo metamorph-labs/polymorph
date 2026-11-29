@@ -89,11 +89,14 @@ struct ItineraryScreen: View {
           UI.inline(justify: .between) {
             UI.text(words.countdownLabel, tone: .secondary)
             // Countdown's largest unit is the hour, so it shows in the last
-            // day, and until then the days and hours are the app's words.
-            if let left = app.clock.daysAndHours(until: departure) {
-              UI.text(left)
-            } else {
-              PMCountdown(props: .init(label: words.countdownLabel, until: Clock.iso(departure)))
+            // day. Until then the days and hours are the app's words, drawn
+            // again each minute.
+            TimelineView(.everyMinute) { context in
+              if let left = app.clock.daysAndHours(until: departure, from: context.date) {
+                UI.text(left)
+              } else {
+                PMCountdown(props: .init(label: words.countdownLabel, until: Clock.iso(departure)))
+              }
             }
           }
         }
@@ -169,7 +172,10 @@ struct DayDetail: View {
 
   var body: some View {
     UI.stack(gap: .s5) {
-      UI.heading(app.clock.dayLabel(day.date))
+      UI.inline(gap: .s3) {
+        UI.heading(app.clock.dayLabel(day.date))
+        PMBadge(props: .init(children: "Day \(day.day + 1)", tone: .neutral))
+      }
       PMTimeline(
         props: .init(
           events: day.items.map { item in

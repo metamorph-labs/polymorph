@@ -156,23 +156,24 @@ final class BookingStore {
     let start = dates.map { app.clock.days(until: $0.start) } ?? 0
     let roomName = chosenRoom?.name ?? ""
     let count = "\(nights) \(nights == 1 ? "night" : "nights")"
-    var spending = [
-      Trip.Spending(
-        day: -start, what: "\(stay.name), \(count)", category: "Stay",
-        amountGBP: (stay.pricePerNightGBP + (chosenRoom?.extraPerNightGBP ?? 0)) * Double(nights))
+    // The booking is one expense: its total, in Stay, on the day it is booked.
+    let spending = [
+      Trip.Spending(day: -start, what: "\(stay.name), \(count)", category: "Stay", amountGBP: cost)
     ]
-    spending += chosenExtras.map {
-      Trip.Spending(day: -start, what: $0.name, category: "Other", amountGBP: $0.cost(nights: nights))
-    }
     return Trip(
       id: "", title: subject, stayId: stay.id, status: .confirmed, startInDays: start,
-      nights: nights, guests: Int(guests ?? 1), budgetGBP: cost * 2,
+      nights: nights, guests: Int(guests ?? 1), budgetGBP: BookingStore.budget(for: cost),
       items: [
         Trip.Item(
           id: "stay", day: 0, time: stay.checkIn, kind: "stay",
           title: "Check in at \(stay.name)", detail: "\(roomName), \(count)")
       ],
       spending: spending)
+  }
+
+  /// A booked trip's budget: twice the booking's total, up to the next hundred pounds.
+  static func budget(for cost: Double) -> Double {
+    (cost * 2 / 100).rounded(.up) * 100
   }
 
   /// Adds the trip, says so, and shows it in Trips.
