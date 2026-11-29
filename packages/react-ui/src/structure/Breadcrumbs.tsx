@@ -4,7 +4,7 @@ import { useRef } from 'react'
 
 import { Button } from '../controls/Button'
 import { routeClick } from '../controls/navigate'
-import { agentPress, Icon, memberAttr, useAgentMember } from '@polymorph/react'
+import { agentPress, appNavigation, Icon, memberAttr, useAgentMember } from '@polymorph/react'
 import { Menu, type MenuEntry } from '../overlays/Menu'
 import styles from '@polymorph/recipes/structure/breadcrumbs.module.css'
 
@@ -75,8 +75,9 @@ function rungs(
 
 /**
  * A hidden crumb as a menu command: the item's own `onSelect` when it has one,
- * else the app's router, else a navigation like an `<a href>`, so the
- * vocabulary needs no router. A menu item is a command, not a link, so there is
+ * else the trail's `onNavigate`, else the application's navigation given to
+ * `PageTransitions` (`appNavigation`), as a crumb's click reads it, else a
+ * navigation like an `<a href>`, so the vocabulary needs no router. A menu item is a command, not a link, so there is
  * no modified click to leave to the browser.
  */
 function command(item: BreadcrumbItem, onNavigate?: (href: string) => void): MenuEntry {
@@ -88,7 +89,8 @@ function command(item: BreadcrumbItem, onNavigate?: (href: string) => void): Men
         return
       }
       if (item.href === undefined) return
-      if (onNavigate) onNavigate(item.href)
+      const navigate = onNavigate ?? appNavigation()
+      if (navigate) navigate(item.href)
       else window.location.assign(item.href)
     },
   }

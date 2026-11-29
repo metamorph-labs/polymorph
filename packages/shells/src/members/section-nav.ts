@@ -1,5 +1,5 @@
 import { describeMember, each, el, identity, lit, text, run, when } from '../dsl'
-import { NAVIGATES_HERE } from './link'
+import { NAVIGATES_HERE, routeTo } from './link'
 
 const FOUR = [
   { label: 'Users', href: '#users' },
@@ -22,8 +22,8 @@ const NINE = [
  * the sibling pages of one section, with the page the reader is on marked. The
  * app names the current item by its `href`, which is compared as the page it
  * names, and the item stays a link. A
- * caller that listens for `navigate` routes every item, as Link's caller does
- * (`link.md` §Routing).
+ * caller that listens for `navigate` routes every item, and without one the
+ * application's navigation does, as for Link (`link.md` §Routing).
  */
 export default describeMember({
   member: 'SectionNav',
@@ -49,9 +49,8 @@ export default describeMember({
     currentAt:
       '((at: string | undefined): number => { if (at === undefined) return -1; const exact = items.findIndex((item) => item.href === at); if (exact !== -1) return exact; const page = pageOf(at); const origin = originOf(at); return items.findIndex((item) => { const itemOrigin = originOf(item.href); return pageOf(item.href) === page && (itemOrigin === undefined || itemOrigin === origin) }) })(current)',
     navigatesHere: NAVIGATES_HERE,
-    // An item's click that would navigate this tab is the app's router's, when it listens.
-    route:
-      "(event: MouseEvent, href: string): void => { if (!listening.navigate || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href) }",
+    // An item's click that would navigate this tab is the app's router's.
+    route: `(event: MouseEvent, href: string): void => { if (!navigatesHere(event)) return; ${routeTo('href')} }`,
   },
   // The spec's `agent` fence. A page is a choice by its `href`; the first of two items that
   // share one is the choice. Following a page presses its link, so the browser goes there or

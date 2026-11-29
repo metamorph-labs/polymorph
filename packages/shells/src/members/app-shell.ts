@@ -17,7 +17,7 @@ import {
   type FixtureChild,
   type Node,
 } from '../dsl'
-import { NAVIGATES_HERE } from './link'
+import { NAVIGATES_HERE, routeTo } from './link'
 
 /* -------------------------------------------------------------------------- */
 /* The fixture's rail                                                         */
@@ -549,11 +549,9 @@ export default describeMember({
       defaults: { current: 'false' },
       derived: {
         navigatesHere: NAVIGATES_HERE,
-        // The caller's `navigate` routes the click; without one, the application's navigation,
-        // given once to the application provider, does (`appNavigation`), read when the click
-        // comes; with neither, the browser follows the link.
-        route:
-          "(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; if (listening.navigate) { event.preventDefault(); emit('navigate', href); return } if (appNavigation() === undefined) return; event.preventDefault(); appNavigation()?.(href) }",
+        // The caller's `navigate` routes the click; without one, the application's navigation
+        // does (`routeTo`); with neither, the browser follows the link.
+        route: `(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
       },
       // A collapsed rail draws only glyphs, so the label is a Tooltip there and nowhere else.
       template: cond(

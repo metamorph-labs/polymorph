@@ -8,7 +8,14 @@
  */
 import { onDestroy } from 'svelte'
 
-import { Icon, agentMember, agentPress, joinSlot, watchEffect } from '@polymorph/svelte'
+import {
+  Icon,
+  agentMember,
+  agentPress,
+  appNavigation,
+  joinSlot,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/breadcrumbs.module.css'
 import Button from '../controls/Button.svelte'
 import Menu from '../overlays/Menu.svelte'
@@ -78,6 +85,7 @@ const hidden = $derived(
           if (item.onSelect) item.onSelect()
           else if (item.href !== undefined) {
             if (listening.navigate) onNavigate?.(item.href)
+            else if (appNavigation() !== undefined) appNavigation()?.(item.href)
             else window.location.assign(item.href)
           }
         },
@@ -94,9 +102,15 @@ const navigatesHere = $derived(
     !event.altKey,
 )
 const route = $derived((event: MouseEvent, href: string | undefined): void => {
-  if (href === undefined || !listening.navigate || !navigatesHere(event)) return
+  if (href === undefined || !navigatesHere(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    onNavigate?.(href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  onNavigate?.(href)
+  appNavigation()?.(href)
 })
 let release1: (() => void) | undefined
 const effect1 = () => {

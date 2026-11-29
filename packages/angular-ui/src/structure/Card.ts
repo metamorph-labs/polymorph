@@ -14,6 +14,7 @@ import {
   SlotTemplate,
   agentMember,
   agentPress,
+  appNavigation,
   derived,
   elementRef,
   mountEffect,
@@ -349,8 +350,14 @@ export class Card {
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
     if (this.$p.href === undefined || !this.navigatesHere.value(event)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      event.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
+      return
+    }
+    if (appNavigation() === undefined) return
     event.preventDefault()
-    this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
+    appNavigation()?.(this.$p.href)
   })
   protected readonly pressMedia = derived(() => (event: MouseEvent): void => {
     const link = this.cover.value
@@ -511,9 +518,7 @@ export class Card {
   protected h2($event: MouseEvent): void {
     if (!this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected e24() {
@@ -571,9 +576,7 @@ export class Card {
   protected h3($event: MouseEvent): void {
     if (this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected h4($event: MouseEvent): void {
@@ -584,17 +587,13 @@ export class Card {
   protected h5($event: MouseEvent): void {
     if (!this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected h6($event: MouseEvent): void {
     if (this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected h7($event: MouseEvent): void {
@@ -605,17 +604,13 @@ export class Card {
   protected h8($event: MouseEvent): void {
     if (!this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected h9($event: MouseEvent): void {
     if (this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected e33() {

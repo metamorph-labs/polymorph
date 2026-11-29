@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 
-import { Icon, agentMember, agentPress, useListening } from '@polymorph/vue'
+import { Icon, agentMember, agentPress, appNavigation, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/link.module.css'
 
 export type LinkVariant = NonNullable<LinkProps['variant']>
@@ -63,8 +63,14 @@ const navigatesHere = computed(
 )
 const route = computed(() => (event: MouseEvent): void => {
   if (props.external || !navigatesHere.value(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    emit('navigate', props.href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  emit('navigate', props.href)
+  appNavigation()?.(props.href)
 })
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -103,7 +109,7 @@ onBeforeUnmount(() => release1?.())
     :target="external ? '_blank' : undefined"
     :rel="external ? 'noreferrer' : undefined"
     data-member="link"
-    @click="listening.navigate && route($event)"
+    @click="route($event)"
   >
     <!-- label -->
     <span :class="styles.costumeLabel">
@@ -124,7 +130,7 @@ onBeforeUnmount(() => release1?.())
     :target="external ? '_blank' : undefined"
     :rel="external ? 'noreferrer' : undefined"
     data-member="link"
-    @click="listening.navigate && route($event)"
+    @click="route($event)"
   >
     <slot />
     <Icon v-if="external" name="open-external" size="sm" />

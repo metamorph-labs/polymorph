@@ -12,6 +12,7 @@ import {
   Icon,
   agentMember,
   agentPress,
+  appNavigation,
   claimSlot,
   createDerived,
   elementRef,
@@ -82,6 +83,7 @@ export default function Breadcrumbs(given: BreadcrumbsProps): JSX.Element {
               if (item.onSelect) item.onSelect()
               else if (item.href !== undefined) {
                 if (props.onNavigate !== undefined) props.onNavigate?.(item.href)
+                else if (appNavigation() !== undefined) appNavigation()?.(item.href)
                 else window.location.assign(item.href)
               }
             },
@@ -99,10 +101,15 @@ export default function Breadcrumbs(given: BreadcrumbsProps): JSX.Element {
           !event.altKey,
     )
     const route = createDerived(() => (event: MouseEvent, href: string | undefined): void => {
-      if (href === undefined || !(props.onNavigate !== undefined) || !navigatesHere.value(event))
+      if (href === undefined || !navigatesHere.value(event)) return
+      if (props.onNavigate !== undefined) {
+        event.preventDefault()
+        props.onNavigate?.(href)
         return
+      }
+      if (appNavigation() === undefined) return
       event.preventDefault()
-      props.onNavigate?.(href)
+      appNavigation()?.(href)
     })
     let release1: (() => void) | undefined
     const effect1 = () => {

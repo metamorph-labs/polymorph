@@ -8,6 +8,7 @@
 import { mergeProps, type JSX } from 'solid-js'
 
 import {
+  appNavigation,
   claimSlot,
   classes,
   createDerived,
@@ -81,14 +82,15 @@ export default function ListItem(given: ListItemProps): JSX.Element {
           !event.altKey,
     )
     const route = createDerived(() => (event: MouseEvent): void => {
-      if (
-        props.href === undefined ||
-        !(props.onNavigate !== undefined) ||
-        !navigatesHere.value(event)
-      )
+      if (props.href === undefined || !navigatesHere.value(event)) return
+      if (props.onNavigate !== undefined) {
+        event.preventDefault()
+        props.onNavigate?.(props.href)
         return
+      }
+      if (appNavigation() === undefined) return
       event.preventDefault()
-      props.onNavigate?.(props.href)
+      appNavigation()?.(props.href)
     })
     return (
       <li

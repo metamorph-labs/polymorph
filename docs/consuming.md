@@ -688,8 +688,8 @@ export function Root() {
 
 An app can give the router once instead, to `PageTransitions`, which mounts once around the
 application: `<PageTransitions onNavigate={route}>`. A member that routes then hands it the clicks
-its own `onNavigate` would take, and a member's own `onNavigate` still wins; which members read it
-in each framework is in
+its own `onNavigate` would take, and a member's own `onNavigate` still wins, in every web framework;
+the members that read it are in
 [page-transitions.md](../design/conventions/page-transitions.md#the-applications-navigation).
 
 A page passes the same function to its own links: `<Link href={ticketHref} onNavigate={route}>`,
