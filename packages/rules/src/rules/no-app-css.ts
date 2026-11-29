@@ -183,6 +183,13 @@ export const noAppCss: Rule.RuleModule = {
       if (css === null) return fit(head, general)
 
       const { declarations, keyframes } = readStylesheet(css)
+      // A breakpoint is the member's: members follow the width themselves, and take none.
+      if (/@(?:media|container)\b[^{]*\b(?:width|height|inline-size|block-size)\b/i.test(css)) {
+        return fit(head, [
+          "Its breakpoints are the members' own (docs/layout.md): `<Grid columns={…}>` and " +
+            '`<Inline wrap>` adapt to their container (rung 1).',
+        ])
+      }
       if (keyframes) {
         return fit(head, [
           "Its `@keyframes` are motion, which is the member's own: `<Spinner>`, `<Skeleton>` and " +

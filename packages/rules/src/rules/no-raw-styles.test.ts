@@ -4,6 +4,11 @@ import { APP_FILE, jsxRuleTester, TEST_VALUES } from './rule-tester'
 /** The rule as a config that passes the theme's values runs it. */
 const WITH_VALUES = [{ values: TEST_VALUES }]
 
+/** The answer to a length in a media or container query. */
+const QUERY =
+  'Members follow the width themselves (docs/layout.md): `<Grid columns={…}>` and ' +
+  '`<Inline wrap>` adapt to their container (rung 1).'
+
 jsxRuleTester().run('no-raw-styles', noRawStyles, {
   valid: [
     {
@@ -71,7 +76,17 @@ jsxRuleTester().run('no-raw-styles', noRawStyles, {
       // already had no effect.
       output: `import { Button } from '@polymorph/react-ui'
              export const A = () => <Button />`,
-      errors: [{ messageId: 'deadProp', data: { prop: 'className', component: 'Button' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'className',
+            component: 'Button',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     // Renamed on import, but still governed.
     {
@@ -80,7 +95,17 @@ jsxRuleTester().run('no-raw-styles', noRawStyles, {
              export const A = () => <Btn className="x" />`,
       output: `import { Button as Btn } from '@polymorph/react-ui'
              export const A = () => <Btn />`,
-      errors: [{ messageId: 'deadProp', data: { prop: 'className', component: 'Btn' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'className',
+            component: 'Btn',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     // A `style` on a member has no effect, like a `className`, and is removed
     // the same way, with the whitespace before it, wherever it is in the element.
@@ -138,10 +163,11 @@ jsxRuleTester().run('no-raw-styles', noRawStyles, {
       output: null,
       errors: [
         {
-          // A zone never lifts a `className` on a member, so none is offered.
+          // A parameter called `Card` may be any component, so nothing is removed, and the
+          // report names the patch the member takes.
           message:
-            'Unexpected `className` on <Card>, a name the vocabulary governs. Members take no ' +
-            '`className`: set the member\'s own `variant="…"`, `tone="…"` or `size="…"` (rung 1).',
+            'Unexpected `className` on <Card>, a name the vocabulary governs. A member takes ' +
+            'none. `<Card patch={{ … }}>` sets a space or radius step (rung 3).',
         },
       ],
     },
@@ -151,7 +177,16 @@ jsxRuleTester().run('no-raw-styles', noRawStyles, {
       code: `import { Card } from '@polymorph/react-ui'
              export function Row({ Card }) { return <Card style={{ width: 2 }} /> }`,
       output: null,
-      errors: [{ messageId: 'memberProp', data: { prop: 'style', component: 'Card' } }],
+      errors: [
+        {
+          messageId: 'memberProp',
+          data: {
+            prop: 'style',
+            component: 'Card',
+            advice: '`<Card patch={{ … }}>` sets a space or radius step (rung 3).',
+          },
+        },
+      ],
     },
     // A `className` on a member stays red inside a zone: the zone styles what it
     // renders, and the member ignores the class wherever it is.
@@ -348,6 +383,85 @@ jsxRuleTester().run('no-raw-styles — what the report names', noRawStyles, {
             'Unexpected colour `#4087de`. Colours are role tokens (`--pm-text-*`, `--pm-bg-*`, ' +
             '`--pm-accent-*`): set a member\'s `tone="…"`, or read one inside a ' +
             '`<Bespoke reason="…">` zone.',
+        },
+      ],
+    },
+
+    /* ---- a length in a media or container query is a breakpoint -------------- */
+
+    // A breakpoint is the member's: members follow their container's width.
+    {
+      filename: APP_FILE,
+      options: WITH_VALUES,
+      code: `export const narrow = () => window.matchMedia('(width < 30rem)').matches`,
+      errors: [
+        {
+          message:
+            'Unexpected length `30rem` in a media query. Members follow the width themselves ' +
+            '(docs/layout.md): `<Grid columns={…}>` and `<Inline wrap>` adapt to their ' +
+            'container (rung 1).',
+        },
+      ],
+    },
+    {
+      filename: APP_FILE,
+      code: `const rules = { '@media (max-width: 600px)': { gap: 0 } }`,
+      errors: [
+        { messageId: 'queryLength', data: { text: '600px', query: 'media', advice: QUERY } },
+      ],
+    },
+    {
+      filename: APP_FILE,
+      code: `const rule = '@container (width < 30rem)'`,
+      errors: [
+        { messageId: 'queryLength', data: { text: '30rem', query: 'container', advice: QUERY } },
+      ],
+    },
+
+    /* ---- a class or a style on a member names the rung that answers it ------- */
+
+    // A class that sets a space step is the member's patch.
+    {
+      filename: APP_FILE,
+      options: WITH_VALUES,
+      code: `import { Card, Inline } from '@polymorph/react-ui'
+             export const A = () => <><Card className="p-0" /><Inline className="gap-2" /></>`,
+      output: `import { Card, Inline } from '@polymorph/react-ui'
+             export const A = () => <><Card /><Inline /></>`,
+      errors: [
+        {
+          message:
+            'Unexpected `className` on <Card>. A member takes none, so the fix removes it. ' +
+            '`p-0` is `<Card patch={{ p: 0 }}>` (rung 3). Other looks go in a ' +
+            '`<Bespoke reason="…">` zone (rung 4).',
+        },
+        {
+          message:
+            'Unexpected `className` on <Inline>. A member takes none, so the fix removes it. ' +
+            '`gap-2` is `<Inline patch={{ gap: 3 }}>` (rung 3). Other looks go in a ' +
+            '`<Bespoke reason="…">` zone (rung 4).',
+        },
+      ],
+    },
+    // A class that says nothing readable names the patch the member takes, or its own props.
+    {
+      filename: APP_FILE,
+      code: `import { Button, Card } from '@polymorph/react-ui'
+             export const A = () => <><Card className={styles.media} /><Button className="wide" label="Go" /></>`,
+      output: `import { Button, Card } from '@polymorph/react-ui'
+             export const A = () => <><Card /><Button label="Go" /></>`,
+      errors: [
+        {
+          message:
+            'Unexpected `className` on <Card>. A member takes none, so the fix removes it. ' +
+            '`<Card patch={{ … }}>` sets a space or radius step (rung 3). Other looks go in a ' +
+            '`<Bespoke reason="…">` zone (rung 4).',
+        },
+        {
+          message:
+            'Unexpected `className` on <Button>. A member takes none, so the fix removes it. ' +
+            'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a ' +
+            '`<Bespoke reason="…">` zone (rung 4).',
         },
       ],
     },

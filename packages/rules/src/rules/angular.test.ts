@@ -98,28 +98,73 @@ tester.run('no-raw-styles in an Angular template', noRawStyles, {
       filename: FILE,
       code: '<pm-button class="wide" label="Go" />',
       output: '<pm-button label="Go" />',
-      errors: [{ messageId: 'deadProp', data: { prop: 'class', component: 'pm-button' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'class',
+            component: 'pm-button',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       filename: FILE,
       code: '<pm-card style="padding: 4px"></pm-card>',
       output: '<pm-card></pm-card>',
-      errors: [{ messageId: 'deadProp', data: { prop: 'style', component: 'pm-card' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'style',
+            component: 'pm-card',
+            advice:
+              '`padding` is `<pm-card [patch]="{ p: … }">` (rung 3). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       // A bound class or style can still reach the host, so it is reported and left.
       filename: FILE,
       code: '<pm-button [class.wide]="wide" [ngStyle]="extra" label="Go" />',
       errors: [
-        { messageId: 'memberClass', data: { prop: '[class.wide]', component: 'pm-button' } },
-        { messageId: 'memberProp', data: { prop: '[ngStyle]', component: 'pm-button' } },
+        {
+          messageId: 'memberClass',
+          data: {
+            prop: '[class.wide]',
+            component: 'pm-button',
+            advice: 'Set its `variant="…"` or `tone="…"` (rung 1).',
+          },
+        },
+        {
+          messageId: 'memberProp',
+          data: {
+            prop: '[ngStyle]',
+            component: 'pm-button',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
+          },
+        },
       ],
     },
     {
       // A part drawn as its own element keeps its attributes.
       filename: FILE,
       code: '<tr pmTableRow class="striped"></tr>',
-      errors: [{ messageId: 'memberClass', data: { prop: 'class', component: 'tr' } }],
+      errors: [
+        {
+          messageId: 'memberClass',
+          data: {
+            prop: 'class',
+            component: 'tr',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<pm-bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       filename: FILE,

@@ -56,6 +56,8 @@ import {
   INLINE_ADVICE,
   marginAdvice,
   namesButton,
+  PATCH_KEYS,
+  patchOf,
   readLayout,
   unmappedAdvice,
   type Declaration,
@@ -525,6 +527,19 @@ function objectDeclarations(object: AstNode | null): Declaration[] | null {
 }
 
 /**
+ * Whether a string is a media or a container query, and which: `@media (max-width: 600px)`,
+ * `@container (width < 30rem)`, or the condition alone, as `matchMedia('(width < 30rem)')`
+ * takes it.
+ */
+function queryOf(text: string): 'media' | 'container' | null {
+  if (/@container\b/.test(text)) return 'container'
+  if (/@media\b/.test(text)) return 'media'
+  return /\(\s*(?:(?:min|max)-)?(?:width|height|inline-size|block-size)\s*[:<>=]/.test(text)
+    ? 'media'
+    : null
+}
+
+/**
  * A class prop's text, when it is written out: a string, or a template with no
  * holes. A `classList` object's classes are its keys: `{{ 'flex gap-2': on }}`
  * reads `flex gap-2`.
@@ -583,15 +598,14 @@ export const noRawStyles: Rule.RuleModule = {
     ],
     messages: {
       deadProp:
-        'Unexpected `{{prop}}` on <{{component}}>. Members take no `{{prop}}`, so it does ' +
-        'nothing, and the fix removes it.',
+        'Unexpected `{{prop}}` on <{{component}}>. A member takes none, so the fix removes it. ' +
+        '{{advice}}',
       memberProp:
-        'Unexpected `{{prop}}` on <{{component}}>, a name the vocabulary governs. Members take ' +
-        'no `{{prop}}`: use its own props, or a `<Bespoke reason="…">` zone.',
-      // A zone never lifts a class prop on a member, so it is not offered.
+        'Unexpected `{{prop}}` on <{{component}}>, a name the vocabulary governs. A member ' +
+        'takes none. {{advice}}',
       memberClass:
-        'Unexpected `{{prop}}` on <{{component}}>, a name the vocabulary governs. Members take ' +
-        'no `{{prop}}`: set the member\'s own `variant="…"`, `tone="…"` or `size="…"` (rung 1).',
+        'Unexpected `{{prop}}` on <{{component}}>, a name the vocabulary governs. A member ' +
+        'takes none. {{advice}}',
       styleProp: 'Unexpected `{{prop}}` on <{{element}}>. {{advice}}',
       className: 'Unexpected `className` on <{{element}}>. {{advice}}',
       classAttribute: 'Unexpected `class` on <{{element}}>. {{advice}}',
@@ -600,6 +614,7 @@ export const noRawStyles: Rule.RuleModule = {
       styleDirective: 'Unexpected `{{directive}}` on <{{element}}>. {{advice}}',
       rawColor: 'Unexpected colour `{{text}}`. {{advice}}',
       rawLength: 'Unexpected length `{{text}}`. {{advice}}',
+      queryLength: 'Unexpected length `{{text}}` in a {{query}} query. {{advice}}',
       // The boundary found is written bare. The one to write is the span.
       unnamedBoundary:
         'Unexpected <{{element}}> with no `library` written out. It lifts nothing until it ' +
@@ -889,6 +904,79 @@ export const noRawStyles: Rule.RuleModule = {
       return fit(head, [`${lead}: write ${either(props.map((prop) => `\`${prop}\``))} ${where}.`])
     }
 
+    /**
+     * What a class or a style on a member was for, and the rung that answers it. One that sets a
+     * space or a radius step reads as the member's `patch`, where the member takes one (rung 3).
+     * Otherwise the answer is the `patch` on a member that takes one, its own props on one that
+     * does not (rung 1), and a zone for any other look (rung 4). A zone does not lift a class prop
+     * on a member, because the member ignores it, so the zone is offered for what is drawn in its
+     * place.
+     */
+    function memberAdvice(
+      head: string,
+      written: string,
+      declarations: Declaration[] | null,
+    ): string {
+      const member = written.startsWith('pm-')
+        ? written
+            .slice(3)
+            .split('-')
+            .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+            .join('')
+        : written
+      const keys = Object.hasOwn(PATCH_KEYS, member) ? PATCH_KEYS[member] : undefined
+      const patch =
+        keys === undefined || declarations === null ? null : patchOf(declarations, keys, values)
+      const zone = `Other looks go in a ${ZONE} zone (rung 4).`
+      if (patch !== null) {
+        return fit(head, [
+          `\`${patch.read.join(' ')}\` is \`<${member} patch={{ ${patch.entries} }}>\` (rung 3).`,
+          zone,
+        ])
+      }
+      if (keys === undefined) {
+        return fit(head, ['Set its `variant="…"` or `tone="…"` (rung 1).', zone])
+      }
+      const step = keys.includes('radius') ? 'a space or radius step' : 'a space step'
+      return fit(head, [`\`<${member} patch={{ … }}>\` sets ${step} (rung 3).`, zone])
+    }
+
+    /**
+     * A length in a media or container query: a breakpoint, which is the member's own. Members
+     * adapt to their container and take no breakpoint (`docs/layout.md`), so the answer is the
+     * layout members that follow their container's width, and the doc says how a screen does.
+     */
+    function queryAdvice(head: string): string {
+      return fit(head, [
+        'Members follow the width themselves (docs/layout.md): `<Grid columns={…}>` and ' +
+          '`<Inline wrap>` adapt to their container (rung 1).',
+      ])
+    }
+
+    /** The declarations a class's utilities or a style read as, or `null` when they are computed. */
+    function memberDeclarations(
+      isClass: boolean,
+      classes: string | null,
+      style: () => Declaration[] | null,
+    ): Declaration[] | null {
+      if (!isClass) return style()
+      return classes === null ? null : classDeclarations(classes)
+    }
+
+    /** The data of a report on a class or a style on a member, with the rung that answers it. */
+    function memberData(
+      messageId: 'deadProp' | 'memberProp' | 'memberClass',
+      prop: string,
+      component: string,
+      declarations: Declaration[] | null,
+    ): { prop: string; component: string; advice: string } {
+      const head =
+        messageId === 'deadProp'
+          ? `Unexpected \`${prop}\` on <${component}>. A member takes none, so the fix removes it.`
+          : `Unexpected \`${prop}\` on <${component}>, a name the vocabulary governs. A member takes none.`
+      return { prop, component, advice: memberAdvice(head, component, declarations) }
+    }
+
     function reportRawText(node: Rule.Node, text: string): void {
       let hit = findRawValue(text)
       if (!hit) return
@@ -900,6 +988,16 @@ export const noRawStyles: Rule.RuleModule = {
         hit = hit.kind === 'colour' ? hit : findRawColour(text)
         if (!hit) return
       } else if (wholeStyle(node)) return
+      const query = hit.kind === 'colour' ? null : queryOf(text)
+      if (query !== null) {
+        const head = `Unexpected length \`${hit.text}\` in a ${query} query.`
+        report({
+          node,
+          messageId: 'queryLength',
+          data: { text: hit.text, query, advice: queryAdvice(head) },
+        })
+        return
+      }
       const property = propertyOf(node)
       const messageId = hit.kind === 'colour' ? 'rawColor' : 'rawLength'
       const head = `Unexpected ${hit.kind === 'colour' ? 'colour' : 'length'} \`${hit.text}\`.`
@@ -1044,10 +1142,13 @@ export const noRawStyles: Rule.RuleModule = {
         hostedPartOf(component, reported(attribute)) !== null
       ) {
         if (name !== 'class' && insideBespoke(context, reported(attribute))) return
+        const declarations = memberDeclarations(name === 'class', vueClassText(attribute), () =>
+          vueStyleDeclarations(attribute),
+        )
         report({
           node: reported(attribute),
           messageId: 'deadProp',
-          data: { prop: name, component },
+          data: memberData('deadProp', name, component, declarations),
           fix: (fixer) => removeVueAttribute(context.sourceCode, fixer, attribute),
         })
         return
@@ -1113,20 +1214,24 @@ export const noRawStyles: Rule.RuleModule = {
 
       if (member !== null) {
         if (name !== 'class' && insideBespoke(context, node)) return
+        const declarations = memberDeclarations(name === 'class', svelteClassText(attribute), () =>
+          svelteStyleDeclarations(attribute),
+        )
         // An `{#each}` or snippet parameter of the same name is whatever was
         // passed in, and its `class` may have an effect.
         if (shadowedAt(context.sourceCode, node, member)) {
+          const messageId = name === 'class' ? 'memberClass' : 'memberProp'
           report({
             node,
-            messageId: name === 'class' ? 'memberClass' : 'memberProp',
-            data: { prop: name, component },
+            messageId,
+            data: memberData(messageId, name, component, declarations),
           })
           return
         }
         report({
           node,
           messageId: 'deadProp',
-          data: { prop: name, component },
+          data: memberData('deadProp', name, component, declarations),
           fix: (fixer) => removeSvelteAttribute(context.sourceCode, fixer, attribute),
         })
         return
@@ -1244,21 +1349,23 @@ export const noRawStyles: Rule.RuleModule = {
 
       if (angularMember(element) !== null || isAngularPart(element)) {
         if (styling.kind === 'style' && insideBespoke(context, node)) return
+        const declarations = memberDeclarations(
+          styling.kind === 'class',
+          angularClassText(attribute),
+          () => angularStyleDeclarations(attribute),
+        )
         if (angularMember(element) !== null && !styling.bound) {
           report({
             node,
             messageId: 'deadProp',
-            data: { prop, component: name },
+            data: memberData('deadProp', prop, name, declarations),
             fix: (fixer) =>
               removeAngularAttribute(context.sourceCode, fixer, attribute as AngularNode),
           })
           return
         }
-        report({
-          node,
-          messageId: styling.kind === 'class' ? 'memberClass' : 'memberProp',
-          data: { prop, component: name },
-        })
+        const messageId = styling.kind === 'class' ? 'memberClass' : 'memberProp'
+        report({ node, messageId, data: memberData(messageId, prop, name, declarations) })
         return
       }
 
@@ -1365,22 +1472,22 @@ export const noRawStyles: Rule.RuleModule = {
           // A `style` on a member is lifted inside a zone like any style; a
           // class prop on a member stays red, because the member ignores it.
           if (!classProp && insideBespoke(context, node)) return
+          const declarations = memberDeclarations(classProp, classText(node, name), () =>
+            styleDeclarations(node),
+          )
           // The member ignores the prop, so removing it is the whole fix,
           // provided the name refers to the member here. A parameter called
           // `Card` is whatever was passed in, and its `className` may have an
           // effect.
           if (shadowedAt(context.sourceCode, node, member)) {
-            report({
-              node,
-              messageId: classProp ? 'memberClass' : 'memberProp',
-              data: { prop: name, component: written },
-            })
+            const messageId = classProp ? 'memberClass' : 'memberProp'
+            report({ node, messageId, data: memberData(messageId, name, written, declarations) })
             return
           }
           report({
             node,
             messageId: 'deadProp',
-            data: { prop: name, component: written },
+            data: memberData('deadProp', name, written, declarations),
             fix: (fixer) => removeAttribute(context.sourceCode, fixer, node),
           })
           return

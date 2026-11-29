@@ -116,20 +116,50 @@ tester.run('no-raw-styles in a Vue template', noRawStyles, {
       filename: FILE,
       code: sfc('<Button class="wide" label="Go" />'),
       output: sfc('<Button label="Go" />'),
-      errors: [{ messageId: 'deadProp', data: { prop: 'class', component: 'Button' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'class',
+            component: 'Button',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       filename: FILE,
       code: sfc('<Card\n    :class="{ wide }"\n  />'),
       output: sfc('<Card\n  />'),
-      errors: [{ messageId: 'deadProp', data: { prop: 'class', component: 'Card' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'class',
+            component: 'Card',
+            advice:
+              '`<Card :patch="{ … }">` sets a space or radius step (rung 3). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       // A kebab-case tag resolves to the member a `<script setup>` imports.
       filename: FILE,
       code: sfc('<data-table style="x" />', "import { DataTable } from '@polymorph/vue-ui'"),
       output: sfc('<data-table />', "import { DataTable } from '@polymorph/vue-ui'"),
-      errors: [{ messageId: 'deadProp', data: { prop: 'style', component: 'DataTable' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'style',
+            component: 'DataTable',
+            advice:
+              'Set its `variant="…"` or `tone="…"` (rung 1). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       // A lowercase tag resolves to the member a `<script setup>` imports, as
@@ -137,7 +167,17 @@ tester.run('no-raw-styles in a Vue template', noRawStyles, {
       filename: FILE,
       code: sfc('<card class="wide" />'),
       output: sfc('<card />'),
-      errors: [{ messageId: 'deadProp', data: { prop: 'class', component: 'Card' } }],
+      errors: [
+        {
+          messageId: 'deadProp',
+          data: {
+            prop: 'class',
+            component: 'Card',
+            advice:
+              '`<Card :patch="{ … }">` sets a space or radius step (rung 3). Other looks go in a `<Bespoke reason="…">` zone (rung 4).',
+          },
+        },
+      ],
     },
     {
       // A `style` has an effect on anything that is not a member: another
