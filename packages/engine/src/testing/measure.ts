@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * The layout faults of the page, measured in the page.
  *

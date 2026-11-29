@@ -102,7 +102,9 @@ It contains:
   `@polymorph/react/motion`. See
   [docs/motion.md](../../docs/motion.md).
 - **Test helpers** (`@polymorph/engine/testing`): `installTestTheme()` installs a real pairing
-  so a test can read a computed token; `fixedWidthHost()` gives layout something to divide.
+  so a test can read a computed token; `fixedWidthHost()` gives layout something to divide;
+  `measureLayout()` reports the layout faults of the page a test rendered; `focusAfter()` fails
+  when an action leaves focus on the document's body.
 
 ## Entry points
 

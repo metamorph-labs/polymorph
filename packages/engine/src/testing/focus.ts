@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * Where keyboard focus is after an action, and a failure when it is lost.
  *
