@@ -18,6 +18,7 @@ import {
   joinSlot,
   mergeParts,
   normalizeProps,
+  readsAsFigure,
   useDirection,
   watchEffect,
 } from '@polymorph/svelte'
@@ -145,11 +146,14 @@ const invalid = $derived(
     ? invalidOwn
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
+let browserLanguage = $state(undefined as string | undefined)
 // svelte-ignore state_referenced_locally
 let committed = $state(value === undefined ? (defaultValue ?? null) : value)
 let draft = $state('')
 let control = $state<HTMLElement | null>(null)
 const say = $derived({ increment: 'increment value', decrement: 'decrease value', ...messages })
+const language = $derived(browserLanguage ?? 'en-US')
+const formatting = $derived(format ?? {})
 const documentDirection = useDirection(() => control)
 const service = useMachine(
   zag.machine,
@@ -166,7 +170,8 @@ const service = useMachine(
       min: min,
       max: max,
       step: step,
-      formatOptions: format,
+      locale: language,
+      formatOptions: formatting,
       disabled: disabled,
       readOnly: readOnly,
       invalid: invalid,
@@ -185,26 +190,34 @@ const service = useMachine(
             )
       },
       onValueCommit: (details) => {
-        Number.isNaN(details.valueAsNumber) && draft.trim() !== ''
-          ? committed === null
-            ? api.clearValue()
-            : api.setValue(committed)
-          : ((next) => next === committed || ((committed = next), onChange?.(next)))(
-              Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
-            )
+        ;((typed) => (
+          (draft = ''),
+          typed.trim() !== '' &&
+          (Number.isNaN(details.valueAsNumber) || !readsAsFigure(typed, language, format))
+            ? committed === null
+              ? api.clearValue()
+              : api.setValue(committed)
+            : ((next) => next === committed || ((committed = next), onChange?.(next)))(
+                Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
+              )
+        ))(draft)
       },
     }) as Partial<zag.Props>,
 )
 const api = $derived(zag.connect(service, normalizeProps))
 const effect1 = () => {
+  browserLanguage = globalThis.navigator?.language
+}
+watchEffect(effect1)
+const effect2 = () => {
   value === undefined ||
     value === committed ||
     ((committed = value), value === null ? api.clearValue() : api.setValue(value))
 }
-watchEffect(effect1, { watch: () => [value, committed], mount: false })
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+watchEffect(effect2, { watch: () => [value, committed], mount: false })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'NumberInput',
     element: () => control,
@@ -232,12 +245,12 @@ const effect2 = () => {
         })(),
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()

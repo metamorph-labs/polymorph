@@ -1,3 +1,4 @@
+import { BROWSER_LANGUAGE, readBrowserLanguage } from '../date-field'
 import { cond, describeMember, el, flag, identity, lit, member, run, text } from '../dsl'
 
 /** Whether a press landed on a control, read from the event's path (as Input reads it). */
@@ -37,8 +38,9 @@ const affix = (prop: string) =>
  * `messages`, which the machine takes as its translations.
  *
  * `change` reports committed numbers, never drafts: typed text commits on blur
- * and Enter, a step commits as it fires, and unparseable text restores the
- * last committed number. The machine holds the text uncontrolled, because a
+ * and Enter, a step commits as it fires, and text that does not read as one
+ * whole figure in the field's locale restores the last committed number. The
+ * locale is the browser's, after mount, as React Aria's is. The machine holds the text uncontrolled, because a
  * draft such as `1.` or a lone `-` is not a number a parent could hold; the
  * member keeps the committed number and moves the machine to a controlled
  * `value` when the parent changes it, or back when the parent keeps its own.
@@ -56,8 +58,15 @@ export default describeMember({
   derived: {
     // The steppers' names, the machine's own English words by default.
     say: "{ increment: 'increment value', decrement: 'decrease value', ...messages }",
+    // The field's locale: `en-US` until the member mounts, the browser's language after.
+    language: "browserLanguage ?? 'en-US'",
+    // The machine reads and writes the text in the locale only when it has a format: without one
+    // it reads with `parseFloat`, which takes `1,234.50` as 1, and writes the bare number. An
+    // empty format is the locale's plain number, as React Aria's default is.
+    formatting: 'format ?? {}',
   },
   state: {
+    ...BROWSER_LANGUAGE,
     // The number last committed: the parent's `value` when it controls one.
     committed: 'value === undefined ? (defaultValue ?? null) : value',
     // The text typed since the last commit, so a commit can tell empty from unparseable.
@@ -70,7 +79,8 @@ export default describeMember({
       min: 'min',
       max: 'max',
       step: 'step',
-      formatOptions: 'format',
+      locale: 'language',
+      formatOptions: 'formatting',
       disabled: 'disabled',
       readOnly: 'readOnly',
       invalid: 'invalid',
@@ -88,9 +98,11 @@ export default describeMember({
       onValueChange: {
         run: `${CAUSE} === 'INPUT.CHANGE' ? (draft = details.value) : ['INPUT.BLUR', 'INPUT.ENTER', 'VALUE.SET', 'VALUE.CLEAR'].includes(${CAUSE}) || ${report('details.valueAsNumber')}`,
       },
-      // An empty field commits `null`; text that does not parse restores the last committed number.
+      // An empty field commits `null`. Text that does not read as one whole figure in the
+      // field's locale restores the last committed number: in American English the machine
+      // would read `1.234,50` as 1.2345.
       onValueCommit: {
-        run: `Number.isNaN(details.valueAsNumber) && draft.trim() !== '' ? (committed === null ? api.clearValue() : api.setValue(committed)) : ${report('details.valueAsNumber')}`,
+        run: `((typed) => ((draft = ''), typed.trim() !== '' && (Number.isNaN(details.valueAsNumber) || !readsAsFigure(typed, language, format)) ? (committed === null ? api.clearValue() : api.setValue(committed)) : ${report('details.valueAsNumber')}))(draft)`,
       },
     },
   },
@@ -124,6 +136,8 @@ export default describeMember({
     },
   },
   effects: [
+    // The browser's language, once the member has mounted.
+    readBrowserLanguage(),
     // A controlled `value` the parent changed, or kept when the member reported another.
     {
       watch: '[value, committed]',

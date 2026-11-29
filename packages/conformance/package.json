@@ -16,6 +16,7 @@
     "./focus-after-removal": "./src/focus-after-removal.ts",
     "./error-summary": "./src/error-summary.ts",
     "./otp-input": "./src/otp-input.ts",
+    "./number-input": "./src/number-input.ts",
     "./auth-page": "./src/auth-page.ts",
     "./diff": "./src/diff.ts",
     "./highlight": "./src/highlight.ts",

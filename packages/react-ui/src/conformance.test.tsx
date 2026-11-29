@@ -14,6 +14,7 @@ import { harness } from '@polymorph/conformance/harness'
 import { errorSummaryLaw } from '@polymorph/conformance/error-summary'
 import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal'
 import { otpPasteLaw } from '@polymorph/conformance/otp-input'
+import { numberPasteLaw } from '@polymorph/conformance/number-input'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -409,6 +410,12 @@ errorSummaryLaw('React', reactAdapter)
  * generated shells run the same law through `conformanceLaw`.
  */
 otpPasteLaw('React', reactAdapter)
+
+/**
+ * What NumberInput does with a figure inserted whole (`@polymorph/conformance/number-input`).
+ * The generated shells run the same law through `conformanceLaw`.
+ */
+numberPasteLaw('React', reactAdapter)
 
 /**
  * AuthPage's step (`@polymorph/conformance/auth-page`). The generated shells run the same law

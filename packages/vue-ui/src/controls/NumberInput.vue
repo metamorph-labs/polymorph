@@ -11,7 +11,7 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch
 import * as zag from '@zag-js/number-input'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, useDirection } from '@polymorph/vue'
+import { Icon, agentMember, readsAsFigure, useDirection } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/number-input.module.css'
 
 export interface NumberFormat {
@@ -90,6 +90,7 @@ const emit = defineEmits<{
   focus: [event: FocusEvent]
 }>()
 const uid = useId()
+const browserLanguage = ref(undefined as string | undefined)
 const committed = ref(props.value === undefined ? (props.defaultValue ?? null) : props.value)
 const draft = ref('')
 const control = useTemplateRef<HTMLElement>('control')
@@ -98,6 +99,8 @@ const say = computed(() => ({
   decrement: 'decrease value',
   ...props.messages,
 }))
+const language = computed(() => browserLanguage.value ?? 'en-US')
+const formatting = computed(() => props.format ?? {})
 const documentDirection = useDirection(() => control.value)
 const service = useMachine(
   zag.machine,
@@ -113,7 +116,8 @@ const service = useMachine(
     min: props.min,
     max: props.max,
     step: props.step,
-    formatOptions: props.format,
+    locale: language.value,
+    formatOptions: formatting.value,
     disabled: props.disabled,
     readOnly: props.readOnly,
     invalid: props.invalid,
@@ -132,27 +136,36 @@ const service = useMachine(
           )
     },
     onValueCommit: (details) => {
-      Number.isNaN(details.valueAsNumber) && draft.value.trim() !== ''
-        ? committed.value === null
-          ? api.value.clearValue()
-          : api.value.setValue(committed.value)
-        : ((next) => next === committed.value || ((committed.value = next), emit('change', next)))(
-            Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
-          )
+      ;((typed) => (
+        (draft.value = ''),
+        typed.trim() !== '' &&
+        (Number.isNaN(details.valueAsNumber) || !readsAsFigure(typed, language.value, props.format))
+          ? committed.value === null
+            ? api.value.clearValue()
+            : api.value.setValue(committed.value)
+          : ((next) =>
+              next === committed.value || ((committed.value = next), emit('change', next)))(
+              Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
+            )
+      ))(draft.value)
     },
   })),
 )
 const api = computed(() => zag.connect(service, normalizeProps))
 const effect1 = () => {
+  browserLanguage.value = globalThis.navigator?.language
+}
+onMounted(effect1)
+const effect2 = () => {
   props.value === undefined ||
     props.value === committed.value ||
     ((committed.value = props.value),
     props.value === null ? api.value.clearValue() : api.value.setValue(props.value))
 }
-watch(() => [props.value, committed.value], effect1, { flush: 'post' })
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+watch(() => [props.value, committed.value], effect2, { flush: 'post' })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'NumberInput',
     element: () => control.value,
@@ -186,12 +199,12 @@ const effect2 = () => {
         })(),
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
