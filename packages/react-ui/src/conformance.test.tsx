@@ -16,6 +16,7 @@ import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal
 import { otpPasteLaw } from '@polymorph/conformance/otp-input'
 import { numberPasteLaw } from '@polymorph/conformance/number-input'
 import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
+import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -424,6 +425,12 @@ numberPasteLaw('React', reactAdapter)
  * `conformanceLaw`.
  */
 formPageSubmitLaw('React', reactAdapter)
+
+/**
+ * The width a Slider asks for in a FormField (`@polymorph/conformance/slider-width`). The
+ * generated shells run the same law through `conformanceLaw`.
+ */
+sliderWidthLaw('React', reactAdapter)
 
 /**
  * AuthPage's step (`@polymorph/conformance/auth-page`). The generated shells run the same law

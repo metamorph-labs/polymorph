@@ -441,6 +441,10 @@ enum PMRecipe {
   /// In multiples of `space.6`: 2, from `archetypes/auth-page.module.css`.
   static let authNarrowGap: CGFloat = 2
 
+  /// The width a Slider's track asks for, which a row that sizes its items to their content gives
+  /// it. In multiples of `space.10`: 2, from `controls/slider.module.css`.
+  static let sliderTrackWidth: CGFloat = 2
+
   /// The scale a Slider's thumb grows to while it is dragged. 1.12, from
   /// `controls/slider.module.css`.
   static let sliderGrabScale: CGFloat = 1.12

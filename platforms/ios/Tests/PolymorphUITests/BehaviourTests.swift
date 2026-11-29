@@ -914,6 +914,29 @@
       XCTAssertEqual(adjustable.value(forKey: "accessibilityEnabled") as? Bool, false)
     }
 
+    /// Slider (`slider.md`, Recipes): the row asks for `space-10 × 2`, so a
+    /// FormField holding it in a wrapping filter row, which lays each item out
+    /// at its ideal width, is that wide and not its label's width.
+    func testASliderInAFieldInAWrappingRowKeepsTheWidthItAsksFor() throws {
+      let scene = Scene(
+        PMFilterBar(
+          props: PMFilterBarProps(
+            children: AnyView(
+              PMFormField(
+                props: PMFormFieldProps(
+                  children: AnyView(PMSlider(props: PMSliderProps(defaultValue: .single(40)))),
+                  label: "Price"))),
+            isFiltered: false, onClear: {})),
+        size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      let slider = try XCTUnwrap(
+        Scene.elements(in: scene.host).first {
+          PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")?.name == "Slider"
+        })
+      let asked = PMTheme.default.defaultDensity.space.s10 * PMRecipe.sliderTrackWidth
+      XCTAssertGreaterThanOrEqual(frame(slider).width, asked - 0.5)
+    }
+
     // MARK: Tabs
 
     func testTheArrowsHomeAndEndChooseTheTabAlongTheStrip() {

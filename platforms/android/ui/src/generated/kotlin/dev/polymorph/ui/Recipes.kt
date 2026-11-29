@@ -650,6 +650,12 @@ object PMRecipe {
     const val authNarrowGap: Int = 2
 
     /**
+     * The width a Slider's track asks for, which a row that sizes its items to their content gives
+     * it. In multiples of `space.10`: 2, from `controls/slider.module.css`.
+     */
+    const val sliderTrackWidth: Int = 2
+
+    /**
      * The scale a Slider's thumb grows to while it is dragged. 1.12, from
      * `controls/slider.module.css`.
      */

@@ -9,6 +9,7 @@
 import type { ComponentStates } from '@polymorph/elements'
 
 import '../layout/Stack'
+import './FormField'
 import './Slider'
 
 export const states: ComponentStates = {
@@ -55,6 +56,13 @@ export const states: ComponentStates = {
     {
       name: 'range with readout — both values, an en dash between',
       html: `<poly-slider range default-value='[20,60]' show-value aria-label="Price range"></poly-slider>`,
+      subject: 'poly-slider',
+    },
+    {
+      name: 'in a FormField — the label names it and the field is as wide as the slider asks',
+      html: `<poly-form-field label="Price">
+  <poly-slider default-value="40"></poly-slider>
+</poly-form-field>`,
       subject: 'poly-slider',
     },
     {

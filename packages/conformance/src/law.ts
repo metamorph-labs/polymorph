@@ -19,7 +19,9 @@ import { authPageLaw } from './auth-page'
 import { errorSummaryLaw } from './error-summary'
 import { focusAfterRemovalLaw } from './focus-after-removal'
 import { formPageSubmitLaw } from './form-page-submit'
+import { numberPasteLaw } from './number-input'
 import { otpPasteLaw } from './otp-input'
+import { sliderWidthLaw } from './slider-width'
 import {
   AGENT_KEYWORDS,
   AGENT_STATEMENT_KINDS,
@@ -38,7 +40,6 @@ import {
 } from './agent'
 import { TAB_PASSES_BUTTONS } from './engines'
 import { harness } from './harness'
-import { numberPasteLaw } from './number-input'
 import type { ConformanceDivergence } from './ledger'
 import { CHOICE_PROBES, HANDLERS, PARTS, VALUE_PROBES, WINDOW_SIZES } from './parts'
 import { conform, type BehaviourStatement, type ConformanceSubject, type MountAdapter } from './run'
@@ -343,6 +344,7 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   otpPasteLaw(shell, adapter)
   numberPasteLaw(shell, adapter)
   formPageSubmitLaw(shell, adapter)
+  sliderWidthLaw(shell, adapter)
   authPageLaw(shell, adapter)
 }
 

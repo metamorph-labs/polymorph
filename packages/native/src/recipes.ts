@@ -891,6 +891,13 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The gap between AuthPage's illustration and its form in a narrower window, one `space.3` more.",
   },
   {
+    name: 'sliderTrackWidth',
+    recipes: ['controls/slider.module.css'],
+    pattern: new RegExp(String.raw`\.track \{[^}]*?inline-size: ${spaceTen}`),
+    unit: 'space10',
+    doc: "The width a Slider's track asks for, which a row that sizes its items to their content gives it.",
+  },
+  {
     name: 'sliderGrabScale',
     recipes: ['controls/slider.module.css'],
     pattern: /\.thumb\[data-state='dragging'\] \{[^}]*?transform: scale\((\d*\.?\d+)\)/,

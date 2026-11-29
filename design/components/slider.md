@@ -44,7 +44,7 @@ slider looks like a progress bar with a handle.
 
 | Part | Tokens |
 | --- | --- |
-| track | height `--pm-space-2` · bg `--pm-bg-subtle` · radius `--pm-radius-pill` · full width |
+| track | height `--pm-space-2` · bg `--pm-bg-subtle` · radius `--pm-radius-pill` · full width · asks for `--pm-space-10` × 2 (a Menu list's minimum), so a FormField in a row that sizes to its content, such as a wrapping filter row, is that wide and not its label's width; it shrinks in a narrower box |
 | range fill | bg `--pm-accent-gradient` (themes without a partner hue or a pinned second stop render the solid `accent.bg`, gradient systems run between their two hues; the same as Progress's fill) · radius pill · under `range` it spans from thumb to thumb (Radix draws this; the recipe does not change, because the fill does not depend on where it starts) |
 | thumb | size `--pm-space-5` square · bg `--pm-bg-surface` · border `1px solid --pm-border-strong` · radius `--pm-radius-pill` · shadow `var(--pm-shadow-control), var(--pm-shadow-inset-top)` (the lit-object shadow; flat themes derive both as `none`) |
 | thumb hover | border `--pm-accent-bg` |

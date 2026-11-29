@@ -18,6 +18,7 @@
     "./otp-input": "./src/otp-input.ts",
     "./number-input": "./src/number-input.ts",
     "./form-page-submit": "./src/form-page-submit.ts",
+    "./slider-width": "./src/slider-width.ts",
     "./auth-page": "./src/auth-page.ts",
     "./diff": "./src/diff.ts",
     "./highlight": "./src/highlight.ts",

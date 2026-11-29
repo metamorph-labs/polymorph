@@ -2015,8 +2015,9 @@ class BehaviourTest {
     }
 
     /**
-     * A Slider whose parent asks for its intrinsic width, as FilterBar's row does of each filter:
-     * the track is measured with no width to fill, and takes none.
+     * A Slider whose parent asks for its intrinsic width, as a row sized to its content does of
+     * each item: the track is measured with no width to fill, and the slider takes the
+     * `space-10 × 2` it asks for (`slider.md`, Recipes), in a FormField too, not the label's width.
      */
     @Test
     fun aSliderIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
@@ -2025,12 +2026,17 @@ class BehaviourTest {
                 androidx.compose.foundation.layout.Row(
                     Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
                 ) {
-                    PMSlider(ariaLabel = "Price", defaultValue = PMSliderValue.Single(40.0))
+                    PMFormField(label = "Price") {
+                        PMSlider(defaultValue = PMSliderValue.Single(40.0))
+                    }
                 }
             }
         }
         waitForIdle()
         assertEquals("40", attribute("Slider", "valuenow"))
+        val asked = with(density) { (Harness.passes.first().theme.defaultDensity.spacing.s10 * PMRecipe.sliderTrackWidth).toPx() }
+        val width = onNode(member("Slider")).fetchSemanticsNode().boundsInRoot.width
+        assertTrue(width >= asked - 1f, "the slider is $width wide, under the $asked it asks for")
     }
 
     /**

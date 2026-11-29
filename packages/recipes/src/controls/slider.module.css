@@ -47,9 +47,15 @@
   user-select: none;
 }
 
+/* The track asks for `space-10 × 2`, the minimum width of a Menu's list. A box that sizes
+   to its content, such as a FormField in a wrapping filter row, is then that wide instead of its
+   label's width: the root's and the row's `inline-size: 100%` give no width while that box is
+   still being sized, and the thumbs are positioned out of the flow. The track grows to fill a
+   wider row and shrinks in a narrower box, because it is a flex item that may shrink. */
 .track {
   position: relative;
-  flex: 1;
+  flex: 1 1 auto;
+  inline-size: calc(var(--pm-space-10) * 2);
   block-size: var(--pm-space-2);
   background: var(--pm-bg-subtle);
   border-radius: var(--pm-radius-pill);
