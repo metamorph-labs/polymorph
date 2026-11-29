@@ -17,12 +17,15 @@ export function currencyFor(currencies: readonly Currency[], code: CurrencyCode)
 
 /**
  * An amount held in pounds, written in `currency`. Every amount is rounded to a whole unit, so a
- * converted price reads like a listed one and a yen amount never shows a fraction.
+ * converted price reads like a listed one and a yen amount never shows a fraction. The symbol is
+ * the currency's short one ("¥", not "JP¥"): the person chose the currency by its code, and a
+ * large figure has to fit a phone's width on one line.
  */
 export function formatMoney(amountGBP: number, currency: Currency): string {
   return new Intl.NumberFormat(LOCALE, {
     style: 'currency',
     currency: currency.code,
+    currencyDisplay: 'narrowSymbol',
     maximumFractionDigits: 0,
   }).format(Math.round(convert(amountGBP, currency)))
 }

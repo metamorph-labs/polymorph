@@ -51,7 +51,7 @@ const THEMES = [
 ]
 const MODES = ['light', 'dark']
 
-const report = { base, screens: [], flows: [], console: [], axe: [], contrast: [] }
+const report = { base, screens: [], flows: [], console: [], axe: [], contrast: [], figures: [] }
 const file = (violation, label) =>
   (violation.id === 'color-contrast' ? report.contrast : report.axe).push({ label, ...violation })
 const browser = await chromium.launch()
@@ -138,8 +138,8 @@ for (const [system, palette] of THEMES) {
 }
 
 /** Runs one flow at one width and records whether it passed. */
-async function flow(name, width, signedIn, run) {
-  const { page, context, messages } = await newPage({ width, height: 800, signedIn })
+async function flow(name, width, signedIn, run, theme = {}) {
+  const { page, context, messages } = await newPage({ width, height: 800, signedIn, ...theme })
   // A picture is taken once what just opened has finished moving.
   const shot = async (step) => {
     await page.waitForTimeout(600)
@@ -164,6 +164,44 @@ async function flow(name, width, signedIn, run) {
   for (const violation of violations) file(violation, `flow-${name}-${width}`)
   for (const message of messages) report.console.push({ label: `flow-${name}-${width}`, message })
   await context.close()
+}
+
+/**
+ * The figures on the page that break across lines or run past a clipping ancestor: each as its
+ * text and what is wrong with it.
+ */
+function figures(page) {
+  return page.evaluate(() => {
+    const found = []
+    const walker = document.createTreeWalker(document.body, window.NodeFilter.SHOW_TEXT)
+    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      const text = node.nodeValue ?? ''
+      for (const match of text.matchAll(/[¥£€$]\s?\d[\d,.]*/g)) {
+        const range = document.createRange()
+        range.setStart(node, match.index)
+        range.setEnd(node, match.index + match[0].length)
+        const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
+        if (rects.length === 0) continue
+        const tops = new Set(rects.map((rect) => Math.round(rect.top)))
+        if (tops.size > 1) found.push(`${match[0]} breaks`)
+        const right = Math.max(...rects.map((rect) => rect.right))
+        for (let box = node.parentElement; box !== null; box = box.parentElement) {
+          const style = window.getComputedStyle(box)
+          if (style.overflowX === 'visible') continue
+          // A box that scrolls shows the figure when the person scrolls it; a box that clips
+          // does not.
+          const scrolls = style.overflowX === 'auto' || style.overflowX === 'scroll'
+          // Text for a screen reader sits in a box one pixel wide and is not drawn.
+          if (box.getBoundingClientRect().width <= 2) break
+          if (!scrolls && right > box.getBoundingClientRect().right + 1) {
+            found.push(`${match[0]} is cut off`)
+          }
+          break
+        }
+      }
+    }
+    return found
+  })
 }
 
 /** Picks an option of a Select, which is a button that opens a list. */
@@ -300,6 +338,39 @@ for (const [width] of WIDTHS) {
     await dialog.getByRole('button', { name: 'Sign out' }).click()
     await heading(page, 'Sign in to Outbound')
   })
+
+  // Every figure in the longest currency: none breaks across lines and none is cut off.
+  for (const system of ['pebble', 'journal', 'terminal']) {
+    await flow(
+      `yen-${system}`,
+      width,
+      true,
+      async (page, shot) => {
+        await page.goto(`${base}/settings`)
+        await choose(page, 'Currency', /JPY/)
+        const broken = []
+        for (const [name, path, signedIn] of SCREENS) {
+          if (!signedIn) continue
+          // The store is in memory, so the next screen opens by the History API, not by a load.
+          await page.evaluate((to) => {
+            window.history.pushState(null, '', to)
+            window.dispatchEvent(new window.PopStateEvent('popstate'))
+          }, path)
+          await page.waitForTimeout(name === 'trips' ? 1500 : 700)
+          await page.screenshot({
+            path: join(out, `yen-${system}-${width}-${name}.png`),
+            fullPage: true,
+          })
+          broken.push(...(await figures(page)).map((figure) => `${name}: ${figure}`))
+        }
+        report.figures.push(...broken.map((figure) => `${system} ${width} ${figure}`))
+        if (broken.length > 0)
+          throw new Error(`figures that break or are cut off: ${broken.join('; ')}`)
+        await shot('last')
+      },
+      { system },
+    )
+  }
 }
 
 await browser.close()

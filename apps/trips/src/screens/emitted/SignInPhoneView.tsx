@@ -27,10 +27,10 @@ export interface SignInPhoneViewProps {
   /** Set after a refused send. */
   phoneError: string | undefined
   onSendCode: () => void
-  appleLabel: string
-  onApple: () => void
   googleLabel: string
   onGoogle: () => void
+  microsoftLabel: string
+  onMicrosoft: () => void
 }
 
 export function SignInPhoneView({
@@ -40,10 +40,10 @@ export function SignInPhoneView({
   onPhoneChange,
   phoneError,
   onSendCode,
-  appleLabel,
-  onApple,
   googleLabel,
   onGoogle,
+  microsoftLabel,
+  onMicrosoft,
 }: SignInPhoneViewProps) {
   return (
     <AuthPage title={words.title} description={tagline} transitionKey="phone">
@@ -53,8 +53,8 @@ export function SignInPhoneView({
       <Button label={words.sendCode} onClick={onSendCode} />
       <Separator />
       <Stack gap={3}>
-        <Button variant="outline" tone="neutral" label={appleLabel} onClick={onApple} />
         <ProviderButton provider="google" label={googleLabel} onClick={onGoogle} />
+        <ProviderButton provider="microsoft" label={microsoftLabel} onClick={onMicrosoft} />
       </Stack>
     </AuthPage>
   )

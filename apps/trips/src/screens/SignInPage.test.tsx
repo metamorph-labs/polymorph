@@ -11,8 +11,8 @@ describe('Sign in', () => {
     open('/sign-in', signedOut)
     expect(screen.getByRole('heading', { name: 'Sign in to Outbound' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Send code' })).toBeTruthy()
-    expect(screen.getByRole('button', { name: 'Continue with Apple' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Continue with Google' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Continue with Microsoft' })).toBeTruthy()
   })
 
   it('refuses to send a code to no number', async () => {

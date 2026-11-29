@@ -34,19 +34,19 @@
       "type": "() => void"
     },
     {
-      "name": "appleLabel",
-      "type": "string"
-    },
-    {
-      "name": "onApple",
-      "type": "() => void"
-    },
-    {
       "name": "googleLabel",
       "type": "string"
     },
     {
       "name": "onGoogle",
+      "type": "() => void"
+    },
+    {
+      "name": "microsoftLabel",
+      "type": "string"
+    },
+    {
+      "name": "onMicrosoft",
       "type": "() => void"
     }
   ],
@@ -109,19 +109,6 @@
         },
         "children": [
           {
-            "component": "Button",
-            "props": {
-              "variant": "outline",
-              "tone": "neutral",
-              "label": {
-                "$": "appleLabel"
-              },
-              "onClick": {
-                "$": "onApple"
-              }
-            }
-          },
-          {
             "component": "ProviderButton",
             "props": {
               "provider": "google",
@@ -130,6 +117,18 @@
               },
               "onClick": {
                 "$": "onGoogle"
+              }
+            }
+          },
+          {
+            "component": "ProviderButton",
+            "props": {
+              "provider": "microsoft",
+              "label": {
+                "$": "microsoftLabel"
+              },
+              "onClick": {
+                "$": "onMicrosoft"
               }
             }
           }

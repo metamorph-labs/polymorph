@@ -15,8 +15,8 @@ describe('currency', () => {
   it('writes a whole amount in the currency, with its sign', () => {
     expect(formatMoney(118, of('GBP'))).toBe('£118')
     expect(formatMoney(118, of('EUR'))).toBe('€138')
-    expect(formatMoney(118, of('USD'))).toBe('US$150')
-    expect(formatMoney(118, of('JPY'))).toBe('JP¥22,420')
+    expect(formatMoney(118, of('USD'))).toBe('$150')
+    expect(formatMoney(118, of('JPY'))).toBe('¥22,420')
   })
 
   it('rounds to a whole unit and never shows a fraction', () => {

@@ -35,8 +35,8 @@ describe('Budget', () => {
 
   it('converts every amount to the person’s currency', () => {
     open('/trips/trip-lisbon/budget', { initial: { currency: 'JPY' } })
-    expect(screen.getByText('A budget of JP¥266,000.')).toBeTruthy()
-    expect(screen.getAllByText('JP¥158,460').length).toBeGreaterThan(0)
+    expect(screen.getByText('A budget of ¥266,000.')).toBeTruthy()
+    expect(screen.getAllByText('¥158,460').length).toBeGreaterThan(0)
   })
 
   it('says so for a trip with nothing spent', () => {

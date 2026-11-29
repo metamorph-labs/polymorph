@@ -21,7 +21,7 @@ export function SignInPage() {
   const [phoneError, setPhoneError] = useState<string>()
   const [code, setCode] = useState('')
   const [codeError, setCodeError] = useState<string>()
-  const [apple = '', google = ''] = words.providers
+  const [google = '', microsoft = ''] = words.providers
 
   const signIn = () => dispatch({ type: 'signIn' })
 
@@ -46,10 +46,10 @@ export function SignInPage() {
           if (phone === '') setPhoneError(EXTRA.signIn.phoneRequired)
           else setStep('code')
         }}
-        appleLabel={apple}
-        onApple={signIn}
         googleLabel={google}
         onGoogle={signIn}
+        microsoftLabel={microsoft}
+        onMicrosoft={signIn}
       />
     )
   }

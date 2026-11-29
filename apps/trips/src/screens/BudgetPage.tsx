@@ -69,7 +69,12 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
       }))}
       daySeries={[{ key: 'amount', label: extra.amountSeries }]}
       dayAxis={{ key: 'day', label: words.columns.day }}
-      moneyAxis={{ label: `${extra.amountSeries} (${currency.code})`, format: moneyFormat }}
+      // The axis names the currency once, so its ticks are plain numbers. A chart writes a
+      // currency with the long symbol ("JP¥140,000"), which takes a third of a phone's width.
+      moneyAxis={{
+        label: `${extra.amountSeries} (${currency.code})`,
+        format: { maximumFractionDigits: 0 },
+      }}
       segments={summary.byCategory.map((entry) => ({
         key: entry.category,
         label: entry.category,
