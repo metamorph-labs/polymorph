@@ -67,6 +67,13 @@ internal val PMChartValue.written: String
 /** A plot as measured: its width and height in dp. */
 internal data class PMChartBox(val width: Double, val height: Double)
 
+/**
+ * A box for what a chart says rather than where it draws it: a time axis's
+ * words follow its ticks' step and a grid's its cells' values, neither its
+ * size, so a member reads its words at this box before it is measured.
+ */
+internal val PMChartUnitBox = PMChartBox(1.0, 1.0)
+
 /** One tick of an axis: its place along the axis, its label, and the end its label is anchored at. */
 internal data class PMChartAxisTick(val key: String, val at: Double, val label: String, val align: PMChartAlign? = null)
 
@@ -125,6 +132,28 @@ internal object PMChartMath {
         val mantissa = written.substring(0, e).removeSuffix(".0")
         val exponent = written.substring(e + 1).toInt()
         return "${mantissa}e${if (exponent >= 0) "+" else "-"}${abs(exponent)}"
+    }
+
+    /** Two texts as one key, as `JSON.stringify([first, second])` writes them (`grid.ts`'s `pairKey`). */
+    fun pairKey(first: String, second: String): String = "[" + quoted(first) + "," + quoted(second) + "]"
+
+    /** A text as JSON writes it: in double quotes, with a quote, a backslash and a control character escaped. */
+    private fun quoted(text: String): String = buildString {
+        append('"')
+        for (c in text) {
+            when {
+                c == '"' -> append("\\\"")
+                c == '\\' -> append("\\\\")
+                c == '\n' -> append("\\n")
+                c == '\r' -> append("\\r")
+                c == '\t' -> append("\\t")
+                c == '\b' -> append("\\b")
+                c == '\u000C' -> append("\\f")
+                c < ' ' -> append("\\u").append(c.code.toString(16).padStart(4, '0'))
+                else -> append(c)
+            }
+        }
+        append('"')
     }
 
     private data class Spec(val i1: Double, val i2: Double, val increment: Double)
@@ -1490,6 +1519,19 @@ internal object PMChartRange {
         val from = positions.getOrNull(state.anchor) ?: return null
         val to = positions.getOrNull(state.edge) ?: return null
         return from to to
+    }
+
+    /**
+     * What `onBrushEnd` receives (`brushValues`): the two rows sorted by their
+     * x-domain values, as written on a time axis and as numbers on a linear one.
+     */
+    fun values(rows: List<PMChartRow>, key: String, kind: PMChartScaleKind, domain: List<Double?>, anchor: Int, edge: Int): PMChartBrushRange? {
+        val (low, high) = listOf(anchor, edge).sortedBy { domain.getOrNull(it) ?: 0.0 }
+        return if (kind == PMChartScaleKind.Time) {
+            PMChartBrushRange.Time(Pair(rows.getOrNull(low)?.get(key)?.written ?: "", rows.getOrNull(high)?.get(key)?.written ?: ""))
+        } else {
+            PMChartBrushRange.Linear(Pair(rows.getOrNull(low)?.measure(key) ?: 0.0, rows.getOrNull(high)?.measure(key) ?: 0.0))
+        }
     }
 }
 

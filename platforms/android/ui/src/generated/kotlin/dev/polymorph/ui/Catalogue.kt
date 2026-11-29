@@ -83,7 +83,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "JsonTree", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Kbd", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Lightbox", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "LineChart", status = PMPlatformStatus.Absent, substitute = "Table"),
+    PMCatalogueEntry(name = "LineChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Link", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "List", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "ListPage", status = PMPlatformStatus.Native),

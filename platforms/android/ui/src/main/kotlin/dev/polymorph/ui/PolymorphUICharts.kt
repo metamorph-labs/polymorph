@@ -885,14 +885,14 @@ private fun degreesOf(radians: Double): Float = (radians * FULL_TURN / (PI * 2))
 private const val FULL_TURN = 360f
 private const val ARC_EPSILON = 0.001f
 
-/** A line in its series' paint: `chart.stroke`, round joins and caps. */
-internal fun DrawScope.drawChartLine(path: PMChartPath, color: Color, alpha: Float = 1f) {
+/** A line in its series' paint: `chart.stroke` by default (a ring's hairline for RadarChart), round joins and caps. */
+internal fun DrawScope.drawChartLine(path: PMChartPath, color: Color, alpha: Float = 1f, stroke: Dp = PMRecipe.chartStroke) {
     if (path.isEmpty) return
     drawPath(
         path.toPath(this),
         color,
         alpha = alpha,
-        style = Stroke(PMRecipe.chartStroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
+        style = Stroke(stroke.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
     )
 }
 

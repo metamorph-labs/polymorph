@@ -76,6 +76,7 @@ val PMFixtures.all: List<PMStates>
         JsonTreeStates,
         KbdStates,
         LightboxStates,
+        LineChartStates,
         LinkStates,
         ListPageStates,
         ListStates,

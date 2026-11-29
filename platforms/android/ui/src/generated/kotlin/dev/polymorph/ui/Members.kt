@@ -78,6 +78,7 @@ val PMRenderings.names: List<String>
         "JsonTree",
         "Kbd",
         "Lightbox",
+        "LineChart",
         "Link",
         "List",
         "ListPage",
@@ -1481,6 +1482,35 @@ fun PMLightbox(
     trigger: PMContent? = null,
 ) {
     PMLightbox.Render(PMLightboxProps(defaultIndex = defaultIndex, defaultOpen = defaultOpen, images = images, index = index, label = label, messages = messages, onIndexChange = onIndexChange, onOpenChange = onOpenChange, open = open, trigger = trigger))
+}
+
+/**
+ * LineChart, drawn by `PMLineChart` from its props given as arguments: the properties of
+ * `PMLineChartProps`.
+ */
+@Composable
+fun PMLineChart(
+    annotations: List<PMChartAnnotation>? = null,
+    baseline: PMChartBaseline? = null,
+    curve: PMLineChartCurve? = null,
+    data: List<Map<String, PMChartValue?>>,
+    emphasis: String? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    markers: Boolean? = null,
+    messages: PMChartMessages? = null,
+    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    syncId: String? = null,
+    tooltip: PMChartTooltip? = null,
+    variant: PMLineChartVariant? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMLineChart.Render(PMLineChartProps(annotations = annotations, baseline = baseline, curve = curve, data = data, emphasis = emphasis, label = label, loading = loading, locale = locale, markers = markers, messages = messages, onBrushEnd = onBrushEnd, onSelect = onSelect, series = series, size = size, syncId = syncId, tooltip = tooltip, variant = variant, x = x, y = y))
 }
 
 /** Link, drawn by `PMLink` from its props given as arguments: the properties of `PMLinkProps`. */

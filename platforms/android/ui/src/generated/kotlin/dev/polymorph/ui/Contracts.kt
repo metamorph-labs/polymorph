@@ -3350,6 +3350,106 @@ fun interface PMLightboxRendering {
     fun Render(props: PMLightboxProps)
 }
 
+// LineChart
+
+/** `LineChart.curve`. */
+enum class PMLineChartCurve(val value: String) {
+    Monotone("monotone"),
+    Step("step"),
+}
+
+/** `LineChart.variant`. */
+enum class PMLineChartVariant(val value: String) {
+    Line("line"),
+    Area("area"),
+}
+
+/** LineChart's props (`design/components/line-chart.md`): A line chart for change over time. */
+data class PMLineChartProps(
+    /**
+     * Annotations from the closed union above: line, band and point, literals only. The frame's
+     * shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
+     * `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
+     * dropped, but the annotation itself always draws because the app asked for it explicitly.
+     */
+    val annotations: List<PMChartAnnotation>? = null,
+    val baseline: PMChartBaseline? = null,
+    /**
+     * The line shape. `step` is **`curveStepAfter`**: a measurement holds until the next one.
+     * `'linear'` is engine-internal and not offered here.
+     */
+    val curve: PMLineChartCurve? = null,
+    /** The data rows. `[]` renders the built-in empty state. */
+    val data: List<Map<String, PMChartValue?>>,
+    /**
+     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+     */
+    val emphasis: String? = null,
+    /**
+     * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
+     * a reader nothing.
+     */
+    val label: String,
+    /**
+     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
+     * state: the app reports errors, and a chart shows only data, never network status.
+     */
+    val loading: Boolean? = null,
+    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
+    val locale: String? = null,
+    /** Point dots of at least 8px with a 2px surface ring, a second channel for CVD and print. */
+    val markers: Boolean? = null,
+    /**
+     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
+     * host passes its own, the same object to every chart on the screen.
+     */
+    val messages: PMChartMessages? = null,
+    /**
+     * Enables the range brush, for a `time` or `linear` x only, because a band has no continuum.
+     * The brush only reports a committed range to app state and never filters the chart itself;
+     * `FilterBar` owns and displays the range. It passes ISO strings for `time` and numbers for
+     * `linear`, and fires on commit only.
+     */
+    val onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    /** Called with the row at the reading position, on Enter, Space or click. */
+    val onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    /**
+     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+     * generated hue, because the wheel has eight seats.
+     */
+    val series: List<PMChartSeries>,
+    /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
+    val size: PMControlSize? = null,
+    /**
+     * Syncs the reading position across sibling charts through a module-scope registry, with no
+     * provider. The broadcast is the **x-domain value**, never the row index, and each receiver
+     * maps it through its own scale. Works for a `time` or `linear` x only, like the brush. Escape
+     * or blur clears the whole group.
+     */
+    val syncId: String? = null,
+    /**
+     * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
+     * removes only the visual layer.
+     */
+    val tooltip: PMChartTooltip? = null,
+    /** `area` adds a light wash of the series hue (about 10% alpha) under the line. */
+    val variant: PMLineChartVariant? = null,
+    val x: PMChartXAxis,
+    /** Y axis configuration. The axis renders by default. */
+    val y: PMChartYAxis? = null,
+)
+
+/**
+ * Draws LineChart from its props. The member's file declares `PMLineChart`, an object that
+ * implements it.
+ */
+fun interface PMLineChartRendering {
+    @Composable
+    fun Render(props: PMLineChartProps)
+}
+
 // Link
 
 /** `Link.buttonVariant`. */
@@ -6541,6 +6641,18 @@ data class PMChartBaseline(
 )
 
 /**
+ * `[number, number]`, `[string, string]`, one case each (`UNIONS` in
+ * `packages/native/src/mapping.ts`). The brush reports numbers on a `linear` x and ISO strings on a
+ * `time` x; the web types the range `[number, number] | [string, string]`. A native contract names
+ * the choice to switch on it.
+ */
+sealed interface PMChartBrushRange {
+    data class Linear(val value: Pair<Double, Double>) : PMChartBrushRange
+    /** ISO-8601 strings. */
+    data class Time(val value: Pair<String, String>) : PMChartBrushRange
+}
+
+/**
  * An object type the web writes inline, field for field (`SHAPES` in
  * `packages/native/src/mapping.ts`). The web types each branch of `ChartAnnotation` inline; a
  * native contract names each branch to make it a case of the union.
@@ -6599,6 +6711,16 @@ data class PMChartPointAnnotation(
     val x: PMChartValue,
     val y: Double,
     val label: String,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). LineChart and AreaChart type the `onSelect` payload inline; a
+ * native closure takes it as a named value.
+ */
+data class PMChartRowSelection(
+    val index: Double,
+    val datum: Map<String, PMChartValue?>,
 )
 
 /** The web's `ChartScaleKind`: "band", "time", "linear". */

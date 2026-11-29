@@ -29,6 +29,7 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
@@ -294,4 +295,59 @@ class ChartBehaviourTest {
         assertEquals(Role.Image, node.config[SemanticsProperties.Role])
         assertEquals(4f, node.size.width.toFloat() / node.size.height, 0.05f)
     }
+
+    private val july = List(8) { index ->
+        pmRow("day" to "2026-07-0${index + 1}", "opened" to listOf(28, 34, 31, 45, 39, 22, 18, 30)[index], "resolved" to listOf(25, 30, 33, 41, 37, 20, 16, 27)[index])
+    }
+
+    /**
+     * LineChart's brush (`line-chart.md`): Shift with the arrows extends it
+     * from the reading, Enter commits it, and `onBrushEnd` receives the two
+     * rows' own ISO strings, sorted; Escape then cancels it, and a second
+     * Escape clears the reading.
+     */
+    @Test
+    fun aLineChartBrushIsDrawnByShiftAndTheArrowsAndCommittedByEnter() = runComposeUiTest {
+        val ranges = mutableListOf<PMChartBrushRange>()
+        setContent {
+            Scene {
+                PMLineChart(
+                    data = july,
+                    label = "Opened by day",
+                    locale = "en-US",
+                    onBrushEnd = { ranges += it },
+                    series = listOf(PMChartSeries(key = "opened", label = "Opened")),
+                    x = PMChartXAxis(key = "day", scale = PMChartScaleKind.Time),
+                )
+            }
+        }
+        val plot = onNode(plot("Opened by day"))
+        plot.requestFocus()
+        plot.performKeyInput { pressKey(Key.DirectionRight) }
+        plot.performKeyInput { pressKey(Key.DirectionRight) }
+        plot.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionRight) } }
+        plot.performKeyInput { withKeyDown(Key.ShiftLeft) { pressKey(Key.DirectionRight) } }
+        plot.performKeyInput { pressKey(Key.Enter) }
+        assertEquals(listOf<PMChartBrushRange>(PMChartBrushRange.Time(Pair("2026-07-02", "2026-07-04"))), ranges)
+        assertEquals("Jul 4: Opened 45", spoken("Opened by day"))
+        plot.performKeyInput { pressKey(Key.Escape) }
+        assertEquals("Jul 4: Opened 45", spoken("Opened by day"), "the first Escape cancels the brush")
+        plot.performKeyInput { pressKey(Key.Escape) }
+        assertTrue(spoken("Opened by day")!!.startsWith("Opened by day showing Opened, 8 points."))
+    }
+
+    /** A LineChart whose parent asks for its intrinsic width measures without one. */
+    @Test
+    fun aLineChartIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
+        setContent {
+            Scene {
+                Row(Modifier.width(IntrinsicSize.Max)) {
+                    PMLineChart(data = july, label = "Opened", series = pair, x = PMChartXAxis(key = "day"))
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(member("LineChart")).assertCountEquals(1)
+    }
+
 }
