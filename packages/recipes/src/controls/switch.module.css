@@ -35,7 +35,7 @@
   background: var(--pm-bg-subtle);
 
   /* `border.field`, for Checkbox's reason: the track is an interactive edge. The thumb
-     below is not interactive on its own, so it uses `default`. */
+     below is drawn by its fill, with no edge of its own while it is enabled. */
   border: 1px solid var(--pm-border-field);
   border-radius: var(--pm-radius-pill);
 }

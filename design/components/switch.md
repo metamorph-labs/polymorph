@@ -53,7 +53,7 @@ Motion).
 
 | State | Tokens |
 | --- | --- |
-| off rest | track bg `--pm-bg-subtle` · track border `1px solid --pm-border-strong` · thumb bg `--pm-text-muted` · thumb border transparent · thumb shadow `--pm-shadow-raised` |
+| off rest | track bg `--pm-bg-subtle` · track border `1px solid --pm-border-field` (Checkbox's control edge) · thumb bg `--pm-text-muted` · thumb border transparent · thumb shadow `--pm-shadow-raised` |
 | off hover | track border `--pm-border-strong` · track bg `--pm-bg-surface` |
 | on rest | track bg `--pm-accent-bg` · track border `--pm-accent-bg` · thumb bg `--pm-accent-contrast` · thumb border transparent |
 | on hover | track bg `--pm-accent-bg-hover` |

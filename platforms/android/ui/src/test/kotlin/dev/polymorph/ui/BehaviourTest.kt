@@ -2457,6 +2457,29 @@ class BehaviourTest {
     }
 
     /**
+     * A Switch that is off draws its track's edge in `border.field` at rest (`switch.md`), as
+     * Checkbox's box and Radio's circle draw theirs and as the web and SwiftUI draw the track: the
+     * control edge the contrast law holds at 3:1. `border.strong` is the edge under a press.
+     */
+    @Test
+    fun anOffSwitchDrawsItsTrackEdgeInTheFieldRole() = runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+        var field = Color.Unspecified
+        var strong = Color.Unspecified
+        setContent {
+            Scene {
+                field = PM.theme.colors.borderField.color
+                strong = PM.theme.colors.borderStrong.color
+                PMSwitch(ariaLabel = "Notifications")
+            }
+        }
+        waitForIdle()
+        val pixels = captureToImage(onNode(member("Switch")).fetchSemanticsNode()).toPixelMap()
+        val drawn = (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }
+        assertTrue(drawn.any { it == field }, "no pixel of the track's edge is border.field ($field)")
+        assertTrue(drawn.none { it == strong }, "the track's edge at rest is border.strong ($strong)")
+    }
+
+    /**
      * AppShell's `banner` (`app-shell.md`): the content the app passes is a row
      * of its own across the window. The topbar and the content start under it
      * on a phone, and the rail does too on a tablet.

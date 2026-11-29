@@ -50,7 +50,7 @@ Transitions: `background-color, border-color` over `--pm-motion-duration-control
 
 | State | Tokens |
 | --- | --- |
-| unchecked rest | bg `--pm-bg-surface` · border `--pm-border-strong` |
+| unchecked rest | bg `--pm-bg-surface` · border `--pm-border-field` *(the control edge Input's field uses, which the contrast law holds at 3:1 on every surface and wash a control sits on)* |
 | unchecked hover | border `--pm-border-strong` · bg `--pm-bg-subtle` |
 | checked / indeterminate rest | bg `--pm-accent-bg` · border `--pm-accent-bg` · glyph `--pm-accent-contrast` |
 | checked hover | bg `--pm-accent-bg-hover` · border `--pm-accent-bg-hover` |

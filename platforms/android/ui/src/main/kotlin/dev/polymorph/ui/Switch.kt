@@ -165,7 +165,9 @@ object PMSwitch : PMSwitchRendering {
         val colors = PM.theme.colors
         if (disabled) return colors.borderSubtle
         if (on) return if (active) colors.accentBgHover else colors.accentBg
-        return colors.borderStrong
+        // `border.field` at rest, the control edge the contrast law holds at 3:1, as Checkbox's box
+        // and Radio's circle draw it; `border.strong` under a press or the pointer.
+        return if (active) colors.borderStrong else colors.borderField
     }
 
     @Composable
