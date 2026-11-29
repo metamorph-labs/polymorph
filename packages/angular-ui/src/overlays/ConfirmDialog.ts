@@ -54,9 +54,10 @@ export interface ConfirmDialogProps {
    */
   confirmWithLabel?: string
   /**
-   * Required, because a confirm must say what is at stake.
+   * What happens, when the title does not say it. A confirm that destroys something says what is
+   * lost; one whose consequence is plain from its question ("Sign out?") needs none.
    */
-  description: string
+  description?: string
   open?: boolean
   /**
    * Dialog's `presentation`, passed through (the sheet presentation,
@@ -161,9 +162,10 @@ export class ConfirmDialog {
    */
   readonly confirmWithLabel = input<ConfirmDialogProps['confirmWithLabel']>(undefined)
   /**
-   * Required, because a confirm must say what is at stake.
+   * What happens, when the title does not say it. A confirm that destroys something says what is
+   * lost; one whose consequence is plain from its question ("Sign out?") needs none.
    */
-  readonly description = input.required<ConfirmDialogProps['description']>()
+  readonly description = input<ConfirmDialogProps['description']>(undefined)
   readonly open = input<ConfirmDialogProps['open']>(undefined)
   /**
    * Dialog's `presentation`, passed through (the sheet presentation,

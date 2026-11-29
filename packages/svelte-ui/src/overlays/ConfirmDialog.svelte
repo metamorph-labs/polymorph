@@ -40,9 +40,10 @@ export interface ConfirmDialogProps {
    */
   confirmWithLabel?: string
   /**
-   * Required, because a confirm must say what is at stake.
+   * What happens, when the title does not say it. A confirm that destroys something says what is
+   * lost; one whose consequence is plain from its question ("Sign out?") needs none.
    */
-  description: string
+  description?: string
   /**
    * A Promise puts the dialog into its pending state until it settles.
    */

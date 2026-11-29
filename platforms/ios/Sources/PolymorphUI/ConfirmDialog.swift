@@ -1,12 +1,14 @@
 // ConfirmDialog (`design/components/confirm-dialog.md`), adapted on iOS: a
 // confirmation action sheet. The platform's `confirmationDialog` asks the
-// question: the title, the description as its message, the confirm action
-// named by `confirmLabel`, and cancel. The `danger` tone, the default, makes
+// question: the title, the description as its message (none without one), the
+// confirm action named by `confirmLabel`, and cancel. The `danger` tone, the default, makes
 // the confirm a destructive action, which the system draws in its destructive
 // style and orders apart from cancel; `accent` is a plain action. Without a
 // `cancelLabel` the system supplies its own cancel, the spec's default
 // "Cancel" in the system's language, on a phone below the actions and on an
-// iPad as a tap outside the popover.
+// iPad as a tap outside the popover. On iOS 26 the confirmation is a popover
+// from the control that opened it on a phone too, and cancel is a tap outside
+// it: `cancelLabel` is then drawn nowhere, which the spec records.
 //
 // A typed confirmation (`confirmWith`) is Dialog's content-high sheet instead,
 // because an action sheet holds no field: Dialog's `sm` panel with the title,
@@ -69,7 +71,9 @@ public struct PMConfirmDialog: PMConfirmDialogRendering {
           Button(cancel, role: .cancel) {}
         }
       } message: {
-        Text(props.description)
+        if let description = props.description {
+          Text(description)
+        }
       }
       .sheet(isPresented: Binding(get: { open && typing }, set: setOpen)) {
         PMConfirmPhrasePanel(props: props, typed: $typed, overflow: .scrolls) { setOpen(false) }
@@ -224,6 +228,15 @@ public struct ConfirmDialogStates: PMStates {
             description: "It becomes visible to everyone with the link, immediately.",
             onConfirm: {}, title: "Publish this article?", tone: .accent,
             trigger: Self.trigger("Publish")))
+      },
+      PMStateEntry(
+        "closed, a question with no consequence to state",
+        expect: ["state": "closed", "tone": "accent"]
+      ) {
+        PMConfirmDialog(
+          props: PMConfirmDialogProps(
+            cancelLabel: "Stay signed in", confirmLabel: "Sign out", onConfirm: {},
+            title: "Sign out?", tone: .accent, trigger: Self.trigger("Sign out")))
       },
       PMStateEntry(
         "closed, with a phrase to type", expect: ["state": "closed", "tone": "danger"]

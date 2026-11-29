@@ -5,7 +5,8 @@ buttons cannot be put in the wrong order, and its body holds one thing it draws 
 field of a typed confirmation.
 
 It has no body slot. A confirm states its question in `title` and its consequence in
-`description`; a phrase the person must type is `confirmWith`. Any other content in the
+`description`, when the question does not already say it; a phrase the person must type is
+`confirmWith`. Any other content in the
 body makes it a Dialog with a form, which has its own initial-focus rule (the first field)
 and its own footer. A slot would also have no form on iOS, where a confirm without a phrase
 is the platform's confirmation action sheet, which takes no views.
@@ -21,10 +22,10 @@ typed confirmation adds `confirmWithLabel` and `confirmWithError`, the field's l
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | required | the question ("Discard this ticket?") |
-| `description` | `string` | required | what happens, concretely. A confirm that states no consequence is only a nag |
+| `description` | `string` | — | what happens, concretely, when the title does not say it. A confirm that destroys something says what is lost; one whose consequence is plain from its question ("Sign out?") needs none, and a sentence written only to fill the place is a nag |
 | `confirmLabel` | `string` | required | **no default**, because "Confirm" hides the verb. The caller must write it, such as "Discard" or "Delete 3 tickets" |
 | `tone` | `'danger' \| 'accent'` | `'danger'` | most confirms guard destructive actions. Use `accent` for consequential but safe ones ("Publish") |
-| `cancelLabel` | `string` | `'Cancel'` | |
+| `cancelLabel` | `string` | `'Cancel'` | on iOS the system may draw no cancel at all (see "On iOS") |
 | `onConfirm` | `() => void \| Promise<void>` | required | a Promise puts the confirm Button into `loading` and makes the dialog non-dismissible until it settles |
 | `trigger` / `open` / `onOpenChange` | as Dialog | — | |
 | `presentation` | `'auto' \| 'sheet'` | `'auto'` | Dialog's cell verbatim (`dialog.md`, conventions §12). A confirm is the short dialog this option exists for. `'sheet'` keeps the sm card above `30rem` and shows a bottom sheet below it. Footer order, initial focus on cancel and the pending lock are the same in both forms |
@@ -36,10 +37,21 @@ typed confirmation adds `confirmWithLabel` and `confirmWithError`, the field's l
 ## Recipe
 
 Dialog `size="sm"` verbatim, with a fixed footer: cancel = `outline/neutral`,
-confirm = `solid/{tone}`, confirm rightmost. Initial focus is on **cancel** when
-`tone="danger"`, so a stray Enter does not destroy anything. This is the only place that
-overrides Dialog's default initial-focus rule; an `accent` confirm keeps it, so focus starts
-on confirm. A typed confirmation keeps it in both tones, so focus starts on its field (below).
+confirm = `solid/{tone}`, confirm rightmost. With no `description` the panel draws the title
+alone above the footer, and the dialog is described by nothing.
+
+## Initial focus
+
+Where focus starts decides what a stray Enter does, so it follows the tone:
+
+| Tone | Focus starts on | Because |
+| --- | --- | --- |
+| `danger` | cancel | Enter must not destroy anything. This is the only place that overrides Dialog's default initial-focus rule, and it is the rule of the WAI-ARIA alert dialog pattern, which starts on the least destructive action, and of Apple's guidance, which never makes a destructive action an alert's default |
+| `accent` | confirm | the person opened the dialog to do this, so Enter does it, as Dialog's default rule says and as a platform alert's default button does |
+| either, with `confirmWith` | the phrase field | typing is the next thing to do, and the disabled confirm keeps Enter from confirming (below) |
+
+The rule is the same however the dialog opens: from its `trigger`, or from `open` set by the
+application with no trigger, as a form's submit opens a confirm of what it sends.
 
 While pending: confirm Button `loading`, cancel disabled, Escape/outside-click
 suppressed (`dismissible` false semantics), scrim unchanged. A typed confirmation's field is
@@ -71,6 +83,15 @@ checks its spelling, in a browser or on a phone's keyboard.
 - **The field is emptied** each time the dialog opens, so a phrase typed for one confirm is
   never there for the next.
 
+## On iOS
+
+A confirm without a phrase is the system's confirmation dialog, which places focus itself and
+draws the cancel its own way: on a phone below the actions, and on an iPad and on iOS 26, where
+it is a popover from the control that opened it, as a tap outside that popover, with no cancel
+words drawn. So `cancelLabel` may not be drawn on iOS. The `danger` tone gives the confirm the
+system's destructive role, which the system draws apart from cancel. With no `description` the
+system's confirmation has no message.
+
 ## States
 
 | Entry | Render | Expect |
@@ -79,6 +100,7 @@ checks its spelling, in a browser or on a phone's keyboard.
 | closed, accent | the trigger, `tone="accent"` | opening focuses confirm |
 | open, guarding a destruction | `open`, `tone="danger"` | `role="alertdialog"` |
 | open, guarding something consequential but safe | `open`, `tone="accent"`, `cancelLabel` | `role="dialog"` |
+| open, a question with no consequence to state | `open`, no `description` | the title alone above the footer |
 | pending | an `onConfirm` that never settles, so the entry stays pending | confirm `loading`, cancel disabled |
 | closed, with a phrase to type | the trigger, `confirmWith` | opening focuses the field |
 | open, awaiting the phrase | `open`, `confirmWith` | the field labelled with the phrase; confirm disabled |
@@ -89,9 +111,8 @@ fixtures.
 
 ## Motion — Dialog's bindings verbatim. Icons — none of its own (`close` hidden:
 `dismissible` renders as usual until pending). A11y — Dialog's, plus the
-initial-focus-on-cancel rule above, and the typed confirmation's focus on its field. The
-description is required so the alertdialog states the consequence (`role="alertdialog"` when
-`tone="danger"`). The field is named by its label, and its error is FormField's. When the
+initial-focus rule above. With a description, the dialog is described by it, so an alertdialog
+(`role="alertdialog"` when `tone="danger"`) states the consequence with its question. The field is named by its label, and its error is FormField's. When the
 confirmed action removes the trigger, as a delete removes its row, focus returns by Dialog's
 rule to the focusable element nearest where the trigger was.
 
