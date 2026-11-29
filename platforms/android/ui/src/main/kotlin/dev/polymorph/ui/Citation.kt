@@ -77,18 +77,21 @@ object PMCitation : PMCitationRendering {
         )
         val line = theme.text.xs.lineBox.dp
         val shape = theme.rounded(theme.radius.detail)
-        val open: () -> Unit = { runCatching { uri.openUri(props.source.href) } }
+        // A source with no address is text: nothing opens.
+        val open: (() -> Unit)? = props.source.href?.let { href -> { runCatching { uri.openUri(href) } } }
 
         Box(
             Modifier
                 .pmMember("Citation", mapOf("index" to index.toString()))
                 // The click before the clearing semantics, so it is the mark's action.
-                .clickable(interactionSource = interaction, indication = null, onClick = open)
+                .then(if (open != null) Modifier.clickable(interactionSource = interaction, indication = null, onClick = open) else Modifier)
                 .clearAndSetSemantics {
                     contentDescription = "$index. ${props.source.title}"
-                    onClick {
-                        open()
-                        true
+                    if (open != null) {
+                        onClick {
+                            open()
+                            true
+                        }
                     }
                 }
                 .pmHitTarget(alignment = Alignment.TopStart)

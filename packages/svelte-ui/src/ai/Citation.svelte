@@ -31,27 +31,31 @@ const joined = joinSlot(undefined, () => ({}))
 
 {@render joined.start?.()
 }{#if joined.shown
-  }{#snippet contentOfHoverCard1()
-    }<span class={styles.preview}
-      ><span class={styles.previewTitle}>{source.title}</span
-      >{#if source.domain !== undefined
-        }<span class={styles.previewDomain}>{source.domain}</span
-      >{/if
-      }{#if source.snippet !== undefined
-        }<span class={styles.previewSnippet}>{source.snippet}</span
-      >{/if
-    }</span
-  >{/snippet
-  }<HoverCard content={contentOfHoverCard1}
-    ><a
-      class={styles.mark}
-      href={source.href}
-      target="_blank"
-      rel="noreferrer"
-      aria-label={`${index}. ${source.title}`}
-      data-member="citation"
-      >{index
-    }</a
-  ></HoverCard
->{/if
+  }{#if source.href === undefined
+    }<span class={styles.mark} data-member="citation">{index}</span
+  >{:else
+    }{#snippet contentOfHoverCard1()
+      }<span class={styles.preview}
+        ><span class={styles.previewTitle}>{source.title}</span
+        >{#if source.domain !== undefined
+          }<span class={styles.previewDomain}>{source.domain}</span
+        >{/if
+        }{#if source.snippet !== undefined
+          }<span class={styles.previewSnippet}>{source.snippet}</span
+        >{/if
+      }</span
+    >{/snippet
+    }<HoverCard content={contentOfHoverCard1}
+      ><a
+        class={styles.mark}
+        href={source.href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={`${index}. ${source.title}`}
+        data-member="citation"
+        >{index
+      }</a
+    ></HoverCard
+  >{/if
+}{/if
 }{@render joined.end?.()}
