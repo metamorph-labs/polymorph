@@ -1526,8 +1526,11 @@ data class PMConfirmDialogProps(
      * their own, with the phrase in it.
      */
     val confirmWithLabel: String? = null,
-    /** Required, because a confirm must say what is at stake. */
-    val description: String,
+    /**
+     * What happens, when the title does not say it. A confirm that destroys something says what is
+     * lost; one whose consequence is plain from its question ("Sign out?") needs none.
+     */
+    val description: String? = null,
     /** A Promise puts the dialog into its pending state until it settles. */
     val onConfirm: () -> Unit,
     val onOpenChange: ((Boolean) -> Unit)? = null,
@@ -2395,6 +2398,13 @@ fun interface PMDurationInputRendering {
 
 // EmptyState
 
+/** `EmptyState.headingLevel`: one of 2, 3, 4. */
+enum class PMEmptyStateHeadingLevel(val value: Int) {
+    HeadingLevel2(2),
+    HeadingLevel3(3),
+    HeadingLevel4(4),
+}
+
 /**
  * EmptyState's props (`design/components/empty-state.md`): The mandatory message for a view with
  * nothing to show.
@@ -2404,6 +2414,8 @@ data class PMEmptyStateProps(
     val action: PMContent? = null,
     /** What to do about it. */
     val description: String? = null,
+    /** The title's element, by the page's outline; every level draws the same recipe. */
+    val headingLevel: PMEmptyStateHeadingLevel? = null,
     val icon: PMIconRole? = null,
     /** A `ghost` Button, such as "Clear filters". */
     val secondaryAction: PMContent? = null,
@@ -4222,6 +4234,11 @@ data class PMPromptInputProps(
     val placeholder: String? = null,
     /** Whether a reply is arriving, which turns send into stop and makes Enter do nothing. */
     val streaming: Boolean? = null,
+    /**
+     * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+     * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+     */
+    val suggestedPrompts: List<String>? = null,
     /** The toolbar's end, before the send control. */
     val trailing: PMContent? = null,
     /** The characters that open a list of suggestions: `@` for people, `/` for commands. */
@@ -6379,7 +6396,8 @@ sealed interface PMChoiceValue {
 data class PMCitationSource(
     /** The page’s own title, or the app’s name for it. */
     val title: String,
-    val href: String,
+    /** The link target. A source with no address leaves it out, and draws no link. */
+    val href: String? = null,
     /** The host, already shortened by the app, such as `example.org`. */
     val domain: String? = null,
     /** The passage that answered, as the preview’s body. */
@@ -6990,13 +7008,14 @@ data class PMPlanMessages(
     val status: Map<PMPlanStatus, String>,
 )
 
-/** The web's `PlanStatus`: "pending", "running", "done", "error", "skipped". */
+/** The web's `PlanStatus`: "pending", "running", "done", "error", "skipped", "stopped". */
 enum class PMPlanStatus(val value: String) {
     Pending("pending"),
     Running("running"),
     Done("done"),
     Error("error"),
     Skipped("skipped"),
+    Stopped("stopped"),
 }
 
 /** The web's `PlanStep`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
@@ -7403,7 +7422,10 @@ data class PMToolCallMessages(
     val status: Map<PMToolCallStatus, String>,
 )
 
-/** The web's `ToolCallStatus`: "pending", "running", "done", "error", "denied", "approval". */
+/**
+ * The web's `ToolCallStatus`: "pending", "running", "done", "error", "denied", "approval",
+ * "stopped".
+ */
 enum class PMToolCallStatus(val value: String) {
     Pending("pending"),
     Running("running"),
@@ -7411,6 +7433,7 @@ enum class PMToolCallStatus(val value: String) {
     Error("error"),
     Denied("denied"),
     Approval("approval"),
+    Stopped("stopped"),
 }
 
 /** The web's `TourEnd`: "finished", "dismissed". */

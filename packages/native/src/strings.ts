@@ -702,6 +702,13 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     ],
   },
   {
+    name: 'promptInputSuggestedPrompts',
+    spec: 'design/components/prompt-input.md',
+    doc: "PromptInput's `messages.suggestedPrompts`: the name of the row of suggested prompts.",
+    english: 'Suggested prompts',
+    comment: 'The name of a row of prompts a person can send with one press.',
+  },
+  {
     name: 'chatThreadMessages',
     type: 'ChatThreadMessages',
     spec: 'design/components/chat-thread.md',
@@ -846,6 +853,13 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'A tool call the person refused.',
   },
   {
+    name: 'toolStopped',
+    spec: 'design/components/tool-call.md',
+    doc: "ToolCall's words for `stopped`.",
+    english: 'stopped',
+    comment: 'A tool call the person stopped before it finished.',
+  },
+  {
     name: 'toolAwaitingApproval',
     spec: 'design/components/tool-call.md',
     doc: "ToolCall's words for `approval`.",
@@ -886,6 +900,13 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     doc: "Plan's `messages.status.skipped`.",
     english: 'Skipped',
     comment: 'A step of an agent run that was passed over.',
+  },
+  {
+    name: 'planStopped',
+    spec: 'design/components/plan.md',
+    doc: "Plan's `messages.status.stopped`.",
+    english: 'Stopped',
+    comment: 'A step of an agent run the person stopped before it finished.',
   },
   {
     name: 'commentThreadMessages',
