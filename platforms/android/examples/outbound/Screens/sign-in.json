@@ -30,7 +30,7 @@
       "type": "() => void"
     },
     {
-      "name": "appleLabel",
+      "name": "microsoftLabel",
       "type": "string",
       "doc": "The first provider's words. A binding takes no index, so each provider is an input."
     },
@@ -101,19 +101,17 @@
         "component": "Separator"
       },
       {
-        "component": "Grid",
+        "component": "Stack",
         "props": {
-          "columns": 1,
           "gap": 3
         },
         "children": [
           {
-            "component": "Button",
+            "component": "ProviderButton",
             "props": {
-              "variant": "outline",
-              "tone": "neutral",
+              "provider": "google",
               "label": {
-                "$": "appleLabel"
+                "$": "googleLabel"
               },
               "onClick": {
                 "$": "onProvider"
@@ -123,9 +121,9 @@
           {
             "component": "ProviderButton",
             "props": {
-              "provider": "google",
+              "provider": "microsoft",
               "label": {
-                "$": "googleLabel"
+                "$": "microsoftLabel"
               },
               "onClick": {
                 "$": "onProvider"

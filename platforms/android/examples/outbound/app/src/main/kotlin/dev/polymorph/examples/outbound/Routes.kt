@@ -51,8 +51,8 @@ fun SignInRoute(app: Outbound) {
                 words = words,
                 tagline = app.data.product.tagline,
                 phone = session.phone,
-                appleLabel = words.providers[0],
-                googleLabel = words.providers[1],
+                googleLabel = words.providers[0],
+                microsoftLabel = words.providers[1],
                 phoneError = AppWords.PHONE_REQUIRED.takeIf { session.fault == SignInFault.Phone },
             ),
             actions = object : SignInActions {

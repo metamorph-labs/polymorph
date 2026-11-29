@@ -1594,7 +1594,7 @@ class BehaviourTest {
                     Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
                 ) {
                     PMSegmentedControl(
-                        ariaLabel = "Show",
+                        label = "Show",
                         options = listOf(
                             PMSegmentedControlOption(value = "upcoming", label = "Upcoming"),
                             PMSegmentedControlOption(value = "past", label = "Past"),

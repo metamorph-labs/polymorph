@@ -9,16 +9,14 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import dev.polymorph.ui.PMAuthPage
 import dev.polymorph.ui.PMButton
-import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMFormField
-import dev.polymorph.ui.PMGrid
-import dev.polymorph.ui.PMGridColumns
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMPhoneInput
 import dev.polymorph.ui.PMProviderButton
 import dev.polymorph.ui.PMProviderButtonProvider
 import dev.polymorph.ui.PMSeparator
 import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMStack
 
 /** What `SignInScreen` shows. `loadStatus` says which of the four load states it is in. */
 data class SignInModel(
@@ -29,7 +27,7 @@ data class SignInModel(
     /** The number typed so far, as E.164. */
     val phone: String,
     /** The first provider's words. A binding takes no index, so each provider is an input. */
-    val appleLabel: String,
+    val microsoftLabel: String,
     val googleLabel: String,
     /** What a refused step lacks, or null. */
     val phoneError: String?,
@@ -66,16 +64,16 @@ fun SignInScreen(model: SignInModel, actions: SignInActions) {
         }
         PMButton(label = model.words.sendCode, onClick = actions::onSendCode)
         PMSeparator()
-        PMGrid(columns = PMGridColumns.Columns1, gap = PMSpaceStep.S3) {
-            PMButton(
-                label = model.appleLabel,
-                onClick = actions::onProvider,
-                appearance = PMButtonAppearance.OutlineNeutral,
-            )
+        PMStack(gap = PMSpaceStep.S3) {
             PMProviderButton(
                 label = model.googleLabel,
                 onClick = actions::onProvider,
                 provider = PMProviderButtonProvider.Google,
+            )
+            PMProviderButton(
+                label = model.microsoftLabel,
+                onClick = actions::onProvider,
+                provider = PMProviderButtonProvider.Microsoft,
             )
         }
     }
