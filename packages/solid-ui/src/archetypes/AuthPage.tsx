@@ -5,11 +5,12 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createMemo, mergeProps, type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 
 import {
   PageTransition,
+  arriveAtPage,
   claimSlot,
   classes,
   createDerived,
@@ -25,7 +26,8 @@ import Card from '../structure/Card'
 
 export interface AuthPageProps {
   /**
-   * An accessible back control, when this step has a return destination.
+   * An accessible back control, when this step has a return destination. It sits above the
+   * title.
    */
   backAction?: JSX.Element
   /**
@@ -55,6 +57,11 @@ export interface AuthPageProps {
    * The layout, where `illustrated` is the public account layout with host-supplied artwork.
    */
   layout?: 'centered' | 'illustrated'
+  /**
+   * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+   * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+   */
+  onSubmit?: () => void
   pending?: boolean
   /**
    * The `<h1>`.
@@ -71,6 +78,8 @@ export default function AuthPage(given: AuthPageProps): JSX.Element {
   )
   return scope(() => {
     const body = elementRef<HTMLElement>()
+    const form = elementRef<HTMLElement>()
+    const page = elementRef<HTMLElement>()
     const backActionSlot = resolveSlot(() => props.backAction)
     const brandSlot = resolveSlot(() => props.brand)
     const cardFooterSlot = resolveSlot(() => props.cardFooter)
@@ -78,7 +87,30 @@ export default function AuthPage(given: AuthPageProps): JSX.Element {
     const footerSlot = resolveSlot(() => props.footer)
     const illustrationSlot = resolveSlot(() => props.illustration)
     const illustrated = createDerived(() => props.layout === 'illustrated')
+    const submit = createDerived(() => (event: Event) => {
+      event.preventDefault()
+      const invalid = form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      if (invalid) {
+        invalid.focus()
+        return
+      }
+      props.onSubmit?.()
+    })
+    let release1: (() => void) | undefined
     const effect1 = () => {
+      release1?.()
+      const ran = arriveAtPage(page.value, null, props.transitionKey, props.pending)
+      release1 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => [props.transitionKey, props.pending]),
+      effect1,
+      true,
+    )
+    onCleanup(() => release1?.())
+    const effect2 = () => {
       void (
         illustrated.value &&
         body.value
@@ -93,7 +125,7 @@ export default function AuthPage(given: AuthPageProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => [illustrated.value, props.transitionKey]),
-      effect1,
+      effect2,
       true,
     )
     return (
@@ -102,6 +134,7 @@ export default function AuthPage(given: AuthPageProps): JSX.Element {
         aria-busy={props.pending ? true : undefined}
         data-auth-layout={props.layout}
         data-member="auth-page"
+        ref={page.attach}
       >
         {illustrated.value && brandSlot.filled() ? (
           <div class={styles.topbar}>{brandSlot()}</div>
@@ -153,7 +186,18 @@ export default function AuthPage(given: AuthPageProps): JSX.Element {
                         <p class={styles.description}>{descriptionSlot()}</p>
                       ) : null}
                     </div>
-                    {props.children}
+                    {props.onSubmit !== undefined ? (
+                      <form
+                        class={styles.form}
+                        novalidate={true}
+                        onsubmit={($event: SubmitEvent) => submit.value($event)}
+                        ref={form.attach}
+                      >
+                        {props.children}
+                      </form>
+                    ) : (
+                      props.children
+                    )}
                     {cardFooterSlot.filled() ? (
                       <div class={styles.cardFooter}>{cardFooterSlot()}</div>
                     ) : null}
@@ -182,7 +226,18 @@ export default function AuthPage(given: AuthPageProps): JSX.Element {
                         <p class={styles.description}>{descriptionSlot()}</p>
                       ) : null}
                     </div>
-                    {props.children}
+                    {props.onSubmit !== undefined ? (
+                      <form
+                        class={styles.form}
+                        novalidate={true}
+                        onsubmit={($event: SubmitEvent) => submit.value($event)}
+                        ref={form.attach}
+                      >
+                        {props.children}
+                      </form>
+                    ) : (
+                      props.children
+                    )}
                     {cardFooterSlot.filled() ? (
                       <div class={styles.cardFooter}>{cardFooterSlot()}</div>
                     ) : null}

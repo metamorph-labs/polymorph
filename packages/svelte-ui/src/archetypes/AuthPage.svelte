@@ -6,16 +6,17 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { type Snippet } from 'svelte'
+import { onDestroy, type Snippet } from 'svelte'
 
-import { PageTransition, joinSlot, watchEffect } from '@polymorph/svelte'
+import { PageTransition, arriveAtPage, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/auth-page.module.css'
 import transitions from '@polymorph/recipes/conventions/page-transitions.module.css'
 import Card from '../structure/Card.svelte'
 
 export interface AuthPageProps {
   /**
-   * An accessible back control, when this step has a return destination.
+   * An accessible back control, when this step has a return destination. It sits above the
+   * title.
    */
   backAction?: Snippet
   /**
@@ -45,6 +46,11 @@ export interface AuthPageProps {
    * The layout, where `illustrated` is the public account layout with host-supplied artwork.
    */
   layout?: 'centered' | 'illustrated'
+  /**
+   * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+   * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+   */
+  onSubmit?: () => void
   pending?: boolean
   /**
    * The `<h1>`.
@@ -64,11 +70,17 @@ let {
   footer,
   illustration,
   layout = 'centered',
+  onSubmit,
   pending = false,
   title,
   transitionKey,
 }: AuthPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get submit() {
+    return onSubmit !== undefined
+  },
+}
 const slots = {
   get backAction() {
     return backAction
@@ -93,8 +105,29 @@ const slots = {
   },
 }
 let body = $state<HTMLElement | null>(null)
+let form = $state<HTMLElement | null>(null)
+let page = $state<HTMLElement | null>(null)
 const illustrated = $derived(layout === 'illustrated')
+const submit = $derived((event: Event) => {
+  event.preventDefault()
+  const invalid = form?.querySelector<HTMLElement>('[aria-invalid="true"]')
+  if (invalid) {
+    invalid.focus()
+    return
+  }
+  onSubmit?.()
+})
+let release1: (() => void) | undefined
 const effect1 = () => {
+  release1?.()
+  const ran = arriveAtPage(page, null, transitionKey, pending)
+  release1 = () => {
+    ran()
+  }
+}
+watchEffect(effect1, { watch: () => [transitionKey, pending] })
+onDestroy(() => release1?.())
+const effect2 = () => {
   illustrated &&
     body
       ?.querySelectorAll('[data-auth-enter]')
@@ -105,12 +138,13 @@ const effect1 = () => {
         ),
       )
 }
-watchEffect(effect1, { watch: () => [illustrated, transitionKey] })
+watchEffect(effect2, { watch: () => [illustrated, transitionKey] })
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
   }<main
+    bind:this={page}
     class={[styles.page, illustrated ? styles.illustrated : undefined]}
     aria-busy={pending ? true : undefined}
     data-auth-layout={layout}
@@ -142,7 +176,17 @@ watchEffect(effect1, { watch: () => [illustrated, transitionKey] })
                     }<p class={styles.description}>{@render description?.()}</p
                   >{/if
                 }</div
-                >{@render children?.()
+                >{#if listening.submit
+                  }<form
+                    bind:this={form}
+                    class={styles.form}
+                    novalidate={true}
+                    onsubmit={(event) => { submit(event) }}
+                    >{@render children?.()
+                  }</form
+                >{:else
+                  }{@render children?.()
+                }{/if
                 }{#if slots.cardFooter
                   }<div class={styles.cardFooter}>{@render cardFooter?.()}</div
                 >{/if
@@ -162,7 +206,17 @@ watchEffect(effect1, { watch: () => [illustrated, transitionKey] })
                     }<p class={styles.description}>{@render description?.()}</p
                   >{/if
                 }</div
-                >{@render children?.()
+                >{#if listening.submit
+                  }<form
+                    bind:this={form}
+                    class={styles.form}
+                    novalidate={true}
+                    onsubmit={(event) => { submit(event) }}
+                    >{@render children?.()
+                  }</form
+                >{:else
+                  }{@render children?.()
+                }{/if
                 }{#if slots.cardFooter
                   }<div class={styles.cardFooter}>{@render cardFooter?.()}</div
                 >{/if

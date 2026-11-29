@@ -6,6 +6,7 @@ import {
   identity,
   lit,
   member,
+  run,
   slot,
   text,
   type FixtureChild,
@@ -81,7 +82,25 @@ const card: Node = el('div', { part: 'card', class: ['card'] }, [
       el('p', { part: 'description', class: ['description'] }, [slot('description')]),
     ]),
   ]),
-  slot(),
+  // With `submit` handled the fields and actions are a real `<form>`, so Enter submits from a
+  // field, and a failed submit focuses the first invalid field, as FormPage's does.
+  cond(
+    'listening.submit',
+    [
+      el(
+        'form',
+        {
+          part: 'form',
+          class: ['form'],
+          ref: 'form',
+          attrs: { novalidate: 'true' },
+          on: { submit: run('submit($event)') },
+        },
+        [slot()],
+      ),
+    ],
+    [slot()],
+  ),
   cond('slots.cardFooter', [
     el('div', { part: 'cardFooter', class: ['cardFooter'] }, [slot('cardFooter')]),
   ]),
@@ -102,8 +121,22 @@ export default describeMember({
   recipe: 'archetypes/auth-page',
   recipes: { transitions: 'conventions/page-transitions' },
   defaults: { layout: lit('centered'), pending: 'false' },
-  derived: { illustrated: "layout === 'illustrated'" },
+  derived: {
+    illustrated: "layout === 'illustrated'",
+    // FormPage's submit: a field still invalid takes focus, and the step is not submitted.
+    submit:
+      "(event: Event) => { event.preventDefault(); const invalid = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (invalid) { invalid.focus(); return } emit('submit') }",
+  },
   effects: [
+    // A new step takes focus once it is drawn, unless the step put focus in a field, as AppShell
+    // arrives at a new page. The call on mount names the step the page opened on, which is no
+    // arrival. The page has no region of its own: the title takes focus, and a screen reader
+    // reads it there.
+    {
+      watch: '[transitionKey, pending]',
+      run: 'arriveAtPage(page, null, transitionKey, pending)',
+      release: 'ran()',
+    },
     {
       // The visual order of the staggered entrance, set without keying or remounting a field.
       watch: '[illustrated, transitionKey]',
@@ -114,6 +147,7 @@ export default describeMember({
     'main',
     {
       part: 'page',
+      ref: 'page',
       class: ['page', { name: 'illustrated', when: 'illustrated' }],
       attrs: {
         'aria-busy': 'pending ? true : undefined',
@@ -213,8 +247,8 @@ export default describeMember({
       },
     },
     {
-      name: 'a step of a flow — the way back beside the title',
-      props: { title: 'Your team' },
+      name: 'a step of a flow — the way back above the title, a real form',
+      props: { title: 'Your team', onSubmit: { js: '() => {}' } },
       slots: {
         brand: BRAND,
         description: ['Name it now. You can change it later.'],
@@ -224,7 +258,6 @@ export default describeMember({
             tone: 'neutral',
             size: 'sm',
             icon: 'back',
-            iconOnly: true,
             label: 'Back',
           }),
         ],

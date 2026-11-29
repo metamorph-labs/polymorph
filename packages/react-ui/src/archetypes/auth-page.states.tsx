@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
@@ -131,15 +133,14 @@ export const states: ComponentStates = {
       ),
     },
     {
-      name: 'a step of a flow — the way back beside the title',
+      name: 'a step of a flow — the way back above the title, a real form',
       render: () => (
         <AuthPage
           brand={BRAND}
           title="Your team"
           description="Name it now. You can change it later."
-          backAction={
-            <Button variant="ghost" tone="neutral" size="sm" icon="back" iconOnly label="Back" />
-          }
+          backAction={<Button variant="ghost" tone="neutral" size="sm" icon="back" label="Back" />}
+          onSubmit={() => {}}
         >
           <FormField label="Team name">
             <Input placeholder="Northwind" />

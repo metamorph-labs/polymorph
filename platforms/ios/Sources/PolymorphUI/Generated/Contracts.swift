@@ -836,6 +836,9 @@ public struct PMAuthPageProps {
   public var illustration: PMContent?
   /// The layout, where `illustrated` is the public account layout with host-supplied artwork.
   public var layout: PMAuthPageLayout?
+  /// Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+  /// `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+  public var onSubmit: (@MainActor () -> Void)?
   /// The `<h1>`.
   public var title: String
   public var transitionKey: String?
@@ -851,6 +854,7 @@ public struct PMAuthPageProps {
     footer: PMContent? = nil,
     illustration: PMContent? = nil,
     layout: PMAuthPageLayout? = nil,
+    onSubmit: (@MainActor () -> Void)? = nil,
     title: String,
     transitionKey: String? = nil
   ) {
@@ -864,6 +868,7 @@ public struct PMAuthPageProps {
     self.footer = footer
     self.illustration = illustration
     self.layout = layout
+    self.onSubmit = onSubmit
     self.title = title
     self.transitionKey = transitionKey
   }

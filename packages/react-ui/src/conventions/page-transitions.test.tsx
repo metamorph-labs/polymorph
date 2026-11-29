@@ -68,6 +68,49 @@ it('replays arrivals without replacing the focused field or losing its draft', a
   await vi.waitFor(() => expect(getComputedStyle(frame).animationName).toBe(initial))
 })
 
+it('moves focus to the new step’s title when the control that was pressed leaves', async () => {
+  function Flow() {
+    const [step, setStep] = useState<'phone' | 'code'>('phone')
+    return (
+      <PageTransitions>
+        <AuthPage title={step === 'phone' ? 'Sign in' : 'Enter the code'} transitionKey={step}>
+          {step === 'phone' ? (
+            <button onClick={() => setStep('code')}>Send code</button>
+          ) : (
+            <input aria-label="Code" />
+          )}
+        </AuthPage>
+      </PageTransitions>
+    )
+  }
+  render(<Flow />)
+  await userEvent.click(screen.getByRole('button', { name: 'Send code' }))
+  await vi.waitFor(() =>
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Enter the code' })),
+  )
+})
+
+it('keeps focus in a field the new step focused', async () => {
+  function Flow() {
+    const [step, setStep] = useState<'phone' | 'code'>('phone')
+    return (
+      <PageTransitions>
+        <AuthPage title="Sign in" transitionKey={step}>
+          {step === 'phone' ? (
+            <button onClick={() => setStep('code')}>Send code</button>
+          ) : (
+            <input aria-label="Code" autoFocus />
+          )}
+        </AuthPage>
+      </PageTransitions>
+    )
+  }
+  render(<Flow />)
+  await userEvent.click(screen.getByRole('button', { name: 'Send code' }))
+  await new Promise((settle) => requestAnimationFrame(() => requestAnimationFrame(settle)))
+  expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Code' }))
+})
+
 it('keeps foreground loading visible, then fades in the ready page', async () => {
   const view = render(
     <PageTransitions>

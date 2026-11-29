@@ -519,6 +519,11 @@ data class PMAuthPageProps(
     val illustration: PMContent? = null,
     /** The layout, where `illustrated` is the public account layout with host-supplied artwork. */
     val layout: PMAuthPageLayout? = null,
+    /**
+     * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+     * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+     */
+    val onSubmit: (() -> Unit)? = null,
     /** The `<h1>`. */
     val title: String,
     val transitionKey: String? = null,

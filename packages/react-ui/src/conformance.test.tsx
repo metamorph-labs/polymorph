@@ -14,6 +14,7 @@ import { harness } from '@polymorph/conformance/harness'
 import { errorSummaryLaw } from '@polymorph/conformance/error-summary'
 import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal'
 import { otpPasteLaw } from '@polymorph/conformance/otp-input'
+import { authPageLaw } from '@polymorph/conformance/auth-page'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { gallerySlug } from '@polymorph/react'
@@ -408,6 +409,12 @@ errorSummaryLaw('React', reactAdapter)
  * generated shells run the same law through `conformanceLaw`.
  */
 otpPasteLaw('React', reactAdapter)
+
+/**
+ * AuthPage's step (`@polymorph/conformance/auth-page`). The generated shells run the same law
+ * through `conformanceLaw`.
+ */
+authPageLaw('React', reactAdapter)
 
 describe('the runner’s statements are the registry’s', () => {
   it('takes every statement the grammar can write', () => {

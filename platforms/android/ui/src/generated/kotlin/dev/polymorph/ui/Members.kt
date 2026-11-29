@@ -298,11 +298,12 @@ fun PMAuthPage(
     footer: PMContent? = null,
     illustration: PMContent? = null,
     layout: PMAuthPageLayout? = null,
+    onSubmit: (() -> Unit)? = null,
     title: String,
     transitionKey: String? = null,
     children: PMContent? = null,
 ) {
-    PMAuthPage.Render(PMAuthPageProps(loadStatus = loadStatus, onRetry = onRetry, backAction = backAction, brand = brand, cardFooter = cardFooter, description = description, footer = footer, illustration = illustration, layout = layout, title = title, transitionKey = transitionKey, children = children))
+    PMAuthPage.Render(PMAuthPageProps(loadStatus = loadStatus, onRetry = onRetry, backAction = backAction, brand = brand, cardFooter = cardFooter, description = description, footer = footer, illustration = illustration, layout = layout, onSubmit = onSubmit, title = title, transitionKey = transitionKey, children = children))
 }
 
 /**

@@ -226,11 +226,11 @@ export const states: ComponentStates = {
         ),
     },
     {
-      name: 'a step of a flow — the way back beside the title',
+      name: 'a step of a flow — the way back above the title, a real form',
       render: (overrides = {}) =>
         h(
           AuthPage,
-          { title: 'Your team', ...overrides },
+          { title: 'Your team', onSubmit: () => {}, ...overrides },
           {
             brand: () => [
               h(Badge, { variant: 'solid', tone: 'accent' }, { default: () => ['Relay'] }),
@@ -242,7 +242,6 @@ export const states: ComponentStates = {
                 tone: 'neutral',
                 size: 'sm',
                 icon: 'back',
-                iconOnly: true,
                 label: 'Back',
               }),
             ],
