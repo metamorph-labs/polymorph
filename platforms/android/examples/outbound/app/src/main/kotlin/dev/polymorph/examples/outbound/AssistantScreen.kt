@@ -21,6 +21,8 @@ import dev.polymorph.ui.PMCitationSource
 import dev.polymorph.ui.PMControlSize
 import dev.polymorph.ui.PMConversationPage
 import dev.polymorph.ui.PMEmptyState
+import dev.polymorph.ui.PMHeading
+import dev.polymorph.ui.PMHeadingLevel
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMJSONValue
@@ -162,8 +164,9 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
             message.approval?.let { approval ->
                 // ApprovalCard's tones are warning and danger. Booking a table is neither, so the
                 // question is a Card with the two answers.
-                PMCard(title = approval.title) {
-                    PMStack(gap = PMSpaceStep.S4) {
+                PMCard {
+                    PMStack(gap = PMSpaceStep.S3) {
+                        PMHeading(children = approval.title, level = PMHeadingLevel.Level4)
                         Paragraph(approval.summary, tone = PMTextTone.Secondary)
                         when (message.decision) {
                             ApprovalDecision.Approved -> Paragraph(approval.approved)

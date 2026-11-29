@@ -11,14 +11,14 @@ import dev.polymorph.ui.PMAuthPage
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMFormField
+import dev.polymorph.ui.PMGrid
+import dev.polymorph.ui.PMGridColumns
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMPhoneInput
 import dev.polymorph.ui.PMProviderButton
 import dev.polymorph.ui.PMProviderButtonProvider
 import dev.polymorph.ui.PMSeparator
 import dev.polymorph.ui.PMSpaceStep
-import dev.polymorph.ui.PMStack
-import dev.polymorph.ui.PMStackAlign
 
 /** What `SignInScreen` shows. `loadStatus` says which of the four load states it is in. */
 data class SignInModel(
@@ -66,7 +66,7 @@ fun SignInScreen(model: SignInModel, actions: SignInActions) {
         }
         PMButton(label = model.words.sendCode, onClick = actions::onSendCode)
         PMSeparator()
-        PMStack(align = PMStackAlign.Stretch, gap = PMSpaceStep.S3) {
+        PMGrid(columns = PMGridColumns.Columns1, gap = PMSpaceStep.S3) {
             PMButton(
                 label = model.appleLabel,
                 onClick = actions::onProvider,

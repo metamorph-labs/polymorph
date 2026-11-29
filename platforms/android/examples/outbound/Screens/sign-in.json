@@ -101,10 +101,10 @@
         "component": "Separator"
       },
       {
-        "component": "Stack",
+        "component": "Grid",
         "props": {
-          "gap": 3,
-          "align": "stretch"
+          "columns": 1,
+          "gap": 3
         },
         "children": [
           {

@@ -18,6 +18,8 @@ import dev.polymorph.ui.PMBespoke
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMEmptyStateProps
+import dev.polymorph.ui.PMGrid
+import dev.polymorph.ui.PMGridColumns
 import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMHeadingLevel
 import dev.polymorph.ui.PMIconRole
@@ -81,9 +83,14 @@ fun TripsRoute(app: Outbound) {
                     },
                 ),
             ) {
-                PMStack(gap = PMSpaceStep.S4) {
-                    visible.forEach { trip ->
-                        TripCard(app, trip, words, if (wide) BAND * 1.5 else BAND)
+                // A wide window holds two cards a row, so a card's picture is not a banner.
+                if (wide) {
+                    PMGrid(columns = PMGridColumns.Columns2, gap = PMSpaceStep.S5) {
+                        visible.forEach { trip -> TripCard(app, trip, words, BAND) }
+                    }
+                } else {
+                    PMStack(gap = PMSpaceStep.S4) {
+                        visible.forEach { trip -> TripCard(app, trip, words, BAND) }
                     }
                 }
             }
