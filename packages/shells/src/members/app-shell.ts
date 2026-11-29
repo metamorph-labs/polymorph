@@ -326,8 +326,20 @@ export default describeMember({
       resize: ['drawerToggle'],
       run: "drawer && drawerToggle && window.getComputedStyle(drawerToggle).display === 'none' && (drawer = false)",
     },
-    // A new page closes the drawer, as on iOS and Android.
-    { watch: 'transitionKey', mount: false, run: 'drawer = false' },
+    // A new page closes the drawer, as on iOS and Android, and starts at its top: the content
+    // region is the frame's scroll container, which a router's scroll restoration does not reach.
+    {
+      watch: 'transitionKey',
+      mount: false,
+      run: "(drawer = false, frame?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))",
+    },
+    // A window that narrows past the breakpoint draws the rail closed, as the drawer it now is: the
+    // rail was in the grid and has no drawer to close, so the slide the narrowing starts is
+    // finished at once. The drawer's button is drawn exactly where the drawer exists.
+    {
+      resize: ['drawerToggle'],
+      run: "!drawer && rail && drawerToggle && window.getComputedStyle(drawerToggle).display !== 'none' && rail.getAnimations().forEach((animation) => animation.finish())",
+    },
     // The bar counts the rail's destinations, again whenever the rail's content changes.
     {
       watch: 'wantsBar',

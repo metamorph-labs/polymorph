@@ -276,6 +276,26 @@ export function AppShellRoot({
   }, [drawer])
 
   /*
+   * A window that narrows past the breakpoint draws the rail closed, as the
+   * drawer it now is. The rail slides between the two, and a rail that was in
+   * the grid has no drawer to close, so the slide the narrowing starts is
+   * finished at once: the drawer's button is drawn exactly where the drawer
+   * exists, so its box says the window has crossed.
+   */
+  useEffect(() => {
+    const toggleBox = drawerToggle.current
+    const nav = rail.current
+    if (toggleBox === null || nav === null) return
+    const observer = new ResizeObserver(() => {
+      if (nav.closest('[data-drawer]') !== null) return
+      if (getComputedStyle(toggleBox).display === 'none') return
+      for (const animation of nav.getAnimations()) animation.finish()
+    })
+    observer.observe(toggleBox)
+    return () => observer.disconnect()
+  }, [])
+
+  /*
    * A new page moves focus to it and says its title (`arriveAtPage`), because
    * the shell stays mounted while the app's router changes the page, and the
    * browser does neither for such a change. The first page is not an arrival:
@@ -289,6 +309,19 @@ export function AppShellRoot({
     () => arriveAtPage(content.current, announcer.current, transitionKey, pending),
     [content, pending, transitionKey],
   )
+
+  /*
+   * A new page starts at its top. The content region is the frame's scroll
+   * container, so a router's scroll restoration, which scrolls the window,
+   * does not reach it, and a page would open where the last one was left. The
+   * first page is the one the browser loaded, and keeps the browser's scroll.
+   */
+  const scrolled = useRef(transitionKey)
+  useLayoutEffect(() => {
+    if (scrolled.current === transitionKey) return
+    scrolled.current = transitionKey
+    content.current?.scrollTo({ top: 0 })
+  }, [content, transitionKey])
 
   const toggle = useCallback(() => {
     const next = !held

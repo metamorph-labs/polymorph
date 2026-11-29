@@ -80,6 +80,10 @@ mounted while the route changes, so the rail keeps its collapse and its scroll.
   which routes an item covers is the app's routing decision.
 - A new `transitionKey` closes the small-viewport drawer. The drawer is the rail, and the reader
   has chosen a page from it. On iOS and Android the drawer closes the same way.
+- A new `transitionKey` starts the new page at its top. The content region is the frame's scroll
+  container, so a router's scroll restoration, which scrolls the window, does not reach it, and
+  without this a page would open part-way down, where the last one was left. The first page keeps
+  the scroll the browser gave it.
 - A new `transitionKey` moves focus to the new page and says its title, as §A11y describes. The browser does
   neither when the app's router changes the page, so focus would stay on the link the reader
   followed, or fall to the document when that link leaves it. The first page is not an arrival,
@@ -508,7 +512,8 @@ the content region and the dock are `inert`, so neither Tab nor a screen reader 
 drawer. Escape closes it, unless a layer opened from the rail (a menu, a dialog) takes the key
 first. Closing it returns focus to the `menu` button when focus was in the rail or nowhere. A window
 that grows past the breakpoint closes the drawer, because the frame drawn there has no drawer and
-an inert page would be unreachable; the `menu` button is drawn exactly where the drawer exists, so
+an inert page would be unreachable. A window that narrows past it draws the rail closed, with no
+slide, because the rail beside the page was not a drawer and nothing closes; the `menu` button is drawn exactly where the drawer exists, so
 its box says which side of the breakpoint the window is on. There is no scroll lock: the content
 region is the frame's only scroll container, and the scrim covers it.
 

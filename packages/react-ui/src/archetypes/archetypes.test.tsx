@@ -1472,6 +1472,42 @@ describe('AppShell — a new page', () => {
  * breakpoint. `appShellTopLaw`, below, holds the row, the groups and the
  * drawer. These tests hold what the React frame adds to it.
  */
+describe('AppShell — a window that changes width, and a new page', () => {
+  afterEach(async () => {
+    cleanup()
+    await page.viewport(1280, 800)
+  })
+
+  it('draws the rail closed when the window narrows past the breakpoint', async () => {
+    await page.viewport(1280, 800)
+    shell({ sidebar: <AppShell.NavItem icon="inbox" label="Inbox" href="#inbox" current /> })
+    const nav = screen.getByRole('navigation', { name: 'Primary', hidden: true })
+    await page.viewport(375, 740)
+    await vi.waitFor(() => expect(getComputedStyle(nav).position).toBe('fixed'))
+    // In the first frame the narrow window draws: off screen and out of reach, not sliding away.
+    expect(getComputedStyle(nav).visibility).toBe('hidden')
+    expect(nav.getBoundingClientRect().right).toBeLessThanOrEqual(0)
+  })
+
+  it('starts a new page at its top, and keeps the scroll of the page it is on', async () => {
+    function Frame({ at }: { at: string }) {
+      return (
+        <AppShell transitionKey={at} sidebar={<AppShell.NavItem label="Inbox" href="#inbox" />}>
+          <div style={{ blockSize: '4000px' }}>{at}</div>
+        </AppShell>
+      )
+    }
+    const { rerender } = render(<Frame at="/tickets" />)
+    const main = screen.getByRole('main')
+    main.scrollTop = 600
+    expect(main.scrollTop).toBe(600)
+    rerender(<Frame at="/tickets" />)
+    expect(main.scrollTop).toBe(600)
+    rerender(<Frame at="/settings" />)
+    await vi.waitFor(() => expect(main.scrollTop).toBe(0))
+  })
+})
+
 describe('AppShell — the navigation on top', () => {
   const WIDE = 1280
 
