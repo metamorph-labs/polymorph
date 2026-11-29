@@ -131,13 +131,13 @@ fills with its calling code (`+44…`) is split by the commit like a typed one.
 | --- | --- |
 | root | `display: flex` · gap `--pm-space-2`, ColorInput's gap between a field's two parts · `align-items: center` · as wide as it is given |
 | country | Combobox's recipe verbatim in every state (`combobox.md`), at the field's `size` · basis `calc(var(--pm-space-10) * 3)`, the width ColorInput's picker takes · gives up the row's shortfall, so a narrow field cuts the region's name after its calling code |
-| number | Input's recipe verbatim in every state (`input.md`), at the field's `size` · takes the rest of the row, and never less than `calc(var(--pm-text-entry-size) * 7)` plus the size's padding-x on each side: room for a national number's digits at the phone floor's size, the largest the field's text takes |
+| number | Input's recipe verbatim in every state (`input.md`), at the field's `size` · takes the rest of the row, and never less than `calc(var(--pm-text-entry-size) * 9)` plus the size's padding-x on each side: room for fourteen digits, the longest national number E.164 allows, at the phone floor's size, the largest the field's text takes. On a phone's row the number keeps that room and the country gives up the shortfall, so the country shows its calling code and the start of its name |
 | list | Combobox's panel and sheet, verbatim |
 
 Invalid, disabled and read-only reach both controls, so both frames show the state together.
 The phone floor (conventions §13) applies through both members, which each apply it.
 
-**On iOS and Android**: the number's floor is seven of the field's own type size and its padding,
+**On iOS and Android**: the number's floor is nine of the field's own type size and its padding,
 because a native field has no zoom floor and the themes carry no text-entry size. A native text
 field reports no paste, so a number written with a calling code the table holds that arrives whole,
 pasted or filled by the system, commits at once. A number the reader types commits when the number

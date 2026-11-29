@@ -1046,6 +1046,24 @@ class BehaviourTest {
     }
 
     /**
+     * On a phone's row the number keeps room for fourteen digits and the
+     * country gives up the shortfall (`phone-input.md`, Recipes).
+     */
+    @Test
+    fun onAPhonesRowTheNumberTakesMoreOfTheRowThanTheCountry() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(311.dp)) {
+                    PMPhoneInput(ariaLabel = "Phone", defaultValue = "+442079460958", locale = "en-GB")
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction()).fetchSemanticsNode().boundsInRoot.width
+        val country = onNode(member("Combobox")).fetchSemanticsNode().boundsInRoot.width
+        assertTrue(number > country, "the number is $number wide, the country $country")
+    }
+
+    /**
      * The keyboard's action key in PhoneInput's number submits the form it is
      * in after the number commits, so the form's `onSubmit` reads the number
      * typed.

@@ -224,9 +224,9 @@ enum PMRecipe {
 
   /// The narrowest PhoneInput's number is, its frame's padding aside: room for a national number's
   /// digits. The web multiplies its text-entry size; a native field, which has no zoom floor,
-  /// multiplies its own type size. In multiples of `text-entry-size`: 7, from
+  /// multiplies its own type size. In multiples of `text-entry-size`: 9, from
   /// `controls/phone-input.module.css`.
-  static let phoneNumberEms: CGFloat = 7
+  static let phoneNumberEms: CGFloat = 9
 
   /// A small QRCode's side, with one `space.8` more. In multiples of `space.10`: 1, from
   /// `structure/qr-code.module.css`.

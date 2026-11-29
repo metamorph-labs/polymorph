@@ -359,6 +359,23 @@
         events, ["seats 10.0", "continue"], "the press commits the clamped number, then continues")
     }
 
+    /// On a phone's row the number keeps room for fourteen digits and the
+    /// country gives up the shortfall (`phone-input.md`, Recipes).
+    func testOnAPhonesRowTheNumberTakesMoreOfTheRowThanTheCountry() throws {
+      let scene = Scene(
+        PMPhoneInput(
+          props: PMPhoneInputProps(
+            ariaLabel: "Phone", defaultValue: "+442079460958", locale: "en-GB")),
+        size: CGSize(width: 311, height: 120))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      let number = field.convert(field.bounds, to: nil).width
+      let country = try XCTUnwrap(
+        scene.element(role: .button, named: "\(PMStrings.phoneInputCountry), Phone").map(frame)
+      ).width
+      XCTAssertGreaterThan(number, country, "the number is \(number) wide, the country \(country)")
+    }
+
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
       let scene = Scene(
         PMPasswordInput(
