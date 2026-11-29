@@ -6350,8 +6350,9 @@ public struct PMPromptInputProps {
   public var placeholder: String?
   /// Whether a reply is arriving, which turns send into stop and makes Enter do nothing.
   public var streaming: Bool?
-  /// Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-  /// scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+  /// Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+  /// field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+  /// and focuses it, and sends nothing.
   public var suggestedPrompts: [String]?
   /// The toolbar's end, before the send control.
   public var trailing: PMContent?

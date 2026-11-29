@@ -151,8 +151,9 @@ export interface PromptInputProps {
    */
   streaming?: boolean
   /**
-   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+   * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+   * and focuses it, and sends nothing.
    */
   suggestedPrompts?: string[]
   /**
@@ -230,10 +231,16 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
         !empty.value &&
         (props.onSubmit?.(text.value), props.value === undefined && (uncontrolled.value = '')),
     )
-    const suggest = createDerived(
-      () => (prompt: string) =>
-        !props.disabled && !props.streaming && prompt.trim() !== '' && props.onSubmit?.(prompt),
+    const offering = createDerived(
+      () => props.suggestedPrompts.length > 0 && text.value.trim() === '',
     )
+    const suggest = createDerived(() => (prompt: string) => {
+      if (props.disabled || props.streaming || text.value.trim() !== '') return
+      setText.value(prompt)
+      const element = field.value as HTMLTextAreaElement | null
+      element?.focus()
+      afterRender(() => element?.setSelectionRange(prompt.length, prompt.length))
+    })
     const add = createDerived(
       () => (list: FileList | File[] | null | undefined) =>
         attachable.value &&
@@ -518,7 +525,7 @@ export default function PromptInput(given: PromptInputProps): JSX.Element {
         data-member="prompt-input"
         ref={root.attach}
       >
-        {props.suggestedPrompts.length > 0 ? (
+        {offering.value ? (
           <div
             class={styles.prompts}
             role="group"

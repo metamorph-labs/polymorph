@@ -699,8 +699,8 @@ export default describeMember({
           'List the open questions',
         ],
         onSubmit: noop,
-        expect: { 'data-empty': '' },
-    },
+      },
+      expect: { 'data-empty': '' },
     },
     {
       name: 'words typed — the suggested prompts are not offered',

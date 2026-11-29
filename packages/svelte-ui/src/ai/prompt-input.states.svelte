@@ -28,15 +28,24 @@ export const states: ComponentStates = {
     { name: 'attachable — the attach control, and two chips in the frame', render: entry4 },
     { name: 'the app’s slots — a model picker leading, a hint beneath', render: entry5 },
     { name: 'suggesting — the people an @ lists, above the composer', render: entry6 },
-    { name: 'prompting — three suggested prompts above the frame', render: entry7 },
+    {
+      name: 'prompting — three suggested prompts above the frame',
+      render: entry7,
+      expect: { 'data-empty': '' },
+    },
+    {
+      name: 'words typed — the suggested prompts are not offered',
+      render: entry8,
+      expect: { 'data-empty': null },
+    },
     {
       name: 'streaming — send has become stop',
-      render: entry8,
+      render: entry9,
       expect: { 'data-state': 'streaming' },
     },
-    { name: 'disabled', render: entry9, expect: { 'data-disabled': '' } },
-    { name: 'voice input — a RecordButton in the trailing slot', render: entry10 },
-    { name: 'recording a voice message — the time and the level beside send', render: entry11 },
+    { name: 'disabled', render: entry10, expect: { 'data-disabled': '' } },
+    { name: 'voice input — a RecordButton in the trailing slot', render: entry11 },
+    { name: 'recording a voice message — the time and the level beside send', render: entry12 },
   ],
 }
 </script>
@@ -48,7 +57,8 @@ export const states: ComponentStates = {
 {#snippet entry5(overrides: Overrides)}<PromptInput label="Message" placeholder="Ask anything…" hint="Enter to send · Shift+Enter for a new line" onSubmit={() => {}} {...overrides}>{#snippet leading()}<Select size="sm" options={[{ value: 'fast', label: 'Fast' }, { value: 'thorough', label: 'Thorough' }]} defaultValue="fast" aria-label="Model" />{/snippet}</PromptInput>{/snippet}
 {#snippet entry6(overrides: Overrides)}<PromptInput label="Message" defaultValue="Ask @" autoFocus={true} triggers={[{ char: '@', label: 'People', options: [{ id: 'ada', label: 'Ada Lovelace', description: 'Engineering' }, { id: 'grace', label: 'Grace Hopper', description: 'Compilers' }, { id: 'alan', label: 'Alan Turing', description: 'Research' }] }, { char: '/', label: 'Commands', at: 'start', options: [{ id: 'summarize', label: 'summarize', icon: 'document' }, { id: 'search', label: 'search', icon: 'search' }] }]} onSubmit={() => {}} {...overrides} />{/snippet}
 {#snippet entry7(overrides: Overrides)}<PromptInput label="Message" placeholder="Ask anything…" suggestedPrompts={['Summarize this conversation', 'Draft a reply to the last message', 'List the open questions']} onSubmit={() => {}} {...overrides} />{/snippet}
-{#snippet entry8(overrides: Overrides)}<PromptInput label="Message" streaming={true} onStop={() => {}} onSubmit={() => {}} {...overrides} />{/snippet}
-{#snippet entry9(overrides: Overrides)}<PromptInput label="Message" disabled={true} defaultValue="A prompt nobody can send" onSubmit={() => {}} {...overrides} />{/snippet}
-{#snippet entry10(overrides: Overrides)}<PromptInput label="Message" placeholder="Ask anything…" onSubmit={() => {}} {...overrides}>{#snippet trailing()}<RecordButton size="sm" label="Record a voice message" stopLabel="Stop recording" />{/snippet}</PromptInput>{/snippet}
-{#snippet entry11(overrides: Overrides)}<PromptInput label="Message" placeholder="Ask anything…" onSubmit={() => {}} {...overrides}>{#snippet trailing()}<RecordButton size="sm" label="Record a voice message" stopLabel="Stop recording" recording={true} elapsed={9} level={0.4} />{/snippet}</PromptInput>{/snippet}
+{#snippet entry8(overrides: Overrides)}<PromptInput label="Message" defaultValue="Compare the two retry policies" suggestedPrompts={['Summarize this conversation', 'Draft a reply to the last message', 'List the open questions']} onSubmit={() => {}} {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<PromptInput label="Message" streaming={true} onStop={() => {}} onSubmit={() => {}} {...overrides} />{/snippet}
+{#snippet entry10(overrides: Overrides)}<PromptInput label="Message" disabled={true} defaultValue="A prompt nobody can send" onSubmit={() => {}} {...overrides} />{/snippet}
+{#snippet entry11(overrides: Overrides)}<PromptInput label="Message" placeholder="Ask anything…" onSubmit={() => {}} {...overrides}>{#snippet trailing()}<RecordButton size="sm" label="Record a voice message" stopLabel="Stop recording" />{/snippet}</PromptInput>{/snippet}
+{#snippet entry12(overrides: Overrides)}<PromptInput label="Message" placeholder="Ask anything…" onSubmit={() => {}} {...overrides}>{#snippet trailing()}<RecordButton size="sm" label="Record a voice message" stopLabel="Stop recording" recording={true} elapsed={9} level={0.4} />{/snippet}</PromptInput>{/snippet}

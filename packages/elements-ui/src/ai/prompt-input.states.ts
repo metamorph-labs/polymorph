@@ -87,6 +87,17 @@ export const states: ComponentStates = {
         const e0 = find('poly-prompt-input', 0)
         listen(e0, 'poly-submit', () => {})
       },
+      expect: { 'data-empty': '' },
+    },
+    {
+      name: 'words typed — the suggested prompts are not offered',
+      html: `<poly-prompt-input label="Message" default-value="Compare the two retry policies" suggested-prompts='["Summarize this conversation","Draft a reply to the last message","List the open questions"]'></poly-prompt-input>`,
+      subject: 'poly-prompt-input',
+      setup: (find) => {
+        const e0 = find('poly-prompt-input', 0)
+        listen(e0, 'poly-submit', () => {})
+      },
+      expect: { 'data-empty': null },
     },
     {
       name: 'streaming — send has become stop',

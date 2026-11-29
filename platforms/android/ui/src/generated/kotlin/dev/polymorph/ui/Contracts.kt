@@ -4380,8 +4380,9 @@ data class PMPromptInputProps(
     /** Whether a reply is arriving, which turns send into stop and makes Enter do nothing. */
     val streaming: Boolean? = null,
     /**
-     * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-     * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+     * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+     * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+     * and focuses it, and sends nothing.
      */
     val suggestedPrompts: List<String>? = null,
     /** The toolbar's end, before the send control. */

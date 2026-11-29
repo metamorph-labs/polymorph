@@ -145,8 +145,9 @@ export interface PromptInputProps {
    */
   streaming?: boolean
   /**
-   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+   * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+   * and focuses it, and sends nothing.
    */
   suggestedPrompts?: string[]
   /**
@@ -252,9 +253,14 @@ const submit = $derived(
     !empty &&
     (onSubmit?.(text), value === undefined && (uncontrolled = '')),
 )
-const suggest = $derived(
-  (prompt: string) => !disabled && !streaming && prompt.trim() !== '' && onSubmit?.(prompt),
-)
+const offering = $derived(suggestedPrompts.length > 0 && text.trim() === '')
+const suggest = $derived((prompt: string) => {
+  if (disabled || streaming || text.trim() !== '') return
+  setText(prompt)
+  const element = field as HTMLTextAreaElement | null
+  element?.focus()
+  afterRender(() => element?.setSelectionRange(prompt.length, prompt.length))
+})
 const add = $derived(
   (list: FileList | File[] | null | undefined) =>
     attachable &&
@@ -482,7 +488,7 @@ onDestroy(() => release6?.())
     data-empty={(empty) ? '' : undefined}
     data-max-rows={String(maxRows)}
     data-member="prompt-input"
-    >{#if suggestedPrompts.length > 0
+    >{#if offering
       }<div
         bind:this={prompts}
         class={styles.prompts}
