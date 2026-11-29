@@ -64,113 +64,231 @@ export interface CardProps {
   providers: [...MEMBER_PROVIDERS],
   imports: [Ref, SlotOutlet, SlotTemplate],
   // prettier-ignore
-  template: `<ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
-@switch (e17()) {
+  template: `<ng-template pmSlot="media" [pmSlotOf]="$"><ng-content select="[slot=media]" /></ng-template>
+<ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
+@switch (e33()) {
 @case ('section') {<section
 [attr.class]="e1()"
 [attr.aria-labelledby]="e2()"
 [attr.data-interactive]="e3()"
-[attr.data-p]="e4()"
-[attr.data-px]="e5()"
-[attr.data-py]="e6()"
-[attr.data-radius]="e7()"
+[attr.data-media]="e4()"
+[attr.data-p]="e5()"
+[attr.data-px]="e6()"
+[attr.data-py]="e7()"
+[attr.data-radius]="e8()"
 data-member="card"
->@if (e8()) {@switch (e12()) {
+>@if (e9()) {<!-- media -->
+<div
+[attr.class]="e10()"
+data-card-part="media"
+(click)="h1($event)"
+><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
+<!-- body -->
+<div
+[attr.class]="e11()"
+data-card-part="body"
+[attr.data-p]="e12()"
+[attr.data-px]="e13()"
+[attr.data-py]="e14()"
+>@if (e15()) {@switch (e19()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h4>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h3>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h2>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h2>}
 }}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e13()) {<!-- cover -->
+@if (e20()) {<!-- cover -->
 <a
-[attr.class]="e14()"
-[attr.href]="e15()"
-[attr.aria-label]="e16()"
-(click)="h1($event)"
+[attr.class]="e21()"
+[attr.href]="e22()"
+[attr.aria-label]="e23()"
+(click)="h2($event)"
 [pmRef]="cover"
-></a>}</section>}
+></a>}</div>} @else {@if (e24()) {@switch (e28()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h2>}
+}}
+<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
+@if (e29()) {<!-- cover -->
+<a
+[attr.class]="e30()"
+[attr.href]="e31()"
+[attr.aria-label]="e32()"
+(click)="h3($event)"
+[pmRef]="cover"
+></a>}}</section>}
 @case ('article') {<article
 [attr.class]="e1()"
 [attr.aria-labelledby]="e2()"
 [attr.data-interactive]="e3()"
-[attr.data-p]="e4()"
-[attr.data-px]="e5()"
-[attr.data-py]="e6()"
-[attr.data-radius]="e7()"
+[attr.data-media]="e4()"
+[attr.data-p]="e5()"
+[attr.data-px]="e6()"
+[attr.data-py]="e7()"
+[attr.data-radius]="e8()"
 data-member="card"
->@if (e8()) {@switch (e12()) {
+>@if (e9()) {<!-- media -->
+<div
+[attr.class]="e10()"
+data-card-part="media"
+(click)="h4($event)"
+><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
+<!-- body -->
+<div
+[attr.class]="e11()"
+data-card-part="body"
+[attr.data-p]="e12()"
+[attr.data-px]="e13()"
+[attr.data-py]="e14()"
+>@if (e15()) {@switch (e19()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h4>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h3>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h2>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h2>}
 }}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e13()) {<!-- cover -->
+@if (e20()) {<!-- cover -->
 <a
-[attr.class]="e14()"
-[attr.href]="e15()"
-[attr.aria-label]="e16()"
-(click)="h2($event)"
+[attr.class]="e21()"
+[attr.href]="e22()"
+[attr.aria-label]="e23()"
+(click)="h5($event)"
 [pmRef]="cover"
-></a>}</article>}
+></a>}</div>} @else {@if (e24()) {@switch (e28()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h2>}
+}}
+<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
+@if (e29()) {<!-- cover -->
+<a
+[attr.class]="e30()"
+[attr.href]="e31()"
+[attr.aria-label]="e32()"
+(click)="h6($event)"
+[pmRef]="cover"
+></a>}}</article>}
 @default {<div
 [attr.class]="e1()"
 [attr.aria-labelledby]="e2()"
 [attr.data-interactive]="e3()"
-[attr.data-p]="e4()"
-[attr.data-px]="e5()"
-[attr.data-py]="e6()"
-[attr.data-radius]="e7()"
+[attr.data-media]="e4()"
+[attr.data-p]="e5()"
+[attr.data-px]="e6()"
+[attr.data-py]="e7()"
+[attr.data-radius]="e8()"
 data-member="card"
->@if (e8()) {@switch (e12()) {
+>@if (e9()) {<!-- media -->
+<div
+[attr.class]="e10()"
+data-card-part="media"
+(click)="h7($event)"
+><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
+<!-- body -->
+<div
+[attr.class]="e11()"
+data-card-part="body"
+[attr.data-p]="e12()"
+[attr.data-px]="e13()"
+[attr.data-py]="e14()"
+>@if (e15()) {@switch (e19()) {
 @case ('h4') {<!-- title -->
 <h4
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h4>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h4>}
 @case ('h3') {<!-- title -->
 <h3
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h3>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h3>}
 @default {<!-- title -->
 <h2
-[attr.class]="e9()"
-[attr.id]="e10()"
->{{ e11() }}</h2>}
+[attr.class]="e16()"
+[attr.id]="e17()"
+>{{ e18() }}</h2>}
 }}
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e13()) {<!-- cover -->
+@if (e20()) {<!-- cover -->
 <a
-[attr.class]="e14()"
-[attr.href]="e15()"
-[attr.aria-label]="e16()"
-(click)="h3($event)"
+[attr.class]="e21()"
+[attr.href]="e22()"
+[attr.aria-label]="e23()"
+(click)="h8($event)"
 [pmRef]="cover"
-></a>}</div>}
+></a>}</div>} @else {@if (e24()) {@switch (e28()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h3>}
+@default {<!-- title -->
+<h2
+[attr.class]="e25()"
+[attr.id]="e26()"
+>{{ e27() }}</h2>}
+}}
+<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
+@if (e29()) {<!-- cover -->
+<a
+[attr.class]="e30()"
+[attr.href]="e31()"
+[attr.aria-label]="e32()"
+(click)="h9($event)"
+[pmRef]="cover"
+></a>}}</div>}
 }`,
 })
 export class Card {
@@ -234,6 +352,25 @@ export class Card {
     event.preventDefault()
     this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
   })
+  protected readonly pressMedia = derived(() => (event: MouseEvent): void => {
+    const link = this.cover.value
+    if (this.$p.href === undefined || !link || event.defaultPrevented) return
+    const control = (event.target as Element).closest(
+      'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]',
+    )
+    if (control !== null && (event.currentTarget as Element).contains(control)) return
+    link.dispatchEvent(
+      new MouseEvent('click', {
+        bubbles: true,
+        cancelable: true,
+        button: event.button,
+        ctrlKey: event.ctrlKey,
+        metaKey: event.metaKey,
+        shiftKey: event.shiftKey,
+        altKey: event.altKey,
+      }),
+    )
+  })
   private release1: (() => void) | undefined
 
   constructor() {
@@ -254,86 +391,234 @@ export class Card {
   }
 
   protected e4() {
-    return this.$p.patch?.p === undefined ? undefined : String(this.$p.patch.p)
+    return this.$.filled('media') ? '' : undefined
   }
 
   protected e5() {
-    return this.$p.patch?.px === undefined ? undefined : String(this.$p.patch.px)
+    return this.$.filled('media') || this.$p.patch?.p === undefined
+      ? undefined
+      : String(this.$p.patch.p)
   }
 
   protected e6() {
-    return this.$p.patch?.py === undefined ? undefined : String(this.$p.patch.py)
+    return this.$.filled('media') || this.$p.patch?.px === undefined
+      ? undefined
+      : String(this.$p.patch.px)
   }
 
   protected e7() {
-    return this.$p.patch?.radius
+    return this.$.filled('media') || this.$p.patch?.py === undefined
+      ? undefined
+      : String(this.$p.patch.py)
   }
 
   protected e8() {
-    return this.$p.title !== undefined
+    return this.$p.patch?.radius
   }
 
   protected e9() {
+    return this.$.filled('media')
+  }
+
+  protected e10() {
+    if (!this.$.filled('media')) return undefined as never
+    return styles.media
+  }
+
+  protected h1($event: MouseEvent): void {
+    if (!this.$.filled('media')) return
+    this.pressMedia.value($event)
+  }
+
+  protected e11() {
+    if (!this.$.filled('media')) return undefined as never
+    return styles.body
+  }
+
+  protected e12() {
+    if (!this.$.filled('media')) return undefined as never
+    return !this.$.filled('media') || this.$p.patch?.p === undefined
+      ? undefined
+      : String(this.$p.patch.p)
+  }
+
+  protected e13() {
+    if (!this.$.filled('media')) return undefined as never
+    return !this.$.filled('media') || this.$p.patch?.px === undefined
+      ? undefined
+      : String(this.$p.patch.px)
+  }
+
+  protected e14() {
+    if (!this.$.filled('media')) return undefined as never
+    return !this.$.filled('media') || this.$p.patch?.py === undefined
+      ? undefined
+      : String(this.$p.patch.py)
+  }
+
+  protected e15() {
+    if (!this.$.filled('media')) return undefined as never
+    return this.$p.title !== undefined
+  }
+
+  protected e16() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
     return styles.title
   }
 
-  protected e10() {
+  protected e17() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
     return this.titleId.value
   }
 
-  protected e11() {
+  protected e18() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
     return this.$p.title
   }
 
-  protected e12() {
+  protected e19() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.title !== undefined)) return undefined as never
     return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
   }
 
-  protected e13() {
+  protected e20() {
+    if (!this.$.filled('media')) return undefined as never
     return this.$p.href !== undefined
   }
 
-  protected e14() {
+  protected e21() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return styles.cover
   }
 
-  protected e15() {
+  protected e22() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.href
   }
 
-  protected e16() {
+  protected e23() {
+    if (!this.$.filled('media')) return undefined as never
     if (!(this.$p.href !== undefined)) return undefined as never
     return this.$p.label
   }
 
-  protected h1($event: MouseEvent): void {
+  protected h2($event: MouseEvent): void {
+    if (!this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
     if (this.$.listening(this.onNavigate, 'onNavigate')) {
       this.route.value($event)
     }
   }
 
-  protected h2($event: MouseEvent): void {
-    if (!(this.$p.href !== undefined)) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+  protected e24() {
+    if (this.$.filled('media')) return undefined as never
+    return this.$p.title !== undefined
+  }
+
+  protected e25() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return styles.title
+  }
+
+  protected e26() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.titleId.value
+  }
+
+  protected e27() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.title
+  }
+
+  protected e28() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.title !== undefined)) return undefined as never
+    return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
+  }
+
+  protected e29() {
+    if (this.$.filled('media')) return undefined as never
+    return this.$p.href !== undefined
+  }
+
+  protected e30() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.href !== undefined)) return undefined as never
+    return styles.cover
+  }
+
+  protected e31() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.href !== undefined)) return undefined as never
+    return this.$p.href
+  }
+
+  protected e32() {
+    if (this.$.filled('media')) return undefined as never
+    if (!(this.$p.href !== undefined)) return undefined as never
+    return this.$p.label
   }
 
   protected h3($event: MouseEvent): void {
+    if (this.$.filled('media')) return
     if (!(this.$p.href !== undefined)) return
     if (this.$.listening(this.onNavigate, 'onNavigate')) {
       this.route.value($event)
     }
   }
 
-  protected e17() {
+  protected h4($event: MouseEvent): void {
+    if (!this.$.filled('media')) return
+    this.pressMedia.value($event)
+  }
+
+  protected h5($event: MouseEvent): void {
+    if (!this.$.filled('media')) return
+    if (!(this.$p.href !== undefined)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      this.route.value($event)
+    }
+  }
+
+  protected h6($event: MouseEvent): void {
+    if (this.$.filled('media')) return
+    if (!(this.$p.href !== undefined)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      this.route.value($event)
+    }
+  }
+
+  protected h7($event: MouseEvent): void {
+    if (!this.$.filled('media')) return
+    this.pressMedia.value($event)
+  }
+
+  protected h8($event: MouseEvent): void {
+    if (!this.$.filled('media')) return
+    if (!(this.$p.href !== undefined)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      this.route.value($event)
+    }
+  }
+
+  protected h9($event: MouseEvent): void {
+    if (this.$.filled('media')) return
+    if (!(this.$p.href !== undefined)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      this.route.value($event)
+    }
+  }
+
+  protected e33() {
     return this.$p.as
   }
 

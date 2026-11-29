@@ -14,6 +14,13 @@
 // strengthens the border, the web's hover; on a flat system the border is the
 // whole change. Keyboard focus draws the focus ring around the card.
 //
+// `media` is a picture at the top, edge to edge: an Image, or a Carousel of
+// them. It is drawn above the padded body and clipped to the surface's shape,
+// so its top corners follow the card's radius. In a linked card the pressable
+// layer covers the body and not the media, so the media's controls and a
+// Carousel's swipe stay its own, and a tap on the media that no control in it
+// takes opens the card. The focus ring is then drawn around the whole card.
+//
 // `title` is the card's one heading, before the content: the section-heading
 // recipe Dashboard.Panel's title uses (`text.xs` uppercase in the secondary
 // colour, `space.4` above the content), spoken as written and marked a
@@ -30,12 +37,14 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -44,7 +53,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.material3.Text
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +64,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMTheme
 
@@ -85,9 +97,14 @@ object PMCard : PMCardRendering {
             patch?.radius?.let { put("radius", it.value) }
             if (patch != null) put("patched", "true")
             if (props.title != null) put("headingLevel", (props.headingLevel ?: PMCardHeadingLevel.HeadingLevel2).value.toString())
+            if (props.media != null) put("media", "true")
         }
         val horizontal = (spacing.px ?: spacing.p)?.let { space[it] } ?: inset.dp
         val vertical = (spacing.py ?: spacing.p)?.let { space[it] } ?: inset.dp
+
+        val media = props.media
+        val route = props.onNavigate
+        val open = { href: String -> if (route != null) route(href) else uri.pmOpen(href) }
 
         Box(
             Modifier
@@ -96,44 +113,80 @@ object PMCard : PMCardRendering {
                 .pmShadow(if (raised) theme.shadows.transient else theme.shadows.resting, shape)
                 .background(theme.colors.bgSurface.color, shape)
                 .pmInsetShadow(theme.shadows.insetTop, shape)
-                .border(PMGeometry.hairline, border, shape),
+                .border(PMGeometry.hairline, border, shape)
+                // With media the ring is the whole card's, because the cover is the body's.
+                .then(if (media != null && link != null) Modifier.pmFocusRing(focused, corner.dp) else Modifier)
+                .then(if (media != null) Modifier.clip(shape) else Modifier),
         ) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = horizontal, vertical = vertical)) {
-                val title = props.title
-                if (title == null) {
-                    props.children?.invoke()
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(space.s4)) {
-                        // The uppercase is drawn only: the title is spoken as written.
-                        Text(
-                            text = title.toUpperCase(LocaleList.current),
-                            style = theme.text.xs.textStyle,
-                            color = theme.colors.textSecondary.color,
-                            modifier = Modifier.semantics {
-                                contentDescription = title
-                                heading()
-                            },
-                        )
-                        props.children?.invoke()
+            if (media == null) {
+                Body(props, horizontal, vertical)
+                if (link != null) Cover(props, link, interaction, focused, corner, ring = true, open = open)
+            } else {
+                Column(Modifier.fillMaxWidth()) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            // A tap that no control in the media takes opens the card.
+                            .then(if (link != null) Modifier.pointerInput(link) { detectTapGestures(onTap = { open(link) }) } else Modifier),
+                    ) { media() }
+                    Box(Modifier.fillMaxWidth()) {
+                        Body(props, horizontal, vertical)
+                        if (link != null) Cover(props, link, interaction, focused, corner, ring = false, open = open)
                     }
                 }
             }
-            if (link != null) {
-                val name = props.label ?: link
-                val route = props.onNavigate
-                val open = { if (route != null) route(link) else uri.pmOpen(link) }
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .clickable(interactionSource = interaction, indication = null) { open() }
-                        .clearAndSetSemantics {
-                            contentDescription = name
-                            onClick { open(); true }
-                        }
-                        .pmFocusRing(focused, corner.dp),
-                )
+        }
+    }
+
+    /** The padded content: the title, when there is one, over the children. */
+    @Composable
+    private fun Body(props: PMCardProps, horizontal: Dp, vertical: Dp) {
+        val theme = PM.theme
+        val space = theme.defaultDensity.spacing
+        Box(Modifier.fillMaxWidth().padding(horizontal = horizontal, vertical = vertical)) {
+            val title = props.title
+            if (title == null) {
+                props.children?.invoke()
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(space.s4)) {
+                    // The uppercase is drawn only: the title is spoken as written.
+                    Text(
+                        text = title.toUpperCase(LocaleList.current),
+                        style = theme.text.xs.textStyle,
+                        color = theme.colors.textSecondary.color,
+                        modifier = Modifier.semantics {
+                            contentDescription = title
+                            heading()
+                        },
+                    )
+                    props.children?.invoke()
+                }
             }
         }
+    }
+
+    /** The pressable layer over what it covers: one node named by `label`. */
+    @Composable
+    private fun BoxScope.Cover(
+        props: PMCardProps,
+        link: String,
+        interaction: MutableInteractionSource,
+        focused: Boolean,
+        corner: Float,
+        ring: Boolean,
+        open: (String) -> Unit,
+    ) {
+        val name = props.label ?: link
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(interactionSource = interaction, indication = null) { open(link) }
+                .clearAndSetSemantics {
+                    contentDescription = name
+                    onClick { open(link); true }
+                }
+                .then(if (ring) Modifier.pmFocusRing(focused, corner.dp) else Modifier),
+        )
     }
 
     /** A radius step's length. */
@@ -155,10 +208,34 @@ object CardStates : PMStates {
     private const val href = "https://example.com/settings/billing"
     private const val label = "Open billing settings"
 
+    /** The media's picture. The harness provides no image loader, so each is Image's named fallback. */
+    private const val picture = "https://example.com/harbour.png"
+
     /** The content without its own heading, for a titled card, which has one. */
     @Composable
     private fun Prose() {
         PMText(size = PMTextSize.Sm, tone = PMTextTone.Secondary) { Text(body) }
+    }
+
+    /** The media's picture: edge to edge at 16:9, cropped to fill. */
+    @Composable
+    private fun Photograph(alt: String) {
+        PMImage(alt = alt, aspectRatio = 16.0 / 9.0, fit = PMImageFit.Cover, src = picture)
+    }
+
+    /** Three photographs in a Carousel, the media of a linked card. */
+    @Composable
+    private fun Photographs() {
+        PMCarousel(
+            label = "Photographs",
+            nextLabel = "Next photograph",
+            previousLabel = "Previous photograph",
+            slides = listOf(
+                Triple("harbour", "Harbour", "A harbour at dusk"),
+                Triple("ridge", "Ridge", "A pine ridge at noon"),
+                Triple("cliffs", "Cliffs", "Red cliffs at sunset"),
+            ).map { (id, name, alt) -> PMCarouselSlide(id = id, label = name, content = { Photograph(alt) }) },
+        )
     }
 
     @Composable
@@ -189,6 +266,12 @@ object CardStates : PMStates {
             },
             PMStateEntry("linked", expect = mapOf("as" to "div", "interactive" to "true")) {
                 PMCard(href = href, label = label) { Content() }
+            },
+            PMStateEntry("with media", expect = mapOf("as" to "div", "media" to "true")) {
+                PMCard(title = title, media = { Photograph("A harbour at dusk") }) { Prose() }
+            },
+            PMStateEntry("a Carousel in a linked card's media", expect = mapOf("as" to "div", "interactive" to "true", "media" to "true")) {
+                PMCard(href = href, label = label, media = { Photographs() }) { Content() }
             },
         )
 }

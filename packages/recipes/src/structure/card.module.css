@@ -42,6 +42,49 @@
   text-transform: uppercase;
 }
 
+/* The media (`media`): a picture at the top, edge to edge. The card's padding
+   is the body's, so the media spans the surface, and the card clips what it
+   holds to its own corners, whatever radius a patch gives it. A clip draws
+   nothing outside the card's box, so the card's shadow and focus mark are
+   unchanged. */
+.card[data-media] {
+  padding: 0;
+  overflow: clip;
+}
+
+.media {
+  display: block;
+}
+
+/* The body under the media: the padding the card has without one, and the
+   padding patch, from `layout`'s table, as on the card itself. */
+.body {
+  composes: layout from '../layout/layout.module.css';
+  display: block;
+  padding: var(--pm-inset-surface);
+}
+
+/* A media part that holds a control keeps it operable in a linked card. The
+   body becomes the cover's containing block, so the cover covers the body and
+   not the media, and the media takes its own presses. A press on the media
+   that lands on none of its controls is handed to the cover (`Card.tsx`). A
+   media part that holds no control, such as one Image, stays under the cover,
+   so the picture is the link's own target.
+
+   Each kind of control is a selector of its own, as in List, because the law
+   that holds every recipe rule above the base layer splits a rule at its
+   commas. */
+.card[data-interactive]:has(> .media a) > .body,
+.card[data-interactive]:has(> .media button) > .body,
+.card[data-interactive]:has(> .media input) > .body,
+.card[data-interactive]:has(> .media select) > .body,
+.card[data-interactive]:has(> .media textarea) > .body,
+.card[data-interactive]:has(> .media label) > .body,
+.card[data-interactive]:has(> .media summary) > .body,
+.card[data-interactive]:has(> .media [tabindex]) > .body {
+  position: relative;
+}
+
 /* The stretched link: covers the surface, named by `label`, paints nothing. Its
    UA ring is suppressed because the card draws the ring. */
 .cover {
@@ -93,8 +136,9 @@
    tokens: the outline in the focus colour at the system's offset, inside the
    card's edge by default. Restated because the focusable element is the
    covering link, and the delegating selector in `focus.module.css` covers only
-   composite fields. Last state rule, so keyboard focus wins over hover. */
-.card[data-interactive]:has(:focus-visible) {
+   composite fields. It follows the cover alone, because a control in the media
+   draws its own mark. Last state rule, so keyboard focus wins over hover. */
+.card[data-interactive]:has(.cover:focus-visible) {
   outline: var(--pm-focus-width) solid var(--pm-border-focus-solid);
   outline-offset: var(--pm-focus-offset);
 }

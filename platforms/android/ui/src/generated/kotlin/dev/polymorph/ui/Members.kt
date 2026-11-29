@@ -457,12 +457,13 @@ fun PMCard(
     headingLevel: PMCardHeadingLevel? = null,
     href: String? = null,
     label: String? = null,
+    media: PMContent? = null,
     onNavigate: ((String) -> Unit)? = null,
     patch: PMCardPatch? = null,
     title: String? = null,
     children: PMContent? = null,
 ) {
-    PMCard.Render(PMCardProps(`as` = `as`, headingLevel = headingLevel, href = href, label = label, onNavigate = onNavigate, patch = patch, title = title, children = children))
+    PMCard.Render(PMCardProps(`as` = `as`, headingLevel = headingLevel, href = href, label = label, media = media, onNavigate = onNavigate, patch = patch, title = title, children = children))
 }
 
 /**

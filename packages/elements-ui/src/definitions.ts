@@ -1549,7 +1549,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       title: 'string',
     },
     events: { onNavigate: { type: 'poly-navigate', listened: true } },
-    slots: ['children'],
+    slots: ['children', 'media'],
   },
   'poly-accordion': {
     tag: 'poly-accordion',

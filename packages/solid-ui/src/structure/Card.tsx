@@ -14,6 +14,7 @@ import {
   claimSlot,
   createDerived,
   elementRef,
+  resolveSlot,
   scope,
   type Defaults,
 } from '@polymorph/solid'
@@ -46,6 +47,12 @@ export interface CardProps {
    */
   label?: string
   /**
+   * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
+   * or a Carousel of them. In a linked card its controls stay operable, and a press on the
+   * picture opens the card.
+   */
+  media?: JSX.Element
+  /**
    * The app's router. A click the browser would follow in this tab calls it with `href` in place
    * of the browser's navigation; a click with a modifier key or another button stays the
    * browser's (`link.md` §Routing).
@@ -68,6 +75,7 @@ export default function Card(given: CardProps): JSX.Element {
   return scope(() => {
     const uid = createUniqueId()
     const cover = elementRef<HTMLElement>()
+    const mediaSlot = resolveSlot(() => props.media)
     const titleId = createDerived(() => `${uid}-title`)
     const navigatesHere = createDerived(
       () =>
@@ -83,6 +91,25 @@ export default function Card(given: CardProps): JSX.Element {
       if (props.href === undefined || !navigatesHere.value(event)) return
       event.preventDefault()
       props.onNavigate?.(props.href)
+    })
+    const pressMedia = createDerived(() => (event: MouseEvent): void => {
+      const link = cover.value
+      if (props.href === undefined || !link || event.defaultPrevented) return
+      const control = (event.target as Element).closest(
+        'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]',
+      )
+      if (control !== null && (event.currentTarget as Element).contains(control)) return
+      link.dispatchEvent(
+        new MouseEvent('click', {
+          bubbles: true,
+          cancelable: true,
+          button: event.button,
+          ctrlKey: event.ctrlKey,
+          metaKey: event.metaKey,
+          shiftKey: event.shiftKey,
+          altKey: event.altKey,
+        }),
+      )
     })
     let release1: (() => void) | undefined
     const effect1 = () => {
@@ -107,31 +134,99 @@ export default function Card(given: CardProps): JSX.Element {
           props.title !== undefined && props.as !== 'div' ? titleId.value : undefined
         }
         data-interactive={props.href !== undefined ? '' : undefined}
-        data-p={props.patch?.p === undefined ? undefined : String(props.patch.p)}
-        data-px={props.patch?.px === undefined ? undefined : String(props.patch.px)}
-        data-py={props.patch?.py === undefined ? undefined : String(props.patch.py)}
+        data-media={mediaSlot.filled() ? '' : undefined}
+        data-p={
+          mediaSlot.filled() || props.patch?.p === undefined ? undefined : String(props.patch.p)
+        }
+        data-px={
+          mediaSlot.filled() || props.patch?.px === undefined ? undefined : String(props.patch.px)
+        }
+        data-py={
+          mediaSlot.filled() || props.patch?.py === undefined ? undefined : String(props.patch.py)
+        }
         data-radius={props.patch?.radius}
         data-member="card"
       >
-        {props.title !== undefined ? (
-          <Dynamic
-            component={props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'}
-            class={styles.title}
-            id={titleId.value}
-          >
-            {props.title}
-          </Dynamic>
-        ) : null}
-        {props.children}
-        {props.href !== undefined ? (
-          <a
-            class={styles.cover}
-            href={props.href}
-            aria-label={props.label}
-            onclick={($event: MouseEvent) => props.onNavigate !== undefined && route.value($event)}
-            ref={cover.attach}
-          />
-        ) : null}
+        {mediaSlot.filled() ? (
+          <>
+            {/* media */}
+            <div
+              class={styles.media}
+              data-card-part="media"
+              onclick={($event: MouseEvent) => pressMedia.value($event)}
+            >
+              {mediaSlot()}
+            </div>
+            {/* body */}
+            <div
+              class={styles.body}
+              data-card-part="body"
+              data-p={
+                !mediaSlot.filled() || props.patch?.p === undefined
+                  ? undefined
+                  : String(props.patch.p)
+              }
+              data-px={
+                !mediaSlot.filled() || props.patch?.px === undefined
+                  ? undefined
+                  : String(props.patch.px)
+              }
+              data-py={
+                !mediaSlot.filled() || props.patch?.py === undefined
+                  ? undefined
+                  : String(props.patch.py)
+              }
+            >
+              {props.title !== undefined ? (
+                <Dynamic
+                  component={
+                    props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'
+                  }
+                  class={styles.title}
+                  id={titleId.value}
+                >
+                  {props.title}
+                </Dynamic>
+              ) : null}
+              {props.children}
+              {props.href !== undefined ? (
+                <a
+                  class={styles.cover}
+                  href={props.href}
+                  aria-label={props.label}
+                  onclick={($event: MouseEvent) =>
+                    props.onNavigate !== undefined && route.value($event)
+                  }
+                  ref={cover.attach}
+                />
+              ) : null}
+            </div>
+          </>
+        ) : (
+          <>
+            {props.title !== undefined ? (
+              <Dynamic
+                component={props.headingLevel === 4 ? 'h4' : props.headingLevel === 3 ? 'h3' : 'h2'}
+                class={styles.title}
+                id={titleId.value}
+              >
+                {props.title}
+              </Dynamic>
+            ) : null}
+            {props.children}
+            {props.href !== undefined ? (
+              <a
+                class={styles.cover}
+                href={props.href}
+                aria-label={props.label}
+                onclick={($event: MouseEvent) =>
+                  props.onNavigate !== undefined && route.value($event)
+                }
+                ref={cover.attach}
+              />
+            ) : null}
+          </>
+        )}
       </Dynamic>
     )
   })

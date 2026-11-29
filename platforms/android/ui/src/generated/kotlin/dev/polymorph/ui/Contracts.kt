@@ -944,6 +944,12 @@ data class PMCardProps(
     /** The navigation's accessible name. */
     val label: String? = null,
     /**
+     * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
+     * or a Carousel of them. In a linked card its controls stay operable, and a press on the
+     * picture opens the card.
+     */
+    val media: PMContent? = null,
+    /**
      * The app's router. A click the browser would follow in this tab calls it with `href` in place
      * of the browser's navigation; a click with a modifier key or another button stays the
      * browser's (`link.md` §Routing).

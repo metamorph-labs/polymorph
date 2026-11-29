@@ -1506,6 +1506,10 @@ public struct PMCardProps {
   public var href: String?
   /// The navigation's accessible name.
   public var label: String?
+  /// A picture at the top of the card, edge to edge and clipped to the card's corners: an Image, or
+  /// a Carousel of them. In a linked card its controls stay operable, and a press on the picture
+  /// opens the card.
+  public var media: PMContent?
   /// The app's router. A click the browser would follow in this tab calls it with `href` in place
   /// of the browser's navigation; a click with a modifier key or another button stays the browser's
   /// (`link.md` §Routing).
@@ -1521,6 +1525,7 @@ public struct PMCardProps {
     headingLevel: PMCardHeadingLevel? = nil,
     href: String? = nil,
     label: String? = nil,
+    media: PMContent? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil,
     patch: PMCardPatch? = nil,
     title: String? = nil
@@ -1530,6 +1535,7 @@ public struct PMCardProps {
     self.headingLevel = headingLevel
     self.href = href
     self.label = label
+    self.media = media
     self.onNavigate = onNavigate
     self.patch = patch
     self.title = title

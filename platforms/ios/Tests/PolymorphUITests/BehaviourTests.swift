@@ -1180,6 +1180,40 @@
       XCTAssertEqual(opened, ["/settings/billing"], "without a router, the card opens its href")
     }
 
+    /// Card's media (`card.md`, The media): in a linked card a Carousel in the
+    /// media keeps its Buttons, which move it and do not open the card, and the
+    /// card is still one link named by its label.
+    func testALinkedCardsMediaKeepsItsControls() throws {
+      var routed: [String] = []
+      var moved: [Double] = []
+      let slides = ["One", "Two"].map { name in
+        PMCarouselSlide(
+          id: name, label: name,
+          content: AnyView(
+            PMImage(props: PMImageProps(alt: "Photograph \(name)", aspectRatio: 16.0 / 9.0, src: ""))
+          ))
+      }
+      let scene = Scene(
+        PMCard(
+          props: PMCardProps(
+            children: AnyView(Text("A flat by the river.")), href: "/listings/7",
+            label: "Open the listing",
+            media: AnyView(
+              PMCarousel(
+                props: PMCarouselProps(
+                  label: "Photographs", nextLabel: "Next photograph",
+                  onIndexChange: { moved.append($0) }, previousLabel: "Previous photograph",
+                  slides: slides))),
+            onNavigate: { routed.append($0) })),
+        size: CGSize(width: 360, height: 640))
+      defer { scene.close() }
+      press(try XCTUnwrap(scene.element(role: .button, named: "Next photograph")))
+      XCTAssertEqual(moved, [1], "the Carousel's next Button moves it")
+      XCTAssertEqual(routed, [], "a press on a control of the media is not the card's")
+      press(try XCTUnwrap(scene.element(named: "Open the listing")))
+      XCTAssertEqual(routed, ["/listings/7"])
+    }
+
     /// List (`list.md`): an item with an `href` is a link that runs `onSelect`
     /// and then goes to `onNavigate` in place of the environment's `openURL`,
     /// or opens through it without one; an item with `onSelect` alone is a

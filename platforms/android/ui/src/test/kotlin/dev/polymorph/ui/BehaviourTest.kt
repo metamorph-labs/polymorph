@@ -694,6 +694,47 @@ class BehaviourTest {
     }
 
     /**
+     * Card's media (`card.md`, The media): in a linked card, a Carousel's
+     * Buttons take their own presses and move it, and a tap on the picture
+     * opens the card, as the web hands it to the link.
+     */
+    @Test
+    fun aLinkedCardsMediaKeepsItsControlsAndItsPictureOpensTheCard() = runComposeUiTest {
+        val did = mutableListOf<String>()
+        val moved = mutableListOf<Double>()
+        setContent {
+            Scene {
+                PMCard(
+                    href = "/listings/7",
+                    label = "Open the listing",
+                    onNavigate = { did += it },
+                    media = {
+                        PMCarousel(
+                            label = "Photographs",
+                            nextLabel = "Next photograph",
+                            previousLabel = "Previous photograph",
+                            onIndexChange = { moved += it },
+                            slides = listOf("One", "Two").map { name ->
+                                PMCarouselSlide(id = name, label = name, content = {
+                                    PMImage(alt = "Photograph $name", aspectRatio = 16.0 / 9.0, src = "")
+                                })
+                            },
+                        )
+                    },
+                ) { Text("A flat by the river.") }
+            }
+        }
+        onNode(hasContentDescription("Next photograph") and hasClickAction()).performTouchInput { click() }
+        waitForIdle()
+        assertEquals(listOf(1.0), moved, "the Carousel's next Button moves it")
+        assertEquals(emptyList<String>(), did, "a press on a control of the media is not the card's")
+        onNode(hasContentDescription("Photograph Two")).performTouchInput { click() }
+        waitForIdle()
+        assertEquals(listOf("/listings/7"), did, "a tap on the picture opens the card")
+        onNode(hasContentDescription("Open the listing") and hasClickAction()).assertExists()
+    }
+
+    /**
      * ConfirmDialog: the phrase's field asks the keyboard for no correction,
      * as an `exact` Input does, where a plain Input asks for it, because a
      * correction can change a phrase such as "acme-billing" as it is typed.
