@@ -16,7 +16,10 @@
 // Submitting: Return in a field submits through `onSubmit`, as Enter does in
 // the web's `<form>`, and so does a `submit` Button in `actions`, which the web
 // puts inside the form. A SwiftUI button belongs to no form, so the page hands
-// `onSubmit` to the buttons in its actions row (`pmSubmitAction`).
+// `onSubmit` to the buttons in its actions row (`pmSubmitAction`). A handler
+// that refuses the submit marks fields invalid, and once the page is drawn
+// with the errors the first invalid field takes focus: keyboard focus for a
+// field that takes text, VoiceOver's for any other.
 //
 // An ErrorSummary's link to `#<id>` moves focus to the control of the
 // FormField whose `id` it names, as the web's fragment link focuses the
@@ -31,6 +34,8 @@ public struct PMFormPage: PMFormPageRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.openURL) private var openURL
   @State private var focusRequest: PMFieldFocusRequest?
+  /// The invalid fields, in the order they are drawn.
+  @State private var invalid: [Namespace.ID] = []
   private let props: PMFormPageProps
 
   public init(props: PMFormPageProps) {
@@ -69,7 +74,7 @@ public struct PMFormPage: PMFormPageRendering {
         props.leadingAction
         Spacer(minLength: 0)
         props.actions
-          .environment(\.pmSubmitAction, props.onSubmit)
+          .environment(\.pmSubmitAction, props.onSubmit.map { _ in submit })
       }
       .padding(.top, space.s5)
       .overlay(alignment: .top) { PMRule(theme.colors.borderSubtle) }
@@ -84,9 +89,24 @@ public struct PMFormPage: PMFormPageRendering {
       props.children
     }
     .frame(maxWidth: .infinity, alignment: .topLeading)
-    .onSubmit { props.onSubmit?() }
+    .onSubmit { submit() }
+    .onPreferenceChange(PMInvalidFieldsKey.self) { invalid = $0 }
     .environment(\.pmFieldFocusRequest, focusRequest)
     .environment(\.openURL, OpenURLAction(handler: open))
+  }
+
+  /// Submits through `onSubmit`. A handler that refuses marks fields invalid,
+  /// and once the page is drawn with the errors the first invalid field takes
+  /// focus, as the web's form focuses it (`form-page.md`, A11y).
+  private func submit() {
+    guard let onSubmit = props.onSubmit else { return }
+    onSubmit()
+    // The errors the handler set are drawn, and the fields report them, before
+    // the main queue runs this.
+    DispatchQueue.main.async {
+      guard let first = invalid.first else { return }
+      focusRequest = PMFieldFocusRequest(place: first, serial: (focusRequest?.serial ?? 0) + 1)
+    }
   }
 
   /// A link to `#<id>` asks the field `id` names for focus; any other link

@@ -24,6 +24,7 @@ export interface FormFieldControlProps {
   invalid?: boolean
   disabled?: boolean
   'aria-describedby'?: string
+  'aria-label'?: string
   'aria-labelledby'?: string
   'aria-required'?: boolean
 }
@@ -101,7 +102,12 @@ export function FormField({
     'aria-describedby': describedBy,
     'aria-required': required ? true : undefined,
   }
-  if (group) injected['aria-labelledby'] = labelId
+  // A group cannot be the target of `for`, so it is named by association. A control the label
+  // targets is named by association too, unless it was given a name of its own: React Aria's
+  // fields see no `<label for>`, and NumberInput's steppers take the field's name from it.
+  const named =
+    supplied.props['aria-label'] !== undefined || supplied.props['aria-labelledby'] !== undefined
+  if (group || (!rowLabelled && !named)) injected['aria-labelledby'] = labelId
   if (invalid) injected.invalid = true
   // A Checkbox or Switch renders its label in its own row. A second label would give the control
   // two accessible names and show two rows.
@@ -135,11 +141,7 @@ export function FormField({
           the slot is filled. */}
       {rowLabelled ? null : (
         <div className={styles.labelRow}>
-          <label
-            className={styles.label}
-            id={group ? labelId : undefined}
-            htmlFor={group ? undefined : controlId}
-          >
+          <label className={styles.label} id={labelId} htmlFor={group ? undefined : controlId}>
             {label}
             {required ? (
               <span className={styles.required} aria-hidden="true">

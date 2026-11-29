@@ -293,7 +293,12 @@
       "status": "native"
     },
     "ProviderButton": {
-      "status": "native"
+      "status": "native",
+      "lacks": {
+        "provider": {
+          "apple": "Apple licenses its mark only to Apple Developer Program members, for their own apps, so no Polymorph package draws it: on the web, put Apple's own Sign in with Apple JS button in a Bespoke zone."
+        }
+      }
     },
     "QRCode": {
       "status": "native"

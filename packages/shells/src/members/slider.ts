@@ -162,6 +162,13 @@ export default describeMember({
       props: { range: true, defaultValue: [20, 60], showValue: true, 'aria-label': 'Price range' },
     },
     {
+      name: 'in a FormField — the label names it and the field is as wide as the slider asks',
+      many: {
+        within: { member: 'FormField', props: { label: 'Price' } },
+        each: [{ props: { defaultValue: 40 } }],
+      },
+    },
+    {
       name: 'invalid',
       props: { defaultValue: 90, invalid: true, 'aria-label': 'Budget' },
       expect: { 'data-invalid': '' },

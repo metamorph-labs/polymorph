@@ -23,6 +23,7 @@ import {
   mountEffect,
   normalizeProps,
   presence,
+  readsAsFigure,
   setup,
   uniqueId,
   useDirection,
@@ -252,6 +253,7 @@ export class NumberInput {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly browserLanguage = cell(() => undefined as string | undefined)
   protected readonly committed = cell(() =>
     this.$p.value === undefined ? (this.$p.defaultValue ?? null) : this.$p.value,
   )
@@ -262,6 +264,8 @@ export class NumberInput {
     decrement: 'decrease value',
     ...this.$p.messages,
   }))
+  protected readonly language = derived(() => this.browserLanguage.value ?? 'en-US')
+  protected readonly formatting = derived(() => this.$p.format ?? {})
   protected readonly documentDirection = useDirection(() => this.control.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -279,7 +283,8 @@ export class NumberInput {
           min: this.$p.min,
           max: this.$p.max,
           step: this.$p.step,
-          formatOptions: this.$p.format,
+          locale: this.language.value,
+          formatOptions: this.formatting.value,
           disabled: this.$p.disabled,
           readOnly: this.$p.readOnly,
           invalid: this.$p.invalid,
@@ -303,15 +308,20 @@ export class NumberInput {
                 ))
           },
           onValueCommit: (details) => {
-            void (Number.isNaN(details.valueAsNumber) && this.draft.value.trim() !== ''
-              ? this.committed.value === null
-                ? this.api.value.clearValue()
-                : this.api.value.setValue(this.committed.value)
-              : ((next) =>
-                  next === this.committed.value ||
-                  ((this.committed.value = next), this.$.emit(this.onChange, 'onChange', next)))(
-                  Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
-                ))
+            ;((typed) => (
+              (this.draft.value = ''),
+              typed.trim() !== '' &&
+              (Number.isNaN(details.valueAsNumber) ||
+                !readsAsFigure(typed, this.language.value, this.$p.format))
+                ? this.committed.value === null
+                  ? this.api.value.clearValue()
+                  : this.api.value.setValue(this.committed.value)
+                : ((next) =>
+                    next === this.committed.value ||
+                    ((this.committed.value = next), this.$.emit(this.onChange, 'onChange', next)))(
+                    Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
+                  )
+            ))(this.draft.value)
           },
         }) as Partial<zag.Props>,
     ),
@@ -319,16 +329,17 @@ export class NumberInput {
   protected readonly api: { readonly value: ReturnType<typeof zag.connect> } = derived(() =>
     zag.connect(this.service.value, normalizeProps),
   )
-  private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
+    mountEffect(() => this.effect1())
     watchEffect(
       () => [this.$p.value, this.committed.value],
-      () => this.effect1(),
+      () => this.effect2(),
       false,
     )
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected h1($event: MouseEvent): void {
@@ -456,6 +467,10 @@ export class NumberInput {
   }
 
   private effect1(): void {
+    this.browserLanguage.value = globalThis.navigator?.language
+  }
+
+  private effect2(): void {
     void (
       this.$p.value === undefined ||
       this.$p.value === this.committed.value ||
@@ -464,8 +479,8 @@ export class NumberInput {
     )
   }
 
-  private effect2(): void {
-    this.release2?.()
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'NumberInput',
       element: () => this.control.value,
@@ -505,7 +520,7 @@ export class NumberInput {
           })(),
       },
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

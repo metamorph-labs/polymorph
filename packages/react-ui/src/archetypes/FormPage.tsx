@@ -63,7 +63,18 @@ export function FormPage({
       return
     }
 
+    const from = document.activeElement
     onSubmit?.()
+    /*
+     * A submit the handler refused by marking fields invalid is a failed submit too: once the page
+     * is drawn with the errors, the first invalid field takes focus, unless the handler moved
+     * focus itself (to a summary, a dialog, the next page).
+     */
+    requestAnimationFrame(() => {
+      const refused = form.current?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      const still = document.activeElement === from || document.activeElement === document.body
+      if (refused && still) refused.focus()
+    })
   }
 
   /* Wrapping matters most for this row. It is `justify="end"`, so actions too

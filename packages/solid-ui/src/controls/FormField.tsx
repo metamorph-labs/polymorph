@@ -82,7 +82,13 @@ export default function FormField(given: FormFieldProps): JSX.Element {
         'aria-describedby': describedBy.value,
         'aria-required': props.required ? true : undefined,
         'aria-labelledby':
-          (childrenSlot.slotted().kind ?? 'field') === 'group' ? labelId.value : undefined,
+          (childrenSlot.slotted().kind ?? 'field') === 'group' ||
+          ((childrenSlot.slotted().kind ?? 'field') === 'field' &&
+            !['aria-label', 'ariaLabel', 'aria-labelledby', 'ariaLabelledby'].some(
+              (prop) => childrenSlot.slotted().props[prop] !== undefined,
+            ))
+            ? labelId.value
+            : undefined,
         invalid: invalid.value ? true : undefined,
         label:
           (childrenSlot.slotted().kind ?? 'field') === 'row-labelled' ? props.label : undefined,
@@ -154,11 +160,7 @@ export default function FormField(given: FormFieldProps): JSX.Element {
                   {/* label */}
                   <label
                     class={styles.label}
-                    id={
-                      (childrenSlot.slotted().kind ?? 'field') === 'group'
-                        ? labelId.value
-                        : undefined
-                    }
+                    id={labelId.value}
                     for={
                       (childrenSlot.slotted().kind ?? 'field') !== 'group'
                         ? controlId.value

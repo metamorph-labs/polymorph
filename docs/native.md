@@ -23,6 +23,15 @@ member one of three statuses on each platform:
 | `adapted` | drawn another way, which the entry's `as` describes | `Dialog` as a modal sheet; `DataTable` as a list on iPhone |
 | `absent` | no sensible rendering; the entry names a substitute | `Tooltip`, because touch has no hover; use `Text` |
 
+A platform can draw a value of a prop's closed set that the web's type does not hold. Its entry
+names the value under `adds`, with how the platform draws it, and every other platform's entry
+names it under `lacks`, with why it is not drawn there and what to use instead. The platform law
+holds the two to each other, and to the member's props. The value is a case of the prop's type in
+that platform's contract only, and a screen spec for another platform that names it is a fault
+that quotes the `lacks` sentence. ProviderButton's `provider: "apple"` on iOS is such a value:
+Apple licenses its mark only to Apple Developer Program members, for their own apps, so the
+system's own button draws it (`provider-button.md`, "Apple, on iOS only").
+
 A screen spec that names its platform (`"platform": "ios"`) is checked against the map: an absent
 member is a fault that names its substitute. The system card can be rendered for one platform,
 and the MCP server's `get_system_card` and `search_components` take a `platform`.
@@ -141,18 +150,21 @@ keeps the column, empty, and never draws a detail. Three things differ from the 
 
 ### A press commits the field being edited
 
-PhoneInput and NumberInput report committed values, never drafts, on every platform. On the web
+PhoneInput, NumberInput, ColorInput's hex entry and, on Android, DurationInput's counts report
+committed values, never drafts, on every platform. On the web
 the field commits when it loses focus, and a press moves focus to the button, so the field has
 committed before the button's click runs. A tap on a SwiftUI or a Compose button moves no focus,
 and on iOS the phone pad and the number pads have no Return key. Without more, a form's submit
 would read the value from before the typing.
 
-So a field holds its commit while it has a draft, in the foundation's `PMEditing`, and a press of
-a Button or a ProviderButton runs every held commit before the press's own action, its submit and
-its overlay's opening. The commit reports through the field's `onChange` in the same call as the
-press, so an action that reads the app's store reads the value just reported. A press moves no
-focus and leaves the keyboard up, as the platform's own buttons do. The other members that take a
-press (a Link drawn as a button, SplitButton, CopyButton, a Menu's items) do not commit a field.
+So a field holds its commit while it has a draft, in the foundation's `PMEditing`, and every
+member's press runs every held commit before the press's own action, its submit and its overlay's
+opening: Button, ProviderButton, a Link drawn as a button, SplitButton's two halves, CopyButton,
+AvatarButton and a Menu's items. The commit reports through the field's `onChange` in the same
+call as the press, so an action that reads the app's store reads the value just reported. A press
+moves no focus and leaves the keyboard up, as the platform's own buttons do. In Compose the press
+of every member drawn with Button's frame (`PMButtonFrame`) runs it, and a Menu's rows do; in
+SwiftUI each member's action does, and a Link drawn as a button does before it opens or routes.
 On Android the keyboard's action key in PhoneInput's number commits the number before it submits
 the form the field is in, as NumberInput's does.
 

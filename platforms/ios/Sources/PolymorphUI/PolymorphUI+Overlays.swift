@@ -316,6 +316,8 @@ private struct PMMenuRowView: View {
     switch row {
     case .item(let item):
       Button {
+        // The field being edited commits first, as Button's press does (`PMEditing`).
+        PMEditing.commit()
         item.onSelect()
         close()
       } label: {

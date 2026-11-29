@@ -44,6 +44,8 @@ public struct PMSplitButton: PMSplitButtonRendering {
     HStack(spacing: appearance.variant == .outline ? -PMRule.thickness : 0) {
       Button {
         guard !loading else { return }
+        // The field being edited commits first, as Button's press does (`PMEditing`).
+        PMEditing.commit()
         props.onClick?()
       } label: {
         PMButtonLabel(
@@ -63,6 +65,7 @@ public struct PMSplitButton: PMSplitButtonRendering {
         }
       }
       Button {
+        PMEditing.commit()
         presented = true
       } label: {
         PMIconView(.expand, size: size)

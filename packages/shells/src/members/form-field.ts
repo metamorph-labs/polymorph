@@ -19,6 +19,10 @@ import {
  */
 const KIND = "slotted(slots.default).kind ?? 'field'"
 
+/** Whether the slotted control was given a name of its own, in either spelling of the prop. */
+const NAMED =
+  "['aria-label', 'ariaLabel', 'aria-labelledby', 'ariaLabelledby'].some((prop) => slotted(slots.default).props[prop] !== undefined)"
+
 /** The control's own `disabled`: `true`, or `''` from a template's bare attribute. */
 const DISABLED =
   "slotted(slots.default).props.disabled === true || slotted(slots.default).props.disabled === ''"
@@ -109,7 +113,7 @@ export default describeMember({
               part: 'label',
               class: ['label'],
               attrs: {
-                id: when(`(${KIND}) === 'group'`, 'labelId'),
+                id: 'labelId',
                 for: when(`(${KIND}) !== 'group'`, 'controlId'),
               },
             },
@@ -133,7 +137,12 @@ export default describeMember({
           id: 'controlId',
           'aria-describedby': 'describedBy',
           'aria-required': when('required', 'true'),
-          'aria-labelledby': when(`(${KIND}) === 'group'`, 'labelId'),
+          // A group cannot be the target of `for`, so it is named by association. A control the
+          // label targets is named by association too, unless it was given a name of its own.
+          'aria-labelledby': when(
+            `(${KIND}) === 'group' || ((${KIND}) === 'field' && !(${NAMED}))`,
+            'labelId',
+          ),
           invalid: when('invalid', 'true'),
           label: when(`(${KIND}) === 'row-labelled'`, 'label'),
         },

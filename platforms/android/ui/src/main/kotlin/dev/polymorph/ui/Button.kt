@@ -108,8 +108,6 @@ object PMButton : PMButtonRendering {
                     ?: count?.label
                     ?: props.label,
                 onClick = {
-                    // The field being edited commits first, as the web's press blurs it.
-                    PMEditing.commit()
                     props.onClick?.invoke()
                     trigger?.invoke()
                     if (props.type == PMButtonType.Submit) submit?.invoke()

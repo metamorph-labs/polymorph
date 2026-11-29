@@ -17,7 +17,9 @@
 // value snaps to `step` within `min` and `max`; under `range` the thumbs
 // cannot cross. `onChange` reports every change and `onCommit` the value when
 // the drag ends. The row is the small control height, and the drag reads the
-// whole hit target around it.
+// whole hit target around it. Its ideal width is `space-10 × 2`, as the web
+// track asks, so a FormField in a wrapping row is that wide; it fills a wider
+// proposal and takes a narrower one.
 //
 // One value is one adjustable element, the whole row: VoiceOver's swipes step
 // it, each step committing as a keyboard step does on the web, and the thumb
@@ -79,7 +81,9 @@ public struct PMSlider: PMSliderRendering {
         PMSliderTrackAccessibility(
           adjustable: range ? nil : single(values, disabled: disabled, invalid: invalid)))
     }
-    .frame(maxWidth: .infinity)
+    // The width the track asks for: a layout that sizes the row to its ideal,
+    // as a wrapping filter row does, gets `space-10 × 2`, not a label's width.
+    .frame(idealWidth: space.s10 * PMRecipe.sliderTrackWidth, maxWidth: .infinity)
     // Disabled, every adjustable element is dimmed and ignores VoiceOver's swipes.
     .disabled(disabled)
     .accessibilityElement(children: .contain)

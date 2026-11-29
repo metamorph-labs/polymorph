@@ -49,7 +49,6 @@ object PMProviderButton : PMProviderButtonRendering {
             size = size,
             name = props.label,
             onClick = {
-                PMEditing.commit()
                 props.onClick?.invoke()
                 if (props.type == PMProviderButtonType.Submit) submit?.invoke()
             },

@@ -365,11 +365,14 @@ const BEHIND_CAN_IMPORT = new Set(['UIKit', 'AppKit'])
  * and names the exported format as a `UTType`. AudioPlayer plays its recording
  * with AVFoundation's `AVPlayer`, the platform's media player, because its
  * contract makes the member own the playback, as the web's owns its `<audio>`.
+ * ProviderButton draws Apple's provider with AuthenticationServices' own
+ * `SignInWithAppleButton`, because no Polymorph package may contain Apple's mark.
  */
 export const MEMBER_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   AudioPlayer: ['AVFoundation'],
   ImageEditor: ['ImageIO', 'PhotosUI', 'UniformTypeIdentifiers'],
   'PolymorphUI+Files': ['UniformTypeIdentifiers'],
+  ProviderButton: ['AuthenticationServices'],
   QRCode: ['CoreImage'],
 }
 

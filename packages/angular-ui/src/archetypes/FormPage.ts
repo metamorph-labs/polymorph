@@ -108,7 +108,13 @@ export class FormPage {
       invalid.focus()
       return
     }
+    const from = document.activeElement
     this.$.emit(this.onSubmit, 'onSubmit')
+    requestAnimationFrame(() => {
+      const refused = this.form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+      if (refused && (document.activeElement === from || document.activeElement === document.body))
+        refused.focus()
+    })
   })
 
   protected e1() {

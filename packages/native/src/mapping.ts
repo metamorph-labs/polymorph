@@ -2876,7 +2876,17 @@ export function resolveMember(pass: Pass, member: NativeMember): MemberModel {
   const tone = member.props.find((prop) => prop.name === 'tone')
   const appearance = member.grid !== null && variant !== undefined && tone !== undefined
 
-  for (const prop of member.props) {
+  for (const webProp of member.props) {
+    // A value the platform map adds on this platform (`design/platforms/<platform>.json`, `adds`)
+    // is a case of the prop's type here and on no other platform: `provider` takes `apple` on iOS.
+    const added = Object.keys(member.entry.adds?.[webProp.name] ?? {})
+    const prop =
+      added.length === 0
+        ? webProp
+        : {
+            ...webProp,
+            type: [webProp.type, ...added.map((value) => JSON.stringify(value))].join(' | '),
+          }
     const dot = prop.name.lastIndexOf('.')
     const part = dot === -1 ? '' : prop.name.slice(0, dot)
     const propName = dot === -1 ? prop.name : prop.name.slice(dot + 1)

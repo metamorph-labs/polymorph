@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   PLATFORMS,
   platformFaults,
+  platformValueFaults,
   type MemberDependencies,
   type Platform,
   type PlatformDocument,
@@ -45,16 +46,15 @@ const members = vocabularyNames(ui)
 const documents = readPlatformDocuments(ROOT)
 
 /**
- * What each member composes. The vocabulary read needs a lawful map, so this is
- * read only once the map has passed without it, as the build does.
+ * The vocabulary as the build reads it. The read needs a lawful map, so it is
+ * made only once the map has passed without it, as the build does, and once.
  */
+let read: ReturnType<typeof readVocabulary> | undefined
+const vocabulary = () => (read ??= readVocabulary(ui, readPlatformMap(ROOT, members)))
+
+/** What each member composes. */
 const composition = (): MemberDependencies =>
-  Object.fromEntries(
-    readVocabulary(ui, readPlatformMap(ROOT, members)).map(({ name, dependencies }) => [
-      name,
-      dependencies.components,
-    ]),
-  )
+  Object.fromEntries(vocabulary().map(({ name, dependencies }) => [name, dependencies.components]))
 
 describe('the platform map covers the vocabulary', () => {
   it('reads a whole vocabulary and a file for every platform, so a pass is meaningful', () => {
@@ -77,6 +77,14 @@ describe('the platform map covers the vocabulary', () => {
     expect(platformFaults(members, documents, composed)).toEqual([])
     // Reading what every member composes builds a TypeScript program over the whole vocabulary,
     // which takes longer than the default timeout when the suite runs under coverage.
+  }, 60_000)
+
+  it('is lawful about the values a platform adds, against the members’ props', () => {
+    // iOS adds `provider: "apple"` to ProviderButton, so the law has a value to judge.
+    expect(documents.ios).toMatchObject({
+      members: { ProviderButton: { adds: { provider: { apple: expect.any(String) } } } },
+    })
+    expect(platformValueFaults(vocabulary(), documents)).toEqual([])
   }, 60_000)
 })
 
@@ -219,6 +227,66 @@ describe('the law can fail', () => {
       }),
     ).toEqual([
       'design/platforms/web.json: Tooltip is absent — the vocabulary is the web rendering, so every member exists there',
+    ])
+  })
+
+  it('holds a value one platform adds to every other platform’s reason for lacking it', () => {
+    expect(
+      broken((draft) => {
+        delete draft.android.members['ProviderButton']?.lacks
+      }),
+    ).toEqual([
+      'design/platforms/android.json: ProviderButton does not say why it lacks `provider: "apple"`, which ios adds — say why and what to use instead (`lacks`)',
+    ])
+    expect(
+      broken((draft) => {
+        draft.ios.members['ProviderButton'] = { status: 'native' }
+      }),
+    ).toEqual([
+      'design/platforms/web.json: ProviderButton lacks `provider: "apple"`, which no platform adds — remove it',
+      'design/platforms/android.json: ProviderButton lacks `provider: "apple"`, which no platform adds — remove it',
+    ])
+  })
+
+  it('refuses a value the web adds, and a value an absent member adds', () => {
+    const faults = broken((draft) => {
+      draft.web.members['Badge'] = { status: 'native', adds: { tone: { plum: 'Drawn.' } } }
+      draft.ios.members['Tooltip'] = {
+        ...(draft.ios.members['Tooltip'] as PlatformDocument['members'][string]),
+        adds: { side: { inside: 'Drawn.' } },
+      }
+    })
+    expect(faults).toContain(
+      'design/platforms/web.json: Badge adds a value on web — the vocabulary is the web rendering, so its type holds every value the web draws',
+    )
+    expect(faults).toContain(
+      'design/platforms/ios.json: Tooltip is absent, so it adds and lacks no value',
+    )
+  })
+
+  it('checks an added value against the member’s props', () => {
+    const members = [
+      {
+        name: 'ProviderButton',
+        props: [
+          { name: 'provider', type: '"google" | "apple"' },
+          { name: 'label', type: 'string' },
+        ],
+      },
+    ]
+    const adding = (adds: Record<string, Record<string, string>>) => {
+      const draft = JSON.parse(JSON.stringify(documents)) as Record<Platform, PlatformDocument>
+      draft.ios.members['ProviderButton'] = { status: 'native', adds }
+      return platformValueFaults(members, draft)
+    }
+    expect(adding({ provider: { apple: 'Drawn.' } })).toEqual([
+      'design/platforms/ios.json: ProviderButton adds to `provider`, and "apple" is already one of its values on every platform',
+    ])
+    expect(adding({ label: { Hi: 'Drawn.' } })).toEqual([
+      'design/platforms/ios.json: ProviderButton adds to `label`, whose type `string` is not a union of string literals',
+    ])
+    expect(adding({ size: { xl: 'Drawn.' } })).toEqual([
+      'design/platforms/ios.json: ProviderButton adds to `size`, which is not one of its props',
     ])
   })
 })

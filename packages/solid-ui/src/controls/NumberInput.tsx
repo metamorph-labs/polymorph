@@ -18,6 +18,7 @@ import {
   createDerived,
   elementRef,
   mergeParts,
+  readsAsFigure,
   scope,
   useDirection,
   useMachine,
@@ -108,6 +109,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
   return scope(() => {
     const uid = createUniqueId()
     const control = elementRef<HTMLElement>()
+    const browserLanguage = createCell(undefined as string | undefined)
     const committed = createCell(
       props.value === undefined ? (props.defaultValue ?? null) : props.value,
     )
@@ -117,6 +119,8 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
       decrement: 'decrease value',
       ...props.messages,
     }))
+    const language = createDerived(() => browserLanguage.value ?? 'en-US')
+    const formatting = createDerived(() => props.format ?? {})
     const documentDirection = useDirection(() => control.value)
     const service = useMachine(
       zag.machine,
@@ -133,7 +137,8 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
           min: props.min,
           max: props.max,
           step: props.step,
-          formatOptions: props.format,
+          locale: language.value,
+          formatOptions: formatting.value,
           disabled: props.disabled,
           readOnly: props.readOnly,
           invalid: props.invalid,
@@ -156,19 +161,28 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
                 ))
           },
           onValueCommit: (details) => {
-            void (Number.isNaN(details.valueAsNumber) && draft.value.trim() !== ''
-              ? committed.value === null
-                ? api.value.clearValue()
-                : api.value.setValue(committed.value)
-              : ((next) =>
-                  next === committed.value || ((committed.value = next), props.onChange?.(next)))(
-                  Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
-                ))
+            ;((typed) => (
+              (draft.value = ''),
+              typed.trim() !== '' &&
+              (Number.isNaN(details.valueAsNumber) ||
+                !readsAsFigure(typed, language.value, props.format))
+                ? committed.value === null
+                  ? api.value.clearValue()
+                  : api.value.setValue(committed.value)
+                : ((next) =>
+                    next === committed.value || ((committed.value = next), props.onChange?.(next)))(
+                    Number.isNaN(details.valueAsNumber) ? null : details.valueAsNumber,
+                  )
+            ))(draft.value)
           },
         }) as Partial<zag.Props>,
     )
     const api = createDerived(() => zag.connect(service, normalizeProps))
     const effect1 = () => {
+      browserLanguage.value = globalThis.navigator?.language
+    }
+    onMount(effect1)
+    const effect2 = () => {
       void (
         props.value === undefined ||
         props.value === committed.value ||
@@ -178,12 +192,12 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => [props.value, committed.value]),
-      effect1,
+      effect2,
       false,
     )
-    let release2: (() => void) | undefined
-    const effect2 = () => {
-      release2?.()
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'NumberInput',
         element: () => control.value,
@@ -221,12 +235,12 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
             })(),
         },
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         {...mergeParts(api.value.getRootProps(), {

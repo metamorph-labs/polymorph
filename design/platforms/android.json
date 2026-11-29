@@ -334,7 +334,12 @@
       "status": "native"
     },
     "ProviderButton": {
-      "status": "native"
+      "status": "native",
+      "lacks": {
+        "provider": {
+          "apple": "Apple licenses its mark only to Apple Developer Program members, for their own apps, so no Polymorph package draws it, and Android has no system button that does: draw Apple's button in the app's own code, from the artwork Apple licenses to the app's developer."
+        }
+      }
     },
     "QRCode": {
       "status": "native"

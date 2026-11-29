@@ -202,6 +202,8 @@ private fun PMMenuRowView(row: PMMenuRow, index: Int, close: () -> Unit) {
                 interactive = { interaction ->
                     Modifier
                         .clickable(interactionSource = interaction, indication = null, enabled = !disabled) {
+                            // The field being edited commits first, as the web's press blurs it.
+                            PMEditing.commit()
                             item.onSelect()
                             close()
                         }

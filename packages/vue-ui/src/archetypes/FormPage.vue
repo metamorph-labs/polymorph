@@ -36,7 +36,13 @@ const submit = computed(() => (event: Event) => {
     invalid.focus()
     return
   }
+  const from = document.activeElement
   emit('submit')
+  requestAnimationFrame(() => {
+    const refused = form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+    if (refused && (document.activeElement === from || document.activeElement === document.body))
+      refused.focus()
+  })
 })
 </script>
 
