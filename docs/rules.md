@@ -538,7 +538,10 @@ suppressed"). Each attempt is also reported as `no-undeclared-exceptions`, which
 **The inventory.** `swift package polymorph-lint --inventory` lists every `PMBespoke` zone (rung
 4), `PMDensityScope` and `PMToneScope` (rung 2) and `patch` (rung 3) in a package's source
 targets, in the table `pnpm inventory` prints, and exits 1 on an undeclared exception. On Android
-each declared exception is the informational issue `PolymorphDeclaredException` in Lint's report.
+each declared exception is the informational issue `PolymorphDeclaredException`. Lint keeps
+informational issues out of its reports, so a module that wants the list raises it:
+`lint { warning += "PolymorphDeclaredException" }`, and `./gradlew lint` then lists every zone,
+scope and patch.
 
 **What no rule does here.** A length kept in a constant (`let gutter: CGFloat = 16`) and passed by
 name is not read. An image from the asset catalogue (`Image("logo")`, `painterResource(…)`) may be

@@ -33,7 +33,8 @@ class PolymorphRule(val name: String, summary: String, explanation: String, seve
         category = category,
         priority = 8,
         severity = severity,
-        androidSpecific = false,
+        // No `androidSpecific`: an issue marked not Android-specific is a JDK one, which an
+        // Android module's report leaves out. The platforms follow the implementation's scope.
         // An empty list: no annotation or comment suppresses a red rule.
         suppressAnnotations = emptyList(),
     )
