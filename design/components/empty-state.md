@@ -19,6 +19,7 @@ its empty state). It covers first-run, filtered-to-zero and error-empty cases wi
 | --- | --- | --- | --- |
 | `icon` | `IconRole` | `'inbox'` | |
 | `title` | `string` | required | states the situation ("No tickets yet") |
+| `headingLevel` | `2 \| 3 \| 4` | `2` | the title's element: 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`, as Card's `headingLevel`. Never 1, because PageHeader owns the page's `<h1>`; a page that is only a status is an AuthPage, which draws it. The level follows the outline, not the look: every level draws the same recipe |
 | `description` | `string` | — | what to do about it |
 | `action` | `ReactNode` | — | one Button, `soft`/`accent` `md` by convention (the page keeps its single `solid` in PageHeader) |
 | `secondaryAction` | `ReactNode` | — | `ghost` Button (e.g. "Clear filters") |
@@ -48,6 +49,7 @@ colour would clash with the muted style, and the title states the problem.
 | with action | + action | — |
 | with both actions | + secondaryAction | — |
 | filtered-dry | `icon="search"` "No results match" + "Clear filters" ghost | — |
+| inside a titled section, level 3 | `headingLevel={3}` | an `<h3>`, drawn as at level 2 |
 
 `requiredSelectors`: —.
 
@@ -62,6 +64,7 @@ replaces content (e.g. filter hits zero); none on first paint. At `none`: instan
 
 ## A11y
 
-Plain content with no live region. The empty state is the result the user navigated to, and
+Plain content with no live region. The title is a heading at `headingLevel`, so an empty state
+inside a Card titled at level 2 takes level 3 and the outline stays in order. The empty state is the result the user navigated to, and
 result counts are announced separately, by FilterBar's `resultCount` in a ListPage's filter
 flow.

@@ -12,11 +12,17 @@ import { Icon, type IconRole } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/empty-state.module.css'
 import Inline from '../layout/Inline.vue'
 
+export type EmptyStateHeadingLevel = NonNullable<EmptyStateProps['headingLevel']>
+
 export interface EmptyStateProps {
   /**
    * What to do about it.
    */
   description?: string
+  /**
+   * The title's element, by the page's outline; every level draws the same recipe.
+   */
+  headingLevel?: 2 | 3 | 4
   icon?: IconRole
   /**
    * Describes the situation, such as "No tickets yet" rather than "Empty".
@@ -34,7 +40,10 @@ export interface EmptyStateProps {
 
 defineOptions({ name: 'EmptyState', inheritAttrs: false })
 
-withDefaults(defineProps<Omit<EmptyStateProps, 'action' | 'secondaryAction'>>(), { icon: 'inbox' })
+withDefaults(defineProps<Omit<EmptyStateProps, 'action' | 'secondaryAction'>>(), {
+  headingLevel: 2,
+  icon: 'inbox',
+})
 defineSlots<{
   action?: (props: Record<string, never>) => unknown
   secondaryAction?: (props: Record<string, never>) => unknown
@@ -48,9 +57,12 @@ defineSlots<{
       <Icon :name="icon" size="lg" />
     </span>
     <!-- title -->
-    <h2 :class="styles.title">
+    <component
+      :is="headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'"
+      :class="styles.title"
+    >
       {{ title }}
-    </h2>
+    </component>
     <!-- description -->
     <p v-if="description !== undefined" :class="styles.description">
       {{ description }}

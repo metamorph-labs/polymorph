@@ -353,9 +353,10 @@ export const UNDRAWN: readonly UndrawnProps[] = [
   {
     props: ['headingLevel'],
     reason:
-      'Android’s headings have no level. An Accordion’s triggers and a Card’s title are ' +
-      'headings, and TalkBack moves between them. Card records the level in its identifier.',
-    android: ['Accordion', 'Card'],
+      'Android’s headings have no level. An Accordion’s triggers, a Card’s title and an ' +
+      'EmptyState’s title are headings, and TalkBack moves between them. Card and EmptyState ' +
+      'record the level in their identifiers.',
+    android: ['Accordion', 'Card', 'EmptyState'],
   },
   {
     props: ['streaming'],

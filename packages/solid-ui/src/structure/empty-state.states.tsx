@@ -27,6 +27,12 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'inside a titled section, level 3 — the same look',
+      render: (overrides = {}) => (
+        <EmptyState title="No tickets yet" headingLevel={3} {...overrides} />
+      ),
+    },
+    {
       name: 'with an action — soft, because the page keeps its primary',
       render: (overrides = {}) => (
         <EmptyState

@@ -11,13 +11,16 @@ import EmptyState, { type EmptyStateProps } from '@polymorph/solid-ui/structure/
 export const definition: ElementDefinition = {
   tag: 'poly-empty-state',
   member: 'EmptyState',
-  props: { description: 'string', icon: 'string', title: 'string' },
+  props: { description: 'string', headingLevel: 'number', icon: 'string', title: 'string' },
   events: {},
   slots: ['action', 'secondaryAction'],
 }
 
 /** The `<poly-empty-state>` element. */
-export type PolyEmptyStateElement = MemberElement<EmptyStateProps, 'description' | 'icon' | 'title'>
+export type PolyEmptyStateElement = MemberElement<
+  EmptyStateProps,
+  'description' | 'headingLevel' | 'icon' | 'title'
+>
 
 export const PolyEmptyState = define(definition, EmptyState)
 

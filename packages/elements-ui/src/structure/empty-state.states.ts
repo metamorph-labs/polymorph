@@ -25,6 +25,11 @@ export const states: ComponentStates = {
       subject: 'poly-empty-state',
     },
     {
+      name: 'inside a titled section, level 3 — the same look',
+      html: `<poly-empty-state title="No tickets yet" heading-level="3"></poly-empty-state>`,
+      subject: 'poly-empty-state',
+    },
+    {
       name: 'with an action — soft, because the page keeps its primary',
       html: `<poly-empty-state title="No tickets yet" description="When a customer writes in, their ticket will show up here.">
   <poly-button slot="action" variant="soft" icon="add" label="New ticket"></poly-button>
