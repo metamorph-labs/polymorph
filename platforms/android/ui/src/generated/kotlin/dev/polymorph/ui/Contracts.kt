@@ -5016,6 +5016,66 @@ fun interface PMRichTextContentRendering {
     fun Render(props: PMRichTextContentProps)
 }
 
+// ScatterChart
+
+/**
+ * ScatterChart's props (`design/components/scatter-chart.md`): A scatter chart for correlation
+ * between two measures.
+ */
+data class PMScatterChartProps(
+    /**
+     * Annotations from the tier's closed union (line, band and point), all allowed on this member.
+     */
+    val annotations: List<PMChartAnnotation>? = null,
+    val bubble: PMScatterBubble? = null,
+    /**
+     * One row per observation. A `null` x, y or bubble value renders **no mark** for that row and
+     * series (shown as — in the twin), never a zero.
+     */
+    val data: List<Map<String, PMChartValue?>>,
+    /** The accessible name. */
+    val label: String,
+    /** Shows the previous frame at reduced opacity during a refetch. */
+    val loading: Boolean? = null,
+    /** The locale for `Intl` formatting. */
+    val locale: String? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
+    /**
+     * Called with the row index, series key and row at the reading position, on Enter, Space or
+     * click.
+     */
+    val onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    /**
+     * The series, **at most the palette's cap**. The member reads `--pm-chart-cap` (emitted by the
+     * theme at the minimum across modes) and dev-warns above it.
+     */
+    val series: List<PMChartSeries>,
+    val size: PMControlSize? = null,
+    /** The per-mark readout (no crosshair): the x, y and bubble values, each in its own format. */
+    val tooltip: PMChartTooltip? = null,
+    /**
+     * The x axis, `linear` or `time`. An omitted `scale` defaults to `'linear'` here, not `'band'`,
+     * because a scatter's x is a measure. `band` raises a dev warning naming BarChart, and the axis
+     * renders linear.
+     */
+    val x: PMChartXAxis,
+    /** The y axis. `domain` defaults to `'auto'` to fit the data; `'zero'` anchors at zero. */
+    val y: PMChartYAxis? = null,
+)
+
+/**
+ * Draws ScatterChart from its props. The member's file declares `PMScatterChart`, an object that
+ * implements it.
+ */
+fun interface PMScatterChartRendering {
+    @Composable
+    fun Render(props: PMScatterChartProps)
+}
+
 // ScrollArea
 
 /** `ScrollArea.orientation`. */
@@ -7929,6 +7989,14 @@ data class PMRichTextRange(
     val start: Double,
     /** The code point after the last; equal to `start` for a caret. */
     val end: Double,
+)
+
+/** The web's `ScatterBubble`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMScatterBubble(
+    val key: String,
+    /** The readout and twin column name, never derived from the key. */
+    val label: String? = null,
+    val format: PMValueFormat? = null,
 )
 
 /** The web's `SectionNavItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */

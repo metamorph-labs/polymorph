@@ -110,6 +110,7 @@ val PMRenderings.names: List<String>
         "RecordButton",
         "RelativeTime",
         "RichTextContent",
+        "ScatterChart",
         "ScrollArea",
         "SearchInput",
         "SearchPage",
@@ -2160,6 +2161,29 @@ fun PMRichTextContent(
     value: PMJSONValue,
 ) {
     PMRichTextContent.Render(PMRichTextContentProps(activeAnnotation = activeAnnotation, annotations = annotations, entity = entity, headingLevel = headingLevel, messages = messages, onAnnotationSelect = onAnnotationSelect, onNavigate = onNavigate, selectionActions = selectionActions, size = size, value = value))
+}
+
+/**
+ * ScatterChart, drawn by `PMScatterChart` from its props given as arguments: the properties of
+ * `PMScatterChartProps`.
+ */
+@Composable
+fun PMScatterChart(
+    annotations: List<PMChartAnnotation>? = null,
+    bubble: PMScatterBubble? = null,
+    data: List<Map<String, PMChartValue?>>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMScatterChart.Render(PMScatterChartProps(annotations = annotations, bubble = bubble, data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, series = series, size = size, tooltip = tooltip, x = x, y = y))
 }
 
 /**

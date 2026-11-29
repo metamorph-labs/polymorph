@@ -420,6 +420,76 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun aScatterChartModelIsTheEngines() {
+        for (case in cases("scatter")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            @Suppress("UNCHECKED_CAST")
+            val hidden = (input["hidden"] as List<String>).toSet()
+            val props = PMScatterChartProps(
+                annotations = annotations(input["annotations"]),
+                bubble = (input["bubble"] as Map<*, *>?)?.let { PMScatterBubble(key = it["key"] as String, label = it["label"] as String?, format = format(it["format"])) },
+                data = rows(input["data"]),
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                series = series(input["series"] as List<*>),
+                x = xAxis(input["x"]),
+                y = yAxis(input["y"]),
+            )
+            val model = PMScatterChartModel(props, hidden, text, messages, box(input["box"]))
+            assertEquals(pairs(case["painted"]), model.painted.map { listOf(it.key, role(it.paint)) }, "$label painted")
+            assertEquals(case["categories"], model.categories, "$label categories")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            @Suppress("UNCHECKED_CAST")
+            val axes = case["axes"] as Map<String, Any?>
+            ticks(axes["y"], model.yTicks, "$label y")
+            ticks(axes["x"], model.xTicks, "$label x")
+            val points = case["points"] as List<*>
+            assertEquals(points.size, model.points.size, "$label points")
+            points.forEachIndexed { index, point ->
+                val got = model.points[index]
+                if (point == null) assertEquals(null, got, "$label point $index") else {
+                    val p = point as Map<*, *>
+                    near(listOf(p["x"].d(), p["y"].d()), listOf(got!!.first, got.second), "$label point $index")
+                }
+            }
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val drawn = model.plot!!
+            (plot["grid"] as List<*>).forEachIndexed { index, d -> rule(d as String, drawn.grid[index], "$label gridline $index") }
+            (plot["zero"] as List<*>).forEachIndexed { index, d -> rule(d as String, drawn.zero[index], "$label zero $index") }
+            (plot["groups"] as List<*>).forEachIndexed { index, entry ->
+                val group = entry as Map<*, *>
+                val got = drawn.groups[index]
+                assertEquals(group["paint"], role(got.paint), "$label group $index paint")
+                val dots = group["dots"] as List<*>
+                assertEquals(dots.size, got.dots.size, "$label group $index dots")
+                dots.forEachIndexed { at, dot ->
+                    val (i, cx, cy, r) = dot as List<*>
+                    assertEquals(i.d().toInt(), got.dots[at].index)
+                    near(listOf(cx.d(), cy.d(), r.d()), listOf(got.dots[at].x, got.dots[at].y, got.dots[at].r), "$label dot $at")
+                }
+            }
+            layers(plot["wash"], plot["ink"], drawn.layers, label)
+            val count = props.data.size
+            (case["readouts"] as List<*>).forEachIndexed { flat, entry ->
+                val index = flat % count
+                val series = flat / count
+                readout(
+                    entry,
+                    model.rows(props, text, index, series, messages.noData),
+                    model.announcement(props, text, index, series, messages.noData),
+                    model.categories[index],
+                    model.anchor(index, series),
+                    "$label readout $flat",
+                )
+            }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()

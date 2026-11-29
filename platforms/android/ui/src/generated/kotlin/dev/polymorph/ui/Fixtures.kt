@@ -108,6 +108,7 @@ val PMFixtures.all: List<PMStates>
         RecordButtonStates,
         RelativeTimeStates,
         RichTextContentStates,
+        ScatterChartStates,
         ScrollAreaStates,
         SearchInputStates,
         SearchPageStates,
