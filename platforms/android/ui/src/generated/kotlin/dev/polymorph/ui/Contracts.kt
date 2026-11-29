@@ -1685,6 +1685,12 @@ fun interface PMCopyButtonRendering {
 
 // Countdown
 
+/** `Countdown.largestUnit`. */
+enum class PMCountdownLargestUnit(val value: String) {
+    Hour("hour"),
+    Day("day"),
+}
+
 /**
  * Countdown's props (`design/components/countdown.md`): Time left until a moment, ticking each
  * second.
@@ -1696,6 +1702,13 @@ data class PMCountdownProps(
     val announce: Boolean? = null,
     /** What it counts to, for assistive technology: "Time until you can send a new code". */
     val label: String,
+    /**
+     * The largest unit the time left is written in. `hour`, the default, counts the hours past a
+     * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from
+     * a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
+     * minutes"), for a moment days away.
+     */
+    val largestUnit: PMCountdownLargestUnit? = null,
     /** The locale `Intl` writes the digits and the words in; the page's own when absent. */
     val locale: String? = null,
     /** Omit for the generic English defaults; localized hosts pass their own. */
@@ -1705,7 +1718,11 @@ data class PMCountdownProps(
     /**
      * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
      * of seconds, which would start again on every render. A server's "retry after 30" becomes a
-     * moment once, where the app receives it.
+     * moment once, where the app receives it. The forms read: a date and time with an offset
+     * (`2026-12-05T10:00:00Z`, `…+01:00`, with or without fractions of a second), and one without
+     * an offset, read by the platform's parser. A date alone, a zone name in brackets
+     * (`[Europe/London]`) or anything else names no moment, and nothing renders, with a development
+     * warning.
      */
     val until: String,
 )

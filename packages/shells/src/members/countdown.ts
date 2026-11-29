@@ -16,14 +16,15 @@ const LABEL = 'Time until the code expires'
  * is named by `label` and says the time in words; the digits are hidden from
  * assistive technology. With `announce`, a polite line says the time left at
  * one minute and at ten seconds. A value that names no moment renders
- * nothing, with a development warning.
+ * nothing, with a development warning. With `largestUnit` the day, the time
+ * left from a day on is the days and then the clock (`5d 01:02:05`).
  */
 export default describeMember({
   member: 'Countdown',
   dir: 'structure',
   recipe: 'structure/countdown',
   types: { CountdownMessages: '{ mark: (label: string, time: string) => string }' },
-  defaults: { announce: 'false' },
+  defaults: { announce: 'false', largestUnit: lit('hour') },
   state: {
     // The clock's latest reading, the last line said, and the moment `end` was emitted for,
     // each for the moment it belongs to.
@@ -41,7 +42,7 @@ export default describeMember({
     time: '{ left: reading !== null && reading.at === moment ? reading.left : moment === null ? 0 : countdownLeft(moment) }',
     heard: "said !== null && said.at === moment ? said.text : ''",
     // The clock's listener for one moment.
-    heed: "(at: number) => (left: number, marked: boolean): void => { reading = { at: at, left: left }; if (marked && announce) said = { at: at, text: say.mark(label, countdownSpoken(left, locale)) }; if (left === 0 && ended !== at) { ended = at; emit('end') } }",
+    heed: "(at: number) => (left: number, marked: boolean): void => { reading = { at: at, left: left }; if (marked && announce) said = { at: at, text: say.mark(label, countdownSpoken(left, locale, largestUnit)) }; if (left === 0 && ended !== at) { ended = at; emit('end') } }",
   },
   effects: [
     // The page's clock is followed from mount, for the moment `until` names, and left when
@@ -86,9 +87,9 @@ export default describeMember({
           },
           [
             el('span', { class: ['digits'], attrs: { 'aria-hidden': lit('true') } }, [
-              text('countdownClock(time.left, locale)'),
+              text('countdownClock(time.left, locale, largestUnit)'),
             ]),
-            el('span', { class: ['spoken'] }, [text('countdownSpoken(time.left, locale)')]),
+            el('span', { class: ['spoken'] }, [text('countdownSpoken(time.left, locale, largestUnit)')]),
           ],
         ),
         // Present from mount, so its first line is announced.
@@ -107,6 +108,14 @@ export default describeMember({
     {
       name: 'hours — h:mm:ss from an hour',
       props: { until: ahead('3_725_000'), label: 'Time until the session ends' },
+    },
+    {
+      name: 'days — the days in front of the clock, with largestUnit day',
+      props: {
+        until: ahead('5 * 86_400_000 + 3_725_000'),
+        label: 'Time until departure',
+        largestUnit: 'day',
+      },
     },
     {
       name: 'ended — 0:00 once the moment is reached',

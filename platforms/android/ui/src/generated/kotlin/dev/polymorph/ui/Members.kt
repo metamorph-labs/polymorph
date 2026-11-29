@@ -805,12 +805,13 @@ fun PMCopyButton(
 fun PMCountdown(
     announce: Boolean? = null,
     label: String,
+    largestUnit: PMCountdownLargestUnit? = null,
     locale: String? = null,
     messages: PMCountdownMessages? = null,
     onEnd: (() -> Unit)? = null,
     until: String,
 ) {
-    PMCountdown.Render(PMCountdownProps(announce = announce, label = label, locale = locale, messages = messages, onEnd = onEnd, until = until))
+    PMCountdown.Render(PMCountdownProps(announce = announce, label = label, largestUnit = largestUnit, locale = locale, messages = messages, onEnd = onEnd, until = until))
 }
 
 /**

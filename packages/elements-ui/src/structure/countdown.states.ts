@@ -36,6 +36,15 @@ export const states: ComponentStates = {
       },
     },
     {
+      name: 'days — the days in front of the clock, with largestUnit day',
+      html: `<poly-countdown label="Time until departure" largest-unit="day"></poly-countdown>`,
+      subject: 'poly-countdown',
+      setup: (find) => {
+        const e0 = find('poly-countdown', 0)
+        e0.until = new Date(Date.now() + 5 * 86_400_000 + 3_725_000).toISOString()
+      },
+    },
+    {
       name: 'ended — 0:00 once the moment is reached',
       html: `<poly-countdown label="Time until the code expires"></poly-countdown>`,
       subject: 'poly-countdown',

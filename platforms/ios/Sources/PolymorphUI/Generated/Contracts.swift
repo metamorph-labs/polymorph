@@ -2504,6 +2504,12 @@ public protocol PMCopyButtonRendering: View {
 
 // MARK: - Countdown
 
+/// `Countdown.largestUnit`.
+public enum PMCountdownLargestUnit: String, CaseIterable, Sendable {
+  case hour
+  case day
+}
+
 /// Countdown's props (`design/components/countdown.md`): Time left until a moment, ticking each
 /// second.
 public struct PMCountdownProps {
@@ -2511,6 +2517,11 @@ public struct PMCountdownProps {
   public var announce: Bool?
   /// What it counts to, for assistive technology: "Time until you can send a new code".
   public var label: String
+  /// The largest unit the time left is written in. `hour`, the default, counts the hours past a day
+  /// (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from a
+  /// day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53 minutes"),
+  /// for a moment days away.
+  public var largestUnit: PMCountdownLargestUnit?
   /// The locale `Intl` writes the digits and the words in; the page's own when absent.
   public var locale: String?
   /// Omit for the generic English defaults; localized hosts pass their own.
@@ -2519,12 +2530,17 @@ public struct PMCountdownProps {
   public var onEnd: (@MainActor () -> Void)?
   /// The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number of
   /// seconds, which would start again on every render. A server's "retry after 30" becomes a moment
-  /// once, where the app receives it.
+  /// once, where the app receives it. The forms read: a date and time with an offset
+  /// (`2026-12-05T10:00:00Z`, `…+01:00`, with or without fractions of a second), and one without an
+  /// offset, read by the platform's parser. A date alone, a zone name in brackets
+  /// (`[Europe/London]`) or anything else names no moment, and nothing renders, with a development
+  /// warning.
   public var until: String
 
   public init(
     announce: Bool? = nil,
     label: String,
+    largestUnit: PMCountdownLargestUnit? = nil,
     locale: String? = nil,
     messages: PMCountdownMessages? = nil,
     onEnd: (@MainActor () -> Void)? = nil,
@@ -2532,6 +2548,7 @@ public struct PMCountdownProps {
   ) {
     self.announce = announce
     self.label = label
+    self.largestUnit = largestUnit
     self.locale = locale
     self.messages = messages
     self.onEnd = onEnd
@@ -3285,8 +3302,8 @@ public protocol PMDiffRendering: View {
 
 // MARK: - DonutChart
 
-/// DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
-/// shares at a glance.
+/// DonutChart's props (`design/components/donut-chart.md`): The centre figure's steps, largest
+/// first (`donut-chart.md`, Recipe).
 public struct PMDonutChartProps {
   public var center: PMDonutCenter?
   /// Formats segment values in the tooltip and the twin.

@@ -32,6 +32,13 @@ export interface CountdownProps {
    */
   label: string
   /**
+   * The largest unit the time left is written in. `hour`, the default, counts the hours past a
+   * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days
+   * from a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
+   * minutes"), for a moment days away.
+   */
+  largestUnit?: 'hour' | 'day'
+  /**
    * The locale `Intl` writes the digits and the words in; the page's own when absent.
    */
   locale?: string
@@ -42,14 +49,19 @@ export interface CountdownProps {
   /**
    * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
    * of seconds, which would start again on every render. A server's "retry after 30" becomes a
-   * moment once, where the app receives it.
+   * moment once, where the app receives it. The forms read: a date and a time with an offset
+   * (`2026-12-05T10:00:00Z`, `…+01:00`, with or without fractions of a second, as
+   * `toISOString()` and `Instant.toString()` write it), and one without an offset, read by the
+   * platform's parser. A date alone, a time followed by a zone's name in brackets
+   * (`…Z[Europe/London]`, as `ZonedDateTime.toString()` writes it) or anything else names no
+   * moment, and nothing renders (the web warns in development).
    */
   until: string
 }
 
 defineOptions({ name: 'Countdown', inheritAttrs: false })
 
-const props = withDefaults(defineProps<CountdownProps>(), { announce: false })
+const props = withDefaults(defineProps<CountdownProps>(), { announce: false, largestUnit: 'hour' })
 const emit = defineEmits<{ end: [] }>()
 const reading = ref(null as { at: number; left: number } | null)
 const said = ref(null as { at: number; text: string } | null)
@@ -72,7 +84,10 @@ const heard = computed(() =>
 const heed = computed(() => (at: number) => (left: number, marked: boolean): void => {
   reading.value = { at: at, left: left }
   if (marked && props.announce)
-    said.value = { at: at, text: say.value.mark(props.label, countdownSpoken(left, props.locale)) }
+    said.value = {
+      at: at,
+      text: say.value.mark(props.label, countdownSpoken(left, props.locale, props.largestUnit)),
+    }
   if (left === 0 && ended.value !== at) {
     ended.value = at
     emit('end')
@@ -115,10 +130,10 @@ watch(() => moment.value, effect2, { flush: 'post' })
       data-allow-mismatch="text,attribute"
     >
       <span :class="styles.digits" aria-hidden="true">
-        {{ countdownClock(time.left, locale) }}
+        {{ countdownClock(time.left, locale, largestUnit) }}
       </span>
       <span :class="styles.spoken">
-        {{ countdownSpoken(time.left, locale) }}
+        {{ countdownSpoken(time.left, locale, largestUnit) }}
       </span>
     </time>
     <span v-if="announce" :class="styles.spoken" role="status">

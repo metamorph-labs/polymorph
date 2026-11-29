@@ -575,9 +575,10 @@ enum PMCountdownTime {
   /// the time left: one minute, which leaves more than the 20 seconds WCAG
   /// 2.2.1 asks a warning to leave, and ten seconds, the last notice.
   static let marks = [60, 10]
-  /// Seconds in a minute and in an hour, the clock's fields.
+  /// Seconds in a minute, an hour and a day, the clock's fields.
   private static let minute = 60
   private static let hour = 3_600
+  private static let day = 86_400
 
   /// The moment `until` names, or nil when it names none. An instant with an
   /// offset keeps it; one without is read in `timeZone`, the reader's. A
@@ -618,14 +619,27 @@ enum PMCountdownTime {
   /// `299` is `4:59`, `3725` is `1:02:05`: minutes and two-digit seconds, with
   /// the hours in front from an hour on and the minutes then in two digits,
   /// in the locale's numerals, the hours not grouped and a colon in every
-  /// locale. Negative seconds are none.
-  static func clock(_ seconds: Int, locale: Locale) -> String {
+  /// locale. Negative seconds are none. With `largestUnit` the day, a day or
+  /// more is the days as the locale abbreviates them, a space, and the clock
+  /// with the hours in two digits too (`5d 01:02:05`); otherwise the hours
+  /// count past a day (`121:02:05`).
+  static func clock(
+    _ seconds: Int, locale: Locale, largestUnit: PMCountdownLargestUnit = .hour
+  ) -> String {
     let whole = Swift.max(0, seconds)
-    let hours = whole / hour
-    let minutes = (whole % hour) / minute
-    let rest = whole % minute
+    let days = largestUnit == .day ? whole / day : 0
+    let within = whole - days * day
+    let hours = within / hour
+    let minutes = (within % hour) / minute
+    let rest = within % minute
     let plain = IntegerFormatStyle<Int>.number.grouping(.never).locale(locale)
     let padded = plain.precision(.integerLength(2...))
+    if days > 0 {
+      let mark = Duration.seconds(days * day).formatted(
+        Duration.UnitsFormatStyle(allowedUnits: [.days], width: .narrow).locale(locale))
+      let time = [padded.format(hours), padded.format(minutes), padded.format(rest)]
+      return mark + " " + time.joined(separator: ":")
+    }
     return hours > 0
       ? [plain.format(hours), padded.format(minutes), padded.format(rest)].joined(separator: ":")
       : [plain.format(minutes), padded.format(rest)].joined(separator: ":")
@@ -634,9 +648,14 @@ enum PMCountdownTime {
   /// `299` is "4 minutes, 59 seconds": each unit that is not zero in the
   /// locale's words, from the platform's duration formatter, so a screen
   /// reader says words and not "4 colon 59". No time at all is "0 seconds".
-  static func spoken(_ seconds: Int, locale: Locale) -> String {
+  /// With `largestUnit` the day, the days are said first.
+  static func spoken(
+    _ seconds: Int, locale: Locale, largestUnit: PMCountdownLargestUnit = .hour
+  ) -> String {
+    let units: Set<Duration.UnitsFormatStyle.Unit> =
+      largestUnit == .day ? [.days, .hours, .minutes, .seconds] : [.hours, .minutes, .seconds]
     let style = Duration.UnitsFormatStyle(
-      allowedUnits: [.hours, .minutes, .seconds], width: .wide, zeroValueUnits: .hide
+      allowedUnits: units, width: .wide, zeroValueUnits: .hide
     ).locale(locale)
     return Duration.seconds(Swift.max(0, seconds)).formatted(style)
   }

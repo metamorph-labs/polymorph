@@ -35,7 +35,8 @@ retried after the server's "retry after" seconds, and a request whose approval e
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `until` | `string` | required | the moment it counts to, as an ISO-8601 instant, read as RelativeTime reads its `value`: a full timestamp keeps its offset, and one without an offset is read by the platform's parser. A date-only string is a calendar date with no time of day, so it names no moment, and the member renders nothing with a dev warning |
+| `until` | `string` | required | the moment it counts to, as an ISO-8601 instant, read as RelativeTime reads its `value`: a full timestamp keeps its offset, and one without an offset is read by the platform's parser. A date-only string is a calendar date with no time of day, so it names no moment, and the member renders nothing with a dev warning. The forms read are listed under [The forms `until` takes](#the-forms-until-takes) |
+| `largestUnit` | `'hour' \| 'day'` | `'hour'` | the largest unit the time left is written in. `'hour'` counts the hours past a day (`135:53:00`), for a code or a session that ends within hours. `'day'` writes the days from a day on, in front of the clock (`5d 15:53:00`), and says them, for a moment days away ([Time and rounding](#time-and-rounding)) |
 | `label` | `string` | required | what it counts to, as the timer's accessible name: "Time until you can send a new code". Required, because an unnamed timer says a time and not what it is for |
 | `onEnd` | `() => void` | — | called once when the moment is reached. A moment already past at mount is reported once after mount, so an application that keeps the moment across a reload or a remount learns that it has passed. Never called on a server |
 | `announce` | `boolean` | `false` | says the time left in a polite line at one minute and at ten seconds ([A11y](#a11y)). Off, nothing is said |
@@ -64,18 +65,41 @@ subtraction, so a late timer, a throttled tab or a changed system clock cannot m
 
 - **Under an hour:** `m:ss`, minutes without padding, seconds in two digits (`4:59`, `0:09`).
 - **From an hour:** `h:mm:ss` (`1:02:05`). Hours are not grouped (`1000:00:00`).
+- **From a day, with `largestUnit="day"`:** the days as the locale abbreviates a number of days,
+  a space, then the clock with the hours in two digits too (`5d 01:02:05`, `1d 00:00:00`), so
+  the text keeps its length while it counts within a day. Below a day it is the clock above.
+  The words say the days first ("5 days, 1 hour, 2 minutes, 5 seconds"). With the default
+  `'hour'` the hours count past a day (`121:02:05`), as before.
 - **Numerals** are the locale's, from `Intl.NumberFormat` (`٤:٥٩` in `ar-EG`). The separator is
   the colon in every locale.
 
 The engine's `countdownClock` writes the digits and `countdownSpoken` the words, so every
 framework's Countdown writes the same text.
 
+### The forms `until` takes
+
+`until` names a moment in one of these forms, on every platform:
+
+- a date and a time with an offset: `2026-12-05T10:00:00Z`, `2026-12-05T10:00:00+01:00`, with or
+  without fractions of a second, as `Date.toISOString()`, `Instant.toString()` and
+  `ISO8601DateFormatter` write it;
+- a date and a time without an offset: `2026-12-05T10:00:00`, `2026-12-05T10:00`, read by the
+  platform's parser on the web, in the reader's time zone on iOS, and in UTC on Android.
+
+Anything else names no moment and the member draws nothing: a date alone (`2026-12-05`), and a
+time followed by a zone's name in brackets (`2026-12-05T10:00Z[Europe/London]`), which is how
+`ZonedDateTime.toString()` writes a moment. Pass the instant instead
+(`zoned.toInstant().toString()`). The web warns in development and a debug build on iOS says so
+in the console. The Compose member module has no development log, so on Android the member's
+doc comment and `until`'s list these forms.
+
 **On iOS and Android** the time left is read from the clock at each whole second of the time
 left, as the page clock reads it, and the end is reported once. SwiftUI writes the locale's
-numerals and the platform's duration words. The Compose member module reaches no locale-aware
-formatter, so on Android the digits are Western and the words are `PMStrings`' English, which an
-app translates, and an instant written without an offset is read in UTC, as RelativeTime reads
-it.
+numerals, its narrow unit for a number of days and the platform's duration words. The Compose
+member module reaches no locale-aware formatter, so on Android the digits are Western and the
+words are `PMStrings`' English (the days are `relativeDaysNarrow`'s "5d" and RelativeTime's day
+words), which an app translates, and an instant written without an offset is read in UTC, as
+RelativeTime reads it.
 
 ## Ticking
 
@@ -120,6 +144,7 @@ paragraph's size, in a table cell the cell's.
 | --- | --- | --- |
 | minutes | 299 seconds ahead (computed at render) | "4:59" · no `data-ended` |
 | hours | 3725 seconds ahead | "1:02:05" |
+| days | 5 days and 3725 seconds ahead, `largestUnit="day"` | "5d 01:02:05" |
 | ended | 5 seconds back | "0:00" · `data-ended` |
 | locale | 299 seconds ahead, `locale="ar-EG"` | "٤:٥٩" and Arabic words |
 | announced | 65 seconds ahead, `announce` | an empty `role="status"` region from mount |

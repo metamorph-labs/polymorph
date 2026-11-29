@@ -37,6 +37,13 @@ export interface CountdownProps {
    */
   label: string
   /**
+   * The largest unit the time left is written in. `hour`, the default, counts the hours past a
+   * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days
+   * from a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
+   * minutes"), for a moment days away.
+   */
+  largestUnit?: 'hour' | 'day'
+  /**
    * The locale `Intl` writes the digits and the words in; the page's own when absent.
    */
   locale?: string
@@ -47,7 +54,12 @@ export interface CountdownProps {
   /**
    * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
    * of seconds, which would start again on every render. A server's "retry after 30" becomes a
-   * moment once, where the app receives it.
+   * moment once, where the app receives it. The forms read: a date and a time with an offset
+   * (`2026-12-05T10:00:00Z`, `…+01:00`, with or without fractions of a second, as
+   * `toISOString()` and `Instant.toString()` write it), and one without an offset, read by the
+   * platform's parser. A date alone, a time followed by a zone's name in brackets
+   * (`…Z[Europe/London]`, as `ZonedDateTime.toString()` writes it) or anything else names no
+   * moment, and nothing renders (the web warns in development).
    */
   until: string
 }
@@ -96,6 +108,18 @@ export class Countdown {
    */
   readonly label = input.required<CountdownProps['label']>()
   /**
+   * The largest unit the time left is written in. `hour`, the default, counts the hours past a
+   * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days
+   * from a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
+   * minutes"), for a moment days away.
+   */
+  readonly largestUnit = input<
+    Exclude<CountdownProps['largestUnit'], undefined>,
+    CountdownProps['largestUnit']
+  >('hour', {
+    transform: (value: CountdownProps['largestUnit']) => (value === undefined ? 'hour' : value),
+  })
+  /**
    * The locale `Intl` writes the digits and the words in; the page's own when absent.
    */
   readonly locale = input<CountdownProps['locale']>(undefined)
@@ -106,7 +130,12 @@ export class Countdown {
   /**
    * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
    * of seconds, which would start again on every render. A server's "retry after 30" becomes a
-   * moment once, where the app receives it.
+   * moment once, where the app receives it. The forms read: a date and a time with an offset
+   * (`2026-12-05T10:00:00Z`, `…+01:00`, with or without fractions of a second, as
+   * `toISOString()` and `Instant.toString()` write it), and one without an offset, read by the
+   * platform's parser. A date alone, a time followed by a zone's name in brackets
+   * (`…Z[Europe/London]`, as `ZonedDateTime.toString()` writes it) or anything else names no
+   * moment, and nothing renders (the web warns in development).
    */
   readonly until = input.required<CountdownProps['until']>()
   /**
@@ -118,6 +147,7 @@ export class Countdown {
     props: {
       announce: () => this.announce(),
       label: () => this.label(),
+      largestUnit: () => this.largestUnit(),
       locale: () => this.locale(),
       messages: () => this.messages(),
       until: () => this.until(),
@@ -149,7 +179,10 @@ export class Countdown {
     if (marked && this.$p.announce)
       this.said.value = {
         at: at,
-        text: this.say.value.mark(this.$p.label, countdownSpoken(left, this.$p.locale)),
+        text: this.say.value.mark(
+          this.$p.label,
+          countdownSpoken(left, this.$p.locale, this.$p.largestUnit),
+        ),
       }
     if (left === 0 && this.ended.value !== at) {
       this.ended.value = at
@@ -203,7 +236,7 @@ export class Countdown {
 
   protected e7() {
     if (!(this.moment.value !== null)) return undefined as never
-    return countdownClock(this.time.value.left, this.$p.locale)
+    return countdownClock(this.time.value.left, this.$p.locale, this.$p.largestUnit)
   }
 
   protected e8() {
@@ -213,7 +246,7 @@ export class Countdown {
 
   protected e9() {
     if (!(this.moment.value !== null)) return undefined as never
-    return countdownSpoken(this.time.value.left, this.$p.locale)
+    return countdownSpoken(this.time.value.left, this.$p.locale, this.$p.largestUnit)
   }
 
   protected e10() {

@@ -25,6 +25,7 @@ import { Countdown } from './Countdown'
       [label]="law.label"
       [locale]="law.locale"
       [announce]="law.announce"
+      [largestUnit]="law.largestUnit"
       (end)="law.onEnd?.()"
     />
   }`,

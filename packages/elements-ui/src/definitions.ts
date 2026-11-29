@@ -199,6 +199,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     props: {
       announce: 'boolean',
       label: 'string',
+      largestUnit: 'string',
       locale: 'string',
       messages: 'property',
       until: 'string',
