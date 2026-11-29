@@ -32,6 +32,53 @@
   .bar > * > * {
     flex: 1 0 100%;
   }
+
+  /* Folded, only the search takes a line of its own. The fold control, the
+     clear control and the count are short, so they share the next line, and
+     the first result stays on a phone's first screen. */
+  .bar[data-folded] > * > :is(.fold, .clear, .count) {
+    flex: none;
+  }
+}
+
+/* A bar that folds when narrow holds its filters in this box while it is wide.
+   The box draws nothing and lays out nothing, so each filter is an item of the
+   row, and each takes the same compact width: a Slider, which fills what it is
+   given, would otherwise take the whole line, and a FormField around one would
+   take its label's width. Each shrinks to the floor before it wraps. */
+.filters {
+  display: contents;
+}
+
+.filters > * {
+  flex: 0 1 calc(var(--pm-space-10) * 2);
+  min-inline-size: calc(var(--pm-space-9) * 2);
+}
+
+/* The fold control's seat in the row: an inline box, so the Popover's trigger
+   anchor sits on the row's line like any other cluster. */
+.fold {
+  display: inline-flex;
+}
+
+/* The filters in the panel: a column, each filter as wide as the column. The
+   anchored panel sizes to its content, so the column has a width of its own;
+   a Slider or a field that takes its container's width would otherwise have
+   none. In the bottom sheet the column takes the sheet's width. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pm-space-4);
+  inline-size: calc(var(--pm-space-10) * 3);
+  max-inline-size: 100%;
+}
+
+[data-presentation='sheet'] .panel {
+  inline-size: auto;
+}
+
+.panel > * {
+  inline-size: 100%;
 }
 
 /* Pushed to the far end, so the count sits opposite the controls however many

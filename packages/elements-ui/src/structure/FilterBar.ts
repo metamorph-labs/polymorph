@@ -11,7 +11,7 @@ import FilterBar, { type FilterBarProps } from '@polymorph/solid-ui/structure/Fi
 export const definition: ElementDefinition = {
   tag: 'poly-filter-bar',
   member: 'FilterBar',
-  props: { isFiltered: 'boolean', messages: 'property', resultCount: 'json' },
+  props: { fold: 'string', isFiltered: 'boolean', messages: 'json', resultCount: 'json' },
   events: { onClear: { type: 'poly-clear' } },
   slots: ['children', 'search'],
 }
@@ -19,7 +19,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-filter-bar>` element. */
 export type PolyFilterBarElement = MemberElement<
   FilterBarProps,
-  'isFiltered' | 'messages' | 'resultCount'
+  'fold' | 'isFiltered' | 'messages' | 'resultCount'
 >
 
 export const PolyFilterBar = define(definition, FilterBar)

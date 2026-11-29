@@ -3643,14 +3643,24 @@ public protocol PMFileUploadRendering: View {
 
 // MARK: - FilterBar
 
+/// `FilterBar.fold`.
+public enum PMFilterBarFold: String, CaseIterable, Sendable {
+  case always
+  case narrow
+}
+
 /// FilterBar's props (`design/components/filter-bar.md`): Search and filters with a clear button
 /// and result count.
 public struct PMFilterBarProps {
   /// Filter controls, each an `sm` `Select` with an `emptyOption`.
   public var children: PMContent?
+  /// Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+  /// below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+  /// the count stay in the row.
+  public var fold: PMFilterBarFold?
   /// The only input that shows or hides the clear button.
   public var isFiltered: Bool
-  /// Omit for the generic English defaults; localized hosts pass their own.
+  /// Omit for the generic English defaults; a key left out keeps its default.
   public var messages: PMFilterBarMessages?
   public var onClear: @MainActor () -> Void
   public var resultCount: PMFilterResultCount?
@@ -3659,6 +3669,7 @@ public struct PMFilterBarProps {
 
   public init(
     children: PMContent? = nil,
+    fold: PMFilterBarFold? = nil,
     isFiltered: Bool,
     messages: PMFilterBarMessages? = nil,
     onClear: @escaping @MainActor () -> Void,
@@ -3666,6 +3677,7 @@ public struct PMFilterBarProps {
     search: PMContent? = nil
   ) {
     self.children = children
+    self.fold = fold
     self.isFiltered = isFiltered
     self.messages = messages
     self.onClear = onClear
@@ -10315,15 +10327,18 @@ public enum PMFileUploadStatus: String, CaseIterable, Sendable {
 
 /// The web's `FilterBarMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMFilterBarMessages {
-  public var clear: String
-  public var resultCount: @MainActor (PMFilterResultCount) -> String
+  public var clear: String?
+  public var resultCount: (@MainActor (PMFilterResultCount) -> String)?
+  public var filters: String?
 
   public init(
-    clear: String,
-    resultCount: @escaping @MainActor (PMFilterResultCount) -> String
+    clear: String? = nil,
+    resultCount: (@MainActor (PMFilterResultCount) -> String)? = nil,
+    filters: String? = nil
   ) {
     self.clear = clear
     self.resultCount = resultCount
+    self.filters = filters
   }
 }
 

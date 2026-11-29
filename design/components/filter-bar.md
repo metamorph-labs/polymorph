@@ -4,6 +4,11 @@ The filter row of a records screen, as on Relay's list screens. It holds search,
 controls, a clear control shown only while something is filtered, and the result-count
 announcement that ListPage leaves to it.
 
+A search screen on a phone has room for the search field and the first result, and not for a
+line per filter. With `fold`, the filters go behind one control and open in the platform's panel
+for a small form: the Popover's bottom sheet on a phone, and the panel anchored to the control
+where there is room.
+
 ## API
 
 | Prop | Type | Default | Notes |
@@ -13,14 +18,42 @@ announcement that ListPage leaves to it.
 | `isFiltered` | `boolean` | required | drives the clear affordance |
 | `onClear` | `() => void` | required with `isFiltered` | |
 | `resultCount` | `{ shown: number; total?: number }` | — | renders "`{shown} of {total} results`" and announces changes. `total` is optional, because a cursor-paged list holds a window and has no total. Then the text is "`{shown} results`", never an invented total |
-| `messages` | `{ clear: string; resultCount: (count: { shown: number; total?: number }) => string }` | English | the bar's two strings (the localization seam): the clear control's label and the count. The count is a function, because plural rules and word order belong to the app's catalog. All keys or none |
+| `fold` | `'narrow' \| 'always'` | — | where the filters sit. Omitted: in the row at every width. `'narrow'`: in the row from a `36rem` bar, and behind the fold control below it. `'always'`: behind the fold control at every width. The search field, the clear control and the count stay in the row |
+| `messages` | `FilterBarMessages` | English | the bar's strings (the localization seam). Each key is optional, and a key left out keeps its English default |
 
-Attributes: root `data-filtered?`.
+```ts
+interface FilterBarMessages {
+  clear?: string // the clear control's label: "Clear filters"
+  resultCount?: (count: { shown: number; total?: number }) => string // "4 of 27 results"
+  filters?: string // the fold control's label and the panel's name: "Filters"
+}
+```
+
+The count is a function, because plural rules and word order belong to the app's catalog.
+
+Attributes: root `data-filtered?`, `data-folded?` (while the filters are behind the fold
+control).
+
+## Anatomy
+
+```
+[root .bar — container, data-filtered?, data-folded?]
+  [Inline gap 3 wrap]
+    [search?]
+    [filters]                       — in the row while not folded; with fold="narrow",
+                                      compact fields of one width
+    [fold control]                  — while folded: Button outline/neutral/sm icon="filter",
+                                      label filters, opens the panel
+    [clear]                         — while isFiltered
+    [count]                         — while resultCount is given
+  [panel]                           — while folded and open: Popover presentation="sheet",
+                                      named by filters, the filters in a column
+```
 
 ## Recipe (exact tokens)
 
-Root: `<Inline gap={3} wrap>` grammar (row-gap = column-gap). Order: search, filters,
-clear, count.
+Root: `<Inline gap={3} wrap>` grammar (row-gap = column-gap). Order: search, filters (or the
+fold control), clear, count.
 
 | Part | Tokens |
 | --- | --- |
@@ -28,6 +61,11 @@ clear, count.
 | count | `text.sm` · `--pm-text-muted` · margin-left auto (right-aligned on the row) |
 | root | `container-type: inline-size` · `inline-size: 100%` *(container-first responsiveness: the 100% is required, because a size container's width does not come from its contents)* |
 | clusters, narrow container | `flex: 1 0 100%` below a `36rem` **container**, so every cluster takes its own line *(a search field, a filter and a count side by side in a 340px row are too narrow to use; stacked, each is usable)* |
+| clusters, narrow container, folded | the search takes its own line; the fold control, the clear control and the count share the next line, the count at its end *(three short clusters fit a phone's line, and the first result stays on the first screen)* |
+| a filter in the row, `fold="narrow"` | `flex: 0 1 calc(var(--pm-space-10) * 2)`, `min-inline-size: calc(var(--pm-space-9) * 2)`: compact fields of one width that share the row, each shrinking to the floor before it wraps *(a Slider fills what it is given and would take the whole line, and a FormField around one would take its label's width)*. With `fold="never"` each filter keeps its own width, as before |
+| fold control | Button `outline/neutral/sm icon="filter" label={messages.filters}`, expanded while the panel is open. While something is filtered the clear control beside it says so |
+| panel | Popover `presentation="sheet" label={messages.filters}`: anchored under the fold control from a `30rem` window, a modal bottom sheet below it |
+| panel body | a column · gap `--pm-space-4` · `inline-size: calc(var(--pm-space-10) * 3)`, the sheet's width below `30rem` · each filter at the column's full width |
 
 All controls `sm` (conventions: filters never compete with the page's primary).
 
@@ -43,18 +81,39 @@ reaches through the bar's own `Inline`. A component may depend on its own anatom
 ## States
 
 Entries: unfiltered (no clear), filtered (clear shown), with count, wrapping (narrow
-container). `requiredSelectors`: `[data-filtered]`.
+container), folded while filtered, folded with nothing filtered. `requiredSelectors`:
+`[data-filtered]`, `[data-folded]`.
+
+## Behaviour
+
+**Folding.** With `fold="narrow"` the bar measures its own width, on mount and on every resize,
+because it must know where to render the filters, which a container query cannot tell it. A
+filter is rendered once: in the row, or in the panel. The panel's open state belongs to the
+folded arrangement, so a bar that widens past the threshold closes it, and narrowing again does
+not show it open when nobody pressed anything. A server renders the row, and the bar folds
+before the first paint in a browser.
+
+**The filters are the application's.** A filter in the panel unmounts when the panel closes, so
+each filter holds its value in the application (`value` with `onChange`), as every filter of a
+records screen does. A filter's change applies at once, as in the row: the panel has no Apply
+button, and the results under it change as they would with the filters in view.
+
+**What stays in the row.** The search field stays in view, because it is the screen's first
+control. The clear control and the count stay beside the fold control, so a person sees that
+something is filtered, sees the result of a change, and clears without opening the panel.
 
 ## Motion
 
 The clear button appears and disappears with `fade` (`control`). Count text updates are not
 animated, because numbers change instantly and only surfaces animate.
 
-## Icons — `clear` (plus composed controls' own). A11y — the count is wrapped in an
+## Icons — `clear`, `filter` (the fold control) (plus composed controls' own). A11y — the count is wrapped in an
 `aria-live="polite"` region announcing "`{shown} of {total} results`" after filter
 changes settle. ListPage announces nothing itself, so a screen using FilterBar inside ListPage
 gets the announcement without extra work. Controls carry their own labels (`aria-label` on
-filter selects that have no visible label, per Relay's pattern).
+filter selects that have no visible label, per Relay's pattern). The fold control is named by
+`messages.filters` and reports the panel open (`aria-expanded`), and the panel is a dialog named
+by `messages.filters`: Popover's semantics, focus and dismissal, unchanged.
 
 ## Agent
 
@@ -67,8 +126,14 @@ field and the filter controls are the application's own members: they stay an ag
 within the FilterBar, and an agent fills and chooses in them. The FilterBar has no name of its
 own: an agent finds it by the members within it.
 
+An agent reads whether the filters are folded. While they are, the fold control is a Button
+listed within the bar, and an agent presses it to open the panel, as a person does. The open
+panel is a Popover listed within nothing of the bar's, because it is drawn outside the row, and
+the filters are listed within it.
+
 ```agent
 state filtered boolean as root data-filtered
+state folded boolean as root data-folded
 state result-count text
 action clear calls onClear when filtered
 withholds contents when filtered

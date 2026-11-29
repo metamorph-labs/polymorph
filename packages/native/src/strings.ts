@@ -508,6 +508,13 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'How many rows a list shows, of how many there are.',
   },
   {
+    name: 'filters',
+    spec: 'design/components/filter-bar.md',
+    doc: "FilterBar's `messages.filters`: the fold control's label and the panel's name.",
+    english: 'Filters',
+    comment: 'Opens the filters of a list, which sit behind one control.',
+  },
+  {
     name: 'carouselRoleDescriptions',
     type: 'CarouselRoleDescriptions',
     spec: 'design/components/carousel.md',

@@ -27,6 +27,12 @@ export const states: ComponentStates = {
     { name: 'with a count, which is what a reader hears when it changes', render: entry3 },
     { name: 'search alone', render: entry4 },
     { name: 'enough controls to wrap', render: entry5 },
+    {
+      name: 'folded while filtered — the clear control beside the fold control',
+      render: entry6,
+      expect: { 'data-folded': '' },
+    },
+    { name: 'folded with nothing filtered', render: entry7, expect: { 'data-folded': '' } },
   ],
 }
 </script>
@@ -36,3 +42,5 @@ export const states: ComponentStates = {
 {#snippet entry3(overrides: Overrides)}<FilterBar isFiltered={true} onClear={() => {}} resultCount={{ shown: 4, total: 27 }} {...overrides}>{#snippet search()}<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" />{/snippet}<Select size="sm" options={[{ value: 'open', label: 'Open' }, { value: 'pending', label: 'Pending' }, { value: 'solved', label: 'Solved' }]} emptyOption="Any status" aria-label="Status" /><Select size="sm" options={[{ value: 'urgent', label: 'Urgent' }, { value: 'normal', label: 'Normal' }]} emptyOption="Any priority" aria-label="Priority" /></FilterBar>{/snippet}
 {#snippet entry4(overrides: Overrides)}<FilterBar isFiltered={false} onClear={() => {}} {...overrides}>{#snippet search()}<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" />{/snippet}</FilterBar>{/snippet}
 {#snippet entry5(overrides: Overrides)}<FilterBar isFiltered={true} onClear={() => {}} resultCount={{ shown: 4, total: 27 }} {...overrides}>{#snippet search()}<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" />{/snippet}<Select size="sm" options={[{ value: 'open', label: 'Open' }, { value: 'pending', label: 'Pending' }, { value: 'solved', label: 'Solved' }]} emptyOption="Any status" aria-label="Status" /><Select size="sm" options={[{ value: 'urgent', label: 'Urgent' }, { value: 'normal', label: 'Normal' }]} emptyOption="Any priority" aria-label="Priority" /><Select size="sm" options={[{ value: 'open', label: 'Open' }, { value: 'pending', label: 'Pending' }, { value: 'solved', label: 'Solved' }]} emptyOption="Any assignee" aria-label="Assignee" /><Select size="sm" options={[{ value: 'urgent', label: 'Urgent' }, { value: 'normal', label: 'Normal' }]} emptyOption="Any channel" aria-label="Channel" /></FilterBar>{/snippet}
+{#snippet entry6(overrides: Overrides)}<FilterBar isFiltered={true} onClear={() => {}} resultCount={{ shown: 4, total: 27 }} fold="always" {...overrides}>{#snippet search()}<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" />{/snippet}<Select size="sm" options={[{ value: 'open', label: 'Open' }, { value: 'pending', label: 'Pending' }, { value: 'solved', label: 'Solved' }]} emptyOption="Any status" aria-label="Status" defaultValue="open" /><Select size="sm" options={[{ value: 'urgent', label: 'Urgent' }, { value: 'normal', label: 'Normal' }]} emptyOption="Any priority" aria-label="Priority" defaultValue="urgent" /></FilterBar>{/snippet}
+{#snippet entry7(overrides: Overrides)}<FilterBar isFiltered={false} onClear={() => {}} fold="always" {...overrides}>{#snippet search()}<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" />{/snippet}<Select size="sm" options={[{ value: 'open', label: 'Open' }, { value: 'pending', label: 'Pending' }, { value: 'solved', label: 'Solved' }]} emptyOption="Any status" aria-label="Status" /></FilterBar>{/snippet}

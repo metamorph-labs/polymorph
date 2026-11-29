@@ -7,36 +7,62 @@
 //
 // The clear button fades in and out with the filtered state. The count is
 // announced when it changes, as the web's polite live region announces it; the
-// page announces nothing itself. Every string is in `messages`; without it the
-// spec's English defaults are looked up in the app's string catalog.
+// page announces nothing itself. Every string is in `messages`; a key the app
+// leaves out is the spec's English default, looked up in the app's string
+// catalog.
+//
+// With `fold`, the filters sit behind one control, an outline Button with the
+// `filter` glyph, which opens them in Popover: a sheet on iPhone, anchored on
+// iPad. `.narrow` folds while the bar
+// is narrower than the same 36rem, measured from the bar's own width; `.always`
+// folds at every width. The search, the clear button and the count stay in the
+// row; folded and narrow, the search takes its own line and the rest share the
+// next. The panel's open state belongs to the folded arrangement, so a bar that
+// widens past the line closes it.
 
 import PolymorphTokens
 import SwiftUI
 
 public struct PMFilterBar: PMFilterBarRendering {
   @Environment(\.pmTheme) private var theme
+  /// The bar's own width, once it has been laid out: what `.narrow` folds by.
+  @State private var width: CGFloat?
+  @State private var panelOpen = false
   private let props: PMFilterBarProps
 
   public init(props: PMFilterBarProps) {
     self.props = props
   }
 
-  public var body: some View {
-    let messages = props.messages ?? PMStrings.filterBarMessages
-    let motion = theme.defaultMotion
-    let count = props.resultCount.map { messages.resultCount($0) }
+  /// Whether the filters are behind the fold control now.
+  private var folded: Bool {
+    switch props.fold {
+    case .always: true
+    case .narrow: width.map { $0 < PMRecipe.filterBarNarrowBelow } ?? false
+    case nil: false
+    }
+  }
 
-    PMFilterBarLayout(gap: theme.defaultDensity.space.s3) {
+  public var body: some View {
+    let words = PMFilterBarWords(props.messages)
+    let motion = theme.defaultMotion
+    let count = props.resultCount.map { words.resultCount($0) }
+    let folded = folded
+
+    PMFilterBarLayout(gap: theme.defaultDensity.space.s3, folded: folded) {
       if let search = props.search {
         search
+          .layoutValue(key: PMFilterBarSearch.self, value: true)
       }
-      if let children = props.children {
+      if folded {
+        fold(words)
+      } else if let children = props.children {
         children
       }
       if props.isFiltered {
         PMButton(
           props: PMButtonProps(
-            icon: .clear, label: messages.clear, onClick: props.onClear, size: .sm,
+            icon: .clear, label: words.clear, onClick: props.onClear, size: .sm,
             appearance: .ghostNeutral)
         )
         .transition(.opacity)
@@ -54,9 +80,64 @@ public struct PMFilterBar: PMFilterBarRendering {
     .animation(
       motion.easing.standard.animation(duration: motion.duration.control), value: props.isFiltered
     )
+    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { next in
+      width = next
+      // The panel belongs to the folded arrangement: widening unmounts it, and
+      // narrowing again must not show it open when nobody pressed anything.
+      if props.fold == .narrow && next >= PMRecipe.filterBarNarrowBelow { panelOpen = false }
+    }
     .accessibilityElement(children: .contain)
-    .pmMember("FilterBar", props.isFiltered ? ["filtered": "true"] : [:])
+    .pmMember("FilterBar", attributes(folded: folded))
   }
+
+  /// The fold control and its panel: one Button for every filter, opening
+  /// them in Popover. The clear button beside it says that something is
+  /// filtered.
+  private func fold(_ words: PMFilterBarWords) -> some View {
+    let space = theme.defaultDensity.space
+    return PMPopover(
+      props: PMPopoverProps(
+        children: AnyView(
+          VStack(alignment: .leading, spacing: space.s4) {
+            props.children
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)),
+        label: words.filters,
+        onOpenChange: { panelOpen = $0 },
+        open: panelOpen,
+        presentation: .sheet,
+        trigger: AnyView(
+          PMButton(
+            props: PMButtonProps(
+              icon: .filter, label: words.filters, size: .sm, appearance: .outlineNeutral)))))
+  }
+
+  private func attributes(folded: Bool) -> [String: String] {
+    var attributes: [String: String] = [:]
+    if props.isFiltered { attributes["filtered"] = "true" }
+    if folded { attributes["folded"] = "true" }
+    return attributes
+  }
+}
+
+/// FilterBar's words: each the app gave in `messages`, and the spec's default
+/// for each it left out.
+private struct PMFilterBarWords {
+  let clear: String
+  let resultCount: @MainActor (PMFilterResultCount) -> String
+  let filters: String
+
+  @MainActor init(_ messages: PMFilterBarMessages?) {
+    clear = messages?.clear ?? PMStrings.clearFilters
+    resultCount = messages?.resultCount ?? PMStrings.filterBarCount
+    filters = messages?.filters ?? PMStrings.filters
+  }
+}
+
+/// The search field, which keeps a line of its own while the bar is folded and
+/// narrow.
+private struct PMFilterBarSearch: LayoutValueKey {
+  static let defaultValue = false
 }
 
 /// The result count, which the bar puts at the end of its line.
@@ -65,9 +146,11 @@ private struct PMFilterBarCount: LayoutValueKey {
 }
 
 /// The bar's row: an Inline that wraps, with the count pushed to the end of its
-/// line; below 36rem every child takes a line of its own.
+/// line; below 36rem every child takes a line of its own, except while folded,
+/// when only the search does and the short clusters after it share a line.
 private struct PMFilterBarLayout: Layout {
   let gap: CGFloat
+  let folded: Bool
 
   /// The width below which each cluster takes its own line, the recipe's
   /// 36rem. Geometry, not theme.
@@ -90,7 +173,7 @@ private struct PMFilterBarLayout: Layout {
       var x = bounds.minX
       for (index, extent) in row.items {
         let subview = subviews[index]
-        if subview[PMFilterBarCount.self], !stacked(bounds.width) {
+        if subview[PMFilterBarCount.self], folded || !stacked(bounds.width) {
           x = bounds.maxX - extent.width
         }
         subview.place(
@@ -110,8 +193,10 @@ private struct PMFilterBarLayout: Layout {
     var line: [(Int, CGSize)] = []
     var used: CGFloat = 0
     for index in subviews.indices {
+      // Folded and narrow, only the search takes a line of its own.
+      let ownLine = stacked(width) && (!folded || subviews[index][PMFilterBarSearch.self])
       let extent: CGSize
-      if stacked(width) {
+      if ownLine {
         extent = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil))
       } else {
         let ideal = subviews[index].sizeThatFits(.unspecified)
@@ -120,7 +205,10 @@ private struct PMFilterBarLayout: Layout {
           ? subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil)) : ideal
       }
       let needed = line.isEmpty ? extent.width : used + gap + extent.width
-      if !line.isEmpty && (stacked(width) || needed > width) {
+      let afterOwnLine =
+        line.last.map { stacked(width) && (!folded || subviews[$0.0][PMFilterBarSearch.self]) }
+        ?? false
+      if !line.isEmpty && (ownLine || afterOwnLine || needed > width) {
         rows.append((line, line.map(\.1.height).max() ?? 0))
         line = [(index, extent)]
         used = extent.width
@@ -135,7 +223,8 @@ private struct PMFilterBarLayout: Layout {
 }
 
 /// FilterBar's states, from the spec's States table: unfiltered (no clear),
-/// filtered (the clear button), and a count with and without a total.
+/// filtered (the clear button), a count with and without a total, and folded
+/// while filtered and with nothing filtered.
 public struct FilterBarStates: PMStates {
   public let member = "FilterBar"
 
@@ -169,6 +258,20 @@ public struct FilterBarStates: PMStates {
           props: PMFilterBarProps(
             children: controls(), isFiltered: false, onClear: {},
             resultCount: PMFilterResultCount(shown: 25)))
+      },
+      PMStateEntry(
+        "folded while filtered — the clear button beside the fold control",
+        expect: ["filtered": "true", "folded": "true"]
+      ) {
+        PMFilterBar(
+          props: PMFilterBarProps(
+            children: controls(), fold: .always, isFiltered: true, onClear: {},
+            resultCount: PMFilterResultCount(shown: 12, total: 48)))
+      },
+      PMStateEntry("folded with nothing filtered", expect: ["folded": "true"]) {
+        PMFilterBar(
+          props: PMFilterBarProps(
+            children: controls(), fold: .always, isFiltered: false, onClear: {}))
       },
     ]
   }

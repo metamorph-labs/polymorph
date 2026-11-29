@@ -113,6 +113,55 @@
       XCTAssertEqual(width, natural, accuracy: 0.5, "the segment keeps its natural width")
     }
 
+    // MARK: FilterBar
+
+    private func filterBar(fold: PMFilterBarFold, messages: PMFilterBarMessages? = nil)
+      -> PMFilterBar
+    {
+      PMFilterBar(
+        props: PMFilterBarProps(
+          children: AnyView(
+            ForEach(["Status", "Assignee"], id: \.self) {
+              PMButton(props: PMButtonProps(label: $0, size: .sm, appearance: .outlineNeutral))
+            }),
+          fold: fold, isFiltered: true, messages: messages, onClear: {},
+          resultCount: PMFilterResultCount(shown: 4, total: 27)))
+    }
+
+    /// Below the 36rem line, measured from the bar's own width, the filters are
+    /// behind one control, and the clear button stays in the row.
+    func testANarrowBarFoldsItsFiltersBehindOneControl() throws {
+      let scene = Scene(filterBar(fold: .narrow), size: CGSize(width: 360, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filters"))
+      XCTAssertNil(scene.element(role: .button, named: "Status"), "a filter stayed in the row")
+      XCTAssertNotNil(scene.element(role: .button, named: "Clear filters"))
+    }
+
+    func testAWideBarKeepsItsFiltersInTheRow() throws {
+      let scene = Scene(filterBar(fold: .narrow), size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Status"))
+      XCTAssertNil(scene.element(role: .button, named: "Filters"))
+    }
+
+    func testABarFoldedAtEveryWidthFoldsWhenWide() throws {
+      let scene = Scene(filterBar(fold: .always), size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filters"))
+      XCTAssertNil(scene.element(role: .button, named: "Status"))
+    }
+
+    /// A key the app gives replaces its default, and a key it leaves out keeps it.
+    func testTheBarTakesItsWordsOneAtATime() throws {
+      let scene = Scene(
+        filterBar(fold: .always, messages: PMFilterBarMessages(filters: "Filtres")),
+        size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filtres"))
+      XCTAssertNotNil(scene.element(role: .button, named: "Clear filters"))
+    }
+
     func testSegmentsMirrorRightToLeft() throws {
       let scene = Scene(
         PMSegmentedControl(

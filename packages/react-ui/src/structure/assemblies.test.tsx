@@ -7,7 +7,10 @@ import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { PAGER_ADDRESSES, pagerHoldLaw } from '@polymorph/conformance/pager-hold'
 import { Button } from '../controls/Button'
+import { FormField } from '../controls/FormField'
 import { SearchInput, type SearchInputProps } from '../controls/SearchInput'
+import { Select } from '../controls/Select'
+import { Slider } from '../controls/Slider'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { DataTable, type DataTableColumn, type DataTableProps } from './DataTable'
 import { FilterBar, type FilterBarProps } from './FilterBar'
@@ -686,6 +689,160 @@ describe('FilterBar: the toolbar wraps, then stacks', () => {
   })
 })
 
+/**
+ * The folded form (`design/components/filter-bar.md`, Behaviour). With `fold`, the filters sit
+ * behind one control that opens them in Popover's sheet presentation. With `'narrow'` the bar
+ * measures its own width, so a bar in a narrow host folds and a bar in a wide one keeps its row,
+ * whatever the window.
+ */
+describe('FilterBar: the folded form', () => {
+  function folded(width: number, props: Partial<FilterBarProps> = {}) {
+    const host = fixedWidthHost(width)
+    const view = render(
+      <FilterBar
+        isFiltered
+        onClear={() => {}}
+        resultCount={{ shown: 4, total: 27 }}
+        search={<SearchInput aria-label="Search tickets" />}
+        fold="narrow"
+        {...props}
+      >
+        <Button size="sm" variant="outline" tone="neutral" label="Status" />
+        <Button size="sm" variant="outline" tone="neutral" label="Assignee" />
+      </FilterBar>,
+      { container: host },
+    )
+    const bar = host.firstElementChild as HTMLElement
+    return { host, bar, view }
+  }
+
+  it('keeps the filters in the row by default', () => {
+    const { host, bar } = folded(340, { fold: undefined })
+    expect(bar.hasAttribute('data-folded')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Status' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull()
+    host.remove()
+  })
+
+  it('folds below a 36rem bar, and keeps the row in a wide one', () => {
+    const narrow = folded(340)
+    expect(narrow.bar.hasAttribute('data-folded')).toBe(true)
+    expect(narrow.bar.querySelector('[aria-label="Search tickets"]')).not.toBeNull()
+    expect(screen.queryByRole('button', { name: 'Status' })).toBeNull()
+    narrow.host.remove()
+    cleanup()
+
+    const wide = folded(900)
+    expect(wide.bar.hasAttribute('data-folded')).toBe(false)
+    expect(screen.getByRole('button', { name: 'Status' })).toBeTruthy()
+    wide.host.remove()
+  })
+
+  it('folds at every width with fold="always"', () => {
+    const { host, bar } = folded(900, { fold: 'always' })
+    expect(bar.hasAttribute('data-folded')).toBe(true)
+    expect(screen.queryByRole('button', { name: 'Status' })).toBeNull()
+    host.remove()
+  })
+
+  it('keeps the clear control beside the fold control while something is filtered', () => {
+    const { host } = folded(340)
+    const control = screen.getByRole('button', { name: 'Filters' })
+    expect(control.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
+    host.remove()
+    cleanup()
+
+    const none = folded(340, { isFiltered: false })
+    expect(screen.getByRole('button', { name: 'Filters' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Clear filters' })).toBeNull()
+    none.host.remove()
+  })
+
+  it('opens the filters in a dialog named by its words, and closes it on Escape', async () => {
+    const { host } = folded(900, { fold: 'always' })
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
+    const panel = await screen.findByRole('dialog', { name: 'Filters' })
+    expect(panel.querySelector('button')?.textContent).toBe('Status')
+    expect(screen.getByRole('button', { name: 'Filters' }).getAttribute('aria-expanded')).toBe(
+      'true',
+    )
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    host.remove()
+  })
+
+  it('keeps the search on a line of its own and the fold control, clear and count on the next', () => {
+    const { host, bar } = folded(340)
+    const row = bar.firstElementChild as HTMLElement
+    const [search, ...rest] = [...row.children] as HTMLElement[]
+    expect(rest).toHaveLength(3)
+    expect(lines([search as HTMLElement, rest[0] as HTMLElement])).toBe(2)
+    expect(lines(rest), 'the fold control, clear and count did not share a line').toBe(1)
+    const edge = bar.getBoundingClientRect().right
+    for (const cluster of rest) {
+      expect(cluster.getBoundingClientRect().right).toBeLessThanOrEqual(edge + 1)
+    }
+    host.remove()
+  })
+
+  it('closes the panel when the bar widens past the threshold, and does not reopen it', async () => {
+    const { host, bar } = folded(340)
+    await userEvent.click(screen.getByRole('button', { name: 'Filters' }))
+    await screen.findByRole('dialog', { name: 'Filters' })
+    host.style.width = '900px'
+    await vi.waitFor(() => expect(bar.hasAttribute('data-folded')).toBe(false))
+    await vi.waitFor(() => expect(screen.queryByRole('dialog')).toBeNull())
+    expect(bar.contains(screen.getByRole('button', { name: 'Status' }))).toBe(true)
+    host.style.width = '340px'
+    await vi.waitFor(() => expect(bar.hasAttribute('data-folded')).toBe(true))
+    expect(screen.queryByRole('dialog')).toBeNull()
+    host.remove()
+  })
+
+  it('lays out its filters as compact fields of one width while wide', () => {
+    // Without a width of its own a Slider takes the whole line, and a FormField around one
+    // takes its label's width.
+    const host = fixedWidthHost(1100)
+    render(
+      <FilterBar isFiltered={false} onClear={() => {}} fold="narrow">
+        <Slider aria-label="Price" defaultValue={40} />
+        <Select
+          size="sm"
+          aria-label="Rating"
+          emptyOption="Any rating"
+          options={[{ value: '4', label: '4 or more' }]}
+        />
+        <FormField label="Guests">
+          <Slider defaultValue={2} />
+        </FormField>
+      </FilterBar>,
+      { container: host },
+    )
+    const bar = host.firstElementChild as HTMLElement
+    const fields = [...(bar.firstElementChild?.firstElementChild?.children ?? [])] as HTMLElement[]
+    expect(fields).toHaveLength(3)
+    expect(lines(fields), 'the fields did not share the row').toBe(1)
+    const widths = fields.map((field) => Math.round(field.getBoundingClientRect().width))
+    expect(new Set(widths).size, `the fields are ${widths.join(', ')} wide`).toBe(1)
+    expect(widths[0]).toBeGreaterThanOrEqual(128)
+    host.remove()
+  })
+
+  it('takes its words one at a time, each key left out keeping its default', () => {
+    const { host } = folded(340, { messages: { filters: 'Filtres' } })
+    expect(screen.getByRole('button', { name: 'Filtres' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Clear filters' })).toBeTruthy()
+    expect(screen.getByText('4 of 27 results')).toBeTruthy()
+    host.remove()
+  })
+})
+
+interface Row {
+  id: string
+  subject: string
+  minutes: number
+}
 interface Row {
   id: string
   subject: string

@@ -201,6 +201,11 @@ data class PMStrings(
     val resultsOf: (shown: Double, total: Double) -> String =
         { shown, total -> "${shown.toInt()} of ${total.toInt()} results" },
     /**
+     * FilterBar's `messages.filters`: the fold control's label and the panel's name
+     * (`design/components/filter-bar.md`).
+     */
+    val filters: String = "Filters",
+    /**
      * Carousel's `roleDescriptions`: what a screen reader calls the carousel and each slide
      * (`design/components/carousel.md`).
      */

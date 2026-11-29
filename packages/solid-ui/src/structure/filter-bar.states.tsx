@@ -154,5 +154,65 @@ export const states: ComponentStates = {
         </FilterBar>
       ),
     },
+    {
+      name: 'folded while filtered — the clear control beside the fold control',
+      render: (overrides = {}) => (
+        <FilterBar
+          isFiltered={true}
+          onClear={() => {}}
+          resultCount={{ shown: 4, total: 27 }}
+          fold="always"
+          search={<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" />}
+          {...overrides}
+        >
+          <Select
+            size="sm"
+            options={[
+              { value: 'open', label: 'Open' },
+              { value: 'pending', label: 'Pending' },
+              { value: 'solved', label: 'Solved' },
+            ]}
+            emptyOption="Any status"
+            aria-label="Status"
+            defaultValue="open"
+          />
+          <Select
+            size="sm"
+            options={[
+              { value: 'urgent', label: 'Urgent' },
+              { value: 'normal', label: 'Normal' },
+            ]}
+            emptyOption="Any priority"
+            aria-label="Priority"
+            defaultValue="urgent"
+          />
+        </FilterBar>
+      ),
+      expect: { 'data-folded': '' },
+    },
+    {
+      name: 'folded with nothing filtered',
+      render: (overrides = {}) => (
+        <FilterBar
+          isFiltered={false}
+          onClear={() => {}}
+          fold="always"
+          search={<SearchInput size="sm" shortcut="⌘K" aria-label="Search tickets" />}
+          {...overrides}
+        >
+          <Select
+            size="sm"
+            options={[
+              { value: 'open', label: 'Open' },
+              { value: 'pending', label: 'Pending' },
+              { value: 'solved', label: 'Solved' },
+            ]}
+            emptyOption="Any status"
+            aria-label="Status"
+          />
+        </FilterBar>
+      ),
+      expect: { 'data-folded': '' },
+    },
   ],
 }

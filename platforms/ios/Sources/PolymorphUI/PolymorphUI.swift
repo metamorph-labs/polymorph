@@ -705,14 +705,10 @@ extension PMStrings {
     open ? expanded : collapsed
   }
 
-  /// FilterBar's `messages` (`filter-bar.md`): the count says the total when
-  /// there is one.
-  static var filterBarMessages: PMFilterBarMessages {
-    PMFilterBarMessages(
-      clear: clearFilters,
-      resultCount: { count in
-        count.total.map { resultsOf(shown: count.shown, total: $0) } ?? results(shown: count.shown)
-      })
+  /// FilterBar's `messages.resultCount` (`filter-bar.md`): the count says the
+  /// total when there is one.
+  static func filterBarCount(_ count: PMFilterResultCount) -> String {
+    count.total.map { resultsOf(shown: count.shown, total: $0) } ?? results(shown: count.shown)
   }
 
   /// TagInput's count (`tag-input.md`), which states the maximum once it is reached.

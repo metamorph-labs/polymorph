@@ -452,7 +452,10 @@ describe('the mapping', () => {
     expect(file).toContain(
       'public enum PMSpaceStep: Int, CaseIterable, Sendable {\n  case s0 = 0\n',
     )
-    expect(file).toContain('  public var resultCount: @MainActor (PMFilterResultCount) -> String\n')
+    expect(file).toContain('  public var announcement: @MainActor (PMFileUploadItem) -> String\n')
+    expect(file).toContain(
+      '  public var resultCount: (@MainActor (PMFilterResultCount) -> String)?\n',
+    )
     for (const [name, shape] of Object.entries(SHAPES)) {
       // A shape that only members absent on iOS read (ModeSwitch's messages) is not declared, as
       // the Kotlin law skips a shape no Android member reads.

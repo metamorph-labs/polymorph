@@ -2500,6 +2500,12 @@ fun interface PMFileUploadRendering {
 
 // FilterBar
 
+/** `FilterBar.fold`. */
+enum class PMFilterBarFold(val value: String) {
+    Always("always"),
+    Narrow("narrow"),
+}
+
 /**
  * FilterBar's props (`design/components/filter-bar.md`): Search and filters with a clear button and
  * result count.
@@ -2507,9 +2513,15 @@ fun interface PMFileUploadRendering {
 data class PMFilterBarProps(
     /** Filter controls, each an `sm` `Select` with an `emptyOption`. */
     val children: PMContent? = null,
+    /**
+     * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+     * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+     * the count stay in the row.
+     */
+    val fold: PMFilterBarFold? = null,
     /** The only input that shows or hides the clear button. */
     val isFiltered: Boolean,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
+    /** Omit for the generic English defaults; a key left out keeps its default. */
     val messages: PMFilterBarMessages? = null,
     val onClear: () -> Unit,
     val resultCount: PMFilterResultCount? = null,
@@ -6667,8 +6679,9 @@ enum class PMFileUploadStatus(val value: String) {
  * The web's `FilterBarMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
  */
 data class PMFilterBarMessages(
-    val clear: String,
-    val resultCount: (PMFilterResultCount) -> String,
+    val clear: String? = null,
+    val resultCount: ((PMFilterResultCount) -> String)? = null,
+    val filters: String? = null,
 )
 
 /**

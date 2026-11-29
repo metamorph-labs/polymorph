@@ -1145,6 +1145,7 @@ fun PMFileUpload(
  */
 @Composable
 fun PMFilterBar(
+    fold: PMFilterBarFold? = null,
     isFiltered: Boolean,
     messages: PMFilterBarMessages? = null,
     onClear: () -> Unit,
@@ -1152,7 +1153,7 @@ fun PMFilterBar(
     search: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMFilterBar.Render(PMFilterBarProps(isFiltered = isFiltered, messages = messages, onClear = onClear, resultCount = resultCount, search = search, children = children))
+    PMFilterBar.Render(PMFilterBarProps(fold = fold, isFiltered = isFiltered, messages = messages, onClear = onClear, resultCount = resultCount, search = search, children = children))
 }
 
 /**

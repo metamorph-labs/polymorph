@@ -1563,6 +1563,50 @@ class BehaviourTest {
         assertEquals("35", now())
     }
 
+    @Composable
+    private fun FoldingBar(fold: PMFilterBarFold, messages: PMFilterBarMessages? = null) {
+        PMFilterBar(
+            fold = fold,
+            isFiltered = true,
+            messages = messages,
+            onClear = {},
+            resultCount = PMFilterResultCount(4.0, 27.0),
+        ) {
+            PMButton(label = "Status", size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral)
+            PMButton(label = "Assignee", size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral)
+        }
+    }
+
+    /**
+     * FilterBar's fold (`filter-bar.md`): below the 36rem line, measured from the bar's own width,
+     * the filters are behind one control and the clear button stays in the row; a wide bar keeps
+     * them in the row unless it folds at every width; and the bar takes its words one at a time.
+     */
+    @Test
+    fun aNarrowFilterBarFoldsItsFiltersBehindOneControl() {
+        runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+            setContent { Scene { FoldingBar(PMFilterBarFold.Narrow) } }
+            onNode(button("Filters")).assertExists()
+            onAllNodes(button("Status")).assertCountEquals(0)
+            onNode(button("Clear filters")).assertExists()
+            assertEquals("true", attribute("FilterBar", "folded"))
+        }
+        runDesktopComposeUiTest(900, PHONE_HEIGHT) {
+            setContent { Scene { FoldingBar(PMFilterBarFold.Narrow) } }
+            onNode(button("Status")).assertExists()
+            onAllNodes(button("Filters")).assertCountEquals(0)
+        }
+        runDesktopComposeUiTest(900, PHONE_HEIGHT) {
+            setContent {
+                Scene {
+                    FoldingBar(PMFilterBarFold.Always, PMFilterBarMessages(filters = "Filtres"))
+                }
+            }
+            onNode(button("Filtres")).assertExists()
+            onNode(button("Clear filters")).assertExists()
+        }
+    }
+
     /**
      * A Slider whose parent asks for its intrinsic width, as FilterBar's row does of each filter:
      * the track is measured with no width to fill, and takes none.
