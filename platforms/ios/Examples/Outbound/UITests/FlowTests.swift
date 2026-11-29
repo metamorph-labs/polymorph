@@ -250,7 +250,8 @@ final class FlowTests: XCTestCase {
     app.buttons["Budget"].waited()
 
     // A day opens its events and its bookings.
-    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'LHR to LIS'")).firstMatch.tap()
+    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'LHR to LIS'"))
+      .firstMatch.tap()
     app.buttons["Show ticket"].firstMatch.waited()
     Output.shoot("flow-itinerary-day")
     dump(app, "itinerary-day")
@@ -324,7 +325,8 @@ final class FlowTests: XCTestCase {
     app.tabBars.buttons["Trips"].tap()
     named(app, "Lisbon in spring")
       .waited().tap()
-    app.buttons.matching(NSPredicate(format: "label CONTAINS 'Pena Palace'")).firstMatch.waited()
+    app.descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS 'Pena Palace'"))
+      .firstMatch.waited()
   }
 
   // MARK: Settings

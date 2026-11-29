@@ -122,10 +122,10 @@ struct AssistantScreen: View {
             UI.heading(approval.title, level: .level3)
             UI.text(approval.summary, tone: .secondary, size: .sm)
             if let decision = message.decision {
-              PMBadge(
-                props: .init(
-                  children: decision == .approved ? approval.approved : approval.declined,
-                  tone: decision == .approved ? .success : .neutral))
+              UI.inline(gap: .s2, align: .start, wrap: false) {
+                PMIcon(props: .init(name: decision == .approved ? .confirm : .close, size: .sm))
+                UI.text(decision == .approved ? approval.approved : approval.declined, size: .sm)
+              }
             } else {
               UI.inline(gap: .s2) {
                 PMButton(props: .init(label: words.approve, onClick: { store.approve(message.id) }))
