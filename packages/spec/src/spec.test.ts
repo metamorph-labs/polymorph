@@ -945,7 +945,9 @@ describe('the platform a screen is for', () => {
         props: { provider: 'apple', label: 'Continue with Apple' },
       },
     })
-    const entries = registry.components.find((member) => member.name === 'ProviderButton')?.platforms
+    const entries = registry.components.find(
+      (member) => member.name === 'ProviderButton',
+    )?.platforms
     const faults = (platform?: ScreenSpec['platform']) =>
       validateSpec(registry, apple(platform)).faults.filter(
         (fault) => fault.path === '$.root.props.provider',
