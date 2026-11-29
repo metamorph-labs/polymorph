@@ -36,6 +36,7 @@
     "./countdown": "./src/countdown.ts",
     "./month-input": "./src/month-input.ts",
     "./lightbox": "./src/lightbox.ts",
+    "./detail-page-media": "./src/detail-page-media.ts",
     "./card-media": "./src/card-media.ts",
     "./dialog-fit": "./src/dialog-fit.ts",
     "./form-page-row": "./src/form-page-row.ts",

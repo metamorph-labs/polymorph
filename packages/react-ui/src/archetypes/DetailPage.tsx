@@ -24,6 +24,11 @@ export interface DetailPageProps {
   /** The entity's name, rendered as the page's `<h1>`. */
   title: string
   /**
+   * The entity's picture, drawn above the header at the width of the page's content box: an
+   * Image, or a Carousel of them. Its height is the picture's ratio.
+   */
+  media?: ReactNode
+  /**
    * An InlineEdit of the entity's name, drawn beside the `<h1>` as PageHeader draws one, with
    * `title` as its `value` and `size="lg"`. The page hands it `valueHidden`. The app gives it its
    * label, its handlers and, for a save that waits for a server, `editing`, `pending` and `error`.
@@ -58,6 +63,7 @@ export function DetailPage({
   backLabel,
   onBack,
   title,
+  media,
   titleEdit,
   meta,
   actions,
@@ -81,6 +87,12 @@ export function DetailPage({
           onClick={onBack}
         />
       </div>
+
+      {media === undefined ? null : (
+        <div className={styles.media} data-detail-page-part="media">
+          {media}
+        </div>
+      )}
 
       <div className={styles.header}>
         <div className={styles.identity}>

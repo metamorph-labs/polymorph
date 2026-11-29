@@ -1,4 +1,5 @@
 import { detailPageAsideLaw } from '@polymorph/conformance/detail-page-aside'
+import { detailPageMediaLaw } from '@polymorph/conformance/detail-page-media'
 
 import { elementsAdapter } from '../conformance/elements'
 
@@ -9,3 +10,6 @@ import { elementsAdapter } from '../conformance/elements'
  * Each entry is mounted as the page's markup, through the elements' adapter.
  */
 detailPageAsideLaw({ shell: 'Elements', adapter: elementsAdapter })
+
+/** The page's picture (`design/archetypes/detail-page.md`), as `@polymorph/conformance/detail-page-media` states it. */
+detailPageMediaLaw({ shell: 'Elements', adapter: elementsAdapter })

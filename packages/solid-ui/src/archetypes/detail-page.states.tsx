@@ -12,6 +12,7 @@ import Button from '../controls/Button'
 import Card from '../structure/Card'
 import DetailPage from './DetailPage'
 import Heading from '../structure/Heading'
+import Image from '../structure/Image'
 import InlineEdit from '../controls/InlineEdit'
 import Stack from '../layout/Stack'
 import Stat from '../structure/Stat'
@@ -153,6 +154,44 @@ export const states: ComponentStates = {
         <DetailPage backLabel="Back" onBack={() => {}} title="T-2041" {...overrides}>
           <Card>
             <p>The conversation.</p>
+          </Card>
+        </DetailPage>
+      ),
+    },
+    {
+      name: 'a picture above the title — the page opens with it',
+      render: (overrides = {}) => (
+        <DetailPage
+          backLabel="Back to the catalogue"
+          onBack={() => {}}
+          title="Harbour print, large"
+          media={
+            <Image
+              src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+              alt="A print of a harbour at dusk"
+              aspectRatio={1.7777777777777777}
+              fit="cover"
+            />
+          }
+          meta={<Badge tone="success">In stock</Badge>}
+          aside={
+            <>
+              <Card>
+                <Stat
+                  label="First response"
+                  value="14m"
+                  delta={{ value: '3m', direction: 'down', positive: true }}
+                />
+              </Card>
+              <Card>
+                <Stat label="Replies" value="6" />
+              </Card>
+            </>
+          }
+          {...overrides}
+        >
+          <Card>
+            <p>The description.</p>
           </Card>
         </DetailPage>
       ),

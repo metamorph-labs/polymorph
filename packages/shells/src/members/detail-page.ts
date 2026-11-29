@@ -33,6 +33,15 @@ const ASIDE = [
   fx('Card', {}, { default: [fx('Stat', { label: 'Replies', value: '6' })] }),
 ]
 
+/** The entity's picture, a data URI with its own size, so no entry waits on the network. */
+const PICTURE =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+      '<rect width="320" height="180" fill="#2f4a6b"/><circle cx="236" cy="64" r="26" fill="#f2c879"/>' +
+      '<path d="M0 180V126l80-40 70 50 64-36 106 52v28z" fill="#1c2f47"/></svg>',
+  )
+
 /** The page's `<h1>`, in both forms of the header. */
 const heading = el('h1', { part: 'title', class: ['title'] }, [text('title')])
 
@@ -120,6 +129,13 @@ export default describeMember({
           label: 'backLabel',
         },
         { on: { click: { emit: 'back' } } },
+      ),
+    ]),
+    cond('slots.media', [
+      el(
+        'div',
+        { part: 'media', class: ['media'], attrs: { 'data-detail-page-part': lit('media') } },
+        [slot('media')],
       ),
     ]),
     el('div', { part: 'header', class: ['header'] }, [
@@ -223,6 +239,23 @@ export default describeMember({
       name: 'minimal — a way back, a name and a body',
       props: { backLabel: 'Back', onBack: noop, title: 'T-2041' },
       slots: { default: body('The conversation.') },
+    },
+    {
+      name: 'a picture above the title — the page opens with it',
+      props: { backLabel: 'Back to the catalogue', onBack: noop, title: 'Harbour print, large' },
+      slots: {
+        media: [
+          fx('Image', {
+            src: PICTURE,
+            alt: 'A print of a harbour at dusk',
+            aspectRatio: 16 / 9,
+            fit: 'cover',
+          }),
+        ],
+        meta: [fx('Badge', { tone: 'success' }, { default: ['In stock'] })],
+        aside: ASIDE,
+        default: body('The description.'),
+      },
     },
     {
       name: 'an aside that stays in view — a table of contents beside a long body',

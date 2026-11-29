@@ -17,6 +17,7 @@ import '../structure/Avatar'
 import '../structure/Badge'
 import '../structure/Card'
 import '../structure/Heading'
+import '../structure/Image'
 import '../structure/Stat'
 import '../structure/TableOfContents'
 import '../structure/Text'
@@ -104,6 +105,27 @@ export const states: ComponentStates = {
       html: `<poly-detail-page back-label="Back" title="T-2041">
   <poly-card>
     <p>The conversation.</p>
+  </poly-card>
+</poly-detail-page>`,
+      subject: 'poly-detail-page',
+      setup: (find) => {
+        const e0 = find('poly-detail-page', 0)
+        listen(e0, 'poly-back', () => {})
+      },
+    },
+    {
+      name: 'a picture above the title — the page opens with it',
+      html: `<poly-detail-page back-label="Back to the catalogue" title="Harbour print, large">
+  <poly-image slot="media" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="A print of a harbour at dusk" aspect-ratio="1.7777777777777777" fit="cover"></poly-image>
+  <poly-badge slot="meta" tone="success">In stock</poly-badge>
+  <poly-card slot="aside">
+    <poly-stat label="First response" value="14m" delta='{"value":"3m","direction":"down","positive":true}'></poly-stat>
+  </poly-card>
+  <poly-card slot="aside">
+    <poly-stat label="Replies" value="6"></poly-stat>
+  </poly-card>
+  <poly-card>
+    <p>The description.</p>
   </poly-card>
 </poly-detail-page>`,
       subject: 'poly-detail-page',

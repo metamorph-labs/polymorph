@@ -37,6 +37,13 @@
   margin-block-end: calc(var(--pm-content-gutter) * -1 + var(--pm-space-2));
 }
 
+/* The entity's picture (`media`): the content box's width, the back control
+   `space-2` above it and the page's gutter below it. It draws nothing of its
+   own; Image and Carousel draw their own. */
+.media {
+  min-inline-size: 0;
+}
+
 /* The header wraps. Actions that cannot share the line with the identity
    column's basis move under the title, at the start of their own line. The
    actions never shrink, so without the wrap a narrow page leaves the title

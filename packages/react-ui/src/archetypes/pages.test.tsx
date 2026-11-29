@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
 import { detailPageAsideLaw } from '@polymorph/conformance/detail-page-aside'
+import { detailPageMediaLaw } from '@polymorph/conformance/detail-page-media'
 import { reactAdapter } from '../conformance/react'
 import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
@@ -451,6 +452,7 @@ describe('DetailPage', () => {
 })
 
 detailPageAsideLaw({ shell: 'React', adapter: reactAdapter })
+detailPageMediaLaw({ shell: 'React', adapter: reactAdapter })
 
 describe('AuthPage', () => {
   it('renders its own landmark, because there is no shell to provide one', () => {

@@ -6,7 +6,10 @@
 //
 // The back Button is Button's ghost/neutral/sm with the `back` glyph, first in
 // reading order, before the title, as the web puts it first; it sits `space.2`
-// above the title because it belongs to it. The title is `text.2xl`, the
+// above the title because it belongs to it. The entity's picture (`media`),
+// when there is one, is between them: `space.2` under the back Button, the
+// page column's width, its height the picture's ratio, and the page's gutter
+// above the header. It is drawn in every load state, as the header is. The title is `text.2xl`, the
 // page's one top-level heading. The meta row is a wrapping Inline of the app's
 // items at `space.3`, in `text.sm` secondary. The actions sit beside the title
 // and meta when both fit on one line and wrap under them when they do not, as
@@ -61,8 +64,11 @@ object PMDetailPage : PMDetailPageRendering {
                         appearance = PMButtonAppearance.GhostNeutral,
                     )
                 }
-                Header(props)
+                // The entity's picture, between the way back and the header, in every load state.
+                val media = props.media
+                if (media != null) Box(Modifier.fillMaxWidth()) { media() } else Header(props)
             }
+            if (props.media != null) Header(props)
             when (status) {
                 PMLoadStatus.Ready, PMLoadStatus.Empty -> {
                     props.tabs?.invoke()
@@ -219,6 +225,16 @@ object DetailPageStates : PMStates {
             PMStateEntry("loading", expect = mapOf("status" to "loading", "contains" to "Skeleton")) { Page(PMLoadStatus.Loading) },
             PMStateEntry("empty — as ready", expect = mapOf("status" to "empty", "contains" to "DescriptionList")) { Page(PMLoadStatus.Empty) },
             PMStateEntry("failed", expect = mapOf("status" to "failed", "contains" to "Alert")) { Page(PMLoadStatus.Failed(failure)) },
+            PMStateEntry("a picture above the title", expect = mapOf("status" to "ready", "contains" to "Button,Image,DescriptionList")) {
+                PMDetailPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    aside = { Aside() },
+                    backLabel = back,
+                    media = { PMImage(alt = "A print of a harbour at dusk", aspectRatio = 16.0 / 9.0, fit = PMImageFit.Cover, src = "") },
+                    onBack = {},
+                    title = title,
+                ) { PMText { Text(body) } }
+            },
             PMStateEntry("no tabs", expect = mapOf("status" to "ready", "contains" to "DescriptionList")) {
                 Page(PMLoadStatus.Ready, withTabs = false)
             },

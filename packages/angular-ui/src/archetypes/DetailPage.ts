@@ -36,6 +36,7 @@ export interface DetailPageProps {
   // prettier-ignore
   template: `<ng-template pmSlot="actions" [pmSlotOf]="$"><ng-content select="[slot=actions]" /></ng-template>
 <ng-template pmSlot="aside" [pmSlotOf]="$"><ng-content select="[slot=aside]" /></ng-template>
+<ng-template pmSlot="media" [pmSlotOf]="$"><ng-content select="[slot=media]" /></ng-template>
 <ng-template pmSlot="meta" [pmSlotOf]="$"><ng-content select="[slot=meta]" /></ng-template>
 <ng-template pmSlot="tabs" [pmSlotOf]="$"><ng-content select="[slot=tabs]" /></ng-template>
 <ng-template pmSlot="titleEdit" [pmSlotOf]="$"><ng-content select="[slot=titleEdit]" /></ng-template>
@@ -54,47 +55,52 @@ icon="back"
 [label]="e3()"
 (click)="h1()"
 ></pm-button></div>
-<!-- header -->
-<div
-[attr.class]="e4()"
-><!-- identity -->
+@if (e4()) {<!-- media -->
 <div
 [attr.class]="e5()"
->@if (e6()) {<!-- titleRow -->
+data-detail-page-part="media"
+><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>}
+<!-- header -->
+<div
+[attr.class]="e6()"
+><!-- identity -->
 <div
 [attr.class]="e7()"
+>@if (e8()) {<!-- titleRow -->
+<div
+[attr.class]="e9()"
 ><!-- title -->
 <h1
-[attr.class]="e8()"
->{{ e9() }}</h1>
+[attr.class]="e10()"
+>{{ e11() }}</h1>
 <!-- titleEdit -->
 <div
-[attr.class]="e10()"
+[attr.class]="e12()"
 ><ng-container [pmSlotOutlet]="'titleEdit'" [pmSlotOf]="$" /></div></div>} @else {<!-- title -->
 <h1
-[attr.class]="e11()"
->{{ e12() }}</h1>}
-@if (e13()) {<!-- meta -->
-<div
-[attr.class]="e14()"
-><ng-container [pmSlotOutlet]="'meta'" [pmSlotOf]="$" /></div>}</div>
-@if (e15()) {<!-- actions -->
+[attr.class]="e13()"
+>{{ e14() }}</h1>}
+@if (e15()) {<!-- meta -->
 <div
 [attr.class]="e16()"
-><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" /></div>}</div>
-<ng-container [pmSlotOutlet]="'tabs'" [pmSlotOf]="$" />
-@if (e17()) {<!-- body -->
+><ng-container [pmSlotOutlet]="'meta'" [pmSlotOf]="$" /></div>}</div>
+@if (e17()) {<!-- actions -->
 <div
 [attr.class]="e18()"
-[attr.data-aside]="e19()"
-[attr.data-sticky-aside]="e20()"
+><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" /></div>}</div>
+<ng-container [pmSlotOutlet]="'tabs'" [pmSlotOf]="$" />
+@if (e19()) {<!-- body -->
+<div
+[attr.class]="e20()"
+[attr.data-aside]="e21()"
+[attr.data-sticky-aside]="e22()"
 ><!-- main -->
 <div
-[attr.class]="e21()"
-><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
-@if (e22()) {<!-- aside -->
-<div
 [attr.class]="e23()"
+><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
+@if (e24()) {<!-- aside -->
+<div
+[attr.class]="e25()"
 ><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" /></div>}</div>}</div>`,
 })
 export class DetailPage {
@@ -146,95 +152,104 @@ export class DetailPage {
   }
 
   protected e4() {
-    return styles.header
+    return this.$.filled('media')
   }
 
   protected e5() {
-    return styles.identity
+    if (!this.$.filled('media')) return undefined as never
+    return styles.media
   }
 
   protected e6() {
-    return this.$.filled('titleEdit')
+    return styles.header
   }
 
   protected e7() {
-    if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.titleRow
+    return styles.identity
   }
 
   protected e8() {
-    if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.title
+    return this.$.filled('titleEdit')
   }
 
   protected e9() {
     if (!this.$.filled('titleEdit')) return undefined as never
-    return this.$p.title
+    return styles.titleRow
   }
 
   protected e10() {
     if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.titleEdit
+    return styles.title
   }
 
   protected e11() {
+    if (!this.$.filled('titleEdit')) return undefined as never
+    return this.$p.title
+  }
+
+  protected e12() {
+    if (!this.$.filled('titleEdit')) return undefined as never
+    return styles.titleEdit
+  }
+
+  protected e13() {
     if (this.$.filled('titleEdit')) return undefined as never
     return styles.title
   }
 
-  protected e12() {
+  protected e14() {
     if (this.$.filled('titleEdit')) return undefined as never
     return this.$p.title
   }
 
-  protected e13() {
+  protected e15() {
     return this.$.filled('meta')
   }
 
-  protected e14() {
+  protected e16() {
     if (!this.$.filled('meta')) return undefined as never
     return styles.meta
   }
 
-  protected e15() {
+  protected e17() {
     return this.$.filled('actions')
   }
 
-  protected e16() {
+  protected e18() {
     if (!this.$.filled('actions')) return undefined as never
     return styles.actions
   }
 
-  protected e17() {
-    return this.$.filled('default') || this.$.filled('aside')
-  }
-
-  protected e18() {
-    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return styles.body
-  }
-
   protected e19() {
-    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside') ? '' : undefined
+    return this.$.filled('default') || this.$.filled('aside')
   }
 
   protected e20() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside') && this.$p.stickyAside ? '' : undefined
+    return styles.body
   }
 
   protected e21() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return styles.main
+    return this.$.filled('aside') ? '' : undefined
   }
 
   protected e22() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside')
+    return this.$.filled('aside') && this.$p.stickyAside ? '' : undefined
   }
 
   protected e23() {
+    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
+    return styles.main
+  }
+
+  protected e24() {
+    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
+    return this.$.filled('aside')
+  }
+
+  protected e25() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
     if (!this.$.filled('aside')) return undefined as never
     return styles.aside
