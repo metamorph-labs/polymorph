@@ -23,7 +23,7 @@ material belong to the system.
 | geometry | `round` | 6/12/24 radii. A glass pane with sharp corners looks like a shard. The idiom rounds generously, often concentrically, which this engine does not draw, so 12 at `md` is the nearest reading, as for pebble. |
 | depth | `glass` | The system's reason to exist. Transient panes go translucent over a blurred, saturated backdrop (`--pm-material-*`). Shadows thin toward long, light washes, because the material does the separating that alpha does for `elevated`. The glass law (below) sets the translucency. |
 | density | `standard` | 36px `md`, the 8/12/16/24 ladder. The material is the distinguishing feature, so the layout does not also open up. `comfortable` belongs to the touch reading, which this is not. |
-| contrastTemperament | `soft` | Layered translucent planes need surfaces that sit close together, which is what `soft` gives. `standard` would draw the panes' text and hairlines as if on paper. The glass law keeps the softer reading lawful. |
+| contrastTemperament | `soft` | Layered translucent planes need surfaces that sit close together, which is what `soft` gives. `standard` would draw the panes' hairlines as if on paper. The text steps are the ones every temperament shares, and the glass law keeps them lawful on the pane. |
 | typePersonality | `grotesque` | The material is the feature, so the type stays neutral. A grotesque reads as chrome on glass. |
 | colorStrategy | `tinted` | Glass takes colour from what is behind it. A tinted wash on resting surfaces gives the blur palette colour to saturate, where `quiet` would leave it nothing. This is flint's tinted-material argument, applied to a material that really blurs. |
 | motionTemperament | `expressive` | Floating panes move like objects: springs, slight overshoot, a press that gives. Linear easing would make the glass look printed. This also separates it from desktop, whose motion only confirms. |
@@ -49,18 +49,19 @@ A glass pane's backdrop is unknown at resolve time, so the law
 (`auditGlassPairings`, swept in `laws.test.ts`) measures the worst case. The
 pane (`bg.surface` at the mode's `GLASS_SURFACE_MIX`) is composited over pure
 black and pure white, and every text pairing lawful on the surface must clear
-its own APCA floor on both composites. Any real backdrop falls between the
+its own APCA floor and WCAG's 4.5:1 on both composites. Any real backdrop falls between the
 extremes, so passing both means passing all.
 
 The measured results:
 
-- **Light mode: 96%.** `text.secondary`'s Lc 60 over a black worst case is the
-  binding constraint. At 84% mix it reads Lc 43.9. A light pane is at risk from
-  dark content scrolling under it, and 96 is the lowest whole percent at which
-  every shipped palette passes.
-- **Dark mode: 91%.** `text.muted`'s Lc 45 over a white worst case binds. Dark
-  glass is lawfully more transparent than light because the floors price the
-  two risks differently, not by taste.
+- **Light mode: 96%.** A light pane is at risk from dark content scrolling
+  under it. Every shipped palette passes both standards from 92% up; below
+  that, `text.muted`'s 4.5:1 over a black worst case fails first. 96% keeps four
+  points over that floor.
+- **Dark mode: 91%.** Every shipped palette passes from 81% up; below that,
+  `text.muted`'s 4.5:1 over a white worst case fails first. Dark glass is
+  lawfully more transparent than light because the floors price the two risks
+  differently, not by taste.
 - **The pane uses the surface role, not the overlay ladder.** Dark mode
   expresses elevation as lightness, and a lighter pane cannot keep light text
   lawful below a 99% mix, which would mean no glass. `depth: glass` drops that

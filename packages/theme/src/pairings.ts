@@ -10,20 +10,22 @@ import {
 
 /**
  * The contrast law, as data (`docs/theming.md`): every lawful (foreground,
- * background) pair with its APCA Lc floor. The colour engine enforces it in
+ * background) pair with its floors. The colour engine enforces it in
  * `resolveTheme`, and `laws.test.ts` checks every system × palette × mode.
  *
- * APCA `Lc` is signed (positive dark-on-light, negative light-on-dark). Floors
- * are magnitudes; checkers compare `Math.abs(Lc)`.
+ * A text pair is held to two standards at once: an APCA Lc floor and the WCAG
+ * 2.x AA ratio, 4.5:1. A colour that passes one and fails the other is
+ * refused. APCA `Lc` is signed (positive dark-on-light, negative
+ * light-on-dark). Floors are magnitudes; checkers compare `Math.abs(Lc)`.
  */
 
 export interface Pairing {
   foreground: ColorRole
   background: ColorRole
   /**
-   * Minimum |Lc| under APCA. **0 for the delineation and focus classes**,
-   * which use `minDeltaL` and `minRatio` because APCA does not score lines
-   * (see `DELINEATION_MIN_DELTA_L`, `FOCUS_MIN_RATIO`).
+   * Minimum |Lc| under APCA. **0 for the delineation, focus and boundary
+   * classes**, which use `minDeltaL` and `minRatio` because APCA does not
+   * score lines (see `DELINEATION_MIN_DELTA_L`, `NON_TEXT_MIN_RATIO`).
    */
   minLc: number
   /**
@@ -32,10 +34,12 @@ export interface Pairing {
    */
   minDeltaL?: number
   /**
-   * Minimum WCAG 2 contrast ratio, on the composite. Focus class only.
+   * Minimum WCAG 2 contrast ratio, on the composite: `TEXT_MIN_RATIO` for every
+   * text pair, `NON_TEXT_MIN_RATIO` for the focus and boundary classes.
+   * Delineation pairs have none.
    */
   minRatio?: number
-  kind: 'text' | 'delineation' | 'focus'
+  kind: 'text' | 'delineation' | 'focus' | 'boundary'
   reason: string
 }
 
@@ -50,6 +54,25 @@ export const LC_FLOORS = {
   /** Foreground on a solid fill (button labels). */
   onSolid: 60,
 } as const
+
+/**
+ * **The WCAG 2.x AA floor for text: 4.5:1** (SC 1.4.3), held on every text pair
+ * alongside its APCA floor.
+ *
+ * WCAG lets text at its large size (24px, or 18.66px bold) take 3:1. No colour
+ * role is bound to a size, so no pair takes the large floor: a role a person
+ * reads is held to 4.5:1 wherever it is drawn. `text.disabled` is the one role
+ * out of the table (`PAIRING_EXEMPTIONS`), because WCAG exempts inactive
+ * components.
+ */
+export const TEXT_MIN_RATIO = 4.5
+
+/**
+ * **The WCAG 2.x AA floor for a non-text part that carries meaning: 3:1**
+ * (SC 1.4.11). It holds the focus ring's colour and the boundary of a control
+ * whose edge is the only thing that shows where it is.
+ */
+export const NON_TEXT_MIN_RATIO = 3
 
 /**
  * The smallest size, in px, at which text of a weight reads at
@@ -101,8 +124,11 @@ export function minSizeForWeight(weight: number): number | undefined {
  * distinguishes them.
  *
  * The floor is the reference's smallest delineation rounded down: its border
- * on its wash differs by ΔL 0.048, so **0.04**. Text floors stay in APCA, so
- * this keeps hairlines at the reference's weight without affecting body text.
+ * on its wash differs by ΔL 0.048, so **0.04**. Text floors stay in APCA and
+ * the WCAG ratio, so this keeps hairlines at the reference's weight without
+ * affecting text. A hairline groups content and is never the only thing that
+ * shows a control, so WCAG 1.4.11's 3:1 does not apply to it; a control's
+ * edge is a boundary pair (`BOUNDARY_ROLES`).
  */
 export const DELINEATION_MIN_DELTA_L = 0.04
 
@@ -132,7 +158,21 @@ export const FOCUS_MIN_DELTA_L = DELINEATION_MIN_DELTA_L * 2
  * (`packages/engine/src/testing/measure.ts`) reports a focus mark under the
  * same 3:1 as faint, so the law and the measure agree.
  */
-export const FOCUS_MIN_RATIO = 3
+export const FOCUS_MIN_RATIO = NON_TEXT_MIN_RATIO
+
+/**
+ * The roles a control's edge is drawn in where the edge is the only thing that
+ * shows the control: `border.field` at rest (a field, a checkbox, a radio, a
+ * switch's track), `border.strong` under the pointer and on a slider's thumb,
+ * and each tone's border, which an invalid field draws its edge in. WCAG 1.4.11
+ * holds such an edge to 3:1 against what is next to it, so each is held to
+ * `NON_TEXT_MIN_RATIO` on every background a control is drawn on.
+ */
+export const BOUNDARY_ROLES: readonly ColorRole[] = [
+  'border.field',
+  'border.strong',
+  ...STATUS_TONES.map((tone): ColorRole => `${tone}.border`),
+]
 
 /**
  * The washes a focusable part may be drawn on besides the text-bearing
@@ -157,21 +197,74 @@ export function isDelineation(pairing: Pairing): boolean {
   return pairing.kind === 'delineation'
 }
 
-/** Whether a pairing is measured by the WCAG contrast ratio instead of APCA Lc. */
+/** Whether a pairing is the focus ring's colour, measured by the WCAG ratio alone. */
 export function isFocus(pairing: Pairing): boolean {
   return pairing.kind === 'focus'
 }
 
-/** How a pairing's measure and floor are written in a report: `ΔL 0.031, floor is 0.04`. */
-export function pairingMeasure(
-  pairing: Pairing,
-  achieved: { lc: number; deltaL: number; ratio: number },
-): string {
+/** Whether a pairing is a control's edge, measured by the WCAG ratio alone. */
+export function isBoundary(pairing: Pairing): boolean {
+  return pairing.kind === 'boundary'
+}
+
+/** What a pairing achieved, in every measure the law states a floor in. */
+export interface PairingMeasures {
+  lc: number
+  deltaL: number
+  ratio: number
+}
+
+/**
+ * How a pairing's measure and floor are written in a report: `ΔL 0.031, floor
+ * is 0.04`. A text pair is held to two floors, and a report names the one it
+ * missed, or both: `Lc 62.1, floor is 60, and 3.95:1, floor is 4.5:1`. A text
+ * pair that meets both is written with both.
+ */
+export function pairingMeasure(pairing: Pairing, achieved: PairingMeasures): string {
   if (isDelineation(pairing)) {
     return `ΔL ${achieved.deltaL.toFixed(3)}, floor is ${pairing.minDeltaL}`
   }
-  if (isFocus(pairing)) return `${achieved.ratio.toFixed(2)}:1, floor is ${pairing.minRatio}:1`
-  return `Lc ${achieved.lc.toFixed(1)}, floor is ${pairing.minLc}`
+  const ratio = `${achieved.ratio.toFixed(2)}:1, floor is ${pairing.minRatio}:1`
+  if (isFocus(pairing) || isBoundary(pairing)) return ratio
+  return textMeasure(pairing, achieved, ratio)
+}
+
+function textMeasure(
+  floors: { minLc: number; minRatio?: number },
+  achieved: { lc: number; ratio: number },
+  ratio = `${achieved.ratio.toFixed(2)}:1, floor is ${floors.minRatio}:1`,
+): string {
+  const lc = `Lc ${achieved.lc.toFixed(1)}, floor is ${floors.minLc}`
+  if (floors.minRatio === undefined) return lc
+  const lcShort = achieved.lc < floors.minLc
+  const ratioShort = achieved.ratio < floors.minRatio
+  if (lcShort && !ratioShort) return lc
+  if (ratioShort && !lcShort) return ratio
+  return `${lc}, and ${ratio}`
+}
+
+/**
+ * How a gradient or glass pairing's result is written, as `pairingMeasure`
+ * writes a text pair's. `where` places the result, such as `at its 'to'
+ * stop`, between the value and its floor: `Lc 31.9 at its 'to' stop, floor is
+ * 60`, `3.44:1 at its 'to' stop, floor is 4.5:1`, or both values and both
+ * floors.
+ */
+export function textPairingMeasure(
+  floors: { minLc: number; minRatio?: number },
+  achieved: { lc: number; ratio: number },
+  where?: string,
+): string {
+  if (where === undefined) return textMeasure(floors, achieved)
+  const lc = `Lc ${achieved.lc.toFixed(1)}`
+  const ratio = `${achieved.ratio.toFixed(2)}:1`
+  const lcShort = achieved.lc < floors.minLc
+  const ratioShort = floors.minRatio !== undefined && achieved.ratio < floors.minRatio
+  if (floors.minRatio === undefined || (lcShort && !ratioShort)) {
+    return `${lc} ${where}, floor is ${floors.minLc}`
+  }
+  if (ratioShort && !lcShort) return `${ratio} ${where}, floor is ${floors.minRatio}:1`
+  return `${lc} and ${ratio} ${where}, floors are ${floors.minLc} and ${floors.minRatio}:1`
 }
 
 function delineationPairings(
@@ -189,12 +282,31 @@ function delineationPairings(
   }))
 }
 
+/** A text pair: its APCA floor and the WCAG floor every text pair shares. */
+function text(
+  foreground: ColorRole,
+  background: ColorRole,
+  minLc: number,
+  reason: string,
+): Pairing {
+  return { foreground, background, minLc, minRatio: TEXT_MIN_RATIO, kind: 'text', reason }
+}
+
 function textPairings(foreground: ColorRole, minLc: number, reason: string): readonly Pairing[] {
-  return TEXT_BEARING_BACKGROUNDS.map((background) => ({
+  return TEXT_BEARING_BACKGROUNDS.map((background) => text(foreground, background, minLc, reason))
+}
+
+function boundaryPairings(
+  foreground: ColorRole,
+  backgrounds: readonly ColorRole[],
+  reason: string,
+): readonly Pairing[] {
+  return backgrounds.map((background) => ({
     foreground,
     background,
-    minLc,
-    kind: 'text' as const,
+    minLc: 0,
+    minRatio: NON_TEXT_MIN_RATIO,
+    kind: 'boundary' as const,
     reason,
   }))
 }
@@ -202,7 +314,7 @@ function textPairings(foreground: ColorRole, minLc: number, reason: string): rea
 export const LAWFUL_PAIRINGS: readonly Pairing[] = [
   ...textPairings('text.primary', LC_FLOORS.bodyText, 'primary body copy'),
   ...textPairings('text.secondary', LC_FLOORS.secondaryText, 'subordinate copy'),
-  ...textPairings('text.muted', LC_FLOORS.mutedText, 'hints, metadata'),
+  ...textPairings('text.muted', LC_FLOORS.mutedText, 'hints, metadata and placeholders'),
   ...textPairings('accent.text', LC_FLOORS.secondaryText, 'links and accent labels'),
   // The inline link's resting underline is a 1px line, so it takes the hairline
   // floor. That limits `TEMPERAMENT_UNDERLINE_ALPHA`: faint, never invisible.
@@ -210,130 +322,114 @@ export const LAWFUL_PAIRINGS: readonly Pairing[] = [
 
   // `[data-tone="inverse"]` switches to the opposite mode, so this pair must be
   // lawful for any inverted subtree to be.
-  {
-    foreground: 'text.inverse',
-    background: 'bg.inverse',
-    minLc: LC_FLOORS.bodyText,
-    kind: 'text',
-    reason: 'inverse-tone body copy',
-  },
+  text('text.inverse', 'bg.inverse', LC_FLOORS.bodyText, 'inverse-tone body copy'),
 
-  ...ACCENT_SOLID_ROLES.map((background): Pairing => ({
-    foreground: 'accent.contrast',
-    background,
-    minLc: LC_FLOORS.onSolid,
-    kind: 'text',
-    reason: 'label on a solid accent fill',
-  })),
+  ...ACCENT_SOLID_ROLES.map((background) =>
+    text('accent.contrast', background, LC_FLOORS.onSolid, 'label on a solid accent fill'),
+  ),
 
   // The accent part of the soft-control rule below, without which the most-used
   // soft variant (Button `soft`/`accent` and its hover wash) would be unchecked.
-  {
-    foreground: 'accent.text',
-    background: 'accent.subtle',
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: 'accent text on its own subtle surface',
-  },
-  {
-    foreground: 'accent.text',
-    background: 'accent.subtleHover',
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: 'accent text on its hovered subtle surface',
-  },
+  text(
+    'accent.text',
+    'accent.subtle',
+    LC_FLOORS.secondaryText,
+    'accent text on its own subtle surface',
+  ),
+  text(
+    'accent.text',
+    'accent.subtleHover',
+    LC_FLOORS.secondaryText,
+    'accent text on its hovered subtle surface',
+  ),
 
-  ...STATUS_TONES.map((tone): Pairing => ({
-    foreground: `${tone}.text`,
-    background: `${tone}.subtle`,
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: `${tone} text on its own subtle surface`,
-  })),
+  ...STATUS_TONES.map((tone) =>
+    text(
+      `${tone}.text`,
+      `${tone}.subtle`,
+      LC_FLOORS.secondaryText,
+      `${tone} text on its own subtle surface`,
+    ),
+  ),
 
   // A soft status control keeps its text while hovered (the Button recipes).
-  ...STATUS_TONES.map((tone): Pairing => ({
-    foreground: `${tone}.text`,
-    background: `${tone}.subtleHover`,
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: `${tone} text on its hovered subtle surface`,
-  })),
+  ...STATUS_TONES.map((tone) =>
+    text(
+      `${tone}.text`,
+      `${tone}.subtleHover`,
+      LC_FLOORS.secondaryText,
+      `${tone} text on its hovered subtle surface`,
+    ),
+  ),
 
   // Labels on solid status fills in every state, as for `accent.contrast`.
   ...STATUS_TONES.flatMap((tone) =>
-    statusSolidRoles(tone).map((background): Pairing => ({
-      foreground: `${tone}.contrast`,
-      background,
-      minLc: LC_FLOORS.onSolid,
-      kind: 'text',
-      reason: `label on a solid ${tone} fill`,
-    })),
+    statusSolidRoles(tone).map((background) =>
+      text(`${tone}.contrast`, background, LC_FLOORS.onSolid, `label on a solid ${tone} fill`),
+    ),
   ),
 
   // The pressed step, so a soft control stays legible when pressed.
-  {
-    foreground: 'accent.text',
-    background: 'accent.subtleActive',
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: 'accent text on its pressed subtle surface',
-  },
-  ...STATUS_TONES.map((tone): Pairing => ({
-    foreground: `${tone}.text`,
-    background: `${tone}.subtleActive`,
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: `${tone} text on its pressed subtle surface`,
-  })),
+  text(
+    'accent.text',
+    'accent.subtleActive',
+    LC_FLOORS.secondaryText,
+    'accent text on its pressed subtle surface',
+  ),
+  ...STATUS_TONES.map((tone) =>
+    text(
+      `${tone}.text`,
+      `${tone}.subtleActive`,
+      LC_FLOORS.secondaryText,
+      `${tone} text on its pressed subtle surface`,
+    ),
+  ),
+
+  // Status text on the page and its surfaces: a field's error, a toast's tone
+  // word, a figure's change.
+  ...STATUS_TONES.flatMap((tone) =>
+    textPairings(`${tone}.text`, LC_FLOORS.secondaryText, `${tone} text on a surface`),
+  ),
+
+  // A toned Alert or Banner holds body copy, supporting copy and links on its
+  // wash.
+  ...STATUS_TONES.flatMap((tone): Pairing[] => [
+    text('text.primary', `${tone}.subtle`, LC_FLOORS.bodyText, `primary copy on a ${tone} panel`),
+    text(
+      'text.secondary',
+      `${tone}.subtle`,
+      LC_FLOORS.secondaryText,
+      `subordinate copy on a ${tone} panel`,
+    ),
+    text('accent.text', `${tone}.subtle`, LC_FLOORS.secondaryText, `a link on a ${tone} panel`),
+  ]),
 
   // A selected row holds text people read, in both its states.
-  {
-    foreground: 'selection.text',
-    background: 'selection.bg',
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: 'label on a selected surface',
-  },
-  {
-    foreground: 'selection.text',
-    background: 'selection.bgHover',
-    minLc: LC_FLOORS.secondaryText,
-    kind: 'text',
-    reason: 'label on a selected surface being pointed at',
-  },
+  text('selection.text', 'selection.bg', LC_FLOORS.secondaryText, 'label on a selected surface'),
+  text(
+    'selection.text',
+    'selection.bgHover',
+    LC_FLOORS.secondaryText,
+    'label on a selected surface being pointed at',
+  ),
 
   // A selected surface holds content of its own, so every text role is held on
   // it at the floor it has on a background.
   ...SELECTION_SURFACES.flatMap((background): Pairing[] => [
-    {
-      foreground: 'text.primary',
+    text('text.primary', background, LC_FLOORS.bodyText, 'primary copy on a selected surface'),
+    text(
+      'text.secondary',
       background,
-      minLc: LC_FLOORS.bodyText,
-      kind: 'text',
-      reason: 'primary copy on a selected surface',
-    },
-    {
-      foreground: 'text.secondary',
+      LC_FLOORS.secondaryText,
+      'subordinate copy on a selected surface',
+    ),
+    text('text.muted', background, LC_FLOORS.mutedText, 'hints and metadata on a selected surface'),
+    text(
+      'accent.text',
       background,
-      minLc: LC_FLOORS.secondaryText,
-      kind: 'text',
-      reason: 'subordinate copy on a selected surface',
-    },
-    {
-      foreground: 'text.muted',
-      background,
-      minLc: LC_FLOORS.mutedText,
-      kind: 'text',
-      reason: 'hints and metadata on a selected surface',
-    },
-    {
-      foreground: 'accent.text',
-      background,
-      minLc: LC_FLOORS.secondaryText,
-      kind: 'text',
-      reason: 'links and accent labels on a selected surface',
-    },
+      LC_FLOORS.secondaryText,
+      'links and accent labels on a selected surface',
+    ),
   ]),
 
   ...delineationPairings('border.default', 'a border must separate from the surface it sits on'),
@@ -367,6 +463,28 @@ export const LAWFUL_PAIRINGS: readonly Pairing[] = [
       ? 'the focus ring must stand out from the fill of the control it is drawn inside'
       : 'the focus ring must stand out from the surface it is drawn on',
   })),
+
+  // A control's edge where nothing else shows the control (`BOUNDARY_ROLES`). A
+  // field's edge at rest and under the pointer is drawn wherever a control may
+  // be, the places the focus ring is held on. A tone's border edges a field in
+  // error, which sits on the page or a surface.
+  ...boundaryPairings(
+    'border.field',
+    [...TEXT_BEARING_BACKGROUNDS, ...FOCUS_WASHES],
+    'a control’s edge must show where the control is',
+  ),
+  ...boundaryPairings(
+    'border.strong',
+    [...TEXT_BEARING_BACKGROUNDS, ...FOCUS_WASHES],
+    'a control’s edge under the pointer must show where the control is',
+  ),
+  ...STATUS_TONES.flatMap((tone) =>
+    boundaryPairings(
+      `${tone}.border`,
+      TEXT_BEARING_BACKGROUNDS,
+      `a ${tone} edge must show where the control it marks is`,
+    ),
+  ),
 ]
 
 /**
@@ -385,6 +503,8 @@ export interface GradientPairing {
   foreground: ColorRole
   background: GradientRole
   minLc: number
+  /** The WCAG floor every text pair shares, `TEXT_MIN_RATIO`. */
+  minRatio: number
   reason: string
 }
 
@@ -393,24 +513,28 @@ export const LAWFUL_GRADIENT_PAIRINGS: readonly GradientPairing[] = [
     foreground: 'accent.contrast',
     background: 'accent.gradient',
     minLc: LC_FLOORS.onSolid,
+    minRatio: TEXT_MIN_RATIO,
     reason: 'label on a gradient brand fill — legible at both ends or at neither',
   },
   {
     foreground: 'text.primary',
     background: 'bg.wash',
     minLc: LC_FLOORS.bodyText,
+    minRatio: TEXT_MIN_RATIO,
     reason: 'body copy over a page wash',
   },
   {
     foreground: 'text.secondary',
     background: 'bg.wash',
     minLc: LC_FLOORS.secondaryText,
+    minRatio: TEXT_MIN_RATIO,
     reason: 'subordinate copy over a page wash',
   },
   {
     foreground: 'text.muted',
     background: 'bg.wash',
     minLc: LC_FLOORS.mutedText,
+    minRatio: TEXT_MIN_RATIO,
     reason: 'hints and metadata over a page wash',
   },
 ]

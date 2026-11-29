@@ -522,16 +522,16 @@ internal object Flint_Cobalt {
                 dark = PMRgba(249, 250, 252, 1f),
             ),
             accentBg = PMDynamicColor(
-                light = PMRgba(0, 143, 210, 1f),
-                dark = PMRgba(0, 143, 210, 1f),
+                light = PMRgba(0, 121, 179, 1f),
+                dark = PMRgba(0, 121, 179, 1f),
             ),
             accentBgHover = PMDynamicColor(
-                light = PMRgba(0, 133, 196, 1f),
-                dark = PMRgba(0, 133, 196, 1f),
+                light = PMRgba(0, 109, 162, 1f),
+                dark = PMRgba(0, 109, 162, 1f),
             ),
             accentBgActive = PMDynamicColor(
-                light = PMRgba(42, 123, 172, 1f),
-                dark = PMRgba(42, 123, 172, 1f),
+                light = PMRgba(0, 97, 145, 1f),
+                dark = PMRgba(0, 97, 145, 1f),
             ),
             accentSubtle = PMDynamicColor(
                 light = PMRgba(236, 247, 255, 1f),
@@ -546,11 +546,11 @@ internal object Flint_Cobalt {
                 dark = PMRgba(17, 45, 63, 1f),
             ),
             accentText = PMDynamicColor(
-                light = PMRgba(42, 123, 172, 1f),
+                light = PMRgba(0, 97, 145, 1f),
                 dark = PMRgba(148, 211, 255, 1f),
             ),
             accentUnderline = PMDynamicColor(
-                light = PMRgba(42, 123, 172, 0.4f),
+                light = PMRgba(0, 97, 145, 0.4f),
                 dark = PMRgba(148, 211, 255, 0.4f),
             ),
             accentContrast = PMDynamicColor(
@@ -558,20 +558,20 @@ internal object Flint_Cobalt {
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             accentGlow = PMDynamicColor(
-                light = PMRgba(0, 143, 210, 0.16f),
-                dark = PMRgba(0, 143, 210, 0.16f),
+                light = PMRgba(0, 121, 179, 0.16f),
+                dark = PMRgba(0, 121, 179, 0.16f),
             ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(9, 10, 11, 1f),
                 dark = PMRgba(249, 250, 252, 1f),
             ),
             textSecondary = PMDynamicColor(
-                light = PMRgba(120, 122, 124, 1f),
-                dark = PMRgba(184, 187, 189, 1f),
+                light = PMRgba(89, 91, 92, 1f),
+                dark = PMRgba(200, 203, 204, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(132, 134, 136, 1f),
-                dark = PMRgba(156, 159, 161, 1f),
+                light = PMRgba(100, 102, 104, 1f),
+                dark = PMRgba(175, 177, 179, 1f),
             ),
             textDisabled = PMDynamicColor(
                 light = PMRgba(197, 200, 202, 1f),
@@ -590,32 +590,32 @@ internal object Flint_Cobalt {
                 dark = PMRgba(255, 255, 255, 0.06f),
             ),
             borderStrong = PMDynamicColor(
-                light = PMRgba(217, 220, 222, 1f),
-                dark = PMRgba(255, 255, 255, 0.1f),
+                light = PMRgba(89, 91, 92, 1f),
+                dark = PMRgba(150, 153, 154, 1f),
             ),
             borderField = PMDynamicColor(
-                light = PMRgba(233, 235, 238, 1f),
-                dark = PMRgba(255, 255, 255, 0.1f),
+                light = PMRgba(111, 114, 116, 1f),
+                dark = PMRgba(255, 255, 255, 0.42f),
             ),
             borderFocus = PMDynamicColor(
-                light = PMRgba(0, 143, 210, 0.5f),
-                dark = PMRgba(0, 143, 210, 0.5f),
+                light = PMRgba(0, 121, 179, 0.5f),
+                dark = PMRgba(0, 121, 179, 0.5f),
             ),
             borderFocusSolid = PMDynamicColor(
-                light = PMRgba(0, 133, 196, 1f),
-                dark = PMRgba(0, 133, 196, 1f),
+                light = PMRgba(0, 121, 179, 1f),
+                dark = PMRgba(81, 188, 255, 1f),
             ),
             dangerSolid = PMDynamicColor(
-                light = PMRgba(209, 92, 86, 1f),
-                dark = PMRgba(209, 92, 86, 1f),
+                light = PMRgba(185, 70, 66, 1f),
+                dark = PMRgba(185, 70, 66, 1f),
             ),
             dangerSolidHover = PMDynamicColor(
-                light = PMRgba(198, 82, 77, 1f),
-                dark = PMRgba(198, 82, 77, 1f),
+                light = PMRgba(171, 57, 55, 1f),
+                dark = PMRgba(171, 57, 55, 1f),
             ),
             dangerSolidActive = PMDynamicColor(
-                light = PMRgba(169, 88, 82, 1f),
-                dark = PMRgba(169, 88, 82, 1f),
+                light = PMRgba(142, 63, 59, 1f),
+                dark = PMRgba(142, 63, 59, 1f),
             ),
             dangerSubtle = PMDynamicColor(
                 light = PMRgba(255, 242, 240, 1f),
@@ -630,32 +630,32 @@ internal object Flint_Cobalt {
                 dark = PMRgba(63, 32, 30, 1f),
             ),
             dangerText = PMDynamicColor(
-                light = PMRgba(169, 88, 82, 1f),
+                light = PMRgba(142, 63, 59, 1f),
                 dark = PMRgba(255, 181, 174, 1f),
             ),
             dangerBorder = PMDynamicColor(
-                light = PMRgba(255, 228, 225, 1f),
-                dark = PMRgba(80, 40, 37, 1f),
+                light = PMRgba(185, 70, 66, 1f),
+                dark = PMRgba(230, 110, 104, 1f),
             ),
             dangerContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             dangerGlow = PMDynamicColor(
-                light = PMRgba(209, 92, 86, 0.16f),
-                dark = PMRgba(209, 92, 86, 0.16f),
+                light = PMRgba(185, 70, 66, 0.16f),
+                dark = PMRgba(185, 70, 66, 0.16f),
             ),
             warningSolid = PMDynamicColor(
-                light = PMRgba(179, 121, 0, 1f),
-                dark = PMRgba(179, 121, 0, 1f),
+                light = PMRgba(152, 102, 0, 1f),
+                dark = PMRgba(152, 102, 0, 1f),
             ),
             warningSolidHover = PMDynamicColor(
-                light = PMRgba(167, 112, 0, 1f),
-                dark = PMRgba(167, 112, 0, 1f),
+                light = PMRgba(137, 91, 0, 1f),
+                dark = PMRgba(137, 91, 0, 1f),
             ),
             warningSolidActive = PMDynamicColor(
-                light = PMRgba(152, 105, 25, 1f),
-                dark = PMRgba(152, 105, 25, 1f),
+                light = PMRgba(123, 81, 0, 1f),
+                dark = PMRgba(123, 81, 0, 1f),
             ),
             warningSubtle = PMDynamicColor(
                 light = PMRgba(255, 243, 228, 1f),
@@ -670,32 +670,32 @@ internal object Flint_Cobalt {
                 dark = PMRgba(56, 38, 12, 1f),
             ),
             warningText = PMDynamicColor(
-                light = PMRgba(152, 105, 25, 1f),
+                light = PMRgba(123, 81, 0, 1f),
                 dark = PMRgba(244, 193, 120, 1f),
             ),
             warningBorder = PMDynamicColor(
-                light = PMRgba(255, 231, 200, 1f),
-                dark = PMRgba(71, 48, 12, 1f),
+                light = PMRgba(152, 102, 0, 1f),
+                dark = PMRgba(203, 137, 0, 1f),
             ),
             warningContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             warningGlow = PMDynamicColor(
-                light = PMRgba(179, 121, 0, 0.16f),
-                dark = PMRgba(179, 121, 0, 0.16f),
+                light = PMRgba(152, 102, 0, 0.16f),
+                dark = PMRgba(152, 102, 0, 0.16f),
             ),
             successSolid = PMDynamicColor(
-                light = PMRgba(71, 155, 93, 1f),
-                dark = PMRgba(71, 155, 93, 1f),
+                light = PMRgba(48, 133, 73, 1f),
+                dark = PMRgba(48, 133, 73, 1f),
             ),
             successSolidHover = PMDynamicColor(
-                light = PMRgba(61, 145, 84, 1f),
-                dark = PMRgba(61, 145, 84, 1f),
+                light = PMRgba(33, 121, 62, 1f),
+                dark = PMRgba(33, 121, 62, 1f),
             ),
             successSolidActive = PMDynamicColor(
-                light = PMRgba(75, 130, 87, 1f),
-                dark = PMRgba(75, 130, 87, 1f),
+                light = PMRgba(50, 105, 63, 1f),
+                dark = PMRgba(50, 105, 63, 1f),
             ),
             successSubtle = PMDynamicColor(
                 light = PMRgba(234, 250, 237, 1f),
@@ -710,32 +710,32 @@ internal object Flint_Cobalt {
                 dark = PMRgba(27, 48, 32, 1f),
             ),
             successText = PMDynamicColor(
-                light = PMRgba(75, 130, 87, 1f),
+                light = PMRgba(50, 105, 63, 1f),
                 dark = PMRgba(161, 219, 172, 1f),
             ),
             successBorder = PMDynamicColor(
-                light = PMRgba(218, 243, 222, 1f),
-                dark = PMRgba(34, 61, 40, 1f),
+                light = PMRgba(48, 133, 73, 1f),
+                dark = PMRgba(91, 173, 111, 1f),
             ),
             successContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             successGlow = PMDynamicColor(
-                light = PMRgba(71, 155, 93, 0.16f),
-                dark = PMRgba(71, 155, 93, 0.16f),
+                light = PMRgba(48, 133, 73, 0.16f),
+                dark = PMRgba(48, 133, 73, 0.16f),
             ),
             infoSolid = PMDynamicColor(
-                light = PMRgba(0, 143, 210, 1f),
-                dark = PMRgba(0, 143, 210, 1f),
+                light = PMRgba(0, 121, 179, 1f),
+                dark = PMRgba(0, 121, 179, 1f),
             ),
             infoSolidHover = PMDynamicColor(
-                light = PMRgba(0, 133, 196, 1f),
-                dark = PMRgba(0, 133, 196, 1f),
+                light = PMRgba(0, 109, 162, 1f),
+                dark = PMRgba(0, 109, 162, 1f),
             ),
             infoSolidActive = PMDynamicColor(
-                light = PMRgba(48, 122, 169, 1f),
-                dark = PMRgba(48, 122, 169, 1f),
+                light = PMRgba(14, 97, 142, 1f),
+                dark = PMRgba(14, 97, 142, 1f),
             ),
             infoSubtle = PMDynamicColor(
                 light = PMRgba(236, 247, 255, 1f),
@@ -750,20 +750,20 @@ internal object Flint_Cobalt {
                 dark = PMRgba(19, 45, 62, 1f),
             ),
             infoText = PMDynamicColor(
-                light = PMRgba(48, 122, 169, 1f),
+                light = PMRgba(14, 97, 142, 1f),
                 dark = PMRgba(148, 211, 255, 1f),
             ),
             infoBorder = PMDynamicColor(
-                light = PMRgba(217, 239, 255, 1f),
-                dark = PMRgba(22, 57, 80, 1f),
+                light = PMRgba(0, 121, 179, 1f),
+                dark = PMRgba(42, 162, 231, 1f),
             ),
             infoContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             infoGlow = PMDynamicColor(
-                light = PMRgba(0, 143, 210, 0.16f),
-                dark = PMRgba(0, 143, 210, 0.16f),
+                light = PMRgba(0, 121, 179, 0.16f),
+                dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
                 light = PMRgba(236, 247, 255, 1f),
@@ -774,7 +774,7 @@ internal object Flint_Cobalt {
                 dark = PMRgba(13, 35, 49, 1f),
             ),
             selectionText = PMDynamicColor(
-                light = PMRgba(42, 123, 172, 1f),
+                light = PMRgba(0, 97, 145, 1f),
                 dark = PMRgba(148, 211, 255, 1f),
             ),
             selectionBorder = PMDynamicColor(
@@ -821,7 +821,7 @@ internal object Flint_Cobalt {
                 dark = PMRgba(239, 105, 150, 1f),
             ),
             other = PMDynamicColor(
-                light = PMRgba(132, 134, 136, 1f),
+                light = PMRgba(111, 114, 116, 1f),
                 dark = PMRgba(150, 153, 154, 1f),
             ),
             seq1 = PMDynamicColor(light = PMRgba(190, 228, 255, 1f), dark = PMRgba(0, 36, 58, 1f)),
@@ -856,16 +856,16 @@ internal object Flint_Cobalt {
                     solid = true,
                     angle = 135f,
                     stops = listOf(
-                        PMGradientStop(color = PMRgba(0, 143, 210, 1f), at = 0f),
-                        PMGradientStop(color = PMRgba(0, 143, 210, 1f), at = 1f),
+                        PMGradientStop(color = PMRgba(0, 121, 179, 1f), at = 0f),
+                        PMGradientStop(color = PMRgba(0, 121, 179, 1f), at = 1f),
                     ),
                 ),
                 dark = PMGradient(
                     solid = true,
                     angle = 135f,
                     stops = listOf(
-                        PMGradientStop(color = PMRgba(0, 143, 210, 1f), at = 0f),
-                        PMGradientStop(color = PMRgba(0, 143, 210, 1f), at = 1f),
+                        PMGradientStop(color = PMRgba(0, 121, 179, 1f), at = 0f),
+                        PMGradientStop(color = PMRgba(0, 121, 179, 1f), at = 1f),
                     ),
                 ),
             ),
@@ -897,7 +897,7 @@ internal object Flint_Cobalt {
                             y = 0f,
                             blur = 0f,
                             spread = 4f,
-                            color = PMRgba(0, 143, 210, 0.16f),
+                            color = PMRgba(0, 121, 179, 0.16f),
                             inset = false,
                         ),
                     ),
@@ -909,7 +909,7 @@ internal object Flint_Cobalt {
                             y = 0f,
                             blur = 0f,
                             spread = 4f,
-                            color = PMRgba(0, 143, 210, 0.16f),
+                            color = PMRgba(0, 121, 179, 0.16f),
                             inset = false,
                         ),
                     ),
@@ -923,7 +923,7 @@ internal object Flint_Cobalt {
                             y = 2f,
                             blur = 12f,
                             spread = 0f,
-                            color = PMRgba(0, 143, 210, 0.16f),
+                            color = PMRgba(0, 121, 179, 0.16f),
                             inset = false,
                         ),
                     ),
@@ -935,7 +935,7 @@ internal object Flint_Cobalt {
                             y = 2f,
                             blur = 12f,
                             spread = 0f,
-                            color = PMRgba(0, 143, 210, 0.16f),
+                            color = PMRgba(0, 121, 179, 0.16f),
                             inset = false,
                         ),
                     ),

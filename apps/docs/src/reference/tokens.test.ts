@@ -31,7 +31,8 @@ describe('the tokens page', () => {
     for (const role of REGISTRY.theme.colorRoles.text ?? []) {
       expect(purposeOf(role), role).toBeDefined()
     }
-    expect(purposeOf('text.primary')).toMatch(/Lc 75\.$/)
+    expect(purposeOf('text.primary')).toMatch(/Lc 75 and 4\.5:1\.$/)
+    expect(purposeOf('border.field')).toMatch(/at least 3:1\.$/)
   })
 
   it('names the components that read a role', () => {

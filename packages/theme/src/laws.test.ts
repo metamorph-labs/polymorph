@@ -31,15 +31,21 @@ import { emitThemeCSS } from './emit'
 import { emitTokenDocument, type TokenDocument } from './emit-tokens'
 import { exampleInkTheme, exampleQuietTheme } from './examples'
 import {
+  BOUNDARY_ROLES,
   DELINEATION_MIN_DELTA_L,
   FOCUS_MIN_RATIO,
+  FOCUS_WASHES,
   gradientPairingId,
   isExemptFromContrast,
   LAWFUL_GRADIENT_PAIRINGS,
   LAWFUL_PAIRINGS,
   LC_FLOORS,
+  NON_TEXT_MIN_RATIO,
   PAIRING_EXEMPTIONS,
   pairingId,
+  pairingMeasure,
+  TEXT_MIN_RATIO,
+  textPairingMeasure,
 } from './pairings'
 import { PLATFORM_FLOORS, PLATFORMS } from './platforms'
 import { resolveTheme } from './resolve-theme'
@@ -153,7 +159,7 @@ describe('the focus ring’s colour', () => {
         worstRatio(color, light) >= FOCUS_MIN_RATIO && worstRatio(color, dark) >= FOCUS_MIN_RATIO
       const first = steps.findIndex(passes)
       if (first === -1) {
-        // A stark system's dark washes can leave no shared step, and each mode walks its own.
+        // Where no step clears the floor in both modes, each mode walks its own ladder.
         expect(light['border.focusSolid'], pair.id).not.toBe(dark['border.focusSolid'])
         continue
       }
@@ -229,12 +235,10 @@ describe('contrast law: every system × every palette, both modes', () => {
       const failures = MODES.flatMap((mode) =>
         auditPairings(pair.resolved.color[mode])
           .filter((result) => !result.passes)
-          .map((result) =>
-            result.pairing.minDeltaL === undefined
-              ? `${mode}: ${pairingId(result.pairing)} — Lc ${result.lc.toFixed(1)} < ` +
-                `${result.pairing.minLc} (${result.pairing.reason})`
-              : `${mode}: ${pairingId(result.pairing)} — ΔL ${result.deltaL.toFixed(3)} < ` +
-                `${result.pairing.minDeltaL} (${result.pairing.reason})`,
+          .map(
+            (result) =>
+              `${mode}: ${pairingId(result.pairing)} — ` +
+              `${pairingMeasure(result.pairing, result)} (${result.pairing.reason})`,
           ),
       )
 
@@ -257,33 +261,14 @@ describe('contrast law: every system × every palette, both modes', () => {
     const achromatic = PAIRINGS.filter((pair) => pair.theme.seeds.chromaBudget === 'none')
     expect(achromatic.length).toBeGreaterThan(0)
 
-    // The one case a wash cannot reach the floor. A soft temperament's
-    // secondary and muted text cannot be read on the light ladder's step 6, and
-    // a tinted system's hover fill is at step 4, so one step is left between
-    // them. There the wash is held to being a different colour from the hover
-    // fill. The exemption is keyed on the axes, never on a pairing's name, and
-    // it is refused wherever the floor is met.
-    const oneStepFromHover = (pair: Pairing, mode: string, background: string) =>
-      mode === 'light' &&
-      background === 'bg.subtle' &&
-      pair.system.axes.contrastTemperament === 'soft' &&
-      pair.system.axes.colorStrategy === 'tinted'
-
     const faint = achromatic.flatMap((pair) =>
       MODES.flatMap((mode) => {
         const colors = pair.resolved.color[mode]
         return SELECTION_SURFACES.flatMap((surface) =>
           TEXT_BEARING_BACKGROUNDS.flatMap((background) => {
             const delta = Math.abs(lightnessOf(colors[surface]) - lightnessOf(colors[background]))
-            const where = `${pair.id} ${mode}: ${surface}`
-            if (oneStepFromHover(pair, mode, background)) {
-              if (colors[surface] === colors[background]) return [`${where} is ${background}`]
-              return delta < INK_SELECTED_MIN_DELTA_L
-                ? []
-                : [`${where} meets the floor from ${background}, so its exemption is not needed`]
-            }
             return delta < INK_SELECTED_MIN_DELTA_L
-              ? [`${where} is ΔL ${delta.toFixed(3)} from ${background}`]
+              ? [`${pair.id} ${mode}: ${surface} is ΔL ${delta.toFixed(3)} from ${background}`]
               : []
           }),
         )
@@ -325,7 +310,7 @@ describe('glass law: worst-case backdrop, every glass system × every palette', 
           .map(
             (result) =>
               `${mode}/over-${result.extreme}: ${pairingId(result.pairing)} — ` +
-              `Lc ${result.lc.toFixed(1)} < ${result.pairing.minLc} (${result.pairing.reason})`,
+              `${textPairingMeasure(result.pairing, result)} (${result.pairing.reason})`,
           ),
       )
 
@@ -482,177 +467,161 @@ describe('exemptions are declared, not implied', () => {
 })
 
 /**
- * Two standards, one system, and the ledger of where they disagree.
+ * Two standards, both held, with no role allowed to diverge.
  *
- * The law uses APCA (`docs/theming.md`). Auditors run WCAG 2.1 AA. The two
- * disagree, which is why axe's `color-contrast` rule is off in
- * `packages/react-ui/src/laws.test.tsx`. That is only justified if the disagreement
- * is measured, so it is measured here and cannot grow without a failure.
+ * The law measures text with APCA (`docs/theming.md`), and the platforms'
+ * audits measure it with WCAG 2.x: axe on the web, Apple's audit on iOS and
+ * the Accessibility Test Framework on Android. Every text pair is held to both,
+ * so a colour the law admits is one every audit admits:
  *
- * Everything not on this list passes **both** standards. Each entry is a
- * deliberate decision:
+ * - every text role a person reads clears 4.5:1 (`TEXT_MIN_RATIO`) on every
+ *   surface the table names, in both modes, at both stops of a gradient and on
+ *   a glass pane over black and over white. No role is drawn only at WCAG's
+ *   large size, so none takes its 3:1;
+ * - every control's edge that is the only thing showing the control, and the
+ *   focus ring, clears 3:1 (`NON_TEXT_MIN_RATIO`);
+ * - `text.disabled` is the one exemption, as WCAG exempts inactive components
+ *   (`PAIRING_EXEMPTIONS`).
  *
- *  - `text.secondary` / `text.muted`: supporting text, APCA Lc 60 / 45. APCA
- *    models small dim text better than a luminance ratio.
- *  - `*.contrast`: **the label on a solid button.** APCA Lc 60 puts white on a
- *    step-9 fill at roughly 3.3–3.9:1, below WCAG's 4.5:1 for normal text.
- *    Most design systems are here too. Raising the `onSolid` floor would darken
- *    every solid fill, which is the colour engine's decision, not a law
- *    test's. Recorded, not changed.
- *  - tonal text (`accent.text`, `{tone}.text`, `selection.text`) on its washes
- *    and surfaces. `MAY_DIVERGE` below explains why.
- *
- * The ledger is keyed on roles, never on a theme. The guarantee is any palette
- * on any system, so an exemption for one named pairing would break that
- * guarantee.
+ * The floors are in the table (`LAWFUL_PAIRINGS`), so the engine enforces them
+ * when it resolves a theme and admission refuses a pinned colour under them.
+ * This suite reads the emitted strings of every shipped pairing, so it fails
+ * if the engine and the table ever disagree.
  */
-describe('APCA is the law, and this is where it falls short of WCAG 2.1', () => {
-  const AA_NORMAL = 4.5
-
+describe('WCAG 2.x AA is held alongside APCA, with no role allowed to diverge', () => {
   const toOklch = converter('oklch')
-  const parse = (value: string) => {
+  const parse = (value: string): Translucent => {
     const oklch = toOklch(value)
     if (!oklch) throw new Error(`cannot parse ${value}`)
-    return { l: oklch.l, c: oklch.c, h: oklch.h ?? 0 }
+    return { l: oklch.l, c: oklch.c, h: oklch.h ?? 0, alpha: oklch.alpha ?? 1 }
+  }
+  /** The WCAG ratio of a foreground as drawn: composited over its background first. */
+  const ratioOn = (foreground: string, background: string | Translucent) => {
+    const back = typeof background === 'string' ? parse(background) : background
+    return wcagRatio(composite(parse(foreground), back), back)
   }
 
-  /**
-   * The pairings allowed to pass APCA and fall short of WCAG 2.1 AA.
-   *
-   * **This is the cost of the flagship matching the reference exactly.** Step 11
-   * of the shared ladder is the reference's `--muted-foreground`, L 0.556, and
-   * every tonal text role uses it. In the reference, **0.556 on its 0.97 wash is
-   * 4.35:1**, and its `--destructive` text is lighter at L 0.577. The class
-   * sits where the reference does, between AA-large and AA.
-   *
-   * So the declaration is a **class**, not a list of pairs: tonal text
-   * (`accent.text`, `{tone}.text`, `selection.text`, roles whose hue is part of
-   * their meaning), the supporting greys and the on-solid labels. `text.primary`
-   * and `text.inverse`, the body text roles, are not in it and pass both
-   * standards everywhere. The AA-large floor below applies to the whole class.
-   *
-   * The pressed wash (`*.subtleActive`, where green loses contrast fastest)
-   * needs no separate clause, because every foreground on it is tonal text.
-   */
-  const MAY_DIVERGE = (pairing: { foreground: string; background: string }) =>
-    pairing.foreground === 'text.secondary' ||
-    pairing.foreground === 'text.muted' ||
-    pairing.foreground.endsWith('.text') ||
-    pairing.foreground.endsWith('.contrast')
+  it('states the WCAG floor on every text pair in the table, so the engine enforces it', () => {
+    const text = [...LAWFUL_PAIRINGS, ...LAWFUL_GRADIENT_PAIRINGS].filter(
+      (pairing) => !('kind' in pairing) || pairing.kind === 'text',
+    )
+    expect(text.length).toBeGreaterThan(0)
+    const missing = text.filter((pairing) => pairing.minRatio !== TEXT_MIN_RATIO)
+    expect(missing.map((pairing) => `${pairing.foreground} on ${pairing.background}`)).toEqual([])
+    expect(TEXT_MIN_RATIO).toBe(4.5)
+    expect(NON_TEXT_MIN_RATIO).toBe(3)
+  })
 
-  const ratioOf = (
-    colors: Record<string, string>,
-    pairing: { foreground: string; background: string },
-  ) => wcagRatio(parse(colors[pairing.foreground]!), parse(colors[pairing.background]!))
+  it('holds every control edge on every background and wash a control is drawn on', () => {
+    for (const role of ['border.field', 'border.strong'] as const) {
+      const held = LAWFUL_PAIRINGS.filter((pairing) => pairing.foreground === role)
+      expect(held.map((pairing) => pairing.background).sort(), role).toEqual(
+        [...TEXT_BEARING_BACKGROUNDS, ...FOCUS_WASHES].sort(),
+      )
+      expect(new Set(held.map((pairing) => pairing.kind)), role).toEqual(new Set(['boundary']))
+    }
+    for (const role of BOUNDARY_ROLES) {
+      expect(
+        LAWFUL_PAIRINGS.filter((pairing) => pairing.foreground === role).every(
+          (pairing) => pairing.minRatio === NON_TEXT_MIN_RATIO,
+        ),
+        role,
+      ).toBe(true)
+    }
+  })
+
+  it('holds the text members draw on toned panels and status text on every surface', () => {
+    // A Link in a toned Alert or Banner, the body copy of one, and a field's
+    // error in its tone's text, each where a member draws it.
+    const listed = new Set(LAWFUL_PAIRINGS.map(pairingId))
+    for (const tone of STATUS_TONES) {
+      for (const role of ['text.primary', 'text.secondary', 'accent.text']) {
+        expect(listed.has(`${role} on ${tone}.subtle`), `${role} on ${tone}.subtle`).toBe(true)
+      }
+      for (const background of TEXT_BEARING_BACKGROUNDS) {
+        expect(listed.has(`${tone}.text on ${background}`), `${tone}.text on ${background}`).toBe(
+          true,
+        )
+      }
+    }
+  })
 
   for (const pair of PAIRINGS) {
-    it(`${pair.id}: everything undeclared passes both standards`, () => {
+    it(`${pair.id}: every text pair clears 4.5:1 and every edge 3:1, in both modes`, () => {
       const short = MODES.flatMap((mode) => {
         const colors = pair.resolved.color[mode]
         return LAWFUL_PAIRINGS.filter(
-          (pairing) =>
-            pairing.kind === 'text' &&
-            !MAY_DIVERGE(pairing) &&
-            ratioOf(colors, pairing) < AA_NORMAL,
-        ).map(
-          (pairing) => `${mode}: ${pairingId(pairing)} — ${ratioOf(colors, pairing).toFixed(2)}:1`,
+          (pairing) => pairing.kind === 'text' || pairing.kind === 'boundary',
         )
+          .map((pairing) => ({
+            pairing,
+            ratio: ratioOn(colors[pairing.foreground], colors[pairing.background]),
+            floor: pairing.kind === 'text' ? TEXT_MIN_RATIO : NON_TEXT_MIN_RATIO,
+          }))
+          .filter(({ ratio, floor }) => ratio < floor)
+          .map(({ pairing, ratio }) => `${mode}: ${pairingId(pairing)} — ${ratio.toFixed(2)}:1`)
       })
-
       expect(short).toEqual([])
     })
 
-    it(`${pair.id}: the declared divergence is no worse than it says`, () => {
-      // A floor under the exception: these roles may miss WCAG AA, but not
-      // AA-large, below which they would be illegible under both standards.
-      const belowLarge = MODES.flatMap((mode) => {
+    it(`${pair.id}: text clears 4.5:1 at both stops of every gradient`, () => {
+      const short = MODES.flatMap((mode) => {
         const colors = pair.resolved.color[mode]
-        return LAWFUL_PAIRINGS.filter(
-          (pairing) =>
-            pairing.kind === 'text' && MAY_DIVERGE(pairing) && ratioOf(colors, pairing) < 3,
-        ).map(
-          (pairing) => `${mode}: ${pairingId(pairing)} — ${ratioOf(colors, pairing).toFixed(2)}:1`,
+        const gradients = pair.resolved.gradient[mode]
+        return LAWFUL_GRADIENT_PAIRINGS.flatMap((pairing) =>
+          (['from', 'to'] as const)
+            .map((stop) => ({
+              stop,
+              ratio: ratioOn(colors[pairing.foreground], gradients[pairing.background][stop]),
+            }))
+            .filter(({ ratio }) => ratio < TEXT_MIN_RATIO)
+            .map(
+              ({ stop, ratio }) =>
+                `${mode}: ${gradientPairingId(pairing)} at '${stop}' — ${ratio.toFixed(2)}:1`,
+            ),
         )
       })
-
-      expect(belowLarge).toEqual([])
+      expect(short).toEqual([])
     })
   }
 
-  it('confines the divergence to the roles that declare it', () => {
-    // A new kind of diverging role must be added to the predicate and
-    // justified here.
-    const diverging = [...new Set(LAWFUL_PAIRINGS.filter(MAY_DIVERGE).map(pairingId))]
-    expect(diverging.sort()).toEqual([
-      'accent.contrast on accent.bg',
-      'accent.contrast on accent.bgActive',
-      'accent.contrast on accent.bgHover',
-      'accent.text on accent.subtle',
-      'accent.text on accent.subtleActive',
-      'accent.text on accent.subtleHover',
-      'accent.text on bg.app',
-      'accent.text on bg.overlay',
-      'accent.text on bg.raised',
-      'accent.text on bg.subtle',
-      'accent.text on bg.surface',
-      'accent.text on selection.surface',
-      'accent.text on selection.surfaceHover',
-      'danger.contrast on danger.solid',
-      'danger.contrast on danger.solidActive',
-      'danger.contrast on danger.solidHover',
-      'danger.text on danger.subtle',
-      'danger.text on danger.subtleActive',
-      'danger.text on danger.subtleHover',
-      'info.contrast on info.solid',
-      'info.contrast on info.solidActive',
-      'info.contrast on info.solidHover',
-      'info.text on info.subtle',
-      'info.text on info.subtleActive',
-      'info.text on info.subtleHover',
-      'selection.text on selection.bg',
-      'selection.text on selection.bgHover',
-      'success.contrast on success.solid',
-      'success.contrast on success.solidActive',
-      'success.contrast on success.solidHover',
-      'success.text on success.subtle',
-      'success.text on success.subtleActive',
-      'success.text on success.subtleHover',
-      'text.muted on bg.app',
-      'text.muted on bg.overlay',
-      'text.muted on bg.raised',
-      'text.muted on bg.subtle',
-      'text.muted on bg.surface',
-      'text.muted on selection.surface',
-      'text.muted on selection.surfaceHover',
-      'text.secondary on bg.app',
-      'text.secondary on bg.overlay',
-      'text.secondary on bg.raised',
-      'text.secondary on bg.subtle',
-      'text.secondary on bg.surface',
-      'text.secondary on selection.surface',
-      'text.secondary on selection.surfaceHover',
-      'warning.contrast on warning.solid',
-      'warning.contrast on warning.solidActive',
-      'warning.contrast on warning.solidHover',
-      'warning.text on warning.subtle',
-      'warning.text on warning.subtleActive',
-      'warning.text on warning.subtleHover',
-    ])
-  })
+  for (const pair of PAIRINGS.filter((entry) => entry.system.axes.depth === 'glass')) {
+    it(`${pair.id}: text clears 4.5:1 on the glass pane over black and over white`, () => {
+      const short = MODES.flatMap((mode) => {
+        const colors = pair.resolved.color[mode]
+        const surface = parse(colors['bg.surface'])
+        const pane = { ...surface, alpha: (surface.alpha ?? 1) * GLASS_SURFACE_MIX[mode] }
+        return (['black', 'white'] as const).flatMap((extreme) => {
+          const backdrop = composite(pane, { l: extreme === 'black' ? 0 : 1, c: 0, h: 0 })
+          return LAWFUL_PAIRINGS.filter(
+            (pairing) => pairing.kind === 'text' && pairing.background === 'bg.surface',
+          )
+            .map((pairing) => ({ pairing, ratio: ratioOn(colors[pairing.foreground], backdrop) }))
+            .filter(({ ratio }) => ratio < TEXT_MIN_RATIO)
+            .map(
+              ({ pairing, ratio }) =>
+                `${mode}/over-${extreme}: ${pairingId(pairing)} — ${ratio.toFixed(2)}:1`,
+            )
+        })
+      })
+      expect(short).toEqual([])
+    })
+  }
 
-  it('never lets body text into the ledger', () => {
-    // The class is only acceptable while the body text roles stay out of it.
-    expect(MAY_DIVERGE({ foreground: 'text.primary', background: 'bg.app' })).toBe(false)
-    expect(MAY_DIVERGE({ foreground: 'text.inverse', background: 'bg.inverse' })).toBe(false)
-    expect(MAY_DIVERGE({ foreground: 'accent.text', background: 'bg.app' })).toBe(true)
-  })
-
-  it('still holds the diverging roles to the law that governs them', () => {
-    // These roles may miss WCAG, but each is still in the table the contrast
-    // law measures.
-    for (const role of ['text.secondary', 'text.muted', 'accent.contrast']) {
+  it('exempts only disabled text, and keeps every other text role in the table', () => {
+    expect(PAIRING_EXEMPTIONS.map((exemption) => exemption.role)).toEqual(['text.disabled'])
+    for (const role of [
+      'text.primary',
+      'text.secondary',
+      'text.muted',
+      'text.inverse',
+      'accent.text',
+      'accent.contrast',
+      'selection.text',
+      ...STATUS_TONES.flatMap((tone) => [`${tone}.text`, `${tone}.contrast`]),
+    ]) {
       expect(
-        LAWFUL_PAIRINGS.some((pairing) => pairing.foreground === role),
+        LAWFUL_PAIRINGS.some((pairing) => pairing.foreground === role && pairing.kind === 'text'),
         role,
       ).toBe(true)
     }
@@ -1148,30 +1117,34 @@ describe('a glow never stands in for a focus ring', () => {
     expect(ring).toContain(`/ ${FOCUS_RING_ALPHA}`)
   })
 
-  it('draws the flagship’s ring in the reference’s two greys, swapped, and matches its field border', () => {
+  it('draws the flagship’s ring in its ink fill, and its field edge at 3:1', () => {
     /**
-     * The reference's `--ring` is oklch 0.708 light / 0.556 dark, drawn at half
-     * alpha. The ring here is a solid 2px line held to 3:1 by the WCAG ratio,
-     * where 0.708 on white reaches 2.56:1, so the flagship takes the same two
-     * greys the other way round: the darker on a light page, the lighter on a
-     * dark one. The reference's `--input` is white at 15% in dark mode where
-     * `--border` is 10%, and the flagship matches that exactly.
+     * An achromatic system's ring is its ink fill, which inverts with the mode,
+     * so the ring is darker than every control edge in light mode and lighter
+     * than every one in dark mode, and a focused field's edge changes colour as
+     * well as thickness. A field's edge is held to 3:1, so the flagship draws
+     * it at the neutral ladder's step 9 in light mode and in white at 42% in
+     * dark mode where the reference's `--input` is its `--border` (1.26:1 on
+     * white) and white at 15%. Hairlines keep the reference's `--border`.
      */
     const plain = SYSTEMS.find((entry) => entry.name === 'plain')!.value
     const neutral = PALETTES.find((entry) => entry.name === 'neutral')!.value
     const flagship = resolveTheme(composeTheme(plain, neutral))
 
-    // oklch(0.556 0 0) and oklch(0.708 0 0), through the engine's own gamut.
-    expect(flagship.color.light['border.focusSolid']).toBe('#737373')
-    expect(flagship.color.dark['border.focusSolid']).toBe('#a1a1a1')
-    expect(flagship.color.light['border.focus']).toBe(`rgb(115 115 115 / ${FOCUS_RING_ALPHA})`)
-    expect(flagship.color.dark['border.focus']).toBe(`rgb(161 161 161 / ${FOCUS_RING_ALPHA})`)
+    for (const mode of MODES) {
+      expect(flagship.color[mode]['border.focusSolid'], mode).toBe(
+        flagship.color[mode]['accent.bg'],
+      )
+    }
+    expect(flagship.color.light['border.focusSolid']).toBe('#171717')
+    expect(flagship.color.dark['border.focusSolid']).toBe('#e5e5e5')
+    expect(flagship.color.light['border.focus']).toBe(`rgb(23 23 23 / ${FOCUS_RING_ALPHA})`)
+    expect(flagship.color.dark['border.focus']).toBe(`rgb(229 229 229 / ${FOCUS_RING_ALPHA})`)
 
-    // `--input` vs `--border`: equal in light mode, different in dark mode.
-    expect(flagship.color.light['border.field']).toBe(flagship.color.light['border.default'])
-    expect(flagship.color.light['border.field']).toBe('#e5e5e5')
-    expect(flagship.color.dark['border.field']).toBe('rgb(255 255 255 / 0.15)')
+    expect(flagship.color.light['border.default']).toBe('#e5e5e5')
     expect(flagship.color.dark['border.default']).toBe('rgb(255 255 255 / 0.1)')
+    expect(flagship.color.light['border.field']).toBe('#717171')
+    expect(flagship.color.dark['border.field']).toBe('rgb(255 255 255 / 0.42)')
   })
 
   it('sets the resting underline strength by temperament: 0.4, 0.5, or full', () => {
@@ -1254,8 +1227,8 @@ describe('gradient law: legible at both ends', () => {
           .filter((result) => !result.passes)
           .map(
             (result) =>
-              `${mode}: ${gradientPairingId(result.pairing)} — Lc ${result.lc.toFixed(1)} < ` +
-              `${result.pairing.minLc} at the '${result.worstStop}' stop`,
+              `${mode}: ${gradientPairingId(result.pairing)} — ` +
+              textPairingMeasure(result.pairing, result, `at the '${result.worstStop}' stop`),
           ),
       )
 

@@ -11,7 +11,7 @@ hidden until needed, and hierarchy drawn with rules and space instead of boxes a
 | geometry | `soft` | Soft corners suit a paper surface (4/8/14). |
 | depth | `borders` | Separation by rules, as in a document. Faint shadows only where a surface actually lifts (menus, dialogs). |
 | density | `comfortable` | Reading rhythm: 1.30 type ratio, 1.15 space. A document tool must not crowd its text. |
-| contrastTemperament | `soft` | Supporting text recedes. Primary text holds step 12, because the law's floor applies to every system. |
+| contrastTemperament | `soft` | Hairlines recede. The text steps are the ones every temperament shares, because the law's floors, APCA and WCAG's 4.5:1, apply to every system. |
 | typePersonality | `humanist` | A warm, unobtrusive text face. The serif is in the display slot, not in paragraphs. |
 | colorStrategy | `quiet` | The paper provides the warmth. Chroma appears only for state or action, and journal's action colour is ink. |
 | motionTemperament | `subtle` | Pages settle without flourish. |

@@ -7,12 +7,15 @@ import {
   FOCUS_MIN_DELTA_L,
   FOCUS_MIN_RATIO,
   FOCUS_WASHES,
+  isBoundary,
   isDelineation,
   isFocus,
   isExemptFromContrast,
   LAWFUL_PAIRINGS,
   LC_FLOORS,
   minSizeForWeight,
+  NON_TEXT_MIN_RATIO,
+  TEXT_MIN_RATIO,
   PAIRING_EXEMPTIONS,
   pairingId,
   pairingsInvolving,
@@ -33,21 +36,22 @@ describe('lawful pairings', () => {
   })
 
   it('states a positive floor and a reason for every pair, in its own measure', () => {
-    // Text pairs state an APCA floor. Delineation pairs state a ΔL floor and focus pairs a WCAG
-    // ratio, and neither states an APCA floor, because APCA reports 0 for a line.
+    // Text pairs state an APCA floor and the WCAG text floor. Delineation pairs state a ΔL floor,
+    // and focus and boundary pairs the WCAG non-text floor; none of them states an APCA floor,
+    // because APCA reports 0 for a line.
     for (const p of LAWFUL_PAIRINGS) {
       if (isDelineation(p)) {
         expect(p.minDeltaL, pairingId(p)).toBeGreaterThan(0)
         expect(p.minLc, pairingId(p)).toBe(0)
         expect(p.minRatio, pairingId(p)).toBeUndefined()
-      } else if (isFocus(p)) {
-        expect(p.minRatio, pairingId(p)).toBeGreaterThan(1)
+      } else if (isFocus(p) || isBoundary(p)) {
+        expect(p.minRatio, pairingId(p)).toBe(NON_TEXT_MIN_RATIO)
         expect(p.minLc, pairingId(p)).toBe(0)
         expect(p.minDeltaL, pairingId(p)).toBeUndefined()
       } else {
         expect(p.minLc, pairingId(p)).toBeGreaterThan(0)
         expect(p.minDeltaL, pairingId(p)).toBeUndefined()
-        expect(p.minRatio, pairingId(p)).toBeUndefined()
+        expect(p.minRatio, pairingId(p)).toBe(TEXT_MIN_RATIO)
       }
       expect(p.reason.length, pairingId(p)).toBeGreaterThan(0)
     }
@@ -213,10 +217,10 @@ describe('exemptions', () => {
 
 describe('pairingsInvolving', () => {
   it('finds a role on either side of the pair', () => {
-    // Primary text is held on every background that bears text and on every
-    // selected surface.
+    // Primary text is held on every background that bears text, on every
+    // selected surface and on every tone's wash.
     expect(pairingsInvolving('text.primary').length).toBe(
-      TEXT_BEARING_BACKGROUNDS.length + SELECTION_SURFACES.length,
+      TEXT_BEARING_BACKGROUNDS.length + SELECTION_SURFACES.length + STATUS_TONES.length,
     )
     expect(pairingsInvolving('bg.surface').length).toBeGreaterThan(1)
     expect(pairingsInvolving('bg.scrim')).toHaveLength(0)

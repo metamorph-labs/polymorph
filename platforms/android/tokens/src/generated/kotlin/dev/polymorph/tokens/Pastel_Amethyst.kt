@@ -522,16 +522,16 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(251, 249, 255, 1f),
             ),
             accentBg = PMDynamicColor(
-                light = PMRgba(146, 111, 212, 1f),
-                dark = PMRgba(146, 111, 212, 1f),
+                light = PMRgba(125, 90, 188, 1f),
+                dark = PMRgba(125, 90, 188, 1f),
             ),
             accentBgHover = PMDynamicColor(
-                light = PMRgba(137, 101, 201, 1f),
-                dark = PMRgba(137, 101, 201, 1f),
+                light = PMRgba(114, 78, 175, 1f),
+                dark = PMRgba(114, 78, 175, 1f),
             ),
             accentBgActive = PMDynamicColor(
-                light = PMRgba(123, 100, 170, 1f),
-                dark = PMRgba(123, 100, 170, 1f),
+                light = PMRgba(99, 76, 143, 1f),
+                dark = PMRgba(99, 76, 143, 1f),
             ),
             accentSubtle = PMDynamicColor(
                 light = PMRgba(246, 243, 255, 1f),
@@ -546,11 +546,11 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(45, 37, 63, 1f),
             ),
             accentText = PMDynamicColor(
-                light = PMRgba(123, 100, 170, 1f),
+                light = PMRgba(99, 76, 143, 1f),
                 dark = PMRgba(209, 190, 255, 1f),
             ),
             accentUnderline = PMDynamicColor(
-                light = PMRgba(123, 100, 170, 0.5f),
+                light = PMRgba(99, 76, 143, 0.5f),
                 dark = PMRgba(209, 190, 255, 0.5f),
             ),
             accentContrast = PMDynamicColor(
@@ -558,19 +558,19 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             accentGlow = PMDynamicColor(
-                light = PMRgba(146, 111, 212, 0.16f),
-                dark = PMRgba(146, 111, 212, 0.16f),
+                light = PMRgba(125, 90, 188, 0.16f),
+                dark = PMRgba(125, 90, 188, 0.16f),
             ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(11, 9, 15, 1f),
                 dark = PMRgba(251, 249, 255, 1f),
             ),
             textSecondary = PMDynamicColor(
-                light = PMRgba(116, 113, 124, 1f),
+                light = PMRgba(92, 89, 99, 1f),
                 dark = PMRgba(204, 200, 212, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(126, 122, 135, 1f),
+                light = PMRgba(103, 100, 112, 1f),
                 dark = PMRgba(178, 175, 188, 1f),
             ),
             textDisabled = PMDynamicColor(
@@ -590,32 +590,32 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(255, 255, 255, 0.1f),
             ),
             borderStrong = PMDynamicColor(
-                light = PMRgba(213, 210, 224, 1f),
-                dark = PMRgba(255, 255, 255, 0.15f),
+                light = PMRgba(92, 89, 99, 1f),
+                dark = PMRgba(153, 150, 163, 1f),
             ),
             borderField = PMDynamicColor(
-                light = PMRgba(230, 227, 241, 1f),
-                dark = PMRgba(255, 255, 255, 0.15f),
+                light = PMRgba(115, 111, 124, 1f),
+                dark = PMRgba(255, 255, 255, 0.42f),
             ),
             borderFocus = PMDynamicColor(
-                light = PMRgba(146, 111, 212, 0.5f),
-                dark = PMRgba(146, 111, 212, 0.5f),
+                light = PMRgba(125, 90, 188, 0.5f),
+                dark = PMRgba(125, 90, 188, 0.5f),
             ),
             borderFocusSolid = PMDynamicColor(
-                light = PMRgba(146, 111, 212, 1f),
-                dark = PMRgba(146, 111, 212, 1f),
+                light = PMRgba(125, 90, 188, 1f),
+                dark = PMRgba(188, 156, 255, 1f),
             ),
             dangerSolid = PMDynamicColor(
-                light = PMRgba(209, 92, 86, 1f),
-                dark = PMRgba(209, 92, 86, 1f),
+                light = PMRgba(185, 70, 66, 1f),
+                dark = PMRgba(185, 70, 66, 1f),
             ),
             dangerSolidHover = PMDynamicColor(
-                light = PMRgba(198, 82, 77, 1f),
-                dark = PMRgba(198, 82, 77, 1f),
+                light = PMRgba(171, 57, 55, 1f),
+                dark = PMRgba(171, 57, 55, 1f),
             ),
             dangerSolidActive = PMDynamicColor(
-                light = PMRgba(169, 88, 82, 1f),
-                dark = PMRgba(169, 88, 82, 1f),
+                light = PMRgba(142, 63, 59, 1f),
+                dark = PMRgba(142, 63, 59, 1f),
             ),
             dangerSubtle = PMDynamicColor(
                 light = PMRgba(255, 242, 240, 1f),
@@ -630,32 +630,32 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(63, 32, 30, 1f),
             ),
             dangerText = PMDynamicColor(
-                light = PMRgba(169, 88, 82, 1f),
+                light = PMRgba(142, 63, 59, 1f),
                 dark = PMRgba(255, 181, 174, 1f),
             ),
             dangerBorder = PMDynamicColor(
-                light = PMRgba(255, 220, 216, 1f),
-                dark = PMRgba(106, 54, 51, 1f),
+                light = PMRgba(185, 70, 66, 1f),
+                dark = PMRgba(230, 110, 104, 1f),
             ),
             dangerContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             dangerGlow = PMDynamicColor(
-                light = PMRgba(209, 92, 86, 0.16f),
-                dark = PMRgba(209, 92, 86, 0.16f),
+                light = PMRgba(185, 70, 66, 0.16f),
+                dark = PMRgba(185, 70, 66, 0.16f),
             ),
             warningSolid = PMDynamicColor(
-                light = PMRgba(179, 121, 0, 1f),
-                dark = PMRgba(179, 121, 0, 1f),
+                light = PMRgba(152, 102, 0, 1f),
+                dark = PMRgba(152, 102, 0, 1f),
             ),
             warningSolidHover = PMDynamicColor(
-                light = PMRgba(167, 112, 0, 1f),
-                dark = PMRgba(167, 112, 0, 1f),
+                light = PMRgba(137, 91, 0, 1f),
+                dark = PMRgba(137, 91, 0, 1f),
             ),
             warningSolidActive = PMDynamicColor(
-                light = PMRgba(152, 105, 25, 1f),
-                dark = PMRgba(152, 105, 25, 1f),
+                light = PMRgba(123, 81, 0, 1f),
+                dark = PMRgba(123, 81, 0, 1f),
             ),
             warningSubtle = PMDynamicColor(
                 light = PMRgba(255, 243, 228, 1f),
@@ -670,32 +670,32 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(56, 38, 12, 1f),
             ),
             warningText = PMDynamicColor(
-                light = PMRgba(152, 105, 25, 1f),
+                light = PMRgba(123, 81, 0, 1f),
                 dark = PMRgba(244, 193, 120, 1f),
             ),
             warningBorder = PMDynamicColor(
-                light = PMRgba(253, 224, 185, 1f),
-                dark = PMRgba(95, 65, 16, 1f),
+                light = PMRgba(152, 102, 0, 1f),
+                dark = PMRgba(203, 137, 0, 1f),
             ),
             warningContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             warningGlow = PMDynamicColor(
-                light = PMRgba(179, 121, 0, 0.16f),
-                dark = PMRgba(179, 121, 0, 0.16f),
+                light = PMRgba(152, 102, 0, 0.16f),
+                dark = PMRgba(152, 102, 0, 0.16f),
             ),
             successSolid = PMDynamicColor(
-                light = PMRgba(71, 155, 93, 1f),
-                dark = PMRgba(71, 155, 93, 1f),
+                light = PMRgba(48, 133, 73, 1f),
+                dark = PMRgba(48, 133, 73, 1f),
             ),
             successSolidHover = PMDynamicColor(
-                light = PMRgba(61, 145, 84, 1f),
-                dark = PMRgba(61, 145, 84, 1f),
+                light = PMRgba(33, 121, 62, 1f),
+                dark = PMRgba(33, 121, 62, 1f),
             ),
             successSolidActive = PMDynamicColor(
-                light = PMRgba(75, 130, 87, 1f),
-                dark = PMRgba(75, 130, 87, 1f),
+                light = PMRgba(50, 105, 63, 1f),
+                dark = PMRgba(50, 105, 63, 1f),
             ),
             successSubtle = PMDynamicColor(
                 light = PMRgba(234, 250, 237, 1f),
@@ -710,32 +710,32 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(27, 48, 32, 1f),
             ),
             successText = PMDynamicColor(
-                light = PMRgba(75, 130, 87, 1f),
+                light = PMRgba(50, 105, 63, 1f),
                 dark = PMRgba(161, 219, 172, 1f),
             ),
             successBorder = PMDynamicColor(
-                light = PMRgba(207, 239, 212, 1f),
-                dark = PMRgba(46, 81, 54, 1f),
+                light = PMRgba(48, 133, 73, 1f),
+                dark = PMRgba(91, 173, 111, 1f),
             ),
             successContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             successGlow = PMDynamicColor(
-                light = PMRgba(71, 155, 93, 0.16f),
-                dark = PMRgba(71, 155, 93, 0.16f),
+                light = PMRgba(48, 133, 73, 0.16f),
+                dark = PMRgba(48, 133, 73, 0.16f),
             ),
             infoSolid = PMDynamicColor(
-                light = PMRgba(0, 143, 210, 1f),
-                dark = PMRgba(0, 143, 210, 1f),
+                light = PMRgba(0, 121, 179, 1f),
+                dark = PMRgba(0, 121, 179, 1f),
             ),
             infoSolidHover = PMDynamicColor(
-                light = PMRgba(0, 133, 196, 1f),
-                dark = PMRgba(0, 133, 196, 1f),
+                light = PMRgba(0, 109, 162, 1f),
+                dark = PMRgba(0, 109, 162, 1f),
             ),
             infoSolidActive = PMDynamicColor(
-                light = PMRgba(48, 122, 169, 1f),
-                dark = PMRgba(48, 122, 169, 1f),
+                light = PMRgba(14, 97, 142, 1f),
+                dark = PMRgba(14, 97, 142, 1f),
             ),
             infoSubtle = PMDynamicColor(
                 light = PMRgba(236, 247, 255, 1f),
@@ -750,20 +750,20 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(19, 45, 62, 1f),
             ),
             infoText = PMDynamicColor(
-                light = PMRgba(48, 122, 169, 1f),
+                light = PMRgba(14, 97, 142, 1f),
                 dark = PMRgba(148, 211, 255, 1f),
             ),
             infoBorder = PMDynamicColor(
-                light = PMRgba(205, 234, 255, 1f),
-                dark = PMRgba(30, 76, 106, 1f),
+                light = PMRgba(0, 121, 179, 1f),
+                dark = PMRgba(42, 162, 231, 1f),
             ),
             infoContrast = PMDynamicColor(
                 light = PMRgba(255, 255, 255, 1f),
                 dark = PMRgba(255, 255, 255, 1f),
             ),
             infoGlow = PMDynamicColor(
-                light = PMRgba(0, 143, 210, 0.16f),
-                dark = PMRgba(0, 143, 210, 0.16f),
+                light = PMRgba(0, 121, 179, 0.16f),
+                dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
                 light = PMRgba(246, 243, 255, 1f),
@@ -774,7 +774,7 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(35, 28, 49, 1f),
             ),
             selectionText = PMDynamicColor(
-                light = PMRgba(123, 100, 170, 1f),
+                light = PMRgba(99, 76, 143, 1f),
                 dark = PMRgba(209, 190, 255, 1f),
             ),
             selectionBorder = PMDynamicColor(
@@ -821,7 +821,7 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(229, 127, 0, 1f),
             ),
             other = PMDynamicColor(
-                light = PMRgba(135, 132, 145, 1f),
+                light = PMRgba(115, 111, 124, 1f),
                 dark = PMRgba(153, 150, 163, 1f),
             ),
             seq1 = PMDynamicColor(light = PMRgba(226, 215, 255, 1f), dark = PMRgba(44, 0, 88, 1f)),
@@ -871,16 +871,16 @@ internal object Pastel_Amethyst {
                     solid = false,
                     angle = 135f,
                     stops = listOf(
-                        PMGradientStop(color = PMRgba(146, 111, 212, 1f), at = 0f),
-                        PMGradientStop(color = PMRgba(80, 119, 213, 1f), at = 1f),
+                        PMGradientStop(color = PMRgba(125, 90, 188, 1f), at = 0f),
+                        PMGradientStop(color = PMRgba(59, 96, 187, 1f), at = 1f),
                     ),
                 ),
                 dark = PMGradient(
                     solid = false,
                     angle = 135f,
                     stops = listOf(
-                        PMGradientStop(color = PMRgba(146, 111, 212, 1f), at = 0f),
-                        PMGradientStop(color = PMRgba(80, 119, 213, 1f), at = 1f),
+                        PMGradientStop(color = PMRgba(125, 90, 188, 1f), at = 0f),
+                        PMGradientStop(color = PMRgba(59, 96, 187, 1f), at = 1f),
                     ),
                 ),
             ),
@@ -912,7 +912,7 @@ internal object Pastel_Amethyst {
                             y = 0f,
                             blur = 0f,
                             spread = 4f,
-                            color = PMRgba(146, 111, 212, 0.16f),
+                            color = PMRgba(125, 90, 188, 0.16f),
                             inset = false,
                         ),
                     ),
@@ -924,7 +924,7 @@ internal object Pastel_Amethyst {
                             y = 0f,
                             blur = 0f,
                             spread = 4f,
-                            color = PMRgba(146, 111, 212, 0.16f),
+                            color = PMRgba(125, 90, 188, 0.16f),
                             inset = false,
                         ),
                     ),
@@ -938,7 +938,7 @@ internal object Pastel_Amethyst {
                             y = 2f,
                             blur = 12f,
                             spread = 0f,
-                            color = PMRgba(146, 111, 212, 0.16f),
+                            color = PMRgba(125, 90, 188, 0.16f),
                             inset = false,
                         ),
                     ),
@@ -950,7 +950,7 @@ internal object Pastel_Amethyst {
                             y = 2f,
                             blur = 12f,
                             spread = 0f,
-                            color = PMRgba(146, 111, 212, 0.16f),
+                            color = PMRgba(125, 90, 188, 0.16f),
                             inset = false,
                         ),
                     ),

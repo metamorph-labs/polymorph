@@ -98,7 +98,7 @@ seeds. No token sheet is written by hand (`packages/theme/src/derive.ts`,
 | `geometry` | `sharp` · `crisp` · `soft` · `round` | The radius ladder sm/md/lg: 0/0/0, 2/4/8, 4/8/14, 6/12/24 px (`none` = 0 and `pill` = 9999 at every geometry). |
 | `depth` | `flat` · `borders` · `elevated` · `glass` | How surfaces separate. Shadow layers for the `control`, `raised` and `overlay` steps; the lit-fill top highlight; border weight (`flat` one step heavier); scrim strength; halo strength; the app-shell edges. `flat` casts no resting shadow but still gives transient surfaces a real overlay shadow. `glass` makes transient panes translucent over a 24px backdrop blur. |
 | `density` | `compact` · `standard` · `comfortable` | The spacing ladder (0, 2, 4, 8, 12, 16, 24, 32, 48, 64, 96 px at standard) × 0.85 / 1 / 1.15, control heights (32/36/40 at standard), snapped to a 2px grid. Also the type ratio: 1.2 / 1.25 / 1.3. |
-| `contrastTemperament` | `soft` · `standard` · `stark` | How strong edges and supporting text are: the ramp steps for secondary and muted text, page-to-surface spread, border weight, focus-ring width (2/2/3 px), icon stroke, link underline strength. Primary text stays on step 12 at every temperament. |
+| `contrastTemperament` | `soft` · `standard` · `stark` | How strong edges are: page-to-surface spread, hairline weight, focus-ring width (2/2/3 px), icon stroke, link underline strength. The text steps are the same at every temperament (primary 12, secondary 11, muted 10), because no lighter step clears WCAG's 4.5:1 ([The contrast law](#the-contrast-law)). |
 | `typePersonality` | `grotesque` · `humanist` · `mono` · `editorial` | Body, title and display weights; tracking; icon stroke; the default fallback class (`editorial` falls back to serif); `mono` adds slashed zeros to tabular figures. |
 | `colorStrategy` | `quiet` · `tinted` | `quiet` keeps surfaces neutral and uses the accent only on interactive parts; `tinted` gives surfaces a low-chroma wash at the neutral hue. |
 | `motionTemperament` | `none` · `subtle` · `standard` · `expressive` | Duration scale, springs, press scale, ambient loop periods, stagger. `none` is lawful and zeroes every duration. See [motion.md](motion.md). |
@@ -349,9 +349,9 @@ The pin is applied after the ramps are read and before the derived choices are m
 (`packages/theme/src/color/resolve.ts`). An unpinned `accent.contrast` is therefore chosen against
 the pinned `accent.bg`. The gradient's first stop is `accent.bg`, so it follows the pin too. The
 contrast law never moves a pin, and holds it to the same floors as a derived value: a pinned fill
-whose label measures under Lc 60 is refused with the measured value, and a pinned
-`border.focusSolid` is held to the focus floor, 3:1 by the WCAG ratio, and refused with the
-measured ratio. The admission report names the pin behind each fault, including the
+whose label measures under Lc 60 or under 4.5:1 by the WCAG ratio is refused with the measured
+value, and a pinned `border.focusSolid` is held to the focus floor, 3:1 by the WCAG ratio, and
+refused with the measured ratio. The admission report names the pin behind each fault, including the
 pinned fill a derived label was chosen against. Pin the whole family when you pin one fill: a light
 pinned `accent.bg` turns the derived label dark, and that label then fails on the derived hover and
 pressed fills.
@@ -476,77 +476,122 @@ are a separate family, documented in [charts.md](charts.md).
 
 ### The contrast law
 
-Every (text, surface) combination a pairing may produce is enumerated in `LAWFUL_PAIRINGS`
-(`packages/theme/src/pairings.ts`) and measured in both modes. Text is measured with **APCA**
-(`packages/theme/src/color/apca.ts`, the published formula) on the rounded sRGB channels, with a translucent foreground composited over its
-background first. Each floor is an |Lc| magnitude:
+Every (foreground, background) combination a pairing may produce is enumerated in
+`LAWFUL_PAIRINGS` (`packages/theme/src/pairings.ts`) and measured in both modes, on the rounded
+sRGB channels of the emitted colours, with a translucent foreground composited over its
+background first.
 
-| Floor | Lc | Applies to |
-| --- | --- | --- |
-| body text | 75 | `text.primary` on every text-bearing background and selected surface; `text.inverse` on `bg.inverse` |
-| secondary text | 60 | `text.secondary`, `accent.text`; status and accent text on their subtle washes (rest, hover, pressed); `selection.text` on `selection.bg`/`.bgHover` |
-| muted text | 45 | `text.muted` |
-| on a solid fill | 60 | `accent.contrast` and `{tone}.contrast` on their fills at rest, hover and active |
+A text pair is held to two standards at once, and a colour must clear both:
+
+- **APCA** (`packages/theme/src/color/apca.ts`, the published formula), at a floor that depends on
+  the role. Each floor is an |Lc| magnitude.
+- **WCAG 2.x AA**: 4.5:1 by the WCAG contrast ratio (`TEXT_MIN_RATIO`), WCAG 1.4.3's floor for
+  text, for every text role.
+
+| Floor | Lc | WCAG | Applies to |
+| --- | --- | --- | --- |
+| body text | 75 | 4.5:1 | `text.primary` on every text-bearing background, selected surface and status wash; `text.inverse` on `bg.inverse` |
+| secondary text | 60 | 4.5:1 | `text.secondary` and `accent.text` on every text-bearing background, selected surface and status wash; each tone's text on every text-bearing background; status and accent text on their own washes at rest, hover and pressed; `selection.text` on `selection.bg`/`.bgHover` |
+| muted text | 45 | 4.5:1 | `text.muted`, which placeholders are drawn in, on every text-bearing background and selected surface |
+| on a solid fill | 60 | 4.5:1 | `accent.contrast` and `{tone}.contrast` on their fills at rest, hover and active |
+
+The platforms' own audits measure text by WCAG: axe on the web, Apple's accessibility audit on
+iOS and the Accessibility Test Framework on Android. A colour the engine admits is therefore one
+those audits admit. APCA stays because it models dark mode and thin text more closely. The two
+standards set different steps. In dark mode APCA's floors are the higher of the two, and they
+place the dark ladder's text steps. In light mode WCAG's 4.5:1 is the higher for supporting text
+and for a label on a solid fill, and it places the light ladder's steps 9 to 11
+([Light and dark](#light-and-dark)). No role takes a floor between the two.
+
+WCAG lets text at its large size (24px, or 18.66px bold) take 3:1. No colour role is bound to a
+size, so no pair takes that floor: a role a person reads is held to 4.5:1 wherever it is drawn.
 
 The text-bearing backgrounds are `bg.app`, `bg.subtle`, `bg.surface`, `bg.raised` and `bg.overlay`.
 The selected surfaces, `selection.surface` and `selection.surfaceHover`, hold `text.primary`,
 `text.secondary`, `text.muted` and `accent.text` at the same floors, because a selected row or bar
-holds content of its own. `selection.bg` holds `selection.text` only.
+holds content of its own. `selection.bg` holds `selection.text` only. Each tone's wash,
+`{tone}.subtle`, holds `text.primary`, `text.secondary` and `accent.text`, because a toned Alert
+or Banner holds copy and links. Each tone's text is held on every text-bearing background, because
+a field's error and a toast's tone word are drawn there.
+
 In a system with no hue the selected surface is a neutral wash, the same at rest and under the
 pointer. A law holds it ΔL ≥ 0.025 in OKLCH from every text-bearing background
 (`INK_SELECTED_MIN_DELTA_L`, `packages/theme/src/color/role-map.ts`), so a selected row can be
 told from the surface it sits on and from a hovered row, whose fill is `bg.subtle`. One step of
 the light ladder is 0.015, so the wash sits two steps past the deepest background in light mode
 and one step past it in dark mode, where a step is 0.03 or more. The wash bears text, so in light
-mode it goes no deeper than the temperament's text can be read on: step 6, and step 5 for `soft`.
-That bound leaves one case under the floor. A `soft` system with the `tinted` colour strategy has
-its hover fill at step 4, so on a palette with no hue its selected surface is one step from its
-hover fill, ΔL 0.015. The law declares that case and holds it to a different colour.
+mode it goes no deeper than step 6, the deepest step on which muted text clears 4.5:1
+(`INK_SELECTED_DEEPEST`).
+
+**A control's edge** is held to **3:1 by the WCAG ratio** (`NON_TEXT_MIN_RATIO`), WCAG 1.4.11's
+floor for what identifies a control, where the edge is the only thing that shows where the control
+is (`BOUNDARY_ROLES`). `border.field` is the edge of a field, a checkbox, a radio and a switch's
+track at rest, and `border.strong` the same edge under the pointer and a slider thumb's edge. Both
+are held on every text-bearing background and every wash a control may be drawn on
+(`FOCUS_WASHES`). Each `{tone}.border` is held on every text-bearing background, because an
+invalid field draws its edge in `danger.border`. In light mode the field's edge is the neutral
+ladder's step 9 and the pointer's edge step 11. In dark mode the field's edge is white at 42%,
+because the dark ladder has no step between L 0.5, under 3:1 on a raised surface, and L 0.68,
+which the pointer's edge takes (`EDGE_STEPS`, `packages/theme/src/color/role-map.ts`). A tone's
+edge is step 9 of its own ramp.
+
 **Hairlines** (`border.default`, `selection.border` and the link's rest underline) are judged by
 lightness separation instead: ΔL ≥ 0.04 in OKLCH, measured on the composite. APCA is not used for
-hairlines, because it models text and scores a visible hairline as exactly zero.
+hairlines, because it models text and scores a visible hairline as exactly zero. A hairline groups
+content and is never the only thing that shows a control, so WCAG 1.4.11 does not hold it to 3:1.
 
 **The focus colour** (`border.focusSolid`) is the colour of the focus ring, a 2px line, so the
-colour carries it. It is held to **3:1 by the WCAG contrast ratio** (`FOCUS_MIN_RATIO`,
-`packages/theme/src/pairings.ts`), WCAG 1.4.11's floor for a component's visual state, on every
-text-bearing background and on every wash a focusable part fills with (`FOCUS_WASHES`): the
-accent and status washes at rest, hovered and pressed, and the selected surfaces. The ring is
-drawn inside a part's edge, on the part's own background, so the wash counts as well as the
-surface behind it. The layout measure (`packages/engine/src/testing/measure.ts`) reports a focus
-mark under the same 3:1 as faint. A part with a solid fill draws the ring in its label colour,
-inside the fill with a gap, which the on-solid floor already holds on the fill. The colour is held
-whichever field style a system chooses, and a pinned focus colour is held like a derived one.
+colour carries it. It is held to **3:1 by the WCAG contrast ratio** (`FOCUS_MIN_RATIO`, equal to
+`NON_TEXT_MIN_RATIO`), on every text-bearing background and on every wash a focusable part fills
+with (`FOCUS_WASHES`): the accent and status washes at rest, hovered and pressed, and the
+selected surfaces. The ring is drawn inside a part's edge, on the part's own background, so the
+wash counts as well as the surface behind it. The layout measure
+(`packages/engine/src/testing/measure.ts`) reports a focus mark under the same 3:1 as faint. A part
+with a solid fill draws the ring in its label colour, inside the fill with a gap, which the
+on-solid floor already holds on the fill. The colour is held whichever field style a system
+chooses, and a pinned focus colour is held like a derived one.
 
 The focus colour is derived so that every shipped pairing passes with no pins. A hued system
 starts at the accent's solid, step 9 of the solid ladder, and moves along that ladder (steps 10,
 11, 12) to the first step that passes in both modes, so the ring is one colour in either mode, as
-the fills beside it are. Where no step does (a `stark` system's dark washes can leave none), each
-mode moves from step 9 along its own ladder, which darkens in light mode and lightens in dark
-mode. An ink system draws the ring in the off-ladder `ring` grey (`RING_LIGHTNESS`,
-`packages/theme/src/color/role-map.ts`): the reference's two ring greys, L 0.556 in light mode
-and L 0.708 in dark mode, the other way round from the reference, which draws them at half alpha.
-`border.focus`, the half-alpha focus colour, is held by lightness separation, ΔL ≥ 0.08
-(`FOCUS_MIN_DELTA_L`) on every text-bearing background. Nothing in the vocabulary draws in it: it
-stays a token and a pin for a palette that pins the pair and for a part an application draws in a
-translucent focus colour. `text.disabled` is the one declared exemption. It uses WCAG's
-incidental-text exemption, because disabled text must look unavailable.
+the fills beside it are. Where no step does, each mode moves from step 9 along its own ladder,
+which darkens in light mode and lightens in dark mode. At the solid's L 0.55 no shipped hued
+pairing has a step that passes in both modes, because the solid is under 3:1 on the raised dark
+surfaces and washes, so light mode keeps the solid and dark mode takes a lighter step of the dark
+ladder. An ink system draws the ring in its ink fill, which inverts with the mode (`INK_FILL`,
+`packages/theme/src/color/role-map.ts`): it is darker than every control edge in light mode and
+lighter than every one in dark mode, so a focused field's edge changes colour as well as
+thickness. `border.focus`, the half-alpha focus colour, is the accent's solid (the ink fill in an
+ink system) at half alpha, held by lightness separation, ΔL ≥ 0.08 (`FOCUS_MIN_DELTA_L`) on every
+text-bearing background. Nothing in the vocabulary draws in it: it stays a token and a pin for a
+palette that pins the pair and for a part an application draws in a translucent focus colour.
+
+`text.disabled` is the one declared exemption (`PAIRING_EXEMPTIONS`). WCAG exempts inactive
+components from both its text and its non-text floors, and disabled text must look unavailable.
+
+A chart's series colours are a separate family with laws of their own
+([charts.md](charts.md#the-palette-laws)). A mark under 3:1 on the surface is recorded, not
+refused, because every chart but `Sparkline` carries its data in a table twin, and WCAG 1.4.11
+does not hold a graphic whose information is available in another form.
 
 During resolution, a failing foreground is moved away from its background in 0.01 lightness steps,
-up to 0.08. A translucent role increases its alpha instead. The border family moves together, so
-its order cannot invert. If that is not enough, resolution throws `ContrastLawError` naming the
-pairing, and the pairing is not emitted. A pinned role is never moved, and a mode with pins does
-not throw: admission reports each failing pairing with its measured value instead.
+up to 0.08, until it clears every floor it states. A translucent role increases its alpha instead.
+The hairline family moves together, so its order cannot invert. If that is not enough, resolution
+throws `ContrastLawError` naming the pairing and the floor it missed, and the pairing is not
+emitted. A pinned role is never moved, and a mode with pins does not throw: admission reports each
+failing pairing with its measured value instead, in the measure it missed:
+`accent.contrast on accent.bg reached 3.44:1, floor is 4.5:1.` A pinned fill whose label clears
+Lc 60 and not 4.5:1 is refused.
 
-The law makes three further measurements:
+The law makes two further measurements, each in both standards:
 
-- **Gradients** — text on `accent.gradient` or `bg.wash` must clear its floor at the worse of the two
-  stops, a pinned stop included.
-- **Glass** — under `depth: glass` the pane is `bg.surface` mixed at 96% (light) / 91% (dark), and
+- **Gradients**: text on `accent.gradient` or `bg.wash` must clear its floors at the worse of the
+  two stops, a pinned stop included.
+- **Glass**: under `depth: glass` the pane is `bg.surface` mixed at 96% (light) / 91% (dark), and
   every text pairing must hold with the pane composited over pure black *and* pure white.
-- **WCAG 2.1** is measured alongside APCA in `laws.test.ts`. `text.primary` and `text.inverse` clear
-  4.5:1 on every surface in every pairing. Secondary, muted, tonal text and on-solid labels may fall
-  below 4.5:1 where APCA and WCAG disagree, but never below 3:1. The test lists the roles allowed to
-  diverge, so adding a role means editing the test and giving a reason.
+
+`laws.test.ts` measures every shipped pairing in both standards from the emitted strings, so a
+divergence between the table and the engine fails there. No role is allowed to diverge.
 
 ## Light and dark
 
@@ -554,24 +599,39 @@ A pairing is authored once and **derived twice**, once per mode. Dark mode is de
 inputs. It is not an inversion of the light values and not a second hand-maintained palette:
 
 - **Every ramp is regenerated on the dark lightness ladder.** The two ladders are not mirror images.
-  On white, APCA leaves four usable text steps (9–12). Light-on-dark contrast rises more slowly, so
-  the dark ladder compresses its surface range (steps 1–5) and gives the space to steps 9–12. This
-  keeps three levels of text and three of border.
+  On white, four steps carry text (9–12). Light-on-dark contrast rises more slowly, so the dark
+  ladder compresses its surface range (steps 1–5) and gives the space to steps 9–12. This keeps
+  three levels of text and three of border.
 
   | | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
   | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-  | light L | 1 | 0.985 | 0.97 | 0.955 | 0.94 | 0.922 | 0.88 | 0.83 | 0.62 | 0.588 | 0.556 | 0.145 |
+  | light L | 1 | 0.985 | 0.97 | 0.955 | 0.94 | 0.922 | 0.88 | 0.83 | 0.55 | 0.51 | 0.47 | 0.145 |
   | dark L | 0.145 | 0.175 | 0.205 | 0.245 | 0.285 | 0.33 | 0.4 | 0.5 | 0.68 | 0.76 | 0.84 | 0.985 |
+
+  WCAG's 4.5:1 places the light ladder's steps 9 to 11, which are the solid fills (rest, hover,
+  pressed) and the supporting text. At L 0.55, step 9, a white label clears 4.5:1 on a fill of any
+  hue at any chroma budget; green, which has the most luminance at a given lightness, is the
+  closest at 4.51:1. Step 10, muted text, clears 4.5:1 on the deepest light surface text sits on,
+  step 6. Step 11, secondary and tonal text, clears 4.5:1 on the pressed wash at every hue, and
+  sits a step darker than muted text so the two read as two levels. No hue needs a rule of its
+  own. The price is in the warm hues: an amber or yellow fill at L 0.55 reads as ochre, not as a
+  bright yellow. The text steps are the same in every contrast temperament (`TEXT_STEPS`,
+  `packages/theme/src/color/role-map.ts`): a soft system is soft in its hairlines and surfaces,
+  because no lighter step holds 4.5:1.
 
 - **In dark mode, lightness shows elevation.** In light mode, the page and its surfaces share step 1
   and shadows show elevation. In dark mode, `bg.app` → `bg.overlay` rise through steps 1 → 5.
   Shadows use the same black alpha in both modes and are a secondary cue in dark mode.
-- **Borders are built differently per mode.** Light borders are opaque neutral steps. Dark borders
-  are the light ladder's lightest neutral step at 6% / 10% / 15% alpha.
+- **Borders are built differently per mode.** Light borders are opaque neutral steps: hairlines at
+  steps 5 to 7, a control's edge at step 9 and under the pointer at step 11. Dark hairlines are
+  the light ladder's lightest neutral step at 6% / 10% alpha, a dark control's edge is the same
+  white at 42%, and under the pointer it is the dark ladder's step 9. Each control edge clears 3:1
+  on every surface and wash.
 - **Solid fills do not change with the mode.** Accent and status fills come from the light ladder
   in both modes, so a brand button is the same colour in dark mode. They do not use the dark
   ladder, because its steps 9–11 fall in a lightness band where neither a black nor a white label
-  reaches Lc 60. The `none` budget is the exception: its ink fills invert.
+  reaches Lc 60. The light ladder's steps 9–11 carry a white label at Lc 60 and at 4.5:1. The
+  `none` budget is the exception: its ink fills invert.
 - The scrim is the darkest neutral at 40% (light) / 60% (dark) alpha, raised for `flat` and
   `borders` depth. The scrim law holds what it does in every pairing: it never lightens the page,
   the page's body text behind it falls below the secondary-text floor, and the panel stands at
@@ -1239,8 +1299,8 @@ checked:
 - name uniqueness, which is the application's job, because names become attributes.
 
 The rest are catalogue tests that read `design/` and nothing else: the register paragraph, the
-`chartCaps` record, the tenant law, the stylesheet budget, the WCAG 2.1 divergence list and the
-chart palette laws.
+`chartCaps` record, the tenant law, the stylesheet budget, the WCAG 2.x measure of every shipped
+pairing and the chart palette laws.
 
 The CLI runs the same admission (`packages/cli/src/theme.ts`):
 
@@ -1350,7 +1410,7 @@ These laws check the new file. All of them read the directories rather than a li
 | Test | What it holds |
 | --- | --- |
 | `packages/theme/src/systems.test.ts` | the schemas; a palette carries exactly the non-font seeds; any palette composes with any system |
-| `packages/theme/src/laws.test.ts` | file name = `name`; every `defaultPalette` and `moreContrast` exists; designed systems have a register; contrast, gradient, glass and scrim laws over every system × palette × mode; the WCAG 2.1 divergence list; each system resolves with no coherence violation, and the whole axis space is coherent; designed systems ≥ 3 axes apart (≥ 1 for the four reference-calibrated systems); palettes ≥ 20° apart in accent hue (achromatic palettes exempt; three named reference pairs may sit closer but never on the same hue); the tenant's axes equal terminal's; each eager block ≤ 28,000 bytes |
+| `packages/theme/src/laws.test.ts` | file name = `name`; every `defaultPalette` and `moreContrast` exists; designed systems have a register; contrast, gradient, glass and scrim laws over every system × palette × mode, each text pair in APCA and WCAG 2.x; each system resolves with no coherence violation, and the whole axis space is coherent; designed systems ≥ 3 axes apart (≥ 1 for the four reference-calibrated systems); palettes ≥ 20° apart in accent hue (achromatic palettes exempt; three named reference pairs may sit closer but never on the same hue); the tenant's axes equal terminal's; each eager block ≤ 28,000 bytes |
 | `packages/theme/src/chart-laws.test.ts` | the chart palette laws over every pairing; each palette's `chartCaps` equals the measured cap |
 | `apps/workbench/src/fonts.test.ts`, `apps/docs/src/fonts.test.ts` | every family a system names has a loader |
 | `packages/registry/src/fonts-gen.test.ts` | a static family's loader imports each heading weight a system sets; a missing weight file and a weight outside a variable family's axis are refused |
