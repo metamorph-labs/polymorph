@@ -1,0 +1,116 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TripsScreen",
+  "purpose": "The person's trips, upcoming or past, each with its status and how far away it is.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "EmptyStateProps",
+      "SegmentedControlOption"
+    ],
+    "./trips": [
+      "TripRow"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "filterLabel",
+      "type": "string"
+    },
+    {
+      "name": "filter",
+      "type": "string",
+      "doc": "`upcoming` or `past`."
+    },
+    {
+      "name": "filterOptions",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "onFilterChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<TripRow>[]",
+      "doc": "The status and the relative time are cells the app draws."
+    },
+    {
+      "name": "trips",
+      "type": "TripRow[]",
+      "doc": "The trips the filter keeps."
+    },
+    {
+      "name": "getRowId",
+      "type": "(trip: TripRow) => string"
+    },
+    {
+      "name": "onRowClick",
+      "type": "(trip: TripRow) => void",
+      "doc": "Opens the trip's itinerary."
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps",
+      "doc": "The filter's own empty state: upcoming offers a way to find a stay."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "filters": {
+        "component": "SegmentedControl",
+        "props": {
+          "label": {
+            "$": "filterLabel"
+          },
+          "options": {
+            "$": "filterOptions"
+          },
+          "value": {
+            "$": "filter"
+          },
+          "onChange": {
+            "$": "onFilterChange"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "DataTable",
+        "props": {
+          "label": {
+            "$": "title"
+          },
+          "columns": {
+            "$": "columns"
+          },
+          "data": {
+            "$": "trips"
+          },
+          "getRowId": {
+            "$": "getRowId"
+          },
+          "emptyState": {
+            "$": "emptyState"
+          },
+          "onRowClick": {
+            "$": "onRowClick"
+          }
+        }
+      }
+    ]
+  }
+}

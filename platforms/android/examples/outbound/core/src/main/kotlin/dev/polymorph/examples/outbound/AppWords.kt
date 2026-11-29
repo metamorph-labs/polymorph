@@ -1,0 +1,45 @@
+// The words the Android app needs and `data.json` does not give: a name a
+// member requires for assistive technology, or a sentence a member cannot be
+// built without. Every other word a person reads comes from the data.
+
+package dev.polymorph.examples.outbound
+
+object AppWords {
+    const val SIGN_OUT_BODY = "Your trips and settings stay as they are for this session."
+    const val ACCOUNT = "Account"
+    const val ERROR_SUMMARY = "Check the form"
+    const val TRIP = "Trip"
+    const val STATUS = "Status"
+    const val STARTS = "Starts"
+    const val TRIP_FILTER = "Which trips"
+    const val NO_EXPENSES = "No expenses yet"
+    const val PHOTOS = "Photos"
+    const val PREVIOUS_PHOTO = "Previous photo"
+    const val NEXT_PHOTO = "Next photo"
+    const val VIEW_PHOTOS = "View photos"
+    const val FILTERS = "Filters"
+    const val ANY_RATING = "Any rating"
+    const val AND_UP = "and up"
+    const val OUT_OF_FIVE = "out of 5"
+    const val REVIEWS = "reviews"
+    const val STAYS = "Stays"
+    const val DAYS = "Days"
+    const val CHOOSE_DAY = "Choose a day"
+    const val CHOOSE_DAY_BODY = "Its bookings and tickets show here."
+    const val NOTHING_BOOKED = "Nothing is booked on this trip"
+    const val DAY = "Day"
+    const val MAP_NOTE = "A drawn placeholder. This demo reaches no network, so it loads no map."
+    const val REASONING = "Reasoning"
+    const val SOURCES = "Sources"
+    const val SUGGESTIONS = "Suggested prompts"
+    const val YOU = "You"
+    const val STOPPED = "Stopped"
+    const val LINKS_CLOSED = "Links do not open in this demo"
+    const val CLOSE = "Close"
+
+    fun booking(count: Int): String = if (count == 1) "1 booking" else "$count bookings"
+
+    fun nights(count: Int): String = if (count == 1) "1 night" else "$count nights"
+
+    fun guests(count: Int): String = if (count == 1) "1 guest" else "$count guests"
+}

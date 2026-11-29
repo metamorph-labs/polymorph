@@ -1,0 +1,335 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookDetailsScreen",
+  "purpose": "Booking a stay, third step: the traveller's details, then the confirmation.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "Step",
+      "ErrorSummaryError",
+      "Time"
+    ],
+    "./words": [
+      "BookWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "stayName",
+      "type": "string"
+    },
+    {
+      "name": "words",
+      "type": "BookWords"
+    },
+    {
+      "name": "steps",
+      "type": "Step[]",
+      "doc": "The three steps, a step with an error marked."
+    },
+    {
+      "name": "errorTitle",
+      "type": "string"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What the last refused step or submit found; empty draws nothing."
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "nameError",
+      "type": "string | null"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "emailError",
+      "type": "string | null"
+    },
+    {
+      "name": "onEmailChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "phone",
+      "type": "string"
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "arrival",
+      "type": "Time | null"
+    },
+    {
+      "name": "onArrivalChange",
+      "type": "(value: Time | null) => void"
+    },
+    {
+      "name": "notes",
+      "type": "string"
+    },
+    {
+      "name": "onNotesChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "total",
+      "type": "string",
+      "doc": "What the booking costs, in the person's currency."
+    },
+    {
+      "name": "confirming",
+      "type": "boolean",
+      "doc": "True while the confirm dialog is open."
+    },
+    {
+      "name": "onConfirmOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onConfirm",
+      "type": "() => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Checks the form and opens the confirm dialog."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "stayName"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "label": {
+              "$": "words.back"
+            },
+            "onClick": {
+              "$": "onBack"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "label": {
+              "$": "words.submit"
+            },
+            "onClick": {
+              "$": "onSubmit"
+            }
+          }
+        }
+      ],
+      "onSubmit": {
+        "$": "onSubmit"
+      }
+    },
+    "children": [
+      {
+        "component": "Stepper",
+        "props": {
+          "activeIndex": 2,
+          "steps": {
+            "$": "steps"
+          }
+        }
+      },
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": {
+            "$": "errorTitle"
+          },
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "id": "name",
+              "label": {
+                "$": "words.nameLabel"
+              },
+              "required": true,
+              "error": {
+                "$": "nameError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "autoComplete": "name",
+                  "value": {
+                    "$": "name"
+                  },
+                  "onChange": {
+                    "$": "onNameChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "email",
+              "label": {
+                "$": "words.emailLabel"
+              },
+              "required": true,
+              "error": {
+                "$": "emailError"
+              }
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "type": "email",
+                  "autoComplete": "email",
+                  "value": {
+                    "$": "email"
+                  },
+                  "onChange": {
+                    "$": "onEmailChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "phone",
+              "label": {
+                "$": "words.phoneLabel"
+              }
+            },
+            "children": [
+              {
+                "component": "PhoneInput",
+                "props": {
+                  "defaultCountry": "GB",
+                  "value": {
+                    "$": "phone"
+                  },
+                  "onChange": {
+                    "$": "onPhoneChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "arrival",
+              "label": {
+                "$": "words.arrivalLabel"
+              }
+            },
+            "children": [
+              {
+                "component": "TimeInput",
+                "props": {
+                  "value": {
+                    "$": "arrival"
+                  },
+                  "onChange": {
+                    "$": "onArrivalChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "notes",
+              "label": {
+                "$": "words.notesLabel"
+              }
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "rows": 3,
+                  "value": {
+                    "$": "notes"
+                  },
+                  "onChange": {
+                    "$": "onNotesChange"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "confirming"
+          },
+          "onOpenChange": {
+            "$": "onConfirmOpenChange"
+          },
+          "title": {
+            "$": "words.confirmTitle"
+          },
+          "description": {
+            "$": "words.confirmBody"
+          },
+          "confirmLabel": {
+            "$": "words.confirmAction"
+          },
+          "cancelLabel": {
+            "$": "words.cancelAction"
+          },
+          "onConfirm": {
+            "$": "onConfirm"
+          }
+        }
+      }
+    ]
+  }
+}

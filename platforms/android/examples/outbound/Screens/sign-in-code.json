@@ -1,0 +1,100 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInCodeScreen",
+  "purpose": "Outbound's sign-in, second step: the six-digit code sent to the phone.",
+  "platform": "android",
+  "types": {
+    "./words": [
+      "SignInWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SignInWords"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "doc": "The digits typed so far."
+    },
+    {
+      "name": "onCodeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onVerify",
+      "type": "() => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Returns to the phone number."
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "backAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "icon": "back",
+          "label": {
+            "$": "backLabel"
+          },
+          "onClick": {
+            "$": "onBack"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.codeLabel"
+          },
+          "description": {
+            "$": "words.codeHint"
+          },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "OTPInput",
+            "props": {
+              "length": 6,
+              "value": {
+                "$": "code"
+              },
+              "onChange": {
+                "$": "onCodeChange"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Button",
+        "props": {
+          "label": {
+            "$": "words.verify"
+          },
+          "onClick": {
+            "$": "onVerify"
+          }
+        }
+      }
+    ]
+  }
+}

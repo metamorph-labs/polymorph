@@ -300,3 +300,30 @@ class AssistantTest {
         assertEquals("Three ", AssistantStore.pieces(text).first())
     }
 }
+
+class RouterTest {
+    @Test
+    fun backClosesWhatIsOpenThenReturnsToTheFirstTab() {
+        val router = Router()
+        assertFalse(router.back(), "at the first tab Back is the system's")
+        router.select(Tab.Trips)
+        router.open(Destination.Itinerary("trip-lisbon"))
+        router.open(Destination.TripBudget("trip-lisbon"))
+        assertTrue(router.back())
+        assertEquals(Destination.Itinerary("trip-lisbon"), router.place.value.top)
+        assertTrue(router.back())
+        assertEquals(Place(Tab.Trips), router.place.value)
+        assertTrue(router.back())
+        assertEquals(Place(Tab.Explore), router.place.value)
+    }
+
+    @Test
+    fun aBookedTripOpensUnderTheTripsTab() {
+        val router = Router()
+        router.open(Destination.StayDetail("kyoto-machiya"))
+        router.open(Destination.Book("kyoto-machiya"))
+        router.showTrip("trip-booked-1")
+        assertEquals(Tab.Trips, router.place.value.tab)
+        assertEquals(listOf(Destination.Itinerary("trip-booked-1")), router.place.value.stack)
+    }
+}

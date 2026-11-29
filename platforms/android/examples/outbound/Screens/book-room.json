@@ -1,0 +1,218 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookRoomScreen",
+  "purpose": "Booking a stay, second step: the room and the extras.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "Step",
+      "ErrorSummaryError",
+      "ChoiceCardOption",
+      "ChoiceValue"
+    ],
+    "./words": [
+      "BookWords"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "stayName",
+      "type": "string"
+    },
+    {
+      "name": "words",
+      "type": "BookWords"
+    },
+    {
+      "name": "steps",
+      "type": "Step[]",
+      "doc": "The three steps, a step with an error marked."
+    },
+    {
+      "name": "errorTitle",
+      "type": "string"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What the last refused step or submit found; empty draws nothing."
+    },
+    {
+      "name": "roomOptions",
+      "type": "ChoiceCardOption[]",
+      "doc": "Each room with what it adds to a night, in the person's currency."
+    },
+    {
+      "name": "room",
+      "type": "ChoiceValue | null"
+    },
+    {
+      "name": "roomError",
+      "type": "string | null"
+    },
+    {
+      "name": "onRoomChange",
+      "type": "(value: ChoiceValue) => void"
+    },
+    {
+      "name": "extraOptions",
+      "type": "ChoiceCardOption[]"
+    },
+    {
+      "name": "extras",
+      "type": "ChoiceValue"
+    },
+    {
+      "name": "onExtrasChange",
+      "type": "(value: ChoiceValue) => void"
+    },
+    {
+      "name": "onNext",
+      "type": "() => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "stayName"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "label": {
+              "$": "words.back"
+            },
+            "onClick": {
+              "$": "onBack"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "label": {
+              "$": "words.next"
+            },
+            "trailingIcon": "forward",
+            "onClick": {
+              "$": "onNext"
+            }
+          }
+        }
+      ],
+      "onSubmit": {
+        "$": "onSubmit"
+      }
+    },
+    "children": [
+      {
+        "component": "Stepper",
+        "props": {
+          "activeIndex": 1,
+          "steps": {
+            "$": "steps"
+          }
+        }
+      },
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": {
+            "$": "errorTitle"
+          },
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "id": "room",
+              "label": {
+                "$": "words.roomLabel"
+              },
+              "required": true,
+              "error": {
+                "$": "roomError"
+              }
+            },
+            "children": [
+              {
+                "component": "ChoiceCard",
+                "props": {
+                  "label": {
+                    "$": "words.roomLabel"
+                  },
+                  "mode": "single",
+                  "columns": 1,
+                  "options": {
+                    "$": "roomOptions"
+                  },
+                  "value": {
+                    "$": "room"
+                  },
+                  "onChange": {
+                    "$": "onRoomChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": "extras",
+              "label": {
+                "$": "words.extrasLabel"
+              }
+            },
+            "children": [
+              {
+                "component": "ChoiceCard",
+                "props": {
+                  "label": {
+                    "$": "words.extrasLabel"
+                  },
+                  "mode": "multiple",
+                  "columns": 1,
+                  "options": {
+                    "$": "extraOptions"
+                  },
+                  "value": {
+                    "$": "extras"
+                  },
+                  "onChange": {
+                    "$": "onExtrasChange"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
