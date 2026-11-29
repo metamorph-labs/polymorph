@@ -1,0 +1,78 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BudgetView",
+  "purpose": "One trip's budget: what is spent and left, spending by category and by day, and every expense.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["ChartSeries", "ChartXAxis", "ChartYAxis", "DataTableColumn", "DonutSegment", "EmptyStateProps", "StatProps", "ValueFormat"],
+    "./trips": ["DayRows", "Expense"]
+  },
+  "inputs": [
+    { "name": "trip", "type": "string", "doc": "The trip's title." },
+    { "name": "stats", "type": "StatProps[]", "doc": "Spent, remaining and per day, already in the person's currency." },
+    { "name": "categories", "type": "DonutSegment[]" },
+    { "name": "format", "type": "ValueFormat", "doc": "The person's currency, for the charts." },
+    { "name": "days", "type": "DayRows", "doc": "One row per day with spending." },
+    { "name": "daySeries", "type": "ChartSeries[]" },
+    { "name": "dayAxis", "type": "ChartXAxis" },
+    { "name": "amountAxis", "type": "ChartYAxis" },
+    { "name": "expenses", "type": "Expense[]" },
+    { "name": "columns", "type": "DataTableColumn<Expense>[]" },
+    { "name": "getRowId", "type": "(expense: Expense) => string" },
+    { "name": "noExpenses", "type": "EmptyStateProps" }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": "Budget",
+      "description": { "$": "trip" },
+      "stats": { "$": "stats" },
+      "primary": [
+        {
+          "component": "Card",
+          "props": { "title": "Spending by category" },
+          "children": [
+            {
+              "component": "DonutChart",
+              "props": { "label": "Spending by category", "segments": { "$": "categories" }, "format": { "$": "format" } }
+            }
+          ]
+        },
+        {
+          "component": "Card",
+          "props": { "title": "Spending by day" },
+          "children": [
+            {
+              "component": "BarChart",
+              "props": {
+                "label": "Spending by day",
+                "data": { "$": "days" },
+                "series": { "$": "daySeries" },
+                "x": { "$": "dayAxis" },
+                "y": { "$": "amountAxis" }
+              }
+            }
+          ]
+        }
+      ],
+      "secondary": [
+        {
+          "component": "Card",
+          "props": { "title": "Every expense" },
+          "children": [
+            {
+              "component": "DataTable",
+              "props": {
+                "label": "Every expense",
+                "columns": { "$": "columns" },
+                "data": { "$": "expenses" },
+                "getRowId": { "$": "getRowId" },
+                "emptyState": { "$": "noExpenses" }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInCodeView",
+  "purpose": "Outbound's sign-in, second step: the six-digit code sent to the phone.",
+  "platform": "ios",
+  "types": {},
+  "inputs": [
+    {
+      "name": "code",
+      "type": "string"
+    },
+    {
+      "name": "onCodeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onCodeComplete",
+      "type": "(code: string) => void"
+    },
+    {
+      "name": "codeError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "onVerify",
+      "type": "() => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": "Sign in to Outbound",
+      "brand": {
+        "component": "Heading",
+        "props": {
+          "level": 2
+        },
+        "children": [
+          "Outbound"
+        ]
+      },
+      "backAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "size": "sm",
+          "icon": "back",
+          "iconOnly": true,
+          "label": "Back",
+          "onClick": {
+            "$": "onBack"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "label": "Six-digit code",
+              "id": "code",
+              "required": true,
+              "error": {
+                "$": "codeError"
+              },
+              "description": "We sent a code to your phone. Any six digits work in this demo."
+            },
+            "children": [
+              {
+                "component": "OTPInput",
+                "props": {
+                  "length": 6,
+                  "value": {
+                    "$": "code"
+                  },
+                  "onChange": {
+                    "$": "onCodeChange"
+                  },
+                  "onComplete": {
+                    "$": "onCodeComplete"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": {
+              "label": "Verify",
+              "onClick": {
+                "$": "onVerify"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

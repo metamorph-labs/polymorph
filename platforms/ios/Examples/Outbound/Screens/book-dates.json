@@ -1,0 +1,183 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookDatesView",
+  "purpose": "Booking a stay, step one: the dates and the number of guests.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "DateRange",
+      "ErrorSummaryError"
+    ],
+    "@internationalized/date": [
+      "CalendarDate"
+    ]
+  },
+  "inputs": [
+    {
+      "name": "stay",
+      "type": "string",
+      "doc": "The stay's name and city."
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What the last press refused; empty while nothing is refused."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Return in a field and the submit Button call it."
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "datesError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "today",
+      "type": "CalendarDate",
+      "doc": "A stay cannot start in the past."
+    },
+    {
+      "name": "guests",
+      "type": "number | null"
+    },
+    {
+      "name": "onGuestsChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "sleeps",
+      "type": "number",
+      "doc": "The most guests the stay takes."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": "Book",
+      "description": {
+        "$": "stay"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "type": "submit",
+            "label": "Continue",
+            "trailingIcon": "forward"
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "Stepper",
+        "props": {
+          "activeIndex": 0,
+          "steps": [
+            {
+              "$object": {
+                "label": "Dates and guests"
+              }
+            },
+            {
+              "$object": {
+                "label": "Room and extras"
+              }
+            },
+            {
+              "$object": {
+                "label": "Your details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": "Check this step",
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Dates",
+                  "id": "dates",
+                  "required": true,
+                  "error": {
+                    "$": "datesError"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "DateRangePicker",
+                    "props": {
+                      "value": {
+                        "$": "dates"
+                      },
+                      "onChange": {
+                        "$": "onDatesChange"
+                      },
+                      "minValue": {
+                        "$": "today"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": "Guests",
+                  "id": "guests"
+                },
+                "children": [
+                  {
+                    "component": "NumberInput",
+                    "props": {
+                      "value": {
+                        "$": "guests"
+                      },
+                      "onChange": {
+                        "$": "onGuestsChange"
+                      },
+                      "min": 1,
+                      "max": {
+                        "$": "sleeps"
+                      },
+                      "step": 1
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

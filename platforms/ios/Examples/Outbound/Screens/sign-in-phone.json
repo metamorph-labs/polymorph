@@ -1,0 +1,119 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInPhoneView",
+  "purpose": "Outbound's sign-in, first step: a phone number, or one of two providers.",
+  "platform": "ios",
+  "types": {},
+  "inputs": [
+    {
+      "name": "phone",
+      "type": "string",
+      "doc": "The number as E.164 text."
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "phoneError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "onSendCode",
+      "type": "() => void"
+    },
+    {
+      "name": "onApple",
+      "type": "() => void"
+    },
+    {
+      "name": "onGoogle",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": "Sign in to Outbound",
+      "brand": {
+        "component": "Heading",
+        "props": {
+          "level": 2
+        },
+        "children": [
+          "Outbound"
+        ]
+      },
+      "description": "Plan the trip. Keep the plan."
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "label": "Phone number",
+              "id": "phone",
+              "required": true,
+              "error": {
+                "$": "phoneError"
+              }
+            },
+            "children": [
+              {
+                "component": "PhoneInput",
+                "props": {
+                  "value": {
+                    "$": "phone"
+                  },
+                  "onChange": {
+                    "$": "onPhoneChange"
+                  },
+                  "defaultCountry": "GB"
+                }
+              }
+            ]
+          },
+          {
+            "component": "Button",
+            "props": {
+              "label": "Send code",
+              "onClick": {
+                "$": "onSendCode"
+              }
+            }
+          },
+          {
+            "component": "Separator"
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "icon": "signin",
+              "label": "Continue with Apple",
+              "onClick": {
+                "$": "onApple"
+              }
+            }
+          },
+          {
+            "component": "ProviderButton",
+            "props": {
+              "provider": "google",
+              "label": "Continue with Google",
+              "onClick": {
+                "$": "onGoogle"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

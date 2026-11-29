@@ -1,0 +1,160 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsView",
+  "purpose": "Outbound's settings: the person's name and currency, the theme and mode, the notification switches and signing out.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": ["SegmentedControlOption", "SelectOption", "SelectOptionGroup"]
+  },
+  "inputs": [
+    { "name": "name", "type": "string", "doc": "The person's name, edited in place." },
+    { "name": "onNameCommit", "type": "(value: string) => void" },
+    { "name": "currency", "type": "string | null", "doc": "The code of the currency every price is shown in." },
+    { "name": "currencyOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onCurrencyChange", "type": "(value: string | null) => void" },
+    { "name": "pairing", "type": "string | null", "doc": "The pairing the app wears, as `system_palette`." },
+    { "name": "pairingOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
+    { "name": "onPairingChange", "type": "(value: string | null) => void" },
+    { "name": "mode", "type": "string", "doc": "`system`, `light` or `dark`." },
+    { "name": "modeOptions", "type": "SegmentedControlOption[]" },
+    { "name": "onModeChange", "type": "(value: string) => void" },
+    { "name": "notifyDelays", "type": "boolean" },
+    { "name": "onNotifyDelaysChange", "type": "(next: boolean) => void" },
+    { "name": "notifyReminders", "type": "boolean" },
+    { "name": "onNotifyRemindersChange", "type": "(next: boolean) => void" },
+    { "name": "notifyOffers", "type": "boolean" },
+    { "name": "onNotifyOffersChange", "type": "(next: boolean) => void" },
+    { "name": "signingOut", "type": "boolean", "doc": "Whether the sign-out confirmation is open." },
+    { "name": "onSigningOutChange", "type": "(open: boolean) => void" },
+    { "name": "onSignOut", "type": "() => void" },
+    { "name": "onConfirmSignOut", "type": "() => void" }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": { "title": "Settings" },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": { "title": "Profile" },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Name",
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": "Name",
+                  "required": true,
+                  "value": { "$": "name" },
+                  "onCommit": { "$": "onNameCommit" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Currency",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "currencyOptions" },
+                  "value": { "$": "currency" },
+                  "onChange": { "$": "onCurrencyChange" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": { "title": "Appearance" },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Theme",
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": { "$": "pairingOptions" },
+                  "value": { "$": "pairing" },
+                  "onChange": { "$": "onPairingChange" }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Mode",
+              "control": {
+                "component": "SegmentedControl",
+                "props": {
+                  "label": "Mode",
+                  "options": { "$": "modeOptions" },
+                  "value": { "$": "mode" },
+                  "onChange": { "$": "onModeChange" }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": { "title": "Notifications" },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Delays and gate changes",
+              "control": {
+                "component": "Switch",
+                "props": { "checked": { "$": "notifyDelays" }, "onCheckedChange": { "$": "onNotifyDelaysChange" } }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Check-in reminders",
+              "control": {
+                "component": "Switch",
+                "props": { "checked": { "$": "notifyReminders" }, "onCheckedChange": { "$": "onNotifyRemindersChange" } }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": "Offers",
+              "control": {
+                "component": "Switch",
+                "props": { "checked": { "$": "notifyOffers" }, "onCheckedChange": { "$": "onNotifyOffersChange" } }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": { "$": "signingOut" },
+          "onOpenChange": { "$": "onSigningOutChange" },
+          "title": "Sign out of Outbound?",
+          "description": "",
+          "confirmLabel": "Sign out",
+          "cancelLabel": "Stay signed in",
+          "onConfirm": { "$": "onConfirmSignOut" },
+          "trigger": {
+            "component": "Button",
+            "props": { "variant": "outline", "tone": "danger", "icon": "signin", "label": "Sign out", "onClick": { "$": "onSignOut" } }
+          }
+        }
+      }
+    ]
+  }
+}
