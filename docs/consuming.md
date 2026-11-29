@@ -1445,6 +1445,12 @@ actions and a stateless view; the app owns navigation, state and asynchronous wo
 ([native.md](native.md), `design/native/screen-contract.md`). A tenant's theme known only at run
 time reaches the device as a token document, which `PMTheme(tokenDocument:)` reads
 ([native.md](native.md#how-a-tenant-theme-reaches-a-device)).
+
+The red rules for the app's own Swift come with the package: add
+`plugins: [.plugin(name: "PolymorphLint", package: "polymorph")]` to the app's target, or the
+plugin under the target's **Run Build Tool Plug-ins** in Xcode, and each build reports a colour, a
+font, a length, a platform control or a gesture the vocabulary owns at its line
+([native.md](native.md#the-red-rules-on-ios-and-android)).
 [`platforms/ios/README.md`](../platforms/ios/README.md) has the rest.
 
 ## An Android app
@@ -1509,8 +1515,8 @@ ProvidePMTheme(PMThemes.terminal_petrol) {
 }
 ```
 
-`ProvidePMTheme` also gives Material 3 the pairing, so the app's own Material components match
-the members. A member the Android platform map marks absent (the chart members, Command,
+`ProvidePMTheme` also gives Material 3 the pairing, so a Material component the app composes
+where no member draws one, such as the navigation bar, wears it too. A member the Android platform map marks absent (the chart members, Command,
 HoverCard, Tooltip) has no rendering; its entry names the substitute, and the system card for
 `android` leaves it out. A member the map marks native that `packages/native/src/kotlin-pending.ts` lists
 has its generated props and no composable, because no Compose rendering draws it. The app provides what belongs to it
@@ -1523,6 +1529,12 @@ the app's Gradle build: `npx -y @metamorph-labs/polymorph@latest emit <spec.json
 or the MCP tool `emit_screen` with a `.kt` path. A Gradle build with no `package.json` takes the
 `.kt` screens and nothing else ([tooling.md](tooling.md#the-project)), and from a checkout
 `pnpm emit <spec.json> <Screen>.kt` writes to any path.
+
+The red rules for the app's own Kotlin are a third module, `lint`, at the same tag:
+`lintChecks("com.github.metamorph-labs.polymorph:lint:v<version>")` in the app module's
+dependencies, or `lintChecks("dev.polymorph:lint")` with the build included. Android Studio shows
+each finding in the editor, and `./gradlew lint` fails on one
+([native.md](native.md#the-red-rules-on-ios-and-android)).
 [`platforms/android/README.md`](../platforms/android/README.md) has the rest, and
 [native.md](native.md) has the members and the emitter.
 
