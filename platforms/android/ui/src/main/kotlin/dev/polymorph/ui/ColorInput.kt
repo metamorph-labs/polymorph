@@ -12,7 +12,8 @@
 // `bg.subtle` in a `border.subtle` hairline and does not open. The hex entry
 // is an Input with `#` as its prefix and the digits as its value: three, six or
 // eight digits, with or without a typed `#`, committed when the field loses
-// focus and on the keyboard's action key; text that names no colour reverts to
+// focus, on the keyboard's action key and when a Button is pressed
+// (`PMEditing`); text that names no colour reverts to
 // the current value instead of showing an error.
 //
 // The picker is the colour model drawn as data (`PMHexColor`, the
@@ -115,6 +116,8 @@ object PMColorInput : PMColorInputRendering {
             typed?.let { text -> PMHexColor.normalized(text, alpha)?.let(commit) }
             typed = null
         }
+        // A press of a Button commits the hex being typed before its action (`PMEditing`).
+        PMHoldsCommit(typed != null) { commitTyped() }
         val report = LocalPMFieldReport.current
         SideEffect { report?.invoke(PMFieldControl(disabled = disabled)) }
         val attributes = buildMap {

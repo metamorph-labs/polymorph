@@ -604,6 +604,52 @@
       }
     }
 
+    /// Every member's press commits the field being edited before its own
+    /// action, as Button's does (`docs/native.md`, "A press commits the field
+    /// being edited"). CopyButton's press is left out: it writes the clipboard.
+    func testEveryPressCommitsTheFieldBeingEdited() throws {
+      let presses: [(name: String, view: AnyView)] = [
+        ("Run", AnyView(PMSplitButton(props: PMSplitButtonProps(
+          entries: [], label: "Run", menuLabel: "More runs", onClick: {})))),
+        ("Ada Lovelace", AnyView(PMAvatarButton(props: PMAvatarButtonProps(
+          label: "Ada Lovelace", name: "Ada Lovelace", onClick: {})))),
+        ("Billing", AnyView(PMLink(props: PMLinkProps(
+          children: "Billing", href: "/billing", onNavigate: { _ in }, variant: .button)))),
+      ]
+      for pressable in presses {
+        var reported: [String] = []
+        let scene = Scene(
+          VStack {
+            PMPhoneInput(
+              props: PMPhoneInputProps(
+                ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
+                onChange: { reported.append($0) }))
+            pressable.view
+          })
+        defer { scene.close() }
+        scene.type("02079460958", into: try XCTUnwrap(scene.textField()))
+        press(try XCTUnwrap(scene.element(named: pressable.name)))
+        XCTAssertEqual(reported, ["+442079460958"], "a press of \(pressable.name) commits the number")
+      }
+    }
+
+    /// ColorInput's hex entry commits on a press, as the web's commits on blur.
+    func testAPressCommitsTheTypedHex() throws {
+      var reported: [String] = []
+      let scene = Scene(
+        VStack {
+          PMColorInput(
+            props: PMColorInputProps(
+              ariaLabel: "Brand colour", onChange: { reported.append($0) },
+              pickerLabel: "Pick the brand colour"))
+          PMButton(props: PMButtonProps(label: "Save"))
+        })
+      defer { scene.close() }
+      scene.type("336699", into: try XCTUnwrap(scene.textField()))
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      XCTAssertEqual(reported, ["#336699"])
+    }
+
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
       let scene = Scene(
         PMPasswordInput(

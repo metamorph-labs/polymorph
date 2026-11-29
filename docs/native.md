@@ -141,18 +141,21 @@ keeps the column, empty, and never draws a detail. Three things differ from the 
 
 ### A press commits the field being edited
 
-PhoneInput and NumberInput report committed values, never drafts, on every platform. On the web
+PhoneInput, NumberInput, ColorInput's hex entry and, on Android, DurationInput's counts report
+committed values, never drafts, on every platform. On the web
 the field commits when it loses focus, and a press moves focus to the button, so the field has
 committed before the button's click runs. A tap on a SwiftUI or a Compose button moves no focus,
 and on iOS the phone pad and the number pads have no Return key. Without more, a form's submit
 would read the value from before the typing.
 
-So a field holds its commit while it has a draft, in the foundation's `PMEditing`, and a press of
-a Button or a ProviderButton runs every held commit before the press's own action, its submit and
-its overlay's opening. The commit reports through the field's `onChange` in the same call as the
-press, so an action that reads the app's store reads the value just reported. A press moves no
-focus and leaves the keyboard up, as the platform's own buttons do. The other members that take a
-press (a Link drawn as a button, SplitButton, CopyButton, a Menu's items) do not commit a field.
+So a field holds its commit while it has a draft, in the foundation's `PMEditing`, and every
+member's press runs every held commit before the press's own action, its submit and its overlay's
+opening: Button, ProviderButton, a Link drawn as a button, SplitButton's two halves, CopyButton,
+AvatarButton and a Menu's items. The commit reports through the field's `onChange` in the same
+call as the press, so an action that reads the app's store reads the value just reported. A press
+moves no focus and leaves the keyboard up, as the platform's own buttons do. In Compose the press
+of every member drawn with Button's frame (`PMButtonFrame`) runs it, and a Menu's rows do; in
+SwiftUI each member's action does, and a Link drawn as a button does before it opens or routes.
 On Android the keyboard's action key in PhoneInput's number commits the number before it submits
 the form the field is in, as NumberInput's does.
 

@@ -12,7 +12,8 @@
 // draw the underline in full `accent.text`, the web's hover; SwiftUI draws one
 // underline thickness, so the web's thicker hover line is its colour alone.
 // `button` wears Button's recipe by reference (`PMButtonStyle`): the
-// `buttonVariant` × `tone` cell, the size, and press feedback. Its tones are
+// `buttonVariant` × `tone` cell, the size, and press feedback, and a press
+// first commits the field being edited, as Button's does. Its tones are
 // Button's lawful grid: a filled variant with `neutral`, which the grid
 // excludes, wears `accent`. `external` adds the `open-external` glyph after
 // the text; every link leaves the app for the browser unless the app routes
@@ -27,6 +28,7 @@ import SwiftUI
 
 public struct PMLink: PMLinkRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.openURL) private var openURL
   private let props: PMLinkProps
 
   public init(props: PMLinkProps) {
@@ -49,6 +51,19 @@ public struct PMLink: PMLinkRendering {
             PMButtonStyle(
               appearance: appearance, controlSize: props.size ?? .md, iconOnly: false,
               loading: false, on: false))
+          // Button's form presses as Button does: the field being edited commits
+          // first (`PMEditing`), then the link opens or routes.
+          .environment(
+            \.openURL,
+            OpenURLAction { url in
+              PMEditing.commit()
+              if let onNavigate = props.onNavigate, !external {
+                onNavigate(props.href)
+              } else {
+                openURL(url)
+              }
+              return .handled
+            })
         } else {
           Link(destination: url) {
             PMLinkText(text: props.children, external: external)

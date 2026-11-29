@@ -10,8 +10,10 @@
 // colour picker, named by `pickerLabel`; the colour it picks is reported
 // continuously while it changes, as the web's drag is. The hex entry is an
 // Input with `#` as its prefix and the digits as its value: three, six or eight
-// digits, with or without a typed `#`, committed on Return; text that names no
-// colour reverts to the current value instead of showing an error. With `alpha`
+// digits, with or without a typed `#`, committed on Return, when the field
+// loses focus and when a Button is pressed (`PMEditing`), as the web commits on
+// blur and Enter; text that names no colour reverts to the current value
+// instead of showing an error. With `alpha`
 // the picker offers opacity and the hex grows to eight digits.
 //
 // The value is lowercase hex, `#rrggbb`, or `#rrggbbaa` with `alpha`, and a mid
@@ -83,9 +85,11 @@ public struct PMColorInput: PMColorInputRendering {
       PMInput(
         props: PMInputProps(
           ariaLabel: props.ariaLabel ?? field?.label ?? props.pickerLabel, disabled: disabled,
-          invalid: invalid, onChange: { typed = $0 }, prefix: "#", size: size,
-          value: typed ?? String(current.dropFirst())))
+          invalid: invalid, onBlur: { commitTyped() }, onChange: { typed = $0 }, prefix: "#",
+          size: size, value: typed ?? String(current.dropFirst())))
       .onSubmit(commitTyped)
+      // A press of a Button commits the hex being typed before its action (`PMEditing`).
+      .pmHoldsCommit(typed != nil) { commitTyped() }
     }
     .accessibilityElement(children: .contain)
     .pmFocusWhenNamed()
@@ -107,7 +111,8 @@ public struct PMColorInput: PMColorInputRendering {
     }
   }
 
-  /// Return in the hex field: a colour it names, or the current one back.
+  /// Return in the hex field, focus leaving it, or a press: a colour it names,
+  /// or the current one back.
   private func commitTyped() {
     if let text = typed, let hex = PMHexColor.normalized(text, alpha: props.alpha ?? false) {
       commit(hex)

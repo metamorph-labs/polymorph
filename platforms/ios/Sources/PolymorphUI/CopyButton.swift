@@ -30,6 +30,8 @@ public struct PMCopyButton: PMCopyButtonRendering {
     let motion = theme.defaultMotion
 
     Button {
+      // The field being edited commits first, as Button's press does (`PMEditing`).
+      PMEditing.commit()
       copy()
     } label: {
       ZStack {

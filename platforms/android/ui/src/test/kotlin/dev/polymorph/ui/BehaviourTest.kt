@@ -1146,6 +1146,87 @@ class BehaviourTest {
     }
 
     /**
+     * Every member's press commits the field being edited before its own
+     * action, as Button's does (`docs/native.md`, "A press commits the field
+     * being edited"). CopyButton's press is left out: it writes the clipboard.
+     */
+    @Test
+    fun everyPressCommitsTheFieldBeingEdited() {
+        val presses: List<Pair<String, @Composable () -> Unit>> = listOf(
+            "Run" to { PMSplitButton(entries = emptyList(), label = "Run", menuLabel = "More runs", onClick = {}) },
+            "Ada Lovelace" to { PMAvatarButton(label = "Ada Lovelace", name = "Ada Lovelace", onClick = {}) },
+            "Billing" to { PMLink(children = "Billing", href = "/billing", onNavigate = {}, variant = PMLinkVariant.Button) },
+        )
+        for ((name, pressable) in presses) {
+            runComposeUiTest {
+                val reported = mutableListOf<String>()
+                // A link's press opens nothing here.
+                val opens = object : UriHandler {
+                    override fun openUri(uri: String) {}
+                }
+                setContent {
+                    Scene {
+                        CompositionLocalProvider(LocalUriHandler provides opens) {
+                            Column {
+                                PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { reported += it })
+                                pressable()
+                            }
+                        }
+                    }
+                }
+                val number = onNode(member("Input") and hasSetTextAction())
+                number.performSemanticsAction(SemanticsActions.RequestFocus)
+                number.performTextInput("02079460958")
+                onNode(hasContentDescription(name) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+                waitForIdle()
+                assertEquals(listOf("+442079460958"), reported, "a press of $name commits the number")
+            }
+        }
+    }
+
+    /** DurationInput's counts and ColorInput's hex commit on a press, as on blur. */
+    @Test
+    fun aPressCommitsTypedCountsAndATypedHex() {
+        runComposeUiTest {
+            val reported = mutableListOf<Double?>()
+            setContent {
+                Scene {
+                    Column {
+                        PMDurationInput(ariaLabel = "Wait", onChange = { reported += it })
+                        PMButton(label = "Save")
+                    }
+                }
+            }
+            val count = onAllNodes(hasSetTextAction())[0]
+            count.performSemanticsAction(SemanticsActions.RequestFocus)
+            count.performTextInput("5")
+            waitForIdle()
+            assertEquals(emptyList(), reported, "typing reports no draft")
+            onNode(button("Save")).performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            assertEquals(1, reported.size, "the press commits the counts")
+        }
+        runComposeUiTest {
+            val reported = mutableListOf<String>()
+            setContent {
+                Scene {
+                    Column {
+                        PMColorInput(ariaLabel = "Brand colour", onChange = { reported += it }, pickerLabel = "Pick the brand colour")
+                        PMButton(label = "Save")
+                    }
+                }
+            }
+            val hex = onNode(member("Input") and hasSetTextAction())
+            hex.performSemanticsAction(SemanticsActions.RequestFocus)
+            hex.performTextReplacement("336699")
+            waitForIdle()
+            onNode(button("Save")).performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            assertEquals(listOf("#336699"), reported, "the press commits the hex")
+        }
+    }
+
+    /**
      * A Button fills the column of a Stack that stretches its children, as the
      * web's flex column stretches it, and is its label's width in a Stack
      * aligned to the start and in an Inline (`button.md`, Width). An icon-only
