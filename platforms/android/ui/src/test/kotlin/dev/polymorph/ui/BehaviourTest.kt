@@ -1,5 +1,6 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -2037,6 +2038,33 @@ class BehaviourTest {
         val asked = with(density) { (Harness.passes.first().theme.defaultDensity.spacing.s10 * PMRecipe.sliderTrackWidth).toPx() }
         val width = onNode(member("Slider")).fetchSemanticsNode().boundsInRoot.width
         assertTrue(width >= asked - 1f, "the slider is $width wide, under the $asked it asks for")
+    }
+
+    /**
+     * A PhoneInput offered no width to fill, by a horizontal scroll or by a row that asks for its
+     * intrinsic width: the row of the country and the number asks for the country at its width
+     * and the number at its least (`phone-input.module.css`), and keeps the typed value.
+     */
+    @Test
+    fun aPhoneInputIsMeasuredWithoutAWidthToFill() {
+        for (scrolls in listOf(true, false)) {
+            runComposeUiTest {
+                setContent {
+                    Scene {
+                        androidx.compose.foundation.layout.Row(
+                            if (scrolls) Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                            else Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                        ) {
+                            PMPhoneInput(ariaLabel = "Phone", defaultValue = "+442079460958", locale = "en-GB")
+                        }
+                    }
+                }
+                waitForIdle()
+                assertEquals("+442079460958", attribute("PhoneInput", "number"), "scrolls: $scrolls")
+                val width = onNode(member("PhoneInput")).fetchSemanticsNode().boundsInRoot.width
+                assertTrue(width > 0f && width < 10_000f, "the row is $width wide (scrolls: $scrolls)")
+            }
+        }
     }
 
     /**
