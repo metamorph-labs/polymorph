@@ -14,6 +14,7 @@ import {
   eraseDuration,
   stepDuration,
   typeIntoDuration,
+  typeTextIntoDuration,
   type DurationDraft,
   type DurationFieldOptions,
 } from './duration'
@@ -201,6 +202,86 @@ describe('stepping', () => {
 
   it('steps from what the segments draw, so a remainder they cannot show is gone', () => {
     expect(stepDuration(durationDraft(90, MINUTES), 'minutes', 1, MINUTES)).toEqual({ minutes: 3 })
+  })
+})
+
+describe('text that arrives as one insertion', () => {
+  it('spreads runs of digits over the counts from the focused one', () => {
+    expect(typeTextIntoDuration({}, 'days', '1 12 30', DHM)).toEqual({
+      draft: { days: 1, hours: 12, minutes: 30 },
+      move: 2,
+    })
+    expect(typeTextIntoDuration({ days: 2 }, 'hours', '12:30', DHM)).toEqual({
+      draft: { days: 2, hours: 12, minutes: 30 },
+      move: 1,
+    })
+  })
+
+  it('gives a count below the largest its width and the rest to the next', () => {
+    expect(typeTextIntoDuration({}, 'hours', '1230', DHM).draft).toEqual({
+      hours: 12,
+      minutes: 30,
+    })
+  })
+
+  it('gives the largest count its whole run', () => {
+    expect(typeTextIntoDuration({}, 'hours', '36 15', HM)).toEqual({
+      draft: { hours: 36, minutes: 15 },
+      move: 1,
+    })
+  })
+
+  it('fills a unit by its ISO letter or the locale’s word, wherever focus is', () => {
+    expect(typeTextIntoDuration({}, 'days', '2h 30m', DHM)).toEqual({
+      draft: { hours: 2, minutes: 30 },
+      move: 2,
+    })
+    expect(typeTextIntoDuration({}, 'days', '1 day 12 hr 30 min', DHM).draft).toEqual({
+      days: 1,
+      hours: 12,
+      minutes: 30,
+    })
+    expect(
+      typeTextIntoDuration({}, 'hours', '1 Std. 30 Min.', { ...HM, locale: 'de-DE' }).draft,
+    ).toEqual({ hours: 1, minutes: 30 })
+    // A named unit, then a run with no word: it fills the count after the named one.
+    expect(typeTextIntoDuration({}, 'days', '12h30', DHM).draft).toEqual({ hours: 12, minutes: 30 })
+  })
+
+  it('reads an ISO 8601 duration as a value, split across the counts', () => {
+    expect(typeTextIntoDuration({}, 'minutes', 'P1DT12H30M', DHM)).toEqual({
+      draft: { days: 1, hours: 12, minutes: 30 },
+      move: 0,
+    })
+    expect(typeTextIntoDuration({}, 'hours', 'PT90M', HM)).toEqual({
+      draft: { hours: 1, minutes: 30 },
+      move: 1,
+    })
+    // Held inside the bounds, as a committed value is.
+    expect(typeTextIntoDuration({}, 'days', 'P30D', INACTIVITY).draft).toEqual({
+      days: 7,
+      hours: 0,
+      minutes: 0,
+    })
+  })
+
+  it('ends at a count its range cannot hold, and keeps the ones before it', () => {
+    expect(typeTextIntoDuration({}, 'days', '1 30 15', DHM)).toEqual({
+      draft: { days: 1 },
+      move: 0,
+    })
+    expect(typeTextIntoDuration({}, 'days', '9', INACTIVITY)).toEqual({ draft: {}, move: 0 })
+    expect(typeTextIntoDuration({}, 'hours', '2h 90m', HM).draft).toEqual({ hours: 2 })
+  })
+
+  it('ends at a named unit the field does not show', () => {
+    expect(typeTextIntoDuration({}, 'hours', '1h 30s', HM).draft).toEqual({ hours: 1 })
+  })
+
+  it('changes nothing for text with no digits', () => {
+    const draft = { hours: 3 }
+    expect(typeTextIntoDuration(draft, 'hours', 'soon', HM)).toEqual({ draft, move: 0 })
+    expect(typeTextIntoDuration(draft, 'hours', 'soon', HM).draft).toBe(draft)
   })
 })
 

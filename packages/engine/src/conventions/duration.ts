@@ -297,6 +297,129 @@ export function typeIntoDuration(
   }
 }
 
+/** The letters that name each unit in any locale: ISO 8601's designators. */
+const DESIGNATORS: Readonly<Record<DurationUnit, string>> = {
+  days: 'd',
+  hours: 'h',
+  minutes: 'm',
+  seconds: 's',
+}
+
+/** The words that name a unit after a count: its ISO letter, and the locale's own words for it. */
+function unitWordsOf(unit: DurationUnit, locale: string): Set<string> {
+  const words = new Set([DESIGNATORS[unit]])
+  for (const unitDisplay of ['narrow', 'short', 'long'] as const) {
+    for (const count of [1, 2]) {
+      try {
+        const parts = new Intl.NumberFormat(locale, {
+          style: 'unit',
+          unit: INTL[unit],
+          unitDisplay,
+        })
+          .formatToParts(count)
+          .filter((part) => part.type === 'unit')
+        const word = (
+          parts
+            .map((part) => part.value)
+            .join('')
+            .match(/[\p{L}\p{M}]+/gu) ?? []
+        ).join('')
+        if (word !== '') words.add(word.toLocaleLowerCase(locale))
+      } catch {
+        // A locale `Intl` cannot write a unit in names it by its ISO letter alone.
+      }
+    }
+  }
+  return words
+}
+
+/** ISO 8601's duration in days and a time: `P1DT12H30M`, `PT90M`. */
+const ISO_DURATION = /^\s*P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?\s*$/i
+
+/**
+ * Text that arrives in a count as one insertion: a paste, a drop, dictated
+ * words, a keyboard's suggestion. A key types one character
+ * (`typeIntoDuration`); text of several characters is read whole and spread
+ * over the counts, from the focused one on. `move` is how many counts on from
+ * the focused one the last count written stands, `0` when none was.
+ *
+ * - The text is read as runs of digits. A count takes the next run, and a run
+ *   longer than the count's range has digits gives the count its first digits
+ *   and leaves the rest to the next count, so `1230` fills hours and minutes
+ *   below days. The largest count takes its whole run.
+ * - A run followed by a unit's word, its ISO letter (`d`, `h`, `m`, `s`) or
+ *   the locale's own word for it, fills that unit by name, and the reading
+ *   goes on from the count after it: `2h 30m`, `2 hr 30 min`.
+ * - A count its range cannot hold, or a named unit the field does not show,
+ *   ends the reading there. The counts read before it keep their values.
+ * - ISO 8601's whole duration, `P1DT12H30M`, is a value and not counts: it is
+ *   held inside the field's bounds and split across the counts, as a
+ *   committed value is, so `PT90M` fills one hour and thirty minutes.
+ *
+ * The draft is committed as typed digits are: when focus leaves the field or
+ * on Enter.
+ */
+export function typeTextIntoDuration(
+  draft: DurationDraft,
+  unit: DurationUnit,
+  text: string,
+  options: DurationFieldOptions,
+): { draft: DurationDraft; move: number } {
+  const units = durationUnits(options.units)
+  const start = units.indexOf(unit)
+  if (start === -1) return { draft, move: 0 }
+
+  const iso = ISO_DURATION.exec(text)
+  if (iso !== null && iso.slice(1).some((count) => count !== undefined)) {
+    const total = ORDER.reduce((sum, each, at) => sum + Number(iso[at + 1] ?? 0) * SECONDS[each], 0)
+    return {
+      draft: durationDraft(clampDuration(total, options), options),
+      move: units.length - 1 - start,
+    }
+  }
+
+  const next: Partial<Record<DurationUnit, number>> = { ...draft }
+  let position = start
+  let last = -1
+  const parts = text.split(/(\d+)/)
+  // `parts` alternates what stands between two runs with a run of digits.
+  for (let at = 1; at < parts.length; at += 2) {
+    let run = parts[at] as string
+    const word = ((parts[at + 1] ?? '').match(/[\p{L}\p{M}]+/gu) ?? [])[0]?.toLocaleLowerCase(
+      options.locale,
+    )
+    const named =
+      word === undefined
+        ? undefined
+        : ORDER.find((each) => unitWordsOf(each, options.locale).has(word))
+    if (named !== undefined) {
+      const index = units.indexOf(named)
+      if (index === -1 || Number(run) > durationSegmentRange(named, options).max) break
+      next[named] = Number(run)
+      last = Math.max(last, index)
+      position = index + 1
+      continue
+    }
+    // A run with no unit after it fills counts in place until it has no digit left.
+    let refused = false
+    while (run !== '' && position < units.length) {
+      const target = units[position] as DurationUnit
+      const { max } = durationSegmentRange(target, options)
+      const taken = position === 0 ? run : run.slice(0, String(max).length)
+      if (Number(taken) > max) {
+        refused = true
+        break
+      }
+      next[target] = Number(taken)
+      last = Math.max(last, position)
+      run = run.slice(taken.length)
+      position++
+    }
+    if (refused || position >= units.length) break
+  }
+  return last === -1 ? { draft, move: 0 } : { draft: next, move: last - start }
+}
+
 /** Backspace: the segment loses its last digit, and is empty once none is left. */
 export function eraseDuration(draft: DurationDraft, unit: DurationUnit): DurationDraft {
   const current = draft[unit]
