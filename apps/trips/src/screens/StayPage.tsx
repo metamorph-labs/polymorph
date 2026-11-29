@@ -23,7 +23,8 @@ import {
 import type { Stay } from '../data/types'
 import { ratingText } from '../format'
 import { LOCALE } from '../logic/currency'
-import { dataUrl, mapSvg, sceneImage } from '../logic/scene'
+import { picturesOf } from '../art/pictures'
+import { dataUrl, mapSvg } from '../logic/map'
 import { paths, useNavigate } from '../router'
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
@@ -82,10 +83,7 @@ export function StayPage({ stayId }: StayPageProps) {
   const words = data.words.stay
   const extra = EXTRA.stay
   const [about = '', amenities = '', reviews = ''] = words.tabs
-  const pictures = stay.scenes.map((scene) => ({
-    src: sceneImage(scene),
-    alt: EXTRA.explore.photo(scene.subject, stay.name),
-  }))
+  const pictures = picturesOf(stay.id)
 
   return (
     <DetailPage
@@ -153,16 +151,11 @@ export function StayPage({ stayId }: StayPageProps) {
             nextLabel={EXTRA.explore.nextPhoto}
             index={photo}
             onIndexChange={setPhoto}
-            slides={stay.scenes.map((scene, index) => ({
-              id: scene.subject,
-              label: scene.subject,
+            slides={pictures.map((picture) => ({
+              id: picture.subject,
+              label: picture.subject,
               content: (
-                <Image
-                  src={pictures[index]?.src ?? ''}
-                  alt={pictures[index]?.alt ?? ''}
-                  aspectRatio={16 / 9}
-                  loading="eager"
-                />
+                <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} loading="eager" />
               ),
             }))}
           />

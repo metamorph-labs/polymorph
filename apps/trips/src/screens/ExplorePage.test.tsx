@@ -28,10 +28,12 @@ describe('Explore', () => {
     expect(screen.getByText('6 of 6 results')).toBeTruthy()
   })
 
-  it('draws each stay’s pictures in code, with a name', () => {
+  it('shows each stay’s pictures from the shared set, each saying what it shows', () => {
     open('/explore')
-    const picture = screen.getByRole('img', { name: 'The Tile House: courtyard' })
-    expect(picture.getAttribute('src')).toMatch(/^data:image\/svg\+xml,/)
+    const picture = screen.getByRole('img', {
+      name: 'A tiled courtyard at dusk with three arches and an orange tree in a pot',
+    })
+    expect(picture.getAttribute('src')).toMatch(/lisbon-tile-house-0.*\.webp/)
   })
 
   it('narrows as the person types', async () => {

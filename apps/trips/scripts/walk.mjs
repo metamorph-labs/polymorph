@@ -224,7 +224,7 @@ for (const [width] of WIDTHS) {
     const digits = (date) =>
       `${String(date.getDate()).padStart(2, '0')}${String(date.getMonth() + 1).padStart(2, '0')}${date.getFullYear()}`
     await page.keyboard.type(digits(start) + digits(end))
-    await page.getByText('for 3 nights', { exact: false }).waitFor()
+    await page.getByText(', 3 nights', { exact: false }).waitFor()
     await page.getByRole('button', { name: 'Continue' }).click()
     const rooms = page.getByRole('radiogroup', { name: 'Room' })
     await rooms.waitFor()

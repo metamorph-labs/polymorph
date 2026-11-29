@@ -13,7 +13,7 @@ import {
 
 import type { Stay } from '../data/types'
 import { fromRange, ratingText, toDay, toRange } from '../format'
-import { sceneImage } from '../logic/scene'
+import { picturesOf } from '../art/pictures'
 import {
   filterStays,
   filtersInUse,
@@ -47,16 +47,10 @@ function StayCard({ stay }: StayCardProps) {
           label={words.photosOf(stay.name)}
           previousLabel={words.previousPhoto}
           nextLabel={words.nextPhoto}
-          slides={stay.scenes.map((scene) => ({
-            id: scene.subject,
-            label: scene.subject,
-            content: (
-              <Image
-                src={sceneImage(scene)}
-                alt={words.photo(scene.subject, stay.name)}
-                aspectRatio={16 / 10}
-              />
-            ),
+          slides={picturesOf(stay.id).map((picture) => ({
+            id: picture.subject,
+            label: picture.subject,
+            content: <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} />,
           }))}
         />
         <Stack gap={1}>

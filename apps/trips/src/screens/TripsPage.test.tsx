@@ -27,13 +27,15 @@ describe('Trips', () => {
   it('gives each trip its status and how far off it is', async () => {
     open('/trips')
     const card = (await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)).closest(
-      'article',
+      'section',
     )
     expect(card?.textContent).toContain('Delayed')
     expect(card?.textContent).toContain('The Tile House, Lisbon')
     expect(card?.textContent).toContain('Sun 8 Mar to Thu 12 Mar')
     expect(card?.textContent).toContain('4 nights, 2 guests')
-    expect(card?.querySelector('img')?.getAttribute('alt')).toBe('The Tile House: courtyard')
+    expect(card?.querySelector('img')?.getAttribute('alt')).toBe(
+      'A tiled courtyard at dusk with three arches and an orange tree in a pot',
+    )
     expect(card?.querySelector('time')).toBeTruthy()
   })
 

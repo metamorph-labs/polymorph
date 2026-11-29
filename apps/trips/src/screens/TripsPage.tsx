@@ -2,9 +2,7 @@ import { useEffect, useState } from 'react'
 
 import {
   Badge,
-  Card,
   Grid,
-  Heading,
   Image,
   Inline,
   Link,
@@ -17,7 +15,7 @@ import {
 
 import type { TripStatus } from '../data/types'
 import { dayText } from '../format'
-import { sceneImage } from '../logic/scene'
+import { picturesOf } from '../art/pictures'
 import { tripsFor, type TripFilter } from '../logic/trips'
 import { paths, useNavigate } from '../router'
 import { useApp } from '../state/store'
@@ -96,59 +94,50 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
       }
       list={
         loading ? (
-          <Grid columns={3} gap={5}>
-            {[0, 1, 2].map((card) => (
-              <Card key={card}>
-                <Stack gap={3}>
-                  <Skeleton label={card === 0 ? extra.loading : undefined} shape="rect" size={10} />
-                  <Skeleton textStep="md" width={8} />
-                  <Skeleton textStep="sm" width="full" />
-                </Stack>
-              </Card>
+          <Grid columns={3} gap={6} p={5}>
+            {[0, 1, 2].map((tile) => (
+              <Stack key={tile} gap={3}>
+                <Skeleton label={tile === 0 ? extra.loading : undefined} shape="rect" size={10} />
+                <Skeleton textStep="md" width={8} />
+                <Skeleton textStep="sm" width="full" />
+              </Stack>
             ))}
           </Grid>
         ) : (
-          <Grid columns={3} gap={5}>
+          // Tiles, not cards: the list page already draws one surface round its content, and a
+          // card inside it would be a frame in a frame.
+          <Grid columns={3} gap={6} p={5}>
             {trips.map((trip) => {
               const stay = data.stays.find((candidate) => candidate.id === trip.stayId)
-              const scene = stay?.scenes[0]
+              const picture = stay === undefined ? undefined : picturesOf(stay.id)[0]
               return (
-                // The whole card opens the trip: Card's own link covers it and carries the name.
-                <Card
-                  key={trip.id}
-                  as="article"
-                  href={paths.itinerary(trip.id)}
-                  label={trip.title}
-                  onNavigate={navigate}
-                >
-                  <Stack gap={3}>
-                    {stay === undefined || scene === undefined ? null : (
-                      <Image
-                        src={sceneImage(scene)}
-                        alt={EXTRA.explore.photo(scene.subject, stay.name)}
-                        aspectRatio={16 / 10}
-                      />
-                    )}
-                    <Inline gap={3} align="center" justify="between" wrap>
-                      <Heading level={2}>{trip.title}</Heading>
-                      <Badge tone={STATUS_TONE[trip.status]}>{words.statuses[trip.status]}</Badge>
-                    </Inline>
-                    <Stack gap={1}>
-                      {stay === undefined ? null : (
-                        <Text>{extra.stayIn(stay.name, stay.city)}</Text>
-                      )}
-                      <Text size="sm" tone="secondary">
-                        {EXTRA.itinerary.dates(dayText(trip.start), dayText(trip.end))}
-                      </Text>
-                      <Text size="sm" tone="secondary">
-                        {`${extra.nights(trip.nights)}, ${extra.guests(trip.guests)}`}
-                      </Text>
-                    </Stack>
+                <Stack key={trip.id} as="section" gap={3}>
+                  {picture === undefined ? null : (
+                    <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} />
+                  )}
+                  <Inline gap={3} align="center" justify="between" wrap>
+                    <Link
+                      href={paths.itinerary(trip.id)}
+                      variant="standalone"
+                      onNavigate={navigate}
+                    >
+                      {trip.title}
+                    </Link>
+                    <Badge tone={STATUS_TONE[trip.status]}>{words.statuses[trip.status]}</Badge>
+                  </Inline>
+                  <Stack gap={1}>
+                    {stay === undefined ? null : <Text>{extra.stayIn(stay.name, stay.city)}</Text>}
+                    <Text size="sm" tone="secondary">
+                      {EXTRA.itinerary.dates(dayText(trip.start), dayText(trip.end))}
+                    </Text>
+                    <Text size="sm" tone="secondary">
+                      {`${extra.nights(trip.nights)}, ${extra.guests(trip.guests)}`}
+                    </Text>
                     <Text size="sm" tone="secondary">
                       <RelativeTime value={trip.start} mode="relative" format="long" />
                     </Text>
                   </Stack>
-                </Card>
+                </Stack>
               )
             })}
           </Grid>

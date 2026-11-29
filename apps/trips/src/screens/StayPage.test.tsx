@@ -34,7 +34,9 @@ describe('A stay', () => {
     open('/stays/lisbon-tile-house')
     await userEvent.click(screen.getByRole('button', { name: 'View photos' }))
     const dialog = await screen.findByRole('dialog', { name: 'Photos of The Tile House' })
-    expect(dialog.querySelector('img')?.getAttribute('alt')).toBe('The Tile House: courtyard')
+    expect(dialog.querySelector('img')?.getAttribute('alt')).toBe(
+      'A tiled courtyard at dusk with three arches and an orange tree in a pot',
+    )
     await userEvent.keyboard('{Escape}')
   })
 
