@@ -7,11 +7,18 @@ import { propTypes } from './emit-vue'
 import { angularClassName } from './validate'
 import {
   isBinding,
+  isDrawnFrom,
+  isEach,
   isElement,
   isObjectValue,
+  isWhen,
+  itemNames,
+  whenForm,
   type ScreenSpec,
+  type SpecEach,
   type SpecElement,
   type SpecValue,
+  type SpecWhen,
 } from './schema'
 
 /**
@@ -119,8 +126,10 @@ interface Walk {
    * element. The same value always names the same template.
    */
   names: Map<SpecElement, Map<string, string>>
-  /** Names in the template's scope: the inputs and the declared templates. */
+  /** Names in the template's scope: the inputs, the declared templates and the items. */
   taken: Set<string>
+  /** The items of the `$each`es around what is being written, innermost last. */
+  items: string[]
 }
 
 /** The module, formatted. `header` is the doc comment the React emitter writes. */
@@ -143,7 +152,8 @@ export async function angularScreen(
     inputs: new Map(spec.inputs.map((input) => [input.name, input.type])),
     hoisted: [],
     names: new Map(),
-    taken: new Set(spec.inputs.map((input) => input.name)),
+    taken: new Set([...spec.inputs.map((input) => input.name), ...itemNames(spec.root)]),
+    items: [],
   }
   const root = elementLines(spec.root, walk, 4)
   const markup = [...walk.hoisted.flat(), ...root]
@@ -303,7 +313,7 @@ function elementLines(node: SpecElement, walk: Walk, depth: number): string[] {
     // Angular closes a component's element itself; a native element needs its end tag.
     return [...head, `${pad(depth)}${open}${tag.custom ? ' />' : `></${tag.close}>`}`]
   }
-  if (slots.length === 0 && !content.every((item) => isElement(item))) {
+  if (slots.length === 0 && !content.every(drawsElements)) {
     return [...head, `${pad(depth)}${open}>${run(content, walk)}</${tag.close}>`]
   }
   return [
@@ -335,15 +345,70 @@ function wrapped(
   walk: Walk,
   depth: number,
 ): string[] {
-  if (!nodes.every((item) => isElement(item))) {
+  if (!nodes.every(drawsElements)) {
     return [`${pad(depth)}<${open}>${run(nodes, walk)}</${close}>`]
   }
   return [`${pad(depth)}<${open}>`, ...children(nodes, walk, depth + 2), `${pad(depth)}</${close}>`]
 }
 
-/** Elements, one to a line. */
+/** Whether a node is drawn as elements: an element, a list or a choice. */
+const drawsElements = (item: SpecValue): boolean => isElement(item) || isDrawnFrom(item)
+
+/** Elements, one to a line, and the blocks a list or a choice is drawn by. */
 function children(nodes: SpecValue[], walk: Walk, depth: number): string[] {
-  return nodes.flatMap((item) => elementLines(item as SpecElement, walk, depth))
+  return nodes.flatMap((item) =>
+    isElement(item)
+      ? elementLines(item, walk, depth)
+      : drawnFrom(item as SpecEach | SpecWhen, walk, depth),
+  )
+}
+
+/**
+ * `$each` and `$when` as Angular's control flow blocks: `@for (item of list;
+ * track key) { … }`, tracked by the item's key or by the item, and `@if (…) { … }
+ * @else { … }` for a boolean's two cases, or `@if (…) { … } @else if (…) { … }`
+ * comparing the input with each literal. An item is a template variable, read
+ * by its name.
+ */
+function drawnFrom(form: SpecEach | SpecWhen, walk: Walk, depth: number): string[] {
+  if (isEach(form)) {
+    const list = read(form.$each, walk)
+    walk.items.push(form.as)
+    try {
+      const key = form.key === undefined ? form.as : `${form.as}.${form.key}`
+      return [
+        `${pad(depth)}@for (${form.as} of ${list}; track ${key}) {`,
+        ...elementLines(form.element, walk, depth + 2),
+        `${pad(depth)}}`,
+      ]
+    } finally {
+      walk.items.pop()
+    }
+  }
+  const subject = read(form.$when, walk)
+  const chosen = whenForm(form)
+  const tests: { test: string | null; value: SpecValue | undefined }[] =
+    chosen.kind === 'boolean'
+      ? [
+          { test: chosen.negated ? `!${subject}` : subject, value: chosen.then },
+          ...(chosen.otherwise === undefined ? [] : [{ test: null, value: chosen.otherwise }]),
+        ]
+      : chosen.cases.map(([literal, value]) => ({
+          test: `${subject} === ${attributeString(literal)}`,
+          value,
+        }))
+  const lines: string[] = []
+  tests.forEach(({ test, value }, index) => {
+    const opener = test === null ? '@else {' : `${index === 0 ? '@if' : '@else if'} (${test}) {`
+    const body = value === undefined ? [] : nodesOf(value)
+    const inner = body.every(drawsElements)
+      ? children(body, walk, depth + 2)
+      : [`${pad(depth + 2)}${run(body, walk)}`]
+    if (index === 0) lines.push(`${pad(depth)}${opener}`)
+    else lines[lines.length - 1] = `${lines[lines.length - 1] as string} ${opener}`
+    lines.push(...inner, `${pad(depth)}}`)
+  })
+  return lines
 }
 
 /**
@@ -362,12 +427,12 @@ function run(nodes: SpecValue[], walk: Walk): string {
         return literal ? item : `{{ ${angularString(item)} }}`
       }
       afterText = false
-      if (isElement(item)) {
-        return elementLines(item, walk, 0)
+      if (isElement(item) || isEach(item) || isWhen(item)) {
+        return (isElement(item) ? elementLines(item, walk, 0) : drawnFrom(item, walk, 0))
           .map((line) => line.trim())
           .join('')
       }
-      if (isBinding(item)) return `{{ ${read(item.$)} }}`
+      if (isBinding(item)) return `{{ ${read(item.$, walk)} }}`
       return `{{ ${JSON.stringify(item)} }}`
     })
     .join('')
@@ -405,28 +470,37 @@ function attribute(name: string, value: SpecValue, walk: Walk, host: boolean): s
   return `[${name}]="${expression(value, walk, name)}"`
 }
 
-/** An input read in the template: `summary().open.label` for `summary.open.label`. */
-function read(path: string): string {
+/**
+ * An input read in the template: `summary().open.label` for
+ * `summary.open.label`. An item of an enclosing `$each` is a template
+ * variable, read by its name.
+ */
+function read(path: string, walk: Walk): string {
   const [root = path, ...rest] = path.split('.')
+  if (walk.items.includes(root)) return path
   return [`${root}()`, ...rest].join('.')
 }
 
 /**
  * The statement an output's binding runs: the callback the value names,
- * called with `$event` when both it and the member's callback take an
- * argument. Anything but a binding is written as the expression it is.
+ * called with the items `with` names, then with `$event` when the screen's
+ * callback takes an argument after them and the member's callback takes one.
+ * Anything but a binding is written as the expression it is.
  */
 function handler(value: SpecValue, prop: RegistryProp | undefined, walk: Walk): string {
   if (!isBinding(value)) return expression(value, walk, 'handler')
   const [root = value.$, ...rest] = value.$.split('.')
   const screen = pathType(walk.inputs.get(root), rest)
-  const takes = (type: string | undefined) => {
-    const count = type === undefined ? null : parameterCount(type)
-    return count === null || count > 0
-  }
-  const passes = takes(screen) && takes(prop?.type)
-  const callee = rest.length === 0 ? `${root}()` : read(value.$)
-  return `${callee}(${passes ? '$event' : ''})`
+  const passed = value.with ?? []
+  const count = (type: string | undefined) => (type === undefined ? null : parameterCount(type))
+  // A callback whose type is not written out is taken to want the event, unless items come first.
+  const screenCount = count(screen)
+  const screenTakes = screenCount === null ? passed.length === 0 : screenCount > passed.length
+  const memberCount = count(prop?.type)
+  const passes = screenTakes && (memberCount === null || memberCount > 0)
+  const callee = rest.length === 0 ? `${root}()` : read(value.$, walk)
+  const args = [...passed.map((path) => read(path, walk)), ...(passes ? ['$event'] : [])]
+  return `${callee}(${args.join(', ')})`
 }
 
 /**
@@ -439,7 +513,7 @@ function expression(value: SpecValue, walk: Walk, key: string): string {
   if (Array.isArray(value))
     return `[${value.map((item) => expression(item, walk, key)).join(', ')}]`
   if (isElement(value)) return hoist(value, key, [value], walk)
-  if (isBinding(value)) return read(value.$)
+  if (isBinding(value)) return read(value.$, walk)
   if (isObjectValue(value)) {
     const fields = Object.entries(value.$object).map(
       ([field, item]) => `${quoteKey(field)}: ${expression(item, walk, field)}`,

@@ -1,13 +1,46 @@
-// Relay's own types, which the emitted inbox names: a ticket, and the queue's
-// four numbers. The inbox's spec declares them under `./tickets`, the app's
-// module, so the emitted screen, in the same package, uses them by name and
-// imports nothing for them.
+// Relay's own types, which the emitted screens name: a ticket, the queue's
+// four numbers, and a reply in a ticket's thread. The specs declare them under
+// `./tickets`, the app's module, so the emitted screens, in the same package,
+// use them by name and import nothing for them.
 
 package dev.polymorph.examples.relay
 
 import dev.polymorph.ui.PMDeltaDirection
 import dev.polymorph.ui.PMStatProps
 import dev.polymorph.ui.PMStatTrend
+
+/** One message in a ticket's thread: the customer's, or an agent's reply. */
+data class Reply(
+    val id: String,
+    val author: String,
+    val body: String,
+    /** A note only the team sees, which the customer is never sent. */
+    val isInternal: Boolean,
+) {
+    companion object {
+        /** A short thread, for previews and the example's renders. */
+        val samples: List<Reply> = listOf(
+            Reply(
+                id = "R-1",
+                author = "dana@northwind.example",
+                body = "We were charged twice for the March invoice.",
+                isInternal = false,
+            ),
+            Reply(
+                id = "R-2",
+                author = "Rowan Ellis",
+                body = "Both charges are on the card statement.",
+                isInternal = true,
+            ),
+            Reply(
+                id = "R-3",
+                author = "Rowan Ellis",
+                body = "The second charge is refunded today.",
+                isInternal = false,
+            ),
+        )
+    }
+}
 
 /** One conversation in the queue. */
 data class Ticket(

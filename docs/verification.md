@@ -1130,8 +1130,9 @@ The requirements follow these rules:
   `SearchInput` or an `Input` of type `search`; a confirmation is a `ConfirmDialog` or an alert
   `Dialog`. Literal text is only ever one of several ways to meet a requirement, because a screen
   may bind its words to an input.
-- **A requirement that cannot be read from the document is left out.** A spec has no loop, so it
-  hands its rows and its chat turns to an input. What each row shows, and how a tool call or an
+- **A requirement that cannot be read from the document is left out.** The eval's contract
+  (`eval/contracts/spec.md`) teaches no `$each`, so a spec hands its rows and its chat turns to an
+  input. What each row shows, and how a tool call or an
   approval request inside a turn is drawn, have no requirement for that reason. A sentence a
   screen can meet by leaving something out has none either: the first onboarding step may show
   no way back at all.

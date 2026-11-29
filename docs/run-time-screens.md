@@ -593,6 +593,11 @@ A document is data. The renderers read it, and run nothing it says:
   document cannot reach a function the host did not mean to give it. Functions inside an object
   or a list the host binds whole, such as a column's `cell`, are the host's: they are passed as
   the host gave them, and run when the member calls them (`packages/screen/src/walk.test.ts`).
+- **A list or a case drawn from an input is not drawn.** `$each` and `$when`
+  ([tooling.md](tooling.md#the-format-polymorph-screen1)) are for a screen emitted as code, whose
+  store decides at run time; a model writes the screen for the data it was told of, and answers
+  with another screen when that changes. Each is a fault, in `checkScreen` and in the walk, and
+  nothing is drawn in its place (`packages/screen/src/check.test.ts`).
 - **A structured object is passed only where data goes.** A `$object` among an element's children
   is a fault and is not drawn. So is a plain object a document writes where the format writes
   `$object`, in a prop, a field or a list, at any depth (`packages/screen/src/hostile.test.ts`).
@@ -1080,8 +1085,9 @@ members, and `--framework` a card for another framework.
 - **Vue, Svelte, Solid and Angular have no renderer of their own.** A page in any of them uses
   `<poly-screen>`, which is a custom element: import `@polymorph/elements-ui/screen` once and
   write the element in the framework's template.
-- **A screen computes nothing.** A screen spec has no condition, no loop and no expression. What a
-  screen computes (a total, a filtered list, whether to show a warning) is the host's: compute it
-  and pass it as data, or ask the model for a new document.
+- **A screen computes nothing.** A screen drawn at run time has no condition, no loop and no
+  expression: it draws no `$each` and no `$when`. What a screen computes (a total, a filtered
+  list, whether to show a warning) is the host's: compute it and pass it as data, or ask the model
+  for a new document.
 - **No model, no transport.** The host calls the model, keeps the conversation and decides what an
   action means. Polymorph draws the answer and tells the host each action a member calls.

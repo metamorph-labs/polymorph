@@ -3,6 +3,7 @@
 import {
   DEFAULT_FRAMEWORK,
   shippedParts,
+  unionParts,
   type Framework,
   type FrameworkStatus,
 } from '@polymorph/registry/frameworks'
@@ -23,20 +24,29 @@ import {
   isMainButton,
   isTrailingRole,
   type ActionScope,
+  type Branches,
   type Written,
 } from '@polymorph/rules/usage'
 
 import { isActionType } from './action-type'
 import {
   BINDING_PATH,
+  BOOLEAN_CASES,
+  branchesOf,
+  decidesByBoolean,
   isBinding,
+  isEach,
   isElement,
   isObjectValue,
+  isWhen,
   SCREEN_SHAPE,
+  type Binding,
   type ScreenInput,
   type ScreenSpec,
+  type SpecEach,
   type SpecElement,
   type SpecValue,
+  type SpecWhen,
 } from './schema'
 
 // Whether a printed type is a callback is read by the emitters and the run-time walk too, from a
@@ -249,6 +259,11 @@ export interface NativePackage {
   rendered: readonly string[]
 }
 
+/** The object forms a value takes, each by the key that names it. */
+const VALUE_FORMS =
+  'an object here is a binding (`$`), an element (`component`), a structured object ' +
+  '(`$object`), a list (`$each`) or a case (`$when`)'
+
 /** What the shape check adds where a value is an object of no form the format has. */
 const PLAIN_OBJECT =
   'a binding is `{ "$": "anInput" }`, an element is `{ "component": … }`, and a plain object, ' +
@@ -283,12 +298,16 @@ export function validateSpec(
     const [path = '$', ...rest] = message.split(': ')
     const said = rest.join(': ')
     // The one union in the format is a value, and the object a value is most
-    // often miswritten as is a plain one.
+    // often miswritten as is a plain one. Each form is named by the key that
+    // says what it is.
+    const written = / and this one has (.*)$/.exec(said)?.[1]
     return {
       path,
       message:
         outside.get(path) ??
-        (said.startsWith('an object here has ') ? `${said} — ${PLAIN_OBJECT}` : said),
+        (said.startsWith('an object here has ') && written !== undefined
+          ? `${VALUE_FORMS}, and this one has ${written} — ${PLAIN_OBJECT}`
+          : said),
     }
   })
   if (shapeFaults.length > 0) return { ok: false, faults: shapeFaults }
@@ -320,29 +339,55 @@ export function validateSpec(
 
   /* ---- the walk --------------------------------------------------------- */
 
+  const actionInputs = new Set(
+    spec.inputs.filter((input) => isActionType(input.type)).map((input) => input.name),
+  )
+  const typeOf = new Map(spec.inputs.map((input) => [input.name, input.type]))
+
+  /** A binding's head, checked: an input, or the item of an enclosing `$each`. */
+  const checkHead = (written: string, path: string, scope: Scope, what = 'binds to'): void => {
+    const [head = written] = written.split('.')
+    if (inputs.has(head) || scope.has(head)) return
+    faults.push({
+      path,
+      message:
+        `\`${written}\` ${what} "${head}", which the screen does not declare as an input` +
+        (scope.size === 0
+          ? ''
+          : ` and no enclosing \`$each\` names (${listed([...scope.keys()].map((name) => `\`${name}\``))})`),
+    })
+  }
+
   /**
    * `rendered` says whether React draws the value: a child, or an item of a
    * list in a prop that holds an element, which the emitter writes as a
    * fragment. A string, a binding and an element can all be drawn. A
    * structured object cannot, and one in that position would be emitted as a
    * pair of braces that is neither a child nor an expression.
+   *
+   * `place` says what may stand there beside a value: `drawn` where elements
+   * are drawn (a child, or a prop whose type takes a node), so `$each` and
+   * `$when` may; `event` for a prop whose type is a function, so a binding may
+   * pass an item `with` it; `data` anywhere else. `scope` holds the items of
+   * the enclosing `$each`es, by name.
    */
-  const walkValue = (value: SpecValue, path: string, rendered: boolean): void => {
+  const walkValue = (
+    value: SpecValue,
+    path: string,
+    rendered: boolean,
+    place: Place,
+    scope: Scope,
+  ): void => {
     if (Array.isArray(value)) {
       const drawn = rendered || value.some((item) => !Array.isArray(item) && isElement(item))
-      value.forEach((item, index) => walkValue(item, `${path}[${index}]`, drawn))
+      value.forEach((item, index) => walkValue(item, `${path}[${index}]`, drawn, place, scope))
       return
     }
     if (isBinding(value)) {
       // The schema requires a binding to be a path. What remains is whether the
-      // path's head is a declared input.
-      const [head] = value.$.split('.')
-      if (head === undefined || !inputs.has(head)) {
-        faults.push({
-          path,
-          message: `\`${value.$}\` binds to "${head}", which the screen does not declare as an input`,
-        })
-      }
+      // path's head is a declared input, or an item in scope.
+      checkHead(value.$, path, scope)
+      if (value.with !== undefined) checkWith(value, path, place, scope)
       return
     }
     if (isObjectValue(value)) {
@@ -360,14 +405,143 @@ export function validateSpec(
       // set must be enforced in both positions, or it is not closed.
       checkIcons(registry, value.$object, path, faults)
       for (const [key, item] of Object.entries(value.$object)) {
-        walkValue(item, `${path}.${key}`, false)
+        walkValue(item, `${path}.${key}`, false, 'data', scope)
       }
       return
     }
-    if (isElement(value)) walkElement(value, path)
+    if (isEach(value) || isWhen(value)) {
+      if (place !== 'drawn') {
+        faults.push({ path, message: notDrawnHere(isEach(value) ? '$each' : '$when', place) })
+        return
+      }
+      if (isEach(value)) walkEach(value, path, scope)
+      else walkWhen(value, path, rendered, scope)
+      return
+    }
+    if (isElement(value)) walkElement(value, path, scope)
   }
 
-  const walkElement = (element: SpecElement, path: string): void => {
+  /** `$each`: its list, its item's name, and its element with the item in scope. */
+  const walkEach = (each: SpecEach, path: string, scope: Scope): void => {
+    checkHead(each.$each, path, scope, 'draws the list')
+    const [head = each.$each] = each.$each.split('.')
+    if (actionInputs.has(head)) {
+      faults.push({
+        path,
+        message: `\`$each\` draws a list, and \`${head}\` is an action — name a data input that holds the list`,
+      })
+    } else if (each.$each === head && inputs.has(head)) {
+      const type = typeOf.get(head) ?? ''
+      if (!isListType(type)) {
+        faults.push({
+          path,
+          message:
+            `\`$each\` draws a list, and \`${head}\` is \`${abbreviated(type)}\` — give the input a ` +
+            'list type (`Ticket[]`), or bind it to the prop that takes it',
+        })
+      }
+    }
+    const taken = itemNameTaken(each.as, inputs, scope)
+    if (taken !== null) faults.push({ path: `${path}.as`, message: taken })
+    const inner = new Map(scope)
+    inner.set(each.as, { list: each.$each })
+    walkValue(each.element, `${path}.element`, true, 'drawn', inner)
+  }
+
+  /**
+   * `$when`: what decides, and the case each of its values draws. A boolean's
+   * cases are `true` and `false`, at any path, as the compiler holds a path's
+   * type. A union's cases are its literals, and only an input's own type says
+   * what they are.
+   */
+  const walkWhen = (when: SpecWhen, path: string, rendered: boolean, scope: Scope): void => {
+    checkHead(when.$when, path, scope, 'decides by')
+    const [head = when.$when] = when.$when.split('.')
+    const whole = when.$when === head && inputs.has(head)
+    const type = whole ? (typeOf.get(head) ?? '').trim() : null
+    const literals = type === null ? null : literalsOf(type)
+    const written = Object.keys(when.cases)
+    const quoted = (names: readonly string[]) => listed(names.map((name) => `\`"${name}"\``))
+    if (actionInputs.has(head)) {
+      faults.push({
+        path,
+        message: `\`$when\` decides by data, and \`${head}\` is an action — name a \`boolean\` input or one whose type is a union of string literals`,
+      })
+    } else if (written.length === 0) {
+      faults.push({
+        path: `${path}.cases`,
+        message:
+          '`cases` holds no case — write what each value draws: `"true"` and `"false"` for a ' +
+          'boolean, each literal for a union of string literals',
+      })
+    } else if (type === 'boolean' || (type === null && decidesByBoolean(when))) {
+      for (const literal of written.filter((name) => !BOOLEAN_CASES.includes(name))) {
+        faults.push({
+          path: `${path}.cases.${literal}`,
+          message: `\`${when.$when}\` is a boolean, whose cases are \`"true"\` and \`"false"\`, and this one is \`"${abbreviated(literal)}"\``,
+        })
+      }
+    } else if (literals !== null && decidesByBoolean(when)) {
+      faults.push({
+        path: `${path}.cases`,
+        message: `the cases \`"true"\` and \`"false"\` are a boolean's, and \`${head}\` is \`${abbreviated(type ?? '')}\` — give the input the type \`boolean\`, or name its literals apart from those two`,
+      })
+    } else if (literals !== null) {
+      for (const literal of written.filter((name) => !literals.includes(name))) {
+        faults.push({
+          path: `${path}.cases.${literal}`,
+          message: `\`${head}\` is never \`'${abbreviated(literal)}'\` — its cases are ${quoted(literals)}`,
+        })
+      }
+    } else {
+      faults.push({
+        path,
+        message:
+          `\`$when\` decides by a value of a closed type, and ` +
+          (whole
+            ? `\`${head}\` is \`${abbreviated(type ?? '')}\` — give it the type \`boolean\` or a ` +
+              'union of string literals; a container computes one from anything else (`hasReplies`)'
+            : `\`${when.$when}\` is a path into ${scope.has(head) ? 'an item' : 'an input'}, whose ` +
+              'type the check cannot read — a path decides only by a boolean, with the cases ' +
+              '`"true"` and `"false"`; hand a union in as an input of its own'),
+      })
+    }
+    for (const [key, branch] of branchesOf(when)) {
+      walkValue(branch, `${path}.${key}`, rendered, 'drawn', scope)
+    }
+  }
+
+  /** `with`: on an action bound to an event, inside an `$each`, naming its items. */
+  const checkWith = (binding: Binding, path: string, place: Place, scope: Scope): void => {
+    const [head = binding.$] = binding.$.split('.')
+    if (place !== 'event' || !actionInputs.has(head)) {
+      faults.push({
+        path: `${path}.with`,
+        message:
+          '`with` calls an action with an item, so it stands on an action bound to an event ' +
+          '(`"onClick": { "$": "onOpen", "with": ["ticket"] }`)' +
+          (place === 'event' ? `, and \`${binding.$}\` is no action` : ', and this is no event'),
+      })
+      return
+    }
+    ;(binding.with ?? []).forEach((passed, index) => {
+      const [item = passed] = passed.split('.')
+      if (scope.has(item)) return
+      faults.push({
+        path: `${path}.with[${index}]`,
+        message:
+          `\`with\` passes the item of an enclosing \`$each\`, and \`${passed}\` is ` +
+          (inputs.has(item)
+            ? `the input \`${item}\`, which the container already holds`
+            : 'no item') +
+          (scope.size === 0
+            ? ' — this binding is in no `$each`'
+            : ` — the items here are ${listed([...scope.keys()].map((name) => `\`${name}\``))}`),
+      })
+    })
+  }
+
+  const walkElement = (element: SpecElement, path: string, scope: Scope): void => {
     const props = element.props ?? {}
     const known = withNativeProps(
       surfaceOf(element.component, components, primitives),
@@ -454,14 +628,14 @@ export function validateSpec(
     checkException(element, known, path, faults)
 
     for (const [name, value] of Object.entries(props)) {
-      walkValue(value, `${path}.props.${name}`, false)
+      walkValue(value, `${path}.props.${name}`, false, placeOf(known?.types.get(name)), scope)
     }
     ;(element.children ?? []).forEach((child, index) =>
-      walkValue(child, `${path}.children[${index}]`, true),
+      walkValue(child, `${path}.children[${index}]`, true, 'drawn', scope),
     )
   }
 
-  walkElement(spec.root, '$.root')
+  walkElement(spec.root, '$.root', new Map())
   checkUsage(spec.root, registry.icons.trailing, faults)
   checkScreenName(spec, screenImports(used, composed, framework), faults)
   if (isNativePlatform(platform)) {
@@ -508,6 +682,127 @@ function checkInputNames(spec: ScreenSpec, faults: SpecFault[]): void {
   })
 }
 
+/* -------------------------------------------------------------------------- */
+/* Lists and choices                                                          */
+/* -------------------------------------------------------------------------- */
+
+/** What may stand where a value is: elements drawn, an event's handler, or data. */
+type Place = 'drawn' | 'event' | 'data'
+
+/** The items of the enclosing `$each`es, by name, with the list each is drawn from. */
+type Scope = ReadonlyMap<string, { list: string }>
+
+/** A prop's place, by the type the registry prints for it. An unknown prop has its fault already. */
+function placeOf(prop: SpecProp | undefined): Place {
+  if (prop === undefined) return 'drawn'
+  if (isActionType(prop.type)) return 'event'
+  return takesNodeType(prop.type) ? 'drawn' : 'data'
+}
+
+/**
+ * Whether an input is a view the app passes on a native screen: its type is
+ * `ReactNode` or `ReactElement` by itself, which `types` names from `react`.
+ */
+export function isViewInput(input: ScreenInput, spec: Pick<ScreenSpec, 'types'>): boolean {
+  const type = input.type.trim()
+  return (
+    (type === 'ReactNode' || type === 'ReactElement') &&
+    (spec.types?.['react'] ?? []).includes(type)
+  )
+}
+
+/** A printed type that holds a node: `ReactNode`, `ReactElement`, `JSX.Element`, alone or in a union. */
+export const takesNodeType = (type: string): boolean =>
+  /(?:^|[^\w.])(?:React\.)?(?:ReactNode|ReactElement)\b|\bJSX\.Element\b/.test(type)
+
+/** Where `$each` or `$when` was written in a place no element is drawn, and what to write instead. */
+function notDrawnHere(form: '$each' | '$when', place: Place): string {
+  return (
+    `\`${form}\` draws elements, and this is ${place === 'event' ? 'an event' : 'data'}, where ` +
+    'nothing is drawn — ' +
+    (form === '$each'
+      ? 'bind the list itself to the prop that takes it (`"data": { "$": "tickets" }`), or put ' +
+        'the `$each` among children'
+      : 'a value that depends on the state is computed by the container and bound as an input ' +
+        '(`"tone": { "$": "statusTone" }`), or the `$when` goes among children')
+  )
+}
+
+/**
+ * Whether a written TypeScript type is a list, which `$each` draws: `T[]`,
+ * `readonly T[]`, `Array<T>` or `ReadonlyArray<T>`, and nothing in a union
+ * beside it, as a native list type has no empty case.
+ */
+export function isListType(type: string): boolean {
+  const parts = unionParts(type)
+  const [only] = parts
+  if (parts.length !== 1 || only === undefined || /\bundefined\b/.test(type)) return false
+  const text = unwrapType(only).replace(/^readonly\s+/, '')
+  if (/^(?:Readonly)?Array\s*</.test(text) && text.endsWith('>')) return true
+  if (!text.endsWith('[]') || isActionType(text)) return false
+  // The last `[]` closes at the top level: `(A | B)[]` is a list, `() => A[]` is not.
+  let depth = 0
+  for (const char of text.slice(0, -2)) {
+    if ('(<{['.includes(char)) depth += 1
+    else if (')>}]'.includes(char)) depth -= 1
+  }
+  return depth === 0
+}
+
+/** The literals of a union of string literals, or `null` for any other type. */
+export function literalsOf(type: string): string[] | null {
+  if (/\bundefined\b|\bnull\b/.test(type)) return null
+  const parts = unionParts(type).map(unwrapType)
+  const literals = parts.map((part) => /^(['"])((?:(?!\1)[^\\])*)\1$/.exec(part)?.[2] ?? null)
+  return literals.length === 0 || literals.some((literal) => literal === null)
+    ? null
+    : (literals as string[])
+}
+
+/** A type's text without the parentheses around all of it. */
+function unwrapType(text: string): string {
+  let inner = text.trim()
+  while (inner.startsWith('(') && inner.endsWith(')')) {
+    let depth = 0
+    let closesAtEnd = true
+    for (let at = 0; at < inner.length; at += 1) {
+      const char = inner[at] as string
+      if (char === '(') depth += 1
+      else if (char === ')') depth -= 1
+      if (depth === 0 && at < inner.length - 1) {
+        closesAtEnd = false
+        break
+      }
+    }
+    if (!closesAtEnd) break
+    inner = inner.slice(1, -1).trim()
+  }
+  return inner
+}
+
+/**
+ * The names an item may not take, because the emitted file already uses them
+ * where the item is read: the screen's own record names (`props` in Solid and
+ * Vue, `model` and `actions` on a native platform), every target language's
+ * reserved words, the inputs and the enclosing items.
+ */
+const RECORD_NAMES = new Set(['props', 'model', 'actions', 'slot'])
+
+function itemNameTaken(name: string, inputs: ReadonlySet<string>, scope: Scope): string | null {
+  const why = inputs.has(name)
+    ? 'an input has the name, which the item would hide inside its element'
+    : scope.has(name)
+      ? 'an enclosing `$each` names its item so, which this one would hide'
+      : RECORD_NAMES.has(name)
+        ? 'the emitted file reads its inputs through that name'
+        : RESERVED.has(name) || SWIFT_KEYWORDS.has(name) || KOTLIN_KEYWORDS.has(name)
+          ? 'a language a screen is emitted in has taken the word'
+          : null
+  return why === null
+    ? null
+    : `\`${name}\` cannot name the item — ${why}; name it for one item of the list (\`ticket\` for \`tickets\`)`
+}
+
 /** `a`, `a and b`, `a, b and c`. */
 function listed(items: string[]): string {
   return items.length <= 1
@@ -547,17 +842,70 @@ function bindingFaults(value: unknown, path: string): SpecFault[] {
     return [
       {
         path,
-        message:
-          `\`${abbreviated(binding)}\` is not a binding — a binding names an input and, with ` +
-          'dots, a path into it (`draft.subject`). It cannot hold an expression: a call, an ' +
-          'index, a condition or an element is computed by the container that renders this ' +
-          'screen, and handed in as an input',
+        message: `\`${abbreviated(binding)}\` is not a binding — ${INDEX.test(binding) ? INDEXED : BOUND}`,
       },
     ]
   }
+  // The other fields that name a path: a list, a choice, a key and an item an action is called
+  // with. Each is printed as code, as a binding is.
+  const faults: SpecFault[] = []
+  for (const [field, what] of [
+    ['$each', LISTED],
+    ['$when', CHOSEN],
+  ] as const) {
+    const named = record[field]
+    if (typeof named === 'string' && !BINDING_PATH.test(named)) {
+      faults.push({ path, message: notAPath(named, INDEX.test(named) ? INDEXED : what) })
+    }
+  }
+  if (typeof record['$each'] === 'string' && typeof record['key'] === 'string') {
+    const key = record['key']
+    if (!BINDING_PATH.test(key)) faults.push({ path: `${path}.key`, message: notAPath(key, KEYED) })
+  }
+  const passed = record['with']
+  if (typeof binding === 'string' && Array.isArray(passed)) {
+    passed.forEach((item, index) => {
+      if (typeof item === 'string' && !BINDING_PATH.test(item)) {
+        faults.push({ path: `${path}.with[${index}]`, message: notAPath(item, PASSED) })
+      }
+    })
+  }
+  if (faults.length > 0) return faults
 
   return Object.entries(record).flatMap(([key, item]) => bindingFaults(item, `${path}.${key}`))
 }
+
+/** An index into a list, which a spec reads as an item of `$each` or as an input of its own. */
+const INDEX = /\[[^\]]*\]/
+
+/** What a fault about a path that is not one says next, by the field the path is in. */
+const BOUND =
+  'a binding names an input and, with dots, a path into it (`draft.subject`). It cannot hold ' +
+  'an expression: a call, an index, a condition or an element is computed by the container ' +
+  'that renders this screen, and handed in as an input'
+const INDEXED =
+  'a path is names joined by dots, and holds no index, because an item a list may not have ' +
+  'would stop a native view. Draw every item with `{ "$each": "steps", "as": "step", ' +
+  '"element": { … } }`, or hand the one item the screen needs in as an input of its own ' +
+  '(`firstStep`)'
+const LISTED =
+  '`$each` names the list it draws, as a binding names a value: an input, or a dotted path ' +
+  'into an input or an item (`ticket.replies`). A list that is filtered or sorted is computed ' +
+  'by the container and handed in as an input'
+const CHOSEN =
+  '`$when` names what decides, as a binding names a value: a `boolean` or a union of string ' +
+  'literals, whose cases say what each value draws. A condition with an operator (`count > 0`) ' +
+  'is computed by the container and handed in as a `boolean` input (`hasReplies`)'
+const KEYED =
+  'a key is a path of names into the item (`id`, `author.id`), the field that tells one item ' +
+  'from the others'
+const PASSED =
+  '`with` names the item of an enclosing `$each`, or a dotted path into it (`ticket.id`), that ' +
+  'the action is called with'
+
+/** A path field that is no path, and what to write instead. */
+const notAPath = (written: string, instead: string): string =>
+  `\`${abbreviated(written)}\` is not a path — ${instead}`
 
 /** The fields of an element, as `ELEMENT` in the schema lists them. */
 const ELEMENT_FIELDS = new Set(['component', 'props', 'children', 'exception'])
@@ -882,6 +1230,19 @@ function checkNativeScreen(
   const actions = new Set(
     spec.inputs.filter((input) => isActionType(input.type)).map((input) => input.name),
   )
+  // A view the app passes is drawn where a member draws a node, and holds no data and no fields.
+  const views = new Set(
+    spec.inputs.filter((input) => isViewInput(input, spec)).map((input) => input.name),
+  )
+  const notData = (name: string, binding: string) =>
+    `\`${name}\` holds data, and \`${binding}\` is a view the app passes — bind it among children, or in a prop that takes a node`
+  spec.inputs.forEach((input, index) => {
+    if (!views.has(input.name) || !['model', 'actions'].includes(input.name)) return
+    faults.push({
+      path: `$.inputs[${index}].name`,
+      message: `\`${input.name}\` is a view the app passes, which the view takes beside \`model\` and \`actions\` — name it for what it draws`,
+    })
+  })
 
   spec.inputs.forEach((input, index) => {
     const path = `$.inputs[${index}]`
@@ -931,8 +1292,18 @@ function checkNativeScreen(
           message: `\`${value.$}\` is a path into the action \`${head}\`, and an action has no fields — bind \`${head}\` itself, or a model input`,
         })
       }
+      if (rest.length > 0 && views.has(head)) {
+        faults.push({
+          path,
+          message: `\`${value.$}\` is a path into the view \`${head}\`, and a view the app passes has no fields — bind \`${head}\` itself where a node is drawn`,
+        })
+      }
     } else if (isObjectValue(value)) {
       for (const [key, item] of Object.entries(value.$object)) intoActions(item, `${path}.${key}`)
+    } else if (isEach(value)) {
+      walk(value.element, `${path}.element`)
+    } else if (isWhen(value)) {
+      for (const [key, branch] of branchesOf(value)) intoActions(branch, `${path}.${key}`)
     } else if (isElement(value)) {
       walk(value, path)
     }
@@ -986,7 +1357,7 @@ function checkNativeScreen(
         } else if (!actions.has(value.$.split('.')[0] ?? value.$)) {
           faults.push({
             path: at,
-            message: `\`${name}\` is an event, and \`${value.$}\` is model data — bind it to a function-typed input, an action`,
+            message: `\`${name}\` is an event, and \`${value.$}\` is ${views.has(value.$) ? 'a view the app passes' : 'model data'} — bind it to a function-typed input, an action`,
           })
         }
       } else if (isBinding(value) && actions.has(value.$)) {
@@ -994,6 +1365,8 @@ function checkNativeScreen(
           path: at,
           message: `\`${name}\` holds data, and \`${value.$}\` is an action — bind it to a model input`,
         })
+      } else if (isBinding(value) && views.has(value.$) && !takesNodeType(declaredType)) {
+        faults.push({ path: at, message: notData(name, value.$) })
       }
     }
 
@@ -1012,14 +1385,23 @@ function checkNativeScreen(
     })
     const childrenType = surface?.types.get('children')?.type
     const texts = (children.flat(Infinity as 1) as SpecValue[]).filter((child) => child !== null)
-    if (
-      childrenType !== undefined &&
-      /^string( \| undefined)?$/.test(childrenType) &&
-      texts.length > 1
-    ) {
+    const oneText = childrenType !== undefined && /^string( \| undefined)?$/.test(childrenType)
+    if (oneText && texts.length > 1) {
       faults.push({
         path: `${path}.children`,
         message: `\`${element.component}\` takes its children as one text on a native screen, and this has ${texts.length} — join them in the app’s store and bind one input`,
+      })
+    }
+    if (oneText) {
+      children.forEach((child, index) => {
+        if (isBinding(child) && views.has(child.$)) {
+          faults.push({ path: `${path}.children[${index}]`, message: notData('children', child.$) })
+        }
+        if (!isEach(child) && !isWhen(child)) return
+        faults.push({
+          path: `${path}.children[${index}]`,
+          message: `\`${element.component}\` takes its children as one text on a native screen, and \`${isEach(child) ? '$each' : '$when'}\` draws views — bind one text input the store fills, or put the \`${isEach(child) ? '$each' : '$when'}\` around the \`${element.component}\``,
+        })
       })
     }
   }
@@ -1477,7 +1859,10 @@ const writtenOf = (value: SpecValue | undefined): Written =>
 interface UsageScope {
   readonly name: string
   readonly scope: ActionScope
-  readonly buttons: string[]
+  /** Each main Button's path, with the branches of the `$when`s between it and the scope. */
+  readonly buttons: { at: string; branches: Branches }[]
+  /** The main Buttons an `$each` draws once for each item, which are more than one by themselves. */
+  readonly repeated: Set<string>
 }
 
 /**
@@ -1489,7 +1874,9 @@ interface UsageScope {
  *   section. A Dialog's or a Popover's `trigger` stays on the page, so it is
  *   counted outside. Props are read before children, as the rule reads a
  *   member's props before its content, so a Dialog's `footer` keeps its main
- *   action. A spec has no conditional, so every Button in a scope renders.
+ *   action. Two main Buttons in two branches of one `$when` never render
+ *   together, as two branches of one conditional do not for the rule, and a
+ *   main Button an `$each` draws is drawn for each item, so more than one.
  * - Within one group of Buttons placed together, a danger Button comes last,
  *   and one in a group of its own may come first (`DANGER_ORDER`). A group is
  *   one list, an element's children or a prop that holds several, up to a
@@ -1532,24 +1919,46 @@ function checkUsage(
     }
   }
 
-  const value = (written: SpecValue, path: string, scope: UsageScope | null): void => {
+  const value = (
+    written: SpecValue,
+    path: string,
+    scope: UsageScope | null,
+    branches: Branches,
+  ): void => {
     if (Array.isArray(written)) {
       row(written, path)
-      written.forEach((item, index) => value(item, `${path}[${index}]`, scope))
+      written.forEach((item, index) => value(item, `${path}[${index}]`, scope, branches))
     } else if (isObjectValue(written)) {
       for (const [key, field] of Object.entries(written.$object))
-        value(field, `${path}.${key}`, scope)
+        value(field, `${path}.${key}`, scope, branches)
+    } else if (isEach(written)) {
+      // The element is drawn once for each item, so a main Button it holds outside a scope of
+      // its own is drawn as many times in the scope around it.
+      const before = scope?.buttons.length ?? 0
+      element(written.element, `${path}.element`, scope, branches)
+      for (const { at } of scope?.buttons.slice(before) ?? []) scope?.repeated.add(at)
+    } else if (isWhen(written)) {
+      // One branch is drawn, so two main Buttons in two branches of one `$when` are alternatives,
+      // as two branches of one conditional are to the rule.
+      branchesOf(written).forEach(([key, branch], index) =>
+        value(branch, `${path}.${key}`, scope, [...branches, [written, index]]),
+      )
     } else if (isElement(written)) {
-      element(written, path, scope)
+      element(written, path, scope, branches)
     }
   }
 
-  const element = (written: SpecElement, path: string, scope: UsageScope | null): void => {
+  const element = (
+    written: SpecElement,
+    path: string,
+    scope: UsageScope | null,
+    branches: Branches,
+  ): void => {
     if (written.component === 'Bespoke') return
     const props = written.props ?? {}
     if (written.component === BUTTON) {
       const main = isMainButton(writtenOf(props['variant']), writtenOf(props['tone']))
-      if (main === true && scope !== null) scope.buttons.push(path)
+      if (main === true && scope !== null) scope.buttons.push({ at: path, branches })
       const role = props['trailingIcon']
       if (trailing !== undefined && typeof role === 'string' && !isTrailingRole(role, trailing)) {
         faults.push({
@@ -1565,21 +1974,38 @@ function checkUsage(
     }
     const opened = actionScope(written.component)
     const inner: UsageScope | null =
-      opened === null ? scope : { name: opened.name, scope: opened.scope, buttons: [] }
+      opened === null
+        ? scope
+        : { name: opened.name, scope: opened.scope, buttons: [], repeated: new Set() }
     if (opened !== null && inner !== null) scopes.push(inner)
+    // A scope opened here holds its Buttons apart: the branches outside it decide nothing in it.
+    const within = opened === null ? branches : []
     for (const [name, held] of Object.entries(props)) {
       const outside = opened !== null && opened.scope.outside.includes(name)
-      value(held, `${path}.props.${name}`, outside ? scope : inner)
+      value(held, `${path}.props.${name}`, outside ? scope : inner, outside ? branches : within)
     }
-    if (written.children !== undefined) value(written.children, `${path}.children`, inner)
+    if (written.children !== undefined) {
+      value(written.children, `${path}.children`, inner, within)
+    }
   }
 
-  element(root, '$.root', null)
+  element(root, '$.root', null, [])
 
   for (const scope of scopes) {
-    for (const index of extraMainButtons(scope.buttons.map(() => []))) {
+    for (const at of scope.repeated) {
       faults.push({
-        path: scope.buttons[index] ?? '$.root',
+        path: at,
+        message:
+          `a main Button inside an \`$each\` is drawn once for each item, so this ` +
+          `\`${scope.name}\` holds more than one — a ${scope.scope.kind} has one solid accent ` +
+          'Button; make this one `"variant": "outline", "tone": "neutral"`, or give each item a ' +
+          'section of its own (a `Card`)',
+      })
+    }
+    const counted = scope.buttons.filter(({ at }) => !scope.repeated.has(at))
+    for (const index of extraMainButtons(counted.map(({ branches }) => branches))) {
+      faults.push({
+        path: counted[index]?.at ?? '$.root',
         message:
           `a second main Button in this \`${scope.name}\` — a ${scope.scope.kind} has one solid ` +
           'accent Button, which marks its next step; make this one ' +

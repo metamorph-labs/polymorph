@@ -6,13 +6,21 @@ import type {
   RegistryProp,
 } from '@polymorph/registry'
 
+import { restParameters } from './action-type'
 import {
   isBinding,
+  isDrawnFrom,
+  isEach,
   isElement,
   isObjectValue,
+  isWhen,
+  whenForm,
+  type Binding,
   type ScreenSpec,
+  type SpecEach,
   type SpecElement,
   type SpecValue,
+  type SpecWhen,
 } from './schema'
 
 /**
@@ -84,6 +92,10 @@ interface Walk {
   /** Whether any binding reads `props`. */
   readsProps: boolean
   types: (component: string) => Map<string, RegistryProp> | null
+  /** The items of the `$each`es around what is being written, innermost last. */
+  items: string[]
+  /** Each input's written type, by name: an action's parameters are read from it. */
+  inputs: ReadonlyMap<string, string>
 }
 
 /** The SFC, unformatted. `header` is the doc comment the React emitter writes. */
@@ -93,6 +105,8 @@ export function vueScreen(spec: ScreenSpec, registry: Registry, header: string):
     rendersNodes: false,
     readsProps: false,
     types: propTypes(registry),
+    items: [],
+    inputs: new Map(spec.inputs.map((input) => [input.name, input.type])),
   }
   const template = elementTag(spec.root, walk, 1)
 
@@ -230,17 +244,27 @@ interface Body {
   inline: boolean
 }
 
-/** One element in the template, with its slots and its children. */
-function elementTag(node: SpecElement, walk: Walk, depth: number): string {
+/**
+ * One element in the template, with its slots and its children. `directives`
+ * come first on its tag: the `v-for` and `:key` a list draws it with.
+ */
+function elementTag(
+  node: SpecElement,
+  walk: Walk,
+  depth: number,
+  directives: string[] = [],
+): string {
   walk.used.add(node.component.split('.')[0] ?? node.component)
 
-  const attributes: string[] = []
+  const attributes: string[] = [...directives]
   const slots: string[] = []
   let defaultSlot: Body | null = null
   for (const [name, value] of Object.entries(node.props ?? {})) {
     const binding = bindingOf(walk, node.component, name)
     if (binding.kind === 'event') {
-      attributes.push(`@${binding.name}="${expression(value, walk)}"`)
+      attributes.push(
+        `@${binding.name}="${isBinding(value) ? handler(value, walk) : expression(value, walk)}"`,
+      )
     } else if (binding.kind === 'slot' && binding.name === 'default') {
       defaultSlot = slotBody(value, walk, depth + 1)
     } else if (binding.kind === 'slot') {
@@ -307,8 +331,14 @@ function drawn(items: SpecValue[], walk: Walk, depth: number): Body {
   const flat = (items.flat(Infinity as 1) as SpecValue[]).filter(
     (item) => item !== null && typeof item !== 'boolean',
   )
-  if (flat.every((item) => isElement(item))) {
-    const text = flat.map((item) => elementTag(item as SpecElement, walk, depth)).join('\n')
+  if (flat.every((item) => isElement(item) || isDrawnFrom(item))) {
+    const text = flat
+      .map((item) =>
+        isElement(item)
+          ? elementTag(item, walk, depth)
+          : drawnFrom(item as SpecEach | SpecWhen, walk, depth),
+      )
+      .join('\n')
     return { text, inline: false }
   }
 
@@ -323,10 +353,77 @@ function drawn(items: SpecValue[], walk: Walk, depth: number): Body {
     }
     afterText = false
     if (isElement(item)) return elementTag(item, walk, 0).replace(/\n\s*/g, '')
+    if (isEach(item) || isWhen(item)) return drawnFrom(item, walk, 0).replace(/\n\s*/g, '')
     if (isBinding(item)) return `{{ ${binding(item.$, walk)} }}`
     return `{{ ${JSON.stringify(item)} }}`
   })
   return { text: parts.join(''), inline: true }
+}
+
+/**
+ * `$each` and `$when` in the template. A list is its element with `v-for`
+ * over the list and `:key` by the item's key, or by the item. A choice is a
+ * `<template>` for each case: `v-if` and `v-else` for a boolean's two, `v-if`
+ * and then `v-else-if` for each literal of a union.
+ */
+function drawnFrom(form: SpecEach | SpecWhen, walk: Walk, depth: number): string {
+  if (isEach(form)) {
+    const list = binding(form.$each, walk)
+    walk.items.push(form.as)
+    try {
+      const key = form.key === undefined ? form.as : `${form.as}.${form.key}`
+      return elementTag(form.element, walk, depth, [
+        `v-for="${form.as} in ${list}"`,
+        `:key="${key}"`,
+      ])
+    } finally {
+      walk.items.pop()
+    }
+  }
+  const subject = binding(form.$when, walk)
+  const chosen = whenForm(form)
+  const tests: { test: string | null; value: SpecValue | undefined }[] =
+    chosen.kind === 'boolean'
+      ? [
+          { test: chosen.negated ? `!${subject}` : subject, value: chosen.then },
+          ...(chosen.otherwise === undefined ? [] : [{ test: null, value: chosen.otherwise }]),
+        ]
+      : chosen.cases.map(([literal, value]) => ({
+          test: `${subject} === ${jsString(literal)}`,
+          value,
+        }))
+  return tests
+    .map(({ test, value }, index) => {
+      const directive =
+        test === null ? 'v-else' : index === 0 ? `v-if="${test}"` : `v-else-if="${test}"`
+      // A branch with nothing in it still holds its place, so the next one stays an `else`.
+      const body = drawn(value === undefined ? [] : [value], walk, depth + 1)
+      return namedTemplate(directive, body, depth)
+    })
+    .join('\n')
+}
+
+/** `<template v-if="…">` and what it holds, inline when the body is a run of text. */
+function namedTemplate(directive: string, body: Body, depth: number): string {
+  if (body.text === '') return `${pad(depth)}<template ${directive} />`
+  if (body.inline) return `${pad(depth)}<template ${directive}>${body.text}</template>`
+  return [`${pad(depth)}<template ${directive}>`, body.text, `${pad(depth)}</template>`].join('\n')
+}
+
+/**
+ * An action bound to an event: `props.onSave`, or, with `with`, a call that
+ * passes the items first and then as many of the event's arguments as the
+ * action takes after them (`(value) => props.onRename(ticket, value)`).
+ */
+function handler(value: Binding, walk: Walk): string {
+  if (value.with === undefined) return binding(value.$, walk)
+  const passed = value.with.map((path) => binding(path, walk))
+  const rest = restParameters(walk.inputs.get(value.$.split('.')[0] ?? ''), passed.length, [
+    ...walk.items,
+    ...walk.inputs.keys(),
+    'props',
+  ])
+  return `(${rest.join(', ')}) => ${binding(value.$, walk)}(${[...passed, ...rest].join(', ')})`
 }
 
 /**
@@ -343,8 +440,12 @@ function attribute(name: string, value: SpecValue, walk: Walk): string {
   return `:${name}="${expression(value, walk)}"`
 }
 
-/** `props.summary.open.label`: an input, read from what `defineProps` returns. */
+/**
+ * `props.summary.open.label`: an input, read from what `defineProps` returns.
+ * An item of an enclosing `$each` is read by its own name.
+ */
 function binding(path: string, walk: Walk): string {
+  if (walk.items.includes(path.split('.')[0] ?? path)) return path
   walk.readsProps = true
   return `props.${path}`
 }
@@ -361,7 +462,31 @@ function binding(path: string, walk: Walk): string {
 function expression(value: SpecValue, walk: Walk): string {
   if (Array.isArray(value)) return `[${value.map((item) => expression(item, walk)).join(', ')}]`
   if (isElement(value)) return renderCall(value, walk)
-  if (isBinding(value)) return binding(value.$, walk)
+  if (isBinding(value)) return handler(value, walk)
+  if (isEach(value)) {
+    // A list among a render call's nodes: each item's render call, keyed.
+    const list = binding(value.$each, walk)
+    walk.items.push(value.as)
+    try {
+      const key = value.key === undefined ? value.as : `${value.as}.${value.key}`
+      return `${list}.map((${value.as}) => ${renderCall(value.element, walk, key)})`
+    } finally {
+      walk.items.pop()
+    }
+  }
+  if (isWhen(value)) {
+    const subject = binding(value.$when, walk)
+    const chosen = whenForm(value)
+    if (chosen.kind === 'boolean') {
+      const otherwise = chosen.otherwise === undefined ? 'null' : nodes(chosen.otherwise, walk)
+      return `${chosen.negated ? '!' : ''}${subject} ? ${nodes(chosen.then, walk)} : ${otherwise}`
+    }
+    return chosen.cases.reduceRight(
+      (rest, [literal, branch]) =>
+        `${subject} === ${jsString(literal)} ? ${nodes(branch, walk)} : ${rest}`,
+      'null',
+    )
+  }
   if (isObjectValue(value)) {
     const fields = Object.entries(value.$object).map(
       ([key, item]) => `${quoteKey(key)}: ${expression(item, walk)}`,
@@ -377,11 +502,12 @@ function expression(value: SpecValue, walk: Walk): string {
  * React names here, because a render call's listener for `click` is `onClick`.
  * Slots are functions, as a render call takes them.
  */
-function renderCall(node: SpecElement, walk: Walk): string {
+function renderCall(node: SpecElement, walk: Walk, key?: string): string {
   walk.rendersNodes = true
   walk.used.add(node.component.split('.')[0] ?? node.component)
 
-  const props: string[] = []
+  // The key a list gives each item's node comes first.
+  const props: string[] = key === undefined ? [] : [`key: ${key}`]
   const slots: string[] = []
   for (const [name, value] of Object.entries(node.props ?? {})) {
     const binding = bindingOf(walk, node.component, name)

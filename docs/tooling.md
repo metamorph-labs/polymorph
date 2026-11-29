@@ -1249,15 +1249,46 @@ structured object `{ "$object": { … } }`.
 
 A **binding** is a declared input, or a dotted path of names into one (`draft.subject`). It is
 never an expression: no call, index, operator or element. Anything a screen needs computed, such
-as `items.length > 0` or a mapped list, is computed by the container that renders it and passed in
-as a separate input.
+as `items.length > 0` or a filtered list, is computed by the container that renders it and passed
+in as a separate input.
 
-A spec has no condition: every element in it is rendered whenever the screen is. Content that is
-sometimes absent is a prop bound to an input that is empty while there is nothing to show, on a
-member that draws nothing when it is given nothing. An `Alert` with no title and no content
-renders nothing, and so does an `ErrorSummary` with an empty `errors`. Such content is not an
-element the container builds and hands in as an input, because the screen's document would then
-hold no member in that place for the validator to check.
+Two values draw from an input, and neither computes:
+
+```json
+{ "$each": "replies", "as": "reply", "key": "id", "element": { "component": "Card", … } }
+{ "$when": "status", "cases": { "open": { … }, "solved": { … } } }
+```
+
+- **`$each`** draws `element` once for each item of a list, in the list's order. `$each` names the
+  list as a binding names a value: an input whose type is a list (`Reply[]`), or a path into an
+  input or an enclosing item (`ticket.replies`). `as` names the item, which bindings inside
+  `element` read (`reply.body`); it may not be an input's name, an enclosing item's, or a word a
+  target language has taken. `key` is the path into the item that tells it from the others, so a
+  list that changes keeps each item's state; left out, the item is its own key, as text or a
+  number is. An empty list draws nothing.
+- **`$when`** draws the case its value names. The value is a `boolean`, whose cases are `"true"`
+  and `"false"`, or an input whose type is a union of string literals, whose cases are its
+  literals. A path into an input or an item decides only by a boolean, because the check cannot
+  read the type of a field. A value no case names draws nothing.
+- Both stand only where elements are drawn: among children, or in a prop whose type takes a node.
+  A prop's value that depends on the state (a tone) is computed by the container and bound as an
+  input.
+- **An action called with an item** is a binding with `with`: `"onClick": { "$": "onOpen",
+  "with": ["ticket.id"] }` calls `onOpen(ticket.id)`. `with` names the items of enclosing
+  `$each`es, or paths into them, and stands only on an action bound to an event. The action is
+  called with them first, then with as many of the event's own arguments as its type takes after
+  them, so `(ticket: Ticket, value: string) => void` on an Input's `onChange` is
+  `(value) => onRename(ticket, value)`.
+
+A value that is sometimes absent is still usually a prop bound to an input that is empty while
+there is nothing to show, on a member that draws nothing when it is given nothing. An `Alert` with
+no title and no content renders nothing, and so does an `ErrorSummary` with an empty `errors`.
+Such content is not an element the container builds and hands in as an input, because the
+screen's document would then hold no member in that place for the validator to check.
+
+A screen drawn at run time draws neither form: its model writes the screen for the data it was
+told of, and writes it again when the data changes
+([run-time-screens.md](run-time-screens.md#what-a-document-cannot-do)).
 
 An **exception** declares a ladder rung on the node that takes it, with a reason:
 
@@ -1386,7 +1417,9 @@ pnpm emit platforms/android/examples/relay/Screens/inbox.json app/src/main/kotli
 ```
 
 A spec whose `platform` is `ios` emits one Swift file (`packages/spec/src/emit-swift.ts`):
-`<Screen>Model`, `<Screen>Actions`, a stateless `<Screen>View` and `<Screen>Actions.inert`. A spec
+`<Screen>Model`, `<Screen>Actions`, a stateless `<Screen>View` and `<Screen>Actions.inert`. An
+input whose type is `ReactNode`, as a web screen takes a node, is a view the app passes: a
+parameter of the view after the model and the actions, drawn where the spec binds it. A spec
 whose `platform` is `android` emits one Kotlin file (`packages/spec/src/emit-kotlin.ts`): `data
 class <Screen>Model`, `interface <Screen>Actions`, `@Composable fun <Screen>Screen` and `object
 <Screen>Inert`, in the package the output's directory names under its source root. Both are named

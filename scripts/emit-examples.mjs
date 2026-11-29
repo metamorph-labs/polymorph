@@ -36,8 +36,16 @@ const EXAMPLES = [
     out: 'platforms/ios/Examples/Relay/Sources/RelayExample/NewTicketView.swift',
   },
   {
+    spec: 'platforms/ios/Examples/Relay/Screens/ticket.json',
+    out: 'platforms/ios/Examples/Relay/Sources/RelayExample/TicketView.swift',
+  },
+  {
     spec: 'platforms/android/examples/relay/Screens/inbox.json',
     out: 'platforms/android/examples/relay/src/main/kotlin/dev/polymorph/examples/relay/InboxScreen.kt',
+  },
+  {
+    spec: 'platforms/android/examples/relay/Screens/ticket.json',
+    out: 'platforms/android/examples/relay/src/main/kotlin/dev/polymorph/examples/relay/TicketScreen.kt',
   },
 ]
 

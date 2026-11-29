@@ -7,7 +7,10 @@ import {
   camel,
   closes,
   comment,
+  CONTENT,
+  flow,
   genericsOf,
+  isFlow,
   layout,
   mapInput,
   modulesOf,
@@ -17,6 +20,7 @@ import {
   Unmapped,
   unparenthesised,
   violationsIn,
+  walkInput,
   type Code,
   type Contract,
   type ContractCase,
@@ -24,9 +28,8 @@ import {
   type ContractParam,
   type ContractStruct,
   type Dialect,
+  type FlowLine,
   type Forbidden,
-  type InputRole,
-  type MappedInput,
   type NativeType,
   type Shape,
   type TypeRules,
@@ -154,6 +157,8 @@ function swiftType(type: NativeType): string {
       return `[${swiftType(type.element)}]`
     case 'set':
       return `Set<${swiftType(type.element)}>`
+    case 'map':
+      return `[String: ${swiftType(type.value)}]`
     case 'named':
       return type.args.length === 0
         ? type.name
@@ -170,10 +175,6 @@ function swiftType(type: NativeType): string {
     }
   }
 }
-
-/** The input's role in the records, from its mapped type. */
-const roleOf = (mapped: MappedInput): InputRole =>
-  mapped.role === 'data' ? 'data' : mapped.type.kind === 'optional' ? 'optionalAction' : 'action'
 
 /* -------------------------------------------------------------------------- */
 /* The contract, read                                                         */
@@ -319,10 +320,53 @@ export const SWIFT: Dialect = {
     if (drawn.length === 0) {
       return optional ? null : call('AnyView', [{ label: null, value: atom('EmptyView()') }])
     }
-    const view = drawn.length === 1 ? (drawn[0] as Code) : block('Group ', drawn)
+    // An `if` or a `switch` is a statement a view builder reads, so it sits in a `Group`.
+    const [only] = drawn
+    const view =
+      drawn.length === 1 && !isFlow(only as Code) ? (only as Code) : block('Group ', drawn)
     return call('AnyView', [{ label: null, value: view }])
   },
-  binding: (path, role) => `${role === 'data' ? 'model' : 'actions'}.${path}`,
+  binding: (path, role) =>
+    role === 'item' ? path : `${role === 'data' ? 'model' : 'actions'}.${path}`,
+  each: (list, item, key, body) =>
+    call(
+      'ForEach',
+      [
+        { label: null, value: atom(list) },
+        { label: 'id', value: atom(key === null ? '\\.self' : `\\.${key}`) },
+      ],
+      null,
+      block('', [body], `${item} in`),
+    ),
+  ifElse: (condition, then, otherwise) =>
+    flow([
+      { text: `if ${condition} {`, depth: 0 },
+      ...bodyLines(then),
+      ...(otherwise === null ? [] : [{ text: '} else {', depth: 0 }, ...bodyLines(otherwise)]),
+      { text: '}', depth: 0 },
+    ]),
+  switchOn: (subject, _owner, _enumName, cases, rest) =>
+    flow([
+      { text: `switch ${subject} {`, depth: 0 },
+      ...cases.flatMap(({ name, body }) => [
+        { text: `case .${declared(name)}:`, depth: 0 },
+        ...bodyLines(body),
+      ]),
+      ...(rest ? [{ text: 'default:', depth: 0 }, ...bodyLines([])] : []),
+      { text: '}', depth: 0 },
+    ]),
+  closure: (params, body) =>
+    atom(params.length === 0 ? `{ ${body} }` : `{ ${params.join(', ')} in ${body} }`),
+  invoke: (path, role, args) =>
+    `actions.${path}${role === 'optionalAction' ? '?' : ''}(${args.join(', ')})`,
+  nothing: atom('EmptyView()'),
+  // `PMContent` is `AnyView`, a view a builder or another `AnyView` holds as it is.
+  slot: (name) => atom(name),
+}
+
+/** The views of a branch, one level in; a branch that draws nothing draws an `EmptyView`. */
+function bodyLines(codes: Code[]): FlowLine[] {
+  return (codes.length === 0 ? [atom('EmptyView()')] : codes).map((code) => ({ code, depth: 1 }))
 }
 
 /* -------------------------------------------------------------------------- */
@@ -345,6 +389,8 @@ function inertResult(result: NativeType, action: string, names: { actions: strin
     case 'list':
     case 'set':
       return ' []'
+    case 'map':
+      return ' [:]'
     default:
       return ` fatalError(${swiftString(`${names.actions}.inert: \`${action}\` answers with a value it has no empty form of`)})`
   }
@@ -376,16 +422,14 @@ export function swiftScreen(spec: ScreenSpec, native: NativePackage, marker: str
   })
   const data = inputs.filter(({ mapped }) => mapped.role === 'data')
   const actions = inputs.filter(({ mapped }) => mapped.role === 'action')
+  const views = inputs.filter(({ mapped }) => mapped.role === 'view')
   const walk: Walk = {
     dialect: SWIFT,
     contract,
     rendered: new Set(native.rendered),
-    inputs: new Map(
-      inputs.map(({ input, mapped }) => [
-        input.name,
-        { role: roleOf(mapped), printed: swiftType(mapped.type) },
-      ]),
-    ),
+    inputs: new Map(inputs.map(({ input, mapped }) => [input.name, walkInput(mapped, swiftType)])),
+    model: names.model,
+    items: [],
   }
 
   const enums = (list: typeof inputs) =>
@@ -442,6 +486,8 @@ export function swiftScreen(spec: ScreenSpec, native: NativePackage, marker: str
     `struct ${names.view}: View {`,
     `  let model: ${names.model}`,
     `  let actions: ${names.actions}`,
+    // A view the app passes is the view's own parameter, after the model and the actions.
+    ...views.flatMap(({ input }) => [...docOf(input), `  let ${declared(input.name)}: ${CONTENT}`]),
     '',
     '  var body: some View {',
     ...body,

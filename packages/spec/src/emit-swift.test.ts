@@ -18,6 +18,7 @@ import { emitCheckedScreen, validateSpec } from './lawful'
 import { isElement, SPEC_ID, type ScreenInput, type ScreenSpec, type SpecElement } from './schema'
 import {
   isActionType,
+  isViewInput,
   screenStem,
   validateSpec as validateComposition,
   type NativePackage,
@@ -57,7 +58,7 @@ const asIfDrawn = (native: NativePackage): NativePackage => ({
 })
 const everyMember = asIfDrawn(ios)
 
-const SCREENS = ['inbox', 'new-ticket', 'settings']
+const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 const EXAMPLE = 'platforms/ios/Examples/Relay'
 
 const read = (path: string) => readFileSync(resolve(ROOT, path), 'utf8')
@@ -199,17 +200,28 @@ describe('the emitter’s law', () => {
           return { names: names as string[], lines: declared }
         }
         const model = fields(block(code, `struct ${names.model}`))
+        // `body` is the view's own, not an input.
+        const viewFields = (lines: string[]) =>
+          fields(lines.filter((line) => !line.startsWith('  var body: ')))
         const actions = fields(block(code, `struct ${names.actions}`))
 
         expect(model.lines.every((line) => line.startsWith('  var '))).toBe(true)
         expect(model.names).toEqual([
           'loadStatus',
-          ...spec.inputs.filter((input) => !isActionType(input.type)).map((input) => input.name),
+          ...spec.inputs
+            .filter((input) => !isActionType(input.type) && !isViewInput(input, spec))
+            .map((input) => input.name),
         ])
         expect(actions.names).toEqual(
           spec.inputs.filter((input) => isActionType(input.type)).map((input) => input.name),
         )
         for (const line of actions.lines) expect(line).toMatch(/^ {2}let \w+: \(?@MainActor \(/)
+        // A view the app passes is the view's parameter, after the model and the actions.
+        expect(viewFields(block(code, `struct ${names.view}: View`)).names).toEqual([
+          'model',
+          'actions',
+          ...spec.inputs.filter((input) => isViewInput(input, spec)).map((input) => input.name),
+        ])
       })
 
       it('carries the purpose, every doc and every reason into comments', async () => {
@@ -483,7 +495,7 @@ describe('the type table', () => {
       )
     expect(fault('{ shown: number; total: number }')).toMatch(/^is an object type literal/)
     expect(fault('{ shown: number }[]')).toMatch(/^is an object type literal/)
-    expect(fault('string | number')).toMatch(/union of unlike types/)
+    expect(fault('string | Ticket')).toMatch(/union of unlike types/)
     expect(fault('boolean | "indeterminate"')).toMatch(/`CheckedState`/)
     expect(fault('Ticket | Pair')).toMatch(/union of unlike types/)
     expect(fault('Unknown')).toMatch(/names `Unknown`, which `types` does not declare/)
@@ -492,7 +504,8 @@ describe('the type table', () => {
     expect(fault('null')).toMatch(/`null` or `undefined` alone/)
     expect(fault('void')).toMatch(/does not map/)
     expect(fault('[string, number]')).toMatch(/does not map/)
-    expect(fault('Record<string, string>')).toMatch(/`Record`/)
+    expect(fault('Record<number, string>')).toMatch(/a `Record` keyed by `number`/)
+    expect(fault('Record<string, string>')).toBeNull()
     expect(fault('(...rest: string[]) => void')).toMatch(/rest parameter/)
     expect(fault('<T>(value: T) => void')).toMatch(/generic function/)
     expect(fault('(value) => void')).toMatch(/parameter with no type/)
@@ -521,7 +534,9 @@ describe('the type table', () => {
     expect(validateSpec(registry, spec, { native: ios }).faults).toEqual([
       {
         path: '$.inputs[0].type',
-        message: expect.stringMatching(/declares no enum of those branches$/),
+        message: expect.stringMatching(
+          /declares no enum of those branches — name a vocabulary type/,
+        ),
       },
       {
         path: '$.inputs[1].type',
@@ -951,6 +966,101 @@ describe('literals, written in the member package’s terms', () => {
   })
 })
 
+describe('a chart’s rows, as the web types them', () => {
+  it('maps `Readonly`, a `Record` keyed by text, and a union of text and a number', async () => {
+    const spec = probe({
+      types: { '@polymorph/react-ui': ['ChartSeries', 'ChartXAxis'] },
+      inputs: [
+        { name: 'days', type: 'readonly Readonly<Record<string, string | number | null>>[]' },
+        { name: 'series', type: 'ChartSeries[]' },
+        { name: 'axis', type: 'ChartXAxis' },
+      ],
+      root: {
+        component: 'Dashboard',
+        props: {
+          title: 'Volume',
+          primary: {
+            component: 'BarChart',
+            props: {
+              label: 'Tickets opened each day',
+              data: { $: 'days' },
+              series: { $: 'series' },
+              x: { $: 'axis' },
+            },
+          },
+        },
+      },
+    })
+    expect(validateSpec(registry, spec, { native: ios })).toEqual({ ok: true, faults: [] })
+    const code = await emitProbe(spec)
+    expect(code).toContain('  var days: [[String: PMChartValue?]]')
+    expect(code).toContain('data: model.days')
+  })
+
+  it('refuses a `Record` keyed by anything but text', () => {
+    expect(
+      nativeInputFault(
+        { name: 'counts', type: 'Record<number, string>' },
+        probe(),
+        SWIFT_RULES,
+        null,
+        [],
+      ),
+    ).toBe(
+      'is a `Record` keyed by `number`; only a `Record` keyed by `string` maps, as a dictionary',
+    )
+  })
+})
+
+describe('a view the app passes', () => {
+  const withView = (children: unknown[], extra: ScreenInput[] = []): ScreenSpec =>
+    probe({
+      types: { react: ['ReactNode'] },
+      inputs: [
+        { name: 'onSave', type: '() => void' },
+        { name: 'results', type: 'ReactNode', doc: 'What the app draws under the form.' },
+        ...extra,
+      ],
+      root: { component: 'SettingsPage', props: { title: 'Probe' }, children } as SpecElement,
+    })
+
+  it('is the view’s own parameter, drawn where it is bound', async () => {
+    const spec = withView([{ $: 'results' }])
+    expect(validateSpec(registry, spec, { native: ios })).toEqual({ ok: true, faults: [] })
+    const code = await emitProbe(spec)
+    expect(block(code, 'struct ProbeView: View')).toEqual(
+      expect.arrayContaining([
+        '  let model: ProbeModel',
+        '  let actions: ProbeActions',
+        '  /// What the app draws under the form.',
+        '  let results: PMContent',
+      ]),
+    )
+    expect(block(code, 'struct ProbeModel')).not.toContain('  var results: PMContent')
+    expect(code).toContain('children: AnyView(results)')
+  })
+
+  it('is refused where data goes, as a path, inside a list and in one text', () => {
+    const messages = (spec: ScreenSpec) =>
+      validateSpec(registry, spec, { native: ios }).faults.map(({ message }) => message)
+    expect(
+      messages(
+        withView([
+          { component: 'Button', props: { label: { $: 'results' }, onClick: { $: 'onSave' } } },
+        ]),
+      ),
+    ).toContain(
+      '`label` holds data, and `results` is a view the app passes — bind it among children, or in a prop that takes a node',
+    )
+    expect(messages(withView([{ $: 'results.first' }]))).toContain(
+      '`results.first` is a path into the view `results`, and a view the app passes has no fields — bind `results` itself where a node is drawn',
+    )
+    expect(
+      messages(withView([{ $: 'results' }], [{ name: 'rows', type: 'ReactNode[]' }]))[0],
+    ).toMatch(/holds a view, and a view the app passes is an input by itself/)
+  })
+})
+
 describe('a native screen is checked against the contract before anything is written', () => {
   const faults = (spec: ScreenSpec) => validateSpec(registry, spec).faults
 
@@ -1256,6 +1366,7 @@ describe('the Relay example', () => {
   it.each([
     ['inbox', 'InboxView'],
     ['new-ticket', 'NewTicketView'],
+    ['ticket', 'TicketView'],
   ])('holds the %s screen the emitter writes today (`pnpm emit:examples`)', async (name, view) => {
     const spec = native(name)
     expect(validateSpec(registry, spec, { native: ios })).toEqual({ ok: true, faults: [] })

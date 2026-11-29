@@ -33,7 +33,12 @@ import {
  *
  * **There is no field for logic either.** A binding names an *input the screen
  * declares*, such as `{"$": "onSave"}`, and that is all the behaviour a spec
- * has. A spec cannot write a handler body, a condition or a loop. This is
+ * has. A spec cannot write a handler body, an operator, a comparison or an
+ * index. Two forms read an input's value to decide what is drawn, and neither
+ * computes: `$each` draws one element for each item of a list an input holds,
+ * and `$when` draws the case named by a value whose type is closed, a
+ * `boolean` or a union of string literals. The store that fills the input
+ * makes the decision; the spec only says what each answer draws. This is
  * deliberate. A spec format with an expression language becomes a programming
  * language with worse tools, and the properties it should guarantee can no
  * longer be checked. Data and callbacks come from the component that renders
@@ -78,10 +83,85 @@ const BINDING = obj(
       pattern: BINDING_PATH_SOURCE,
       description:
         'A declared input, optionally with a dotted path of names into it: `onSave`, ' +
-        '`draft.subject`. Not an expression — no calls, indexes, operators or elements.',
+        '`draft.subject`. Inside an `$each`, the item’s name too: `ticket.subject`. Not an ' +
+        'expression — no calls, indexes, operators or elements.',
+    }),
+    with: arr(str({ pattern: BINDING_PATH_SOURCE }), {
+      description:
+        'On an action bound to an event inside an `$each`: the item, or paths into it, that the ' +
+        'action is called with, before the event’s own arguments. `{ "$": "onOpen", "with": ' +
+        '["ticket.id"] }` calls `onOpen(ticket.id)`.',
     }),
   },
-  { description: 'The value comes from the screen’s own inputs.' },
+  { optional: ['with'], description: 'The value comes from the screen’s own inputs.' },
+)
+
+/**
+ * A list drawn from an input: one element for each item.
+ *
+ * `$each` names a list, as a binding names a value: an input, or a path into
+ * one or into an enclosing item. `as` names the item, which the element's
+ * bindings read (`ticket.subject`), and `key` is the path into the item that
+ * tells one item from another, so a list that changes keeps each item's
+ * state. Without `key`, the item is its own key, as text or a number is. The
+ * element is written once. Nothing is computed: the list is drawn as the
+ * input holds it, in its order, and an empty list draws nothing.
+ */
+const EACH = obj(
+  {
+    $each: str({
+      pattern: BINDING_PATH_SOURCE,
+      description:
+        'The list to draw: an input, or a dotted path into an input or an enclosing item.',
+    }),
+    as: str({
+      pattern: '^[a-z][A-Za-z0-9]*$',
+      description: 'The item’s name, which bindings in `element` read. No input has it.',
+    }),
+    key: str({
+      pattern: BINDING_PATH_SOURCE,
+      description:
+        'The path into the item that names it apart from the others: `id`. Left out, the item ' +
+        'is its own key, as a text or a number is.',
+    }),
+    element: ref('Element'),
+  },
+  {
+    optional: ['key'],
+    description:
+      'One element for each item of a list, in the list’s order. Drawn only where an element ' +
+      'is: among children, or in a prop that holds elements.',
+  },
+)
+
+/**
+ * One subtree or another, chosen by a value of a closed type.
+ *
+ * `$when` names a value, as a binding does, and `cases` holds what each of its
+ * values draws: `"true"` and `"false"` for a `boolean`, each literal for a
+ * union of string literals. A value no case names draws nothing. There is no
+ * operator and no comparison: the input is the condition, and the store that
+ * fills it decides it.
+ */
+const WHEN = obj(
+  {
+    $when: str({
+      pattern: BINDING_PATH_SOURCE,
+      description:
+        'What decides: an input whose type is `boolean` or a union of string literals, or a ' +
+        'path to a boolean in an input or an item.',
+    }),
+    cases: rec(ref('Value'), {
+      description:
+        'Each value, and what it draws: `"true"` and `"false"` for a boolean, the literals for a ' +
+        'union of string literals. A value left out draws nothing.',
+    }),
+  },
+  {
+    description:
+      'What is drawn depends on a boolean or a union of string literals, one subtree for each ' +
+      'value. Drawn only where an element is.',
+  },
 )
 
 /**
@@ -108,12 +188,15 @@ const VALUE = union(
     ref('Binding'),
     ref('Element'),
     ref('ObjectValue'),
+    ref('Each'),
+    ref('When'),
     arr(ref('Value')),
   ],
   {
     description:
-      'A literal, a binding, an element, a structured object, or a list of those. There is no ' +
-      'expression form: a spec composes and binds, it does not compute.',
+      'A literal, a binding, an element, a structured object, a list drawn from an input ' +
+      '(`$each`), a choice by an input (`$when`), or a list of those. There is no expression ' +
+      'form: a spec composes and binds, it does not compute.',
   },
 )
 
@@ -196,6 +279,8 @@ export const SCREEN_SHAPE: Shape = defs(
     Value: VALUE,
     Binding: BINDING,
     ObjectValue: OBJECT_VALUE,
+    Each: EACH,
+    When: WHEN,
     Element: ELEMENT,
     Exception: EXCEPTION,
   },
@@ -254,10 +339,28 @@ export const SCREEN_SHAPE: Shape = defs(
 
 export interface Binding {
   $: string
+  /** The paths into enclosing items an action is called with, before the event's arguments. */
+  with?: string[]
 }
 
 export interface ObjectValue {
   $object: Record<string, SpecValue>
+}
+
+/** One element for each item of the list `$each` names. */
+export interface SpecEach {
+  $each: string
+  /** The item's name, in scope in `element`. */
+  as: string
+  /** The path into the item that names it apart from the others; the item itself when absent. */
+  key?: string
+  element: SpecElement
+}
+
+/** What each value of a boolean (`"true"`, `"false"`) or of a union of string literals draws. */
+export interface SpecWhen {
+  $when: string
+  cases: Record<string, SpecValue>
 }
 
 export interface SpecException {
@@ -273,7 +376,16 @@ export interface SpecElement {
 }
 
 export type SpecValue =
-  string | number | boolean | null | Binding | ObjectValue | SpecElement | SpecValue[]
+  | string
+  | number
+  | boolean
+  | null
+  | Binding
+  | ObjectValue
+  | SpecElement
+  | SpecEach
+  | SpecWhen
+  | SpecValue[]
 
 export interface ScreenInput {
   name: string
@@ -306,3 +418,61 @@ export const isObjectValue = (value: SpecValue): value is ObjectValue =>
 
 export const isElement = (value: SpecValue): value is SpecElement =>
   isObject(value) && typeof value['component'] === 'string'
+
+export const isEach = (value: SpecValue): value is SpecEach =>
+  isObject(value) && typeof value['$each'] === 'string'
+
+export const isWhen = (value: SpecValue): value is SpecWhen =>
+  isObject(value) && typeof value['$when'] === 'string'
+
+/** A value drawn from an input: a list (`$each`) or a choice (`$when`). */
+export const isDrawnFrom = (value: SpecValue): value is SpecEach | SpecWhen =>
+  isEach(value) || isWhen(value)
+
+/** Every item name an `$each` in the value gives, at any depth: names an emitter keeps apart. */
+export function itemNames(value: SpecValue): string[] {
+  if (Array.isArray(value)) return value.flatMap(itemNames)
+  if (isEach(value)) return [value.as, ...itemNames(value.element)]
+  if (isWhen(value)) return branchesOf(value).flatMap(([, branch]) => itemNames(branch))
+  if (isObjectValue(value)) return Object.values(value.$object).flatMap(itemNames)
+  if (isElement(value)) {
+    return [
+      ...Object.values(value.props ?? {}).flatMap(itemNames),
+      ...(value.children ?? []).flatMap(itemNames),
+    ]
+  }
+  return []
+}
+
+/** What a `$when` may draw, each case by the path below the `$when` it is at (`cases.open`). */
+export function branchesOf(when: SpecWhen): [string, SpecValue][] {
+  return Object.entries(when.cases).map(
+    ([literal, value]) => [`cases.${literal}`, value] as [string, SpecValue],
+  )
+}
+
+/** The cases of a `$when` on a boolean, which are named by its two values. */
+export const BOOLEAN_CASES: readonly string[] = ['true', 'false']
+
+/**
+ * A `$when` as an emitter writes it: a boolean's two cases as a test and what
+ * fails it, the test negated when only `false` draws; or a union's cases, each
+ * literal and what it draws.
+ */
+export type WhenForm =
+  | { kind: 'boolean'; negated: boolean; then: SpecValue; otherwise: SpecValue | undefined }
+  | { kind: 'cases'; cases: [literal: string, value: SpecValue][] }
+
+export function whenForm(when: SpecWhen): WhenForm {
+  if (!decidesByBoolean(when)) return { kind: 'cases', cases: Object.entries(when.cases) }
+  const yes = when.cases['true']
+  const no = when.cases['false']
+  return yes === undefined
+    ? { kind: 'boolean', negated: true, then: no as SpecValue, otherwise: undefined }
+    : { kind: 'boolean', negated: false, then: yes, otherwise: no }
+}
+
+/** Whether a `$when` decides by a boolean: every case it names is `true` or `false`. */
+export const decidesByBoolean = (when: SpecWhen): boolean =>
+  Object.keys(when.cases).length > 0 &&
+  Object.keys(when.cases).every((literal) => BOOLEAN_CASES.includes(literal))

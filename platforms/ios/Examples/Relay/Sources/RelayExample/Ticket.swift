@@ -1,6 +1,7 @@
-// Relay's own types, which the emitted inbox names: a ticket, and the queue's
-// four numbers. The inbox's spec declares them under `./tickets`, the app's
-// module, so the emitted file uses them by name and imports nothing for them.
+// Relay's own types, which the emitted screens name: a ticket, the queue's
+// four numbers, and a reply in a ticket's thread. The specs declare them under
+// `./tickets`, the app's module, so the emitted files use them by name and
+// import nothing for them.
 
 import PolymorphUI
 
@@ -21,6 +22,30 @@ struct Ticket: Hashable, Sendable {
   let priority: Priority
   /// When it last changed, already formatted for the queue.
   let updated: String
+}
+
+/// One message in a ticket's thread: the customer's, or an agent's reply.
+struct Reply: Hashable, Sendable {
+  let id: String
+  let author: String
+  let body: String
+  /// A note only the team sees, which the customer is never sent.
+  let isInternal: Bool
+}
+
+extension Reply {
+  /// A short thread, for previews and the example's renders.
+  static let samples: [Reply] = [
+    Reply(
+      id: "R-1", author: "dana@northwind.example",
+      body: "We were charged twice for the March invoice.", isInternal: false),
+    Reply(
+      id: "R-2", author: "Rowan Ellis", body: "Both charges are on the card statement.",
+      isInternal: true),
+    Reply(
+      id: "R-3", author: "Rowan Ellis", body: "The second charge is refunded today.",
+      isInternal: false),
+  ]
 }
 
 /// The queue's four numbers: the summary band above the filters. The store

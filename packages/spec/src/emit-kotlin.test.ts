@@ -23,7 +23,7 @@ import {
 } from './emit-native'
 import { emitCheckedScreen, validateSpec } from './lawful'
 import { isElement, SPEC_ID, type ScreenInput, type ScreenSpec, type SpecElement } from './schema'
-import { isActionType, type NativePackage } from './validate'
+import { isActionType, isViewInput, type NativePackage } from './validate'
 
 /**
  * The Compose emitter's law (`design/native/screen-contract.md`, "What is
@@ -60,9 +60,10 @@ const asIfDrawn = (native: NativePackage): NativePackage => ({
 })
 const everyMember = asIfDrawn(android)
 
-const SCREENS = ['inbox', 'new-ticket', 'settings']
+const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 const EXAMPLE = 'platforms/android/examples/relay'
 const EMITTED = `${EXAMPLE}/src/main/kotlin/dev/polymorph/examples/relay/InboxScreen.kt`
+const EMITTED_TICKET = `${EXAMPLE}/src/main/kotlin/dev/polymorph/examples/relay/TicketScreen.kt`
 
 const read = (path: string) => readFileSync(resolve(ROOT, path), 'utf8')
 const native = (name: string): ScreenSpec =>
@@ -179,7 +180,13 @@ describe('the emitter’s law', () => {
         expect(declarations).toEqual([
           `data class ${names.model}(`,
           `interface ${names.actions} {`,
-          `fun ${names.screen}(model: ${names.model}, actions: ${names.actions}) {`,
+          `fun ${names.screen}(${[
+            `model: ${names.model}`,
+            `actions: ${names.actions}`,
+            ...spec.inputs
+              .filter((input) => isViewInput(input, spec))
+              .map((input) => `${input.name}: PMContent`),
+          ].join(', ')}) {`,
           `object ${names.inert} : ${names.actions} {`,
         ])
         expect(code).toContain(`@Composable\nfun ${names.screen}(`)
@@ -192,7 +199,21 @@ describe('the emitter’s law', () => {
           .map((line) => /^ {4}val (\w+): /.exec(line)?.[1])
         expect(model).toEqual([
           'loadStatus',
-          ...spec.inputs.filter((input) => !isActionType(input.type)).map((input) => input.name),
+          ...spec.inputs
+            .filter((input) => !isActionType(input.type) && !isViewInput(input, spec))
+            .map((input) => input.name),
+        ])
+        // A view the app passes is the screen's parameter, after the model and the actions.
+        const head = code.slice(code.indexOf(`fun ${names.screen}(`))
+        const parameters = head
+          .slice(head.indexOf('(') + 1, head.indexOf(') {'))
+          .split(',')
+          .map((parameter) => parameter.trim())
+          .filter((parameter) => parameter !== '')
+        expect(parameters.map((parameter) => parameter.split(':')[0])).toEqual([
+          'model',
+          'actions',
+          ...spec.inputs.filter((input) => isViewInput(input, spec)).map((input) => input.name),
         ])
         const actions = block(code, `interface ${names.actions} {`)
           .filter((line) => /^ {4}(fun|val) /.test(line))
@@ -284,7 +305,7 @@ describe('the emitter’s law', () => {
         const code = await emitted
         expect(code).toMatch(
           new RegExp(
-            `actions: ${names.actions}\\) \\{\\n {4}PM${spec.root.component}\\(\\n {8}loadStatus = model\\.loadStatus,`,
+            `actions: ${names.actions}(?:, \\w+: PMContent)*\\) \\{\\n {4}PM${spec.root.component}\\(\\n {8}loadStatus = model\\.loadStatus,`,
           ),
         )
       })
@@ -458,7 +479,7 @@ describe('the type table, in Kotlin', () => {
     expect(fault('{ shown: number; total: number }')).toMatch(
       /^is an object type literal — Kotlin types by name/,
     )
-    expect(fault('string | number')).toMatch(/which no one Kotlin type holds/)
+    expect(fault('string | Ticket')).toMatch(/which no one Kotlin type holds/)
     expect(fault('null')).toMatch(/which has no Kotlin type/)
     expect(fault('({ id }: Ticket) => void')).toMatch(
       /has a destructured parameter, `\{ id \}: Ticket`, and Kotlin declares each/,
@@ -846,11 +867,14 @@ describe('names and the package', () => {
 })
 
 describe('the Relay example', () => {
-  it('holds the inbox the emitter writes today (`pnpm emit:examples`)', async () => {
-    const spec = native('inbox')
+  it.each([
+    ['inbox', EMITTED],
+    ['ticket', EMITTED_TICKET],
+  ])('holds the %s the emitter writes today (`pnpm emit:examples`)', async (name, emitted) => {
+    const spec = native(name)
     expect(validateSpec(registry, spec, { native: android })).toEqual({ ok: true, faults: [] })
-    expect(read(EMITTED)).toBe(
-      await emitScreen(spec, { native: android, filepath: resolve(ROOT, EMITTED) }),
+    expect(read(emitted)).toBe(
+      await emitScreen(spec, { native: android, filepath: resolve(ROOT, emitted) }),
     )
   })
 

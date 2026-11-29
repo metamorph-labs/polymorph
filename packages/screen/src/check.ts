@@ -4,6 +4,8 @@ import { isCallback, MAX_TYPE_LENGTH, typeTooLong } from './actions'
 import { tooDeep, TOO_DEEP } from './depth'
 import {
   allowedMembers,
+  drawnForm,
+  drawnFormFault,
   formPropOf,
   INHERITED_NAMES,
   inheritedNameFault,
@@ -203,6 +205,11 @@ function runTimeFaults(
       return
     }
     if (!isRecord(value)) return
+    const form = drawnForm(value)
+    if (form !== null) {
+      fault(path, drawnFormFault(form))
+      return
+    }
     if (typeof value['$'] === 'string') {
       const binding = value['$']
       if (callbacks.has(binding) && callbackOf(vocabulary, receiver) === null) {
