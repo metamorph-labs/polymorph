@@ -122,6 +122,8 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `40rem` | container | `AppShell` page layout, `ListPage`, `FormPage`, `DetailPage`, `SettingsPage`, `Dashboard`, `MasterDetailPage`, `SearchPage`, `ConversationPage` | page padding steps down one space step on each axis |
 | `36rem` | container | `Table` | the table keeps its `max-content` width and its wrapper pans (`data-overflowing`) instead of crushing columns |
 | `36rem` | container | `FilterBar`, `DataTable` bulk bar | control clusters stop sharing a line and each take a full row |
+| `36rem` | container (measured) | `FilterBar` with `fold="narrow"` | the filters leave the row for a panel opened from one control that carries the count of filters in use; above the line they share the row as compact fields of one width |
+| text column basis | container | `SettingsRow` | a control that leaves the label less than twice `--pm-space-9` moves under the label, at the start of its own line |
 | `30rem` | viewport | overlays | dialogs go full screen, list-shaped overlays become bottom sheets, the toast viewport goes full width ([The phone register](#the-phone-register)) |
 | `30rem` | viewport | text-entry fields | font size steps up to the text-entry floor, the md step or 16px ([The focus-zoom floor](#the-focus-zoom-floor)) |
 | `26rem` | container | `Hero` | the title steps from `display-lg` to `display-md` |
@@ -130,10 +132,47 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 `AuthPage`'s illustrated-layout steps are the only thresholds written in `px` rather than
 `rem`.
 
+`SettingsRow`'s line is not a breakpoint. The row wraps when the control's own width leaves the
+text column less than its basis, so a wide control and a narrow one stack at different widths.
+
 Charts adapt by measurement rather than by breakpoint: the chart frame measures its plot
 width with `ResizeObserver`, lays marks out in real pixels, and thins band labels to fit
 ([charts.md](charts.md#the-frame)). `Inline` wraps when asked (`wrap`). `SplitPane` keeps
 its ratio and pixel floors at every width.
+
+### An application does not follow the width
+
+No foundation exports a width class, and the red rules refuse a media query in application code
+(`polymorph/no-raw-styles` reads its length as a raw value). The phone register's hook
+(`usePhoneViewport` in React, `useMediaQuery('phone')` in the other foundations) is the members'
+own and is not exported either. Three reasons:
+
+- **A breakpoint is a layout decision.** A screen that branches on the width decides, at one call
+  site, an arrangement every screen with the same content would decide again, and two screens
+  then disagree about what a phone is.
+- **The window is the wrong measure.** A member in a drawer, a split pane or a dashboard panel is
+  narrow on a wide window. A member measures its container (rule 1 above); a width class from
+  the window would give it the window's answer.
+- **The member that adapts is tested.** Each line in the table above is held by browser tests and
+  the layout measure at two widths. A branch in application code is held by nothing.
+
+So an application chooses the member, or the member's prop, that adapts:
+
+| The screen needs | Lawful form |
+| --- | --- |
+| filters behind one control on a phone, in a row when wide | `FilterBar` with `fold="narrow"` |
+| a grid with fewer columns when narrow | `Grid` `columns` (a ceiling) |
+| a list beside its detail, one pane when narrow | `MasterDetailPage` |
+| a side region beside the main one, under it when narrow | `DetailPage` `aside`, `Dashboard`'s regions, `ConversationPage` `aside` |
+| a label beside its control, the control under it when they do not fit | `SettingsRow` |
+| a menu or a picker as a bottom sheet on a phone | the overlay's own `presentation` (default `'auto'`) |
+| a form-like popover as a bottom sheet on a phone | `Popover` with `presentation="sheet"` |
+| a row of controls that wraps | `Inline` with `wrap` |
+
+When no member adapts the way the screen needs, the gap is the vocabulary's: a member gains the
+arrangement, or a new prop chooses it, and the screen uses that. A screen that needs a different
+arrangement once takes a `<Bespoke>` zone from the exception ladder ([rules.md](rules.md)), which
+the inventory lists.
 
 ## The phone register
 
