@@ -87,6 +87,25 @@
   pointer-events: auto;
 }
 
+/* The jump control floats over a turn, and an outline Button has no fill, so the
+   turn under it would show through its label. It stands on a backing: the
+   overlay surface at the Button's radius with the transient shadow, as
+   Lightbox's controls stand on theirs. */
+.backing {
+  display: inline-flex;
+  background: var(--pm-bg-overlay);
+  border-radius: var(--pm-radius-control);
+  box-shadow: var(--pm-shadow-transient);
+}
+
+/* Glass (`depth: glass`): the material surface, as an overlay's panel is drawn. */
+@container style(--pm-axis-depth: glass) {
+  .backing {
+    background: var(--pm-material-surface);
+    backdrop-filter: blur(var(--pm-material-blur)) saturate(var(--pm-material-saturate));
+  }
+}
+
 /* Reduced motion (`design/motion/motion.md`): `slide-fade` becomes `fade` over
    the same duration. The turn still fades in but does not move. */
 @media (prefers-reduced-motion: reduce) {

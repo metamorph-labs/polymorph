@@ -19,7 +19,14 @@ pulled the reader down on every token could not be read.
 
 **The app supplies the empty state** (Timeline's rule). `empty` is drawn when
 there are no turns, as the app's EmptyState or Hero. This member never writes
-its own empty text.
+its own empty text. No turns is what each renderer can know of what the app
+passed:
+
+| Renderer | No turns |
+| --- | --- |
+| React | `children` holds no element: absent, `null`, or an empty list |
+| Vue, Svelte, Solid, Angular, elements | the default slot holds no turn |
+| SwiftUI, Compose | `children` is absent, or it draws no turn: a list of turns that is empty draws the app's `empty`, as an absent one does |
 
 ## Anatomy
 
@@ -27,7 +34,7 @@ its own empty text.
 [root]
   [viewport <div role="log" aria-label> — the scroll region; a tab stop while overflowing]
     [list — the column of turns (children)]   — or [empty — the app's slot]
-  [jump? — Button outline/neutral/sm icon "down"]   — while detached
+  [jump? — [backing [Button outline/neutral/sm icon "down"]]]   — while detached
 ```
 
 ## API
@@ -85,6 +92,7 @@ and `data-streaming` while a reply arrives. The viewport also carries
 | turn arrival | `chat.message`: `slide-fade` `sm` (`translateY(--pm-space-2)` → 0, opacity 0 → 1) over `control` × `enter`, enter only, keyed on the turn's `[data-member="chat-message"]`, the public name every member carries, because this sheet may not reach into ChatMessage's classes |
 | empty | grid, centred · `min-block-size: 100%` · padding `--pm-space-5` |
 | jump | absolute · `inset-block-end --pm-space-4` · centred across the inline axis · `z-index --pm-z-raise` · `Button outline/neutral sm icon="down" label={messages.jumpToLatest}` · `display: none` at rest, `flex` under `[data-state="detached"]`. Always in the tree, shown by the reader's own state, and out of the tab order and the accessibility tree while hidden |
+| jump backing | the Button stands on a backing, because it floats over a turn and an outline Button has no fill: bg `--pm-bg-overlay` · radius `--pm-radius-control` · shadow `--pm-shadow-transient`, as Lightbox's controls stand on theirs · glass: the material surface with its blur |
 
 ## States
 

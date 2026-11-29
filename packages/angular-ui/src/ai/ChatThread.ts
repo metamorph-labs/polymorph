@@ -82,14 +82,17 @@ aria-relevant="additions"
 <div
 [attr.class]="e11()"
 [pmRef]="jump"
+><!-- backing -->
+<span
+[attr.class]="e12()"
 ><pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 icon="down"
-[label]="e12()"
+[label]="e13()"
 (click)="h1()"
-></pm-button></div></div>`,
+></pm-button></span></div></div>`,
 })
 export class ChatThread {
   /**
@@ -189,7 +192,11 @@ export class ChatThread {
     return styles.jump
   }
 
-  protected e12(): ButtonProps['label'] {
+  protected e12() {
+    return styles.backing
+  }
+
+  protected e13(): ButtonProps['label'] {
     return this.$p.messages.jumpToLatest
   }
 

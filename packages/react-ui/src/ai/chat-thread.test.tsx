@@ -139,6 +139,23 @@ describe('following', () => {
   })
 })
 
+describe('the jump control', () => {
+  it('stands on an opaque backing, so the turn under it does not show through', () => {
+    const { container } = render(
+      <ChatThread label="Conversation">{[0, 1, 2].map(turn)}</ChatThread>,
+    )
+    const root = container.firstElementChild as HTMLElement
+    const button = root.querySelector<HTMLElement>('button') as HTMLElement
+    const opaque: Element[] = []
+    for (let at: Element | null = button; at !== null && at !== root; at = at.parentElement) {
+      const colour = getComputedStyle(at).backgroundColor
+      const alpha = /rgba\([^)]*,\s*([\d.]+)\)$/.exec(colour)?.[1]
+      if (colour !== 'transparent' && (alpha === undefined || Number(alpha) === 1)) opaque.push(at)
+    }
+    expect(opaque.length).toBeGreaterThan(0)
+  })
+})
+
 /**
  * An agent and the thread (`design/components/chat-thread.md`, Agent): it reads whether a reply
  * is arriving. A turn is a ChatMessage, which registers nothing. The jump control is withheld,

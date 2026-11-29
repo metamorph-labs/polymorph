@@ -107,14 +107,17 @@ onBeforeUnmount(() => release2?.())
     </div>
     <!-- jump -->
     <div ref="jump" :class="styles.jump">
-      <Button
-        variant="outline"
-        tone="neutral"
-        size="sm"
-        icon="down"
-        :label="messages.jumpToLatest"
-        @click="jumpToEnd(viewport)"
-      />
+      <!-- backing -->
+      <span :class="styles.backing">
+        <Button
+          variant="outline"
+          tone="neutral"
+          size="sm"
+          icon="down"
+          :label="messages.jumpToLatest"
+          @click="jumpToEnd(viewport)"
+        />
+      </span>
     </div>
   </div>
 </template>
