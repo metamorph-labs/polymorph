@@ -185,8 +185,12 @@ export default function Button(given: ButtonProps): JSX.Element {
           props['aria-label'] ??
           (counted.value ? props.count?.label : props.iconOnly ? props.label : undefined)
         }
-        aria-labelledby={props['aria-labelledby']}
-        aria-describedby={props['aria-describedby']}
+        aria-labelledby={props.iconOnly ? props['aria-labelledby'] : undefined}
+        aria-describedby={
+          [props.iconOnly ? undefined : props['aria-labelledby'], props['aria-describedby']]
+            .filter(Boolean)
+            .join(' ') || undefined
+        }
         aria-pressed={props.pressed}
         aria-expanded={props.expanded}
         aria-controls={props['aria-controls']}

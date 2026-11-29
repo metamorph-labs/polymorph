@@ -64,8 +64,11 @@ export default describeMember({
         'aria-busy': 'loading ? true : undefined',
         'aria-current': "current ? 'page' : undefined",
         'aria-label': 'ariaLabel ?? (counted ? count?.label : iconOnly ? label : undefined)',
-        'aria-labelledby': 'ariaLabelledby',
-        'aria-describedby': 'ariaDescribedby',
+        // A Button that draws its label keeps it as its name (WCAG 2.5.3); an outside label, as a
+        // SettingsRow's, then describes it. Only an icon-only Button takes its name from one.
+        'aria-labelledby': 'iconOnly ? ariaLabelledby : undefined',
+        'aria-describedby':
+          "[iconOnly ? undefined : ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
         'aria-pressed': 'pressed',
         'aria-expanded': 'expanded',
         'aria-controls': 'ariaControls',

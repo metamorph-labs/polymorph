@@ -1064,6 +1064,26 @@ class BehaviourTest {
     }
 
     /**
+     * In a SettingsRow a Button that draws its own words keeps them as its
+     * name, so a person who speaks the words they see names it (WCAG 2.5.3); an
+     * icon-only Button, which shows none, takes the row's label.
+     */
+    @Test
+    fun aSettingsRowNamesOnlyAnIconOnlyButton() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column {
+                    PMSettingsRow(label = "Signed in as Ada Lovelace", control = { PMButton(label = "Sign out") })
+                    PMSettingsRow(label = "Display name", control = { PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit") })
+                }
+            }
+        }
+        onNode(button("Sign out")).assertExists()
+        onAllNodes(button("Signed in as Ada Lovelace")).assertCountEquals(0)
+        onNode(button("Display name")).assertExists()
+    }
+
+    /**
      * A Button fills the column of a Stack that stretches its children, as the
      * web's flex column stretches it, and is its label's width in a Stack
      * aligned to the start and in an Inline (`button.md`, Width). An icon-only

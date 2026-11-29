@@ -100,8 +100,13 @@ object PMButton : PMButtonRendering {
             PMButtonFrame(
                 appearance = appearance,
                 size = size,
-                // A settings row names its control by the row's label (`PMFieldContext.nameOnly`).
-                name = props.ariaLabel ?: LocalPMField.current?.takeIf { it.nameOnly }?.label ?: count?.label ?: props.label,
+                // A settings row names an icon-only Button by the row's label
+                // (`PMFieldContext.nameOnly`). A Button that draws its label keeps it as its
+                // name, so a person who speaks the words they see names it (WCAG 2.5.3).
+                name = props.ariaLabel
+                    ?: LocalPMField.current?.takeIf { it.nameOnly && iconOnly }?.label
+                    ?: count?.label
+                    ?: props.label,
                 onClick = {
                     // The field being edited commits first, as the web's press blurs it.
                     PMEditing.commit()
