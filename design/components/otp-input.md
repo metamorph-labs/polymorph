@@ -85,7 +85,7 @@ because phone users retype this field from memory.
 | Part | Tokens |
 | --- | --- |
 | root | row · gap `--pm-space-3` (8; wide enough that the cells look separate, not like a segmented bar) |
-| cell | square, `--pm-control-height-lg` both dimensions · Input's rest cell unchanged (`input.md`): bg `--pm-bg-surface` · border `1px solid --pm-border-default` · seat `var(--pm-shadow-control)` · radius `--pm-radius-md` |
+| cell | square, `--pm-control-height-lg` both dimensions · Input's rest cell unchanged (`input.md`): bg `--pm-bg-surface` · border `1px solid --pm-border-field` · seat `var(--pm-shadow-control)` · radius `--pm-radius-md` |
 | digit | `text.md` full quartet (the `lg` row's own step, §2) · `--pm-text-primary` · centered · `font-variant-numeric: var(--pm-font-numeric)` (the theme's figure style) |
 | caret cell | the shared focus ring's tokens (conventions §4) restated on the cell: `outline: var(--pm-focus-width) solid var(--pm-border-focus-solid)`, `outline-offset: var(--pm-focus-offset)`, inside the cell's edge by default. This is the only lawful proxy ring: the focused element is deliberately invisible, so the cell shows its focus. The border also changes to `--pm-border-focus-solid`, as on every bordered focused part (conventions §4), except under `invalid`, where the danger border shows state and takes precedence, and the ring lies inside it, 1px further in. The cell repeats the convention's field-style branch (`--pm-focus-field: border`) |
 | hover | none, deliberately. Every cell is the same single target, and a hover effect on one cell would suggest per-cell focus, which this member does not have. `cursor: text` over the group shows that it takes text |

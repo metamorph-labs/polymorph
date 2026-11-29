@@ -56,17 +56,16 @@ const RULE_EXCEPTIONS = {
    * "Elements must meet minimum color contrast ratio thresholds" — WCAG 2.1's
    * luminance ratio.
    *
-   * The system's contrast law is APCA (a red rule, `docs/rules.md`), with a
-   * different model and different numbers. It is enforced more strictly than
-   * this rule would be: over every preset x mode x lawful pairing, measured from
-   * the strings the emitter writes, in `packages/theme/src/laws.test.ts`.
-   * Leaving axe's rule on would mean two contradictory contrast laws, and the
-   * system's chosen one could lose.
+   * The theme's contrast law holds every text pair to WCAG's 4.5:1 and to an
+   * APCA floor, and every control edge to 3:1, in every pairing and both modes,
+   * measured from the strings the emitter writes
+   * (`packages/theme/src/laws.test.ts`). This suite renders one pairing in one
+   * mode, so axe's rule here would check less than that law does.
    *
-   * The cost of that choice is recorded. The same file lists every role where
-   * APCA-lawful and WCAG-AA disagree, asserts that everything not on that list
-   * passes both, and sets a minimum for the ones that are. A new divergence
-   * fails that suite, not this one.
+   * It would also fail on text WCAG exempts. A disabled member's label and
+   * description are drawn in `text.disabled`, an inactive component's text, and
+   * axe flags them because the text is not inside a native disabled control it
+   * recognises.
    */
   'color-contrast': { enabled: false },
 

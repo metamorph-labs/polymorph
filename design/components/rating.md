@@ -99,8 +99,9 @@ when the rating holds none. A disabled control posts nothing. A shown rating pos
 | focus | ring on the mark per conventions §4 |
 
 Filled and empty differ in shape, a solid star against an outline, and not in colour alone.
-Both colours are text roles, which the contrast law holds at 3:1 or more on every surface in
-every pairing, so the outline that says "out of five" meets the non-text contrast floor.
+Both colours are text roles, which the contrast law holds to WCAG's 4.5:1 and to an APCA floor on
+every surface in every pairing, so the outline that says "out of five" clears the non-text floor
+of 3:1.
 Disabled marks keep the shapes in `--pm-text-disabled`.
 
 The marks of a control touch, so ten marks take ten hit targets, 240px at the web floor, which
