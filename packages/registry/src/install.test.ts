@@ -1,4 +1,12 @@
-import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -250,6 +258,24 @@ describe('the release version', () => {
     // with no edit to the config.
     expect(config.fixed).toEqual([['@polymorph/*']])
     for (const name of workspace.keys()) expect(name).toMatch(/^@polymorph\//)
+  })
+
+  it('leaves every app out, and nothing else, because nobody installs an app', () => {
+    const config = JSON.parse(readFileSync(resolve(ROOT, '.changeset/config.json'), 'utf8')) as {
+      ignore?: string[]
+    }
+    // The apps are read from the folder. An app missing here would be versioned with the
+    // packages and given a changelog. `ignore` names packages, not folders, so it cannot read
+    // the folder itself, and this law names the line to add.
+    const apps = readdirSync(resolve(ROOT, 'apps'), { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => resolve(ROOT, 'apps', entry.name, 'package.json'))
+      .filter((manifest) => existsSync(manifest))
+      .map((manifest) => (JSON.parse(readFileSync(manifest, 'utf8')) as { name: string }).name)
+    expect(
+      [...(config.ignore ?? [])].sort(),
+      'every app in apps/ is listed in `ignore` in .changeset/config.json',
+    ).toEqual(apps.sort())
   })
 })
 

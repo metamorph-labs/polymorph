@@ -122,7 +122,7 @@ In this repository the `exports` map points at source. `pnpm build:packages` bui
 | `@polymorph/engine/agent` | `src/agent/index.ts` | `dist/agent.js` |
 | `@polymorph/engine/testing` | `src/testing.ts` | `dist/testing.js` |
 | `@polymorph/engine/runtime` | `src/runtime.ts` | `dist/runtime.js` |
-| `@polymorph/engine/vite` | `src/vite.ts` | `dist/vite.js` |
+| `@polymorph/engine/vite` | `src/vite.ts`; Node loads `vite-source.mjs`, which runs the source through jiti, so an app's `vite.config.ts` needs no `--configLoader runner` | `dist/vite.js` |
 | `@polymorph/engine/vite-env` | `src/vite-env.d.ts` (types only) | `dist/types/vite-env.d.ts` |
 
 It is published as `@metamorph-labs/polymorph-engine` and installed as `@polymorph/engine`
