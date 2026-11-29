@@ -572,6 +572,7 @@ describe('the behaviour contracts come from the specs', () => {
     const behaving = [
       'Accordion',
       'Alert',
+      'AppShell',
       'AudioPlayer',
       'Carousel',
       'ChatThread',
@@ -583,6 +584,7 @@ describe('the behaviour contracts come from the specs', () => {
       'Pagination',
       'Plan',
       'SearchPage',
+      'Skeleton',
       'Spinner',
       'Stepper',
       'PromptInput',

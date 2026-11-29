@@ -90,4 +90,11 @@ None.
 
 Decorative skeletons are `aria-hidden`, and the region's `aria-busy` reports the loading.
 Pair them with a labelled wrapper, or set the `label` prop on the outermost skeleton of a
-region. A screen must never rely on skeletons as its only loading semantics.
+region: with `label` the skeleton is a `role="status"` region named by it, and no longer hidden.
+A screen must never rely on skeletons as its only loading semantics.
+
+```contract
+attr root aria-hidden="true" when text, default step
+role root status when a named region
+name root from label when a named region
+```
