@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.platform.UriHandler
 import dev.polymorph.ui.LocalPMImageLoader
 import dev.polymorph.ui.LocalPMToday
@@ -43,6 +44,8 @@ import dev.polymorph.ui.PMToast
 import dev.polymorph.ui.PMToastTone
 import dev.polymorph.ui.ProvidePMTheme
 import dev.polymorph.ui.color
+
+private const val MAX_BAR_TYPE_SCALE = 1.3f
 
 @Composable
 fun OutboundRoot(app: Outbound, onDark: (Boolean) -> Unit = {}) {
@@ -134,15 +137,21 @@ private fun Tabs(app: Outbound) {
                     "drawer on a phone and has no bottom bar, so this is Material's NavigationBar under the " +
                     "pairing's Material bridge, its icons the Icon member's roles.",
             ) {
+                // The bar's labels grow with the type size up to a point, as the system's own bars do,
+                // because four labels share a phone's width.
+                val density = LocalDensity.current
+                val capped = Density(density.density, density.fontScale.coerceAtMost(MAX_BAR_TYPE_SCALE))
+                CompositionLocalProvider(LocalDensity provides capped) {
                 NavigationBar(Modifier.onSizeChanged { barHeight = it.height }) {
                     Tab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = tab == place.tab,
                             onClick = { app.router.select(tab) },
                             icon = { PMIcon(name = tabIcons.getValue(tab)) },
-                            label = { Text(app.data.words.tabs[tab.ordinal]) },
+                            label = { Text(app.data.words.tabs[tab.ordinal], maxLines = 1) },
                         )
                     }
+                }
                 }
             }
         }

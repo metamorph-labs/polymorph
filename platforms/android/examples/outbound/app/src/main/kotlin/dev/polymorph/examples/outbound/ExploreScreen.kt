@@ -4,6 +4,7 @@
 package dev.polymorph.examples.outbound
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -47,6 +48,13 @@ import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMTextTone
 import kotlin.math.ceil
 import kotlin.math.floor
+
+/** The window width, in dp, from which a picture is drawn wide. */
+const val MEDIUM_WIDTH = 600
+
+/** A picture's width over its height: on a phone, and in a wide window. */
+const val PICTURE = 1.5
+const val WIDE_PICTURE = 2.4
 
 private val ratingFloors = listOf(4.5, 4.8)
 
@@ -131,10 +139,15 @@ fun ExploreRoute(app: Outbound) {
             },
         ),
     ) {
+        // One column at every width. A Grid asks each cell for its intrinsic height, and a
+        // Carousel cannot answer, so the cards cannot share a row. A wide window gets a wider
+        // picture, so a card does not fill the screen.
+        val wide = LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH
         PMStack(gap = PMSpaceStep.S5) {
             results.forEach { stay ->
                 StayCard(
                     stay = stay,
+                    aspectRatio = if (wide) WIDE_PICTURE else PICTURE,
                     price = "${Money.format(stay.pricePerNightGBP, currency)} ${words.perNight}",
                     onOpen = { app.router.open(Destination.StayDetail(stay.id)) },
                 )
@@ -209,11 +222,11 @@ fun StayRating(stay: Stay) {
 }
 
 /** The stay's pictures as a carousel's slides. */
-fun sceneSlides(stay: Stay): List<PMCarouselSlide> = stay.scenes.mapIndexed { index, scene ->
+fun sceneSlides(stay: Stay, aspectRatio: Double = PICTURE): List<PMCarouselSlide> = stay.scenes.mapIndexed { index, scene ->
     PMCarouselSlide(
         id = "${stay.id}-$index",
         label = scene.subject,
-        content = { PMImage(alt = Scenes.alt(stay, scene), src = Scenes.url(stay, index), aspectRatio = 1.5) },
+        content = { PMImage(alt = Scenes.alt(stay, scene), src = Scenes.url(stay, index), aspectRatio = aspectRatio) },
     )
 }
 
@@ -222,14 +235,14 @@ fun sceneSlides(stay: Stay): List<PMCarouselSlide> = stay.scenes.mapIndexed { in
  * holds, which would take the carousel's swipes and buttons, so the stay opens from a Button.
  */
 @Composable
-private fun StayCard(stay: Stay, price: String, onOpen: () -> Unit) {
+private fun StayCard(stay: Stay, aspectRatio: Double, price: String, onOpen: () -> Unit) {
     PMCard {
         PMStack(gap = PMSpaceStep.S3) {
             PMCarousel(
                 label = "${stay.name}: ${AppWords.PHOTOS}",
                 previousLabel = AppWords.PREVIOUS_PHOTO,
                 nextLabel = AppWords.NEXT_PHOTO,
-                slides = sceneSlides(stay),
+                slides = sceneSlides(stay, aspectRatio),
             )
             PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Start, gap = PMSpaceStep.S3) {
                 PMStack(gap = PMSpaceStep.S1) {
@@ -241,7 +254,7 @@ private fun StayCard(stay: Stay, price: String, onOpen: () -> Unit) {
             PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
                 StayRating(stay)
                 PMButton(
-                    label = stay.name,
+                    label = AppWords.VIEW_STAY,
                     ariaLabel = "${stay.name}, ${stay.city}",
                     appearance = PMButtonAppearance.OutlineNeutral,
                     trailingIcon = PMIconRole.Forward,

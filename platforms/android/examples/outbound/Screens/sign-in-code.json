@@ -44,20 +44,6 @@
     "props": {
       "title": {
         "$": "words.title"
-      },
-      "backAction": {
-        "component": "Button",
-        "props": {
-          "variant": "ghost",
-          "tone": "neutral",
-          "icon": "back",
-          "label": {
-            "$": "backLabel"
-          },
-          "onClick": {
-            "$": "onBack"
-          }
-        }
       }
     },
     "children": [
@@ -91,15 +77,37 @@
         ]
       },
       {
-        "component": "Button",
+        "component": "Inline",
         "props": {
-          "label": {
-            "$": "words.verify"
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "label": {
+                "$": "words.verify"
+              },
+              "onClick": {
+                "$": "onVerify"
+              }
+            }
           },
-          "onClick": {
-            "$": "onVerify"
+          {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "neutral",
+              "icon": "back",
+              "label": {
+                "$": "backLabel"
+              },
+              "onClick": {
+                "$": "onBack"
+              }
+            }
           }
-        }
+        ]
       }
     ]
   }

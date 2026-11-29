@@ -30,6 +30,7 @@ import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMErrorSummaryError
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
+import dev.polymorph.ui.PMMeter
 import dev.polymorph.ui.PMModePreference
 import dev.polymorph.ui.PMModeSwitchMessages
 import dev.polymorph.ui.PMRelativeTime
@@ -254,7 +255,13 @@ fun TripsRoute(app: Outbound) {
 /* Budget ------------------------------------------------------------------- */
 
 /** One total of the budget's two summaries: a category's or a day's. */
-data class BudgetTotal(val id: String, val label: String, val amount: String)
+data class BudgetTotal(
+    val id: String,
+    val label: String,
+    val amount: String,
+    /** The total as a part of everything spent, from 0 to 100. */
+    val share: Double,
+)
 
 /** One expense as the table shows it, with what the sort orders by. */
 data class BudgetRow(
@@ -287,10 +294,25 @@ fun BudgetRoute(app: Outbound, tripId: String) {
     val currency = app.data.currency(session.currencyCode)
     val budget = Budget.of(trip)
     fun money(amountGBP: Double) = Money.format(amountGBP, currency)
+    fun share(amountGBP: Double) = if (budget.spentGBP > 0) amountGBP / budget.spentGBP * 100 else 0.0
     val totalColumns = { first: String ->
         listOf(
             PMDataTableColumn<BudgetTotal>(key = "label", header = first, value = { it.label }),
             PMDataTableColumn(key = "amount", header = words.columnAmount, value = { it.amount }, numeric = true),
+            // Android has no chart members, so each total's part of the spending is a Meter.
+            PMDataTableColumn(
+                key = "share",
+                header = AppWords.SHARE,
+                value = { AppWords.percent(it.share) },
+                cell = {
+                    PMMeter(
+                        label = "${it.label}: ${AppWords.SHARE}",
+                        value = it.share,
+                        max = 100.0,
+                        valueText = AppWords.percent(it.share),
+                    )
+                },
+            ),
         )
     }
     val rows = budget.rows.mapIndexed { index, (date, spend) ->
@@ -304,14 +326,19 @@ fun BudgetRoute(app: Outbound, tripId: String) {
             words = words,
             backLabel = app.data.words.book.back,
             stats = listOf(
-                PMStatProps(label = words.spent, value = money(budget.spentGBP), numeric = true),
+                PMStatProps(
+                    label = words.spent,
+                    value = money(budget.spentGBP),
+                    description = AppWords.ofBudget(money(budget.budgetGBP)),
+                    numeric = true,
+                ),
                 PMStatProps(label = words.remaining, value = money(budget.remainingGBP), numeric = true),
                 PMStatProps(label = words.perDay, value = money(budget.perDayGBP), numeric = true),
             ),
             categoryColumns = totalColumns(words.columnCategory),
-            categories = budget.byCategory.map { (category, amount) -> BudgetTotal(category, category, money(amount)) },
+            categories = budget.byCategory.map { (category, amount) -> BudgetTotal(category, category, money(amount), share(amount)) },
             dayColumns = totalColumns(words.columnDay),
-            days = budget.byDay.map { (date, amount) -> BudgetTotal(date.toString(), date.short(), money(amount)) },
+            days = budget.byDay.map { (date, amount) -> BudgetTotal(date.toString(), date.short(), money(amount), share(amount)) },
             rowColumns = listOf(
                 PMDataTableColumn(key = "what", header = words.columnWhat, value = { it.what }, sortable = true),
                 PMDataTableColumn(key = "day", header = words.columnDay, value = { it.day }, sortable = true),

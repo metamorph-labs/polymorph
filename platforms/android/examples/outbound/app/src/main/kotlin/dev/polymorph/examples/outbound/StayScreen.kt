@@ -5,6 +5,7 @@
 package dev.polymorph.examples.outbound
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -86,7 +87,8 @@ fun StayRoute(app: Outbound, stayId: String) {
                             label = "${stay.name}: ${AppWords.PHOTOS}",
                             previousLabel = AppWords.PREVIOUS_PHOTO,
                             nextLabel = AppWords.NEXT_PHOTO,
-                            slides = sceneSlides(stay),
+                            // A wide window gets a wide picture, so the words under it stay on the first screen.
+                            slides = sceneSlides(stay, if (LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH) WIDE_PICTURE else PICTURE),
                             index = photo,
                             onIndexChange = { photo = it },
                         )

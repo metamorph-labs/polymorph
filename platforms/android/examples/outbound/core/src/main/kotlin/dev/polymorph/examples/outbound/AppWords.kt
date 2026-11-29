@@ -37,6 +37,12 @@ object AppWords {
     const val STOPPED = "Stopped"
     const val LINKS_CLOSED = "Links do not open in this demo"
     const val CLOSE = "Close"
+    const val SHARE = "Share"
+    const val VIEW_STAY = "View stay"
+
+    fun percent(share: Double): String = "${Math.round(share)}%"
+
+    fun ofBudget(budget: String): String = "of $budget"
 
     fun booking(count: Int): String = if (count == 1) "1 booking" else "$count bookings"
 
