@@ -1,0 +1,465 @@
+{
+  "product": { "name": "Outbound", "tagline": "Plan the trip. Keep the plan." },
+  "words": {
+    "tabs": ["Explore", "Trips", "Assistant", "Settings"],
+    "signIn": {
+      "title": "Sign in to Outbound",
+      "phoneLabel": "Phone number",
+      "sendCode": "Send code",
+      "codeLabel": "Six-digit code",
+      "codeHint": "We sent a code to your phone. Any six digits work in this demo.",
+      "verify": "Verify",
+      "providers": ["Continue with Apple", "Continue with Google"]
+    },
+    "explore": {
+      "searchLabel": "Search stays",
+      "searchPlaceholder": "City, country or stay",
+      "datesLabel": "Dates",
+      "guestsLabel": "Guests",
+      "filters": { "price": "Price per night", "rating": "Rating", "amenities": "Amenities" },
+      "emptyTitle": "No stays match",
+      "emptyBody": "Try other dates or fewer filters.",
+      "clearFilters": "Clear filters",
+      "perNight": "per night"
+    },
+    "stay": {
+      "tabs": ["About", "Amenities", "Reviews"],
+      "facts": { "checkIn": "Check-in", "checkOut": "Check-out", "sleeps": "Sleeps", "host": "Host", "cancellation": "Cancellation" },
+      "book": "Book",
+      "mapLabel": "Where it is"
+    },
+    "book": {
+      "steps": ["Dates and guests", "Room and extras", "Your details"],
+      "roomLabel": "Room",
+      "extrasLabel": "Extras",
+      "nameLabel": "Full name",
+      "emailLabel": "Email",
+      "phoneLabel": "Phone number",
+      "arrivalLabel": "Arrival time",
+      "notesLabel": "Notes for the host",
+      "next": "Continue",
+      "back": "Back",
+      "submit": "Confirm booking",
+      "confirmTitle": "Confirm this booking?",
+      "confirmBody": "Nothing is charged in this demo.",
+      "confirmAction": "Confirm",
+      "cancelAction": "Not yet",
+      "booked": "Booked. It is in your trips.",
+      "errors": {
+        "datesRequired": "Choose your dates",
+        "nameRequired": "Enter your full name",
+        "emailInvalid": "Enter an email address like name@example.com",
+        "roomRequired": "Choose a room"
+      }
+    },
+    "trips": {
+      "filters": ["Upcoming", "Past"],
+      "statuses": { "confirmed": "Confirmed", "pending": "Pending", "delayed": "Delayed", "completed": "Completed", "cancelled": "Cancelled" },
+      "emptyUpcomingTitle": "No upcoming trips",
+      "emptyUpcomingBody": "Book a stay and it will show here.",
+      "emptyPastTitle": "No past trips",
+      "emptyPastBody": "Trips you finish will show here.",
+      "findStay": "Find a stay"
+    },
+    "itinerary": {
+      "countdownLabel": "Until departure",
+      "ticket": "Ticket",
+      "showTicket": "Show ticket",
+      "cancelBooking": "Cancel booking",
+      "cancelTitle": "Cancel this booking?",
+      "cancelBody": "The booking leaves your itinerary. This cannot be undone.",
+      "cancelAction": "Cancel booking",
+      "keepAction": "Keep it",
+      "cancelled": "Booking cancelled",
+      "budget": "Budget"
+    },
+    "budget": {
+      "spent": "Spent",
+      "remaining": "Remaining",
+      "perDay": "Per day",
+      "byCategory": "Spending by category",
+      "byDay": "Spending by day",
+      "rows": "Every expense",
+      "columns": { "day": "Day", "what": "What", "category": "Category", "amount": "Amount" }
+    },
+    "assistant": {
+      "title": "Assistant",
+      "composerLabel": "Message the assistant",
+      "composerPlaceholder": "Ask about a trip",
+      "emptyTitle": "Ask about a trip",
+      "emptyBody": "The assistant in this demo follows a script.",
+      "stop": "Stop",
+      "approve": "Book it",
+      "decline": "Not now"
+    },
+    "settings": {
+      "profile": "Profile",
+      "nameLabel": "Name",
+      "appearance": "Appearance",
+      "pairingLabel": "Theme",
+      "modeLabel": "Mode",
+      "modes": ["System", "Light", "Dark"],
+      "notifications": "Notifications",
+      "notifyDelays": "Delays and gate changes",
+      "notifyReminders": "Check-in reminders",
+      "notifyOffers": "Offers",
+      "currencyLabel": "Currency",
+      "signOut": "Sign out",
+      "signOutTitle": "Sign out of Outbound?",
+      "signOutAction": "Sign out",
+      "stayAction": "Stay signed in"
+    }
+  },
+  "person": { "name": "Mira Okafor", "email": "mira@example.com", "phone": "+44 20 7946 0958", "currency": "GBP" },
+  "currencies": [
+    { "code": "GBP", "name": "British pound", "perGBP": 1 },
+    { "code": "EUR", "name": "Euro", "perGBP": 1.17 },
+    { "code": "USD", "name": "US dollar", "perGBP": 1.27 },
+    { "code": "JPY", "name": "Japanese yen", "perGBP": 190 }
+  ],
+  "amenities": ["Wi-Fi", "Kitchen", "Breakfast", "Pool", "Air conditioning", "Washer", "Parking", "Step-free access"],
+  "stays": [
+    {
+      "id": "lisbon-tile-house",
+      "name": "The Tile House",
+      "city": "Lisbon",
+      "country": "Portugal",
+      "kind": "Guesthouse",
+      "pricePerNightGBP": 118,
+      "rating": 4.8,
+      "reviewCount": 212,
+      "sleeps": 2,
+      "host": "Inês",
+      "checkIn": "15:00",
+      "checkOut": "11:00",
+      "cancellation": "Free until 3 days before",
+      "amenities": ["Wi-Fi", "Breakfast", "Air conditioning"],
+      "about": "Four rooms above a tiled courtyard in Alfama, ten minutes on foot from the river. Breakfast is served in the courtyard until ten.",
+      "location": { "latitude": 38.7118, "longitude": -9.1305 },
+      "scenes": [
+        { "subject": "courtyard", "colours": ["#2F6F8F", "#F2E3C6", "#D9783B"] },
+        { "subject": "room", "colours": ["#E9D8B8", "#9C6B4A", "#3E5C76"] },
+        { "subject": "rooftop", "colours": ["#F4A261", "#264653", "#E9C46A"] }
+      ],
+      "rooms": [
+        { "id": "courtyard", "name": "Courtyard room", "description": "Ground floor, opens onto the courtyard.", "extraPerNightGBP": 0 },
+        { "id": "terrace", "name": "Terrace room", "description": "Top floor with a private terrace.", "extraPerNightGBP": 32 }
+      ],
+      "reviews": [
+        { "author": "Tomás", "rating": 5, "daysAgo": 9, "text": "Quiet at night, and the breakfast is worth staying in for." },
+        { "author": "Priya", "rating": 5, "daysAgo": 31, "text": "Inês met us at the door and marked up a map by hand." },
+        { "author": "Jonas", "rating": 4, "daysAgo": 66, "text": "Steep street with luggage. Lovely once you are in." }
+      ]
+    },
+    {
+      "id": "kyoto-machiya",
+      "name": "Machiya on Sanjo",
+      "city": "Kyoto",
+      "country": "Japan",
+      "kind": "Townhouse",
+      "pricePerNightGBP": 164,
+      "rating": 4.9,
+      "reviewCount": 148,
+      "sleeps": 4,
+      "host": "Haruto",
+      "checkIn": "16:00",
+      "checkOut": "10:00",
+      "cancellation": "Free until 7 days before",
+      "amenities": ["Wi-Fi", "Kitchen", "Washer", "Air conditioning"],
+      "about": "A restored wooden townhouse with a small garden, two streets from the Kamo river. Futons for four on tatami.",
+      "location": { "latitude": 35.0087, "longitude": 135.7702 },
+      "scenes": [
+        { "subject": "garden", "colours": ["#5B7B5A", "#E8E1D1", "#8C3B2A"] },
+        { "subject": "tatami room", "colours": ["#D9C9A3", "#5C4033", "#A3B18A"] },
+        { "subject": "street at dusk", "colours": ["#3D405B", "#E07A5F", "#F2CC8F"] }
+      ],
+      "rooms": [
+        { "id": "whole", "name": "The whole house", "description": "Two tatami rooms, kitchen and garden.", "extraPerNightGBP": 0 }
+      ],
+      "reviews": [
+        { "author": "Elena", "rating": 5, "daysAgo": 4, "text": "The garden in the morning made the trip." },
+        { "author": "Sam", "rating": 5, "daysAgo": 40, "text": "Spotless. Haruto's list of places to eat was better than any guide." }
+      ]
+    },
+    {
+      "id": "oaxaca-patio",
+      "name": "Casa del Patio",
+      "city": "Oaxaca",
+      "country": "Mexico",
+      "kind": "Apartment",
+      "pricePerNightGBP": 72,
+      "rating": 4.6,
+      "reviewCount": 95,
+      "sleeps": 3,
+      "host": "Lucía",
+      "checkIn": "14:00",
+      "checkOut": "12:00",
+      "cancellation": "Free until 1 day before",
+      "amenities": ["Wi-Fi", "Kitchen", "Washer"],
+      "about": "A first-floor apartment around a shared patio in the centre, a short walk from the markets.",
+      "location": { "latitude": 17.0654, "longitude": -96.7236 },
+      "scenes": [
+        { "subject": "patio", "colours": ["#E76F51", "#F4F1DE", "#2A9D8F"] },
+        { "subject": "kitchen", "colours": ["#F2CC8F", "#81B29A", "#3D405B"] }
+      ],
+      "rooms": [
+        { "id": "apartment", "name": "The apartment", "description": "One bedroom and a sofa bed.", "extraPerNightGBP": 0 }
+      ],
+      "reviews": [
+        { "author": "Noor", "rating": 5, "daysAgo": 12, "text": "Central and calm, which I did not think was possible." },
+        { "author": "Ben", "rating": 4, "daysAgo": 58, "text": "Hot in the afternoon. The fans help." }
+      ]
+    },
+    {
+      "id": "reykjavik-harbour",
+      "name": "Harbour Loft",
+      "city": "Reykjavík",
+      "country": "Iceland",
+      "kind": "Apartment",
+      "pricePerNightGBP": 210,
+      "rating": 4.7,
+      "reviewCount": 301,
+      "sleeps": 4,
+      "host": "Sigrún",
+      "checkIn": "15:00",
+      "checkOut": "11:00",
+      "cancellation": "Free until 5 days before",
+      "amenities": ["Wi-Fi", "Kitchen", "Parking", "Washer", "Step-free access"],
+      "about": "A top-floor loft over the old harbour with a lift. Whale-watching boats leave from the pier below.",
+      "location": { "latitude": 64.1503, "longitude": -21.9422 },
+      "scenes": [
+        { "subject": "harbour", "colours": ["#1D3557", "#A8DADC", "#F1FAEE"] },
+        { "subject": "loft", "colours": ["#E5E5E5", "#457B9D", "#14213D"] },
+        { "subject": "northern lights", "colours": ["#0B132B", "#5BC0BE", "#6FFFE9"] }
+      ],
+      "rooms": [
+        { "id": "loft", "name": "The loft", "description": "Two bedrooms and a harbour view.", "extraPerNightGBP": 0 },
+        { "id": "loft-sauna", "name": "The loft with sauna", "description": "The loft, with the rooftop sauna to yourselves.", "extraPerNightGBP": 45 }
+      ],
+      "reviews": [
+        { "author": "Aiko", "rating": 5, "daysAgo": 2, "text": "We watched the lights from the sofa." },
+        { "author": "Marek", "rating": 4, "daysAgo": 20, "text": "Expensive, like everything here, and worth it." }
+      ]
+    },
+    {
+      "id": "marrakech-riad",
+      "name": "Riad Zitoun",
+      "city": "Marrakech",
+      "country": "Morocco",
+      "kind": "Riad",
+      "pricePerNightGBP": 96,
+      "rating": 4.5,
+      "reviewCount": 187,
+      "sleeps": 2,
+      "host": "Youssef",
+      "checkIn": "14:00",
+      "checkOut": "11:00",
+      "cancellation": "Free until 2 days before",
+      "amenities": ["Wi-Fi", "Breakfast", "Pool", "Air conditioning"],
+      "about": "Six rooms around a plunge pool in the medina. The roof terrace serves dinner on request.",
+      "location": { "latitude": 31.6225, "longitude": -7.9836 },
+      "scenes": [
+        { "subject": "pool courtyard", "colours": ["#C8553D", "#F3D9B1", "#28666E"] },
+        { "subject": "roof terrace", "colours": ["#F28F3B", "#588B8B", "#FFD5C2"] }
+      ],
+      "rooms": [
+        { "id": "standard", "name": "Courtyard room", "description": "Opens onto the pool.", "extraPerNightGBP": 0 },
+        { "id": "suite", "name": "Roof suite", "description": "Its own stairs to the terrace.", "extraPerNightGBP": 28 }
+      ],
+      "reviews": [
+        { "author": "Clara", "rating": 5, "daysAgo": 15, "text": "Stepping in from the street feels like closing a door on the noise." },
+        { "author": "Dev", "rating": 4, "daysAgo": 44, "text": "Hard to find the first time. Ask for the walking directions." }
+      ]
+    },
+    {
+      "id": "queenstown-lake",
+      "name": "Lakeside Cabin",
+      "city": "Queenstown",
+      "country": "New Zealand",
+      "kind": "Cabin",
+      "pricePerNightGBP": 139,
+      "rating": 4.4,
+      "reviewCount": 64,
+      "sleeps": 5,
+      "host": "Aroha",
+      "checkIn": "15:00",
+      "checkOut": "10:00",
+      "cancellation": "No free cancellation",
+      "amenities": ["Kitchen", "Parking", "Washer"],
+      "about": "A timber cabin on the lake road, fifteen minutes by car from town. No Wi-Fi, by design.",
+      "location": { "latitude": -45.0312, "longitude": 168.6626 },
+      "scenes": [
+        { "subject": "lake and mountains", "colours": ["#2B4162", "#B8D8D8", "#EEF5DB"] },
+        { "subject": "cabin", "colours": ["#7A4E2D", "#D8E2DC", "#52796F"] }
+      ],
+      "rooms": [
+        { "id": "cabin", "name": "The cabin", "description": "Two bedrooms and a loft bed.", "extraPerNightGBP": 0 }
+      ],
+      "reviews": [
+        { "author": "Hannah", "rating": 5, "daysAgo": 27, "text": "No signal and nobody minded." },
+        { "author": "Luis", "rating": 3, "daysAgo": 81, "text": "You need a car. The bus stops a long way short." }
+      ]
+    }
+  ],
+  "extras": [
+    { "id": "airport-pickup", "name": "Airport pickup", "priceGBP": 35 },
+    { "id": "late-checkout", "name": "Late check-out", "priceGBP": 20 },
+    { "id": "breakfast", "name": "Breakfast each morning", "pricePerNightGBP": 9 }
+  ],
+  "trips": [
+    {
+      "id": "trip-lisbon",
+      "title": "Lisbon in spring",
+      "stayId": "lisbon-tile-house",
+      "status": "delayed",
+      "startInDays": 6,
+      "nights": 4,
+      "guests": 2,
+      "budgetGBP": 1400,
+      "items": [
+        { "id": "li-1", "day": 0, "time": "07:40", "kind": "flight", "title": "LHR to LIS", "detail": "Flight OB 214, seat 14C", "ticket": "OB214-MIRA-14C", "delay": { "minutes": 55, "message": "Flight OB 214 leaves 55 minutes late, at 08:35. The gate is unchanged." } },
+        { "id": "li-2", "day": 0, "time": "15:00", "kind": "stay", "title": "Check in at The Tile House", "detail": "Courtyard room, 4 nights" },
+        { "id": "li-3", "day": 1, "time": "10:00", "kind": "activity", "title": "Tile museum", "detail": "Timed entry for two", "ticket": "MNA-2-1000-7731" },
+        { "id": "li-4", "day": 1, "time": "20:30", "kind": "food", "title": "Dinner in Alfama", "detail": "Table for two, fado from nine" },
+        { "id": "li-5", "day": 2, "time": "09:15", "kind": "train", "title": "Train to Sintra", "detail": "Rossio station, return", "ticket": "CP-SINTRA-R-5582" },
+        { "id": "li-6", "day": 4, "time": "18:10", "kind": "flight", "title": "LIS to LHR", "detail": "Flight OB 219, seat 9A", "ticket": "OB219-MIRA-9A" }
+      ],
+      "spending": [
+        { "day": -20, "what": "Flights", "category": "Travel", "amountGBP": 264 },
+        { "day": -20, "what": "The Tile House, 4 nights", "category": "Stay", "amountGBP": 472 },
+        { "day": -12, "what": "Tile museum tickets", "category": "Activities", "amountGBP": 18 },
+        { "day": -12, "what": "Sintra train", "category": "Travel", "amountGBP": 11 },
+        { "day": -3, "what": "Travel insurance", "category": "Other", "amountGBP": 29 },
+        { "day": -1, "what": "Dinner deposit", "category": "Food", "amountGBP": 40 }
+      ]
+    },
+    {
+      "id": "trip-kyoto",
+      "title": "Kyoto with the family",
+      "stayId": "kyoto-machiya",
+      "status": "confirmed",
+      "startInDays": 48,
+      "nights": 6,
+      "guests": 4,
+      "budgetGBP": 4200,
+      "items": [
+        { "id": "ky-1", "day": 0, "time": "11:05", "kind": "flight", "title": "LHR to KIX", "detail": "Flight OB 880, seats 31A to 31D", "ticket": "OB880-OKAFOR-31" },
+        { "id": "ky-2", "day": 1, "time": "16:00", "kind": "stay", "title": "Check in at Machiya on Sanjo", "detail": "The whole house, 6 nights" },
+        { "id": "ky-3", "day": 2, "time": "08:30", "kind": "activity", "title": "Fushimi Inari before the crowds", "detail": "No ticket needed" },
+        { "id": "ky-4", "day": 4, "time": "13:00", "kind": "activity", "title": "Tea ceremony", "detail": "Four places", "ticket": "CHA-4-1300-0092" }
+      ],
+      "spending": [
+        { "day": -30, "what": "Flights", "category": "Travel", "amountGBP": 2380 },
+        { "day": -30, "what": "Machiya on Sanjo, deposit", "category": "Stay", "amountGBP": 300 },
+        { "day": -8, "what": "Tea ceremony", "category": "Activities", "amountGBP": 96 }
+      ]
+    },
+    {
+      "id": "trip-reykjavik",
+      "title": "Reykjavík long weekend",
+      "stayId": "reykjavik-harbour",
+      "status": "completed",
+      "startInDays": -64,
+      "nights": 3,
+      "guests": 2,
+      "budgetGBP": 1800,
+      "items": [
+        { "id": "re-1", "day": 0, "time": "09:20", "kind": "flight", "title": "LGW to KEF", "detail": "Flight OB 402", "ticket": "OB402-MIRA-22F" },
+        { "id": "re-2", "day": 1, "time": "13:00", "kind": "activity", "title": "Whale watching", "detail": "Old harbour pier", "ticket": "HVAL-2-1300-4410" },
+        { "id": "re-3", "day": 3, "time": "17:45", "kind": "flight", "title": "KEF to LGW", "detail": "Flight OB 405", "ticket": "OB405-MIRA-22F" }
+      ],
+      "spending": [
+        { "day": 0, "what": "Flights", "category": "Travel", "amountGBP": 310 },
+        { "day": 0, "what": "Harbour Loft, 3 nights", "category": "Stay", "amountGBP": 630 },
+        { "day": 0, "what": "Airport bus", "category": "Travel", "amountGBP": 52 },
+        { "day": 1, "what": "Whale watching", "category": "Activities", "amountGBP": 148 },
+        { "day": 1, "what": "Dinner at the harbour", "category": "Food", "amountGBP": 121 },
+        { "day": 2, "what": "Hot spring", "category": "Activities", "amountGBP": 136 },
+        { "day": 2, "what": "Lunch", "category": "Food", "amountGBP": 44 },
+        { "day": 3, "what": "Gifts", "category": "Other", "amountGBP": 63 }
+      ]
+    },
+    {
+      "id": "trip-oaxaca",
+      "title": "Oaxaca for the markets",
+      "stayId": "oaxaca-patio",
+      "status": "cancelled",
+      "startInDays": -140,
+      "nights": 5,
+      "guests": 1,
+      "budgetGBP": 1100,
+      "items": [],
+      "spending": []
+    }
+  ],
+  "assistant": {
+    "suggestions": [
+      { "id": "sintra", "prompt": "Plan a day trip to Sintra" },
+      { "id": "delay", "prompt": "My flight is delayed. What changes?" },
+      { "id": "dinner", "prompt": "Find dinner near the stay in Kyoto" }
+    ],
+    "turns": {
+      "sintra": {
+        "tripId": "trip-lisbon",
+        "reasoning": "The train to Sintra is already booked for day 2 at 09:15. Pena Palace sells timed entry, and the afternoon slots are quieter. The last direct train back leaves at 19:40.",
+        "plan": {
+          "title": "A day in Sintra",
+          "steps": [
+            { "title": "Check the train already booked", "status": "done" },
+            { "title": "Find a palace entry time", "status": "done" },
+            { "title": "Hold two tickets", "status": "active" },
+            { "title": "Add the day to the itinerary", "status": "pending" }
+          ]
+        },
+        "toolCalls": [
+          { "name": "read_itinerary", "input": "trip-lisbon, day 2", "result": "Train to Sintra, 09:15 from Rossio, return ticket" },
+          { "name": "search_tickets", "input": "Pena Palace, 2 adults, day 2", "result": "13:30 entry available, £14 each" }
+        ],
+        "text": "You already have the 09:15 train from Rossio, which gets you to Sintra at about ten. I would walk the old town first and take the 434 bus up to Pena Palace for the 13:30 entry, when the morning tour groups have left. The last direct train back is at 19:40.",
+        "approval": {
+          "title": "Book Pena Palace for two?",
+          "summary": "13:30 entry on day 2, two adults, £28 in total. Nothing is charged in this demo.",
+          "adds": { "id": "li-7", "day": 2, "time": "13:30", "kind": "activity", "title": "Pena Palace", "detail": "Timed entry for two", "ticket": "PENA-2-1330-6120" },
+          "spends": { "day": 0, "what": "Pena Palace tickets", "category": "Activities", "amountGBP": 28 },
+          "approved": "Booked. Pena Palace is on day 2 of your itinerary.",
+          "declined": "Not booked. The 13:30 entry is held for ten minutes if you change your mind."
+        },
+        "sources": [
+          { "title": "Pena Palace: opening times and tickets", "site": "parquesdesintra.example" },
+          { "title": "Lisbon to Sintra by train", "site": "cp.example" }
+        ]
+      },
+      "delay": {
+        "tripId": "trip-lisbon",
+        "toolCalls": [
+          { "name": "flight_status", "input": "OB 214", "result": "Delayed 55 minutes, departs 08:35, gate B32" },
+          { "name": "read_itinerary", "input": "trip-lisbon, day 0", "result": "Check-in at The Tile House from 15:00" }
+        ],
+        "text": "Flight OB 214 now leaves at 08:35, 55 minutes late, from the same gate. You land at about 11:25 instead of 10:30. Nothing else moves: check-in at The Tile House opens at 15:00, so you still have time for lunch before it.",
+        "sources": [{ "title": "OB 214 live status", "site": "outbound-air.example" }]
+      },
+      "dinner": {
+        "tripId": "trip-kyoto",
+        "plan": {
+          "title": "Dinner near Sanjo",
+          "steps": [
+            { "title": "Look within a ten-minute walk", "status": "done" },
+            { "title": "Keep places that seat four", "status": "done" },
+            { "title": "Rank by what the host recommends", "status": "done" }
+          ]
+        },
+        "toolCalls": [
+          { "name": "search_places", "input": "dinner, 800 m of Machiya on Sanjo, party of 4", "result": "3 places" }
+        ],
+        "text": "Three places within a ten-minute walk seat four without a wait on a weeknight:\n\n1. **Kawa**, an izakaya by the river. Haruto's first pick.\n2. **Sanjo Soba**, handmade noodles, closes at eight.\n3. **Tsuki**, a counter with a set menu. Book ahead.\n\nKawa takes walk-ins before half past six.",
+        "sources": [
+          { "title": "Haruto's list for guests", "site": "machiya-sanjo.example" },
+          { "title": "Eating near Sanjo bridge", "site": "kyoto-guide.example" }
+        ]
+      },
+      "fallback": {
+        "text": "This assistant follows a script, so it can only answer the three suggested prompts. A real one would be a model your app calls."
+      }
+    }
+  }
+}

@@ -3,3 +3,6 @@
 .snapshots/
 # Where an Android SDK is, when one is installed: the machine's, not the project's.
 local.properties
+# Gradle's and Kotlin's build state for the Outbound example, a build of its own.
+examples/outbound/.gradle/
+examples/outbound/.kotlin/
