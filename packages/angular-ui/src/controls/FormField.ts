@@ -178,7 +178,13 @@ export class FormField {
       'aria-describedby': this.describedBy.value,
       'aria-required': this.$p.required ? true : undefined,
       'aria-labelledby':
-        (this.$.slotted('default').kind ?? 'field') === 'group' ? this.labelId.value : undefined,
+        (this.$.slotted('default').kind ?? 'field') === 'group' ||
+        ((this.$.slotted('default').kind ?? 'field') === 'field' &&
+          !['aria-label', 'ariaLabel', 'aria-labelledby', 'ariaLabelledby'].some(
+            (prop) => this.$.slotted('default').props[prop] !== undefined,
+          ))
+          ? this.labelId.value
+          : undefined,
       invalid: this.invalid.value ? true : undefined,
       label:
         (this.$.slotted('default').kind ?? 'field') === 'row-labelled' ? this.$p.label : undefined,
@@ -226,7 +232,7 @@ export class FormField {
 
   protected e8() {
     if (!((this.$.slotted('default').kind ?? 'field') !== 'row-labelled')) return undefined as never
-    return (this.$.slotted('default').kind ?? 'field') === 'group' ? this.labelId.value : undefined
+    return this.labelId.value
   }
 
   protected e9() {

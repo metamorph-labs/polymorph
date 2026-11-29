@@ -6,6 +6,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
+import { FormField } from './FormField'
 import { Input } from './Input'
 import { NumberInput, type NumberInputProps } from './NumberInput'
 import { tokenLength } from './token-probe'
@@ -159,6 +160,36 @@ describe('NumberInput — the field', () => {
     expect(inner.scrollWidth, 'the value does not fit').toBeGreaterThan(inner.clientWidth)
     expect(getComputedStyle(inner).textOverflow, 'the value ends in an ellipsis').toBe('ellipsis')
     host.remove()
+  })
+})
+
+describe('NumberInput in a FormField', () => {
+  it('is named by the label, says nothing in the console, and names its steppers with it', () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      const { getByRole } = render(
+        <FormField label="Seats">
+          <NumberInput defaultValue={5} />
+        </FormField>,
+      )
+      expect(getByRole('textbox', { name: 'Seats' })).toBeTruthy()
+      expect(getByRole('button', { name: 'Increase Seats' })).toBeTruthy()
+      expect(getByRole('button', { name: 'Decrease Seats' })).toBeTruthy()
+      expect(warn.mock.calls.map((call) => String(call[0]))).not.toContainEqual(
+        expect.stringContaining('visible label'),
+      )
+    } finally {
+      warn.mockRestore()
+    }
+  })
+
+  it('keeps a name of its own', () => {
+    const { getByRole } = render(
+      <FormField label="Seats">
+        <NumberInput aria-label="Seats on the plan" defaultValue={5} />
+      </FormField>,
+    )
+    expect(getByRole('textbox', { name: 'Seats on the plan' })).toBeTruthy()
   })
 })
 
