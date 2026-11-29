@@ -12,6 +12,7 @@ import {
   agentMember,
   borrowedHolder,
   derived,
+  devWarning,
   handBack,
   lend,
   mountEffect,
@@ -42,6 +43,12 @@ export interface ModeSwitchProps {
    * Omit for the English defaults; a localized application passes every key.
    */
   messages?: ModeSwitchMessages
+  /**
+   * The three modes in the order the segments are drawn, each once. Omitted, the runtime's
+   * order: light, dark, system. An order that leaves a mode out or names one twice draws the
+   * default order, because a mode choice offers all three.
+   */
+  order?: readonly ('light' | 'dark' | 'system')[]
   /**
    * SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row.
    */
@@ -93,6 +100,12 @@ export class ModeSwitch {
       value === undefined ? (() => ({ light: 'Light', dark: 'Dark', system: 'System' }))() : value,
   })
   /**
+   * The three modes in the order the segments are drawn, each once. Omitted, the runtime's
+   * order: light, dark, system. An order that leaves a mode out or names one twice draws the
+   * default order, because a mode choice offers all three.
+   */
+  readonly order = input<ModeSwitchProps['order']>(undefined)
+  /**
    * SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row.
    */
   readonly size = input<Exclude<ModeSwitchProps['size'], undefined>, ModeSwitchProps['size']>(
@@ -114,6 +127,7 @@ export class ModeSwitch {
       disabled: () => this.disabled(),
       label: () => this.label(),
       messages: () => this.messages(),
+      order: () => this.order(),
       size: () => this.size(),
       value: () => this.value(),
     },
@@ -121,22 +135,33 @@ export class ModeSwitch {
   protected readonly $p = this.$.props
   protected readonly borrowed = borrowedHolder()
   protected readonly runtime = useMode()
-  protected readonly options = derived(() => [
-    { value: 'light', label: this.$p.messages.light, icon: 'mode-light' as const },
-    { value: 'dark', label: this.$p.messages.dark, icon: 'mode-dark' as const },
-    { value: 'system', label: this.$p.messages.system, icon: 'mode-system' as const },
-  ])
+  protected readonly lawful = derived(
+    () =>
+      this.$p.order === undefined ||
+      (this.$p.order.length === 3 && new Set(this.$p.order).size === 3),
+  )
+  protected readonly options = derived(() =>
+    (this.$p.order !== undefined && this.lawful.value
+      ? this.$p.order
+      : (['light', 'dark', 'system'] as const)
+    ).map((choice) => ({
+      value: choice,
+      label: this.$p.messages[choice],
+      icon: `mode-${choice}` as const,
+    })),
+  )
   protected readonly shown = derived(() => this.$p.value ?? this.runtime().preference)
   protected readonly choose = derived(() => (next: string): void => {
     const picked = next === 'light' || next === 'dark' ? next : 'system'
     if (this.$p.value === undefined) setMode(picked)
     this.$.emit(this.onChange, 'onChange', picked)
   })
-  private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1(): SegmentedControlProps['options'] {
@@ -164,7 +189,14 @@ export class ModeSwitch {
   }
 
   private effect1(): void {
-    this.release1?.()
+    devWarning(
+      !this.lawful.value,
+      'ModeSwitch: `order` names each of light, dark and system once; the default order is drawn.',
+    )
+  }
+
+  private effect2(): void {
+    this.release2?.()
     const ran = agentMember({
       member: 'ModeSwitch',
       element: () => this.borrowed.element?.(),
@@ -181,7 +213,7 @@ export class ModeSwitch {
       },
       withholds: () => this.borrowed.element?.(),
     })
-    this.release1 = () => {
+    this.release2 = () => {
       ran()
     }
   }

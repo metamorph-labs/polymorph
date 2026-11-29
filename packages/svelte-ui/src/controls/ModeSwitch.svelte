@@ -8,7 +8,7 @@
  */
 import { onDestroy, setContext } from 'svelte'
 
-import { agentMember, joinSlot, setMode, useMode, watchEffect } from '@polymorph/svelte'
+import { agentMember, devWarning, joinSlot, setMode, useMode, watchEffect } from '@polymorph/svelte'
 import SegmentedControl from './SegmentedControl.svelte'
 
 export interface ModeSwitchMessages {
@@ -35,6 +35,12 @@ export interface ModeSwitchProps {
    */
   onChange?: (value: 'light' | 'dark' | 'system') => void
   /**
+   * The three modes in the order the segments are drawn, each once. Omitted, the runtime's
+   * order: light, dark, system. An order that leaves a mode out or names one twice draws the
+   * default order, because a mode choice offers all three.
+   */
+  order?: readonly ('light' | 'dark' | 'system')[]
+  /**
    * SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row.
    */
   size?: 'sm' | 'md'
@@ -52,6 +58,7 @@ let {
   label: labelOwn,
   messages = (() => ({ light: 'Light', dark: 'Dark', system: 'System' }))(),
   onChange,
+  order,
   size = 'md',
   value,
 }: ModeSwitchProps = $props()
@@ -63,20 +70,28 @@ setContext('polymorph:identity', 'mode-switch')
 const borrowed: { element?: () => Element | null | undefined } = {}
 setContext('polymorph:borrowed', borrowed)
 const runtime = useMode()
-const options = $derived([
-  { value: 'light', label: messages.light, icon: 'mode-light' as const },
-  { value: 'dark', label: messages.dark, icon: 'mode-dark' as const },
-  { value: 'system', label: messages.system, icon: 'mode-system' as const },
-])
+const lawful = $derived(order === undefined || (order.length === 3 && new Set(order).size === 3))
+const options = $derived(
+  (order !== undefined && lawful ? order : (['light', 'dark', 'system'] as const)).map(
+    (choice) => ({ value: choice, label: messages[choice], icon: `mode-${choice}` as const }),
+  ),
+)
 const shown = $derived(value ?? runtime.current.preference)
 const choose = $derived((next: string): void => {
   const picked = next === 'light' || next === 'dark' ? next : 'system'
   if (value === undefined) setMode(picked)
   onChange?.(picked)
 })
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  devWarning(
+    !lawful,
+    'ModeSwitch: `order` names each of light, dark and system once; the default order is drawn.',
+  )
+}
+watchEffect(effect1)
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'ModeSwitch',
     element: () => borrowed.element?.(),
@@ -88,12 +103,12 @@ const effect1 = () => {
     actions: { choose: { argument: 'id', run: (value) => value !== shown && choose(value) } },
     withholds: () => borrowed.element?.(),
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()

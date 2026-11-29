@@ -45,6 +45,12 @@ value="light"
 [messages]="e4()"
 [pmOverrides]="overrides()"
 ></pm-mode-switch>}
+@case (5) {<pm-mode-switch
+label="Appearance"
+value="system"
+[order]="e5()"
+[pmOverrides]="overrides()"
+></pm-mode-switch>}
 }`,
 })
 export class ModeSwitchStates {
@@ -67,6 +73,10 @@ export class ModeSwitchStates {
   protected e4(): ModeSwitchProps['messages'] {
     return { light: 'Clair', dark: 'Sombre', system: 'Système' }
   }
+
+  protected e5(): ModeSwitchProps['order'] {
+    return ['system', 'light', 'dark']
+  }
 }
 
 export const states: ComponentStates = {
@@ -84,5 +94,6 @@ export const states: ComponentStates = {
       expect: { 'data-disabled': '' },
     },
     { name: 'localized' },
+    { name: 'system first' },
   ],
 }

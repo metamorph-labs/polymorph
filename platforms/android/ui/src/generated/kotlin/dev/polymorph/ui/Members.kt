@@ -1590,10 +1590,11 @@ fun PMModeSwitch(
     label: String,
     messages: PMModeSwitchMessages? = null,
     onChange: ((PMModePreference) -> Unit)? = null,
+    order: List<PMModePreference>? = null,
     size: PMModeSwitchSize? = null,
     value: PMModePreference? = null,
 ) {
-    PMModeSwitch.Render(PMModeSwitchProps(disabled = disabled, label = label, messages = messages, onChange = onChange, size = size, value = value))
+    PMModeSwitch.Render(PMModeSwitchProps(disabled = disabled, label = label, messages = messages, onChange = onChange, order = order, size = size, value = value))
 }
 
 /**

@@ -3603,6 +3603,12 @@ data class PMModeSwitchProps(
     val messages: PMModeSwitchMessages? = null,
     /** The reader's choice. Uncontrolled, it is called after the mode is set. */
     val onChange: ((PMModePreference) -> Unit)? = null,
+    /**
+     * The three modes in the order the segments are drawn, each once. Omitted, the runtime's order:
+     * light, dark, system. An order that leaves a mode out or names one twice draws the default
+     * order, because a mode choice offers all three.
+     */
+    val order: List<PMModePreference>? = null,
     /** SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row. */
     val size: PMModeSwitchSize? = null,
     /**

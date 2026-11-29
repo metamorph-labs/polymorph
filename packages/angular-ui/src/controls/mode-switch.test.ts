@@ -23,6 +23,7 @@ import { ModeSwitch } from './ModeSwitch'
     <pm-mode-switch
       [label]="law.label"
       [messages]="law.messages"
+      [order]="law.order"
       [value]="held().value"
       [disabled]="held().disabled"
       (change)="law.onChange($event)"

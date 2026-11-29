@@ -12,10 +12,10 @@ import './ModeSwitch'
  */
 modeSwitchLaw({
   shell: 'Elements',
-  async mount({ label, props, messages, onChange }) {
+  async mount({ label, props, messages, order, onChange }) {
     const { set } = await mountElement(
       'poly-mode-switch',
-      { label, messages, ...props, onChange },
+      { label, messages, order, ...props, onChange },
       { owns: ['value'] },
     )
     return { set }

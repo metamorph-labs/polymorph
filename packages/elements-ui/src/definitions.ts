@@ -839,6 +839,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       disabled: 'boolean',
       label: 'string',
       messages: 'json',
+      order: 'json',
       size: 'string',
       value: 'string',
     },

@@ -13,8 +13,8 @@ import ModeSwitch from './ModeSwitch.svelte'
  */
 modeSwitchLaw({
   shell: 'Svelte',
-  async mount({ label, props, messages, onChange }) {
-    const held = live({ label, messages, onChange, ...props })
+  async mount({ label, props, messages, order, onChange }) {
+    const held = live({ label, messages, order, onChange, ...props })
     await render(ModeSwitch, held)
     return {
       set(next) {

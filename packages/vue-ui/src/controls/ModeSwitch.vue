@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, provide } from 'vue'
 
-import { agentMember, setMode, useMode } from '@polymorph/vue'
+import { agentMember, devWarning, setMode, useMode } from '@polymorph/vue'
 import SegmentedControl from './SegmentedControl.vue'
 
 export interface ModeSwitchMessages {
@@ -30,6 +30,12 @@ export interface ModeSwitchProps {
    * Omit for the English defaults; a localized application passes every key.
    */
   messages?: ModeSwitchMessages
+  /**
+   * The three modes in the order the segments are drawn, each once. Omitted, the runtime's
+   * order: light, dark, system. An order that leaves a mode out or names one twice draws the
+   * default order, because a mode choice offers all three.
+   */
+  order?: readonly ('light' | 'dark' | 'system')[]
   /**
    * SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row.
    */
@@ -53,20 +59,35 @@ provide('polymorph:identity', 'mode-switch')
 const borrowed: { element?: () => Element | null | undefined } = {}
 provide('polymorph:borrowed', borrowed)
 const runtime = useMode()
-const options = computed(() => [
-  { value: 'light', label: props.messages.light, icon: 'mode-light' as const },
-  { value: 'dark', label: props.messages.dark, icon: 'mode-dark' as const },
-  { value: 'system', label: props.messages.system, icon: 'mode-system' as const },
-])
+const lawful = computed(
+  () => props.order === undefined || (props.order.length === 3 && new Set(props.order).size === 3),
+)
+const options = computed(() =>
+  (props.order !== undefined && lawful.value
+    ? props.order
+    : (['light', 'dark', 'system'] as const)
+  ).map((choice) => ({
+    value: choice,
+    label: props.messages[choice],
+    icon: `mode-${choice}` as const,
+  })),
+)
 const shown = computed(() => props.value ?? runtime.value.preference)
 const choose = computed(() => (next: string): void => {
   const picked = next === 'light' || next === 'dark' ? next : 'system'
   if (props.value === undefined) setMode(picked)
   emit('change', picked)
 })
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  devWarning(
+    !lawful.value,
+    'ModeSwitch: `order` names each of light, dark and system once; the default order is drawn.',
+  )
+}
+onMounted(effect1)
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'ModeSwitch',
     element: () => borrowed.element?.(),
@@ -80,12 +101,12 @@ const effect1 = () => {
     },
     withholds: () => borrowed.element?.(),
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>

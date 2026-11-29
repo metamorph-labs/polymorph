@@ -48,5 +48,10 @@ export const states: ComponentStates = {
       html: `<poly-mode-switch label="Apparence" value="light" messages='{"light":"Clair","dark":"Sombre","system":"Système"}'></poly-mode-switch>`,
       subject: 'poly-mode-switch',
     },
+    {
+      name: 'system first',
+      html: `<poly-mode-switch label="Appearance" value="system" order='["system","light","dark"]'></poly-mode-switch>`,
+      subject: 'poly-mode-switch',
+    },
   ],
 }
