@@ -6,7 +6,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
 import { Icon, type IconRole } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/stat.module.css'
@@ -102,9 +102,77 @@ const props = withDefaults(defineProps<StatProps>(), {
   numeric: true,
   sparkLabel: (label: string) => `${label}, recent trend`,
 })
+const figure = useTemplateRef<HTMLElement>('figure')
 const positive = computed(() =>
   props.delta === undefined ? undefined : (props.delta.positive ?? props.delta.direction === 'up'),
 )
+const fitFigure = computed(
+  () =>
+    (figureElement: HTMLElement, figureLadder: readonly string[]): void => {
+      if (figureLadder.length === 0) return
+      if (figureElement.style.fontSize !== '') figureElement.style.fontSize = ''
+      for (const figureStep of figureLadder) {
+        if (figureElement.dataset['fit'] !== figureStep) figureElement.dataset['fit'] = figureStep
+        if (figureElement.scrollWidth <= figureElement.clientWidth) return
+      }
+      let figureSize = Number.parseFloat(getComputedStyle(figureElement).fontSize)
+      for (let figureTry = 0; figureTry < 4; figureTry += 1) {
+        const figureRoom = figureElement.clientWidth
+        const figureText = figureElement.scrollWidth
+        if (
+          figureText <= figureRoom ||
+          figureRoom <= 0 ||
+          figureText <= 0 ||
+          !Number.isFinite(figureSize)
+        )
+          return
+        figureSize = Math.floor(((figureSize * figureRoom) / figureText) * 100) / 100
+        figureElement.style.fontSize = figureSize + 'px'
+      }
+    },
+)
+const observeFigure = computed(
+  () =>
+    (
+      figureElement: HTMLElement | null | undefined,
+      figureLadder: readonly string[],
+    ): (() => void) => {
+      if (figureElement === null || figureElement === undefined) return () => undefined
+      const figureFixed: HTMLElement = figureElement
+      fitFigure.value(figureFixed, figureLadder)
+      let figureFrame: number | null = null
+      const figureRefit = () => {
+        if (figureFrame !== null) return
+        figureFrame = requestAnimationFrame(() => {
+          figureFrame = null
+          if (figureFixed.isConnected) fitFigure.value(figureFixed, figureLadder)
+        })
+      }
+      const figureObserver =
+        typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(figureRefit)
+      const figureBox = figureFixed.parentElement
+      if (figureObserver !== null && figureBox !== null) figureObserver.observe(figureBox)
+      const figureFonts = typeof document === 'undefined' ? undefined : document.fonts
+      figureFonts?.addEventListener('loadingdone', figureRefit)
+      return () => {
+        figureObserver?.disconnect()
+        figureFonts?.removeEventListener('loadingdone', figureRefit)
+        if (figureFrame !== null) cancelAnimationFrame(figureFrame)
+        figureFrame = null
+      }
+    },
+)
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = observeFigure.value(figure.value, ['3xl', '2xl', 'xl', 'lg'])
+  release1 = () => {
+    ran()
+  }
+}
+onMounted(effect1)
+watch(() => [figure.value, props.value, props.loading], effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
 </script>
 
 <template>
@@ -139,7 +207,7 @@ const positive = computed(() =>
     <div :class="styles.valueRow">
       <Skeleton v-if="loading" textStep="3xl" :width="10" :label="loadingLabel" />
       <!-- value -->
-      <span v-else :class="styles.value" :data-numeric="numeric ? '' : undefined">
+      <span v-else ref="figure" :class="styles.value" :data-numeric="numeric ? '' : undefined">
         {{ value }}
       </span>
       <!-- spark -->

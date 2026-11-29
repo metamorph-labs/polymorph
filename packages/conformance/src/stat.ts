@@ -1,14 +1,16 @@
-import { beforeAll, describe, expect, it } from 'vitest'
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
 /**
- * The law for what a Stat's delta says (`design/components/stat.md`, A11y),
- * which every web shell's Stat test calls with a mount of its own. The
- * delta's sentence is visually hidden text in an element with no role, so no
- * contract statement reads it (`docs/conformance.md`). This law reads the
- * sentence a shell speaks by default and the one a host passes in
- * `deltaLabel`, with what `deltaLabel` is given.
+ * The law for what a Stat's delta says (`design/components/stat.md`, A11y)
+ * and for how its value fits its width (`stat.md`, The value's fit), which
+ * every web shell's Stat test calls with a mount of its own. The delta's
+ * sentence is visually hidden text in an element with no role, so no contract
+ * statement reads it (`docs/conformance.md`). This law reads the sentence a
+ * shell speaks by default and the one a host passes in `deltaLabel`, with what
+ * `deltaLabel` is given, and measures the value's lines and its step in a box
+ * narrower than the figure.
  */
 
 /** What `deltaLabel` is given: the delta, with its sentiment resolved. */
@@ -66,6 +68,38 @@ const spoken = (): string => {
   return heard(element).replace(/\s+/g, ' ').trim()
 }
 
+/** The value as drawn: the figure, once it has been fitted and carries its step. */
+const figure = (): HTMLElement => {
+  const element = root().querySelector<HTMLElement>('[data-fit]')
+  if (element === null) throw new Error('the Stat drew no fitted value')
+  return element
+}
+
+/** The number of lines the element's text is laid out on, from its line boxes. */
+const lines = (element: Element): number => {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+}
+
+/** How far the element's text runs past the stat's inline end, in pixels; 0 when it does not. */
+const overrun = (element: Element): number => {
+  const range = document.createRange()
+  range.selectNodeContents(element)
+  return Math.max(0, range.getBoundingClientRect().right - root().getBoundingClientRect().right)
+}
+
+/**
+ * Narrows the Stat mounted last to `width` and lets its words break anywhere,
+ * as AppShell's content region does for everything it holds, so a figure that
+ * may break inside itself does.
+ */
+const narrow = (width: string) => {
+  const element = root()
+  element.style.inlineSize = width
+  element.style.overflowWrap = 'anywhere'
+}
+
 /** A host's sentence in French, and the facts it was given, last call last. */
 function french() {
   const given: StatDeltaFacts[] = []
@@ -121,6 +155,38 @@ export function statLaw({ shell, mount }: StatLaw): void {
       })
       expect(spoken()).toBe('en baisse de 8 %, favorable')
       expect(host.given.at(-1)).toEqual({ value: '8 %', direction: 'down', positive: true })
+    })
+
+    it('keeps a value that fits at the top of its ladder', async () => {
+      await mount({ label: 'Open tickets', value: '42' })
+      narrow('8rem')
+      await vi.waitFor(() => expect(figure().dataset['fit']).toBe('3xl'))
+      expect(lines(figure())).toBe(1)
+    })
+
+    it('never breaks its value inside the figure: it steps the value down until it fits', async () => {
+      await mount({ label: 'Spent', value: 'JP¥158,460' })
+      narrow('8rem')
+      await vi.waitFor(() => expect(['2xl', 'xl', 'lg']).toContain(figure().dataset['fit']))
+      expect(lines(figure())).toBe(1)
+      expect(overrun(figure())).toBeLessThanOrEqual(1)
+    })
+
+    it('scales the last step down when even that does not fit, and still draws one line', async () => {
+      await mount({ label: 'Spent', value: 'JP¥158,460' })
+      narrow('3rem')
+      await vi.waitFor(() => expect(figure().dataset['fit']).toBe('lg'))
+      await vi.waitFor(() => expect(overrun(figure())).toBeLessThanOrEqual(1))
+      expect(lines(figure())).toBe(1)
+    })
+
+    it('fits again when its box widens', async () => {
+      await mount({ label: 'Spent', value: 'JP¥158,460' })
+      narrow('3rem')
+      await vi.waitFor(() => expect(figure().dataset['fit']).toBe('lg'))
+      root().style.inlineSize = '40rem'
+      await vi.waitFor(() => expect(figure().dataset['fit']).toBe('3xl'))
+      expect(figure().style.fontSize).toBe('')
     })
 
     it('says nothing of a delta that has not arrived, in the host’s words or its own', async () => {

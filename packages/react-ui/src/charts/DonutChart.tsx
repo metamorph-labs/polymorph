@@ -18,8 +18,16 @@ import {
   useDevWarnings,
   type ValueFormat,
 } from '@polymorph/react'
-import { useCallback, useMemo, useRef, type CSSProperties, type KeyboardEvent } from 'react'
+import {
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type KeyboardEvent,
+} from 'react'
 
+import { observeFigure } from '../structure/figure'
 import { useMeasuredBox } from './frame/use-measured-box'
 import { ChartFrame } from './frame/ChartFrame'
 import { ChartLegend } from './frame/ChartLegend'
@@ -29,6 +37,9 @@ import { useReading } from './frame/use-reading'
 import styles from '@polymorph/recipes/charts/donut-chart.module.css'
 
 export type { DonutCenter, DonutSegment } from '@polymorph/react'
+
+/** The centre figure's steps, largest first (`donut-chart.md`, Recipe). */
+const DONUT_CENTER_LADDER = ['2xl', 'xl', 'lg'] as const
 
 /**
  * A donut chart showing part-to-whole shares at a glance (`design/components/donut-chart.md`).
@@ -94,6 +105,15 @@ export function DonutChart({
   )
   const model = useMemo(() => donutChartModel(input), [input])
   useDevWarnings(model.warnings)
+
+  /*
+   * The centre's figure, on one line in the square inside the hole: stepped
+   * down `DONUT_CENTER_LADDER` until it fits, and scaled at the last step when
+   * even that does not (`observeFigure`).
+   */
+  const figure = useRef<HTMLSpanElement>(null)
+  const centerValue = model.plot?.center?.value
+  useLayoutEffect(() => observeFigure(figure.current, DONUT_CENTER_LADDER), [centerValue])
 
   const walk = { count: segments.length }
   const reading = useReading(walk)
@@ -224,24 +244,22 @@ export function DonutChart({
               </g>
             </g>
 
-            {plot.center === null ? null : (
-              <g className={styles.center}>
-                <text x={plot.center.x} y={plot.center.y} textAnchor="middle">
-                  {plot.center.value}
-                </text>
-                {plot.center.label === undefined ? null : (
-                  <text
-                    className={styles.centerLabel}
-                    x={plot.center.x}
-                    y={plot.center.labelY}
-                    textAnchor="middle"
-                  >
-                    {plot.center.label}
-                  </text>
-                )}
-              </g>
-            )}
           </svg>
+        )}
+
+        {plot === null || plot.center === null ? null : (
+          <div
+            className={styles.center}
+            style={{ inlineSize: `${plot.center.width}px` }}
+            aria-hidden="true"
+          >
+            <span ref={figure} className={styles.centerValue}>
+              {plot.center.value}
+            </span>
+            {plot.center.label === undefined ? null : (
+              <span className={styles.centerLabel}>{plot.center.label}</span>
+            )}
+          </div>
         )}
       </div>
     </ChartFrame>

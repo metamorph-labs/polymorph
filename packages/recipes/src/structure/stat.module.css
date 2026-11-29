@@ -67,13 +67,39 @@
   flex: none;
 }
 
+/* The value is a figure (`design/components/README.md`, Figures): one line that
+   never breaks inside itself, whatever an ancestor's `overflow-wrap` says.
+   `min-inline-size: 0` lets its box take the room the row has rather than its
+   text's width, so the member's fit can compare the two and write the step
+   that fits as `data-fit`. Every step keeps `text.3xl`'s line box, family and
+   weight, so a stepped figure is the same figure smaller: the row keeps its
+   height, and a row of stats keeps one height. A step changes the size and the
+   tracking only. */
 .value {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  white-space: nowrap;
   font-family: var(--pm-text-3xl-family);
   font-size: var(--pm-text-3xl-size);
   font-weight: var(--pm-text-3xl-weight);
-  line-height: var(--pm-text-3xl-line-height);
+  line-height: calc(var(--pm-text-3xl-size) * var(--pm-text-3xl-line-height));
   letter-spacing: var(--pm-text-3xl-tracking);
   color: var(--pm-text-primary);
+}
+
+.value[data-fit='2xl'] {
+  font-size: var(--pm-text-2xl-size);
+  letter-spacing: var(--pm-text-2xl-tracking);
+}
+
+.value[data-fit='xl'] {
+  font-size: var(--pm-text-xl-size);
+  letter-spacing: var(--pm-text-xl-tracking);
+}
+
+.value[data-fit='lg'] {
+  font-size: var(--pm-text-lg-size);
+  letter-spacing: var(--pm-text-lg-tracking);
 }
 
 /* Tabular figures from the numeric token, so a column of stats aligns on the
@@ -83,10 +109,12 @@
   font-variant-numeric: var(--pm-font-numeric);
 }
 
+/* `nowrap`: the delta's value is a figure too, and never breaks inside itself. */
 .delta {
   display: inline-flex;
   gap: var(--pm-space-1);
   align-items: center;
+  white-space: nowrap;
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);

@@ -13,7 +13,7 @@ are the tier's (`docs/charts.md`).
 ```
 [ChartFrame — no axes]
   [plot: ring of arc segments, 2px surface gaps at both radial edges,
-         4px corner rounding · center figure: value over label]
+         4px corner rounding · center box: value over label, inside the hole]
   [legend (derived, ≥2 segments)]  [twin + toggle]  [tooltip]
 ```
 
@@ -57,8 +57,9 @@ Attributes: `data-size`, `data-state="loading" | "empty"` on the frame;
 | ring thickness | `--pm-space-6` (24), the bar-thickness cap applied radially, because a donut is a bar chart bent into a ring |
 | segment separation | 2px surface gap at **both radial edges** (pad angle from px at the mid-radius), never a stroke |
 | corner rounding | 4px via the engine's `BAR_END_RADIUS` (`d3-shape` arc `cornerRadius`), so data ends are rounded in every chart geometry |
-| center value | `text.2xl` quartet · `--pm-text-primary` · `font-variant-numeric: var(--pm-font-numeric)` |
-| center label | `text.xs` quartet · `--pm-text-muted` |
+| center box | text, not marks: a box centred on the ring, as wide as the square inscribed in the hole (`(radius − ring thickness) × √2`, the model's `center.width`), holding the value and, under it, the label. A block that fits the box is inside the hole, and the label is laid out under the value, so the two never overlap. Hidden from assistive technology, as the ring is: the summary and the twin carry the numbers |
+| center value | `text.2xl` quartet · `--pm-text-primary` · `font-variant-numeric: var(--pm-font-numeric)` · a figure (`README.md` §14): one line, never broken, its ladder `text.2xl`, `text.xl`, `text.lg`, the last scaled down to the box's width when even it is too wide; its line box is `text.2xl`'s at every step, and the step is written as `data-fit` |
+| center label | `text.xs` quartet · `--pm-text-muted` · `--pm-space-1` under the value · words, so it wraps between them inside the box |
 | hover/active lift | the transient emphasis mechanic: the active segment keeps full opacity, and the others ease to opacity 0.8 over `--pm-motion-duration-control` × `--pm-motion-easing-standard` |
 | hit area | the segment's arc, floored at `HIT_TARGET_MIN` along the ring |
 | empty state | copy: **"No data yet"**, the English default of `messages.empty`. A localized host's catalog replaces it |

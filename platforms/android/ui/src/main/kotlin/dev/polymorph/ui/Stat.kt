@@ -15,6 +15,10 @@
 // arrow nor the colour is read aloud. `deltaLabel` gives the sentence in the
 // app's words, and `PMStrings`' "up 12% — positive" stands in for it.
 //
+// The value is a figure (`PMFigure`): one line that never breaks inside
+// itself, at the first of `text.3xl`, `text.2xl`, `text.xl` and `text.lg` at
+// which it fits, and at `text.lg` scaled down when even that does not.
+//
 // `loading` says the number has not arrived. The label row stays, and the value
 // and each part the caller passes that states the number (the trend chip, the
 // delta or the description, the footer) is a Skeleton of that part's size, so
@@ -105,10 +109,12 @@ object PMStat : PMStatRendering {
                     width = PMSkeletonWidth.Width10,
                 )
             } else {
-                Text(
+                // A figure: one line, stepped down the ladder to fit (`stat.md`, The value's fit).
+                PMFigure(
                     text = props.value,
-                    style = theme.text.text3xl.textStyle.tabular(theme, numeric),
+                    ladder = listOf(theme.text.text3xl, theme.text.text2xl, theme.text.xl, theme.text.lg),
                     color = colors.textPrimary.color,
+                    tabular = numeric,
                 )
             }
             if (loading && delta != null) {
@@ -133,7 +139,8 @@ object PMStat : PMStatRendering {
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PMIconView(glyph(delta.direction), PMControlSize.Sm, tint = tone)
-                    Text(text = delta.value, style = theme.text.sm.textStyle, color = tone)
+                    // The delta's value is a figure too: one line.
+                    Text(text = delta.value, style = theme.text.sm.textStyle, color = tone, maxLines = 1, softWrap = false)
                 }
             } else {
                 props.description?.let {

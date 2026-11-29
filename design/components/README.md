@@ -240,7 +240,7 @@ beside its own ring.
 | Heading level 3, EmptyState titles | `text.lg` |
 | Heading level 2, Dialog and Drawer titles | `text.xl` |
 | Page titles (PageHeader, DetailPage, AuthPage) | `text.2xl` |
-| A Stat's value | `text.3xl` |
+| A Stat's value | `text.3xl`, stepped down to fit (§14) |
 | Hero/display moments only | `display.*` |
 
 `text.xs` to `text.md` draw in the body slot, `text.lg` to `text.3xl` in the heading slot (the body
@@ -433,3 +433,34 @@ element's own metrics moves.
 - **Never via the viewport meta.** `maximum-scale` / `user-scalable=no` also stops the
   zoom, but only by disabling the reader's own zoom, which harms accessibility
   (`docs/layout.md`).
+
+## 14. Figures
+
+**A figure is a number a member draws as its main fact: a Stat's value, a DonutChart's centre
+value, a delta's value.** A figure is one line, and it never breaks inside itself: not at a
+separator, not between a currency's symbol and its digits, not under an ancestor's
+`overflow-wrap: anywhere` (AppShell's content region sets one for the words it holds), and not
+at the reader's largest text size. A figure broken across lines is a different number to a
+reader who scans it ("£56" then "6").
+
+**When a figure is wider than its box at its step, it is drawn at the next smaller step of its
+ladder.** Each member's spec names its ladder, largest first; every step on it is a heading step
+(`text.lg` to `text.3xl`), so the figure keeps the heading slot's family at every size. When even
+the last step is too wide, the figure is drawn at the last step, scaled down to the width the box
+has. A figure is therefore never cut, never broken and never wider than its box.
+
+- **A step changes the size only**, with the step's own tracking on the web and iOS (on Android
+  the tracking stays the top step's, as a share of the size). The figure keeps its top step's
+  family, weight and line box, so a stepped figure is the same figure smaller, its row keeps its
+  height, and a row of stats keeps one height.
+- **The box is the member's, not the text's.** A Stat's box is its value row less the spark; a
+  DonutChart's is the square inscribed in its hole. The step is read from that box each time it
+  changes size, the figure changes, or a font finishes loading.
+- **On the web** the member measures the figure's text against its box, writes the step it chose
+  as the figure's `data-fit`, and the recipe draws that step. The fit is the member's own and no
+  package exports it: an application never picks a figure's size. **On iOS** a figure is
+  `ViewThatFits` over the ladder's steps, the last scaled down by `minimumScaleFactor`. **On
+  Android** it is one line of text whose size is the first step of the ladder that fits its
+  constraints (`TextAutoSize`), scaled at the last step.
+- **Words around a figure still wrap.** A Stat's label, description and footer, and a DonutChart's
+  centre label, are words and break between them.
