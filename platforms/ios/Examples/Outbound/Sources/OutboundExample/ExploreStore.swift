@@ -33,6 +33,11 @@ final class ExploreStore {
     maxPrice != nil || minRating != nil || !amenities.isEmpty
   }
 
+  /// How many of the sheet's controls narrow the results or carry dates into Book.
+  var active: Int {
+    [maxPrice != nil, minRating != nil, !amenities.isEmpty, dates != nil].filter { $0 }.count
+  }
+
   func clearFilters() {
     maxPrice = nil
     minRating = nil

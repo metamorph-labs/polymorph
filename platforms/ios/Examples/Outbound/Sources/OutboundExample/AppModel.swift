@@ -84,6 +84,10 @@ final class AppModel {
   var notifyOffers = false
 
   private(set) var trips: [Trip]
+  /// A load state every data screen shows in place of its own, so each
+  /// archetype's loading, empty and failed drawing can be seen without a
+  /// network to fail. A launch sets it; the failed state's retry clears it.
+  var forced: PMLoadStatus?
   private(set) var notice: Notice?
   private var booked = 0
 
@@ -158,6 +162,16 @@ final class AppModel {
   }
 
   // MARK: The toast
+
+  /// The state a data screen shows: the forced one while one is set.
+  func shown(_ natural: PMLoadStatus) -> PMLoadStatus {
+    forced ?? natural
+  }
+
+  /// What a failed screen's retry does.
+  func retry() {
+    forced = nil
+  }
 
   func announce(_ title: String) {
     notice = Notice(id: (notice?.id ?? 0) + 1, title: title)

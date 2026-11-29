@@ -12,11 +12,14 @@ struct LaunchOptions: Equatable, Sendable {
   var screen: String?
   var pairing: String?
   var mode: Mode?
+  /// `loading`, `empty` or `failed`: the state every data screen shows.
+  var state: String?
 
   init(defaults: UserDefaults = .standard) {
     screen = defaults.string(forKey: "outbound.screen")
     pairing = defaults.string(forKey: "outbound.pairing")
     mode = defaults.string(forKey: "outbound.mode").flatMap(Mode.init(rawValue:))
+    state = defaults.string(forKey: "outbound.state")
     signedIn = defaults.bool(forKey: "outbound.signedIn") || screen != nil
   }
 
@@ -27,12 +30,21 @@ struct LaunchOptions: Equatable, Sendable {
     self.mode = mode
   }
 
+  /// The words of the failed state. The product has none, because nothing in it can fail.
+  static let failure = "This did not load. Try again."
+
   /// Puts the app where the options say. A named screen opens on the first
   /// stay and the first trip of the data.
   @MainActor
   func apply(to app: AppModel) {
     if let pairing { app.pairing = pairing }
     if let mode { app.mode = mode }
+    switch state {
+    case "loading": app.forced = .loading
+    case "empty": app.forced = .empty
+    case "failed": app.forced = .failed(message: LaunchOptions.failure)
+    default: break
+    }
     if signedIn { app.signIn() }
     guard let stay = app.data.stays.first?.id, let trip = app.trips.first?.id else { return }
     switch screen {

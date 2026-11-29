@@ -16,7 +16,7 @@ struct StayScreen: View {
   var body: some View {
     PMDetailPage(
       props: .init(
-        loadStatus: .ready,
+        loadStatus: app.shown(.ready), onRetry: { app.retry() },
         actions: AnyView(
           PMButton(
             props: .init(

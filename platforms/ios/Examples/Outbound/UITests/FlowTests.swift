@@ -77,12 +77,16 @@ final class FlowTests: XCTestCase {
     app.buttons["Clear filters"].firstMatch.tap()
     app.staticTexts["6 of 6"].waited()
 
-    // A filter narrows the results.
+    // The filters open in a sheet, and one narrows the results.
+    app.buttons["Filters"].firstMatch.tap()
+    app.buttons["Rating"].firstMatch.waited()
+    Output.shoot("flow-explore-filters")
+    dump(app, "explore-filters")
+    Audit.check(app, "explore-filters", in: self)
     app.buttons["Rating"].firstMatch.tap()
-    dump(app, "explore-rating-open")
-    Audit.check(app, "explore-rating-open", in: self)
     app.buttons["4.8 or more"].firstMatch.waited().tap()
-    XCTAssertFalse(app.staticTexts["6 of 6"].waitForExistence(timeout: 1))
+    app.buttons["Close"].firstMatch.waited().tap()
+    app.staticTexts["2 of 6"].waited()
     Output.shoot("flow-explore-filtered")
   }
 
@@ -195,8 +199,7 @@ final class FlowTests: XCTestCase {
     dump(app, "book-booked")
     Audit.check(app, "book-booked", in: self)
     app.tabBars.buttons["Trips"].tap()
-    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'The Tile House, Lisbon'"))
-      .firstMatch.waited()
+    named(app, "The Tile House, Lisbon").waited()
     Output.shoot("flow-trips-with-booking")
   }
 
@@ -242,7 +245,7 @@ final class FlowTests: XCTestCase {
     Audit.check(app, "trips-past", in: self)
     app.buttons["Upcoming"].tap()
 
-    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lisbon in spring'")).firstMatch
+    named(app, "Lisbon in spring")
       .waited().tap()
     app.buttons["Budget"].waited()
 
@@ -319,7 +322,7 @@ final class FlowTests: XCTestCase {
 
     // What the approval booked is in the trip.
     app.tabBars.buttons["Trips"].tap()
-    app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Lisbon in spring'")).firstMatch
+    named(app, "Lisbon in spring")
       .waited().tap()
     app.buttons.matching(NSPredicate(format: "label CONTAINS 'Pena Palace'")).firstMatch.waited()
   }

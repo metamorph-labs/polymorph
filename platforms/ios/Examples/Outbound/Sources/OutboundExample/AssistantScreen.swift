@@ -16,7 +16,7 @@ struct AssistantScreen: View {
   var body: some View {
     PMConversationPage(
       props: .init(
-        loadStatus: .ready,
+        loadStatus: app.shown(.ready), onRetry: { app.retry() },
         composer: AnyView(
           UI.stack(gap: .s3) {
             // The suggestions start a thread. Under one they would take the room its turns need.

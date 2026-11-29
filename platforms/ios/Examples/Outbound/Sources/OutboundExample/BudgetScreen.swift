@@ -29,7 +29,7 @@ struct BudgetScreen: View {
       style: .currency, currency: money.currency.code, maximumFractionDigits: 0)
     PMDashboard(
       props: .init(
-        loadStatus: .ready,
+        loadStatus: app.shown(.ready), onRetry: { app.retry() },
         description: trip.title,
         primary: AnyView(
           Group {

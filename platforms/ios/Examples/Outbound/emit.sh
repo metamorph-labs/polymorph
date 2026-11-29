@@ -12,7 +12,6 @@ emit() {
 emit settings SettingsView
 emit sign-in-phone SignInPhoneView
 emit sign-in-code SignInCodeView
-emit trips TripsView
 emit book-dates BookDatesView
 emit book-room BookRoomView
 emit book-details BookDetailsView

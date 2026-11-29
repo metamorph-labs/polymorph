@@ -52,7 +52,7 @@ struct ItineraryScreen: View {
     let stay = app.stay(trip.stayId)
     PMMasterDetailPage(
       props: .init(
-        loadStatus: .ready,
+        loadStatus: app.shown(.ready), onRetry: { app.retry() },
         actions: AnyView(
           UI.inline {
             PMBadge(

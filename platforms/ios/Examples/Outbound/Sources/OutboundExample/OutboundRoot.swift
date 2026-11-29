@@ -39,6 +39,8 @@ struct OutboundRoot: View {
         SignInRoute(store: signIn).noticed(by: app)
       }
     }
+    // A notice is felt as well as shown, as the system's own confirmations are.
+    .sensoryFeedback(.success, trigger: app.notice?.id)
     .tint(theme.colors.accentText.color)
     .pmTheme(theme)
     .preferredColorScheme(app.colorScheme)
@@ -64,7 +66,7 @@ struct OutboundRoot: View {
       .tag(Tab.explore)
 
       NavigationStack(path: $router.trips) {
-        TripsRoute(store: trips)
+        TripsScreen(store: trips, scenes: scenes)
           .page()
           .navigationDestination(for: Destination.self) { destination(for: $0) }
       }
@@ -163,16 +165,6 @@ struct SignInRoute: View {
     case .phone: SignInPhoneView(model: store.phoneModel, actions: store.phoneActions)
     case .code: SignInCodeView(model: store.codeModel, actions: store.codeActions)
     }
-  }
-}
-
-struct TripsRoute: View {
-  let store: TripsStore
-
-  var body: some View {
-    TripsView(model: store.model, actions: store.actions)
-      .refreshable { await store.refresh() }
-      .task { if !store.loaded { await store.load() } }
   }
 }
 

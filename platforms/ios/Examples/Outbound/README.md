@@ -3,8 +3,7 @@
 A trip planner built from Polymorph's SwiftUI members: an app with a tab bar, navigation, forms,
 a keyboard and state, where every other use of the members draws one alone. It is a demonstration
 and is never published to a store. It makes no network call: every value comes from
-`Resources/data.json`, which the app bundles unchanged, and from what the person does in the
-session.
+`Resources/data.json`, which the app bundles, and from what the person does in the session.
 
 ## Run it
 
@@ -37,7 +36,7 @@ xcrun simctl launch booted dev.polymorph.examples.outbound \
 
 | Path | |
 | --- | --- |
-| `Resources/data.json` | The product's data and words, copied unchanged. Its days are offsets from today, which `Clock` resolves at launch. |
+| `Resources/data.json` | The product's data and words, with every value unchanged and the layout Prettier gives a JSON file. Its days are offsets from today, which `Clock` resolves at launch. |
 | `Screens/` | The screen specs the emitter reads: Settings, Trips, the two steps of Sign in and the three steps of Book. |
 | `Sources/OutboundExample/Screens/` | The views emitted from those specs by `emit.sh`. Never edited by hand. |
 | `Sources/OutboundExample/` | The app's own code: the data's types, the clock, money, the stores, the router, the screens written by hand (Explore, a stay, the itinerary, the budget, the assistant) and the root. `platforms/ios/Package.swift` builds it as the target `OutboundExample`, which no product exports. |

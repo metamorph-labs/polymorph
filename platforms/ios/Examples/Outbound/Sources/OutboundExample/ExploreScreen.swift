@@ -17,7 +17,7 @@ struct ExploreScreen: View {
     let results = store.results
     PMSearchPage(
       props: .init(
-        loadStatus: results.isEmpty ? .empty : .ready,
+        loadStatus: app.shown(results.isEmpty ? .empty : .ready), onRetry: { app.retry() },
         children: AnyView(
           UI.stack(gap: .s5) {
             ForEach(results) { stay in StayCard(stay: stay, scenes: scenes) }
@@ -44,46 +44,24 @@ struct ExploreScreen: View {
         title: app.words.tabs[0]))
   }
 
-  @ViewBuilder
+  /// The row under the search: one Button that opens every filter in a sheet,
+  /// and how many stays are left. On a phone the five controls in a column
+  /// would push the first stay off the screen.
   private func filters(shown: Int) -> some View {
-    UI.field(words.datesLabel) {
-      PMDateRangePicker(
-        props: .init(
-          clearable: true, minValue: app.clock.calendarDate(inDays: 0),
-          onChange: { store.dates = $0 }, value: .some(store.dates)))
-    }
-    UI.field(words.guestsLabel) {
-      PMNumberInput(
-        props: .init(max: 8, min: 1, onChange: { store.guests = $0 }, step: 1, value: .some(store.guests)))
-    }
     PMFilterBar(
       props: .init(
         children: AnyView(
-          Group {
-            PMSelect(
-              props: .init(
-                ariaLabel: words.filters.price, emptyOption: words.filters.price,
-                onChange: { store.maxPrice = $0.flatMap(Double.init) },
-                options: ExploreStore.priceSteps.map {
-                  .option(
-                    PMSelectOption(
-                      value: String($0), label: "\(app.money.text($0)) or less"))
-                },
-                size: .sm, value: .some(store.maxPrice.map { String($0) })))
-            PMSelect(
-              props: .init(
-                ariaLabel: words.filters.rating, emptyOption: words.filters.rating,
-                onChange: { store.minRating = $0.flatMap(Double.init) },
-                options: ExploreStore.ratingSteps.map {
-                  .option(PMSelectOption(value: String($0), label: "\($0) or more"))
-                },
-                size: .sm, value: .some(store.minRating.map { String($0) })))
-            PMMultiSelect(
-              props: .init(
-                ariaLabel: words.filters.amenities, onChange: { store.amenities = $0 },
-                options: app.data.amenities.map { PMMultiSelectOption(value: $0, label: $0) },
-                placeholder: words.filters.amenities, size: .sm, value: store.amenities))
-          }),
+          PMDialog(
+            props: .init(
+              children: AnyView(UI.stack(gap: .s4) { controls }),
+              title: ExploreScreen.filtersTitle,
+              trigger: AnyView(
+                PMButton(
+                  props: .init(
+                    count: PMButtonCount(
+                      value: Double(store.active), label: ExploreScreen.filtersTitle),
+                    icon: .filter, label: ExploreScreen.filtersTitle,
+                    appearance: .outlineNeutral)))))),
         isFiltered: store.isFiltered,
         messages: PMFilterBarMessages(
           clear: words.clearFilters,
@@ -94,6 +72,47 @@ struct ExploreScreen: View {
         resultCount: PMFilterResultCount(
           shown: Double(shown), total: Double(app.data.stays.count))))
   }
+
+  /// The word on the Button and the sheet. The product names each filter and not the set.
+  static let filtersTitle = "Filters"
+
+  @ViewBuilder
+  private var controls: some View {
+    UI.field(words.datesLabel) {
+      PMDateRangePicker(
+        props: .init(
+          clearable: true, minValue: app.clock.calendarDate(inDays: 0),
+          onChange: { store.dates = $0 }, value: .some(store.dates)))
+    }
+    UI.field(words.guestsLabel) {
+      PMNumberInput(
+        props: .init(max: 8, min: 1, onChange: { store.guests = $0 }, step: 1, value: .some(store.guests)))
+    }
+      PMSelect(
+        props: .init(
+          ariaLabel: words.filters.price, emptyOption: words.filters.price,
+          onChange: { store.maxPrice = $0.flatMap(Double.init) },
+          options: ExploreStore.priceSteps.map {
+            .option(
+              PMSelectOption(
+                value: String($0), label: "\(app.money.text($0)) or less"))
+          },
+          size: .sm, value: .some(store.maxPrice.map { String($0) })))
+      PMSelect(
+        props: .init(
+          ariaLabel: words.filters.rating, emptyOption: words.filters.rating,
+          onChange: { store.minRating = $0.flatMap(Double.init) },
+          options: ExploreStore.ratingSteps.map {
+            .option(PMSelectOption(value: String($0), label: "\($0) or more"))
+          },
+          size: .sm, value: .some(store.minRating.map { String($0) })))
+      PMMultiSelect(
+        props: .init(
+          ariaLabel: words.filters.amenities, onChange: { store.amenities = $0 },
+          options: app.data.amenities.map { PMMultiSelectOption(value: $0, label: $0) },
+          placeholder: words.filters.amenities, size: .sm, value: store.amenities))
+  }
+
 }
 
 /// One stay among the results: its pictures, its name as the link to it, where

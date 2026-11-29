@@ -12,6 +12,7 @@ import SwiftUI
 struct TripRow: Hashable, Sendable {
   var id: String
   var title: String
+  var stayId: String
   /// The stay and its city.
   var place: String
   var status: Trip.Status
@@ -71,7 +72,7 @@ final class TripsStore {
   private func row(_ trip: Trip) -> TripRow {
     let stay = app.stay(trip.stayId)
     return TripRow(
-      id: trip.id, title: trip.title,
+      id: trip.id, title: trip.title, stayId: trip.stayId,
       place: stay.map { "\($0.name), \($0.city)" } ?? "",
       status: trip.status,
       statusLabel: app.words.trips.statuses[trip.status.rawValue] ?? trip.status.rawValue,
@@ -94,50 +95,24 @@ final class TripsStore {
     }
   }
 
-  /// The list's columns. The first is the row's title; DataTable's list form
-  /// stacks the others under it as a term and its value.
-  static let columns: [PMDataTableColumn<TripRow>] = [
-    PMDataTableColumn(key: "trip", header: "Trip", value: { $0.title }),
-    PMDataTableColumn(
-      key: "status", header: "Status", value: { $0.statusLabel },
-      cell: { row in
-        AnyView(PMBadge(props: .init(children: row.statusLabel, tone: tone(row.status))))
-      }),
-    PMDataTableColumn(
-      key: "starts", header: "Starts", value: { $0.starts },
-      cell: { row in AnyView(PMRelativeTime(props: .init(value: row.starts))) }),
-    PMDataTableColumn(key: "stay", header: "Stay", value: { $0.place }),
-    PMDataTableColumn(key: "length", header: "Length", value: { $0.length }),
-  ]
-
-  var model: TripsModel {
+  /// What the list says when the filter keeps no trip.
+  var emptyState: PMEmptyStateProps {
     let words = app.words.trips
     let upcoming = filter == .upcoming
-    return TripsModel(
-      loadStatus: status, filter: filter.rawValue,
-      filterOptions: zip(Filter.allCases, words.filters).map {
-        PMSegmentedControlOption(value: $0.rawValue, label: $1)
-      },
-      trips: rows, columns: Self.columns,
-      emptyState: PMEmptyStateProps(
-        action: upcoming
-          ? AnyView(
-            PMButton(
-              props: .init(
-                icon: .search, label: words.findStay,
-                onClick: { [app] in app.router.show(.explore) })))
-          : nil,
-        description: upcoming ? words.emptyUpcomingBody : words.emptyPastBody,
-        icon: .calendar,
-        title: upcoming ? words.emptyUpcomingTitle : words.emptyPastTitle))
+    return PMEmptyStateProps(
+      action: upcoming
+        ? AnyView(
+          PMButton(
+            props: .init(
+              icon: .search, label: words.findStay,
+              onClick: { [app] in app.router.show(.explore) })))
+        : nil,
+      description: upcoming ? words.emptyUpcomingBody : words.emptyPastBody,
+      icon: .calendar,
+      title: upcoming ? words.emptyUpcomingTitle : words.emptyPastTitle)
   }
 
-  var actions: TripsActions {
-    TripsActions(
-      onFilterChange: { self.choose(Filter(rawValue: $0) ?? .upcoming) },
-      getRowId: { $0.id },
-      getRowName: { $0.title },
-      onOpenTrip: { self.app.router.open(.itinerary($0.id)) },
-      onRetry: { Task { await self.load() } })
+  func open(_ row: TripRow) {
+    app.router.open(.itinerary(row.id))
   }
 }

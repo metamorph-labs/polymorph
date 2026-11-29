@@ -142,16 +142,16 @@ final class StoreTests: XCTestCase {
   func testTripsLoadThenFilter() async {
     let app = Fixture.app()
     let store = TripsStore(app: app, wait: {})
-    XCTAssertEqual(store.model.loadStatus, .loading)
+    XCTAssertEqual(store.status, .loading)
     await store.load()
-    XCTAssertEqual(store.model.loadStatus, .ready)
-    XCTAssertEqual(store.model.trips.map(\.id), ["trip-lisbon", "trip-kyoto"])
-    XCTAssertEqual(store.model.trips[0].statusLabel, "Delayed")
-    XCTAssertEqual(store.model.trips[0].place, "The Tile House, Lisbon")
-    store.actions.onFilterChange("past")
-    XCTAssertEqual(store.model.trips.map(\.id), ["trip-reykjavik", "trip-oaxaca"])
-    XCTAssertEqual(store.model.emptyState.title, "No past trips")
-    store.actions.onOpenTrip(store.model.trips[0])
+    XCTAssertEqual(store.status, .ready)
+    XCTAssertEqual(store.rows.map(\.id), ["trip-lisbon", "trip-kyoto"])
+    XCTAssertEqual(store.rows[0].statusLabel, "Delayed")
+    XCTAssertEqual(store.rows[0].place, "The Tile House, Lisbon")
+    store.choose(.past)
+    XCTAssertEqual(store.rows.map(\.id), ["trip-reykjavik", "trip-oaxaca"])
+    XCTAssertEqual(store.emptyState.title, "No past trips")
+    store.open(store.rows[0])
     XCTAssertEqual(app.router.trips, [.itinerary("trip-reykjavik")])
   }
 
@@ -161,11 +161,11 @@ final class StoreTests: XCTestCase {
     let app = AppModel(data: data, clock: Fixture.clock)
     let store = TripsStore(app: app, wait: {})
     await store.load()
-    XCTAssertEqual(store.model.loadStatus, .empty)
-    XCTAssertEqual(store.model.emptyState.title, "No upcoming trips")
-    XCTAssertNotNil(store.model.emptyState.action)
+    XCTAssertEqual(store.status, .empty)
+    XCTAssertEqual(store.emptyState.title, "No upcoming trips")
+    XCTAssertNotNil(store.emptyState.action)
     store.choose(.past)
-    XCTAssertEqual(store.model.loadStatus, .ready)
+    XCTAssertEqual(store.status, .ready)
   }
 
   // MARK: The app's records
