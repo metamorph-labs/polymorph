@@ -74,6 +74,10 @@ answered with suggestions and exit code 1.
 - Lay out with `Stack`, `Inline` and `Grid` and their spacing props
   (`gap`, `p`, `px` and `py`), which take steps of the space scale, never lengths.
 - Start a page from a page archetype, such as `ListPage`, `DetailPage` or `FormPage`, or from `PageHeader`.
+  A collection of cards goes in a `ListPage` with `body="bare"`,
+  because cards do not nest and the body's panel is a card's surface. The picture at the top of a
+  card or of a detail page is its `media` (`DetailPage`'s
+  `media`).
 - Show an icon with `Icon`, its `name` one of the card's icon roles.
 - Put text in `Text`, whose `tone` and `size` take the
   place of a colour or a font size, and a heading in `Heading`, whose
@@ -209,7 +213,10 @@ npx -y @metamorph-labs/polymorph@1.0.19 check src
 ```
 
 `check` runs the red rules over the directory whatever the project's lint config holds, and exits 1
-on any violation. `check` and `validate` read the red rules and not a prop's type: a value no
+on any violation. A screen test in a browser reads the faults `render` lists:
+`measureLayout` from `@polymorph/engine/testing` measures the
+page the test rendered, and `focusAfter` returns where an
+action left focus. `check` and `validate` read the red rules and not a prop's type: a value no
 member takes, such as a tone it does not have, passes both and fails the typecheck. So run the
 project's own lint and typecheck, as `package.json` names them. Its lint runs the red rules too
 only when its ESLint config loads them: it imports `@polymorph/rules` or spreads the fragment

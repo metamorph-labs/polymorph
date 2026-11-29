@@ -73,6 +73,10 @@ answered with suggestions and exit code 1.
 - Lay out with ${f.m('Stack')}, ${f.m('Inline')} and ${f.m('Grid')} and their spacing props
   (${spacing}), which take steps of the space scale, never lengths.
 - Start a page from a page archetype, such as ${either(pages)}, or from ${f.m('PageHeader')}.
+  A collection of cards goes in a ${f.m('ListPage')} with ${f.v('ListPage', 'body', 'bare')},
+  because cards do not nest and the body's panel is a card's surface. The picture at the top of a
+  card or of a detail page is its ${f.p('Card', 'media')} (${f.m('DetailPage')}'s
+  ${f.p('DetailPage', 'media')}).
 - Show an icon with ${f.m('Icon')}, its ${f.roleProp('Icon')} one of the card's icon roles.
 - Put text in ${f.m('Text')}, whose ${f.p('Text', 'tone')} and ${f.p('Text', 'size')} take the
   place of a colour or a font size, and a heading in ${f.m('Heading')}, whose
@@ -194,7 +198,10 @@ when the session can.
 ${commands(run, 'check src')}
 
 \`check\` runs the red rules over the directory whatever the project's lint config holds, and exits 1
-on any violation. \`check\` and \`validate\` read the red rules and not a prop's type: a value no
+on any violation. A screen test in a browser reads the faults \`render\` lists:
+${f.x('measureLayout', '@polymorph/engine/testing')} from \`@polymorph/engine/testing\` measures the
+page the test rendered, and ${f.x('focusAfter', '@polymorph/engine/testing')} returns where an
+action left focus. \`check\` and \`validate\` read the red rules and not a prop's type: a value no
 member takes, such as a tone it does not have, passes both and fails the typecheck. So run the
 project's own lint and typecheck, as \`package.json\` names them. Its lint runs the red rules too
 only when its ESLint config loads them: it imports \`@polymorph/rules\` or spreads the fragment

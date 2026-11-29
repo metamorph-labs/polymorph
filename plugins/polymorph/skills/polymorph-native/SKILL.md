@@ -70,8 +70,8 @@ A member's line under "Where it renders" says one of three things:
 | absent | Use the substitute the line names, such as `Textarea` for `RichTextInput`. Where it names none, the screen goes without it, or the need goes in a `Bespoke` zone (step 6). |
 
 Take a member's parts from the platform's card, not from `component`. A phone carries only the
-parts its contract declares: on iOS and Android `Table` is composed of
-`Table.Row`, `Table.Header` and `Table.Cell`, and has no `Table.Head`, `Table.Body` or `Table.Foot`.
+parts its contract declares: on iOS and Android `AppShell` is composed of
+`AppShell.NavItem`, and has no `AppShell.NavGroup` or `AppShell.UserCard`.
 
 The props are the web's. A hyphenated name is camelCased (`aria-label` is `ariaLabel`), a
 callback is called without the web's DOM event, and `Button` and `SplitButton` take

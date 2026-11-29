@@ -279,10 +279,14 @@ export function Shell(props: { path: string; navigate: (href: string) => void; c
 | `angular` | `(navigate)="router.navigateByUrl($event)"` |
 | `elements` | a `poly-navigate` listener on the element, or `listens="navigate"` on it for a listener by delegation; without either, the link follows its `href` |
 
+- Or give the router once, to `PageTransitions` around the routes
+  (`<PageTransitions onNavigate={route}>`): each member above with an `href` and no
+  `onNavigate` of its own routes through it, in every framework.
 - `AppShell` renders once, at the root route, and each route renders one page archetype
   inside it. The app sets `transitionKey` to the path,
   `pending` while the router loads, and `current` on each item: which paths a
-  section holds is the router's knowledge.
+  section holds is the router's knowledge. On a phone `compactNavigation="bar"`
+  draws one to five NavItems as a bar along the frame's foot in place of the drawer.
 - A pager takes addresses too: `Pagination`'s `getPageHref` beside
   `onPageChange`, `CursorPagination`'s
   `previousHref` and `nextHref`.

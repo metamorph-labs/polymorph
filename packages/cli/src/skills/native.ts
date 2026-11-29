@@ -63,18 +63,23 @@ function nativeFacts(registry: Registry) {
     )
   }
   // A phone platform carries the parts whose props the registry flattens into the member's
-  // (`Row.selected`), as `shippedParts` in the registry reads them; the web carries every part.
-  const table = registry.components.find((member) => member.name === 'Table')
-  const parts = (table as { parts?: { name: string }[] } | undefined)?.parts ?? []
-  const carried = new Set(
-    (table?.props ?? [])
-      .filter((prop) => prop.name.includes('.'))
-      .map((prop) => prop.name.slice(0, prop.name.indexOf('.'))),
-  )
-  const kept = parts.filter((part) => carried.has(part.name)).map((part) => part.name)
-  const lost = parts.filter((part) => !carried.has(part.name)).map((part) => part.name)
-  if (kept.length === 0 || lost.length === 0) {
-    throw new SkillFactError('Table carries every web part on a phone, or none')
+  // (`NavItem.label`), as `shippedParts` in the registry reads them; the web carries every part.
+  // The example is the first member a phone carries some of the parts of and not the others.
+  const partsOnAPhone = registry.components.flatMap((member) => {
+    const parts = (member as { parts?: { name: string }[] }).parts ?? []
+    const carried = new Set(
+      member.props
+        .filter((prop) => prop.name.includes('.'))
+        .map((prop) => prop.name.slice(0, prop.name.indexOf('.'))),
+    )
+    const kept = parts.filter((part) => carried.has(part.name)).map((part) => part.name)
+    const lost = parts.filter((part) => !carried.has(part.name)).map((part) => part.name)
+    return kept.length > 0 && lost.length > 0 ? [{ member: member.name, kept, lost }] : []
+  })[0]
+  if (partsOnAPhone === undefined) {
+    throw new SkillFactError(
+      'no member that a phone carries some of the parts of and not the others',
+    )
   }
   // How a member of the list screen renders on each phone, from the platform maps.
   const on = (name: string, platform: 'ios' | 'android', status: 'native' | 'adapted') => {
@@ -100,9 +105,10 @@ function nativeFacts(registry: Registry) {
     adapted: { name: adapted.name, as: adapted.platforms.ios.as ?? '' },
     absent: { name: absent.name, substitute: absent.platforms.ios.substitute as string },
     archetypes: f.tier('archetypes').filter((name) => name !== 'AppShell'),
-    tableParts: {
-      kept: kept.map((part) => f.part('Table', part)),
-      lost: lost.map((part) => f.part('Table', part)),
+    partsOnAPhone: {
+      member: f.m(partsOnAPhone.member),
+      kept: partsOnAPhone.kept.map((part) => f.part(partsOnAPhone.member, part)),
+      lost: partsOnAPhone.lost.map((part) => f.part(partsOnAPhone.member, part)),
     },
     renders,
   }
@@ -249,8 +255,8 @@ A member's line under "Where it renders" says one of three things:
 | absent | Use the substitute the line names, such as ${f.m(n.absent.substitute)} for ${f.m(n.absent.name)}. Where it names none, the screen goes without it, or the need goes in a ${f.m('Bespoke')} zone (step 6). |
 
 Take a member's parts from the platform's card, not from \`component\`. A phone carries only the
-parts its contract declares: on iOS and Android ${f.m('Table')} is composed of
-${all(n.tableParts.kept)}, and has no ${either(n.tableParts.lost)}.
+parts its contract declares: on iOS and Android ${n.partsOnAPhone.member} is composed of
+${all(n.partsOnAPhone.kept)}, and has no ${either(n.partsOnAPhone.lost)}.
 
 The props are the web's. A hyphenated name is camelCased (\`aria-label\` is \`ariaLabel\`), a
 callback is called without the web's DOM event, and ${all(n.grid.map((name) => f.m(name)))} take
@@ -450,6 +456,10 @@ function swiftReference(registry: Registry): string {
   if (engine === undefined || range === undefined) {
     throw new SkillFactError('the registry has no published name or range for @polymorph/engine')
   }
+  // The environment value Image and Avatar read for a picture the app holds, and the loader of an
+  // asset catalog, each held to the source that declares it.
+  f.x('assets', IOS_UI)
+  const loader = x(f, 'pmImageLoader', IOS_UI, '.environment(\\.', ', .assets())')
   return `# SwiftUI: members, two worked screens and the app around them
 
 ## Add the package
@@ -502,7 +512,7 @@ archetype. When the order is wrong, the compiler names the argument that must co
 | On the web | In SwiftUI |
 | --- | --- |
 | A member, ${f.m('Button')} | \`PMButton(props: .init(label: "Save"))\`, whose props are ${x(f, 'PMButtonProps', IOS_CONTRACTS)} |
-| A part, ${f.part('SettingsRow', 'Group')} | Nested in the member: \`PMSettingsRow.Group(props: .init(…))\`, whose props are ${x(f, 'PMSettingsRowGroupProps', IOS_CONTRACTS)}, as \`PMTable.Row(props: .init(…))\` takes ${x(f, 'PMTableRowProps', IOS_CONTRACTS)} |
+| A part, ${f.part('SettingsRow', 'Group')} | Nested in the member: \`PMSettingsRow.Group(props: .init(…))\`, whose props are ${x(f, 'PMSettingsRowGroupProps', IOS_CONTRACTS)}, as \`PMTable.Row(props: .init(…))\` takes ${x(f, 'PMTableRowProps', IOS_CONTRACTS)}. Table's body is ${x(f, 'PMTableBody', IOS_UI)}, beside the table, because a SwiftUI view reserves the name Body |
 | A string or a boolean | Itself: \`label: "Save"\`, \`disabled: true\` |
 | A number | A Swift Double: \`lines: 2\`. A ${both(f, 'PMCalendarDate')}'s \`year\`, \`month\` and \`day\` are Doubles too. |
 | A prop that takes one of a few words | A case of the enum \`PM<Member><Prop>\`: \`tone: .accent\` is a ${both(f, 'PMBadgeTone')}. A hyphenated word is camelCased: \`.codeBlock\`. |
@@ -904,9 +914,11 @@ shell draws its content in a navigation stack that takes no path, so the root ad
 The store formats money and dates before they reach the model, with Foundation's formatters in the
 person's locale: a column's \`value\`, a ${f.m('Badge')}'s words and a ${f.m('Stat')}'s value are
 text. A column with \`numeric: true\` draws its figures as the system draws numbers, at the side of
-the column it decides. A ${both(f, 'PMCalendarDate')} holds Doubles, so the store converts it to
-and from a Foundation date itself. A view under no \`.pmTheme(_:)\` draws under
-\`PMTheme.default\`. The words the members write by default, such as a dialog's "Close" or a
+the column it decides. A ${both(f, 'PMCalendarDate')} holds Doubles: the store makes one from a
+Foundation date with \`PMCalendarDate(date, calendar:)\` and reads one back with
+${x(f, 'date', IOS_UI, '', '(in:)')}. A picture the app holds in its asset catalog reaches
+${f.m('Image')} and ${f.m('Avatar')} through ${loader}. A view under no \`.pmTheme(_:)\` draws
+under \`PMTheme.default\`. The words the members write by default, such as a dialog's "Close" or a
 page's "Try again", are looked up in the app's string catalog, so the app translates them there.
 
 A pairing's fonts are drawn when they are installed: the app adds the font files to its target and

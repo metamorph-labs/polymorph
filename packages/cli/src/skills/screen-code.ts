@@ -258,6 +258,7 @@ The root, forms, toasts, dialogs and navigation are in [app.md](app.md).
 export function appReference(registry: Registry, run: string): string {
   const f = new Facts(registry)
   const toastHost = f.x('ToastHost', '@polymorph/react-ui')
+  const pageTransitions = f.x('PageTransitions', '@polymorph/react-ui')
   const tooltipProvider = f.x('TooltipProvider', '@polymorph/react-ui')
   const links = all([
     f.m('Link'),
@@ -547,10 +548,14 @@ export function Shell(props: { path: string; navigate: (href: string) => void; c
 | \`angular\` | \`(navigate)="router.navigateByUrl($event)"\` |
 | \`elements\` | a \`poly-navigate\` listener on the element, or \`listens="navigate"\` on it for a listener by delegation; without either, the link follows its \`href\` |
 
+- Or give the router once, to ${pageTransitions} around the routes
+  (\`<PageTransitions onNavigate={route}>\`): each member above with an \`href\` and no
+  \`onNavigate\` of its own routes through it, in every framework.
 - ${f.m('AppShell')} renders once, at the root route, and each route renders one page archetype
   inside it. The app sets ${f.p('AppShell', 'transitionKey')} to the path,
   ${f.p('AppShell', 'pending')} while the router loads, and \`current\` on each item: which paths a
-  section holds is the router's knowledge.
+  section holds is the router's knowledge. On a phone ${f.v('AppShell', 'compactNavigation', 'bar')}
+  draws one to five NavItems as a bar along the frame's foot in place of the drawer.
 - A pager takes addresses too: ${f.m('Pagination')}'s ${f.p('Pagination', 'getPageHref')} beside
   ${f.p('Pagination', 'onPageChange')}, ${f.m('CursorPagination')}'s
   ${f.p('CursorPagination', 'previousHref')} and ${f.p('CursorPagination', 'nextHref')}.
