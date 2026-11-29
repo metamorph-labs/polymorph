@@ -64,6 +64,7 @@ val PMFixtures.all: List<PMStates>
         FilterBarStates,
         FormFieldStates,
         FormPageStates,
+        FunnelChartStates,
         GridStates,
         HeadingStates,
         HeroStates,

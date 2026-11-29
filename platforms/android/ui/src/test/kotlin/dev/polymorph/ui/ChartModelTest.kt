@@ -490,6 +490,48 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun aFunnelChartModelIsTheEngines() {
+        for (case in cases("funnel")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            val props = PMFunnelChartProps(
+                format = format(input["format"]),
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                stages = (input["stages"] as List<*>).map { (it as Map<*, *>).let { s -> PMFunnelStage(key = s["key"] as String, label = s["label"] as String, value = s["value"].d()) } },
+            )
+            val model = PMFunnelChartModel(props, text, messages, box(input["box"]))
+            assertEquals(case["paint"], role(model.paint), "$label paint")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            near(doubles(case["shares"]), model.shares.map { it ?: Double.NaN }, "$label shares")
+            near(doubles(case["rates"]), model.rates.map { it ?: Double.NaN }, "$label rates")
+            near(doubles(case["positions"]), model.positions, "$label positions")
+            near(doubles(case["ends"]), model.ends, "$label ends")
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val drawn = model.plot!!
+            near(listOf(plot["start"].d(), plot["labelWidth"].d()), listOf(drawn.start, drawn.labelWidth), "$label label column")
+            (plot["bars"] as List<*>).forEachIndexed { index, entry ->
+                val (i, d, hit) = entry as List<*>
+                val bar = drawn.bars[index]
+                assertEquals(i.d().toInt(), bar.index)
+                rect(hit, bar.hit, "$label bar $index hit")
+                if ((d as String).isEmpty()) assertEquals(null, bar.shape, "$label bar $index draws nothing") else samePath(d, barPath(bar.shape!!), "$label bar $index")
+            }
+            for ((key, got) in listOf("labels" to drawn.labels, "values" to drawn.values, "steps" to drawn.steps)) {
+                val words = (plot[key] as List<*>).map { it as Map<*, *> }
+                assertEquals(words.map { it["text"] }, got.map { it.text }, "$label $key")
+                words.forEachIndexed { index, w -> near(listOf(w["x"].d(), w["y"].d()), listOf(got[index].x, got[index].y), "$label $key $index") }
+            }
+            (case["readouts"] as List<*>).forEachIndexed { index, entry ->
+                readout(entry, listOfNotNull(model.row(index, props.format, text)), model.announcement(index, props.format, text, messages), model.step(index, messages, text), model.anchor(index), "$label readout $index")
+            }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()

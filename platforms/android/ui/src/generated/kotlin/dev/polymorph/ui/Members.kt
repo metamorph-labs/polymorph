@@ -66,6 +66,7 @@ val PMRenderings.names: List<String>
         "FilterBar",
         "FormField",
         "FormPage",
+        "FunnelChart",
         "Grid",
         "Heading",
         "Hero",
@@ -1270,6 +1271,25 @@ fun PMFormPage(
     children: PMContent,
 ) {
     PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, leadingAction = leadingAction, onSubmit = onSubmit, title = title, children = children))
+}
+
+/**
+ * FunnelChart, drawn by `PMFunnelChart` from its props given as arguments: the properties of
+ * `PMFunnelChartProps`.
+ */
+@Composable
+fun PMFunnelChart(
+    format: PMValueFormat? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMFunnelSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    stages: List<PMFunnelStage>,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMFunnelChart.Render(PMFunnelChartProps(format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, stages = stages, tooltip = tooltip))
 }
 
 /**

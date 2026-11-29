@@ -2834,6 +2834,43 @@ fun interface PMFormPageRendering {
     fun Render(props: PMFormPageProps)
 }
 
+// FunnelChart
+
+/**
+ * FunnelChart's props (`design/components/funnel-chart.md`): A funnel chart of loss between ordered
+ * stages.
+ */
+data class PMFunnelChartProps(
+    /** Formats each stage's value in the plot, the tooltip and the twin. */
+    val format: PMValueFormat? = null,
+    val label: String,
+    val loading: Boolean? = null,
+    val locale: String? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
+    /** Called with the read stage's index, key, label and value, on Enter, Space or click. */
+    val onSelect: ((PMFunnelSelection) -> Unit)? = null,
+    val size: PMControlSize? = null,
+    /**
+     * The stages in order, first to last. Drawn as given: a stage that rises is never clamped or
+     * reordered.
+     */
+    val stages: List<PMFunnelStage>,
+    val tooltip: PMChartTooltip? = null,
+)
+
+/**
+ * Draws FunnelChart from its props. The member's file declares `PMFunnelChart`, an object that
+ * implements it.
+ */
+fun interface PMFunnelChartRendering {
+    @Composable
+    fun Render(props: PMFunnelChartProps)
+}
+
 // Grid
 
 /** `Grid.align`. */
@@ -7451,6 +7488,26 @@ enum class PMFirstDayOfWeek(val value: Int) {
     FirstDayOfWeek5(5),
     FirstDayOfWeek6(6),
 }
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). FunnelChart types the `onSelect` payload inline; a native
+ * closure takes it as a named value.
+ */
+data class PMFunnelSelection(
+    val index: Double,
+    val key: String,
+    val label: String,
+    val value: Double,
+)
+
+/** The web's `FunnelStage`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMFunnelStage(
+    val key: String,
+    val label: String,
+    /** A count; stages are expected not to rise. */
+    val value: Double,
+)
 
 /**
  * An object type the web writes inline, field for field (`SHAPES` in
