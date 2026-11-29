@@ -53,12 +53,21 @@ Motion).
 
 | State | Tokens |
 | --- | --- |
-| off rest | track bg `--pm-bg-subtle` · track border `1px solid --pm-border-strong` · thumb bg `--pm-bg-surface` · thumb border `1px solid --pm-border-default` · thumb shadow `--pm-shadow-raised` |
+| off rest | track bg `--pm-bg-subtle` · track border `1px solid --pm-border-strong` · thumb bg `--pm-text-muted` · thumb border transparent · thumb shadow `--pm-shadow-raised` |
 | off hover | track border `--pm-border-strong` · track bg `--pm-bg-surface` |
 | on rest | track bg `--pm-accent-bg` · track border `--pm-accent-bg` · thumb bg `--pm-accent-contrast` · thumb border transparent |
 | on hover | track bg `--pm-accent-bg-hover` |
 | disabled off | track bg `--pm-bg-subtle` · border `--pm-border-subtle` · thumb bg `--pm-bg-subtle` · thumb border `--pm-border-subtle` |
 | disabled on | track bg `--pm-border-subtle` · thumb bg `--pm-bg-surface` |
+
+**The off thumb is drawn in `--pm-text-muted`.** The thumb's position is the state's first
+signal, so the thumb must be seen where it rests. A thumb in `--pm-bg-surface` on a
+`--pm-bg-subtle` track is the colour of the card it sits on, and in a dark pairing its hairline
+border and its shadow do not show it either: in plain with neutral, dark, the thumb, its border
+and the track's border each measure under 1.6:1 against the card. `--pm-text-muted` measures at
+least 3.1:1 against the track and 3.4:1 against every surface the Switch sits on, in every
+shipped pairing and mode, over WCAG 1.4.11's 3:1 for the part that shows a component's state. The on thumb is
+`--pm-accent-contrast` on the accent fill, which the on-a-solid-fill floor holds.
 | disabled label | `--pm-text-disabled` |
 | focus | ring **around the track** with a `--pm-space-1` gap, in `--pm-border-focus-solid`, on or off (conventions §4, the around placement) |
 
