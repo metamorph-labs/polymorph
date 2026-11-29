@@ -261,6 +261,13 @@ private fun baselineOf(placeable: Placeable): Int {
  * for Grid, two for Dashboard's stat row (`dashboard.md`). Children fill
  * tracks in order; every cell is as wide as its track, and a stretched cell as
  * tall as its row.
+ *
+ * A stretched row asks each cell for its intrinsic height. A cell built on a
+ * `SubcomposeLayout` (a pager such as Carousel, a lazy list) cannot answer and
+ * throws, so such a cell is measured at its own height instead, and the row's
+ * other cells stretch to the tallest of every cell (`intrinsicOrNull`). A Grid
+ * of cards that each hold a Carousel therefore draws, with each card as tall
+ * as its content.
  */
 @Composable
 fun PMGridLayout(
@@ -278,20 +285,17 @@ fun PMGridLayout(
         val track = if (bounded) {
             max(0, (constraints.maxWidth - between * (count - 1)) / count)
         } else {
-            measurables.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+            measurables.maxOfOrNull { intrinsicOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0 } ?: 0
         }
+        val cell = { height: Int? -> Constraints(minWidth = track, maxWidth = track, minHeight = height ?: 0, maxHeight = height ?: constraints.maxHeight) }
         val rows = measurables.chunked(count).map { row ->
-            val stretched = if (align == PMCrossAlign.Stretch) row.maxOfOrNull { it.maxIntrinsicHeight(track) } ?: 0 else null
-            row.map {
-                it.measure(
-                    Constraints(
-                        minWidth = track,
-                        maxWidth = track,
-                        minHeight = stretched ?: 0,
-                        maxHeight = stretched ?: constraints.maxHeight,
-                    ),
-                )
-            }
+            if (align != PMCrossAlign.Stretch) return@map row.map { it.measure(cell(null)) }
+            val answers = row.map { intrinsicOrNull { it.maxIntrinsicHeight(track) } }
+            // The cells that could not answer, at their own height, first: the row is as tall as the
+            // tallest of them and of the answers.
+            val unanswered = row.indices.filter { answers[it] == null }.associateWith { row[it].measure(cell(null)) }
+            val stretched = max(answers.maxOf { it ?: 0 }, unanswered.values.maxOfOrNull { it.height } ?: 0)
+            row.indices.map { index -> unanswered[index] ?: row[index].measure(cell(stretched)) }
         }
         val heights = rows.map { row -> row.maxOfOrNull { it.height } ?: 0 }
         val width = if (bounded) constraints.maxWidth else track * count + between * (count - 1)
@@ -323,6 +327,18 @@ fun gridColumns(ceiling: Int, width: Dp, floor: Int = 1): Int = when {
     width >= PMRecipe.gridMiddleFrom -> max(minOf(floor, ceiling), (ceiling + 1) / 2)
     else -> max(minOf(floor, ceiling), 1)
 }
+
+/**
+ * An intrinsic measurement, or null when the measurable cannot answer one: a
+ * `SubcomposeLayout` (a pager, a lazy list, `BoxWithConstraints`) throws
+ * `IllegalStateException` when asked, before it measures anything.
+ */
+private inline fun intrinsicOrNull(ask: () -> Int): Int? =
+    try {
+        ask()
+    } catch (_: IllegalStateException) {
+        null
+    }
 
 /** The narrowest width that draws every column of a Grid's ceiling. */
 val gridWideWidth: Dp get() = PMRecipe.gridWideFrom

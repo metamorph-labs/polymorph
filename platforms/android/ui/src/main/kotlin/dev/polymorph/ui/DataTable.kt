@@ -121,6 +121,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
@@ -524,12 +525,16 @@ object PMDataTable : PMDataTableRendering {
                 val terms = measurables.filterIndexed { index, _ -> index % 2 == 0 }
                     .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
                 val termWidth = terms.maxOfOrNull { it.width } ?: 0
-                val valueWidth = max(0, constraints.maxWidth - termWidth - gap)
+                // With no width to fill (a parent asking for an intrinsic width), each value takes
+                // its own width and the rows are as wide as the widest term and value.
+                val bounded = constraints.hasBoundedWidth
+                val valueWidth = if (bounded) max(0, constraints.maxWidth - termWidth - gap) else Constraints.Infinity
                 val values = measurables.filterIndexed { index, _ -> index % 2 == 1 }
                     .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = valueWidth)) }
                 val heights = terms.indices.map { max(terms[it].height, values[it].height) }
                 val height = heights.sum() + lineGap * max(0, heights.size - 1)
-                layout(constraints.maxWidth, height) {
+                val width = if (bounded) constraints.maxWidth else termWidth + gap + (values.maxOfOrNull { it.width } ?: 0)
+                layout(width, height) {
                     var y = 0
                     for (index in terms.indices) {
                         terms[index].placeRelative(0, y)

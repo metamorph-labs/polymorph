@@ -1607,6 +1607,74 @@ class BehaviourTest {
         assertEquals("upcoming", attribute("SegmentedControl", "checked"))
     }
 
+    /**
+     * A Grid whose cells hold a pager or a lazy list, which Compose cannot ask for an intrinsic
+     * height (a `SubcomposeLayout`): the Grid measures them without asking, so a Carousel or a
+     * lazy row can be a card's content in a Grid of cards.
+     */
+    @Test
+    fun aGridHoldsCellsThatCannotAnswerAnIntrinsicHeight() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMFixtureWidth(gridWideWidth) {
+                    PMGrid(columns = PMGridColumns.Columns2) {
+                        PMCard { androidx.compose.foundation.layout.BoxWithConstraints { Text("Measured") } }
+                        PMCard {
+                            androidx.compose.foundation.lazy.LazyRow {
+                                item { Text("Listed") }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasText("Measured")).assertExists()
+        onNode(hasText("Listed")).assertExists()
+    }
+
+    /**
+     * A Grid's cells in one row are as tall as the row's tallest by default (`align` stretch).
+     */
+    @Test
+    fun aGridStretchesTheCellsOfARowToItsTallest() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMFixtureWidth(gridWideWidth) {
+                    PMGrid(columns = PMGridColumns.Columns2) {
+                        Box(Modifier.testTag("short")) { Text("One line") }
+                        Box(Modifier.testTag("tall")) { Column { Text("One"); Text("Two"); Text("Three") } }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        val short = onNode(hasTestTag("short"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        val tall = onNode(hasTestTag("tall"), useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+        assertEquals(tall.height, short.height, 0.5f)
+    }
+
+    /**
+     * A DataTable's list form whose parent asks for its intrinsic width, as a row of a page's
+     * actions does of each child: each row's terms and values are measured with no width to fill.
+     */
+    @Test
+    fun aDataTablesListIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                    ) {
+                        Invoices(detail = false)
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onNode(hasText("40.00"), useUnmergedTree = true).assertExists()
+    }
+
     /** A range slider without steps: the focused thumb moves by the step and stops at the other. */
     @Test
     fun aRangeSlidersFocusedThumbMovesByItsStep() = runComposeUiTest {
