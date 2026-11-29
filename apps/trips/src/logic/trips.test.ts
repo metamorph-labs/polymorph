@@ -6,6 +6,7 @@ import {
   addBooking,
   budgetSummary,
   cancelBooking,
+  daysAndHours,
   departure,
   isPast,
   itemsByDay,
@@ -105,11 +106,24 @@ describe('the budget', () => {
 
   it('totals each day that has spending, earliest first', () => {
     expect(summary.byDay.map((day) => day.amountGBP)).toEqual([736, 29, 29, 40])
-    expect(summary.byDay[0]?.date).toBe('2026-02-16')
+    expect(summary.byDay[0]?.day).toBe(-20)
   })
 
   it('is all zero for a trip with nothing spent', () => {
     const empty = budgetSummary(trip('trip-oaxaca'))
     expect(empty).toMatchObject({ spentGBP: 0, perDayGBP: 0, byCategory: [], byDay: [] })
+  })
+})
+
+describe('the time left before a trip', () => {
+  const now = new Date('2026-03-02T15:00:00').getTime()
+
+  it('is whole days and hours while more than a day is left', () => {
+    expect(daysAndHours('2026-03-08T07:40:00', now)).toEqual({ days: 5, hours: 16 })
+  })
+
+  it('is nothing in the last day, which the screen counts by the second', () => {
+    expect(daysAndHours('2026-03-03T14:59:00', now)).toBeNull()
+    expect(daysAndHours('2026-03-01T00:00:00', now)).toBeNull()
   })
 })

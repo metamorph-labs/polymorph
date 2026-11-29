@@ -24,6 +24,15 @@ export function departure(trip: Trip): string {
   return first === undefined ? `${trip.start}T00:00:00` : `${first.date}T${first.time}:00`
 }
 
+/**
+ * The whole days and hours from `now` to a moment, while more than a day is left. In the last day
+ * it is `null`, and the screen counts hours, minutes and seconds instead.
+ */
+export function daysAndHours(until: string, now: number): { days: number; hours: number } | null {
+  const hours = Math.floor((new Date(until).getTime() - now) / 3_600_000)
+  return hours < 24 ? null : { days: Math.floor(hours / 24), hours: hours % 24 }
+}
+
 export interface TripDay {
   day: number
   date: string
@@ -79,14 +88,15 @@ export interface BudgetSummary {
   /** What was spent, over each day the trip lasts. */
   perDayGBP: number
   byCategory: { category: SpendCategory; amountGBP: number }[]
-  byDay: { date: string; amountGBP: number }[]
+  /** By the day it was paid, counted from the trip's first day; negative before it. */
+  byDay: { day: number; amountGBP: number }[]
 }
 
 /** The budget screen's numbers, in pounds. A category with nothing spent is left out. */
 export function budgetSummary(trip: Trip): BudgetSummary {
   const spentGBP = trip.spending.reduce((sum, row) => sum + row.amountGBP, 0)
-  const days = new Map<string, number>()
-  for (const row of trip.spending) days.set(row.date, (days.get(row.date) ?? 0) + row.amountGBP)
+  const days = new Map<number, number>()
+  for (const row of trip.spending) days.set(row.day, (days.get(row.day) ?? 0) + row.amountGBP)
   return {
     spentGBP,
     remainingGBP: trip.budgetGBP - spentGBP,
@@ -98,7 +108,7 @@ export function budgetSummary(trip: Trip): BudgetSummary {
         .reduce((sum, row) => sum + row.amountGBP, 0),
     })).filter((entry) => entry.amountGBP > 0),
     byDay: [...days.entries()]
-      .sort(([a], [b]) => a.localeCompare(b))
-      .map(([date, amountGBP]) => ({ date, amountGBP })),
+      .sort(([a], [b]) => a - b)
+      .map(([day, amountGBP]) => ({ day, amountGBP })),
   }
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DATA } from '../test/fixtures'
-import { filterStays, isFiltered, NO_FILTERS } from './search'
+import { filterStays, filtersInUse, isFiltered, NO_FILTERS } from './search'
 
 const ids = (filters: Partial<typeof NO_FILTERS>) =>
   filterStays(DATA.stays, { ...NO_FILTERS, ...filters }).map((stay) => stay.id)
@@ -33,5 +33,13 @@ describe('the stay search', () => {
     const dates = { start: '2026-03-10', end: '2026-03-12' }
     expect(isFiltered({ ...NO_FILTERS, dates })).toBe(true)
     expect(ids({ dates })).toEqual(ids({}))
+  })
+})
+
+describe('the count on the filters control', () => {
+  it('counts each filter in use and leaves the search words out', () => {
+    expect(filtersInUse(NO_FILTERS)).toBe(0)
+    expect(filtersInUse({ ...NO_FILTERS, query: 'lisbon' })).toBe(0)
+    expect(filtersInUse({ ...NO_FILTERS, minRating: 4.5, amenities: ['Pool'] })).toBe(2)
   })
 })

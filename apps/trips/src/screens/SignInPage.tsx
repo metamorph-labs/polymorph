@@ -35,7 +35,6 @@ export function SignInPage() {
     return (
       <SignInPhoneView
         words={words}
-        productName={data.product.name}
         tagline={data.product.tagline}
         phone={phone}
         onPhoneChange={(value) => {
@@ -58,7 +57,6 @@ export function SignInPage() {
   return (
     <SignInCodeView
       words={words}
-      productName={data.product.name}
       sentTo={EXTRA.signIn.sentTo(phone)}
       codeId={CODE_ID}
       code={code}

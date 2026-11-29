@@ -7,12 +7,13 @@
  */
 
 import {
+  Button,
   DateRangePicker,
   FilterBar,
   FormField,
-  Grid,
   MultiSelect,
   NumberInput,
+  Popover,
   SearchInput,
   SearchPage,
   Select,
@@ -61,6 +62,8 @@ export interface ExploreViewProps {
   emptyState: EmptyStateProps
   /** The result cards: a spec has no loop. */
   results: ReactNode
+  /** The filters control's words, with the count of filters in use when there is one. */
+  filtersLabel: string
 }
 
 export function ExploreView({
@@ -94,6 +97,7 @@ export function ExploreView({
   empty,
   emptyState,
   results,
+  filtersLabel,
 }: ExploreViewProps) {
   return (
     <SearchPage
@@ -101,70 +105,71 @@ export function ExploreView({
       description={description}
       searchLabel={words.searchLabel}
       search={
-        <Stack gap={4}>
-          <SearchInput
-            aria-label={words.searchLabel}
-            placeholder={words.searchPlaceholder}
-            value={query}
-            onChange={onQueryChange}
-          />
-          <Grid columns={2} gap={4}>
-            <FormField label={words.datesLabel}>
-              <DateRangePicker
-                size="sm"
-                value={dates}
-                onChange={onDatesChange}
-                minValue={firstDay}
-                clearable
-              />
-            </FormField>
-            <FormField label={words.filters.price}>
-              <Slider
-                range
-                min={priceMin}
-                max={priceMax}
-                step={priceStep}
-                value={price}
-                onChange={onPriceChange}
-                formatValue={formatPrice}
-                showValue
-              />
-            </FormField>
-          </Grid>
-          <Grid columns={3} gap={4}>
-            <FormField label={words.guestsLabel}>
-              <NumberInput
-                aria-label={words.guestsLabel}
-                size="sm"
-                value={guests}
-                onChange={onGuestsChange}
-                min={1}
-                max={8}
-                step={1}
-              />
-            </FormField>
-            <FormField label={words.filters.rating}>
-              <Select
-                size="sm"
-                options={ratingOptions}
-                emptyOption={anyRating}
-                value={rating}
-                onChange={onRatingChange}
-              />
-            </FormField>
-            <FormField label={words.filters.amenities}>
-              <MultiSelect
-                size="sm"
-                options={amenityOptions}
-                placeholder={anyAmenity}
-                value={amenities}
-                onChange={onAmenitiesChange}
-              />
-            </FormField>
-          </Grid>
-        </Stack>
+        <SearchInput
+          aria-label={words.searchLabel}
+          placeholder={words.searchPlaceholder}
+          value={query}
+          onChange={onQueryChange}
+        />
       }
-      filters={<FilterBar isFiltered={filtered} onClear={onClear} resultCount={resultCount} />}
+      filters={
+        <FilterBar isFiltered={filtered} onClear={onClear} resultCount={resultCount}>
+          <Popover
+            label={filtersLabel}
+            align="start"
+            trigger={<Button variant="outline" tone="neutral" icon="filter" label={filtersLabel} />}
+          >
+            <Stack gap={4} p={4}>
+              <FormField label={words.datesLabel}>
+                <DateRangePicker
+                  value={dates}
+                  onChange={onDatesChange}
+                  minValue={firstDay}
+                  clearable
+                />
+              </FormField>
+              <FormField label={words.filters.price}>
+                <Slider
+                  range
+                  min={priceMin}
+                  max={priceMax}
+                  step={priceStep}
+                  value={price}
+                  onChange={onPriceChange}
+                  formatValue={formatPrice}
+                  showValue
+                />
+              </FormField>
+              <FormField label={words.guestsLabel}>
+                <NumberInput
+                  aria-label={words.guestsLabel}
+                  value={guests}
+                  onChange={onGuestsChange}
+                  min={1}
+                  max={8}
+                  step={1}
+                />
+              </FormField>
+              <FormField label={words.filters.rating}>
+                <Select
+                  options={ratingOptions}
+                  emptyOption={anyRating}
+                  value={rating}
+                  onChange={onRatingChange}
+                />
+              </FormField>
+              <FormField label={words.filters.amenities}>
+                <MultiSelect
+                  options={amenityOptions}
+                  placeholder={anyAmenity}
+                  value={amenities}
+                  onChange={onAmenitiesChange}
+                />
+              </FormField>
+            </Stack>
+          </Popover>
+        </FilterBar>
+      }
       empty={empty}
       emptyState={emptyState}
     >

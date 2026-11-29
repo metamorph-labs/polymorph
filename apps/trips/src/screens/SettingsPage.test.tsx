@@ -26,8 +26,9 @@ describe('Settings', () => {
 
   it('hides the delay notice when its notifications are switched off', async () => {
     open('/settings')
-    expect(screen.getByText(/Flight OB 214 leaves 55 minutes late/)).toBeTruthy()
     await userEvent.click(screen.getByRole('switch', { name: 'Delays and gate changes' }))
+    navigate('/trips/trip-lisbon')
+    expect(await screen.findByRole('heading', { name: 'Lisbon in spring' })).toBeTruthy()
     expect(screen.queryByText(/Flight OB 214 leaves 55 minutes late/)).toBeNull()
   })
 

@@ -1,6 +1,7 @@
 import { useState } from 'react'
 
 import {
+  DescriptionList,
   Button,
   Card,
   ConfirmDialog,
@@ -8,11 +9,10 @@ import {
   FormPage,
   Stack,
   Stepper,
-  Text,
   toast,
 } from '@polymorph/react-ui'
 
-import { fromRange, fromTime, toDay, toRange, toTime } from '../format'
+import { dayText, fromRange, fromTime, toDay, toRange, toTime } from '../format'
 import {
   BOOK_STEPS,
   bookTrip,
@@ -72,6 +72,8 @@ export function BookPage({ stayId, step }: BookPageProps) {
   const errorFor = (field: BookError['field']) =>
     errors.find((error) => error.field === field)?.message
   const price = priceBooking(stay, draft, data.extras)
+  const room = stay.rooms.find((candidate) => candidate.id === draft.roomId)
+  const chosenExtras = data.extras.filter((candidate) => draft.extras.includes(candidate.id))
 
   const go = (to: BookStep) => navigate(paths.book(stay.id, to))
   const tryStep = (which: BookStep) => setTried((held) => [...new Set([...held, which])])
@@ -211,19 +213,33 @@ export function BookPage({ stayId, step }: BookPageProps) {
             onNotesChange={(notes) => set({ notes })}
           />
         )}
-        <Card title={extra.total}>
-          {price.nights === 0 ? (
-            <Text tone="secondary">{extra.totalPending}</Text>
-          ) : (
-            <Stack gap={1}>
-              <Text>{extra.perNight(money(price.totalGBP), price.nights)}</Text>
-              {price.extras.map((line) => (
-                <Text key={line.id} size="sm" tone="secondary">
-                  {`${line.name}: ${money(line.amountGBP)}`}
-                </Text>
-              ))}
-            </Stack>
-          )}
+        {/* What is being booked, on every step: the stay, the dates, the room, the extras, the total. */}
+        <Card title={extra.summary}>
+          <DescriptionList
+            items={[
+              { term: extra.summaryStay, detail: stay.name },
+              {
+                term: data.words.explore.datesLabel,
+                detail:
+                  draft.dates === null
+                    ? extra.notChosen
+                    : `${EXTRA.itinerary.dates(dayText(draft.dates.start), dayText(draft.dates.end))}, ${EXTRA.trips.nights(price.nights)}`,
+              },
+              { term: data.words.explore.guestsLabel, detail: EXTRA.trips.guests(draft.guests) },
+              { term: extra.summaryRoom, detail: room?.name ?? extra.notChosen },
+              {
+                term: extra.summaryExtras,
+                detail:
+                  chosenExtras.length === 0
+                    ? extra.noExtras
+                    : chosenExtras.map((chosen) => chosen.name).join(', '),
+              },
+              {
+                term: extra.total,
+                detail: price.nights === 0 ? extra.totalPending : money(price.totalGBP),
+              },
+            ]}
+          />
         </Card>
         {/* Under the form, beside the button that was pressed: a refused step shows why where the
             person is looking. Above the form it arrives off screen on a long step. */}

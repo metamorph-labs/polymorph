@@ -30,13 +30,18 @@ describe('Itinerary', () => {
     expect(rest.textContent).toContain('Dinner in Alfama')
   })
 
-  it('warns of the delay on the delayed flight, in the shell and in the booking', () => {
-    open('/trips/trip-lisbon/bookings/li-1')
-    expect(screen.getByText('Delayed by 55 minutes')).toBeTruthy()
-    expect(screen.getAllByText(/Flight OB 214 leaves 55 minutes late/).length).toBe(2)
+  it('warns of the delay on the trip, with the way to the delayed booking', () => {
+    open('/trips/trip-lisbon')
+    expect(screen.getByText(/Flight OB 214 leaves 55 minutes late/)).toBeTruthy()
     expect(screen.getByRole('link', { name: 'See the booking' }).getAttribute('href')).toBe(
       '/trips/trip-lisbon/bookings/li-1',
     )
+  })
+
+  it('says the delay once, in the booking, when the delayed booking is open', () => {
+    open('/trips/trip-lisbon/bookings/li-1')
+    expect(screen.getByText('Delayed by 55 minutes')).toBeTruthy()
+    expect(screen.getAllByText(/Flight OB 214 leaves 55 minutes late/)).toHaveLength(1)
   })
 
   it('shows a booking’s ticket as a QR code', async () => {

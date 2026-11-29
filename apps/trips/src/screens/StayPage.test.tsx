@@ -32,7 +32,7 @@ describe('A stay', () => {
 
   it('opens the picture on show in a lightbox', async () => {
     open('/stays/lisbon-tile-house')
-    await userEvent.click(screen.getByRole('button', { name: 'Open the photo: courtyard' }))
+    await userEvent.click(screen.getByRole('button', { name: 'View photos' }))
     const dialog = await screen.findByRole('dialog', { name: 'Photos of The Tile House' })
     expect(dialog.querySelector('img')?.getAttribute('alt')).toBe('The Tile House: courtyard')
     await userEvent.keyboard('{Escape}')

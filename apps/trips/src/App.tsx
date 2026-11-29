@@ -1,12 +1,10 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { useEffect, useLayoutEffect } from 'react'
 
 import {
   AppShell,
   Badge,
-  Banner,
   Breadcrumbs,
   type BreadcrumbItem,
-  Link,
   Toaster,
   TooltipProvider,
   type IconRole,
@@ -76,22 +74,19 @@ function screenKey(route: Route): string {
 }
 
 /** Where the screen sits: its destination, then what is open inside it. The last crumb is the page. */
+// A stay has none: its page draws its own way back to Explore.
 function useCrumbs(route: Route): BreadcrumbItem[] {
   const { data, state } = useApp()
-  const [explore = '', trips = '', assistant = '', settings = ''] = data.words.tabs
+  const [explore = '', trips = ''] = data.words.tabs
   const stay = (id: string) => data.stays.find((candidate) => candidate.id === id)?.name
   const trip = (id: string) => state.trips.find((candidate) => candidate.id === id)?.title
   switch (route.name) {
-    case 'stay':
-      return [{ label: explore, href: paths.explore }, { label: stay(route.stayId) ?? explore }]
     case 'book':
       return [
         { label: explore, href: paths.explore },
         { label: stay(route.stayId) ?? explore, href: paths.stay(route.stayId) },
         { label: data.words.stay.book },
       ]
-    case 'trips':
-      return [{ label: trips }]
     case 'itinerary':
       return [{ label: trips, href: paths.trips }, { label: trip(route.tripId) ?? trips }]
     case 'budget':
@@ -100,32 +95,17 @@ function useCrumbs(route: Route): BreadcrumbItem[] {
         { label: trip(route.tripId) ?? trips, href: paths.itinerary(route.tripId) },
         { label: data.words.itinerary.budget },
       ]
-    case 'assistant':
-      return [{ label: assistant }]
-    case 'settings':
-      return [{ label: settings }]
-    case 'notFound':
-      return [{ label: explore, href: paths.explore }, { label: EXTRA.shell.notFoundTitle }]
     default:
-      return [{ label: explore }]
+      return []
   }
 }
 
 /**
- * The signed-in app: the shell around the screen the address names. The delay notice is the
- * shell's banner, so it shows on every screen until the person dismisses it, the delayed booking
- * is cancelled, or the delay notifications are switched off.
+ * The signed-in app: the shell around the screen the address names.
  */
 function Shell({ route }: ScreenProps) {
   const { data, state } = useApp()
   const goTo = useNavigate()
-  const [dismissed, setDismissed] = useState<string | null>(null)
-
-  const delayed = state.notifications.delays
-    ? state.trips
-        .flatMap((trip) => trip.items.map((item) => ({ trip, item })))
-        .find(({ item }) => item.delay !== undefined && item.date >= data.today)
-    : undefined
   const crumbs = useCrumbs(route)
   const screen = screenKey(route)
 
@@ -144,28 +124,13 @@ function Shell({ route }: ScreenProps) {
       }
       transitionKey={screen}
       topbar={{
-        leading: <Breadcrumbs label={EXTRA.shell.location} items={crumbs} onNavigate={goTo} />,
+        // Only a screen below a destination has a way up to show. A destination's own name is
+        // its page heading, and the bar does not say it a second time.
+        leading:
+          crumbs.length === 0 ? undefined : (
+            <Breadcrumbs label={EXTRA.shell.location} items={crumbs} onNavigate={goTo} />
+          ),
       }}
-      banner={
-        delayed === undefined || dismissed === delayed.item.id ? undefined : (
-          <Banner
-            tone="warning"
-            dismissLabel={EXTRA.shell.dismissDelay}
-            onDismiss={() => setDismissed(delayed.item.id)}
-            action={
-              <Link
-                href={paths.booking(delayed.trip.id, delayed.item.id)}
-                variant="standalone"
-                onNavigate={goTo}
-              >
-                {EXTRA.shell.delayAction}
-              </Link>
-            }
-          >
-            {delayed.item.delay?.message}
-          </Banner>
-        )
-      }
       sidebar={
         <>
           {TABS.map((tab, index) => (

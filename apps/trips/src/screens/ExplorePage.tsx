@@ -16,6 +16,7 @@ import { fromRange, ratingText, toDay, toRange } from '../format'
 import { sceneImage } from '../logic/scene'
 import {
   filterStays,
+  filtersInUse,
   isFiltered,
   NO_FILTERS,
   PRICE_RANGE,
@@ -69,7 +70,7 @@ function StayCard({ stay }: StayCardProps) {
         <Inline gap={2} align="center" wrap>
           <Rating label={words.ratingOf(stay.name)} value={stay.rating} readOnly size="sm" />
           <Text size="sm" tone="secondary">
-            {`${ratingText(stay.rating)} · ${words.reviews(stay.reviewCount)} · ${words.sleeps(stay.sleeps)}`}
+            {words.ratingCount(ratingText(stay.rating), stay.reviewCount)}
           </Text>
         </Inline>
         <Text>{`${money(stay.pricePerNightGBP)} ${data.words.explore.perNight}`}</Text>
@@ -117,6 +118,7 @@ export function ExplorePage() {
       amenityOptions={data.amenities.map((amenity) => ({ value: amenity, label: amenity }))}
       anyAmenity={EXTRA.explore.anyAmenity}
       onAmenitiesChange={(amenities) => set({ amenities })}
+      filtersLabel={EXTRA.explore.filters(filtersInUse(filters))}
       filtered={isFiltered(filters)}
       onClear={clear}
       resultCount={{ shown: stays.length, total: data.stays.length }}

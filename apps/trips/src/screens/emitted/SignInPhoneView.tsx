@@ -8,7 +8,6 @@
 
 import {
   AuthPage,
-  Badge,
   Button,
   FormField,
   PhoneInput,
@@ -21,7 +20,6 @@ import type { Words } from '../../data/types'
 export interface SignInPhoneViewProps {
   /** The screen's words, from the data file. */
   words: Words['signIn']
-  productName: string
   tagline: string
   /** An E.164 number, or the empty string. */
   phone: string
@@ -37,7 +35,6 @@ export interface SignInPhoneViewProps {
 
 export function SignInPhoneView({
   words,
-  productName,
   tagline,
   phone,
   onPhoneChange,
@@ -49,16 +46,7 @@ export function SignInPhoneView({
   onGoogle,
 }: SignInPhoneViewProps) {
   return (
-    <AuthPage
-      title={words.title}
-      description={tagline}
-      brand={
-        <Badge variant="solid" tone="accent">
-          {productName}
-        </Badge>
-      }
-      transitionKey="phone"
-    >
+    <AuthPage title={words.title} description={tagline} transitionKey="phone">
       <FormField label={words.phoneLabel} error={phoneError} required>
         <PhoneInput value={phone} onChange={onPhoneChange} defaultCountry="GB" />
       </FormField>

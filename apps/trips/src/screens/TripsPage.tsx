@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react'
 
 import {
   Badge,
+  Card,
+  Grid,
+  Heading,
+  Image,
   Inline,
   Link,
-  List,
   RelativeTime,
   Skeleton,
   Stack,
@@ -13,6 +16,8 @@ import {
 } from '@polymorph/react-ui'
 
 import type { TripStatus } from '../data/types'
+import { dayText } from '../format'
+import { sceneImage } from '../logic/scene'
 import { tripsFor, type TripFilter } from '../logic/trips'
 import { paths, useNavigate } from '../router'
 import { useApp } from '../state/store'
@@ -57,7 +62,6 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
   }, [load, loadMs])
 
   const trips = tripsFor(state.trips, filter, data.today)
-  const filterName = words.filters[FILTERS.indexOf(filter)] ?? ''
 
   return (
     <TripsView
@@ -92,39 +96,62 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
       }
       list={
         loading ? (
-          <Stack gap={5} py={2}>
-            {[0, 1, 2].map((row) => (
-              <Stack key={row} gap={2}>
-                <Skeleton label={row === 0 ? extra.loading : undefined} textStep="md" width={8} />
-                <Skeleton textStep="sm" width="full" />
-              </Stack>
+          <Grid columns={3} gap={5}>
+            {[0, 1, 2].map((card) => (
+              <Card key={card}>
+                <Stack gap={3}>
+                  <Skeleton label={card === 0 ? extra.loading : undefined} shape="rect" size={10} />
+                  <Skeleton textStep="md" width={8} />
+                  <Skeleton textStep="sm" width="full" />
+                </Stack>
+              </Card>
             ))}
-          </Stack>
+          </Grid>
         ) : (
-          <List label={extra.listLabel(filterName)}>
+          <Grid columns={3} gap={5}>
             {trips.map((trip) => {
               const stay = data.stays.find((candidate) => candidate.id === trip.stayId)
+              const scene = stay?.scenes[0]
               return (
-                <List.Item
+                // The whole card opens the trip: Card's own link covers it and carries the name.
+                <Card
                   key={trip.id}
-                  title={trip.title}
-                  description={[stay?.name, extra.nights(trip.nights), extra.guests(trip.guests)]
-                    .filter(Boolean)
-                    .join(' · ')}
+                  as="article"
                   href={paths.itinerary(trip.id)}
+                  label={trip.title}
                   onNavigate={navigate}
-                  trailing={
-                    <Inline gap={3} align="center">
-                      <Text size="sm" tone="secondary">
-                        <RelativeTime value={trip.start} mode="relative" />
-                      </Text>
+                >
+                  <Stack gap={3}>
+                    {stay === undefined || scene === undefined ? null : (
+                      <Image
+                        src={sceneImage(scene)}
+                        alt={EXTRA.explore.photo(scene.subject, stay.name)}
+                        aspectRatio={16 / 10}
+                      />
+                    )}
+                    <Inline gap={3} align="center" justify="between" wrap>
+                      <Heading level={2}>{trip.title}</Heading>
                       <Badge tone={STATUS_TONE[trip.status]}>{words.statuses[trip.status]}</Badge>
                     </Inline>
-                  }
-                />
+                    <Stack gap={1}>
+                      {stay === undefined ? null : (
+                        <Text>{extra.stayIn(stay.name, stay.city)}</Text>
+                      )}
+                      <Text size="sm" tone="secondary">
+                        {EXTRA.itinerary.dates(dayText(trip.start), dayText(trip.end))}
+                      </Text>
+                      <Text size="sm" tone="secondary">
+                        {`${extra.nights(trip.nights)}, ${extra.guests(trip.guests)}`}
+                      </Text>
+                    </Stack>
+                    <Text size="sm" tone="secondary">
+                      <RelativeTime value={trip.start} mode="relative" format="long" />
+                    </Text>
+                  </Stack>
+                </Card>
               )
             })}
-          </List>
+          </Grid>
         )
       }
     />

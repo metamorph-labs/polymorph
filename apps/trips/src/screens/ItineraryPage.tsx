@@ -23,7 +23,8 @@ import {
 
 import type { ItemKind, Trip, TripItem } from '../data/types'
 import { dayText } from '../format'
-import { departure, isPast, itemsByDay } from '../logic/trips'
+import { daysAndHours, departure, isPast, itemsByDay } from '../logic/trips'
+import { useNow } from '../now'
 import { navigate as go, paths, useNavigate } from '../router'
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
@@ -146,6 +147,7 @@ export interface ItineraryPageProps {
 export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
   const { data, state } = useApp()
   const navigate = useNavigate()
+  const now = useNow()
   const trip = state.trips.find((candidate) => candidate.id === tripId)
   if (trip === undefined) {
     return <NotFound title={EXTRA.itinerary.notFoundTitle} body={EXTRA.itinerary.notFoundBody} />
@@ -156,6 +158,13 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
   const days = itemsByDay(trip)
   const open = trip.items.find((item) => item.id === itemId)
   const left = departure(trip).slice(0, 10) < data.today || isPast(trip, data.today)
+  // Days and hours while more than a day is left; the Countdown member counts the last day, since
+  // it writes hours, minutes and seconds only.
+  const far = daysAndHours(departure(trip), now)
+  // The delay shows on this trip's itinerary and nowhere else. The open booking says it itself.
+  const delayed = state.notifications.delays
+    ? trip.items.find((item) => item.delay !== undefined && item.date >= data.today)
+    : undefined
 
   return (
     <MasterDetailPage
@@ -178,6 +187,19 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
       }
       list={
         <Stack gap={5} p={4}>
+          {delayed === undefined || delayed.id === itemId ? null : (
+            <Alert
+              tone="warning"
+              title={delayed.title}
+              action={
+                <Link href={paths.booking(trip.id, delayed.id)} onNavigate={navigate}>
+                  {EXTRA.shell.delayAction}
+                </Link>
+              }
+            >
+              {delayed.delay?.message}
+            </Alert>
+          )}
           <Inline gap={3} align="center" wrap>
             <Badge tone={STATUS_TONE[trip.status]}>{data.words.trips.statuses[trip.status]}</Badge>
             {left ? (
@@ -189,7 +211,11 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
                 <Text size="sm" tone="secondary">
                   {words.countdownLabel}
                 </Text>
-                <Countdown label={words.countdownLabel} until={departure(trip)} />
+                {far === null ? (
+                  <Countdown label={words.countdownLabel} until={departure(trip)} />
+                ) : (
+                  <Text>{extra.left(far.days, far.hours)}</Text>
+                )}
               </Inline>
             )}
           </Inline>

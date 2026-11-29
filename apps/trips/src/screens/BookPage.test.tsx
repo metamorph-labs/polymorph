@@ -55,8 +55,11 @@ describe('Book', () => {
   it('prices the room, the nights and the extras', () => {
     open('/stays/lisbon-tile-house/book/room', withDraft(READY))
     // Three nights at 118 + 32, and the pickup once.
-    expect(screen.getByText('£485 for 3 nights')).toBeTruthy()
-    expect(screen.getByText('Airport pickup: £35')).toBeTruthy()
+    const summary = screen.getByRole('heading', { name: 'Your booking' }).parentElement
+    expect(summary?.textContent).toContain('£485')
+    expect(summary?.textContent).toContain('3 nights')
+    expect(summary?.textContent).toContain('Terrace room')
+    expect(summary?.textContent).toContain('Airport pickup')
   })
 
   it('walks the steps forward and back', async () => {
@@ -88,7 +91,9 @@ describe('Book', () => {
   it('asks before it books, then adds the trip and says so', async () => {
     open('/stays/lisbon-tile-house/book/details', withDraft(READY))
     await userEvent.click(screen.getByRole('button', { name: 'Confirm booking' }))
-    const dialog = await screen.findByRole('alertdialog', { name: 'Confirm this booking?' })
+    const dialog = await screen.findByRole('dialog', { name: 'Confirm this booking?' })
+    // The dialog repeats what is booked and its total.
+    expect(dialog.textContent).toContain('The Tile House, 3 nights, £485.')
     expect(dialog.textContent).toContain('Nothing is charged in this demo.')
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(await screen.findByRole('heading', { name: 'Trips' })).toBeTruthy()

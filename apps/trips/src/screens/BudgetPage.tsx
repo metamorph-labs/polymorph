@@ -41,7 +41,12 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
       tripLabel={trip.title}
       onNavigate={navigate}
       stats={[
-        { label: words.spent, value: money(summary.spentGBP), numeric: true },
+        {
+          label: words.spent,
+          value: money(summary.spentGBP),
+          numeric: true,
+          description: extra.ofBudget(money(trip.budgetGBP)),
+        },
         {
           label: words.remaining,
           value: money(Math.max(summary.remainingGBP, 0)),
@@ -58,7 +63,8 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
         },
       ]}
       byDay={summary.byDay.map((day) => ({
-        day: dayText(day.date),
+        // Counted from the trip's first day, since most of a trip is paid for before it starts.
+        day: extra.tripDay(day.day),
         amount: Math.round(convert(day.amountGBP, currency)),
       }))}
       daySeries={[{ key: 'amount', label: extra.amountSeries }]}

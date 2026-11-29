@@ -101,7 +101,7 @@ export function StayPage({ stayId }: StayPageProps) {
             size="sm"
           />
           <Text size="sm" tone="secondary">
-            {`${ratingText(stay.rating)} · ${EXTRA.explore.reviews(stay.reviewCount)}`}
+            {EXTRA.explore.ratingCount(ratingText(stay.rating), stay.reviewCount)}
           </Text>
           <Text size="sm" tone="secondary">
             {EXTRA.explore.place(stay.kind, stay.city, stay.country)}
@@ -109,7 +109,12 @@ export function StayPage({ stayId }: StayPageProps) {
         </Inline>
       }
       actions={
-        <Link href={paths.book(stay.id)} variant="button" onNavigate={navigate}>
+        <Link
+          href={paths.book(stay.id)}
+          variant="button"
+          buttonVariant="solid"
+          onNavigate={navigate}
+        >
           {words.book}
         </Link>
       }
@@ -117,11 +122,6 @@ export function StayPage({ stayId }: StayPageProps) {
         <Stack gap={5}>
           <Card>
             <Stack gap={5}>
-              <Stat
-                label={data.words.explore.filters.price}
-                value={money(stay.pricePerNightGBP)}
-                numeric
-              />
               <DescriptionList
                 items={[
                   { term: words.facts.checkIn, detail: stay.checkIn },
@@ -140,6 +140,12 @@ export function StayPage({ stayId }: StayPageProps) {
       }
     >
       <Stack gap={6}>
+        {/* The price is in the main column, so it is above the picture on a phone too. */}
+        <Stat
+          label={data.words.explore.filters.price}
+          value={money(stay.pricePerNightGBP)}
+          numeric
+        />
         <Stack gap={3}>
           <Carousel
             label={EXTRA.explore.photosOf(stay.name)}
@@ -165,8 +171,7 @@ export function StayPage({ stayId }: StayPageProps) {
               variant="outline"
               tone="neutral"
               size="sm"
-              icon="visible"
-              label={extra.openPhoto(stay.scenes[photo]?.subject ?? '')}
+              label={extra.viewPhotos}
               onClick={() => setLightbox(true)}
             />
           </Inline>

@@ -1,10 +1,11 @@
 import { useState } from 'react'
 
 import {
-  ApprovalCard,
   Button,
+  Card,
   ChatMessage,
   EmptyState,
+  Inline,
   Markdown,
   Plan,
   ReasoningDisclosure,
@@ -61,16 +62,26 @@ function Answer({ messageId, reply }: AnswerProps) {
         <Markdown streaming={reply.status === 'streaming'}>{reply.text}</Markdown>
       )}
       {reply.asking && approval !== undefined ? (
-        <ApprovalCard
-          title={approval.title}
-          description={approval.summary}
-          approveLabel={words.approve}
-          denyLabel={words.decline}
-          decision={reply.decision ?? undefined}
-          messages={{ approved: approval.approved, denied: approval.declined }}
-          onApprove={() => decide('approved')}
-          onDeny={() => decide('denied')}
-        />
+        // A plain card, not ApprovalCard: that member is a warning or a danger, and booking a
+        // ticket is neither.
+        <Card as="section" title={approval.title}>
+          <Stack gap={4}>
+            <Text tone="secondary">{approval.summary}</Text>
+            {reply.decision === null || reply.decision === undefined ? (
+              <Inline gap={2} wrap>
+                <Button label={words.approve} onClick={() => decide('approved')} />
+                <Button
+                  variant="outline"
+                  tone="neutral"
+                  label={words.decline}
+                  onClick={() => decide('denied')}
+                />
+              </Inline>
+            ) : (
+              <Text>{reply.decision === 'approved' ? approval.approved : approval.declined}</Text>
+            )}
+          </Stack>
+        </Card>
       ) : null}
       {reply.cited && turn.sources !== undefined ? (
         <SourceList

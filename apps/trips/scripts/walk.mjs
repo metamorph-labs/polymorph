@@ -191,6 +191,10 @@ for (const [width] of WIDTHS) {
 
   await flow('search', width, true, async (page, shot) => {
     await page.goto(`${base}/explore`)
+    await page.getByRole('button', { name: 'Filters' }).click()
+    await page.getByText('Price per night').waitFor()
+    await shot('filters')
+    await page.keyboard.press('Escape')
     await page.getByRole('searchbox').fill('zzz')
     await page.getByText('No stays match').waitFor()
     await shot('empty')
@@ -200,7 +204,7 @@ for (const [width] of WIDTHS) {
     await page.getByText('1 of 6 results').waitFor()
     await page.getByRole('link', { name: 'Riad Zitoun' }).click()
     await heading(page, 'Riad Zitoun')
-    await page.getByRole('button', { name: /Open the photo/ }).click()
+    await page.getByRole('button', { name: 'View photos' }).click()
     await page.getByRole('dialog', { name: 'Photos of Riad Zitoun' }).waitFor()
     await shot('lightbox')
     await page.keyboard.press('Escape')
@@ -231,7 +235,7 @@ for (const [width] of WIDTHS) {
     await shot('room')
     await page.getByRole('button', { name: 'Continue' }).click()
     await page.getByRole('button', { name: 'Confirm booking' }).click()
-    await page.getByRole('alertdialog', { name: 'Confirm this booking?' }).waitFor()
+    await page.getByRole('dialog', { name: 'Confirm this booking?' }).waitFor()
     await shot('confirm')
     await page.getByRole('button', { name: 'Confirm', exact: true }).click()
     await heading(page, 'Trips')

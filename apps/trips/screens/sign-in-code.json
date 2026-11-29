@@ -12,10 +12,6 @@
       "doc": "The screen's words, from the data file."
     },
     {
-      "name": "productName",
-      "type": "string"
-    },
-    {
       "name": "sentTo",
       "type": "string",
       "doc": "Where the code went, already written as a sentence."
@@ -64,18 +60,6 @@
       },
       "description": {
         "$": "sentTo"
-      },
-      "brand": {
-        "component": "Badge",
-        "props": {
-          "variant": "solid",
-          "tone": "accent"
-        },
-        "children": [
-          {
-            "$": "productName"
-          }
-        ]
       },
       "transitionKey": "code",
       "backAction": {

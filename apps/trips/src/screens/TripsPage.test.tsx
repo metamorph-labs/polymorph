@@ -6,6 +6,12 @@ import { open } from '../test/open'
 
 const WAIT = { timeout: 3000 }
 
+const tripLinks = () =>
+  screen
+    .getAllByRole('link')
+    .map((link) => link.getAttribute('href'))
+    .filter((href) => href?.startsWith('/trips/'))
+
 describe('Trips', () => {
   it('shows skeletons while it loads, then the upcoming trips, soonest first', async () => {
     open('/trips')
@@ -13,30 +19,31 @@ describe('Trips', () => {
     expect(screen.getAllByLabelText('Loading your trips').length).toBeGreaterThan(0)
     expect(screen.queryByText('Lisbon in spring')).toBeNull()
 
-    const list = await screen.findByRole('list', { name: 'Upcoming trips' }, WAIT)
-    expect(Array.from(list.querySelectorAll('a')).map((link) => link.getAttribute('href'))).toEqual(
-      ['/trips/trip-lisbon', '/trips/trip-kyoto'],
-    )
+    await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)
+    expect(tripLinks()).toEqual(['/trips/trip-lisbon', '/trips/trip-kyoto'])
     expect(screen.queryAllByLabelText('Loading your trips')).toHaveLength(0)
   })
 
   it('gives each trip its status and how far off it is', async () => {
     open('/trips')
-    const list = await screen.findByRole('list', { name: 'Upcoming trips' }, WAIT)
-    expect(list.textContent).toContain('Delayed')
-    expect(list.textContent).toContain('Confirmed')
-    expect(list.textContent).toContain('The Tile House · 4 nights · 2 guests')
-    expect(list.querySelectorAll('time')).toHaveLength(2)
+    const card = (await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)).closest(
+      'article',
+    )
+    expect(card?.textContent).toContain('Delayed')
+    expect(card?.textContent).toContain('The Tile House, Lisbon')
+    expect(card?.textContent).toContain('Sun 8 Mar to Thu 12 Mar')
+    expect(card?.textContent).toContain('4 nights, 2 guests')
+    expect(card?.querySelector('img')?.getAttribute('alt')).toBe('The Tile House: courtyard')
+    expect(card?.querySelector('time')).toBeTruthy()
   })
 
   it('shows the past trips under Past', async () => {
     open('/trips')
-    await screen.findByRole('list', { name: 'Upcoming trips' }, WAIT)
+    await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)
     await userEvent.click(screen.getByRole('radio', { name: 'Past' }))
-    const list = await screen.findByRole('list', { name: 'Past trips' })
-    expect(list.textContent).toContain('Reykjavík long weekend')
-    expect(list.textContent).toContain('Oaxaca for the markets')
-    expect(list.textContent).toContain('Cancelled')
+    expect(await screen.findByRole('link', { name: 'Reykjavík long weekend' })).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Oaxaca for the markets' })).toBeTruthy()
+    expect(screen.getByText('Cancelled')).toBeTruthy()
   })
 
   it('says so when a filter has no trips, with the way to find a stay', async () => {
@@ -49,10 +56,10 @@ describe('Trips', () => {
 
   it('loads again on refresh', async () => {
     open('/trips')
-    await screen.findByRole('list', { name: 'Upcoming trips' }, WAIT)
+    await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)
     await userEvent.click(screen.getByRole('button', { name: 'Refresh' }))
     expect((await screen.findAllByLabelText('Loading your trips')).length).toBeGreaterThan(0)
-    expect(await screen.findByRole('list', { name: 'Upcoming trips' }, WAIT)).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)).toBeTruthy()
   })
 
   it('opens a trip', async () => {

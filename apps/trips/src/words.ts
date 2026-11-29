@@ -8,7 +8,6 @@ export const EXTRA = {
   shell: {
     account: 'Account',
     delayAction: 'See the booking',
-    dismissDelay: 'Dismiss',
     notFoundTitle: 'Nothing at this address',
     notFoundBody: 'The page may have moved, or the link may be wrong.',
     notFoundAction: 'Go to Explore',
@@ -21,8 +20,9 @@ export const EXTRA = {
     sentTo: (phone: string) => `Sent to ${phone}`,
   },
   explore: {
-    description:
-      'Six places to stay, from a tiled guesthouse in Lisbon to a cabin above Queenstown.',
+    description: 'Six stays worth the journey.',
+    filters: (inUse: number) => (inUse === 0 ? 'Filters' : `Filters (${inUse})`),
+    ratingCount: (rating: string, reviews: number) => `${rating} (${reviews})`,
     anyRating: 'Any rating',
     ratingAtLeast: (rating: string) => `${rating} or more`,
     anyAmenity: 'Any amenity',
@@ -40,7 +40,7 @@ export const EXTRA = {
     back: 'Explore',
     notFoundTitle: 'No stay at this address',
     notFoundBody: 'It may have been removed from Outbound.',
-    openPhoto: (subject: string) => `Open the photo: ${subject}`,
+    viewPhotos: 'View photos',
     amenitiesLabel: 'What the stay has',
     reviewsLabel: 'What guests wrote',
     facts: 'Facts',
@@ -63,6 +63,12 @@ export const EXTRA = {
     extraNightly: (amount: string) => `${amount} a night`,
     arrivalHelp: (checkIn: string) => `Check-in opens at ${checkIn}.`,
     total: 'Total',
+    summary: 'Your booking',
+    summaryStay: 'Stay',
+    summaryRoom: 'Room',
+    summaryExtras: 'Extras',
+    notChosen: 'Not chosen yet',
+    noExtras: 'None',
     confirming: (stay: string, nights: number, total: string) =>
       `${stay}, ${nights === 1 ? '1 night' : `${nights} nights`}, ${total}.`,
     totalFor: (nights: number) => (nights === 1 ? 'For 1 night' : `For ${nights} nights`),
@@ -75,7 +81,7 @@ export const EXTRA = {
     filterLabel: 'Which trips',
     refresh: 'Refresh',
     loading: 'Loading your trips',
-    listLabel: (filter: string) => `${filter} trips`,
+    stayIn: (stay: string, city: string) => `${stay}, ${city}`,
     nights: (count: number) => (count === 1 ? '1 night' : `${count} nights`),
     guests: (count: number) => (count === 1 ? '1 guest' : `${count} guests`),
   },
@@ -83,6 +89,8 @@ export const EXTRA = {
     back: 'Trips',
     listLabel: 'Bookings',
     day: (day: number) => `Day ${day + 1}`,
+    left: (days: number, hours: number) =>
+      `${days === 1 ? '1 day' : `${days} days`} ${hours === 1 ? '1 hour' : `${hours} hours`}`,
     emptyTitle: 'Choose a booking',
     emptyBody: 'Its details, ticket and options show here.',
     noBookingsTitle: 'Nothing booked for this trip',
@@ -116,7 +124,9 @@ export const EXTRA = {
     amountSeries: 'Spent',
     noRowsTitle: 'Nothing spent yet',
     noRowsBody: 'Expenses show here as you book.',
-    centre: 'Spent',
+    ofBudget: (amount: string) => `of ${amount}`,
+    tripDay: (day: number) =>
+      day >= 0 ? `Day ${day + 1}` : day === -1 ? '1 day before' : `${-day} days before`,
   },
   assistant: {
     name: 'Outbound',

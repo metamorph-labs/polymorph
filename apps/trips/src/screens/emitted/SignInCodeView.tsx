@@ -6,13 +6,12 @@
  * container that renders it owns all three.
  */
 
-import { AuthPage, Badge, Button, FormField, OTPInput } from '@polymorph/react-ui'
+import { AuthPage, Button, FormField, OTPInput } from '@polymorph/react-ui'
 import type { Words } from '../../data/types'
 
 export interface SignInCodeViewProps {
   /** The screen's words, from the data file. */
   words: Words['signIn']
-  productName: string
   /** Where the code went, already written as a sentence. */
   sentTo: string
   /** The code field's id. The container focuses it when the step opens. */
@@ -30,7 +29,6 @@ export interface SignInCodeViewProps {
 
 export function SignInCodeView({
   words,
-  productName,
   sentTo,
   codeId,
   code,
@@ -45,11 +43,6 @@ export function SignInCodeView({
     <AuthPage
       title={words.title}
       description={sentTo}
-      brand={
-        <Badge variant="solid" tone="accent">
-          {productName}
-        </Badge>
-      }
       transitionKey="code"
       backAction={
         <Button

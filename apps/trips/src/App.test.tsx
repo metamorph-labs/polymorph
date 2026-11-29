@@ -70,10 +70,14 @@ describe('the shell', () => {
     )
   })
 
-  it('shows the delay notice until it is dismissed', async () => {
+  it('keeps the delay notice to the delayed trip', () => {
     open('/explore')
-    expect(screen.getByText(/Flight OB 214 leaves 55 minutes late/)).toBeTruthy()
-    await userEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByText(/Flight OB 214 leaves 55 minutes late/)).toBeNull()
+  })
+
+  it('says a destination’s name once, as its heading', () => {
+    open('/explore')
+    expect(screen.queryByRole('navigation', { name: 'Where you are' })).toBeNull()
+    expect(screen.getByRole('heading', { name: 'Explore' })).toBeTruthy()
   })
 })

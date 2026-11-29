@@ -46,6 +46,17 @@ export function isFiltered(filters: SearchFilters): boolean {
   )
 }
 
+/** How many filters are in use, the words in the search field apart. The filters control shows it. */
+export function filtersInUse(filters: SearchFilters): number {
+  return [
+    filters.dates !== null,
+    filters.guests !== NO_FILTERS.guests,
+    filters.price[0] !== PRICE_RANGE[0] || filters.price[1] !== PRICE_RANGE[1],
+    filters.minRating !== null,
+    filters.amenities.length > 0,
+  ].filter(Boolean).length
+}
+
 /** The stays a search keeps: the words in the name, city, country or kind, and every filter. */
 export function filterStays(stays: readonly Stay[], filters: SearchFilters): Stay[] {
   const words = fold(filters.query).split(/\s+/).filter(Boolean)

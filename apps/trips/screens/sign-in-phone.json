@@ -12,10 +12,6 @@
       "doc": "The screen's words, from the data file."
     },
     {
-      "name": "productName",
-      "type": "string"
-    },
-    {
       "name": "tagline",
       "type": "string"
     },
@@ -62,18 +58,6 @@
       },
       "description": {
         "$": "tagline"
-      },
-      "brand": {
-        "component": "Badge",
-        "props": {
-          "variant": "solid",
-          "tone": "accent"
-        },
-        "children": [
-          {
-            "$": "productName"
-          }
-        ]
       },
       "transitionKey": "phone"
     },
