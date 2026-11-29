@@ -138,12 +138,16 @@ object PMCard : PMCardRendering {
         }
     }
 
-    /** The padded content: the title, when there is one, over the children. */
+    /**
+     * The padded content: the title, when there is one, over the children.
+     * Several children are a column with no gap of their own, as block content
+     * flows on the web; a Stack gives them one.
+     */
     @Composable
     private fun Body(props: PMCardProps, horizontal: Dp, vertical: Dp) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
-        Box(Modifier.fillMaxWidth().padding(horizontal = horizontal, vertical = vertical)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = horizontal, vertical = vertical)) {
             val title = props.title
             if (title == null) {
                 props.children?.invoke()
@@ -159,7 +163,7 @@ object PMCard : PMCardRendering {
                             heading()
                         },
                     )
-                    props.children?.invoke()
+                    Column { props.children?.invoke() }
                 }
             }
         }

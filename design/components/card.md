@@ -8,7 +8,7 @@ is one of the two components that accept an instance patch.
 ## Anatomy
 
 ```
-[root <div>] — a single padded surface; children compose freely (vocabulary only)
+[root <div>] — a single padded surface; children compose freely (vocabulary only), one under another
   [title <h2|h3|h4>?] — only with title: the section-heading recipe, before the children
   [stretched <a>?] — only with href: covers the surface, named by label
 
@@ -25,7 +25,7 @@ with media:
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `children` | vocabulary content | — | |
+| `children` | vocabulary content | — | drawn one under another, in the order given, with no gap of their own, as block content flows; a Stack gives them one. On iOS and Android several children stack the same way |
 | `title` | `string` | — | the card's heading, drawn before the children in the section-heading recipe that Dashboard.Panel and SettingsRow.Group use. A titled card needs no Dashboard around it and no heading of its own inside it |
 | `headingLevel` | `2 \| 3 \| 4` | `2` | the title's element: 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`. Never 1, because PageHeader owns the page's `<h1>`. The level follows the outline, not the look: every level draws the same recipe |
 | `patch` | `{ p?, px?, py?, radius? }` | — | the instance patch, rung 3 of the exception ladder (`docs/rules.md`); token names only (SpaceStep / RadiusStep enums), recorded by the inventory |

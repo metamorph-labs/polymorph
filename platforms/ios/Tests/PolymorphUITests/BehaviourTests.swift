@@ -1180,6 +1180,35 @@
       XCTAssertEqual(opened, ["/settings/billing"], "without a router, the card opens its href")
     }
 
+    /// Card (`card.md`, API): several children are drawn one under another,
+    /// as block content flows on the web, with and without a title.
+    func testACardsChildrenStackInAColumn() throws {
+      let scene = Scene(
+        VStack {
+          PMCard(
+            props: PMCardProps(
+              children: AnyView(
+                Group {
+                  Text("First line")
+                  Text("Second line")
+                })))
+          PMCard(
+            props: PMCardProps(
+              children: AnyView(
+                Group {
+                  Text("Third line")
+                  Text("Fourth line")
+                }), title: "Billing"))
+        }, size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      for (first, second) in [("First line", "Second line"), ("Third line", "Fourth line")] {
+        let above = (try XCTUnwrap(scene.element(named: first)) as AnyObject).accessibilityFrame()
+        let below = (try XCTUnwrap(scene.element(named: second)) as AnyObject).accessibilityFrame()
+        // AppKit's screen coordinates grow upwards.
+        XCTAssertLessThanOrEqual(below.maxY, above.minY + 0.5, "\(second) is under \(first)")
+      }
+    }
+
     /// Card's media (`card.md`, The media): in a linked card a Carousel in the
     /// media keeps its Buttons, which move it and do not open the card, and the
     /// card is still one link named by its label.

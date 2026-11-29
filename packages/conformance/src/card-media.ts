@@ -51,7 +51,8 @@ export function cardMediaLaw({ shell, adapter }: CardMediaLaw): void {
       unmount = undefined
       if (stop) document.removeEventListener('click', stop)
       stop = undefined
-      await page.viewport(800, 600)
+      // The runner's own window, so the tests after these draw as they would without them.
+      await page.viewport(1280, 800)
     })
 
     async function draw(state: string) {

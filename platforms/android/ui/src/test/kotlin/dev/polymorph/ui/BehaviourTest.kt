@@ -694,6 +694,27 @@ class BehaviourTest {
     }
 
     /**
+     * Card (`card.md`, API): several children are drawn one under another, as
+     * block content flows on the web, with and without a title.
+     */
+    @Test
+    fun aCardsChildrenStackInAColumn() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column {
+                    PMCard { Text("First line"); Text("Second line") }
+                    PMCard(title = "Billing") { Text("Third line"); Text("Fourth line") }
+                }
+            }
+        }
+        for ((first, second) in listOf("First line" to "Second line", "Third line" to "Fourth line")) {
+            val above = onNode(hasText(first)).fetchSemanticsNode().boundsInRoot
+            val below = onNode(hasText(second)).fetchSemanticsNode().boundsInRoot
+            assertTrue(below.top >= above.bottom, "$second is drawn under $first, not over it")
+        }
+    }
+
+    /**
      * Card's media (`card.md`, The media): in a linked card, a Carousel's
      * Buttons take their own presses and move it, and a tap on the picture
      * opens the card, as the web hands it to the link.
