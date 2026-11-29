@@ -31,6 +31,16 @@
 // then `onNavigate` with the `href`, or opens the `href` through
 // `LocalUriHandler`; a row with no `href` is a button.
 //
+// AppShell keeps the app's content clear of the system bars and a display
+// cutout, in an app drawn edge to edge (the default from API 35): the topbar's
+// surface reaches under the status bar and its slots start below it, the rail
+// keeps clear of the bars at its edges, the drawer is Material's, which pads
+// for them, and the content region keeps clear of the navigation bar, or,
+// with the bar on a phone, Material's bar does. A page inside pads for the
+// on-screen keyboard only: the shell consumes what it padded, and the bar's
+// height, so a page's keyboard padding is what the keyboard covers above the
+// frame's foot. The banner's row takes the top inset when there is a banner.
+//
 // The page draws its title, and the topbar holds the app's slots and the
 // phone's menu button. A topbar with neither, on a tablet or on a phone with
 // the bar, is not drawn.
@@ -80,10 +90,13 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -92,6 +105,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
@@ -209,11 +224,23 @@ object PMAppShell : PMAppShellRendering {
         val space = theme.defaultDensity.spacing
         when {
             bar -> PMMaterialTheme {
+                // The bar pads for the navigation bar itself, so what it covers at the foot is its
+                // own height, which the content consumes for the page's keyboard padding.
+                var foot by remember { mutableIntStateOf(0) }
+                val topbar = holdsSlots(props)
                 Column(root) {
                     Banner(props)
-                    if (holdsSlots(props)) Topbar(props, menu = null)
-                    Content(props, Modifier.weight(1f))
-                    Bar(props)
+                    if (topbar) Topbar(props, withTop(props, true, WindowInsetsSides.Horizontal), menu = null)
+                    Content(
+                        props,
+                        Modifier
+                            .weight(1f)
+                            .consumeWindowInsets(PaddingValues(bottom = with(LocalDensity.current) { foot.toDp() }))
+                            .windowInsetsPadding(
+                                frameInsets.only(withTop(props, !topbar, WindowInsetsSides.Horizontal)),
+                            ),
+                    )
+                    Bar(props, Modifier.onSizeChanged { foot = it.height })
                 }
             }
             layout == PMShellLayout.Stack -> PMMaterialTheme {
@@ -248,7 +275,7 @@ object PMAppShell : PMAppShellRendering {
                 ) {
                     Column(Modifier.fillMaxSize()) {
                         Banner(props)
-                        Topbar(props) {
+                        Topbar(props, withTop(props, true, WindowInsetsSides.Horizontal)) {
                             PMButton(
                                 icon = PMIconRole.Menu,
                                 iconOnly = true,
@@ -258,7 +285,12 @@ object PMAppShell : PMAppShellRendering {
                                 appearance = PMButtonAppearance.GhostNeutral,
                             )
                         }
-                        Content(props, Modifier.weight(1f))
+                        Content(
+                            props,
+                            Modifier
+                                .weight(1f)
+                                .windowInsetsPadding(frameInsets.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)),
+                        )
                     }
                 }
             }
@@ -288,10 +320,22 @@ object PMAppShell : PMAppShellRendering {
                                     val x = if (layoutDirection == LayoutDirection.Rtl) 0f else size.width - line
                                     drawRect(railBorder, topLeft = Offset(x, 0f), size = Size(line, size.height))
                                 },
-                        ) { Rail(props, collapsed, toggle = { setCollapsed(!collapsed) }) }
+                        ) {
+                            Box(Modifier.windowInsetsPadding(frameInsets.only(withTop(props, true, WindowInsetsSides.Start + WindowInsetsSides.Bottom)))) {
+                                Rail(props, collapsed, toggle = { setCollapsed(!collapsed) })
+                            }
+                        }
+                        val topbar = holdsSlots(props)
                         Column(Modifier.weight(1f).fillMaxHeight()) {
-                            if (holdsSlots(props)) Topbar(props, menu = null)
-                            Content(props, Modifier.weight(1f))
+                            if (topbar) Topbar(props, withTop(props, true, WindowInsetsSides.End), menu = null)
+                            Content(
+                                props,
+                                Modifier
+                                    .weight(1f)
+                                    .windowInsetsPadding(
+                                        frameInsets.only(withTop(props, !topbar, WindowInsetsSides.End + WindowInsetsSides.Bottom)),
+                                    ),
+                            )
                         }
                     }
                 }
@@ -304,11 +348,11 @@ object PMAppShell : PMAppShellRendering {
      * with its border along the top edge, whose row the NavItems are drawn in.
      */
     @Composable
-    private fun Bar(props: PMAppShellProps) {
+    private fun Bar(props: PMAppShellProps, modifier: Modifier) {
         val theme = PM.theme
         val border = theme.shell.topbarBorder.color
         NavigationBar(
-            modifier = Modifier.drawBehind {
+            modifier = modifier.drawBehind {
                 drawRect(border, topLeft = Offset.Zero, size = Size(size.width, PMGeometry.hairline.toPx()))
             },
             containerColor = theme.shell.topbarBg.color,
@@ -521,6 +565,20 @@ object PMAppShell : PMAppShellRendering {
     }
 
     /**
+     * The system bars and a display cutout: what the frame keeps the app's
+     * content clear of. The on-screen keyboard is the page's to pad for.
+     */
+    private val frameInsets: WindowInsets
+        @Composable get() = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+
+    /**
+     * `sides`, and the top unless the banner's row has taken it: the row pads
+     * for the status bar, and the frame under it does not pad for it again.
+     */
+    private fun withTop(props: PMAppShellProps, top: Boolean, sides: WindowInsetsSides): WindowInsetsSides =
+        if (top && props.banner == null) WindowInsetsSides.Top + sides else sides
+
+    /**
      * Whether the topbar holds a slot. The page draws its title, so a topbar
      * with no slot and no menu button would hold nothing, and it is not drawn.
      */
@@ -528,20 +586,22 @@ object PMAppShell : PMAppShellRendering {
 
     /** The topbar: the menu button (a phone's), then the leading and trailing slots at its two ends. */
     @Composable
-    private fun Topbar(props: PMAppShellProps, menu: PMContent?) {
+    private fun Topbar(props: PMAppShellProps, sides: WindowInsetsSides, menu: PMContent?) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val border = theme.shell.topbarBorder.color
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(space.s7 + space.s6)
                 .pmShadow(theme.shadows.raised, RectangleShape)
                 .background(theme.shell.topbarBg.color)
                 .drawBehind {
                     val line = PMGeometry.hairline.toPx()
                     drawRect(border, topLeft = Offset(0f, size.height - line), size = Size(size.width, line))
                 }
+                // The surface reaches under the status bar and the cutout; the slots start below.
+                .windowInsetsPadding(frameInsets.only(sides))
+                .height(space.s7 + space.s6)
                 .padding(horizontal = space.s6),
             horizontalArrangement = Arrangement.spacedBy(space.s3),
             verticalAlignment = Alignment.CenterVertically,
