@@ -21,6 +21,37 @@ import { ToolCall, type ToolCallProps } from './ToolCall'
 
 beforeAll(installTestTheme)
 
+
+describe('a call the reader stopped', () => {
+  it('is not busy, and says it was stopped, in a catalog written before the word too', () => {
+    const catalog = {
+      input: 'Eingabe',
+      output: 'Ausgabe',
+      status: {
+        pending: 'Wartet',
+        running: 'Läuft',
+        done: 'Fertig',
+        error: 'Fehlgeschlagen',
+        denied: 'Abgelehnt',
+        approval: 'Wartet auf Freigabe',
+      },
+    }
+    render(
+      <>
+        <ToolCall name="search_web" status="stopped" input={{ query: 'retries' }} />
+        <ToolCall name="read_file" status="stopped" messages={catalog} />
+      </>,
+    )
+    const stopped = screen.getByRole('button', { name: /search_web/ })
+    expect(stopped.textContent).toContain('Stopped')
+    const card = stopped.closest('[data-member="tool-call"]') as HTMLElement
+    expect(card.dataset['status']).toBe('stopped')
+    expect(card.hasAttribute('aria-busy')).toBe(false)
+    const cards = [...document.querySelectorAll<HTMLElement>('[data-member="tool-call"]')]
+    expect(cards.map((each) => each.textContent?.includes('Stopped'))).toEqual([true, true])
+  })
+})
+
 describe('the closed surface', () => {
   it('has no style escape hatch', () => {
     assertGoverned<ToolCallProps>(true)

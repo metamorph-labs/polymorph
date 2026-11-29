@@ -28,6 +28,7 @@ const EVERY_STATUS = [
   { id: 'running', title: 'A step that is running', status: 'running' },
   { id: 'error', title: 'A step that failed', status: 'error' },
   { id: 'skipped', title: 'A step that was skipped', status: 'skipped' },
+  { id: 'stopped', title: 'A step that was stopped', status: 'stopped' },
   { id: 'pending', title: 'A step that has not started', status: 'pending' },
 ]
 
@@ -46,6 +47,15 @@ const FAILED = [
 const PENDING = RUN.map((step) => ({ ...step, status: 'pending' }))
 
 const DONE = RUN.map((step) => ({ ...step, status: 'done' }))
+
+/** A run the reader stopped: the running step stopped, the steps after it skipped. */
+const STOPPED = RUN.map((step) =>
+  step.status === 'running'
+    ? { ...step, status: 'stopped' }
+    : step.status === 'pending'
+      ? { ...step, status: 'skipped' }
+      : step,
+)
 
 /** One status's glyph: a branch of its own, so the glyph mounts again and fades in when the status changes. */
 const glyph = (icon: string, spinning = false) => [
@@ -69,21 +79,25 @@ export default describeMember({
   dir: 'ai',
   recipe: 'ai/plan',
   types: {
-    PlanStatus: "'pending' | 'running' | 'done' | 'error' | 'skipped'",
+    PlanStatus: "'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'",
     PlanStep: '{ id: string; title: string; description?: string; status: PlanStatus }',
-    PlanMessages: '{ status: Record<PlanStatus, string> }',
+    PlanMessages: "{ status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string } }",
   },
   defaults: {
     messages:
-      "() => ({ status: { pending: 'Pending', running: 'Running', done: 'Done', error: 'Failed', skipped: 'Skipped' } })",
+      "() => ({ status: { pending: 'Pending', running: 'Running', done: 'Done', error: 'Failed', skipped: 'Skipped', stopped: 'Stopped' } })",
   },
   derived: {
     // Only the first running step is current, because a list has one current item.
     currentId: "steps.find((step) => step.status === 'running')?.id",
+    // A status's words. A `stopped` a catalog written before it leaves out says the English default.
+    words:
+      "(status: PlanStatus) => (status === 'stopped' ? (messages.status.stopped ?? 'Stopped') : messages.status[status])",
     // The step at the front of the run: the first running step; with none running, the first
-    // failed one; with neither, the last one done or skipped. Empty while every step is pending.
+    // failed or stopped one; with neither, the last one done or skipped. Empty while every step
+    // is pending.
     announcement:
-      "((front: PlanStep | undefined) => (front === undefined ? '' : `${front.title}, ${messages.status[front.status]}`))(steps.find((step) => step.status === 'running') ?? steps.find((step) => step.status === 'error') ?? [...steps].reverse().find((step) => step.status === 'done' || step.status === 'skipped'))",
+      "((front: PlanStep | undefined) => (front === undefined ? '' : `${front.title}, ${words(front.status)}`))(steps.find((step) => step.status === 'running') ?? steps.find((step) => step.status === 'error' || step.status === 'stopped') ?? [...steps].reverse().find((step) => step.status === 'done' || step.status === 'skipped'))",
   },
   // An empty plan renders nothing: a plan not yet made is the page's to show.
   template: cond('steps.length > 0', [
@@ -120,13 +134,15 @@ export default describeMember({
                       glyph('error'),
                       "step.status === 'skipped'",
                       glyph('remove'),
+                      "step.status === 'stopped'",
+                      glyph('stop'),
                       glyph('time'),
                     ),
                   ],
                 ),
                 el('span', { part: 'copy', class: ['copy'] }, [
                   el('span', { part: 'title', class: ['title'] }, [text('step.title')]),
-                  el('span', { class: ['reader'] }, [text('`, ${messages.status[step.status]}`')]),
+                  el('span', { class: ['reader'] }, [text('`, ${words(step.status)}`')]),
                   cond('step.description !== undefined', [
                     el('span', { part: 'description', class: ['description'] }, [
                       text('step.description'),
@@ -157,6 +173,10 @@ export default describeMember({
     {
       name: 'failed — the run stopped, and the rest was skipped',
       props: { label: 'Plan for this run', steps: FAILED },
+    },
+    {
+      name: 'stopped by the reader — the running step stopped, the rest skipped',
+      props: { label: 'Plan for this run', steps: STOPPED },
     },
     {
       name: 'pending — nothing has started',

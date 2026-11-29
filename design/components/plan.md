@@ -42,7 +42,7 @@ interface PlanProps {
   messages?: PlanMessages // the words for each status — generic English defaults
 }
 
-type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
+type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'
 
 interface PlanStep {
   id: string // unique in the plan; the step keeps its row while its status changes
@@ -52,7 +52,7 @@ interface PlanStep {
 }
 
 interface PlanMessages {
-  status: Record<PlanStatus, string> // Pending, Running, Done, Failed, Skipped
+  status: Record<PlanStatus, string> // Pending, Running, Done, Failed, Skipped, Stopped; `stopped` may be left out
 }
 ```
 
@@ -60,12 +60,18 @@ interface PlanMessages {
 states, with the same glyphs and the same spoken words. `skipped` is Plan's own: a step the
 run passed over, because a condition made it unnecessary, the reader denied what it needed,
 or an earlier step failed. ToolCall has no such status, because a call that never ran is not
-shown. ToolCall's `denied` and `approval` are not Plan statuses. A denied action is an error
-or a skip for the step that needed it, and a step waiting on an approval is still running.
+shown. `stopped` is ToolCall's word for a step the reader stopped: the reply was stopped while
+the step ran, so it neither finished nor failed. When a run is stopped, the app sets its running
+steps to `stopped` and the steps that never started to `skipped`, so no step keeps a running
+mark after the stream ends. ToolCall's `denied` and `approval` are not Plan statuses. A denied
+action is an error or a skip for the step that needed it, and a step waiting on an approval is
+still running.
 
 **Localization.** Every word the member writes itself is in `messages.status`, and an app
-passes all five or none, so one Plan never mixes two languages. The English defaults are
-"Pending", "Running", "Done", "Failed" and "Skipped". `label`, each title and each
+passes every one or none, so one Plan never mixes two languages. The English defaults are
+"Pending", "Running", "Done", "Failed", "Skipped" and "Stopped". `stopped` may be left out of
+`messages.status`, so a catalog written before it still type-checks; that catalog's Plan says
+"Stopped" for it. `label`, each title and each
 description are the app's.
 
 Attributes: each step carries `data-status`, for every status, because `pending` is a real
@@ -83,7 +89,7 @@ surface. A box around it inside a reply would be a second box around the reply's
 | list | column · gap `--pm-space-3` · no marker, margin or padding |
 | step | row · gap `--pm-space-2` · top-aligned · `min-inline-size: 0` |
 | mark | one `text.sm` line tall (`calc(--pm-text-sm-line-height × --pm-text-sm-size)`), so the glyph stays beside the title's first line however far the title wraps · Icon `sm` |
-| mark, by status | pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · skipped `remove` `--pm-text-muted` · the glyph enters by `toolcall.status` (`fade`, control) |
+| mark, by status | pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · skipped `remove` `--pm-text-muted` · stopped `stop` `--pm-text-muted` · the glyph enters by `toolcall.status` (`fade`, control) |
 | copy | column · `flex: 1` · `min-inline-size: 0` · `overflow-wrap: anywhere`, so a long title or path wraps and the list never widens its container |
 | title | `text.sm` quartet · `--pm-text-primary` · `--pm-text-secondary` when pending or skipped |
 | description | `text.xs` quartet · top gap `2px` · `--pm-text-secondary` · `--pm-text-muted` when pending or skipped |
@@ -102,11 +108,12 @@ title's colour. The glyph shows the flag and the words say it, as Stepper and Ti
 | running | two steps done, one running, two pending, with descriptions | the running step `aria-current="step"`, `aria-busy="true"` |
 | every status | one step of each status | the five glyphs |
 | failed | one step done, one failed with its reason, the rest skipped | the status line names the failed step |
+| stopped by the reader | two steps done, the running one stopped, the rest skipped | the status line names the stopped step; no step is busy |
 | pending | nothing started | an empty status line |
 | done | every step done | the status line names the last step |
 | empty | `steps={[]}` | renders nothing |
 
-`requiredSelectors`: every `[data-status="…"]`, so each of the five statuses is proved to
+`requiredSelectors`: every `[data-status="…"]`, so each of the six statuses is proved to
 have a recipe and not only a type.
 
 ## Motion
@@ -119,7 +126,7 @@ Reduced motion stops the spin globally and keeps the fade, which moves nothing.
 
 ## Icons
 
-`time`, `loading`, `success`, `error` and `remove` by status, all decorative: the status
+`time`, `loading`, `success`, `error`, `remove` and `stop` by status, all decorative: the status
 words beside each title say the status, and the mark column is hidden from assistive
 technology. `remove` draws a skipped step as a dash. A Spinner is not used for `running`,
 because a Spinner is a status region of its own, and one region per running step would
@@ -137,7 +144,7 @@ once, only the first is current, because a list has one current item.
 
 **What is announced.** One polite status line, visually hidden, names the step at the front
 of the run with its status words: the first running step; with none running, the first
-failed step; with neither, the last step that is done or skipped. With every step pending
+failed or stopped step; with neither, the last step that is done or skipped. With every step pending
 the line is empty. The line changes when the front step changes or its status does, which is
 once for each step the run reaches, and once more when the run ends or fails. It holds no
 description, so a description the app updates while a step runs is never announced. A
@@ -160,6 +167,7 @@ attr current aria-current=step when running
 announces busy when running
 announces live:polite "Running" when running
 announces live:polite "Failed" when failed
+announces live:polite "Stopped" when stopped by the reader
 ```
 
 ## Agent
