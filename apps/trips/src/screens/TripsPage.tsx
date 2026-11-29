@@ -8,6 +8,7 @@ import {
   RelativeTime,
   Skeleton,
   Stack,
+  Text,
   type BadgeProps,
 } from '@polymorph/react-ui'
 
@@ -114,7 +115,9 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
                   onNavigate={navigate}
                   trailing={
                     <Inline gap={3} align="center">
-                      <RelativeTime value={trip.start} mode="relative" />
+                      <Text size="sm" tone="secondary">
+                        <RelativeTime value={trip.start} mode="relative" />
+                      </Text>
                       <Badge tone={STATUS_TONE[trip.status]}>{words.statuses[trip.status]}</Badge>
                     </Inline>
                   }

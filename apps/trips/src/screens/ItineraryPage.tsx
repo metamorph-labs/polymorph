@@ -185,7 +185,12 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
                 {extra.departed}
               </Text>
             ) : (
-              <Countdown label={words.countdownLabel} until={departure(trip)} />
+              <Inline gap={2} align="center">
+                <Text size="sm" tone="secondary">
+                  {words.countdownLabel}
+                </Text>
+                <Countdown label={words.countdownLabel} until={departure(trip)} />
+              </Inline>
             )}
           </Inline>
           {days.length === 0 ? (

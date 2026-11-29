@@ -30,7 +30,7 @@ import { EXTRA } from './words'
 
 /** The four destinations, in the order the data file names them. */
 const TABS: readonly { href: string; icon: IconRole; holds: readonly Route['name'][] }[] = [
-  { href: paths.explore, icon: 'search', holds: ['explore', 'stay', 'book', 'notFound'] },
+  { href: paths.explore, icon: 'search', holds: ['explore', 'stay', 'book'] },
   { href: paths.trips, icon: 'calendar', holds: ['trips', 'itinerary', 'budget'] },
   { href: paths.assistant, icon: 'comment', holds: ['assistant'] },
   { href: paths.settings, icon: 'settings', holds: ['settings'] },
@@ -104,6 +104,8 @@ function useCrumbs(route: Route): BreadcrumbItem[] {
       return [{ label: assistant }]
     case 'settings':
       return [{ label: settings }]
+    case 'notFound':
+      return [{ label: explore, href: paths.explore }, { label: EXTRA.shell.notFoundTitle }]
     default:
       return [{ label: explore }]
   }

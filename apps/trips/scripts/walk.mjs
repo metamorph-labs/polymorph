@@ -140,7 +140,11 @@ for (const [system, palette] of THEMES) {
 /** Runs one flow at one width and records whether it passed. */
 async function flow(name, width, signedIn, run) {
   const { page, context, messages } = await newPage({ width, height: 800, signedIn })
-  const shot = (step) => page.screenshot({ path: join(out, `flow-${name}-${width}-${step}.png`) })
+  // A picture is taken once what just opened has finished moving.
+  const shot = async (step) => {
+    await page.waitForTimeout(600)
+    await page.screenshot({ path: join(out, `flow-${name}-${width}-${step}.png`) })
+  }
   let failure = null
   try {
     await run(page, shot)

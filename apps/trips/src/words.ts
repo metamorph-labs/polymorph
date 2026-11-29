@@ -21,7 +21,8 @@ export const EXTRA = {
     sentTo: (phone: string) => `Sent to ${phone}`,
   },
   explore: {
-    description: 'Six stays, drawn in code. Nothing here is fetched.',
+    description:
+      'Six places to stay, from a tiled guesthouse in Lisbon to a cabin above Queenstown.',
     anyRating: 'Any rating',
     ratingAtLeast: (rating: string) => `${rating} or more`,
     anyAmenity: 'Any amenity',
@@ -117,7 +118,6 @@ export const EXTRA = {
   },
   assistant: {
     name: 'Outbound',
-    you: 'You',
     threadLabel: 'Conversation',
     suggestions: 'Suggested prompts',
     thinking: 'Thinking',

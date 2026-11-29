@@ -308,7 +308,6 @@
                 "props": {
                   "variant": "outline",
                   "tone": "danger",
-                  "icon": "signin",
                   "label": {
                     "$": "words.signOut"
                   },

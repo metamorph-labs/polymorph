@@ -133,7 +133,7 @@ export function AssistantPage() {
       }
       turns={state.thread.map((message) =>
         message.role === 'user' ? (
-          <ChatMessage key={message.id} role="user" author={extra.you}>
+          <ChatMessage key={message.id} role="user" author={state.name}>
             <Text>{message.text}</Text>
           </ChatMessage>
         ) : (
