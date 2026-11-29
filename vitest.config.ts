@@ -181,6 +181,7 @@ const tripsProject = (engine: Engine) => ({
   test: {
     name: named('trips', engine),
     include: [TRIPS_SCREEN_TESTS],
+    setupFiles: [dir('./apps/trips/src/test/setup.ts')],
     ...serialOffChromium(engine),
     browser: browser(engine),
   },

@@ -21,6 +21,11 @@
       "doc": "Where the code went, already written as a sentence."
     },
     {
+      "name": "codeId",
+      "type": "string",
+      "doc": "The code field's id. The container focuses it when the step opens."
+    },
+    {
       "name": "code",
       "type": "string"
     },
@@ -85,7 +90,8 @@
           },
           "onClick": {
             "$": "onBack"
-          }
+          },
+          "iconOnly": true
         }
       }
     },
@@ -93,6 +99,9 @@
       {
         "component": "FormField",
         "props": {
+          "id": {
+            "$": "codeId"
+          },
           "label": {
             "$": "words.codeLabel"
           },

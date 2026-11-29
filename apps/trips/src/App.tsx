@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
 
 import {
   AppShell,
   Badge,
   Banner,
+  Breadcrumbs,
+  type BreadcrumbItem,
   Link,
   Toaster,
   TooltipProvider,
@@ -62,11 +64,49 @@ function Screen({ route }: ScreenProps) {
   }
 }
 
-/** What the shell's transition is keyed on: the screen, not the booking open inside it or the step. */
+/**
+ * What the shell's transition is keyed on. A booking step is a screen of its own, so the page
+ * starts at its top. A booking open inside an itinerary is not: the list keeps its place.
+ */
 function screenKey(route: Route): string {
-  if (route.name === 'stay' || route.name === 'book') return `${route.name}:${route.stayId}`
+  if (route.name === 'stay') return `${route.name}:${route.stayId}`
+  if (route.name === 'book') return `${route.name}:${route.stayId}:${route.step}`
   if (route.name === 'itinerary' || route.name === 'budget') return `${route.name}:${route.tripId}`
   return route.name
+}
+
+/** Where the screen sits: its destination, then what is open inside it. The last crumb is the page. */
+function useCrumbs(route: Route): BreadcrumbItem[] {
+  const { data, state } = useApp()
+  const [explore = '', trips = '', assistant = '', settings = ''] = data.words.tabs
+  const stay = (id: string) => data.stays.find((candidate) => candidate.id === id)?.name
+  const trip = (id: string) => state.trips.find((candidate) => candidate.id === id)?.title
+  switch (route.name) {
+    case 'stay':
+      return [{ label: explore, href: paths.explore }, { label: stay(route.stayId) ?? explore }]
+    case 'book':
+      return [
+        { label: explore, href: paths.explore },
+        { label: stay(route.stayId) ?? explore, href: paths.stay(route.stayId) },
+        { label: data.words.stay.book },
+      ]
+    case 'trips':
+      return [{ label: trips }]
+    case 'itinerary':
+      return [{ label: trips, href: paths.trips }, { label: trip(route.tripId) ?? trips }]
+    case 'budget':
+      return [
+        { label: trips, href: paths.trips },
+        { label: trip(route.tripId) ?? trips, href: paths.itinerary(route.tripId) },
+        { label: data.words.itinerary.budget },
+      ]
+    case 'assistant':
+      return [{ label: assistant }]
+    case 'settings':
+      return [{ label: settings }]
+    default:
+      return [{ label: explore }]
+  }
 }
 
 /**
@@ -84,7 +124,14 @@ function Shell({ route }: ScreenProps) {
         .flatMap((trip) => trip.items.map((item) => ({ trip, item })))
         .find(({ item }) => item.delay !== undefined && item.date >= data.today)
     : undefined
-  const fills = route.name === 'assistant' || route.name === 'itinerary'
+  const crumbs = useCrumbs(route)
+  const screen = screenKey(route)
+
+  // The shell keeps its content region's scroll across a change of screen, so a new screen would
+  // open as far down as the last one was left. Each screen starts at its top.
+  useLayoutEffect(() => {
+    document.querySelector('main')?.scrollTo({ top: 0 })
+  }, [screen])
 
   return (
     <AppShell
@@ -93,8 +140,10 @@ function Shell({ route }: ScreenProps) {
           {data.product.name}
         </Badge>
       }
-      contentLayout={fills ? 'full' : 'page'}
-      transitionKey={screenKey(route)}
+      transitionKey={screen}
+      topbar={{
+        leading: <Breadcrumbs label={EXTRA.shell.location} items={crumbs} onNavigate={goTo} />,
+      }}
       banner={
         delayed === undefined || dismissed === delayed.item.id ? undefined : (
           <Banner

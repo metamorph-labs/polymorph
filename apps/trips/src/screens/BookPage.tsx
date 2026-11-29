@@ -125,6 +125,10 @@ export function BookPage({ stayId, step }: BookPageProps) {
     >
       <Stack gap={5}>
         <Stepper
+          // Vertical at every width: the horizontal layout breaks these labels letter by letter on
+          // a phone, the Stepper has no prop that follows the width, and the red rules refuse a
+          // media query written here.
+          orientation="vertical"
           activeIndex={at}
           steps={BOOK_STEPS.map((which, index) => ({
             label: words.steps[index] ?? '',
@@ -140,15 +144,6 @@ export function BookPage({ stayId, step }: BookPageProps) {
             go(to)
           }}
         />
-        {errors.length === 0 ? null : (
-          <ErrorSummary
-            title={extra.summaryTitle}
-            errors={errors.map((error) => ({
-              fieldId: FIELD_IDS[error.field],
-              label: error.message,
-            }))}
-          />
-        )}
         {step === 'dates' ? (
           <BookDatesStep
             title={words.steps[0] ?? ''}
@@ -230,6 +225,17 @@ export function BookPage({ stayId, step }: BookPageProps) {
             </Stack>
           )}
         </Card>
+        {/* Under the form, beside the button that was pressed: a refused step shows why where the
+            person is looking. Above the form it arrives off screen on a long step. */}
+        {errors.length === 0 ? null : (
+          <ErrorSummary
+            title={extra.summaryTitle}
+            errors={errors.map((error) => ({
+              fieldId: FIELD_IDS[error.field],
+              label: error.message,
+            }))}
+          />
+        )}
       </Stack>
       <ConfirmDialog
         title={words.confirmTitle}

@@ -166,26 +166,15 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
       onBack={() => navigate(paths.itinerary(trip.id))}
       emptyState={{ icon: 'calendar', title: extra.emptyTitle, description: extra.emptyBody }}
       actions={
-        <>
-          <Link
-            href={paths.trips}
-            variant="button"
-            buttonVariant="ghost"
-            tone="neutral"
-            onNavigate={navigate}
-          >
-            {extra.back}
-          </Link>
-          <Link
-            href={paths.budget(trip.id)}
-            variant="button"
-            buttonVariant="outline"
-            tone="neutral"
-            onNavigate={navigate}
-          >
-            {words.budget}
-          </Link>
-        </>
+        <Link
+          href={paths.budget(trip.id)}
+          variant="button"
+          buttonVariant="outline"
+          tone="neutral"
+          onNavigate={navigate}
+        >
+          {words.budget}
+        </Link>
       }
       list={
         <Stack gap={5} p={4}>
@@ -201,7 +190,7 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
           </Inline>
           {days.length === 0 ? (
             <Stack gap={1}>
-              <Heading level={3}>{extra.noBookingsTitle}</Heading>
+              <Heading level={2}>{extra.noBookingsTitle}</Heading>
               <Text tone="secondary">{extra.noBookingsBody}</Text>
             </Stack>
           ) : (
@@ -209,7 +198,11 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
               const heading = `${extra.day(day.day)} · ${dayText(day.date)}`
               return (
                 <Stack key={day.day} gap={2}>
-                  <Heading level={3}>{heading}</Heading>
+                  {/* A label, not a heading: a heading here would be level 2, which draws larger than
+                      the open booking's title. The list below carries the same words as its name. */}
+                  <Text size="sm" tone="secondary">
+                    {heading}
+                  </Text>
                   <List label={heading}>
                     {day.items.map((item) => (
                       <List.Item

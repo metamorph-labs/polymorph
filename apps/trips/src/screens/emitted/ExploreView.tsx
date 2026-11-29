@@ -101,16 +101,14 @@ export function ExploreView({
       description={description}
       searchLabel={words.searchLabel}
       search={
-        <SearchInput
-          aria-label={words.searchLabel}
-          placeholder={words.searchPlaceholder}
-          value={query}
-          onChange={onQueryChange}
-        />
-      }
-      filters={
         <Stack gap={4}>
-          <Grid columns={4} gap={4}>
+          <SearchInput
+            aria-label={words.searchLabel}
+            placeholder={words.searchPlaceholder}
+            value={query}
+            onChange={onQueryChange}
+          />
+          <Grid columns={2} gap={4}>
             <FormField label={words.datesLabel}>
               <DateRangePicker
                 size="sm"
@@ -120,8 +118,23 @@ export function ExploreView({
                 clearable
               />
             </FormField>
+            <FormField label={words.filters.price}>
+              <Slider
+                range
+                min={priceMin}
+                max={priceMax}
+                step={priceStep}
+                value={price}
+                onChange={onPriceChange}
+                formatValue={formatPrice}
+                showValue
+              />
+            </FormField>
+          </Grid>
+          <Grid columns={3} gap={4}>
             <FormField label={words.guestsLabel}>
               <NumberInput
+                aria-label={words.guestsLabel}
                 size="sm"
                 value={guests}
                 onChange={onGuestsChange}
@@ -149,21 +162,9 @@ export function ExploreView({
               />
             </FormField>
           </Grid>
-          <FormField label={words.filters.price}>
-            <Slider
-              range
-              min={priceMin}
-              max={priceMax}
-              step={priceStep}
-              value={price}
-              onChange={onPriceChange}
-              formatValue={formatPrice}
-              showValue
-            />
-          </FormField>
-          <FilterBar isFiltered={filtered} onClear={onClear} resultCount={resultCount} />
         </Stack>
       }
+      filters={<FilterBar isFiltered={filtered} onClear={onClear} resultCount={resultCount} />}
       empty={empty}
       emptyState={emptyState}
     >

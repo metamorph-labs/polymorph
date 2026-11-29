@@ -53,7 +53,6 @@ export function AssistantView({
   return (
     <ConversationPage
       title={words.title}
-      description={words.emptyBody}
       actions={
         <Menu
           align="end"

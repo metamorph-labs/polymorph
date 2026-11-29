@@ -7,7 +7,7 @@ import {
   Card,
   DescriptionList,
   DetailPage,
-  Grid,
+  Carousel,
   Image,
   Inline,
   Lightbox,
@@ -15,6 +15,7 @@ import {
   Rating,
   RelativeTime,
   Stack,
+  Stat,
   Tabs,
   Text,
 } from '@polymorph/react-ui'
@@ -114,16 +115,23 @@ export function StayPage({ stayId }: StayPageProps) {
       }
       aside={
         <Stack gap={5}>
-          <Card title={`${money(stay.pricePerNightGBP)} ${data.words.explore.perNight}`}>
-            <DescriptionList
-              items={[
-                { term: words.facts.checkIn, detail: stay.checkIn },
-                { term: words.facts.checkOut, detail: stay.checkOut },
-                { term: words.facts.sleeps, detail: extra.guests(stay.sleeps) },
-                { term: words.facts.host, detail: stay.host },
-                { term: words.facts.cancellation, detail: stay.cancellation },
-              ]}
-            />
+          <Card>
+            <Stack gap={5}>
+              <Stat
+                label={data.words.explore.filters.price}
+                value={money(stay.pricePerNightGBP)}
+                numeric
+              />
+              <DescriptionList
+                items={[
+                  { term: words.facts.checkIn, detail: stay.checkIn },
+                  { term: words.facts.checkOut, detail: stay.checkOut },
+                  { term: words.facts.sleeps, detail: extra.guests(stay.sleeps) },
+                  { term: words.facts.host, detail: stay.host },
+                  { term: words.facts.cancellation, detail: stay.cancellation },
+                ]}
+              />
+            </Stack>
           </Card>
           <Card title={words.mapLabel}>
             <StayMap stay={stay} />
@@ -132,29 +140,37 @@ export function StayPage({ stayId }: StayPageProps) {
       }
     >
       <Stack gap={6}>
-        <Grid columns={3} gap={3}>
-          {stay.scenes.map((scene, index) => (
-            <Stack key={scene.subject} gap={2}>
-              <Image
-                src={pictures[index]?.src ?? ''}
-                alt={pictures[index]?.alt ?? ''}
-                aspectRatio={4 / 3}
-                loading="eager"
-              />
-              <Button
-                variant="ghost"
-                tone="neutral"
-                size="sm"
-                icon="expand"
-                label={extra.openPhoto(scene.subject)}
-                onClick={() => {
-                  setPhoto(index)
-                  setLightbox(true)
-                }}
-              />
-            </Stack>
-          ))}
-        </Grid>
+        <Stack gap={3}>
+          <Carousel
+            label={EXTRA.explore.photosOf(stay.name)}
+            previousLabel={EXTRA.explore.previousPhoto}
+            nextLabel={EXTRA.explore.nextPhoto}
+            index={photo}
+            onIndexChange={setPhoto}
+            slides={stay.scenes.map((scene, index) => ({
+              id: scene.subject,
+              label: scene.subject,
+              content: (
+                <Image
+                  src={pictures[index]?.src ?? ''}
+                  alt={pictures[index]?.alt ?? ''}
+                  aspectRatio={16 / 9}
+                  loading="eager"
+                />
+              ),
+            }))}
+          />
+          <Inline justify="end">
+            <Button
+              variant="outline"
+              tone="neutral"
+              size="sm"
+              icon="visible"
+              label={extra.openPhoto(stay.scenes[photo]?.subject ?? '')}
+              onClick={() => setLightbox(true)}
+            />
+          </Inline>
+        </Stack>
         <Lightbox
           label={EXTRA.explore.photosOf(stay.name)}
           images={pictures}

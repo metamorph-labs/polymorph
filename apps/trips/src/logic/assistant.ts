@@ -36,7 +36,7 @@ export interface Pace {
   stepMs: number
 }
 
-export const PACE: Pace = { chunkMs: 40, chunkChars: 8, stepMs: 450 }
+export const PACE: Pace = { chunkMs: 30, chunkChars: 4, stepMs: 600 }
 
 /** The reply before its first frame: streaming, with nothing in it. */
 export function emptyReply(turnId: string): Reply {

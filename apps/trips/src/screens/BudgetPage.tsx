@@ -69,7 +69,8 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
         label: entry.category,
         value: Math.round(convert(entry.amountGBP, currency)),
       }))}
-      centre={{ value: money(summary.spentGBP), label: extra.centre }}
+      // The value alone: the chart draws a centre label over the lower part of the value.
+      centre={{ value: money(summary.spentGBP) }}
       moneyFormat={moneyFormat}
       columns={[
         { key: 'date', header: words.columns.day, cell: (row) => dayText(row.date) },

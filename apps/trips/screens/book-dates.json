@@ -126,6 +126,9 @@
               {
                 "component": "NumberInput",
                 "props": {
+                  "aria-label": {
+                    "$": "guestsLabel"
+                  },
                   "value": {
                     "$": "guests"
                   },

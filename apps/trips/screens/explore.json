@@ -151,32 +151,32 @@
         "$": "words.searchLabel"
       },
       "search": {
-        "component": "SearchInput",
-        "props": {
-          "aria-label": {
-            "$": "words.searchLabel"
-          },
-          "placeholder": {
-            "$": "words.searchPlaceholder"
-          },
-          "value": {
-            "$": "query"
-          },
-          "onChange": {
-            "$": "onQueryChange"
-          }
-        }
-      },
-      "filters": {
         "component": "Stack",
         "props": {
           "gap": 4
         },
         "children": [
           {
+            "component": "SearchInput",
+            "props": {
+              "aria-label": {
+                "$": "words.searchLabel"
+              },
+              "placeholder": {
+                "$": "words.searchPlaceholder"
+              },
+              "value": {
+                "$": "query"
+              },
+              "onChange": {
+                "$": "onQueryChange"
+              }
+            }
+          },
+          {
             "component": "Grid",
             "props": {
-              "columns": 4,
+              "columns": 2,
               "gap": 4
             },
             "children": [
@@ -210,6 +210,50 @@
                 "component": "FormField",
                 "props": {
                   "label": {
+                    "$": "words.filters.price"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Slider",
+                    "props": {
+                      "range": true,
+                      "min": {
+                        "$": "priceMin"
+                      },
+                      "max": {
+                        "$": "priceMax"
+                      },
+                      "step": {
+                        "$": "priceStep"
+                      },
+                      "value": {
+                        "$": "price"
+                      },
+                      "onChange": {
+                        "$": "onPriceChange"
+                      },
+                      "formatValue": {
+                        "$": "formatPrice"
+                      },
+                      "showValue": true
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "Grid",
+            "props": {
+              "columns": 3,
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
                     "$": "words.guestsLabel"
                   }
                 },
@@ -217,6 +261,9 @@
                   {
                     "component": "NumberInput",
                     "props": {
+                      "aria-label": {
+                        "$": "words.guestsLabel"
+                      },
                       "size": "sm",
                       "value": {
                         "$": "guests"
@@ -288,57 +335,22 @@
                 ]
               }
             ]
-          },
-          {
-            "component": "FormField",
-            "props": {
-              "label": {
-                "$": "words.filters.price"
-              }
-            },
-            "children": [
-              {
-                "component": "Slider",
-                "props": {
-                  "range": true,
-                  "min": {
-                    "$": "priceMin"
-                  },
-                  "max": {
-                    "$": "priceMax"
-                  },
-                  "step": {
-                    "$": "priceStep"
-                  },
-                  "value": {
-                    "$": "price"
-                  },
-                  "onChange": {
-                    "$": "onPriceChange"
-                  },
-                  "formatValue": {
-                    "$": "formatPrice"
-                  },
-                  "showValue": true
-                }
-              }
-            ]
-          },
-          {
-            "component": "FilterBar",
-            "props": {
-              "isFiltered": {
-                "$": "filtered"
-              },
-              "onClear": {
-                "$": "onClear"
-              },
-              "resultCount": {
-                "$": "resultCount"
-              }
-            }
           }
         ]
+      },
+      "filters": {
+        "component": "FilterBar",
+        "props": {
+          "isFiltered": {
+            "$": "filtered"
+          },
+          "onClear": {
+            "$": "onClear"
+          },
+          "resultCount": {
+            "$": "resultCount"
+          }
+        }
       },
       "empty": {
         "$": "empty"

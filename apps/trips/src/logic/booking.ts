@@ -102,8 +102,9 @@ export function priceBooking(
   const nights = nightsOf(draft)
   const room = stay.rooms.find((candidate) => candidate.id === draft.roomId)
   const stayGBP = nights * (stay.pricePerNightGBP + (room?.extraPerNightGBP ?? 0))
+  // A stay of no nights costs nothing, so an extra charged once is not counted before the dates.
   const chosen = extras
-    .filter((extra) => draft.extras.includes(extra.id))
+    .filter((extra) => nights > 0 && draft.extras.includes(extra.id))
     .map((extra) => ({
       id: extra.id,
       name: extra.name,

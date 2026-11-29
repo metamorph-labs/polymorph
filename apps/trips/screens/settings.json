@@ -181,6 +181,7 @@
               "control": {
                 "component": "ModeSwitch",
                 "props": {
+                  "size": "sm",
                   "label": {
                     "$": "words.modeLabel"
                   },

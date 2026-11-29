@@ -15,6 +15,8 @@ export interface SignInCodeViewProps {
   productName: string
   /** Where the code went, already written as a sentence. */
   sentTo: string
+  /** The code field's id. The container focuses it when the step opens. */
+  codeId: string
   code: string
   onCodeChange: (value: string) => void
   /** Called when the sixth digit arrives. */
@@ -30,6 +32,7 @@ export function SignInCodeView({
   words,
   productName,
   sentTo,
+  codeId,
   code,
   onCodeChange,
   onCodeComplete,
@@ -56,10 +59,17 @@ export function SignInCodeView({
           icon="back"
           label={backLabel}
           onClick={onBack}
+          iconOnly
         />
       }
     >
-      <FormField label={words.codeLabel} description={words.codeHint} error={codeError} required>
+      <FormField
+        id={codeId}
+        label={words.codeLabel}
+        description={words.codeHint}
+        error={codeError}
+        required
+      >
         <OTPInput length={6} value={code} onChange={onCodeChange} onComplete={onCodeComplete} />
       </FormField>
       <Button label={words.verify} onClick={onVerify} />

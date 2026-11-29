@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
@@ -6,6 +6,7 @@ import { SignInCodeView } from './emitted/SignInCodeView'
 import { SignInPhoneView } from './emitted/SignInPhoneView'
 
 const SIX_DIGITS = /^\d{6}$/
+const CODE_ID = 'sign-in-code'
 
 /**
  * Sign in: a phone number, then a six-digit code. Any six digits sign in, and each provider signs
@@ -23,6 +24,12 @@ export function SignInPage() {
   const [apple = '', google = ''] = words.providers
 
   const signIn = () => dispatch({ type: 'signIn' })
+
+  // The step's own button leaves the page with the step, and focus with it. The code field takes
+  // it, so the person types the code without finding the field first.
+  useEffect(() => {
+    if (step === 'code') document.getElementById(CODE_ID)?.focus()
+  }, [step])
 
   if (step === 'phone') {
     return (
@@ -53,6 +60,7 @@ export function SignInPage() {
       words={words}
       productName={data.product.name}
       sentTo={EXTRA.signIn.sentTo(phone)}
+      codeId={CODE_ID}
       code={code}
       onCodeChange={(value) => {
         setCode(value)

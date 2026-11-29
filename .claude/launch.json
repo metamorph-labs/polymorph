@@ -4,8 +4,32 @@
     {
       "name": "docs",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@polymorph/docs", "exec", "vite", "--port", "5273", "--strictPort"],
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/docs",
+        "exec",
+        "vite",
+        "--port",
+        "5273",
+        "--strictPort"
+      ],
       "port": 5273
+    },
+    {
+      "name": "trips",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/trips",
+        "exec",
+        "vite",
+        "--configLoader",
+        "runner",
+        "--port",
+        "5274",
+        "--strictPort"
+      ],
+      "port": 5274
     }
   ]
 }

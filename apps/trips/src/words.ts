@@ -12,7 +12,7 @@ export const EXTRA = {
     notFoundTitle: 'Nothing at this address',
     notFoundBody: 'The page may have moved, or the link may be wrong.',
     notFoundAction: 'Go to Explore',
-    settings: 'Settings',
+    location: 'Where you are',
   },
   signIn: {
     phoneRequired: 'Enter your phone number',

@@ -63,7 +63,14 @@ export function BookDatesStep({
           <DateRangePicker value={dates} onChange={onDatesChange} minValue={firstDay} clearable />
         </FormField>
         <FormField label={guestsLabel} description={guestsHelp}>
-          <NumberInput value={guests} onChange={onGuestsChange} min={1} max={maxGuests} step={1} />
+          <NumberInput
+            aria-label={guestsLabel}
+            value={guests}
+            onChange={onGuestsChange}
+            min={1}
+            max={maxGuests}
+            step={1}
+          />
         </FormField>
       </Stack>
     </Card>

@@ -7,6 +7,10 @@ import type { Scene } from '../data/types'
  * The result is an SVG document as a data URL, which the Image member takes as its `src`.
  */
 
+/*
+ * The drawing's own size is written on the document as well as its view box. A picture with a
+ * view box alone has no size of its own, and Lightbox draws a picture at its own size.
+ */
 const WIDTH = 800
 const HEIGHT = 500
 
@@ -32,7 +36,7 @@ export function sceneSvg(scene: Scene): string {
   const houseHeight = 90 + ((at * 3) % 70)
   const hill = horizon - 70 - (at % 50)
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 2}" height="${HEIGHT * 2}" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice">`,
     `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">`,
     `<stop offset="0" stop-color="${sky}"/><stop offset="1" stop-color="${glow}"/>`,
     `</linearGradient></defs>`,
@@ -76,7 +80,7 @@ export function mapSvg(latitude: number, longitude: number, colours: MapColours)
     streets.push(`<rect x="0" y="${y}" width="${WIDTH}" height="8" fill="${colours.street}"/>`)
   }
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 2}" height="${HEIGHT * 2}" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice">`,
     `<rect width="${WIDTH}" height="${HEIGHT}" fill="${colours.land}"/>`,
     ...streets,
     `<path d="M0 ${HEIGHT - 90} Q ${WIDTH / 3} ${HEIGHT - 150} ${WIDTH / 2} ${HEIGHT - 80} T ${WIDTH} ${HEIGHT - 110} V ${HEIGHT} H 0 Z" fill="${colours.water}"/>`,

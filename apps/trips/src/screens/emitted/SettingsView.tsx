@@ -86,7 +86,7 @@ export function SettingsView({
         />
         <SettingsRow
           label={words.modeLabel}
-          control={<ModeSwitch label={words.modeLabel} messages={modeMessages} />}
+          control={<ModeSwitch size="sm" label={words.modeLabel} messages={modeMessages} />}
         />
       </SettingsRow.Group>
       <SettingsRow.Group title={words.notifications}>
