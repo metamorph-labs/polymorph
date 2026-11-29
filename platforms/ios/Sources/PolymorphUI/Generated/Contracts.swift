@@ -6322,6 +6322,7 @@ public enum PMProviderButtonProvider: String, CaseIterable, Sendable {
   case google
   case microsoft
   case github
+  case apple
 }
 
 /// `ProviderButton.type`.

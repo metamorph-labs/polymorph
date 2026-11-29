@@ -57,7 +57,63 @@ impossible to write).
 **The set is closed, and BrandMark owns it.** Adding a provider means adding a mark to BrandMark
 after reading the provider's terms, not passing a `src` prop. Enterprise SSO (a SAML or OIDC
 connection with no public brand) is an ordinary `Button` with `icon="key"` or `icon="locked"`,
-because it has a meaning, not a trademark.
+because it has a meaning, not a trademark. Apple is the one provider whose mark no package may
+hold, so it is not in BrandMark's set, and iOS draws it with the system's own button (Apple, on
+iOS only, below).
+
+## Apple, on iOS only
+
+`provider` takes `apple` on iOS and on no other platform. The iOS platform map adds the value
+(`design/platforms/ios.json`, `adds`), and the web and Android maps say why they lack it and what
+to use instead (`lacks`). No Polymorph package contains Apple's mark, on any platform: Apple
+licenses its Sign in with Apple artwork only to Apple Developer Program members, for their own
+apps, and forbids copying, modifying or redistributing it. So no member draws the mark, and none
+imitates Apple's button with a symbol. On iOS, AuthenticationServices' own `SignInWithAppleButton`
+draws it. The screen validator, and so `pnpm emit` and the run-time check, refuse
+`provider: "apple"` on the web and on Android with the map's reason: on the web, put Apple's own
+Sign in with Apple JS button in a `Bespoke` zone; on Android, the app draws Apple's button in its
+own code, from the artwork Apple licenses to the app's developer.
+
+- **The title.** Apple's button shows one of Apple's three titles, which the system writes in the
+  person's language, and takes no other words. `label` is never drawn, so a label Apple does not
+  allow changes nothing a person sees or hears, and the button's name is the title it shows.
+  `label` sizes the button instead, as it sizes a ProviderButton beside it, so the app's catalog
+  holds the sentence the button shows. The title is `pmAppleSignIn`'s `title`: `signIn` ("Sign in
+  with Apple"), `signUp` ("Sign up with Apple"), or `continue` ("Continue with Apple"), the
+  default, which Apple's words fit on a sign-in screen and a sign-up screen alike.
+- **The style.** Light mode draws Apple's white outlined style, which Apple gives a white or light
+  background, so the button sits with the other providers' outline cell. Dark mode draws Apple's
+  white style, which Apple gives a dark background. Apple's black style is not used: on a light
+  surface it would be the one filled button among outlined ones.
+- **The size and the corners.** The height is the height of a ProviderButton of the same `size`
+  and `label`, at every text size, and never under Apple's 30-point minimum, so Apple's button is
+  never smaller than a provider button beside it. The width fills the column as the other
+  providers' buttons do, and is never under Apple's 140-point minimum. The corners are the theme's
+  control radius, clipped, and at most a capsule; Apple allows any radius from square corners to a
+  capsule. The system draws its own rounding inside the clip, so a control radius smaller than the
+  system's own shows the system's.
+- **Disabled and loading.** Apple's button has neither state. Disabled, the member stops presses,
+  VoiceOver says the button is dimmed, and the button is drawn at half opacity, as a disabled
+  provider's mark is. Loading, the member stops presses and reports "Loading", and the button is
+  drawn unchanged, because nothing may be drawn over Apple's button and Apple's own sheet shows
+  the person the sign-in under way.
+- **A press.** Apple's button runs Apple's flow itself, and the member hands that flow to the app
+  rather than hiding it behind `onClick`. A press commits the field being edited, runs `onClick`,
+  where an app records the press or sets `loading`, then hands Apple's request
+  (`ASAuthorizationAppleIDRequest`) to `pmAppleSignIn`'s `onRequest`, where the app sets the
+  scopes it asks for and its nonce. Apple's answer (`Result<ASAuthorization, Error>`) comes back to
+  `onCompletion`: the credential, or an error, `ASAuthorizationError.canceled` when the person
+  closes Apple's sheet. `pmAppleSignIn` is a view modifier the app puts around the screen, so an
+  emitted screen takes it from the app around it. `type: 'submit'` submits no form, because
+  Apple's answer arrives after the person signs in. Without `pmAppleSignIn` the button is
+  disabled, because a press would run Apple's flow and drop its answer.
+- **What the app still does.** It adds the Sign in with Apple capability to its target (the
+  `com.apple.developer.applesignin` entitlement) and turns Sign in with Apple on for its App ID;
+  sends the credential's identity token and authorization code to its server, which verifies the
+  token with Apple; keeps the user identifier, because Apple sends the name and email only the
+  first time; and checks the credential's state (`ASAuthorizationAppleIDProvider`'s
+  `getCredentialState`) when it opens. When an app must offer Sign in with Apple is Apple's rule
+  for the app to follow.
 
 ## Recipes (exact tokens)
 
@@ -86,6 +142,7 @@ without being restated. Button itself correctly has no slot for a mark.
 | disabled | `disabled` | `data-disabled` |
 | a chooser | three, in a `Stack gap={3}` | each stretches to the column |
 | localized | a German sentence | — |
+| apple (iOS only) | `provider="apple"` inside `pmAppleSignIn` | `data-provider`, Apple's own button |
 
 `requiredSelectors`: `:hover`, `:active`, `:focus-visible`, `[data-disabled]`,
 `[data-state="loading"]`. These are Button's, reached through `composes`. They are listed
@@ -99,7 +156,8 @@ while loading. Nothing of its own.
 ## Icons
 
 No icon role. `BrandMark` (`google`, `microsoft`, `github`), and `loading` (Button's spinner)
-while sign-in is in progress.
+while sign-in is in progress. `apple` has no mark of the vocabulary's: the system's button draws
+Apple's.
 
 ## A11y
 

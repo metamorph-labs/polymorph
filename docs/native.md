@@ -23,6 +23,15 @@ member one of three statuses on each platform:
 | `adapted` | drawn another way, which the entry's `as` describes | `Dialog` as a modal sheet; `DataTable` as a list on iPhone |
 | `absent` | no sensible rendering; the entry names a substitute | `Tooltip`, because touch has no hover; use `Text` |
 
+A platform can draw a value of a prop's closed set that the web's type does not hold. Its entry
+names the value under `adds`, with how the platform draws it, and every other platform's entry
+names it under `lacks`, with why it is not drawn there and what to use instead. The platform law
+holds the two to each other, and to the member's props. The value is a case of the prop's type in
+that platform's contract only, and a screen spec for another platform that names it is a fault
+that quotes the `lacks` sentence. ProviderButton's `provider: "apple"` on iOS is such a value:
+Apple licenses its mark only to Apple Developer Program members, for their own apps, so the
+system's own button draws it (`provider-button.md`, "Apple, on iOS only").
+
 A screen spec that names its platform (`"platform": "ios"`) is checked against the map: an absent
 member is a fault that names its substitute. The system card can be rendered for one platform,
 and the MCP server's `get_system_card` and `search_components` take a `platform`.

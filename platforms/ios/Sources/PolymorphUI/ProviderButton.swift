@@ -15,7 +15,28 @@
 // the mark is desaturated and half transparent. A press first commits the
 // field being edited, and a `submit` button submits the form it is in, as
 // Button's do.
+//
+// `apple`, which only iOS draws (`design/platforms/ios.json`), is
+// AuthenticationServices' own SignInWithAppleButton, because no Polymorph
+// package may contain Apple's mark: Apple licenses it only to Apple Developer
+// Program members, for their own apps (`provider-button.md`, Apple on iOS).
+// The system draws the mark and one of Apple's three titles in the person's
+// language, never `label`; the app chooses the title with `pmAppleSignIn`,
+// `continue` by default. The button is as tall as a ProviderButton with the
+// same label beside it, never under Apple's 30-point floor, and 140 points
+// wide at the least; its corners are the theme's control radius, at most a
+// capsule. It is Apple's white style in dark mode and its white outlined
+// style in light mode, the outlined style beside the other providers' outline
+// cell. A press commits the field being edited, runs `onClick`, then hands
+// Apple's request to `pmAppleSignIn`'s `onRequest`, and Apple's answer comes
+// back through its `onCompletion`; it never submits a form, because the answer
+// arrives after the person signs in. Without `pmAppleSignIn` around it, the
+// button is disabled, because a press would run Apple's flow and drop its
+// answer. Disabled, it takes no presses and is half transparent, as a disabled
+// mark is; loading, it takes no presses and reports "Loading", and is drawn
+// unchanged, because Apple's button has no busy state to draw.
 
+import AuthenticationServices
 import PolymorphTokens
 import SwiftUI
 
@@ -23,6 +44,8 @@ public struct PMProviderButton: PMProviderButtonRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmSubmitAction) private var submitAction
   @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.colorScheme) private var colorScheme
+  @Environment(\.pmAppleSignIn) private var appleSignIn
   private let props: PMProviderButtonProps
 
   public init(props: PMProviderButtonProps) {
@@ -30,6 +53,15 @@ public struct PMProviderButton: PMProviderButtonRendering {
   }
 
   public var body: some View {
+    if props.provider == .apple {
+      apple
+    } else {
+      marked
+    }
+  }
+
+  /// Every provider but Apple: Button's outline/neutral cell with the mark.
+  private var marked: some View {
     let size = props.size ?? .md
     let loading = props.loading ?? false
     let disabled = props.disabled ?? false
@@ -63,6 +95,41 @@ public struct PMProviderButton: PMProviderButtonRendering {
     .pmMember("ProviderButton", attributes(size, loading: loading, disabled: disabled))
   }
 
+  /// Apple's own button, sized and rounded as the other providers' buttons are.
+  private var apple: some View {
+    let size = props.size ?? .md
+    let metrics = PMControlMetrics(size, theme)
+    let loading = props.loading ?? false
+    let disabled = (props.disabled ?? false) || appleSignIn == nil
+
+    // The label is never drawn: it sizes the row as it sizes a ProviderButton
+    // beside this one, so Apple's button is never the shorter.
+    return Text(props.label)
+      .pmTextStyle(metrics.text)
+      .pmButtonLine(wraps: typeSize.isAccessibilitySize)
+      .padding(.horizontal, metrics.padding)
+      .frame(
+        minWidth: PMGeometry.appleButtonMinimumWidth, maxWidth: .infinity,
+        minHeight: Swift.max(metrics.height, PMGeometry.appleButtonMinimumHeight)
+      )
+      .hidden()
+      .overlay {
+        SignInWithAppleButton(appleSignIn?.title ?? .continue) { request in
+          PMEditing.commit()
+          props.onClick?()
+          appleSignIn?.onRequest(request)
+        } onCompletion: { result in
+          appleSignIn?.onCompletion(result)
+        }
+        .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .whiteOutline)
+        .clipShape(RoundedRectangle(cornerRadius: theme.radius.control))
+      }
+      .disabled(disabled || loading)
+      .opacity(disabled ? PMRecipe.brandMarkDisabledOpacity : 1)
+      .modifier(PMProviderBusy(busy: loading))
+      .pmMember("ProviderButton", attributes(size, loading: loading, disabled: disabled))
+  }
+
   private func attributes(_ size: PMControlSize, loading: Bool, disabled: Bool)
     -> [String: String]
   {
@@ -73,6 +140,48 @@ public struct PMProviderButton: PMProviderButtonRendering {
     if loading { attributes["state"] = "loading" }
     if disabled { attributes["disabled"] = "true" }
     return attributes
+  }
+}
+
+// MARK: - Apple
+
+/// What an app does with Apple's sign-in: the title Apple's button shows, and
+/// the handlers Apple's flow calls, which `pmAppleSignIn` puts around the
+/// ProviderButtons whose provider is `apple`.
+struct PMAppleSignIn {
+  let title: SignInWithAppleButton.Label
+  let onRequest: @MainActor (ASAuthorizationAppleIDRequest) -> Void
+  let onCompletion: @MainActor (Result<ASAuthorization, any Error>) -> Void
+}
+
+private struct PMAppleSignInKey: EnvironmentKey {
+  static let defaultValue: PMAppleSignIn? = nil
+}
+
+extension EnvironmentValues {
+  var pmAppleSignIn: PMAppleSignIn? {
+    get { self[PMAppleSignInKey.self] }
+    set { self[PMAppleSignInKey.self] = newValue }
+  }
+}
+
+extension View {
+  /// Apple's sign-in for every ProviderButton inside whose provider is
+  /// `apple` (`provider-button.md`, Apple on iOS). `title` is the one of
+  /// Apple's three titles the button shows, in the person's language.
+  /// `onRequest` fills the request Apple's button makes when it is pressed:
+  /// the scopes to ask for and the nonce. `onCompletion` takes Apple's answer:
+  /// the credential to send to the app's server, or the error, which is
+  /// `ASAuthorizationError.canceled` when the person closes Apple's sheet.
+  /// The app's target needs the Sign in with Apple capability.
+  public func pmAppleSignIn(
+    title: SignInWithAppleButton.Label = .continue,
+    onRequest: @escaping @MainActor (ASAuthorizationAppleIDRequest) -> Void,
+    onCompletion: @escaping @MainActor (Result<ASAuthorization, any Error>) -> Void
+  ) -> some View {
+    environment(
+      \.pmAppleSignIn,
+      PMAppleSignIn(title: title, onRequest: onRequest, onCompletion: onCompletion))
   }
 }
 
@@ -130,6 +239,10 @@ public struct ProviderButtonStates: PMStates {
       },
       PMStateEntry("localized — a German sentence", expect: ["provider": "google"]) {
         PMProviderButton(props: PMProviderButtonProps(label: "Mit Google fortfahren", provider: .google))
+      },
+      PMStateEntry("apple — Apple's own button, on iOS only", expect: ["provider": "apple"]) {
+        PMProviderButton(props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple))
+          .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
       },
     ]
   }

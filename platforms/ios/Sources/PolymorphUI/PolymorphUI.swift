@@ -892,7 +892,8 @@ enum PMHexColor {
 /// one colour, so it takes the text colour. A mark fills the box of an icon at
 /// `size`, inside the same clear margin, and is decorative beside the label
 /// that names the provider. Disabled, it is desaturated and half transparent
-/// as a whole, never repainted in a theme colour.
+/// as a whole, never repainted in a theme colour. A provider the system's own
+/// button draws (`apple`) has no mark here, and draws nothing.
 struct PMBrandMark: View {
   @Environment(\.pmTheme) private var theme
   let provider: PMProviderButtonProvider
@@ -900,9 +901,14 @@ struct PMBrandMark: View {
   var disabled = false
 
   var body: some View {
+    if let drawing = Self.drawing(provider) {
+      mark(drawing)
+    }
+  }
+
+  private func mark(_ drawing: PMBrandDrawing) -> some View {
     let box = theme.icon.size[size]
-    let drawing = Self.drawing(provider)
-    ZStack {
+    return ZStack {
       ForEach(Array(drawing.paths.enumerated()), id: \.offset) { _, path in
         let shape = PMSVGShape(d: path.d, viewBox: drawing.viewBox)
         if let fill = path.fill.flatMap(PMHexColor.color) {
@@ -1471,6 +1477,11 @@ enum PMGeometry {
 
   /// The recipes' `1px` border, one point at every display scale.
   static let hairline: CGFloat = 1
+
+  /// The least width and height of Apple's Sign in with Apple button, which
+  /// Apple's Human Interface Guidelines set: 140 by 30 points.
+  static let appleButtonMinimumWidth: CGFloat = 140
+  static let appleButtonMinimumHeight: CGFloat = 30
 }
 
 // MARK: - Rules

@@ -95,11 +95,17 @@ export interface SpecProp {
   readonly optional: boolean
 }
 
-/** A member's entry on one platform: its status, and for an absent one, why and what instead. */
+/**
+ * A member's entry on one platform: its status, and for an absent one, why and what instead; the
+ * values the platform adds to a prop's closed set, and the values another platform adds that this
+ * one lacks, each with why and what to use instead.
+ */
 export interface SpecPlatformEntry {
   readonly status: PlatformStatus
   readonly reason?: string
   readonly substitute?: string
+  readonly adds?: Readonly<Record<string, Readonly<Record<string, string>>>>
+  readonly lacks?: Readonly<Record<string, Readonly<Record<string, string>>>>
 }
 
 /**
@@ -544,9 +550,8 @@ export function validateSpec(
 
   const walkElement = (element: SpecElement, path: string, scope: Scope): void => {
     const props = element.props ?? {}
-    const known = withNativeProps(
-      surfaceOf(element.component, components, primitives),
-      element.component,
+    const known = withPlatformValues(
+      withNativeProps(surfaceOf(element.component, components, primitives), element.component, platform),
       platform,
     )
     // Same as the emitter: a compound part adds its owner, whether or not the
@@ -597,7 +602,16 @@ export function validateSpec(
         const declared = known.types.get(name)
         if (!declared) continue
         const fault = valueFault(declared.type, value)
-        if (fault !== null) {
+        const lacked =
+          typeof value === 'string' && known.part === undefined
+            ? known.component?.platforms[platform].lacks?.[name]?.[value]
+            : undefined
+        if (fault !== null && lacked !== undefined) {
+          faults.push({
+            path: `${path}.props.${name}`,
+            message: `\`${element.component}\` prop \`${name}\` cannot be ${fault} on ${platform} — ${lacked}`,
+          })
+        } else if (fault !== null) {
           faults.push({
             path: `${path}.props.${name}`,
             message: `\`${element.component}\` prop \`${name}\` wants \`${declared.type}\`, got ${fault}`,
@@ -1191,6 +1205,23 @@ function withNativeProps(
   const types = new Map(known.types)
   types.set(RETRY.name, RETRY)
   return { ...known, props: new Set(types.keys()), types }
+}
+
+/**
+ * A member's props with the values its entry on the platform adds: `provider` also takes
+ * `"apple"` on iOS, where the platform draws it. A part's props take none.
+ */
+function withPlatformValues(known: Surface | null, platform: Platform): Surface | null {
+  const adds = known?.part === undefined ? known?.component?.platforms[platform].adds : undefined
+  if (known === null || adds === undefined) return known
+  const types = new Map(known.types)
+  for (const [name, values] of Object.entries(adds)) {
+    const declared = types.get(name)
+    if (declared === undefined) continue
+    const added = Object.keys(values).map((value) => JSON.stringify(value))
+    types.set(name, { ...declared, type: [declared.type, ...added].join(' | ') })
+  }
+  return { ...known, types }
 }
 
 /**

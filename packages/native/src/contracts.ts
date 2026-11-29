@@ -821,10 +821,13 @@ export function viewBoxSize(
  * (`packages/engine/src/icon/brands.ts`) path for path, its fill a hex code
  * the provider publishes, or `nil` for `currentColor`, the text colour. A
  * provider is a case of ProviderButton's `provider`, so the compiler holds the
- * marks and the enum to the same set.
+ * marks and the enum to the same set. A provider the iOS map adds
+ * (`systemDrawn`, `design/platforms/ios.json`) is drawn by the system's own
+ * button, and has no mark here.
  */
 export function swiftBrandsSource(
   drawings: Readonly<Record<string, BrandDrawing>> = BRAND_DRAWINGS,
+  systemDrawn: readonly string[] = [],
 ): string {
   const cases = Object.entries(drawings).flatMap(([name, drawing]) => {
     const { width, height } = viewBoxSize(name, drawing)
@@ -849,12 +852,17 @@ export function swiftBrandsSource(
     'extension PMBrandMark {',
     ...doc(
       'The mark of `provider`: the engine’s `BRAND_DRAWINGS`, path for path, each path’s fill ' +
-        'the provider’s published colour, or `nil` for the text colour.',
+        'the provider’s published colour, or `nil` for the text colour; `nil` for a provider ' +
+        'the system’s own button draws.',
       '  ',
     ),
-    '  static func drawing(_ provider: PMProviderButtonProvider) -> PMBrandDrawing {',
+    '  static func drawing(_ provider: PMProviderButtonProvider) -> PMBrandDrawing? {',
     '    switch provider {',
     ...cases,
+    ...systemDrawn.flatMap((name) => [
+      '    // Drawn by the system’s own button, which no mark here imitates.',
+      `    case .${caseNameOf(name)}: nil`,
+    ]),
     '    }',
     '  }',
     '}',
@@ -1020,7 +1028,13 @@ export function generateContracts(
 
   return {
     files: {
-      'Brands.swift': swiftBrandsSource(),
+      'Brands.swift': swiftBrandsSource(
+        BRAND_DRAWINGS,
+        Object.keys(
+          allMembers.find((member) => member.name === 'ProviderButton')?.entry.adds?.['provider'] ??
+            {},
+        ),
+      ),
       'Catalogue.swift': catalogueFile,
       'Contracts.swift': contractsFile,
       'Fixtures.swift': fixturesFile,

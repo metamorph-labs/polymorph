@@ -311,6 +311,8 @@ function componentLine(component: CardComponent, platform: Platform, framework: 
 
   const agent = agentSegment(component, platform)
   if (agent !== null) segments.push(agent)
+  const added = addedValues(entry)
+  if (added.length > 0) segments.push(`on ${platform} also ${added.join(', ')}`)
 
   const grid =
     component.grid === null
@@ -324,9 +326,17 @@ function componentLine(component: CardComponent, platform: Platform, framework: 
   return `- **${component.name}**${adapted}${purpose}${surface}${grid}`
 }
 
+/** The values a platform entry adds to its member's props: `provider: "apple"`. */
+function addedValues(entry: { adds?: Readonly<Record<string, Readonly<Record<string, string>>>> }) {
+  return Object.entries(entry.adds ?? {}).flatMap(([prop, values]) =>
+    Object.keys(values).map((value) => `${prop}: ${JSON.stringify(value)}`),
+  )
+}
+
 /**
  * One line per platform: how many members are native, adapted and absent
- * there, and each absent member with its substitute. The substitutes are the
+ * there, each absent member with its substitute, and each value a platform
+ * adds to a member's props, which only that platform draws. The substitutes are the
  * part an agent cannot infer, so they are named rather than counted. Members
  * that share a substitute share a clause, which keeps a platform without
  * charts to one clause instead of nine.
@@ -355,7 +365,11 @@ function platformLines(registry: Registry): string[] {
       })
       .sort((a, b) => a.localeCompare(b))
 
-    return `- **${platform}** — ${counts}${clauses.length === 0 ? '' : ` (${clauses.join('; ')})`}`
+    const added = members.flatMap((member) =>
+      addedValues(member.platforms[platform]).map((value) => `${member.name} ${value}`),
+    )
+    const adds = added.length === 0 ? '' : ` · only here: ${added.join(', ')}`
+    return `- **${platform}** — ${counts}${clauses.length === 0 ? '' : ` (${clauses.join('; ')})`}${adds}`
   })
 }
 

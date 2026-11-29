@@ -23,7 +23,7 @@ import {
   RECIPES_PACKAGE,
   RECIPES_ROOT,
 } from './install'
-import { PLATFORMS, platformFaults, type Platform } from './platforms'
+import { PLATFORMS, platformFaults, platformValueFaults, type Platform } from './platforms'
 import { readLadder, readLaws, type LadderRung, type RegistryLaw } from './rulings'
 import { SCHEMA_ID } from './schema'
 import { readTheme, type ThemeCatalogue } from './theme'
@@ -168,11 +168,16 @@ export function buildRegistry(root: string): Registry {
   const readPrimitives = readExceptionPrimitives(ui, platforms, frameworks)
   // The law's clause about composition needs what each member composes, which
   // only the read above knows, so the map is checked once more with it.
-  const faults = platformFaults(
-    names,
-    readPlatformDocuments(root),
-    Object.fromEntries(read.map(({ name, dependencies }) => [name, dependencies.components])),
-  )
+  const platformDocuments = readPlatformDocuments(root)
+  const faults = [
+    ...platformFaults(
+      names,
+      platformDocuments,
+      Object.fromEntries(read.map(({ name, dependencies }) => [name, dependencies.components])),
+    ),
+    // A value a platform adds is checked against the member's props, which the read knows.
+    ...platformValueFaults(read, platformDocuments),
+  ]
   if (faults.length > 0) {
     throw new Error(`registry: the platform map is not lawful:\n  ${faults.join('\n  ')}`)
   }

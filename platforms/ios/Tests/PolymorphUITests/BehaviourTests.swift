@@ -506,6 +506,63 @@
       XCTAssertGreaterThan(number, country, "the number is \(number) wide, the country \(country)")
     }
 
+    /// Apple's provider (`provider-button.md`, "Apple, on iOS only") is the
+    /// system's own button, never a mark of the vocabulary's, and it is
+    /// disabled until `pmAppleSignIn` takes Apple's flow, because a press
+    /// would run that flow and drop its answer.
+    func testAppleIsTheSystemsOwnButtonAndWaitsForTheAppsHandlers() throws {
+      let scene = Scene(
+        VStack {
+          PMProviderButton(
+            props: PMProviderButtonProps(label: "Continue with Google", provider: .google))
+          PMProviderButton(
+            props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple)
+          )
+          .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
+          PMProviderButton(
+            props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple))
+        })
+      defer { scene.close() }
+      func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
+      let system = views(scene.host).filter {
+        String(describing: type(of: $0)).contains("ASAuthorizationAppleIDButton")
+      }
+      XCTAssertEqual(system.count, 2, "each Apple provider is the system's button, Google's is not")
+      let apple = Scene.elements(in: scene.host).compactMap {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")
+      }.filter { $0.name == "ProviderButton" && $0.attributes["provider"] == "apple" }
+      XCTAssertEqual(
+        apple.map { $0.attributes["disabled"] }, [nil, "true"],
+        "the button with Apple's handlers takes presses, the one without is disabled")
+    }
+
+    /// Apple's button is as tall as a ProviderButton with the same label, at
+    /// every text size, and never narrower than Apple's 140 points.
+    func testAppleIsAsLargeAsTheProviderButtonBesideIt() {
+      func size(_ view: some View, _ type: DynamicTypeSize, width: CGFloat? = nil) -> CGSize {
+        let renderer = ImageRenderer(
+          content: view.frame(width: width).fixedSize(horizontal: width == nil, vertical: true)
+            .pmTheme(PMTheme.default).dynamicTypeSize(type))
+        return renderer.cgImage.map {
+          CGSize(width: CGFloat($0.width) / renderer.scale, height: CGFloat($0.height) / renderer.scale)
+        } ?? .zero
+      }
+      let label = "Continue with the workspace your whole team shares"
+      let apple = PMProviderButton(props: PMProviderButtonProps(label: label, provider: .apple))
+        .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
+      let github = PMProviderButton(props: PMProviderButtonProps(label: label, provider: .github))
+      for type in [DynamicTypeSize.large, .accessibility3] {
+        let beside = size(github, type, width: 200).height
+        XCTAssertGreaterThanOrEqual(
+          size(apple, type, width: 200).height, beside - 0.5, "Apple's button is not shorter at \(type)")
+      }
+      let short = PMProviderButton(props: PMProviderButtonProps(label: "Go", provider: .apple))
+      XCTAssertGreaterThanOrEqual(
+        size(short, .large).width, PMGeometry.appleButtonMinimumWidth - 0.5)
+      XCTAssertGreaterThanOrEqual(
+        size(short, .large).height, PMGeometry.appleButtonMinimumHeight - 0.5)
+    }
+
     /// At the accessibility text sizes a Button's and a ProviderButton's label
     /// wraps, so a long label makes the control taller than a short one, where
     /// below them it keeps to one line.
