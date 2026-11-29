@@ -1,8 +1,11 @@
 // Avatar (`design/components/avatar.md`): a round mark for a person or a
 // workspace: the image, else the initials, else the `user` glyph. Round at every
 // geometry, as Switch's thumb is: both depict round things, and the geometry
-// axis governs surfaces. The image fades in over the initials already drawn, so
-// a slow image never leaves a gap; a URL that fails leaves the initials.
+// axis governs surfaces. The app's loader in the environment (`pmImageLoader`)
+// is asked first, as Image asks it, for a picture the app holds itself, which
+// is drawn at once. A `src` it does not hold is a URL, which `AsyncImage`
+// loads: the image fades in over the initials already drawn, so a slow image
+// never leaves a gap, and a URL that fails leaves the initials.
 //
 // The initials take one of five status families, picked by a hash of the name,
 // so two people get two colours, the same on every screen and the same as on
@@ -22,6 +25,7 @@ import SwiftUI
 
 public struct PMAvatar: PMAvatarRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmImageLoader) private var loader
   private let props: PMAvatarProps
 
   public init(props: PMAvatarProps) {
@@ -63,7 +67,13 @@ public struct PMAvatar: PMAvatarRendering {
           .pmTextStyle(step)
           .lineLimit(1)
       }
-      if let src = props.src, let url = URL(string: src) {
+      if let src = props.src, !src.isEmpty, let held = loader?.image(src) {
+        // The app holds the picture: it is there at once, so nothing fades in.
+        held
+          .resizable()
+          .scaledToFill()
+          .overlay { Circle().strokeBorder(theme.colors.borderSubtle.color, lineWidth: 1) }
+      } else if let src = props.src, let url = URL(string: src) {
         AsyncImage(url: url, transaction: Transaction(animation: fade)) { phase in
           if let image = phase.image {
             image
