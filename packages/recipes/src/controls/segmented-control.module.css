@@ -13,10 +13,18 @@
  * `none`, and the chip is one surface step lighter with the text step, which is how every
  * flat control replaces its shadows. */
 
+/* Never wider than its container. Offered less than its natural width, as in a
+   settings row on a phone, the track takes the width it is offered, the segments
+   still share it equally, and a label that does not fit ends in an ellipsis. The
+   whole label stays the segment's name, because the text is all in the
+   document. The SwiftUI and Compose members do the same. Without the cap the
+   track's widest label times the count is its least width, and it runs past the
+   edge of whatever holds it. */
 .track {
   display: inline-grid;
-  grid-auto-columns: 1fr;
+  grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
+  max-inline-size: 100%;
   background: var(--pm-bg-subtle);
   border-radius: var(--pm-radius-control);
 }
@@ -38,6 +46,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-inline-size: 0;
   color: var(--pm-text-secondary);
   white-space: nowrap;
   cursor: pointer;
@@ -90,6 +99,9 @@
 
 .label {
   position: relative;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* states -------------------------------------------------------------------- */

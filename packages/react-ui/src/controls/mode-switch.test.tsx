@@ -35,7 +35,7 @@ describe('the closed surface', () => {
 
 modeSwitchLaw({
   shell: 'React',
-  mount({ label, props, messages, onChange }) {
+  mount({ label, props, messages, order, onChange }) {
     let change: (next: Partial<ModeSwitchLawProps>) => void = () => {}
     function Held() {
       const [held, setHeld] = useState(props)
@@ -46,6 +46,7 @@ modeSwitchLaw({
           value={held.value}
           disabled={held.disabled}
           messages={messages}
+          order={order}
           onChange={onChange}
         />
       )

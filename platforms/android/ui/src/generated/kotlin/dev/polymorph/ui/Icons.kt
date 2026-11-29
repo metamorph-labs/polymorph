@@ -12,6 +12,7 @@ import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.automirrored.outlined.CompareArrows
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.automirrored.outlined.Help
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.automirrored.outlined.NavigateBefore
 import androidx.compose.material.icons.automirrored.outlined.NavigateNext
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -70,6 +71,7 @@ import androidx.compose.material.icons.outlined.LibraryAdd
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material.icons.outlined.LocalShipping
+import androidx.compose.material.icons.outlined.LocationOn
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Mail
@@ -178,6 +180,7 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.ListNumbered -> Icons.Outlined.FormatListNumbered
         PMIconRole.Loading -> Icons.Outlined.Autorenew
         PMIconRole.Local -> Icons.Outlined.Memory
+        PMIconRole.Location -> Icons.Outlined.LocationOn
         PMIconRole.Locked -> Icons.Outlined.Lock
         PMIconRole.Mail -> Icons.Outlined.Mail
         PMIconRole.Menu -> Icons.Outlined.Menu
@@ -207,6 +210,7 @@ internal val PMIconRole.vector: ImageVector
         PMIconRole.Settings -> Icons.Outlined.Settings
         PMIconRole.Share -> Icons.Outlined.Share
         PMIconRole.Signin -> Icons.Outlined.Fingerprint
+        PMIconRole.Signout -> Icons.AutoMirrored.Outlined.Logout
         PMIconRole.Sort -> Icons.AutoMirrored.Outlined.Sort
         PMIconRole.SortAsc -> Icons.Outlined.ArrowUpward
         PMIconRole.SortDesc -> Icons.Outlined.ArrowDownward

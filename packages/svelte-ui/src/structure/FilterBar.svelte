@@ -12,6 +12,7 @@ import { agentMember, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/filter-bar.module.css'
 import Button from '../controls/Button.svelte'
 import Inline from '../layout/Inline.svelte'
+import Popover from '../overlays/Popover.svelte'
 
 export interface FilterResultCount {
   shown: number
@@ -19,8 +20,9 @@ export interface FilterResultCount {
 }
 
 export interface FilterBarMessages {
-  clear: string
-  resultCount: (count: FilterResultCount) => string
+  clear?: string
+  resultCount?: (count: FilterResultCount) => string
+  filters?: string
 }
 
 export interface FilterBarProps {
@@ -29,11 +31,17 @@ export interface FilterBarProps {
    */
   children?: Snippet
   /**
+   * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+   * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+   * the count stay in the row.
+   */
+  fold?: 'always' | 'narrow'
+  /**
    * The only input that shows or hides the clear button.
    */
   isFiltered: boolean
   /**
-   * Omit for the generic English defaults; localized hosts pass their own.
+   * Omit for the generic English defaults; a key left out keeps its default.
    */
   messages?: FilterBarMessages
   onClear?: () => void
@@ -46,30 +54,57 @@ export interface FilterBarProps {
 </script>
 
 <script lang="ts">
-let {
-  children,
-  isFiltered,
-  messages = (() => ({
+let { children, fold, isFiltered, messages, onClear, resultCount, search }: FilterBarProps =
+  $props()
+const joined = joinSlot(undefined, () => ({}))
+let narrow = $state(false)
+let panelOpen = $state(false)
+let clearRegion = $state<HTMLElement | null>(null)
+let root = $state<HTMLElement | null>(null)
+const say = $derived({
+  ...{
     clear: 'Clear filters',
     resultCount: ({ shown, total }: FilterResultCount) =>
       total === undefined ? `${shown} results` : `${shown} of ${total} results`,
-  }))(),
-  onClear,
-  resultCount,
-  search,
-}: FilterBarProps = $props()
-const joined = joinSlot(undefined, () => ({}))
-let clearRegion = $state<HTMLElement | null>(null)
-let root = $state<HTMLElement | null>(null)
+    filters: 'Filters',
+  },
+  ...(messages === undefined
+    ? {}
+    : Object.fromEntries(Object.entries(messages).filter(([, words]) => words !== undefined))),
+} as Required<FilterBarMessages>)
+const folded = $derived(fold === 'always' || (fold === 'narrow' && narrow))
+const measure = $derived(() => {
+  if (root === null || fold !== 'narrow') return
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  const below = root.getBoundingClientRect().width < 36 * rem
+  narrow = below
+  if (!below) panelOpen = false
+})
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
+  const run = () => {
+    measure()
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [root]) if (element) resize?.observe(element)
+  release1 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+watchEffect(effect1)
+onDestroy(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'FilterBar',
     element: () => root,
     state: () => ({
       filtered: isFiltered,
-      'result-count': resultCount === undefined ? '' : messages.resultCount(resultCount),
+      folded: folded,
+      'result-count': resultCount === undefined ? '' : say.resultCount(resultCount),
     }),
     actions: {
       clear: () =>
@@ -80,12 +115,12 @@ const effect1 = () => {
     },
     withholds: () => clearRegion,
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
+watchEffect(effect2)
+onDestroy(() => release2?.())
 </script>
 
 {@render joined.start?.()
@@ -94,10 +129,31 @@ onDestroy(() => release1?.())
     bind:this={root}
     class={styles.bar}
     data-filtered={(isFiltered) ? '' : undefined}
+    data-folded={(folded) ? '' : undefined}
     data-member="filter-bar"
     ><Inline gap={3} align="center" wrap={true}
       >{@render search?.()
-      }{@render children?.()
+      }{#if folded
+        }<span class={styles.fold}
+          >{#snippet triggerOfPopover1()
+            }<Button variant="outline" tone="neutral" size="sm" icon="filter" label={say.filters}
+          />{/snippet
+          }<Popover
+            label={say.filters}
+            presentation="sheet"
+            open={panelOpen}
+            onOpenChange={(event) => { panelOpen = event }}
+            trigger={triggerOfPopover1}
+            ><div class={styles.panel}>{@render children?.()}</div
+          ></Popover
+        ></span
+      >{:else
+        }{#if fold === 'narrow'
+          }<div class={styles.filters}>{@render children?.()}</div
+        >{:else
+          }{@render children?.()
+        }{/if
+      }{/if
       }{#if isFiltered
         }<span bind:this={clearRegion} class={styles.clear}
           ><Button
@@ -105,12 +161,12 @@ onDestroy(() => release1?.())
             tone="neutral"
             size="sm"
             icon="clear"
-            label={messages.clear}
+            label={say.clear}
             onClick={() => { onClear?.() }}
         /></span
       >{/if
       }{#if resultCount !== undefined
-        }<span class={styles.count} aria-live="polite">{messages.resultCount(resultCount)}</span
+        }<span class={styles.count} aria-live="polite">{say.resultCount(resultCount)}</span
       >{/if
     }</Inline
   ></div

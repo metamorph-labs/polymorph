@@ -7,6 +7,7 @@ import { assertGoverned } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { Checkbox } from '../controls/Checkbox'
 import { Input } from '../controls/Input'
+import { ModeSwitch } from '../controls/ModeSwitch'
 import { NumberInput } from '../controls/NumberInput'
 import { RadioGroup } from '../controls/Radio'
 import { Select } from '../controls/Select'
@@ -703,6 +704,29 @@ describe('SettingsRow', () => {
         row.getBoundingClientRect().right - padding,
       )
       expect(row.scrollWidth).toBe(row.clientWidth)
+    })
+
+    it('keeps a SegmentedControl wider than the row inside it, under its label', () => {
+      // ModeSwitch at `md` draws the same track, whose natural width is about 280px.
+      render(
+        <div style={{ inlineSize: '300px' }}>
+          <SettingsRow.Group title="Appearance">
+            <SettingsRow
+              label="Mode"
+              control={<ModeSwitch label="Mode" value="system" onChange={() => {}} />}
+            />
+          </SettingsRow.Group>
+        </div>,
+      )
+      const track = screen.getByRole('radiogroup', { name: 'Mode' })
+      const row = track.closest('[data-member="settings-row"]') as HTMLElement
+      const padding = Number.parseFloat(getComputedStyle(row).paddingInlineEnd)
+      expect(track.getBoundingClientRect().right).toBeLessThanOrEqual(
+        row.getBoundingClientRect().right - padding + 0.5,
+      )
+      expect(track.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+        screen.getByText('Mode').getBoundingClientRect().bottom,
+      )
     })
 
     it('keeps a small control beside its text', () => {

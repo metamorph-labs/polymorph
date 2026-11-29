@@ -303,6 +303,14 @@ enum PMStrings {
       comment: "How many rows a list shows, of how many there are.")
   }
 
+  /// FilterBar's `messages.filters`: the fold control's label and the panel's name
+  /// (`design/components/filter-bar.md`).
+  static var filters: String {
+    String(
+      localized: "Filters",
+      comment: "Opens the filters of a list, which sit behind one control.")
+  }
+
   /// Carousel's `roleDescriptions`: what a screen reader calls the carousel and each slide
   /// (`design/components/carousel.md`).
   static var carouselRoleDescriptions: PMCarouselRoleDescriptions {

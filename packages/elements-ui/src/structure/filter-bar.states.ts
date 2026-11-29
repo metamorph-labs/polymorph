@@ -80,5 +80,32 @@ export const states: ComponentStates = {
         listen(e0, 'poly-clear', () => {})
       },
     },
+    {
+      name: 'folded while filtered — the clear control beside the fold control',
+      html: `<poly-filter-bar is-filtered result-count='{"shown":4,"total":27}' fold="always">
+  <poly-search-input slot="search" size="sm" shortcut="⌘K" aria-label="Search tickets"></poly-search-input>
+  <poly-select size="sm" options='[{"value":"open","label":"Open"},{"value":"pending","label":"Pending"},{"value":"solved","label":"Solved"}]' empty-option="Any status" aria-label="Status" default-value="open"></poly-select>
+  <poly-select size="sm" options='[{"value":"urgent","label":"Urgent"},{"value":"normal","label":"Normal"}]' empty-option="Any priority" aria-label="Priority" default-value="urgent"></poly-select>
+</poly-filter-bar>`,
+      subject: 'poly-filter-bar',
+      setup: (find) => {
+        const e0 = find('poly-filter-bar', 0)
+        listen(e0, 'poly-clear', () => {})
+      },
+      expect: { 'data-folded': '' },
+    },
+    {
+      name: 'folded with nothing filtered',
+      html: `<poly-filter-bar is-filtered="false" fold="always">
+  <poly-search-input slot="search" size="sm" shortcut="⌘K" aria-label="Search tickets"></poly-search-input>
+  <poly-select size="sm" options='[{"value":"open","label":"Open"},{"value":"pending","label":"Pending"},{"value":"solved","label":"Solved"}]' empty-option="Any status" aria-label="Status"></poly-select>
+</poly-filter-bar>`,
+      subject: 'poly-filter-bar',
+      setup: (find) => {
+        const e0 = find('poly-filter-bar', 0)
+        listen(e0, 'poly-clear', () => {})
+      },
+      expect: { 'data-folded': '' },
+    },
   ],
 }

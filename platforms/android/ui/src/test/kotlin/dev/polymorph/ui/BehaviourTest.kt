@@ -1564,6 +1564,78 @@ class BehaviourTest {
     }
 
     /**
+     * SettingsRow (`settings-row.md`): a control that leaves the text column less than its basis
+     * moves under the label, at the row's start and inside it; a Switch stays beside its label.
+     */
+    @Test
+    fun aSettingsRowStacksWhenItsControlDoesNotFitBesideTheLabel() {
+        runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+            setContent {
+                Scene {
+                    Column(Modifier.width(PHONE_WIDTH.dp)) {
+                        PMSettingsRow(
+                            control = { PMButton(label = "Choose one of the longest options", appearance = PMButtonAppearance.OutlineNeutral) },
+                            label = "Currency",
+                        )
+                        PMSettingsRow(control = { PMSwitch() }, label = "Mobile push")
+                    }
+                }
+            }
+            val label = onNode(hasText("Currency")).fetchSemanticsNode().boundsInRoot
+            val wide = onNode(member("Button")).fetchSemanticsNode().boundsInRoot
+            assertTrue(wide.top >= label.bottom, "the wide control did not move under its label")
+            assertTrue(wide.right <= PHONE_WIDTH.dp.value * density.density + 1, "the control ran past the row")
+            val pushLabel = onNode(hasText("Mobile push")).fetchSemanticsNode().boundsInRoot
+            val switch = onNode(member("Switch")).fetchSemanticsNode().boundsInRoot
+            assertTrue(switch.left > pushLabel.right, "the Switch left its label's line")
+        }
+    }
+
+    @Composable
+    private fun FoldingBar(fold: PMFilterBarFold, messages: PMFilterBarMessages? = null) {
+        PMFilterBar(
+            fold = fold,
+            isFiltered = true,
+            messages = messages,
+            onClear = {},
+            resultCount = PMFilterResultCount(4.0, 27.0),
+        ) {
+            PMButton(label = "Status", size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral)
+            PMButton(label = "Assignee", size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral)
+        }
+    }
+
+    /**
+     * FilterBar's fold (`filter-bar.md`): below the 36rem line, measured from the bar's own width,
+     * the filters are behind one control and the clear button stays in the row; a wide bar keeps
+     * them in the row unless it folds at every width; and the bar takes its words one at a time.
+     */
+    @Test
+    fun aNarrowFilterBarFoldsItsFiltersBehindOneControl() {
+        runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+            setContent { Scene { FoldingBar(PMFilterBarFold.Narrow) } }
+            onNode(button("Filters")).assertExists()
+            onAllNodes(button("Status")).assertCountEquals(0)
+            onNode(button("Clear filters")).assertExists()
+            assertEquals("true", attribute("FilterBar", "folded"))
+        }
+        runDesktopComposeUiTest(900, PHONE_HEIGHT) {
+            setContent { Scene { FoldingBar(PMFilterBarFold.Narrow) } }
+            onNode(button("Status")).assertExists()
+            onAllNodes(button("Filters")).assertCountEquals(0)
+        }
+        runDesktopComposeUiTest(900, PHONE_HEIGHT) {
+            setContent {
+                Scene {
+                    FoldingBar(PMFilterBarFold.Always, PMFilterBarMessages(filters = "Filtres"))
+                }
+            }
+            onNode(button("Filtres")).assertExists()
+            onNode(button("Clear filters")).assertExists()
+        }
+    }
+
+    /**
      * A Slider whose parent asks for its intrinsic width, as FilterBar's row does of each filter:
      * the track is measured with no width to fill, and takes none.
      */
@@ -1580,6 +1652,37 @@ class BehaviourTest {
         }
         waitForIdle()
         assertEquals("40", attribute("Slider", "valuenow"))
+    }
+
+    /**
+     * A SegmentedControl at a large font scale is taller than at 1, so its labels are not cut, as
+     * Material's segmented buttons grow with their text; ModeSwitch draws the same track. The scale
+     * is 3, so the track outgrows the hit target the member's bounds already reserve.
+     */
+    @Test
+    fun aSegmentedControlGrowsWithItsText() = runComposeUiTest {
+        var scale by mutableStateOf(1f)
+        setContent {
+            Scene {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, scale),
+                ) {
+                    PMSegmentedControl(
+                        label = "Show",
+                        options = listOf(
+                            PMSegmentedControlOption(value = "upcoming", label = "Upcoming"),
+                            PMSegmentedControlOption(value = "past", label = "Past"),
+                        ),
+                    )
+                }
+            }
+        }
+        val track = { onNode(member("SegmentedControl")).fetchSemanticsNode().boundsInRoot.height }
+        val atOne = track()
+        scale = 3f
+        waitForIdle()
+        assertTrue(track() > atOne, "the track kept its height (${track()}) while its text grew")
     }
 
     /**

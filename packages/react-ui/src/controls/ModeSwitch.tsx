@@ -2,7 +2,13 @@
 
 import { useCallback, useRef } from 'react'
 
-import { setMode, useAgentMember, useMode, type ModePreference } from '@polymorph/react'
+import {
+  setMode,
+  useAgentMember,
+  useDevWarning,
+  useMode,
+  type ModePreference,
+} from '@polymorph/react'
 import {
   SegmentedControl,
   SegmentedControlMember,
@@ -11,8 +17,9 @@ import {
 
 /**
  * Chooses light, dark or the system's mode (`design/components/mode-switch.md`). It is a
- * SegmentedControl preset: the three segments, their order, their glyphs and the binding to the
- * theme runtime are decided here, so no screen decides them again.
+ * SegmentedControl preset: the three segments, their glyphs and the binding to the theme runtime
+ * are decided here, so no screen decides them again. `order` draws the same three in another
+ * order and never removes one.
  *
  * It is not a light and dark toggle. Every application that offers the choice offers `system`
  * too, because a reader who set the operating system's mode expects the page to follow it. It is
@@ -52,6 +59,12 @@ export interface ModeSwitchProps {
   onChange?: (value: ModePreference) => void
   /** Omit for the English defaults; a localized application passes every key. */
   messages?: ModeSwitchMessages
+  /**
+   * The three modes in the order the segments are drawn, each once. Omitted, the runtime's order:
+   * light, dark, system. An order that leaves a mode out or names one twice draws the default
+   * order, because a mode choice offers all three.
+   */
+  order?: readonly ModePreference[]
   /** SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row. */
   size?: 'sm' | 'md'
   disabled?: boolean
@@ -59,6 +72,10 @@ export interface ModeSwitchProps {
 
 /** The three choices in reading order: the two the reader pins, then the one that defers. */
 const CHOICES: readonly ModePreference[] = ['light', 'dark', 'system']
+
+/** Whether an order names each of the three choices once: three modes, none named twice. */
+const whole = (order: readonly ModePreference[]): boolean =>
+  order.length === CHOICES.length && new Set(order).size === CHOICES.length
 
 /** The segment's value as a preference. Every segment is one of the three. */
 const chosen = (value: string): ModePreference =>
@@ -69,16 +86,20 @@ export function ModeSwitch({
   value,
   onChange,
   messages = DEFAULT_MESSAGES,
+  order,
   size = 'md',
   disabled = false,
 }: ModeSwitchProps) {
   // The document's preference, which follows every `setMode` and reads `system` on a server.
   const { preference } = useMode()
-  const options: SegmentedControlOption[] = CHOICES.map((choice) => ({
-    value: choice,
-    label: messages[choice],
-    icon: `mode-${choice}`,
-  }))
+  const lawful = order === undefined || whole(order)
+  useDevWarning(
+    !lawful,
+    'ModeSwitch: `order` names each of light, dark and system once; the default order is drawn.',
+  )
+  const options: SegmentedControlOption[] = (order !== undefined && lawful ? order : CHOICES).map(
+    (choice) => ({ value: choice, label: messages[choice], icon: `mode-${choice}` }),
+  )
   const shown = value ?? preference
   const choose = (next: string) => {
     const picked = chosen(next)

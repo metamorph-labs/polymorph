@@ -31,8 +31,9 @@ and Command entries that read `useMode` and call `setMode` (see
   [segment] — [chip (checked only)] [glyph mode-system] [System]
 ```
 
-The order is fixed: the two modes a reader pins, then the choice that defers to the operating
-system. It is the order of the runtime's `MODE_PREFERENCES`.
+By default the order is the runtime's `MODE_PREFERENCES`: the two modes a reader pins, then the
+choice that defers to the operating system. `order` draws the same three in another order, as a
+platform or a product that lists System first does.
 
 ## API
 
@@ -42,6 +43,7 @@ system. It is the order of the runtime's `MODE_PREFERENCES`.
 | `value` | `'light' \| 'dark' \| 'system'` | none | the choice shown, while the application holds it. With it, a press calls `onChange` and sets no mode. Without it, the member shows the document's preference and sets the mode |
 | `onChange` | `(value: 'light' \| 'dark' \| 'system') => void` | none | the reader's choice. Uncontrolled, it is called after the mode is set |
 | `messages` | `ModeSwitchMessages` | English | the three segments' words, `{ light, dark, system }`: "Light", "Dark", "System". Pass every key, so one ModeSwitch never mixes two languages |
+| `order` | `readonly ('light' \| 'dark' \| 'system')[]` | `['light', 'dark', 'system']` | the three modes in the order the segments are drawn, each once. It reorders and never removes: a ModeSwitch without `system` is the light and dark toggle this member is not, and one without a pinned mode offers no choice. An order that leaves a mode out or names one twice draws the default order, with a development warning |
 | `size` | `'sm' \| 'md'` | `'md'` | SegmentedControl's sizes. It sits in a toolbar, a menu's header or a settings row, beside `sm` and `md` controls |
 | `disabled` | `boolean` | `false` | the whole group, while the application saves the last choice |
 
@@ -55,7 +57,8 @@ system follows the device. A page with no build hydrates the mode alone (`hydrat
 calls neither `hydrateTheme` nor `hydrateMode`, it is `system`.
 
 There are no per-option props. The three choices are the runtime's three preferences, and a
-choice the runtime cannot apply has no segment.
+choice the runtime cannot apply has no segment. `order` changes where each is drawn, and the
+arrow keys and an agent's list follow the drawn order.
 
 Attributes: SegmentedControl's. Root `data-size`, `data-disabled?`, `data-member="mode-switch"`;
 segments `data-state="checked|unchecked"`, `data-disabled?`.
@@ -159,6 +162,7 @@ every language.
 | sm | `size="sm"` | `data-size="sm"` |
 | disabled — while the application saves the last choice | `disabled` | `data-disabled` |
 | localized | `messages` in French, `label="Apparence"` | the segments read Clair, Sombre, Système |
+| system first | `order={['system', 'light', 'dark']}` | the segments read System, Light, Dark |
 
 `requiredSelectors`: SegmentedControl's, `:hover`, `:focus-visible`, `[data-state="checked"]`,
 `[data-disabled]`, which its recipe styles.

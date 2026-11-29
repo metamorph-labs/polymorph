@@ -6,12 +6,13 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
 import { agentMember } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/filter-bar.module.css'
 import Button from '../controls/Button.vue'
 import Inline from '../layout/Inline.vue'
+import Popover from '../overlays/Popover.vue'
 
 export interface FilterResultCount {
   shown: number
@@ -19,17 +20,24 @@ export interface FilterResultCount {
 }
 
 export interface FilterBarMessages {
-  clear: string
-  resultCount: (count: FilterResultCount) => string
+  clear?: string
+  resultCount?: (count: FilterResultCount) => string
+  filters?: string
 }
 
 export interface FilterBarProps {
+  /**
+   * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+   * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+   * the count stay in the row.
+   */
+  fold?: 'always' | 'narrow'
   /**
    * The only input that shows or hides the clear button.
    */
   isFiltered: boolean
   /**
-   * Omit for the generic English defaults; localized hosts pass their own.
+   * Omit for the generic English defaults; a key left out keeps its default.
    */
   messages?: FilterBarMessages
   resultCount?: FilterResultCount
@@ -37,30 +45,66 @@ export interface FilterBarProps {
 
 defineOptions({ name: 'FilterBar', inheritAttrs: false })
 
-const props = withDefaults(defineProps<FilterBarProps>(), {
-  messages: () => ({
-    clear: 'Clear filters',
-    resultCount: ({ shown, total }: FilterResultCount) =>
-      total === undefined ? `${shown} results` : `${shown} of ${total} results`,
-  }),
-})
+const props = defineProps<FilterBarProps>()
 const emit = defineEmits<{ clear: [] }>()
 defineSlots<{
   default?: (props: Record<string, never>) => unknown
   search?: (props: Record<string, never>) => unknown
 }>()
+const narrow = ref(false)
+const panelOpen = ref(false)
 const clearRegion = useTemplateRef<HTMLElement>('clearRegion')
 const root = useTemplateRef<HTMLElement>('root')
+const say = computed(
+  () =>
+    ({
+      ...{
+        clear: 'Clear filters',
+        resultCount: ({ shown, total }: FilterResultCount) =>
+          total === undefined ? `${shown} results` : `${shown} of ${total} results`,
+        filters: 'Filters',
+      },
+      ...(props.messages === undefined
+        ? {}
+        : Object.fromEntries(
+            Object.entries(props.messages).filter(([, words]) => words !== undefined),
+          )),
+    }) as Required<FilterBarMessages>,
+)
+const folded = computed(() => props.fold === 'always' || (props.fold === 'narrow' && narrow.value))
+const measure = computed(() => () => {
+  if (root.value === null || props.fold !== 'narrow') return
+  const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+  const below = root.value.getBoundingClientRect().width < 36 * rem
+  narrow.value = below
+  if (!below) panelOpen.value = false
+})
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
+  const run = () => {
+    measure.value()
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [root.value]) if (element) resize?.observe(element)
+  release1 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+onMounted(effect1)
+onBeforeUnmount(() => release1?.())
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
   const ran = agentMember({
     member: 'FilterBar',
     element: () => root.value,
     state: () => ({
       filtered: props.isFiltered,
+      folded: folded.value,
       'result-count':
-        props.resultCount === undefined ? '' : props.messages.resultCount(props.resultCount),
+        props.resultCount === undefined ? '' : say.value.resultCount(props.resultCount),
     }),
     actions: {
       clear: () =>
@@ -72,12 +116,12 @@ const effect1 = () => {
     },
     withholds: () => clearRegion.value,
   })
-  release1 = () => {
+  release2 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
 </script>
 
 <template>
@@ -85,11 +129,39 @@ onBeforeUnmount(() => release1?.())
     ref="root"
     :class="styles.bar"
     :data-filtered="isFiltered ? '' : undefined"
+    :data-folded="folded ? '' : undefined"
     data-member="filter-bar"
   >
     <Inline :gap="3" align="center" :wrap="true">
       <slot name="search" />
-      <slot />
+      <!-- fold -->
+      <span v-if="folded" :class="styles.fold">
+        <Popover
+          :label="say.filters"
+          presentation="sheet"
+          :open="panelOpen"
+          @openChange="panelOpen = $event"
+        >
+          <template #trigger>
+            <Button variant="outline" tone="neutral" size="sm" icon="filter" :label="say.filters" />
+          </template>
+          <template #default>
+            <!-- panel -->
+            <div :class="styles.panel">
+              <slot />
+            </div>
+          </template>
+        </Popover>
+      </span>
+      <template v-else>
+        <!-- filters -->
+        <div v-if="fold === 'narrow'" :class="styles.filters">
+          <slot />
+        </div>
+        <template v-else>
+          <slot />
+        </template>
+      </template>
       <!-- clear -->
       <span v-if="isFiltered" ref="clearRegion" :class="styles.clear">
         <Button
@@ -97,13 +169,13 @@ onBeforeUnmount(() => release1?.())
           tone="neutral"
           size="sm"
           icon="clear"
-          :label="messages.clear"
+          :label="say.clear"
           @click="emit('clear')"
         />
       </span>
       <!-- count -->
       <span v-if="resultCount !== undefined" :class="styles.count" aria-live="polite">
-        {{ messages.resultCount(resultCount) }}
+        {{ say.resultCount(resultCount) }}
       </span>
     </Inline>
   </div>

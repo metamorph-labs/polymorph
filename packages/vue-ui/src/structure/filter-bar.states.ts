@@ -178,5 +178,74 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'folded while filtered — the clear control beside the fold control',
+      render: (overrides = {}) =>
+        h(
+          FilterBar,
+          {
+            isFiltered: true,
+            onClear: () => {},
+            resultCount: { shown: 4, total: 27 },
+            fold: 'always',
+            ...overrides,
+          },
+          {
+            search: () => [
+              h(SearchInput, { size: 'sm', shortcut: '⌘K', 'aria-label': 'Search tickets' }),
+            ],
+            default: () => [
+              h(Select, {
+                size: 'sm',
+                options: [
+                  { value: 'open', label: 'Open' },
+                  { value: 'pending', label: 'Pending' },
+                  { value: 'solved', label: 'Solved' },
+                ],
+                emptyOption: 'Any status',
+                'aria-label': 'Status',
+                defaultValue: 'open',
+              }),
+              h(Select, {
+                size: 'sm',
+                options: [
+                  { value: 'urgent', label: 'Urgent' },
+                  { value: 'normal', label: 'Normal' },
+                ],
+                emptyOption: 'Any priority',
+                'aria-label': 'Priority',
+                defaultValue: 'urgent',
+              }),
+            ],
+          },
+        ),
+      expect: { 'data-folded': '' },
+    },
+    {
+      name: 'folded with nothing filtered',
+      render: (overrides = {}) =>
+        h(
+          FilterBar,
+          { isFiltered: false, onClear: () => {}, fold: 'always', ...overrides },
+          {
+            search: () => [
+              h(SearchInput, { size: 'sm', shortcut: '⌘K', 'aria-label': 'Search tickets' }),
+            ],
+            default: () => [
+              h(Select, {
+                size: 'sm',
+                options: [
+                  { value: 'open', label: 'Open' },
+                  { value: 'pending', label: 'Pending' },
+                  { value: 'solved', label: 'Solved' },
+                ],
+                emptyOption: 'Any status',
+                'aria-label': 'Status',
+              }),
+            ],
+          },
+        ),
+      expect: { 'data-folded': '' },
+    },
   ],
 }

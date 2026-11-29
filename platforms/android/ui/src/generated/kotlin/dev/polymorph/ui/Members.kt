@@ -1145,6 +1145,7 @@ fun PMFileUpload(
  */
 @Composable
 fun PMFilterBar(
+    fold: PMFilterBarFold? = null,
     isFiltered: Boolean,
     messages: PMFilterBarMessages? = null,
     onClear: () -> Unit,
@@ -1152,7 +1153,7 @@ fun PMFilterBar(
     search: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMFilterBar.Render(PMFilterBarProps(isFiltered = isFiltered, messages = messages, onClear = onClear, resultCount = resultCount, search = search, children = children))
+    PMFilterBar.Render(PMFilterBarProps(fold = fold, isFiltered = isFiltered, messages = messages, onClear = onClear, resultCount = resultCount, search = search, children = children))
 }
 
 /**
@@ -1590,10 +1591,11 @@ fun PMModeSwitch(
     label: String,
     messages: PMModeSwitchMessages? = null,
     onChange: ((PMModePreference) -> Unit)? = null,
+    order: List<PMModePreference>? = null,
     size: PMModeSwitchSize? = null,
     value: PMModePreference? = null,
 ) {
-    PMModeSwitch.Render(PMModeSwitchProps(disabled = disabled, label = label, messages = messages, onChange = onChange, size = size, value = value))
+    PMModeSwitch.Render(PMModeSwitchProps(disabled = disabled, label = label, messages = messages, onChange = onChange, order = order, size = size, value = value))
 }
 
 /**

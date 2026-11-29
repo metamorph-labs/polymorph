@@ -141,10 +141,12 @@ describe('recipe', () => {
     expect(getComputedStyle(thumb()).backgroundColor).toBe(tokenColor('--pm-accent-contrast'))
   })
 
-  it('keeps the off track subtle, with a raised thumb', () => {
+  it('keeps the off track subtle, with a raised thumb in the muted text role', () => {
+    // A thumb in the surface colour is the card's own colour, and a dark card showed no thumb at
+    // all. The muted text role stands at 3:1 or more against the track and the card.
     mount(<Switch label="x" />)
     expect(getComputedStyle(control()).backgroundColor).toBe(tokenColor('--pm-bg-subtle'))
-    expect(getComputedStyle(thumb()).backgroundColor).toBe(tokenColor('--pm-bg-surface'))
+    expect(getComputedStyle(thumb()).backgroundColor).toBe(tokenColor('--pm-text-muted'))
     expect(getComputedStyle(thumb()).boxShadow).not.toBe('none')
   })
 

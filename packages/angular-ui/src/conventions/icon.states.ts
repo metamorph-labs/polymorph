@@ -180,6 +180,10 @@ name="click"
 label="click"
 ></pm-icon>
 <pm-icon
+name="signout"
+label="signout"
+></pm-icon>
+<pm-icon
 name="send"
 label="send"
 ></pm-icon>
@@ -474,6 +478,10 @@ label="browser"
 <pm-icon
 name="delivery"
 label="delivery"
+></pm-icon>
+<pm-icon
+name="location"
+label="location"
 ></pm-icon>
 <pm-icon
 name="reasoning"

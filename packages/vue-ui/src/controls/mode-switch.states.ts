@@ -60,5 +60,15 @@ export const states: ComponentStates = {
           ...overrides,
         }),
     },
+    {
+      name: 'system first',
+      render: (overrides = {}) =>
+        h(ModeSwitch, {
+          label: 'Appearance',
+          value: 'system',
+          order: ['system', 'light', 'dark'],
+          ...overrides,
+        }),
+    },
   ],
 }

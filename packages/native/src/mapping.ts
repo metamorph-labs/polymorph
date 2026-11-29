@@ -928,8 +928,9 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
   },
   FilterBarMessages: {
     fields: [
-      { name: 'clear', type: 'string' },
-      { name: 'resultCount', type: '(count: FilterResultCount) => string' },
+      { name: 'clear', type: 'string', optional: true },
+      { name: 'resultCount', type: '(count: FilterResultCount) => string', optional: true },
+      { name: 'filters', type: 'string', optional: true },
     ],
   },
   FilterResultCount: {

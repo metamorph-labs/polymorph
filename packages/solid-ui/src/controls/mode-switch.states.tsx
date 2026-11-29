@@ -60,5 +60,16 @@ export const states: ComponentStates = {
         />
       ),
     },
+    {
+      name: 'system first',
+      render: (overrides = {}) => (
+        <ModeSwitch
+          label="Appearance"
+          value="system"
+          order={['system', 'light', 'dark']}
+          {...overrides}
+        />
+      ),
+    },
   ],
 }

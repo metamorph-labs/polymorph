@@ -1,10 +1,14 @@
 package dev.polymorph.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
@@ -53,6 +57,30 @@ class InlineEditBehaviourTest {
         waitForIdle()
         assertEquals(listOf("Acme payroll"), committed, "typing replaces the selected value, reported once as typed")
         assertEquals(null, editing(this), "an uncontrolled field closes once it saves")
+    }
+
+    /**
+     * In a SettingsRow, which names a control that draws no words of its own by the row's label,
+     * the edit, save and cancel controls keep their own names.
+     */
+    @Test
+    fun inASettingsRowEachControlKeepsItsOwnName() = runComposeUiTest {
+        var open by mutableStateOf(false)
+        setContent {
+            Scene {
+                PMSettingsRow(
+                    control = {
+                        PMInlineEdit(editing = open, label = "Name", onCommit = {}, onEditingChange = { open = it }, value = "Mira Okafor")
+                    },
+                    label = "Name",
+                )
+            }
+        }
+        onNode(button("Edit Name")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        onNode(button("Save")).assertExists()
+        onNode(button("Cancel")).assertExists()
+        onAllNodes(button("Name")).assertCountEquals(0)
     }
 
     @Test

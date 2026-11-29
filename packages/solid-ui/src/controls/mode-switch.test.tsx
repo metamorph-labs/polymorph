@@ -12,12 +12,13 @@ import ModeSwitch from './ModeSwitch'
  */
 modeSwitchLaw({
   shell: 'Solid',
-  async mount({ label, props, messages, onChange }) {
+  async mount({ label, props, messages, order, onChange }) {
     const [held, setHeld] = createSignal(props)
     await mount(() => (
       <ModeSwitch
         label={label}
         messages={messages}
+        order={order}
         value={held().value}
         disabled={held().disabled}
         onChange={onChange}

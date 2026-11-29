@@ -13,13 +13,17 @@ import {
   SlotOutlet,
   SlotTemplate,
   agentMember,
+  cell,
+  derived,
   elementRef,
   mountEffect,
   useMember,
+  type Emitted,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/filter-bar.module.css'
 import { Button, type ButtonProps } from '../controls/Button'
 import { Inline, type InlineProps } from '../layout/Inline'
+import { Popover, type PopoverProps } from '../overlays/Popover'
 
 export interface FilterResultCount {
   shown: number
@@ -27,18 +31,25 @@ export interface FilterResultCount {
 }
 
 export interface FilterBarMessages {
-  clear: string
-  resultCount: (count: FilterResultCount) => string
+  clear?: string
+  resultCount?: (count: FilterResultCount) => string
+  filters?: string
 }
 
 /** Search and filters with a clear button and result count: the inputs it takes, by the React member's prop names. */
 export interface FilterBarProps {
   /**
+   * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+   * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+   * the count stay in the row.
+   */
+  fold?: 'always' | 'narrow'
+  /**
    * The only input that shows or hides the clear button.
    */
   isFiltered: boolean
   /**
-   * Omit for the generic English defaults; localized hosts pass their own.
+   * Omit for the generic English defaults; a key left out keeps its default.
    */
   messages?: FilterBarMessages
   resultCount?: FilterResultCount
@@ -50,85 +61,126 @@ export interface FilterBarProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Ref, SlotOutlet, SlotTemplate, Button, Inline],
+  imports: [Ref, SlotOutlet, SlotTemplate, Button, Inline, Popover],
   // prettier-ignore
   template: `<ng-template pmSlot="search" [pmSlotOf]="$"><ng-content select="[slot=search]" /></ng-template>
 <ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
 <div
 [attr.class]="e1()"
 [attr.data-filtered]="e2()"
+[attr.data-folded]="e3()"
 data-member="filter-bar"
 [pmRef]="root"
 ><pm-inline
-[gap]="e3()"
+[gap]="e4()"
 align="center"
-[wrap]="e4()"
+[wrap]="e5()"
 ><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" pmSlotInto="default" />
-<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" />
-@if (e5()) {<!-- clear -->
+@if (e6()) {<!-- fold -->
 <span
-[attr.class]="e6()"
+[attr.class]="e7()"
+><pm-popover
+[label]="e8()"
+presentation="sheet"
+[open]="e9()"
+(openChange)="h1($event)"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
+variant="outline"
+tone="neutral"
+size="sm"
+icon="filter"
+[label]="e10()"
+></pm-button></ng-container>
+<!-- panel -->
+<div
+[attr.class]="e11()"
+><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" /></div></pm-popover></span>} @else {@if (e12()) {<!-- filters -->
+<div
+[attr.class]="e13()"
+><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" /></div>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" pmSlotInto="default" />}}
+@if (e14()) {<!-- clear -->
+<span
+[attr.class]="e15()"
 [pmRef]="clearRegion"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
 icon="clear"
-[label]="e7()"
-(click)="h1()"
+[label]="e16()"
+(click)="h2()"
 ></pm-button></span>}
-@if (e8()) {<!-- count -->
+@if (e17()) {<!-- count -->
 <span
-[attr.class]="e9()"
+[attr.class]="e18()"
 aria-live="polite"
->{{ e10() }}</span>}</pm-inline></div>`,
+>{{ e19() }}</span>}</pm-inline></div>`,
 })
 export class FilterBar {
+  /**
+   * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+   * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+   * the count stay in the row.
+   */
+  readonly fold = input<FilterBarProps['fold']>(undefined)
   /**
    * The only input that shows or hides the clear button.
    */
   readonly isFiltered = input.required<FilterBarProps['isFiltered']>()
   /**
-   * Omit for the generic English defaults; localized hosts pass their own.
+   * Omit for the generic English defaults; a key left out keeps its default.
    */
-  readonly messages = input<
-    Exclude<FilterBarProps['messages'], undefined>,
-    FilterBarProps['messages']
-  >(
-    (() => ({
-      clear: 'Clear filters',
-      resultCount: ({ shown, total }: FilterResultCount) =>
-        total === undefined ? `${shown} results` : `${shown} of ${total} results`,
-    }))(),
-    {
-      transform: (value: FilterBarProps['messages']) =>
-        value === undefined
-          ? (() => ({
-              clear: 'Clear filters',
-              resultCount: ({ shown, total }: FilterResultCount) =>
-                total === undefined ? `${shown} results` : `${shown} of ${total} results`,
-            }))()
-          : value,
-    },
-  )
+  readonly messages = input<FilterBarProps['messages']>(undefined)
   readonly resultCount = input<FilterBarProps['resultCount']>(undefined)
   readonly onClear = output<void>({ alias: 'clear' })
   protected readonly $ = useMember({
     events: ['clear'],
     props: {
+      fold: () => this.fold(),
       isFiltered: () => this.isFiltered(),
       messages: () => this.messages(),
       resultCount: () => this.resultCount(),
     },
   })
   protected readonly $p = this.$.props
+  protected readonly narrow = cell(() => false)
+  protected readonly panelOpen = cell(() => false)
   protected readonly clearRegion = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly say = derived(
+    () =>
+      ({
+        ...{
+          clear: 'Clear filters',
+          resultCount: ({ shown, total }: FilterResultCount) =>
+            total === undefined ? `${shown} results` : `${shown} of ${total} results`,
+          filters: 'Filters',
+        },
+        ...(this.$p.messages === undefined
+          ? {}
+          : Object.fromEntries(
+              Object.entries(this.$p.messages).filter(([, words]) => words !== undefined),
+            )),
+      }) as Required<FilterBarMessages>,
+  )
+  protected readonly folded = derived(
+    () => this.$p.fold === 'always' || (this.$p.fold === 'narrow' && this.narrow.value),
+  )
+  protected readonly measure = derived(() => () => {
+    if (this.root.value === null || this.$p.fold !== 'narrow') return
+    const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16
+    const below = this.root.value.getBoundingClientRect().width < 36 * rem
+    this.narrow.value = below
+    if (!below) this.panelOpen.value = false
+  })
   private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
   }
 
   protected e1() {
@@ -139,58 +191,119 @@ export class FilterBar {
     return this.$p.isFiltered ? '' : undefined
   }
 
-  protected e3(): InlineProps['gap'] {
+  protected e3() {
+    return this.folded.value ? '' : undefined
+  }
+
+  protected e4(): InlineProps['gap'] {
     return 3
   }
 
-  protected e4(): InlineProps['wrap'] {
+  protected e5(): InlineProps['wrap'] {
     return true
   }
 
-  protected e5() {
+  protected e6() {
+    return this.folded.value
+  }
+
+  protected e7() {
+    if (!this.folded.value) return undefined as never
+    return styles.fold
+  }
+
+  protected e8(): PopoverProps['label'] {
+    if (!this.folded.value) return undefined as never
+    return this.say.value.filters
+  }
+
+  protected e9(): PopoverProps['open'] {
+    if (!this.folded.value) return undefined as never
+    return this.panelOpen.value
+  }
+
+  protected h1($event: Emitted<Popover['onOpenChange']>): void {
+    if (!this.folded.value) return
+    this.panelOpen.value = $event
+  }
+
+  protected e10(): ButtonProps['label'] {
+    if (!this.folded.value) return undefined as never
+    return this.say.value.filters
+  }
+
+  protected e11() {
+    if (!this.folded.value) return undefined as never
+    return styles.panel
+  }
+
+  protected e12() {
+    if (this.folded.value) return undefined as never
+    return this.$p.fold === 'narrow'
+  }
+
+  protected e13() {
+    if (this.folded.value) return undefined as never
+    if (!(this.$p.fold === 'narrow')) return undefined as never
+    return styles.filters
+  }
+
+  protected e14() {
     return this.$p.isFiltered
   }
 
-  protected e6() {
+  protected e15() {
     if (!this.$p.isFiltered) return undefined as never
     return styles.clear
   }
 
-  protected e7(): ButtonProps['label'] {
+  protected e16(): ButtonProps['label'] {
     if (!this.$p.isFiltered) return undefined as never
-    return this.$p.messages.clear
+    return this.say.value.clear
   }
 
-  protected h1(): void {
+  protected h2(): void {
     if (!this.$p.isFiltered) return
     this.$.emit(this.onClear, 'onClear')
   }
 
-  protected e8() {
+  protected e17() {
     return this.$p.resultCount !== undefined
   }
 
-  protected e9() {
+  protected e18() {
     if (!(this.$p.resultCount !== undefined)) return undefined as never
     return styles.count
   }
 
-  protected e10() {
+  protected e19() {
     if (!(this.$p.resultCount !== undefined)) return undefined as never
-    return this.$p.messages.resultCount(this.$p.resultCount)
+    return this.say.value.resultCount(this.$p.resultCount)
   }
 
   private effect1(): void {
     this.release1?.()
+    const run = () => {
+      this.measure.value()
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.root.value]) if (element) resize?.observe(element)
+    this.release1 = () => {
+      resize?.disconnect()
+    }
+    run()
+  }
+
+  private effect2(): void {
+    this.release2?.()
     const ran = agentMember({
       member: 'FilterBar',
       element: () => this.root.value,
       state: () => ({
         filtered: this.$p.isFiltered,
+        folded: this.folded.value,
         'result-count':
-          this.$p.resultCount === undefined
-            ? ''
-            : this.$p.messages.resultCount(this.$p.resultCount),
+          this.$p.resultCount === undefined ? '' : this.say.value.resultCount(this.$p.resultCount),
       }),
       actions: {
         clear: () =>
@@ -202,7 +315,7 @@ export class FilterBar {
       },
       withholds: () => this.clearRegion.value,
     })
-    this.release1 = () => {
+    this.release2 = () => {
       ran()
     }
   }

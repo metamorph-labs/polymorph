@@ -29,6 +29,7 @@ export const states: ComponentStates = {
       expect: { 'data-disabled': '' },
     },
     { name: 'localized', render: entry5 },
+    { name: 'system first', render: entry6 },
   ],
 }
 </script>
@@ -38,3 +39,4 @@ export const states: ComponentStates = {
 {#snippet entry3(overrides: Overrides)}<ModeSwitch label="Appearance" value="dark" size="sm" {...overrides} />{/snippet}
 {#snippet entry4(overrides: Overrides)}<ModeSwitch label="Appearance" value="system" disabled={true} {...overrides} />{/snippet}
 {#snippet entry5(overrides: Overrides)}<ModeSwitch label="Apparence" value="light" messages={{ light: 'Clair', dark: 'Sombre', system: 'Système' }} {...overrides} />{/snippet}
+{#snippet entry6(overrides: Overrides)}<ModeSwitch label="Appearance" value="system" order={['system', 'light', 'dark']} {...overrides} />{/snippet}

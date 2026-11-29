@@ -73,6 +73,7 @@ enum class PMIconRole(val value: String, val symbolName: String) {
     ListNumbered("list-numbered", "format_list_numbered"),
     Loading("loading", "autorenew"),
     Local("local", "memory"),
+    Location("location", "location_on"),
     Locked("locked", "lock"),
     Mail("mail", "mail"),
     Menu("menu", "menu"),
@@ -102,6 +103,7 @@ enum class PMIconRole(val value: String, val symbolName: String) {
     Settings("settings", "settings"),
     Share("share", "share"),
     Signin("signin", "fingerprint"),
+    Signout("signout", "logout"),
     Sort("sort", "sort"),
     SortAsc("sort-asc", "arrow_upward"),
     SortDesc("sort-desc", "arrow_downward"),
@@ -2500,6 +2502,12 @@ fun interface PMFileUploadRendering {
 
 // FilterBar
 
+/** `FilterBar.fold`. */
+enum class PMFilterBarFold(val value: String) {
+    Always("always"),
+    Narrow("narrow"),
+}
+
 /**
  * FilterBar's props (`design/components/filter-bar.md`): Search and filters with a clear button and
  * result count.
@@ -2507,9 +2515,15 @@ fun interface PMFileUploadRendering {
 data class PMFilterBarProps(
     /** Filter controls, each an `sm` `Select` with an `emptyOption`. */
     val children: PMContent? = null,
+    /**
+     * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
+     * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
+     * the count stay in the row.
+     */
+    val fold: PMFilterBarFold? = null,
     /** The only input that shows or hides the clear button. */
     val isFiltered: Boolean,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
+    /** Omit for the generic English defaults; a key left out keeps its default. */
     val messages: PMFilterBarMessages? = null,
     val onClear: () -> Unit,
     val resultCount: PMFilterResultCount? = null,
@@ -3601,6 +3615,12 @@ data class PMModeSwitchProps(
     val messages: PMModeSwitchMessages? = null,
     /** The reader's choice. Uncontrolled, it is called after the mode is set. */
     val onChange: ((PMModePreference) -> Unit)? = null,
+    /**
+     * The three modes in the order the segments are drawn, each once. Omitted, the runtime's order:
+     * light, dark, system. An order that leaves a mode out or names one twice draws the default
+     * order, because a mode choice offers all three.
+     */
+    val order: List<PMModePreference>? = null,
     /** SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row. */
     val size: PMModeSwitchSize? = null,
     /**
@@ -6679,8 +6699,9 @@ enum class PMFileUploadStatus(val value: String) {
  * The web's `FilterBarMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
  */
 data class PMFilterBarMessages(
-    val clear: String,
-    val resultCount: (PMFilterResultCount) -> String,
+    val clear: String? = null,
+    val resultCount: ((PMFilterResultCount) -> String)? = null,
+    val filters: String? = null,
 )
 
 /**

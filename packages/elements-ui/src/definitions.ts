@@ -839,6 +839,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       disabled: 'boolean',
       label: 'string',
       messages: 'json',
+      order: 'json',
       size: 'string',
       value: 'string',
     },
@@ -1877,7 +1878,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-filter-bar': {
     tag: 'poly-filter-bar',
     member: 'FilterBar',
-    props: { isFiltered: 'boolean', messages: 'property', resultCount: 'json' },
+    props: { fold: 'string', isFiltered: 'boolean', messages: 'json', resultCount: 'json' },
     events: { onClear: { type: 'poly-clear' } },
     slots: ['children', 'search'],
   },

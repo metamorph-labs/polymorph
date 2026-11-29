@@ -8,7 +8,11 @@
 // The row labels its control, as the web sets `aria-labelledby` and
 // `aria-describedby` on it: the row is one element named by the label, with
 // the description as its hint, and the control's own value and actions. The
-// control never grows; the text column takes the room.
+// control never grows; the text column takes the room. When the room beside
+// the control is less than the text column's basis, twice `space-9`, the
+// control moves under the text, at its start, `space-3` below, and is at most
+// the row's width, as the web's row wraps: a large text size or a wide
+// control stacks the row instead of pushing the control past the screen.
 //
 // Each row in a group draws the rule above it; the group lifts its rows by one
 // rule's thickness under the surface's clip, so the first row's rule is hidden
@@ -29,7 +33,9 @@ public struct PMSettingsRow: PMSettingsRowRendering {
   public var body: some View {
     let space = theme.defaultDensity.space
 
-    HStack(spacing: space.s6) {
+    PMSettingsRowLayout(
+      gap: space.s6, rowGap: space.s3, basis: space.s9 * PMRecipe.settingsRowTextBasis
+    ) {
       VStack(alignment: .leading, spacing: space.s1) {
         Text(props.label)
           .pmTextStyle(theme.text.sm)
@@ -47,7 +53,6 @@ public struct PMSettingsRow: PMSettingsRowRendering {
       .accessibilityHidden(true)
 
       props.control
-        .fixedSize()
     }
     .padding(.vertical, space.s4)
     .padding(.horizontal, space.s6)
@@ -61,6 +66,66 @@ public struct PMSettingsRow: PMSettingsRowRendering {
     // The description is the row's hint, the web's `aria-describedby`.
     .pmAccessibilityHint(props.description)
     .pmMember("SettingsRow", props.description == nil ? [:] : ["described": "true"])
+  }
+}
+
+/// The row's two parts, the text column and the control: side by side, the
+/// control at its natural size at the end and centred on the row, or, when the
+/// room beside it is less than `basis`, the control under the text at the
+/// start, at most the row's width.
+struct PMSettingsRowLayout: Layout {
+  let gap: CGFloat
+  let rowGap: CGFloat
+  let basis: CGFloat
+
+  private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (
+    stacked: Bool, text: CGSize, control: CGSize
+  ) {
+    guard subviews.count == 2 else { return (false, .zero, .zero) }
+    let natural = subviews[1].sizeThatFits(.unspecified)
+    if width - natural.width - gap < basis {
+      let text = subviews[0].sizeThatFits(ProposedViewSize(width: width, height: nil))
+      let control = subviews[1].sizeThatFits(
+        ProposedViewSize(width: min(natural.width, width), height: nil))
+      return (true, text, CGSize(width: min(control.width, width), height: control.height))
+    }
+    let text = subviews[0].sizeThatFits(
+      ProposedViewSize(width: width - natural.width - gap, height: nil))
+    return (false, text, natural)
+  }
+
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    guard subviews.count == 2 else { return .zero }
+    let width =
+      proposal.width.flatMap { $0.isFinite ? $0 : nil }
+      ?? subviews[0].sizeThatFits(.unspecified).width + gap
+        + subviews[1].sizeThatFits(.unspecified).width
+    let (stacked, text, control) = arrange(width, subviews)
+    let height =
+      stacked ? text.height + rowGap + control.height : max(text.height, control.height)
+    return CGSize(width: width, height: height)
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    guard subviews.count == 2 else { return }
+    let (stacked, text, control) = arrange(bounds.width, subviews)
+    if stacked {
+      subviews[0].place(
+        at: CGPoint(x: bounds.minX, y: bounds.minY), anchor: .topLeading,
+        proposal: ProposedViewSize(width: bounds.width, height: text.height))
+      subviews[1].place(
+        at: CGPoint(x: bounds.minX, y: bounds.minY + text.height + rowGap), anchor: .topLeading,
+        proposal: ProposedViewSize(control))
+    } else {
+      subviews[0].place(
+        at: CGPoint(x: bounds.minX, y: bounds.midY), anchor: .leading,
+        proposal: ProposedViewSize(width: bounds.width - control.width - gap, height: text.height))
+      subviews[1].place(
+        at: CGPoint(x: bounds.maxX, y: bounds.midY), anchor: .trailing,
+        proposal: ProposedViewSize(control))
+    }
   }
 }
 

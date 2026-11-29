@@ -113,6 +113,87 @@
       XCTAssertEqual(width, natural, accuracy: 0.5, "the segment keeps its natural width")
     }
 
+    // MARK: FilterBar
+
+    private func filterBar(fold: PMFilterBarFold, messages: PMFilterBarMessages? = nil)
+      -> PMFilterBar
+    {
+      PMFilterBar(
+        props: PMFilterBarProps(
+          children: AnyView(
+            ForEach(["Status", "Assignee"], id: \.self) {
+              PMButton(props: PMButtonProps(label: $0, size: .sm, appearance: .outlineNeutral))
+            }),
+          fold: fold, isFiltered: true, messages: messages, onClear: {},
+          resultCount: PMFilterResultCount(shown: 4, total: 27)))
+    }
+
+    /// Below the 36rem line, measured from the bar's own width, the filters are
+    /// behind one control, and the clear button stays in the row.
+    func testANarrowBarFoldsItsFiltersBehindOneControl() throws {
+      let scene = Scene(filterBar(fold: .narrow), size: CGSize(width: 360, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filters"))
+      XCTAssertNil(scene.element(role: .button, named: "Status"), "a filter stayed in the row")
+      XCTAssertNotNil(scene.element(role: .button, named: "Clear filters"))
+    }
+
+    func testAWideBarKeepsItsFiltersInTheRow() throws {
+      let scene = Scene(filterBar(fold: .narrow), size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Status"))
+      XCTAssertNil(scene.element(role: .button, named: "Filters"))
+    }
+
+    func testABarFoldedAtEveryWidthFoldsWhenWide() throws {
+      let scene = Scene(filterBar(fold: .always), size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filters"))
+      XCTAssertNil(scene.element(role: .button, named: "Status"))
+    }
+
+    /// A key the app gives replaces its default, and a key it leaves out keeps it.
+    func testTheBarTakesItsWordsOneAtATime() throws {
+      let scene = Scene(
+        filterBar(fold: .always, messages: PMFilterBarMessages(filters: "Filtres")),
+        size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: "Filtres"))
+      XCTAssertNotNil(scene.element(role: .button, named: "Clear filters"))
+    }
+
+    // MARK: SettingsRow
+
+    /// A control that leaves the text column less than its basis moves under
+    /// the text and stays inside the row; a narrow one stays beside the label.
+    func testASettingsRowStacksWhenItsControlDoesNotFitBesideTheLabel() throws {
+      let wide = "Choose one of the longest options"
+      let scene = Scene(
+        VStack(spacing: 0) {
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(label: wide, appearance: .outlineNeutral))),
+              label: "Currency"))
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(label: "On", size: .sm, appearance: .outlineNeutral))),
+              label: "Mobile push"))
+        }.frame(width: 320), size: CGSize(width: 320, height: 400))
+      defer { scene.close() }
+      let rows = Scene.elements(in: scene.host).filter {
+        ($0.value(forKey: "accessibilityIdentifier") as? String)?.hasPrefix("member:SettingsRow")
+          == true
+      }
+      XCTAssertEqual(rows.count, 2)
+      let stacked = try XCTUnwrap(rows.first.map(frame))
+      let beside = try XCTUnwrap(rows.last.map(frame))
+      XCTAssertGreaterThan(
+        stacked.height, beside.height * 1.5, "the wide control did not move under the label")
+      XCTAssertLessThanOrEqual(stacked.maxX, 320.5)
+    }
+
     func testSegmentsMirrorRightToLeft() throws {
       let scene = Scene(
         PMSegmentedControl(

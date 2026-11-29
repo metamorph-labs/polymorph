@@ -238,6 +238,14 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The measure of a SettingsRow's description.",
   },
   {
+    name: 'settingsRowTextBasis',
+    recipes: ['structure/settings-row.module.css'],
+    pattern: /\.text \{[^}]*?flex: 1 1 calc\(var\(--pm-space-9\) \* (\d+)\)/,
+    unit: 'multiple',
+    of: 'space.9',
+    doc: "The basis of a SettingsRow's text column: the narrowest it is beside its control, below which the control moves under it.",
+  },
+  {
     name: 'filterBarNarrowBelow',
     recipes: ['structure/filter-bar.module.css'],
     pattern: /@container \(width < (\d+)rem\)/,
