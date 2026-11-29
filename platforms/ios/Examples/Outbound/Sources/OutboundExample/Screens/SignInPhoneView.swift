@@ -20,7 +20,7 @@ struct SignInPhoneModel {
 struct SignInPhoneActions {
   let onPhoneChange: @MainActor (String) -> Void
   let onSendCode: @MainActor () -> Void
-  let onApple: @MainActor () -> Void
+  let onMicrosoft: @MainActor () -> Void
   let onGoogle: @MainActor () -> Void
 }
 
@@ -59,19 +59,18 @@ struct SignInPhoneView: View {
                   )
                   PMButton(props: .init(label: "Send code", onClick: actions.onSendCode))
                   PMSeparator(props: .init())
-                  PMList(
+                  PMProviderButton(
                     props: .init(
-                      children: AnyView(
-                        Group {
-                          PMList.Item(
-                            props: .init(onSelect: actions.onApple, title: "Continue with Apple")
-                          )
-                          PMList.Item(
-                            props: .init(onSelect: actions.onGoogle, title: "Continue with Google")
-                          )
-                        }
-                      ),
-                      label: "Other ways to sign in"
+                      label: "Continue with Google",
+                      onClick: actions.onGoogle,
+                      provider: .google
+                    )
+                  )
+                  PMProviderButton(
+                    props: .init(
+                      label: "Continue with Microsoft",
+                      onClick: actions.onMicrosoft,
+                      provider: .microsoft
                     )
                   )
                 }
@@ -93,7 +92,7 @@ extension SignInPhoneActions {
   @MainActor static let inert: Self = Self(
     onPhoneChange: { _ in },
     onSendCode: {},
-    onApple: {},
+    onMicrosoft: {},
     onGoogle: {}
   )
 }

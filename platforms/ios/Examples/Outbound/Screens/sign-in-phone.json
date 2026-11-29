@@ -28,7 +28,7 @@
       "type": "() => void"
     },
     {
-      "name": "onApple",
+      "name": "onMicrosoft",
       "type": "() => void"
     },
     {
@@ -98,30 +98,24 @@
             "component": "Separator"
           },
           {
-            "component": "List",
+            "component": "ProviderButton",
             "props": {
-              "label": "Other ways to sign in"
-            },
-            "children": [
-              {
-                "component": "List.Item",
-                "props": {
-                  "title": "Continue with Apple",
-                  "onSelect": {
-                    "$": "onApple"
-                  }
-                }
-              },
-              {
-                "component": "List.Item",
-                "props": {
-                  "title": "Continue with Google",
-                  "onSelect": {
-                    "$": "onGoogle"
-                  }
-                }
+              "provider": "google",
+              "label": "Continue with Google",
+              "onClick": {
+                "$": "onGoogle"
               }
-            ]
+            }
+          },
+          {
+            "component": "ProviderButton",
+            "props": {
+              "provider": "microsoft",
+              "label": "Continue with Microsoft",
+              "onClick": {
+                "$": "onMicrosoft"
+              }
+            }
           }
         ]
       }

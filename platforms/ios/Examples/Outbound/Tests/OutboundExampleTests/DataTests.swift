@@ -74,8 +74,8 @@ final class DataTests: XCTestCase {
     }
     XCTAssertEqual(text("GBP", 118), "£118")
     XCTAssertEqual(text("EUR", 100), "€117")
-    XCTAssertEqual(text("USD", 100), "US$127")
-    XCTAssertEqual(text("JPY", 118), "JP¥22,420")
+    XCTAssertEqual(text("USD", 100), "$127")
+    XCTAssertEqual(text("JPY", 118), "¥22,420")
   }
 
   func testMoneyRoundsAHalfUp() {

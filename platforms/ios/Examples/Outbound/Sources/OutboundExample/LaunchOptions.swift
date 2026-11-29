@@ -14,12 +14,15 @@ struct LaunchOptions: Equatable, Sendable {
   var mode: Mode?
   /// `loading`, `empty` or `failed`: the state every data screen shows.
   var state: String?
+  /// A currency's code, in place of the person's own.
+  var currency: String?
 
   init(defaults: UserDefaults = .standard) {
     screen = defaults.string(forKey: "outbound.screen")
     pairing = defaults.string(forKey: "outbound.pairing")
     mode = defaults.string(forKey: "outbound.mode").flatMap(Mode.init(rawValue:))
     state = defaults.string(forKey: "outbound.state")
+    currency = defaults.string(forKey: "outbound.currency")
     signedIn = defaults.bool(forKey: "outbound.signedIn") || screen != nil
   }
 
@@ -39,6 +42,7 @@ struct LaunchOptions: Equatable, Sendable {
   func apply(to app: AppModel) {
     if let pairing { app.pairing = pairing }
     if let mode { app.mode = mode }
+    if let currency { app.currencyCode = currency }
     switch state {
     case "loading": app.forced = .loading
     case "empty": app.forced = .empty

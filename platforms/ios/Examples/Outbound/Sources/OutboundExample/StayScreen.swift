@@ -14,6 +14,7 @@ struct StayScreen: View {
   let stay: Stay
   let scenes: SceneLibrary
   @State private var viewing = false
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   private var words: Words.StayWords { app.words.stay }
 
@@ -75,10 +76,19 @@ struct StayScreen: View {
       PMPageHeader(props: .init(description: stay.where, title: stay.name))
       StayRating(stay: stay)
       UI.inline(justify: .between) {
-        PMStat(
-          props: .init(
-            label: app.words.explore.perNight, numeric: true,
-            value: app.money.text(stay.pricePerNightGBP)))
+        // At the accessibility sizes a Stat's value breaks inside the
+        // number, so the price is a Heading with its words under it.
+        if typeSize.isAccessibilitySize {
+          UI.stack(gap: .s1) {
+            UI.heading(app.money.text(stay.pricePerNightGBP), level: .level2)
+            UI.text(app.words.explore.perNight, tone: .secondary)
+          }
+        } else {
+          PMStat(
+            props: .init(
+              label: app.words.explore.perNight, numeric: true,
+              value: app.money.text(stay.pricePerNightGBP)))
+        }
         PMButton(
           props: .init(
             icon: .calendar, label: words.book,

@@ -69,7 +69,7 @@ final class SignInStore {
         self.phoneError = nil
       },
       onSendCode: { Editing.end { self.sendCode() } },
-      onApple: { self.app.signIn() },
+      onMicrosoft: { self.app.signIn() },
       onGoogle: { self.app.signIn() })
   }
 

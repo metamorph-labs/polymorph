@@ -21,12 +21,14 @@ struct BudgetScreen: View {
   #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
   #endif
+  @Environment(\.dynamicTypeSize) private var typeSize
   let trip: Trip
 
-  /// Whether the stats are the app's row. Dashboard gives a phone one Stat a
-  /// line, which fills the first screen before a chart shows, so on a phone
-  /// that has its figures the app lays them out: the spending across the
-  /// width, then what is left and the daily figure side by side.
+  /// Whether the stats are the app's. Dashboard gives a phone one Stat a
+  /// line, which fills the first screen before a chart shows, and a Stat in
+  /// half the width breaks its value inside the number. So on a phone that
+  /// has its figures the spending is the one Stat, across the width, and
+  /// what is left and the daily figure are rows under it.
   private func tight(_ status: PMLoadStatus) -> Bool {
     #if os(iOS)
       sizeClass == .compact && status == .ready
@@ -62,17 +64,32 @@ struct BudgetScreen: View {
           Group {
             if tight(status) {
               UI.stack(gap: .s4) {
-                UI.card { PMStat(props: stats[0]) }
-                UI.inline(gap: .s4, align: .stretch, wrap: false) {
-                  UI.card { PMStat(props: stats[1]) }
-                  UI.card { PMStat(props: stats[2]) }
+                // At the accessibility sizes a Stat's value is wider than a
+                // phone and breaks inside the number, so the spending is a
+                // row too.
+                if !typeSize.isAccessibilitySize {
+                  UI.card { PMStat(props: stats[0]) }
+                }
+                UI.card {
+                  UI.stack(gap: .s4) {
+                    if typeSize.isAccessibilitySize {
+                      figure(stats[0])
+                      PMSeparator(props: .init())
+                    }
+                    figure(stats[1])
+                    PMSeparator(props: .init())
+                    figure(stats[2])
+                  }
                 }
               }
             }
             UI.card(title: words.byCategory) {
               PMDonutChart(
                 props: .init(
-                  center: PMDonutCenter(value: money.text(figures.spent), label: words.spent),
+                  // The centre's value is drawn at a size that breaks a long
+                  // figure at the accessibility sizes, where the row above says it.
+                  center: typeSize.isAccessibilitySize
+                    ? nil : PMDonutCenter(value: money.text(figures.spent), label: words.spent),
                   format: format, label: words.byCategory,
                   segments: figures.categories.map {
                     PMDonutSegment(key: $0.name, label: $0.name, value: money.convert($0.pounds))
@@ -106,6 +123,21 @@ struct BudgetScreen: View {
           .environment(\.horizontalSizeClass, .compact)),
         stats: tight(status) ? nil : stats,
         title: app.words.itinerary.budget))
+  }
+
+  /// A figure as a row: its label and second line, and its value at the
+  /// row's end. The row wraps, so a value that does not fit beside its label
+  /// goes under it whole: a number is one word and is never broken.
+  private func figure(_ stat: PMStatProps) -> some View {
+    UI.inline(justify: .between) {
+      UI.stack(gap: .s1) {
+        UI.text(stat.label)
+        if let description = stat.description {
+          UI.text(description, tone: .secondary, size: .sm)
+        }
+      }
+      UI.heading(stat.value, level: .level3)
+    }
   }
 
   private func dayLabel(_ day: Int) -> String {

@@ -9,7 +9,7 @@
       "codeLabel": "Six-digit code",
       "codeHint": "We sent a code to your phone. Any six digits work in this demo.",
       "verify": "Verify",
-      "providers": ["Continue with Apple", "Continue with Google"]
+      "providers": ["Continue with Google", "Continue with Microsoft"]
     },
     "explore": {
       "searchLabel": "Search stays",
