@@ -549,8 +549,11 @@ export default describeMember({
       defaults: { current: 'false' },
       derived: {
         navigatesHere: NAVIGATES_HERE,
+        // The caller's `navigate` routes the click; without one, the application's navigation,
+        // given once to the application provider, does (`appNavigation`), read when the click
+        // comes; with neither, the browser follows the link.
         route:
-          "(event: MouseEvent): void => { if (href === undefined || !listening.navigate || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href) }",
+          "(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; if (listening.navigate) { event.preventDefault(); emit('navigate', href); return } if (appNavigation() === undefined) return; event.preventDefault(); appNavigation()?.(href) }",
       },
       // A collapsed rail draws only glyphs, so the label is a Tooltip there and nowhere else.
       template: cond(

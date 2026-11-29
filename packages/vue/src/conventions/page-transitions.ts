@@ -14,6 +14,7 @@ import {
   type PropType,
 } from 'vue'
 
+import { provideAppNavigation } from '@polymorph/engine'
 import { readMotionEnvironment } from '@polymorph/engine/motion'
 
 /**
@@ -52,7 +53,32 @@ const CONTEXT: InjectionKey<TransitionContext> = Symbol('polymorph:page-transiti
 /** One viewport ribbon for the application's navigation and loading states. */
 export const PageTransitions = defineComponent({
   name: 'PageTransitions',
-  setup(_, { slots }) {
+  props: {
+    /**
+     * The application's router, given once for every member that takes an
+     * `href` (`@navigate`): a click on a member's link that would navigate this
+     * tab calls it in place of the browser. A member's own `@navigate` wins.
+     */
+    onNavigate: { type: Function as PropType<(href: string) => void>, default: undefined },
+  },
+  setup(props, { slots }) {
+    // The router is given to the members through the engine, which a member reads when a click
+    // comes. It is given in the browser only, once mounted, and taken back on unmount.
+    let release: (() => void) | undefined
+    const route = () => {
+      if (props.onNavigate !== undefined && release === undefined) {
+        release = provideAppNavigation((href) => props.onNavigate?.(href))
+      } else if (props.onNavigate === undefined && release !== undefined) {
+        release()
+        release = undefined
+      }
+    }
+    onMounted(() => {
+      route()
+      watch(() => props.onNavigate !== undefined, route)
+    })
+    onBeforeUnmount(() => release?.())
+
     const requests = reactive(new Map<string, Request>())
     const departing = ref(false)
     const ribbon = ref<string | undefined>(undefined)

@@ -61,6 +61,7 @@ export {
   menubarChoices,
 } from './conventions/menu-choices'
 export type { MenuChoice, MenuChoiceEntry, MenubarChoiceMenu } from './conventions/menu-choices'
+export { appNavigation, provideAppNavigation } from './conventions/app-navigation'
 export {
   APP_SHELL_BAR_MOST,
   currentRailDestination,

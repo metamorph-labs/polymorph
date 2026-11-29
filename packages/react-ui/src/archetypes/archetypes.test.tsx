@@ -23,6 +23,7 @@ import {
   type UserCardProps,
 } from './AppShell'
 import { reactAdapter } from '../conformance/react'
+import { PageTransitions } from '../conventions/PageTransitions'
 import { states as appShellStates } from './app-shell.states'
 import { ListPage, type ListPageProps } from './ListPage'
 
@@ -160,7 +161,9 @@ describe('AppShell — the frame', () => {
 
   it('draws the topbar along the top, with the navigation on top, whatever it holds', () => {
     const root = shell({ navigation: 'top' })
-    expect((root.querySelector('header') as HTMLElement).getBoundingClientRect().height).toBeGreaterThan(0)
+    expect(
+      (root.querySelector('header') as HTMLElement).getBoundingClientRect().height,
+    ).toBeGreaterThan(0)
   })
 
   it('draws the topbar on a phone with the drawer, for its menu button', async () => {
@@ -168,7 +171,9 @@ describe('AppShell — the frame', () => {
     try {
       shell()
       await vi.waitFor(() =>
-        expect(screen.getByRole('button', { name: 'Open navigation' }).getBoundingClientRect().width).toBeGreaterThan(0),
+        expect(
+          screen.getByRole('button', { name: 'Open navigation' }).getBoundingClientRect().width,
+        ).toBeGreaterThan(0),
       )
     } finally {
       await page.viewport(1280, 800)
@@ -834,6 +839,45 @@ describe('AppShell.NavItem', () => {
  * AppShell.NavGroup. A rail is made of labelled sections, as in the spec and
  * the common sidebar composition.
  */
+describe('AppShell.NavItem — the application’s navigation', () => {
+  afterEach(cleanup)
+
+  it('routes through the navigation the application gave PageTransitions, and its own wins', async () => {
+    const app = vi.fn()
+    const own = vi.fn()
+    render(
+      <PageTransitions onNavigate={app}>
+        <AppShell
+          sidebar={
+            <>
+              <AppShell.NavItem label="Inbox" href="/inbox" />
+              <AppShell.NavItem label="Archive" href="/archive" onNavigate={own} />
+            </>
+          }
+        >
+          <p>page</p>
+        </AppShell>
+      </PageTransitions>,
+    )
+    await userEvent.click(screen.getByRole('link', { name: 'Inbox' }))
+    expect(app).toHaveBeenCalledWith('/inbox')
+    await userEvent.click(screen.getByRole('link', { name: 'Archive' }))
+    expect(own).toHaveBeenCalledWith('/archive')
+    expect(app).toHaveBeenCalledTimes(1)
+  })
+
+  it('leaves a click to the browser where no navigation was given', () => {
+    render(
+      <AppShell sidebar={<AppShell.NavItem label="Inbox" href="#inbox" />}>
+        <p>page</p>
+      </AppShell>,
+    )
+    const event = new MouseEvent('click', { bubbles: true, cancelable: true, button: 0 })
+    screen.getByRole('link', { name: 'Inbox' }).dispatchEvent(event)
+    expect(event.defaultPrevented).toBe(false)
+  })
+})
+
 describe('AppShell.NavGroup', () => {
   function grouped(props?: Partial<AppShellProps>) {
     const { container } = render(

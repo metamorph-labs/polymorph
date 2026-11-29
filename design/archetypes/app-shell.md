@@ -76,6 +76,9 @@ mounted while the route changes, so the rail keeps its collapse and its scroll.
 - `pending` is the router's own pending state, so a route that loads data shows the ribbon.
 - Each NavItem has an `href` and `onNavigate`, and a Breadcrumbs in the topbar takes the same
   `onNavigate` (`link.md` §Routing): a click routes, and a click with a modifier key opens a tab.
+  An app that gives its router once to `PageTransitions` (`onNavigate` there,
+  `design/conventions/page-transitions.md`) writes only the `href`, and a NavItem's own
+  `onNavigate` still wins.
 - `current` marks the item whose route is showing. The shell does not read the location, because
   which routes an item covers is the app's routing decision.
 - A new `transitionKey` closes the small-viewport drawer. The drawer is the rail, and the reader

@@ -5,6 +5,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { appShellBarLaw } from '@polymorph/conformance/app-shell-bar'
 import { appShellTopLaw } from '@polymorph/conformance/app-shell-top'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { PageTransitions } from '@polymorph/solid'
 
 import { createSignal } from 'solid-js'
 
@@ -187,6 +188,43 @@ describe('AppShell — a new page (Solid)', () => {
     await vi.waitFor(() => expect(announcer()?.textContent).toBe('Settings'))
     expect(document.activeElement).toBe(toggle)
     shell.unmount()
+  })
+})
+
+/**
+ * The application's navigation (`design/conventions/page-transitions.md`): a NavItem with no
+ * `onNavigate` of its own routes its click through the one given to `PageTransitions`, and its own
+ * wins.
+ */
+describe('AppShell.NavItem — the application’s navigation (Solid)', () => {
+  beforeAll(installTestTheme)
+
+  it('routes through the navigation given to PageTransitions, and its own wins', async () => {
+    const app = vi.fn()
+    const own = vi.fn()
+    const mounted = await mount(() => (
+      <PageTransitions onNavigate={app}>
+        <AppShell
+          sidebar={
+            <>
+              <AppShellNavItem label="Inbox" href="/inbox" />
+              <AppShellNavItem label="Archive" href="/archive" onNavigate={own} />
+            </>
+          }
+        >
+          <p>page</p>
+        </AppShell>
+      </PageTransitions>
+    ))
+    try {
+      await userEvent.click(getByRole(document.body, 'link', { name: 'Inbox' }))
+      expect(app).toHaveBeenCalledWith('/inbox')
+      await userEvent.click(getByRole(document.body, 'link', { name: 'Archive' }))
+      expect(own).toHaveBeenCalledWith('/archive')
+      expect(app).toHaveBeenCalledTimes(1)
+    } finally {
+      mounted.unmount()
+    }
   })
 })
 

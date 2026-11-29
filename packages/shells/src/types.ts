@@ -176,6 +176,8 @@ export const ENGINE_HELPERS: readonly string[] = [
   'goToRailDestination',
   // Whether the rail's destinations fit the bar AppShell draws on a phone.
   'railFitsBar',
+  // The application's navigation, which the application provider gives every member that routes.
+  'appNavigation',
   // What an agent picks in a List, read from the list in the document, and how.
   'listItems',
   'currentListItem',
