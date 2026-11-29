@@ -1563,6 +1563,34 @@ class BehaviourTest {
         assertEquals("35", now())
     }
 
+    /**
+     * SettingsRow (`settings-row.md`): a control that leaves the text column less than its basis
+     * moves under the label, at the row's start and inside it; a Switch stays beside its label.
+     */
+    @Test
+    fun aSettingsRowStacksWhenItsControlDoesNotFitBesideTheLabel() {
+        runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+            setContent {
+                Scene {
+                    Column(Modifier.width(PHONE_WIDTH.dp)) {
+                        PMSettingsRow(
+                            control = { PMButton(label = "Choose one of the longest options", appearance = PMButtonAppearance.OutlineNeutral) },
+                            label = "Currency",
+                        )
+                        PMSettingsRow(control = { PMSwitch() }, label = "Mobile push")
+                    }
+                }
+            }
+            val label = onNode(hasText("Currency")).fetchSemanticsNode().boundsInRoot
+            val wide = onNode(member("Button")).fetchSemanticsNode().boundsInRoot
+            assertTrue(wide.top >= label.bottom, "the wide control did not move under its label")
+            assertTrue(wide.right <= PHONE_WIDTH.dp.value * density.density + 1, "the control ran past the row")
+            val pushLabel = onNode(hasText("Mobile push")).fetchSemanticsNode().boundsInRoot
+            val switch = onNode(member("Switch")).fetchSemanticsNode().boundsInRoot
+            assertTrue(switch.left > pushLabel.right, "the Switch left its label's line")
+        }
+    }
+
     @Composable
     private fun FoldingBar(fold: PMFilterBarFold, messages: PMFilterBarMessages? = null) {
         PMFilterBar(

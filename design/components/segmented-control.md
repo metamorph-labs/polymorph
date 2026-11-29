@@ -50,7 +50,7 @@ options is a RadioGroup.
 
 | Part | Tokens |
 | --- | --- |
-| track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) |
+| track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) · at most its container's width: offered less than its natural width, the segments share what it is offered equally and a label that does not fit ends in an ellipsis, its whole text still the segment's name *(the track's least width is otherwise its widest label times the count, and it runs past a phone's settings row)* |
 | segment | full-height cell, transparent · `text.xs\|sm` quartet per §2 · color `--pm-text-secondary` · padding-x per §2 · icon per §2's size and gap columns, decorative · `cursor: pointer` |
 | segment hover (unchecked) | color `--pm-text-primary` (as Tabs' trigger hover). §11's ghost wash would be invisible on the track's `--pm-bg-subtle`, and §11 only requires that hover never preview the selected treatment |
 | **segment checked** | chip surface bg `--pm-bg-surface` · shadow `--pm-shadow-control` · text `--pm-text-primary` · the chip is inset `calc(var(--pm-space-2) / 2)` (2, the same as Switch's thumb inset) on every side · chip radius `--pm-radius-sm` (the nested radius step, §3's Checkbox-box slot) |

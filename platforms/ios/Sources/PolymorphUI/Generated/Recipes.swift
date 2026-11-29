@@ -96,6 +96,11 @@ enum PMRecipe {
   /// `structure/settings-row.module.css`.
   static let settingsRowMeasure: CGFloat = 5
 
+  /// The basis of a SettingsRow's text column: the narrowest it is beside its control, below which
+  /// the control moves under it. In multiples of `space.9`: 2, from
+  /// `structure/settings-row.module.css`.
+  static let settingsRowTextBasis: CGFloat = 2
+
   /// The width below which each of a FilterBar's clusters takes a line of its own. 36rem, from
   /// `structure/filter-bar.module.css`.
   static let filterBarNarrowBelow: CGFloat = 36 * PMGeometry.rem

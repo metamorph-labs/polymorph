@@ -162,6 +162,38 @@
       XCTAssertNotNil(scene.element(role: .button, named: "Clear filters"))
     }
 
+    // MARK: SettingsRow
+
+    /// A control that leaves the text column less than its basis moves under
+    /// the text and stays inside the row; a narrow one stays beside the label.
+    func testASettingsRowStacksWhenItsControlDoesNotFitBesideTheLabel() throws {
+      let wide = "Choose one of the longest options"
+      let scene = Scene(
+        VStack(spacing: 0) {
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(label: wide, appearance: .outlineNeutral))),
+              label: "Currency"))
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(label: "On", size: .sm, appearance: .outlineNeutral))),
+              label: "Mobile push"))
+        }.frame(width: 320), size: CGSize(width: 320, height: 400))
+      defer { scene.close() }
+      let rows = Scene.elements(in: scene.host).filter {
+        ($0.value(forKey: "accessibilityIdentifier") as? String)?.hasPrefix("member:SettingsRow")
+          == true
+      }
+      XCTAssertEqual(rows.count, 2)
+      let stacked = try XCTUnwrap(rows.first.map(frame))
+      let beside = try XCTUnwrap(rows.last.map(frame))
+      XCTAssertGreaterThan(
+        stacked.height, beside.height * 1.5, "the wide control did not move under the label")
+      XCTAssertLessThanOrEqual(stacked.maxX, 320.5)
+    }
+
     func testSegmentsMirrorRightToLeft() throws {
       let scene = Scene(
         PMSegmentedControl(

@@ -140,6 +140,13 @@ object PMRecipe {
     const val settingsRowMeasure: Int = 5
 
     /**
+     * The basis of a SettingsRow's text column: the narrowest it is beside its control, below which
+     * the control moves under it. In multiples of `space.9`: 2, from
+     * `structure/settings-row.module.css`.
+     */
+    const val settingsRowTextBasis: Int = 2
+
+    /**
      * The width below which each of a FilterBar's clusters takes a line of its own. 36rem, from
      * `structure/filter-bar.module.css`.
      */
