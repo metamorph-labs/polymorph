@@ -14,6 +14,7 @@ export const definition: ElementDefinition = {
   props: {
     announce: 'boolean',
     label: 'string',
+    largestUnit: 'string',
     locale: 'string',
     messages: 'property',
     until: 'string',
@@ -25,7 +26,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-countdown>` element. */
 export type PolyCountdownElement = MemberElement<
   CountdownProps,
-  'announce' | 'label' | 'locale' | 'messages' | 'until'
+  'announce' | 'label' | 'largestUnit' | 'locale' | 'messages' | 'until'
 >
 
 export const PolyCountdown = define(definition, Countdown)

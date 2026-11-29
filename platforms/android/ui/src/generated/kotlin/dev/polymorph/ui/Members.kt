@@ -812,12 +812,13 @@ fun PMCopyButton(
 fun PMCountdown(
     announce: Boolean? = null,
     label: String,
+    largestUnit: PMCountdownLargestUnit? = null,
     locale: String? = null,
     messages: PMCountdownMessages? = null,
     onEnd: (() -> Unit)? = null,
     until: String,
 ) {
-    PMCountdown.Render(PMCountdownProps(announce = announce, label = label, locale = locale, messages = messages, onEnd = onEnd, until = until))
+    PMCountdown.Render(PMCountdownProps(announce = announce, label = label, largestUnit = largestUnit, locale = locale, messages = messages, onEnd = onEnd, until = until))
 }
 
 /**
@@ -859,6 +860,18 @@ fun PMDashboard(
     titleEdit: PMContent? = null,
 ) {
     PMDashboard.Render(PMDashboardProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, primary = primary, secondary = secondary, stats = stats, title = title, titleEdit = titleEdit))
+}
+
+/**
+ * Dashboard's `Panel` part, drawn by `PMDashboard` from its props given as arguments: the
+ * properties of `PMDashboardPanelProps`, with `children` last.
+ */
+@Composable
+fun PMDashboardPanel(
+    title: String? = null,
+    children: PMContent,
+) {
+    PMDashboard.RenderPanel(PMDashboardPanelProps(title = title, children = children))
 }
 
 /**
@@ -2420,6 +2433,39 @@ fun PMTable(
     children: PMContent? = null,
 ) {
     PMTable.Render(PMTableProps(caption = caption, captionVisible = captionVisible, grid = grid, label = label, multiselectable = multiselectable, stickyHeader = stickyHeader, children = children))
+}
+
+/**
+ * Table's `Head` part, drawn by `PMTable` from its props given as arguments: the properties of
+ * `PMTableHeadProps`, with `children` last.
+ */
+@Composable
+fun PMTableHead(
+    children: PMContent? = null,
+) {
+    PMTable.RenderHead(PMTableHeadProps(children = children))
+}
+
+/**
+ * Table's `Body` part, drawn by `PMTable` from its props given as arguments: the properties of
+ * `PMTableBodyProps`, with `children` last.
+ */
+@Composable
+fun PMTableBody(
+    children: PMContent? = null,
+) {
+    PMTable.RenderBody(PMTableBodyProps(children = children))
+}
+
+/**
+ * Table's `Foot` part, drawn by `PMTable` from its props given as arguments: the properties of
+ * `PMTableFootProps`, with `children` last.
+ */
+@Composable
+fun PMTableFoot(
+    children: PMContent? = null,
+) {
+    PMTable.RenderFoot(PMTableFootProps(children = children))
 }
 
 /**

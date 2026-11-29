@@ -1436,6 +1436,11 @@ enum PMGeometry {
 
   /// The recipes' `1px` border, one point at every display scale.
   static let hairline: CGFloat = 1
+
+  /// The narrowest width Material calls medium rather than compact, as
+  /// Android's `PMGeometry.compactWidth`: a DataTable narrower than it is a
+  /// list, whatever the window's width class.
+  static let compactWidth: CGFloat = 600
 }
 
 // MARK: - Rules
@@ -1502,6 +1507,73 @@ extension View {
   /// theme's own font: a numeric Stat, a numeric table column.
   func pmTabularFigures(_ on: Bool) -> some View {
     modifier(PMTabularFigures(on: on))
+  }
+}
+
+/// A figure (`design/components/README.md` §14): a number a member draws as its
+/// main fact, a Stat's value or a DonutChart's centre. It is one line and never
+/// breaks inside itself, at any width, in any currency and at any Dynamic Type
+/// size. It is drawn at the first step of `ladder` (largest first) at which it
+/// fits the width it is offered, and when even the last does not fit, at the
+/// last step scaled down to that width.
+///
+/// Every step keeps the first step's family, weight and line box, so a stepped
+/// figure is the same figure smaller and its row keeps its height; a step
+/// changes the size and the tracking only. `ViewThatFits` measures each step
+/// on one line and keeps the first that fits; the last is laid out in the width
+/// there is, scaled by `minimumScaleFactor`, and draws one line whatever that
+/// width is.
+struct PMFigure: View {
+  let text: String
+  let ladder: [PMTextStyle]
+  let tabular: Bool
+  /// The first step's line box at the reader's text size: the height the
+  /// scaled last step keeps, as every other step does.
+  @ScaledMetric private var lineBox: CGFloat
+
+  init(text: String, ladder: [PMTextStyle], tabular: Bool = false) {
+    self.text = text
+    self.ladder = ladder
+    self.tabular = tabular
+    let top = ladder.first
+    _lineBox = ScaledMetric(
+      wrappedValue: top.map { $0.size * $0.lineHeight } ?? 0,
+      relativeTo: top?.relativeTextStyle ?? .body)
+  }
+
+  var body: some View {
+    let steps = Self.steps(ladder)
+    ViewThatFits(in: .horizontal) {
+      ForEach(Array(steps.dropLast().enumerated()), id: \.offset) { _, step in
+        Text(verbatim: text)
+          .pmTextStyle(step)
+          .pmTabularFigures(tabular)
+          .lineLimit(1)
+          .fixedSize(horizontal: true, vertical: false)
+      }
+      if let last = steps.last {
+        Text(verbatim: text)
+          .pmTextStyle(last)
+          .pmTabularFigures(tabular)
+          .lineLimit(1)
+          .minimumScaleFactor(0.01)
+          .frame(minHeight: lineBox)
+      }
+    }
+  }
+
+  /// The ladder's steps as drawn: each one's size and tracking, in the first
+  /// step's family and weight, with a line height that keeps the first step's
+  /// line box (`size × lineHeight`).
+  static func steps(_ ladder: [PMTextStyle]) -> [PMTextStyle] {
+    guard let top = ladder.first else { return [] }
+    let box = top.size * top.lineHeight
+    return ladder.map { step in
+      PMTextStyle(
+        size: step.size, lineHeight: step.size > 0 ? box / step.size : top.lineHeight,
+        wght: top.wght, tracking: step.tracking, family: top.family, fallback: top.fallback,
+        italic: top.italic, opsz: top.opsz)
+    }
   }
 }
 

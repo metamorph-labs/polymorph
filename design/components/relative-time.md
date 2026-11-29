@@ -58,6 +58,11 @@ Whole units only, because people scan a support queue, and "2h" is faster to sca
   day to measure hours from. A date with no distance is Intl's own "today" (`numeric: 'auto'`
   for this step, as for "now"). Distance is measured between calendar dates in the reader's timezone
   (with `@internationalized/date`, as in charts).
+- **A timestamp and a date count differently, on purpose.** A timestamp counts the time from now
+  and rounds it: a moment five days and four hours away is "in 5 days" (long) all evening. A date
+  counts calendar days: the date six days away is "in 6 days" at any hour of today. An app that
+  says how many days until a day (a departure, a due date) passes the date, not its first
+  instant. The `value` prop's doc comment says the same on every platform.
 - **The future is allowed**: the sign passes through Intl unchanged, so a due date reads "in 2
   days".
 - **An unparseable value renders nothing**, with a dev warning, because a moment that cannot be

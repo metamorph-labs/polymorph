@@ -1,12 +1,15 @@
 // The parts several structure members share: the round mark of a step or an
 // event (Stepper's indicator, Timeline's icon mark), Link's grammar for a run
-// of text (Link, Markdown), and the text link of a trail or a list
-// (Breadcrumbs' crumbs, ErrorSummary's links).
+// of text (Link, Markdown), the text link of a trail or a list (Breadcrumbs'
+// crumbs, ErrorSummary's links), and a figure drawn on one line (Stat's value).
 
 package dev.polymorph.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope
 import androidx.compose.foundation.border
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -32,6 +35,7 @@ import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextLinkStyles
@@ -39,10 +43,81 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import dev.polymorph.tokens.PMDynamicColor
 import dev.polymorph.tokens.PMTextStyle
+
+/* Figures ------------------------------------------------------------------ */
+
+/**
+ * A figure (`design/components/README.md` §14): a number a member draws as its
+ * main fact, a Stat's value. It is one line and never breaks inside itself, at
+ * any width, in any currency and at any font scale. It is drawn at the first
+ * step of `ladder` (largest first) at which it fits its constraints, and when
+ * even the last does not fit, at the last step scaled down to the width there
+ * is (`PMFigureLadder`).
+ *
+ * Every step keeps the first step's family, weight, tracking and line box: the
+ * line height is the first step's in sp, so a stepped figure is the same
+ * figure smaller and its row keeps its height. Its text is the figure, so
+ * TalkBack reads it once.
+ */
+@Composable
+internal fun PMFigure(
+    text: String,
+    ladder: List<PMTextStyle>,
+    color: Color,
+    tabular: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val theme = PM.theme
+    val top = ladder.first()
+    val style = top.textStyle.tabular(theme, tabular).copy(color = color, lineHeight = top.lineBox.sp)
+    BasicText(
+        text = text,
+        modifier = modifier,
+        style = style,
+        maxLines = 1,
+        softWrap = false,
+        autoSize = PMFigureLadder(ladder.map { it.size }),
+    )
+}
+
+/**
+ * The size a figure is drawn at: the first of `sizes` (sp, largest first) at
+ * which its one line is no wider than the constraints, and when none is, the
+ * last scaled by the width there is over the line's width at it, rounded down
+ * to a hundredth of a sp and measured again until it fits. With no bound on the
+ * width (a parent asking for an intrinsic width), the first.
+ */
+internal data class PMFigureLadder(val sizes: List<Float>) : TextAutoSize {
+    override fun TextAutoSizeLayoutScope.getFontSize(constraints: Constraints, text: AnnotatedString): TextUnit {
+        val first = sizes.firstOrNull() ?: return TextUnit.Unspecified
+        if (!constraints.hasBoundedWidth) return first.sp
+        for (size in sizes) {
+            if (!performLayout(constraints, text, size.sp).didOverflowWidth) return size.sp
+        }
+        // The last step scaled by the room over the line's width, measured again and taken again,
+        // a few times at most, because a line's width is not quite in proportion to its size.
+        val unbounded = Constraints(maxHeight = constraints.maxHeight)
+        var size = sizes.last()
+        repeat(SCALE_TRIES) {
+            val wide = performLayout(unbounded, text, size.sp).size.width
+            if (wide <= constraints.maxWidth || wide <= 0) return size.sp
+            size = kotlin.math.floor(size * constraints.maxWidth / wide * 100f) / 100f
+        }
+        return size.sp
+    }
+
+    private companion object {
+        /** How many times the last step's scale is measured and taken before the fit settles. */
+        const val SCALE_TRIES = 4
+    }
+}
 
 /* Marks -------------------------------------------------------------------- */
 

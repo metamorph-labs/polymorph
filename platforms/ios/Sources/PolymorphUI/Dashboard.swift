@@ -5,9 +5,9 @@
 // and fixed.
 //
 // The stat row takes data, not views: each `StatProps` is a Stat in a Card,
-// in equal tracks that follow Grid's rule with the row's count as the
-// ceiling (all of them from 44rem, half rounded up from 28rem, one below),
-// with the page gutter between them rather than a space step. The body is the
+// in equal tracks, all of them from 44rem and two below it, because a stat's
+// figure steps down to fit a half-width card, with the page gutter between
+// them rather than a space step. The body is the
 // primary region and the secondary one at 2 to 1 from a 44rem body, stacked
 // below it with the secondary second (`PMPageRegions`); with no secondary the
 // primary takes the width. Each region is a column of the app's panels at the
@@ -23,9 +23,7 @@
 // `Dashboard.Panel`, the named region, is drawn here as `PMDashboard.Panel`:
 // a Card with the panel's title as the card's `title`, which Card draws in
 // the section-heading recipe as a level-2 heading, so a panel and a titled
-// card are one drawing. The registry lists no props for the part, so the
-// contract has no `PMDashboardPanelProps` to build it from, and the part is
-// internal until it does.
+// card are one drawing.
 
 import PolymorphTokens
 import SwiftUI
@@ -78,12 +76,15 @@ public struct PMDashboard: PMDashboardRendering {
     }
   }
 
-  /// The stat row: `count` equal tracks at most, by Grid's rule, the page
-  /// gutter between them.
+  /// The stat row: `count` equal tracks from Grid's widest band and two below
+  /// it (`dashboard.md`), the page gutter between them. A stat's figure steps
+  /// down to fit a half-width card, so a phone holds two across.
   private func statRow<Content: View>(count: Int, @ViewBuilder content: () -> Content)
     -> some View
   {
-    PMGridLayout(ceiling: count, gap: theme.defaultDensity.space.s6, align: .stretch) {
+    PMGridLayout(
+      ceiling: count, gap: theme.defaultDensity.space.s6, align: .stretch, floor: 2
+    ) {
       content()
     }
   }
@@ -111,12 +112,15 @@ extension PMDashboard {
   /// A named region: a Card whose `title` is the panel's, drawn above the
   /// content in the section-heading recipe and spoken as written, as a
   /// level-2 heading.
-  struct Panel: View {
-    let title: String?
-    let content: PMContent
+  public struct Panel: View {
+    private let props: PMDashboardPanelProps
 
-    var body: some View {
-      PMCard(props: PMCardProps(children: content, title: title))
+    public init(props: PMDashboardPanelProps) {
+      self.props = props
+    }
+
+    public var body: some View {
+      PMCard(props: PMCardProps(children: props.children, title: props.title))
     }
   }
 }
@@ -201,7 +205,7 @@ public struct DashboardStates: PMStates {
   }
 
   private static func panel(_ title: String?, _ content: PMContent) -> PMContent {
-    AnyView(PMDashboard.Panel(title: title, content: content))
+    AnyView(PMDashboard.Panel(props: PMDashboardPanelProps(children: content, title: title)))
   }
 
   private static func paragraph(_ string: String) -> PMContent {

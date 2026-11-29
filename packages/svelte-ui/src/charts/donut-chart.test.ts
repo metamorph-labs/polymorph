@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { donutChartReadingLaw } from '@polymorph/conformance/chart-reading'
+import { donutCentreLaw } from '@polymorph/conformance/donut-centre'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { render } from '../mount'
@@ -119,16 +120,6 @@ describe('DonutChart', () => {
     expect(off.live.textContent).toBe('Email: 214, 58%')
   })
 
-  it('renders the centre figure as real text, pre-formatted by the app', async () => {
-    const { host } = await chart({
-      center: { value: '369', label: 'Open tickets' },
-      label: 'With a total',
-    })
-    await vi.waitFor(() => expect(host.querySelectorAll('text')).toHaveLength(2))
-    const text = [...host.querySelectorAll('text')].map((node) => node.textContent?.trim())
-    expect(text).toEqual(['369', 'Open tickets'])
-  })
-
   it('gives a sliver a pointer target larger than its arc', async () => {
     const { host } = await chart({
       segments: [
@@ -178,6 +169,16 @@ chartBoxLaw({
   member: 'DonutChart',
   entries: states.entries,
   adapter: svelteAdapter,
+})
+
+/* The centre's value and label, and the value's fit (`@polymorph/conformance/donut-centre`). */
+donutCentreLaw({
+  shell: 'Svelte',
+  async mount(props) {
+    const mounted = await render(DonutChart, props)
+    await tick()
+    return mounted
+  },
 })
 
 /* The reading position and its keys, as every shell holds them (`@polymorph/conformance/chart-reading`). */

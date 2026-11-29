@@ -43,7 +43,8 @@ halved count. Twelve tracks with `span 12/N` give exactly the widths and gutters
 
 There are no breakpoint props, so every screen built on Grid works on a phone without
 per-instance changes. Archetypes may set a *region's* count. The Dashboard stat row does, in
-its own stylesheet, on the same ladder.
+its own stylesheet: N from `44rem` and two below it (`dashboard.md`), because a stat's figure
+steps down to fit a half-width card.
 
 ## States
 

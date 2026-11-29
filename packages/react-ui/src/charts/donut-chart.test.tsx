@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { donutChartReadingLaw } from '@polymorph/conformance/chart-reading'
+import { donutCentreLaw } from '@polymorph/conformance/donut-centre'
 import { assertGoverned } from '@polymorph/react'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { reactAdapter } from '../conformance/react'
@@ -100,19 +101,6 @@ describe('DonutChart', () => {
     expect(row?.textContent).toContain('—')
   })
 
-  it('renders the center figure as real text, pre-formatted by the app', () => {
-    const { container } = render(
-      <DonutChart
-        segments={CHANNELS}
-        center={{ value: '369', label: 'Open tickets' }}
-        label="With a total"
-      />,
-    )
-    const text = [...container.querySelectorAll('text')].map((node) => node.textContent)
-    expect(text).toContain('369')
-    expect(text).toContain('Open tickets')
-  })
-
   it('gives every segment a pointer target of at least 24px', () => {
     const { container } = render(
       <DonutChart
@@ -149,6 +137,12 @@ chartBoxLaw({
 
 /* The reading position and its keys, as every shell holds them (`@polymorph/conformance/chart-reading`). */
 donutChartReadingLaw({
+  shell: 'React',
+  mount: async (props) => render(<DonutChart {...props} />),
+})
+
+/* The centre's value and label, and the value's fit (`@polymorph/conformance/donut-centre`). */
+donutCentreLaw({
   shell: 'React',
   mount: async (props) => render(<DonutChart {...props} />),
 })

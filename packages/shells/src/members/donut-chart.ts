@@ -9,6 +9,7 @@ import {
   FRAME_RECIPES,
 } from '../chart-frame'
 import { cond, describeMember, each, el, flag, lit, run, text } from '../dsl'
+import { FIGURE_DERIVED } from '../figure'
 
 /** The React fixture's data: Relay's tickets by channel. */
 const CHANNELS = [
@@ -66,6 +67,7 @@ export default describeMember({
     input:
       '({ segments, center, format, label, locale, messages, tooltip, loading, selectable: listening.select, box })',
     model: 'donutChartModel(input)',
+    ...FIGURE_DERIVED,
     view: 'readingView(position, segments.length)',
     readout: 'donutChartReadout(input, model, view)',
     activate:
@@ -75,7 +77,16 @@ export default describeMember({
     onKey:
       "(event: KeyboardEvent) => { if (listening.select && (event.key === 'Enter' || event.key === ' ')) { event.preventDefault(); activate(); return } reading.update(walk); if (reading.key(event.key)) event.preventDefault() }",
   },
-  effects: chartEffects(),
+  effects: [
+    ...chartEffects(),
+    // The centre's figure, largest step first (`donut-chart.md`, Recipe): fitted when it is drawn,
+    // and again when it changes, its box changes or a web font loads.
+    {
+      watch: '[figure, model.plot?.center?.value]',
+      run: "observeFigure(figure, ['2xl', 'xl', 'lg'])",
+      release: 'ran()',
+    },
+  ],
   // The spec's `agent` fence, which every chart that takes `onSelect` gives (`chartMarkSource`).
   agent: {
     on: 'frame',
@@ -159,33 +170,27 @@ export default describeMember({
                     ]),
                   ]),
                 ]),
-                cond('(model.plot?.center ?? null) !== null', [
-                  el('g', { part: 'centre figure', class: ['center'] }, [
-                    el(
-                      'text',
-                      {
-                        attrs: {
-                          x: 'model.plot?.center?.x',
-                          y: 'model.plot?.center?.y',
-                          'text-anchor': lit('middle'),
-                        },
-                      },
-                      [text('model.plot?.center?.value')],
-                    ),
-                    cond('model.plot?.center?.label !== undefined', [
-                      el(
-                        'text',
-                        {
-                          class: ['centerLabel'],
-                          attrs: {
-                            x: 'model.plot?.center?.x',
-                            y: 'model.plot?.center?.labelY',
-                            'text-anchor': lit('middle'),
-                          },
-                        },
-                        [text('model.plot?.center?.label')],
-                      ),
-                    ]),
+              ],
+            ),
+          ]),
+          // The figure and its label as text, in the square inside the hole: the label under
+          // the figure, and the figure on one line, stepped down to fit (`../figure.ts`).
+          cond('(model.plot?.center ?? null) !== null', [
+            el(
+              'div',
+              {
+                part: 'centre',
+                class: ['center'],
+                geometry: { 'inline-size': "(model.plot?.center?.width ?? 0) + 'px'" },
+                attrs: { 'aria-hidden': lit('true') },
+              },
+              [
+                el('span', { part: 'centre figure', class: ['centerValue'], ref: 'figure' }, [
+                  text('model.plot?.center?.value'),
+                ]),
+                cond('model.plot?.center?.label !== undefined', [
+                  el('span', { part: 'centre label', class: ['centerLabel'] }, [
+                    text('model.plot?.center?.label'),
                   ]),
                 ]),
               ],

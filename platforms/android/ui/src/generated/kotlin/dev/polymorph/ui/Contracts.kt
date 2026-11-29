@@ -1710,6 +1710,12 @@ fun interface PMCopyButtonRendering {
 
 // Countdown
 
+/** `Countdown.largestUnit`. */
+enum class PMCountdownLargestUnit(val value: String) {
+    Hour("hour"),
+    Day("day"),
+}
+
 /**
  * Countdown's props (`design/components/countdown.md`): Time left until a moment, ticking each
  * second.
@@ -1721,6 +1727,13 @@ data class PMCountdownProps(
     val announce: Boolean? = null,
     /** What it counts to, for assistive technology: "Time until you can send a new code". */
     val label: String,
+    /**
+     * The largest unit the time left is written in. `hour`, the default, counts the hours past a
+     * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from
+     * a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
+     * minutes"), for a moment days away.
+     */
+    val largestUnit: PMCountdownLargestUnit? = null,
     /** The locale `Intl` writes the digits and the words in; the page's own when absent. */
     val locale: String? = null,
     /** Omit for the generic English defaults; localized hosts pass their own. */
@@ -1730,7 +1743,12 @@ data class PMCountdownProps(
     /**
      * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
      * of seconds, which would start again on every render. A server's "retry after 30" becomes a
-     * moment once, where the app receives it.
+     * moment once, where the app receives it. The forms read: a date and a time with an offset (`Z`
+     * or `+01:00`, with or without fractions of a second, as `toISOString()` and
+     * `Instant.toString()` write it), and one without an offset, read by the platform's parser. A
+     * date alone, a time followed by a zone's name in brackets (`[Europe/London]`, as
+     * `ZonedDateTime.toString()` writes it) or anything else names no moment, and nothing renders
+     * (the web warns in development).
      */
     val until: String,
 )
@@ -1847,13 +1865,25 @@ data class PMDashboardProps(
     val titleEdit: PMContent? = null,
 )
 
+/** The props of Dashboard's `Panel` part. */
+data class PMDashboardPanelProps(
+    val children: PMContent,
+    /** Rendered as an `h2` with the system's section-heading recipe. */
+    val title: String? = null,
+)
+
 /**
  * Draws Dashboard from its props. The member's file declares `PMDashboard`, an object that
- * implements it.
+ * implements it. Each compound part is drawn by a function of its own: `RenderPanel`. Not a `fun
+ * interface`: it declares a function per part.
  */
-fun interface PMDashboardRendering {
+interface PMDashboardRendering {
     @Composable
     fun Render(props: PMDashboardProps)
+
+    /** Draws Dashboard's `Panel` part from its props. */
+    @Composable
+    fun RenderPanel(props: PMDashboardPanelProps)
 }
 
 // DataTable
@@ -4617,7 +4647,10 @@ data class PMRelativeTimeProps(
     /**
      * ISO-8601 with the chart tier's calendar-date rules (`docs/charts.md`): a date-only string is
      * a **calendar date**, not shifted by timezone ("2026-08-04" is the 4th everywhere), and a full
-     * timestamp keeps its offset.
+     * timestamp keeps its offset. The two count differently. A timestamp counts the time from now,
+     * rounded to the nearest unit: five days and four hours away is "in 5 days". A date counts
+     * calendar days from today in the reader's time zone: the date six days away is "in 6 days" at
+     * any hour. To say how many days until a day, pass the date.
      */
     val value: String,
 )
@@ -5599,6 +5632,21 @@ data class PMTableProps(
     val stickyHeader: Boolean? = null,
 )
 
+/** The props of Table's `Head` part. */
+data class PMTableHeadProps(
+    val children: PMContent? = null,
+)
+
+/** The props of Table's `Body` part. */
+data class PMTableBodyProps(
+    val children: PMContent? = null,
+)
+
+/** The props of Table's `Foot` part. */
+data class PMTableFootProps(
+    val children: PMContent? = null,
+)
+
 /** The props of Table's `Header` part. */
 data class PMTableHeaderProps(
     val children: PMContent? = null,
@@ -5633,12 +5681,25 @@ data class PMTableCellProps(
 
 /**
  * Draws Table from its props. The member's file declares `PMTable`, an object that implements it.
- * Each compound part is drawn by a function of its own: `RenderHeader`, `RenderRow`, `RenderCell`.
- * Not a `fun interface`: it declares a function per part.
+ * Each compound part is drawn by a function of its own: `RenderHead`, `RenderBody`, `RenderFoot`,
+ * `RenderHeader`, `RenderRow`, `RenderCell`. Not a `fun interface`: it declares a function per
+ * part.
  */
 interface PMTableRendering {
     @Composable
     fun Render(props: PMTableProps)
+
+    /** Draws Table's `Head` part from its props. */
+    @Composable
+    fun RenderHead(props: PMTableHeadProps)
+
+    /** Draws Table's `Body` part from its props. */
+    @Composable
+    fun RenderBody(props: PMTableBodyProps)
+
+    /** Draws Table's `Foot` part from its props. */
+    @Composable
+    fun RenderFoot(props: PMTableFootProps)
 
     /** Draws Table's `Header` part from its props. */
     @Composable
@@ -6553,8 +6614,9 @@ data class PMDataTableColumn<Row>(
     val header: String,
     /**
      * The cell as text: what a row shows where the column has no `cell`, and what assistive
-     * technology reads. The web derives it from `row[key]`; a native row type has no field to look
-     * up by name.
+     * technology reads of it in the row's name. A column with a `cell` is read as what it draws and
+     * stays out of the name. The web derives it from `row[key]`; a native row type has no field to
+     * look up by name.
      */
     val value: (Row) -> String,
     /** The cell as a view; `value` as text when absent. */

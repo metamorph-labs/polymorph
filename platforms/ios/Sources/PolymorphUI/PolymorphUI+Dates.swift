@@ -575,9 +575,10 @@ enum PMCountdownTime {
   /// the time left: one minute, which leaves more than the 20 seconds WCAG
   /// 2.2.1 asks a warning to leave, and ten seconds, the last notice.
   static let marks = [60, 10]
-  /// Seconds in a minute and in an hour, the clock's fields.
+  /// Seconds in a minute, an hour and a day, the clock's fields.
   private static let minute = 60
   private static let hour = 3_600
+  private static let day = 86_400
 
   /// The moment `until` names, or nil when it names none. An instant with an
   /// offset keeps it; one without is read in `timeZone`, the reader's. A
@@ -618,14 +619,27 @@ enum PMCountdownTime {
   /// `299` is `4:59`, `3725` is `1:02:05`: minutes and two-digit seconds, with
   /// the hours in front from an hour on and the minutes then in two digits,
   /// in the locale's numerals, the hours not grouped and a colon in every
-  /// locale. Negative seconds are none.
-  static func clock(_ seconds: Int, locale: Locale) -> String {
+  /// locale. Negative seconds are none. With `largestUnit` the day, a day or
+  /// more is the days as the locale abbreviates them, a space, and the clock
+  /// with the hours in two digits too (`5d 01:02:05`); otherwise the hours
+  /// count past a day (`121:02:05`).
+  static func clock(
+    _ seconds: Int, locale: Locale, largestUnit: PMCountdownLargestUnit = .hour
+  ) -> String {
     let whole = Swift.max(0, seconds)
-    let hours = whole / hour
-    let minutes = (whole % hour) / minute
-    let rest = whole % minute
+    let days = largestUnit == .day ? whole / day : 0
+    let within = whole - days * day
+    let hours = within / hour
+    let minutes = (within % hour) / minute
+    let rest = within % minute
     let plain = IntegerFormatStyle<Int>.number.grouping(.never).locale(locale)
     let padded = plain.precision(.integerLength(2...))
+    if days > 0 {
+      let mark = Duration.seconds(days * day).formatted(
+        Duration.UnitsFormatStyle(allowedUnits: [.days], width: .narrow).locale(locale))
+      let time = [padded.format(hours), padded.format(minutes), padded.format(rest)]
+      return mark + " " + time.joined(separator: ":")
+    }
     return hours > 0
       ? [plain.format(hours), padded.format(minutes), padded.format(rest)].joined(separator: ":")
       : [plain.format(minutes), padded.format(rest)].joined(separator: ":")
@@ -634,10 +648,65 @@ enum PMCountdownTime {
   /// `299` is "4 minutes, 59 seconds": each unit that is not zero in the
   /// locale's words, from the platform's duration formatter, so a screen
   /// reader says words and not "4 colon 59". No time at all is "0 seconds".
-  static func spoken(_ seconds: Int, locale: Locale) -> String {
+  /// With `largestUnit` the day, the days are said first.
+  static func spoken(
+    _ seconds: Int, locale: Locale, largestUnit: PMCountdownLargestUnit = .hour
+  ) -> String {
+    let units: Set<Duration.UnitsFormatStyle.Unit> =
+      largestUnit == .day ? [.days, .hours, .minutes, .seconds] : [.hours, .minutes, .seconds]
     let style = Duration.UnitsFormatStyle(
-      allowedUnits: [.hours, .minutes, .seconds], width: .wide, zeroValueUnits: .hide
+      allowedUnits: units, width: .wide, zeroValueUnits: .hide
     ).locale(locale)
     return Duration.seconds(Swift.max(0, seconds)).formatted(style)
+  }
+}
+
+// MARK: - Foundation bridges
+
+extension PMCalendarDate {
+  /// The calendar date `date` falls on in `calendar`'s time zone, with its
+  /// hour and minute when `time` is set: an app's `Date` as the value a
+  /// DatePicker or a Calendar takes. The web's `toCalendarDate`.
+  public init(_ date: Date, calendar: Calendar = .current, time: Bool = false) {
+    self = PMDates.value(date, in: calendar, time: time)
+  }
+
+  /// The moment this date starts in `calendar`'s time zone, or its hour and
+  /// minute when it has them: the value a DatePicker reports as an app's
+  /// `Date`. The web's `toDate(timeZone)`. `nil` for a day the calendar does
+  /// not have (`2026-02-30`).
+  public func date(in calendar: Calendar = .current) -> Date? {
+    let parts = DateComponents(
+      year: Int(year), month: Int(month), day: Int(day), hour: hour.map(Int.init) ?? 0,
+      minute: minute.map(Int.init) ?? 0)
+    guard parts.isValidDate(in: calendar) else { return nil }
+    return calendar.date(from: parts)
+  }
+}
+
+extension PMDateRange {
+  /// The calendar dates two moments fall on in `calendar`'s time zone: an
+  /// app's period (a reservation, a leave) as the value a DateRangePicker takes.
+  public init(start: Date, end: Date, calendar: Calendar = .current) {
+    self.init(start: PMCalendarDate(start, calendar: calendar), end: PMCalendarDate(end, calendar: calendar))
+  }
+}
+
+extension PMTime {
+  /// The time of day of `date` in `calendar`'s time zone, to the millisecond:
+  /// the value a TimeInput takes.
+  public init(_ date: Date, calendar: Calendar = .current) {
+    let parts = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: date)
+    self.init(
+      hour: Double(parts.hour ?? 0), minute: Double(parts.minute ?? 0),
+      second: Double(parts.second ?? 0), millisecond: Double((parts.nanosecond ?? 0) / 1_000_000))
+  }
+
+  /// `day` at this time of day in `calendar`'s time zone: the value a
+  /// TimeInput reports, on the day an app means.
+  public func date(on day: Date, calendar: Calendar = .current) -> Date? {
+    calendar.date(
+      bySettingHour: Int(hour), minute: Int(minute), second: Int(second), of: day
+    ).map { $0.addingTimeInterval(millisecond / 1_000) }
   }
 }

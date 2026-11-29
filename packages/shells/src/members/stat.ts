@@ -1,4 +1,5 @@
 import { cond, describeMember, el, flag, identity, lit, member, text, when } from '../dsl'
+import { FIGURE_DERIVED } from '../figure'
 
 /**
  * Stat (`design/components/stat.md`): a key number with its label and its
@@ -9,6 +10,8 @@ import { cond, describeMember, el, flag, identity, lit, member, text, when } fro
  * footer's glyph repeats; `spark` is the path as a Sparkline at the value row's
  * end. While `loading`, the label row stays and each part that states the
  * number is a Skeleton of that part's size, the value's named by `loadingLabel`.
+ * The value is a figure: one line that never breaks inside itself, stepped down
+ * its ladder to fit the stat's width (`../figure.ts`).
  */
 export default describeMember({
   member: 'Stat',
@@ -34,7 +37,17 @@ export default describeMember({
   derived: {
     // Direction is not sentiment: open tickets going down is good news.
     positive: "delta === undefined ? undefined : (delta.positive ?? delta.direction === 'up')",
+    ...FIGURE_DERIVED,
   },
+  effects: [
+    // The value's ladder, largest first (`stat.md`, The value's fit): fitted when it is drawn,
+    // and again when it changes, the stat's width changes or a web font loads.
+    {
+      watch: '[figure, value, loading]',
+      run: "observeFigure(figure, ['3xl', '2xl', 'xl', 'lg'])",
+      release: 'ran()',
+    },
+  ],
   template: el(
     'div',
     {
@@ -82,7 +95,12 @@ export default describeMember({
           [
             el(
               'span',
-              { part: 'value', class: ['value'], attrs: { 'data-numeric': flag('numeric') } },
+              {
+                part: 'value',
+                class: ['value'],
+                ref: 'figure',
+                attrs: { 'data-numeric': flag('numeric') },
+              },
               [text('value')],
             ),
           ],

@@ -81,13 +81,16 @@ public struct PMDonutChart: PMDonutChartRendering {
       GeometryReader { geometry in
         if let frame = proxy.plotFrame, let center = props.center {
           let rect = geometry[frame]
-          // The hole: the ring's inner diameter, less a step of air.
-          let hole = min(rect.width, rect.height) - space.s6 - space.s6 - space.s4
+          // The square inscribed in the hole (the ring's inner diameter over
+          // √2): a block that fits it is inside the hole. The value is a figure,
+          // one line stepped down to fit it, and the label is laid out under it.
+          let hole = min(rect.width, rect.height) - space.s6 - space.s6
           VStack(spacing: space.s1) {
-            Text(center.value)
-              .pmTextStyle(theme.text.text2xl)
-              .foregroundStyle(theme.colors.textPrimary.color)
-              .pmTabularFigures(theme.numeric.tabular)
+            PMFigure(
+              text: center.value, ladder: [theme.text.text2xl, theme.text.xl, theme.text.lg],
+              tabular: theme.numeric.tabular
+            )
+            .foregroundStyle(theme.colors.textPrimary.color)
             if let label = center.label {
               Text(label)
                 .pmTextStyle(theme.text.xs)
@@ -95,7 +98,7 @@ public struct PMDonutChart: PMDonutChartRendering {
             }
           }
           .multilineTextAlignment(.center)
-          .frame(maxWidth: max(0, hole))
+          .frame(width: max(0, hole / 2.0.squareRoot()))
           .position(x: rect.midX, y: rect.midY)
           .accessibilityHidden(true)
         }

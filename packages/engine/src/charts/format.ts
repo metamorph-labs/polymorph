@@ -108,6 +108,9 @@ function numberOptions(format: ValueFormat | undefined): Intl.NumberFormatOption
       return {
         style: 'currency',
         currency: format.currency ?? 'USD',
+        ...(format.currencyDisplay === undefined
+          ? {}
+          : { currencyDisplay: format.currencyDisplay }),
         ...(digits === undefined ? {} : { maximumFractionDigits: digits }),
       }
     default:

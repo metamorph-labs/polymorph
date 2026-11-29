@@ -70,6 +70,20 @@ final class CountdownTimeTests: XCTestCase {
     XCTAssertEqual(spoken(0), "0 seconds")
   }
 
+  /// `largestUnit` `.day` writes the days in front of the clock from a day on
+  /// (`countdown.md`, Time and rounding); by default the hours count past a day.
+  func testTheDaysAreWrittenFromADayOnWhenTheLargestUnitIsTheDay() {
+    let fiveDays = 5 * 86_400 + 3725
+    XCTAssertEqual(PMCountdownTime.clock(fiveDays, locale: english), "121:02:05")
+    XCTAssertEqual(PMCountdownTime.clock(fiveDays, locale: english, largestUnit: .day), "5d 01:02:05")
+    XCTAssertEqual(PMCountdownTime.clock(86_400, locale: english, largestUnit: .day), "1d 00:00:00")
+    XCTAssertEqual(PMCountdownTime.clock(86_399, locale: english, largestUnit: .day), "23:59:59")
+    XCTAssertEqual(
+      PMCountdownTime.spoken(fiveDays, locale: english, largestUnit: .day),
+      "5 days, 1 hour, 2 minutes, 5 seconds")
+    XCTAssertEqual(PMCountdownTime.spoken(5 * 86_400, locale: english), "120 hours")
+  }
+
   func testTheWordsAreTheLocalesOwn() {
     let spoken = PMCountdownTime.spoken(299, locale: Locale(identifier: "de"))
     XCTAssertTrue(spoken.hasPrefix("4 Minuten"), spoken)

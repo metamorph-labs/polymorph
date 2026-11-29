@@ -1491,28 +1491,49 @@ object PMCountdownTime {
     /**
      * `299` is `4:59`, `3725` is `1:02:05`: minutes and two-digit seconds, with
      * the hours in front from an hour on and the minutes then in two digits,
-     * the hours not grouped. Negative seconds are none.
+     * the hours not grouped. Negative seconds are none. With `largestUnit`
+     * `Day`, a day or more is the days in `strings`' narrow words
+     * (`relativeDaysNarrow`, "5d"), a space, and the clock with the hours in
+     * two digits too (`5d 01:02:05`); otherwise the hours count past a day.
      */
-    fun clock(seconds: Long): String {
+    fun clock(
+        seconds: Long,
+        strings: PMStrings = PMStrings(),
+        largestUnit: PMCountdownLargestUnit = PMCountdownLargestUnit.Hour,
+    ): String {
         val whole = max(0L, seconds)
-        val hours = whole / HOUR
-        val minutes = (whole % HOUR) / MINUTE
-        val rest = whole % MINUTE
+        val days = if (largestUnit == PMCountdownLargestUnit.Day) whole / DAY else 0L
+        val within = whole - days * DAY
+        val hours = within / HOUR
+        val minutes = (within % HOUR) / MINUTE
+        val rest = within % MINUTE
         val padded = { part: Long -> part.toString().padStart(2, '0') }
-        return if (hours > 0) "$hours:${padded(minutes)}:${padded(rest)}" else "$minutes:${padded(rest)}"
+        return when {
+            days > 0 -> "${strings.relativeDaysNarrow(days.toDouble())} ${padded(hours)}:${padded(minutes)}:${padded(rest)}"
+            hours > 0 -> "$hours:${padded(minutes)}:${padded(rest)}"
+            else -> "$minutes:${padded(rest)}"
+        }
     }
 
     /**
      * `299` is "4 minutes, 59 seconds": each unit that is not zero in
      * `strings`' words, one and other, joined by a comma, so TalkBack says
-     * words and not "4 colon 59". No time at all is "0 seconds".
+     * words and not "4 colon 59". No time at all is "0 seconds". With
+     * `largestUnit` `Day`, the days are said first.
      */
-    fun spoken(seconds: Long, strings: PMStrings): String {
+    fun spoken(
+        seconds: Long,
+        strings: PMStrings,
+        largestUnit: PMCountdownLargestUnit = PMCountdownLargestUnit.Hour,
+    ): String {
         val whole = max(0L, seconds)
-        val hours = whole / HOUR
-        val minutes = (whole % HOUR) / MINUTE
-        val rest = whole % MINUTE
+        val days = if (largestUnit == PMCountdownLargestUnit.Day) whole / DAY else 0L
+        val within = whole - days * DAY
+        val hours = within / HOUR
+        val minutes = (within % HOUR) / MINUTE
+        val rest = within % MINUTE
         val said = buildList {
+            if (days > 0) add(if (days == 1L) strings.relativeDay(days.toDouble()) else strings.relativeDays(days.toDouble()))
             if (hours > 0) add(if (hours == 1L) strings.relativeHour(hours.toDouble()) else strings.relativeHours(hours.toDouble()))
             if (minutes > 0) add(if (minutes == 1L) strings.relativeMinute(minutes.toDouble()) else strings.relativeMinutes(minutes.toDouble()))
             if (rest > 0) add(if (rest == 1L) strings.countdownSecond(rest.toDouble()) else strings.countdownSeconds(rest.toDouble()))
@@ -1526,5 +1547,6 @@ object PMCountdownTime {
     private const val SECOND_MS = 1000.0
     private const val MINUTE = 60L
     private const val HOUR = 3_600L
+    private const val DAY = 86_400L
     private const val LIST_SEPARATOR = ", "
 }

@@ -88,7 +88,7 @@ public struct PMRelativeTime: PMRelativeTimeRendering {
 
 /// The ladder's decision for one value: the unit and the signed count, or the
 /// zero case, which the formatter names ("now", "today") whatever `numeric`.
-private struct PMRelativePhrase {
+struct PMRelativePhrase {
   private enum Unit: CaseIterable {
     case minute, hour, day, week, month, year
 

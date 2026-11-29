@@ -1,5 +1,6 @@
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { donutChartReadingLaw } from '@polymorph/conformance/chart-reading'
+import { donutCentreLaw } from '@polymorph/conformance/donut-centre'
 
 import { elementsAdapter } from '../conformance/elements'
 import { mountElement } from '../mount'
@@ -24,6 +25,12 @@ chartBoxLaw({
 
 /* The reading position and its keys, as every shell holds them (`@polymorph/conformance/chart-reading`). */
 donutChartReadingLaw({
+  shell: 'Elements',
+  mount: (props) => mountElement('poly-donut-chart', props),
+})
+
+/* The centre's value and label, and the value's fit (`@polymorph/conformance/donut-centre`). */
+donutCentreLaw({
   shell: 'Elements',
   mount: (props) => mountElement('poly-donut-chart', props),
 })

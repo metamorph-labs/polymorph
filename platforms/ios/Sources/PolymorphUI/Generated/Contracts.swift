@@ -2539,6 +2539,12 @@ public protocol PMCopyButtonRendering: View {
 
 // MARK: - Countdown
 
+/// `Countdown.largestUnit`.
+public enum PMCountdownLargestUnit: String, CaseIterable, Sendable {
+  case hour
+  case day
+}
+
 /// Countdown's props (`design/components/countdown.md`): Time left until a moment, ticking each
 /// second.
 public struct PMCountdownProps {
@@ -2546,6 +2552,11 @@ public struct PMCountdownProps {
   public var announce: Bool?
   /// What it counts to, for assistive technology: "Time until you can send a new code".
   public var label: String
+  /// The largest unit the time left is written in. `hour`, the default, counts the hours past a day
+  /// (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from a
+  /// day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53 minutes"),
+  /// for a moment days away.
+  public var largestUnit: PMCountdownLargestUnit?
   /// The locale `Intl` writes the digits and the words in; the page's own when absent.
   public var locale: String?
   /// Omit for the generic English defaults; localized hosts pass their own.
@@ -2554,12 +2565,17 @@ public struct PMCountdownProps {
   public var onEnd: (@MainActor () -> Void)?
   /// The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number of
   /// seconds, which would start again on every render. A server's "retry after 30" becomes a moment
-  /// once, where the app receives it.
+  /// once, where the app receives it. The forms read: a date and a time with an offset (`Z` or
+  /// `+01:00`, with or without fractions of a second, as `toISOString()` and `Instant.toString()`
+  /// write it), and one without an offset, read by the platform's parser. A date alone, a time
+  /// followed by a zone's name in brackets (`[Europe/London]`, as `ZonedDateTime.toString()` writes
+  /// it) or anything else names no moment, and nothing renders (the web warns in development).
   public var until: String
 
   public init(
     announce: Bool? = nil,
     label: String,
+    largestUnit: PMCountdownLargestUnit? = nil,
     locale: String? = nil,
     messages: PMCountdownMessages? = nil,
     onEnd: (@MainActor () -> Void)? = nil,
@@ -2567,6 +2583,7 @@ public struct PMCountdownProps {
   ) {
     self.announce = announce
     self.label = label
+    self.largestUnit = largestUnit
     self.locale = locale
     self.messages = messages
     self.onEnd = onEnd
@@ -2705,6 +2722,21 @@ public struct PMDashboardProps {
     self.stats = stats
     self.title = title
     self.titleEdit = titleEdit
+  }
+}
+
+/// The props of Dashboard's `Panel` part.
+public struct PMDashboardPanelProps {
+  public var children: PMContent
+  /// Rendered as an `h2` with the system's section-heading recipe.
+  public var title: String?
+
+  public init(
+    children: PMContent,
+    title: String? = nil
+  ) {
+    self.children = children
+    self.title = title
   }
 }
 
@@ -3325,8 +3357,8 @@ public protocol PMDiffRendering: View {
 
 // MARK: - DonutChart
 
-/// DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
-/// shares at a glance.
+/// DonutChart's props (`design/components/donut-chart.md`): The centre figure's steps, largest
+/// first (`donut-chart.md`, Recipe).
 public struct PMDonutChartProps {
   public var center: PMDonutCenter?
   /// Formats segment values in the tooltip and the twin.
@@ -6779,7 +6811,10 @@ public struct PMRelativeTimeProps {
   public var numeric: PMRelativeTimeNumeric?
   /// ISO-8601 with the chart tier's calendar-date rules (`docs/charts.md`): a date-only string is a
   /// **calendar date**, not shifted by timezone ("2026-08-04" is the 4th everywhere), and a full
-  /// timestamp keeps its offset.
+  /// timestamp keeps its offset. The two count differently. A timestamp counts the time from now,
+  /// rounded to the nearest unit: five days and four hours away is "in 5 days". A date counts
+  /// calendar days from today in the reader's time zone: the date six days away is "in 6 days" at
+  /// any hour. To say how many days until a day, pass the date.
   public var value: String
 
   public init(
@@ -8155,6 +8190,39 @@ public struct PMTableProps {
     self.label = label
     self.multiselectable = multiselectable
     self.stickyHeader = stickyHeader
+  }
+}
+
+/// The props of Table's `Head` part.
+public struct PMTableHeadProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
+  }
+}
+
+/// The props of Table's `Body` part.
+public struct PMTableBodyProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
+  }
+}
+
+/// The props of Table's `Foot` part.
+public struct PMTableFootProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
   }
 }
 
@@ -9987,8 +10055,9 @@ public struct PMDataTableColumn<Row> {
   public var key: String
   public var header: String
   /// The cell as text: what a row shows where the column has no `cell`, and what assistive
-  /// technology reads. The web derives it from `row[key]`; a native row type has no field to look
-  /// up by name.
+  /// technology reads of it in the row's name. A column with a `cell` is read as what it draws and
+  /// stays out of the name. The web derives it from `row[key]`; a native row type has no field to
+  /// look up by name.
   public var value: @MainActor (Row) -> String
   /// The cell as a view; `value` as text when absent.
   public var cell: (@MainActor (Row) -> PMContent)?
@@ -12075,12 +12144,23 @@ public enum PMValueFormatStyle: String, CaseIterable, Sendable {
   case date
 }
 
+/// `ValueFormat.currencyDisplay`.
+public enum PMValueFormatCurrencyDisplay: String, CaseIterable, Sendable {
+  case symbol
+  case narrowSymbol
+  case code
+  case name
+}
+
 /// The web's `ValueFormat`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMValueFormat {
   /// `decimal` by default. `percent` takes ratios; `date` formats ISO values.
   public var style: PMValueFormatStyle?
   /// ISO 4217, for `currency`.
   public var currency: String?
+  /// How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the
+  /// code or the name.
+  public var currencyDisplay: PMValueFormatCurrencyDisplay?
   public var maximumFractionDigits: Double?
   /// The date granularity, for `date` only.
   public var granularity: PMDateGranularity?
@@ -12088,11 +12168,13 @@ public struct PMValueFormat {
   public init(
     style: PMValueFormatStyle? = nil,
     currency: String? = nil,
+    currencyDisplay: PMValueFormatCurrencyDisplay? = nil,
     maximumFractionDigits: Double? = nil,
     granularity: PMDateGranularity? = nil
   ) {
     self.style = style
     self.currency = currency
+    self.currencyDisplay = currencyDisplay
     self.maximumFractionDigits = maximumFractionDigits
     self.granularity = granularity
   }

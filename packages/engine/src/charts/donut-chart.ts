@@ -81,8 +81,17 @@ export interface DonutCenterDrawing {
   label?: string
   x: number
   y: number
-  /** The label's baseline, below the figure's. */
+  /**
+   * A label baseline a fixed distance below the figure's middle. The members
+   * no longer read it: they lay the label out under the figure in `width`.
+   */
   labelY: number
+  /**
+   * The width of the box the figure and its label are laid out in, centred on
+   * the ring: the side of the square inscribed in the hole, in whole pixels,
+   * so a block no wider and no taller than it is inside the hole.
+   */
+  width: number
 }
 
 /** The plot at its measured size. */
@@ -241,6 +250,7 @@ export function donutChartModel(input: DonutChartInput): DonutChartModel {
               x: middle.x,
               y: middle.y,
               labelY: middle.y + CENTER_LABEL_OFFSET,
+              width: Math.max(0, Math.floor(((radius - RING_THICKNESS) * 2) / Math.SQRT2)),
             },
     }
   }

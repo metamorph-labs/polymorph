@@ -5,13 +5,16 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, DestroyRef, ViewEncapsulation, inject, input } from '@angular/core'
 
 import {
   Icon,
   MEMBER_PROVIDERS,
+  Ref,
   derived,
+  elementRef,
   useMember,
+  watchEffect,
   type IconProps,
   type IconRole,
 } from '@polymorph/angular'
@@ -105,7 +108,7 @@ export interface StatProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Badge, Icon, Skeleton, Sparkline],
+  imports: [Ref, Badge, Icon, Skeleton, Sparkline],
   // prettier-ignore
   template: `<!-- stat -->
 <div
@@ -150,6 +153,7 @@ textStep="3xl"
 <span
 [attr.class]="e22()"
 [attr.data-numeric]="e23()"
+[pmRef]="figure"
 >{{ e24() }}</span>}
 @if (e25()) {<!-- spark -->
 <span
@@ -307,11 +311,78 @@ export class Stat {
     },
   })
   protected readonly $p = this.$.props
+  protected readonly figure = elementRef<HTMLElement>()
   protected readonly positive = derived(() =>
     this.$p.delta === undefined
       ? undefined
       : (this.$p.delta.positive ?? this.$p.delta.direction === 'up'),
   )
+  protected readonly fitFigure = derived(
+    () =>
+      (figureElement: HTMLElement, figureLadder: readonly string[]): void => {
+        if (figureLadder.length === 0) return
+        if (figureElement.style.fontSize !== '') figureElement.style.fontSize = ''
+        for (const figureStep of figureLadder) {
+          if (figureElement.dataset['fit'] !== figureStep) figureElement.dataset['fit'] = figureStep
+          if (figureElement.scrollWidth <= figureElement.clientWidth) return
+        }
+        let figureSize = Number.parseFloat(getComputedStyle(figureElement).fontSize)
+        for (let figureTry = 0; figureTry < 4; figureTry += 1) {
+          const figureRoom = figureElement.clientWidth
+          const figureText = figureElement.scrollWidth
+          if (
+            figureText <= figureRoom ||
+            figureRoom <= 0 ||
+            figureText <= 0 ||
+            !Number.isFinite(figureSize)
+          )
+            return
+          figureSize = Math.floor(((figureSize * figureRoom) / figureText) * 100) / 100
+          figureElement.style.fontSize = figureSize + 'px'
+        }
+      },
+  )
+  protected readonly observeFigure = derived(
+    () =>
+      (
+        figureElement: HTMLElement | null | undefined,
+        figureLadder: readonly string[],
+      ): (() => void) => {
+        if (figureElement === null || figureElement === undefined) return () => undefined
+        const figureFixed: HTMLElement = figureElement
+        this.fitFigure.value(figureFixed, figureLadder)
+        let figureFrame: number | null = null
+        const figureRefit = () => {
+          if (figureFrame !== null) return
+          figureFrame = requestAnimationFrame(() => {
+            figureFrame = null
+            if (figureFixed.isConnected) this.fitFigure.value(figureFixed, figureLadder)
+          })
+        }
+        const figureObserver =
+          typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(figureRefit)
+        const figureBox = figureFixed.parentElement
+        if (figureObserver !== null && figureBox !== null) figureObserver.observe(figureBox)
+        const figureFonts = typeof document === 'undefined' ? undefined : document.fonts
+        figureFonts?.addEventListener('loadingdone', figureRefit)
+        return () => {
+          figureObserver?.disconnect()
+          figureFonts?.removeEventListener('loadingdone', figureRefit)
+          if (figureFrame !== null) cancelAnimationFrame(figureFrame)
+          figureFrame = null
+        }
+      },
+  )
+  private release1: (() => void) | undefined
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    watchEffect(
+      () => [this.figure.value, this.$p.value, this.$p.loading],
+      () => this.effect1(),
+      true,
+    )
+  }
 
   protected e1() {
     return styles.stat
@@ -629,5 +700,13 @@ export class Stat {
     if (!(this.$p.footer !== undefined)) return undefined as never
     if (this.$p.loading) return undefined as never
     return this.$p.footer.secondary
+  }
+
+  private effect1(): void {
+    this.release1?.()
+    const ran = this.observeFigure.value(this.figure.value, ['3xl', '2xl', 'xl', 'lg'])
+    this.release1 = () => {
+      ran()
+    }
   }
 }

@@ -36,6 +36,13 @@ export interface CountdownProps {
    */
   label: string
   /**
+   * The largest unit the time left is written in. `hour`, the default, counts the hours past a
+   * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days
+   * from a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
+   * minutes"), for a moment days away.
+   */
+  largestUnit?: 'hour' | 'day'
+  /**
    * The locale `Intl` writes the digits and the words in; the page's own when absent.
    */
   locale?: string
@@ -50,7 +57,12 @@ export interface CountdownProps {
   /**
    * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
    * of seconds, which would start again on every render. A server's "retry after 30" becomes a
-   * moment once, where the app receives it.
+   * moment once, where the app receives it. The forms read: a date and a time with an offset
+   * (`Z` or `+01:00`, with or without fractions of a second, as `toISOString()` and
+   * `Instant.toString()` write it), and one without an offset, read by the platform's parser. A
+   * date alone, a time followed by a zone's name in brackets (`[Europe/London]`, as
+   * `ZonedDateTime.toString()` writes it) or anything else names no moment, and nothing renders
+   * (the web warns in development).
    */
   until: string
 }
@@ -58,7 +70,10 @@ export interface CountdownProps {
 /** Time left until a moment, ticking each second. */
 export default function Countdown(given: CountdownProps): JSX.Element {
   const props = mergeProps(
-    { announce: false } as Defaults<CountdownProps, 'announce'>,
+    { announce: false, largestUnit: 'hour' } as Defaults<
+      CountdownProps,
+      'announce' | 'largestUnit'
+    >,
     claimSlot(given),
   )
   const reading = createCell(null as { at: number; left: number } | null)
@@ -84,7 +99,7 @@ export default function Countdown(given: CountdownProps): JSX.Element {
     if (marked && props.announce)
       said.value = {
         at: at,
-        text: say.value.mark(props.label, countdownSpoken(left, props.locale)),
+        text: say.value.mark(props.label, countdownSpoken(left, props.locale, props.largestUnit)),
       }
     if (left === 0 && ended.value !== at) {
       ended.value = at
@@ -133,9 +148,11 @@ export default function Countdown(given: CountdownProps): JSX.Element {
             data-allow-mismatch="text,attribute"
           >
             <span class={styles.digits} aria-hidden="true">
-              {countdownClock(time.value.left, props.locale)}
+              {countdownClock(time.value.left, props.locale, props.largestUnit)}
             </span>
-            <span class={styles.spoken}>{countdownSpoken(time.value.left, props.locale)}</span>
+            <span class={styles.spoken}>
+              {countdownSpoken(time.value.left, props.locale, props.largestUnit)}
+            </span>
           </time>
           {props.announce ? (
             <span class={styles.spoken} role="status">

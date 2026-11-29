@@ -5,6 +5,7 @@ import {
   donutChartReadingLaw,
   type DonutReadingLawProps,
 } from '@polymorph/conformance/chart-reading'
+import { donutCentreLaw, type DonutCentreLawProps } from '@polymorph/conformance/donut-centre'
 
 import { mountComponent } from '../mount'
 import { angularAdapter } from '../conformance/angular'
@@ -55,6 +56,29 @@ donutChartReadingLaw({
   async mount(props) {
     const mounted = await mountComponent(Held)
     ;(mounted.ref.instance as Held).law.set(props)
+    await new Promise<void>((settle) => requestAnimationFrame(() => settle()))
+    return mounted
+  },
+})
+
+/** The application around a chart with a centre: it holds the props the centre's law passes. */
+@Component({
+  selector: 'test-centred-donut-chart',
+  imports: [DonutChart],
+  template: `@if (law(); as law) {
+    <pm-donut-chart [segments]="law.segments" [label]="law.label" [center]="law.center" />
+  }`,
+})
+class Centred {
+  readonly law = signal<DonutCentreLawProps | undefined>(undefined)
+}
+
+/* The centre's value and label, and the value's fit (`@polymorph/conformance/donut-centre`). */
+donutCentreLaw({
+  shell: 'Angular',
+  async mount(props) {
+    const mounted = await mountComponent(Centred)
+    ;(mounted.ref.instance as Centred).law.set(props)
     await new Promise<void>((settle) => requestAnimationFrame(() => settle()))
     return mounted
   },

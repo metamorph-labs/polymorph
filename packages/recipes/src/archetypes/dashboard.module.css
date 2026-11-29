@@ -50,33 +50,24 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* The stat row follows Grid's rule -------------------------------------------
+/* The stat row's narrow rule ----------------------------------------------------
  *
- * It uses the same thresholds, the same `ceil(N/2)` and the same one-column
- * minimum, because it is the same decision. It is written here instead of
- * reused because this row is the only grid in the system that cannot be a
- * `Grid`. Its gutter is `--pm-content-gutter`, a page-scoped token, and
- * `Grid`'s `gap` only takes a space step. Replacing the page's own spacing with
- * a fixed step to save four rules would break the churn test's guarantee.
+ * Below `44rem` the row is two across, whatever its count: two stats side by
+ * side, three as two and one, four as two and two. Grid's rule would draw one
+ * column below `28rem`, and three stats would then fill a phone's first screen
+ * before the first panel. A stat is a label and a figure, and a figure steps
+ * down to fit its card (`design/components/README.md` §14), so a half-width card
+ * on a phone draws its number whole; it is about as wide as a card in a row of
+ * four just above `44rem`. Written here because this row is the only grid in
+ * the system that cannot be a `Grid`: its gutter is `--pm-content-gutter`, a
+ * page-scoped token, and `Grid`'s `gap` only takes a space step.
  *
  * The page answers the query, and its content box is exactly this row's
- * width, with the padding already subtracted. `44rem` / `28rem` are rem
- * literals for the usual reason: geometry, not theme. */
-@container (28rem <= width < 44rem) {
-  /* `ceil(2/2)` is 1, `ceil(3/2)` and `ceil(4/2)` are 2. */
-  .stats[data-count='2'] {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
-  }
-
-  .stats[data-count='3'],
-  .stats[data-count='4'] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (width < 28rem) {
+ * width, with the padding already subtracted. `44rem` is a rem literal for the
+ * usual reason: geometry, not theme. */
+@container (width < 44rem) {
   .stats[data-count] {
-    grid-template-columns: repeat(1, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

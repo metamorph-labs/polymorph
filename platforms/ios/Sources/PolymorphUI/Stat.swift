@@ -21,6 +21,10 @@
 // from the stat's label, "Revenue, recent trend" by default, and it reads as
 // part of the one statement.
 //
+// The value is a figure (`PMFigure`): one line that never breaks inside
+// itself, at the first of `text.3xl`, `text.2xl`, `text.xl` and `text.lg` at
+// which it fits, and at `text.lg` scaled down when even that does not.
+//
 // `loading` says the number has not arrived. The label row stays, and the value
 // and each part the caller passes that states the number (the trend chip, the
 // spark, the delta or the description, the footer) is a Skeleton of that part's
@@ -87,10 +91,14 @@ public struct PMStat: PMStatRendering {
               label: props.loadingLabel ?? PMStrings.loading, textStep: .textStep3xl,
               width: .width10))
         } else {
-          Text(props.value)
-            .pmTextStyle(theme.text.text3xl)
-            .foregroundStyle(colors.textPrimary.color)
-            .pmTabularFigures(numeric && theme.numeric.tabular)
+          // A figure: one line, stepped down the ladder to fit (`stat.md`, The value's fit).
+          PMFigure(
+            text: props.value,
+            ladder: [theme.text.text3xl, theme.text.text2xl, theme.text.xl, theme.text.lg],
+            tabular: numeric && theme.numeric.tabular
+          )
+          .foregroundStyle(colors.textPrimary.color)
+          .layoutPriority(1)
         }
         if let spark = props.spark {
           Spacer(minLength: 0)
@@ -117,7 +125,8 @@ public struct PMStat: PMStatRendering {
       } else if let delta = props.delta, let positive {
         HStack(spacing: space.s1) {
           PMIconView(Self.glyph(delta.direction), size: .sm)
-          Text(delta.value)
+          // The delta's value is a figure too: one line.
+          Text(delta.value).lineLimit(1).fixedSize(horizontal: true, vertical: false)
         }
         .pmTextStyle(theme.text.sm)
         .foregroundStyle((positive ? colors.successText : colors.dangerText).color)

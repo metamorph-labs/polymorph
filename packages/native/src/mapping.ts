@@ -714,8 +714,9 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         type: '(row: Row) => string',
         native:
           'The cell as text: what a row shows where the column has no `cell`, and what ' +
-          'assistive technology reads. The web derives it from `row[key]`; a native row type ' +
-          'has no field to look up by name.',
+          "assistive technology reads of it in the row's name. A column with a `cell` is read " +
+          'as what it draws and stays out of the name. The web derives it from `row[key]`; a ' +
+          'native row type has no field to look up by name.',
       },
       {
         name: 'cell',
@@ -1892,6 +1893,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         doc: '`decimal` by default. `percent` takes ratios; `date` formats ISO values.',
       },
       { name: 'currency', type: 'string', optional: true, doc: 'ISO 4217, for `currency`.' },
+      {
+        name: 'currencyDisplay',
+        type: "'symbol' | 'narrowSymbol' | 'code' | 'name'",
+        optional: true,
+        doc: "How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the code or the name.",
+      },
       { name: 'maximumFractionDigits', type: 'number', optional: true },
       {
         name: 'granularity',

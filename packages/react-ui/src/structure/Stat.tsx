@@ -1,6 +1,11 @@
+'use client'
+
+import { useLayoutEffect, useRef } from 'react'
+
 import { Icon, type IconRole, memberAttr } from '@polymorph/react'
 import { Sparkline } from '../charts/Sparkline'
 import { Badge } from './Badge'
+import { observeFigure } from './figure'
 import { Skeleton } from './Skeleton'
 import styles from '@polymorph/recipes/structure/stat.module.css'
 
@@ -10,6 +15,10 @@ import styles from '@polymorph/recipes/structure/stat.module.css'
  * Content, not a surface: Dashboard wraps these in Cards, so a Stat's own box
  * would nest. `value` is pre-formatted, because separators, currency, precision
  * and locale are data logic this component cannot know.
+ *
+ * The value is a figure: one line that never breaks inside itself. When it is
+ * wider than the stat, it steps down `STAT_FIGURE_LADDER`, and at the last step
+ * it scales down to the width there is (`observeFigure`).
  *
  * While `loading`, the label row stays and every part that states the number is
  * a Skeleton of that part's size, so the card keeps its height when the number
@@ -112,6 +121,13 @@ export interface StatProps {
   loadingLabel?: string
 }
 
+/**
+ * The steps the value is drawn at, largest first (`stat.md`, The value's fit):
+ * the first one at which it fits the stat's width. Each is a heading step, so
+ * the figure keeps the heading slot's family at every size.
+ */
+const STAT_FIGURE_LADDER = ['3xl', '2xl', 'xl', 'lg'] as const
+
 const defaultSparkLabel = (label: string) => `${label}, recent trend`
 
 const defaultDeltaLabel: StatDeltaLabel = ({ value, direction, positive }) =>
@@ -133,6 +149,10 @@ export function Stat({
   loadingLabel = 'Loading',
 }: StatProps) {
   const positive = delta === undefined ? undefined : (delta.positive ?? delta.direction === 'up')
+
+  // Fitted before paint, and again when the value, the stat's width or a web font changes.
+  const figure = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => observeFigure(figure.current, STAT_FIGURE_LADDER), [value, loading])
 
   return (
     <div
@@ -171,7 +191,7 @@ export function Stat({
           // The value's line box, and the one placeholder a screen reader hears.
           <Skeleton textStep="3xl" width={10} label={loadingLabel} />
         ) : (
-          <span className={styles.value} data-numeric={numeric ? '' : undefined}>
+          <span ref={figure} className={styles.value} data-numeric={numeric ? '' : undefined}>
             {value}
           </span>
         )}

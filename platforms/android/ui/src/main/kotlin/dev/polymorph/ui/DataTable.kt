@@ -4,7 +4,8 @@
 // by it, and each column reads a row through `value` (its text) and draws it
 // with `cell` when it has one.
 //
-// - **The list** (a compact window, narrower than `PMGeometry.compactWidth`):
+// - **The list** (a compact window, or a table whose own width is narrower than
+//   `PMGeometry.compactWidth`, as in a narrow column of a tablet's window):
 //   one row per record. The first column is the row's title; every other
 //   column follows under it as a term and its value, so no column is dropped
 //   on a narrow screen ("never hidden data"). Sortable columns are a bar of
@@ -61,7 +62,8 @@
 // `getRowLabel` is the whole name of the row's Checkbox, "Select Invoice 12":
 // it names the Checkbox and the row's select action. A table whose app gives
 // no `getRowName` names a row from `getRowLabel` when there is one, else from
-// each column's header and value. That fallback is for an app that passes
+// each text column's header and value, a drawn cell being read as what it
+// draws. That fallback is for an app that passes
 // only `getRowLabel`: its rows keep their announcement.
 
 package dev.polymorph.ui
@@ -98,6 +100,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.CollectionInfo
@@ -121,6 +124,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.intl.LocaleList
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.toUpperCase
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
@@ -142,9 +147,14 @@ object PMDataTable : PMDataTableRendering {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val strings = PMSpecDefault.strings
-        val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-        val layout = LocalPMDataTableLayout.current
-            ?: if (window < PMGeometry.compactWidth) PMDataTableLayout.List else PMDataTableLayout.Table
+        val density = LocalDensity.current
+        val window = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+        // The table's own width once it is laid out: a narrow region of a wide window (a
+        // Dashboard's second column on a tablet) draws the list, where equal columns would break
+        // every header inside a word. Until it is measured, the window decides.
+        var own by remember { mutableStateOf<Dp?>(null) }
+        val narrow = window < PMGeometry.compactWidth || (own?.let { it < PMGeometry.compactWidth } ?: false)
+        val layout = LocalPMDataTableLayout.current ?: if (narrow) PMDataTableLayout.List else PMDataTableLayout.Table
         val loading = props.loading ?: false
         val empty = !loading && props.data.isEmpty()
         val selection = props.selection ?: emptySet()
@@ -183,7 +193,8 @@ object PMDataTable : PMDataTableRendering {
                     isTraversalGroup = true
                     collectionInfo = CollectionInfo(props.data.size, props.columns.size)
                 }
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .onSizeChanged { own = with(density) { it.width.toDp() } },
         ) {
             if (props.selection != null && selection.isNotEmpty() && !empty) {
                 Box(Modifier.padding(bottom = space.s3)) {
@@ -524,12 +535,16 @@ object PMDataTable : PMDataTableRendering {
                 val terms = measurables.filterIndexed { index, _ -> index % 2 == 0 }
                     .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0)) }
                 val termWidth = terms.maxOfOrNull { it.width } ?: 0
-                val valueWidth = max(0, constraints.maxWidth - termWidth - gap)
+                // With no width to fill (a parent asking for an intrinsic width), each value takes
+                // its own width and the rows are as wide as the widest term and value.
+                val bounded = constraints.hasBoundedWidth
+                val valueWidth = if (bounded) max(0, constraints.maxWidth - termWidth - gap) else Constraints.Infinity
                 val values = measurables.filterIndexed { index, _ -> index % 2 == 1 }
                     .map { it.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = valueWidth)) }
                 val heights = terms.indices.map { max(terms[it].height, values[it].height) }
                 val height = heights.sum() + lineGap * max(0, heights.size - 1)
-                layout(constraints.maxWidth, height) {
+                val width = if (bounded) constraints.maxWidth else termWidth + gap + (values.maxOfOrNull { it.width } ?: 0)
+                layout(width, height) {
                     var y = 0
                     for (index in terms.indices) {
                         terms[index].placeRelative(0, y)
@@ -688,15 +703,18 @@ object PMDataTable : PMDataTableRendering {
          * a disclosure its nodes stay apart under the row's name. The row is
          * named by `getRowName`, its own name. Without `getRowName` it is
          * named by `getRowLabel`, the whole name of its Checkbox, else by each
-         * column's header and value, which keeps the announcement of an app
+         * text column's header and value (a drawn cell is its own node, read as
+         * what it draws), which keeps the announcement of an app
          * that passes only `getRowLabel`. The select action has the
          * Checkbox's name.
          */
         @Composable
         private fun rowSemantics(row: R, id: String, index: Int, selected: Boolean): Modifier {
+            // A column with a drawn cell is read as what it draws, its own node in a row whose
+            // nodes stay apart, so its `value` stays out of the name.
             val label = props.getRowName?.invoke(row)
                 ?: props.getRowLabel?.invoke(row)
-                ?: props.columns.joinToString(", ") { "${it.header}: ${it.value(row)}" }
+                ?: props.columns.filter { it.cell == null }.joinToString(", ") { "${it.header}: ${it.value(row)}" }
             val item = CollectionItemInfo(index, 1, 0, props.columns.size)
             val combined = props.columns.none { it.cell != null } && !expands(row)
             val open = props.onRowClick

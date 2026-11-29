@@ -78,25 +78,60 @@
   fill: transparent;
 }
 
-/* The figure in the hole. It is real text, so it needs no relief channel. The
-   app pre-formats it, because the app owns the total. */
-.center text {
-  fill: var(--pm-text-primary);
+/* The figure in the hole and its label, laid out as text in a box the width of
+   the square inscribed in the hole (the model's `center.width`), centred on the
+   ring: the label sits under the figure in the flow, so the two never overlap,
+   and a block that fits the box is inside the hole. It is real text, so it
+   needs no relief channel. The app pre-formats it, because the app owns the
+   total. Hidden from assistive technology, as the drawing is: the summary and
+   the twin say the total. */
+.center {
+  position: absolute;
+  inset: 0;
+  block-size: fit-content;
+  margin: auto;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* A figure (`design/components/README.md`, Figures): one line that never breaks
+   inside itself. Its box is the centre's width, so the member's fit can
+   compare the two and write the step that fits as `data-fit`. Every step keeps
+   `text.2xl`'s line box, family and weight. */
+.centerValue {
+  display: block;
+  min-inline-size: 0;
+  white-space: nowrap;
   font-family: var(--pm-text-2xl-family);
   font-size: var(--pm-text-2xl-size);
   font-weight: var(--pm-text-2xl-weight);
+  line-height: calc(var(--pm-text-2xl-size) * var(--pm-text-2xl-line-height));
+  letter-spacing: var(--pm-text-2xl-tracking);
   font-variant-numeric: var(--pm-font-numeric);
-  dominant-baseline: middle;
+  color: var(--pm-text-primary);
 }
 
-/* Scoped under `.center` so it outranks the figure's recipe above instead of
-   tying with it. A label that inherited `text.2xl` would look like a second
-   headline in the hole. */
-.center .centerLabel {
-  fill: var(--pm-text-muted);
+.centerValue[data-fit='xl'] {
+  font-size: var(--pm-text-xl-size);
+  letter-spacing: var(--pm-text-xl-tracking);
+}
+
+.centerValue[data-fit='lg'] {
+  font-size: var(--pm-text-lg-size);
+  letter-spacing: var(--pm-text-lg-tracking);
+}
+
+/* A label that inherited `text.2xl` would look like a second headline in the
+   hole. It is words, so it wraps between them. */
+.centerLabel {
+  display: block;
+  margin-block-start: var(--pm-space-1);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);
+  line-height: var(--pm-text-xs-line-height);
+  letter-spacing: var(--pm-text-xs-tracking);
+  color: var(--pm-text-muted);
 }
 
 @media (prefers-reduced-motion: reduce) {

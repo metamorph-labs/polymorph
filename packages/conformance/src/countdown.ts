@@ -24,6 +24,7 @@ export interface CountdownLawProps {
   label: string
   locale?: string
   announce?: boolean
+  largestUnit?: 'hour' | 'day'
   onEnd?: () => void
 }
 
@@ -129,6 +130,31 @@ export function countdownLaw({ shell, mount }: CountdownLaw): void {
       await frames()
       expect(digits()).toBe('1:02:05')
       expect(heard(timer())).toBe('1 hour, 2 minutes, 5 seconds')
+    })
+
+    it('counts the hours past a day by default', async () => {
+      await mount({ until: at((5 * 86_400 + 3725) * 1000), label: LABEL, locale: 'en-US' })
+      await frames()
+      expect(digits()).toBe('121:02:05')
+    })
+
+    it('draws the days in front of the clock from a day on, with largestUnit day', async () => {
+      await mount({
+        until: at((5 * 86_400 + 3725) * 1000),
+        label: LABEL,
+        locale: 'en-US',
+        largestUnit: 'day',
+      })
+      await frames()
+      expect(digits()).toBe('5d 01:02:05')
+      expect(heard(timer())).toBe('5 days, 1 hour, 2 minutes, 5 seconds')
+      expect(timer().getAttribute('datetime')).toBe(`PT${5 * 86_400 + 3725}S`)
+    })
+
+    it('draws the clock alone below a day, with largestUnit day', async () => {
+      await mount({ until: at(3_725_000), label: LABEL, locale: 'en-US', largestUnit: 'day' })
+      await frames()
+      expect(digits()).toBe('1:02:05')
     })
 
     it('names the timer with its label and says the time in words', async () => {

@@ -11,11 +11,11 @@ import { claimSlot, scope } from '@polymorph/solid'
 import Card from '../structure/Card'
 
 export interface DashboardPanelProps {
+  children: JSX.Element
   /**
    * Rendered as an `h2` with the system's section-heading recipe.
    */
   title?: string
-  children: JSX.Element
 }
 
 /** Dashboard.Panel: a named region: a Card with its heading. */
