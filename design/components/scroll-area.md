@@ -9,11 +9,13 @@ content exists**.
 
 What it is not: **not a way to create a scroll region.** The vocabulary's scroll map is fixed.
 The shell's content is *the* page scroller, an overlay body is its panel's one scroll region,
-Table and CodeBlock scroll sideways inside themselves, and DetailPage's aside deliberately scrolls
-with the page, because readers lose their place with two independent scroll regions on one
-screen. Wrapping content in ScrollArea does not allow a new region; it styles one that the scroll
+Table and CodeBlock scroll sideways inside themselves, so do Tabs' strip and PromptInput's
+suggested prompts, and DetailPage's aside deliberately scrolls with the page, because readers lose
+their place with two independent scroll regions on one screen. Wrapping content in ScrollArea does not allow a new region; it styles one that the scroll
 map already allows. A screen that uses ScrollArea to create a second page scroller fails review
-against the scroll map, not against this spec.
+against the scroll map, not against this spec. A row of controls that must stay one line, such as
+the prompts suggested above a composer, is not a horizontal ScrollArea either: it is
+PromptInput's `suggestedPrompts`, a group that is named at every width.
 
 ## Anatomy
 

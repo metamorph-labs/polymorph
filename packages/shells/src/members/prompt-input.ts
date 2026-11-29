@@ -113,7 +113,7 @@ export default describeMember({
     PromptAttachment:
       '{ id: string; name: string; size?: number; status?: AttachmentStatus; message?: string }',
     PromptInputMessages:
-      '{ send: string; stop: string; attach: string; remove: (name: string) => string; uploading: (name: string) => string; suggestions?: (count: number) => string; loadingSuggestions?: string; noSuggestions?: string }',
+      '{ send: string; stop: string; attach: string; remove: (name: string) => string; uploading: (name: string) => string; suggestions?: (count: number) => string; loadingSuggestions?: string; noSuggestions?: string; suggestedPrompts?: string }',
     PromptTriggerOption:
       '{ id: string; label: string; description?: string; icon?: IconRole; insert?: string }',
     PromptTrigger:
@@ -126,6 +126,7 @@ export default describeMember({
     maxRows: '8',
     attachments: '() => []',
     triggers: '() => []',
+    suggestedPrompts: '() => []',
     multiple: 'true',
     autoFocus: 'false',
     messages:
@@ -158,6 +159,9 @@ export default describeMember({
     // Nothing is sent while a reply arrives, and a sent prompt leaves an uncontrolled field empty.
     submit:
       "() => !disabled && !streaming && !empty && (emit('submit', text), value === undefined && (uncontrolled = ''))",
+    // A suggested prompt is sent as written, and the field's own text stays.
+    suggest:
+      "(prompt: string) => !disabled && !streaming && prompt.trim() !== '' && emit('submit', prompt)",
     // FileUpload's gate, for the picker, a drop and a paste alike.
     add: "(list: FileList | File[] | null | undefined) => attachable && list != null && list.length > 0 && ((gate) => (gate.accepted.length > 0 && emit('attach', gate.accepted), gate.rejected.length > 0 && emit('reject', gate.rejected)))(gateFiles(Array.from(list), { accept, multiple, maxSize }))",
 
@@ -182,7 +186,7 @@ export default describeMember({
     active:
       'shown.length === 0 ? -1 : highlight.key === listKey ? Math.min(highlight.index, shown.length - 1) : 0',
     listId: '`${uid}-suggestions`',
-    say: "{ suggestions: messages.suggestions ?? ((count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`)), loadingSuggestions: messages.loadingSuggestions ?? 'Loading suggestions…', noSuggestions: messages.noSuggestions ?? 'No results' }",
+    say: "{ suggestions: messages.suggestions ?? ((count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`)), loadingSuggestions: messages.loadingSuggestions ?? 'Loading suggestions…', noSuggestions: messages.noSuggestions ?? 'No results', suggestedPrompts: messages.suggestedPrompts ?? 'Suggested prompts' }",
     // One live region, as Combobox's: a region that mounts with its words announces nothing.
     announcement:
       "!open ? '' : loading ? say.loadingSuggestions : shown.length === 0 ? say.noSuggestions : say.suggestions(shown.length)",
@@ -292,10 +296,10 @@ export default describeMember({
   // The spec's `agent` fence. An agent writes the prompt through the field as typing does
   // (`agentFill`), so the input handler runs and `change` is emitted, and sends and stops as the
   // one control's two faces do. The composer's own parts are withheld: the chips, the attach
-  // control and the send or stop control. The toolbar also holds the app's `leading` and
-  // `trailing` controls, which stay an agent's, so the parts are given one by one: the attach
-  // control is the toolbar's first element while there is one, and the send or stop control is
-  // the end's last, after `trailing`.
+  // control, the send or stop control and the suggested prompts. The toolbar also holds the
+  // app's `leading` and `trailing` controls, which stay an agent's, so the parts are given one by
+  // one: the attach control is the toolbar's first element while there is one, and the send or
+  // stop control is the end's last, after `trailing`.
   agent: {
     on: 'field',
     state: {
@@ -320,7 +324,7 @@ export default describeMember({
       remove: { argument: 'id', run: "emit('removeAttachment', value)" },
     },
     withholds:
-      '[chips, listening.attach ? toolbar?.firstElementChild : null, end?.lastElementChild]',
+      '[chips, prompts, listening.attach ? toolbar?.firstElementChild : null, end?.lastElementChild]',
   },
   template: el(
     'div',
@@ -337,6 +341,44 @@ export default describeMember({
       },
     },
     [
+      // The suggested prompts: one row above the frame, named at every width, which scrolls
+      // sideways inside itself when its Buttons do not fit.
+      cond('suggestedPrompts.length > 0', [
+        el(
+          'div',
+          {
+            part: 'prompts',
+            ref: 'prompts',
+            class: ['prompts'],
+            attrs: {
+              role: lit('group'),
+              'aria-label': 'say.suggestedPrompts',
+              'data-prompt-part': lit('prompts'),
+            },
+          },
+          [
+            each(
+              'suggestedPrompts',
+              'prompt',
+              '`${index}:${prompt}`',
+              [
+                member(
+                  'Button',
+                  {
+                    variant: lit('outline'),
+                    tone: lit('neutral'),
+                    size: lit('sm'),
+                    label: 'prompt',
+                    disabled: 'disabled || streaming',
+                  },
+                  { on: { click: run('suggest(prompt)') } },
+                ),
+              ],
+              'index',
+            ),
+          ],
+        ),
+      ]),
       el(
         'div',
         {
@@ -633,6 +675,19 @@ export default describeMember({
         defaultValue: 'Ask @',
         autoFocus: true,
         triggers: TRIGGERS,
+        onSubmit: noop,
+      },
+    },
+    {
+      name: 'prompting — three suggested prompts above the frame',
+      props: {
+        label: 'Message',
+        placeholder: 'Ask anything…',
+        suggestedPrompts: [
+          'Summarize this conversation',
+          'Draft a reply to the last message',
+          'List the open questions',
+        ],
         onSubmit: noop,
       },
     },

@@ -173,6 +173,10 @@ as [code.md](code.md) writes one.
   options the app searches for, set ${f.field('PromptTrigger', 'filter')} to \`false\`, read the
   query from ${f.field('PromptTrigger', 'onQueryChange')} and set
   ${f.field('PromptTrigger', 'loading')} until they arrive.
+- **Suggest prompts with ${f.p('PromptInput', 'suggestedPrompts')}.** Each string is a
+  Button above the composer that sends those words through ${f.p('PromptInput', 'onSubmit')}. The
+  row scrolls sideways on a phone and is disabled while a reply streams. Pass the prompts that fit
+  the moment, or none; never build the row from an ${f.m('Inline')} in a ${f.m('ScrollArea')}.
 - **Take voice with ${f.m('RecordButton')}** in ${f.m('PromptInput')}'s
   ${f.p('PromptInput', 'trailing')}. The app records, and passes
   ${f.p('RecordButton', 'elapsed')} and ${f.p('RecordButton', 'level')} back. An

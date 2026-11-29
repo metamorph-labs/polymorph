@@ -48,6 +48,7 @@ export interface PromptInputMessages {
   suggestions?: (count: number) => string
   loadingSuggestions?: string
   noSuggestions?: string
+  suggestedPrompts?: string
 }
 
 export interface PromptTriggerOption {
@@ -116,6 +117,11 @@ export interface PromptInputProps {
    */
   streaming?: boolean
   /**
+   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   */
+  suggestedPrompts?: string[]
+  /**
    * The characters that open a list of suggestions: `@` for people, `/` for commands.
    */
   triggers?: PromptTrigger[]
@@ -138,6 +144,7 @@ const props = withDefaults(defineProps<PromptInputProps>(), {
   }),
   multiple: true,
   streaming: false,
+  suggestedPrompts: () => [],
   triggers: () => [],
 })
 const emit = defineEmits<{
@@ -167,6 +174,7 @@ const chips = useTemplateRef<HTMLElement>('chips')
 const end = useTemplateRef<HTMLElement>('end')
 const field = useTemplateRef<HTMLElement>('field')
 const picker = useTemplateRef<HTMLElement>('picker')
+const prompts = useTemplateRef<HTMLElement>('prompts')
 const root = useTemplateRef<HTMLElement>('root')
 const toolbar = useTemplateRef<HTMLElement>('toolbar')
 const text = computed(() => props.value ?? uncontrolled.value)
@@ -181,6 +189,10 @@ const submit = computed(
     !props.streaming &&
     !empty.value &&
     (emit('submit', text.value), props.value === undefined && (uncontrolled.value = '')),
+)
+const suggest = computed(
+  () => (prompt: string) =>
+    !props.disabled && !props.streaming && prompt.trim() !== '' && emit('submit', prompt),
 )
 const add = computed(
   () => (list: FileList | File[] | null | undefined) =>
@@ -256,6 +268,7 @@ const say = computed(() => ({
     ((count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`)),
   loadingSuggestions: props.messages.loadingSuggestions ?? 'Loading suggestions…',
   noSuggestions: props.messages.noSuggestions ?? 'No results',
+  suggestedPrompts: props.messages.suggestedPrompts ?? 'Suggested prompts',
 }))
 const announcement = computed(() =>
   !open.value
@@ -415,6 +428,7 @@ const effect6 = () => {
     },
     withholds: () => [
       chips.value,
+      prompts.value,
       listening.attach ? toolbar.value?.firstElementChild : null,
       end.value?.lastElementChild,
     ],
@@ -437,6 +451,26 @@ onBeforeUnmount(() => release6?.())
     :data-max-rows="String(maxRows)"
     data-member="prompt-input"
   >
+    <!-- prompts -->
+    <div
+      v-if="suggestedPrompts.length > 0"
+      ref="prompts"
+      :class="styles.prompts"
+      role="group"
+      :aria-label="say.suggestedPrompts"
+      data-prompt-part="prompts"
+    >
+      <template v-for="(prompt, index) in suggestedPrompts" :key="`${index}:${prompt}`">
+        <Button
+          variant="outline"
+          tone="neutral"
+          size="sm"
+          :label="prompt"
+          :disabled="disabled || streaming"
+          @click="suggest(prompt)"
+        />
+      </template>
+    </div>
     <!-- frame -->
     <div
       :class="styles.frame"

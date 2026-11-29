@@ -395,6 +395,9 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     trigger: ':scope [data-member="prompt-input"] textarea',
     panel: ':scope [data-member="prompt-input"] [data-prompt-part="suggestions"]',
     list: ':scope [data-member="prompt-input"] [data-prompt-part="suggestions"] ul',
+    // The row of suggested prompts, by its hook, and its first prompt.
+    prompts: ':scope [data-member="prompt-input"] [data-prompt-part="prompts"]',
+    prompt: ':scope [data-member="prompt-input"] [data-prompt-part="prompts"] button',
   },
   ReasoningDisclosure: {
     trigger: ':scope [data-member="reasoning-disclosure"] > button',

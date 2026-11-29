@@ -3,10 +3,51 @@ import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, reactive, ref } from 'vue'
 
 import { promptTriggersLaw, type PromptLawProps } from '@polymorph/conformance/prompt-triggers'
+import {
+  suggestedPromptsLaw,
+  type SuggestedPromptsLawProps,
+} from '@polymorph/conformance/prompt-suggestions'
 
 import { mount } from '../mount'
 import Dialog from '../overlays/Dialog.vue'
 import PromptInput, { type PromptTrigger } from './PromptInput.vue'
+
+/** The required messages in English, beside the suggested prompts' name the law sets. */
+const ENGLISH = {
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach',
+  remove: (name: string) => `Remove ${name}`,
+  uploading: (name: string) => `${name}: uploading`,
+}
+
+/** The messages for the row's name the law sets: none, so the default stays, or the English set with it. */
+const named = (name: string | undefined) =>
+  name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: name }
+
+/** PromptInput's suggested prompts in the Vue shell, as the law states them for every web shell. */
+suggestedPromptsLaw({
+  shell: 'Vue',
+  async mount({ props, onSubmit }) {
+    const held = reactive<SuggestedPromptsLawProps>({ ...props })
+    await mount(() =>
+      h(PromptInput, {
+        label: 'Message',
+        suggestedPrompts: held.suggestedPrompts,
+        streaming: held.streaming,
+        disabled: held.disabled,
+        messages: named(held.name),
+        onSubmit,
+      }),
+    )
+    return {
+      set(next) {
+        Object.assign(held, next)
+        return nextTick()
+      },
+    }
+  },
+})
 
 /**
  * PromptInput's mentions and commands in the Vue shell
