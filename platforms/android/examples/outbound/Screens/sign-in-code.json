@@ -34,6 +34,11 @@
       "name": "onBack",
       "type": "() => void",
       "doc": "Returns to the phone number."
+    },
+    {
+      "name": "codeError",
+      "type": "string | null",
+      "doc": "What a refused step lacks, or null."
     }
   ],
   "root": {
@@ -67,7 +72,10 @@
           "description": {
             "$": "words.codeHint"
           },
-          "required": true
+          "required": true,
+          "error": {
+            "$": "codeError"
+          }
         },
         "children": [
           {

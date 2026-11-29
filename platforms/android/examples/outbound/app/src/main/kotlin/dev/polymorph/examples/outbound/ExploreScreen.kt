@@ -178,7 +178,7 @@ fun ExploreRoute(app: Outbound) {
                 PMSelect(
                     emptyOption = AppWords.ANY_RATING,
                     options = ratingFloors.map {
-                        PMSelectOptionEntry.Option(PMSelectOption(value = it.toString(), label = "$it ${AppWords.AND_UP}"))
+                        PMSelectOptionEntry.Option(PMSelectOption(value = it.toString(), label = "$it ${AppWords.OR_MORE}"))
                     },
                     value = PMSome(state.minRating?.toString()),
                     onChange = { value -> app.explore.setMinRating(value?.toDouble()) },

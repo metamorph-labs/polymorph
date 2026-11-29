@@ -32,6 +32,8 @@ import dev.polymorph.ui.PMPlanStatus
 import dev.polymorph.ui.PMPlanStep
 import dev.polymorph.ui.PMPromptInput
 import dev.polymorph.ui.PMReasoningDisclosure
+import dev.polymorph.ui.PMScrollArea
+import dev.polymorph.ui.PMScrollAreaOrientation
 import dev.polymorph.ui.PMSourceList
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
@@ -65,15 +67,18 @@ fun AssistantRoute(app: Outbound) {
         },
         composer = {
             PMStack(gap = PMSpaceStep.S3) {
-                PMInline(gap = PMSpaceStep.S2, wrap = true) {
-                    app.data.assistant.suggestions.forEach { suggestion ->
-                        PMButton(
-                            label = suggestion.prompt,
-                            size = PMControlSize.Sm,
-                            appearance = PMButtonAppearance.OutlineNeutral,
-                            disabled = state.streaming,
-                            onClick = { app.assistant.send(suggestion.prompt) },
-                        )
+                // One row that scrolls sideways: a phone has no room for three rows above the composer.
+                PMScrollArea(label = AppWords.SUGGESTIONS, orientation = PMScrollAreaOrientation.Horizontal) {
+                    PMInline(gap = PMSpaceStep.S2, wrap = false) {
+                        app.data.assistant.suggestions.forEach { suggestion ->
+                            PMButton(
+                                label = suggestion.prompt,
+                                size = PMControlSize.Sm,
+                                appearance = PMButtonAppearance.OutlineNeutral,
+                                disabled = state.streaming,
+                                onClick = { app.assistant.send(suggestion.prompt) },
+                            )
+                        }
                     }
                 }
                 PMPromptInput(

@@ -100,7 +100,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                     PMBadge(children = app.data.words.trips.status(trip.status), tone = statusTone(trip.status))
                     if (departure != null && departure.toInstant().isAfter(java.time.Instant.now())) {
                         Paragraph(words.countdownLabel, tone = PMTextTone.Secondary)
-                        PMCountdown(label = words.countdownLabel, until = departure.toString())
+                        PMCountdown(label = words.countdownLabel, until = departure.toInstant().toString())
                     }
                 }
                 delayed?.delay?.let { delay ->
@@ -112,7 +112,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                     PMList(label = AppWords.DAYS) {
                         days.forEach { (number, items) ->
                             PMListItem(
-                                title = "${AppWords.DAY} ${number + 1}, ${trip.dateOf(number).short()}",
+                                title = trip.dateOf(number).short(),
                                 description = items.joinToString(", ") { it.title },
                                 meta = AppWords.booking(items.size),
                                 current = number == picked,
@@ -127,11 +127,11 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
             {
                 PMStack(gap = PMSpaceStep.S5) {
                     PMHeading(
-                        children = "${AppWords.DAY} ${number + 1}, ${trip.dateOf(number).short()}",
+                        children = trip.dateOf(number).short(),
                         level = PMHeadingLevel.Level2,
                     )
                     PMTimeline(
-                        label = "${AppWords.DAY} ${number + 1}",
+                        label = trip.dateOf(number).short(),
                         events = items.map {
                             PMTimelineEvent(
                                 title = it.title,
@@ -156,14 +156,14 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                                             appearance = PMButtonAppearance.OutlineNeutral,
                                             onClick = { ticket = item.id },
                                         )
+                                        PMButton(
+                                            label = words.cancelBooking,
+                                            ariaLabel = "${words.cancelBooking}: ${item.title}",
+                                            size = PMControlSize.Sm,
+                                            appearance = PMButtonAppearance.GhostDanger,
+                                            onClick = { cancelling = item.id },
+                                        )
                                     }
-                                    PMButton(
-                                        label = words.cancelBooking,
-                                        ariaLabel = "${words.cancelBooking}: ${item.title}",
-                                        size = PMControlSize.Sm,
-                                        appearance = PMButtonAppearance.GhostDanger,
-                                        onClick = { cancelling = item.id },
-                                    )
                                 }
                             }
                         }

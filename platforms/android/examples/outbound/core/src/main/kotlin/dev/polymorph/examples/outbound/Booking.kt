@@ -5,7 +5,6 @@ package dev.polymorph.examples.outbound
 
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
-import kotlin.math.ceil
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -122,9 +121,8 @@ class BookingStore(private val data: OutboundData, private val trips: TripsStore
 
         /**
          * The trip a confirmed draft makes: confirmed, named after the stay, with the check-in on
-         * its itinerary and the stay's cost as its first expense, paid on the day it was booked.
-         * Its budget is twice that cost, rounded up to a hundred pounds, because the form asks
-         * for none.
+         * its itinerary, the stay as one expense and each extra as another, paid on the day it
+         * was booked. Its budget is twice the cost, because the form asks for none.
          */
         fun tripOf(draft: BookingDraft, data: OutboundData, existing: List<Trip>): Trip {
             val stay = data.stay(draft.stayId)
@@ -132,6 +130,9 @@ class BookingStore(private val data: OutboundData, private val trips: TripsStore
             val start = checkNotNull(draft.checkIn)
             val total = totalGBP(draft, data)
             val number = existing.count { it.id.startsWith("trip-booked-") } + 1
+            val extras = data.extras.filter { it.id in draft.extras }
+            // The day of booking, counted from the trip's start.
+            val booked = ChronoUnit.DAYS.between(start, data.today).toInt()
             val nights = if (draft.nights == 1) "1 night" else "${draft.nights} nights"
             return Trip(
                 id = "trip-booked-$number",
@@ -141,25 +142,20 @@ class BookingStore(private val data: OutboundData, private val trips: TripsStore
                 start = start,
                 nights = draft.nights,
                 guests = draft.guests,
-                budgetGBP = ceil(total * 2 / 100) * 100,
+                budgetGBP = total * 2,
                 items = listOf(
                     TripItem(
                         id = "booked-$number-stay",
                         day = 0,
-                        time = draft.arrival ?: stay.checkIn,
+                        time = stay.checkIn,
                         kind = "stay",
                         title = "Check in at ${stay.name}",
                         detail = "${room.name}, $nights",
                     ),
                 ),
                 spending = listOf(
-                    Spend(
-                        day = ChronoUnit.DAYS.between(start, data.today).toInt(),
-                        what = "${stay.name}, $nights",
-                        category = "Stay",
-                        amountGBP = total,
-                    ),
-                ),
+                    Spend(day = booked, what = "${stay.name}, $nights", category = "Stay", amountGBP = total - extras.sumOf { it.costGBP(draft.nights) }),
+                ) + extras.map { Spend(day = booked, what = it.name, category = "Other", amountGBP = it.costGBP(draft.nights)) },
             )
         }
     }

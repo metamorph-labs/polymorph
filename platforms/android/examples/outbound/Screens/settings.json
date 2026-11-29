@@ -157,6 +157,31 @@
                 }
               }
             }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.currencyLabel"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.currencyLabel"
+                  },
+                  "options": {
+                    "$": "currencyOptions"
+                  },
+                  "value": {
+                    "$": "currency"
+                  },
+                  "onChange": {
+                    "$": "onCurrencyChange"
+                  }
+                }
+              }
+            }
           }
         ]
       },
@@ -213,32 +238,8 @@
                   },
                   "onChange": {
                     "$": "onModeChange"
-                  }
-                }
-              }
-            }
-          },
-          {
-            "component": "SettingsRow",
-            "props": {
-              "label": {
-                "$": "words.currencyLabel"
-              },
-              "control": {
-                "component": "Select",
-                "props": {
-                  "aria-label": {
-                    "$": "words.currencyLabel"
                   },
-                  "options": {
-                    "$": "currencyOptions"
-                  },
-                  "value": {
-                    "$": "currency"
-                  },
-                  "onChange": {
-                    "$": "onCurrencyChange"
-                  }
+                  "size": "sm"
                 }
               }
             }
@@ -345,6 +346,9 @@
                   },
                   "onClick": {
                     "$": "onSignOutAsk"
+                  },
+                  "aria-label": {
+                    "$": "words.signOut"
                   }
                 }
               }

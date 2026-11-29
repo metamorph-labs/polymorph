@@ -59,6 +59,7 @@ fun SignInRoute(app: Outbound) {
                 phone = session.phone,
                 appleLabel = words.providers[0],
                 googleLabel = words.providers[1],
+                phoneError = AppWords.PHONE_REQUIRED.takeIf { session.fault == SignInFault.Phone },
             ),
             actions = object : SignInActions {
                 override fun onPhoneChange(value: String) = app.session.setPhone(value)
@@ -79,6 +80,7 @@ fun SignInRoute(app: Outbound) {
                 words = words,
                 backLabel = app.data.words.book.back,
                 code = session.code,
+                codeError = AppWords.CODE_REQUIRED.takeIf { session.fault == SignInFault.Code },
             ),
             actions = object : SignInCodeActions {
                 override fun onCodeChange(value: String) = app.session.setCode(value)
@@ -353,6 +355,13 @@ fun BookRoute(app: Outbound, stayId: String) {
     val current = draft ?: return
     val stay = app.data.stay(stayId)
     val words = app.data.words.book
+    val focus = LocalFocusManager.current
+    // PhoneInput and NumberInput report when the field loses focus, and a tap on a Button moves
+    // no focus in Compose, so the focus is cleared before the store reads the draft.
+    val leaveFieldThen: (() -> Unit) -> Unit = { then ->
+        focus.clearFocus()
+        then()
+    }
     val currency = app.data.currency(session.currencyCode)
     val title = app.data.words.stay.book
     val steps = words.steps.mapIndexed { index, label ->
@@ -390,9 +399,9 @@ fun BookRoute(app: Outbound, stayId: String) {
                     app.booking.edit { copy(checkIn = value?.start?.local(), checkOut = value?.end?.local()) }
                 override fun onGuestsChange(value: Double?) =
                     app.booking.edit { copy(guests = (value ?: 1.0).toInt().coerceIn(1, stay.sleeps)) }
-                override fun onNext() = app.booking.next()
+                override fun onNext() = leaveFieldThen { app.booking.next() }
                 override fun onBack() = leave()
-                override fun onSubmit() = app.booking.next()
+                override fun onSubmit() = leaveFieldThen { app.booking.next() }
             },
         )
         1 -> BookRoomScreen(
@@ -427,9 +436,9 @@ fun BookRoute(app: Outbound, stayId: String) {
                     app.booking.edit { copy(roomId = (value as? PMChoiceValue.Single)?.value) }
                 override fun onExtrasChange(value: PMChoiceValue) =
                     app.booking.edit { copy(extras = (value as? PMChoiceValue.Multiple)?.value.orEmpty().toSet()) }
-                override fun onNext() = app.booking.next()
+                override fun onNext() = leaveFieldThen { app.booking.next() }
                 override fun onBack() = app.booking.back()
-                override fun onSubmit() = app.booking.next()
+                override fun onSubmit() = leaveFieldThen { app.booking.next() }
             },
         )
         else -> BookDetailsScreen(
@@ -470,7 +479,7 @@ fun BookRoute(app: Outbound, stayId: String) {
                     }
                 }
                 override fun onBack() = app.booking.back()
-                override fun onSubmit() = app.booking.submit()
+                override fun onSubmit() = leaveFieldThen { app.booking.submit() }
             },
         )
     }

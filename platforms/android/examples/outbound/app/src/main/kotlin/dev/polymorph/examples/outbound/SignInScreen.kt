@@ -28,6 +28,8 @@ data class SignInModel(
     /** The first provider's words. A binding takes no index, so each provider is an input. */
     val appleLabel: String,
     val googleLabel: String,
+    /** What a refused step lacks, or null. */
+    val phoneError: String?,
 ) {
     /**
      * The app extends it with values of its own: `SignInModel.placeholder`, the model before
@@ -52,7 +54,7 @@ fun SignInScreen(model: SignInModel, actions: SignInActions) {
         description = { Text(model.tagline) },
         title = model.words.title,
     ) {
-        PMFormField(label = model.words.phoneLabel, required = true) {
+        PMFormField(error = model.phoneError, label = model.words.phoneLabel, required = true) {
             PMPhoneInput(
                 defaultCountry = "GB",
                 onChange = actions::onPhoneChange,

@@ -22,6 +22,8 @@ data class SignInCodeModel(
     val backLabel: String,
     /** The digits typed so far. */
     val code: String,
+    /** What a refused step lacks, or null. */
+    val codeError: String?,
 ) {
     /**
      * The app extends it with values of its own: `SignInCodeModel.placeholder`, the model before
@@ -55,6 +57,7 @@ fun SignInCodeScreen(model: SignInCodeModel, actions: SignInCodeActions) {
     ) {
         PMFormField(
             description = model.words.codeHint,
+            error = model.codeError,
             label = model.words.codeLabel,
             required = true,
         ) {

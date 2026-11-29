@@ -11,6 +11,9 @@ import kotlinx.coroutines.flow.update
 
 enum class SignInStep { Phone, Code }
 
+/** What a refused sign-in step lacks. */
+enum class SignInFault { Phone, Code }
+
 enum class ModeChoice { System, Light, Dark }
 
 data class SessionState(
@@ -18,6 +21,8 @@ data class SessionState(
     val step: SignInStep,
     val phone: String,
     val code: String,
+    /** Set by a refused step, and cleared by the next edit. */
+    val fault: SignInFault? = null,
     val name: String,
     /** The pairing worn, as `system/palette`. */
     val pairing: String,
@@ -47,17 +52,20 @@ class SessionStore(private val data: OutboundData, private val defaultPairing: S
 
     val currency: Currency get() = data.currency(mutable.value.currencyCode)
 
-    fun setPhone(phone: String) = mutable.update { it.copy(phone = phone) }
+    fun setPhone(phone: String) = mutable.update { it.copy(phone = phone, fault = null) }
 
-    /** Moves to the code step once a number has been typed. */
-    fun sendCode() = mutable.update { if (it.phone.isBlank()) it else it.copy(step = SignInStep.Code, code = "") }
+    /** Moves to the code step once a number of seven digits or more has been typed. */
+    fun sendCode() = mutable.update {
+        if (it.phone.count(Char::isDigit) < MIN_PHONE_DIGITS) it.copy(fault = SignInFault.Phone)
+        else it.copy(step = SignInStep.Code, code = "", fault = null)
+    }
 
-    fun setCode(code: String) = mutable.update { it.copy(code = code) }
+    fun setCode(code: String) = mutable.update { it.copy(code = code, fault = null) }
 
-    fun backToPhone() = mutable.update { it.copy(step = SignInStep.Phone, code = "") }
+    fun backToPhone() = mutable.update { it.copy(step = SignInStep.Phone, code = "", fault = null) }
 
     /** Any six digits sign in. */
-    fun verify() = mutable.update { if (isCode(it.code)) it.copy(signedIn = true) else it }
+    fun verify() = mutable.update { if (isCode(it.code)) it.copy(signedIn = true, fault = null) else it.copy(fault = SignInFault.Code) }
 
     /** A provider button signs in at once. */
     fun signInWithProvider() = mutable.update { it.copy(signedIn = true) }
@@ -82,6 +90,8 @@ class SessionStore(private val data: OutboundData, private val defaultPairing: S
     }
 
     companion object {
+        const val MIN_PHONE_DIGITS = 7
+
         fun isCode(code: String): Boolean = code.length == 6 && code.all(Char::isDigit)
     }
 }

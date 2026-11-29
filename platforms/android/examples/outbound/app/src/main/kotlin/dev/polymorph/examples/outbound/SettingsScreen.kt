@@ -15,6 +15,7 @@ import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMModePreference
 import dev.polymorph.ui.PMModeSwitch
 import dev.polymorph.ui.PMModeSwitchMessages
+import dev.polymorph.ui.PMModeSwitchSize
 import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSettingsPage
@@ -85,6 +86,17 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
                 },
                 label = model.words.nameLabel,
             )
+            PMSettingsRow(
+                control = {
+                    PMSelect(
+                        ariaLabel = model.words.currencyLabel,
+                        onChange = actions::onCurrencyChange,
+                        options = model.currencyOptions,
+                        value = PMSome(model.currency),
+                    )
+                },
+                label = model.words.currencyLabel,
+            )
         }
         PMSettingsRowGroup(title = model.words.appearance) {
             PMSettingsRow(
@@ -104,21 +116,11 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
                         label = model.words.modeLabel,
                         messages = model.modeMessages,
                         onChange = actions::onModeChange,
+                        size = PMModeSwitchSize.Sm,
                         value = model.mode,
                     )
                 },
                 label = model.words.modeLabel,
-            )
-            PMSettingsRow(
-                control = {
-                    PMSelect(
-                        ariaLabel = model.words.currencyLabel,
-                        onChange = actions::onCurrencyChange,
-                        options = model.currencyOptions,
-                        value = PMSome(model.currency),
-                    )
-                },
-                label = model.words.currencyLabel,
             )
         }
         PMSettingsRowGroup(title = model.words.notifications) {
@@ -157,6 +159,7 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
             PMSettingsRow(
                 control = {
                     PMButton(
+                        ariaLabel = model.words.signOut,
                         label = model.words.signOut,
                         onClick = actions::onSignOutAsk,
                         appearance = PMButtonAppearance.OutlineDanger,
