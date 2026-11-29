@@ -12,7 +12,9 @@
  * reader starts again from the top of the page.
  *
  * The rule: the first focusable element after where the element was, else the
- * last one before it, else the page's `main`. "Where it was" is recorded while
+ * last one before it, else the page's `main`. A toast is never one of them: a
+ * reader moves into the notifications with F8 (`design/components/toast.md`),
+ * and focus that has lost its place is not moved there for them. "Where it was" is recorded while
  * the element is in the document (`focusPlace`), as the chain of its ancestors
  * with the siblings beside each. When the element is gone, the place is the
  * gap it left in the nearest ancestor still in the document, so the elements
@@ -53,6 +55,12 @@ const TABBABLE = [
   '[contenteditable]:not([contenteditable="false"])',
   '[tabindex]',
 ].join(', ')
+
+/**
+ * A toast's card, as the toast viewport of every framework draws it. The notifications are
+ * entered with F8 and never by a focus that lost its place.
+ */
+const TOAST = '[data-member="toast"]'
 
 /** Records where an element is. The body and the document's root have no place. */
 export function focusPlace(element: Element | null | undefined): FocusPlace | null {
@@ -155,7 +163,9 @@ function pageMain(top: Document): HTMLElement | null {
  * The focusable element nearest where the place's element is or was: the first
  * tab stop after it, else the last one before it, else the page's `main`. The
  * element itself and everything in `skip` are passed over: the overlay that is
- * closing, the region that is leaving.
+ * closing, the region that is leaving. So is every toast, which a reader enters
+ * with F8: a toast that a confirm shows as its dialog closes comes after the
+ * page in the document, and would otherwise take the focus the dialog returns.
  */
 export function nearestFocusable(
   place: FocusPlace,
@@ -166,7 +176,10 @@ export function nearestFocusable(
   const gap = gapOf(place)
   if (gap !== null) {
     const stops = Array.from(top.querySelectorAll<HTMLElement>(TABBABLE)).filter(
-      (candidate) => tabbable(candidate) && !avoid.some((element) => element.contains(candidate)),
+      (candidate) =>
+        tabbable(candidate) &&
+        candidate.closest(TOAST) === null &&
+        !avoid.some((element) => element.contains(candidate)),
     )
     const after = stops.find((candidate) => follows(candidate, gap))
     if (after !== undefined) return after

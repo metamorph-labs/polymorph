@@ -26,41 +26,51 @@ description="The agent wants to apply three pending migrations. It will run them
 [pmOverrides]="overrides()"
 ><pm-code-block>pnpm db:migrate --env staging</pm-code-block></pm-approval-card>}
 @case (1) {<pm-approval-card
+tone="neutral"
+title="Send the summary to the team channel?"
+description="The agent wrote a three-line summary of this conversation."
+(approve)="e3()($event)"
+(deny)="e4()($event)"
+approveLabel="Send"
+denyLabel="Not now"
+[pmOverrides]="overrides()"
+></pm-approval-card>}
+@case (2) {<pm-approval-card
 tone="danger"
 title="Delete the build directory?"
 description="This removes dist/ and everything under it."
-(approve)="e3()($event)"
-(deny)="e4()($event)"
+(approve)="e5()($event)"
+(deny)="e6()($event)"
 approveLabel="Delete"
 denyLabel="Keep"
 [pmOverrides]="overrides()"
 ><pm-code-block>rm -rf dist</pm-code-block></pm-approval-card>}
-@case (2) {<pm-approval-card
-title="Run the migration against the staging database?"
-(approve)="e5()($event)"
-(deny)="e6()($event)"
-pending="approved"
-[pmOverrides]="overrides()"
-></pm-approval-card>}
 @case (3) {<pm-approval-card
 title="Run the migration against the staging database?"
 (approve)="e7()($event)"
 (deny)="e8()($event)"
+pending="approved"
+[pmOverrides]="overrides()"
+></pm-approval-card>}
+@case (4) {<pm-approval-card
+title="Run the migration against the staging database?"
+(approve)="e9()($event)"
+(deny)="e10()($event)"
 decision="approved"
 [pmOverrides]="overrides()"
 ><pm-code-block>pnpm db:migrate --env staging</pm-code-block></pm-approval-card>}
-@case (4) {<pm-approval-card
+@case (5) {<pm-approval-card
 tone="danger"
 title="Delete the build directory?"
-(approve)="e9()($event)"
-(deny)="e10()($event)"
+(approve)="e11()($event)"
+(deny)="e12()($event)"
 decision="denied"
 [pmOverrides]="overrides()"
 ></pm-approval-card>}
-@case (5) {<pm-approval-card
+@case (6) {<pm-approval-card
 title="Open the pull request in the browser?"
-(approve)="e11()($event)"
-(deny)="e12()($event)"
+(approve)="e13()($event)"
+(deny)="e14()($event)"
 [pmOverrides]="overrides()"
 ></pm-approval-card>}
 }`,
@@ -116,6 +126,14 @@ export class ApprovalCardStates {
   protected e12() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
+
+  protected e13() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e14() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
 }
 
 export const states: ComponentStates = {
@@ -126,6 +144,7 @@ export const states: ComponentStates = {
       name: 'asking — the question, the details and two answers',
       expect: { 'data-tone': 'warning', 'data-decision': null, 'data-state': null },
     },
+    { name: 'neutral — an everyday request', expect: { 'data-tone': 'neutral' } },
     { name: 'danger — something that cannot be undone', expect: { 'data-tone': 'danger' } },
     {
       name: 'pending — the answer is on its way',

@@ -605,7 +605,7 @@ private struct PMMarkdownRuns {
     mark.swiftUI.baselineOffset =
       PMFontMetrics.ascender(step, size: step.size * scale)
       - PMFontMetrics.ascender(xs, size: xs.size * scale)
-    if let url = URL(string: source.href) { mark.link = url }
+    if let href = source.href, let url = URL(string: href) { mark.link = url }
     return mark
   }
 }

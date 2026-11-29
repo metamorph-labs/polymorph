@@ -12,7 +12,7 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * steps itself, as the application around the Plan does while the run goes on.
  */
 
-export type PlanLawStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
+export type PlanLawStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'
 
 /** A step as the law passes it, in the shape of the member's `PlanStep`. */
 export interface PlanLawStep {
@@ -62,6 +62,7 @@ const ENGLISH: Record<PlanLawStatus, string> = {
   done: 'Done',
   error: 'Failed',
   skipped: 'Skipped',
+  stopped: 'Stopped',
 }
 
 const GERMAN: Record<PlanLawStatus, string> = {
@@ -70,6 +71,7 @@ const GERMAN: Record<PlanLawStatus, string> = {
   done: 'Erledigt',
   error: 'Fehlgeschlagen',
   skipped: 'Übersprungen',
+  stopped: 'Angehalten',
 }
 
 const step = (id: string, status: PlanLawStatus, description?: string): PlanLawStep => ({
@@ -200,6 +202,8 @@ export function planLaw({ shell, mount }: PlanLaw): void {
         [step('a', 'done'), step('b', 'error'), step('c', 'skipped'), step('d', 'error')],
         'Step b, Failed',
       )
+      // A stopped step is at the front as a failed one is, ahead of the skipped ones after it.
+      await says([step('a', 'done'), step('b', 'stopped'), step('c', 'skipped')], 'Step b, Stopped')
       // With neither, the last step that is done or skipped.
       await says([step('a', 'done'), step('b', 'skipped'), step('c', 'pending')], 'Step b, Skipped')
       await says(

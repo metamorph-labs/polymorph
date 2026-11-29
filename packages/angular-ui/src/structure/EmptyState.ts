@@ -20,12 +20,18 @@ import {
 import styles from '@polymorph/recipes/structure/empty-state.module.css'
 import { Inline, type InlineProps } from '../layout/Inline'
 
+export type EmptyStateHeadingLevel = NonNullable<EmptyStateProps['headingLevel']>
+
 /** The mandatory message for a view with nothing to show: the inputs it takes, by the React member's prop names. */
 export interface EmptyStateProps {
   /**
    * What to do about it.
    */
   description?: string
+  /**
+   * The title's element, by the page's outline; every level draws the same recipe.
+   */
+  headingLevel?: 2 | 3 | 4
   icon?: IconRole
   /**
    * Describes the situation, such as "No tickets yet" rather than "Empty".
@@ -57,20 +63,30 @@ data-member="empty-state"
 [name]="e3()"
 size="lg"
 ></pm-icon></span>
-<!-- title -->
+@switch (e6()) {
+@case ('h4') {<!-- title -->
+<h4
+[attr.class]="e4()"
+>{{ e5() }}</h4>}
+@case ('h3') {<!-- title -->
+<h3
+[attr.class]="e4()"
+>{{ e5() }}</h3>}
+@default {<!-- title -->
 <h2
 [attr.class]="e4()"
->{{ e5() }}</h2>
-@if (e6()) {<!-- description -->
+>{{ e5() }}</h2>}
+}
+@if (e7()) {<!-- description -->
 <p
-[attr.class]="e7()"
->{{ e8() }}</p>}
-@if (e9()) {<!-- actions -->
+[attr.class]="e8()"
+>{{ e9() }}</p>}
+@if (e10()) {<!-- actions -->
 <div
-[attr.class]="e10()"
+[attr.class]="e11()"
 ><pm-inline
-[gap]="e11()"
-[wrap]="e12()"
+[gap]="e12()"
+[wrap]="e13()"
 justify="center"
 ><ng-container [pmSlotOutlet]="'action'" [pmSlotOf]="$" pmSlotInto="default" />
 <ng-container [pmSlotOutlet]="'secondaryAction'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline></div>}</div>`,
@@ -80,6 +96,13 @@ export class EmptyState {
    * What to do about it.
    */
   readonly description = input<EmptyStateProps['description']>(undefined)
+  /**
+   * The title's element, by the page's outline; every level draws the same recipe.
+   */
+  readonly headingLevel = input<
+    Exclude<EmptyStateProps['headingLevel'], undefined>,
+    EmptyStateProps['headingLevel']
+  >(2, { transform: (value: EmptyStateProps['headingLevel']) => (value === undefined ? 2 : value) })
   readonly icon = input<Exclude<EmptyStateProps['icon'], undefined>, EmptyStateProps['icon']>(
     'inbox',
     { transform: (value: EmptyStateProps['icon']) => (value === undefined ? 'inbox' : value) },
@@ -92,6 +115,7 @@ export class EmptyState {
     events: [],
     props: {
       description: () => this.description(),
+      headingLevel: () => this.headingLevel(),
       icon: () => this.icon(),
       title: () => this.title(),
     },
@@ -119,34 +143,38 @@ export class EmptyState {
   }
 
   protected e6() {
-    return this.$p.description !== undefined
+    return this.$p.headingLevel === 4 ? 'h4' : this.$p.headingLevel === 3 ? 'h3' : 'h2'
   }
 
   protected e7() {
-    if (!(this.$p.description !== undefined)) return undefined as never
-    return styles.description
+    return this.$p.description !== undefined
   }
 
   protected e8() {
     if (!(this.$p.description !== undefined)) return undefined as never
-    return this.$p.description
+    return styles.description
   }
 
   protected e9() {
-    return this.$.filled('action') || this.$.filled('secondaryAction')
+    if (!(this.$p.description !== undefined)) return undefined as never
+    return this.$p.description
   }
 
   protected e10() {
+    return this.$.filled('action') || this.$.filled('secondaryAction')
+  }
+
+  protected e11() {
     if (!(this.$.filled('action') || this.$.filled('secondaryAction'))) return undefined as never
     return styles.actions
   }
 
-  protected e11(): InlineProps['gap'] {
+  protected e12(): InlineProps['gap'] {
     if (!(this.$.filled('action') || this.$.filled('secondaryAction'))) return undefined as never
     return 3
   }
 
-  protected e12(): InlineProps['wrap'] {
+  protected e13(): InlineProps['wrap'] {
     if (!(this.$.filled('action') || this.$.filled('secondaryAction'))) return undefined as never
     return true
   }

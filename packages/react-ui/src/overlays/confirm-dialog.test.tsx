@@ -41,6 +41,48 @@ async function opened(props: Partial<Parameters<typeof ConfirmDialog>[0]> = {}) 
   return { onConfirm, onOpenChange, unmount: view.unmount }
 }
 
+/**
+ * Where focus starts follows the tone (`confirm-dialog.md`, Initial focus), however the dialog
+ * opens: here the application opens it with `open`, as a form's submit opens a confirm of what it
+ * sends, with no trigger.
+ */
+describe('initial focus, opened by the application', () => {
+  function Opened({ tone, description }: { tone: 'danger' | 'accent'; description?: string }) {
+    return (
+      <ConfirmDialog
+        open
+        tone={tone}
+        title="Send the order?"
+        description={description}
+        confirmLabel="Send the order"
+        cancelLabel="Keep editing"
+        onConfirm={() => {}}
+      />
+    )
+  }
+
+  it('starts on the confirm at the accent tone, so Enter does what the dialog asks', async () => {
+    render(<Opened tone="accent" description="It goes to the kitchen at once." />)
+    const confirm = await screen.findByRole('button', { name: 'Send the order' })
+    await vi.waitFor(() => expect(document.activeElement).toBe(confirm))
+  })
+
+  it('starts on cancel at the danger tone, so Enter destroys nothing', async () => {
+    render(<Opened tone="danger" description="It goes to the kitchen at once." />)
+    const cancel = await screen.findByRole('button', { name: 'Keep editing' })
+    await vi.waitFor(() => expect(document.activeElement).toBe(cancel))
+  })
+
+  it('draws the title alone and is described by nothing when no description is given', async () => {
+    render(<Opened tone="accent" />)
+    const dialog = await screen.findByRole('dialog', { name: 'Send the order?' })
+    const described = dialog.getAttribute('aria-describedby')
+    expect(described === null ? null : document.getElementById(described)).toBeNull()
+    // A description is a paragraph under the title; nothing else in the panel is one.
+    expect(dialog.querySelector('p')).toBeNull()
+  })
+})
+
 describe('an agent', () => {
   it('lists the ConfirmDialog in place of what it holds, and the trigger outside it', async () => {
     await opened()

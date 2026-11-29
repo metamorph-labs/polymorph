@@ -28,6 +28,17 @@ export const states: ComponentStates = {
       expect: { 'data-tone': 'warning', 'data-decision': null, 'data-state': null },
     },
     {
+      name: 'neutral — an everyday request',
+      html: `<poly-approval-card tone="neutral" title="Send the summary to the team channel?" description="The agent wrote a three-line summary of this conversation." approve-label="Send" deny-label="Not now"></poly-approval-card>`,
+      subject: 'poly-approval-card',
+      setup: (find) => {
+        const e0 = find('poly-approval-card', 0)
+        listen(e0, 'poly-approve', () => {})
+        listen(e0, 'poly-deny', () => {})
+      },
+      expect: { 'data-tone': 'neutral' },
+    },
+    {
       name: 'danger — something that cannot be undone',
       html: `<poly-approval-card tone="danger" title="Delete the build directory?" description="This removes dist/ and everything under it." approve-label="Delete" deny-label="Keep">
   <poly-code-block>rm -rf dist</poly-code-block>

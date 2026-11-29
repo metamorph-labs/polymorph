@@ -29,7 +29,7 @@ model writes it as a screen spec, and the app draws it with the vocabulary while
 | `StreamingText` | plain text still arriving, with a steady caret | `Markdown` (draws structure), `Skeleton` (stands for shape) |
 | `Markdown` | a model's markdown drawn through the vocabulary, streaming-tolerant and safe | a document renderer — the reply's shallowest heading is `Heading` level 2, never the page's |
 | `AttachmentChip` | a file as a chip, removable in the composer, a record in the message | `Badge` (read-only category), `TagInput`'s chip (a typed word) |
-| `PromptInput` | the composer: autosizing field, chips, the app's slots, send that becomes stop, `@` and `/` suggestions | `Textarea` (a field in a form), `FileUpload` (the list and the upload are the app's) |
+| `PromptInput` | the composer: autosizing field, chips, the app's slots, send that becomes stop, `@` and `/` suggestions, a row of suggested prompts | `Textarea` (a field in a form), `FileUpload` (the list and the upload are the app's) |
 | `ChatMessage` | one turn — the reader's bubble, the model's full-width prose, the system's notice | `Card` (any surface), `Timeline`'s event (a line about a thing) |
 | `ChatThread` | the conversation: the tier's one scroll region, follows the newest turn, announces additions | `ScrollArea` (dresses a region, never creates one) |
 | `Plan` | the steps of one agent run, each with its status, read at a glance while the run goes on | `Stepper` (the reader's own flow), `Timeline` (events that are over), `ToolCall` (one invocation) |

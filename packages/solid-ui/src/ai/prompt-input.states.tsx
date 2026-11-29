@@ -126,6 +126,22 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'prompting — three suggested prompts above the frame',
+      render: (overrides = {}) => (
+        <PromptInput
+          label="Message"
+          placeholder="Ask anything…"
+          suggestedPrompts={[
+            'Summarize this conversation',
+            'Draft a reply to the last message',
+            'List the open questions',
+          ]}
+          onSubmit={() => {}}
+          {...overrides}
+        />
+      ),
+    },
+    {
       name: 'streaming — send has become stop',
       render: (overrides = {}) => (
         <PromptInput

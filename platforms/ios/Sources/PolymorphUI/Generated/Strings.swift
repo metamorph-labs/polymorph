@@ -418,6 +418,14 @@ enum PMStrings {
         comment: "A list of suggestions has none to show."))
   }
 
+  /// PromptInput's `messages.suggestedPrompts`: the name of the row of suggested prompts
+  /// (`design/components/prompt-input.md`).
+  static var promptInputSuggestedPrompts: String {
+    String(
+      localized: "Suggested prompts",
+      comment: "The name of a row of prompts a person can send with one press.")
+  }
+
   /// ChatThread's `messages` (`design/components/chat-thread.md`).
   static var chatThreadMessages: PMChatThreadMessages {
     PMChatThreadMessages(
@@ -492,6 +500,11 @@ enum PMStrings {
     String(localized: "denied", comment: "A tool call the person refused.")
   }
 
+  /// ToolCall's words for `stopped` (`design/components/tool-call.md`).
+  static var toolStopped: String {
+    String(localized: "stopped", comment: "A tool call the person stopped before it finished.")
+  }
+
   /// ToolCall's words for `approval` (`design/components/tool-call.md`).
   static var toolAwaitingApproval: String {
     String(
@@ -522,6 +535,13 @@ enum PMStrings {
   /// Plan's `messages.status.skipped` (`design/components/plan.md`).
   static var planSkipped: String {
     String(localized: "Skipped", comment: "A step of an agent run that was passed over.")
+  }
+
+  /// Plan's `messages.status.stopped` (`design/components/plan.md`).
+  static var planStopped: String {
+    String(
+      localized: "Stopped",
+      comment: "A step of an agent run the person stopped before it finished.")
   }
 
   /// CommentThread's `messages`: the words the thread writes for every comment in it

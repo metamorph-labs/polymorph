@@ -89,6 +89,8 @@ export interface PromptInputMessages {
   loadingSuggestions?: string
   /** The list's one row, and the status, when no option matches. Default: `No results`. */
   noSuggestions?: string
+  /** The name of the row of suggested prompts. Default: `Suggested prompts`. */
+  suggestedPrompts?: string
 }
 
 export type PromptInputMaxRows = 4 | 6 | 8 | 12
@@ -182,6 +184,11 @@ export type PromptInputProps = AttachmentProps & {
   onRemoveAttachment?: (id: string) => void
   /** The characters that open a list of suggestions: `@` for people, `/` for commands. */
   triggers?: PromptTrigger[]
+  /**
+   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   */
+  suggestedPrompts?: string[]
   /** The toolbar's start slot for `sm` vocabulary controls, such as a model Select or a tools Menu. */
   leading?: ReactNode
   /** The toolbar's end, before the send control. */
@@ -205,12 +212,15 @@ const DEFAULT_MESSAGES = {
   suggestions: (count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`),
   loadingSuggestions: 'Loading suggestions…',
   noSuggestions: 'No results',
+  suggestedPrompts: 'Suggested prompts',
 } satisfies Required<PromptInputMessages>
 
 /** Three rows at option height, Combobox's loading rows. */
 const SKELETON_ROWS = [0, 1, 2]
 
 const NO_TRIGGERS: PromptTrigger[] = []
+
+const NO_PROMPTS: string[] = []
 
 export function PromptInput(props: PromptInputProps) {
   const {
@@ -227,6 +237,7 @@ export function PromptInput(props: PromptInputProps) {
     attachments = [],
     onRemoveAttachment,
     triggers = NO_TRIGGERS,
+    suggestedPrompts = NO_PROMPTS,
     leading,
     trailing,
     hint,
@@ -301,6 +312,7 @@ export function PromptInput(props: PromptInputProps) {
     suggestions: messages.suggestions ?? DEFAULT_MESSAGES.suggestions,
     loadingSuggestions: messages.loadingSuggestions ?? DEFAULT_MESSAGES.loadingSuggestions,
     noSuggestions: messages.noSuggestions ?? DEFAULT_MESSAGES.noSuggestions,
+    suggestedPrompts: messages.suggestedPrompts ?? DEFAULT_MESSAGES.suggestedPrompts,
   }
   /** One live region, as Combobox's: a region that mounts with its words announces nothing. */
   const announcement = !open
@@ -465,6 +477,12 @@ export function PromptInput(props: PromptInputProps) {
     if (value === undefined) setUncontrolled('')
   }
 
+  /** A suggested prompt is sent as written, and the field's own text stays. */
+  function suggest(prompt: string) {
+    if (disabled || streaming || prompt.trim() === '') return
+    onSubmit(prompt)
+  }
+
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     // Every key an input method is handling is its own: Enter confirms the
     // candidate, because sending would post half a word (`composingKey`).
@@ -504,12 +522,13 @@ export function PromptInput(props: PromptInputProps) {
   /*
    * An agent writes the prompt through the field, as typing does (`agentFill`), so `onChange` is
    * called in either form, and sends and stops as the one control's two faces do. The composer's
-   * own parts are withheld: the chips, the attach control and the send or stop control. The
-   * toolbar also holds the app's `leading` and `trailing` controls, which stay an agent's, so the
-   * parts are given one by one: the attach control is the toolbar's first element while there is
-   * one, and the send or stop control is the end's last, after `trailing`.
+   * own parts are withheld: the chips, the attach control, the send or stop control and the
+   * suggested prompts. The toolbar also holds the app's `leading` and `trailing` controls, which
+   * stay an agent's, so the parts are given one by one: the attach control is the toolbar's first
+   * element while there is one, and the send or stop control is the end's last, after `trailing`.
    */
   const chips = useRef<HTMLDivElement>(null)
+  const prompts = useRef<HTMLDivElement>(null)
   const toolbar = useRef<HTMLDivElement>(null)
   const end = useRef<HTMLDivElement>(null)
   useAgentMember({
@@ -541,6 +560,7 @@ export function PromptInput(props: PromptInputProps) {
     },
     withholds: () => [
       chips.current,
+      prompts.current,
       onAttach === undefined ? null : toolbar.current?.firstElementChild,
       end.current?.lastElementChild,
     ],
@@ -574,6 +594,30 @@ export function PromptInput(props: PromptInputProps) {
       data-max-rows={String(maxRows)}
       {...memberAttr('PromptInput')}
     >
+      {/* The suggested prompts: one row above the frame, named at every width, which scrolls
+          sideways inside itself when its Buttons do not fit. */}
+      {suggestedPrompts.length === 0 ? null : (
+        <div
+          ref={prompts}
+          role="group"
+          aria-label={say.suggestedPrompts}
+          className={styles.prompts}
+          data-prompt-part="prompts"
+        >
+          {suggestedPrompts.map((prompt, index) => (
+            <Button
+              key={`${index}:${prompt}`}
+              variant="outline"
+              tone="neutral"
+              size="sm"
+              label={prompt}
+              disabled={disabled || streaming}
+              onClick={() => suggest(prompt)}
+            />
+          ))}
+        </div>
+      )}
+
       <div
         className={styles.frame}
         onDragOver={(event) => {

@@ -34,8 +34,11 @@ const comparable = (text: string) => text.trim().toLowerCase()
 export interface ConfirmDialogProps {
   closeLabel?: string
   title: string
-  /** Required, because a confirm must say what is at stake. */
-  description: string
+  /**
+   * What happens, when the title does not say it. A confirm that destroys something says what
+   * is lost; one whose consequence is plain from its question ("Sign out?") needs none.
+   */
+  description?: string
   /** The action's verb; it has no default, so the caller must name the action. */
   confirmLabel: string
   /** `accent` for consequential but safe actions; the `danger` default is for destructive ones. */

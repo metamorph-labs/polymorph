@@ -20,12 +20,17 @@ export const states: ComponentStates = {
     },
     {
       name: 'every status — one step of each',
-      html: `<poly-plan label="Every status" steps='[{"id":"done","title":"A step that is done","status":"done"},{"id":"running","title":"A step that is running","status":"running"},{"id":"error","title":"A step that failed","status":"error"},{"id":"skipped","title":"A step that was skipped","status":"skipped"},{"id":"pending","title":"A step that has not started","status":"pending"}]'></poly-plan>`,
+      html: `<poly-plan label="Every status" steps='[{"id":"done","title":"A step that is done","status":"done"},{"id":"running","title":"A step that is running","status":"running"},{"id":"error","title":"A step that failed","status":"error"},{"id":"skipped","title":"A step that was skipped","status":"skipped"},{"id":"stopped","title":"A step that was stopped","status":"stopped"},{"id":"pending","title":"A step that has not started","status":"pending"}]'></poly-plan>`,
       subject: 'poly-plan',
     },
     {
       name: 'failed — the run stopped, and the rest was skipped',
       html: `<poly-plan label="Plan for this run" steps='[{"id":"read","title":"Read the webhook retry code","status":"done"},{"id":"test","title":"Run the webhook tests","description":"Three tests failed in deliver.test.ts.","status":"error"},{"id":"fix","title":"Fix what the tests found","status":"skipped"},{"id":"review","title":"Open a pull request for review","status":"skipped"}]'></poly-plan>`,
+      subject: 'poly-plan',
+    },
+    {
+      name: 'stopped by the reader — the running step stopped, the rest skipped',
+      html: `<poly-plan label="Plan for this run" steps='[{"id":"read","title":"Read the webhook retry code","description":"src/webhooks/retry.ts and its two callers","status":"done"},{"id":"cause","title":"Find why a retry reuses the promo code","description":"The idempotency key is built before the code is applied.","status":"done"},{"id":"fix","title":"Build the idempotency key after the code is applied","description":"Editing src/webhooks/deliver.ts","status":"stopped"},{"id":"test","title":"Run the webhook tests","status":"skipped"},{"id":"review","title":"Open a pull request for review","status":"skipped"}]'></poly-plan>`,
       subject: 'poly-plan',
     },
     {

@@ -7,6 +7,13 @@ import { PromptInput, type PromptAttachment, type PromptTrigger } from './Prompt
 
 /** States fixture, from `design/components/prompt-input.md`'s States table. */
 
+/** Three prompts, wider together than a phone's composer, so the row scrolls there. */
+const PROMPTS = [
+  'Summarize this conversation',
+  'Draft a reply to the last message',
+  'List the open questions',
+]
+
 const noop = () => {}
 
 const MODELS = [
@@ -109,6 +116,17 @@ export const states: ComponentStates = {
           defaultValue="Ask @"
           autoFocus
           triggers={TRIGGERS}
+          onSubmit={noop}
+        />
+      ),
+    },
+    {
+      name: 'prompting — three suggested prompts above the frame',
+      render: () => (
+        <PromptInput
+          label="Message"
+          placeholder="Ask anything…"
+          suggestedPrompts={PROMPTS}
           onSubmit={noop}
         />
       ),

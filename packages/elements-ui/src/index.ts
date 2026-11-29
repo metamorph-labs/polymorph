@@ -509,6 +509,7 @@ export type {
   DrawerSide,
   DurationInputMessages,
   DurationInputProps,
+  EmptyStateHeadingLevel,
   EmptyStateProps,
   ErrorSummaryError,
   ErrorSummaryProps,

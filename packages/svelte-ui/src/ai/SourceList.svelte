@@ -12,7 +12,7 @@ import styles from '@polymorph/recipes/ai/source-list.module.css'
 
 export interface CitationSource {
   title: string
-  href: string
+  href?: string
   domain?: string
   snippet?: string
 }
@@ -47,11 +47,15 @@ const label = $derived(
           }<li class={styles.item}
             ><span class={styles.index} aria-hidden="true">{position + 1}</span
             ><span class={styles.body}
-              ><a class={styles.title} href={source.href} target="_blank" rel="noreferrer"
-                >{source.title
-                }<span class={styles.glyph}><Icon name="open-external" size="sm" /></span
-              ></a
-              >{#if source.domain !== undefined
+              >{#if source.href !== undefined
+                }<a class={styles.title} href={source.href} target="_blank" rel="noreferrer"
+                  >{source.title
+                  }<span class={styles.glyph}><Icon name="open-external" size="sm" /></span
+                ></a
+              >{:else
+                }<span class={styles.title}>{source.title}</span
+              >{/if
+              }{#if source.domain !== undefined
                 }<span class={styles.domain}>{source.domain}</span
               >{/if
               }{#if source.snippet !== undefined

@@ -21,6 +21,7 @@ action.
 
 ```
 [root]
+  [prompts? <role=group> — one row of Button outline/neutral sm, one per suggested prompt; scrolls sideways when it does not fit]
   [frame — paints: border, seat, ring, the drop wash]
     [attachments? — a wrapping row of AttachmentChip]
     [field <textarea rows=1> — transparent, grows]
@@ -49,6 +50,7 @@ interface PromptInputProps {
   attachments?: PromptAttachment[] // controlled, always: the chips in the frame as the app knows them
   onRemoveAttachment?: (id: string) => void
   triggers?: PromptTrigger[] // the characters that open a list of suggestions: @ for people, / for commands
+  suggestedPrompts?: string[] // prompts the reader sends with one press: a row of Buttons above the frame
   onAttach?: (files: File[]) => void // files that passed the gate — picker, drop or paste. Draws the attach control. Paired with onReject
   onReject?: (rejections: FileRejection[]) => void // files the gate refused, and why (FileUpload's ear). Required with onAttach
   accept?: string // the native grammar, applied to drops and pastes too
@@ -57,7 +59,7 @@ interface PromptInputProps {
   leading?: ReactNode // the toolbar's start — a model Select, a tools Menu; vocabulary controls, sm
   trailing?: ReactNode // the toolbar's end, before the send control
   hint?: string // one line under the frame — the app's own words about what happens next
-  messages?: PromptInputMessages // { send, stop, attach, remove(name), uploading(name), suggestions?(count), loadingSuggestions?, noSuggestions? } — generic English defaults; localized hosts pass their catalog's
+  messages?: PromptInputMessages // { send, stop, attach, remove(name), uploading(name), suggestions?(count), loadingSuggestions?, noSuggestions?, suggestedPrompts? } — generic English defaults; localized hosts pass their catalog's
   autoFocus?: boolean
   id?: string
   name?: string
@@ -90,9 +92,9 @@ interface PromptTriggerOption {
 }
 ```
 
-The `messages` keys for the list are optional, so a catalog written before them still type-checks.
-An omitted one keeps its English default: "{count} suggestions" ("1 suggestion" for one), "Loading
-suggestions…" and "No results".
+The `messages` keys for the list and for the suggested prompts are optional, so a catalog written
+before them still type-checks. An omitted one keeps its English default: "{count} suggestions" ("1
+suggestion" for one), "Loading suggestions…", "No results" and "Suggested prompts".
 
 Attributes: root `data-state="streaming|dragover"` (absent at rest), `data-disabled?`,
 `data-empty?` (no text and no chips; the send control is disabled exactly then),
@@ -113,6 +115,15 @@ Attributes: root `data-state="streaming|dragover"` (absent at rest), `data-disab
   same two handlers. A text paste keeps its default behaviour; only a paste of files is taken.
 - **The field grows** from one line with the prompt, up to `maxRows` lines, then scrolls. This is
   Textarea's autosize, always on.
+- **Suggested prompts.** `suggestedPrompts` draws one Button above the frame for each prompt,
+  labelled with the prompt's words. A press sends that prompt through `onSubmit`, as Enter sends
+  the field's text, and leaves the field's text and the attachments as they are. While `streaming`
+  or `disabled` the Buttons are disabled, because nothing is sent then. The app chooses when there
+  are prompts to suggest (an empty conversation, the turn after a reply) by what it passes, and an
+  empty list draws no row. The row is one line. When its Buttons are wider than the composer, it
+  scrolls sideways inside itself, and the page does not; a Button that takes focus is scrolled
+  into view. The row is the scroll map's for the same reason as Tabs' strip: a row of short
+  controls that a phone cannot fit and that must stay one line above the composer.
 - **Focus after a chip's removal.** The app removes an attachment in its own time. Once the
   attachment of a chip whose remove control was pressed has left `attachments`, focus moves to
   the remove control of the chip in its place, else of the chip before it, else to the field,
@@ -169,6 +180,9 @@ rich text, because the model and the app both read the prompt as text.
 - **At phone width the list stays anchored**, at the composer's width, which is the screen's. It
   does not become Combobox's sheet below `30rem`. The composer sits at the bottom of the screen,
   above the software keyboard, where a bottom sheet would cover the field being typed in.
+- **The suggested prompts on iOS and Android** are the same row above the frame. It scrolls in a
+  SwiftUI scroll view with its indicator hidden, and in a Compose row that scrolls sideways, as
+  Tabs' strip does on each, and a row that fits draws no scroll view.
 - **On iOS and Android** the composer draws no list. SwiftUI's text field reports no caret
   position on iOS 17, which the package supports, so it cannot tell which token the caret is in,
   and the Compose rendering draws what the SwiftUI one draws. An `@` or a `/` stays text in the
@@ -183,6 +197,7 @@ key ArrowDown moves-focus-next on field when suggesting
 key ArrowUp moves-focus-previous on field when suggesting
 key Escape closes on field when suggesting
 dismiss both when suggesting
+click activates on prompt when prompting
 ```
 
 ## Recipes (exact tokens)
@@ -201,6 +216,7 @@ dismiss both when suggesting
 | send | `Button solid/accent sm iconOnly icon="send" label={messages.send}` · disabled while empty or disabled |
 | stop | `Button outline/neutral sm iconOnly icon="stop" label={messages.stop}` |
 | hint | `text.xs` · `--pm-text-muted` · padding-inline `--pm-space-3` |
+| prompts | one row above the frame, the root's gap `--pm-space-2` from it · gap `--pm-space-2` · `Button outline/neutral sm` per prompt, its label the prompt, never shrunk · no wrap: wider than the composer, it scrolls on the inline axis inside itself (Menubar's row: padding of the focus mark's reach, at least `--pm-space-1`, taken back by negative margins except at the inline end; a thin scrollbar on `--pm-border-strong`) |
 | suggestions | Combobox's popup panel: `--pm-bg-overlay` · `1px --pm-border-subtle` · `--pm-radius-surface` · `--pm-shadow-transient` · padding `--pm-space-2` · absolute in the root, `inset-inline: 0` · `--pm-space-1` from the frame, above (`data-side="top"`) or below (`data-side="bottom"`) · `z-index --pm-z-raise` · max-height `min(40dvh, calc(--pm-space-10 × 4))`, the list scrolling inside · glass as Combobox's panel |
 | option | Combobox's option without its check column: min-height `--pm-control-height-sm` · padding-inline `--pm-space-3` · gap `--pm-space-2` · `text.sm` `--pm-text-primary` · radius `--pm-radius-sm` · `description` `text.xs` `--pm-text-muted` under the label · `icon` Command's glyph, `sm` `--pm-text-muted` |
 | option active | Command's highlight: bg `--pm-selection-bg` · text `--pm-selection-text`, the glyph and the description inheriting. The active row is the pending pick that Enter makes |
@@ -223,6 +239,7 @@ removable chip keeps its remove control's reach after its surface (`attachment-c
 | attachable | `onAttach`/`onReject`, two chips | the attach control and the chips |
 | the app's slots | a `Select size="sm"` leading, a `hint` | — |
 | suggesting | `defaultValue="Ask @"`, `autoFocus`, an `@` and a `/` trigger | the people's list above the composer, its first option active |
+| prompting | three `suggestedPrompts` | the row above the frame, a group named "Suggested prompts" |
 | streaming | `streaming onStop` | `data-state="streaming"`, the stop face |
 | disabled | `disabled` | `data-disabled` |
 | voice input | a `RecordButton size="sm"` trailing | — |
@@ -255,7 +272,9 @@ The field is a real `<textarea>` named by `label`, because a composer has no vis
 still needs a name. Every control is a real Button labelled with the app's text: `messages`, whose
 English defaults name the controls "Send", "Stop" and "Attach". The hidden
 picker is outside the tab order and the accessibility tree; the attach Button stands in for it in
-both. The frame's ring is the focus convention drawn on the whole composer's edge. The field's own
+both. The suggested prompts are a `group` named by `messages.suggestedPrompts` ("Suggested
+prompts") at every width, whether or not the row overflows, and each prompt is a Button named by
+its words. The row is not a tab stop of its own, because each of its Buttons is one. The frame's ring is the focus convention drawn on the whole composer's edge. The field's own
 outline is suppressed so there is one ring, not two. `data-state="streaming"` is the only new
 state on the root, and the stop control's name states it in words.
 
@@ -271,6 +290,7 @@ are heard once.
 ```contract
 role field textbox
 name field from label when with a prompt
+role prompts group when prompting
 role list listbox when suggesting
 attr field aria-autocomplete=list when suggesting
 attr field aria-haspopup=listbox when suggesting
@@ -290,8 +310,8 @@ control shows the other face then. It removes an attachment by its id through
 `onRemoveAttachment`, because its chip then has no remove control. A disabled composer lists no
 action.
 
-The composer withholds its own parts: the attach control, the send and stop control and the
-attachment chips are not members an agent lists, finds or runs, so an agent sees one composer
+The composer withholds its own parts: the attach control, the send and stop control, the
+attachment chips and the suggested prompts are not members an agent lists, finds or runs, so an agent sees one composer
 where a person sees one. The `leading` and `trailing` slots hold the app's controls, which stay an
 agent's and are listed within the composer. An agent attaches no file, because a file comes from
 the person's own device through the picker, a drop or a paste. It writes a mention or a command

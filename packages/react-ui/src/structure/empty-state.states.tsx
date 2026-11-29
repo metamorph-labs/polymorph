@@ -22,6 +22,10 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'inside a titled section, level 3 — the same look',
+      render: () => <EmptyState title="No tickets yet" headingLevel={3} />,
+    },
+    {
       name: 'with an action — soft, because the page keeps its primary',
       render: () => (
         <EmptyState

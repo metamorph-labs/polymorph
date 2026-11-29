@@ -56,9 +56,10 @@ export interface ApprovalCardProps {
    */
   title: string
   /**
-   * `warning` for a normal request, `danger` for an action that cannot be undone.
+   * `neutral` for an everyday request (send a message, add an event), `warning` for one that
+   * needs care, `danger` for an action that cannot be undone.
    */
-  tone?: 'warning' | 'danger'
+  tone?: 'warning' | 'danger' | 'neutral'
 }
 
 /** An in-thread request to allow an agent action. */
@@ -179,7 +180,8 @@ export class ApprovalCard {
    */
   readonly title = input.required<ApprovalCardProps['title']>()
   /**
-   * `warning` for a normal request, `danger` for an action that cannot be undone.
+   * `neutral` for an everyday request (send a message, add an event), `warning` for one that
+   * needs care, `danger` for an action that cannot be undone.
    */
   readonly tone = input<Exclude<ApprovalCardProps['tone'], undefined>, ApprovalCardProps['tone']>(
     'warning',
@@ -244,7 +246,7 @@ export class ApprovalCard {
   }
 
   protected e9(): IconProps['name'] {
-    return this.$p.tone === 'danger' ? 'error' : 'warning'
+    return this.$p.tone === 'danger' ? 'error' : this.$p.tone === 'neutral' ? 'help' : 'warning'
   }
 
   protected e10() {

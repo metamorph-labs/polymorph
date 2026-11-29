@@ -58,12 +58,17 @@ export function SourceList({ sources, label }: SourceListProps) {
                   sentence-length title, which must wrap on a phone or it
                   widens the thread. Link's external behaviour is kept in full:
                   a new tab, the safe `rel`, and the glyph after the text. */}
-              <a className={styles.title} href={source.href} target="_blank" rel="noreferrer">
-                {source.title}
-                <span className={styles.glyph}>
-                  <Icon name="open-external" size="sm" />
-                </span>
-              </a>
+              {source.href === undefined ? (
+                // A source with no address: its title as text, with no link and no glyph.
+                <span className={styles.title}>{source.title}</span>
+              ) : (
+                <a className={styles.title} href={source.href} target="_blank" rel="noreferrer">
+                  {source.title}
+                  <span className={styles.glyph}>
+                    <Icon name="open-external" size="sm" />
+                  </span>
+                </a>
+              )}
               {source.domain === undefined ? null : (
                 <span className={styles.domain}>{source.domain}</span>
               )}

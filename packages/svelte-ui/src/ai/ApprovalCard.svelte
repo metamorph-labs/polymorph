@@ -49,9 +49,10 @@ export interface ApprovalCardProps {
    */
   title: string
   /**
-   * `warning` for a normal request, `danger` for an action that cannot be undone.
+   * `neutral` for an everyday request (send a message, add an event), `warning` for one that
+   * needs care, `danger` for an action that cannot be undone.
    */
-  tone?: 'warning' | 'danger'
+  tone?: 'warning' | 'danger' | 'neutral'
 }
 </script>
 
@@ -108,7 +109,9 @@ onDestroy(() => release1?.())
     aria-busy={pending === undefined ? undefined : 'true'}
     data-member="approval-card"
     ><div class={styles.head}
-      ><span class={styles.glyph}><Icon name={tone === 'danger' ? 'error' : 'warning'} /></span
+      ><span class={styles.glyph}
+        ><Icon name={tone === 'danger' ? 'error' : tone === 'neutral' ? 'help' : 'warning'}
+      /></span
       ><div class={styles.copy}
         ><p class={styles.title} id={titleId}>{title}</p
         >{#if description !== undefined}<p class={styles.description}>{description}</p>{/if

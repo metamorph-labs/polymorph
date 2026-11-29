@@ -93,6 +93,7 @@ object PMToolCall : PMToolCallRendering {
             PMToolCallStatus.Error -> strings.toolFailed
             PMToolCallStatus.Denied -> strings.toolDenied
             PMToolCallStatus.Approval -> strings.toolAwaitingApproval
+            PMToolCallStatus.Stopped -> strings.toolStopped
         }
         val name = listOfNotNull(props.name, props.summary, props.duration, words).joinToString(SEPARATOR)
         val shape = theme.rounded(theme.radius.control)
@@ -190,6 +191,8 @@ object PMToolCall : PMToolCallRendering {
             PMToolCallStatus.Error -> PMIconRole.Error to colors.dangerText
             PMToolCallStatus.Denied -> PMIconRole.Denied to colors.textMuted
             PMToolCallStatus.Approval -> PMIconRole.Help to colors.warningText
+            // A call the reader stopped is not a failure, so it is muted, as a denied one is.
+            PMToolCallStatus.Stopped -> PMIconRole.Stop to colors.textMuted
         }
         if (status == PMToolCallStatus.Running) PMSpinGlyph(PMControlSize.Sm, tint.color) else PMIconView(role, PMControlSize.Sm, tint = tint.color)
     }

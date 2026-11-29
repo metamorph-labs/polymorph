@@ -42,6 +42,13 @@
 // The hint is one line under the frame, `text.xs` in `text.muted`, inset
 // `space.3`.
 //
+// `suggestedPrompts` draws a row above the frame, `space.2` from it: one Button
+// `outline/neutral/sm` per prompt, labelled with its words, `space.2` apart. A
+// press sends the prompt through `onSubmit` and leaves the field's text; while
+// `streaming` or disabled the Buttons are disabled. A row wider than the
+// composer scrolls sideways, as Tabs' strip does. The row is a group named by
+// `messages.suggestedPrompts` ("Suggested prompts") whether or not it scrolls.
+//
 // Files arrive two ways, each through FileUpload's gate (`PMFileGate`:
 // `accept`, `maxSize`, `multiple`), the files that pass going to `onAttach` and
 // the refused, with their reasons, to `onReject`: the attach control opens the
@@ -59,6 +66,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -70,6 +78,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -91,6 +100,9 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMShadow
 
@@ -179,6 +191,13 @@ object PMPromptInput : PMPromptInputRendering {
             Modifier.pmMember("PromptInput", attributes).fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
+            props.suggestedPrompts?.takeIf { it.isNotEmpty() }?.let { prompts ->
+                SuggestedPrompts(
+                    prompts,
+                    name = props.messages?.suggestedPrompts ?: strings.promptInputSuggestedPrompts,
+                    off = disabled || streaming,
+                ) { prompt -> if (!disabled && !streaming && prompt.isNotBlank()) props.onSubmit(prompt) }
+            }
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -219,6 +238,37 @@ object PMPromptInput : PMPromptInputRendering {
             }
             props.hint?.let {
                 Text(it, style = theme.text.xs.textStyle, color = colors.textMuted.color, modifier = Modifier.padding(horizontal = space.s3))
+            }
+        }
+    }
+
+    /**
+     * The suggested prompts: one Button per prompt in a row that scrolls sideways when it is wider
+     * than the composer, named as a group at every width. A press sends the prompt as written.
+     */
+    @Composable
+    private fun SuggestedPrompts(prompts: List<String>, name: String, off: Boolean, suggest: (String) -> Unit) {
+        val space = PM.theme.defaultDensity.spacing
+        Row(
+            Modifier
+                .pmMember("PromptInput", mapOf("part" to "prompts"))
+                .semantics {
+                    contentDescription = name
+                    isTraversalGroup = true
+                }
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(space.s2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            for (prompt in prompts) {
+                PMButton(
+                    disabled = off,
+                    label = prompt,
+                    onClick = { suggest(prompt) },
+                    size = PMControlSize.Sm,
+                    appearance = PMButtonAppearance.OutlineNeutral,
+                )
             }
         }
     }
@@ -355,6 +405,7 @@ object PromptInputStates : PMStates {
     private val picker = object : PMFilePicker {
         override fun pick(accept: String?, multiple: Boolean, deliver: (List<PMFile>) -> Unit) {}
     }
+    private val prompts = listOf("Summarize this ticket", "Draft a reply to the customer", "List the open questions")
     private val models = listOf(
         PMSelectOptionEntry.Option(PMSelectOption(value = "fast", label = "Fast")),
         PMSelectOptionEntry.Option(PMSelectOption(value = "deep", label = "Deep")),
@@ -392,6 +443,9 @@ object PromptInputStates : PMStates {
                     onSubmit = {},
                     placeholder = placeholder,
                 )
+            },
+            PMStateEntry("prompting — three suggested prompts", expect = mapOf("contains" to "PromptInput,Button")) {
+                PMPromptInput(label = label, onSubmit = {}, placeholder = placeholder, suggestedPrompts = prompts)
             },
             PMStateEntry("streaming — the stop face", expect = mapOf("state" to "streaming")) {
                 PMPromptInput(defaultValue = prompt, label = label, onStop = {}, onSubmit = {}, streaming = true)

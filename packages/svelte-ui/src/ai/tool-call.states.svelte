@@ -41,7 +41,12 @@ export const states: ComponentStates = {
     },
     { name: 'failed — the app’s words, open', render: entry7, expect: { 'data-status': 'error' } },
     { name: 'denied', render: entry8, expect: { 'data-status': 'denied' } },
-    { name: 'nothing inside — a row, not a button', render: entry9 },
+    {
+      name: 'stopped — the reply was stopped while it ran',
+      render: entry9,
+      expect: { 'data-status': 'stopped', 'aria-busy': null },
+    },
+    { name: 'nothing inside — a row, not a button', render: entry10 },
   ],
 }
 </script>
@@ -54,4 +59,5 @@ export const states: ComponentStates = {
 {#snippet entry6(overrides: Overrides)}<ToolCall name="run_command" icon="terminal" summary="pnpm db:migrate --env staging" status="approval" {...overrides} />{/snippet}
 {#snippet entry7(overrides: Overrides)}<ToolCall name="search_web" icon="network" summary="webhook idempotency" status="error" message="The search provider returned 429. Retrying is up to you." defaultOpen={true} {...overrides} />{/snippet}
 {#snippet entry8(overrides: Overrides)}<ToolCall name="run_command" icon="terminal" summary="rm -rf dist" status="denied" message="Denied by you." {...overrides} />{/snippet}
-{#snippet entry9(overrides: Overrides)}<ToolCall name="list_tools" status="done" duration="0.1s" {...overrides} />{/snippet}
+{#snippet entry9(overrides: Overrides)}<ToolCall name="search_web" icon="network" summary="webhook retry idempotency" status="stopped" input={{ query: 'webhook retry idempotency' }} {...overrides} />{/snippet}
+{#snippet entry10(overrides: Overrides)}<ToolCall name="list_tools" status="done" duration="0.1s" {...overrides} />{/snippet}

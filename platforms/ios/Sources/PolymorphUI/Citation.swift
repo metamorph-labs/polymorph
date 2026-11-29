@@ -36,7 +36,7 @@ public struct PMCitation: PMCitationRendering {
     let name = "\(number). \(props.source.title)"
 
     Group {
-      if let url = URL(string: props.source.href) {
+      if let href = props.source.href, let url = URL(string: href) {
         Link(destination: url) { Text(number) }
           .buttonStyle(PMCitationMarkStyle())
           .accessibilityLabel(Text(name))

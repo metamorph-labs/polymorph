@@ -24,7 +24,10 @@
 // moves nothing. Once the reader has scrolled up, nothing moves until they
 // press the jump control:
 // Button `outline/neutral/sm` with the `down` glyph, named by
-// `messages.jumpToLatest`, centred `space-4` above the bottom edge. It exists
+// `messages.jumpToLatest`, centred `space-4` above the bottom edge, on a
+// backing (`bg.overlay` at the control radius with the transient shadow), so
+// the turn under it does not show through, as Lightbox's controls stand on
+// theirs. It exists
 // only while the reader is detached, so it is out of the tree, the
 // accessibility tree included, while it would do nothing. The thread starts at
 // its end. Dragging it dismisses the keyboard interactively, as a
@@ -74,6 +77,14 @@ public struct PMChatThread: PMChatThreadRendering {
                 icon: .down, label: messages.jumpToLatest, onClick: { jump(proxy) }, size: .sm,
                 appearance: .outlineNeutral)
             )
+            // The backing is the drawn control's height: the Button's layout
+            // is the hit target, taller than what it draws.
+            .background {
+              RoundedRectangle(cornerRadius: theme.radius.control)
+                .fill(theme.colors.bgOverlay.color)
+                .pmShadow(theme.shadows.transient)
+                .frame(height: theme.defaultDensity.controlHeight.sm)
+            }
             .padding(.bottom, theme.defaultDensity.space.s4)
           }
         }

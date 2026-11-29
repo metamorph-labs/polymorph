@@ -220,6 +220,8 @@ private struct ToolCallStatusGlyph: View {
     case .error: (.error, c.dangerText)
     case .denied: (.denied, c.textMuted)
     case .approval: (.help, c.warningText)
+    // A call the reader stopped is not a failure, so it is muted, as a denied one is.
+    case .stopped: (.stop, c.textMuted)
     }
   }
 }

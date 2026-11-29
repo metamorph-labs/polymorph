@@ -762,7 +762,7 @@ fun PMConfirmDialog(
     confirmWith: String? = null,
     confirmWithError: String? = null,
     confirmWithLabel: String? = null,
-    description: String,
+    description: String? = null,
     onConfirm: () -> Unit,
     onOpenChange: ((Boolean) -> Unit)? = null,
     open: Boolean? = null,
@@ -1131,11 +1131,12 @@ fun PMDurationInput(
 fun PMEmptyState(
     action: PMContent? = null,
     description: String? = null,
+    headingLevel: PMEmptyStateHeadingLevel? = null,
     icon: PMIconRole? = null,
     secondaryAction: PMContent? = null,
     title: String,
 ) {
-    PMEmptyState.Render(PMEmptyStateProps(action = action, description = description, icon = icon, secondaryAction = secondaryAction, title = title))
+    PMEmptyState.Render(PMEmptyStateProps(action = action, description = description, headingLevel = headingLevel, icon = icon, secondaryAction = secondaryAction, title = title))
 }
 
 /**
@@ -1916,11 +1917,12 @@ fun PMPromptInput(
     onSubmit: (String) -> Unit,
     placeholder: String? = null,
     streaming: Boolean? = null,
+    suggestedPrompts: List<String>? = null,
     trailing: PMContent? = null,
     triggers: List<PMPromptTrigger>? = null,
     value: String? = null,
 ) {
-    PMPromptInput.Render(PMPromptInputProps(accept = accept, attachments = attachments, autoFocus = autoFocus, defaultValue = defaultValue, disabled = disabled, hint = hint, id = id, label = label, leading = leading, maxRows = maxRows, maxSize = maxSize, messages = messages, multiple = multiple, name = name, onAttach = onAttach, onChange = onChange, onReject = onReject, onRemoveAttachment = onRemoveAttachment, onStop = onStop, onSubmit = onSubmit, placeholder = placeholder, streaming = streaming, trailing = trailing, triggers = triggers, value = value))
+    PMPromptInput.Render(PMPromptInputProps(accept = accept, attachments = attachments, autoFocus = autoFocus, defaultValue = defaultValue, disabled = disabled, hint = hint, id = id, label = label, leading = leading, maxRows = maxRows, maxSize = maxSize, messages = messages, multiple = multiple, name = name, onAttach = onAttach, onChange = onChange, onReject = onReject, onRemoveAttachment = onRemoveAttachment, onStop = onStop, onSubmit = onSubmit, placeholder = placeholder, streaming = streaming, suggestedPrompts = suggestedPrompts, trailing = trailing, triggers = triggers, value = value))
 }
 
 /**

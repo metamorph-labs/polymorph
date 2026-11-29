@@ -19,7 +19,7 @@ import styles from '@polymorph/recipes/ai/plan.module.css'
  * on every change the app makes.
  */
 
-export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
+export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'
 
 export interface PlanStep {
   /** Unique in the plan. The step keeps its row while its status changes. */
@@ -33,11 +33,13 @@ export interface PlanStep {
 
 /**
  * The words the member writes itself, localized by passing them (WCAG 3.1.2).
- * Pass every status, so one Plan never mixes two languages.
+ * Pass every status, so one Plan never mixes two languages. `stopped` may be
+ * left out, so a catalog written before it still type-checks, and says
+ * `Stopped` then.
  */
 export interface PlanMessages {
   /** The words for each status, read after a step's title. */
-  status: Record<PlanStatus, string>
+  status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface PlanProps {
@@ -56,8 +58,15 @@ const DEFAULT_MESSAGES: PlanMessages = {
     done: 'Done',
     error: 'Failed',
     skipped: 'Skipped',
+    stopped: 'Stopped',
   },
 }
+
+/** A status's words: the app's, or for a `stopped` its catalog leaves out, the English default. */
+const statusWords = (messages: PlanMessages, status: PlanStatus): string =>
+  status === 'stopped'
+    ? (messages.status.stopped ?? DEFAULT_MESSAGES.status.stopped ?? status)
+    : messages.status[status]
 
 /** The glyph for each status, ToolCall's where the two share a status. */
 const STATUS_ICON: Record<PlanStatus, IconRole> = {
@@ -66,19 +75,20 @@ const STATUS_ICON: Record<PlanStatus, IconRole> = {
   done: 'success',
   error: 'error',
   skipped: 'remove',
+  stopped: 'stop',
 }
 
 const isRunning = (step: PlanStep) => step.status === 'running'
 
 /**
  * The step at the front of the run: the first running step; with none
- * running, the first failed one; with neither, the last one done or skipped.
- * None while every step is pending.
+ * running, the first failed or stopped one; with neither, the last one done
+ * or skipped. None while every step is pending.
  */
 function frontOf(steps: readonly PlanStep[]): PlanStep | undefined {
   return (
     steps.find(isRunning) ??
-    steps.find((step) => step.status === 'error') ??
+    steps.find((step) => step.status === 'error' || step.status === 'stopped') ??
     [...steps].reverse().find((step) => step.status === 'done' || step.status === 'skipped')
   )
 }
@@ -116,7 +126,7 @@ export function Plan({ label, steps, messages = DEFAULT_MESSAGES }: PlanProps) {
             </span>
             <span className={styles.copy}>
               <span className={styles.title}>{step.title}</span>
-              <span className={styles.reader}>{`, ${messages.status[step.status]}`}</span>
+              <span className={styles.reader}>{`, ${statusWords(messages, step.status)}`}</span>
               {step.description === undefined ? null : (
                 <span className={styles.description}>{step.description}</span>
               )}
@@ -127,7 +137,7 @@ export function Plan({ label, steps, messages = DEFAULT_MESSAGES }: PlanProps) {
       {/* The status line. It holds no description, so a description that
           changes while a step runs is never announced. */}
       <p className={styles.line} role="status">
-        {front === undefined ? '' : `${front.title}, ${messages.status[front.status]}`}
+        {front === undefined ? '' : `${front.title}, ${statusWords(messages, front.status)}`}
       </p>
     </div>
   )

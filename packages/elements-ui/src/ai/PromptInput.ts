@@ -27,6 +27,7 @@ export const definition: ElementDefinition = {
     name: 'string',
     placeholder: 'string',
     streaming: 'boolean',
+    suggestedPrompts: 'json',
     triggers: 'json',
     value: 'string',
   },
@@ -60,6 +61,7 @@ export type PolyPromptInputElement = MemberElement<
   | 'name'
   | 'placeholder'
   | 'streaming'
+  | 'suggestedPrompts'
   | 'triggers'
   | 'value'
 >

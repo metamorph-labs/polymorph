@@ -18,7 +18,7 @@ outweigh the paragraph. An empty list renders nothing (Timeline's rule).
   [<ol>]
     [<li>]*
       [index — Citation's mark, inert, aria-hidden]
-      [body: [title <a> — new tab, open-external glyph] [domain?] [snippet?]]
+      [body: [title <a> — new tab, open-external glyph; text with no href] [domain?] [snippet?]]
 ```
 
 ## API
@@ -30,7 +30,9 @@ interface SourceListProps {
 }
 ```
 
-`CitationSource` is Citation's (`citation.md`): `{ title, href, domain?, snippet? }`.
+`CitationSource` is Citation's (`citation.md`): `{ title, href?, domain?, snippet? }`. A source
+with no `href` draws its title as text in `--pm-text-primary`, with no glyph and no link, because
+nothing opens.
 
 Attributes: none.
 

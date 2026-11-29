@@ -11,6 +11,12 @@ work, not a message to the reader. It is *not* ApprovalCard, which asks before t
 happens. ToolCall shows the work. When the work is waiting on an answer, the status is
 `approval` and the card that asks sits beside it.
 
+**A stopped reply leaves no call running.** When the reader stops a reply, a call that was
+pending or running did not finish, and the app sets it to `stopped`: the spinner stops, the
+row is no longer busy, and the words say the call was stopped. A stop is the reader's choice
+and not a failure, so a stopped call is drawn muted, as a denied one is, and never in the
+danger colour.
+
 **The app supplies the words and the vocabulary supplies the shapes.** `input` renders as
 JsonTree when it is a value and as CodeBlock when it is a string; `output` is whatever the
 app composes. The status is spoken in the app's language through `messages` and shown
@@ -32,7 +38,7 @@ spinner must still hear "running".
 interface ToolCallProps {
   name: string // the tool's name as the model called it — read_file, search_web
   summary?: string // one line: the file read, the query run
-  status: 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval'
+  status: 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
   input?: unknown // the arguments — a value draws as JsonTree, a string as CodeBlock
   output?: ReactNode // what came back — a CodeBlock, a JsonTree, a Markdown
   message?: string // the app's words for a failure or a refusal
@@ -41,7 +47,7 @@ interface ToolCallProps {
   defaultOpen?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
-  messages?: ToolCallMessages // { input, output, status: Record<status, string> } — generic English defaults
+  messages?: ToolCallMessages // { input, output, status: Record<status, string> } — generic English defaults; `status.stopped` may be left out
 }
 ```
 
@@ -62,7 +68,7 @@ that opens nothing.
 | name | `--pm-font-mono` · `--pm-text-primary` |
 | summary | `flex: 1` · ellipsis |
 | duration | `text.xs` · `--pm-text-muted` · `font-variant-numeric: var(--pm-font-numeric)` |
-| status glyph | `sm` · by status: pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · denied `denied` `--pm-text-muted` · approval `help` `--pm-warning-text` · enters by `toolcall.status` (`fade`, control) |
+| status glyph | `sm` · by status: pending `time` `--pm-text-muted` · running `loading` `--pm-accent-text` on the spin loop · done `success` `--pm-success-text` · error `error` `--pm-danger-text` · denied `denied` `--pm-text-muted` · approval `help` `--pm-warning-text` · stopped `stop` `--pm-text-muted` · enters by `toolcall.status` (`fade`, control) |
 | error | card border `--pm-danger-border` · message `--pm-danger-text` |
 | chevron | Icon `down` `sm` · `--pm-text-muted` · rotates 180° when open |
 | inner | column · gap `--pm-space-3` · padding `--pm-space-2` `--pm-space-3` `--pm-space-3` · `border-block-start 1px solid --pm-border-subtle` |
@@ -81,10 +87,11 @@ that opens nothing.
 | awaiting approval | `status="approval"` | `data-status="approval"` |
 | failed | `status="error" message` | `data-status="error"` |
 | denied | `status="denied"` | `data-status="denied"` |
+| stopped | `status="stopped"`, the reply stopped while it ran | `data-status="stopped"`, no `aria-busy` |
 | nothing inside | no input, no output | a row, not a button |
 
 `requiredSelectors`: `:hover`, `:focus-visible`, `[data-state="open"]`,
-`[data-state="closed"]`, and every `[data-status="…"]`, so all six statuses are proved
+`[data-state="closed"]`, and every `[data-status="…"]`, so all seven statuses are proved
 to have a recipe and not only a type.
 
 ## Motion
@@ -98,7 +105,7 @@ keeps its duration, and the spin stops globally.
 ## Icons
 
 `tool` by default and any role via `icon` (decorative; the name carries the meaning);
-`time` / `loading` / `success` / `error` / `denied` / `help` by status (decorative; the
+`time` / `loading` / `success` / `error` / `denied` / `help` / `stop` by status (decorative; the
 hidden status words are announced); `down` (decorative; `aria-expanded` announces the
 state).
 
@@ -107,7 +114,9 @@ state).
 The trigger is a real `<button aria-expanded aria-controls>`. Its name is the tool's name
 and the status words together ("read_file, Running"), because the status words are
 inside it, visually hidden. The words are the status's own name, except "awaiting approval" for
-`approval` and "failed" for `error`, each capitalised after the tool's name as above. `aria-busy` while running. A call with nothing to open has a
+`approval` and "failed" for `error`, each capitalised after the tool's name as above. The words
+for `stopped` are `messages.status.stopped`, which a catalog written before it may leave out; the
+English `stopped` is said then. `aria-busy` while running. A call with nothing to open has a
 disabled trigger, so keyboard focus never lands on a button that does nothing. The input
 tree and the output keep their own members' semantics (JsonTree's disclosure list,
 CodeBlock's region). The error message is the app's text in reading order, and the colour
@@ -115,7 +124,7 @@ matches it.
 
 ## Agent
 
-An agent reads the call's status, one of the six words of `status`, and whether its details are
+An agent reads the call's status, one of the seven words of `status`, and whether its details are
 shown, and expands and collapses them. Both go through the member's own open state, so
 `onOpenChange` reports an agent's change as it reports a person's, whether or not the caller
 controls it. A call with nothing inside refuses `expand`, as its trigger is disabled then. The

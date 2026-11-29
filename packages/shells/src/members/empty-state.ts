@@ -16,12 +16,18 @@ export default describeMember({
   dir: 'structure',
   recipe: 'structure/empty-state',
   carries: ['action', 'secondaryAction'],
-  defaults: { icon: lit('inbox') },
+  types: { EmptyStateHeadingLevel: "NonNullable<EmptyStateProps['headingLevel']>" },
+  defaults: { icon: lit('inbox'), headingLevel: '2' },
   template: el('div', { class: ['empty'], attrs: { ...identity('EmptyState') } }, [
     el('span', { part: 'well', class: ['well'] }, [
       member('Icon', { name: 'icon', size: lit('lg') }),
     ]),
-    el('h2', { part: 'title', class: ['title'] }, [text('title')]),
+    // The element and the level are the same number, as on Card.
+    el(
+      { expr: "headingLevel === 4 ? 'h4' : headingLevel === 3 ? 'h3' : 'h2'" },
+      { part: 'title', class: ['title'] },
+      [text('title')],
+    ),
     cond('description !== undefined', [
       el('p', { part: 'description', class: ['description'] }, [text('description')]),
     ]),
@@ -38,6 +44,10 @@ export default describeMember({
   states: [
     { name: 'minimal', props: { title: 'No tickets yet' } },
     { name: 'standard', props: { title: 'No tickets yet', description: STANDARD } },
+    {
+      name: 'inside a titled section, level 3 — the same look',
+      props: { title: 'No tickets yet', headingLevel: 3 },
+    },
     {
       name: 'with an action — soft, because the page keeps its primary',
       props: { title: 'No tickets yet', description: STANDARD },

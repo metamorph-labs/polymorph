@@ -11,7 +11,7 @@ import { computed } from 'vue'
 import { Icon } from '@polymorph/vue'
 import styles from '@polymorph/recipes/ai/plan.module.css'
 
-export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
+export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'
 
 export interface PlanStep {
   id: string
@@ -21,7 +21,7 @@ export interface PlanStep {
 }
 
 export interface PlanMessages {
-  status: Record<PlanStatus, string>
+  status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface PlanProps {
@@ -49,15 +49,22 @@ const props = withDefaults(defineProps<PlanProps>(), {
       done: 'Done',
       error: 'Failed',
       skipped: 'Skipped',
+      stopped: 'Stopped',
     },
   }),
 })
 const currentId = computed(() => props.steps.find((step) => step.status === 'running')?.id)
+const words = computed(
+  () => (status: PlanStatus) =>
+    status === 'stopped'
+      ? (props.messages.status.stopped ?? 'Stopped')
+      : props.messages.status[status],
+)
 const announcement = computed(() =>
   ((front: PlanStep | undefined) =>
-    front === undefined ? '' : `${front.title}, ${props.messages.status[front.status]}`)(
+    front === undefined ? '' : `${front.title}, ${words.value(front.status)}`)(
     props.steps.find((step) => step.status === 'running') ??
-      props.steps.find((step) => step.status === 'error') ??
+      props.steps.find((step) => step.status === 'error' || step.status === 'stopped') ??
       [...props.steps]
         .reverse()
         .find((step) => step.status === 'done' || step.status === 'skipped'),
@@ -91,6 +98,9 @@ const announcement = computed(() =>
             <span v-else-if="step.status === 'skipped'" :class="styles.glyph">
               <Icon name="remove" size="sm" />
             </span>
+            <span v-else-if="step.status === 'stopped'" :class="styles.glyph">
+              <Icon name="stop" size="sm" />
+            </span>
             <span v-else :class="styles.glyph">
               <Icon name="time" size="sm" />
             </span>
@@ -102,7 +112,7 @@ const announcement = computed(() =>
               {{ step.title }}
             </span>
             <span :class="styles.reader">
-              {{ `, ${messages.status[step.status]}` }}
+              {{ `, ${words(step.status)}` }}
             </span>
             <!-- description -->
             <span v-if="step.description !== undefined" :class="styles.description">

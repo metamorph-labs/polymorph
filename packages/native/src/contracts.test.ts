@@ -787,9 +787,11 @@ describe('the shapes (SHAPES in contracts.ts)', () => {
       'ToolCallStatus',
       'TooltipIndicator',
     ]) {
+      // A union too long for one line is written one member to a line, after a leading `|`.
       const literals = (web.aliases[name] ?? '')
         .split('|')
         .map((part) => part.trim().replace(/'/g, ''))
+        .filter((part) => part !== '')
       expect(literals, name).toEqual(LITERAL_ALIASES[name]?.(registry))
     }
     // A union of numbers: Calendar's, DatePicker's and DateRangePicker's week start.

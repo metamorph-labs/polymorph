@@ -29,12 +29,13 @@ import styles from '@polymorph/recipes/ai/tool-call.module.css'
 import CodeBlock from '../structure/CodeBlock'
 import JsonTree from '../structure/JsonTree'
 
-export type ToolCallStatus = 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval'
+export type ToolCallStatus =
+  'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
 
 export interface ToolCallMessages {
   input: string
   output: string
-  status: Record<ToolCallStatus, string>
+  status: Record<Exclude<ToolCallStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface ToolCallProps {
@@ -70,7 +71,7 @@ export interface ToolCallProps {
    * The result, such as a CodeBlock, a JsonTree or a Markdown.
    */
   output?: JSX.Element
-  status: 'error' | 'denied' | 'done' | 'pending' | 'running' | 'approval'
+  status: 'error' | 'denied' | 'done' | 'stopped' | 'pending' | 'running' | 'approval'
   /**
    * One line describing the call, such as the file read or the query run.
    */
@@ -93,6 +94,7 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
           error: 'Failed',
           denied: 'Denied',
           approval: 'Awaiting approval',
+          stopped: 'Stopped',
         },
       }))(),
     } as Defaults<ToolCallProps, 'icon' | 'defaultOpen' | 'messages'>,
@@ -117,8 +119,14 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
             error: 'error',
             denied: 'denied',
             approval: 'help',
+            stopped: 'stop',
           }) as const
         )[props.status],
+    )
+    const statusWords = createDerived(() =>
+      props.status === 'stopped'
+        ? (props.messages.status.stopped ?? 'Stopped')
+        : props.messages.status[props.status],
     )
     const documentDirection = useDirection(() => trigger.value)
     const service = useMachine(
@@ -187,7 +195,7 @@ export default function ToolCall(given: ToolCallProps): JSX.Element {
             <span class={classes(styles.status, running.value ? styles.spinning : undefined)}>
               <Icon name={statusIcon.value} size="sm" />
             </span>
-            <span class={styles.reader}>{props.messages.status[props.status]}</span>
+            <span class={styles.reader}>{statusWords.value}</span>
             {hasBody.value ? (
               <span class={styles.chevron}>
                 <Icon name="down" size="sm" />

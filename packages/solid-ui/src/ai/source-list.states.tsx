@@ -80,6 +80,25 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'a source with no address — its title as text',
+      render: (overrides = {}) => (
+        <SourceList
+          sources={[
+            {
+              title: 'Webhook delivery and retries',
+              href: 'https://docs.example.org/webhooks/retries',
+              domain: 'docs.example.org',
+              snippet:
+                'Deliveries are retried with exponential backoff, up to five attempts, with the original idempotency key on every attempt.',
+            },
+            { title: 'Retry policy (uploaded PDF)', snippet: 'Five attempts.' },
+          ]}
+          label="Sources"
+          {...overrides}
+        />
+      ),
+    },
+    {
       name: 'empty — a reply with no sources says nothing about sources',
       render: (overrides = {}) => <SourceList sources={[]} label="Sources" {...overrides} />,
       rendersNothing: true,

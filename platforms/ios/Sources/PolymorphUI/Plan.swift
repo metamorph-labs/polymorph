@@ -8,7 +8,7 @@
 // pane's. The steps are `space.3` apart, each a row `space.2` apart of the
 // status glyph and the copy, top-aligned. The glyph (`sm`) sits in a column
 // one `text.sm` line tall, so it stays beside the title's first line however
-// far the title wraps: pending `time` and skipped `remove` in `text.muted`,
+// far the title wraps: pending `time`, skipped `remove` and stopped `stop` in `text.muted`,
 // running `loading` in `accent.text` on the spin loop, done `success` in
 // `success.text`, error `error` in `danger.text`. A new status fades the glyph
 // in over the control duration (`toolcall.status`); the fade moves nothing, so
@@ -76,7 +76,7 @@ public struct PMPlan: PMPlanRendering {
   /// last one done or skipped. None while every step is pending.
   static func front(of steps: [PMPlanStep]) -> PMPlanStep? {
     steps.first { $0.status == .running }
-      ?? steps.first { $0.status == .error }
+      ?? steps.first { $0.status == .error || $0.status == .stopped }
       ?? steps.last { $0.status == .done || $0.status == .skipped }
   }
 
@@ -87,6 +87,7 @@ public struct PMPlan: PMPlanRendering {
     case .done: PMStrings.planDone
     case .error: PMStrings.planFailed
     case .skipped: PMStrings.planSkipped
+    case .stopped: PMStrings.planStopped
     }
   }
 }
@@ -164,6 +165,7 @@ private struct PlanGlyph: View {
     case .done: (.success, c.successText)
     case .error: (.error, c.dangerText)
     case .skipped: (.remove, c.textMuted)
+    case .stopped: (.stop, c.textMuted)
     }
   }
 }
@@ -197,6 +199,7 @@ public struct PlanStates: PMStates {
     PMPlanStep(id: "running", title: "A step that is running", status: .running),
     PMPlanStep(id: "error", title: "A step that failed", status: .error),
     PMPlanStep(id: "skipped", title: "A step that was skipped", status: .skipped),
+    PMPlanStep(id: "stopped", title: "A step that was stopped", status: .stopped),
     PMPlanStep(id: "pending", title: "A step that has not started", status: .pending),
   ]
 

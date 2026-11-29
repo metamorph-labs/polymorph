@@ -74,6 +74,21 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'open, a question with no consequence to state',
+      render: (overrides = {}) => (
+        <ConfirmDialog
+          open={true}
+          tone="accent"
+          title="Sign out?"
+          confirmLabel="Sign out"
+          cancelLabel="Stay signed in"
+          onConfirm={() => {}}
+          trigger={<Button variant="ghost" tone="neutral" label="Discard" />}
+          {...overrides}
+        />
+      ),
+    },
+    {
       name: 'pending — the confirm is in flight and there is no way out of it',
       render: (overrides = {}) => (
         <ConfirmDialog

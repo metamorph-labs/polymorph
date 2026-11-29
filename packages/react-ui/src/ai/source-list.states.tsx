@@ -40,6 +40,18 @@ export const states: ComponentStates = {
       render: () => <SourceList sources={SOURCES.slice(0, 1)} label="Sources" />,
     },
     {
+      name: 'a source with no address — its title as text',
+      render: () => (
+        <SourceList
+          sources={[
+            SOURCES[0] as CitationSource,
+            { title: 'Retry policy (uploaded PDF)', snippet: 'Five attempts.' },
+          ]}
+          label="Sources"
+        />
+      ),
+    },
+    {
       name: 'empty — a reply with no sources says nothing about sources',
       render: () => <SourceList sources={[]} label="Sources" />,
       rendersNothing: true,

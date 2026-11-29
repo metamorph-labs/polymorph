@@ -12,7 +12,7 @@ import styles from '@polymorph/recipes/ai/source-list.module.css'
 
 export interface CitationSource {
   title: string
-  href: string
+  href?: string
   domain?: string
   snippet?: string
 }
@@ -52,13 +52,16 @@ export default function SourceList(given: SourceListProps): JSX.Element {
                     </span>
                     {/* body */}
                     <span class={styles.body}>
-                      {/* title */}
-                      <a class={styles.title} href={source.href} target="_blank" rel="noreferrer">
-                        {source.title}
-                        <span class={styles.glyph}>
-                          <Icon name="open-external" size="sm" />
-                        </span>
-                      </a>
+                      {source.href !== undefined ? (
+                        <a class={styles.title} href={source.href} target="_blank" rel="noreferrer">
+                          {source.title}
+                          <span class={styles.glyph}>
+                            <Icon name="open-external" size="sm" />
+                          </span>
+                        </a>
+                      ) : (
+                        <span class={styles.title}>{source.title}</span>
+                      )}
                       {source.domain !== undefined ? (
                         <span class={styles.domain}>{source.domain}</span>
                       ) : null}

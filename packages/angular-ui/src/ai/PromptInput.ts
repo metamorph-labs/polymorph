@@ -60,6 +60,7 @@ export interface PromptInputMessages {
   suggestions?: (count: number) => string
   loadingSuggestions?: string
   noSuggestions?: string
+  suggestedPrompts?: string
 }
 
 export interface PromptTriggerOption {
@@ -129,6 +130,11 @@ export interface PromptInputProps {
    */
   streaming?: boolean
   /**
+   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   */
+  suggestedPrompts?: string[]
+  /**
    * The characters that open a list of suggestions: `@` for people, `/` for commands.
    */
   triggers?: PromptTrigger[]
@@ -154,162 +160,177 @@ export interface PromptInputProps {
 [attr.data-max-rows]="e5()"
 data-member="prompt-input"
 [pmRef]="root"
-><!-- frame -->
+>@if (e6()) {<!-- prompts -->
 <div
-[attr.class]="e6()"
-(dragover)="h1($event)"
-(dragleave)="h2($event)"
-(drop)="h3($event)"
->@if (e7()) {<!-- attachments -->
+[attr.class]="e7()"
+role="group"
+[attr.aria-label]="e8()"
+data-prompt-part="prompts"
+[pmRef]="prompts"
+>@for (prompt of e9(); track e10(prompt, $index); let index = $index) {<pm-button
+variant="outline"
+tone="neutral"
+size="sm"
+[label]="e11(prompt)"
+[disabled]="e12()"
+(click)="h1(prompt)"
+></pm-button>}</div>}
+<!-- frame -->
 <div
-[attr.class]="e8()"
+[attr.class]="e13()"
+(dragover)="h2($event)"
+(dragleave)="h3($event)"
+(drop)="h4($event)"
+>@if (e14()) {<!-- attachments -->
+<div
+[attr.class]="e15()"
 [pmRef]="chips"
->@for (attachment of e9(); track e10(attachment)) {@if (e11()) {<pm-attachment-chip
-[name]="e12(attachment)"
-[size]="e13(attachment)"
-[status]="e14(attachment)"
-[message]="e15(attachment)"
-[removeLabel]="e16(attachment)"
-[uploadingLabel]="e17(attachment)"
-(remove)="h4(attachment)"
+>@for (attachment of e16(); track e17(attachment)) {@if (e18()) {<pm-attachment-chip
+[name]="e19(attachment)"
+[size]="e20(attachment)"
+[status]="e21(attachment)"
+[message]="e22(attachment)"
+[removeLabel]="e23(attachment)"
+[uploadingLabel]="e24(attachment)"
+(remove)="h5(attachment)"
 ></pm-attachment-chip>} @else {<pm-attachment-chip
-[name]="e18(attachment)"
-[size]="e19(attachment)"
-[status]="e20(attachment)"
-[message]="e21(attachment)"
-[removeLabel]="e22(attachment)"
-[uploadingLabel]="e23(attachment)"
+[name]="e25(attachment)"
+[size]="e26(attachment)"
+[status]="e27(attachment)"
+[message]="e28(attachment)"
+[removeLabel]="e29(attachment)"
+[uploadingLabel]="e30(attachment)"
 ></pm-attachment-chip>}}</div>}
 <!-- field -->
 <textarea
-[attr.class]="e24()"
-[attr.id]="e25()"
-[attr.name]="e26()"
-[attr.rows]="e27()"
-[value]="e28()"
-[attr.placeholder]="e29()"
-[attr.disabled]="e30()"
-[attr.aria-label]="e31()"
-[attr.aria-autocomplete]="e32()"
-[attr.aria-haspopup]="e33()"
-[attr.aria-controls]="e34()"
-[attr.aria-activedescendant]="e35()"
-(input)="h5($event)"
-(keydown)="h6($event)"
-(keyup)="h7($event)"
-(pointerup)="h8($event)"
-(focus)="h9($event)"
-(blur)="h10()"
-(compositionstart)="h11()"
-(compositionend)="h12($event)"
-(paste)="h13($event)"
+[attr.class]="e31()"
+[attr.id]="e32()"
+[attr.name]="e33()"
+[attr.rows]="e34()"
+[value]="e35()"
+[attr.placeholder]="e36()"
+[attr.disabled]="e37()"
+[attr.aria-label]="e38()"
+[attr.aria-autocomplete]="e39()"
+[attr.aria-haspopup]="e40()"
+[attr.aria-controls]="e41()"
+[attr.aria-activedescendant]="e42()"
+(input)="h6($event)"
+(keydown)="h7($event)"
+(keyup)="h8($event)"
+(pointerup)="h9($event)"
+(focus)="h10($event)"
+(blur)="h11()"
+(compositionstart)="h12()"
+(compositionend)="h13($event)"
+(paste)="h14($event)"
 [pmRef]="field"
 ></textarea>
 <!-- toolbar -->
 <div
-[attr.class]="e36()"
+[attr.class]="e43()"
 [pmRef]="toolbar"
->@if (e37()) {<pm-button
+>@if (e44()) {<pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e38()"
+[iconOnly]="e45()"
 icon="attach"
-[label]="e39()"
-[disabled]="e40()"
-(click)="h14()"
+[label]="e46()"
+[disabled]="e47()"
+(click)="h15()"
 ></pm-button>}
 <ng-container [pmSlotOutlet]="'leading'" [pmSlotOf]="$" />
 <!-- end -->
 <div
-[attr.class]="e41()"
+[attr.class]="e48()"
 [pmRef]="end"
 ><ng-container [pmSlotOutlet]="'trailing'" [pmSlotOf]="$" />
-@if (e42()) {<pm-button
+@if (e49()) {<pm-button
 variant="outline"
 tone="neutral"
 size="sm"
-[iconOnly]="e43()"
+[iconOnly]="e50()"
 icon="stop"
-[label]="e44()"
-(click)="h15()"
+[label]="e51()"
+(click)="h16()"
 ></pm-button>} @else {<pm-button
 variant="solid"
 tone="accent"
 size="sm"
-[iconOnly]="e45()"
+[iconOnly]="e52()"
 icon="send"
-[label]="e46()"
-[disabled]="e47()"
-(click)="h16()"
+[label]="e53()"
+[disabled]="e54()"
+(click)="h17()"
 ></pm-button>}</div></div>
-@if (e37()) {<!-- picker -->
+@if (e44()) {<!-- picker -->
 <input
-[attr.class]="e48()"
+[attr.class]="e55()"
 type="file"
-[attr.accept]="e49()"
-[attr.multiple]="e50()"
-[attr.disabled]="e51()"
+[attr.accept]="e56()"
+[attr.multiple]="e57()"
+[attr.disabled]="e58()"
 tabindex="-1"
-(change)="h17($event)"
+(change)="h18($event)"
 [pmRef]="picker"
 />}</div>
-@if (e52()) {<!-- hint -->
+@if (e59()) {<!-- hint -->
 <p
-[attr.class]="e53()"
->{{ e54() }}</p>}
-@if (e55()) {<!-- suggestions -->
+[attr.class]="e60()"
+>{{ e61() }}</p>}
+@if (e62()) {<!-- suggestions -->
 <div
-[attr.class]="e56()"
-[attr.data-side]="e57()"
+[attr.class]="e63()"
+[attr.data-side]="e64()"
 data-prompt-part="suggestions"
-(mousedown)="h18($event)"
+(mousedown)="h19($event)"
 ><!-- list -->
 <ul
-[attr.class]="e58()"
-[attr.id]="e59()"
+[attr.class]="e65()"
+[attr.id]="e66()"
 role="listbox"
-[attr.aria-label]="e60()"
->@for (option of e61(); track e62(option); let index = $index) {<!-- option -->
+[attr.aria-label]="e67()"
+>@for (option of e68(); track e69(option); let index = $index) {<!-- option -->
 <li
-[attr.class]="e63()"
-[attr.id]="e64(index)"
+[attr.class]="e70()"
+[attr.id]="e71(index)"
 role="option"
-[attr.aria-selected]="e65(index)"
-[attr.data-highlighted]="e66(index)"
-(pointermove)="h19(index)"
-(click)="h20(index)"
->@if (e67(option)) {<span
-[attr.class]="e68(option)"
+[attr.aria-selected]="e72(index)"
+[attr.data-highlighted]="e73(index)"
+(pointermove)="h20(index)"
+(click)="h21(index)"
+>@if (e74(option)) {<span
+[attr.class]="e75(option)"
 ><pm-icon
-[name]="e69(option)"
+[name]="e76(option)"
 size="sm"
 ></pm-icon></span>}
 <span
-[attr.class]="e70()"
-><span
-[attr.class]="e71()"
->{{ e72(option) }}</span>
-@if (e73(option)) {<span
-[attr.class]="e74(option)"
->{{ e75(option) }}</span>}</span></li>}</ul>
-@if (e76()) {<div
 [attr.class]="e77()"
+><span
+[attr.class]="e78()"
+>{{ e79(option) }}</span>
+@if (e80(option)) {<span
+[attr.class]="e81(option)"
+>{{ e82(option) }}</span>}</span></li>}</ul>
+@if (e83()) {<div
+[attr.class]="e84()"
 aria-hidden="true"
->@for (row of e78(); track e79(row)) {<div
-[attr.class]="e80()"
+>@for (row of e85(); track e86(row)) {<div
+[attr.class]="e87()"
 ><pm-skeleton
 textStep="sm"
 ></pm-skeleton></div>}</div>}
-@if (e81()) {<div
-[attr.class]="e82()"
+@if (e88()) {<div
+[attr.class]="e89()"
 aria-hidden="true"
->{{ e83() }}</div>}</div>}
-@if (e84()) {<div
-[attr.class]="e85()"
+>{{ e90() }}</div>}</div>}
+@if (e91()) {<div
+[attr.class]="e92()"
 role="status"
 aria-live="polite"
->{{ e86() }}</div>}</div>`,
+>{{ e93() }}</div>}</div>`,
 })
 export class PromptInput {
   /**
@@ -410,6 +431,17 @@ export class PromptInput {
     transform: (value: PromptInputProps['streaming']) => (value === undefined ? false : value),
   })
   /**
+   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   */
+  readonly suggestedPrompts = input<
+    Exclude<PromptInputProps['suggestedPrompts'], undefined>,
+    PromptInputProps['suggestedPrompts']
+  >((() => [])(), {
+    transform: (value: PromptInputProps['suggestedPrompts']) =>
+      value === undefined ? (() => [])() : value,
+  })
+  /**
    * The characters that open a list of suggestions: `@` for people, `/` for commands.
    */
   readonly triggers = input<
@@ -459,6 +491,7 @@ export class PromptInput {
       name: () => this.name(),
       placeholder: () => this.placeholder(),
       streaming: () => this.streaming(),
+      suggestedPrompts: () => this.suggestedPrompts(),
       triggers: () => this.triggers(),
       value: () => this.value(),
     },
@@ -478,6 +511,7 @@ export class PromptInput {
   protected readonly end = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly picker = elementRef<HTMLElement>()
+  protected readonly prompts = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly toolbar = elementRef<HTMLElement>()
   protected readonly text = derived(() => this.$p.value ?? this.uncontrolled.value)
@@ -500,6 +534,13 @@ export class PromptInput {
       !this.empty.value &&
       (this.$.emit(this.onSubmit, 'onSubmit', this.text.value),
       this.$p.value === undefined && (this.uncontrolled.value = '')),
+  )
+  protected readonly suggest = derived(
+    () => (prompt: string) =>
+      !this.$p.disabled &&
+      !this.$p.streaming &&
+      prompt.trim() !== '' &&
+      this.$.emit(this.onSubmit, 'onSubmit', prompt),
   )
   protected readonly add = derived(
     () => (list: FileList | File[] | null | undefined) =>
@@ -585,6 +626,7 @@ export class PromptInput {
       ((count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`)),
     loadingSuggestions: this.$p.messages.loadingSuggestions ?? 'Loading suggestions…',
     noSuggestions: this.$p.messages.noSuggestions ?? 'No results',
+    suggestedPrompts: this.$p.messages.suggestedPrompts ?? 'Suggested prompts',
   }))
   protected readonly announcement = derived(() =>
     !this.open.value
@@ -725,79 +767,117 @@ export class PromptInput {
   }
 
   protected e6() {
+    return this.$p.suggestedPrompts.length > 0
+  }
+
+  protected e7() {
+    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    return styles.prompts
+  }
+
+  protected e8() {
+    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    return this.say.value.suggestedPrompts
+  }
+
+  e9() {
+    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    return this.$p.suggestedPrompts
+  }
+
+  protected e10(prompt: Each<ReturnType<PromptInput['e9']>>, index: number) {
+    return `${index}:${prompt}`
+  }
+
+  protected e11(prompt: Each<ReturnType<PromptInput['e9']>>): ButtonProps['label'] {
+    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    return prompt
+  }
+
+  protected e12(): ButtonProps['disabled'] {
+    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    return this.$p.disabled || this.$p.streaming
+  }
+
+  protected h1(prompt: Each<ReturnType<PromptInput['e9']>>): void {
+    if (!(this.$p.suggestedPrompts.length > 0)) return
+    this.suggest.value(prompt)
+  }
+
+  protected e13() {
     return styles.frame
   }
 
-  protected h1($event: DragEvent): void {
+  protected h2($event: DragEvent): void {
     if (this.attachable.value) void ($event.preventDefault(), (this.dragover.value = true))
   }
 
-  protected h2($event: DragEvent): void {
+  protected h3($event: DragEvent): void {
     if (!($event.currentTarget as HTMLElement).contains($event.relatedTarget as Node | null)) {
       this.dragover.value = false
     }
   }
 
-  protected h3($event: DragEvent): void {
+  protected h4($event: DragEvent): void {
     if (this.attachable.value)
       void ($event.preventDefault(),
       (this.dragover.value = false),
       this.add.value($event.dataTransfer?.files))
   }
 
-  protected e7() {
+  protected e14() {
     return this.$p.attachments.length > 0
   }
 
-  protected e8() {
+  protected e15() {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     return styles.attachments
   }
 
-  e9() {
+  e16() {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     return this.$p.attachments
   }
 
-  protected e10(attachment: Each<ReturnType<PromptInput['e9']>>) {
+  protected e17(attachment: Each<ReturnType<PromptInput['e16']>>) {
     return attachment.id
   }
 
-  protected e11() {
+  protected e18() {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     return this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled
   }
 
-  protected e12(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['name'] {
+  protected e19(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['name'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
       return undefined as never
     return attachment.name
   }
 
-  protected e13(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['size'] {
+  protected e20(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['size'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
       return undefined as never
     return attachment.size
   }
 
-  protected e14(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['status'] {
+  protected e21(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['status'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
       return undefined as never
     return attachment.status
   }
 
-  protected e15(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['message'] {
+  protected e22(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['message'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
       return undefined as never
     return attachment.message
   }
 
-  protected e16(
-    attachment: Each<ReturnType<PromptInput['e9']>>,
+  protected e23(
+    attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['removeLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
@@ -805,8 +885,8 @@ export class PromptInput {
     return this.$p.messages.remove(attachment.name)
   }
 
-  protected e17(
-    attachment: Each<ReturnType<PromptInput['e9']>>,
+  protected e24(
+    attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['uploadingLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
@@ -814,7 +894,7 @@ export class PromptInput {
     return this.$p.messages.uploading(attachment.name)
   }
 
-  protected h4(attachment: Each<ReturnType<PromptInput['e9']>>): void {
+  protected h5(attachment: Each<ReturnType<PromptInput['e16']>>): void {
     if (!(this.$p.attachments.length > 0)) return
     if (!(this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled))
       return
@@ -822,36 +902,36 @@ export class PromptInput {
     this.$.emit(this.onRemoveAttachment, 'onRemoveAttachment', attachment.id))
   }
 
-  protected e18(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['name'] {
+  protected e25(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['name'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
       return undefined as never
     return attachment.name
   }
 
-  protected e19(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['size'] {
+  protected e26(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['size'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
       return undefined as never
     return attachment.size
   }
 
-  protected e20(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['status'] {
+  protected e27(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['status'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
       return undefined as never
     return attachment.status
   }
 
-  protected e21(attachment: Each<ReturnType<PromptInput['e9']>>): AttachmentChipProps['message'] {
+  protected e28(attachment: Each<ReturnType<PromptInput['e16']>>): AttachmentChipProps['message'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
       return undefined as never
     return attachment.message
   }
 
-  protected e22(
-    attachment: Each<ReturnType<PromptInput['e9']>>,
+  protected e29(
+    attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['removeLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
@@ -859,8 +939,8 @@ export class PromptInput {
     return this.$p.messages.remove(attachment.name)
   }
 
-  protected e23(
-    attachment: Each<ReturnType<PromptInput['e9']>>,
+  protected e30(
+    attachment: Each<ReturnType<PromptInput['e16']>>,
   ): AttachmentChipProps['uploadingLabel'] {
     if (!(this.$p.attachments.length > 0)) return undefined as never
     if (this.$.listening(this.onRemoveAttachment, 'onRemoveAttachment') && !this.$p.disabled)
@@ -868,57 +948,57 @@ export class PromptInput {
     return this.$p.messages.uploading(attachment.name)
   }
 
-  protected e24() {
+  protected e31() {
     return styles.field
   }
 
-  protected e25() {
+  protected e32() {
     return this.$p.id
   }
 
-  protected e26() {
+  protected e33() {
     return this.$p.name
   }
 
-  protected e27() {
+  protected e34() {
     return 1
   }
 
-  protected e28() {
+  protected e35() {
     return fieldValue(this.text.value)
   }
 
-  protected e29() {
+  protected e36() {
     return this.$p.placeholder
   }
 
-  protected e30() {
+  protected e37() {
     return presence(this.$p.disabled)
   }
 
-  protected e31() {
+  protected e38() {
     return this.$p.label
   }
 
-  protected e32() {
+  protected e39() {
     return this.suggesting.value ? 'list' : undefined
   }
 
-  protected e33() {
+  protected e40() {
     return this.suggesting.value ? 'listbox' : undefined
   }
 
-  protected e34() {
+  protected e41() {
     return this.open.value ? this.listId.value : undefined
   }
 
-  protected e35() {
+  protected e42() {
     return this.open.value && this.active.value !== -1
       ? `${this.uid}-suggestion-${this.active.value}`
       : undefined
   }
 
-  protected h5($event: Event): void {
+  protected h6($event: Event): void {
     void (this.setText.value(($event.target as HTMLTextAreaElement).value),
     this.track.value(
       $event.target as HTMLTextAreaElement,
@@ -926,7 +1006,7 @@ export class PromptInput {
     ))
   }
 
-  protected h6($event: KeyboardEvent): void {
+  protected h7($event: KeyboardEvent): void {
     if (!composingKey($event))
       void (
         !this.listKeys.value($event) &&
@@ -936,325 +1016,325 @@ export class PromptInput {
       )
   }
 
-  protected h7($event: KeyboardEvent): void {
+  protected h8($event: KeyboardEvent): void {
     this.track.value($event.currentTarget as HTMLTextAreaElement, this.text.value)
   }
 
-  protected h8($event: PointerEvent): void {
+  protected h9($event: PointerEvent): void {
     this.track.value($event.currentTarget as HTMLTextAreaElement, this.text.value)
   }
 
-  protected h9($event: FocusEvent): void {
+  protected h10($event: FocusEvent): void {
     this.track.value($event.currentTarget as HTMLTextAreaElement, this.text.value)
-  }
-
-  protected h10(): void {
-    void ((this.caret.value = null), (this.reported.value = null))
   }
 
   protected h11(): void {
+    void ((this.caret.value = null), (this.reported.value = null))
+  }
+
+  protected h12(): void {
     this.composing.value = true
   }
 
-  protected h12($event: CompositionEvent): void {
+  protected h13($event: CompositionEvent): void {
     void ((this.composing.value = false),
     this.track.value($event.currentTarget as HTMLTextAreaElement, this.text.value))
   }
 
-  protected h13($event: ClipboardEvent): void {
+  protected h14($event: ClipboardEvent): void {
     if (this.attachable.value && ($event.clipboardData?.files.length ?? 0) > 0)
       void ($event.preventDefault(), this.add.value($event.clipboardData?.files))
   }
 
-  protected e36() {
+  protected e43() {
     return styles.toolbar
   }
 
-  protected e37() {
+  protected e44() {
     return this.$.listening(this.onAttach, 'onAttach')
   }
 
-  protected e38(): ButtonProps['iconOnly'] {
-    if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
-    return true
-  }
-
-  protected e39(): ButtonProps['label'] {
-    if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
-    return this.$p.messages.attach
-  }
-
-  protected e40(): ButtonProps['disabled'] {
-    if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
-    return this.$p.disabled
-  }
-
-  protected h14(): void {
-    if (!this.$.listening(this.onAttach, 'onAttach')) return
-    this.picker.value?.click()
-  }
-
-  protected e41() {
-    return styles.end
-  }
-
-  protected e42() {
-    return this.$p.streaming
-  }
-
-  protected e43(): ButtonProps['iconOnly'] {
-    if (!this.$p.streaming) return undefined as never
-    return true
-  }
-
-  protected e44(): ButtonProps['label'] {
-    if (!this.$p.streaming) return undefined as never
-    return this.$p.messages.stop
-  }
-
-  protected h15(): void {
-    if (!this.$p.streaming) return
-    this.$.emit(this.onStop, 'onStop')
-  }
-
   protected e45(): ButtonProps['iconOnly'] {
-    if (this.$p.streaming) return undefined as never
+    if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
     return true
   }
 
   protected e46(): ButtonProps['label'] {
+    if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
+    return this.$p.messages.attach
+  }
+
+  protected e47(): ButtonProps['disabled'] {
+    if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
+    return this.$p.disabled
+  }
+
+  protected h15(): void {
+    if (!this.$.listening(this.onAttach, 'onAttach')) return
+    this.picker.value?.click()
+  }
+
+  protected e48() {
+    return styles.end
+  }
+
+  protected e49() {
+    return this.$p.streaming
+  }
+
+  protected e50(): ButtonProps['iconOnly'] {
+    if (!this.$p.streaming) return undefined as never
+    return true
+  }
+
+  protected e51(): ButtonProps['label'] {
+    if (!this.$p.streaming) return undefined as never
+    return this.$p.messages.stop
+  }
+
+  protected h16(): void {
+    if (!this.$p.streaming) return
+    this.$.emit(this.onStop, 'onStop')
+  }
+
+  protected e52(): ButtonProps['iconOnly'] {
+    if (this.$p.streaming) return undefined as never
+    return true
+  }
+
+  protected e53(): ButtonProps['label'] {
     if (this.$p.streaming) return undefined as never
     return this.$p.messages.send
   }
 
-  protected e47(): ButtonProps['disabled'] {
+  protected e54(): ButtonProps['disabled'] {
     if (this.$p.streaming) return undefined as never
     return this.$p.disabled || this.empty.value
   }
 
-  protected h16(): void {
+  protected h17(): void {
     if (this.$p.streaming) return
     this.submit.value()
   }
 
-  protected e48() {
+  protected e55() {
     if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
     return styles.picker
   }
 
-  protected e49() {
+  protected e56() {
     if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
     return this.$p.accept
   }
 
-  protected e50() {
+  protected e57() {
     if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
     return presence(this.$p.multiple)
   }
 
-  protected e51() {
+  protected e58() {
     if (!this.$.listening(this.onAttach, 'onAttach')) return undefined as never
     return presence(this.$p.disabled)
   }
 
-  protected h17($event: Event): void {
+  protected h18($event: Event): void {
     if (!this.$.listening(this.onAttach, 'onAttach')) return
     void (this.add.value(($event.target as HTMLInputElement).files),
     (($event.target as HTMLInputElement).value = ''))
   }
 
-  protected e52() {
+  protected e59() {
     return this.$p.hint !== undefined
   }
 
-  protected e53() {
+  protected e60() {
     if (!(this.$p.hint !== undefined)) return undefined as never
     return styles.hint
   }
 
-  protected e54() {
+  protected e61() {
     if (!(this.$p.hint !== undefined)) return undefined as never
     return this.$p.hint
   }
 
-  protected e55() {
+  protected e62() {
     return this.open.value && this.trigger.value !== undefined
-  }
-
-  protected e56() {
-    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
-    return styles.suggestions
-  }
-
-  protected e57() {
-    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
-    return this.side.value
-  }
-
-  protected h18($event: MouseEvent): void {
-    if (!(this.open.value && this.trigger.value !== undefined)) return
-    $event.preventDefault()
-  }
-
-  protected e58() {
-    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
-    return styles.listbox
-  }
-
-  protected e59() {
-    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
-    return this.listId.value
-  }
-
-  protected e60() {
-    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
-    return this.trigger.value?.label
-  }
-
-  e61() {
-    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
-    return this.shown.value
-  }
-
-  protected e62(option: Each<ReturnType<PromptInput['e61']>>) {
-    return option.id
   }
 
   protected e63() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
+    return styles.suggestions
+  }
+
+  protected e64() {
+    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
+    return this.side.value
+  }
+
+  protected h19($event: MouseEvent): void {
+    if (!(this.open.value && this.trigger.value !== undefined)) return
+    $event.preventDefault()
+  }
+
+  protected e65() {
+    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
+    return styles.listbox
+  }
+
+  protected e66() {
+    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
+    return this.listId.value
+  }
+
+  protected e67() {
+    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
+    return this.trigger.value?.label
+  }
+
+  e68() {
+    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
+    return this.shown.value
+  }
+
+  protected e69(option: Each<ReturnType<PromptInput['e68']>>) {
+    return option.id
+  }
+
+  protected e70() {
+    if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return styles.option
   }
 
-  protected e64(index: number) {
+  protected e71(index: number) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return `${this.uid}-suggestion-${index}`
   }
 
-  protected e65(index: number) {
+  protected e72(index: number) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return index === this.active.value ? 'true' : 'false'
   }
 
-  protected e66(index: number) {
+  protected e73(index: number) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return index === this.active.value ? '' : undefined
   }
 
-  protected h19(index: number): void {
+  protected h20(index: number): void {
     if (!(this.open.value && this.trigger.value !== undefined)) return
     if (index !== this.active.value) {
       this.highlight.value = { key: this.listKey.value, index }
     }
   }
 
-  protected h20(index: number): void {
+  protected h21(index: number): void {
     if (!(this.open.value && this.trigger.value !== undefined)) return
     this.pick.value(index)
   }
 
-  protected e67(option: Each<ReturnType<PromptInput['e61']>>) {
+  protected e74(option: Each<ReturnType<PromptInput['e68']>>) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return option.icon !== undefined
   }
 
-  protected e68(option: Each<ReturnType<PromptInput['e61']>>) {
+  protected e75(option: Each<ReturnType<PromptInput['e68']>>) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!(option.icon !== undefined)) return undefined as never
     return styles.glyph
   }
 
-  protected e69(option: Each<ReturnType<PromptInput['e61']>>): IconProps['name'] {
+  protected e76(option: Each<ReturnType<PromptInput['e68']>>): IconProps['name'] {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!(option.icon !== undefined)) return undefined as never
     return option.icon
   }
 
-  protected e70() {
+  protected e77() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return styles.text
   }
 
-  protected e71() {
+  protected e78() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return styles.label
   }
 
-  protected e72(option: Each<ReturnType<PromptInput['e61']>>) {
+  protected e79(option: Each<ReturnType<PromptInput['e68']>>) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return option.label
   }
 
-  protected e73(option: Each<ReturnType<PromptInput['e61']>>) {
+  protected e80(option: Each<ReturnType<PromptInput['e68']>>) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return option.description !== undefined
   }
 
-  protected e74(option: Each<ReturnType<PromptInput['e61']>>) {
+  protected e81(option: Each<ReturnType<PromptInput['e68']>>) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!(option.description !== undefined)) return undefined as never
     return styles.description
   }
 
-  protected e75(option: Each<ReturnType<PromptInput['e61']>>) {
+  protected e82(option: Each<ReturnType<PromptInput['e68']>>) {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!(option.description !== undefined)) return undefined as never
     return option.description
   }
 
-  protected e76() {
+  protected e83() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return this.loading.value
   }
 
-  protected e77() {
+  protected e84() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!this.loading.value) return undefined as never
     return styles.rows
   }
 
-  e78() {
+  e85() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!this.loading.value) return undefined as never
     return [0, 1, 2]
   }
 
-  protected e79(row: Each<ReturnType<PromptInput['e78']>>) {
+  protected e86(row: Each<ReturnType<PromptInput['e85']>>) {
     return row
   }
 
-  protected e80() {
+  protected e87() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!this.loading.value) return undefined as never
     return styles.row
   }
 
-  protected e81() {
+  protected e88() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     return !this.loading.value && this.shown.value.length === 0
   }
 
-  protected e82() {
+  protected e89() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!(!this.loading.value && this.shown.value.length === 0)) return undefined as never
     return styles.empty
   }
 
-  protected e83() {
+  protected e90() {
     if (!(this.open.value && this.trigger.value !== undefined)) return undefined as never
     if (!(!this.loading.value && this.shown.value.length === 0)) return undefined as never
     return this.say.value.noSuggestions
   }
 
-  protected e84() {
+  protected e91() {
     return this.suggesting.value
   }
 
-  protected e85() {
+  protected e92() {
     if (!this.suggesting.value) return undefined as never
     return styles.status
   }
 
-  protected e86() {
+  protected e93() {
     if (!this.suggesting.value) return undefined as never
     return this.announcement.value
   }
@@ -1345,6 +1425,7 @@ export class PromptInput {
       },
       withholds: () => [
         this.chips.value,
+        this.prompts.value,
         this.$.listening(this.onAttach, 'onAttach') ? this.toolbar.value?.firstElementChild : null,
         this.end.value?.lastElementChild,
       ],

@@ -117,6 +117,20 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'open, a question with no consequence to state',
+      render: () => (
+        <ConfirmDialog
+          open
+          trigger={TRIGGER}
+          tone="accent"
+          title="Sign out?"
+          confirmLabel="Sign out"
+          cancelLabel="Stay signed in"
+          onConfirm={noop}
+        />
+      ),
+    },
+    {
       name: 'pending — the confirm is in flight and there is no way out of it',
       render: () => (
         <ConfirmDialog

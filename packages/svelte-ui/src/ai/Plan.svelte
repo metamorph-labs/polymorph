@@ -10,7 +10,7 @@
 import { Icon, joinSlot } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/ai/plan.module.css'
 
-export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped'
+export type PlanStatus = 'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'
 
 export interface PlanStep {
   id: string
@@ -20,7 +20,7 @@ export interface PlanStep {
 }
 
 export interface PlanMessages {
-  status: Record<PlanStatus, string>
+  status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 export interface PlanProps {
@@ -49,6 +49,7 @@ let {
       done: 'Done',
       error: 'Failed',
       skipped: 'Skipped',
+      stopped: 'Stopped',
     },
   }))(),
   steps,
@@ -58,11 +59,14 @@ const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
 const currentId = $derived(steps.find((step) => step.status === 'running')?.id)
+const words = $derived((status: PlanStatus) =>
+  status === 'stopped' ? (messages.status.stopped ?? 'Stopped') : messages.status[status],
+)
 const announcement = $derived(
   ((front: PlanStep | undefined) =>
-    front === undefined ? '' : `${front.title}, ${messages.status[front.status]}`)(
+    front === undefined ? '' : `${front.title}, ${words(front.status)}`)(
     steps.find((step) => step.status === 'running') ??
-      steps.find((step) => step.status === 'error') ??
+      steps.find((step) => step.status === 'error' || step.status === 'stopped') ??
       [...steps].reverse().find((step) => step.status === 'done' || step.status === 'skipped'),
   ),
 )
@@ -90,13 +94,15 @@ const announcement = $derived(
                 }<span class={styles.glyph}><Icon name="error" size="sm" /></span
               >{:else if step.status === 'skipped'
                 }<span class={styles.glyph}><Icon name="remove" size="sm" /></span
+              >{:else if step.status === 'stopped'
+                }<span class={styles.glyph}><Icon name="stop" size="sm" /></span
               >{:else
                 }<span class={styles.glyph}><Icon name="time" size="sm" /></span
               >{/if
             }</span
             ><span class={styles.copy}
               ><span class={styles.title}>{step.title}</span
-              ><span class={styles.reader}>{`, ${messages.status[step.status]}`}</span
+              ><span class={styles.reader}>{`, ${words(step.status)}`}</span
               >{#if step.description !== undefined
                 }<span class={styles.description}>{step.description}</span
               >{/if

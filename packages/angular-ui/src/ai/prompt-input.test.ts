@@ -8,6 +8,11 @@ import {
   type PromptLawMount,
   type PromptLawProps,
 } from '@polymorph/conformance/prompt-triggers'
+import {
+  suggestedPromptsLaw,
+  type SuggestedPromptsLawMount,
+  type SuggestedPromptsLawProps,
+} from '@polymorph/conformance/prompt-suggestions'
 
 import { mountComponent } from '../mount'
 import { Dialog } from '../overlays/Dialog'
@@ -61,6 +66,60 @@ class InDialog {
     this.open.set(next)
   }
 }
+
+/** The required messages in English, beside the suggested prompts' name the law sets. */
+const ENGLISH = {
+  send: 'Send',
+  stop: 'Stop',
+  attach: 'Attach',
+  remove: (name: string) => `Remove ${name}`,
+  uploading: (name: string) => `${name}: uploading`,
+}
+
+/** The application around a composer with suggested prompts: it holds what the law sets. */
+@Component({
+  selector: 'test-prompted-prompt-input',
+  imports: [PromptInput],
+  template: `@if (law(); as law) {
+    <pm-prompt-input
+      label="Message"
+      [suggestedPrompts]="held().suggestedPrompts"
+      [streaming]="held().streaming"
+      [disabled]="held().disabled"
+      [messages]="messages()"
+      (submit)="law.onSubmit($event)"
+    />
+  }`,
+})
+class Prompted {
+  readonly law = signal<SuggestedPromptsLawMount | undefined>(undefined)
+  readonly held = signal<SuggestedPromptsLawProps>({
+    suggestedPrompts: undefined,
+    streaming: false,
+    disabled: false,
+    name: undefined,
+  })
+  readonly messages = () => {
+    const name = this.held().name
+    return name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: name }
+  }
+}
+
+/** PromptInput's suggested prompts in the Angular shell, as the law states them for every web shell. */
+suggestedPromptsLaw({
+  shell: 'Angular',
+  async mount(options) {
+    const { ref } = await mountComponent(Prompted)
+    const host = ref.instance as Prompted
+    host.held.set(options.props)
+    host.law.set(options)
+    return {
+      set(next) {
+        host.held.update((was) => ({ ...was, ...next }))
+      },
+    }
+  },
+})
 
 promptTriggersLaw({
   shell: 'Angular',

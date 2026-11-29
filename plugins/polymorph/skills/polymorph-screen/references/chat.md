@@ -142,8 +142,8 @@ as [code.md](code.md) writes one.
   the text becomes a `Citation` of the first one. Put a `SourceList` of the same
   sources under the reply.
 - **Show work as members.** A tool that ran is a `ToolCall`, its
-  `status` one of `error`, `denied`, `done`, `pending`, `running` and `approval`. The steps of a run are a `Plan`, each
-  `status` one of `error`, `done`, `pending`, `running` and `skipped`. Thinking is a `ReasoningDisclosure`. A
+  `status` one of `error`, `denied`, `done`, `stopped`, `pending`, `running` and `approval`. The steps of a run are a `Plan`, each
+  `status` one of `error`, `done`, `stopped`, `pending`, `running` and `skipped`. Thinking is a `ReasoningDisclosure`. A
   document the reply produced goes in the `ArtifactPane`.
 - **Ask before a tool acts with `ApprovalCard`** (step 5). It stores no answer.
 - **Hold attachments as data.** `PromptInput`'s `attachments` is a
@@ -164,6 +164,10 @@ as [code.md](code.md) writes one.
   options the app searches for, set `filter` to `false`, read the
   query from `onQueryChange` and set
   `loading` until they arrive.
+- **Suggest prompts with `suggestedPrompts`.** Each string is a
+  Button above the composer that sends those words through `onSubmit`. The
+  row scrolls sideways on a phone and is disabled while a reply streams. Pass the prompts that fit
+  the moment, or none; never build the row from an `Inline` in a `ScrollArea`.
 - **Take voice with `RecordButton`** in `PromptInput`'s
   `trailing`. The app records, and passes
   `elapsed` and `level` back. An
@@ -225,7 +229,8 @@ export function ToolTurn({ call, onAnswer }: { call: Call; onAnswer: (id: string
   `decision` is the record of who allowed what, so do not remove it.
 - Write `title` as a question the person can answer, from the app's own
   data: the order's number and the amount, not the model's sentence. Set
-  `tone` to `danger` for what cannot be undone.
+  `tone` to `neutral` for an everyday request (send a message, add
+  an event) and to `danger` for what cannot be undone.
 - The tool runs on the server, and only after the server has the approval. A page that runs the
   tool because its own state says "approved" has asked nobody.
 

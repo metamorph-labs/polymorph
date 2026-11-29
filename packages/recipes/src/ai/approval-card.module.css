@@ -89,7 +89,17 @@
   align-items: center;
 }
 
-/* tones (Alert's cells) ------------------------------------------------------- */
+/* tones (Alert's cells, and Banner's neutral) -------------------------------- */
+
+/* An everyday request is not a warning, so it takes Banner's neutral cells. */
+.card[data-tone='neutral'] {
+  background: var(--pm-bg-subtle);
+  border-color: var(--pm-border-default);
+}
+
+.card[data-tone='neutral'] .glyph {
+  color: var(--pm-text-secondary);
+}
 
 .card[data-tone='warning'] {
   background: var(--pm-warning-subtle);

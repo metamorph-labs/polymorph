@@ -580,7 +580,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
   CitationSource: {
     fields: [
       { name: 'title', type: 'string', doc: 'The page’s own title, or the app’s name for it.' },
-      { name: 'href', type: 'string' },
+      {
+        name: 'href',
+        type: 'string',
+        optional: true,
+        doc: 'The link target. A source with no address leaves it out, and draws no link.',
+      },
       {
         name: 'domain',
         type: 'string',
@@ -1302,6 +1307,8 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       {
         name: 'status',
         type: 'Record<PlanStatus, string>',
+        // A catalog written before `stopped` leaves it out; a native map takes any subset.
+        web: "Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string }",
         doc: 'The words for each status, read after a step’s title.',
       },
     ],
@@ -1393,6 +1400,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         type: 'string',
         optional: true,
         doc: 'The list’s one row, and the status, when no option matches. Default: `No results`.',
+      },
+      {
+        name: 'suggestedPrompts',
+        type: 'string',
+        optional: true,
+        doc: 'The name of the row of suggested prompts. Default: `Suggested prompts`.',
       },
     ],
   },
@@ -1764,6 +1777,8 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       {
         name: 'status',
         type: 'Record<ToolCallStatus, string>',
+        // A catalog written before `stopped` leaves it out; a native map takes any subset.
+        web: "Record<Exclude<ToolCallStatus, 'stopped'>, string> & { stopped?: string }",
         doc: 'The text for each status, as announced to the reader.',
       },
     ],
@@ -2114,14 +2129,14 @@ export const LITERAL_ALIASES: Readonly<
   FirstDayOfWeek: () => [0, 1, 2, 3, 4, 5, 6],
   // The theme runtime's three preferences, which ModeSwitch's value and its change hold.
   ModePreference: () => MODE_PREFERENCES,
-  PlanStatus: () => ['pending', 'running', 'done', 'error', 'skipped'],
+  PlanStatus: () => ['pending', 'running', 'done', 'error', 'skipped', 'stopped'],
   RadiusStep: (registry) => registry.theme.scales['radius'] ?? [],
   SeriesTone: () => ['success', 'danger', 'warning', 'info'],
   SortDirection: () => ['asc', 'desc'],
   SpaceStep: (registry) => (registry.theme.scales['space'] ?? []).map(Number),
   StepperSpokenState: () => ['completed', 'active', 'upcoming', 'error'],
   TimelineTone: () => ['neutral', 'accent', 'info', 'success', 'warning', 'danger'],
-  ToolCallStatus: () => ['pending', 'running', 'done', 'error', 'denied', 'approval'],
+  ToolCallStatus: () => ['pending', 'running', 'done', 'error', 'denied', 'approval', 'stopped'],
   TooltipIndicator: () => ['dot', 'line'],
   TourEnd: () => ['finished', 'dismissed'],
 }

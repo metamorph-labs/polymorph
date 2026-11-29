@@ -31,8 +31,18 @@ const EVERY_STATUS: PlanStep[] = [
   { id: 'running', title: 'A step that is running', status: 'running' },
   { id: 'error', title: 'A step that failed', status: 'error' },
   { id: 'skipped', title: 'A step that was skipped', status: 'skipped' },
+  { id: 'stopped', title: 'A step that was stopped', status: 'stopped' },
   { id: 'pending', title: 'A step that has not started', status: 'pending' },
 ]
+
+/** A run the reader stopped: the running step stopped, the steps after it skipped. */
+const STOPPED: PlanStep[] = RUN.map((step) =>
+  step.status === 'running'
+    ? { ...step, status: 'stopped' }
+    : step.status === 'pending'
+      ? { ...step, status: 'skipped' }
+      : step,
+)
 
 const FAILED: PlanStep[] = [
   { id: 'read', title: 'Read the webhook retry code', status: 'done' },
@@ -67,6 +77,10 @@ export const states: ComponentStates = {
       render: () => <Plan label="Plan for this run" steps={FAILED} />,
     },
     {
+      name: 'stopped by the reader — the running step stopped, the rest skipped',
+      render: () => <Plan label="Plan for this run" steps={STOPPED} />,
+    },
+    {
       name: 'pending — nothing has started',
       render: () => <Plan label="Plan for this run" steps={PENDING} />,
     },
@@ -91,5 +105,6 @@ export const states: ComponentStates = {
     '[data-status="done"]',
     '[data-status="error"]',
     '[data-status="skipped"]',
+    '[data-status="stopped"]',
   ],
 }

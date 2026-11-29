@@ -818,6 +818,7 @@ extension PMStrings {
     case .error: toolFailed
     case .denied: toolDenied
     case .approval: toolAwaitingApproval
+    case .stopped: toolStopped
     }
   }
 
@@ -839,7 +840,7 @@ extension PMStrings {
   }
 
   /// ToolCall's `messages` (`tool-call.md`): the two section headings and the
-  /// six statuses' words.
+  /// seven statuses' words.
   static var toolCallMessages: PMToolCallMessages {
     PMToolCallMessages(
       input: toolInput, output: toolOutput,

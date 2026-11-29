@@ -18,30 +18,32 @@ export const states: ComponentStates = {
       render: entry1,
       expect: { 'data-tone': 'warning', 'data-decision': null, 'data-state': null },
     },
+    { name: 'neutral — an everyday request', render: entry2, expect: { 'data-tone': 'neutral' } },
     {
       name: 'danger — something that cannot be undone',
-      render: entry2,
+      render: entry3,
       expect: { 'data-tone': 'danger' },
     },
     {
       name: 'pending — the answer is on its way',
-      render: entry3,
+      render: entry4,
       expect: { 'data-state': 'loading', 'aria-busy': 'true' },
     },
     {
       name: 'allowed — the record, the actions gone',
-      render: entry4,
+      render: entry5,
       expect: { 'data-decision': 'approved' },
     },
-    { name: 'denied', render: entry5, expect: { 'data-decision': 'denied' } },
-    { name: 'title only — the question is the whole card', render: entry6 },
+    { name: 'denied', render: entry6, expect: { 'data-decision': 'denied' } },
+    { name: 'title only — the question is the whole card', render: entry7 },
   ],
 }
 </script>
 
 {#snippet entry1(overrides: Overrides)}<ApprovalCard title="Run the migration against the staging database?" description="The agent wants to apply three pending migrations. It will run them in order and stop at the first failure." onApprove={() => {}} onDeny={() => {}} {...overrides}><CodeBlock>pnpm db:migrate --env staging</CodeBlock></ApprovalCard>{/snippet}
-{#snippet entry2(overrides: Overrides)}<ApprovalCard tone="danger" title="Delete the build directory?" description="This removes dist/ and everything under it." onApprove={() => {}} onDeny={() => {}} approveLabel="Delete" denyLabel="Keep" {...overrides}><CodeBlock>rm -rf dist</CodeBlock></ApprovalCard>{/snippet}
-{#snippet entry3(overrides: Overrides)}<ApprovalCard title="Run the migration against the staging database?" onApprove={() => {}} onDeny={() => {}} pending="approved" {...overrides} />{/snippet}
-{#snippet entry4(overrides: Overrides)}<ApprovalCard title="Run the migration against the staging database?" onApprove={() => {}} onDeny={() => {}} decision="approved" {...overrides}><CodeBlock>pnpm db:migrate --env staging</CodeBlock></ApprovalCard>{/snippet}
-{#snippet entry5(overrides: Overrides)}<ApprovalCard tone="danger" title="Delete the build directory?" onApprove={() => {}} onDeny={() => {}} decision="denied" {...overrides} />{/snippet}
-{#snippet entry6(overrides: Overrides)}<ApprovalCard title="Open the pull request in the browser?" onApprove={() => {}} onDeny={() => {}} {...overrides} />{/snippet}
+{#snippet entry2(overrides: Overrides)}<ApprovalCard tone="neutral" title="Send the summary to the team channel?" description="The agent wrote a three-line summary of this conversation." onApprove={() => {}} onDeny={() => {}} approveLabel="Send" denyLabel="Not now" {...overrides} />{/snippet}
+{#snippet entry3(overrides: Overrides)}<ApprovalCard tone="danger" title="Delete the build directory?" description="This removes dist/ and everything under it." onApprove={() => {}} onDeny={() => {}} approveLabel="Delete" denyLabel="Keep" {...overrides}><CodeBlock>rm -rf dist</CodeBlock></ApprovalCard>{/snippet}
+{#snippet entry4(overrides: Overrides)}<ApprovalCard title="Run the migration against the staging database?" onApprove={() => {}} onDeny={() => {}} pending="approved" {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<ApprovalCard title="Run the migration against the staging database?" onApprove={() => {}} onDeny={() => {}} decision="approved" {...overrides}><CodeBlock>pnpm db:migrate --env staging</CodeBlock></ApprovalCard>{/snippet}
+{#snippet entry6(overrides: Overrides)}<ApprovalCard tone="danger" title="Delete the build directory?" onApprove={() => {}} onDeny={() => {}} decision="denied" {...overrides} />{/snippet}
+{#snippet entry7(overrides: Overrides)}<ApprovalCard title="Open the pull request in the browser?" onApprove={() => {}} onDeny={() => {}} {...overrides} />{/snippet}

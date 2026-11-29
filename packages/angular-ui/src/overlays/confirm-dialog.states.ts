@@ -70,9 +70,10 @@ label="Discard"
 ></pm-button></ng-container></pm-confirm-dialog>}
 @case (4) {<pm-confirm-dialog
 [open]="e7()"
-title="Delete 3 tickets?"
-description="They leave the inbox and the archive. This cannot be undone."
-confirmLabel="Delete 3 tickets"
+tone="accent"
+title="Sign out?"
+confirmLabel="Sign out"
+cancelLabel="Stay signed in"
 (confirm)="e8()($event)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-button
@@ -81,19 +82,18 @@ tone="neutral"
 label="Discard"
 ></pm-button></ng-container></pm-confirm-dialog>}
 @case (5) {<pm-confirm-dialog
-title="Delete the acme-billing project?"
-description="Its tickets, members and settings are deleted with it. This cannot be undone."
-confirmLabel="Delete project"
-confirmWith="acme-billing"
-(confirm)="e9()($event)"
+[open]="e9()"
+title="Delete 3 tickets?"
+description="They leave the inbox and the archive. This cannot be undone."
+confirmLabel="Delete 3 tickets"
+(confirm)="e10()($event)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="ghost"
 tone="neutral"
-label="Delete project"
+label="Discard"
 ></pm-button></ng-container></pm-confirm-dialog>}
 @case (6) {<pm-confirm-dialog
-[open]="e10()"
 title="Delete the acme-billing project?"
 description="Its tickets, members and settings are deleted with it. This cannot be undone."
 confirmLabel="Delete project"
@@ -106,13 +106,26 @@ tone="neutral"
 label="Delete project"
 ></pm-button></ng-container></pm-confirm-dialog>}
 @case (7) {<pm-confirm-dialog
+[open]="e12()"
 title="Delete the acme-billing project?"
 description="Its tickets, members and settings are deleted with it. This cannot be undone."
 confirmLabel="Delete project"
 confirmWith="acme-billing"
-[open]="e12()"
-(openChange)="e13()($event)"
-(confirm)="e14()($event)"
+(confirm)="e13()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
+variant="ghost"
+tone="neutral"
+label="Delete project"
+></pm-button></ng-container></pm-confirm-dialog>}
+@case (8) {<pm-confirm-dialog
+title="Delete the acme-billing project?"
+description="Its tickets, members and settings are deleted with it. This cannot be undone."
+confirmLabel="Delete project"
+confirmWith="acme-billing"
+[open]="e14()"
+(openChange)="e15()($event)"
+(confirm)="e16()($event)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=trigger]"><pm-button
 variant="ghost"
@@ -124,11 +137,11 @@ label="Delete project"
 export class ConfirmDialogStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
-  protected readonly held7_open = signal(true)
+  protected readonly held8_open = signal(true)
 
   constructor() {
     typeInto(() =>
-      this.entry() === 7
+      this.entry() === 8
         ? { into: '[data-member="confirm-dialog"] input', text: 'acme-bulling' }
         : undefined,
     )
@@ -163,15 +176,15 @@ export class ConfirmDialogStates {
   }
 
   protected e8() {
-    return (() => new Promise<void>(() => {})) as (...args: unknown[]) => unknown
-  }
-
-  protected e9() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e10(): ConfirmDialogProps['open'] {
+  protected e9(): ConfirmDialogProps['open'] {
     return true
+  }
+
+  protected e10() {
+    return (() => new Promise<void>(() => {})) as (...args: unknown[]) => unknown
   }
 
   protected e11() {
@@ -179,14 +192,22 @@ export class ConfirmDialogStates {
   }
 
   protected e12(): ConfirmDialogProps['open'] {
-    return this.held7_open()
+    return true
   }
 
   protected e13() {
-    return ($event: unknown) => this.held7_open.set($event as never)
+    return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e14() {
+  protected e14(): ConfirmDialogProps['open'] {
+    return this.held8_open()
+  }
+
+  protected e15() {
+    return ($event: unknown) => this.held8_open.set($event as never)
+  }
+
+  protected e16() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 }
@@ -199,6 +220,7 @@ export const states: ComponentStates = {
     { name: 'closed, accent — opening puts focus on the confirm, which destroys nothing' },
     { name: 'open, guarding a destruction' },
     { name: 'open, guarding something consequential but safe' },
+    { name: 'open, a question with no consequence to state' },
     { name: 'pending — the confirm is in flight and there is no way out of it' },
     { name: 'closed, with a phrase to type — opening puts focus in its field' },
     { name: 'open, awaiting the phrase — the confirm stays disabled until it is typed' },

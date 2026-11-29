@@ -50,6 +50,7 @@ export interface PromptInputMessages {
   suggestions?: (count: number) => string
   loadingSuggestions?: string
   noSuggestions?: string
+  suggestedPrompts?: string
 }
 
 export interface PromptTriggerOption {
@@ -144,6 +145,11 @@ export interface PromptInputProps {
    */
   streaming?: boolean
   /**
+   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   */
+  suggestedPrompts?: string[]
+  /**
    * The toolbar's end, before the send control.
    */
   trailing?: Snippet
@@ -185,6 +191,7 @@ let {
   onSubmit,
   placeholder,
   streaming = false,
+  suggestedPrompts = (() => [])(),
   trailing,
   triggers = (() => [])(),
   value,
@@ -231,6 +238,7 @@ let chips = $state<HTMLElement | null>(null)
 let end = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 let picker = $state<HTMLElement | null>(null)
+let prompts = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 let toolbar = $state<HTMLElement | null>(null)
 const text = $derived(value ?? uncontrolled)
@@ -243,6 +251,9 @@ const submit = $derived(
     !streaming &&
     !empty &&
     (onSubmit?.(text), value === undefined && (uncontrolled = '')),
+)
+const suggest = $derived(
+  (prompt: string) => !disabled && !streaming && prompt.trim() !== '' && onSubmit?.(prompt),
 )
 const add = $derived(
   (list: FileList | File[] | null | undefined) =>
@@ -294,6 +305,7 @@ const say = $derived({
     ((count: number) => (count === 1 ? '1 suggestion' : `${count} suggestions`)),
   loadingSuggestions: messages.loadingSuggestions ?? 'Loading suggestions…',
   noSuggestions: messages.noSuggestions ?? 'No results',
+  suggestedPrompts: messages.suggestedPrompts ?? 'Suggested prompts',
 })
 const announcement = $derived(
   !open
@@ -447,6 +459,7 @@ const effect6 = () => {
     },
     withholds: () => [
       chips,
+      prompts,
       listening.attach ? toolbar?.firstElementChild : null,
       end?.lastElementChild,
     ],
@@ -469,7 +482,25 @@ onDestroy(() => release6?.())
     data-empty={(empty) ? '' : undefined}
     data-max-rows={String(maxRows)}
     data-member="prompt-input"
-    ><div
+    >{#if suggestedPrompts.length > 0
+      }<div
+        bind:this={prompts}
+        class={styles.prompts}
+        role="group"
+        aria-label={say.suggestedPrompts}
+        data-prompt-part="prompts"
+        >{#each suggestedPrompts as prompt, index (`${index}:${prompt}`)
+          }<Button
+            variant="outline"
+            tone="neutral"
+            size="sm"
+            label={prompt}
+            disabled={disabled || streaming}
+            onClick={() => { suggest(prompt) }}
+        />{/each
+      }</div
+    >{/if
+    }<div
       class={styles.frame}
       ondragover={(event) => { if (attachable) (event.preventDefault(), (dragover = true)) }}
       ondragleave={(event) => { if (!(event.currentTarget as HTMLElement).contains(event.relatedTarget as Node | null)) (dragover = false) }}

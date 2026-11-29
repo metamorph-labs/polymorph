@@ -36,7 +36,14 @@ object PMEmptyState : PMEmptyStateRendering {
 
         Column(
             modifier = Modifier
-                .pmMember("EmptyState", mapOf("icon" to icon.value))
+                // Android's headings have no level, so the level is the identifier's.
+                .pmMember(
+                    "EmptyState",
+                    mapOf(
+                        "icon" to icon.value,
+                        "headingLevel" to (props.headingLevel ?: PMEmptyStateHeadingLevel.HeadingLevel2).value.toString(),
+                    ),
+                )
                 .fillMaxWidth()
                 .padding(horizontal = space.s6, vertical = space.s8),
             verticalArrangement = Arrangement.spacedBy(space.s4),
@@ -97,6 +104,9 @@ object EmptyStateStates : PMStates {
     override val entries: List<PMStateEntry>
         get() = listOf(
             PMStateEntry("minimal", expect = mapOf("icon" to "inbox")) { PMEmptyState(title = title) },
+            PMStateEntry("inside a titled section, level 3", expect = mapOf("icon" to "inbox", "headingLevel" to "3")) {
+                PMEmptyState(headingLevel = PMEmptyStateHeadingLevel.HeadingLevel3, title = title)
+            },
             PMStateEntry("standard", expect = mapOf("icon" to "inbox")) {
                 PMEmptyState(description = description, title = title)
             },

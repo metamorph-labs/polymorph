@@ -2043,7 +2043,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-empty-state': {
     tag: 'poly-empty-state',
     member: 'EmptyState',
-    props: { description: 'string', icon: 'string', title: 'string' },
+    props: { description: 'string', headingLevel: 'number', icon: 'string', title: 'string' },
     events: {},
     slots: ['action', 'secondaryAction'],
   },
@@ -2304,6 +2304,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       name: 'string',
       placeholder: 'string',
       streaming: 'boolean',
+      suggestedPrompts: 'json',
       triggers: 'json',
       value: 'string',
     },

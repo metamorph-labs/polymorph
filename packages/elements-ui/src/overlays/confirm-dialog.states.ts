@@ -59,6 +59,17 @@ export const states: ComponentStates = {
       },
     },
     {
+      name: 'open, a question with no consequence to state',
+      html: `<poly-confirm-dialog open tone="accent" title="Sign out?" confirm-label="Sign out" cancel-label="Stay signed in">
+  <poly-button slot="trigger" variant="ghost" tone="neutral" label="Discard"></poly-button>
+</poly-confirm-dialog>`,
+      subject: 'poly-confirm-dialog',
+      setup: (find) => {
+        const e0 = find('poly-confirm-dialog', 0)
+        listen(e0, 'poly-confirm', () => {})
+      },
+    },
+    {
       name: 'pending — the confirm is in flight and there is no way out of it',
       html: `<poly-confirm-dialog open title="Delete 3 tickets?" description="They leave the inbox and the archive. This cannot be undone." confirm-label="Delete 3 tickets">
   <poly-button slot="trigger" variant="ghost" tone="neutral" label="Discard"></poly-button>

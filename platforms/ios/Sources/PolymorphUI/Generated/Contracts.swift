@@ -516,6 +516,7 @@ public enum PMApprovalCardPending: String, CaseIterable, Sendable {
 public enum PMApprovalCardTone: String, CaseIterable, Sendable {
   case warning
   case danger
+  case neutral
 }
 
 /// ApprovalCard's props (`design/components/approval-card.md`): An in-thread request to allow an
@@ -538,7 +539,8 @@ public struct PMApprovalCardProps {
   public var pending: PMApprovalCardPending?
   /// The action, phrased as a question the reader can answer, such as "Run `rm -rf dist`?"
   public var title: String
-  /// `warning` for a normal request, `danger` for an action that cannot be undone.
+  /// `neutral` for an everyday request (send a message, add an event), `warning` for one that needs
+  /// care, `danger` for an action that cannot be undone.
   public var tone: PMApprovalCardTone?
 
   public init(
@@ -2393,8 +2395,9 @@ public struct PMConfirmDialogProps {
   /// The phrase field's label, `Type {confirmWith} to confirm` by default. Localized hosts pass
   /// their own, with the phrase in it.
   public var confirmWithLabel: String?
-  /// Required, because a confirm must say what is at stake.
-  public var description: String
+  /// What happens, when the title does not say it. A confirm that destroys something says what is
+  /// lost; one whose consequence is plain from its question ("Sign out?") needs none.
+  public var description: String?
   /// A Promise puts the dialog into its pending state until it settles.
   public var onConfirm: @MainActor () -> Void
   public var onOpenChange: (@MainActor (Bool) -> Void)?
@@ -2416,7 +2419,7 @@ public struct PMConfirmDialogProps {
     confirmWith: String? = nil,
     confirmWithError: String? = nil,
     confirmWithLabel: String? = nil,
-    description: String,
+    description: String? = nil,
     onConfirm: @escaping @MainActor () -> Void,
     onOpenChange: (@MainActor (Bool) -> Void)? = nil,
     open: Bool? = nil,
@@ -3621,6 +3624,13 @@ public protocol PMDurationInputRendering: View {
 
 // MARK: - EmptyState
 
+/// `EmptyState.headingLevel`: one of 2, 3, 4.
+public enum PMEmptyStateHeadingLevel: Int, CaseIterable, Sendable {
+  case headingLevel2 = 2
+  case headingLevel3 = 3
+  case headingLevel4 = 4
+}
+
 /// EmptyState's props (`design/components/empty-state.md`): The mandatory message for a view with
 /// nothing to show.
 public struct PMEmptyStateProps {
@@ -3628,6 +3638,8 @@ public struct PMEmptyStateProps {
   public var action: PMContent?
   /// What to do about it.
   public var description: String?
+  /// The title's element, by the page's outline; every level draws the same recipe.
+  public var headingLevel: PMEmptyStateHeadingLevel?
   public var icon: PMIconRole?
   /// A `ghost` Button, such as "Clear filters".
   public var secondaryAction: PMContent?
@@ -3637,12 +3649,14 @@ public struct PMEmptyStateProps {
   public init(
     action: PMContent? = nil,
     description: String? = nil,
+    headingLevel: PMEmptyStateHeadingLevel? = nil,
     icon: PMIconRole? = nil,
     secondaryAction: PMContent? = nil,
     title: String
   ) {
     self.action = action
     self.description = description
+    self.headingLevel = headingLevel
     self.icon = icon
     self.secondaryAction = secondaryAction
     self.title = title
@@ -6336,6 +6350,9 @@ public struct PMPromptInputProps {
   public var placeholder: String?
   /// Whether a reply is arriving, which turns send into stop and makes Enter do nothing.
   public var streaming: Bool?
+  /// Prompts the reader sends with one press: a row of Buttons above the frame, one line that
+  /// scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+  public var suggestedPrompts: [String]?
   /// The toolbar's end, before the send control.
   public var trailing: PMContent?
   /// The characters that open a list of suggestions: `@` for people, `/` for commands.
@@ -6365,6 +6382,7 @@ public struct PMPromptInputProps {
     onSubmit: @escaping @MainActor (String) -> Void,
     placeholder: String? = nil,
     streaming: Bool? = nil,
+    suggestedPrompts: [String]? = nil,
     trailing: PMContent? = nil,
     triggers: [PMPromptTrigger]? = nil,
     value: String? = nil
@@ -6391,6 +6409,7 @@ public struct PMPromptInputProps {
     self.onSubmit = onSubmit
     self.placeholder = placeholder
     self.streaming = streaming
+    self.suggestedPrompts = suggestedPrompts
     self.trailing = trailing
     self.triggers = triggers
     self.value = value
@@ -9949,7 +9968,8 @@ public enum PMChoiceValue {
 public struct PMCitationSource {
   /// The page’s own title, or the app’s name for it.
   public var title: String
-  public var href: String
+  /// The link target. A source with no address leaves it out, and draws no link.
+  public var href: String?
   /// The host, already shortened by the app, such as `example.org`.
   public var domain: String?
   /// The passage that answered, as the preview’s body.
@@ -9957,7 +9977,7 @@ public struct PMCitationSource {
 
   public init(
     title: String,
-    href: String,
+    href: String? = nil,
     domain: String? = nil,
     snippet: String? = nil
   ) {
@@ -11235,13 +11255,14 @@ public struct PMPlanMessages {
   }
 }
 
-/// The web's `PlanStatus`: "pending", "running", "done", "error", "skipped".
+/// The web's `PlanStatus`: "pending", "running", "done", "error", "skipped", "stopped".
 public enum PMPlanStatus: String, CaseIterable, Sendable {
   case pending
   case running
   case done
   case error
   case skipped
+  case stopped
 }
 
 /// The web's `PlanStep`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
@@ -11306,6 +11327,8 @@ public struct PMPromptInputMessages {
   public var loadingSuggestions: String?
   /// The list’s one row, and the status, when no option matches. Default: `No results`.
   public var noSuggestions: String?
+  /// The name of the row of suggested prompts. Default: `Suggested prompts`.
+  public var suggestedPrompts: String?
 
   public init(
     send: String,
@@ -11315,7 +11338,8 @@ public struct PMPromptInputMessages {
     uploading: @escaping @MainActor (String) -> String,
     suggestions: (@MainActor (Double) -> String)? = nil,
     loadingSuggestions: String? = nil,
-    noSuggestions: String? = nil
+    noSuggestions: String? = nil,
+    suggestedPrompts: String? = nil
   ) {
     self.send = send
     self.stop = stop
@@ -11325,6 +11349,7 @@ public struct PMPromptInputMessages {
     self.suggestions = suggestions
     self.loadingSuggestions = loadingSuggestions
     self.noSuggestions = noSuggestions
+    self.suggestedPrompts = suggestedPrompts
   }
 }
 
@@ -12009,7 +12034,8 @@ public struct PMToolCallMessages {
   }
 }
 
-/// The web's `ToolCallStatus`: "pending", "running", "done", "error", "denied", "approval".
+/// The web's `ToolCallStatus`: "pending", "running", "done", "error", "denied", "approval",
+/// "stopped".
 public enum PMToolCallStatus: String, CaseIterable, Sendable {
   case pending
   case running
@@ -12017,6 +12043,7 @@ public enum PMToolCallStatus: String, CaseIterable, Sendable {
   case error
   case denied
   case approval
+  case stopped
 }
 
 /// The web's `TooltipIndicator`: "dot", "line".

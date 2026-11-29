@@ -22,9 +22,10 @@
 // environment's `openURL` (the system's browser, or the app's own routing; a
 // phone has no new tab to open), and its press area is the whole row, at least
 // the hit target tall, rather than a title-high strip that a finger cannot
-// reliably hit. An `href` that is not a URL draws the title as text, with no
-// glyph. The glyph marks the end of the title, on its last line; it cannot
-// follow the last word, because a view cannot sit inside wrapped text.
+// reliably hit. A source with no `href`, or one that is not a URL, draws the title as text, with no
+// glyph. The glyph follows the title's last word, a narrow no-break space
+// after it, as a run of the title's text (`Text.pmIcon`), so it wraps with
+// that word and never floats beside a title that takes two lines.
 //
 // The list is a container named by `label`, the web's labelled `<section>`;
 // the drawn heading is hidden, because the label already names it. Each row is
@@ -81,7 +82,7 @@ private struct PMSourceRow: View {
   let source: PMCitationSource
 
   var body: some View {
-    if let url = URL(string: source.href) {
+    if let href = source.href, let url = URL(string: href) {
       Link(destination: url) { PMSourceRowContent(index: index, source: source) }
         .buttonStyle(PMSourceRowStyle())
     } else {
@@ -100,7 +101,7 @@ private struct PMSourceRowContent: View {
   var body: some View {
     let colors = theme.colors
     let space = theme.defaultDensity.space
-    let linked = URL(string: source.href) != nil
+    let linked = source.href.flatMap { URL(string: $0) } != nil
 
     HStack(alignment: .firstTextBaseline, spacing: space.s3) {
       // Citation's mark, without its link and its states.
@@ -116,17 +117,11 @@ private struct PMSourceRowContent: View {
         colors.accentSubtle.color, in: RoundedRectangle(cornerRadius: theme.radius.detail))
 
       VStack(alignment: .leading, spacing: space.s1) {
-        // The glyph marks the end of the title, on its last line: a view
-        // cannot follow the last word inside wrapped text.
-        HStack(alignment: .lastTextBaseline, spacing: space.s1) {
-          Text(source.title)
-            .underline(linked && active, color: colors.accentText.color)
-          if linked {
-            PMIconView(.openExternal, size: .sm)
-          }
-        }
-        .pmTextStyle(theme.text.sm)
-        .foregroundStyle((linked ? colors.accentText : colors.textPrimary).color)
+        // The glyph follows the last word, as a run of the title's text, so it
+        // wraps with that word.
+        title(linked: linked)
+          .pmTextStyle(theme.text.sm)
+          .foregroundStyle((linked ? colors.accentText : colors.textPrimary).color)
         if let domain = source.domain {
           Text(domain)
             .pmTextStyle(theme.text.xs)
@@ -142,6 +137,17 @@ private struct PMSourceRowContent: View {
       .fixedSize(horizontal: false, vertical: true)
       .frame(maxWidth: .infinity, alignment: .leading)
     }
+  }
+
+  /// The narrow no-break space between the title's last word and the glyph.
+  private static let pad = "\u{202F}"
+
+  /// The title, underlined while its link is active, and the glyph after its
+  /// last word when it is a link.
+  private func title(linked: Bool) -> Text {
+    let words = Text(source.title).underline(linked && active, color: theme.colors.accentText.color)
+    guard linked else { return words }
+    return words + Text(verbatim: Self.pad) + Text.pmIcon(.openExternal)
   }
 }
 

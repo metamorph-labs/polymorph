@@ -36,12 +36,13 @@ import styles from '@polymorph/recipes/ai/tool-call.module.css'
 import { CodeBlock, type CodeBlockProps } from '../structure/CodeBlock'
 import { JsonTree, type JsonTreeProps } from '../structure/JsonTree'
 
-export type ToolCallStatus = 'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval'
+export type ToolCallStatus =
+  'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
 
 export interface ToolCallMessages {
   input: string
   output: string
-  status: Record<ToolCallStatus, string>
+  status: Record<Exclude<ToolCallStatus, 'stopped'>, string> & { stopped?: string }
 }
 
 /** A tool invocation shown as one expandable row: the inputs it takes, by the React member's prop names. */
@@ -73,7 +74,7 @@ export interface ToolCallProps {
    */
   name: string
   open?: boolean
-  status: 'error' | 'denied' | 'done' | 'pending' | 'running' | 'approval'
+  status: 'error' | 'denied' | 'done' | 'stopped' | 'pending' | 'running' | 'approval'
   /**
    * One line describing the call, such as the file read or the query run.
    */
@@ -197,6 +198,7 @@ export class ToolCall {
         error: 'Failed',
         denied: 'Denied',
         approval: 'Awaiting approval',
+        stopped: 'Stopped',
       },
     }))(),
     {
@@ -212,6 +214,7 @@ export class ToolCall {
                 error: 'Failed',
                 denied: 'Denied',
                 approval: 'Awaiting approval',
+                stopped: 'Stopped',
               },
             }))()
           : value,
@@ -263,8 +266,14 @@ export class ToolCall {
           error: 'error',
           denied: 'denied',
           approval: 'help',
+          stopped: 'stop',
         }) as const
       )[this.$p.status],
+  )
+  protected readonly statusWords = derived(() =>
+    this.$p.status === 'stopped'
+      ? (this.$p.messages.status.stopped ?? 'Stopped')
+      : this.$p.messages.status[this.$p.status],
   )
   protected readonly documentDirection = useDirection(() => this.trigger.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
@@ -370,7 +379,7 @@ export class ToolCall {
   }
 
   protected e17() {
-    return this.$p.messages.status[this.$p.status]
+    return this.statusWords.value
   }
 
   protected e18() {

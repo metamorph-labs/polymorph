@@ -29,13 +29,14 @@ public struct PMEmptyState: PMEmptyStateRendering {
         .padding(space.s4)
         .background(theme.colors.bgSubtle.color, in: .circle)
 
-      // The web's `<h2>`: a heading a VoiceOver user can move to.
+      // The web's heading at `headingLevel`: one a VoiceOver user can move to,
+      // at the level the outline gives it; every level draws the same.
       Text(props.title)
         .pmTextStyle(theme.text.lg)
         .foregroundStyle(theme.colors.textPrimary.color)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
-        .accessibilityHeading(.h2)
+        .accessibilityHeading(Self.heading(props.headingLevel ?? .headingLevel2))
 
       if let description = props.description {
         Text(description)
@@ -60,7 +61,20 @@ public struct PMEmptyState: PMEmptyStateRendering {
     .padding(.vertical, space.s8)
     .padding(.horizontal, space.s6)
     .accessibilityElement(children: .contain)
-    .pmMember("EmptyState", ["icon": icon.rawValue])
+    .pmMember(
+      "EmptyState",
+      [
+        "icon": icon.rawValue,
+        "headingLevel": String((props.headingLevel ?? .headingLevel2).rawValue),
+      ])
+  }
+
+  private static func heading(_ level: PMEmptyStateHeadingLevel) -> AccessibilityHeadingLevel {
+    switch level {
+    case .headingLevel2: .h2
+    case .headingLevel3: .h3
+    case .headingLevel4: .h4
+    }
   }
 }
 
@@ -91,6 +105,11 @@ public struct EmptyStateStates: PMStates {
       },
       PMStateEntry("standard", expect: ["icon": "inbox"]) {
         PMEmptyState(props: PMEmptyStateProps(description: Self.description, title: Self.title))
+      },
+      PMStateEntry(
+        "inside a titled section, level 3", expect: ["icon": "inbox", "headingLevel": "3"]
+      ) {
+        PMEmptyState(props: PMEmptyStateProps(headingLevel: .headingLevel3, title: Self.title))
       },
       PMStateEntry("with action") {
         PMEmptyState(
