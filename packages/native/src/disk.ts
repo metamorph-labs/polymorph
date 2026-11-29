@@ -331,6 +331,8 @@ function aliasDefinition(source: string, start: number): string {
     const char = source[index] as string
     if ('({['.includes(char)) depth += 1
     if (')}]'.includes(char)) depth -= 1
+    // A definition too long for its line starts on the next one, after the `=`.
+    if (char === '\n' && source.slice(start, index).trim() === '') continue
     if (char === '\n' && depth <= 0 && !/^\s*\|/.test(source.slice(index + 1))) break
   }
   return source.slice(start, index).trim()
