@@ -174,18 +174,24 @@ struct PMLightboxPanel: View {
     let space = theme.defaultDensity.space
     let messages = props.messages ?? PMStrings.lightboxMessages
 
+    // The pictures and the controls inside the safe area, `space.4` from its
+    // edges, as the web's panel pads each safe-area inset. The scrim is the
+    // background, so it reaches the screen's edges without the stack growing
+    // past the safe area with it.
     ZStack {
+      if props.images.indices.contains(index) {
+        stage(space)
+      }
+      controls(messages, space)
+        .padding(space.s4)
+    }
+    .background {
       // A tap beside the picture lands on the scrim and closes.
       theme.colors.bgScrim.color
         .ignoresSafeArea()
         .contentShape(.rect)
         .onTapGesture(perform: close)
         .accessibilityHidden(true)
-      if props.images.indices.contains(index) {
-        stage(space)
-      }
-      controls(messages, space)
-        .padding(space.s4)
     }
     .environment(\.pmImageFitsHeight, true)
     .focusable()

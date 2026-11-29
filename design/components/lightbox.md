@@ -21,7 +21,7 @@ picture, with its loading and failed states, and has no lightbox of its own (`im
 ## Anatomy
 
 ```
-[trigger?]                 a governed control (Dialog's): cloned to receive onClick
+[trigger?]                 a governed control (Dialog's), or an Image: cloned to receive onClick
 [scrim]                    Dialog's
 [positioner]
   [panel]                  role="dialog", aria-modal, named by `label`; fills the window, draws nothing
@@ -51,7 +51,7 @@ interface LightboxProps {
   open?: boolean                             // controlled open state, as Dialog's
   defaultOpen?: boolean
   onOpenChange?: (open: boolean) => void
-  trigger?: ReactElement                     // a governed control, usually a Button, as Dialog's
+  trigger?: ReactElement                     // a Button, as Dialog's, or the Image the lightbox opens from
   messages?: {                               // the localization seam: every key, or none
     close: string                            // the close Button's name; default "Close"
     previous: string                         // default "Previous picture"
@@ -65,6 +65,11 @@ Attributes: the panel carries Dialog's `data-state="open|closed"` and `data-memb
 carry `data-lightbox-part="previous|next"` and Dialog's `data-dialog-part="close"`, which are
 the hooks the focus policy and the conformance locators read. The position is said through
 `role="status"`, not through an attribute.
+
+**The trigger.** A Button, as Dialog's, or an Image: a picture drawn small in the page that opens
+large, which takes the press as a button named by its `alt` (`image.md`, A picture that takes a
+press). A page of several pictures that each open the lightbox at their own place passes the
+Images their `onClick` and controls `open` and `index`.
 
 **One picture** draws no previous, no next and no position: there is nowhere to move.
 

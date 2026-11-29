@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
 import {
   Icon,
@@ -96,44 +96,92 @@ export interface ImageProps {
   providers: [...MEMBER_PROVIDERS],
   imports: [Ref, Icon],
   // prettier-ignore
-  template: `<!-- frame -->
-<span
+  template: `@switch (e26()) {
+@case ('button') {<!-- frame -->
+<button
 [attr.class]="e1()"
 [style.aspect-ratio]="e2()"
 [style.inline-size]="e3()"
-[attr.data-state]="e4()"
-[attr.data-fit]="e5()"
-[attr.data-sized]="e6()"
+[attr.type]="e4()"
+[attr.data-pressable]="e5()"
+[attr.data-state]="e6()"
+[attr.data-fit]="e7()"
+[attr.data-sized]="e8()"
+[attr.data-sizeless]="e9()"
 data-member="image"
->@if (e7()) {<!-- placeholder -->
+(click)="h1($event)"
+>@if (e10()) {<!-- placeholder -->
 <span
-[attr.class]="e8()"
+[attr.class]="e11()"
 aria-hidden="true"
 ></span>}
-@if (e9()) {<!-- fallback -->
+@if (e12()) {<!-- fallback -->
 <span
-[attr.class]="e10()"
+[attr.class]="e13()"
 data-image-part="fallback"
-[attr.role]="e11()"
-[attr.aria-label]="e12()"
-[attr.aria-hidden]="e13()"
+[attr.role]="e14()"
+[attr.aria-label]="e15()"
+[attr.aria-hidden]="e16()"
 ><pm-icon
 name="error"
 ></pm-icon></span>} @else {<!-- image -->
 <img
-[attr.class]="e14()"
-[attr.loading]="e15()"
-[attr.fetchpriority]="e16()"
-[attr.crossorigin]="e17()"
-[attr.referrerpolicy]="e18()"
-[attr.sizes]="e19()"
-[attr.srcset]="e20()"
-[attr.src]="e21()"
-[attr.alt]="e22()"
-(load)="h1()"
-(error)="h2()"
+[attr.class]="e17()"
+[attr.loading]="e18()"
+[attr.fetchpriority]="e19()"
+[attr.crossorigin]="e20()"
+[attr.referrerpolicy]="e21()"
+[attr.sizes]="e22()"
+[attr.srcset]="e23()"
+[attr.src]="e24()"
+[attr.alt]="e25()"
+(load)="h2($event)"
+(error)="h3()"
 [pmRef]="image"
-/>}</span>`,
+/>}</button>}
+@default {<!-- frame -->
+<span
+[attr.class]="e1()"
+[style.aspect-ratio]="e2()"
+[style.inline-size]="e3()"
+[attr.type]="e4()"
+[attr.data-pressable]="e5()"
+[attr.data-state]="e6()"
+[attr.data-fit]="e7()"
+[attr.data-sized]="e8()"
+[attr.data-sizeless]="e9()"
+data-member="image"
+(click)="h4($event)"
+>@if (e10()) {<!-- placeholder -->
+<span
+[attr.class]="e11()"
+aria-hidden="true"
+></span>}
+@if (e12()) {<!-- fallback -->
+<span
+[attr.class]="e13()"
+data-image-part="fallback"
+[attr.role]="e14()"
+[attr.aria-label]="e15()"
+[attr.aria-hidden]="e16()"
+><pm-icon
+name="error"
+></pm-icon></span>} @else {<!-- image -->
+<img
+[attr.class]="e17()"
+[attr.loading]="e18()"
+[attr.fetchpriority]="e19()"
+[attr.crossorigin]="e20()"
+[attr.referrerpolicy]="e21()"
+[attr.sizes]="e22()"
+[attr.srcset]="e23()"
+[attr.src]="e24()"
+[attr.alt]="e25()"
+(load)="h5($event)"
+(error)="h6()"
+[pmRef]="image"
+/>}</span>}
+}`,
 })
 export class Image {
   /**
@@ -197,8 +245,14 @@ export class Image {
    * container.
    */
   readonly width = input<ImageProps['width']>(undefined)
+  /**
+   * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+   * opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+   * this press, as it hands one to a Button.
+   */
+  readonly onClick = output<MouseEvent>({ alias: 'click' })
   protected readonly $ = useMember({
-    events: [],
+    events: ['click'],
     props: {
       alt: () => this.alt(),
       aspectRatio: () => this.aspectRatio(),
@@ -216,6 +270,7 @@ export class Image {
   protected readonly $p = this.$.props
   protected readonly loaded = cell(() => '')
   protected readonly failed = cell(() => '')
+  protected readonly sizeless = cell(() => '')
   protected readonly image = elementRef<HTMLElement>()
   protected readonly ratio = derived(() =>
     this.$p.aspectRatio !== undefined &&
@@ -276,12 +331,34 @@ export class Image {
           : undefined,
   )
   protected readonly decorative = derived(() => this.$p.alt === '')
+  protected readonly fills = derived(
+    () =>
+      !this.sized.value &&
+      this.status.value === 'loaded' &&
+      this.sizeless.value === this.request.value,
+  )
+  protected readonly sizelessIn = derived(() => (element: HTMLImageElement): boolean => {
+    if (element.naturalWidth === 0) return true
+    if (element.getBoundingClientRect().width > 0) return false
+    let container = element.parentElement?.parentElement ?? null
+    while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display))
+      container = container.parentElement
+    return (container?.clientWidth ?? 0) > 0
+  })
+  protected readonly onLoaded = derived(() => (event: Event): void => {
+    this.loaded.value = this.request.value
+    this.sizeless.value = this.sizelessIn.value(event.target as HTMLImageElement)
+      ? this.request.value
+      : ''
+  })
   protected readonly settle = derived(() => () => {
     if (this.failed.value !== this.request.value) this.failed.value = ''
     const element = this.image.value as HTMLImageElement | null | undefined
     if (element == null || !element.complete) return
-    if (element.naturalWidth > 0) this.loaded.value = this.request.value
-    else element.src = this.$p.src
+    if (element.naturalWidth > 0) {
+      this.loaded.value = this.request.value
+      this.sizeless.value = this.sizelessIn.value(element) ? this.request.value : ''
+    } else element.src = this.$p.src
   })
 
   constructor() {
@@ -296,8 +373,13 @@ export class Image {
       true,
     )
     watchEffect(
-      () => this.widths.value && !this.sized.value,
+      () => this.$.listening(this.onClick, 'onClick') === true && this.$p.alt === '',
       () => this.effect3(),
+      true,
+    )
+    watchEffect(
+      () => this.widths.value && !this.sized.value,
+      () => this.effect4(),
       true,
     )
   }
@@ -320,103 +402,137 @@ export class Image {
   }
 
   protected e4() {
-    return this.status.value === 'loaded' ? undefined : this.status.value
+    return this.$.listening(this.onClick, 'onClick') ? 'button' : undefined
   }
 
   protected e5() {
-    return this.$p.fit
+    return this.$.listening(this.onClick, 'onClick') ? '' : undefined
   }
 
   protected e6() {
-    return this.sized.value ? '' : undefined
+    return this.status.value === 'loaded' ? undefined : this.status.value
   }
 
   protected e7() {
-    return this.status.value === 'loading'
+    return this.$p.fit
   }
 
   protected e8() {
+    return this.sized.value ? '' : undefined
+  }
+
+  protected e9() {
+    return this.fills.value ? '' : undefined
+  }
+
+  protected h1($event: MouseEvent): void {
+    this.$.emit(this.onClick, 'onClick', $event)
+  }
+
+  protected e10() {
+    return this.status.value === 'loading'
+  }
+
+  protected e11() {
     if (!(this.status.value === 'loading')) return undefined as never
     return styles.placeholder
   }
 
-  protected e9() {
-    return this.status.value === 'failed'
-  }
-
-  protected e10() {
-    if (!(this.status.value === 'failed')) return undefined as never
-    return styles.fallback
-  }
-
-  protected e11() {
-    if (!(this.status.value === 'failed')) return undefined as never
-    return !this.decorative.value ? 'img' : undefined
-  }
-
   protected e12() {
-    if (!(this.status.value === 'failed')) return undefined as never
-    return !this.decorative.value ? this.$p.alt : undefined
+    return this.status.value === 'failed'
   }
 
   protected e13() {
     if (!(this.status.value === 'failed')) return undefined as never
-    return this.decorative.value ? true : undefined
+    return styles.fallback
   }
 
   protected e14() {
-    if (this.status.value === 'failed') return undefined as never
-    return styles.image
+    if (!(this.status.value === 'failed')) return undefined as never
+    return !this.decorative.value ? 'img' : undefined
   }
 
   protected e15() {
-    if (this.status.value === 'failed') return undefined as never
-    return this.$p.loading
+    if (!(this.status.value === 'failed')) return undefined as never
+    return !this.decorative.value ? this.$p.alt : undefined
   }
 
   protected e16() {
-    if (this.status.value === 'failed') return undefined as never
-    return this.$p.fetchPriority
+    if (!(this.status.value === 'failed')) return undefined as never
+    return this.decorative.value ? true : undefined
   }
 
   protected e17() {
     if (this.status.value === 'failed') return undefined as never
-    return this.$p.crossOrigin
+    return styles.image
   }
 
   protected e18() {
     if (this.status.value === 'failed') return undefined as never
-    return this.$p.referrerPolicy
+    return this.$p.loading
   }
 
   protected e19() {
     if (this.status.value === 'failed') return undefined as never
-    return this.sizes.value
+    return this.$p.fetchPriority
   }
 
   protected e20() {
     if (this.status.value === 'failed') return undefined as never
-    return this.candidates.value
+    return this.$p.crossOrigin
   }
 
   protected e21() {
     if (this.status.value === 'failed') return undefined as never
-    return this.$p.src
+    return this.$p.referrerPolicy
   }
 
   protected e22() {
     if (this.status.value === 'failed') return undefined as never
+    return this.sizes.value
+  }
+
+  protected e23() {
+    if (this.status.value === 'failed') return undefined as never
+    return this.candidates.value
+  }
+
+  protected e24() {
+    if (this.status.value === 'failed') return undefined as never
+    return this.$p.src
+  }
+
+  protected e25() {
+    if (this.status.value === 'failed') return undefined as never
     return this.$p.alt
   }
 
-  protected h1(): void {
+  protected h2($event: Event): void {
     if (this.status.value === 'failed') return
-    this.loaded.value = this.request.value
+    this.onLoaded.value($event)
   }
 
-  protected h2(): void {
+  protected h3(): void {
     if (this.status.value === 'failed') return
     this.failed.value = this.request.value
+  }
+
+  protected h4($event: MouseEvent): void {
+    this.$.emit(this.onClick, 'onClick', $event)
+  }
+
+  protected h5($event: Event): void {
+    if (this.status.value === 'failed') return
+    this.onLoaded.value($event)
+  }
+
+  protected h6(): void {
+    if (this.status.value === 'failed') return
+    this.failed.value = this.request.value
+  }
+
+  protected e26() {
+    return this.$.listening(this.onClick, 'onClick') ? 'button' : 'span'
   }
 
   private effect1(): void {
@@ -431,6 +547,13 @@ export class Image {
   }
 
   private effect3(): void {
+    devWarning(
+      this.$.listening(this.onClick, 'onClick') === true && this.$p.alt === '',
+      'Image: a picture that takes a press is a button named by its `alt`, and an empty `alt` leaves it with no name.',
+    )
+  }
+
+  private effect4(): void {
     devWarning(
       this.widths.value && !this.sized.value,
       'Image: a `srcSet` that gives widths needs a box, from `width` and `height` or from `aspectRatio`. Without one the set is ignored.',

@@ -9,6 +9,7 @@ import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Button } from '../controls/Button'
+import { Image } from '../structure/Image'
 import { Lightbox, type LightboxProps } from './Lightbox'
 
 /**
@@ -89,6 +90,30 @@ describe('Lightbox — its trigger', () => {
     await userEvent.keyboard('{Escape}')
     await vi.waitFor(() => expect(panel()).toBeNull())
     await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
+  it('opens from an Image, a button named by its alt, and returns focus to it', async () => {
+    render(
+      <Lightbox
+        label="Attachment preview"
+        images={IMAGES}
+        trigger={<Image src={IMAGES[0]?.src ?? ''} alt="The receipt, small" aspectRatio={1} />}
+      />,
+    )
+    const picture = screen.getByRole('button', { name: 'The receipt, small' })
+    picture.focus()
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() =>
+      expect(screen.getByRole('dialog', { name: 'Attachment preview' })).toBeTruthy(),
+    )
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(panel()).toBeNull())
+    await vi.waitFor(() => expect(document.activeElement).toBe(picture))
+    // A pointer opens it too.
+    await userEvent.click(picture)
+    await vi.waitFor(() => expect(panel()).not.toBeNull())
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(panel()).toBeNull())
   })
 
   it('opens from a trigger a server component passed', async () => {

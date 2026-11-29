@@ -6,14 +6,16 @@ cannot load. It has no substrate: it is the platform's image element inside a fr
 
 It is **not Avatar**, which is a round identity mark that falls back to a person's initials. It
 is **not ImageEditor**, which pans, zooms and crops a picture and returns a file. It is **not
-Icon**, which draws an icon role from the system's set and takes no URL. It presents and does
-nothing else: it has no caption, no zoom, no lightbox and no gallery, it plays no video, and it
-is not an attachment preview. A member that needs one of those composes this one.
+Icon**, which draws an icon role from the system's set and takes no URL. It presents, and with
+`onClick` it takes a press: it has no caption, no zoom, no lightbox and no gallery, it plays no
+video, and it is not an attachment preview. A member that needs one of those composes this one,
+and a Lightbox opens from a picture by taking an Image as its trigger (§A picture that takes a
+press).
 
 ## Anatomy
 
 ```
-[frame <span>]
+[frame <span>, or <button> with onClick]
   [placeholder <span>]?   while the picture loads (aria-hidden)
   [image <img>]?          until the picture fails
   [fallback <span>]?      once it has failed: Icon "error"
@@ -33,6 +35,7 @@ interface ImageProps {
   loading?: 'lazy' | 'eager' // default 'lazy'
   fetchPriority?: 'high' | 'low' | 'auto' // how the browser ranks the fetch; absent, it decides
   crossOrigin?: 'anonymous' | 'use-credentials'
+  onClick?: (event) => void // makes the frame a button named by `alt` (§A picture that takes a press)
   referrerPolicy?:
     | 'no-referrer'
     | 'no-referrer-when-downgrade'
@@ -45,8 +48,9 @@ interface ImageProps {
 }
 ```
 
-Attributes: frame `data-state="loading|failed"` (a loaded picture is the rest state and carries
-none), `data-fit="contain|cover"`, and `data-sized` while the props give the frame a box.
+Attributes: frame `data-pressable` with `onClick`, `data-state="loading|failed"` (a loaded picture is the rest state and carries
+none), `data-fit="contain|cover"`, `data-sized` while the props give the frame a box, and
+`data-sizeless` while an unsized frame holds a loaded picture with no size of its own.
 
 **`alt` is required.** Every picture is either meaningful or decorative, and the caller is the
 only one who knows which. A non-empty `alt` is the picture's accessible name. An empty `alt`
@@ -64,7 +68,7 @@ lengths, so the frame's bounds come from its container and from the picture. The
 | `width` and `height` | `width` pixels wide and never wider than its container, at the ratio `width / height` |
 | `aspectRatio` | as wide as its container, at that ratio |
 | `aspectRatio` with `width` and `height` | `width` pixels wide and never wider than its container, at `aspectRatio` |
-| none of them | no box: nothing is reserved while the picture loads, and then it is drawn at its natural size, never wider than its container |
+| none of them | no box: nothing is reserved while the picture loads, and then it is drawn at its natural size, never wider than its container. A picture with no size of its own, such as an SVG with a view box and no width or height, has a ratio and no natural size: it is drawn as wide as its container, at its ratio, and the frame carries `data-sizeless` |
 
 `width` and `height` are read together. One without the other gives no ratio, so it is ignored,
 with a development warning. A pair in which either value is not above zero is ignored too.
@@ -130,6 +134,17 @@ fallback at once.
 changes, the failure is forgotten and the picture is loading again, so a member that is given
 the same URL again later requests it again, as the element would.
 
+**A picture that takes a press.** With `onClick` the frame is a `<button type="button">` that
+runs it, so a picture opens what it shows: a product's photograph opens it large, a listing's
+photographs open the gallery at the one pressed, a file's preview opens the file. A Lightbox or a
+Dialog that takes the Image as its `trigger` hands it the press, as it hands one to a Button, so
+`<Lightbox trigger={<Image … />}>` opens from the picture. The button is named by `alt`: a picture
+that takes a press is never decorative, and an empty `alt` warns in development. It is announced
+as a button, with the picture's description as its name. It draws the shared focus mark on its
+edge, it is at least `--pm-hit-target` on each axis, and the pointer over it is the button's. It
+draws no hover or pressed fill, because a picture's own colours are the content. A picture inside
+a linked Card is the card's link, and takes no press of its own (`card.md`, The media).
+
 **A picture can settle before the member listens.** The browser may have kept it, or the markup
 may have come from a server and loaded before its script ran. The member then reads the element:
 one that is complete and has a natural width has loaded. One that is complete without a natural
@@ -141,8 +156,10 @@ so the member makes the request again and hears its `load` or `error`.
 | Part | Tokens |
 | --- | --- |
 | frame | `display: block` · `position: relative` · `max-inline-size: 100%` · `overflow: hidden` · no border, radius, shadow or fill of its own, because a brand mark's corners must not be clipped and a picture that needs a surface sits in a Card |
+| frame, pressable (`onClick`) | the button's own look reset: padding `0` · no border or background · font and colour inherited · `cursor: pointer` · min-inline-size and min-block-size `--pm-hit-target`, a picture with no box given centred in it · focus: the shared focus mark on the edge, `--pm-focus-width` `--pm-border-focus-solid` at `--pm-focus-offset` |
 | frame, sized | `inline-size: 100%`, or `width` in pixels, set inline · `aspect-ratio`, set inline. Both are data from the props, which no token holds |
 | frame, unsized | `inline-size: fit-content`, so the frame is the picture's own box |
+| frame, unsized, a picture with no size of its own | `inline-size: 100%` · the image `inline-size: 100%` · `object-fit: contain` *(the picture has a ratio and no width, so the picture's own box is nothing. CSS draws a replaced element with a ratio alone as wide as its container where the container's width does not depend on it, and the frame takes that width for it)* |
 | image, sized | fills the frame · `object-fit` from `data-fit` |
 | image, unsized | `max-inline-size: 100%` · `block-size: auto` |
 | placeholder | fills the frame, under the image · bg `--pm-bg-subtle` · the `shimmer` sweep, as Skeleton |
@@ -164,14 +181,16 @@ so the member makes the request again and hears its `load` or `error`.
 | failed — a meaningful image | `src=""` | `data-state="failed"`; the fallback is an image named by `alt` |
 | failed — a decorative image | `src=""`, `alt=""` | the fallback is hidden |
 | failed with no size given | `src=""`, no box | the fallback at `--pm-space-8` |
+| a picture that takes a press | `onClick`, `aspectRatio`, `fit="cover"` | `data-pressable`; a button named by `alt` |
+| a picture with no size of its own | an SVG with a view box only, no box given | as wide as its container, at its ratio |
 
 No entry promises `data-state="loading"`. The state lasts from the element to its picture, and
 a picture the browser has already decoded is complete at once, so what an entry shows when it
 is read depends on what was drawn before it. The member's tests hold the loading state, and the
 change to loaded and to failed, with real `load` and `error` events.
 
-`requiredSelectors`: none. A picture has no hover, focus or active state, and every other state
-is a prop or the outcome of the request.
+`requiredSelectors`: `[data-pressable]:focus-visible` *(a picture that takes a press shows focus;
+it has no hover or active state, and every other state is a prop or the outcome of the request)*.
 
 ## Motion
 
@@ -187,11 +206,31 @@ picture.
 
 ## On iOS and Android
 
-SwiftUI draws the picture with `AsyncImage` and Compose with the app's image loader
+**Where the picture comes from.** `src` names the picture on every platform; how a name becomes a
+picture is the app's, because a bundled picture, a cached one and a fetched one are the app's
+storage and the app's network. On the web `src` is a URL the browser fetches. On iOS the app's
+loader in the environment (`pmImageLoader`) is asked first: it returns a SwiftUI `Image` for a
+`src` it holds, and `PMImageLoader.assets(in:)` is the one for an asset catalog, whose pictures
+are named and have no address. A `src` it does not hold, or no loader, is a URL `AsyncImage`
+fetches. On Android the app's loader (`LocalPMImageLoader`) gives the painter for a `src`, and
+`PMImageLoader.decoding` makes one from a function that reads and decodes a picture, such as a
+file in the app's `assets`: it runs the function off the main thread, once for each `src` while
+the loader lives, and the member draws its loading state until the picture is decoded.
+
+**The fit is the same on every platform.** `fit` is `contain` unless the app asks for `cover`, so a
+picture in a frame of another ratio is drawn whole with the frame's fill beside it on the web, on
+iOS and on Android. A picture that should fill its frame says `fit="cover"`.
+
+SwiftUI draws a fetched picture with `AsyncImage` and Compose with the app's image loader
 (`PMRemoteImage`), as Avatar does. `width`, `height` and `aspectRatio` hold the same box, in
 points and in dp, and a picture with no size given is drawn one point or dp to a pixel. The
 placeholder is the `bg.subtle` fill without the sweep, as the platforms' own image views draw a
 still placeholder.
+
+With `onClick`, or as a Lightbox's or a Dialog's trigger, the picture is the platform's button:
+one element named by `alt` with the button trait, at least the density's `hitTarget` on each
+axis, with the platform's focus effect; a press runs `onClick` and then the overlay's opening
+action, as Button runs them.
 
 `loading`, `fetchPriority`, `crossOrigin`, `referrerPolicy` and `srcSet` are not honoured. A
 picture is requested when its view is drawn, a request from an app has no origin to cross, and it
@@ -216,9 +255,14 @@ never drawn. The fallback takes its place: an image named by `alt` for a meaning
 and hidden for a decorative one. The member writes no text of its own, so the name a reader
 hears is the same before and after a failure.
 
-The frame takes no focus and no keys.
+The frame takes no focus and no keys, unless it takes a press: with `onClick` it is a button, one
+tab stop named by `alt`, and Enter and Space press it.
 
 ```contract
+role root button when a picture that takes a press
+name root from alt when a picture that takes a press
+key Enter activates on root when a picture that takes a press
+click activates on root when a picture that takes a press
 role image img when a picture at its own size
 name image from alt
 role image presentation when decorative

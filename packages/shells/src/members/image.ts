@@ -1,4 +1,4 @@
-import { cond, describeMember, el, flag, identity, lit, member, run, when } from '../dsl'
+import { cond, describeMember, el, emit, flag, identity, js, lit, member, run, when } from '../dsl'
 
 /** A picture as a data URI, so no fixture entry waits on the network. */
 const svg = (markup: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(markup)
@@ -60,7 +60,8 @@ export default describeMember({
   dir: 'structure',
   recipe: 'structure/image',
   defaults: { fit: lit('contain'), loading: lit('lazy') },
-  state: { loaded: "''", failed: "''" },
+  // `sizeless` holds the request whose picture loaded with no size of its own.
+  state: { loaded: "''", failed: "''", sizeless: "''" },
   derived: {
     // Written out where a width is divided, so each framework's compiler sees both are numbers.
     ratio: `aspectRatio !== undefined && aspectRatio > 0 && Number.isFinite(aspectRatio) ? aspectRatio : ${BOXED} ? width / height : undefined`,
@@ -88,13 +89,25 @@ export default describeMember({
     // wider than the frame, or may be.
     sizes: `!widths || !sized ? undefined : ${BOXED} ? (loading === 'lazy' && spread === 1 ? 'auto, ' : '') + '(max-width: ' + width + 'px) ' + Math.round(100 * spread) + 'vw, ' + Math.round(width * spread) + 'px' : loading === 'lazy' && fit !== 'cover' ? 'auto, 100vw' : undefined`,
     decorative: "alt === ''",
+    // An unsized frame is the picture's own box, and a picture with no size of its own (an SVG
+    // with a view box only) has none, so the frame is as wide as its container instead.
+    fills: "!sized && status === 'loaded' && sizeless === request",
+    // The load: the request has a picture, and whether that picture has a size of its own.
+    // Engines disagree on what a picture with no size of its own says as its `naturalWidth`
+    // (Firefox 0, Chromium and WebKit the default object size), and an unsized frame draws it at
+    // no width, so one drawn at no width while the frame's container has room is one. The
+    // container is the nearest element above the frame that draws a box, past a host element.
+    sizelessIn:
+      '(element: HTMLImageElement): boolean => { if (element.naturalWidth === 0) return true; if (element.getBoundingClientRect().width > 0) return false; let container = element.parentElement?.parentElement ?? null; while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display)) container = container.parentElement; return (container?.clientWidth ?? 0) > 0 }',
+    onLoaded:
+      "(event: Event): void => { loaded = request; sizeless = sizelessIn(event.target as HTMLImageElement) ? request : '' }",
     // A picture can settle before its listeners exist: the browser kept it, or the markup came
     // from a server. `complete` with a natural width is a decoded picture. `complete` without
     // one is a broken picture or one with no size of its own, and nothing on the element tells
     // them apart, so the request is made again and its event is heard this time.
     // The ref is typed as an element; the cast says which one it is.
     settle:
-      "() => { if (failed !== request) failed = ''; const element = image as HTMLImageElement | null | undefined; if (element == null || !element.complete) return; if (element.naturalWidth > 0) loaded = request; else element.src = src }",
+      "() => { if (failed !== request) failed = ''; const element = image as HTMLImageElement | null | undefined; if (element == null || !element.complete) return; if (element.naturalWidth > 0) { loaded = request; sizeless = sizelessIn(element) ? request : '' } else element.src = src }",
   },
   effects: [
     { watch: 'request', run: 'settle()' },
@@ -103,19 +116,28 @@ export default describeMember({
       run: `devWarning(${LONE_SIDE}, 'Image: \`width\` and \`height\` are given together. One alone gives no ratio and is ignored.')`,
     },
     {
+      watch: "listening.click === true && alt === ''",
+      run: "devWarning(listening.click === true && alt === '', 'Image: a picture that takes a press is a button named by its `alt`, and an empty `alt` leaves it with no name.')",
+    },
+    {
       watch: UNBOXED_WIDTHS,
       run: `devWarning(${UNBOXED_WIDTHS}, 'Image: a \`srcSet\` that gives widths needs a box, from \`width\` and \`height\` or from \`aspectRatio\`. Without one the set is ignored.')`,
     },
   ],
   template: el(
-    'span',
+    // With a press the frame is a button, the same box with the same parts.
+    { expr: "listening.click ? 'button' : 'span'" },
     {
       part: 'frame',
       class: ['frame'],
+      on: { click: emit('click', { args: ['$event'] }) },
       attrs: {
+        type: when('listening.click', lit('button')),
+        'data-pressable': flag('listening.click'),
         'data-state': "status === 'loaded' ? undefined : status",
         'data-fit': 'fit',
         'data-sized': flag('sized'),
+        'data-sizeless': flag('fills'),
         ...identity('Image'),
       },
       // Data, not a decision: the ratio and the pixel width are the picture's own.
@@ -167,13 +189,24 @@ export default describeMember({
               src: 'src',
               alt: 'alt',
             },
-            on: { load: run('loaded = request'), error: run('failed = request') },
+            on: { load: run('onLoaded($event)'), error: run('failed = request') },
           }),
         ],
       ),
     ],
   ),
   states: [
+    {
+      name: 'a picture that takes a press — a button named by its alt',
+      props: {
+        src: HARBOUR,
+        alt: HARBOUR_ALT,
+        aspectRatio: 1.6,
+        fit: 'cover',
+        onClick: js('() => {}'),
+      },
+      expect: { 'data-pressable': '' },
+    },
     {
       name: 'a picture at its own size — the box is held before it arrives',
       props: { src: HARBOUR, alt: HARBOUR_ALT, width: 320, height: 200 },
