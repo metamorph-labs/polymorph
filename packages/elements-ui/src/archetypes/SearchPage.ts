@@ -17,6 +17,7 @@ export const definition: ElementDefinition = {
     emptyState: 'json',
     pending: 'boolean',
     searchLabel: 'string',
+    stickySearch: 'boolean',
     title: 'string',
   },
   events: { onSubmit: { type: 'poly-submit', listened: true } },
@@ -27,7 +28,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-search-page>` element. */
 export type PolySearchPageElement = MemberElement<
   SearchPageProps,
-  'description' | 'empty' | 'emptyState' | 'pending' | 'searchLabel' | 'title'
+  'description' | 'empty' | 'emptyState' | 'pending' | 'searchLabel' | 'stickySearch' | 'title'
 >
 
 export const PolySearchPage = define(definition, SearchPage)

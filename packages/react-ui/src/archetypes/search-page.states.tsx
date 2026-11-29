@@ -133,6 +133,20 @@ const tickets = (
   </List>
 )
 
+/** Twenty tickets, so the results scroll past a window under a search that stays in view. */
+const MANY = (
+  <List label="Tickets">
+    {Array.from({ length: 20 }, (_, at) => (
+      <List.Item
+        key={at}
+        title={`Webhook delivery ${at + 1} failed with a timeout`}
+        description={`T-${1100 + at} · Northwind · open`}
+        href={`#t-${1100 + at}`}
+      />
+    ))}
+  </List>
+)
+
 /** Two groups of results, each a Heading over a List; the tickets load further windows. */
 const GROUPS = (
   <>
@@ -258,6 +272,22 @@ export const states: ComponentStates = {
           {GROUPS}
         </SearchPage>
       ),
+    },
+    {
+      name: 'a search that stays in view — the results scroll under it',
+      render: () => (
+        <SearchPage
+          title="Search"
+          searchLabel="Workspace"
+          search={FIELD}
+          filters={SELECTS}
+          stickySearch
+          emptyState={NOTHING}
+        >
+          {MANY}
+        </SearchPage>
+      ),
+      expect: { 'data-sticky-search': '' },
     },
   ],
 

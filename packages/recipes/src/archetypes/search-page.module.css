@@ -14,6 +14,7 @@
   --pm-page-padding-y: var(--pm-space-6);
   --pm-page-max-width: calc(var(--pm-space-10) * 9);
   --pm-content-gutter: var(--pm-space-6);
+  --pm-page-search-block: 0px;
 
   container-type: inline-size;
   display: flex;
@@ -44,6 +45,33 @@
   flex-direction: column;
   row-gap: var(--pm-space-3);
   margin: 0;
+}
+
+/* The search that stays in view (`stickySearch`): the whole landmark, the
+   field with its filters, at the top of the box that scrolls, over the results
+   passing under it. It draws the page's background, and `space-3` of it above
+   and below, inside the gutter the block has at rest, so the field keeps that
+   room from the results; the negative margin keeps its place at rest. It is
+   raised over the results, whose members may be positioned, and the page is
+   isolated, so the lift stays inside the page, as Table's sticky header's
+   does. `--pm-page-search-block` is the block's measured height, written by
+   the member as data; the results' scroll margin reads it, so a result that
+   takes focus is scrolled into view below the block. */
+.page[data-sticky-search] {
+  isolation: isolate;
+}
+
+.page[data-sticky-search] > .search {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--pm-z-raise);
+  padding-block: var(--pm-space-3);
+  margin-block: calc(var(--pm-space-3) * -1);
+  background: var(--pm-bg-app);
+}
+
+.page[data-sticky-search] > .results * {
+  scroll-margin-block-start: calc(var(--pm-page-search-block) + var(--pm-space-3));
 }
 
 /* Groups of results, one gutter apart. Each group brings its own Stack, so a

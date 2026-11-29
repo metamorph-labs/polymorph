@@ -5,14 +5,17 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { mergeProps, type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, type JSX } from 'solid-js'
 
 import {
   claimSlot,
+  createCell,
   createDerived,
   createKept,
+  elementRef,
   resolveSlot,
   scope,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
@@ -61,28 +64,60 @@ export interface SearchPageProps {
    * kind are told apart only by their names.
    */
   searchLabel: string
+  /**
+   * Keeps the search landmark, the field with its filters, in view while the results scroll
+   * under it. Default `false`: the landmark scrolls with the page.
+   */
+  stickySearch?: boolean
   title: string
 }
 
 /** The page for a query and its results. */
 export default function SearchPage(given: SearchPageProps): JSX.Element {
   const props = mergeProps(
-    { empty: false, pending: false } as Defaults<SearchPageProps, 'empty' | 'pending'>,
+    { empty: false, pending: false, stickySearch: false } as Defaults<
+      SearchPageProps,
+      'empty' | 'pending' | 'stickySearch'
+    >,
     claimSlot(given),
   )
   return scope(() => {
     const emptyStateKept = createKept(() => props.emptyState)
+    const landmark = elementRef<HTMLElement>()
     const actionsSlot = resolveSlot(() => props.actions)
     const filtersSlot = resolveSlot(() => props.filters)
+    const block = createCell(0)
     const submit = createDerived(() => (event: Event) => {
       event.preventDefault()
       props.onSubmit?.()
     })
+    let release1: (() => void) | undefined
+    const effect1 = () => {
+      release1?.()
+      const run = () => {
+        block.value =
+          props.stickySearch && landmark.value ? (landmark.value as HTMLElement).offsetHeight : 0
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [landmark.value]) if (element) resize?.observe(element)
+      release1 = () => {
+        resize?.disconnect()
+      }
+      run()
+    }
+    watchEffect(
+      createMemo(() => [props.stickySearch]),
+      effect1,
+      true,
+    )
+    onCleanup(() => release1?.())
     return (
       <div
         class={styles.page}
+        style={{ '--pm-page-search-block': props.stickySearch ? `${block.value}px` : undefined }}
         data-empty={props.empty ? '' : undefined}
         data-pending={props.pending ? '' : undefined}
+        data-sticky-search={props.stickySearch ? '' : undefined}
         data-member="search-page"
       >
         <PageHeader
@@ -98,6 +133,7 @@ export default function SearchPage(given: SearchPageProps): JSX.Element {
             data-search-page-part="search"
             novalidate={true}
             onsubmit={($event: SubmitEvent) => submit.value($event)}
+            ref={landmark.attach}
           >
             {props.search}
             {filtersSlot.filled() ? (
@@ -112,6 +148,7 @@ export default function SearchPage(given: SearchPageProps): JSX.Element {
             role="search"
             aria-label={props.searchLabel}
             data-search-page-part="search"
+            ref={landmark.attach}
           >
             {props.search}
             {filtersSlot.filled() ? (

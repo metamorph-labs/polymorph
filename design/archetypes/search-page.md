@@ -38,8 +38,9 @@ CursorPagination under it for each group of results.
 | `emptyState` | `EmptyStateProps` | required | the completeness law, as ListPage's: the page cannot be built without deciding what it says when a query finds nothing |
 | `pending` | `boolean` | `false` | a search is running: the results region is `aria-busy`. The page draws no spinner of its own; the submit Button's `loading` shows one |
 | `children` | results | — | groups of results, each a `Stack gap={3}` of a Heading, a List and a CursorPagination. Before any query the application passes none, and the region draws nothing |
+| `stickySearch` | `boolean` | `false` | keeps the search landmark, the field with its filters, in view while the results scroll under it (§The search that stays in view) |
 
-Attributes on root: `data-empty?`, `data-pending?`. The search landmark carries
+Attributes on root: `data-empty?`, `data-pending?`, `data-sticky-search?`. The search landmark carries
 `data-search-page-part="search"` and the results region `data-search-page-part="results"`, the
 hooks the behaviour contract locates them by.
 
@@ -68,6 +69,37 @@ below a `40rem` region, both paddings step down one rung, and the root is a cont
 directions. The filter row already wraps, and a FilterBar stacks its own clusters below its
 `36rem` container, so a narrow page needs nothing more.
 
+## The search that stays in view
+
+SearchPage owns the page's search, so it owns the choice that keeps it in view. With
+`stickySearch`, the search landmark stays at the top of the box that scrolls while the results
+scroll under it, so the reader changes the query or a filter from anywhere in a long list of
+results. Without the prop the landmark scrolls with the page, and every page that does not pass it
+is unchanged.
+
+- **What stays.** The whole landmark: the field and the filter row under it. They are one block
+  and one landmark, and a box that stays in view is held inside its parent, so the field alone
+  could not stay in view past its own filters. A filter row of several lines takes that much of
+  the visible box; a FilterBar that folds its filters keeps the block short.
+- **Where it stops.** At the top edge of the box that scrolls. In an AppShell the content region
+  is that box, and the topbar is a row of the frame above it, so the block sits under the bar. When
+  the document scrolls it sits at the window's top.
+- **What it draws.** The page's background, `--pm-bg-app`, so the results do not show through,
+  and `--pm-space-3` of it above and below the block, inside the gutter the block already has, so
+  the field keeps that space from the results passing under it. At rest the page is drawn as it is
+  without the prop. The block is raised over the results (`--pm-z-raise`), and the page is
+  isolated, so the lift stays inside the page, as Table's sticky header's does.
+- **Focus.** The order of focus and the reading order do not change: the block moves on the
+  screen and not in the document. A result that takes focus is scrolled into view below the
+  block, not under it: each result keeps a top scroll margin of the block's height and
+  `--pm-space-3`, which the page measures and writes as `--pm-page-search-block`, data and not
+  style, as SplitPane writes its tracks.
+- **On a phone.** The block stays at the top, and the keyboard opens at the bottom of the window
+  while the field has focus, so the field stays in view above it.
+
+The native renderings take the prop and draw nothing for it (`packages/native/src/undrawn.ts`):
+the field and the filters scroll with the page on iOS and Android.
+
 ## Recipe (exact tokens)
 
 | Part | Tokens |
@@ -78,6 +110,8 @@ directions. The filter row already wraps, and a FilterBar stacks its own cluster
 | filters | `<Inline gap={3} wrap>` · controls `sm` by convention, as ListPage's filter row |
 | results | column · row-gap `--pm-content-gutter` · not panelled *(a group is a Heading over a List, and the List's ruled rows sit on the page background. Each group brings its own `Stack gap={3}`, so the heading sits closer to its list than to the group above it)* |
 | empty results | `<EmptyState …emptyState />` in the results region |
+| search, in view (`stickySearch`) | `position: sticky` · inset-block-start `0` · `z-index: --pm-z-raise` · bg `--pm-bg-app` · padding-block `--pm-space-3` with margin-block of minus `--pm-space-3`, so the block keeps its place at rest · root `isolation: isolate` *(§The search that stays in view)* |
+| results, under a search in view | each descendant's `scroll-margin-block-start` is `--pm-page-search-block` plus `--pm-space-3`, so a result scrolled into view by focus is below the block |
 
 **Why the body is not a panel.** ListPage's body is one table, and a table needs a frame.
 A search page's body is several groups of different kinds, each with a heading. A panel around
@@ -99,6 +133,7 @@ empty state's way out is a `ghost`/`neutral` secondary, such as "Clear filters".
 | nothing found | `empty` with a search-flavoured EmptyState and a "Clear filters" secondary | `data-empty` |
 | searching | `pending` over the last results, the submit Button `loading` | `data-pending` |
 | submitted with a button | `onSubmit`, a FormField with an Input whose `trailing` is a submit Button | — |
+| a search that stays in view | `stickySearch`, a FilterBar and a long list of results | `data-sticky-search` |
 
 `requiredSelectors`: none. Every state comes from a prop.
 
@@ -142,7 +177,9 @@ What the grammar cannot state is held by `searchPageLaw` (`packages/conformance/
 that Enter calls `onSubmit` once and the browser stays on the page, that the landmark is a form
 exactly when `onSubmit` is given, that focus stays in the field through the swap both ways, that
 `pending` marks the results and keeps them, and that no state of the page holds a live region of
-its own.
+its own. Where a search that stays in view is drawn as the page scrolls is held by
+`searchPageStickyLaw` (`packages/conformance/src/search-page-sticky.ts`), which every web shell's
+SearchPage test calls with its adapter.
 
 ## Platforms
 
@@ -150,7 +187,10 @@ On iOS and Android SearchPage is `native`. Its native contract takes `loadStatus
 as every page archetype's does, and `loadStatus` owns `empty` and `pending` by name
 (`LOAD_STATUS_OWNS` in `packages/native/src/mapping.ts`), as it owns ListPage's `empty` and
 AuthPage's `pending`. The field and the filters render in every load state, and the results
-region is what the state replaces (`design/native/screen-contract.md`). Neither platform has a
+region is what the state replaces (`design/native/screen-contract.md`). `loading` keeps the
+results the region holds, as `pending` does; with no `children` to keep, as on a first search, it
+draws the Skeleton rows every other archetype draws while it loads, so a screen passes no results
+while it has none. Neither platform has a
 search landmark: the field and the filters are a group named by `searchLabel`. With `onSubmit`
 the keyboard's return or search key in the field submits, and so does a `submit` Button in the
 group. Neither platform has a busy state for a view, so the results are not marked busy while a

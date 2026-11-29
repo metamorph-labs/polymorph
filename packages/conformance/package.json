@@ -17,6 +17,7 @@
     "./diff": "./src/diff.ts",
     "./highlight": "./src/highlight.ts",
     "./search-page": "./src/search-page.ts",
+    "./search-page-sticky": "./src/search-page-sticky.ts",
     "./tree": "./src/tree.ts",
     "./mode-switch": "./src/mode-switch.ts",
     "./prompt-triggers": "./src/prompt-triggers.ts",

@@ -4,12 +4,14 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
 import { searchPageLaw, type SearchPageState } from '@polymorph/conformance/search-page'
+import { searchPageStickyLaw } from '@polymorph/conformance/search-page-sticky'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Button } from '../controls/Button'
 import { Input } from '../controls/Input'
 import { SearchInput } from '../controls/SearchInput'
 import { Select } from '../controls/Select'
 import { Card } from '../structure/Card'
+import { reactAdapter } from '../conformance/react'
 import { FormPage } from './FormPage'
 import { ListPage } from './ListPage'
 import { SearchPage, type SearchPageProps } from './SearchPage'
@@ -249,3 +251,9 @@ describe('the geometry', () => {
     region.remove()
   })
 })
+
+/**
+ * The search that stays in view (`design/archetypes/search-page.md`), as
+ * `@polymorph/conformance/search-page-sticky` reads it from the states fixture.
+ */
+searchPageStickyLaw({ shell: 'React', adapter: reactAdapter })

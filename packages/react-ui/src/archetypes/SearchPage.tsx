@@ -1,6 +1,13 @@
 'use client'
 
-import type { FormEvent, ReactNode } from 'react'
+import {
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 
 import { memberAttr } from '@polymorph/react'
 import { Inline } from '../layout/Inline'
@@ -50,6 +57,11 @@ export interface SearchPageProps {
   pending?: boolean
   /** Groups of results, each a Heading, a List and a CursorPagination. None before a query. */
   children?: ReactNode
+  /**
+   * Keeps the search landmark, the field with its filters, in view while the results scroll
+   * under it. Default `false`: the landmark scrolls with the page.
+   */
+  stickySearch?: boolean
 }
 
 export function SearchPage({
@@ -64,7 +76,25 @@ export function SearchPage({
   emptyState,
   pending = false,
   children,
+  stickySearch = false,
 }: SearchPageProps) {
+  // The block's height, which the results' scroll margin reads, so a result
+  // focused from above is scrolled into view below the block that stays in
+  // view, not under it. Data, not a decision: it is measured.
+  const searchRef = useRef<HTMLElement | null>(null)
+  const [block, setBlock] = useState(0)
+  // The landmark is a form or a div, so the measured element changes with it.
+  const submits = onSubmit !== undefined
+  useLayoutEffect(() => {
+    const element = searchRef.current
+    if (!stickySearch || element === null) return
+    const measure = () => setBlock(element.offsetHeight)
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [stickySearch, submits])
+
   // The page owns the submit, so the browser never navigates. `noValidate`
   // below leaves an empty query to the application, which draws its own
   // message where it wants one.
@@ -89,6 +119,11 @@ export function SearchPage({
       className={styles.page}
       data-empty={empty ? '' : undefined}
       data-pending={pending ? '' : undefined}
+      data-sticky-search={stickySearch ? '' : undefined}
+      // The measured block, which the recipe's scroll margin reads.
+      style={
+        stickySearch ? ({ '--pm-page-search-block': `${block}px` } as CSSProperties) : undefined
+      }
       {...memberAttr('SearchPage')}
     >
       <PageHeader title={title} description={description} actions={actions} />
@@ -97,6 +132,9 @@ export function SearchPage({
           because a form without a submit would still navigate on Enter. */}
       {onSubmit === undefined ? (
         <div
+          ref={(node) => {
+            searchRef.current = node
+          }}
           role="search"
           aria-label={searchLabel}
           className={styles.search}
@@ -106,6 +144,9 @@ export function SearchPage({
         </div>
       ) : (
         <form
+          ref={(node) => {
+            searchRef.current = node
+          }}
           role="search"
           aria-label={searchLabel}
           className={styles.search}

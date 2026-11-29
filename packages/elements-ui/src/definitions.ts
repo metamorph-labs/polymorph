@@ -1620,7 +1620,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       srcSet: 'string',
       width: 'number',
     },
-    events: {},
+    events: { onClick: { type: 'poly-click', listened: true } },
     slots: [],
   },
   'poly-audio-player': {
@@ -2482,7 +2482,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'DetailPage',
     props: { backLabel: 'string', stickyAside: 'boolean', title: 'string' },
     events: { onBack: { type: 'poly-back' } },
-    slots: ['actions', 'aside', 'children', 'meta', 'tabs', 'titleEdit'],
+    slots: ['actions', 'aside', 'children', 'media', 'meta', 'tabs', 'titleEdit'],
   },
   'poly-form-page': {
     tag: 'poly-form-page',
@@ -2551,6 +2551,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       emptyState: 'json',
       pending: 'boolean',
       searchLabel: 'string',
+      stickySearch: 'boolean',
       title: 'string',
     },
     events: { onSubmit: { type: 'poly-submit', listened: true } },

@@ -1,8 +1,10 @@
 import { searchPageLaw } from '@polymorph/conformance/search-page'
+import { searchPageStickyLaw } from '@polymorph/conformance/search-page-sticky'
 import { create } from '@polymorph/elements'
 
 import { mountElement } from '../mount'
 import '../controls/Input'
+import { elementsAdapter } from '../conformance/elements'
 import './SearchPage'
 
 /**
@@ -37,3 +39,9 @@ searchPageLaw({
     return { set }
   },
 })
+
+/**
+ * The search that stays in view (`design/archetypes/search-page.md`), as
+ * `@polymorph/conformance/search-page-sticky` reads it from the states fixture.
+ */
+searchPageStickyLaw({ shell: 'Elements', adapter: elementsAdapter })

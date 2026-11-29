@@ -20,7 +20,9 @@
 // replaces. `ready` draws `children`, and nothing before a query; `empty` the
 // `emptyState` the page cannot be built without; `loading` keeps what the
 // region holds, the web's `pending`, and draws no spinner of its own, because
-// the submit Button's `loading` shows one; `failed` a danger Alert in place of
+// the submit Button's `loading` shows one, and with no results to keep (no
+// `children`, as on a first search) it draws Skeleton rows, as every other
+// archetype draws while it loads; `failed` a danger Alert in place of
 // the results, with `onRetry` when it is set. The swap is instant and moves no
 // focus, because the reader's place is the field. The results are no group of
 // their own, as on the web they are no named region. Compose has no busy state
@@ -63,7 +65,13 @@ object PMSearchPage : PMSearchPageRendering {
             }
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(space.s6)) {
                 when (status) {
-                    PMLoadStatus.Ready, PMLoadStatus.Loading -> props.children?.invoke()
+                    PMLoadStatus.Ready -> props.children?.invoke()
+                    // The last results stay while a search runs; with none, the rows every
+                    // archetype draws while it loads.
+                    PMLoadStatus.Loading -> {
+                        val children = props.children
+                        if (children != null) children() else PMPageSkeletonRows()
+                    }
                     PMLoadStatus.Empty -> PMEmptyState(
                         action = props.emptyState.action,
                         description = props.emptyState.description,
@@ -236,6 +244,10 @@ object SearchPageStates : PMStates {
                 "searching — the last results stay, marked busy",
                 expect = mapOf("status" to "loading", "contains" to "FormField,Button,List"),
             ) { Page(PMLoadStatus.Loading, search = { Submitted(loading = true) }, onSubmit = {}) },
+            PMStateEntry(
+                "a first search — no results to keep, so Skeleton rows",
+                expect = mapOf("status" to "loading", "contains" to "SearchInput,Skeleton"),
+            ) { Page(PMLoadStatus.Loading, results = null) },
             PMStateEntry(
                 "submitted with a button — the search key and the Button submit the search",
                 expect = mapOf("status" to "ready", "contains" to "FormField,Input,Button,List"),

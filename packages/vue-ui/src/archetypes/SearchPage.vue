@@ -6,7 +6,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
@@ -33,12 +33,21 @@ export interface SearchPageProps {
    * kind are told apart only by their names.
    */
   searchLabel: string
+  /**
+   * Keeps the search landmark, the field with its filters, in view while the results scroll
+   * under it. Default `false`: the landmark scrolls with the page.
+   */
+  stickySearch?: boolean
   title: string
 }
 
 defineOptions({ name: 'SearchPage', inheritAttrs: false })
 
-withDefaults(defineProps<SearchPageProps>(), { empty: false, pending: false })
+const props = withDefaults(defineProps<SearchPageProps>(), {
+  empty: false,
+  pending: false,
+  stickySearch: false,
+})
 const emit = defineEmits<{ submit: [] }>()
 defineSlots<{
   actions?: (props: Record<string, never>) => unknown
@@ -47,17 +56,38 @@ defineSlots<{
   search: (props: Record<string, never>) => unknown
 }>()
 const listening = useListening()
+const block = ref(0)
+const landmark = useTemplateRef<HTMLElement>('landmark')
 const submit = computed(() => (event: Event) => {
   event.preventDefault()
   emit('submit')
 })
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const run = () => {
+    block.value =
+      props.stickySearch && landmark.value ? (landmark.value as HTMLElement).offsetHeight : 0
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [landmark.value]) if (element) resize?.observe(element)
+  release1 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+onMounted(effect1)
+watch(() => [props.stickySearch], effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
 </script>
 
 <template>
   <div
     :class="styles.page"
+    :style="{ '--pm-page-search-block': stickySearch ? `${block}px` : undefined }"
     :data-empty="empty ? '' : undefined"
     :data-pending="pending ? '' : undefined"
+    :data-sticky-search="stickySearch ? '' : undefined"
     data-member="search-page"
   >
     <PageHeader :title="title" :description="description">
@@ -68,6 +98,7 @@ const submit = computed(() => (event: Event) => {
     <!-- search -->
     <form
       v-if="listening.submit"
+      ref="landmark"
       :class="styles.search"
       role="search"
       :aria-label="searchLabel"
@@ -83,6 +114,7 @@ const submit = computed(() => (event: Event) => {
     <!-- search -->
     <div
       v-else
+      ref="landmark"
       :class="styles.search"
       role="search"
       :aria-label="searchLabel"

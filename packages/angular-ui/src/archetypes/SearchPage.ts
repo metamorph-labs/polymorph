@@ -5,17 +5,21 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input, output } from '@angular/core'
+import { Component, DestroyRef, ViewEncapsulation, inject, input, output } from '@angular/core'
 
 import {
   MEMBER_PROVIDERS,
+  Ref,
   Render,
   SlotOutlet,
   SlotTemplate,
+  cell,
   derived,
+  elementRef,
   isTemplate,
   presence,
   useMember,
+  watchEffect,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
 import { EmptyState, type EmptyStateProps } from '../structure/EmptyState'
@@ -42,6 +46,11 @@ export interface SearchPageProps {
    * kind are told apart only by their names.
    */
   searchLabel: string
+  /**
+   * Keeps the search landmark, the field with its filters, in view while the results scroll
+   * under it. Default `false`: the landmark scrolls with the page.
+   */
+  stickySearch?: boolean
   title: string
 }
 
@@ -51,7 +60,7 @@ export interface SearchPageProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Render, SlotOutlet, SlotTemplate, EmptyState, Inline, PageHeader],
+  imports: [Ref, Render, SlotOutlet, SlotTemplate, EmptyState, Inline, PageHeader],
   // prettier-ignore
   template: `<ng-template pmSlot="actions" [pmSlotOf]="$"><ng-content select="[slot=actions]" /></ng-template>
 <ng-template pmSlot="filters" [pmSlotOf]="$"><ng-content select="[slot=filters]" /></ng-template>
@@ -59,47 +68,51 @@ export interface SearchPageProps {
 <ng-template pmSlot="default" [pmSlotOf]="$"><ng-content /></ng-template>
 <div
 [attr.class]="e1()"
-[attr.data-empty]="e2()"
-[attr.data-pending]="e3()"
+[style.--pm-page-search-block]="e2()"
+[attr.data-empty]="e3()"
+[attr.data-pending]="e4()"
+[attr.data-sticky-search]="e5()"
 data-member="search-page"
 ><pm-page-header
-[title]="e4()"
-[description]="e5()"
->@if (e6()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
-@if (e7()) {<!-- search -->
+[title]="e6()"
+[description]="e7()"
+>@if (e8()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
+@if (e9()) {<!-- search -->
 <form
-[attr.class]="e8()"
+[attr.class]="e10()"
 role="search"
-[attr.aria-label]="e9()"
+[attr.aria-label]="e11()"
 data-search-page-part="search"
-[attr.novalidate]="e10()"
+[attr.novalidate]="e12()"
 (submit)="h1($event)"
+[pmRef]="landmark"
 ><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" />
-@if (e11()) {<pm-inline
-[gap]="e12()"
-[wrap]="e13()"
+@if (e13()) {<pm-inline
+[gap]="e14()"
+[wrap]="e15()"
 ><ng-container [pmSlotOutlet]="'filters'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</form>} @else {<!-- search -->
 <div
-[attr.class]="e14()"
+[attr.class]="e16()"
 role="search"
-[attr.aria-label]="e15()"
+[attr.aria-label]="e17()"
 data-search-page-part="search"
+[pmRef]="landmark"
 ><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" />
-@if (e16()) {<pm-inline
-[gap]="e17()"
-[wrap]="e18()"
+@if (e18()) {<pm-inline
+[gap]="e19()"
+[wrap]="e20()"
 ><ng-container [pmSlotOutlet]="'filters'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</div>}
 <!-- results -->
 <div
-[attr.class]="e19()"
-[attr.aria-busy]="e20()"
+[attr.class]="e21()"
+[attr.aria-busy]="e22()"
 data-search-page-part="results"
->@if (e21()) {<pm-empty-state
-[icon]="e22()"
-[title]="e23()"
-[description]="e24()"
->@if (e26()) {<ng-container ngProjectAs="[slot=action]">@if (template(e25())) {<ng-container [pmRender]="e25()" />} @else {{{ e25() }}}</ng-container>}
-@if (e28()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e27())) {<ng-container [pmRender]="e27()" />} @else {{{ e27() }}}</ng-container>}</pm-empty-state>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</div></div>`,
+>@if (e23()) {<pm-empty-state
+[icon]="e24()"
+[title]="e25()"
+[description]="e26()"
+>@if (e28()) {<ng-container ngProjectAs="[slot=action]">@if (template(e27())) {<ng-container [pmRender]="e27()" />} @else {{{ e27() }}}</ng-container>}
+@if (e30()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e29())) {<ng-container [pmRender]="e29()" />} @else {{{ e29() }}}</ng-container>}</pm-empty-state>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</div></div>`,
 })
 export class SearchPage {
   readonly description = input<SearchPageProps['description']>(undefined)
@@ -128,6 +141,16 @@ export class SearchPage {
    * kind are told apart only by their names.
    */
   readonly searchLabel = input.required<SearchPageProps['searchLabel']>()
+  /**
+   * Keeps the search landmark, the field with its filters, in view while the results scroll
+   * under it. Default `false`: the landmark scrolls with the page.
+   */
+  readonly stickySearch = input<
+    Exclude<SearchPageProps['stickySearch'], undefined>,
+    SearchPageProps['stickySearch']
+  >(false, {
+    transform: (value: SearchPageProps['stickySearch']) => (value === undefined ? false : value),
+  })
   readonly title = input.required<SearchPageProps['title']>()
   /**
    * Makes the landmark a real `<form>`, so Enter in the field submits. Without it the
@@ -142,55 +165,76 @@ export class SearchPage {
       emptyState: () => this.emptyState(),
       pending: () => this.pending(),
       searchLabel: () => this.searchLabel(),
+      stickySearch: () => this.stickySearch(),
       title: () => this.title(),
     },
   })
   protected readonly $p = this.$.props
+  protected readonly block = cell(() => 0)
+  protected readonly landmark = elementRef<HTMLElement>()
   protected readonly submit = derived(() => (event: Event) => {
     event.preventDefault()
     this.$.emit(this.onSubmit, 'onSubmit')
   })
   protected readonly template = isTemplate
+  private release1: (() => void) | undefined
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    watchEffect(
+      () => [this.$p.stickySearch],
+      () => this.effect1(),
+      true,
+    )
+  }
 
   protected e1() {
     return styles.page
   }
 
   protected e2() {
-    return this.$p.empty ? '' : undefined
+    return this.$p.stickySearch ? `${this.block.value}px` : undefined
   }
 
   protected e3() {
+    return this.$p.empty ? '' : undefined
+  }
+
+  protected e4() {
     return this.$p.pending ? '' : undefined
   }
 
-  protected e4(): PageHeaderProps['title'] {
+  protected e5() {
+    return this.$p.stickySearch ? '' : undefined
+  }
+
+  protected e6(): PageHeaderProps['title'] {
     return this.$p.title
   }
 
-  protected e5(): PageHeaderProps['description'] {
+  protected e7(): PageHeaderProps['description'] {
     return this.$p.description
   }
 
-  protected e6() {
+  protected e8() {
     return this.$.filled('actions')
   }
 
-  protected e7() {
+  protected e9() {
     return this.$.listening(this.onSubmit, 'onSubmit')
   }
 
-  protected e8() {
+  protected e10() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return styles.search
   }
 
-  protected e9() {
+  protected e11() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return this.$p.searchLabel
   }
 
-  protected e10() {
+  protected e12() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return presence(true)
   }
@@ -200,94 +244,110 @@ export class SearchPage {
     this.submit.value($event)
   }
 
-  protected e11() {
+  protected e13() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return this.$.filled('filters')
   }
 
-  protected e12(): InlineProps['gap'] {
+  protected e14(): InlineProps['gap'] {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('filters')) return undefined as never
     return 3
   }
 
-  protected e13(): InlineProps['wrap'] {
+  protected e15(): InlineProps['wrap'] {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('filters')) return undefined as never
     return true
-  }
-
-  protected e14() {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return styles.search
-  }
-
-  protected e15() {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return this.$p.searchLabel
   }
 
   protected e16() {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return styles.search
+  }
+
+  protected e17() {
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return this.$p.searchLabel
+  }
+
+  protected e18() {
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return this.$.filled('filters')
   }
 
-  protected e17(): InlineProps['gap'] {
+  protected e19(): InlineProps['gap'] {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('filters')) return undefined as never
     return 3
   }
 
-  protected e18(): InlineProps['wrap'] {
+  protected e20(): InlineProps['wrap'] {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('filters')) return undefined as never
     return true
   }
 
-  protected e19() {
+  protected e21() {
     return styles.results
   }
 
-  protected e20() {
+  protected e22() {
     return this.$p.pending ? true : undefined
   }
 
-  protected e21() {
+  protected e23() {
     return this.$p.empty
   }
 
-  protected e22(): EmptyStateProps['icon'] {
+  protected e24(): EmptyStateProps['icon'] {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.icon
   }
 
-  protected e23(): EmptyStateProps['title'] {
+  protected e25(): EmptyStateProps['title'] {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.title
   }
 
-  protected e24(): EmptyStateProps['description'] {
+  protected e26(): EmptyStateProps['description'] {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.description
   }
 
-  protected e25() {
+  protected e27() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.action
   }
 
-  protected e26() {
+  protected e28() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.action !== undefined
   }
 
-  protected e27() {
+  protected e29() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.secondaryAction
   }
 
-  protected e28() {
+  protected e30() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.secondaryAction !== undefined
+  }
+
+  private effect1(): void {
+    this.release1?.()
+    const run = () => {
+      this.block.value =
+        this.$p.stickySearch && this.landmark.value
+          ? (this.landmark.value as HTMLElement).offsetHeight
+          : 0
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.landmark.value]) if (element) resize?.observe(element)
+    this.release1 = () => {
+      resize?.disconnect()
+    }
+    run()
   }
 }
