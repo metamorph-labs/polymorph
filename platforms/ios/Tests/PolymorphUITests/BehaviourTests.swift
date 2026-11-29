@@ -435,6 +435,40 @@
       XCTAssertLessThan(try width("In a card"), 200, "a member inside the Stack does not")
     }
 
+    /// A code that arrives whole, as a paste or the code the keyboard offers
+    /// from Messages does, replaces the digits the field holds and completes
+    /// once (`otp-input.md`, API); a full code replaced by another does not
+    /// complete again.
+    func testACodeThatArrivesWholeReplacesTheDigitsAndCompletesOnce() throws {
+      var changes: [String] = []
+      var completes: [String] = []
+      let scene = Scene(
+        PMOTPInput(
+          props: PMOTPInputProps(
+            ariaLabel: "Code", onChange: { changes.append($0) },
+            onComplete: { completes.append($0) })))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("42", into: field)
+      scene.type("Your code is 123-456.", into: field)
+      XCTAssertEqual(changes.last, "123456", "the pasted code replaces the two digits typed")
+      XCTAssertEqual(completes, ["123456"])
+
+      // A full code, and another pasted over it. A field of its own, because the
+      // macOS host's field editor keeps the raw text it was given while it edits.
+      var full: [String] = []
+      var again: [String] = []
+      let second = Scene(
+        PMOTPInput(
+          props: PMOTPInputProps(
+            ariaLabel: "Code", defaultValue: "428051", onChange: { full.append($0) },
+            onComplete: { again.append($0) })))
+      defer { second.close() }
+      second.type("111 222", into: try XCTUnwrap(second.textField()))
+      XCTAssertEqual(full, ["111222"], "the pasted code replaces the full one")
+      XCTAssertEqual(again, [], "a full code replaced by another does not complete again")
+    }
+
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
       let scene = Scene(
         PMPasswordInput(

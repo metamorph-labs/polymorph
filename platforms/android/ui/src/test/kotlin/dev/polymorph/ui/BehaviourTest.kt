@@ -1092,6 +1092,31 @@ class BehaviourTest {
     }
 
     /**
+     * A code that arrives whole, as a paste or autofill's does, replaces the
+     * digits the field holds and completes once (`otp-input.md`, API); a full
+     * code replaced by another does not complete again.
+     */
+    @Test
+    fun aCodeThatArrivesWholeReplacesTheDigitsAndCompletesOnce() = runComposeUiTest {
+        val changes = mutableListOf<String>()
+        val completes = mutableListOf<String>()
+        setContent {
+            Scene { PMOTPInput(ariaLabel = "Code", onChange = { changes += it }, onComplete = { completes += it }) }
+        }
+        val field = onNode(member("OTPInput"))
+        field.performSemanticsAction(SemanticsActions.RequestFocus)
+        field.performTextInput("42")
+        field.performTextInput("Your code is 123-456.")
+        waitForIdle()
+        assertEquals("123456", changes.last(), "the pasted code replaces the two digits typed")
+        assertEquals(listOf("123456"), completes)
+        field.performTextInput("111 222")
+        waitForIdle()
+        assertEquals("111222", changes.last())
+        assertEquals(listOf("123456"), completes, "a full code replaced by another completes once")
+    }
+
+    /**
      * The keyboard's action key in PhoneInput's number submits the form it is
      * in after the number commits, so the form's `onSubmit` reads the number
      * typed.

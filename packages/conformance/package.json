@@ -15,6 +15,7 @@
     "./toast-timer": "./src/toast-timer.ts",
     "./focus-after-removal": "./src/focus-after-removal.ts",
     "./error-summary": "./src/error-summary.ts",
+    "./otp-input": "./src/otp-input.ts",
     "./diff": "./src/diff.ts",
     "./highlight": "./src/highlight.ts",
     "./search-page": "./src/search-page.ts",

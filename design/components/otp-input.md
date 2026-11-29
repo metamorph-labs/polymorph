@@ -61,10 +61,15 @@ the end, so there are no dead spots.
 Fixed, not props: `autoComplete="one-time-code"` (the WebOTP and autofill behaviour above, which
 is why this member is one input), `inputMode="numeric"` (the digit keyboard), and
 `spellCheck`/`autoCapitalize`/`autoCorrect` off (PasswordInput's list, because a code must never
-be "corrected"). **Paste fills the cells**: pasted text is filtered to digits, truncated to
-`length`, and fills from the first cell, replacing the existing value. A code arrives whole, and
-pasting at cell 4 would be a mistake, not an intent. Typing when the field is full changes
-nothing; Backspace makes room.
+be "corrected"). **Text that arrives whole fills the cells**: a paste, a drop, and the code a
+keyboard's suggestion or autofill writes (more than one digit at once) are filtered to digits,
+truncated to `length`, and fill from the first cell, replacing the existing value, whatever words
+and punctuation are around the digits. A code arrives whole, and pasting at cell 4 would be a
+mistake, not an intent. The input has no `maxlength`, because the browser would cut such text
+before its digits are read. Typing when the field is full changes nothing; Backspace makes room.
+`onComplete` fires once, when the code becomes full: a full code replaced by another is not
+completed again. `otpPasteLaw` (`packages/conformance/src/otp-input.ts`) holds this in every web
+renderer, and the SwiftUI and Compose members do the same with text that arrives whole.
 
 Attributes: root `data-invalid?`, `data-disabled?`; cells `data-filled?`, and
 the caret cell `data-caret` (present only while the field holds focus; at full

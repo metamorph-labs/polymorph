@@ -13,6 +13,7 @@ import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { harness } from '@polymorph/conformance/harness'
 import { errorSummaryLaw } from '@polymorph/conformance/error-summary'
 import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal'
+import { otpPasteLaw } from '@polymorph/conformance/otp-input'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { gallerySlug } from '@polymorph/react'
@@ -401,6 +402,12 @@ focusAfterRemovalLaw('React', reactAdapter)
  * shells run the same law through `conformanceLaw`.
  */
 errorSummaryLaw('React', reactAdapter)
+
+/**
+ * What OTPInput does with a code that arrives whole (`@polymorph/conformance/otp-input`). The
+ * generated shells run the same law through `conformanceLaw`.
+ */
+otpPasteLaw('React', reactAdapter)
 
 describe('the runner’s statements are the registry’s', () => {
   it('takes every statement the grammar can write', () => {

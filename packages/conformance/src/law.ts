@@ -17,6 +17,7 @@ import {
 
 import { errorSummaryLaw } from './error-summary'
 import { focusAfterRemovalLaw } from './focus-after-removal'
+import { otpPasteLaw } from './otp-input'
 import {
   AGENT_KEYWORDS,
   AGENT_STATEMENT_KINDS,
@@ -336,6 +337,7 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   agentConformanceLaw({ shell, adapter, galleries, ledger, specs })
   focusAfterRemovalLaw(shell, adapter)
   errorSummaryLaw(shell, adapter)
+  otpPasteLaw(shell, adapter)
 }
 
 /** The statements of `FALSE_STATEMENTS` a contract fence writes. */

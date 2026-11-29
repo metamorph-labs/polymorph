@@ -70,6 +70,16 @@ function sanitize(raw: string, length: number): string {
   return raw.replace(/\D/g, '').slice(0, length)
 }
 
+/**
+ * The code after an edit. Text that arrives whole, more than one digit at once (a drop, the code
+ * a keyboard's suggestion or autofill writes), replaces the code, as a paste does; a typed digit
+ * is added at the end, and a full code takes no more.
+ */
+function entered(code: string, next: string, length: number): string {
+  const added = next.startsWith(code) ? sanitize(next.slice(code.length), length) : ''
+  return added.length > 1 ? added : sanitize(next, length)
+}
+
 export function OTPInput({
   length = 6,
   value,
@@ -115,7 +125,7 @@ export function OTPInput({
   }
 
   function handleChange(event: ChangeEvent<HTMLInputElement>) {
-    commit(sanitize(event.target.value, length))
+    commit(entered(code, event.target.value, length))
   }
 
   /**
@@ -151,7 +161,10 @@ export function OTPInput({
        * `one-time-code` is all iOS autofill needs. Chromium's WebOTP also needs the app
        * to call `navigator.credentials.get({ otp })`. That is app code, outside the
        * vocabulary, and the single input lets it work without extra handling. A code
-       * must never be autocorrected (PasswordInput's list).
+       * must never be autocorrected (PasswordInput's list). There is no `maxlength`: the
+       * browser would cut text that arrives whole before its digits are read, so a code
+       * written with spaces, or inserted into cells that hold digits, would lose digits.
+       * Every write is cut at `length` instead.
        */}
       <input
         ref={inputRef}
@@ -175,7 +188,6 @@ export function OTPInput({
         spellCheck={false}
         autoCapitalize="off"
         autoCorrect="off"
-        maxLength={length}
         aria-label={ariaLabel}
         aria-labelledby={labelledBy}
         aria-describedby={describedBy}

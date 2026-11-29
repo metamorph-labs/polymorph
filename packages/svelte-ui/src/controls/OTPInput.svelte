@@ -108,11 +108,15 @@ const commit = $derived((next: string) =>
     next.length === length && before.length < length && onComplete?.(next)
   ))(code),
 )
+const entered = $derived((next: string) =>
+  ((added: string) => (added.length > 1 ? added : next.replace(/\D/g, '').slice(0, length)))(
+    next.startsWith(code) ? next.slice(code.length).replace(/\D/g, '').slice(0, length) : '',
+  ),
+)
 const receive = $derived((event: Event) =>
-  ((input: HTMLInputElement) => (
-    commit(input.value.replace(/\D/g, '').slice(0, length)),
-    (input.value = code)
-  ))(event.target as HTMLInputElement),
+  ((input: HTMLInputElement) => (commit(entered(input.value)), (input.value = code)))(
+    event.target as HTMLInputElement,
+  ),
 )
 const receivePaste = $derived(
   (event: ClipboardEvent) => (
@@ -164,7 +168,6 @@ onDestroy(() => release1?.())
       spellcheck="false"
       autocapitalize="off"
       autocorrect="off"
-      maxlength={length}
       aria-label={ariaLabel}
       aria-labelledby={ariaLabelledby}
       aria-describedby={ariaDescribedby}

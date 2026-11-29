@@ -87,10 +87,19 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
         next.length === props.length && before.length < props.length && props.onComplete?.(next)
       ))(code.value),
   )
+  const entered = createDerived(
+    () => (next: string) =>
+      ((added: string) =>
+        added.length > 1 ? added : next.replace(/\D/g, '').slice(0, props.length))(
+        next.startsWith(code.value)
+          ? next.slice(code.value.length).replace(/\D/g, '').slice(0, props.length)
+          : '',
+      ),
+  )
   const receive = createDerived(
     () => (event: Event) =>
       ((input: HTMLInputElement) => (
-        commit.value(input.value.replace(/\D/g, '').slice(0, props.length)),
+        commit.value(entered.value(input.value)),
         (input.value = code.value)
       ))(event.target as HTMLInputElement),
   )
@@ -147,7 +156,6 @@ export default function OTPInput(given: OTPInputProps): JSX.Element {
         spellcheck="false"
         autocapitalize="off"
         autocorrect="off"
-        maxlength={props.length}
         aria-label={props['aria-label']}
         aria-labelledby={props['aria-labelledby']}
         aria-describedby={props['aria-describedby']}
