@@ -135,6 +135,76 @@ focus on-close trigger
 key Enter closes on day when open
 ```
 
+**Text inserted whole.** Text of more than one character that arrives in a segment as one
+insertion (a paste, a drop, dictated words, a keyboard's suggestion, an autofill) is read whole
+and spread over the segments, from the focused one on. One inserted character is typed, as a key
+is. The rule is the engine's (`packages/engine/src/dates/segment-text.ts`), and every renderer of
+every segmented field uses it:
+
+- The text is read as runs of digits and as words, which are runs of letters. Punctuation and
+  spaces are separators of any kind, and they are skipped. A segment takes the next run. A run longer than the segment's width, four
+  digits for a year and two for any other segment, gives the segment its first digits and leaves
+  the rest to the next segment, so `10122026` fills the day, the month and the year in a
+  day-first locale. The digits may be the locale's own.
+- A run of exactly four digits followed by a run of one or two is a date written year first, as
+  ISO 8601 writes it, because no day and no month has four digits. Its runs fill the year, the
+  month and the day by name, so `2026-12-10` fills the field in any locale, from any of its date
+  segments. At a year the test holds only before anything else is read into the field, because a
+  year takes four digits in its own place: the year that ends one date is not the start of the
+  next. A `T` after the date starts its time, on a 24-hour clock, which fills the hour and the
+  minute where the field shows them (`2026-12-10T09:30`) and is dropped where it does not.
+- A word that names a month in the field's locale sets the month by name: a long or a short
+  name as `Intl` writes it, in any case, with a full stop or without, or three letters or more
+  that begin one month's long name and no other (`Sept`). The runs beside the name fill the day
+  and the year by their widths, whatever order the text has them in and whatever order the field
+  shows: a run of one or two digits next to the name is the day, and a run of four digits before
+  or after them is the year. `10 Dec 2026`, `Dec 10, 2026`, `December 10, 2026` and
+  `2026 Dec 10` fill 10 December 2026 in `en-US` and in `en-GB`, and `10. Dezember 2026` fills
+  it in `de-DE`, from whichever segment holds focus. A run of two digits is never the year of
+  such a date, and a date with no year leaves the year as it was. A time after the date fills
+  the time segments where the field shows them (`Dec 10, 2026, 9:30 PM`). Months are named in
+  the Gregorian calendar only.
+- Every word in the text must be one the reader knows, or the text writes nothing at all. A
+  wrong date written without a sign is worse than no date, and digits read beside a word that is
+  not understood may mean something else: in `en-US`, the digits of `Dec 10, 2026` alone say 20
+  October of the year 26. The words known are a month's name, a weekday's name, a day period's
+  name, the words the locale's own formats write between a date's parts (`at` in `en-US`, `de`
+  in `es-ES`, `年` in `ja-JP`) and ISO 8601's `T` and `Z`. Every name is the field's locale's.
+  An English name in a field of another locale is not read, because `Mar` is the short name of
+  Tuesday in French, Spanish and Italian. So `due 10 Dec 2026`, `10/12/2026 UTC` and
+  `10 Dec 2026 to 14 Dec 2026` write nothing in `en-GB`, and `Dec 10, 2026` writes nothing in
+  `de-DE`.
+- A weekday's name is skipped where it stands before a date or after one: `Thu, 10 Dec 2026`.
+  Between the runs of one date it writes nothing. A word that names a weekday and a month, as
+  `mar` does in `es-ES`, is the month after a run (`10 mar 2026`). Before the date it is the
+  weekday when a month's name follows it there (`mar, 10 mar 2026`), and otherwise the text
+  writes nothing. A month's name the rule cannot place writes nothing too: `10 – 14 Dec 2026`
+  has two runs before one name.
+- At a time granularity the day period follows `time-input.md`'s rule: letters that name it set
+  it, and an hour a 12-hour field cannot show is read on a 24-hour clock.
+- A value its segment cannot hold ends the reading there. The segments read before it keep their
+  values, and nothing after it is written, so the field never holds a value typing could not
+  give it. A day is held to the month and the year the same text gives, and to the field's own
+  where the text gives none: `31/02/2026` writes nothing in a day-first locale, and `2026-02-31`
+  writes the year and the month.
+- In a date written in digits alone, a year of two digits is the year it says, as a typed one
+  is.
+- A disabled field takes nothing, and text with no digits and no month's name changes nothing. The browser's own
+  insertion is always stopped, so a segment never shows text the field did not write.
+- Focus moves to the last segment written, and stays where it is when none was. The field
+  reports through the path typing uses: `onChange` once, with the date the text completes, and
+  the group's one announcement.
+
+A paste arrives as the browser's `beforeinput` with the input type `insertFromPaste`, no `data`,
+and the text under `text/plain` in the event's `dataTransfer`, on Chromium, Firefox and WebKit
+alike; dictated words and a keyboard's insertion arrive as `insertText` with the text as `data`.
+The engine's `insertedText` reads both. A composition's text cannot be stopped before it is
+written, and is not read by this rule.
+
+The contract grammar has keys and clicks and no word for inserted text, so this is
+`@polymorph/conformance/segment-text`'s, which every web renderer's test calls. On iOS and Android the field is not
+typed (`docs/native.md`), and the platform's own picker takes no text.
+
 ## Agent
 
 An agent reads the value, whether the popup is open and whether the field is disabled or

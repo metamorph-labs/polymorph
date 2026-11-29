@@ -13,6 +13,8 @@ import {
   type DateFieldSegment,
   eraseSegment,
   fieldSegments,
+  insertedText,
+  isSegmentText,
   memberAttr,
   monthDraft,
   monthFieldValue,
@@ -20,6 +22,7 @@ import {
   segmentValueText,
   stepSegment,
   typeIntoSegment,
+  typeTextIntoSegments,
   useAgentMember,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/month-input.module.css'
@@ -250,9 +253,14 @@ export function MonthInput({
   })
 
   /*
-   * Text that arrives without a key a keyboard names (a phone's keyboard): each character,
-   * typed. React's `onBeforeInput` is not the browser's `beforeinput`, so the row listens to the
-   * browser's event itself, again after each render so the listener reads that render's segments.
+   * Text that arrives without a key a keyboard names. One character (a phone's keyboard) is
+   * typed. More than one (a paste, a drop, dictated words, a keyboard's suggestion) is read whole
+   * by the engine and spread over the segments from the focused one, and focus moves to the last
+   * segment written. A composition's text is never read whole (`isSegmentText`). A paste carries its text in the event's `dataTransfer`, not in `data`, which
+   * `insertedText` reads. The browser's own insertion is always stopped, so a segment never shows
+   * text the field did not write. React's `onBeforeInput` is not the browser's `beforeinput`, so
+   * the row listens to the browser's event itself, again after each render so the listener reads
+   * that render's segments.
    */
   const row = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -265,8 +273,20 @@ export function MonthInput({
       event.preventDefault()
       if (!editable) return
       const segment = segments.find((each) => each.type === target.dataset['segment'])
-      if (segment === undefined) return
-      for (const key of (event as InputEvent).data ?? '') {
+      if (segment === undefined || segment.type === 'literal') return
+      const text = insertedText(event as InputEvent)
+      if (isSegmentText(text, (event as InputEvent).inputType)) {
+        const read = typeTextIntoSegments(text, [{ draft: latest.current, options }], {
+          field: 0,
+          type: segment.type,
+        })
+        typed.current = ''
+        commit(read.drafts[0] ?? latest.current)
+        moveSegment(target, read.move)
+        return
+      }
+      // One character, or a composition's text, which is never read whole: each character, typed.
+      for (const key of text) {
         if (typeKey(target, segment, key)) break
       }
     }

@@ -19,8 +19,11 @@ import {
   durationKey,
   durationSegments,
   elementRef,
+  insertedText,
+  isSegmentText,
   itemOf,
   typeIntoDuration,
+  typeTextIntoDuration,
   watchEffect,
   type Defaults,
   type DurationUnit,
@@ -180,7 +183,14 @@ export default function DurationInput(given: DurationInputProps): JSX.Element {
       (event: Event, segment: ReturnType<typeof durationSegments>[number]): void => {
         event.preventDefault()
         if (!editable.value) return
-        const data = (event as InputEvent).data ?? ''
+        const data = insertedText(event as InputEvent)
+        if (isSegmentText(data, (event as InputEvent).inputType)) {
+          const read = typeTextIntoDuration(draft.value, segment.unit, data, fieldOptions.value)
+          typed.value = ''
+          draft.value = read.draft
+          moveSegment.value(event.currentTarget, read.move)
+          return
+        }
         for (const key of data) {
           const next = typeIntoDuration(
             draft.value,

@@ -671,6 +671,12 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   digit, its bounds, its read-only form and a value the application holds are held by
   `monthInputLaw` (`packages/conformance/src/month-input.ts`), which every shell's
   `month-input.test` calls with a mount of its own.
+- **Text inserted whole.** The grammar has keys and clicks, and no word for text that arrives
+  as one insertion. What a pasted or dictated date, range, time, month or duration fills in a
+  segmented field, that the browser's own insertion is stopped, where focus goes and what the
+  field reports are held by `segmentTextLaw` (`packages/conformance/src/segment-text.ts`), which
+  every shell's `segment-text.test` calls with a mount of its own. It dispatches the browser's
+  `beforeinput` in the form a paste has and in the form a keyboard's insertion has.
 - **Moving between two menus.** A statement opens one menu from one trigger. Menubar's
   hand-off between neighbouring menus and its submenu exceptions, its row in a right-to-left
   document, its typeahead, the pointer rule and its phone form are held by `menubarLaw`

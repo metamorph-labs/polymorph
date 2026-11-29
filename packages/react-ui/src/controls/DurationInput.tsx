@@ -24,8 +24,11 @@ import {
   type DurationKeyResult,
   durationSegments,
   type DurationUnit,
+  insertedText,
+  isSegmentText,
   memberAttr,
   typeIntoDuration,
+  typeTextIntoDuration,
   useAgentMember,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/duration-input.module.css'
@@ -206,9 +209,12 @@ export function DurationInput({
   }
 
   /*
-   * Text that arrives without a key a keyboard names (a phone's keyboard), as the native
-   * `beforeinput`, because React's `onBeforeInput` is not that event. Every input is
-   * stopped, because the counts are written by the field, and each character is typed.
+   * Text that arrives without a key a keyboard names, as the native `beforeinput`, because
+   * React's `onBeforeInput` is not that event. Every input is stopped, because the counts are
+   * written by the field. One character (a phone's keyboard) is typed. More than one (a paste,
+   * dictated words) is read whole by the engine and spread over the counts from the focused one,
+   * and focus moves to the last count written. A paste carries its text in the event's
+   * `dataTransfer`, which `insertedText` reads. Either is committed as typed digits are.
    */
   useEffect(() => {
     const group = groupRef.current
@@ -220,7 +226,16 @@ export function DurationInput({
       if (unit === undefined) return
       event.preventDefault()
       if (!live.current.editable) return
-      for (const key of event.data ?? '') {
+      const text = insertedText(event)
+      if (isSegmentText(text, event.inputType)) {
+        const read = typeTextIntoDuration(live.current.draft, unit, text, live.current.options)
+        typed.current = ''
+        store(read.draft)
+        moveSegment(from, read.move)
+        return
+      }
+      // One character, or a composition's text, which is never read whole: each character, typed.
+      for (const key of text) {
         const next = typeIntoDuration(
           live.current.draft,
           unit,

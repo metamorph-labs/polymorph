@@ -31,6 +31,9 @@ export const DATE_FIELD_HELPERS: readonly string[] = [
   'dateOutOfBounds',
   'fieldSegments',
   'eraseSegment',
+  // Text that arrives as one insertion, read whole and spread over the segments.
+  'insertedText',
+  'isSegmentText',
   'monthDraft',
   'monthFieldValue',
   'monthOutOfBounds',
@@ -39,6 +42,7 @@ export const DATE_FIELD_HELPERS: readonly string[] = [
   'timeDraft',
   'timeFieldValue',
   'typeIntoSegment',
+  'typeTextIntoSegments',
 ]
 
 /**
@@ -99,6 +103,8 @@ export interface SegmentField {
   keys: string
   /** The `derived` value that holds the text-input handler, which the builder writes. */
   input: string
+  /** The `derived` value that holds the reader of text inserted whole, which the builder writes. */
+  text: string
   /** Whether the reader may edit the segments; a read-only or disabled field moves focus and edits nothing. */
   editable: Expr
   /** Whether the field is read-only, for `aria-readonly`, when the member has the prop. */
@@ -134,8 +140,22 @@ export const SEGMENT_SHARED: Readonly<Record<string, Expr>> = {
  * digit, and in an empty segment move back. A read-only or disabled field
  * moves focus and edits nothing. `typed` is what the reader has typed into the
  * focused segment since it took focus, which the member holds.
+ *
+ * Text that arrives as one insertion of several characters (a paste, a drop,
+ * dictated words, a keyboard's suggestion) is read whole by the engine's
+ * `typeTextIntoSegments` and spread over the segments from the focused one.
+ * `group` is for a member whose fields the text runs through, a range's start
+ * and end: every field in reading order, and the statement that writes
+ * `next.drafts`, one draft per field. Without it the field is the only one,
+ * and its `commit` takes the draft. Focus moves to the last segment written.
  */
-export function segmentHandlers(field: SegmentField): Record<string, Expr> {
+export function segmentHandlers(
+  field: SegmentField,
+  group?: { fields: readonly SegmentField[]; write: Expr },
+): Record<string, Expr> {
+  const fields = group?.fields ?? [field]
+  const write = group?.write ?? `${field.commit}(next.drafts[0] ?? ${field.draft})`
+  const drafts = fields.map((each) => `{ draft: ${each.draft}, options: ${each.options} }`)
   const step = `(event.key === 'ArrowRight') === (getComputedStyle(event.currentTarget as HTMLElement).direction !== 'rtl') ? 1 : -1`
   const type = `(key: string): void => { const next = typeIntoSegment(${field.draft}, segment.type, typed, key, ${field.options}); typed = next.typed; ${field.commit}(next.draft); if (next.advance) moveSegment(event.currentTarget, 1) }`
   return {
@@ -157,13 +177,25 @@ export function segmentHandlers(field: SegmentField): Record<string, Expr> {
       `if (editable) (${type})(event.key)`,
       '}',
     ].join(' '),
-    // Text that arrives without a key a keyboard names (a phone's keyboard): each character, typed.
+    // Text that arrives without a key a keyboard names. The browser's own insertion is always
+    // stopped, so a segment never shows text the field did not write. More than one character is
+    // read whole. One character (a phone's keyboard) is typed, and so is each character of a
+    // composition's text, which is never read whole (`isSegmentText`).
     [field.input]: [
       `(event: Event, segment: ${SEGMENT}): void => {`,
       'event.preventDefault();',
       `if (segment.type === 'literal' || !(${field.editable})) return;`,
-      `const data = (event as InputEvent).data ?? '';`,
+      `const data = insertedText(event as InputEvent);`,
+      `if (isSegmentText(data, (event as InputEvent).inputType)) { ${field.text}(data, segment.type, event.currentTarget); return }`,
       `for (const key of data) { const next = typeIntoSegment(${field.draft}, segment.type, typed, key, ${field.options}); typed = next.typed; ${field.commit}(next.draft); if (next.advance) { moveSegment(event.currentTarget, 1); break } }`,
+      '}',
+    ].join(' '),
+    [field.text]: [
+      `(text: string, type: Exclude<${SEGMENT}['type'], 'literal'>, from: EventTarget | null): void => {`,
+      `const next = typeTextIntoSegments(text, [${drafts.join(', ')}], { field: ${fields.indexOf(field)}, type });`,
+      "typed = '';",
+      `${write};`,
+      'moveSegment(from, next.move)',
       '}',
     ].join(' '),
   }

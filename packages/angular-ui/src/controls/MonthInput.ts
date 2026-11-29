@@ -18,6 +18,8 @@ import {
   eraseSegment,
   fieldSegments,
   fieldValue,
+  insertedText,
+  isSegmentText,
   monthDraft,
   monthFieldValue,
   monthOutOfBounds,
@@ -26,6 +28,7 @@ import {
   segmentValueText,
   stepSegment,
   typeIntoSegment,
+  typeTextIntoSegments,
   uniqueId,
   useMember,
   watchEffect,
@@ -356,7 +359,11 @@ export class MonthInput {
       (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
         event.preventDefault()
         if (segment.type === 'literal' || !(!this.$p.disabled && !this.$p.readOnly)) return
-        const data = (event as InputEvent).data ?? ''
+        const data = insertedText(event as InputEvent)
+        if (isSegmentText(data, (event as InputEvent).inputType)) {
+          this.segmentText.value(data, segment.type, event.currentTarget)
+          return
+        }
         for (const key of data) {
           const next = typeIntoSegment(
             this.draft.value,
@@ -372,6 +379,23 @@ export class MonthInput {
             break
           }
         }
+      },
+  )
+  protected readonly segmentText = derived(
+    () =>
+      (
+        text: string,
+        type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+        from: EventTarget | null,
+      ): void => {
+        const next = typeTextIntoSegments(
+          text,
+          [{ draft: this.draft.value, options: this.fieldOptions.value }],
+          { field: 0, type },
+        )
+        this.typed.value = ''
+        this.commit.value(next.drafts[0] ?? this.draft.value)
+        this.moveSegment.value(from, next.move)
       },
   )
   private release3: (() => void) | undefined

@@ -253,6 +253,7 @@ export const ENGINE_HELPERS: readonly string[] = [
   'durationKey',
   'durationSegments',
   'typeIntoDuration',
+  'typeTextIntoDuration',
   'countdownMoment',
   'countdownLeft',
   'countdownClock',

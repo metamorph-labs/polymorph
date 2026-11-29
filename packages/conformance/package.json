@@ -35,6 +35,7 @@
     "./name-tip": "./src/name-tip.ts",
     "./countdown": "./src/countdown.ts",
     "./month-input": "./src/month-input.ts",
+    "./segment-text": "./src/segment-text.ts",
     "./lightbox": "./src/lightbox.ts",
     "./dialog-fit": "./src/dialog-fit.ts",
     "./form-page-row": "./src/form-page-row.ts",

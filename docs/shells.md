@@ -435,7 +435,13 @@ draws for the React members (`packages/react-ui/src/controls/date-segments.tsx`)
 draws it from the engine's segment model (`packages/engine/src/dates/segments.ts`), so every shell
 orders, steps and fills its segments the same way: `fieldSegments` gives the segments a locale
 shows for a draft, in its order and with its separators, and `stepSegment`, `typeIntoSegment` and
-`eraseSegment` are the arrows, typed digits and Backspace. `timeFieldValue`, `dateFieldDraft` and
+`eraseSegment` are the arrows, typed digits and Backspace. Text that arrives as one insertion of
+several characters, a pasted date among it, is read whole by `typeTextIntoSegments`
+(`packages/engine/src/dates/segment-text.ts`), which spreads it over the fields a member passes,
+a range's two among them, reads a month by its name in the field's locale and writes nothing from
+text that holds a word it does not know; `insertedText` reads the text from the browser's `beforeinput`, whose
+paste carries it in `dataTransfer`. The React members' rows read the same text by the same rule
+(`readSegmentText`) before React Aria's segment sees the event. `timeFieldValue`, `dateFieldDraft` and
 `dateFieldValue` turn a draft into a `Time`, a `CalendarDate` or a `CalendarDateTime` and back,
 keeping the parts the field does not show (a supplied value's seconds), and `dateOutOfBounds` says
 whether a value is outside `minValue` and `maxValue` or a day the app refuses, compared by day.
