@@ -46,7 +46,11 @@ errors and so always danger.
 - Each entry is a real `<a href="#fieldId">`: copyable, middle-clickable and meaningful
   without JavaScript. Activation **also moves focus to the control**, because a fragment jump
   alone scrolls without moving the caret. With focus on the field, a screen reader reads
-  FormField's `aria-describedby` error together with the input it describes.
+  FormField's `aria-describedby` error together with the input it describes. A field made of
+  several controls (a date range's segments, a choice group) puts FormField's id on the group
+  around them, and a group takes no focus, so its first control takes it.
+  `errorSummaryLaw` (`packages/conformance/src/error-summary.ts`) holds this in every web
+  renderer.
 - A second failed submit updates the list in place, and `role="alert"` announces the new
   content. The member never sorts `errors`. The app passes them in form order, which is the
   tab order (Stat's rule).

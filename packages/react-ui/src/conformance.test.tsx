@@ -11,6 +11,7 @@ import {
 } from '@polymorph/conformance'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { harness } from '@polymorph/conformance/harness'
+import { errorSummaryLaw } from '@polymorph/conformance/error-summary'
 import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -394,6 +395,12 @@ agentConformanceLaw({
  * generated shells run the same law through `conformanceLaw`.
  */
 focusAfterRemovalLaw('React', reactAdapter)
+
+/**
+ * Where an ErrorSummary link puts focus (`@polymorph/conformance/error-summary`). The generated
+ * shells run the same law through `conformanceLaw`.
+ */
+errorSummaryLaw('React', reactAdapter)
 
 describe('the runner’s statements are the registry’s', () => {
   it('takes every statement the grammar can write', () => {
