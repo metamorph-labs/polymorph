@@ -114,6 +114,25 @@ final class FlowTests: XCTestCase {
     app.staticTexts["6 of 6"].waited()
   }
 
+  /// The edge swipe goes back from a page under the system's navigation bar.
+  /// A stay's page hides the bar, because DetailPage draws its own way back,
+  /// and SwiftUI offers no edge swipe without the bar: that page goes back by
+  /// its Button, which `testAStayShowsItsPartsAndItsPhotos` presses.
+  @MainActor
+  func testTheEdgeSwipeGoesBackUnderTheBar() {
+    let app = XCUIApplication.outbound(.book)
+    app.buttons["Continue"].waited()
+    edgeSwipe(app)
+    app.buttons["Book"].waited()
+  }
+
+  @MainActor
+  private func edgeSwipe(_ app: XCUIApplication) {
+    let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.01, dy: 0.5))
+    let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.5))
+    from.press(forDuration: 0.05, thenDragTo: to)
+  }
+
   // MARK: Book
 
   @MainActor
@@ -293,7 +312,9 @@ final class FlowTests: XCTestCase {
     Output.shoot("flow-assistant-stopped")
 
     // The thread is dragged down to put the keyboard away, as in Messages.
-    app.swipeDown()
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3))
+      .press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)))
+    XCTAssertFalse(app.keyboards.firstMatch.waitForExistence(timeout: 2), "the keyboard is still up")
     Output.shoot("flow-assistant-keyboard-away")
 
     // What the approval booked is in the trip.

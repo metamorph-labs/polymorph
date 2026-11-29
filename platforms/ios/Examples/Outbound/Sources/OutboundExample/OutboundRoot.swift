@@ -1,7 +1,7 @@
 // The app's root: the sign-in screens until someone signs in, then the four
 // tabs, each a navigation stack over its first screen. It owns the stores,
 // installs the pairing and the mode the person chose in Settings, and shows
-// the app's one Toast over every screen.
+// the app's one Toast over the screen in front, above the tab bar.
 //
 // The tab bar and the navigation stacks are SwiftUI's own. AppShell, the
 // vocabulary's frame, draws a navigation stack with a menu on an iPhone and
@@ -36,15 +36,7 @@ struct OutboundRoot: View {
       if app.signedIn {
         tabs
       } else {
-        SignInRoute(store: signIn)
-      }
-    }
-    .overlay {
-      if let notice = app.notice {
-        PMToast(
-          props: .init(
-            id: String(notice.id), onDismiss: { app.dismissNotice() }, title: notice.title,
-            tone: .success))
+        SignInRoute(store: signIn).noticed(by: app)
       }
     }
     .tint(theme.colors.accentText.color)
@@ -67,6 +59,7 @@ struct OutboundRoot: View {
           .page()
           .navigationDestination(for: Destination.self) { destination(for: $0) }
       }
+      .noticed(by: app, shown: router.tab == .explore)
       .tabItem { Label(words[0], systemImage: PMIconRole.search.systemName) }
       .tag(Tab.explore)
 
@@ -75,18 +68,21 @@ struct OutboundRoot: View {
           .page()
           .navigationDestination(for: Destination.self) { destination(for: $0) }
       }
+      .noticed(by: app, shown: router.tab == .trips)
       .tabItem { Label(words[1], systemImage: PMIconRole.calendar.systemName) }
       .tag(Tab.trips)
 
       NavigationStack {
         AssistantScreen(store: assistant).page()
       }
+      .noticed(by: app, shown: router.tab == .assistant)
       .tabItem { Label(words[2], systemImage: PMIconRole.comment.systemName) }
       .tag(Tab.assistant)
 
       NavigationStack {
         SettingsView(model: settings.model, actions: settings.actions).page()
       }
+      .noticed(by: app, shown: router.tab == .settings)
       .tabItem { Label(words[3], systemImage: PMIconRole.settings.systemName) }
       .tag(Tab.settings)
     }
@@ -121,6 +117,20 @@ struct OutboundRoot: View {
 }
 
 extension View {
+  /// The app's notice as a Toast over this view. It is put on each tab's
+  /// stack, not on the root, so the Toast sits above the tab bar.
+  /// Only the tab in front shows it, so one Toast times the notice out.
+  func noticed(by app: AppModel, shown: Bool = true) -> some View {
+    overlay {
+      if shown, let notice = app.notice {
+        PMToast(
+          props: .init(
+            id: String(notice.id), onDismiss: { app.dismissNotice() }, title: notice.title,
+            tone: .success))
+      }
+    }
+  }
+
   /// A page archetype as a screen of a navigation stack: on the app's
   /// background, under no navigation bar unless the page has no way back of
   /// its own. Every archetype draws its own title, so the bar never has one.

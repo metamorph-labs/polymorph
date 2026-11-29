@@ -78,6 +78,10 @@ enum Audit {
     // glass. Elsewhere it reports the members' muted and status colours, which the package holds
     // to APCA and the audit holds to its own measure.
     Known(kind: .contrast, label: ".*"),
+    // Plan publishes each step as an element the audit holds to 44 points, and a step is a line
+    // of text. PromptInput's field is reported at any height.
+    Known(kind: .hitRegion, label: ".*, (Done|Running|Pending)"),
+    Known(kind: .hitRegion, label: "Message the assistant"),
   ]
 
   @MainActor
@@ -87,6 +91,9 @@ enum Audit {
   ) {
     var all: [String] = []
     var unlisted: [String] = []
+    let board = app.keyboards.firstMatch
+    // The bar above the keys is part of the keyboard and outside its frame.
+    let keyboard = board.exists ? board.frame.insetBy(dx: 0, dy: -60) : nil
     do {
       try app.performAccessibilityAudit { issue in
         let label = issue.element?.label ?? ""
@@ -94,7 +101,12 @@ enum Audit {
         let text =
           "\(issue.compactDescription): '\(label)' at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))"
         all.append(text)
-        let listed = known.contains { known in
+        // Text the audit sees drawn and finds no element for is reported with no element. It is
+        // the page under a sheet, a popover or the tab bar's glass.
+        let unplaced = issue.auditType == .elementDetection && issue.element == nil
+        // The keyboard is the system's, and its own keys are not the app's to name.
+        let onKeyboard = keyboard.map { !frame.isEmpty && $0.intersects(frame) } ?? false
+        let listed = unplaced || onKeyboard || known.contains { known in
           issue.auditType == known.kind
             && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
         }
