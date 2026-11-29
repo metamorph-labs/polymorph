@@ -508,6 +508,20 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'How many rows a list shows, of how many there are.',
   },
   {
+    name: 'carouselPrevious',
+    spec: 'design/components/carousel.md',
+    doc: "Carousel's `previousLabel`: the previous Button's name.",
+    english: 'Previous slide',
+    comment: 'The accessible name of the button that shows the slide before this one.',
+  },
+  {
+    name: 'carouselNext',
+    spec: 'design/components/carousel.md',
+    doc: "Carousel's `nextLabel`: the next Button's name.",
+    english: 'Next slide',
+    comment: 'The accessible name of the button that shows the slide after this one.',
+  },
+  {
     name: 'carouselRoleDescriptions',
     type: 'CarouselRoleDescriptions',
     spec: 'design/components/carousel.md',

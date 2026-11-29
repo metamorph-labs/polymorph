@@ -65,6 +65,8 @@ export default describeMember({
     CarouselSlide: '{ id: string; label: string; content: VNode | string }',
   },
   defaults: {
+    previousLabel: lit('Previous slide'),
+    nextLabel: lit('Next slide'),
     defaultIndex: '0',
     loop: 'false',
     roleDescriptions: "() => ({ carousel: 'carousel', slide: 'slide' })",

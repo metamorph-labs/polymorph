@@ -985,12 +985,14 @@ data class PMCarouselProps(
     val label: String,
     /** Wraps from the first slide to the last and back; when off, the end buttons are disabled. */
     val loop: Boolean? = null,
-    val nextLabel: String,
+    /** The next button's accessible name, "Next slide" by default. */
+    val nextLabel: String? = null,
     val onIndexChange: ((Double) -> Unit)? = null,
     /**
-     * Accessible names for the previous and next buttons, in the app's language, with no default.
+     * The previous button's accessible name, "Previous slide" by default. A localized host passes
+     * both names or neither, so one row never mixes two languages.
      */
-    val previousLabel: String,
+    val previousLabel: String? = null,
     /**
      * Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
      * terms); localized hosts pass both or neither.
@@ -2145,6 +2147,11 @@ data class PMDetailPageProps(
     val backLabel: String,
     /** The plain body, omitted when `tabs` provides it. */
     val children: PMContent? = null,
+    /**
+     * The entity's picture, drawn above the header at the width of the page's content box: an
+     * Image, or a Carousel of them. Its height is the picture's ratio.
+     */
+    val media: PMContent? = null,
     /** The identity row, such as Badges, an Avatar and timestamps. */
     val meta: PMContent? = null,
     val onBack: () -> Unit,
@@ -2842,6 +2849,12 @@ data class PMImageProps(
      * Defaults to `lazy`.
      */
     val loading: PMImageLoading? = null,
+    /**
+     * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+     * opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+     * this press, as it hands one to a Button.
+     */
+    val onClick: (() -> Unit)? = null,
     /** The element's referrer policy. Absent, the page's own policy applies. */
     val referrerPolicy: PMImageReferrerPolicy? = null,
     /** The picture's URL. An empty string is the failed state: there is nothing to request. */
@@ -4770,6 +4783,11 @@ data class PMSearchPageProps(
      * kind are told apart only by their names.
      */
     val searchLabel: String,
+    /**
+     * Keeps the search landmark, the field with its filters, in view while the results scroll under
+     * it. Default `false`: the landmark scrolls with the page.
+     */
+    val stickySearch: Boolean? = null,
     val title: String,
 )
 

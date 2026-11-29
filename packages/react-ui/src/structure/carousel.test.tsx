@@ -80,6 +80,14 @@ describe('the grouping', () => {
   })
 })
 
+describe('the travel buttons’ names', () => {
+  it('are "Previous slide" and "Next slide" when the app passes none', () => {
+    mount(<Carousel slides={TOUR} label="Product tour" />)
+    expect(screen.getByRole('button', { name: 'Previous slide' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Next slide' })).toBeTruthy()
+  })
+})
+
 describe('one position, three inputs', () => {
   it('moves on the buttons and reports each move', async () => {
     const onIndexChange = vi.fn()

@@ -1,6 +1,7 @@
 package dev.polymorph.ui
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.input.key.Key
@@ -45,6 +46,23 @@ class MediaBehaviourTest {
 
     /** The Button named `label`: a Button member is named by its content description. */
     private fun button(label: String) = member("Button") and hasContentDescription(label)
+
+    /* Carousel ------------------------------------------------------------- */
+
+    /** `carousel.md`: the travel Buttons are "Previous slide" and "Next slide" when the app passes no names. */
+    @Test
+    fun aCarouselsTravelButtonsHaveDefaultNames() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMCarousel(
+                    label = "Photographs",
+                    slides = listOf("One", "Two").map { PMCarouselSlide(id = it, label = it, content = { Text(it) }) },
+                )
+            }
+        }
+        onNode(button("Previous slide")).assertExists()
+        onNode(button("Next slide")).assertExists()
+    }
 
     /* Lightbox ------------------------------------------------------------- */
 

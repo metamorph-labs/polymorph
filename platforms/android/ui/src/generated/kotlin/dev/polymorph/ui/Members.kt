@@ -476,9 +476,9 @@ fun PMCarousel(
     index: Double? = null,
     label: String,
     loop: Boolean? = null,
-    nextLabel: String,
+    nextLabel: String? = null,
     onIndexChange: ((Double) -> Unit)? = null,
-    previousLabel: String,
+    previousLabel: String? = null,
     roleDescriptions: PMCarouselRoleDescriptions? = null,
     slides: List<PMCarouselSlide>,
 ) {
@@ -987,6 +987,7 @@ fun PMDetailPage(
     actions: PMContent? = null,
     aside: PMContent? = null,
     backLabel: String,
+    media: PMContent? = null,
     meta: PMContent? = null,
     onBack: () -> Unit,
     stickyAside: Boolean? = null,
@@ -995,7 +996,7 @@ fun PMDetailPage(
     titleEdit: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, aside = aside, backLabel = backLabel, meta = meta, onBack = onBack, stickyAside = stickyAside, tabs = tabs, title = title, titleEdit = titleEdit, children = children))
+    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, aside = aside, backLabel = backLabel, media = media, meta = meta, onBack = onBack, stickyAside = stickyAside, tabs = tabs, title = title, titleEdit = titleEdit, children = children))
 }
 
 /**
@@ -1271,12 +1272,13 @@ fun PMImage(
     fit: PMImageFit? = null,
     height: Double? = null,
     loading: PMImageLoading? = null,
+    onClick: (() -> Unit)? = null,
     referrerPolicy: PMImageReferrerPolicy? = null,
     src: String,
     srcSet: String? = null,
     width: Double? = null,
 ) {
-    PMImage.Render(PMImageProps(alt = alt, aspectRatio = aspectRatio, crossOrigin = crossOrigin, fetchPriority = fetchPriority, fit = fit, height = height, loading = loading, referrerPolicy = referrerPolicy, src = src, srcSet = srcSet, width = width))
+    PMImage.Render(PMImageProps(alt = alt, aspectRatio = aspectRatio, crossOrigin = crossOrigin, fetchPriority = fetchPriority, fit = fit, height = height, loading = loading, onClick = onClick, referrerPolicy = referrerPolicy, src = src, srcSet = srcSet, width = width))
 }
 
 /**
@@ -2085,10 +2087,11 @@ fun PMSearchPage(
     onSubmit: (() -> Unit)? = null,
     search: PMContent,
     searchLabel: String,
+    stickySearch: Boolean? = null,
     title: String,
     children: PMContent? = null,
 ) {
-    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, emptyState = emptyState, filters = filters, onSubmit = onSubmit, search = search, searchLabel = searchLabel, title = title, children = children))
+    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, emptyState = emptyState, filters = filters, onSubmit = onSubmit, search = search, searchLabel = searchLabel, stickySearch = stickySearch, title = title, children = children))
 }
 
 /**

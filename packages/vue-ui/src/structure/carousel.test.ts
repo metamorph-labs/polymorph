@@ -51,6 +51,18 @@ const settled = () =>
     requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))),
   )
 
+describe('the travel buttons’ names', () => {
+  it('are "Previous slide" and "Next slide" when the app passes none', async () => {
+    await mount(() =>
+      h('div', { style: { inlineSize: '320px' } }, [
+        h(Carousel, { slides: TOUR, label: 'Product tour' }),
+      ]),
+    )
+    expect(button('Previous slide')).toBeTruthy()
+    expect(button('Next slide')).toBeTruthy()
+  })
+})
+
 describe('one position, three inputs', () => {
   it('moves on the buttons and reports each move', async () => {
     const onIndexChange = vi.fn()

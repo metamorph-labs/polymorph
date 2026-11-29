@@ -200,6 +200,10 @@ data class PMStrings(
      */
     val resultsOf: (shown: Double, total: Double) -> String =
         { shown, total -> "${shown.toInt()} of ${total.toInt()} results" },
+    /** Carousel's `previousLabel`: the previous Button's name (`design/components/carousel.md`). */
+    val carouselPrevious: String = "Previous slide",
+    /** Carousel's `nextLabel`: the next Button's name (`design/components/carousel.md`). */
+    val carouselNext: String = "Next slide",
     /**
      * Carousel's `roleDescriptions`: what a screen reader calls the carousel and each slide
      * (`design/components/carousel.md`).

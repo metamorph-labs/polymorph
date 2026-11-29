@@ -108,6 +108,21 @@
       XCTAssertEqual(reported, [1])
     }
 
+    /// `carousel.md`: the travel Buttons are "Previous slide" and "Next slide"
+    /// when the app passes no names, the package's defaults.
+    func testACarouselsTravelButtonsHaveDefaultNames() throws {
+      let slides = ["One", "Two"].map {
+        PMCarouselSlide(id: $0, label: $0, content: AnyView(Text($0)))
+      }
+      let scene = Scene(
+        PMCarousel(props: PMCarouselProps(label: "Photographs", slides: slides)),
+        size: CGSize(width: 360, height: 480))
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(role: .button, named: PMStrings.carouselPrevious))
+      XCTAssertNotNil(scene.element(role: .button, named: PMStrings.carouselNext))
+      XCTAssertEqual(PMStrings.carouselNext, "Next slide")
+    }
+
     /// The close Button closes; a press on the picture does not.
     func testTheCloseButtonCloses() throws {
       var closed = 0

@@ -48,12 +48,16 @@ export interface CarouselProps {
    * Wraps from the first slide to the last and back; when off, the end buttons are disabled.
    */
   loop?: boolean
-  nextLabel: string
+  /**
+   * The next button's accessible name, "Next slide" by default.
+   */
+  nextLabel?: string
   onIndexChange?: (index: number) => void
   /**
-   * Accessible names for the previous and next buttons, in the app's language, with no default.
+   * The previous button's accessible name, "Previous slide" by default. A localized host passes
+   * both names or neither, so one row never mixes two languages.
    */
-  previousLabel: string
+  previousLabel?: string
   /**
    * Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
    * terms); localized hosts pass both or neither.
@@ -69,10 +73,15 @@ export interface CarouselProps {
 export default function Carousel(given: CarouselProps): JSX.Element {
   const props = mergeProps(
     {
+      previousLabel: 'Previous slide',
+      nextLabel: 'Next slide',
       defaultIndex: 0,
       loop: false,
       roleDescriptions: (() => ({ carousel: 'carousel', slide: 'slide' }))(),
-    } as Defaults<CarouselProps, 'defaultIndex' | 'loop' | 'roleDescriptions'>,
+    } as Defaults<
+      CarouselProps,
+      'previousLabel' | 'nextLabel' | 'defaultIndex' | 'loop' | 'roleDescriptions'
+    >,
     claimSlot(given),
   )
   return scope(() => {

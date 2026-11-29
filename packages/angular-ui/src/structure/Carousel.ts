@@ -55,11 +55,15 @@ export interface CarouselProps {
    * Wraps from the first slide to the last and back; when off, the end buttons are disabled.
    */
   loop?: boolean
-  nextLabel: string
   /**
-   * Accessible names for the previous and next buttons, in the app's language, with no default.
+   * The next button's accessible name, "Next slide" by default.
    */
-  previousLabel: string
+  nextLabel?: string
+  /**
+   * The previous button's accessible name, "Previous slide" by default. A localized host passes
+   * both names or neither, so one row never mixes two languages.
+   */
+  previousLabel?: string
   /**
    * Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
    * terms); localized hosts pass both or neither.
@@ -149,11 +153,26 @@ export class Carousel {
   readonly loop = input<Exclude<CarouselProps['loop'], undefined>, CarouselProps['loop']>(false, {
     transform: (value: CarouselProps['loop']) => (value === undefined ? false : value),
   })
-  readonly nextLabel = input.required<CarouselProps['nextLabel']>()
   /**
-   * Accessible names for the previous and next buttons, in the app's language, with no default.
+   * The next button's accessible name, "Next slide" by default.
    */
-  readonly previousLabel = input.required<CarouselProps['previousLabel']>()
+  readonly nextLabel = input<
+    Exclude<CarouselProps['nextLabel'], undefined>,
+    CarouselProps['nextLabel']
+  >('Next slide', {
+    transform: (value: CarouselProps['nextLabel']) => (value === undefined ? 'Next slide' : value),
+  })
+  /**
+   * The previous button's accessible name, "Previous slide" by default. A localized host passes
+   * both names or neither, so one row never mixes two languages.
+   */
+  readonly previousLabel = input<
+    Exclude<CarouselProps['previousLabel'], undefined>,
+    CarouselProps['previousLabel']
+  >('Previous slide', {
+    transform: (value: CarouselProps['previousLabel']) =>
+      value === undefined ? 'Previous slide' : value,
+  })
   /**
    * Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
    * terms); localized hosts pass both or neither.
