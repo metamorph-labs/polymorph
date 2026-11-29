@@ -292,6 +292,7 @@ enum class PMApprovalCardPending(val value: String) {
 enum class PMApprovalCardTone(val value: String) {
     Warning("warning"),
     Danger("danger"),
+    Neutral("neutral"),
 }
 
 /**
@@ -318,7 +319,10 @@ data class PMApprovalCardProps(
     val pending: PMApprovalCardPending? = null,
     /** The action, phrased as a question the reader can answer, such as "Run `rm -rf dist`?" */
     val title: String,
-    /** `warning` for a normal request, `danger` for an action that cannot be undone. */
+    /**
+     * `neutral` for an everyday request (send a message, add an event), `warning` for one that
+     * needs care, `danger` for an action that cannot be undone.
+     */
     val tone: PMApprovalCardTone? = null,
 )
 

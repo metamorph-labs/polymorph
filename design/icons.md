@@ -188,7 +188,7 @@ beside the segments would look like a control with nothing behind it.)*
 | ChatThread | `down` (jump to latest) |
 | Plan | `time`/`loading`/`success`/`error`/`remove` (status, decorative) |
 | ToolCall | `tool` (default, any role via `icon`), `time`/`loading`/`success`/`error`/`denied`/`help` (status), `down` (disclosure chevron) |
-| ApprovalCard | `warning`/`error` (tone glyph), `confirm`/`denied` (the decided face) |
+| ApprovalCard | `help`/`warning`/`error` (tone glyph), `confirm`/`denied` (the decided face) |
 | ReasoningDisclosure | `reasoning` (leading), `loading` (while thinking), `down` (disclosure chevron) |
 | Citation | none: the mark is the number |
 | SourceList | `cite` (heading mark), `open-external` (after each title, decorative) |

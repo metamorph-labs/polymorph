@@ -4,8 +4,10 @@
 // keep reading, scroll back, or answer another one first.
 //
 // Alert's family: a column `space-4` apart inside `space-4` of padding, on the
-// tone's wash inside its border at `radius.lg`. The head is the tone's glyph
-// (`warning`, or `error` at `danger`), `md`, seated in the title's first line,
+// tone's wash inside its border at `radius.lg`: Banner's `bg.subtle` inside
+// `border.default` at `neutral`, Alert's cells at `warning` and `danger`. The
+// head is the tone's glyph (`help` at `neutral`, `warning`, or `error` at
+// `danger`), `md`, seated in the title's first line,
 // beside the title in `text.primary` and the description in `text.secondary`,
 // both `text.sm`, `space-1` apart: hierarchy from colour, never from weight.
 // The details are the app's children, on their own surfaces inside the wash.
@@ -48,7 +50,7 @@ public struct PMApprovalCard: PMApprovalCardRendering {
 
     VStack(alignment: .leading, spacing: space.s4) {
       HStack(alignment: .top, spacing: space.s3) {
-        PMIconView(tone == .danger ? .error : .warning, size: .md)
+        PMIconView(Self.glyph(tone), size: .md)
           .foregroundStyle(recipe.glyph.color)
           .pmLineSeat(theme.text.sm)
         VStack(alignment: .leading, spacing: space.s1) {
@@ -88,6 +90,16 @@ public struct PMApprovalCard: PMApprovalCardRendering {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.title))
     .pmMember("ApprovalCard", attributes(tone))
+  }
+
+  /// The head's glyph: a question for an everyday request, Alert's glyphs for
+  /// the other tones.
+  private static func glyph(_ tone: PMApprovalCardTone) -> PMIconRole {
+    switch tone {
+    case .neutral: .help
+    case .warning: .warning
+    case .danger: .error
+    }
   }
 
   /// The two answers. The pressed one shows the decision in flight; the other
@@ -136,8 +148,8 @@ public struct PMApprovalCard: PMApprovalCardRendering {
   }
 }
 
-/// The card's colours: Alert's warning and danger cells while it asks, the
-/// page's surface once it is a record.
+/// The card's colours: Banner's neutral cells and Alert's warning and danger
+/// cells while it asks, the page's surface once it is a record.
 private struct ApprovalRecipe {
   let wash: PMDynamicColor
   let border: PMDynamicColor
@@ -146,6 +158,7 @@ private struct ApprovalRecipe {
   init(tone: PMApprovalCardTone, decided: Bool, colors c: PMColors) {
     switch (decided, tone) {
     case (true, _): (wash, border, glyph) = (c.bgSurface, c.borderSubtle, c.textMuted)
+    case (false, .neutral): (wash, border, glyph) = (c.bgSubtle, c.borderDefault, c.textSecondary)
     case (false, .warning): (wash, border, glyph) = (c.warningSubtle, c.warningBorder, c.warningText)
     case (false, .danger): (wash, border, glyph) = (c.dangerSubtle, c.dangerBorder, c.dangerText)
     }
@@ -180,6 +193,14 @@ public struct ApprovalCardStates: PMStates {
           props: PMApprovalCardProps(
             children: command(Self.migrateCommand), description: Self.migrateDetail,
             onApprove: {}, onDeny: {}, title: Self.migrate))
+      },
+      PMStateEntry("neutral — an everyday request", expect: ["tone": "neutral"]) {
+        PMApprovalCard(
+          props: PMApprovalCardProps(
+            approveLabel: "Send",
+            description: "The agent wrote a three-line summary of this conversation.",
+            denyLabel: "Not now", onApprove: {}, onDeny: {},
+            title: "Send the summary to the team channel?", tone: .neutral))
       },
       PMStateEntry("danger — something that cannot be undone", expect: ["tone": "danger"]) {
         PMApprovalCard(

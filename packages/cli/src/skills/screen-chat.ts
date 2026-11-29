@@ -234,7 +234,8 @@ export function ToolTurn({ call, onAnswer }: { call: Call; onAnswer: (id: string
   ${f.p('ApprovalCard', 'decision')} is the record of who allowed what, so do not remove it.
 - Write ${f.p('ApprovalCard', 'title')} as a question the person can answer, from the app's own
   data: the order's number and the amount, not the model's sentence. Set
-  ${f.p('ApprovalCard', 'tone')} to \`danger\` for what cannot be undone.
+  ${f.p('ApprovalCard', 'tone')} to \`neutral\` for an everyday request (send a message, add
+  an event) and to \`danger\` for what cannot be undone.
 - The tool runs on the server, and only after the server has the approval. A page that runs the
   tool because its own state says "approved" has asked nobody.
 

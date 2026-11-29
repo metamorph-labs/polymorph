@@ -55,6 +55,32 @@ describe('asking', () => {
   })
 })
 
+describe('the tones', () => {
+  it('asks an everyday question in the neutral tone, with a question glyph and the accent answer', () => {
+    render(
+      <ApprovalCard
+        tone="neutral"
+        title="Send the summary?"
+        approveLabel="Send"
+        onApprove={() => {}}
+        onDeny={() => {}}
+      />,
+    )
+    const card = screen.getByRole('region', { name: 'Send the summary?' })
+    expect(card.dataset['tone']).toBe('neutral')
+    expect(card.querySelector('[data-icon="help"]')).not.toBeNull()
+    expect(card.querySelector('[data-icon="warning"]')).toBeNull()
+    expect(screen.getByRole('button', { name: 'Send' }).dataset['tone']).toBe('accent')
+  })
+
+  it('keeps the warning tone when none is given', () => {
+    render(<ApprovalCard title="Run the migration?" onApprove={() => {}} onDeny={() => {}} />)
+    const card = screen.getByRole('region', { name: 'Run the migration?' })
+    expect(card.dataset['tone']).toBe('warning')
+    expect(card.querySelector('[data-icon="warning"]')).not.toBeNull()
+  })
+})
+
 describe('pending', () => {
   it('shows the decision in flight on the pressed button and disables the other', () => {
     render(

@@ -456,6 +456,7 @@ public enum PMApprovalCardPending: String, CaseIterable, Sendable {
 public enum PMApprovalCardTone: String, CaseIterable, Sendable {
   case warning
   case danger
+  case neutral
 }
 
 /// ApprovalCard's props (`design/components/approval-card.md`): An in-thread request to allow an
@@ -478,7 +479,8 @@ public struct PMApprovalCardProps {
   public var pending: PMApprovalCardPending?
   /// The action, phrased as a question the reader can answer, such as "Run `rm -rf dist`?"
   public var title: String
-  /// `warning` for a normal request, `danger` for an action that cannot be undone.
+  /// `neutral` for an everyday request (send a message, add an event), `warning` for one that needs
+  /// care, `danger` for an action that cannot be undone.
   public var tone: PMApprovalCardTone?
 
   public init(

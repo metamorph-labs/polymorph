@@ -34,6 +34,21 @@ export const states: ComponentStates = {
       expect: { 'data-tone': 'warning', 'data-decision': null, 'data-state': null },
     },
     {
+      name: 'neutral — an everyday request',
+      render: (overrides = {}) =>
+        h(ApprovalCard, {
+          tone: 'neutral',
+          title: 'Send the summary to the team channel?',
+          description: 'The agent wrote a three-line summary of this conversation.',
+          onApprove: () => {},
+          onDeny: () => {},
+          approveLabel: 'Send',
+          denyLabel: 'Not now',
+          ...overrides,
+        }),
+      expect: { 'data-tone': 'neutral' },
+    },
+    {
       name: 'danger — something that cannot be undone',
       render: (overrides = {}) =>
         h(

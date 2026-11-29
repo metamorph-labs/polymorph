@@ -24,7 +24,7 @@ an approval the app did not receive is not an approval.
 
 ```
 [card <section aria-labelledby>]
-  [head: [glyph — warning | error] [copy: [title] [description?]]]
+  [head: [glyph — help | warning | error] [copy: [title] [description?]]]
   [details? — children]
   [actions — Button solid (approve) · Button outline/neutral (deny)]   — undecided
   [outcome — Icon confirm | denied + the words]                        — decided
@@ -36,7 +36,7 @@ an approval the app did not receive is not an approval.
 interface ApprovalCardProps {
   title: string // what wants to happen, as a question a reader can answer
   description?: string
-  tone?: 'warning' | 'danger' // warning asks; danger asks about something that cannot be undone. Default warning
+  tone?: 'neutral' | 'warning' | 'danger' // neutral asks about an everyday action; warning asks with care; danger asks about something that cannot be undone. Default warning
   children?: ReactNode // the details — a ToolCall, a CodeBlock, a DescriptionList
   onApprove: () => void
   onDeny: () => void
@@ -58,6 +58,7 @@ It uses Alert's wash, because it belongs to Alert's family.
 | Part | Tokens |
 | --- | --- |
 | card | column · gap `--pm-space-4` · padding `--pm-space-4` · `1px solid` border · radius `--pm-radius-lg` · `stateFeedback` |
+| card, neutral | bg `--pm-bg-subtle` · border `--pm-border-default` · glyph `help` in `--pm-text-secondary`: Banner's neutral cells, because an everyday request (send the message, add the event) is not a warning |
 | card, warning | bg `--pm-warning-subtle` · border `--pm-warning-border` · glyph `warning` in `--pm-warning-text` |
 | card, danger | bg `--pm-danger-subtle` · border `--pm-danger-border` · glyph `error` in `--pm-danger-text` |
 | glyph | `md` · top-aligned to the title's line box (as in Alert) |
@@ -73,13 +74,14 @@ It uses Alert's wash, because it belongs to Alert's family.
 | Entry | Render | Expect |
 | --- | --- | --- |
 | asking | title, description, a CodeBlock, two answers | `data-tone="warning"`, no `data-decision`, no `data-state` |
+| neutral | `tone="neutral"`, an everyday request | `data-tone="neutral"` |
 | danger | `tone="danger"`, custom labels | `data-tone="danger"` |
 | pending | `pending="approved"` | `data-state="loading"`, `aria-busy="true"` |
 | allowed | `decision="approved"` | `data-decision="approved"` |
 | denied | `decision="denied"` | `data-decision="denied"` |
 | title only | no description, no children | — |
 
-`requiredSelectors`: `[data-tone="warning"]`, `[data-tone="danger"]`,
+`requiredSelectors`: `[data-tone="neutral"]`, `[data-tone="warning"]`, `[data-tone="danger"]`,
 `[data-decision="approved"]`, `[data-decision="denied"]`. These are the cells the
 stylesheet keys beyond the base. The buttons' hover, focus and press belong to
 Button.
@@ -93,7 +95,7 @@ the turn that asked, and ChatMessage's arrival is the only motion. The buttons'
 
 ## Icons
 
-`warning` / `error` by tone (decorative, because the title asks the question);
+`help` / `warning` / `error` by tone (decorative, because the title asks the question);
 `confirm` / `denied` on the decided face (decorative, because the outcome text
 states it).
 
@@ -105,7 +107,7 @@ control is the only solid one. While `pending`, the card is `aria-busy`, and the
 pressed button reports busy through Button's own `aria-busy`. Once decided, the
 buttons are removed, not disabled, and the outcome is a sentence in reading order,
 so the record is announced as well as shown. Tone is never the only signal: the
-title's words state the stakes, and `danger` only adds colour.
+title's words state the stakes, and `warning` and `danger` only add colour.
 
 ## Agent
 

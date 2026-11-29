@@ -225,7 +225,8 @@ export function ToolTurn({ call, onAnswer }: { call: Call; onAnswer: (id: string
   `decision` is the record of who allowed what, so do not remove it.
 - Write `title` as a question the person can answer, from the app's own
   data: the order's number and the amount, not the model's sentence. Set
-  `tone` to `danger` for what cannot be undone.
+  `tone` to `neutral` for an everyday request (send a message, add
+  an event) and to `danger` for what cannot be undone.
 - The tool runs on the server, and only after the server has the approval. A page that runs the
   tool because its own state says "approved" has asked nobody.
 

@@ -59,9 +59,12 @@ export default describeMember({
     },
     [
       el('div', { part: 'head', class: ['head'] }, [
-        // Decorative: the title and the tone wash already state the request.
+        // Decorative: the title and the tone wash already state the request. An everyday request
+        // takes a question, the other tones Alert's glyphs.
         el('span', { part: 'glyph', class: ['glyph'] }, [
-          member('Icon', { name: "tone === 'danger' ? 'error' : 'warning'" }),
+          member('Icon', {
+            name: "tone === 'danger' ? 'error' : tone === 'neutral' ? 'help' : 'warning'",
+          }),
         ]),
         el('div', { part: 'copy', class: ['copy'] }, [
           el('p', { part: 'title', class: ['title'], attrs: { id: 'titleId' } }, [text('title')]),
@@ -130,6 +133,19 @@ export default describeMember({
       },
       slots: { default: command('pnpm db:migrate --env staging') },
       expect: { 'data-tone': 'warning', 'data-decision': null, 'data-state': null },
+    },
+    {
+      name: 'neutral — an everyday request',
+      props: {
+        tone: 'neutral',
+        title: 'Send the summary to the team channel?',
+        description: 'The agent wrote a three-line summary of this conversation.',
+        onApprove: noop,
+        onDeny: noop,
+        approveLabel: 'Send',
+        denyLabel: 'Not now',
+      },
+      expect: { 'data-tone': 'neutral' },
     },
     {
       name: 'danger — something that cannot be undone',

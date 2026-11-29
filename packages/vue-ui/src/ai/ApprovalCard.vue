@@ -43,9 +43,10 @@ export interface ApprovalCardProps {
    */
   title: string
   /**
-   * `warning` for a normal request, `danger` for an action that cannot be undone.
+   * `neutral` for an everyday request (send a message, add an event), `warning` for one that
+   * needs care, `danger` for an action that cannot be undone.
    */
-  tone?: 'warning' | 'danger'
+  tone?: 'warning' | 'danger' | 'neutral'
 }
 
 defineOptions({ name: 'ApprovalCard', inheritAttrs: false })
@@ -98,7 +99,7 @@ onBeforeUnmount(() => release1?.())
     <div :class="styles.head">
       <!-- glyph -->
       <span :class="styles.glyph">
-        <Icon :name="tone === 'danger' ? 'error' : 'warning'" />
+        <Icon :name="tone === 'danger' ? 'error' : tone === 'neutral' ? 'help' : 'warning'" />
       </span>
       <!-- copy -->
       <div :class="styles.copy">
