@@ -376,6 +376,31 @@
       XCTAssertGreaterThan(number, country, "the number is \(number) wide, the country \(country)")
     }
 
+    /// At the accessibility text sizes a Button's and a ProviderButton's label
+    /// wraps, so a long label makes the control taller than a short one, where
+    /// below them it keeps to one line.
+    func testALabelWrapsAtTheAccessibilityTextSizes() {
+      let long = "Continue with the workspace your whole team shares"
+      func height(_ view: some View, _ size: DynamicTypeSize) -> CGFloat {
+        let renderer = ImageRenderer(
+          content: view.frame(width: 150).fixedSize(horizontal: false, vertical: true)
+            .pmTheme(PMTheme.default).dynamicTypeSize(size))
+        return renderer.cgImage.map { CGFloat($0.height) / renderer.scale } ?? 0
+      }
+      for size in [DynamicTypeSize.large, .accessibility3] {
+        let short = height(PMButton(props: PMButtonProps(label: "Go")), size)
+        let button = height(PMButton(props: PMButtonProps(label: long)), size)
+        let provider = height(
+          PMProviderButton(props: PMProviderButtonProps(label: long, provider: .github)), size)
+        if size.isAccessibilitySize {
+          XCTAssertGreaterThan(button, short + 1, "the Button's label wraps at \(size)")
+          XCTAssertGreaterThan(provider, short + 1, "the ProviderButton's label wraps at \(size)")
+        } else {
+          XCTAssertEqual(button, short, accuracy: 1, "the Button's label keeps to one line")
+        }
+      }
+    }
+
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
       let scene = Scene(
         PMPasswordInput(

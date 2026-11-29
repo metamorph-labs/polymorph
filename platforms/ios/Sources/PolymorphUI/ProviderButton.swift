@@ -3,7 +3,8 @@
 // reference (`PMButtonStyle`), at every size and in every state, with the
 // provider's mark in the icon slot (`PMBrandMark`, the foundation's: Google's
 // four-colour "G", Microsoft's four squares, GitHub's mark in the text
-// colour) and the label after it, on one line, cut with an ellipsis. The cell
+// colour) and the label after it, on one line, cut with an ellipsis, or
+// wrapped at the accessibility text sizes as Button's is. The cell
 // is fixed, because a mark is legible and within its provider's terms only on
 // a neutral surface. In a column it takes the column's width.
 //
@@ -21,6 +22,7 @@ import SwiftUI
 public struct PMProviderButton: PMProviderButtonRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmSubmitAction) private var submitAction
+  @Environment(\.dynamicTypeSize) private var typeSize
   private let props: PMProviderButtonProps
 
   public init(props: PMProviderButtonProps) {
@@ -45,8 +47,7 @@ public struct PMProviderButton: PMProviderButtonRendering {
           PMBrandMark(provider: props.provider, size: size, disabled: disabled)
         }
         Text(props.label)
-          .lineLimit(1)
-          .truncationMode(.tail)
+          .pmButtonLine(wraps: typeSize.isAccessibilitySize)
       }
       .frame(maxWidth: .infinity)
     }

@@ -70,7 +70,7 @@ without being restated. Button itself correctly has no slot for a mark.
 | --- | --- |
 | root | `composes: button`; every cell is Button's. In a column (`AuthPage`'s card, a `Stack`) it stretches to the column width, like that archetype's actions |
 | mark | `BrandMark` at the button's `size` (Icon's three token sizes, the space a glyph would take) · `flex: none` · decorative |
-| label | Button's label cell: ellipsis, no wrap |
+| label | Button's label cell: ellipsis, no wrap; on iOS at the accessibility text sizes it wraps, as Button's does |
 | loading | Button's `button.spinner` binding (`spin`) in the mark's place; the mark is replaced, the label stays |
 | disabled | Button's cell for text and border; the **mark** gets `filter: grayscale(1)` · `opacity: 0.5`. A mark has its own fills, so left unchanged it would be the only coloured part of a disabled button. It is desaturated as a whole, never repainted in a theme colour |
 

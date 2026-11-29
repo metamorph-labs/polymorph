@@ -196,7 +196,9 @@ says what happens ("Delete volume", not "OK").
 
 Conventions §2 exactly. `iconOnly`: width equals the control height token, padding-x 0,
 icon per the size table. Label text never wraps. Overflow is a caller bug, made visible
-by ellipsis (`text-overflow: ellipsis`).
+by ellipsis (`text-overflow: ellipsis`). On iOS, at the accessibility text sizes, the label
+wraps and the button grows to hold it, as the system's buttons do, because a label that large
+cut to one line loses most of its words.
 
 ## Recipes (exact tokens)
 

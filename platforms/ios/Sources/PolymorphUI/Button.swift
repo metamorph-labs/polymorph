@@ -154,10 +154,14 @@ private struct PMButtonValue: ViewModifier {
 }
 
 /// The anatomy: the leading slot (the spinner while loading, else the icon),
-/// the label, which never wraps, and the trailing icon. Icon-only draws the
-/// leading slot alone; the label is still the accessible name.
+/// the label, and the trailing icon. The label keeps to one line and is cut
+/// with an ellipsis, as on the web, except at the accessibility text sizes,
+/// where it wraps, as the system's buttons do, so no word of it is lost.
+/// Icon-only draws the leading slot alone; the label is still the accessible
+/// name.
 struct PMButtonLabel: View {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.dynamicTypeSize) private var typeSize
   let label: String
   let icon: PMIconRole?
   let trailingIcon: PMIconRole?
@@ -177,8 +181,7 @@ struct PMButtonLabel: View {
       }
       if !iconOnly {
         Text(label)
-          .lineLimit(1)
-          .truncationMode(.tail)
+          .pmButtonLine(wraps: typeSize.isAccessibilitySize)
       }
       if let trailingIcon, !iconOnly {
         PMIconView(trailingIcon, size: controlSize)
@@ -187,6 +190,17 @@ struct PMButtonLabel: View {
         PMButtonCountBadge(value: count, disabled: disabled)
       }
     }
+  }
+}
+
+extension Text {
+  /// A control's label: one line cut with an ellipsis, or, when `wraps`, as
+  /// many lines as it needs, centred, with the control growing to hold them.
+  func pmButtonLine(wraps: Bool) -> some View {
+    lineLimit(wraps ? nil : 1)
+      .truncationMode(.tail)
+      .multilineTextAlignment(.center)
+      .fixedSize(horizontal: false, vertical: wraps)
   }
 }
 
