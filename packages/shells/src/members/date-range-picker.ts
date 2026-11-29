@@ -51,6 +51,7 @@ const half = (name: 'start' | 'end'): SegmentField => ({
   segments: `${name}Segments`,
   keys: `${name}Keys`,
   input: `${name}Input`,
+  text: `${name}Text`,
   editable: '!disabled',
   invalid: 'fieldInvalid',
   open: 'if (!disabled) api.setOpen(true)',
@@ -58,6 +59,15 @@ const half = (name: 'start' | 'end'): SegmentField => ({
 
 const START = half('start')
 const END = half('end')
+
+/**
+ * Text inserted whole runs from the start field into the end field, so one paste of two dates
+ * fills the range. Both drafts are written through `report`, which reports the range once.
+ */
+const RANGE = {
+  fields: [START, END],
+  write: 'report(next.drafts[0] ?? startDraft, next.drafts[1] ?? endDraft)',
+}
 
 /** `open` or `closed`, for the sheet's scrim, whose recipe keys pointer events on it. */
 const SHEET_STATE = "api.open ? 'open' : 'closed'"
@@ -192,8 +202,8 @@ export default describeMember({
     clear:
       "(): void => { report({}, {}); field?.querySelector<HTMLElement>('[data-segment]')?.focus() }",
     ...SEGMENT_SHARED,
-    ...segmentHandlers(START),
-    ...segmentHandlers(END),
+    ...segmentHandlers(START, RANGE),
+    ...segmentHandlers(END, RANGE),
   },
   machine: {
     of: 'popover',

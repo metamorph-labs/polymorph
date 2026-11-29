@@ -13,12 +13,15 @@ import {
   agentMonth,
   eraseSegment,
   fieldSegments,
+  insertedText,
+  isSegmentText,
   monthDraft,
   monthFieldValue,
   monthOutOfBounds,
   segmentValueText,
   stepSegment,
   typeIntoSegment,
+  typeTextIntoSegments,
 } from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/month-input.module.css'
 
@@ -180,7 +183,11 @@ const segmentInput = computed(
     (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
       event.preventDefault()
       if (segment.type === 'literal' || !(!props.disabled && !props.readOnly)) return
-      const data = (event as InputEvent).data ?? ''
+      const data = insertedText(event as InputEvent)
+      if (isSegmentText(data, (event as InputEvent).inputType)) {
+        segmentText.value(data, segment.type, event.currentTarget)
+        return
+      }
       for (const key of data) {
         const next = typeIntoSegment(
           draft.value,
@@ -196,6 +203,23 @@ const segmentInput = computed(
           break
         }
       }
+    },
+)
+const segmentText = computed(
+  () =>
+    (
+      text: string,
+      type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+      from: EventTarget | null,
+    ): void => {
+      const next = typeTextIntoSegments(
+        text,
+        [{ draft: draft.value, options: fieldOptions.value }],
+        { field: 0, type },
+      )
+      typed.value = ''
+      commit.value(next.drafts[0] ?? draft.value)
+      moveSegment.value(from, next.move)
     },
 )
 const effect1 = () => {

@@ -24,11 +24,14 @@ import {
   dateOutOfBounds,
   eraseSegment,
   fieldSegments,
+  insertedText,
+  isSegmentText,
   joinSlot,
   normalizeProps,
   stepSegment,
   syncTriggerAnchor,
   typeIntoSegment,
+  typeTextIntoSegments,
   useDirection,
   useMediaQuery,
   watchEffect,
@@ -277,7 +280,11 @@ const startInput = $derived(
   (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
     event.preventDefault()
     if (segment.type === 'literal' || !!disabled) return
-    const data = (event as InputEvent).data ?? ''
+    const data = insertedText(event as InputEvent)
+    if (isSegmentText(data, (event as InputEvent).inputType)) {
+      startText(data, segment.type, event.currentTarget)
+      return
+    }
     for (const key of data) {
       const next = typeIntoSegment(startDraft, segment.type, typed, key, fieldOptions)
       typed = next.typed
@@ -289,11 +296,34 @@ const startInput = $derived(
     }
   },
 )
+const startText = $derived(
+  (
+    text: string,
+    type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+    from: EventTarget | null,
+  ): void => {
+    const next = typeTextIntoSegments(
+      text,
+      [
+        { draft: startDraft, options: fieldOptions },
+        { draft: endDraft, options: fieldOptions },
+      ],
+      { field: 0, type },
+    )
+    typed = ''
+    report(next.drafts[0] ?? startDraft, next.drafts[1] ?? endDraft)
+    moveSegment(from, next.move)
+  },
+)
 const endInput = $derived(
   (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
     event.preventDefault()
     if (segment.type === 'literal' || !!disabled) return
-    const data = (event as InputEvent).data ?? ''
+    const data = insertedText(event as InputEvent)
+    if (isSegmentText(data, (event as InputEvent).inputType)) {
+      endText(data, segment.type, event.currentTarget)
+      return
+    }
     for (const key of data) {
       const next = typeIntoSegment(endDraft, segment.type, typed, key, fieldOptions)
       typed = next.typed
@@ -303,6 +333,25 @@ const endInput = $derived(
         break
       }
     }
+  },
+)
+const endText = $derived(
+  (
+    text: string,
+    type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+    from: EventTarget | null,
+  ): void => {
+    const next = typeTextIntoSegments(
+      text,
+      [
+        { draft: startDraft, options: fieldOptions },
+        { draft: endDraft, options: fieldOptions },
+      ],
+      { field: 1, type },
+    )
+    typed = ''
+    report(next.drafts[0] ?? startDraft, next.drafts[1] ?? endDraft)
+    moveSegment(from, next.move)
   },
 )
 const documentDirection = useDirection(() => field)

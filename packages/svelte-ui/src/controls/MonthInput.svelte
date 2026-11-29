@@ -13,6 +13,8 @@ import {
   agentMonth,
   eraseSegment,
   fieldSegments,
+  insertedText,
+  isSegmentText,
   joinSlot,
   monthDraft,
   monthFieldValue,
@@ -20,6 +22,7 @@ import {
   segmentValueText,
   stepSegment,
   typeIntoSegment,
+  typeTextIntoSegments,
   watchEffect,
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/month-input.module.css'
@@ -206,7 +209,11 @@ const segmentInput = $derived(
   (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
     event.preventDefault()
     if (segment.type === 'literal' || !(!disabled && !readOnly)) return
-    const data = (event as InputEvent).data ?? ''
+    const data = insertedText(event as InputEvent)
+    if (isSegmentText(data, (event as InputEvent).inputType)) {
+      segmentText(data, segment.type, event.currentTarget)
+      return
+    }
     for (const key of data) {
       const next = typeIntoSegment(draft, segment.type, typed, key, fieldOptions)
       typed = next.typed
@@ -216,6 +223,21 @@ const segmentInput = $derived(
         break
       }
     }
+  },
+)
+const segmentText = $derived(
+  (
+    text: string,
+    type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+    from: EventTarget | null,
+  ): void => {
+    const next = typeTextIntoSegments(text, [{ draft: draft, options: fieldOptions }], {
+      field: 0,
+      type,
+    })
+    typed = ''
+    commit(next.drafts[0] ?? draft)
+    moveSegment(from, next.move)
   },
 )
 const effect1 = () => {
