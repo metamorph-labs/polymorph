@@ -1198,7 +1198,9 @@ it inside a running product, with no build: [run-time-screens.md](run-time-scree
 
 ### The format: `polymorph-screen/1`
 
-The schema is `packages/spec/src/schema.ts`.
+The schema is `packages/spec/src/schema.ts`. [screen-spec.md](screen-spec.md) is its reference,
+written from the format: every field, every input type with what it becomes in Swift and Kotlin,
+and every refusal in the check's own words.
 
 ```json
 {
@@ -1250,15 +1252,46 @@ structured object `{ "$object": { … } }`.
 
 A **binding** is a declared input, or a dotted path of names into one (`draft.subject`). It is
 never an expression: no call, index, operator or element. Anything a screen needs computed, such
-as `items.length > 0` or a mapped list, is computed by the container that renders it and passed in
-as a separate input.
+as `items.length > 0` or a filtered list, is computed by the container that renders it and passed
+in as a separate input.
 
-A spec has no condition: every element in it is rendered whenever the screen is. Content that is
-sometimes absent is a prop bound to an input that is empty while there is nothing to show, on a
-member that draws nothing when it is given nothing. An `Alert` with no title and no content
-renders nothing, and so does an `ErrorSummary` with an empty `errors`. Such content is not an
-element the container builds and hands in as an input, because the screen's document would then
-hold no member in that place for the validator to check.
+Two values draw from an input, and neither computes:
+
+```json
+{ "$each": "replies", "as": "reply", "key": "id", "element": { "component": "Card", … } }
+{ "$when": "status", "cases": { "open": { … }, "solved": { … } } }
+```
+
+- **`$each`** draws `element` once for each item of a list, in the list's order. `$each` names the
+  list as a binding names a value: an input whose type is a list (`Reply[]`), or a path into an
+  input or an enclosing item (`ticket.replies`). `as` names the item, which bindings inside
+  `element` read (`reply.body`); it may not be an input's name, an enclosing item's, or a word a
+  target language has taken. `key` is the path into the item that tells it from the others, so a
+  list that changes keeps each item's state; left out, the item is its own key, as text or a
+  number is. An empty list draws nothing.
+- **`$when`** draws the case its value names. The value is a `boolean`, whose cases are `"true"`
+  and `"false"`, or an input whose type is a union of string literals, whose cases are its
+  literals. A path into an input or an item decides only by a boolean, because the check cannot
+  read the type of a field. A value no case names draws nothing.
+- Both stand only where elements are drawn: among children, or in a prop whose type takes a node.
+  A prop's value that depends on the state (a tone) is computed by the container and bound as an
+  input.
+- **An action called with an item** is a binding with `with`: `"onClick": { "$": "onOpen",
+  "with": ["ticket.id"] }` calls `onOpen(ticket.id)`. `with` names the items of enclosing
+  `$each`es, or paths into them, and stands only on an action bound to an event. The action is
+  called with them first, then with as many of the event's own arguments as its type takes after
+  them, so `(ticket: Ticket, value: string) => void` on an Input's `onChange` is
+  `(value) => onRename(ticket, value)`.
+
+A value that is sometimes absent is still usually a prop bound to an input that is empty while
+there is nothing to show, on a member that draws nothing when it is given nothing. An `Alert` with
+no title and no content renders nothing, and so does an `ErrorSummary` with an empty `errors`.
+Such content is not an element the container builds and hands in as an input, because the
+screen's document would then hold no member in that place for the validator to check.
+
+A screen drawn at run time draws neither form: its model writes the screen for the data it was
+told of, and writes it again when the data changes
+([run-time-screens.md](run-time-screens.md#what-a-document-cannot-do)).
 
 An **exception** declares a ladder rung on the node that takes it, with a reason:
 
@@ -1337,9 +1370,10 @@ pnpm emit design/screens/inbox.json src/Inbox.tsx   # or to a file
 is unlawful, printing every fault with its path. A lawful spec becomes a **presentational
 component**: it takes the declared inputs as props and renders the tree. It holds no state and
 computes nothing. A hand-written container renders it and supplies data and handlers. The output
-is formatted with Prettier, using the Prettier config that applies to the output path when one is
-given. Paths are resolved from the current directory, which under `pnpm emit` is the
-repository root.
+is formatted with Prettier, using the Prettier config that applies to the output path, or, when
+the screen is printed, to a file of the screen's name in the current directory. So what is
+printed is what would be written there, and an emitted file needs no formatting after it. Paths
+are resolved from the current directory, which under `pnpm emit` is the repository root.
 
 The emitted code is then checked against the red rules, or a native screen against the native
 screen contract's law (below). A file that breaks one is not written or
@@ -1387,7 +1421,9 @@ pnpm emit platforms/android/examples/relay/Screens/inbox.json app/src/main/kotli
 ```
 
 A spec whose `platform` is `ios` emits one Swift file (`packages/spec/src/emit-swift.ts`):
-`<Screen>Model`, `<Screen>Actions`, a stateless `<Screen>View` and `<Screen>Actions.inert`. A spec
+`<Screen>Model`, `<Screen>Actions`, a stateless `<Screen>View` and `<Screen>Actions.inert`. An
+input whose type is `ReactNode`, as a web screen takes a node, is a view the app passes: a
+parameter of the view after the model and the actions, drawn where the spec binds it. A spec
 whose `platform` is `android` emits one Kotlin file (`packages/spec/src/emit-kotlin.ts`): `data
 class <Screen>Model`, `interface <Screen>Actions`, `@Composable fun <Screen>Screen` and `object
 <Screen>Inert`, in the package the output's directory names under its source root. Both are named
@@ -1408,15 +1444,27 @@ among them, and writes nothing. The emitted file is checked against the contract
 the red rules: it holds no state, no asynchronous call, no navigation and no theme. It is laid
 out by the emitter, not by Prettier.
 
-`pnpm emit:examples` (`scripts/emit-examples.mjs`) rewrites the emitted screens of
-`platforms/ios/Examples` and `platforms/android/examples`, and `pnpm emit:examples --check`, a
-step of `pnpm gate:ios` and `pnpm gate:android`, reports one that differs from what the emitter
-writes.
+`pnpm emit:examples` (`scripts/emit-examples.mjs`) rewrites the emitted screens of every example
+app, and `pnpm emit:examples --check`, a step of `pnpm gate:ios` and `pnpm gate:android`, reports
+one that differs from what the emitter writes. The examples and their files are found by a
+convention, with no list to keep:
+
+- An example is a directory `platforms/<platform>/Examples/<name>/`,
+  `platforms/<platform>/examples/<name>/` or `apps/<name>/` that keeps its specs in a `Screens/` or
+  `screens/` directory of its own.
+- A spec's emitted file is the one file in the example that carries the emitter's marker and
+  declares the spec's screen: `struct <Stem>Model` in Swift, `data class <Stem>Model(` in Kotlin,
+  `interface <Name>Props` on the web. Its extension and imports say which web framework it is
+  written in. So a screen emitted once with `pnpm emit <spec> <file>` is held from then on,
+  wherever the app keeps it.
+- A spec with no emitted file in its example is kept to read, and the check lists it without
+  holding it.
 
 ### Where screens live
 
 `design/screens/` holds the web screen specs. `inbox.json`, `new-ticket.json` and `settings.json`
-describe Relay's screens (`apps/workbench/src/relay/`). The workbench composer saves new screens to
+describe Relay's screens (`apps/workbench/src/relay/`), and `ticket.json` Relay's ticket, its
+replies drawn with `$each` and its status with `$when`. The workbench composer saves new screens to
 the same directory. `packages/spec/roundtrip.test.ts` reads every `.json` file at the top of the
 directory: each must validate, emit, and typecheck against the real `@polymorph/react-ui`, and
 Relay's must match the screens they describe. The native examples' specs are in

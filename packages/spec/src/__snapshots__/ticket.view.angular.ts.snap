@@ -1,0 +1,108 @@
+/**
+ * One Relay ticket: its status and assignee, its replies in order, and its history beside them.
+ *
+ * Emitted from a screen spec (`polymorph-screen/1`). Composition and bindings only:
+ * this file holds no state, computes nothing, and expresses no style — the
+ * container that renders it owns all three.
+ */
+import { Component, input } from '@angular/core'
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  DetailPage,
+  Inline,
+  Stack,
+  Text,
+  Timeline,
+  type TimelineEvent,
+} from '@polymorph/angular-ui'
+import type { Reply } from './tickets'
+
+export interface TicketViewProps {
+  subject: string
+  /** Where the ticket stands; each status draws its own Badge. */
+  status: 'open' | 'pending' | 'solved'
+  isAssigned: boolean
+  /** Who handles it; empty while nobody does. */
+  assignee: string
+  /** Every reply, oldest first, each with an id the list keys it by. */
+  replies: Reply[]
+  history: TimelineEvent[]
+  onBack: () => void
+  onReply: () => void
+  /** Starts a reply that quotes the one with this id. */
+  onQuote: (replyId: string) => void
+}
+
+@Component({
+  selector: 'app-ticket-view',
+  imports: [Avatar, Badge, Button, Card, DetailPage, Inline, Stack, Text, Timeline],
+  template: `
+    <pm-detail-page [title]="subject()" backLabel="Back to inbox" (back)="onBack()()">
+      <ng-container ngProjectAs="[slot=meta]">
+        @if (status() === 'open') {
+          <pm-badge variant="soft" tone="info">Open</pm-badge>
+        } @else if (status() === 'pending') {
+          <pm-badge variant="soft" tone="warning">Waiting on the customer</pm-badge>
+        } @else if (status() === 'solved') {
+          <pm-badge variant="soft" tone="success">Solved</pm-badge>
+        }
+        @if (isAssigned()) {
+          <pm-inline [gap]="2" align="center">
+            <pm-avatar [name]="assignee()" size="sm" />
+            <pm-text>{{ assignee() }}</pm-text>
+          </pm-inline>
+        } @else {
+          <pm-text tone="secondary">Unassigned</pm-text>
+        }
+      </ng-container>
+      <ng-container ngProjectAs="[slot=actions]">
+        <pm-button icon="comment" label="Reply" (click)="onReply()()" />
+      </ng-container>
+      <ng-container ngProjectAs="[slot=aside]">
+        <pm-card>
+          <pm-timeline [events]="history()" label="Ticket history" />
+        </pm-card>
+      </ng-container>
+      <pm-stack [gap]="4">
+        @for (reply of replies(); track reply.id) {
+          <pm-card>
+            <pm-stack [gap]="3">
+              <pm-inline [gap]="2" align="center">
+                <pm-avatar [name]="reply.author" size="sm" />
+                <pm-text>{{ reply.author }}</pm-text>
+                @if (reply.isInternal) {
+                  <pm-badge variant="outline" tone="neutral">Internal note</pm-badge>
+                }
+              </pm-inline>
+              <pm-text>{{ reply.body }}</pm-text>
+              <pm-inline>
+                <pm-button
+                  icon="quote"
+                  label="Quote"
+                  variant="ghost"
+                  tone="neutral"
+                  size="sm"
+                  (click)="onQuote()(reply.id)"
+                />
+              </pm-inline>
+            </pm-stack>
+          </pm-card>
+        }
+      </pm-stack>
+    </pm-detail-page>
+  `,
+})
+export class TicketView {
+  readonly subject = input.required<TicketViewProps['subject']>()
+  readonly status = input.required<TicketViewProps['status']>()
+  readonly isAssigned = input.required<TicketViewProps['isAssigned']>()
+  readonly assignee = input.required<TicketViewProps['assignee']>()
+  readonly replies = input.required<TicketViewProps['replies']>()
+  readonly history = input.required<TicketViewProps['history']>()
+  readonly onBack = input.required<TicketViewProps['onBack']>()
+  readonly onReply = input.required<TicketViewProps['onReply']>()
+  readonly onQuote = input.required<TicketViewProps['onQuote']>()
+}

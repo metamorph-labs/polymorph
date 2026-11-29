@@ -26,7 +26,7 @@ const registry: Registry = buildRegistry(ROOT)
 const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec
 
-const SCREENS = ['inbox', 'new-ticket', 'settings']
+const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 
 /** A minimal lawful spec, changed in one way per test, so each test shows one thing. */
 const base = (): ScreenSpec => ({
@@ -53,10 +53,12 @@ describe('the format', () => {
     // without extra support. That is the reason to publish a schema.
     expect(Object.keys(schema.$defs).sort()).toEqual([
       'Binding',
+      'Each',
       'Element',
       'Exception',
       'ObjectValue',
       'Value',
+      'When',
     ])
     expect(schema.properties['root']).toEqual({ $ref: '#/$defs/Element' })
   })
@@ -159,7 +161,8 @@ describe('a document of the wrong shape is told what its author wrote', () => {
       {
         path: '$.root.children[0].props.badge',
         message:
-          'an object here has `$`, `component` or `$object`, and this one has `text` — a binding ' +
+          'an object here is a binding (`$`), an element (`component`), a structured object ' +
+          '(`$object`), a list (`$each`) or a case (`$when`), and this one has `text` — a binding ' +
           'is `{ "$": "anInput" }`, an element is `{ "component": … }`, and a plain object, such ' +
           'as a column or an option, is written `{ "$object": { … } }`',
       },
@@ -485,6 +488,253 @@ describe('the usage rules, told to a spec as the red rules tell code', () => {
         children: [button(), button({ variant: { $: 'onSave' } })],
       } as ScreenSpec['root']).filter(({ message }) => message.includes('main Button')),
     ).toEqual([])
+  })
+})
+
+describe('a prop’s name, as the web names it', () => {
+  it('says a camelCased name is the hyphenated one, and how each native screen writes it', () => {
+    const named = (platform?: 'ios' | 'android') =>
+      validateComposition(registry, {
+        ...base(),
+        ...(platform === undefined ? {} : { platform }),
+        root: {
+          component: platform === undefined ? 'Stack' : 'SettingsPage',
+          props: platform === undefined ? {} : { title: 'Probe' },
+          children: [
+            {
+              component: 'Button',
+              props: { label: 'Save', ariaLabel: 'Save the draft', onClick: { $: 'onSave' } },
+            },
+          ],
+        },
+      } as ScreenSpec).faults.map(({ message }) => message)
+    expect(named()).toContain(
+      '`Button` has no prop `ariaLabel` — a spec names a prop as the web does, `aria-label`, which Swift and Kotlin write as `ariaLabel`; write `"aria-label"`',
+    )
+    expect(named('android')).toContain(
+      '`Button` has no prop `ariaLabel` — a spec names a prop as the web does, `aria-label`, which the Kotlin screen writes as `ariaLabel`; write `"aria-label"`',
+    )
+  })
+})
+
+describe('a list drawn from an input, and a case chosen by one', () => {
+  /*
+   * `$each` draws one element for each item of a list an input holds, and
+   * `$when` draws the case a value of a closed type names. Neither computes,
+   * so every fault below is one the check can state from the document and the
+   * inputs' written types: a list that is not one, a case the type never takes,
+   * an item read outside its `$each`, and either form where nothing is drawn.
+   */
+  const probe = (
+    root: unknown,
+    inputs: { name: string; type: string }[] = [],
+  ): { path: string; message: string }[] =>
+    validateSpec(registry, {
+      ...base(),
+      inputs: [
+        { name: 'onSave', type: '() => void' },
+        { name: 'rows', type: 'Row[]' },
+        { name: 'isOpen', type: 'boolean' },
+        { name: 'stage', type: "'draft' | 'sent'" },
+        { name: 'title', type: 'string' },
+        { name: 'onOpen', type: '(id: string) => void' },
+        ...inputs,
+      ],
+      types: { './rows': ['Row'] },
+      root,
+    }).faults.map(({ path, message }) => ({ path, message }))
+  const stack = (...children: unknown[]) => ({ component: 'Stack', children })
+  const text = (...children: unknown[]) => ({ component: 'Text', children })
+  const each = (element: unknown, extra: Record<string, unknown> = {}) => ({
+    $each: 'rows',
+    as: 'row',
+    key: 'id',
+    element,
+    ...extra,
+  })
+
+  it('accepts the Relay ticket, which repeats its replies and chooses by its status', () => {
+    expect(validateSpec(registry, screen('ticket'))).toEqual({ ok: true, faults: [] })
+  })
+
+  it('accepts a list, its item read inside it, and an action called with the item', () => {
+    expect(
+      probe(
+        stack(
+          each(
+            stack(text({ $: 'row.name' }), {
+              component: 'Button',
+              props: { label: 'Open', onClick: { $: 'onOpen', with: ['row.id'] } },
+            }),
+          ),
+        ),
+      ),
+    ).toEqual([])
+  })
+
+  it('refuses a list that is no list, an action, or an input nobody declared', () => {
+    expect(probe(stack({ $each: 'title', as: 'line', element: text('a') }))).toEqual([
+      {
+        path: '$.root.children[0]',
+        message:
+          '`$each` draws a list, and `title` is `string` — give the input a list type (`Ticket[]`), or bind it to the prop that takes it',
+      },
+    ])
+    expect(probe(stack({ $each: 'onSave', as: 'save', element: text('a') }))[0]?.message).toBe(
+      '`$each` draws a list, and `onSave` is an action — name a data input that holds the list',
+    )
+    expect(probe(stack({ $each: 'lines', as: 'line', element: text('a') }))[0]?.message).toBe(
+      '`lines` draws the list "lines", which the screen does not declare as an input — declare `lines` in `inputs` with its type, or bind an input that is declared',
+    )
+  })
+
+  it('refuses an item named as an input, an enclosing item, a record or a reserved word', () => {
+    const named = (as: string) => probe(stack(each(text('a'), { as })))[0]?.message ?? ''
+    expect(named('title')).toContain('an input has the name')
+    expect(named('props')).toContain('the emitted file reads its inputs through that name')
+    expect(named('default')).toContain('a language a screen is emitted in has taken the word')
+    expect(named('repeat')).toContain('a language a screen is emitted in has taken the word')
+    expect(
+      probe(stack(each(stack({ $each: 'row.children', as: 'row', element: text('a') }))))[0],
+    ).toEqual({
+      path: '$.root.children[0].element.children[0].as',
+      message:
+        '`row` cannot name the item — an enclosing `$each` names its item so, which this one would hide; name it for one item of the list (`ticket` for `tickets`)',
+    })
+  })
+
+  it('refuses an item read outside its list', () => {
+    expect(probe(stack(each(text('a')), text({ $: 'row.name' })))).toEqual([
+      {
+        path: '$.root.children[1].children[0]',
+        message:
+          '`row.name` binds to "row", which the screen does not declare as an input — declare `row` in `inputs` with its type, or bind an input that is declared',
+      },
+    ])
+  })
+
+  it('accepts a boolean’s two cases and a union’s literals, and refuses any other case', () => {
+    expect(probe(stack({ $when: 'isOpen', cases: { true: text('a'), false: text('b') } }))).toEqual(
+      [],
+    )
+    expect(probe(stack({ $when: 'stage', cases: { draft: text('a') } }))).toEqual([])
+    expect(probe(stack(each(stack({ $when: 'row.done', cases: { true: text('a') } }))))).toEqual([])
+    expect(probe(stack({ $when: 'isOpen', cases: { yes: text('a') } }))).toEqual([
+      {
+        path: '$.root.children[0].cases.yes',
+        message:
+          '`isOpen` is a boolean, whose cases are `"true"` and `"false"`, and this one is `"yes"`',
+      },
+    ])
+    expect(probe(stack({ $when: 'stage', cases: { archived: text('a') } }))).toEqual([
+      {
+        path: '$.root.children[0].cases.archived',
+        message: '`stage` is never `\'archived\'` — its cases are `"draft"` and `"sent"`',
+      },
+    ])
+  })
+
+  it('refuses a choice by a type that is not closed, by a path to a union, and with no case', () => {
+    expect(probe(stack({ $when: 'title', cases: { a: text('a') } }))[0]?.message).toBe(
+      '`$when` decides by a value of a closed type, and `title` is `string` — give it the type `boolean` or a union of string literals; a container computes one from anything else (`hasReplies`)',
+    )
+    expect(
+      probe(stack(each(stack({ $when: 'row.stage', cases: { draft: text('a') } }))))[0]?.message,
+    ).toContain('a path decides only by a boolean, with the cases `"true"` and `"false"`')
+    expect(probe(stack({ $when: 'isOpen', cases: {} }))[0]?.path).toBe('$.root.children[0].cases')
+    expect(probe(stack({ $when: 'onSave', cases: { true: text('a') } }))[0]?.message).toContain(
+      'is an action',
+    )
+  })
+
+  it('refuses either form where nothing is drawn: a data prop, a structured object, an event', () => {
+    expect(
+      probe({
+        component: 'Badge',
+        props: { tone: { $when: 'isOpen', cases: { true: 'danger' } } },
+        children: ['Due'],
+      })[0],
+    ).toEqual({
+      path: '$.root.props.tone',
+      message:
+        '`$when` draws elements, and this is data, where nothing is drawn — a value that depends on the state is computed by the container and bound as an input (`"tone": { "$": "statusTone" }`), or the `$when` goes among children',
+    })
+    expect(
+      probe({
+        component: 'DataTable',
+        props: { label: 'Rows', data: each(text('a')), columns: [] },
+      })
+        .map(({ path }) => path)
+        .includes('$.root.props.data'),
+    ).toBe(true)
+  })
+
+  it('takes `with` only on an action bound to an event, naming the items around it', () => {
+    const pressed = (onClick: unknown) =>
+      probe(stack(each({ component: 'Button', props: { label: 'Open', onClick } })))
+    expect(pressed({ $: 'onOpen', with: ['row.id'] })).toEqual([])
+    expect(pressed({ $: 'onOpen', with: ['title'] })[0]?.message).toBe(
+      '`with` passes the item of an enclosing `$each`, and `title` is the input `title`, which the container already holds — the items here are `row`',
+    )
+    expect(
+      probe(
+        stack({
+          component: 'Button',
+          props: { label: 'Open', onClick: { $: 'onOpen', with: ['row.id'] } },
+        }),
+      )[0]?.message,
+    ).toContain('this binding is in no `$each`')
+    expect(probe(stack(each(text({ $: 'row.name', with: ['row.id'] }))))[0]?.message).toContain(
+      'and this is no event',
+    )
+  })
+
+  it('says a path holds no index, and what draws an item instead', () => {
+    expect(probe(stack(text({ $: 'rows[0].name' })))[0]?.message).toBe(
+      '`rows[0].name` is not a binding — a path is names joined by dots, and holds no index, because an item a list may not have would stop a native view. Draw every item with `{ "$each": "steps", "as": "step", "element": { … } }`, or hand the one item the screen needs in as an input of its own (`firstStep`)',
+    )
+    expect(
+      probe(stack({ $each: 'rows.filter(x)', as: 'row', element: text('a') }))[0]?.message,
+    ).toContain('is not a path — `$each` names the list it draws')
+  })
+
+  it('counts a main Button an `$each` repeats as more than one, and two cases of one `$when` as one', () => {
+    const main = { component: 'Button', props: { label: 'Go', onClick: { $: 'onSave' } } }
+    const card = (...children: unknown[]) => ({
+      component: 'Card',
+      props: { title: 'A' },
+      children,
+    })
+    expect(probe(card(each(main)))).toEqual([
+      {
+        path: '$.root.children[0].element',
+        message:
+          'a main Button inside an `$each` is drawn once for each item, so this `Card` holds more than one — a section has one solid accent Button; make this one `"variant": "outline", "tone": "neutral"`, or give each item a section of its own (a `Card`)',
+      },
+    ])
+    expect(probe(stack(each(card(main))))).toEqual([])
+    expect(probe(card({ $when: 'isOpen', cases: { true: main, false: main } }))).toEqual([])
+    expect(
+      probe(card({ $when: 'isOpen', cases: { true: [main, main] } })).map(({ path }) => path),
+    ).toEqual(['$.root.children[0].cases.true[1]'])
+  })
+
+  it('refuses either form among the children of a member that takes one text on a native screen', () => {
+    const native = validateComposition(registry, {
+      ...base(),
+      platform: 'ios',
+      inputs: [{ name: 'isOpen', type: 'boolean' }],
+      root: {
+        component: 'DetailPage',
+        props: { title: 'A', backLabel: 'Back', onBack: { $: 'isOpen' } },
+        children: [
+          { component: 'Badge', children: [{ $when: 'isOpen', cases: { true: 'Open' } }] },
+        ],
+      },
+    }).faults.map(({ message }) => message)
+    expect(native).toContain(
+      '`Badge` takes its children as one text on a native screen, and `$when` draws views — bind one text input the store fills, or put the `$when` around the `Badge`',
+    )
   })
 })
 

@@ -85,6 +85,63 @@ function isFunctionText(part: string): boolean {
 }
 
 /**
+ * The names of a written function type's parameters, in order, or `null` when
+ * the type is not one function written out: `(ticket: Ticket, value: string)
+ * => void` gives `ticket` and `value`. A destructured parameter has no name and
+ * is `null` in its place. `null` and `undefined` beside the function are read
+ * past, as an optional action's type holds them.
+ */
+export function parameterNames(type: string): (string | null)[] | null {
+  const parts = unionParts(type).filter((part) => part !== 'null')
+  const [only] = parts
+  if (parts.length !== 1 || only === undefined || !isFunctionText(only)) return null
+  let text = unwrap(only)
+  if (text.startsWith('<')) text = text.slice(closingParen(text) + 1).trim()
+  const inside = text.slice(1, closingParen(text))
+  const names: (string | null)[] = []
+  let depth = 0
+  let start = 0
+  for (let at = 0; at <= inside.length; at += 1) {
+    const char = inside[at]
+    if (char !== undefined && '(<{['.includes(char)) depth += 1
+    else if (
+      char !== undefined &&
+      (')}]'.includes(char) || (char === '>' && inside[at - 1] !== '='))
+    )
+      depth -= 1
+    else if ((char === ',' || char === undefined) && depth === 0) {
+      const parameter = inside.slice(start, at).trim()
+      start = at + 1
+      if (parameter === '') continue
+      names.push(/^(?:\.\.\.)?([A-Za-z_$][\w$]*)\??\s*(?::|$)/.exec(parameter)?.[1] ?? null)
+    }
+  }
+  return names
+}
+
+/**
+ * The parameters a function that calls an action writes after the arguments
+ * it passes first: the action's own names for the rest of its parameters, each
+ * made apart from `taken`, or none when the action's type is not written out.
+ */
+export function restParameters(
+  type: string | undefined,
+  passed: number,
+  taken: readonly string[],
+): string[] {
+  const names = type === undefined ? null : parameterNames(type)
+  if (names === null) return []
+  const used = new Set(taken)
+  return names.slice(passed).map((name, index) => {
+    const base = name ?? `argument${index + 1}`
+    let written = base
+    for (let count = 2; used.has(written); count += 1) written = `${base}${count}`
+    used.add(written)
+    return written
+  })
+}
+
+/**
  * React's handler aliases, `ReactEventHandler<T>` and `CompositionEventHandler<T>`
  * among them: each is a function of one DOM event, named rather than written
  * out.

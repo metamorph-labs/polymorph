@@ -1,0 +1,260 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TicketView",
+  "purpose": "One Relay ticket: its status and assignee, its replies in order, the reply form the app draws under them, and its history beside them.",
+  "platform": "ios",
+  "types": {
+    "./tickets": ["Reply"],
+    "@polymorph/react-ui": ["TimelineEvent"],
+    "react": ["ReactNode"]
+  },
+  "inputs": [
+    {
+      "name": "subject",
+      "type": "string"
+    },
+    {
+      "name": "status",
+      "type": "'open' | 'waiting' | 'solved'",
+      "doc": "Where the ticket stands; each status draws its own Badge."
+    },
+    {
+      "name": "isAssigned",
+      "type": "boolean"
+    },
+    {
+      "name": "assignee",
+      "type": "string",
+      "doc": "Who handles it; empty while nobody does."
+    },
+    {
+      "name": "replies",
+      "type": "Reply[]",
+      "doc": "Every reply, oldest first, each with an id the list keys it by."
+    },
+    {
+      "name": "history",
+      "type": "TimelineEvent[]"
+    },
+    {
+      "name": "composer",
+      "type": "ReactNode",
+      "doc": "The reply form under the thread, which the app draws: it holds the draft and its attachments."
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "onReply",
+      "type": "() => void"
+    },
+    {
+      "name": "onQuote",
+      "type": "(replyId: string) => void",
+      "doc": "Starts a reply that quotes the one with this id."
+    }
+  ],
+  "root": {
+    "component": "DetailPage",
+    "props": {
+      "title": {
+        "$": "subject"
+      },
+      "backLabel": "Back to inbox",
+      "onBack": {
+        "$": "onBack"
+      },
+      "meta": [
+        {
+          "$when": "status",
+          "cases": {
+            "open": {
+              "component": "Badge",
+              "props": {
+                "variant": "soft",
+                "tone": "info"
+              },
+              "children": ["Open"]
+            },
+            "waiting": {
+              "component": "Badge",
+              "props": {
+                "variant": "soft",
+                "tone": "warning"
+              },
+              "children": ["Waiting on the customer"]
+            },
+            "solved": {
+              "component": "Badge",
+              "props": {
+                "variant": "soft",
+                "tone": "success"
+              },
+              "children": ["Solved"]
+            }
+          }
+        },
+        {
+          "$when": "isAssigned",
+          "cases": {
+            "true": {
+              "component": "Inline",
+              "props": {
+                "gap": 2,
+                "align": "center"
+              },
+              "children": [
+                {
+                  "component": "Avatar",
+                  "props": {
+                    "name": {
+                      "$": "assignee"
+                    },
+                    "size": "sm"
+                  }
+                },
+                {
+                  "component": "Text",
+                  "children": [
+                    {
+                      "$": "assignee"
+                    }
+                  ]
+                }
+              ]
+            },
+            "false": {
+              "component": "Text",
+              "props": {
+                "tone": "secondary"
+              },
+              "children": ["Unassigned"]
+            }
+          }
+        }
+      ],
+      "actions": {
+        "component": "Button",
+        "props": {
+          "icon": "comment",
+          "label": "Reply",
+          "onClick": {
+            "$": "onReply"
+          }
+        }
+      },
+      "aside": {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Timeline",
+            "props": {
+              "events": {
+                "$": "history"
+              },
+              "label": "Ticket history"
+            }
+          }
+        ]
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 4
+        },
+        "children": [
+          {
+            "$each": "replies",
+            "as": "reply",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "gap": 2,
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "component": "Avatar",
+                          "props": {
+                            "name": {
+                              "$": "reply.author"
+                            },
+                            "size": "sm"
+                          }
+                        },
+                        {
+                          "component": "Text",
+                          "children": [
+                            {
+                              "$": "reply.author"
+                            }
+                          ]
+                        },
+                        {
+                          "$when": "reply.isInternal",
+                          "cases": {
+                            "true": {
+                              "component": "Badge",
+                              "props": {
+                                "variant": "outline",
+                                "tone": "neutral"
+                              },
+                              "children": ["Internal note"]
+                            }
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        {
+                          "$": "reply.body"
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Inline",
+                      "children": [
+                        {
+                          "component": "Button",
+                          "props": {
+                            "icon": "quote",
+                            "label": "Quote",
+                            "variant": "ghost",
+                            "tone": "neutral",
+                            "size": "sm",
+                            "onClick": {
+                              "$": "onQuote",
+                              "with": ["reply.id"]
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "$": "composer"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,117 @@
+/**
+ * One Relay ticket: its status and assignee, its replies in order, and its history beside them.
+ *
+ * Emitted from a screen spec (`polymorph-screen/1`). Composition and bindings only:
+ * this file holds no state, computes nothing, and expresses no style — the
+ * container that renders it owns all three.
+ */
+
+import {
+  Avatar,
+  Badge,
+  Button,
+  Card,
+  DetailPage,
+  Inline,
+  Stack,
+  Text,
+  Timeline,
+  type TimelineEvent,
+} from '@polymorph/react-ui'
+import type { Reply } from './tickets'
+
+export interface TicketViewProps {
+  subject: string
+  /** Where the ticket stands; each status draws its own Badge. */
+  status: 'open' | 'pending' | 'solved'
+  isAssigned: boolean
+  /** Who handles it; empty while nobody does. */
+  assignee: string
+  /** Every reply, oldest first, each with an id the list keys it by. */
+  replies: Reply[]
+  history: TimelineEvent[]
+  onBack: () => void
+  onReply: () => void
+  /** Starts a reply that quotes the one with this id. */
+  onQuote: (replyId: string) => void
+}
+
+export function TicketView({
+  subject,
+  status,
+  isAssigned,
+  assignee,
+  replies,
+  history,
+  onBack,
+  onReply,
+  onQuote,
+}: TicketViewProps) {
+  return (
+    <DetailPage
+      title={subject}
+      backLabel="Back to inbox"
+      onBack={onBack}
+      meta={
+        <>
+          {status === 'open' ? (
+            <Badge variant="soft" tone="info">
+              Open
+            </Badge>
+          ) : status === 'pending' ? (
+            <Badge variant="soft" tone="warning">
+              Waiting on the customer
+            </Badge>
+          ) : status === 'solved' ? (
+            <Badge variant="soft" tone="success">
+              Solved
+            </Badge>
+          ) : null}
+          {isAssigned ? (
+            <Inline gap={2} align="center">
+              <Avatar name={assignee} size="sm" />
+              <Text>{assignee}</Text>
+            </Inline>
+          ) : (
+            <Text tone="secondary">Unassigned</Text>
+          )}
+        </>
+      }
+      actions={<Button icon="comment" label="Reply" onClick={onReply} />}
+      aside={
+        <Card>
+          <Timeline events={history} label="Ticket history" />
+        </Card>
+      }
+    >
+      <Stack gap={4}>
+        {replies.map((reply) => (
+          <Card key={reply.id}>
+            <Stack gap={3}>
+              <Inline gap={2} align="center">
+                <Avatar name={reply.author} size="sm" />
+                <Text>{reply.author}</Text>
+                {reply.isInternal ? (
+                  <Badge variant="outline" tone="neutral">
+                    Internal note
+                  </Badge>
+                ) : null}
+              </Inline>
+              <Text>{reply.body}</Text>
+              <Inline>
+                <Button
+                  icon="quote"
+                  label="Quote"
+                  variant="ghost"
+                  tone="neutral"
+                  size="sm"
+                  onClick={() => onQuote(reply.id)}
+                />
+              </Inline>
+            </Stack>
+          </Card>
+        ))}
+      </Stack>
+    </DetailPage>
+  )
+}

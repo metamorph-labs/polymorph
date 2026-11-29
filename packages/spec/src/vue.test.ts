@@ -27,7 +27,7 @@ import { SPEC_ID, type ScreenSpec } from './schema'
 const ROOT = resolve(import.meta.dirname, '../../..')
 const registry: Registry = buildRegistry(ROOT)
 
-const SCREENS = ['inbox', 'new-ticket', 'settings']
+const SCREENS = ['inbox', 'new-ticket', 'settings', 'ticket']
 
 const screen = (name: string): ScreenSpec =>
   JSON.parse(readFileSync(resolve(ROOT, `design/screens/${name}.json`), 'utf8')) as ScreenSpec

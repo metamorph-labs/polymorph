@@ -43,6 +43,7 @@
     "emit:theme": "node scripts/emit-theme.mjs",
     "emit:native": "node scripts/emit-native.mjs",
     "emit:examples": "node scripts/emit-examples.mjs",
+    "spec:reference": "node scripts/spec-reference.mjs",
     "native:contracts": "node packages/native/bin/contracts.js",
     "native:version": "node packages/native/bin/version.js",
     "gate:ios": "pnpm native:contracts --check && pnpm emit:examples --check && vitest run --project logic packages/native && swift build --package-path platforms/ios && node scripts/ios-by-url.mjs && swift test --package-path platforms/ios && node scripts/ios-audit.mjs",

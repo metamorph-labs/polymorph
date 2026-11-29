@@ -57,15 +57,27 @@ export {
 export { emitCheckedScreen, validateSpec } from './lawful'
 export type { CheckedScreen } from './lawful'
 
-export { BINDING_PATH, SCREEN_SHAPE, SPEC_ID, isBinding, isElement, isObjectValue } from './schema'
+export {
+  BINDING_PATH,
+  SCREEN_SHAPE,
+  SPEC_ID,
+  isBinding,
+  isDrawnFrom,
+  isEach,
+  isElement,
+  isObjectValue,
+  isWhen,
+} from './schema'
 export type {
   Binding,
   ObjectValue,
   ScreenInput,
   ScreenSpec,
+  SpecEach,
   SpecElement,
   SpecException,
   SpecValue,
+  SpecWhen,
 } from './schema'
 
 export type {

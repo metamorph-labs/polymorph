@@ -93,9 +93,16 @@ A binding names a declared input, or a dotted path into one (`draft.subject`). I
 expression: no call, operator or index. A value the screen needs computed, such as a count or a
 filtered list, is computed by the container and passed in as an input of its own.
 
-A spec has no condition. Every element is rendered whenever the screen is. Content that is
-sometimes absent is a prop bound to an input that is empty while there is nothing to show, on a
-member that draws nothing when it is given nothing.
+Two values draw from an input, and neither computes. `{ "$each": "replies", "as": "reply",
+"key": "id", "element": { … } }` draws the element once for each item of a list input, and
+bindings inside it read the item (`reply.body`). `{ "$when": "status", "cases": { "open": …,
+"solved": … } }` draws the case its value names: `"true"` and `"false"` for a boolean, the
+literals for an input whose type is a union of string literals. Both stand only where elements
+are drawn, among children or in a prop that takes a node. An action called with an item is
+`{ "$": "onOpen", "with": ["reply.id"] }`. A screen drawn at run time takes neither form.
+
+Content that is sometimes absent is otherwise a prop bound to an input that is empty while there
+is nothing to show, on a member that draws nothing when it is given nothing.
 
 ## Exceptions
 

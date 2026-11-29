@@ -110,8 +110,10 @@ refuses any other.
 | The view | `@MainActor struct <Name>View: View` with `let model` and `let actions` | `@Composable fun <Name>Screen(model, actions)` |
 | Actions that do nothing, until the store is wired | `static let inert` on the actions | `object <Name>Inert : <Name>Actions` |
 
-A spec has no condition, loop or handler body, so a view that draws a part only when the model
-says so, or a `PMBespoke` zone's drawing, is written by hand in the same shape.
+A spec draws a list from the model with `$each` and a case with `$when`, which emit as the
+platform's own ForEach and if or switch in Swift, and forEach with key and if or when in Kotlin.
+It has no handler body, so a `PMBespoke` zone's drawing is written by hand in
+the same shape.
 Every view keeps five rules, which an emitted one keeps by construction:
 
 1. Its root is a page archetype: `ListPage`, `DetailPage`, `FormPage`, `SettingsPage`, `Dashboard`, `AuthPage`, `MasterDetailPage`, `SearchPage` and `ConversationPage`. It passes

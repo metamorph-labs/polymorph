@@ -2,6 +2,7 @@ import { FRAMEWORK_VOCABULARY, type Framework } from '@polymorph/registry/framew
 import type { Registry } from '@polymorph/registry'
 import { format, resolveConfig } from 'prettier'
 
+import { restParameters } from './action-type'
 import { angularScreen } from './emit-angular'
 import { kotlinPackageOf, kotlinScreen } from './emit-kotlin'
 import { MissingContractError } from './emit-native'
@@ -10,11 +11,18 @@ import { swiftScreen } from './emit-swift'
 import { MissingRegistryError, vueScreen } from './emit-vue'
 import {
   isBinding,
+  isDrawnFrom,
+  isEach,
   isElement,
   isObjectValue,
+  isWhen,
+  whenForm,
+  type Binding,
   type ScreenSpec,
+  type SpecEach,
   type SpecElement,
   type SpecValue,
+  type SpecWhen,
 } from './schema'
 import type { NativePackage } from './validate'
 
@@ -189,12 +197,19 @@ export async function emitScreen(spec: ScreenSpec, options: EmitOptions = {}): P
 
 /** The TSX file, unformatted. */
 function tsxScreen(spec: ScreenSpec, dialect: TsxDialect): string {
-  const walk: TsxWalk = { used: new Set(), dialect }
+  const walk: TsxWalk = {
+    used: new Set(),
+    dialect,
+    items: [],
+    inputs: new Map(spec.inputs.map((input) => [input.name, input.type])),
+    iterates: false,
+  }
   const body = element(spec.root, walk, 2, false)
 
   return [
     header(spec),
     '',
+    ...(walk.iterates ? ["import { For } from 'solid-js'"] : []),
     ...imports(spec, walk),
     '',
     propsInterface(spec),
@@ -303,11 +318,105 @@ interface TsxWalk {
   /** The members the tree names, by owner: what the file imports. */
   used: Set<string>
   dialect: TsxDialect
+  /** The items of the `$each`es around the element being written, innermost last. */
+  items: string[]
+  /** Each input's written type, by name: an action's parameters are read from it. */
+  inputs: ReadonlyMap<string, string>
+  /** Whether a Solid screen draws a list, so it imports `For`. */
+  iterates: boolean
 }
 
-/** A binding as the component reads it: `tickets` in React, `props.tickets` in Solid. */
+/**
+ * A binding as the component reads it: `tickets` in React, `props.tickets` in
+ * Solid, and an item of an enclosing `$each` by its own name in both.
+ */
 const read = (path: string, walk: TsxWalk): string =>
-  walk.dialect.inputs === 'props' ? `props.${path}` : path
+  walk.dialect.inputs === 'props' && !walk.items.includes(path.split('.')[0] ?? path)
+    ? `props.${path}`
+    : path
+
+/**
+ * A binding in an event: the action itself, or, with `with`, a function that
+ * calls it with the items first and then as many of the event's arguments as
+ * the action takes after them (`(value) => onRename(ticket, value)`).
+ */
+function handlerOf(binding: Binding, walk: TsxWalk): string {
+  if (binding.with === undefined) return read(binding.$, walk)
+  const passed = binding.with.map((path) => read(path, walk))
+  const rest = restParameters(walk.inputs.get(binding.$.split('.')[0] ?? ''), passed.length, [
+    ...walk.items,
+    ...walk.inputs.keys(),
+  ])
+  return `(${rest.join(', ')}) => ${read(binding.$, walk)}(${[...passed, ...rest].join(', ')})`
+}
+
+/** Whether a value is drawn in place of elements: an element, a list or a choice. */
+const drawsElements = (item: SpecValue): boolean =>
+  !Array.isArray(item) && (isElement(item) || isDrawnFrom(item))
+
+/**
+ * A value as one JSX expression, where a `$when` holds it or a `$each` draws
+ * it: an element, a fragment for a list, text as a string literal, a binding
+ * as what it reads, and `null` for nothing.
+ */
+function expressionOf(raw: SpecValue | undefined, walk: TsxWalk, depth: number): string {
+  if (raw === undefined || raw === null || typeof raw === 'boolean') return 'null'
+  if (Array.isArray(raw)) {
+    const items = (raw.flat(Infinity as 1) as SpecValue[]).filter(
+      (item) => item !== null && typeof item !== 'boolean',
+    )
+    if (items.length === 0) return 'null'
+    if (items.length === 1) return expressionOf(items[0], walk, depth)
+    return [`<>`, drawn(items, walk, depth + 2), `${pad(depth)}</>`].join('\n')
+  }
+  if (isElement(raw)) return element(raw, walk, depth, false).trim()
+  if (isEach(raw)) return eachOf(raw, walk, depth)
+  if (isWhen(raw)) return whenOf(raw, walk, depth)
+  if (isBinding(raw)) return read(raw.$, walk)
+  if (typeof raw === 'string') return quote(raw)
+  return JSON.stringify(raw)
+}
+
+/**
+ * `$each`: one element for each item. React maps the list and keys each
+ * element by the item's `key`, or by the item itself. Solid draws it with
+ * `<For>`, which follows each item by itself and takes no key.
+ */
+function eachOf(each: SpecEach, walk: TsxWalk, depth: number): string {
+  const list = read(each.$each, walk)
+  walk.items.push(each.as)
+  try {
+    if (walk.dialect.inputs === 'props') {
+      walk.iterates = true
+      const body = element(each.element, walk, depth + 2, false).trim()
+      return `<For each={${list}}>{(${each.as}) => (${body})}</For>`
+    }
+    const key = each.key === undefined ? each.as : `${each.as}.${each.key}`
+    const body = element(each.element, walk, depth + 2, false, [`key={${key}}`]).trim()
+    return `${list}.map((${each.as}) => (${body}))`
+  } finally {
+    walk.items.pop()
+  }
+}
+
+/**
+ * `$when`: the case its value names. A boolean's `true` and `false` are the
+ * two sides of a conditional; a union of string literals compares the input
+ * with each case in turn. A value no case names draws nothing.
+ */
+function whenOf(when: SpecWhen, walk: TsxWalk, depth: number): string {
+  const subject = read(when.$when, walk)
+  const form = whenForm(when)
+  if (form.kind === 'boolean') {
+    const test = form.negated ? `!${subject}` : subject
+    return `${test} ? (${expressionOf(form.then, walk, depth)}) : (${expressionOf(form.otherwise, walk, depth)})`
+  }
+  return form.cases.reduceRight(
+    (rest, [literal, branch]) =>
+      `${subject} === ${quote(literal)} ? (${expressionOf(branch, walk, depth)}) : ${rest}`,
+    'null',
+  )
+}
 
 /**
  * One element.
@@ -324,16 +433,24 @@ const read = (path: string, walk: TsxWalk): string =>
  * value of a prop, the same braces would be an object literal, so a plain
  * comment is used.
  */
-function element(node: SpecElement, walk: TsxWalk, depth: number, inJsx: boolean): string {
+function element(
+  node: SpecElement,
+  walk: TsxWalk,
+  depth: number,
+  inJsx: boolean,
+  leading: string[] = [],
+): string {
   const [owner = node.component] = node.component.split('.')
   walk.used.add(owner)
 
   const props = Object.entries(node.props ?? {})
   const children = node.children ?? []
 
-  const attributes = props.map(
-    ([name, value]) => `${pad(depth + 2)}${attribute(name, value, walk, depth + 2)}`,
-  )
+  // `leading` is what the element is written with before its props: the key a list gives it.
+  const attributes = [
+    ...leading.map((written) => `${pad(depth + 2)}${written}`),
+    ...props.map(([name, value]) => `${pad(depth + 2)}${attribute(name, value, walk, depth + 2)}`),
+  ]
   const open =
     attributes.length === 0
       ? `<${node.component}`
@@ -406,7 +523,7 @@ function value(raw: SpecValue, walk: TsxWalk, depth: number, asChild: boolean): 
   if (Array.isArray(raw)) {
     if (asChild) return drawn(raw, walk, depth + 2)
 
-    if (raw.some((item) => !Array.isArray(item) && isElement(item))) {
+    if (raw.some(drawsElements)) {
       return [`<>`, drawn(raw, walk, depth + 2), `${pad(depth)}</>`].join('\n')
     }
 
@@ -418,7 +535,14 @@ function value(raw: SpecValue, walk: TsxWalk, depth: number, asChild: boolean): 
 
   if (isElement(raw)) return element(raw, walk, depth, asChild)
 
-  if (isBinding(raw)) return asChild ? `${pad(depth)}{${read(raw.$, walk)}}` : read(raw.$, walk)
+  if (isEach(raw) || isWhen(raw)) {
+    const written = expressionOf(raw, walk, depth)
+    return asChild ? `${pad(depth)}{${written}}` : written
+  }
+
+  if (isBinding(raw)) {
+    return asChild ? `${pad(depth)}{${read(raw.$, walk)}}` : handlerOf(raw, walk)
+  }
 
   if (isObjectValue(raw)) {
     const fields = Object.entries(raw.$object).map(
