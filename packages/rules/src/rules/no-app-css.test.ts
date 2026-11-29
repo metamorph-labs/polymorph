@@ -78,6 +78,19 @@ jsxRuleTester().run('no-app-css — what the report names', noAppCss, {
         },
       ],
     },
+    // A layout that changes below a width the screen chose: the members' own.
+    {
+      filename: SCREEN,
+      code: `import './breakpoint.css'`,
+      errors: [
+        {
+          message:
+            "Unexpected stylesheet import `./breakpoint.css`. Its breakpoints are the members' " +
+            'own (docs/layout.md): `<Grid columns={…}>` and `<Inline wrap>` adapt to their ' +
+            'container (rung 1).',
+        },
+      ],
+    },
     // Placement no member prop carries: a zone, with the style inline.
     {
       filename: SCREEN,

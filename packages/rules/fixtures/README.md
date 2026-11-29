@@ -78,12 +78,13 @@ for the library and the reason.
 
 ## Stylesheets an application imports
 
-`stylesheets/` holds five stylesheets for `no-app-css`, which reads an imported stylesheet to
+`stylesheets/` holds six stylesheets for `no-app-css`, which reads an imported stylesheet to
 say what its rules become. `src/rules/no-app-css.test.ts` lints a screen beside them that imports
 each one: `spacing.css` (flow, spacing and a colour, every rule a member prop), `keyframes.css`
-(an animation, which is a member's motion), `bespoke.css` (placement no member prop carries,
-which belongs in a zone), `margin.css` (only a margin, which is the parent's gap) and `wrap.css`
-(one rule with no answer on its own, which gets the general one).
+(an animation, which is a member's motion), `breakpoint.css` (a layout that changes below a
+width, which is the members' own), `bespoke.css` (placement no member prop carries, which belongs
+in a zone), `margin.css` (only a margin, which is the parent's gap) and `wrap.css` (one rule with
+no answer on its own, which gets the general one).
 
 ## Ghost tokens
 

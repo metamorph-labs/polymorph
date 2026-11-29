@@ -183,6 +183,74 @@ export function readLayout(
   return { replacement, carried, margin, unmapped, unmappedKind }
 }
 
+/**
+ * The keys each member's `patch` takes: `LayoutPatch` on the three layout primitives and
+ * `CardPatch` on `Card` (`docs/rules.md`, rung 3). `packages/registry/src/patch.test.ts` holds
+ * the members to the ones whose props include `patch`.
+ */
+export const PATCH_KEYS: Readonly<Record<string, readonly string[]>> = {
+  Stack: ['gap', 'p', 'px', 'py'],
+  Inline: ['gap', 'p', 'px', 'py'],
+  Grid: ['gap', 'p', 'px', 'py'],
+  Card: ['p', 'px', 'py', 'radius'],
+}
+
+/** A patch a member's class or style reads as: the declarations it carries, and its keys. */
+export interface PatchReading {
+  /** The declarations the patch carries, as written. */
+  read: string[]
+  /** The patch object's entries, as code: `p: 0, radius: 'sm'`. */
+  entries: string
+}
+
+/**
+ * What a class or a style on a member sets that the member's `patch` takes, or `null` when it
+ * sets none of the member's keys. A padding is `p`, or `py` and `px` for two values; a gap is
+ * `gap`; a corner radius is `radius`, its nearest step.
+ */
+export function patchOf(
+  declarations: readonly Declaration[],
+  keys: readonly string[],
+  values: TokenValues | undefined,
+): PatchReading | null {
+  const entries = new Map<string, string>()
+  const read: string[] = []
+  const set = (key: string, value: string) => {
+    if (!keys.includes(key) || entries.has(key)) return false
+    entries.set(key, value)
+    return true
+  }
+  for (const declaration of declarations) {
+    const { property, value } = declaration
+    let taken = false
+    if (property === 'padding') {
+      const [first, second, ...more] = parts(value)
+      if (more.length > 0) continue
+      if (second === undefined) taken = set('p', stepOf(first ?? null, values))
+      else {
+        taken = set('py', stepOf(first ?? null, values))
+        taken = set('px', stepOf(second, values)) || taken
+      }
+    } else if (/^padding-(inline|left|right)/.test(property)) {
+      taken = set('px', stepOf(value, values))
+    } else if (/^padding-(block|top|bottom)/.test(property)) {
+      taken = set('py', stepOf(value, values))
+    } else if (/^(row-|column-)?gap$/.test(property)) {
+      taken = set('gap', stepOf(value, values))
+    } else if (/^border(-[a-z]+)*-radius$/.test(property)) {
+      const near = value === null ? null : nearestLength(value, values, 'border-radius')
+      const step = near?.name.startsWith('--pm-radius-') ? near.name.slice(12) : null
+      taken = set('radius', step === null ? '…' : `'${step}'`)
+    }
+    if (taken) read.push(declaration.written)
+  }
+  if (entries.size === 0) return null
+  return {
+    read,
+    entries: [...entries].map(([key, value]) => `${key}: ${value}`).join(', '),
+  }
+}
+
 /** A margin's answer, as one sentence, or `''` when the declarations set none. */
 export function marginAdvice(reading: LayoutReading): string {
   return reading.margin === null

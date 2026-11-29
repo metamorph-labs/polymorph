@@ -1,0 +1,11 @@
+/* A row that stacks below a width a screen chose for itself. See ../README.md. */
+.row {
+  display: flex;
+  gap: 12px;
+}
+
+@media (width < 30rem) {
+  .row {
+    flex-direction: column;
+  }
+}

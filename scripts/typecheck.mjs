@@ -29,6 +29,7 @@
  */
 
 import { spawn } from 'node:child_process'
+import { existsSync, readdirSync } from 'node:fs'
 import { availableParallelism } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -86,6 +87,16 @@ const command = (project) =>
         ]
       : [VUE_PROJECTS.has(project) ? vueTsc : tsc, ['--noEmit', '-p', project]]
 
+/**
+ * Every app's project, read from `apps/`: each folder there with a `tsconfig.json`. An app is
+ * checked from the commit that adds it, with no list to edit.
+ */
+const appProjects = readdirSync(join(root, 'apps'), { withFileTypes: true })
+  .filter((entry) => entry.isDirectory())
+  .map((entry) => `apps/${entry.name}/tsconfig.json`)
+  .filter((project) => existsSync(join(root, project)))
+  .sort()
+
 /** Declaration order. Output is flushed in this order, and the exit code follows it. */
 const projects = [
   'tsconfig.json',
@@ -128,9 +139,7 @@ const projects = [
   'packages/elements/tsconfig.node.json',
   'packages/elements-ui/tsconfig.json',
   'packages/elements-ui/tsconfig.node.json',
-  'apps/workbench/tsconfig.json',
-  'apps/docs/tsconfig.json',
-  'apps/trips/tsconfig.json',
+  ...appProjects,
   'eval/tsconfig.json',
 ]
 

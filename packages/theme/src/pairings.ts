@@ -129,7 +129,7 @@ export const FOCUS_MIN_DELTA_L = DELINEATION_MIN_DELTA_L * 2
  * background and every wash it is drawn on (`FOCUS_WASHES`), in both modes,
  * whichever field style (`overrides.focus.field`) draws it. A pinned focus
  * colour is held like a derived one. The layout measure
- * (`apps/workbench/src/screen/measure.ts`) reports a focus mark under the
+ * (`packages/engine/src/testing/measure.ts`) reports a focus mark under the
  * same 3:1 as faint, so the law and the measure agree.
  */
 export const FOCUS_MIN_RATIO = 3

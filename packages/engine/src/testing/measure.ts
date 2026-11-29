@@ -1,13 +1,16 @@
+'use client'
+
 /**
  * The layout faults of the page, measured in the page.
  *
  * A screenshot shows a fault to a reader who looks for it. A measurement names it. This module
- * measures six things the layout rules (`docs/layout.md`) and the focus convention
+ * measures seven things the layout rules (`docs/layout.md`) and the focus convention
  * (`packages/recipes/src/conventions/focus.module.css`) say a screen never does:
  *
  *  - `sideways-scroll`: the page scrolls sideways, or a layout region pans.
  *  - `clipped-text`: text that does not fit the box that holds it. The box cuts it with no
  *    ellipsis, or the text is drawn outside the box.
+ *  - `broken-figure`: a number, with its sign, currency or unit, laid over more than one line.
  *  - `small-target`: a control whose hit area is under the touch-target floor, with another
  *    control inside the floor's reach.
  *  - `cut-off`: text or a control that a box hides, where nothing scrolls to it.
@@ -31,11 +34,18 @@
  * it focuses has selected it.
  *
  * The module imports nothing, so its test can load it into any page as one script
- * (`packages/mcp/src/measure.test.ts`).
+ * (`packages/mcp/src/measure.test.ts`). A consumer's screen test imports it from
+ * `@polymorph/engine/testing` and calls `measureLayout` in the page the test renders into.
  */
 
 export type LayoutFaultKind =
-  'sideways-scroll' | 'clipped-text' | 'small-target' | 'cut-off' | 'no-gap' | 'unseen-focus'
+  | 'sideways-scroll'
+  | 'clipped-text'
+  | 'broken-figure'
+  | 'small-target'
+  | 'cut-off'
+  | 'no-gap'
+  | 'unseen-focus'
 
 export interface LayoutFault {
   kind: LayoutFaultKind
@@ -429,6 +439,94 @@ function smallTargets(describe: (node: Element) => string): LayoutFault[] {
         `${px(small.box.width)} by ${px(small.box.height)}, and ${describe(crowding.node)} ` +
         `is inside the ${TARGET_FLOOR}px circle centred on it.`,
     })
+  }
+  return faults
+}
+
+/* -------------------------------------------------------------------------- */
+/* Figures broken across lines                                                */
+/* -------------------------------------------------------------------------- */
+
+/**
+ * The characters a line may break at: the spaces that are not no-break spaces, and the zero-width
+ * space. A no-break space (U+00A0), a figure space (U+2007) and a narrow no-break space (U+202F)
+ * join the parts of a figure, as `Intl.NumberFormat` writes `1 234 €`, so they are not here.
+ */
+const BREAKS = /[ \t\n\r\f\u1680\u2000-\u2006\u2008-\u200b\u2028\u2029\u205f\u3000]+/
+
+/**
+ * A figure: digits and the marks a number is written with, with a sign, a currency or a unit
+ * before or after them. `JP¥158,460`, `135:26:43`, `−4.5%`, `£118.` and `(212)` are figures. A
+ * letter between two digits makes a code (`28f20fc9`, `2026-11-29T10:00`), which may wrap like a
+ * word, so it is not a figure.
+ */
+const FIGURE =
+  /^[\p{L}\p{Sc}+\-\u2212\u00b1~\u2248(]*\d[\d\p{Sc}.,:;'\u2019/\u00a0\u2007\u202f%\u2030\-\u2013]*[\p{L}\p{Sc}%\u2030)]*$/u
+
+/**
+ * The figures laid over more than one line.
+ *
+ * A number read across a line break is read as two numbers, so a figure never breaks
+ * (`docs/layout.md`). Each text node is split at the characters a line may break at, and each
+ * piece that is a figure is asked for the boxes of its characters. Boxes on more than one line are
+ * the fault, and the message says where the figure breaks. A figure split between two elements,
+ * such as a currency in a span of its own, is two pieces and is not measured as one. Text in a box
+ * that hides it on purpose is not measured: visually hidden text is laid out in a box one pixel
+ * wide.
+ */
+function brokenFigures(describe: (node: Element) => string): LayoutFault[] {
+  const faults: LayoutFault[] = []
+  const range = document.createRange()
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
+  for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    const text = node.textContent ?? ''
+    const parent = node.parentElement
+    if (parent === null || !/\d/.test(text) || !isVisible(parent)) continue
+
+    let at = 0
+    for (const piece of text.split(BREAKS)) {
+      const start = text.indexOf(piece, at)
+      at = start + piece.length
+      if (piece === '' || !FIGURE.test(piece)) continue
+
+      // Each drawn character's offset in the piece and the top of its box, in order.
+      const drawn: [number, number][] = []
+      let height = Infinity
+      for (let index = start; index < at; index += 1) {
+        range.setStart(node, index)
+        range.setEnd(node, index + 1)
+        const box = range.getBoundingClientRect()
+        if (box.width === 0 && box.height === 0) continue
+        drawn.push([index - start, box.top])
+        height = Math.min(height, box.height)
+      }
+
+      // A character whose top is more than half a line from the line before starts a new line.
+      let lines = 0
+      let line = -Infinity
+      let breakAt = -1
+      for (const [offset, top] of drawn) {
+        if (Math.abs(top - line) <= height / 2) continue
+        lines += 1
+        line = top
+        if (lines === 2) breakAt = offset
+      }
+      if (lines < 2) continue
+
+      let hidden = false
+      for (let box: Element | null = parent; box !== null && !hidden; box = box.parentElement) {
+        hidden = hidesOnPurpose(box)
+      }
+      if (hidden) continue
+
+      faults.push({
+        kind: 'broken-figure',
+        element: describe(parent),
+        message:
+          `The figure "${piece}" breaks across ${lines} lines, after ` +
+          `"${piece.slice(0, breakAt)}". A number read across a line break reads as two.`,
+      })
+    }
   }
   return faults
 }
@@ -1286,6 +1384,7 @@ export async function measureLayout(
     ]
   }
 
+  const figures = brokenFigures(describe)
   const targets = smallTargets(describe)
   const touching = touchingMembers(describe)
   const page = { width, height: doc.clientHeight, scrollHeight: scroller.scrollHeight }
@@ -1295,6 +1394,7 @@ export async function measureLayout(
     faults: [
       ...capped(sideways),
       ...capped(clipped),
+      ...capped(figures),
       ...capped(targets),
       ...capped(cutOff),
       ...capped(touching),

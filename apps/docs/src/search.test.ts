@@ -27,6 +27,7 @@ describe('the search index', () => {
       '/tokens',
       '/motion',
       '/principles',
+      '/testing',
     ])
   })
 

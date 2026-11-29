@@ -429,7 +429,7 @@ import { Button, Stack, PageHeader } from '@polymorph/react-ui'
 | `@polymorph/screen/card`, `@polymorph/screen/check`, `@polymorph/screen/partial` | the run-time card a model's system prompt holds, `checkScreen` for its answer, and `parsePartial` for the answer while it streams, with no framework in them; install `@polymorph/screen` to import them ([run-time-screens.md](run-time-screens.md#reference)) |
 | `@polymorph/engine/vite` | `polymorphTheme`, the Vite plugin that compiles themes at build time (`vite` is an optional peer, `>=6`) |
 | `@polymorph/engine/vite-env` | types only: `virtual:polymorph/theme` (`catalogue`, `defaultSystem`, `ensurePairing`), referenced once from a `.d.ts` |
-| `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test ([Testing your screens](#testing-your-screens)) |
+| `@polymorph/engine/testing` | `installTestTheme`, `fixedWidthHost` — a real theme under a component test; `measureLayout` — the layout faults of the page a test rendered ([Testing your screens](#testing-your-screens)) |
 | `@polymorph/rules/eslint`, `@polymorph/rules/stylelint` | the red rules, for your lint configs |
 
 A focused entry point exports a **subset of the root's names and nothing else**, so moving an
@@ -1744,6 +1744,81 @@ Assert a computed style against the token it comes from, not against a pixel val
 member's appearance comes from the pairing. The second test holds under any pairing and density.
 `afterEach(cleanup)` unmounts each render. Testing Library cleans up by itself only when
 `afterEach` is a global, which in Vitest takes `globals: true`.
+
+### Layout faults
+
+`measureLayout` from `@polymorph/engine/testing` measures the page a test rendered into, with the
+measure `pnpm layout` runs over the system's own pages ([layout.md](layout.md#how-layout-claims-are-checked)).
+It reports a page or region that scrolls sideways, text a box cuts, a figure broken across lines,
+a control a box hides, a small control beside another, two members that touch, and a control whose
+focus mark cannot be seen. Each fault names its element and gives the numbers. Text a member
+shortens with an ellipsis is listed apart, in `truncated`, because the member does it by design.
+The measure needs layout, so it runs in Vitest's browser mode and not under jsdom. A test sets
+the window's size with `page.viewport` and renders the screen with the data the product shows,
+such as its longest currency and its longest words:
+
+```tsx
+// src/screens/Budget.test.tsx
+import { installTestTheme, measureLayout } from '@polymorph/engine/testing'
+import { cleanup, render } from '@testing-library/react'
+import { afterEach, beforeAll, expect, it } from 'vitest'
+import { page } from 'vitest/browser'
+
+import { Budget } from './Budget'
+import { longestFigures } from './fixtures'
+
+beforeAll(() => {
+  installTestTheme()
+})
+afterEach(cleanup)
+
+for (const [width, height] of [
+  [375, 812],
+  [1280, 800],
+]) {
+  it(`lays out at ${width}px with no fault`, async () => {
+    await page.viewport(width, height)
+    render(<Budget budget={longestFigures} />)
+
+    const { faults } = await measureLayout({ stat: 'Stat', 'donut-chart': 'DonutChart' })
+    expect(faults).toEqual([])
+  })
+}
+```
+
+The argument maps the name a member writes on its root (`data-member`) to the member's name, so
+a fault says `dd "¥158,460" in Stat`. Without it, a fault names the member by what its root writes,
+`stat`. The measure moves keyboard focus through every control to measure each focus mark, and
+puts focus back afterwards, so call it after the actions the test makes and before it reads where
+focus is.
+
+### Lost focus
+
+Focus is lost when the element that has it leaves the page and nothing moves into its place: a
+dialog that closes after its trigger was removed, a step that replaces the field that had focus,
+a row removed by its own button. The browser puts focus on the document's body, and a keyboard
+user starts again from the top of the page. `focusAfter` from `@polymorph/engine/testing` runs an
+action, waits for focus to settle, and returns the element that has it. It throws when focus is
+on the body once the wait is over:
+
+```tsx
+import { focusAfter } from '@polymorph/engine/testing'
+
+it('keeps focus in the list when a member is removed', async () => {
+  render(<Team members={two} />)
+
+  const focused = await focusAfter(() =>
+    userEvent.click(screen.getByRole('button', { name: 'Remove Ana' })),
+  )
+  expect(focused).toBe(screen.getByRole('list', { name: 'Team' }))
+})
+```
+
+A member gives focus back a frame or a task after the change that causes it: an overlay once it
+has closed, an archetype once the new page is drawn. So `focusAfter` reads focus after two frames,
+and while focus is on the body it reads again on each frame for a second (`{ timeout }` changes
+it). Each member's role and name, and where its contract says focus goes when it opens and
+closes, are on the docs site's Testing page.
 
 ### Under jsdom
 

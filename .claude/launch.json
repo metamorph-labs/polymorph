@@ -23,8 +23,6 @@
         "@polymorph/trips",
         "exec",
         "vite",
-        "--configLoader",
-        "runner",
         "--port",
         "5274",
         "--strictPort"

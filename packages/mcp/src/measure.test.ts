@@ -18,7 +18,7 @@ import type { LayoutFault } from './render'
  * reason the measure can be trusted, because a measure that reports the vocabulary's own
  * conventions is not read.
  *
- * The measure is the workbench's (`apps/workbench/src/screen/measure.ts`) and its test is here,
+ * The measure is the workbench's (`packages/engine/src/testing/measure.ts`) and its test is here,
  * beside the tool that returns what it finds. The pages are plain HTML with raw lengths in
  * them, and a red rule refuses a raw length anywhere in application code, a test's text
  * included. No member is drawn: the measure reads the document, and a member is only one way
@@ -45,7 +45,7 @@ const playwright = createRequire(resolve(ROOT, 'package.json'))('playwright') as
  * `export` keywords are removed.
  */
 const SCRIPT = ts
-  .transpileModule(readFileSync(resolve(ROOT, 'apps/workbench/src/screen/measure.ts'), 'utf8'), {
+  .transpileModule(readFileSync(resolve(ROOT, 'packages/engine/src/testing/measure.ts'), 'utf8'), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   })
   .outputText.replace(/^export /gm, '')
@@ -187,6 +187,53 @@ describe('clipped-text', () => {
 
     expect(measured.faults).toEqual([])
     expect(measured.truncated).toEqual([])
+  })
+})
+
+describe('broken-figure', () => {
+  /** A box that lets a word break anywhere, as a value too wide for its member does. */
+  const loose = (width: number, text: string, tag = 'dd') =>
+    `<${tag} style="display: block; width: ${width}px; margin: 0; overflow-wrap: anywhere">` +
+    `${text}</${tag}>`
+
+  it('reports a figure laid over two lines, with where it breaks', async () => {
+    const measured = await measure(`<dl data-member="stat">${loose(40, 'JP¥158,460')}</dl>`, {
+      stat: 'Stat',
+    })
+
+    expect(kinds(measured)).toEqual(['broken-figure'])
+    expect(measured.faults[0]?.element).toBe('dd "JP¥158,460" in Stat')
+    expect(measured.faults[0]?.message).toMatch(
+      /^The figure "JP¥158,460" breaks across 2 lines, after "JP¥[\d,]+"\./,
+    )
+  })
+
+  it('does not report figures that wrap between each other at a space', async () => {
+    const measured = await measure(loose(60, 'Paid 1,234 and 5,678 of 9,012', 'p'))
+
+    expect(measured.faults).toEqual([])
+  })
+
+  it('takes a figure joined by no-break spaces as one figure', async () => {
+    const measured = await measure(loose(40, '1\u00a0234\u00a0567\u00a0€', 'p'))
+
+    expect(kinds(measured)).toEqual(['broken-figure'])
+    expect(measured.faults[0]?.message).toContain('"1\u00a0234\u00a0567\u00a0€" breaks across')
+  })
+
+  it('does not take a code with a letter between its digits for a figure', async () => {
+    const measured = await measure(loose(30, '28f20fc9e1b4', 'code'))
+
+    expect(kinds(measured)).not.toContain('broken-figure')
+  })
+
+  it('does not report a figure in text hidden from sight on purpose', async () => {
+    const measured = await measure(
+      '<span style="position: absolute; width: 1px; height: 1px; overflow: hidden; ' +
+        'overflow-wrap: anywhere">Total 158,460</span>',
+    )
+
+    expect(measured.faults).toEqual([])
   })
 })
 

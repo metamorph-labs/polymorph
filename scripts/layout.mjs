@@ -5,7 +5,7 @@
  * It opens every member's gallery, the Relay screens and the sample pages in
  * Chromium, each at a phone's width and at a desktop's, and runs the layout
  * measure on it: the one `render_screen` answers with
- * (`apps/workbench/src/screen/measure.ts`). A fault on any page fails the run:
+ * (`packages/engine/src/testing/measure.ts`). A fault on any page fails the run:
  * a page that scrolls sideways, text its box cuts, a control a box hides, a
  * control under the touch-target floor beside another, a member that touches
  * another with nothing between them, a control whose keyboard focus mark
@@ -95,7 +95,7 @@ if (chosen.length === 0) {
  * own test loads it.
  */
 const MEASURE = ts
-  .transpileModule(readFileSync(resolve(ROOT, 'apps/workbench/src/screen/measure.ts'), 'utf8'), {
+  .transpileModule(readFileSync(resolve(ROOT, 'packages/engine/src/testing/measure.ts'), 'utf8'), {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext },
   })
   .outputText.replace(/^export /gm, '')

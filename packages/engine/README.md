@@ -102,7 +102,9 @@ It contains:
   `@polymorph/react/motion`. See
   [docs/motion.md](../../docs/motion.md).
 - **Test helpers** (`@polymorph/engine/testing`): `installTestTheme()` installs a real pairing
-  so a test can read a computed token; `fixedWidthHost()` gives layout something to divide.
+  so a test can read a computed token; `fixedWidthHost()` gives layout something to divide;
+  `measureLayout()` reports the layout faults of the page a test rendered; `focusAfter()` fails
+  when an action leaves focus on the document's body.
 
 ## Entry points
 
@@ -122,7 +124,7 @@ In this repository the `exports` map points at source. `pnpm build:packages` bui
 | `@polymorph/engine/agent` | `src/agent/index.ts` | `dist/agent.js` |
 | `@polymorph/engine/testing` | `src/testing.ts` | `dist/testing.js` |
 | `@polymorph/engine/runtime` | `src/runtime.ts` | `dist/runtime.js` |
-| `@polymorph/engine/vite` | `src/vite.ts` | `dist/vite.js` |
+| `@polymorph/engine/vite` | `src/vite.ts`; Node loads `vite-source.mjs`, which runs the source through jiti, so an app's `vite.config.ts` needs no `--configLoader runner` | `dist/vite.js` |
 | `@polymorph/engine/vite-env` | `src/vite-env.d.ts` (types only) | `dist/types/vite-env.d.ts` |
 
 It is published as `@metamorph-labs/polymorph-engine` and installed as `@polymorph/engine`
