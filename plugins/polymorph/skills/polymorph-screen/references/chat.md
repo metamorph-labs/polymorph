@@ -165,9 +165,12 @@ as [code.md](code.md) writes one.
   query from `onQueryChange` and set
   `loading` until they arrive.
 - **Suggest prompts with `suggestedPrompts`.** Each string is a
-  Button above the composer that sends those words through `onSubmit`. The
-  row scrolls sideways on a phone and is disabled while a reply streams. Pass the prompts that fit
-  the moment, or none; never build the row from an `Inline` in a `ScrollArea`.
+  Button above the composer, offered while the field is empty. A press writes those words into the
+  field and focuses it; it sends nothing, so the person edits and sends the prompt as their own,
+  through `onSubmit`. A controlled `value` hears one
+  `onChange` with the whole prompt. The row scrolls sideways on a phone and
+  is disabled while a reply streams. Pass the prompts that fit the moment, or none; never build
+  the row from an `Inline` in a `ScrollArea`.
 - **Take voice with `RecordButton`** in `PromptInput`'s
   `trailing`. The app records, and passes
   `elapsed` and `level` back. An
