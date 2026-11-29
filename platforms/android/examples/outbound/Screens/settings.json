@@ -1,0 +1,386 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsScreen",
+  "purpose": "Outbound's settings: the person's name, the pairing and mode, notifications, the currency and signing out.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": [
+      "SelectOption",
+      "SelectOptionGroup",
+      "ModePreference",
+      "ModeSwitchMessages"
+    ],
+    "./words": ["SettingsWords"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "words",
+      "type": "SettingsWords"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameCommit",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "pairing",
+      "type": "string | null",
+      "doc": "The pairing worn, as `system/palette`."
+    },
+    {
+      "name": "pairingOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onPairingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "mode",
+      "type": "ModePreference"
+    },
+    {
+      "name": "modeMessages",
+      "type": "ModeSwitchMessages",
+      "doc": "The three modes' words, from the bundled data."
+    },
+    {
+      "name": "onModeChange",
+      "type": "(value: ModePreference) => void"
+    },
+    {
+      "name": "notifyDelays",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyDelaysChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyReminders",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyRemindersChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyOffers",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyOffersChange",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "currency",
+      "type": "string | null"
+    },
+    {
+      "name": "currencyOptions",
+      "type": "(SelectOption | SelectOptionGroup)[]"
+    },
+    {
+      "name": "onCurrencyChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "accountTitle",
+      "type": "string"
+    },
+    {
+      "name": "signOutBody",
+      "type": "string",
+      "doc": "The confirm dialog's sentence. The bundled data has a title for it and no body."
+    },
+    {
+      "name": "signOutOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onSignOutOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onSignOutAsk",
+      "type": "() => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "title"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.profile"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.nameLabel"
+              },
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": {
+                    "$": "words.nameLabel"
+                  },
+                  "value": {
+                    "$": "name"
+                  },
+                  "onCommit": {
+                    "$": "onNameCommit"
+                  },
+                  "required": true
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.currencyLabel"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.currencyLabel"
+                  },
+                  "options": {
+                    "$": "currencyOptions"
+                  },
+                  "value": {
+                    "$": "currency"
+                  },
+                  "onChange": {
+                    "$": "onCurrencyChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.appearance"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.pairingLabel"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "aria-label": {
+                    "$": "words.pairingLabel"
+                  },
+                  "options": {
+                    "$": "pairingOptions"
+                  },
+                  "value": {
+                    "$": "pairing"
+                  },
+                  "onChange": {
+                    "$": "onPairingChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.modeLabel"
+              },
+              "control": {
+                "component": "ModeSwitch",
+                "props": {
+                  "label": {
+                    "$": "words.modeLabel"
+                  },
+                  "messages": {
+                    "$": "modeMessages"
+                  },
+                  "value": {
+                    "$": "mode"
+                  },
+                  "onChange": {
+                    "$": "onModeChange"
+                  },
+                  "size": "sm"
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.notifications"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyDelays"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.notifyDelays"
+                  },
+                  "checked": {
+                    "$": "notifyDelays"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyDelaysChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyReminders"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.notifyReminders"
+                  },
+                  "checked": {
+                    "$": "notifyReminders"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyRemindersChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyOffers"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "aria-label": {
+                    "$": "words.notifyOffers"
+                  },
+                  "checked": {
+                    "$": "notifyOffers"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyOffersChange"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "accountTitle"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "name"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "label": {
+                    "$": "words.signOut"
+                  },
+                  "onClick": {
+                    "$": "onSignOutAsk"
+                  },
+                  "aria-label": {
+                    "$": "words.signOut"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "open": {
+            "$": "signOutOpen"
+          },
+          "onOpenChange": {
+            "$": "onSignOutOpenChange"
+          },
+          "title": {
+            "$": "words.signOutTitle"
+          },
+          "description": {
+            "$": "signOutBody"
+          },
+          "confirmLabel": {
+            "$": "words.signOutAction"
+          },
+          "cancelLabel": {
+            "$": "words.stayAction"
+          },
+          "tone": "danger",
+          "onConfirm": {
+            "$": "onSignOut"
+          }
+        }
+      }
+    ]
+  }
+}

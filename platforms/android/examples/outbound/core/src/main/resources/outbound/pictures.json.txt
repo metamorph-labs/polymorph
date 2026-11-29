@@ -1,0 +1,156 @@
+{
+  "note": "One picture per scene of data.json. Each has an SVG, a 1200x800 PNG, a 2400x1600 PNG and a 1200x800 WebP.",
+  "viewBox": "0 0 1200 800",
+  "pictures": [
+    {
+      "stayId": "lisbon-tile-house",
+      "index": 0,
+      "subject": "courtyard",
+      "alt": "A tiled courtyard at dusk with three arches and an orange tree in a pot",
+      "svg": "lisbon-tile-house-0.svg",
+      "png": "lisbon-tile-house-0.png",
+      "png2x": "lisbon-tile-house-0@2x.png",
+      "webp": "lisbon-tile-house-0.webp"
+    },
+    {
+      "stayId": "lisbon-tile-house",
+      "index": 1,
+      "subject": "room",
+      "alt": "A bedroom with a made bed, a bedside lamp and a tall window over rooftops",
+      "svg": "lisbon-tile-house-1.svg",
+      "png": "lisbon-tile-house-1.png",
+      "png2x": "lisbon-tile-house-1@2x.png",
+      "webp": "lisbon-tile-house-1.webp"
+    },
+    {
+      "stayId": "lisbon-tile-house",
+      "index": 2,
+      "subject": "rooftop",
+      "alt": "A rooftop terrace with two chairs above a hillside city and river at sunset",
+      "svg": "lisbon-tile-house-2.svg",
+      "png": "lisbon-tile-house-2.png",
+      "png2x": "lisbon-tile-house-2@2x.png",
+      "webp": "lisbon-tile-house-2.webp"
+    },
+    {
+      "stayId": "kyoto-machiya",
+      "index": 0,
+      "subject": "garden",
+      "alt": "A Japanese garden with a stone lantern, a pond and a red maple",
+      "svg": "kyoto-machiya-0.svg",
+      "png": "kyoto-machiya-0.png",
+      "png2x": "kyoto-machiya-0@2x.png",
+      "webp": "kyoto-machiya-0.webp"
+    },
+    {
+      "stayId": "kyoto-machiya",
+      "index": 1,
+      "subject": "tatami room",
+      "alt": "A tatami room with a low tea table and shoji screens open to a garden",
+      "svg": "kyoto-machiya-1.svg",
+      "png": "kyoto-machiya-1.png",
+      "png2x": "kyoto-machiya-1@2x.png",
+      "webp": "kyoto-machiya-1.webp"
+    },
+    {
+      "stayId": "kyoto-machiya",
+      "index": 2,
+      "subject": "street at dusk",
+      "alt": "A narrow street of wooden houses at dusk, lit by paper lanterns, with a pagoda beyond",
+      "svg": "kyoto-machiya-2.svg",
+      "png": "kyoto-machiya-2.png",
+      "png2x": "kyoto-machiya-2@2x.png",
+      "webp": "kyoto-machiya-2.webp"
+    },
+    {
+      "stayId": "oaxaca-patio",
+      "index": 0,
+      "subject": "patio",
+      "alt": "A sunny patio with potted cacti in front of a coral arcade and a balcony",
+      "svg": "oaxaca-patio-0.svg",
+      "png": "oaxaca-patio-0.png",
+      "png2x": "oaxaca-patio-0@2x.png",
+      "webp": "oaxaca-patio-0.webp"
+    },
+    {
+      "stayId": "oaxaca-patio",
+      "index": 1,
+      "subject": "kitchen",
+      "alt": "A kitchen with a window over the counter, open shelves of bowls and a kettle on the hob",
+      "svg": "oaxaca-patio-1.svg",
+      "png": "oaxaca-patio-1.png",
+      "png2x": "oaxaca-patio-1@2x.png",
+      "webp": "oaxaca-patio-1.webp"
+    },
+    {
+      "stayId": "reykjavik-harbour",
+      "index": 0,
+      "subject": "harbour",
+      "alt": "A fishing boat moored in a calm harbour below a snow-streaked mountain across the bay",
+      "svg": "reykjavik-harbour-0.svg",
+      "png": "reykjavik-harbour-0.png",
+      "png2x": "reykjavik-harbour-0@2x.png",
+      "webp": "reykjavik-harbour-0.webp"
+    },
+    {
+      "stayId": "reykjavik-harbour",
+      "index": 1,
+      "subject": "loft",
+      "alt": "A loft under a pitched roof with a sofa and a gable window over the harbour",
+      "svg": "reykjavik-harbour-1.svg",
+      "png": "reykjavik-harbour-1.png",
+      "png2x": "reykjavik-harbour-1@2x.png",
+      "webp": "reykjavik-harbour-1.webp"
+    },
+    {
+      "stayId": "reykjavik-harbour",
+      "index": 2,
+      "subject": "northern lights",
+      "alt": "Green northern lights over dark mountains, still water and a small cabin on the shore",
+      "svg": "reykjavik-harbour-2.svg",
+      "png": "reykjavik-harbour-2.png",
+      "png2x": "reykjavik-harbour-2@2x.png",
+      "webp": "reykjavik-harbour-2.webp"
+    },
+    {
+      "stayId": "marrakech-riad",
+      "index": 0,
+      "subject": "pool courtyard",
+      "alt": "A riad courtyard with a plunge pool, horseshoe arches, palms and lanterns",
+      "svg": "marrakech-riad-0.svg",
+      "png": "marrakech-riad-0.png",
+      "png2x": "marrakech-riad-0@2x.png",
+      "webp": "marrakech-riad-0.webp"
+    },
+    {
+      "stayId": "marrakech-riad",
+      "index": 1,
+      "subject": "roof terrace",
+      "alt": "A roof terrace with cushions, a tea table and lanterns, facing a minaret at sunset",
+      "svg": "marrakech-riad-1.svg",
+      "png": "marrakech-riad-1.png",
+      "png2x": "marrakech-riad-1@2x.png",
+      "webp": "marrakech-riad-1.webp"
+    },
+    {
+      "stayId": "queenstown-lake",
+      "index": 0,
+      "subject": "lake and mountains",
+      "alt": "A wooden jetty and a rowing boat on a still lake under snow-capped mountains",
+      "svg": "queenstown-lake-0.svg",
+      "png": "queenstown-lake-0.png",
+      "png2x": "queenstown-lake-0@2x.png",
+      "webp": "queenstown-lake-0.webp"
+    },
+    {
+      "stayId": "queenstown-lake",
+      "index": 1,
+      "subject": "cabin",
+      "alt": "A timber cabin with a lit window and a smoking chimney in a clearing among tall firs",
+      "svg": "queenstown-lake-1.svg",
+      "png": "queenstown-lake-1.png",
+      "png2x": "queenstown-lake-1@2x.png",
+      "webp": "queenstown-lake-1.webp"
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookDatesScreen",
+  "purpose": "Booking a stay, first step: the dates and the guests.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "DateRange", "DescriptionListItem"],
+    "./words": ["BookWords"],
+    "@internationalized/date": ["CalendarDate"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "stayName",
+      "type": "string"
+    },
+    {
+      "name": "words",
+      "type": "BookWords"
+    },
+    {
+      "name": "steps",
+      "type": "Step[]",
+      "doc": "The three steps, a step with an error marked."
+    },
+    {
+      "name": "errorTitle",
+      "type": "string"
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What the last refused step or submit found; empty draws nothing."
+    },
+    {
+      "name": "datesLabel",
+      "type": "string"
+    },
+    {
+      "name": "guestsLabel",
+      "type": "string"
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "today",
+      "type": "CalendarDate",
+      "doc": "No night before today can be booked."
+    },
+    {
+      "name": "datesError",
+      "type": "string | null"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "guests",
+      "type": "number | null"
+    },
+    {
+      "name": "maxGuests",
+      "type": "number",
+      "doc": "How many the stay sleeps."
+    },
+    {
+      "name": "onGuestsChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "onNext",
+      "type": "() => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Leaves the form."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Enter in a field continues."
+    },
+    {
+      "name": "summaryTitle",
+      "type": "string"
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, dates, nights, guests, room, extras and total so far."
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "stayName"
+      },
+      "actions": [
+        {
+          "component": "Button",
+          "props": {
+            "variant": "outline",
+            "tone": "neutral",
+            "label": {
+              "$": "words.back"
+            },
+            "onClick": {
+              "$": "onBack"
+            }
+          }
+        },
+        {
+          "component": "Button",
+          "props": {
+            "label": {
+              "$": "words.next"
+            },
+            "trailingIcon": "forward",
+            "onClick": {
+              "$": "onNext"
+            }
+          }
+        }
+      ],
+      "onSubmit": {
+        "$": "onSubmit"
+      }
+    },
+    "children": [
+      {
+        "component": "Stepper",
+        "props": {
+          "activeIndex": 0,
+          "steps": {
+            "$": "steps"
+          }
+        }
+      },
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": {
+            "$": "errorTitle"
+          },
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "dates",
+                  "label": {
+                    "$": "datesLabel"
+                  },
+                  "required": true,
+                  "error": {
+                    "$": "datesError"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "DateRangePicker",
+                    "props": {
+                      "value": {
+                        "$": "dates"
+                      },
+                      "minValue": {
+                        "$": "today"
+                      },
+                      "onChange": {
+                        "$": "onDatesChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "guests",
+                  "label": {
+                    "$": "guestsLabel"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "NumberInput",
+                    "props": {
+                      "value": {
+                        "$": "guests"
+                      },
+                      "min": 1,
+                      "max": {
+                        "$": "maxGuests"
+                      },
+                      "step": 1,
+                      "onChange": {
+                        "$": "onGuestsChange"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": {
+            "$": "summaryTitle"
+          }
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

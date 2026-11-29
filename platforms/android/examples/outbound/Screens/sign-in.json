@@ -1,0 +1,137 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInScreen",
+  "purpose": "Outbound's sign-in, first step: a phone number, or a provider that signs in at once.",
+  "platform": "android",
+  "types": {
+    "./words": ["SignInWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SignInWords",
+      "doc": "The screen's words, from the bundled data."
+    },
+    {
+      "name": "tagline",
+      "type": "string"
+    },
+    {
+      "name": "phone",
+      "type": "string",
+      "doc": "The number typed so far, as E.164."
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onSendCode",
+      "type": "() => void"
+    },
+    {
+      "name": "microsoftLabel",
+      "type": "string",
+      "doc": "The first provider's words. A binding takes no index, so each provider is an input."
+    },
+    {
+      "name": "googleLabel",
+      "type": "string"
+    },
+    {
+      "name": "onProvider",
+      "type": "() => void",
+      "doc": "Either provider signs in at once."
+    },
+    {
+      "name": "phoneError",
+      "type": "string | null",
+      "doc": "What a refused step lacks, or null."
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "tagline"
+      }
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.phoneLabel"
+          },
+          "required": true,
+          "error": {
+            "$": "phoneError"
+          }
+        },
+        "children": [
+          {
+            "component": "PhoneInput",
+            "props": {
+              "defaultCountry": "GB",
+              "value": {
+                "$": "phone"
+              },
+              "onChange": {
+                "$": "onPhoneChange"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Button",
+        "props": {
+          "label": {
+            "$": "words.sendCode"
+          },
+          "onClick": {
+            "$": "onSendCode"
+          }
+        }
+      },
+      {
+        "component": "Separator"
+      },
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "ProviderButton",
+            "props": {
+              "provider": "google",
+              "label": {
+                "$": "googleLabel"
+              },
+              "onClick": {
+                "$": "onProvider"
+              }
+            }
+          },
+          {
+            "component": "ProviderButton",
+            "props": {
+              "provider": "microsoft",
+              "label": {
+                "$": "microsoftLabel"
+              },
+              "onClick": {
+                "$": "onProvider"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

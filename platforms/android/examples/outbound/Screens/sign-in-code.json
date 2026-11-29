@@ -1,0 +1,114 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInCodeScreen",
+  "purpose": "Outbound's sign-in, second step: the six-digit code sent to the phone.",
+  "platform": "android",
+  "types": {
+    "./words": ["SignInWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "SignInWords"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "code",
+      "type": "string",
+      "doc": "The digits typed so far."
+    },
+    {
+      "name": "onCodeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onVerify",
+      "type": "() => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Returns to the phone number."
+    },
+    {
+      "name": "codeError",
+      "type": "string | null",
+      "doc": "What a refused step lacks, or null."
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      }
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.codeLabel"
+          },
+          "description": {
+            "$": "words.codeHint"
+          },
+          "required": true,
+          "error": {
+            "$": "codeError"
+          }
+        },
+        "children": [
+          {
+            "component": "OTPInput",
+            "props": {
+              "length": 6,
+              "value": {
+                "$": "code"
+              },
+              "onChange": {
+                "$": "onCodeChange"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Inline",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "component": "Button",
+            "props": {
+              "label": {
+                "$": "words.verify"
+              },
+              "onClick": {
+                "$": "onVerify"
+              }
+            }
+          },
+          {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "neutral",
+              "icon": "back",
+              "label": {
+                "$": "backLabel"
+              },
+              "onClick": {
+                "$": "onBack"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

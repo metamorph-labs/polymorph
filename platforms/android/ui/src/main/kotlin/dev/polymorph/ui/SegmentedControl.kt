@@ -101,9 +101,10 @@ object PMSegmentedControl : PMSegmentedControlRendering {
     @Composable
     private fun Segments(modifier: Modifier, content: @Composable () -> Unit) {
         Layout(content, modifier) { measurables, constraints ->
-            val height = constraints.maxHeight
+            // A parent that asks what width the track wants offers no height to fill.
+            val height = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
             val count = measurables.size
-            val widest = measurables.maxOfOrNull { it.maxIntrinsicWidth(height) } ?: 0
+            val widest = measurables.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
             val each = if (constraints.hasBoundedWidth && count > 0) min(widest, constraints.maxWidth / count) else widest
             val placeables = measurables.map { it.measure(Constraints.fixed(each, height)) }
             layout(each * count, height) {

@@ -1,0 +1,220 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BudgetScreen",
+  "purpose": "A trip's budget: three numbers, the spending by category and by day, and every expense.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["StatProps", "DataTableColumn", "DataTableSort", "EmptyStateProps"],
+    "./words": ["BudgetWords"],
+    "./budget": ["BudgetTotal", "BudgetRow"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "tripTitle",
+      "type": "string"
+    },
+    {
+      "name": "words",
+      "type": "BudgetWords"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void",
+      "doc": "Returns to the itinerary."
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the budget again after a failure."
+    },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Spent, remaining and per day, in the person's currency."
+    },
+    {
+      "name": "categoryColumns",
+      "type": "DataTableColumn<BudgetTotal>[]"
+    },
+    {
+      "name": "categories",
+      "type": "BudgetTotal[]",
+      "doc": "Each category's total: the table that stands where the web draws a chart."
+    },
+    {
+      "name": "dayColumns",
+      "type": "DataTableColumn<BudgetTotal>[]"
+    },
+    {
+      "name": "days",
+      "type": "BudgetTotal[]",
+      "doc": "Each day's total."
+    },
+    {
+      "name": "getTotalId",
+      "type": "(total: BudgetTotal) => string"
+    },
+    {
+      "name": "rowColumns",
+      "type": "DataTableColumn<BudgetRow>[]"
+    },
+    {
+      "name": "rows",
+      "type": "BudgetRow[]",
+      "doc": "Every expense, already sorted."
+    },
+    {
+      "name": "getRowId",
+      "type": "(row: BudgetRow) => string"
+    },
+    {
+      "name": "sort",
+      "type": "DataTableSort"
+    },
+    {
+      "name": "onSortChange",
+      "type": "(sort: DataTableSort) => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "description": {
+        "$": "tripTitle"
+      },
+      "stats": {
+        "$": "stats"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "icon": "back",
+          "label": {
+            "$": "backLabel"
+          },
+          "onClick": {
+            "$": "onBack"
+          }
+        }
+      },
+      "primary": [
+        {
+          "component": "Card",
+          "props": {
+            "title": {
+              "$": "words.byCategory"
+            }
+          },
+          "children": [
+            {
+              "component": "DataTable",
+              "props": {
+                "label": {
+                  "$": "words.byCategory"
+                },
+                "columns": {
+                  "$": "categoryColumns"
+                },
+                "data": {
+                  "$": "categories"
+                },
+                "getRowId": {
+                  "$": "getTotalId"
+                },
+                "emptyState": {
+                  "$": "emptyState"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Card",
+          "props": {
+            "title": {
+              "$": "words.byDay"
+            }
+          },
+          "children": [
+            {
+              "component": "DataTable",
+              "props": {
+                "label": {
+                  "$": "words.byDay"
+                },
+                "columns": {
+                  "$": "dayColumns"
+                },
+                "data": {
+                  "$": "days"
+                },
+                "getRowId": {
+                  "$": "getTotalId"
+                },
+                "emptyState": {
+                  "$": "emptyState"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Card",
+          "props": {
+            "title": {
+              "$": "words.rows"
+            }
+          },
+          "children": [
+            {
+              "component": "DataTable",
+              "props": {
+                "label": {
+                  "$": "words.rows"
+                },
+                "columns": {
+                  "$": "rowColumns"
+                },
+                "data": {
+                  "$": "rows"
+                },
+                "getRowId": {
+                  "$": "getRowId"
+                },
+                "emptyState": {
+                  "$": "emptyState"
+                },
+                "sort": {
+                  "$": "sort"
+                },
+                "onSortChange": {
+                  "$": "onSortChange"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}
