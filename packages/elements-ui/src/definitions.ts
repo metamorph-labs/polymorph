@@ -2445,7 +2445,13 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-list-page': {
     tag: 'poly-list-page',
     member: 'ListPage',
-    props: { description: 'string', empty: 'boolean', emptyState: 'json', title: 'string' },
+    props: {
+      body: 'string',
+      description: 'string',
+      empty: 'boolean',
+      emptyState: 'json',
+      title: 'string',
+    },
     events: {},
     slots: ['actions', 'children', 'filters', 'summary'],
     fields: { emptyState: ['action', 'secondaryAction'] },

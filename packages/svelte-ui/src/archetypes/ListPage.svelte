@@ -16,13 +16,21 @@ import Inline from '../layout/Inline.svelte'
 import PageHeader from '../structure/PageHeader.svelte'
 import type { EmptyStateProps } from '../structure/EmptyState.svelte'
 
+export type ListPageBody = NonNullable<ListPageProps['body']>
+
 export interface ListPageProps {
   /**
    * Vocabulary controls, including the page's one primary action.
    */
   actions?: Snippet
   /**
-   * A Table composition.
+   * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
+   * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
+   * cards do not nest and a Card in the panel is a box inside a box.
+   */
+  body?: 'panel' | 'bare'
+  /**
+   * A Table composition, or a `Grid` of Cards when `body` is `'bare'`.
    */
   children: Snippet
   description?: string
@@ -51,6 +59,7 @@ export interface ListPageProps {
 <script lang="ts">
 let {
   actions,
+  body = 'panel',
   children,
   description,
   empty = false,
@@ -90,12 +99,16 @@ const emptyPresent = usePresence(
 
 {@render joined.start?.()
 }{#if joined.shown
-  }<div class={styles.page} data-empty={(empty) ? '' : undefined} data-member="list-page"
+  }<div
+    class={styles.page}
+    data-empty={(empty) ? '' : undefined}
+    data-body={body === 'bare' ? 'bare' : undefined}
+    data-member="list-page"
     >{#snippet actionsOfPageHeader1()}{@render actions?.()}{/snippet
     }<PageHeader {title} {description} actions={slots.actions ? actionsOfPageHeader1 : undefined}
     />{@render summary?.()
     }{#if slots.filters}<Inline gap={3} wrap={true}>{@render filters?.()}</Inline>{/if
-    }<div class={styles.bodySlot}
+    }<div class={styles.bodySlot} data-list-page-part="body"
       >{#if recordsPresent.current
         }<div bind:this={records} class={styles.body}>{@render children?.()}</div
       >{/if

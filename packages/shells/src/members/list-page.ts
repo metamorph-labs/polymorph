@@ -5,6 +5,7 @@ import {
   flag,
   fx,
   identity,
+  lit,
   member,
   node,
   render,
@@ -177,6 +178,27 @@ const TICKETS_TABLE = fx(
   },
 )
 
+const PROJECTS = [
+  { id: 'atlas', name: 'Atlas', note: 'Billing migration, 12 open tickets' },
+  { id: 'beacon', name: 'Beacon', note: 'Status page, 3 open tickets' },
+  { id: 'cinder', name: 'Cinder', note: 'Mobile sign-in, 7 open tickets' },
+] as const
+
+/** A collection of cards, the records of a bare body: a Grid with no padding and no wrapper. */
+const PROJECT_CARDS = fx(
+  'Grid',
+  { columns: 3, gap: 6 },
+  {
+    default: PROJECTS.map((project) =>
+      fx(
+        'Card',
+        { title: project.name, href: `#${project.id}`, label: `Open ${project.name}` },
+        { default: [fx('Text', {}, { default: [project.note] })] },
+      ),
+    ),
+  },
+)
+
 /**
  * ListPage (`design/archetypes/list-page.md`): the records screen. Header,
  * summary band, filters and body are slots in a fixed order, so the page
@@ -189,20 +211,33 @@ const TICKETS_TABLE = fx(
  * from `emptyState`, an `EmptyStateProps` whose actions are VNodes, each
  * passed to EmptyState's slot only when it is there, because EmptyState draws
  * its actions row whenever an action slot is passed.
+ *
+ * `body` says what the body region is. The root carries `data-body="bare"`
+ * while it is bare, which is what the recipe leaves the panel out by, and the
+ * region carries `data-list-page-part="body"` in both, the hook the React
+ * Card's nesting warning finds a panel by.
  */
 export default describeMember({
   member: 'ListPage',
   dir: 'archetypes',
   recipe: 'archetypes/list-page',
   uses: ['EmptyStateProps'],
-  defaults: { empty: 'false' },
+  types: { ListPageBody: "NonNullable<ListPageProps['body']>" },
+  defaults: { empty: 'false', body: lit('panel') },
   presence: {
     recordsPresent: { open: '!empty', ref: 'records', binding: 'listpage.bodyswap' },
     emptyPresent: { open: 'empty', ref: 'nothing', binding: 'listpage.bodyswap' },
   },
   template: el(
     'div',
-    { class: ['page'], attrs: { 'data-empty': flag('empty'), ...identity('ListPage') } },
+    {
+      class: ['page'],
+      attrs: {
+        'data-empty': flag('empty'),
+        'data-body': "body === 'bare' ? 'bare' : undefined",
+        ...identity('ListPage'),
+      },
+    },
     [
       member(
         'PageHeader',
@@ -214,7 +249,7 @@ export default describeMember({
       cond('slots.filters', [
         member('Inline', { gap: '3', wrap: 'true' }, { slots: { default: [slot('filters')] } }),
       ]),
-      el('div', { class: ['bodySlot'] }, [
+      el('div', { class: ['bodySlot'], attrs: { 'data-list-page-part': lit('body') } }, [
         cond('recordsPresent', [el('div', { class: ['body'], ref: 'records' }, [slot()])]),
         cond('emptyPresent', [
           el('div', { class: ['body'], ref: 'nothing' }, [
@@ -278,6 +313,18 @@ export default describeMember({
       props: { empty: true, title: 'Tickets', emptyState: DRY },
       slots: { actions: ACTIONS, filters: FILTERS, default: [TICKETS_TABLE] },
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'a collection of cards — the body is the page, with no panel',
+      props: { body: 'bare', title: 'Projects', emptyState: EMPTY },
+      slots: { actions: ACTIONS, filters: FILTERS, default: [PROJECT_CARDS] },
+      expect: { 'data-body': 'bare' },
+    },
+    {
+      name: 'a collection of cards, empty — the empty state is on the page too',
+      props: { empty: true, body: 'bare', title: 'Projects', emptyState: EMPTY },
+      slots: { actions: ACTIONS, filters: FILTERS, default: [PROJECT_CARDS] },
+      expect: { 'data-body': 'bare', 'data-empty': '' },
     },
   ],
 })

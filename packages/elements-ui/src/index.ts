@@ -557,6 +557,7 @@ export type {
   LinkProps,
   LinkVariant,
   ListItemProps,
+  ListPageBody,
   ListPageProps,
   ListProps,
   LogLine,

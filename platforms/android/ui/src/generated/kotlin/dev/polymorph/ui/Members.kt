@@ -1488,6 +1488,7 @@ fun PMListPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
     actions: PMContent? = null,
+    body: PMListPageBody? = null,
     description: String? = null,
     emptyState: PMEmptyStateProps,
     filters: PMContent? = null,
@@ -1495,7 +1496,7 @@ fun PMListPage(
     title: String,
     children: PMContent,
 ) {
-    PMListPage.Render(PMListPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, emptyState = emptyState, filters = filters, summary = summary, title = title, children = children))
+    PMListPage.Render(PMListPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, body = body, description = description, emptyState = emptyState, filters = filters, summary = summary, title = title, children = children))
 }
 
 /**

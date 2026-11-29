@@ -7,6 +7,7 @@ import { Badge } from '../structure/Badge'
 import { Card } from '../structure/Card'
 import { Stat } from '../structure/Stat'
 import { Table } from '../structure/Table'
+import { Text } from '../structure/Text'
 import { ListPage } from './ListPage'
 
 /** States fixture, from `design/archetypes/list-page.md`'s States table. */
@@ -122,6 +123,33 @@ function Tickets() {
   )
 }
 
+const PROJECTS = [
+  { id: 'atlas', name: 'Atlas', note: 'Billing migration, 12 open tickets' },
+  { id: 'beacon', name: 'Beacon', note: 'Status page, 3 open tickets' },
+  { id: 'cinder', name: 'Cinder', note: 'Mobile sign-in, 7 open tickets' },
+] as const
+
+/**
+ * A collection of cards: the records of a bare body. The Grid has no padding
+ * and no wrapper, so its edges are the page's content box.
+ */
+function Projects() {
+  return (
+    <Grid columns={3} gap={6}>
+      {PROJECTS.map((project) => (
+        <Card
+          key={project.id}
+          title={project.name}
+          href={`#${project.id}`}
+          label={`Open ${project.name}`}
+        >
+          <Text>{project.note}</Text>
+        </Card>
+      ))}
+    </Grid>
+  )
+}
+
 export const states: ComponentStates = {
   component: 'ListPage',
 
@@ -215,7 +243,40 @@ export const states: ComponentStates = {
       ),
       expect: { 'data-empty': '' },
     },
+    {
+      // Cards do not nest, and the panel is Card's surface, so a collection of
+      // cards takes the panel away.
+      name: 'a collection of cards — the body is the page, with no panel',
+      render: () => (
+        <ListPage
+          body="bare"
+          title="Projects"
+          actions={ACTIONS}
+          filters={FILTERS}
+          emptyState={EMPTY}
+        >
+          <Projects />
+        </ListPage>
+      ),
+      expect: { 'data-body': 'bare' },
+    },
+    {
+      name: 'a collection of cards, empty — the empty state is on the page too',
+      render: () => (
+        <ListPage
+          empty
+          body="bare"
+          title="Projects"
+          actions={ACTIONS}
+          filters={FILTERS}
+          emptyState={EMPTY}
+        >
+          <Projects />
+        </ListPage>
+      ),
+      expect: { 'data-body': 'bare', 'data-empty': '' },
+    },
   ],
 
-  requiredSelectors: ['[data-empty]'],
+  requiredSelectors: ['[data-empty]', "[data-body='bare']"],
 }

@@ -292,7 +292,7 @@ export const List = /* @__PURE__ */ Object.assign(ListRoot, { Item: ListItem })
 export type { ListItemProps } from './structure/ListItem.vue'
 export type { ListProps } from './structure/List.vue'
 export { default as ListPage } from './archetypes/ListPage.vue'
-export type { ListPageProps } from './archetypes/ListPage.vue'
+export type { ListPageBody, ListPageProps } from './archetypes/ListPage.vue'
 export { default as LogView } from './structure/LogView.vue'
 export type { LogLine, LogViewMessages, LogViewProps } from './structure/LogView.vue'
 export { default as Markdown } from './ai/Markdown.vue'

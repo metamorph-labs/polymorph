@@ -11,7 +11,13 @@ import ListPage, { type ListPageProps } from '@polymorph/solid-ui/archetypes/Lis
 export const definition: ElementDefinition = {
   tag: 'poly-list-page',
   member: 'ListPage',
-  props: { description: 'string', empty: 'boolean', emptyState: 'json', title: 'string' },
+  props: {
+    body: 'string',
+    description: 'string',
+    empty: 'boolean',
+    emptyState: 'json',
+    title: 'string',
+  },
   events: {},
   slots: ['actions', 'children', 'filters', 'summary'],
   fields: { emptyState: ['action', 'secondaryAction'] },
@@ -20,7 +26,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-list-page>` element. */
 export type PolyListPageElement = MemberElement<
   ListPageProps,
-  'description' | 'empty' | 'emptyState' | 'title'
+  'body' | 'description' | 'empty' | 'emptyState' | 'title'
 >
 
 export const PolyListPage = define(definition, ListPage)

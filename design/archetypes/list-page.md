@@ -1,7 +1,8 @@
 # ListPage (archetype)
 
 The records screen: header → filters → table → (empty). Slots enforce the hierarchy, so a
-ListPage cannot be assembled in the wrong order. It owns the `--pm-page-*` pattern-scope
+ListPage cannot be assembled in the wrong order. Its records are a table in a panel, or, with
+`body="bare"`, a collection of cards on the page itself. It owns the `--pm-page-*` pattern-scope
 namespace (rule 6, the same containment as `--pm-shell-*`). A list whose selected item is read
 beside it is a MasterDetailPage (`master-detail-page.md`), not a ListPage with the detail drawn
 under the table.
@@ -13,8 +14,8 @@ under the table.
   [PageHeader — from props]
   [summary slot? — a Grid of Stats in Cards]
   [filters slot? — an Inline row]
-  [body:
-     Table (children)          — when `empty` is false
+  [body — a panel, or the page itself when `body` is `bare`:
+     Table (children)          — when `empty` is false; a Grid of Cards when the body is bare
      EmptyState (from props)   — when `empty` is true
   ]
 ```
@@ -28,9 +29,12 @@ under the table.
 | `filters` | `ReactNode` | — | sm-size controls by convention (Input `search`, Selects) |
 | `empty` | `boolean` | `false` | switches body to the empty state |
 | `emptyState` | `EmptyStateProps` | required | the completeness law: the page cannot be built without deciding its empty state |
-| `children` | Table composition | required | |
+| `body` | `'panel' \| 'bare'` | `'panel'` | what the body region is. `'panel'` is the panel a table sits in. `'bare'` draws no surface, so the records sit on the page: use it for a collection of Cards, because cards do not nest (`card.md`) and a Card in the panel is a box inside a box. The closed union allows only these two values |
+| `children` | Table composition | required | with `body="bare"`, a `Grid` of Cards |
 
-Attributes on root: `data-empty?`.
+Attributes on root: `data-empty?`, and `data-body="bare"` while the body is bare. The body region
+carries `data-list-page-part="body"`, the hook Card's nesting warning (`card.md`) finds the panel
+by.
 
 ## Pattern tokens (declared on root)
 
@@ -84,6 +88,21 @@ on a phone does. Members adapt to their container, not the window (`docs/layout.
 | filters row | `<Inline gap={3} wrap>` · controls `sm` by convention. It already wraps, so a narrow region needs nothing more |
 | body | the body region is a panel in **Card's surface recipe exactly** (`--pm-bg-surface` · `1px solid --pm-border-subtle` · `--pm-radius-lg` · `var(--pm-shadow-raised), var(--pm-shadow-inset-top)` *(follows the top light of the `surface` row in `card.md`'s recipe; "exactly" is the requirement)* · `overflow: clip`). A bare table with no panel is rejected: Dashboard panels its tables, so the two archetypes would disagree, and a bare table looks unfinished under every system. The theme decides what a panel looks like: elevated seats it, flat rules it. The empty state renders inside the same panel (a table filtered to nothing is still the table's region, empty) |
 | empty body | `<EmptyState …emptyState />` centred in the table's place |
+| bare body (`data-body="bare"`) | no background, border, radius, shadow or clip, and no padding: the region is the page's content box, so a `Grid` of Cards starts and ends on the edges the header and the filters do, and a Card's own shadow and focus line are not cut. The body swap still shares one cell. The empty state is bare too, centred in the cards' place |
+
+**Why a bare body.** A collection of records drawn as cards (a gallery of trips, a board of
+projects) is still the records screen: header, filters, records, empty state. The panel is the
+table's surface, and a Card is a surface of the same value, so a Card in the panel is a box
+inside a box, which `card.md` rules out. `body="bare"` takes the panel away instead of asking
+the author for another archetype. SearchPage's results are bare for the same reason
+(`search-page.md`), and it needs a query. A table stays in the panel: the rejection of a bare
+table above stands, and `bare` is for records that bring their own surface.
+
+**The empty state of a bare body is bare.** The panel around an empty table is the table's
+region, still there with nothing in it. A bare body has no region surface for the empty state
+to stand in. A panel drawn only while the page is empty would put a box where the cards never
+had one, and the body swap would fade a surface in and out with the records. SearchPage draws
+its EmptyState on the page for the same reason.
 
 **Why `summary` is a slot and not the top of `children`.** There are two reasons, and the
 first is a law. The body region is a panel in Card's own surface recipe, and cards do not
@@ -108,8 +127,10 @@ Dangerous bulk actions belong to DataTable's bulk bar, under its own restriction
 | empty | `empty` + emptyState | `data-empty`, EmptyState rendered, table absent |
 | filtered-dry | `empty` + search-flavored emptyState | secondary "Clear filters" present |
 | dense data | `<DensityScope value="compact">` around body (a contextual density scope) | rung-2 exception renders |
+| a collection of cards | `body="bare"` + a 3-up Grid of linked Cards | `data-body="bare"`, no surface around the cards |
+| a collection of cards, empty | `body="bare"` + `empty` | `data-body="bare"`, `data-empty`, the EmptyState on the page |
 
-`requiredSelectors`: `[data-empty]`.
+`requiredSelectors`: `[data-empty]`, `[data-body='bare']`.
 
 ## Motion
 

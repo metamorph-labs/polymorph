@@ -12,6 +12,13 @@
 // filter that matches nothing. The body swaps with a fade at the surface's
 // duration; nothing moves focus.
 //
+// `body` says what the body region is. `panel`, the default, is that panel.
+// `bare` draws no surface and no inset, so the region is the page's content
+// box and a Grid of Cards sits on the page background, as a list of cards
+// does in the platform's own apps. Cards do not nest (`card.md`), and the
+// panel is Card's surface. Every load state of a bare body is drawn on the
+// page too: the Skeletons, the empty state and the failed Alert.
+//
 // The page column, the panel, the failed Alert and the skeleton rows are what
 // the page archetypes share (`PolymorphUI+Pages.swift`).
 
@@ -40,28 +47,42 @@ public struct PMListPage: PMListPageRendering {
       if let filters = props.filters {
         PMInline(props: PMInlineProps(children: filters, gap: .s3, wrap: true))
       }
-      PMPagePanel {
-        switch status {
-        case .ready:
-          props.children
-        case .loading:
-          PMPageSkeletonRows()
-            .padding(space.s4)
-        case .empty:
-          PMEmptyState(props: props.emptyState)
-        case .failed(let message):
-          PMPageFailure(message: message, onRetry: props.onRetry)
-            .padding(space.s4)
+      if props.body == .bare {
+        // No surface and no inset: the region is the page's content box.
+        region(status, inset: space.s0)
+          .frame(maxWidth: .infinity, alignment: .topLeading)
+          .transition(.opacity)
+      } else {
+        PMPagePanel {
+          region(status, inset: space.s4)
         }
       }
+    }
+  }
+
+  /// What the body holds in each load state. `inset` is the room the panel
+  /// gives the Skeletons and the Alert, which a bare body does not have.
+  @ViewBuilder
+  private func region(_ status: PMLoadStatus, inset: CGFloat) -> some View {
+    switch status {
+    case .ready:
+      props.children
+    case .loading:
+      PMPageSkeletonRows()
+        .padding(inset)
+    case .empty:
+      PMEmptyState(props: props.emptyState)
+    case .failed(let message):
+      PMPageFailure(message: message, onRetry: props.onRetry)
+        .padding(inset)
     }
   }
 }
 
 /// ListPage's states: the four load states the screen contract names, the
 /// summary band, and the filtered-dry empty state with its secondary action.
-/// Each names what its panel holds (`contains`): the table, the Skeletons,
-/// the empty state or the Alert.
+/// Each names what its body holds (`contains`): the table, the Skeletons,
+/// the empty state or the Alert, and the Cards of a bare body.
 public struct ListPageStates: PMStates {
   public let member = "ListPage"
 
@@ -71,9 +92,12 @@ public struct ListPageStates: PMStates {
   private static let description = "Everything customers have asked, newest first."
   private static let create = "New ticket"
   private static let clear = "Clear filters"
+  private static let atlas = "Billing migration"
+  private static let beacon = "Status page"
 
   private func page(
-    _ status: PMLoadStatus, summary: PMContent? = nil, filtered: Bool = false
+    _ status: PMLoadStatus, summary: PMContent? = nil, filtered: Bool = false,
+    cards: Bool = false
   ) -> some View {
     let empty =
       filtered
@@ -87,7 +111,9 @@ public struct ListPageStates: PMStates {
       props: PMListPageProps(
         loadStatus: status, onRetry: {},
         actions: AnyView(PMButton(props: PMButtonProps(icon: .add, label: Self.create))),
-        children: PMPageSamples.table(), description: Self.description, emptyState: empty,
+        body: cards ? .bare : nil,
+        children: cards ? self.cards() : PMPageSamples.table(), description: Self.description,
+        emptyState: empty,
         filters: AnyView(
           Group {
             PMBadge(props: PMBadgeProps(children: "Open", variant: .outline))
@@ -111,6 +137,25 @@ public struct ListPageStates: PMStates {
                   children: AnyView(PMStat(props: PMStatProps(label: "Waiting", value: "36")))))
             }),
           columns: .columns4, gap: .s6)))
+  }
+
+  /// A collection of cards, the records of a bare body.
+  private func cards() -> PMContent {
+    AnyView(
+      PMGrid(
+        props: PMGridProps(
+          children: AnyView(
+            Group {
+              PMCard(
+                props: PMCardProps(
+                  children: AnyView(PMText(props: PMTextProps(children: PMContent(Text(Self.atlas))))),
+                  title: "Atlas"))
+              PMCard(
+                props: PMCardProps(
+                  children: AnyView(PMText(props: PMTextProps(children: PMContent(Text(Self.beacon))))),
+                  title: "Beacon"))
+            }),
+          columns: .columns2, gap: .s6)))
   }
 
   public var entries: [PMStateEntry] {
@@ -140,6 +185,14 @@ public struct ListPageStates: PMStates {
         expect: ["status": "empty", "contains": "EmptyState,Button[variant=ghost tone=neutral]"]
       ) {
         page(.empty, filtered: true)
+      },
+      PMStateEntry("a collection of cards", expect: ["status": "ready", "contains": "Card"]) {
+        page(.ready, cards: true)
+      },
+      PMStateEntry(
+        "a collection of cards, empty", expect: ["status": "empty", "contains": "EmptyState"]
+      ) {
+        page(.empty, cards: true)
       },
     ]
   }

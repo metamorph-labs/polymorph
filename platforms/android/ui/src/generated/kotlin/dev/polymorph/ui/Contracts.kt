@@ -3329,6 +3329,12 @@ interface PMListRendering {
 
 // ListPage
 
+/** `ListPage.body`. */
+enum class PMListPageBody(val value: String) {
+    Panel("panel"),
+    Bare("bare"),
+}
+
 /** ListPage's props (`design/archetypes/list-page.md`): The records screen. */
 data class PMListPageProps(
     /**
@@ -3344,7 +3350,13 @@ data class PMListPageProps(
     val onRetry: (() -> Unit)? = null,
     /** Vocabulary controls, including the page's one primary action. */
     val actions: PMContent? = null,
-    /** A Table composition. */
+    /**
+     * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'` draws
+     * no surface, so the records sit on the page: use it for a `Grid` of Cards, because cards do
+     * not nest and a Card in the panel is a box inside a box.
+     */
+    val body: PMListPageBody? = null,
+    /** A Table composition, or a `Grid` of Cards when `body` is `'bare'`. */
     val children: PMContent,
     val description: String? = null,
     /** The empty state, required so the page always defines what it shows with no records. */

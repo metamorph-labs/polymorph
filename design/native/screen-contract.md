@@ -211,7 +211,7 @@ The **header** renders in every state; the **body** is what the state replaces.
 
 | Archetype | Header, in every state | Body | Its own state props on the web |
 | --- | --- | --- | --- |
-| `ListPage` | `title`, `description`, `actions`, `summary`, `filters` | the panel: `children` | `empty`, `emptyState` |
+| `ListPage` | `title`, `description`, `actions`, `summary`, `filters` | the panel, or the page itself when `body` is `bare`: `children` | `empty`, `emptyState` |
 | `DetailPage` | `backLabel` and `onBack`, `title`, `meta`, `actions` | `tabs` or `children`, and `aside` | none |
 | `FormPage` | `title`, `description`, `actions` | `children`, the cards of fields | none |
 | `Dashboard` | `title`, `description`, `actions` | `stats`, `primary`, `secondary` | none |
@@ -225,7 +225,7 @@ What each state draws in the body:
 
 | Archetype | `loading` | `empty` | `failed(message)` |
 | --- | --- | --- | --- |
-| `ListPage` | `Skeleton` rows in the panel | its own: `empty` is true and `emptyState` is drawn | an `Alert` in the panel |
+| `ListPage` | `Skeleton` rows in the panel, or on the page when `body` is `bare` | its own: `empty` is true and `emptyState` is drawn | an `Alert` in the panel, or on the page when `body` is `bare` |
 | `DetailPage` | `Skeleton` in the main column, no aside | as `ready`: an entity has no empty form | an `Alert` in place of the body |
 | `FormPage` | `Skeleton` in place of the cards; the actions row is disabled | as `ready`: a blank form is its empty form | an `Alert` above the cards, which keep their input |
 | `Dashboard` | `Skeleton` stats and regions | as `ready`: each panel's members carry their own empty states | an `Alert` in place of the body |

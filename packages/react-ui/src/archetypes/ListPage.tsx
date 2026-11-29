@@ -23,6 +23,9 @@ import styles from '@polymorph/recipes/archetypes/list-page.module.css'
  * It owns the `--pm-page-*` scope, declared on its root (red rule 6).
  */
 
+/** The body region: a panel, or nothing drawn around the records. */
+export type ListPageBody = 'panel' | 'bare'
+
 export interface ListPageProps {
   title: string
   description?: string
@@ -44,7 +47,13 @@ export interface ListPageProps {
   empty?: boolean
   /** The empty state, required so the page always defines what it shows with no records. */
   emptyState: EmptyStateProps
-  /** A Table composition. */
+  /**
+   * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
+   * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
+   * cards do not nest and a Card in the panel is a box inside a box.
+   */
+  body?: ListPageBody
+  /** A Table composition, or a `Grid` of Cards when `body` is `'bare'`. */
   children: ReactNode
 }
 
@@ -56,10 +65,16 @@ export function ListPage({
   filters,
   empty = false,
   emptyState,
+  body = 'panel',
   children,
 }: ListPageProps) {
   return (
-    <div className={styles.page} data-empty={empty ? '' : undefined} {...memberAttr('ListPage')}>
+    <div
+      className={styles.page}
+      data-empty={empty ? '' : undefined}
+      data-body={body === 'bare' ? 'bare' : undefined}
+      {...memberAttr('ListPage')}
+    >
       <PageHeader title={title} description={description} actions={actions} />
 
       {/* No wrapper of its own. The page's row-gap sets the spacing, and a
@@ -80,7 +95,7 @@ export function ListPage({
           fades under the incoming one instead of sitting above it in flow and
           pushing the page down for 220ms. Presence is `initial={false}`, so a
           page that loads empty does not fade in. */}
-      <div className={styles.bodySlot}>
+      <div className={styles.bodySlot} data-list-page-part="body">
         <MotionPresence>
           <MotionSurface
             key={empty ? 'empty' : 'table'}

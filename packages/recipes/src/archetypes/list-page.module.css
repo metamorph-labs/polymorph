@@ -4,7 +4,8 @@
  * vertical spacing between the page's regions. It is a page-pattern decision,
  * not a space step chosen at each boundary, so it can be changed in one place.
  *
- * The body region is a panel, not a Table placed directly on `--pm-bg-app`.
+ * The body region is a panel by default, not a Table placed directly on
+ * `--pm-bg-app`.
  * Dashboard puts its tables in panels, and the two archetypes must match,
  * because a bare table looks unfinished beside a panelled one. The panel uses
  * exactly Card's surface recipe (card.md §surface, the same four tokens), so
@@ -56,6 +57,14 @@
 /* One cell, so the two bodies of a swap overlap rather than stack. */
 .bodySlot {
   display: grid;
+}
+
+/* The panel. A bare body (`body="bare"`) is left out by `:not`, not undone
+   by a second rule, so the surface is stated once and a bare body has no
+   value of its own to keep in step. A bare body holds Cards, which are this
+   same surface, and cards do not nest. It is not clipped either, so a Card's
+   shadow and focus line are drawn whole. */
+.page:not([data-body='bare']) > .bodySlot {
   overflow: clip;
   background: var(--pm-bg-surface);
   border: 1px solid var(--pm-border-subtle);

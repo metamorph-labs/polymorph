@@ -71,8 +71,13 @@ import { VOCABULARY } from './vocabulary'
  * names and value texts their Zag machines wrote in English in the generated
  * members. Each type is printed by its name, and NumberInput's, ColorInput's,
  * MultiSelect's and PhoneInput's purposes are shorter in their place.
+ *
+ * It also includes ListPage's `body`, the prop that takes the panel away for a
+ * collection of Cards. A model not told of it puts the Cards in the panel,
+ * which is Card's own surface. ListPage's purpose is three words, so nothing of
+ * its own was left to shorten in its place.
  */
-const BUDGET_CHARS = 61_141
+const BUDGET_CHARS = 61_164
 const SUBSET_BUDGET_CHARS = 13_600
 
 /** What a host that draws forms, lists and simple pages might allow. */

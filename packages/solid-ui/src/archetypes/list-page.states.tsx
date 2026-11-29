@@ -20,6 +20,7 @@ import TableCell from '../structure/TableCell'
 import TableHead from '../structure/TableHead'
 import TableHeader from '../structure/TableHeader'
 import TableRow from '../structure/TableRow'
+import Text from '../structure/Text'
 
 export const states: ComponentStates = {
   component: 'ListPage',
@@ -672,6 +673,115 @@ export const states: ComponentStates = {
         </ListPage>
       ),
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'a collection of cards — the body is the page, with no panel',
+      render: (overrides = {}) => (
+        <ListPage
+          body="bare"
+          title="Projects"
+          emptyState={{
+            title: 'No tickets yet',
+            description: 'When a customer writes in, their ticket will show up here.',
+            action: <Button variant="soft" icon="add" label="New ticket" />,
+          }}
+          actions={
+            <>
+              <Button variant="ghost" tone="neutral" icon="download" label="Export" />
+              <Button icon="add" label="New ticket" />
+            </>
+          }
+          filters={
+            <>
+              <Input
+                size="sm"
+                icon="search"
+                placeholder="Search tickets…"
+                aria-label="Search tickets"
+              />
+              <Select
+                size="sm"
+                aria-label="Status"
+                placeholder="Any status"
+                options={[
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ]}
+              />
+            </>
+          }
+          {...overrides}
+        >
+          <Grid columns={3} gap={6}>
+            <Card title="Atlas" href="#atlas" label="Open Atlas">
+              <Text>Billing migration, 12 open tickets</Text>
+            </Card>
+            <Card title="Beacon" href="#beacon" label="Open Beacon">
+              <Text>Status page, 3 open tickets</Text>
+            </Card>
+            <Card title="Cinder" href="#cinder" label="Open Cinder">
+              <Text>Mobile sign-in, 7 open tickets</Text>
+            </Card>
+          </Grid>
+        </ListPage>
+      ),
+      expect: { 'data-body': 'bare' },
+    },
+    {
+      name: 'a collection of cards, empty — the empty state is on the page too',
+      render: (overrides = {}) => (
+        <ListPage
+          empty={true}
+          body="bare"
+          title="Projects"
+          emptyState={{
+            title: 'No tickets yet',
+            description: 'When a customer writes in, their ticket will show up here.',
+            action: <Button variant="soft" icon="add" label="New ticket" />,
+          }}
+          actions={
+            <>
+              <Button variant="ghost" tone="neutral" icon="download" label="Export" />
+              <Button icon="add" label="New ticket" />
+            </>
+          }
+          filters={
+            <>
+              <Input
+                size="sm"
+                icon="search"
+                placeholder="Search tickets…"
+                aria-label="Search tickets"
+              />
+              <Select
+                size="sm"
+                aria-label="Status"
+                placeholder="Any status"
+                options={[
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ]}
+              />
+            </>
+          }
+          {...overrides}
+        >
+          <Grid columns={3} gap={6}>
+            <Card title="Atlas" href="#atlas" label="Open Atlas">
+              <Text>Billing migration, 12 open tickets</Text>
+            </Card>
+            <Card title="Beacon" href="#beacon" label="Open Beacon">
+              <Text>Status page, 3 open tickets</Text>
+            </Card>
+            <Card title="Cinder" href="#cinder" label="Open Cinder">
+              <Text>Mobile sign-in, 7 open tickets</Text>
+            </Card>
+          </Grid>
+        </ListPage>
+      ),
+      expect: { 'data-body': 'bare', 'data-empty': '' },
     },
   ],
 }

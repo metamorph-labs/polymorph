@@ -22,6 +22,7 @@ import { TableCell, type TableCellProps } from '../structure/TableCell'
 import { TableHead } from '../structure/TableHead'
 import { TableHeader, type TableHeaderProps } from '../structure/TableHeader'
 import { TableRow, type TableRowProps } from '../structure/TableRow'
+import { Text } from '../structure/Text'
 
 /** ListPage's entries, the one `entry` names. */
 @Component({
@@ -42,6 +43,7 @@ import { TableRow, type TableRowProps } from '../structure/TableRow'
     TableHead,
     TableHeader,
     TableRow,
+    Text,
     Overrides,
   ],
   // prettier-ignore
@@ -956,6 +958,107 @@ tone="accent"
 pmTableCell
 [numeric]="e106()"
 >1</td></tr></tbody></pm-table></pm-list-page>}
+@case (6) {<ng-template #t7><pm-button
+variant="soft"
+icon="add"
+label="New ticket"
+></pm-button></ng-template>
+<pm-list-page
+body="bare"
+title="Projects"
+[emptyState]="e107(t7)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+icon="download"
+label="Export"
+></pm-button>
+<pm-button
+icon="add"
+label="New ticket"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=filters]"><pm-input
+size="sm"
+icon="search"
+placeholder="Search tickets…"
+aria-label="Search tickets"
+></pm-input>
+<pm-select
+size="sm"
+aria-label="Status"
+placeholder="Any status"
+[options]="e108()"
+></pm-select></ng-container>
+<pm-grid
+[columns]="e109()"
+[gap]="e110()"
+><pm-card
+title="Atlas"
+href="#atlas"
+label="Open Atlas"
+><pm-text>Billing migration, 12 open tickets</pm-text></pm-card>
+<pm-card
+title="Beacon"
+href="#beacon"
+label="Open Beacon"
+><pm-text>Status page, 3 open tickets</pm-text></pm-card>
+<pm-card
+title="Cinder"
+href="#cinder"
+label="Open Cinder"
+><pm-text>Mobile sign-in, 7 open tickets</pm-text></pm-card></pm-grid></pm-list-page>}
+@case (7) {<ng-template #t8><pm-button
+variant="soft"
+icon="add"
+label="New ticket"
+></pm-button></ng-template>
+<pm-list-page
+[empty]="e111()"
+body="bare"
+title="Projects"
+[emptyState]="e112(t8)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+icon="download"
+label="Export"
+></pm-button>
+<pm-button
+icon="add"
+label="New ticket"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=filters]"><pm-input
+size="sm"
+icon="search"
+placeholder="Search tickets…"
+aria-label="Search tickets"
+></pm-input>
+<pm-select
+size="sm"
+aria-label="Status"
+placeholder="Any status"
+[options]="e113()"
+></pm-select></ng-container>
+<pm-grid
+[columns]="e114()"
+[gap]="e115()"
+><pm-card
+title="Atlas"
+href="#atlas"
+label="Open Atlas"
+><pm-text>Billing migration, 12 open tickets</pm-text></pm-card>
+<pm-card
+title="Beacon"
+href="#beacon"
+label="Open Beacon"
+><pm-text>Status page, 3 open tickets</pm-text></pm-card>
+<pm-card
+title="Cinder"
+href="#cinder"
+label="Open Cinder"
+><pm-text>Mobile sign-in, 7 open tickets</pm-text></pm-card></pm-grid></pm-list-page>}
 }`,
 })
 export class ListPageStates {
@@ -1431,6 +1534,58 @@ export class ListPageStates {
   protected e106(): TableCellProps['numeric'] {
     return true
   }
+
+  protected e107(t7: TemplateRef<unknown>): ListPageProps['emptyState'] {
+    return {
+      title: 'No tickets yet',
+      description: 'When a customer writes in, their ticket will show up here.',
+      action: t7 as TemplateRef<never>,
+    }
+  }
+
+  protected e108(): SelectProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'waiting', label: 'Waiting' },
+      { value: 'closed', label: 'Closed' },
+    ]
+  }
+
+  protected e109(): GridProps['columns'] {
+    return 3
+  }
+
+  protected e110(): GridProps['gap'] {
+    return 6
+  }
+
+  protected e111(): ListPageProps['empty'] {
+    return true
+  }
+
+  protected e112(t8: TemplateRef<unknown>): ListPageProps['emptyState'] {
+    return {
+      title: 'No tickets yet',
+      description: 'When a customer writes in, their ticket will show up here.',
+      action: t8 as TemplateRef<never>,
+    }
+  }
+
+  protected e113(): SelectProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'waiting', label: 'Waiting' },
+      { value: 'closed', label: 'Closed' },
+    ]
+  }
+
+  protected e114(): GridProps['columns'] {
+    return 3
+  }
+
+  protected e115(): GridProps['gap'] {
+    return 6
+  }
 }
 
 export const states: ComponentStates = {
@@ -1446,5 +1601,13 @@ export const states: ComponentStates = {
     { name: 'no filters — the gutter closes cleanly' },
     { name: 'empty', expect: { 'data-empty': '' } },
     { name: 'filtered dry — the way out is a secondary action', expect: { 'data-empty': '' } },
+    {
+      name: 'a collection of cards — the body is the page, with no panel',
+      expect: { 'data-body': 'bare' },
+    },
+    {
+      name: 'a collection of cards, empty — the empty state is on the page too',
+      expect: { 'data-body': 'bare', 'data-empty': '' },
+    },
   ],
 }
