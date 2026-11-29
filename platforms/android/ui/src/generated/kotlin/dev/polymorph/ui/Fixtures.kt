@@ -104,6 +104,7 @@ val PMFixtures.all: List<PMStates>
         PromptInputStates,
         ProviderButtonStates,
         QRCodeStates,
+        RadarChartStates,
         RadioGroupStates,
         RatingStates,
         ReasoningDisclosureStates,

@@ -106,6 +106,7 @@ val PMRenderings.names: List<String>
         "PromptInput",
         "ProviderButton",
         "QRCode",
+        "RadarChart",
         "RadioGroup",
         "Rating",
         "ReasoningDisclosure",
@@ -2083,6 +2084,27 @@ fun PMQRCode(
     value: String,
 ) {
     PMQRCode.Render(PMQRCodeProps(errorCorrection = errorCorrection, label = label, size = size, value = value))
+}
+
+/**
+ * RadarChart, drawn by `PMRadarChart` from its props given as arguments: the properties of
+ * `PMRadarChartProps`.
+ */
+@Composable
+fun PMRadarChart(
+    axes: List<PMRadarAxis>,
+    data: List<Map<String, PMChartValue?>>,
+    format: PMValueFormat? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMRadarSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMRadarChart.Render(PMRadarChartProps(axes = axes, data = data, format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, series = series, size = size, tooltip = tooltip))
 }
 
 /**

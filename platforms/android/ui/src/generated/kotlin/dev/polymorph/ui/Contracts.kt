@@ -4789,6 +4789,71 @@ fun interface PMQRCodeRendering {
     fun Render(props: PMQRCodeProps)
 }
 
+// RadarChart
+
+/**
+ * RadarChart's props (`design/components/radar-chart.md`): A radar chart profiling items over
+ * shared-unit axes.
+ */
+data class PMRadarChartProps(
+    /**
+     * The spokes, **3–6**, drawn clockwise from 12 o'clock in the given order. Fewer than 3 raises
+     * a dev warning, because two values read better side by side; more than 6 raises one, because
+     * the polygon becomes unreadable. The chart still draws every axis it is given, because a
+     * warning never hides data.
+     */
+    val axes: List<PMRadarAxis>,
+    /**
+     * **One row per axis, in the axes' order**; row *i* binds to `axes[i]`. A count mismatch raises
+     * a dev warning naming both lengths. Each row has one field per series key, and `null` is a
+     * **gap**: the polygon breaks at that vertex instead of dipping to zero.
+     */
+    val data: List<Map<String, PMChartValue?>>,
+    /**
+     * Formats values in the tooltip and twin. There is no `y` prop: the one shared scale runs from
+     * zero to the nice'd maximum across **all** series and axes, and nothing is configurable per
+     * axis.
+     */
+    val format: PMValueFormat? = null,
+    /** The accessible name. */
+    val label: String,
+    /** Shows the previous frame at reduced opacity during a refetch. */
+    val loading: Boolean? = null,
+    /** The locale for `Intl` formatting. */
+    val locale: String? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
+    /**
+     * Called with the axis key, series key and value at the reading position, on Enter, Space or
+     * click.
+     */
+    val onSelect: ((PMRadarSelection) -> Unit)? = null,
+    /**
+     * The polygons, **at most the palette's cap**. Polygons can cross anywhere, so `--pm-chart-cap`
+     * limits them as it limits Scatter.
+     */
+    val series: List<PMChartSeries>,
+    /** The chart size; the outer radius fits the plot's shorter side, as in DonutChart. */
+    val size: PMControlSize? = null,
+    /**
+     * The per-vertex readout: an axis label header (`hideLabel` removes it), then the series key
+     * glyph, series label and formatted value.
+     */
+    val tooltip: PMChartTooltip? = null,
+)
+
+/**
+ * Draws RadarChart from its props. The member's file declares `PMRadarChart`, an object that
+ * implements it.
+ */
+fun interface PMRadarChartRendering {
+    @Composable
+    fun Render(props: PMRadarChartProps)
+}
+
 // RadioGroup
 
 /** `RadioGroup.orientation`. */
@@ -8016,6 +8081,24 @@ data class PMPromptTriggerOption(
      * itself.
      */
     val insert: String? = null,
+)
+
+/** The web's `RadarAxis`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMRadarAxis(
+    val key: String,
+    /** Never derived from the key. */
+    val label: String,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). RadarChart types the `onSelect` payload inline; a native
+ * closure takes it as a named value.
+ */
+data class PMRadarSelection(
+    val axis: String,
+    val key: String,
+    val value: Double,
 )
 
 /**

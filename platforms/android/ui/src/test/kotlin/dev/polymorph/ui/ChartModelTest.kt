@@ -595,6 +595,71 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun aRadarChartModelIsTheEngines() {
+        for (case in cases("radar")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            @Suppress("UNCHECKED_CAST")
+            val hidden = (input["hidden"] as List<String>).toSet()
+            val props = PMRadarChartProps(
+                axes = (input["axes"] as List<*>).map { (it as Map<*, *>).let { a -> PMRadarAxis(key = a["key"] as String, label = a["label"] as String) } },
+                data = rows(input["data"]),
+                format = format(input["format"]),
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                series = series(input["series"] as List<*>),
+            )
+            val model = PMRadarChartModel(props, hidden, text, messages, box(input["box"]))
+            assertEquals(pairs(case["painted"]), model.painted.map { listOf(it.key, role(it.paint)) }, "$label painted")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            val positions = case["positions"] as List<*>
+            assertEquals(positions.size, model.positions.size, "$label positions")
+            positions.forEachIndexed { index, point ->
+                val got = model.positions[index]
+                if (point == null) assertEquals(null, got, "$label position $index") else {
+                    val p = point as Map<*, *>
+                    near(listOf(p["x"].d(), p["y"].d()), listOf(got!!.first, got.second), "$label position $index")
+                }
+            }
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val drawn = model.plot!!
+            near(listOf(plot["radius"].d(), plot["top"].d()), listOf(drawn.radius, drawn.top), "$label radius and top")
+            near(doubles(plot["angles"]), drawn.angles, "$label angles")
+            val grid = plot["grid"] as List<*>
+            assertEquals(grid.size, drawn.rings.size + drawn.spokes.size, "$label grid")
+            drawn.rings.forEachIndexed { index, ring -> loose(grid[index] as String, ring, "$label ring $index") }
+            drawn.spokes.forEachIndexed { index, spoke -> rule(grid[drawn.rings.size + index] as String, spoke, "$label spoke $index") }
+            (plot["profiles"] as List<*>).forEachIndexed { index, entry ->
+                val profile = entry as Map<*, *>
+                assertEquals(profile["paint"], role(drawn.profiles[index].paint), "$label profile $index paint")
+                loose(profile["d"] as String, drawn.profiles[index].path, "$label profile $index")
+            }
+            val labels = (plot["labels"] as List<*>).map { it as Map<*, *> }
+            assertEquals(labels.map { it["text"] }, drawn.labels.map { it.text }, "$label axis names")
+            labels.forEachIndexed { index, l ->
+                near(listOf(l["x"].d(), l["y"].d()), listOf(drawn.labels[index].x, drawn.labels[index].y), "$label axis name $index")
+                assertEquals(l["anchor"], drawn.labels[index].anchor?.let { if (it == PMChartAlign.Start) "start" else "end" } ?: "middle", "$label axis name $index anchor")
+            }
+            val count = props.axes.size
+            (case["readouts"] as List<*>).forEachIndexed { flat, entry ->
+                val index = flat % count
+                val series = flat / count
+                readout(
+                    entry,
+                    listOfNotNull(model.row(index, series, props.format, text, messages.noData)),
+                    model.announcement(index, series, props.format, text, messages.noData),
+                    props.axes[index].label,
+                    model.anchor(index, series),
+                    "$label readout $flat",
+                )
+            }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()

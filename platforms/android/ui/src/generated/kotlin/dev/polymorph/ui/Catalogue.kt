@@ -108,7 +108,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "PromptInput", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "ProviderButton", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "QRCode", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "RadarChart", status = PMPlatformStatus.Absent, substitute = "Table"),
+    PMCatalogueEntry(name = "RadarChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "RadioGroup", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Rating", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "ReasoningDisclosure", status = PMPlatformStatus.Native),
