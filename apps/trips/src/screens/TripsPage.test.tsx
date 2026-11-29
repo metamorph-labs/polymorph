@@ -27,7 +27,7 @@ describe('Trips', () => {
   it('gives each trip its status and how far off it is', async () => {
     open('/trips')
     const card = (await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)).closest(
-      'section',
+      'article',
     )
     expect(card?.textContent).toContain('Delayed')
     expect(card?.textContent).toContain('The Tile House, Lisbon')

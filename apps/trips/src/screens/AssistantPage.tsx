@@ -64,9 +64,12 @@ function Answer({ messageId, reply }: AnswerProps) {
       {reply.asking && approval !== undefined ? (
         // A plain card, not ApprovalCard: that member is a warning or a danger, and booking a
         // ticket is neither.
-        <Card as="section" title={approval.title}>
+        <Card as="section">
           <Stack gap={4}>
-            <Text tone="secondary">{approval.summary}</Text>
+            <Stack gap={1}>
+              <Text>{approval.title}</Text>
+              <Text tone="secondary">{approval.summary}</Text>
+            </Stack>
             {reply.decision === null || reply.decision === undefined ? (
               <Inline gap={2} wrap>
                 <Button label={words.approve} onClick={() => decide('approved')} />
