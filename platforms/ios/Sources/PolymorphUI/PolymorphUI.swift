@@ -1346,15 +1346,33 @@ extension View {
 struct PMFieldControl: Equatable {
   var rowLabelled = false
   var disabled = false
+  /// Whether a field control reported at all: a view with none reports the
+  /// default, which says no. A SettingsRow hands a field control its label
+  /// through the field context, so the control names itself.
+  var reported = true
 }
 
 struct PMFieldControlKey: PreferenceKey {
-  static let defaultValue = PMFieldControl()
+  static let defaultValue = PMFieldControl(reported: false)
 
   static func reduce(value: inout PMFieldControl, nextValue: () -> PMFieldControl) {
     let next = nextValue()
     value.rowLabelled = value.rowLabelled || next.rowLabelled
     value.disabled = value.disabled || next.disabled
+    value.reported = value.reported || next.reported
+  }
+}
+
+/// The name a control that draws its own label is spoken by, which a
+/// SettingsRow keeps as the row's name instead of its own label: a person who
+/// speaks the words they see names the control by them (WCAG 2.5.3). A
+/// Button that shows its label reports it; an icon-only one shows no words and
+/// reports nothing.
+struct PMOwnNameKey: PreferenceKey {
+  static let defaultValue: String? = nil
+
+  static func reduce(value: inout String?, nextValue: () -> String?) {
+    value = value ?? nextValue()
   }
 }
 

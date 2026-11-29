@@ -194,6 +194,55 @@
       XCTAssertLessThanOrEqual(stacked.maxX, 320.5)
     }
 
+    /// A Button that shows its label keeps it as the row's name, and the
+    /// row's label goes into the hint (WCAG 2.5.3); an icon-only Button takes
+    /// the row's label.
+    func testASettingsRowKeepsAButtonsOwnWordsAsItsName() throws {
+      let scene = Scene(
+        VStack(spacing: 0) {
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(PMButton(props: PMButtonProps(label: "Sign out"))),
+              label: "Signed in as Ada Lovelace"))
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(icon: .edit, iconOnly: true, label: "Edit"))),
+              label: "Display name"))
+        })
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(named: "Sign out"), "the Button keeps its own words")
+      XCTAssertNil(
+        scene.element(named: "Signed in as Ada Lovelace"),
+        "the row's label does not replace the Button's words")
+      XCTAssertNotNil(scene.element(named: "Display name"), "an icon-only Button takes the row's label")
+    }
+
+    /// A Select in a row is one element, named by the row's label, with the
+    /// chosen option as its value, as a FormField's Select is.
+    func testASelectInASettingsRowIsOneElementNamedByTheRow() throws {
+      let scene = Scene(
+        PMSettingsRow(
+          props: PMSettingsRowProps(
+            control: AnyView(
+              PMSelect(
+                props: PMSelectProps(
+                  defaultValue: .some("gbp"),
+                  options: [
+                    .option(PMSelectOption(value: "gbp", label: "GBP, British pound")),
+                    .option(PMSelectOption(value: "eur", label: "EUR, Euro")),
+                  ]))),
+            label: "Currency")))
+      defer { scene.close() }
+      let named = Scene.elements(in: scene.host).filter { element in
+        ["accessibilityLabel", "accessibilityTitle"].contains { key in
+          attribute(element, key) == "GBP, British pound"
+        }
+      }
+      XCTAssertEqual(named.count, 0, "no element is named by the chosen option")
+      XCTAssertNotNil(scene.element(named: "Currency"))
+    }
+
     func testSegmentsMirrorRightToLeft() throws {
       let scene = Scene(
         PMSegmentedControl(

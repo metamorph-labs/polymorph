@@ -6,9 +6,14 @@
 // Toast; a screen that validates is a FormPage.
 //
 // The row labels its control, as the web sets `aria-labelledby` and
-// `aria-describedby` on it: the row is one element named by the label, with
-// the description as its hint, and the control's own value and actions. The
-// control never grows; the text column takes the room. When the room beside
+// `aria-describedby` on it. A field control (a Select, an Input) is its own
+// element, named by the row's label and described by its description through
+// the field context, as a FormField's is, so a control UIKit hosts is
+// published once. Any other control is combined into one element with the
+// row: named by the row's label, with the description as its hint and the
+// control's own value and actions; a Button that shows its label keeps it as
+// the name, and the row's label goes first in the hint, so a person who speaks
+// the words they see names it (WCAG 2.5.3). The control never grows; the text column takes the room. When the room beside
 // the control is less than the text column's basis, twice `space-9`, the
 // control moves under the text, at its start, `space-3` below, and is at most
 // the row's width, as the web's row wraps: a large text size or a wide
@@ -24,6 +29,9 @@ import SwiftUI
 public struct PMSettingsRow: PMSettingsRowRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmRuledRows) private var ruled
+  /// What the control reported: a field control, and a name of its own.
+  @State private var control = PMFieldControl(reported: false)
+  @State private var ownName: String?
   private let props: PMSettingsRowProps
 
   public init(props: PMSettingsRowProps) {
@@ -53,6 +61,8 @@ public struct PMSettingsRow: PMSettingsRowRendering {
       .accessibilityHidden(true)
 
       props.control
+        // A field control names itself by the row's label, as a FormField's does.
+        .environment(\.pmField, namesItself ? field : nil)
     }
     .padding(.vertical, space.s4)
     .padding(.horizontal, space.s6)
@@ -61,11 +71,52 @@ public struct PMSettingsRow: PMSettingsRowRendering {
         PMRule(theme.colors.borderSubtle)
       }
     }
-    .accessibilityElement(children: .combine)
-    .accessibilityLabel(Text(props.label))
-    // The description is the row's hint, the web's `aria-describedby`.
-    .pmAccessibilityHint(props.description)
+    .modifier(PMRowElement(names: namesItself, label: ownName ?? props.label, hint: hint))
+    .onPreferenceChange(PMFieldControlKey.self) { control = $0 }
+    .onPreferenceChange(PMOwnNameKey.self) { ownName = $0 }
     .pmMember("SettingsRow", props.description == nil ? [:] : ["described": "true"])
+  }
+
+  /// Whether the control names itself: a field control other than a
+  /// row-labelled one (Switch, Checkbox, which the row draws the label for).
+  /// A field control UIKit hosts, a Select's menu button, cannot be combined
+  /// into the row, so combining it would publish it twice.
+  private var namesItself: Bool {
+    control.reported && !control.rowLabelled
+  }
+
+  /// The field the row is to a field control: its label and its description.
+  private var field: PMFieldContext {
+    PMFieldContext(label: props.label, hint: props.description, required: false, invalid: false)
+  }
+
+  /// The row's hint: the description, the web's `aria-describedby`, and the
+  /// row's label before it when a control keeps its own words as its name.
+  private var hint: String? {
+    guard ownName != nil else { return props.description }
+    return [props.label, props.description].compactMap { $0 }.joined(separator: ", ")
+  }
+}
+
+/// The row as accessibility reads it. A field control is its own element,
+/// named by the row's label through the field context, and the row's text is
+/// hidden. Any other control is combined into the row: one element named by
+/// the row's label, or by the control's own words when it draws them, with the
+/// hint after it.
+private struct PMRowElement: ViewModifier {
+  let names: Bool
+  let label: String
+  let hint: String?
+
+  func body(content: Content) -> some View {
+    if names {
+      content.accessibilityElement(children: .contain)
+    } else {
+      content
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(label))
+        .pmAccessibilityHint(hint)
+    }
   }
 }
 
