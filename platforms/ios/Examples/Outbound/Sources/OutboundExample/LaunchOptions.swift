@@ -31,7 +31,7 @@ struct LaunchOptions: Equatable, Sendable {
   }
 
   /// The words of the failed state. The product has none, because nothing in it can fail.
-  static let failure = "This did not load. Try again."
+  static let failure = "This did not load."
 
   /// Puts the app where the options say. A named screen opens on the first
   /// stay and the first trip of the data.

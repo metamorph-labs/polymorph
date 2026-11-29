@@ -22,7 +22,7 @@ struct TripsScreen: View {
           Task { await store.load() }
         },
         children: AnyView(
-          UI.stack(gap: .s4) {
+          UI.stack(gap: .s6) {
             ForEach(store.rows, id: \.id) { row in TripCard(row: row, store: store, scenes: scenes) }
           }),
         emptyState: store.emptyState,

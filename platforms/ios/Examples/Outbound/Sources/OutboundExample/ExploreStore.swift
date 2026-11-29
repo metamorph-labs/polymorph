@@ -18,9 +18,22 @@ final class ExploreStore {
   var amenities: [String] = []
 
   private let stays: [Stay]
+  /// The wait the first search takes. The app sleeps; a test returns at once.
+  private let wait: @Sendable () async -> Void
+  private(set) var loaded = false
 
-  init(stays: [Stay]) {
+  init(
+    stays: [Stay],
+    wait: @escaping @Sendable () async -> Void = { try? await Task.sleep(for: .milliseconds(600)) }
+  ) {
     self.stays = stays
+    self.wait = wait
+  }
+
+  /// The first search: placeholders show until it returns.
+  func load() async {
+    await wait()
+    loaded = true
   }
 
   /// The price ceilings the filter offers, in pounds.

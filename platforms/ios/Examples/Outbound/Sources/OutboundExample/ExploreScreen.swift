@@ -15,12 +15,24 @@ struct ExploreScreen: View {
 
   var body: some View {
     let results = store.results
+    let status = app.shown(store.loaded ? (results.isEmpty ? .empty : .ready) : .loading)
+    page(results, status)
+      .task { if !store.loaded { await store.load() } }
+  }
+
+  private func page(_ results: [Stay], _ status: PMLoadStatus) -> some View {
     PMSearchPage(
       props: .init(
-        loadStatus: app.shown(results.isEmpty ? .empty : .ready), onRetry: { app.retry() },
+        loadStatus: status, onRetry: { app.retry() },
         children: AnyView(
-          UI.stack(gap: .s5) {
-            ForEach(results) { stay in StayCard(stay: stay, scenes: scenes) }
+          UI.stack(gap: .s6) {
+            // SearchPage keeps its children while it loads, so the first load's
+            // placeholders are the app's: three results' worth of Skeleton.
+            if status == .loading {
+              ForEach(0..<3, id: \.self) { _ in StayPlaceholder() }
+            } else {
+              ForEach(results) { stay in StayCard(stay: stay, scenes: scenes) }
+            }
           }),
         emptyState: PMEmptyStateProps(
           action: AnyView(
@@ -34,7 +46,7 @@ struct ExploreScreen: View {
                 },
                 appearance: .outlineNeutral))),
           description: words.emptyBody, icon: .search, title: words.emptyTitle),
-        filters: AnyView(filters(shown: results.count)),
+        filters: AnyView(filters(shown: status == .loading ? nil : results.count)),
         search: AnyView(
           PMSearchInput(
             props: .init(
@@ -45,9 +57,10 @@ struct ExploreScreen: View {
   }
 
   /// The row under the search: one Button that opens every filter in a sheet,
-  /// and how many stays are left. On a phone the five controls in a column
-  /// would push the first stay off the screen.
-  private func filters(shown: Int) -> some View {
+  /// and how many stays are left, which the first search has yet to count. On
+  /// a phone the five controls in a column would push the first stay off the
+  /// screen.
+  private func filters(shown: Int?) -> some View {
     PMFilterBar(
       props: .init(
         children: AnyView(
@@ -69,8 +82,9 @@ struct ExploreScreen: View {
             "\(Int(count.shown)) of \(Int(count.total ?? count.shown))"
           }),
         onClear: { store.clearFilters() },
-        resultCount: PMFilterResultCount(
-          shown: Double(shown), total: Double(app.data.stays.count))))
+        resultCount: shown.map {
+          PMFilterResultCount(shown: Double($0), total: Double(app.data.stays.count))
+        }))
   }
 
   /// The word on the Button and the sheet. The product names each filter and not the set.
@@ -115,27 +129,53 @@ struct ExploreScreen: View {
 
 }
 
-/// One stay among the results: its pictures, its name as the link to it, where
-/// it is, its rating and what a night costs.
+/// One stay among the results: its pictures, then a card that opens the stay,
+/// with its name, where it is, its rating and what a night costs. The
+/// pictures sit above the card and not in it, because a card that is a link
+/// covers what it holds, and the Carousel's buttons must take their presses.
 struct StayCard: View {
   @Environment(AppModel.self) private var app
   let stay: Stay
   let scenes: SceneLibrary
 
   var body: some View {
-    UI.card {
-      UI.stack(gap: .s3) {
-        StayPhotos(stay: stay, scenes: scenes)
-        PMLink(
-          props: .init(
-            children: stay.name, href: "stay/\(stay.id)",
-            onNavigate: { _ in app.router.open(.stay(stay.id)) }, variant: .standalone))
-        UI.text("\(stay.city), \(stay.country) · \(stay.kind)", tone: .secondary, size: .sm)
-        UI.inline(justify: .between) {
-          StayRating(stay: stay)
-          UI.text("\(app.money.text(stay.pricePerNightGBP)) \(app.words.explore.perNight)")
-        }
-      }
+    UI.stack(gap: .s3) {
+      StayPhotos(stay: stay, scenes: scenes)
+      PMCard(
+        props: .init(
+          children: AnyView(
+            UI.stack(gap: .s2) {
+              UI.inline(justify: .between) {
+                UI.heading(stay.name, level: .level3)
+                PMIcon(props: .init(name: .forward))
+              }
+              UI.text("\(stay.city), \(stay.country) · \(stay.kind)", tone: .secondary, size: .sm)
+              UI.inline(justify: .between) {
+                StayRating(stay: stay)
+                UI.text("\(app.money.text(stay.pricePerNightGBP)) \(app.words.explore.perNight)")
+              }
+            }),
+          href: "stay/\(stay.id)", label: stay.name,
+          onNavigate: { _ in app.router.open(.stay(stay.id)) }))
+    }
+  }
+}
+
+/// A result while the first search runs: a picture's block, then a card with
+/// a line for the name and two for what sits under it. A Skeleton's width is
+/// a space step or the full width, so the name's line fills the card.
+struct StayPlaceholder: View {
+  var body: some View {
+    UI.stack(gap: .s3) {
+      PMSkeleton(props: .init(shape: .rect, size: .s10))
+      PMCard(
+        props: .init(
+          children: AnyView(
+            UI.stack(gap: .s2) {
+              PMSkeleton(props: .init(shape: .text, textStep: .lg))
+              PMSkeleton(props: .init(shape: .text, textStep: .sm, width: .width10))
+              PMSkeleton(props: .init(shape: .text, textStep: .sm, width: .width9))
+            })))
     }
   }
 }

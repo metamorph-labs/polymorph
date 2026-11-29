@@ -93,7 +93,8 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testAStayShowsItsPartsAndItsPhotos() {
     let app = XCUIApplication.outbound(.explore)
-    let link = app.buttons["The Tile House"].firstMatch.waited()
+    let link = app.descendants(matching: .any)
+      .matching(NSPredicate(format: "label == 'The Tile House'")).firstMatch.waited()
     link.tap()
     app.buttons["Book"].waited()
 
