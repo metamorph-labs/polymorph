@@ -98,7 +98,9 @@ describe('Book', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(await screen.findByRole('heading', { name: 'Trips' })).toBeTruthy()
     expect(await screen.findByText('Booked. It is in your trips.')).toBeTruthy()
-    expect(await screen.findByText('Lisbon, 3 nights', undefined, { timeout: 3000 })).toBeTruthy()
+    expect(
+      await screen.findByRole('heading', { name: 'The Tile House, Lisbon' }, { timeout: 3000 }),
+    ).toBeTruthy()
   })
 
   it('keeps the booking when the person says not yet', async () => {

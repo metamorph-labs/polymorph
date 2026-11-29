@@ -7,12 +7,10 @@
  */
 
 import {
-  Button,
   ChatThread,
   ConversationPage,
-  Menu,
   PromptInput,
-  type MenuEntry,
+  Stack,
   type PromptInputMessages,
 } from '@polymorph/react-ui'
 import type { Words } from '../../data/types'
@@ -23,12 +21,12 @@ export interface AssistantViewProps {
   words: Words['assistant']
   threadLabel: string
   streaming: boolean
-  suggestionsLabel: string
-  suggestions: MenuEntry[]
   /** The empty state with the suggested prompts as Buttons: a spec has no loop. */
   empty: ReactNode
   /** The ChatMessages: a spec has no loop. */
   turns: ReactNode
+  /** The suggested prompts as one row that scrolls sideways, once the conversation has a turn; nothing before that, when the empty state holds them. */
+  suggestionRow: ReactNode
   draft: string
   onDraftChange: (value: string) => void
   onSend: (value: string) => void
@@ -40,10 +38,9 @@ export function AssistantView({
   words,
   threadLabel,
   streaming,
-  suggestionsLabel,
-  suggestions,
   empty,
   turns,
+  suggestionRow,
   draft,
   onDraftChange,
   onSend,
@@ -53,37 +50,25 @@ export function AssistantView({
   return (
     <ConversationPage
       title={words.title}
-      actions={
-        <Menu
-          align="end"
-          items={suggestions}
-          trigger={
-            <Button
-              variant="outline"
-              tone="neutral"
-              size="sm"
-              icon="add"
-              label={suggestionsLabel}
-            />
-          }
-        />
-      }
       thread={
         <ChatThread label={threadLabel} streaming={streaming} empty={empty}>
           {turns}
         </ChatThread>
       }
       composer={
-        <PromptInput
-          label={words.composerLabel}
-          placeholder={words.composerPlaceholder}
-          value={draft}
-          onChange={onDraftChange}
-          onSubmit={onSend}
-          onStop={onStop}
-          streaming={streaming}
-          messages={stopMessages}
-        />
+        <Stack gap={3}>
+          {suggestionRow}
+          <PromptInput
+            label={words.composerLabel}
+            placeholder={words.composerPlaceholder}
+            value={draft}
+            onChange={onDraftChange}
+            onSubmit={onSend}
+            onStop={onStop}
+            streaming={streaming}
+            messages={stopMessages}
+          />
+        </Stack>
       }
     />
   )

@@ -137,7 +137,9 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
                         </Inline>
                       </Stack>
                       <Stack gap={1}>
-                        {stay === undefined ? null : (
+                        {/* A trip made by a booking is titled with these words already. */}
+                        {stay === undefined ||
+                        extra.stayIn(stay.name, stay.city) === trip.title ? null : (
                           <Text>{extra.stayIn(stay.name, stay.city)}</Text>
                         )}
                         <Text size="sm" tone="secondary">

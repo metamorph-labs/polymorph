@@ -29,7 +29,7 @@ import { EXTRA } from '../words'
 import { ExploreView } from './emitted/ExploreView'
 
 /** The ratings the filter offers, lowest first. */
-const RATINGS = [4, 4.5, 4.8]
+const RATINGS = [4.5, 4.8]
 
 interface StayCardProps {
   stay: Stay

@@ -13,6 +13,15 @@ export function dayText(date: string): string {
   }).format(new Date(`${date}T00:00:00Z`))
 }
 
+/** An ISO date as a chart's tick: `5 Dec`. */
+export function shortDayText(date: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    day: 'numeric',
+    month: 'short',
+    timeZone: 'UTC',
+  }).format(new Date(`${date}T00:00:00Z`))
+}
+
 /** An ISO date with its year: `5 December 2026`. */
 export function longDayText(date: string): string {
   return new Intl.DateTimeFormat(LOCALE, { dateStyle: 'long', timeZone: 'UTC' }).format(

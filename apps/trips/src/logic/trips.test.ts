@@ -106,7 +106,7 @@ describe('the budget', () => {
 
   it('totals each day that has spending, earliest first', () => {
     expect(summary.byDay.map((day) => day.amountGBP)).toEqual([736, 29, 29, 40])
-    expect(summary.byDay[0]?.day).toBe(-20)
+    expect(summary.byDay[0]?.date).toBe('2026-02-16')
   })
 
   it('is all zero for a trip with nothing spent', () => {

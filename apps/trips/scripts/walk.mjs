@@ -50,6 +50,11 @@ const THEMES = [
   ['journal', 'umber'],
 ]
 const MODES = ['light', 'dark']
+const COMPARE = [
+  ['plain', 'neutral', 'light'],
+  ['pop', 'orchid', 'light'],
+  ['terminal', 'petrol', 'dark'],
+]
 
 const report = { base, screens: [], flows: [], console: [], axe: [], contrast: [], figures: [] }
 const file = (violation, label) =>
@@ -99,11 +104,33 @@ async function axe(page) {
 const overflows = (page) =>
   page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
 
-for (const [system, palette] of THEMES) {
-  for (const mode of MODES) {
+/**
+ * Each wearing of the app a screen is opened in. The review set is two pairings in both modes.
+ * The comparison set is the three pairings every Outbound app is pictured in, each file named
+ * `compare-<theme>-<width>-<screen>.png` so the three apps' pictures sit side by side.
+ */
+const WEARINGS = [
+  ...THEMES.flatMap(([system, palette]) =>
+    MODES.map((mode) => ({
+      system,
+      palette,
+      mode,
+      label: (name, width) => `${name}-${width}-${system}-${mode}`,
+    })),
+  ),
+  ...COMPARE.map(([system, palette, mode]) => ({
+    system,
+    palette,
+    mode,
+    label: (name, width) => `compare-${system}-${width}-${name}`,
+  })),
+]
+
+for (const { system, palette, mode, label: labelOf } of WEARINGS) {
+  {
     for (const [width, height] of WIDTHS) {
       for (const [name, path, signedIn] of SCREENS) {
-        const label = `${name}-${width}-${system}-${mode}`
+        const label = labelOf(name, width)
         const { page, context, messages } = await newPage({
           width,
           height,
@@ -278,7 +305,7 @@ for (const [width] of WIDTHS) {
     await page.getByRole('button', { name: 'Confirm', exact: true }).click()
     await heading(page, 'Trips')
     await page.getByText('Booked. It is in your trips.').first().waitFor()
-    await page.getByText('Lisbon, 3 nights').waitFor()
+    await page.getByText('The Tile House, Lisbon').first().waitFor()
     await shot('booked')
   })
 
@@ -305,12 +332,11 @@ for (const [width] of WIDTHS) {
     await page.getByText('Hold two tickets').waitFor()
     await shot('streaming')
     await page.getByRole('button', { name: 'Book it' }).click({ timeout: 30_000 })
-    await page.getByText('Booked. Pena Palace is on day 2', { exact: false }).waitFor()
+    await page.getByText('Booked. Pena Palace is on day 3', { exact: false }).waitFor()
     await shot('approved')
     // A second prompt, stopped while it streams.
-    const composer = page.getByRole('textbox', { name: 'Message the assistant' })
-    await composer.fill('Find dinner near the stay in Kyoto')
-    await composer.press('Enter')
+    // It is asked from the row of suggestions above the composer.
+    await page.getByRole('button', { name: 'Find dinner near the stay in Kyoto' }).click()
     await page.getByRole('button', { name: 'Stop' }).click()
     await page.getByText('Stopped before it finished.').waitFor()
     await shot('stopped')
@@ -340,7 +366,7 @@ for (const [width] of WIDTHS) {
   })
 
   // Every figure in the longest currency: none breaks across lines and none is cut off.
-  for (const system of ['pebble', 'journal', 'terminal']) {
+  for (const system of ['plain', 'pop', 'terminal']) {
     await flow(
       `yen-${system}`,
       width,

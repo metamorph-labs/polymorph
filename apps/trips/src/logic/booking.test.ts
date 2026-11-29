@@ -100,7 +100,7 @@ describe('the trip a booking adds', () => {
   it('is confirmed, for the dates and guests of the draft', () => {
     expect(trip).toMatchObject({
       id: 'trip-new',
-      title: 'Lisbon, 3 nights',
+      title: 'The Tile House, Lisbon',
       stayId: 'lisbon-tile-house',
       status: 'confirmed',
       start: '2026-04-10',
@@ -126,12 +126,11 @@ describe('the trip a booking adds', () => {
     expect(early.items[0]?.time).toBe('15:00')
   })
 
-  it('records what was paid today, and a budget of twice that rounded up to a hundred', () => {
+  it('records the booking’s total as one expense today, and a budget of twice that rounded up to a hundred', () => {
     expect(trip.spending.map((row) => [row.what, row.category, row.amountGBP])).toEqual([
-      ['The Tile House, 3 nights', 'Stay', 450],
-      ['Airport pickup', 'Travel', 35],
-      ['Breakfast each morning', 'Food', 27],
+      ['The Tile House, 3 nights', 'Stay', 512],
     ])
+    expect(trip.budgetGBP).toBe(1100)
     expect(trip.spending.every((row) => row.date === TODAY)).toBe(true)
     expect(trip.budgetGBP).toBe(1100)
   })

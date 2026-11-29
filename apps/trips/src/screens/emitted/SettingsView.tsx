@@ -113,7 +113,6 @@ export function SettingsView({
         />
         <SettingsRow
           label={words.signOut}
-          description={extra.signOutHelp}
           control={
             <Button variant="outline" tone="danger" label={words.signOut} onClick={onAskSignOut} />
           }

@@ -300,9 +300,6 @@
               "label": {
                 "$": "words.signOut"
               },
-              "description": {
-                "$": "extra.signOutHelp"
-              },
               "control": {
                 "component": "Button",
                 "props": {

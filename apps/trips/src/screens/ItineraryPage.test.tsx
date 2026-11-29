@@ -8,8 +8,8 @@ describe('Itinerary', () => {
   it('lists the bookings day by day, with the countdown and the way to the budget', () => {
     open('/trips/trip-lisbon')
     expect(screen.getByRole('heading', { name: 'Lisbon in spring' })).toBeTruthy()
-    expect(screen.getByRole('list', { name: 'Day 1 · Sun 8 Mar' })).toBeTruthy()
-    expect(screen.getByRole('list', { name: 'Day 5 · Thu 12 Mar' })).toBeTruthy()
+    expect(screen.getByRole('list', { name: 'Sun 8 Mar · Day 1' })).toBeTruthy()
+    expect(screen.getByRole('list', { name: 'Thu 12 Mar · Day 5' })).toBeTruthy()
     expect(screen.getByRole('timer', { name: 'Until departure' })).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Budget' }).getAttribute('href')).toBe(
       '/trips/trip-lisbon/budget',

@@ -26,7 +26,8 @@ describe('Assistant', () => {
     open('/assistant')
     await userEvent.click(screen.getByRole('button', { name: 'Plan a day trip to Sintra' }))
     expect(await screen.findByText('Book Pena Palace for two?', undefined, WAIT)).toBeTruthy()
-    expect(screen.getByText('Plan a day trip to Sintra')).toBeTruthy()
+    // The person's message, and the same prompt in the row above the composer.
+    expect(screen.getAllByText('Plan a day trip to Sintra')).toHaveLength(2)
     expect(screen.getByText(/You already have the 09:15 train/)).toBeTruthy()
     expect(screen.getByText('Check the train already booked')).toBeTruthy()
     expect(screen.getByText('read_itinerary')).toBeTruthy()
@@ -38,7 +39,7 @@ describe('Assistant', () => {
     open('/assistant')
     await userEvent.click(screen.getByRole('button', { name: 'Plan a day trip to Sintra' }))
     await userEvent.click(await screen.findByRole('button', { name: 'Book it' }, WAIT))
-    expect(await screen.findByText(/Booked\. Pena Palace is on day 2/)).toBeTruthy()
+    expect(await screen.findByText(/Booked\. Pena Palace is on day 3/)).toBeTruthy()
     navigate('/trips/trip-lisbon')
     expect(await screen.findByRole('link', { name: /Pena Palace/ })).toBeTruthy()
   })

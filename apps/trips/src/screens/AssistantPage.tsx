@@ -9,6 +9,7 @@ import {
   Markdown,
   Plan,
   ReasoningDisclosure,
+  ScrollArea,
   SourceList,
   Stack,
   Text,
@@ -120,12 +121,25 @@ export function AssistantPage() {
       words={words}
       threadLabel={extra.threadLabel}
       streaming={streaming}
-      suggestionsLabel={extra.suggestions}
-      suggestions={data.assistant.suggestions.map((suggestion) => ({
-        label: suggestion.prompt,
-        disabled: streaming,
-        onSelect: () => send(suggestion.prompt),
-      }))}
+      suggestionRow={
+        state.thread.length === 0 ? null : (
+          <ScrollArea orientation="horizontal" type="hover" label={extra.suggestions}>
+            <Inline gap={2} wrap={false}>
+              {data.assistant.suggestions.map((suggestion) => (
+                <Button
+                  key={suggestion.id}
+                  variant="outline"
+                  tone="neutral"
+                  size="sm"
+                  label={suggestion.prompt}
+                  disabled={streaming}
+                  onClick={() => send(suggestion.prompt)}
+                />
+              ))}
+            </Inline>
+          </ScrollArea>
+        )
+      }
       empty={
         <EmptyState
           icon="comment"

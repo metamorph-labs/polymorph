@@ -226,7 +226,7 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
             </Stack>
           ) : (
             days.map((day) => {
-              const heading = `${extra.day(day.day)} · ${dayText(day.date)}`
+              const heading = `${dayText(day.date)} · ${extra.day(day.day)}`
               return (
                 <Stack key={day.day} gap={2}>
                   {/* A label, not a heading: a heading here would be level 2, which draws larger than

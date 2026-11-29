@@ -125,8 +125,6 @@ export const EXTRA = {
     noRowsTitle: 'Nothing spent yet',
     noRowsBody: 'Expenses show here as you book.',
     ofBudget: (amount: string) => `of ${amount}`,
-    tripDay: (day: number) =>
-      day >= 0 ? `Day ${day + 1}` : day === -1 ? '1 day before' : `${-day} days before`,
   },
   assistant: {
     name: 'Outbound',
@@ -148,7 +146,6 @@ export const EXTRA = {
     account: 'Account',
     themeHelp: 'Type, shape and colour. It applies to every screen at once.',
     currencyHelp: 'Prices and budgets are converted at fixed rates.',
-    signOutHelp: 'You sign in again with any six digits.',
     signOutBody: 'Trips you booked in this session are kept until the page reloads.',
     renamed: 'Name saved',
   },

@@ -155,7 +155,7 @@ export function bookTrip(
   }
   return {
     id,
-    title: `${stay.city}, ${nightsWord(price.nights)}`,
+    title: `${stay.name}, ${stay.city}`,
     stayId: stay.id,
     status: 'confirmed',
     start,
@@ -164,15 +164,7 @@ export function bookTrip(
     guests: draft.guests,
     budgetGBP: Math.ceil((price.totalGBP * 2) / 100) * 100,
     items: [checkIn],
-    spending: [
-      spend(`${stay.name}, ${nightsWord(price.nights)}`, 'Stay', price.stayGBP),
-      ...price.extras.map((extra) =>
-        spend(
-          extra.name,
-          extra.id === 'airport-pickup' ? 'Travel' : extra.id === 'breakfast' ? 'Food' : 'Other',
-          extra.amountGBP,
-        ),
-      ),
-    ],
+    // One expense: the booking's whole total, extras included, on the day it was booked.
+    spending: [spend(`${stay.name}, ${nightsWord(price.nights)}`, 'Stay', price.totalGBP)],
   }
 }

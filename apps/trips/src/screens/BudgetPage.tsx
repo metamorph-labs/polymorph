@@ -1,4 +1,4 @@
-import { dayText, shareText } from '../format'
+import { dayText, shareText, shortDayText } from '../format'
 import { convert, currencyFor } from '../logic/currency'
 import { budgetSummary } from '../logic/trips'
 import { paths, useNavigate } from '../router'
@@ -63,8 +63,7 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
         },
       ]}
       byDay={summary.byDay.map((day) => ({
-        // Counted from the trip's first day, since most of a trip is paid for before it starts.
-        day: extra.tripDay(day.day),
+        day: shortDayText(day.date),
         amount: Math.round(convert(day.amountGBP, currency)),
       }))}
       daySeries={[{ key: 'amount', label: extra.amountSeries }]}

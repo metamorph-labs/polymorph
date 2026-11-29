@@ -636,7 +636,7 @@
     "turns": {
       "sintra": {
         "tripId": "trip-lisbon",
-        "reasoning": "The train to Sintra is already booked for day 2 at 09:15. Pena Palace sells timed entry, and the afternoon slots are quieter. The last direct train back leaves at 19:40.",
+        "reasoning": "The train to Sintra is already booked for day 3 at 09:15. Pena Palace sells timed entry, and the afternoon slots are quieter. The last direct train back leaves at 19:40.",
         "plan": {
           "title": "A day in Sintra",
           "steps": [
@@ -649,19 +649,19 @@
         "toolCalls": [
           {
             "name": "read_itinerary",
-            "input": "trip-lisbon, day 2",
+            "input": "trip-lisbon, day 3",
             "result": "Train to Sintra, 09:15 from Rossio, return ticket"
           },
           {
             "name": "search_tickets",
-            "input": "Pena Palace, 2 adults, day 2",
+            "input": "Pena Palace, 2 adults, day 3",
             "result": "13:30 entry available, £14 each"
           }
         ],
         "text": "You already have the 09:15 train from Rossio, which gets you to Sintra at about ten. I would walk the old town first and take the 434 bus up to Pena Palace for the 13:30 entry, when the morning tour groups have left. The last direct train back is at 19:40.",
         "approval": {
           "title": "Book Pena Palace for two?",
-          "summary": "13:30 entry on day 2, two adults, £28 in total. Nothing is charged in this demo.",
+          "summary": "13:30 entry on day 3, two adults, £28 in total. Nothing is charged in this demo.",
           "adds": {
             "id": "li-7",
             "day": 2,
@@ -677,7 +677,7 @@
             "category": "Activities",
             "amountGBP": 28
           },
-          "approved": "Booked. Pena Palace is on day 2 of your itinerary.",
+          "approved": "Booked. Pena Palace is on day 3 of your itinerary.",
           "declined": "Not booked. The 13:30 entry is held for ten minutes if you change your mind."
         },
         "sources": [
@@ -695,7 +695,7 @@
           },
           {
             "name": "read_itinerary",
-            "input": "trip-lisbon, day 0",
+            "input": "trip-lisbon, day 1",
             "result": "Check-in at The Tile House from 15:00"
           }
         ],
