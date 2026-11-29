@@ -660,6 +660,54 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun aTreemapModelIsTheEngines() {
+        fun item(value: Any?): PMTreemapItem = (value as Map<*, *>).let { i ->
+            PMTreemapItem(key = i["key"] as String, label = i["label"] as String, value = i["value"].d(), children = (i["children"] as List<*>?)?.map(::item))
+        }
+        for (case in cases("treemap")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            val props = PMTreemapProps(
+                format = format(input["format"]),
+                items = (input["items"] as List<*>).map(::item),
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+            )
+            val model = PMTreemapModel(props, text, messages, box(input["box"]))
+            assertEquals(case["grouped"], model.grouped, "$label grouped")
+            assertEquals(pairs(case["painted"]), model.painted.map { listOf(it.key, role(it.paint)) }, "$label painted")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            near(case["total"].d(), model.total, "$label total")
+            val leaves = (case["leaves"] as List<*>).map { it as List<*> }
+            assertEquals(leaves.map { listOf(it[0], it[1], it[3], it[4]) }, model.leaves.map { listOf(it.key, it.label, it.group, role(it.fill)) }, "$label leaves")
+            near(leaves.map { it[2].d() }, model.leaves.map { it.value }, "$label leaf values")
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val tiles = (plot["tiles"] as List<*>).map { it as Map<*, *> }
+            val drawn = model.plot!!
+            assertEquals(tiles.size, drawn.tiles.size, "$label tiles")
+            tiles.forEachIndexed { index, tile ->
+                val got = drawn.tiles[index]
+                rect(tile["rect"], got.rect, "$label tile $index")
+                rect(tile["paint"], got.paint, "$label tile $index paint")
+                rect(tile["hit"], got.hit, "$label tile $index hit")
+                assertEquals(tile["fill"], role(got.fill), "$label tile $index fill")
+                val plate = tile["plate"] as Map<*, *>?
+                assertEquals(plate == null, got.plate == null, "$label tile $index plate")
+                plate?.let {
+                    assertEquals(listOf(it["label"], it["value"]), listOf(got.plate!!.label, got.plate.value), "$label tile $index plate words")
+                    near(listOf(it["x"].d(), it["y"].d(), it["width"].d()), listOf(got.plate.x, got.plate.y, got.plate.width), "$label tile $index plate place")
+                }
+            }
+            (case["readouts"] as List<*>).forEachIndexed { index, entry ->
+                readout(entry, listOfNotNull(model.row(index, props.format, text)), model.announcement(index, props.format, text), model.leaves[index].group, model.anchor(index), "$label readout $index")
+            }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()

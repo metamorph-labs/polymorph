@@ -149,6 +149,7 @@ val PMRenderings.names: List<String>
         "Tour",
         "Tree",
         "TreeSelect",
+        "Treemap",
     )
 
 /**
@@ -2961,4 +2962,23 @@ fun PMTreeSelect(
     valueLabel: String? = null,
 ) {
     PMTreeSelect.Render(PMTreeSelectProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultExpanded = defaultExpanded, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, emptyOption = emptyOption, expanded = expanded, hasMore = hasMore, id = id, invalid = invalid, items = items, label = label, loading = loading, messages = messages, name = name, onChange = onChange, onExpandedChange = onExpandedChange, onLoadMore = onLoadMore, placeholder = placeholder, presentation = presentation, size = size, value = value, valueLabel = valueLabel))
+}
+
+/**
+ * Treemap, drawn by `PMTreemap` from its props given as arguments: the properties of
+ * `PMTreemapProps`.
+ */
+@Composable
+fun PMTreemap(
+    format: PMValueFormat? = null,
+    items: List<PMTreemapItem>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMDonutSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMTreemap.Render(PMTreemapProps(format = format, items = items, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip))
 }

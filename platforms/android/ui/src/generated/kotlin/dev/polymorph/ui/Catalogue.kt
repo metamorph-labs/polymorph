@@ -154,5 +154,5 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "Tour", status = PMPlatformStatus.Adapted, rendersAs = "a modal bottom sheet per step, pointing at no part of the screen"),
     PMCatalogueEntry(name = "Tree", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "TreeSelect", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "Treemap", status = PMPlatformStatus.Absent, substitute = "Table"),
+    PMCatalogueEntry(name = "Treemap", status = PMPlatformStatus.Native),
 )

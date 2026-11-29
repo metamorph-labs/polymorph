@@ -147,4 +147,5 @@ val PMFixtures.all: List<PMStates>
         TourStates,
         TreeSelectStates,
         TreeStates,
+        TreemapStates,
     )

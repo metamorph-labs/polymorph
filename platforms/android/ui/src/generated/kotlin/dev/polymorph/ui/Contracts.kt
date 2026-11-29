@@ -6823,6 +6823,39 @@ fun interface PMTreeSelectRendering {
     fun Render(props: PMTreeSelectProps)
 }
 
+// Treemap
+
+/** Treemap's props (`design/components/treemap.md`): A treemap of parts of a whole. */
+data class PMTreemapProps(
+    /** Formats each item's value on its label, in the tooltip and in the twin. */
+    val format: PMValueFormat? = null,
+    /**
+     * The parts. An item with children is a group; deeper items are summed into the second level.
+     */
+    val items: List<PMTreemapItem>,
+    val label: String,
+    val loading: Boolean? = null,
+    val locale: String? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
+    /** Called with the read item's key, label, value and share, on Enter, Space or click. */
+    val onSelect: ((PMDonutSelection) -> Unit)? = null,
+    val size: PMControlSize? = null,
+    val tooltip: PMChartTooltip? = null,
+)
+
+/**
+ * Draws Treemap from its props. The member's file declares `PMTreemap`, an object that implements
+ * it.
+ */
+fun interface PMTreemapRendering {
+    @Composable
+    fun Render(props: PMTreemapProps)
+}
+
 // Shapes
 
 /** The web's `AccordionItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
@@ -8525,6 +8558,16 @@ data class PMTreeMessages(
     val loading: String,
     /** The row that asks for more of a level. */
     val loadMore: String,
+)
+
+/** The web's `TreemapItem`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMTreemapItem(
+    val key: String,
+    val label: String,
+    /** An item with children takes its children’s sum, and this value is not drawn. */
+    val value: Double,
+    /** Two levels are drawn; deeper items are summed into the item at the second. */
+    val children: List<PMTreemapItem>? = null,
 )
 
 /**

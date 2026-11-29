@@ -392,6 +392,49 @@ class ChartBehaviourTest {
         onAllNodes(member("LineChart")).assertCountEquals(1)
     }
 
+    /** One of each chart, with data, as a states fixture's first entry draws it. */
+    private val firstOfEach: List<PMStates> = listOf(
+        BarChartStates, LineChartStates, AreaChartStates, DonutChartStates, HistogramStates, ScatterChartStates,
+        FunnelChartStates, HeatmapStates, RadarChartStates, TreemapStates,
+    )
+
+    /**
+     * Every chart whose parent asks for its intrinsic width, as a row of
+     * filters or a header's actions does, measures without a width to fill
+     * and does not throw.
+     */
+    @Test
+    fun everyChartIsMeasuredWithoutAWidthToFill() {
+        for (states in firstOfEach + SparklineStates) {
+            runComposeUiTest {
+                setContent { Scene { Row(Modifier.width(IntrinsicSize.Max)) { states.entries.first().render() } } }
+                waitForIdle()
+                onAllNodes(member(states.member)).assertCountEquals(1)
+            }
+        }
+    }
+
+    /**
+     * Every chart's plot is one image named by its label, its state the
+     * summary sentence with nothing read, and holds a node named by what the
+     * reading says for every position TalkBack can reach.
+     */
+    @Test
+    fun everyChartIsOneImageWithANodeForEveryPosition() {
+        for (states in firstOfEach) {
+            runComposeUiTest {
+                setContent { Scene { states.entries.first().render() } }
+                waitForIdle()
+                val plot = onAllNodes(SemanticsMatcher("an image") { it.config.getOrNull(SemanticsProperties.Role) == Role.Image })
+                    .fetchSemanticsNodes().first { it.config.getOrNull(SemanticsProperties.ContentDescription) != null }
+                val said = plot.config.getOrNull(SemanticsProperties.StateDescription)
+                assertTrue(said?.endsWith("The same data is available as a table.") == true, "${states.member}: $said")
+                val named = plot.children.count { child -> child.config.getOrNull(SemanticsProperties.ContentDescription)?.firstOrNull()?.isNotEmpty() == true }
+                assertTrue(named > 1, "${states.member} gives TalkBack $named nodes")
+            }
+        }
+    }
+
     /** Histogram: the keys walk the bins, and Enter selects the bin read with its edges and count. */
     @Test
     fun aHistogramIsWalkedByItsKeysAndSelectsABin() = runComposeUiTest {
