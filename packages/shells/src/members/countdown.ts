@@ -89,7 +89,9 @@ export default describeMember({
             el('span', { class: ['digits'], attrs: { 'aria-hidden': lit('true') } }, [
               text('countdownClock(time.left, locale, largestUnit)'),
             ]),
-            el('span', { class: ['spoken'] }, [text('countdownSpoken(time.left, locale, largestUnit)')]),
+            el('span', { class: ['spoken'] }, [
+              text('countdownSpoken(time.left, locale, largestUnit)'),
+            ]),
           ],
         ),
         // Present from mount, so its first line is announced.

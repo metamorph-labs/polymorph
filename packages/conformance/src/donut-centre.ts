@@ -29,7 +29,7 @@ export interface DonutCentreLaw {
 }
 
 const SEGMENTS = [
-  { key: 'stay', label: 'Rooms', value: 90_000 },
+  { key: 'rooms', label: 'Rooms', value: 90_000 },
   { key: 'food', label: 'Food', value: 40_000 },
   { key: 'travel', label: 'Travel', value: 28_460 },
 ]

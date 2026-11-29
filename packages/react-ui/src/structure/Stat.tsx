@@ -1,3 +1,5 @@
+'use client'
+
 import { useLayoutEffect, useRef } from 'react'
 
 import { Icon, type IconRole, memberAttr } from '@polymorph/react'

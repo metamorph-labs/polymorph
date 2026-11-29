@@ -50,11 +50,11 @@ export interface CountdownProps {
    * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
    * of seconds, which would start again on every render. A server's "retry after 30" becomes a
    * moment once, where the app receives it. The forms read: a date and a time with an offset
-   * (`2026-12-05T10:00:00Z`, `…+01:00`, with or without fractions of a second, as
-   * `toISOString()` and `Instant.toString()` write it), and one without an offset, read by the
-   * platform's parser. A date alone, a time followed by a zone's name in brackets
-   * (`…Z[Europe/London]`, as `ZonedDateTime.toString()` writes it) or anything else names no
-   * moment, and nothing renders (the web warns in development).
+   * (`Z` or `+01:00`, with or without fractions of a second, as `toISOString()` and
+   * `Instant.toString()` write it), and one without an offset, read by the platform's parser. A
+   * date alone, a time followed by a zone's name in brackets (`[Europe/London]`, as
+   * `ZonedDateTime.toString()` writes it) or anything else names no moment, and nothing renders
+   * (the web warns in development).
    */
   until: string
 }

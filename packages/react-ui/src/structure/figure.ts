@@ -1,3 +1,5 @@
+'use client'
+
 /**
  * A figure: a number a member draws as its main fact, a Stat's value or the
  * total in a DonutChart's centre (`design/components/README.md` §14). A figure

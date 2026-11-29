@@ -243,7 +243,6 @@ export function DonutChart({
                 ))}
               </g>
             </g>
-
           </svg>
         )}
 
