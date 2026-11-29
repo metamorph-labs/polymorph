@@ -23,7 +23,7 @@ const PAIRINGS: readonly {
   background: string
   minLc: number
   minRatio?: number
-  kind: 'text' | 'delineation' | 'focus'
+  kind: 'text' | 'delineation' | 'focus' | 'boundary'
   reason: string
 }[] = [
   ...LAWFUL_PAIRINGS,
@@ -75,9 +75,9 @@ export function purposeOf(role: string): string | undefined {
   const pairing = PAIRINGS.find((candidate) => candidate.foreground === role)
   if (pairing === undefined) return undefined
   if (pairing.kind === 'text') {
-    return `${capitalise(pairing.reason)}. Contrast at least Lc ${pairing.minLc}.`
+    return `${capitalise(pairing.reason)}. Contrast at least Lc ${pairing.minLc} and ${pairing.minRatio}:1.`
   }
-  if (pairing.kind === 'focus') {
+  if (pairing.kind === 'focus' || pairing.kind === 'boundary') {
     return `${capitalise(pairing.reason)}. Contrast at least ${pairing.minRatio}:1.`
   }
   return `${capitalise(pairing.reason)}.`

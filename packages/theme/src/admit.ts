@@ -5,7 +5,7 @@ import { auditCoherence, coherenceMessage } from './coherence'
 import { auditGlassPairings, auditGradientPairings, auditPairings } from './color/resolve'
 import { buildRoleMap } from './color/role-map'
 import { emitThemeCSS } from './emit'
-import { gradientPairingId, pairingId, pairingMeasure } from './pairings'
+import { gradientPairingId, pairingId, pairingMeasure, textPairingMeasure } from './pairings'
 import { resolveTheme } from './resolve-theme'
 import { GRADIENT_BASE, type ColorRole } from './roles'
 import {
@@ -189,9 +189,8 @@ export function auditResolvedTheme(theme: ResolvedTheme): AdmissionFault[] {
       faults.push({
         law: 'gradient',
         message:
-          `${theme.name} (${mode}): ${gradientPairingId(result.pairing)} reached Lc ` +
-          `${result.lc.toFixed(1)} at its '${result.worstStop}' stop, floor is ` +
-          `${result.pairing.minLc}.` +
+          `${theme.name} (${mode}): ${gradientPairingId(result.pairing)} reached ` +
+          `${textPairingMeasure(result.pairing, result, `at its '${result.worstStop}' stop`)}.` +
           (result.worstStop === 'from'
             ? pinNote(theme, mode, [result.pairing.foreground, GRADIENT_BASE[gradient]])
             : pinNote(theme, mode, [result.pairing.foreground], GRADIENT_STOP_PINS[gradient])),
@@ -204,8 +203,7 @@ export function auditResolvedTheme(theme: ResolvedTheme): AdmissionFault[] {
           law: 'glass',
           message:
             `${theme.name} (${mode}, pane over ${result.extreme}): ` +
-            `${pairingId(result.pairing)} reached Lc ${result.lc.toFixed(1)}, floor is ` +
-            `${result.pairing.minLc}.` +
+            `${pairingId(result.pairing)} reached ${textPairingMeasure(result.pairing, result)}.` +
             pinNote(theme, mode, [result.pairing.foreground, result.pairing.background]),
         })
       }

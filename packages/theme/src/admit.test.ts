@@ -254,7 +254,7 @@ describe('a pin is held to the floor its derived value would be', () => {
     expect(admission.css).toContain('--pm-accent-bg: #1a73e8;')
   })
 
-  it('refuses a pinned label under Lc 60, with the measured value and the pin named', () => {
+  it('refuses a pinned label under Lc 60 and 4.5:1, with both measured values and the pin named', () => {
     const admission = admitTheme({
       system: GUEST_SYSTEM,
       palette: pinnedPalette({ light: { 'accent.bg': '#999999', 'accent.contrast': '#ffffff' } }),
@@ -264,10 +264,27 @@ describe('a pin is held to the floor its derived value would be', () => {
       entry.message.includes('accent.contrast on accent.bg reached'),
     )
     expect(fault?.law).toBe('contrast')
-    expect(fault?.message).toMatch(/reached Lc \d+\.\d, floor is 60\./)
+    expect(fault?.message).toMatch(
+      /reached Lc \d+\.\d, floor is 60, and \d\.\d{2}:1, floor is 4\.5:1\./,
+    )
     expect(fault?.message).toContain(
       'The palette pins accent.contrast and accent.bg in light mode.',
     )
+  })
+
+  it('refuses a pinned fill whose label clears Lc 60 and not 4.5:1, in the ratio it missed', () => {
+    // A mid-grey fill under a white label: APCA admits it, WCAG does not, and the law holds both.
+    const admission = admitTheme({
+      system: GUEST_SYSTEM,
+      palette: pinnedPalette({ light: { 'accent.bg': '#868686', 'accent.contrast': '#ffffff' } }),
+    })
+    expect(admission.lawful).toBe(false)
+    const fault = admission.faults.find((entry) =>
+      entry.message.includes('accent.contrast on accent.bg reached'),
+    )
+    expect(fault?.law).toBe('contrast')
+    expect(fault?.message).toMatch(/reached 3\.\d{2}:1, floor is 4\.5:1\./)
+    expect(fault?.message).not.toContain('Lc')
   })
 
   it('names the pinned fill a derived label was chosen against', () => {
@@ -337,7 +354,7 @@ describe('a pinned gradient stop', () => {
     expect(admission.lawful).toBe(false)
     expect(admission.faults.map((fault) => fault.law)).toEqual(['gradient', 'gradient'])
     expect(admission.faults[0]?.message).toMatch(
-      /accent\.contrast on accent\.gradient reached Lc \d+\.\d at its 'to' stop, floor is 60\./,
+      /accent\.contrast on accent\.gradient reached Lc \d+\.\d and \d\.\d{2}:1 at its 'to' stop, floors are 60 and 4\.5:1\./,
     )
   })
 
@@ -384,7 +401,7 @@ describe('a pinned gradient stop', () => {
     const fault = admission.faults.find((entry) => entry.message.includes('(light)'))
     expect(fault?.law).toBe('gradient')
     expect(fault?.message).toMatch(
-      /accent\.contrast on accent\.gradient reached Lc \d+\.\d at its 'to' stop, floor is 60\./,
+      /accent\.contrast on accent\.gradient reached Lc \d+\.\d and \d\.\d{2}:1 at its 'to' stop, floors are 60 and 4\.5:1\./,
     )
     expect(fault?.message).toContain(
       "The 'to' stop is accent.gradientTo, which the palette pins in light mode.",

@@ -186,10 +186,12 @@ export type {
 
 export {
   BODY_TEXT_MIN_SIZE_PX,
+  BOUNDARY_ROLES,
   DELINEATION_MIN_DELTA_L,
   FOCUS_MIN_DELTA_L,
   FOCUS_MIN_RATIO,
   gradientPairingId,
+  isBoundary,
   isDelineation,
   isExemptFromContrast,
   isFocus,
@@ -197,12 +199,15 @@ export {
   LAWFUL_PAIRINGS,
   LC_FLOORS,
   minSizeForWeight,
+  NON_TEXT_MIN_RATIO,
   PAIRING_EXEMPTIONS,
   pairingId,
   pairingMeasure,
   pairingsInvolving,
+  TEXT_MIN_RATIO,
+  textPairingMeasure,
 } from './pairings'
-export type { GradientPairing, Pairing, PairingExemption } from './pairings'
+export type { GradientPairing, Pairing, PairingExemption, PairingMeasures } from './pairings'
 
 export { MODE_PREFERENCES, MODES, THEME_KINDS, modePreferenceSchema, modeSchema } from './theme'
 export type { Mode, ModePreference, ResolvedTheme, Theme, ThemeKind } from './theme'

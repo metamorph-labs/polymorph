@@ -71,6 +71,7 @@ export {
   GRADIENT_ANGLE_DEG,
   MAX_NUDGE,
   measurePairing,
+  measurePairingFully,
   NUDGE_STEP,
   oklchOf,
   pairingPasses,

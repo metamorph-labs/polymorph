@@ -50,15 +50,6 @@ export type RoleSource =
    * or refuses.
    */
   | { kind: 'firstLawful'; both: readonly StepRef[]; either: readonly StepRef[] }
-  /**
-   * The focus ring's colour in an ink system, the only role allowed off the
-   * ladder.
-   *
-   * The ladder has no grey between the APCA dead zone it skips and the steps
-   * text uses, and nothing is read on a ring, so the ink ring resolves at
-   * `RING_LIGHTNESS`, tinted like the palette's neutrals.
-   */
-  | { kind: 'ring'; alpha?: number }
 
 export type RoleMap = Record<ColorRole, RoleSource>
 
@@ -127,54 +118,37 @@ const INK_POLES: readonly StepRef[] = [
 ]
 
 interface TemperamentTuning {
-  textPrimary: RampStep
-  textSecondary: RampStep
-  textMuted: RampStep
   /** Extra distance between the page and the surfaces sitting on it. */
   bgSpread: number
   borderShift: number
-  /**
-   * The deepest light step an achromatic system's selected surface may take
-   * (see `inkSelectedStep`). Soft's secondary and muted text are a step
-   * lighter than the others', and they cannot be read on step 6: muted text
-   * falls under 3:1, and no nudge inside the budget brings secondary text to
-   * its floor.
-   */
-  inkSelectedDeepest: RampStep
 }
 
 /**
- * Every temperament keeps primary text at step 12. Softness goes in the
- * supporting roles (lighter secondary and muted text, fainter borders, closer
- * surfaces). (At step 11 the law would have to nudge primary a whole ladder
- * step, more than the nudge budget, so resolution would throw.)
+ * The text steps, the same in every temperament.
+ *
+ * Every text role a person reads clears both APCA and WCAG's 4.5:1 on every
+ * surface it is drawn on (`docs/theming.md`). Muted text at step 10 is the
+ * lightest step that clears 4.5:1 on the deepest light surface it is held on,
+ * an achromatic system's selected surface at step 6, so no temperament can
+ * take a lighter step for its supporting text. Primary text stays at step 12:
+ * at step 11 the law would have to nudge it a whole ladder step, more than the
+ * nudge budget, so resolution would throw.
+ */
+const TEXT_STEPS = { primary: 12, secondary: 11, muted: 10 } as const satisfies Record<
+  string,
+  RampStep
+>
+
+/**
+ * Softness and starkness go in the surfaces and the borders: a soft system has
+ * fainter hairlines, a stark one stronger hairlines and a page that sits below
+ * its panels. The text steps are shared (`TEXT_STEPS`).
  * TUNED-IN
  */
 const TEMPERAMENT_TUNING: Record<ContrastTemperament, TemperamentTuning> = {
-  soft: {
-    textPrimary: 12,
-    textSecondary: 10,
-    textMuted: 9,
-    bgSpread: 0,
-    borderShift: -1,
-    inkSelectedDeepest: 5,
-  },
-  standard: {
-    textPrimary: 12,
-    textSecondary: 11,
-    textMuted: 10,
-    bgSpread: 0,
-    borderShift: 0,
-    inkSelectedDeepest: 6,
-  },
-  stark: {
-    textPrimary: 12,
-    textSecondary: 11,
-    textMuted: 10,
-    bgSpread: 1,
-    borderShift: 1,
-    inkSelectedDeepest: 6,
-  },
+  soft: { bgSpread: 0, borderShift: -1 },
+  standard: { bgSpread: 0, borderShift: 0 },
+  stark: { bgSpread: 1, borderShift: 1 },
 }
 
 /**
@@ -190,21 +164,6 @@ const DEPTH_BORDER_SHIFT: Record<Depth, number> = { flat: 1, borders: 0, elevate
  * the law suite reads it.
  */
 export const FOCUS_RING_ALPHA = 0.5
-
-/**
- * The ink ring's lightness per mode: the reference's two ring greys (oklch
- * 0.556 and 0.708), swapped. The reference draws its ring at half alpha, 0.708
- * on a light page and 0.556 on a dark one, where neither reaches the focus
- * floor as a solid 2px line (2.56:1 on white). Swapped, each is the darker
- * grey on a light page and the lighter on a dark one, and each meets 3:1 on
- * every background and wash of the shipped ink pairings, with room to spare:
- * the light mode passes up to L 0.61 and the dark mode from L 0.67. Hue and
- * chroma come from the neutral seed, so zinc's ring is slightly cool.
- */
-export const RING_LIGHTNESS: Record<'light' | 'dark', number> = {
-  light: 0.556,
-  dark: 0.708,
-}
 
 /**
  * The inline link's resting underline strength, by temperament. The underline
@@ -301,8 +260,8 @@ const BORDER_BASE: Record<Mode, BorderSteps> = {
   // ΔL instead (`DELINEATION_MIN_DELTA_L`), and 0.922 passes.
   light: { subtle: 5, default: 6, strong: 7 },
   /**
-   * In dark mode only status and selection edges use these steps. Neutral
-   * borders are off the ladder (see `DARK_BORDER_ALPHA`).
+   * In dark mode only the selection edge uses these steps. Neutral borders are
+   * off the ladder (see `DARK_BORDER_ALPHA`), and a tone's edge is its step 9.
    */
   dark: { subtle: 5, default: 7, strong: 8 },
 }
@@ -326,17 +285,54 @@ const BORDER_BASE: Record<Mode, BorderSteps> = {
  */
 const DARK_BORDER_ALPHA: readonly number[] = [0.04, 0.06, 0.1, 0.15, 0.22]
 
-/** Where each level starts on the alpha ladder: the reference's 6% / 10% / 15%. */
-const DARK_BORDER_ALPHA_BASE: Record<keyof BorderSteps, number> = {
+/** A hairline's level. `border.strong` is a control's edge, not a hairline (`EDGE_STEPS`). */
+type HairlineLevel = 'subtle' | 'default'
+
+/** Where each hairline starts on the alpha ladder: the reference's 6% / 10%. */
+const DARK_BORDER_ALPHA_BASE: Record<HairlineLevel, number> = {
   subtle: 1,
   default: 2,
-  strong: 3,
 }
 
 /** The colour of a dark border: the light ladder's step 1, at an alpha. */
 const DARK_BORDER_SOURCE: StepRef = { ramp: 'neutral', step: 1, ladder: 'light' }
 
-function darkBorderAlpha(level: keyof BorderSteps, shift: number): number {
+/**
+ * **A control's edge, held to 3:1.**
+ *
+ * `border.field` is the edge of a field, a checkbox, a radio and a switch's
+ * track at rest, and `border.strong` the same edge under the pointer and a
+ * slider thumb's edge. Where the edge is the only thing that shows the
+ * control, WCAG 1.4.11 holds it to 3:1 against what is next to it
+ * (`BOUNDARY_ROLES`, `NON_TEXT_MIN_RATIO` in `pairings.ts`), on every surface
+ * and wash a control is drawn on.
+ *
+ * Light mode draws both on the neutral ladder, as its hairlines are: the field
+ * edge at step 9 (L 0.55), 3.9:1 on the deepest light surface a control sits
+ * on (an achromatic selected surface, L 0.922), and the pointer's edge at step
+ * 11, a step darker. The ladder has no step between its hairlines (L 0.83 and
+ * lighter) and step 9; 3:1 needs about L 0.61 there.
+ *
+ * Dark mode draws the field edge in the dark borders' white at an alpha
+ * (`DARK_FIELD_ALPHA`), because the dark ladder has no step between L 0.5,
+ * under 3:1 on a raised dark surface, and L 0.68, which the pointer's edge
+ * takes. A translucent edge composites over whatever it sits on, so one alpha
+ * gives nearly one ratio on every surface. The alpha is the least that clears
+ * 3:1 on every surface and wash of the shipped pairings (0.415, on a stark
+ * achromatic system's selected surface) with a margin of 0.005.
+ *
+ * These edges are much stronger than the reference's `--input`, which is its
+ * `--border` (L 0.922, 1.26:1 on white) in light mode and white at 15% in dark.
+ */
+const DARK_FIELD_ALPHA = 0.42
+
+/** The neutral steps of a control's edge, at rest and under the pointer, per mode. */
+const EDGE_STEPS: Record<Mode, { field?: RampStep; strong: RampStep }> = {
+  light: { field: 9, strong: 11 },
+  dark: { strong: 9 },
+}
+
+function darkBorderAlpha(level: HairlineLevel, shift: number): number {
   const index = clamp(
     DARK_BORDER_ALPHA_BASE[level] + Math.round(shift),
     0,
@@ -361,18 +357,23 @@ function clamp(value: number, min: number, max: number): number {
 const INK_SELECTED_SHIFT: Record<Mode, number> = { light: 2, dark: 1 }
 
 /**
+ * The deepest light step an achromatic system's selected surface may take. The
+ * wash bears text in every role, and muted text at `TEXT_STEPS.muted` clears
+ * 4.5:1 on step 6 and on nothing deeper.
+ */
+const INK_SELECTED_DEEPEST: RampStep = 6
+
+/**
  * The step of an achromatic system's selected surface.
  *
- * The wash bears text in every role, so in light mode it goes no deeper than
- * the temperament's text can be read on (`inkSelectedDeepest`). It is always
- * at least one step past the deepest background. Where the bound leaves it one
- * step from the hover fill, it differs from the hover fill by one ladder step
- * only: a soft temperament on a tinted system, whose hover fill is at step 4.
+ * In light mode it goes no deeper than `INK_SELECTED_DEEPEST`. It is always at
+ * least one step past the deepest background, so where the bound and the
+ * deepest background meet, it is one ladder step from the hover fill.
  */
-function inkSelectedStep(mode: Mode, deepest: RampStep, tuning: TemperamentTuning): RampStep {
+function inkSelectedStep(mode: Mode, deepest: RampStep): RampStep {
   const wanted = shiftStep(deepest, INK_SELECTED_SHIFT[mode])
   if (mode === 'dark') return wanted
-  const bounded = Math.min(wanted, tuning.inkSelectedDeepest) as RampStep
+  const bounded = Math.min(wanted, INK_SELECTED_DEEPEST) as RampStep
   return Math.max(bounded, shiftStep(deepest, 1)) as RampStep
 }
 
@@ -428,7 +429,6 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     step: inkSelectedStep(
       mode,
       Math.max(bg.app, bg.subtle, bg.surface, bg.raised, bg.overlay) as RampStep,
-      tuning,
     ),
   }
   /**
@@ -444,10 +444,16 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
    * Neutral borders: a ladder step in light, white at an alpha in dark (see
    * `DARK_BORDER_ALPHA`).
    */
-  const border = (level: keyof BorderSteps): RoleSource =>
+  const border = (level: HairlineLevel): RoleSource =>
     mode === 'dark'
       ? { kind: 'step', ...DARK_BORDER_SOURCE, alpha: darkBorderAlpha(level, borderShift) }
       : { kind: 'step', ramp: 'neutral', step: shiftStep(borderBase[level], borderShift) }
+  /** A control's edge at rest, held to 3:1 (see `EDGE_STEPS`). */
+  const fieldStep = EDGE_STEPS[mode].field
+  const fieldEdge: RoleSource =
+    fieldStep === undefined
+      ? { kind: 'step', ...DARK_BORDER_SOURCE, alpha: DARK_FIELD_ALPHA }
+      : neutral(fieldStep)
 
   /** Saturated fills: same colour in both modes (see `SOLID_LADDER`). */
   const solid = (ramp: RampName, step: RampStep): RoleSource => ({
@@ -499,13 +505,16 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
   })
   /**
    * A status edge is a step at its own hue in both modes. The alpha form is for
-   * faint neutral hairlines. A danger border is a signal and would look grey as
-   * white alpha.
+   * neutral edges. A danger border is a signal and would look grey as white
+   * alpha. It is step 9 of the mode's own ladder, the solid fill's step,
+   * because an invalid field draws its edge in it and the edge is held to 3:1
+   * (`BOUNDARY_ROLES`): the border steps 6 to 8 are hairlines, under 2:1 on
+   * the page in either mode.
    */
   const statusBorder = (tone: StatusTone): RoleSource => ({
     kind: 'step',
     ramp: tone,
-    step: shiftStep(borderBase.default, borderShift),
+    step: 9,
   })
   /** Mirrors `accent.contrast`: the pole most legible on the tone's fill. */
   const statusContrast = (tone: StatusTone): RoleSource => ({
@@ -540,7 +549,7 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     'accent.subtleHover': accent(4),
     'accent.subtleActive': accent(5),
     // An achromatic system has no link colour, so accent text is primary text.
-    'accent.text': isInk ? neutral(tuning.textPrimary) : accent(11),
+    'accent.text': isInk ? neutral(TEXT_STEPS.primary) : accent(11),
     /**
      * The resting underline: `accent.text` at the temperament's strength (see
      * `TEMPERAMENT_UNDERLINE_ALPHA`). A colour role, so it is derived once and
@@ -550,7 +559,7 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
       ? {
           kind: 'step',
           ramp: 'neutral',
-          step: tuning.textPrimary,
+          step: TEXT_STEPS.primary,
           alpha: TEMPERAMENT_UNDERLINE_ALPHA[axes.contrastTemperament],
         }
       : {
@@ -568,37 +577,47 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
      */
     'accent.glow': glow('accent', isInk ? 0 : GLOW_ALPHA[axes.depth]),
 
-    'text.primary': neutral(tuning.textPrimary),
-    'text.secondary': neutral(tuning.textSecondary),
-    'text.muted': neutral(tuning.textMuted),
+    'text.primary': neutral(TEXT_STEPS.primary),
+    'text.secondary': neutral(TEXT_STEPS.secondary),
+    'text.muted': neutral(TEXT_STEPS.muted),
     // Exempt from the contrast law, because disabled must look unavailable.
     'text.disabled': neutral(8),
     'text.inverse': neutral(1),
 
     'border.subtle': border('subtle'),
     'border.default': border('default'),
-    'border.strong': border('strong'),
     /**
-     * The interactive edge: the reference's `--input`, equal to its `--border`
-     * only in light mode (both #e5e5e5; in dark, white/15% against white/10%).
-     * Hairlines are hard to see on dark surfaces and an input's edge must stay
-     * visible, so fields use the default step in light and the strong alpha in
-     * dark. Field recipes (Input through Checkbox) use this. Cards, separators
-     * and toasts stay on `border.default`.
+     * The interactive edge under the pointer, and the edge of a part that moves
+     * a value, such as a slider's thumb. Held to 3:1 like `border.field` and
+     * stronger than it (see `EDGE_STEPS`).
      */
-    'border.field': mode === 'dark' ? border('strong') : border('default'),
+    'border.strong': neutral(EDGE_STEPS[mode].strong),
+    /**
+     * The interactive edge: the reference's `--input`. Field recipes (Input
+     * through Checkbox) and the outline Button use it, and the edge is often
+     * the only thing that shows where the control is, so it is held to 3:1
+     * (see `EDGE_STEPS`). Cards, separators and toasts stay on
+     * `border.default`, a hairline that groups content.
+     */
+    'border.field': fieldEdge,
     /**
      * The focus colour at half alpha: the reference's half-alpha ring.
      *
      * Nothing in the vocabulary draws in it: the focus ring is a solid line in
      * `border.focusSolid`. The role stays a token and a pin, held to its own
      * floor (`FOCUS_MIN_DELTA_L`), for a palette that pins the pair and for a
-     * part an application draws in a translucent focus colour. An ink system's
-     * role uses the off-ladder `ring` kind (`RING_LIGHTNESS`), as the solid one
-     * does.
+     * part an application draws in a translucent focus colour. It is the
+     * accent's solid at half alpha, the ink fill in an ink system, as the
+     * solid ring is.
      */
     'border.focus': isInk
-      ? { kind: 'ring', alpha: FOCUS_RING_ALPHA }
+      ? {
+          kind: 'step',
+          ramp: 'neutral',
+          step: inkFill.rest,
+          ladder: inkFill.ladder,
+          alpha: FOCUS_RING_ALPHA,
+        }
       : { kind: 'step', ramp: 'accent', step: 9, ladder: SOLID_LADDER, alpha: FOCUS_RING_ALPHA },
     /**
      * The focus ring's colour, at full strength. The shared convention draws
@@ -608,15 +627,19 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
      * (`FOCUS_MIN_RATIO`). A hued system starts at the accent's solid, step 9
      * on the solid ladder, and moves along that ladder, steps 10 to 12, to the
      * first step that passes in both modes, so the ring is one colour in
-     * either mode, as the fills beside it are. A stark system's dark washes
-     * can leave no such step, and then each mode moves from step 9 along its
-     * own ladder, which darkens in light mode and lightens in dark mode, away
-     * from the backgrounds. An ink system uses the `ring` grey, whose
-     * lightness is chosen to pass. A filled part draws the ring in its own
-     * label colour instead, which the label laws hold on its fill.
+     * either mode, as the fills beside it are. Where no step does, each mode
+     * moves from step 9 along its own ladder, which darkens in light mode and
+     * lightens in dark mode, away from the backgrounds. At the solid's L 0.55
+     * that is every shipped hued pairing: the solid is under 3:1 on the raised
+     * dark surfaces and washes, so dark mode takes a lighter step. An ink system draws the ring in its ink fill,
+     * which inverts with the mode (`INK_FILL`): it is darker than every
+     * control edge in light mode and lighter than every one in dark mode, so a
+     * focused field's edge changes colour as well as thickness. A filled part
+     * draws the ring in its own label colour instead, which the label laws
+     * hold on its fill.
      */
     'border.focusSolid': isInk
-      ? { kind: 'ring' }
+      ? accentSolid('rest')
       : {
           kind: 'firstLawful',
           both: ([9, 10, 11, 12] as const).map((step) => ({

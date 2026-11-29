@@ -2,13 +2,13 @@ import { converter } from 'culori'
 
 import {
   isDelineation,
-  isFocus,
   LAWFUL_GRADIENT_PAIRINGS,
   LAWFUL_PAIRINGS,
   pairingId,
   pairingMeasure,
   type GradientPairing,
   type Pairing,
+  type PairingMeasures,
 } from '../pairings'
 import {
   GRADIENT_BASE,
@@ -54,7 +54,7 @@ import {
   type Oklch,
   type Ramp,
 } from './ramp'
-import { buildRoleMap, type RampName, type RoleMap, type StepRef, RING_LIGHTNESS } from './role-map'
+import { buildRoleMap, type RampName, type RoleMap, type StepRef } from './role-map'
 
 /**
  * Seeds + axes -> every colour role, in both modes, with the contrast law
@@ -115,17 +115,20 @@ interface WorkingColor {
 }
 
 export class ContrastLawError extends Error {
+  /**
+   * `achieved` is every measure the pairing reached, or one number in the
+   * measure its class is stated in (`measurePairing`).
+   */
   constructor(
     readonly pairing: Pairing,
-    readonly achieved: number,
+    readonly achieved: number | PairingMeasures,
     readonly themeName: string,
     readonly mode: Mode,
   ) {
-    const measure = pairingMeasure(pairing, {
-      lc: achieved,
-      deltaL: achieved,
-      ratio: achieved,
-    })
+    const measure = pairingMeasure(
+      pairing,
+      typeof achieved === 'number' ? { lc: achieved, deltaL: achieved, ratio: achieved } : achieved,
+    )
     super(
       `${themeName} (${mode}): ${pairingId(pairing)} reached ${measure}. ` +
         `Nudging the foreground by up to ${MAX_NUDGE} lightness ` +
@@ -145,26 +148,44 @@ export function ratioOn(foreground: Translucent, background: Oklch): number {
   return wcagRatio(composite(foreground, background), background)
 }
 
-/** What a pairing achieved, in the measure its class is stated in. */
+/**
+ * What a pairing achieved, in the measure its class is stated in: ΔL for a
+ * hairline, the WCAG ratio for a focus ring or a control's edge, and APCA Lc
+ * for text. A text pair is also held to the WCAG ratio, which
+ * `measurePairingFully` reports.
+ */
 export function measurePairing(
   pairing: Pairing,
   foreground: Translucent,
   background: Oklch,
 ): number {
   if (isDelineation(pairing)) return deltaL(foreground, background)
-  if (isFocus(pairing)) return ratioOn(foreground, background)
-  return contrast(foreground, background)
+  if (pairing.kind === 'text') return contrast(foreground, background)
+  return ratioOn(foreground, background)
 }
 
-/** Whether it passed its floor, in whichever measure its class uses. */
+/** Every measure the law states a floor in, for one pairing as drawn. */
+export function measurePairingFully(foreground: Translucent, background: Oklch): PairingMeasures {
+  return {
+    lc: contrast(foreground, background),
+    deltaL: deltaL(foreground, background),
+    ratio: ratioOn(foreground, background),
+  }
+}
+
+/**
+ * Whether it passed every floor it states. A text pair passes only when it
+ * meets both its APCA floor and the WCAG ratio.
+ */
 export function pairingPasses(
   pairing: Pairing,
   foreground: Translucent,
   background: Oklch,
 ): boolean {
   if (isDelineation(pairing)) return deltaL(foreground, background) >= (pairing.minDeltaL ?? 0)
-  if (isFocus(pairing)) return ratioOn(foreground, background) >= (pairing.minRatio ?? 0)
-  return contrast(foreground, background) >= pairing.minLc
+  const ratioMet = ratioOn(foreground, background) >= (pairing.minRatio ?? 0)
+  if (pairing.kind !== 'text') return ratioMet
+  return ratioMet && contrast(foreground, background) >= pairing.minLc
 }
 
 /** A pinned colour as a working value, read from the string the stylesheet writes. */
@@ -182,27 +203,14 @@ function seedRoles(
   roleMap: RoleMap,
   ramps: Record<Mode, Ramps>,
   mode: Mode,
-  seeds: Seeds,
   pins: ModePins = {},
   other?: Record<ColorRole, WorkingColor>,
 ): Record<ColorRole, WorkingColor> {
   const working: Partial<Record<ColorRole, WorkingColor>> = {}
   const lookup = (ref: StepRef): Oklch => ramps[ref.ladder ?? mode][ref.ramp][ref.step]
 
-  // The off-ladder ink ring (see `RoleSource`), tinted like the palette's
-  // neutrals.
-  const ring: Oklch = {
-    l: RING_LIGHTNESS[mode],
-    c: seeds.neutralTint,
-    h: neutralHueOf(seeds),
-  }
-
-  // Pass 1: everything with a literal (ramp, step), plus the ring's constant.
+  // Pass 1: everything with a literal (ramp, step).
   for (const [role, source] of Object.entries(roleMap) as [ColorRole, RoleMap[ColorRole]][]) {
-    if (source.kind === 'ring') {
-      working[role] = { oklch: ring, alpha: source.alpha ?? 1 }
-      continue
-    }
     if (source.kind !== 'step') continue
     working[role] = { oklch: lookup(source), alpha: source.alpha ?? 1 }
   }
@@ -269,9 +277,7 @@ function seedRoles(
  * `border.strong`. (Only `border.default` is in the pairing table, so the
  * family has one lead.)
  */
-const NUDGE_FAMILIES: readonly (readonly ColorRole[])[] = [
-  ['border.subtle', 'border.default', 'border.strong'],
-]
+const NUDGE_FAMILIES: readonly (readonly ColorRole[])[] = [['border.subtle', 'border.default']]
 
 function familyOf(role: ColorRole): readonly ColorRole[] {
   return NUDGE_FAMILIES.find((family) => family.includes(role)) ?? [role]
@@ -313,7 +319,7 @@ function enforceContrast(
       if (!worst || pinned.size > 0) return
       throw new ContrastLawError(
         worst,
-        measurePairing(worst, painted(working[worst.foreground]), working[worst.background].oklch),
+        measurePairingFully(painted(working[worst.foreground]), working[worst.background].oklch),
         themeName,
         mode,
       )
@@ -364,14 +370,12 @@ export function resolveModeColors(
     buildRoleMap(theme.axes, otherMode, theme.seeds.chromaBudget),
     ramps,
     otherMode,
-    theme.seeds,
     theme.seeds.pins?.[otherMode] ?? {},
   )
   const working = seedRoles(
     buildRoleMap(theme.axes, mode, theme.seeds.chromaBudget),
     ramps,
     mode,
-    theme.seeds,
     pins,
     other,
   )
@@ -548,7 +552,12 @@ export interface GradientPairingResult {
   pairing: GradientPairing
   /** The lower of the two stops' |Lc|, which is the whole gradient's legibility. */
   lc: number
-  /** Which stop scored lower. `from` for a solid, where both stops are the same colour. */
+  /** The lower of the two stops' WCAG ratios. */
+  ratio: number
+  /**
+   * The stop that missed a floor, or the one with the lower |Lc| when both
+   * pass. `from` for a solid, where both stops are the same colour.
+   */
   worstStop: 'from' | 'to'
   passes: boolean
 }
@@ -567,14 +576,22 @@ export function auditGradientPairings(
   return LAWFUL_GRADIENT_PAIRINGS.map((pairing) => {
     const foreground = parseEmitted(colors[pairing.foreground])
     const gradient = gradients[pairing.background]
-    const fromLc = contrast(foreground, parseEmitted(gradient.from))
-    const toLc = contrast(foreground, parseEmitted(gradient.to))
-    const lc = Math.min(fromLc, toLc)
+    const at = (stop: string) => {
+      const background = parseEmitted(stop)
+      const lc = contrast(foreground, background)
+      const ratio = ratioOn(foreground, background)
+      return { lc, ratio, passes: lc >= pairing.minLc && ratio >= pairing.minRatio }
+    }
+    const from = at(gradient.from)
+    const to = at(gradient.to)
+    const worstStop =
+      from.passes === to.passes ? (from.lc <= to.lc ? 'from' : 'to') : from.passes ? 'to' : 'from'
     return {
       pairing,
-      lc,
-      worstStop: fromLc <= toLc ? 'from' : 'to',
-      passes: lc >= pairing.minLc,
+      lc: Math.min(from.lc, to.lc),
+      ratio: Math.min(from.ratio, to.ratio),
+      worstStop,
+      passes: from.passes && to.passes,
     }
   })
 }
@@ -585,6 +602,8 @@ export interface GlassPairingResult {
   /** The solid backdrop the pane was composited over for this measurement. */
   extreme: 'black' | 'white'
   lc: number
+  /** The WCAG ratio on the same composite. */
+  ratio: number
   passes: boolean
 }
 
@@ -633,8 +652,16 @@ export function auditGlassPairings(
       return LAWFUL_PAIRINGS.filter(
         (pairing) => pairing.kind === 'text' && pairing.background === background,
       ).map((pairing) => {
-        const lc = contrast(parseEmitted(colors[pairing.foreground]), backdrop)
-        return { pairing, extreme, lc, passes: lc >= pairing.minLc }
+        const foreground = parseEmitted(colors[pairing.foreground])
+        const lc = contrast(foreground, backdrop)
+        const ratio = ratioOn(foreground, backdrop)
+        return {
+          pairing,
+          extreme,
+          lc,
+          ratio,
+          passes: lc >= pairing.minLc && ratio >= (pairing.minRatio ?? 0),
+        }
       })
     })
   })

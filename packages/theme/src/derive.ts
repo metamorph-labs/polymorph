@@ -686,13 +686,14 @@ function deriveInsetTopLayer(depth: Depth): ShadowLayerValue | null {
  *
  * Both are contrast decisions (see `auditGlassPairings`). Every text pairing
  * lawful on the opaque surface must stay lawful on the mix over pure black and
- * pure white, the worst possible backdrops. Each value is the lowest whole
- * percent at which every shipped palette passes.
+ * pure white, the worst possible backdrops, by APCA and by WCAG's 4.5:1.
  *
- * The values differ by arithmetic, not taste. Black threatens a light pane
- * (`text.secondary`'s Lc 60 binds at 96%) and white a dark one (`text.muted`'s
- * Lc 45 binds at 91%), so dark glass is more translucent instead of both modes
- * using the stricter value.
+ * The values differ by arithmetic, not taste. Black threatens a light pane and
+ * white a dark one, so dark glass is more translucent instead of both modes
+ * using the stricter value. Every shipped palette passes from 92% in light mode
+ * and from 81% in dark mode, where `text.muted`'s 4.5:1 fails first; the values
+ * keep four and ten points over those floors, so a guest palette whose text
+ * sits nearer its floors still passes on glass.
  */
 export const GLASS_SURFACE_MIX: Record<Mode, number> = { light: 0.96, dark: 0.91 }
 

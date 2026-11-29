@@ -44,8 +44,8 @@ export type Ramp = Readonly<Record<RampStep, Oklch>>
  * Tuned values (TUNED-IN), not derived ones. Light descends towards text, dark
  * ascends. Tests assert monotonicity, not these exact numbers.
  *
- * The ladders are deliberately not mirror images. On white, APCA gives four
- * usable text steps (9-12). On near-black light-on-dark contrast rises more
+ * The ladders are deliberately not mirror images. On white, four steps carry
+ * text (9-12). On near-black light-on-dark contrast rises more
  * slowly, so the dark ladder compresses its surfaces (1-5) to give 9-12 room
  * for three levels of text and three of border. Its thresholds, on the
  * lightest dark surface:
@@ -53,30 +53,43 @@ export type Ramp = Readonly<Record<RampStep, Oklch>>
  * Lc 15 needs L >= 0.48.
  */
 /**
- * **The light ladder matches the reference exactly**, so the reference's
- * inputs give the reference. It holds the reference's values at the steps the
- * shared role map reads. Every number is the reference's or an interpolation
- * between two of them:
+ * **The light ladder holds the reference's surfaces and borders, and darkens
+ * its solid and text steps to WCAG's floors.** Steps 1 to 8 and 12 are the
+ * reference's values or an interpolation between two of them:
  *
- * | step | L | what the reference calls it |
+ * | step | L | what it is |
  * | --- | --- | --- |
- * | 1 | **1** | `--background` / `--card` / `--popover`: the page background |
- * | 2 | **0.985** | `--sidebar` (and its `--primary-foreground`) |
- * | 3 | **0.97** | `--muted` / `--secondary` / `--accent` |
+ * | 1 | **1** | the reference's `--background` / `--card` / `--popover`: the page background |
+ * | 2 | **0.985** | the reference's `--sidebar` (and its `--primary-foreground`) |
+ * | 3 | **0.97** | the reference's `--muted` / `--secondary` / `--accent` |
  * | 4–5 | 0.955 / 0.94 | the two wash steps between the wash and the border |
- * | 6 | **0.922** | `--border` / `--input`, and dark's `--primary` |
+ * | 6 | **0.922** | the reference's `--border`, and dark's `--primary` |
  * | 7–8 | 0.88 / 0.83 | the stronger border steps, and disabled text |
- * | 9–11 | 0.62 / 0.588 / **0.556** | solid fills, ending on `--muted-foreground` |
- * | 12 | **0.145** | `--foreground`: the darkest text |
+ * | 9–11 | 0.55 / 0.51 / 0.47 | solid fills at rest, hover and pressed; 10 is muted text, 11 secondary and tonal text |
+ * | 12 | **0.145** | the reference's `--foreground`: the darkest text |
+ *
+ * Steps 9 to 11 are not the reference's (0.62 / 0.588 / 0.556), because a
+ * colour must clear WCAG 2.x AA as well as APCA (`docs/theming.md`):
+ *
+ * - Step 9 is the solid fill a white label sits on. At L 0.55 white clears
+ *   4.5:1 on every hue at every chroma budget; green, the hue with the most
+ *   luminance at a lightness, reaches 4.51:1. At 0.62 the label reached
+ *   3.4:1.
+ * - Step 10, muted text, clears 4.5:1 on the deepest light surface text sits
+ *   on, step 6, which needs L 0.512 or darker.
+ * - Step 11, secondary and tonal text, clears 4.5:1 on the pressed wash
+ *   (step 5) at every hue, which needs L 0.516 or darker, and stays a step
+ *   darker than muted text so the two read as two levels.
  *
  * Dark steps 1 / 3 / 12 are the reference's `--background`, `--card` and
  * `--foreground`, and the text end reaches its 0.985. Dark borders are white
  * with alpha, off the ladder (see `role-map.ts`). Dark secondary text stays at
  * the Lc 60 floor, not the reference's 0.708: matching it would lower a text
- * floor, which is never done.
+ * floor, which is never done. On the dark ladder APCA's floors are the higher
+ * of the two standards, so its text steps already clear 4.5:1.
  */
 export const LIGHTNESS_LADDER: Record<Mode, readonly number[]> = {
-  light: [1, 0.985, 0.97, 0.955, 0.94, 0.922, 0.88, 0.83, 0.62, 0.588, 0.556, 0.145],
+  light: [1, 0.985, 0.97, 0.955, 0.94, 0.922, 0.88, 0.83, 0.55, 0.51, 0.47, 0.145],
   dark: [0.145, 0.175, 0.205, 0.245, 0.285, 0.33, 0.4, 0.5, 0.68, 0.76, 0.84, 0.985],
 }
 

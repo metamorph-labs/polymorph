@@ -825,19 +825,20 @@ and each result is internally coherent.
 **Proved by:**
 
 - `packages/theme/src/laws.test.ts`, "contrast law: every system × every palette, both modes":
-  every lawful pairing in `packages/theme/src/pairings.ts` is measured with APCA over every system
-  in `design/systems/` × every palette in `design/palettes/` × light and dark, from the strings the
-  emitter actually writes. The test reads the directories, so a new system or palette is covered as
+  every lawful pairing in `packages/theme/src/pairings.ts` is measured over every system in
+  `design/systems/` × every palette in `design/palettes/` × light and dark, from the strings the
+  emitter actually writes. A text pair is measured with APCA and with the WCAG 2.x ratio and must
+  clear both floors. The test reads the directories, so a new system or palette is covered as
   soon as its file exists. This matters because the product's palette picker offers every palette on
   every system.
 - `packages/theme/src/color/resolve.test.ts`, "property: any valid seed resolves lawfully": a sweep
   of hues × every chroma budget × every temperament, strategy and depth. It shows that the engine
   keeps the law for themes that no file in the catalogue holds.
-- The WCAG 2.1 ledger in the same `laws.test.ts`. APCA is the law, but auditors use WCAG. Everything
-  outside a declared class passes both standards. The declared class (`text.secondary`,
-  `text.muted`, tonal `*.text` roles, on-solid `*.contrast` labels) may fall between AA-large and
-  AA, never below AA-large. `text.primary` and `text.inverse` pass both everywhere. Because of that
-  ledger, axe's `color-contrast` rule is switched off in `packages/react-ui/src/laws.test.tsx`.
+- "WCAG 2.x AA is held alongside APCA" in the same `laws.test.ts`. The platforms' audits use WCAG,
+  so every text pair clears 4.5:1 and every control edge that is the only thing showing a control
+  clears 3:1, in every shipped pairing, both modes, at both gradient stops and on a glass pane over
+  black and white. No role is allowed to diverge; `text.disabled` is the one exemption, as in
+  WCAG.
 
 ### 5. An agent can produce a lawful screen from the registry alone
 
@@ -1817,8 +1818,9 @@ checks that with a script that waits in place of the eval.
   review.
 - **Scale.** Relay is three screens, beside the workbench's page exemplars. The claims are tested
   only on that surface.
-- **The WCAG divergence is an open decision.** The tonal text class sits between AA-large and AA by
-  design. The decision is recorded in `laws.test.ts`, where it can be challenged.
+- **The device audits are not run by the laws.** The theme laws measure WCAG on the emitted
+  colours. Apple's audit and Android's Accessibility Test Framework measure the drawn screen,
+  where a member can draw a role on a surface the table does not name.
 - **Screenshots are evidence, not assertions.** Apart from the phone lane and the two motion probes,
   nothing compares the frames, and a changed frame is not a failure. The shot list is written by
   hand. A system added to `design/systems/` is covered by every law as soon as it exists, but
