@@ -121,8 +121,8 @@ class BookingStore(private val data: OutboundData, private val trips: TripsStore
 
         /**
          * The trip a confirmed draft makes: confirmed, named after the stay, with the check-in on
-         * its itinerary, the stay as one expense and each extra as another, paid on the day it
-         * was booked. Its budget is twice the cost, because the form asks for none.
+         * its itinerary and the booking's total as one expense in Stay, paid on the day it was
+         * booked. The form asks for no budget, so it is twice the cost.
          */
         fun tripOf(draft: BookingDraft, data: OutboundData, existing: List<Trip>): Trip {
             val stay = data.stay(draft.stayId)
@@ -130,7 +130,6 @@ class BookingStore(private val data: OutboundData, private val trips: TripsStore
             val start = checkNotNull(draft.checkIn)
             val total = totalGBP(draft, data)
             val number = existing.count { it.id.startsWith("trip-booked-") } + 1
-            val extras = data.extras.filter { it.id in draft.extras }
             // The day of booking, counted from the trip's start.
             val booked = ChronoUnit.DAYS.between(start, data.today).toInt()
             val nights = if (draft.nights == 1) "1 night" else "${draft.nights} nights"
@@ -142,7 +141,8 @@ class BookingStore(private val data: OutboundData, private val trips: TripsStore
                 start = start,
                 nights = draft.nights,
                 guests = draft.guests,
-                budgetGBP = total * 2,
+                // Twice the cost, up to the next hundred pounds.
+                budgetGBP = kotlin.math.ceil(total * 2 / 100) * 100,
                 items = listOf(
                     TripItem(
                         id = "booked-$number-stay",
@@ -153,9 +153,7 @@ class BookingStore(private val data: OutboundData, private val trips: TripsStore
                         detail = "${room.name}, $nights",
                     ),
                 ),
-                spending = listOf(
-                    Spend(day = booked, what = "${stay.name}, $nights", category = "Stay", amountGBP = total - extras.sumOf { it.costGBP(draft.nights) }),
-                ) + extras.map { Spend(day = booked, what = it.name, category = "Other", amountGBP = it.costGBP(draft.nights)) },
+                spending = listOf(Spend(day = booked, what = "${stay.name}, $nights", category = "Stay", amountGBP = total)),
             )
         }
     }

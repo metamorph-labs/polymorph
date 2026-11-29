@@ -401,7 +401,7 @@
     "turns": {
       "sintra": {
         "tripId": "trip-lisbon",
-        "reasoning": "The train to Sintra is already booked for day 2 at 09:15. Pena Palace sells timed entry, and the afternoon slots are quieter. The last direct train back leaves at 19:40.",
+        "reasoning": "The train to Sintra is already booked for day 3 at 09:15. Pena Palace sells timed entry, and the afternoon slots are quieter. The last direct train back leaves at 19:40.",
         "plan": {
           "title": "A day in Sintra",
           "steps": [
@@ -412,16 +412,16 @@
           ]
         },
         "toolCalls": [
-          { "name": "read_itinerary", "input": "trip-lisbon, day 2", "result": "Train to Sintra, 09:15 from Rossio, return ticket" },
-          { "name": "search_tickets", "input": "Pena Palace, 2 adults, day 2", "result": "13:30 entry available, £14 each" }
+          { "name": "read_itinerary", "input": "trip-lisbon, day 3", "result": "Train to Sintra, 09:15 from Rossio, return ticket" },
+          { "name": "search_tickets", "input": "Pena Palace, 2 adults, day 3", "result": "13:30 entry available, £14 each" }
         ],
         "text": "You already have the 09:15 train from Rossio, which gets you to Sintra at about ten. I would walk the old town first and take the 434 bus up to Pena Palace for the 13:30 entry, when the morning tour groups have left. The last direct train back is at 19:40.",
         "approval": {
           "title": "Book Pena Palace for two?",
-          "summary": "13:30 entry on day 2, two adults, £28 in total. Nothing is charged in this demo.",
+          "summary": "13:30 entry on day 3, two adults, £28 in total. Nothing is charged in this demo.",
           "adds": { "id": "li-7", "day": 2, "time": "13:30", "kind": "activity", "title": "Pena Palace", "detail": "Timed entry for two", "ticket": "PENA-2-1330-6120" },
           "spends": { "day": 0, "what": "Pena Palace tickets", "category": "Activities", "amountGBP": 28 },
-          "approved": "Booked. Pena Palace is on day 2 of your itinerary.",
+          "approved": "Booked. Pena Palace is on day 3 of your itinerary.",
           "declined": "Not booked. The 13:30 entry is held for ten minutes if you change your mind."
         },
         "sources": [
@@ -433,7 +433,7 @@
         "tripId": "trip-lisbon",
         "toolCalls": [
           { "name": "flight_status", "input": "OB 214", "result": "Delayed 55 minutes, departs 08:35, gate B32" },
-          { "name": "read_itinerary", "input": "trip-lisbon, day 0", "result": "Check-in at The Tile House from 15:00" }
+          { "name": "read_itinerary", "input": "trip-lisbon, day 1", "result": "Check-in at The Tile House from 15:00" }
         ],
         "text": "Flight OB 214 now leaves at 08:35, 55 minutes late, from the same gate. You land at about 11:25 instead of 10:30. Nothing else moves: check-in at The Tile House opens at 15:00, so you still have time for lunch before it.",
         "sources": [{ "title": "OB 214 live status", "site": "outbound-air.example" }]

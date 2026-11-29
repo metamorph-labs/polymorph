@@ -45,6 +45,9 @@ object AppWords {
     const val NOT_CHOSEN = "Not chosen"
     const val NONE = "None"
 
+    /** A day's number as a person counts it. The data counts from 0. */
+    fun dayNumber(day: Int): String = "Day ${day + 1}"
+
     fun budgetLeft(percent: Long): String = "$percent% of the budget left"
 
     fun overNights(count: Int): String = "Over ${nights(count)}"

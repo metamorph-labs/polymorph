@@ -39,6 +39,7 @@ import dev.polymorph.ui.PMSourceList
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.PMStack
+import dev.polymorph.ui.PMStackAlign
 import dev.polymorph.ui.PMToolCall
 import dev.polymorph.ui.PMToolCallStatus
 
@@ -56,7 +57,18 @@ fun AssistantRoute(app: Outbound) {
             PMChatThread(
                 label = words.title,
                 streaming = state.streaming,
-                empty = { PMEmptyState(title = words.emptyTitle, description = words.emptyBody, icon = PMIconRole.Model) },
+                // The suggested prompts stand in the empty conversation, and move above the
+                // composer once it has a turn.
+                empty = {
+                    PMEmptyState(
+                        title = words.emptyTitle,
+                        description = words.emptyBody,
+                        icon = PMIconRole.Model,
+                        action = {
+                            PMStack(gap = PMSpaceStep.S2, align = PMStackAlign.Center) { Suggestions(app, state.streaming) }
+                        },
+                    )
+                },
                 // The member draws `empty` only when it has no children at all.
                 children = if (state.messages.isEmpty()) {
                     null
@@ -76,17 +88,9 @@ fun AssistantRoute(app: Outbound) {
         composer = {
             PMStack(gap = PMSpaceStep.S3) {
                 // One row that scrolls sideways: a phone has no room for three rows above the composer.
-                PMScrollArea(label = AppWords.SUGGESTIONS, orientation = PMScrollAreaOrientation.Horizontal) {
-                    PMInline(gap = PMSpaceStep.S2, wrap = false) {
-                        app.data.assistant.suggestions.forEach { suggestion ->
-                            PMButton(
-                                label = suggestion.prompt,
-                                size = PMControlSize.Sm,
-                                appearance = PMButtonAppearance.OutlineNeutral,
-                                disabled = state.streaming,
-                                onClick = { app.assistant.send(suggestion.prompt) },
-                            )
-                        }
+                if (state.messages.isNotEmpty()) {
+                    PMScrollArea(label = AppWords.SUGGESTIONS, orientation = PMScrollAreaOrientation.Horizontal) {
+                        PMInline(gap = PMSpaceStep.S2, wrap = false) { Suggestions(app, state.streaming) }
                     }
                 }
                 PMPromptInput(
@@ -192,5 +196,19 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
                 )
             }
         }
+    }
+}
+
+/** The script's suggested prompts, each a Button that sends it. */
+@Composable
+private fun Suggestions(app: Outbound, streaming: Boolean) {
+    app.data.assistant.suggestions.forEach { suggestion ->
+        PMButton(
+            label = suggestion.prompt,
+            size = PMControlSize.Sm,
+            appearance = PMButtonAppearance.OutlineNeutral,
+            disabled = streaming,
+            onClick = { app.assistant.send(suggestion.prompt) },
+        )
     }
 }

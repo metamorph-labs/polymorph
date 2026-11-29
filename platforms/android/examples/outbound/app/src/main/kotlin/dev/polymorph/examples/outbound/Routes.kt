@@ -257,7 +257,7 @@ fun BudgetRoute(app: Outbound, tripId: String) {
             categoryColumns = totalColumns(words.columnCategory),
             categories = budget.byCategory.map { (category, amount) -> BudgetTotal(category, category, money(amount), share(amount)) },
             dayColumns = totalColumns(words.columnDay),
-            days = budget.byDay.map { (date, amount) -> BudgetTotal(date.toString(), date.short(), money(amount), share(amount)) },
+            days = budget.byDay.map { (date, amount) -> BudgetTotal(date.toString(), date.dayMonth(), money(amount), share(amount)) },
             rowColumns = listOf(
                 PMDataTableColumn(key = "what", header = words.columnWhat, value = { it.what }, sortable = true),
                 PMDataTableColumn(key = "day", header = words.columnDay, value = { it.day }, sortable = true),

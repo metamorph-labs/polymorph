@@ -135,7 +135,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                             PMListItem(
                                 title = trip.dateOf(number).short(),
                                 description = items.joinToString(", ") { it.title },
-                                meta = AppWords.booking(items.size),
+                                meta = AppWords.dayNumber(number),
                                 current = number == picked,
                                 onSelect = { picked = number },
                             )
@@ -147,10 +147,10 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
         detail = day?.let { (number, items) ->
             {
                 PMStack(gap = PMSpaceStep.S5) {
-                    PMHeading(
-                        children = trip.dateOf(number).short(),
-                        level = PMHeadingLevel.Level2,
-                    )
+                    PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Baseline, wrap = true) {
+                        PMHeading(children = trip.dateOf(number).short(), level = PMHeadingLevel.Level2)
+                        Paragraph(AppWords.dayNumber(number), tone = PMTextTone.Secondary)
+                    }
                     PMTimeline(
                         label = trip.dateOf(number).short(),
                         events = items.map {

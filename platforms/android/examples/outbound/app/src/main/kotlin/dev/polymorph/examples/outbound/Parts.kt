@@ -25,9 +25,13 @@ fun Paragraph(text: String, tone: PMTextTone? = null, size: PMTextSize? = null) 
 
 private val dayFormat = DateTimeFormatter.ofPattern("EEE d MMM", Locale.UK)
 private val longFormat = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.UK)
+private val dayMonthFormat = DateTimeFormatter.ofPattern("d MMM", Locale.UK)
 
 /** `Sat 5 Dec`. */
 fun LocalDate.short(): String = format(dayFormat)
+
+/** `5 Dec`. */
+fun LocalDate.dayMonth(): String = format(dayMonthFormat)
 
 /** `5 Dec 2026`. */
 fun LocalDate.long(): String = format(longFormat)
