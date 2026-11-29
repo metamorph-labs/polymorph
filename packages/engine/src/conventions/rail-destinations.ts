@@ -104,6 +104,23 @@ export function railDestinations(
   return found(rail, classes).map(({ destination }) => destination)
 }
 
+/**
+ * The most destinations AppShell's bar holds on a phone (`compactNavigation: 'bar'`). Apple's tab
+ * bar and Material's navigation bar hold five; a sixth cell on a phone's width is narrower than its
+ * label. The SwiftUI and Compose members read the same number (`PMRecipe.appShellBarMost`).
+ */
+export const APP_SHELL_BAR_MOST = 5
+
+/**
+ * Whether the rail's destinations fit AppShell's bar on a phone: one at least, and no more than
+ * `APP_SHELL_BAR_MOST`. A rail they do not fit is the drawer below the breakpoint, so a phone
+ * never loses a destination.
+ */
+export function railFitsBar(rail: Element | null | undefined, classes: RailClasses): boolean {
+  const count = found(rail, classes).length
+  return count >= 1 && count <= APP_SHELL_BAR_MOST
+}
+
 /** The id of the item the rail marks current with `aria-current`, or `null` when none is. */
 export function currentRailDestination(
   rail: Element | null | undefined,

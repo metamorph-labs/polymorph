@@ -211,8 +211,11 @@ describe(`the generated contracts (${GENERATED})`, () => {
   it('write every number the recipes write into PMRecipe, by its unit', () => {
     const file = set.files['Recipes.swift'] ?? ''
     for (const { number } of readRecipeNumbers(recipes))
-      expect(file, number.name).toContain(`  static let ${number.name}: CGFloat = `)
+      expect(file, number.name).toContain(
+        `  static let ${number.name}: ${number.unit === 'count' ? 'Int' : 'CGFloat'} = `,
+      )
     expect(file).toContain('  static let listPageMeasure: CGFloat = 13\n')
+    expect(file).toContain('  static let appShellBarMost: Int = 5\n')
     expect(file).toContain('  static let dialogBelow: CGFloat = 30 * PMGeometry.rem\n')
     expect(file).toContain('  static let sheetHeight: CGFloat = 0.66\n')
     // Without the recipes, the file is not written.

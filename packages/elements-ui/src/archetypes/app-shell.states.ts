@@ -29,13 +29,13 @@ export const states: ComponentStates = {
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-stack slot="sidebar" gap="1">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive" current="false"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   </poly-stack>
-  <poly-app-shell-nav-item slot="sidebar-footer" label="Rowan"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar-footer" icon="user" label="Rowan"></poly-app-shell-nav-item>
   <poly-stack gap="4" p="6">
     <p>The content region. A page archetype goes here.</p>
   </poly-stack>
@@ -43,31 +43,21 @@ export const states: ComponentStates = {
   <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-        const e3 = find('poly-app-shell-nav-item', 3)
-        e3.icon = 'user'
-      },
     },
     {
       name: 'grouped rail, with the user at its foot',
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-app-shell-nav-group slot="sidebar" label="Platform">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="New ticket"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="add" label="New ticket"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-app-shell-nav-group slot="sidebar" label="Workspace">
-    <poly-app-shell-nav-item label="Members"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="team" label="Members"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-app-shell-user-card slot="sidebar-footer" name="Rowan Ellis" detail="rowan@relay.example">
     <poly-menu slot="end" align="end">
@@ -82,18 +72,8 @@ export const states: ComponentStates = {
 </poly-app-shell>`,
       subject: 'poly-app-shell',
       setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'add'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'archive'
-        const e3 = find('poly-app-shell-nav-item', 3)
-        e3.icon = 'team'
-        const e4 = find('poly-app-shell-nav-item', 4)
-        e4.icon = 'settings'
-        const e5 = find('poly-menu', 0)
-        e5.items = [
+        const e0 = find('poly-menu', 0)
+        e0.items = [
           { label: 'Account settings', icon: 'settings', onSelect: () => {} },
           { kind: 'separator' },
           { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
@@ -105,11 +85,11 @@ export const states: ComponentStates = {
       html: `<poly-app-shell default-collapsed>
   <poly-badge slot="brand" variant="solid" tone="accent">R</poly-badge>
   <poly-stack slot="sidebar" gap="1">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive" current="false"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   </poly-stack>
   <poly-stack gap="4" p="6">
     <p>The rail narrows to its glyphs. Every nav item keeps its name — the labels are clipped, not unmounted, so a screen reader still hears the whole rail.</p>
@@ -117,14 +97,6 @@ export const states: ComponentStates = {
   <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-      },
       expect: { 'data-collapsed': '' },
     },
     {
@@ -132,15 +104,15 @@ export const states: ComponentStates = {
       html: `<poly-app-shell default-collapsed>
   <poly-badge slot="brand" variant="solid" tone="accent">R</poly-badge>
   <poly-app-shell-nav-group slot="sidebar" label="Platform">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="New ticket"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="add" label="New ticket"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-app-shell-nav-group slot="sidebar" label="Workspace">
-    <poly-app-shell-nav-item label="Members"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="team" label="Members"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-app-shell-user-card slot="sidebar-footer" name="Rowan Ellis" detail="rowan@relay.example">
     <poly-menu slot="end" align="end">
@@ -154,18 +126,8 @@ export const states: ComponentStates = {
 </poly-app-shell>`,
       subject: 'poly-app-shell',
       setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'add'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'archive'
-        const e3 = find('poly-app-shell-nav-item', 3)
-        e3.icon = 'team'
-        const e4 = find('poly-app-shell-nav-item', 4)
-        e4.icon = 'settings'
-        const e5 = find('poly-menu', 0)
-        e5.items = [
+        const e0 = find('poly-menu', 0)
+        e0.items = [
           { label: 'Account settings', icon: 'settings', onSelect: () => {} },
           { kind: 'separator' },
           { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
@@ -174,64 +136,48 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
-      name: 'no topbar slots — the bar still holds the frame',
+      name: 'no topbar slots — no empty band across the frame',
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-stack slot="sidebar" gap="1">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive" current="false"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   </poly-stack>
   <poly-stack gap="4" p="6">
-    <p>An empty topbar is still a topbar: its height and its border are structure.</p>
+    <p>A topbar with nothing in it is not drawn at frame widths, so the page starts at the frame’s top. Below the breakpoint it holds the drawer’s menu button.</p>
   </poly-stack>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-      },
     },
     {
       name: 'minimal — sidebar and content, nothing else',
       html: `<poly-app-shell>
   <poly-stack slot="sidebar" gap="1">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive" current="false"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   </poly-stack>
   <poly-stack gap="4" p="6">
     <p>The least a shell can be.</p>
   </poly-stack>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-      },
     },
     {
       name: 'with a banner — a notice across the frame, above the rail and the topbar',
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-stack slot="sidebar" gap="1">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive" current="false"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   </poly-stack>
   <poly-banner slot="banner" tone="warning">Your trial ends in 3 days.<poly-button slot="action" variant="soft" tone="accent" size="sm" label="Upgrade plan"></poly-button></poly-banner>
   <poly-stack gap="4" p="6">
@@ -240,25 +186,17 @@ export const states: ComponentStates = {
   <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-      },
     },
     {
       name: 'counts in the topbar — a capped count beside a neighbour and at the edge',
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-stack slot="sidebar" gap="1">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive" current="false"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   </poly-stack>
   <poly-stack gap="4" p="6">
     <p>Each count starts at its button’s centre and grows toward the end edge.</p>
@@ -269,24 +207,16 @@ export const states: ComponentStates = {
   </poly-inline>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-      },
     },
     {
       name: 'navigation on top — the rail’s items lead the topbar',
       html: `<poly-app-shell navigation="top">
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
-  <poly-app-shell-nav-item slot="sidebar" label="Inbox" current>
+  <poly-app-shell-nav-item slot="sidebar" icon="inbox" label="Inbox" current>
     <poly-badge slot="end">12</poly-badge>
   </poly-app-shell-nav-item>
-  <poly-app-shell-nav-item slot="sidebar" label="Archive" current="false"></poly-app-shell-nav-item>
-  <poly-app-shell-nav-item slot="sidebar" label="Settings" current="false"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   <poly-stack gap="4" p="6">
     <p>One navigation landmark, laid along the top. The content region takes the width.</p>
   </poly-stack>
@@ -294,14 +224,6 @@ export const states: ComponentStates = {
   <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-      },
       expect: { 'data-navigation': 'top' },
     },
     {
@@ -309,15 +231,15 @@ export const states: ComponentStates = {
       html: `<poly-app-shell navigation="top">
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-app-shell-nav-group slot="sidebar" label="Platform">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="New ticket"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="add" label="New ticket"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-app-shell-nav-group slot="sidebar" label="Workspace">
-    <poly-app-shell-nav-item label="Members"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="team" label="Members"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-stack gap="4" p="6">
     <p>Each group keeps its name for a reader through \`role="group"\`, and the account sits at the end of the topbar.</p>
@@ -328,18 +250,8 @@ export const states: ComponentStates = {
 </poly-app-shell>`,
       subject: 'poly-app-shell',
       setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'add'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'archive'
-        const e3 = find('poly-app-shell-nav-item', 3)
-        e3.icon = 'team'
-        const e4 = find('poly-app-shell-nav-item', 4)
-        e4.icon = 'settings'
-        const e5 = find('poly-menu', 0)
-        e5.items = [
+        const e0 = find('poly-menu', 0)
+        e0.items = [
           { label: 'Account settings', icon: 'settings', onSelect: () => {} },
           { kind: 'separator' },
           { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
@@ -352,11 +264,11 @@ export const states: ComponentStates = {
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-stack slot="sidebar" gap="1">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive" current="false"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
   </poly-stack>
   <poly-stack gap="4" p="6">
     <p>The rail waits off screen until the menu button opens it over the page.</p>
@@ -364,29 +276,21 @@ export const states: ComponentStates = {
   <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
 </poly-app-shell>`,
       subject: 'poly-app-shell',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'archive'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'settings'
-      },
     },
     {
       name: 'drawer open — below the breakpoint, the rail over the page and the banner',
       html: `<poly-app-shell>
   <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
   <poly-app-shell-nav-group slot="sidebar" label="Platform">
-    <poly-app-shell-nav-item label="Inbox" current>
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
       <poly-badge slot="end">12</poly-badge>
     </poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="New ticket"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Archive"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="add" label="New ticket"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-app-shell-nav-group slot="sidebar" label="Workspace">
-    <poly-app-shell-nav-item label="Members"></poly-app-shell-nav-item>
-    <poly-app-shell-nav-item label="Settings"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="team" label="Members"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings"></poly-app-shell-nav-item>
   </poly-app-shell-nav-group>
   <poly-app-shell-user-card slot="sidebar-footer" name="Rowan Ellis" detail="rowan@relay.example">
     <poly-menu slot="end" align="end">
@@ -401,18 +305,8 @@ export const states: ComponentStates = {
 </poly-app-shell>`,
       subject: 'poly-app-shell',
       setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'add'
-        const e2 = find('poly-app-shell-nav-item', 2)
-        e2.icon = 'archive'
-        const e3 = find('poly-app-shell-nav-item', 3)
-        e3.icon = 'team'
-        const e4 = find('poly-app-shell-nav-item', 4)
-        e4.icon = 'settings'
-        const e5 = find('poly-menu', 0)
-        e5.items = [
+        const e0 = find('poly-menu', 0)
+        e0.items = [
           { label: 'Account settings', icon: 'settings', onSelect: () => {} },
           { kind: 'separator' },
           { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
@@ -422,35 +316,91 @@ export const states: ComponentStates = {
         '[data-member="app-shell"]:has([data-member="banner"][data-tone="info"]) header button',
     },
     {
-      name: 'nav item — rest',
-      html: `<poly-app-shell-nav-item label="Inbox"></poly-app-shell-nav-item>`,
-      subject: 'poly-app-shell-nav-item',
+      name: 'bar on a phone — the rail’s items along the frame’s foot',
+      html: `<poly-app-shell compact-navigation="bar">
+  <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
+  <poly-app-shell-nav-item slot="sidebar" icon="inbox" label="Inbox" current>
+    <poly-badge slot="end">12</poly-badge>
+  </poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="archive" label="Archive" current="false"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="settings" label="Settings" current="false"></poly-app-shell-nav-item>
+  <poly-stack gap="4" p="6">
+    <p>Below the breakpoint the destinations are a bar under the page.</p>
+  </poly-stack>
+  <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
+</poly-app-shell>`,
+      subject: 'poly-app-shell',
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, grouped — the groups’ items in one bar',
+      html: `<poly-app-shell compact-navigation="bar">
+  <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
+  <poly-app-shell-nav-group slot="sidebar" label="Platform">
+    <poly-app-shell-nav-item icon="inbox" label="Inbox" current>
+      <poly-badge slot="end">12</poly-badge>
+    </poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="archive" label="Archive"></poly-app-shell-nav-item>
+  </poly-app-shell-nav-group>
+  <poly-app-shell-nav-group slot="sidebar" label="Workspace">
+    <poly-app-shell-nav-item icon="team" label="Members"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="document" label="Reports"></poly-app-shell-nav-item>
+    <poly-app-shell-nav-item icon="settings" label="Settings"></poly-app-shell-nav-item>
+  </poly-app-shell-nav-group>
+  <poly-stack gap="4" p="6">
+    <p>Each group keeps its name for a reader; the account sits at the end of the topbar.</p>
+  </poly-stack>
+  <poly-menu slot="topbar.trailing" align="end">
+    <poly-avatar-button slot="trigger" name="Rowan Ellis" label="Account" size="sm"></poly-avatar-button>
+  </poly-menu>
+</poly-app-shell>`,
+      subject: 'poly-app-shell',
       setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
+        const e0 = find('poly-menu', 0)
+        e0.items = [
+          { label: 'Account settings', icon: 'settings', onSelect: () => {} },
+          { kind: 'separator' },
+          { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
+        ]
       },
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, too many for it — six destinations stay a drawer',
+      html: `<poly-app-shell compact-navigation="bar">
+  <poly-badge slot="brand" variant="solid" tone="accent">Relay</poly-badge>
+  <poly-app-shell-nav-item slot="sidebar" icon="inbox" label="Inbox" current></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="archive" label="Archive"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="team" label="Members"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="document" label="Reports"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="calendar" label="Schedule"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item slot="sidebar" icon="settings" label="Settings"></poly-app-shell-nav-item>
+  <poly-stack gap="4" p="6">
+    <p>Six cells do not fit a phone, so the phone keeps the drawer.</p>
+  </poly-stack>
+  <poly-button slot="topbar.trailing" size="sm" icon="add" label="New ticket"></poly-button>
+</poly-app-shell>`,
+      subject: 'poly-app-shell',
+      expect: { 'data-bar': null },
+    },
+    {
+      name: 'nav item — rest',
+      html: `<poly-app-shell-nav-item icon="inbox" label="Inbox"></poly-app-shell-nav-item>`,
+      subject: 'poly-app-shell-nav-item',
       expect: { 'data-current': null },
     },
     {
       name: 'nav item — current',
-      html: `<poly-app-shell-nav-item label="Inbox" current></poly-app-shell-nav-item>`,
+      html: `<poly-app-shell-nav-item icon="inbox" label="Inbox" current></poly-app-shell-nav-item>`,
       subject: 'poly-app-shell-nav-item',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-      },
       expect: { 'data-current': '', 'aria-current': 'page' },
     },
     {
       name: 'nav item — with a count',
-      html: `<poly-app-shell-nav-item label="Inbox">
+      html: `<poly-app-shell-nav-item icon="inbox" label="Inbox">
   <poly-badge slot="end">12</poly-badge>
 </poly-app-shell-nav-item>`,
       subject: 'poly-app-shell-nav-item',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-      },
     },
     {
       name: 'nav item — no icon',
@@ -459,35 +409,21 @@ export const states: ComponentStates = {
     },
     {
       name: 'nav item — a real link, for a rail that navigates',
-      html: `<poly-app-shell-nav-item label="Inbox" href="#inbox"></poly-app-shell-nav-item>`,
+      html: `<poly-app-shell-nav-item icon="inbox" label="Inbox" href="#inbox"></poly-app-shell-nav-item>`,
       subject: 'poly-app-shell-nav-item',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-      },
     },
     {
       name: 'nav item — a long label truncates rather than wrapping',
-      html: `<poly-app-shell-nav-item label="Escalations awaiting a second reviewer"></poly-app-shell-nav-item>`,
+      html: `<poly-app-shell-nav-item icon="archive" label="Escalations awaiting a second reviewer"></poly-app-shell-nav-item>`,
       subject: 'poly-app-shell-nav-item',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'archive'
-      },
     },
     {
       name: 'nav group — a labelled section',
       html: `<poly-app-shell-nav-group label="Platform">
-  <poly-app-shell-nav-item label="Inbox" current></poly-app-shell-nav-item>
-  <poly-app-shell-nav-item label="New ticket"></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item icon="inbox" label="Inbox" current></poly-app-shell-nav-item>
+  <poly-app-shell-nav-item icon="add" label="New ticket"></poly-app-shell-nav-item>
 </poly-app-shell-nav-group>`,
       subject: 'poly-app-shell-nav-group',
-      setup: (find) => {
-        const e0 = find('poly-app-shell-nav-item', 0)
-        e0.icon = 'inbox'
-        const e1 = find('poly-app-shell-nav-item', 1)
-        e1.icon = 'add'
-      },
     },
     {
       name: 'user card — a mark, two lines and an affordance',

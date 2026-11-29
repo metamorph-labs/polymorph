@@ -156,6 +156,88 @@ press (a Link drawn as a button, SplitButton, CopyButton, a Menu's items) do not
 On Android the keyboard's action key in PhoneInput's number commits the number before it submits
 the form the field is in, as NumberInput's does.
 
+## An app's frame
+
+An app's frame is one `AppShell` at its root, around the app's router, and a page archetype as
+its content: the page of the destination the reader is on. The screens a spec emits are pages,
+never the frame (`design/native/screen-contract.md`). The rest of this section says what the frame
+draws, what the app writes around it, and what each part leaves to the other.
+
+**What the frame is.** On an iPhone, the compact width class, AppShell is a `NavigationStack`
+whose bar holds the topbar's slots and a `menu` button that opens the rail as a sheet. With
+`compactNavigation: .bar` it is the system's tab bar instead: a `TabView` with one tab per
+NavItem in `sidebar`, each tab a `NavigationStack`, when the rail is one to five NavItems and has
+no `sidebarFooter`. On an iPad, the regular width class, it is a `NavigationSplitView` with the
+rail in its sidebar column. On an Android phone, below a 48rem window, it is the topbar over the
+content with the rail in Material's modal drawer, or, with `compactNavigation = Bar` and a rail
+that fits, Material's navigation bar at the foot; from 48rem the rail is beside the content. The
+destinations are `AppShell.NavItem`s (`PMAppShell.NavItem`, `PMAppShellNavItem`) on every
+platform, and the bar reads them from `sidebar`, so the app declares them once.
+
+**The app's router.** AppShell does not route. The app holds which destination is current, marks
+its NavItem `current`, and passes that destination's page as the content, with the destination's
+key as `transitionKey`. A NavItem's press runs its `onSelect`, then `onNavigate` with its `href`,
+or opens the `href` through the environment's URL handler, so a press in the rail and a press on
+a tab reach the router the same way. On iOS each tab keeps its own navigation stack: the tab of
+the current destination draws the content, and a tab behind it keeps the page it last showed.
+
+**A stack of screens.** On iOS the frame's `NavigationStack` is the stack. A page the reader
+opens from another is pushed onto it: the app attaches `.navigationDestination(item:destination:)`
+(or `isPresented:`) to the page it passes, bound to its router's state, and an action sets that
+state. The system then draws Back and takes the edge swipe. An app never wraps AppShell or its
+content in a `NavigationStack` of its own, because a stack inside a stack is not supported. On
+Android the app keeps the stack, and the system's Back pops it:
+
+```kotlin
+// The router: a stack of destinations per tab. The top of the current tab's stack is the page.
+var tab by rememberSaveable { mutableStateOf(Tab.Inbox) }
+val stacks = remember { mutableStateMapOf<Tab, List<Destination>>() }
+val stack = stacks[tab] ?: listOf(tab.root)
+BackHandler(enabled = stack.size > 1) { stacks[tab] = stack.dropLast(1) }
+
+PMAppShell(
+    compactNavigation = PMAppShellCompactNavigation.Bar,
+    sidebar = {
+        for (each in Tab.entries) {
+            PMAppShellNavItem(current = each == tab, icon = each.icon, label = each.label, onSelect = { tab = each })
+        }
+    },
+    transitionKey = stack.last().key,
+) {
+    Page(stack.last(), open = { next -> stacks[tab] = stack + next })
+}
+```
+
+**Who draws the title and who draws back.** The page draws its title, on every platform: every
+page archetype opens with its own heading, and the frame's bars hold no title. On iOS the shell's
+navigation bar is inline and untitled, and a page pushed onto the stack is under the system's
+navigation bar, which draws Back and no title. A frame bar that would hold nothing is not drawn:
+AppShell's topbar on the web and on Android, and the navigation bar of the iOS tab bar's root page,
+when the app passes no topbar slot and there is no drawer to open. DetailPage draws a back action
+of its own (`backLabel`, `onBack`), so a DetailPage pushed onto the iOS stack shows the system's
+Back beside its own.
+
+**Who pads for the system bars.** On iOS the system's containers keep the content inside the safe
+area, and a member pads for nothing. On Android the app draws edge to edge, which is the default
+from API 35, and AppShell pads for the status bar, a display cutout and the navigation bar: the
+topbar's surface reaches under the status bar and its content starts below it, the rail and the
+drawer keep clear of the system bars, and the content keeps clear of the navigation bar, or, with
+the bar on a phone, Material's bar does. A page inside the frame pads for the on-screen keyboard
+only, and AppShell consumes the insets it padded, and the bar's height, so a page's keyboard
+padding is what the keyboard covers above the frame's foot. An app pads nothing around AppShell.
+A screen drawn outside the frame (an AuthPage before sign-in) pads for the system bars itself.
+
+**How the theme reaches the system's chrome.** `.pmTheme(theme)` installs the pairing and sets the
+tint, the pairing's `accent.text`, which the system's own controls take: the tab bar's selected
+item, the navigation bar's Back and buttons, a confirmation dialog's actions. The mode is the
+app's to pass: `.preferredColorScheme(theme.preferredColorScheme)` for the pairing's own mode, or
+the reader's choice. `ProvidePMTheme(theme, dark = …)` gives Material the pairing's colour roles,
+type and shapes, so the navigation bar, the drawer and every Material component a member draws
+wear the pairing. The status bar's and the navigation bar's icons are the activity's: an app sets
+them light or dark from the mode it draws in (`WindowCompat.getInsetsController(window,
+view).isAppearanceLightStatusBars`), because the members' module has no code that runs on Android
+only.
+
 ## The screen contract
 
 A native screen for `ios` or `android` is a stateless view of two values. The full contract, with

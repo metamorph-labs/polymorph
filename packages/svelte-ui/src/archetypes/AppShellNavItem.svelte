@@ -8,11 +8,26 @@
  */
 import { getContext, type Snippet } from 'svelte'
 
-import { Icon, joinSlot, type IconRole } from '@polymorph/svelte'
+import { Icon, appNavigation, joinSlot, type IconRole } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
 import Tooltip from '../overlays/Tooltip.svelte'
 
 export interface AppShellNavItemProps {
+  /**
+   * Marks the current page, with exactly one per rail.
+   */
+  current?: boolean
+  /**
+   * Trailing content, by convention a Badge with a count.
+   */
+  end?: Snippet
+  /**
+   * The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+   * and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+   * click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in
+   * a new tab.
+   */
+  href?: string
   /**
    * Expected in practice, because a collapsed rail is unusable without icons.
    */
@@ -22,39 +37,29 @@ export interface AppShellNavItemProps {
    */
   label: string
   /**
-   * Marks the current page, with exactly one per rail.
-   */
-  current?: boolean
-  /**
-   * With an `href`, the row is an `<a>` with Link's semantics and NavItem's styling.
-   */
-  href?: string
-  /**
-   * The app's router, on a row with an `href`: a click that would navigate this tab calls it in
-   * place of the browser.
+   * The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that
+   * would navigate this tab calls it in place of the browser, and a click that opens a tab or a
+   * window stays the browser's.
    */
   onNavigate?: (href: string) => void
   /**
-   * For a rail of buttons that routes in script with no `href`; it also fires on every click of
-   * a row with one.
+   * For a rail of buttons that routes in JavaScript with no `href`. It also fires on every click
+   * of a row with an `href`, one that opens a new tab included, so a router uses `onNavigate`
+   * there.
    */
   onSelect?: () => void
-  /**
-   * Trailing content, by convention a Badge with a count.
-   */
-  end?: Snippet
 }
 </script>
 
 <script lang="ts">
 let {
+  current = false,
+  end,
+  href,
   icon,
   label: labelOwn,
-  current = false,
-  href,
   onNavigate,
   onSelect,
-  end,
 }: AppShellNavItemProps = $props()
 const joined = joinSlot(undefined, () => ({ label: labelOwn }))
 const label = $derived(
@@ -84,9 +89,15 @@ const navigatesHere = $derived(
     !event.altKey,
 )
 const route = $derived((event: MouseEvent): void => {
-  if (href === undefined || !listening.navigate || !navigatesHere(event)) return
+  if (href === undefined || !navigatesHere(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    onNavigate?.(href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  onNavigate?.(href)
+  appNavigation()?.(href)
 })
 </script>
 

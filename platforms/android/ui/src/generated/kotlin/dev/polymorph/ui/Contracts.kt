@@ -210,6 +210,12 @@ fun interface PMAlertRendering {
 
 // AppShell
 
+/** `AppShell.compactNavigation`. */
+enum class PMAppShellCompactNavigation(val value: String) {
+    Bar("bar"),
+    Drawer("drawer"),
+}
+
 /** `AppShell.contentLayout`. */
 enum class PMAppShellContentLayout(val value: String) {
     Full("full"),
@@ -233,6 +239,13 @@ data class PMAppShellProps(
     val brand: PMContent? = null,
     val children: PMContent,
     val collapsed: Boolean? = null,
+    /**
+     * What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's
+     * menu button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a rail
+     * of one to five NavItems with no `sidebarFooter`; any other rail stays the drawer, so a phone
+     * never loses a destination. At frame widths it changes nothing.
+     */
+    val compactNavigation: PMAppShellCompactNavigation? = null,
     /** A bounded, responsive reading surface for pages composed directly from controls. */
     val contentLayout: PMAppShellContentLayout? = null,
     val defaultCollapsed: Boolean? = null,
@@ -267,13 +280,49 @@ data class PMAppShellProps(
     val transitionKey: String? = null,
 )
 
+/** The props of AppShell's `NavItem` part. */
+data class PMAppShellNavItemProps(
+    /** Marks the current page, with exactly one per rail. */
+    val current: Boolean? = null,
+    /** Trailing content, by convention a Badge with a count. */
+    val end: PMContent? = null,
+    /**
+     * The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+     * and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+     * click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in
+     * a new tab.
+     */
+    val href: String? = null,
+    /** Expected in practice, because a collapsed rail is unusable without icons. */
+    val icon: PMIconRole? = null,
+    /** The accessible name in every mode, including collapsed. */
+    val label: String,
+    /**
+     * The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that
+     * would navigate this tab calls it in place of the browser, and a click that opens a tab or a
+     * window stays the browser's.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
+    /**
+     * For a rail of buttons that routes in JavaScript with no `href`. It also fires on every click
+     * of a row with an `href`, one that opens a new tab included, so a router uses `onNavigate`
+     * there.
+     */
+    val onSelect: (() -> Unit)? = null,
+)
+
 /**
  * Draws AppShell from its props. The member's file declares `PMAppShell`, an object that implements
- * it.
+ * it. Each compound part is drawn by a function of its own: `RenderNavItem`. Not a `fun interface`:
+ * it declares a function per part.
  */
-fun interface PMAppShellRendering {
+interface PMAppShellRendering {
     @Composable
     fun Render(props: PMAppShellProps)
+
+    /** Draws AppShell's `NavItem` part from its props. */
+    @Composable
+    fun RenderNavItem(props: PMAppShellNavItemProps)
 }
 
 // ApprovalCard

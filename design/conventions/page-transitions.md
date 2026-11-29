@@ -25,3 +25,20 @@ system's surface enter/exit durations, easing, ambient loop, accent colour and
 smallest spacing step. Reduced motion removes the fade and the loop but keeps a
 static indicator for pending work. `data-motion="none"` also disables animation.
 No decorative page background is added.
+
+## The application's navigation
+
+`PageTransitions` takes `onNavigate(href)`, the application's router, once for the whole
+application. A member that routes its clicks (`design/components/link.md`, Routing) hands a click
+that would navigate this tab to it, in place of the browser, when the member has no
+`onNavigate` of its own. A member's own `onNavigate` wins, and a member with neither leaves the
+click to the browser. The provider gives the function to the members through the engine
+(`provideAppNavigation`, `appNavigation`), in the browser only, from when it mounts until it
+unmounts, and a member reads it when the click comes, because a member can render before the
+provider has mounted. In Vue the prop is `@navigate`, in Svelte and Solid `onNavigate`, and in
+Angular the output `(navigate)`.
+
+In React every link that routes through the shared click handler reads it: Link,
+`AppShell.NavItem`, Card's link, `List.Item`, SectionNav and a Breadcrumbs crumb. In Vue, Svelte, Solid, Angular and the elements, `AppShell.NavItem` reads it, and the
+other members take a click from their own `navigate` only.
+

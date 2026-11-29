@@ -10,10 +10,12 @@ import {
   InjectionToken,
   Injector,
   input,
+  output,
   signal,
   untracked,
 } from '@angular/core'
 
+import { provideAppNavigation } from '@polymorph/engine'
 import { readMotionEnvironment } from '@polymorph/engine/motion'
 
 import { uniqueId } from './member'
@@ -66,6 +68,14 @@ const CONTEXT = new InjectionToken<TransitionContext>('polymorph: page transitio
     ></div>}`,
 })
 export class PageTransitions {
+  /**
+   * The application's router, given once for every member that takes an
+   * `href` (`(navigate)`): a click on a member's link that would navigate this
+   * tab emits it here in place of the browser's navigation. A member's own
+   * `(navigate)` wins.
+   */
+  readonly navigate = output<string>()
+
   private readonly requests = signal<ReadonlyMap<string, Request>>(new Map())
   private readonly departing = signal(false)
   protected readonly ribbon = signal<string | undefined>(undefined)
@@ -133,6 +143,16 @@ export class PageTransitions {
         if (!event.defaultPrevented) leave()
       })
     }
+    // The router is given to the members through the engine, which a member reads when a click
+    // comes, while the application listens for `(navigate)`. It is given in the browser only, once
+    // rendered, and taken back on destroy.
+    let release: (() => void) | undefined
+    afterNextRender(() => {
+      if (listened(this.navigate))
+        release = provideAppNavigation((href) => this.navigate.emit(href))
+    })
+    inject(DestroyRef).onDestroy(() => release?.())
+
     // Observes native navigation after the application's handlers; never intercepts it.
     afterNextRender(() => {
       document.addEventListener('click', click)
@@ -147,6 +167,16 @@ export class PageTransitions {
       window.removeEventListener('pageshow', reset)
     })
   }
+}
+
+/**
+ * Whether anyone listens to an output. Angular keeps an output's listeners on
+ * the emitter and publishes no count, so this reads them as the foundation's
+ * members read their own outputs (`listening` in `member.ts`).
+ */
+function listened(emitter: unknown): boolean {
+  const listeners = (emitter as { listeners?: readonly unknown[] | null }).listeners
+  return (listeners?.filter((listener) => listener !== null).length ?? 0) > 0
 }
 
 /**

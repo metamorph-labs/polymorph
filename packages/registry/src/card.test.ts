@@ -405,7 +405,8 @@ describe('it lists each member’s whole surface', () => {
       // native screen can name them, as it names Dashboard's Panel.
       expect(line(rendered, 'Table'), platform).toMatch(/ · Table\.Head( ·|$)/)
       expect(line(rendered, 'Dashboard'), platform).toContain(' · Dashboard.Panel: title')
-      expect(line(rendered, 'AppShell'), platform).not.toContain('AppShell.NavItem')
+      expect(line(rendered, 'AppShell'), platform).toContain('AppShell.NavItem: current, end, href')
+      expect(line(rendered, 'AppShell'), platform).not.toContain('AppShell.NavGroup')
     }
   })
 })

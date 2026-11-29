@@ -273,10 +273,10 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     props: ['navigation'],
     reason:
       'It lays the web’s rail along the top row of a wide window. Each platform draws its own ' +
-      'frame instead: a stack with the rail in a drawer on a phone, and the rail beside the ' +
-      'content on a tablet. Neither has a bar of first-level destinations for one view the ' +
-      'app composes: iPadOS’s tab bar is a `TabView`, which needs each destination’s label and ' +
-      'view.',
+      'frame instead: a stack with the rail in a drawer, or the bar, on a phone, and the rail ' +
+      'beside the content on a tablet. Neither draws a row of destinations along the top of a ' +
+      'wide window: Material has none, and iPadOS’s tab bar at the top is a `TabView`’s, which ' +
+      'would replace the split view an iPad’s frame is.',
     ios: ['AppShell'],
     android: ['AppShell'],
   },

@@ -19,7 +19,7 @@ is mounted, are declared on its root, and may be referenced only by files listed
   [sidebar <nav>]
     [head row: brand slot? + collapse toggle]
     [nav slot — AppShell.NavItem list] [footer slot?]
-  [topbar <header>]
+  [topbar <header>?]
     [leading slot (breadcrumbs/search…)] [trailing slot (actions, user…)]
   [content <main id="content">]
     — hosts pages (ListPage etc.)
@@ -28,7 +28,9 @@ is mounted, are declared on its root, and may be referenced only by files listed
 
 With `navigation="top"` the parts and their document order are the same. At frame widths the
 sidebar `<nav>` is laid at the start of the top row instead of down the frame's start, and the
-topbar continues the row (§Navigation on top).
+topbar continues the row (§Navigation on top). With `compactNavigation="bar"` they are the same
+too: below the drawer breakpoint the `<nav>` is a row of its own at the frame's foot, under the
+content region, in place of the drawer (§The bar on a phone).
 
 `ToastHost` wraps the shell, and the shell does not hold the toast viewport. The viewport sits
 outside `<main>`, because the content region plays the page transitions, and outside any error
@@ -41,6 +43,7 @@ and Angular, `Toast.Viewport` takes `ToastHost`'s place, mounted once beside the
 | --- | --- | --- | --- |
 | `sidebar` | `ReactNode` | required | nav content (vocabulary) |
 | `navigation` | `'rail' \| 'top'` | `'rail'` | where `sidebar` is drawn at frame widths: down the frame's start, or along its top row before the topbar's slots (§Navigation on top). Below the drawer breakpoint both are the same drawer |
+| `compactNavigation` | `'drawer' \| 'bar'` | `'drawer'` | what the navigation is below the drawer breakpoint: the drawer the topbar's `menu` button opens, or a bar of the NavItems along the frame's foot (§The bar on a phone). The bar is drawn only when the rail is one to five NavItems and has no `sidebarFooter`; any other rail is the drawer. At frame widths it changes nothing |
 | `brand` | `ReactNode` | — | sidebar head slot |
 | `sidebarFooter` | `ReactNode` | — | |
 | `topbar` | `{ leading?: ReactNode; trailing?: ReactNode }` | — | |
@@ -52,7 +55,8 @@ and Angular, `Toast.Viewport` takes `ToastHost`'s place, mounted once beside the
 | `transitionKey` / `pending` | `string` / `boolean` | — / `false` | the page-transition opt-in described at the top of this spec. The key identifies the displayed page and restarts the arrival fade without keying or remounting `children`. `pending` reports foreground loading to the shared ribbon |
 | `messages` | `{ primaryNavigation: string; expandSidebar: string; collapseSidebar: string; closeNavigation: string; openNavigation: string; skipToContent?: string }` | English | the names of the landmark and the navigation controls, desktop and mobile, and the skip link's text *(the localization seam: the skip link is the first thing a keyboard user meets on every page, so a host must be able to translate it)*. The five navigation names go together. `skipToContent` is optional only so an existing host keeps compiling. A localized host passes all six |
 
-Attributes on root: `data-collapsed?`, `data-navigation="top"?`.
+Attributes on root: `data-collapsed?`, `data-navigation="top"?`, `data-bar?` (the bar is the
+phone's navigation: `compactNavigation="bar"` and a rail that fits it).
 
 Localized hosts supply `messages` with `primaryNavigation`, `expandSidebar`, `collapseSidebar`,
 `closeNavigation` and `openNavigation`. These labels cover the desktop and mobile navigation
@@ -72,10 +76,17 @@ mounted while the route changes, so the rail keeps its collapse and its scroll.
 - `pending` is the router's own pending state, so a route that loads data shows the ribbon.
 - Each NavItem has an `href` and `onNavigate`, and a Breadcrumbs in the topbar takes the same
   `onNavigate` (`link.md` §Routing): a click routes, and a click with a modifier key opens a tab.
+  An app that gives its router once to `PageTransitions` (`onNavigate` there,
+  `design/conventions/page-transitions.md`) writes only the `href`, and a NavItem's own
+  `onNavigate` still wins.
 - `current` marks the item whose route is showing. The shell does not read the location, because
   which routes an item covers is the app's routing decision.
 - A new `transitionKey` closes the small-viewport drawer. The drawer is the rail, and the reader
   has chosen a page from it. On iOS and Android the drawer closes the same way.
+- A new `transitionKey` starts the new page at its top. The content region is the frame's scroll
+  container, so a router's scroll restoration, which scrolls the window, does not reach it, and
+  without this a page would open part-way down, where the last one was left. The first page keeps
+  the scroll the browser gave it.
 - A new `transitionKey` moves focus to the new page and says its title, as §A11y describes. The browser does
   neither when the app's router changes the page, so focus would stay on the link the reader
   followed, or fall to the document when that link leaves it. The first page is not an arrival,
@@ -83,6 +94,25 @@ mounted while the route changes, so the rail keeps its collapse and its scroll.
 
 An app whose rail routes through `onSelect` with no `href` keeps working, but its rows cannot be
 opened in a new tab. A route renders a page archetype either way.
+
+## The title and the frame's bars
+
+The page draws its title, and the frame's bars never do. Every page archetype opens with its own
+heading, which a new page's arrival focuses (§A11y), so a title in the topbar would say it twice.
+The topbar holds the app's `leading` and `trailing` slots and the drawer's `menu` button: a search
+field, the way up from a page under another (Breadcrumbs), the account, the product's actions.
+
+A topbar that holds nothing is not drawn, so no empty band runs across the frame. That is the
+topbar of a frame given no `topbar` slot, at frame widths with the rail and on a phone with the
+bar: the content region starts at the frame's top. With the navigation on top the topbar is drawn
+whatever it holds, because it continues the navigation's row, and on a phone with the drawer it
+holds the `menu` button. A slot is filled when it holds an element.
+
+iOS and Android follow the same rule. On iOS the shell's navigation bar holds the topbar's slots,
+inline and untitled, and the navigation bar of the tab bar's root page is hidden when it holds
+nothing; a page pushed onto the shell's stack is under the system's navigation bar, which draws
+Back and no title (`docs/native.md`). On Android the topbar is not drawn when it holds nothing, at
+a tablet's width and on a phone with the bar.
 
 ```tsx
 // The root route: the frame, mounted once (TanStack Router).
@@ -176,10 +206,66 @@ and a frame that does not pass `navigation` is unchanged.
   reaches the items, the footer and then the topbar's slots, which is the order the row is drawn
   in. Each item is a tab stop, with no roving tabindex, as in the rail.
 - **iOS and Android** draw their own frame whatever `navigation` says: the stack with its drawer
-  on a phone, and the split view or the rail beside the content on a tablet. Neither platform has
-  a bar of first-level destinations for content an app composes. iPadOS's tab bar at the top is
-  a `TabView`, which needs each destination's label and view, and `sidebar` is one opaque view.
-  `packages/native/src/undrawn.ts` declares the field.
+  (or the bar, §The bar on a phone) on a phone, and the split view or the rail beside the content
+  on a tablet. Neither draws a row of destinations along the top of a wide window: Material has
+  no such row, and iPadOS's tab bar at the top is a `TabView`'s, which would replace the split
+  view an iPad's frame is. `packages/native/src/undrawn.ts` declares the field.
+
+## The bar on a phone
+
+`compactNavigation="bar"` draws the navigation the shell already has, the NavItems in `sidebar`,
+as a bar along the frame's foot below the drawer breakpoint, in place of the drawer. It is for a
+product with a few first-level destinations, which a phone reader expects at the bottom of the
+screen. There is no second way to declare the destinations: the same NavItems, directly in
+`sidebar` or in NavGroups, are the rail at frame widths and the bar on a phone. A frame that does
+not pass `compactNavigation` is unchanged.
+
+- **Which rails become a bar.** The bar holds one to five NavItems. Five is the most a phone's
+  width gives cells wide enough for their labels, and it is the most Apple's tab bar and
+  Material's navigation bar hold. A rail with more, or with a `sidebarFooter`, is the drawer on a
+  phone whatever `compactNavigation` says, so a phone never loses a destination or the account. A
+  frame with eight or twelve destinations keeps its drawer: eight cells on a 375px window are
+  47px each, and a "More" cell would put the rest behind a second press and give "where am I" two
+  answers, which is why a destination is never in a Menu (§Navigation on top).
+- **What the bar leaves out.** `brand` is the rail's head, and a bar has no head, so a phone with
+  a bar does not draw it; a phone with the drawer draws it only inside the open drawer. A
+  `sidebarFooter` has no place in a bar, which is why a rail with one stays a drawer. A frame
+  that wants the bar puts the account in `topbar.trailing` (a Menu behind an AvatarButton), as a
+  frame with the navigation on top does, or makes it a destination. `collapsed` narrows a rail,
+  and a bar has none: the toggle is not drawn and the value is kept.
+- **The bar.** A row of its own at the frame's foot, under the content region, on the topbar's
+  surface with the topbar's border along its top edge. Each item is an equal cell: its glyph over
+  its label in `text.xs`, on one line, ending in an ellipsis when it does not fit. The current
+  item keeps the selection treatment, as in the rail. An item's `end` (a count or a dot) sits at
+  its glyph's top end, and is read with the item's label. The items go into `sidebar` directly or
+  in NavGroups, as with the navigation on top: a NavGroup's items join the bar, its overline is
+  removed, and the group keeps `role="group"` and its name. A Stack around the items keeps its
+  column.
+- **The topbar** keeps its slots and loses its `menu` button, because there is no drawer.
+- **What sits above the bar.** The bar is a row of the frame, not a layer over the page, so the
+  content region ends where the bar starts: a page's last line, ConversationPage's composer and
+  the `dock` sit above it. On iOS and Android a Toast the app places over the shell's content sits
+  above the bar. On the web the toast viewport is outside the frame (§Anatomy), at the window's
+  foot, and covers the bar until the toast leaves.
+- **The on-screen keyboard** covers the bar, as it covers a phone's own bars. The bar does not
+  rise with it, and a page pads for the keyboard only.
+- **The home indicator.** The bar adds the bottom safe-area inset to its own padding, as every
+  surface fixed to a screen edge does (`docs/layout.md`).
+- **Wide windows.** The bar is a phone's form. From the drawer breakpoint up the frame draws the
+  rail, or the row with `navigation="top"`, exactly as without `compactNavigation`. A window that
+  crosses the breakpoint changes form, and the current item stays current in both.
+- **Landmarks and keyboard.** The bar is the same `<nav>`, named `messages.primaryNavigation`, in
+  the same place in the document, before the topbar and the content region. Each item is a link,
+  or a button with no `href`, and a tab stop, with `aria-current="page"` on the current one. It is
+  not a tab list: each item navigates, and a tab list switches panels in place (`tabs.md`).
+- **iOS** draws the bar as the system's tab bar: a `TabView` with one tab per NavItem, its glyph
+  and label, the current one selected, in the pairing's tint (`docs/native.md`). The shell's
+  content is in the current tab's navigation stack, and each tab keeps its own stack when the
+  reader moves between them. A NavItem's `end` is not drawn there, because the system's badge
+  takes a number or a word and `end` is a view. A regular width class draws the split view.
+- **Android** draws it as Material's navigation bar inside the pairing's Material bridge: each
+  NavItem a `NavigationBarItem`, its `end` the item's badge, Material's indicator in
+  `selection.bg` behind the current glyph. From a 48rem window the rail is drawn.
 
 ## Pattern tokens (declared on root — the shell's own decision surface)
 
@@ -206,18 +292,21 @@ them.
 
 | Part | Tokens |
 | --- | --- |
-| root | grid: `var(--pm-shell-sidebar-width) 1fr` (collapsed: `-collapsed` width) · height `100dvh` *(not `100vh`: on phones `100vh` includes the collapsed browser chrome, which puts the shell's bottom edge behind the URL bar; see `docs/layout.md`. It uses the fallback pattern: a `100vh` base, with the `100dvh` override inside an `@supports (height: 1dvh)` gate, so engines without `dvh` still get a full-height shell. Two same-property lines side by side would be collapsed by a deduplicating minifier)* · bg `var(--pm-texture-page) var(--pm-bg-app)` *(the substrate carries the theme's texture, `none` where ornament says so)* |
+| root | grid: `var(--pm-shell-sidebar-width) 1fr` (collapsed: `-collapsed` width) · the topbar's row is `auto`, so a topbar that is not drawn takes no height · height `100dvh` *(not `100vh`: on phones `100vh` includes the collapsed browser chrome, which puts the shell's bottom edge behind the URL bar; see `docs/layout.md`. It uses the fallback pattern: a `100vh` base, with the `100dvh` override inside an `@supports (height: 1dvh)` gate, so engines without `dvh` still get a full-height shell. Two same-property lines side by side would be collapsed by a deduplicating minifier)* · bg `var(--pm-texture-page) var(--pm-bg-app)` *(the substrate carries the theme's texture, `none` where ornament says so)* |
 | sidebar | bg `--pm-shell-rail-bg` · border-right `1px solid --pm-shell-rail-border` · padding `--pm-space-4` · row gap `--pm-space-2` *(region surfaces from the shell tokens above)* |
 | rail head | min-height `--pm-shell-topbar-height` · align center · gap `--pm-space-2` · holds the brand slot (`flex: 1`) and the collapse toggle · **collapsed:** stacks to a column |
 | brand row | inside the head · `flex: 1` · align center · padding-x `--pm-space-3` · **collapsed:** centred, no inset |
-| topbar | height `--pm-shell-topbar-height` · bg `--pm-shell-topbar-bg` · border-bottom `1px solid --pm-shell-topbar-border` · shadow `--pm-shadow-raised` · padding-x `--pm-space-6` (shell scope — never `--pm-page-*`, which belongs to page archetypes) · slots split `justify: between` |
-| content | `<main>` · `tabindex="-1"` only while it holds the focus the skip link or a page change moves into it, so a click on the page's empty space leaves focus on the document, and no ring when it has that focus (a ring around the whole region adds no information; the page's heading, focused the same way, has none either) · bg `var(--pm-texture-page) var(--pm-bg-app)` · scroll container (`overflow-y: auto`); default attachment keeps the texture still while the page scrolls · `position: relative` *(the region is the containing block of what it scrolls, so an absolutely positioned box in a long page, such as text a member hides from the eye, scrolls with the region and never makes the document scroll under the frame)* · `container-type: size` *(container-first responsiveness, `docs/layout.md`: this is the region the page archetypes measure. It has to be an ancestor of the page, because the nearest ancestor container answers a container query, and a page cannot query its own width. The shell knows how much room is left after the rail. Below the drawer breakpoint, with the rail gone, that is the whole window. See `list-page.md` §In a narrow region. It contains both axes, so a page reads the region's visible height as `100cqb`: DetailPage's aside that stays in view is never taller than it (`detail-page.md`). The region's height is its grid row's, never its content's, so containing its block size changes nothing it draws)* |
+| topbar | min-height `--pm-shell-topbar-height` · not drawn when it holds nothing, at frame widths with the rail and on a phone with the bar (§The title and the frame's bars) · bg `--pm-shell-topbar-bg` · border-bottom `1px solid --pm-shell-topbar-border` · shadow `--pm-shadow-raised` · padding-x `--pm-space-6` (shell scope — never `--pm-page-*`, which belongs to page archetypes) · slots split `justify: between` |
+| content | `<main>` · `overflow-wrap: break-word`, so a word wider than the region breaks where it would overflow, and no member's text minimum shrinks to one letter as `anywhere` would make it · `tabindex="-1"` only while it holds the focus the skip link or a page change moves into it, so a click on the page's empty space leaves focus on the document, and no ring when it has that focus (a ring around the whole region adds no information; the page's heading, focused the same way, has none either) · bg `var(--pm-texture-page) var(--pm-bg-app)` · scroll container (`overflow-y: auto`); default attachment keeps the texture still while the page scrolls · `position: relative` *(the region is the containing block of what it scrolls, so an absolutely positioned box in a long page, such as text a member hides from the eye, scrolls with the region and never makes the document scroll under the frame)* · `container-type: size` *(container-first responsiveness, `docs/layout.md`: this is the region the page archetypes measure. It has to be an ancestor of the page, because the nearest ancestor container answers a container query, and a page cannot query its own width. The shell knows how much room is left after the rail. Below the drawer breakpoint, with the rail gone, that is the whole window. See `list-page.md` §In a narrow region. It contains both axes, so a page reads the region's visible height as `100cqb`: DetailPage's aside that stays in view is never taller than it (`detail-page.md`). The region's height is its grid row's, never its content's, so containing its block size changes nothing it draws)* |
 | collapse toggle | Button `ghost/neutral/sm iconOnly` `icon="previous"`/`"next"` (by state) `label="Collapse sidebar"/"Expand sidebar"` — **the rail head, beside the brand** *(the foot is where the account lives, and a control that resizes the rail belongs beside the mark it resizes. It renders with or without a brand, because the rail can always be narrowed, so the control is anatomy, not content. Below the drawer breakpoint it is `display: none`, because a rail shown as a sheet has nothing to collapse.)* |
 | banner | a grid row of its own (`auto`) above the rail and the topbar, spanning both columns. It is in the grid and not over it, so the rail and the content region keep the whole of what is left and nothing scrolls under it. Without a banner the row has no height. The small-viewport drawer opens over it, as it does over the topbar. In SwiftUI and Compose the row is the frame's first, above the platform's navigation and inside the top safe area |
 | dock | shares the content cell (`grid-area: content`) · `align-self: end` · centred · padding `0 --pm-space-6 --pm-space-5` · `z-index --pm-z-raise` · `pointer-events: none`, children `auto` *(It shares the cell instead of taking its own row, so the page keeps its height, the layer floats over it, and a collapsing rail re-centres it automatically. It is not a child of `<main>`, because an absolutely positioned child of a scroll container scrolls with it, and a dock must not scroll away.)* |
 | announcer | a `role="status"` region after the content region, visually hidden (`conventions/a11y.module.css`), empty until the first page change |
 | skip link | visually hidden until `:focus-visible`; then a `--pm-bg-surface` chip, `text.sm` `--pm-accent-text`, inset `--pm-space-3`, ring per conventions §4 |
 | root, navigation on top | from `48rem`: rows `banner` / `sidebar topbar` / `content content`, columns `auto minmax(min-content, 1fr)` |
+| root, bar | below `48rem` with `data-bar`: rows `banner` / `topbar` / `content` / `sidebar`, one column |
+| sidebar, bar | below `48rem` with `data-bar`: in the grid, not fixed, and visible · a row · padding `--pm-space-1` `--pm-space-2`, with `env(safe-area-inset-bottom, 0px)` added below · bg `--pm-shell-topbar-bg` · border-top `1px solid --pm-shell-topbar-border` · no end border · the head and the foot are not drawn · the nav slot is a row of equal cells, not a scroll container · a NavGroup draws no box of its own and its label is not drawn |
+| nav item, bar | an equal cell (`flex: 1 1 0`) · a grid of the glyph's row over the label's, centred · row gap `--pm-space-1` · padding `--pm-space-1` · min-height `--pm-control-height-lg` · label `text.xs`, one line, ellipsis · `end` in the glyph's row, at its top, `--pm-space-7` past the cell's centre |
 | sidebar, navigation on top | from `48rem`: a row, centred · padding `--pm-space-2` block, `--pm-space-4` at the start, none at the end · bg `--pm-shell-topbar-bg` · border-bottom `1px solid --pm-shell-topbar-border` · shadow `--pm-shadow-resting` · no end border · `overflow: visible`, so the last item's focus ring is not cut where a system draws the ring outside the edge · the head drops its min-height and the collapse toggle, and takes no room without a brand · the nav slot wraps, and is not a scroll container |
 
 ## AppShell.NavItem
@@ -371,7 +460,7 @@ collapsed fixture entries do.
 | --- | --- | --- |
 | default | all slots stubbed | landmarks present |
 | collapsed | `defaultCollapsed` | `data-collapsed`, grid uses collapsed width |
-| no topbar slots | omit `topbar` | bar still renders (height/border hold the frame) |
+| no topbar slots | omit `topbar` | at frame widths the topbar is not drawn and the content starts at the frame's top; below the breakpoint it holds the `menu` button |
 | minimal | sidebar + children only | — |
 | with a banner | a warning `Banner` in `banner` | the banner spans the frame; the rail starts under it |
 | counts in the topbar | two icon-only Buttons with capped counts side by side in `topbar.trailing` | each count reaches past its button's end edge, over the slot's gap and into the bar's padding (`button.md`) |
@@ -379,6 +468,9 @@ collapsed fixture entries do.
 | navigation on top, grouped | `navigation="top"`, two NavGroups, the account Menu in `topbar.trailing` | the groups' items in one row with a rule before the second; the overlines gone, the names kept |
 | drawer closed | the rail, at a window below the drawer breakpoint | the rail off screen; the topbar's `menu` button |
 | drawer open | the grouped rail, `UserCard` and an info `Banner`, at a window below the breakpoint, with the `menu` button pressed | `data-drawer`; the rail over the banner, the topbar and the page |
+| bar on a phone | `compactNavigation="bar"`, three NavItems in `sidebar` (one with a count), an action in `topbar` | `data-bar`; below the breakpoint the items in a row at the frame's foot, no `menu` button; above it the rail |
+| bar on a phone, grouped | `compactNavigation="bar"`, two NavGroups of two and three items | `data-bar`; the five items in one row, the overlines gone, the names kept |
+| bar on a phone, too many for it | `compactNavigation="bar"`, six NavItems in `sidebar` | no `data-bar` once the rail is counted: the drawer, because six do not fit |
 | nav item rest | `<AppShell.NavItem icon="inbox" label="Inbox" />` | start-aligned |
 | nav item current | `current` | `data-current`, `aria-current="page"` |
 | nav item with end | `end={<Badge>3</Badge>}` | badge at row end |
@@ -389,8 +481,8 @@ collapsed fixture entries do.
 | user card | name + detail + `end` | mark, two lines, affordance |
 | user card, long | a name and an address that overrun the rail | both truncate with an ellipsis |
 
-`requiredSelectors`: `[data-collapsed]`, `[data-current]`, `[data-navigation="top"]`, `:hover`,
-`:focus-visible` (skip link, toggle, nav items).
+`requiredSelectors`: `[data-collapsed]`, `[data-current]`, `[data-navigation="top"]`,
+`[data-bar]`, `:hover`, `:focus-visible` (skip link, toggle, nav items).
 
 ## Motion
 
@@ -423,7 +515,8 @@ the content region and the dock are `inert`, so neither Tab nor a screen reader 
 drawer. Escape closes it, unless a layer opened from the rail (a menu, a dialog) takes the key
 first. Closing it returns focus to the `menu` button when focus was in the rail or nowhere. A window
 that grows past the breakpoint closes the drawer, because the frame drawn there has no drawer and
-an inert page would be unreachable; the `menu` button is drawn exactly where the drawer exists, so
+an inert page would be unreachable. A window that narrows past it draws the rail closed, with no
+slide, because the rail beside the page was not a drawer and nothing closes; the `menu` button is drawn exactly where the drawer exists, so
 its box says which side of the breakpoint the window is on. There is no scroll lock: the content
 region is the frame's only scroll container, and the scrim covers it.
 
@@ -453,8 +546,8 @@ member.
 
 Below the breakpoint an agent opens and closes the drawer. Each sets the drawer as a press on the
 topbar's `menu` button does, so focus moves into the rail when it opens and back to the button
-when it closes. Above the breakpoint there is no drawer and the button is not drawn, so both
-actions refuse there.
+when it closes. Above the breakpoint, and below it where the phone draws the bar, there is no
+drawer and the button is not drawn, so both actions refuse there.
 
 An agent reads the application's destinations and goes to one. The application composes the
 NavItems as children, so the shell holds no list of them: it reads them from its navigation in

@@ -198,6 +198,7 @@ const DECLARATION_OVERRIDES: Record<string, string> = { Toast: 'Toaster' }
  * holds every entry to a part the member's export carries.
  */
 export const FLATTENED_PARTS: Readonly<Record<string, readonly string[]>> = {
+  AppShell: ['NavItem'],
   Table: ['Head', 'Body', 'Foot', 'Header', 'Row', 'Cell'],
   Dashboard: ['Panel'],
   SettingsRow: ['Group'],

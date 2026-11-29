@@ -13,11 +13,36 @@
 //   `collapsed`, controlled or not, hides and shows the sidebar column, and
 //   the system's own sidebar button reports through `onCollapsedChange`.
 //
-// The sidebar's navigation is the app's content (`sidebar`), so the shell
-// cannot turn it into tabs: a `TabView` needs each destination's label and
-// view, which an opaque slot does not give. For the same reason `navigation`,
-// which lays the web's rail along the top of a wide window, draws nothing
-// here: both containers are drawn whatever it says (`undrawn.ts`). The
+// - **The bar on a phone** (`compactNavigation: .bar`, a compact width class):
+//   the system's tab bar, a `TabView` with one tab per NavItem in `sidebar`,
+//   each its glyph and its label, the current one selected. The shell reads
+//   the destinations from the NavItems: it draws `sidebar` hidden, where each
+//   NavItem draws nothing and publishes its label, glyph, `current` and press
+//   (`PMShellDestinationsKey`). The bar holds one to five
+//   (`PMRecipe.appShellBarMost`), and a rail with more, or with a
+//   `sidebarFooter`, is the stack and its drawer, so a phone loses no
+//   destination. The shell's content is in the tab of the current
+//   destination, in that tab's `NavigationStack`, and each other tab keeps the
+//   page it last showed, so its stack is where the reader left it. A press on
+//   a tab presses its NavItem, so the app's router takes it as a press in the
+//   rail. A NavItem's `end` is not drawn in the bar: the system's badge is a
+//   number or a word, and `end` is a view. The root page's navigation bar is
+//   hidden when the topbar holds no slot, because the page draws its own
+//   title and the bar would hold nothing.
+//
+// `PMAppShell.NavItem` is a row of the rail, the web's `AppShell.NavItem`:
+// start-aligned, a `Link` with an `href` (routed through `onNavigate`, or the
+// environment's `openURL`) or a Button with `onSelect` alone, its glyph in
+// `text.muted`, its label in `text.sm` `text.secondary` on one line, and its
+// `end`, `space.3` apart and `space.3` in, the medium control height tall
+// inside the hit target, on `radius.md`. Under the pointer and while pressed
+// it is `text.primary` on `bg.surface`; the current item is `selection.text`
+// on `selection.bg` and has the selected trait, which is what VoiceOver says
+// for the web's `aria-current`.
+//
+// `navigation`, which lays the web's rail along the top of a wide window,
+// draws nothing here: both containers are drawn whatever it says
+// (`undrawn.ts`). The
 // content region carries the app background; `contentLayout: .page` puts the
 // children in a bounded, centred reading column. `dock` floats over the
 // content's foot and the content leaves room for it. `pending` draws the
@@ -69,6 +94,18 @@ public struct PMAppShell: PMAppShellRendering {
     props.collapsed ?? localCollapsed ?? props.defaultCollapsed ?? false
   }
 
+  /// Whether the topbar holds a slot. The bar's root page has no menu button,
+  /// so without one its navigation bar would hold nothing.
+  private var holdsSlots: Bool {
+    props.topbar?.leading != nil || props.topbar?.trailing != nil
+  }
+
+  /// Whether the frame asks for the bar on a phone and has no foot, which a
+  /// bar has no place for.
+  private var wantsBar: Bool {
+    props.compactNavigation == .bar && props.sidebarFooter == nil
+  }
+
   public var body: some View {
     VStack(spacing: 0) {
       if let banner = props.banner {
@@ -78,25 +115,57 @@ public struct PMAppShell: PMAppShellRendering {
           .pmMember("AppShell", ["part": "banner"])
       }
       switch layout {
-      case .stack: stack
+      case .stack:
+        if wantsBar { compact } else { stack }
       case .split: split
       }
     }
     .background(theme.colors.bgApp.color)
   }
 
-  private var attributes: [String: String] {
+  private func attributes(bar: Bool) -> [String: String] {
     var found = ["layout": layout.rawValue, "content": (props.contentLayout ?? .full).rawValue]
     if collapsed && layout == .split { found["collapsed"] = "true" }
     if props.pending == true { found["pending"] = "true" }
+    if bar { found["bar"] = "true" }
     return found
   }
 
   // MARK: The two containers
 
+  /// A phone that asks for the bar: the bar when the rail's NavItems fit it,
+  /// the stack and its drawer when they do not.
+  private var compact: some View {
+    Color.clear
+      .background { collector }
+      .overlayPreferenceValue(PMShellDestinationsKey.self) { destinations in
+        if (1...PMRecipe.appShellBarMost).contains(destinations.count) {
+          PMShellTabs(destinations: destinations, identity: attributes(bar: true)) {
+            content(bar: true)
+              .toolbar { bar(menu: false) }
+              .modifier(PMShellBarSurface())
+              .modifier(PMShellBarShown(shown: holdsSlots))
+          }
+        } else {
+          stack
+        }
+      }
+  }
+
+  /// The rail, drawn nowhere: each NavItem in it publishes its destination and
+  /// draws nothing, and nothing else in it is seen, heard or touched.
+  private var collector: some View {
+    VStack(spacing: 0) { props.sidebar }
+      .environment(\.pmShellCollects, true)
+      .frame(width: 0, height: 0)
+      .hidden()
+      .accessibilityHidden(true)
+      .allowsHitTesting(false)
+  }
+
   private var stack: some View {
     NavigationStack {
-      content
+      content(bar: false)
         .toolbar { bar(menu: true) }
         .modifier(PMShellBarSurface())
     }
@@ -113,7 +182,7 @@ public struct PMAppShell: PMAppShellRendering {
         .navigationSplitViewColumnWidth(railWidth)
     } detail: {
       NavigationStack {
-        content
+        content(bar: false)
           .toolbar { bar(menu: false) }
           .modifier(PMShellBarSurface())
       }
@@ -170,7 +239,7 @@ public struct PMAppShell: PMAppShellRendering {
 
   /// The content region: the children (in a reading column for `.page`), the
   /// pending ribbon, the dock, and the arrival fade.
-  private var content: some View {
+  private func content(bar: Bool) -> some View {
     let space = theme.defaultDensity.space
     return PMPageArrival(transitionKey: props.transitionKey) {
       if props.contentLayout == .page {
@@ -197,7 +266,7 @@ public struct PMAppShell: PMAppShellRendering {
     // the navigation containers host their content apart from the views
     // around them, so an identifier outside them would reach no element.
     .accessibilityElement(children: .contain)
-    .pmMember("AppShell", attributes)
+    .pmMember("AppShell", attributes(bar: bar))
   }
 
   /// The bar's slots: the menu button that opens the drawer (compact only),
@@ -255,6 +324,310 @@ private struct PMShellBarSurface: ViewModifier {
   }
 }
 
+// MARK: The rail's item
+
+extension PMAppShell {
+  /// A row of the rail, the web's `AppShell.NavItem`. Inside the hidden rail
+  /// the bar is read from, it draws nothing and publishes its destination.
+  public struct NavItem: View {
+    @Environment(\.pmShellCollects) private var collects
+    @Environment(\.openURL) private var openURL
+    private let props: PMAppShellNavItemProps
+
+    public init(props: PMAppShellNavItemProps) {
+      self.props = props
+    }
+
+    public var body: some View {
+      if collects {
+        Color.clear
+          .frame(width: 0, height: 0)
+          .preference(key: PMShellDestinationsKey.self, value: [destination])
+      } else {
+        row
+      }
+    }
+
+    /// What the bar draws for the item, and what a press on its tab runs.
+    private var destination: PMShellDestination {
+      PMShellDestination(
+        label: props.label, icon: props.icon, current: props.current ?? false, press: press)
+    }
+
+    /// The item's press, as its row runs it: `onSelect`, then the route or
+    /// `openURL` for an `href` that is a URL.
+    private var press: @MainActor () -> Void {
+      let select = props.onSelect
+      let route = props.onNavigate
+      let href = props.href
+      let open = openURL
+      return {
+        select?()
+        guard let href else { return }
+        if let route {
+          route(href)
+        } else if let url = URL(string: href) {
+          open(url)
+        }
+      }
+    }
+
+    @ViewBuilder
+    private var row: some View {
+      let current = props.current ?? false
+      if let href = props.href, let url = URL(string: href) {
+        Link(destination: url) { label }
+          .buttonStyle(PMNavItemStyle(current: current))
+          .modifier(PMSelectsFirst(onSelect: props.onSelect))
+          .pmRoutes(href, to: props.onNavigate)
+          .accessibilityAddTraits(current ? .isSelected : [])
+          .pmMember("AppShell", attributes(current: current))
+      } else {
+        Button {
+          props.onSelect?()
+        } label: {
+          label
+        }
+        .buttonStyle(PMNavItemStyle(current: current))
+        .accessibilityAddTraits(current ? .isSelected : [])
+        .pmMember("AppShell", attributes(current: current))
+      }
+    }
+
+    /// The glyph, the label and the end, start-aligned.
+    private var label: some View {
+      PMNavItemLabel(icon: props.icon, label: props.label, end: props.end)
+    }
+
+    private func attributes(current: Bool) -> [String: String] {
+      var found = ["part": "navItem"]
+      if current { found["current"] = "true" }
+      return found
+    }
+  }
+}
+
+/// A NavItem's glyph, label and end, start-aligned, in its row's colours.
+private struct PMNavItemLabel: View {
+  @Environment(\.pmTheme) private var theme
+  @Environment(\.pmNavItemTone) private var tone
+  let icon: PMIconRole?
+  let label: String
+  let end: PMContent?
+
+  var body: some View {
+    let space = theme.defaultDensity.space
+    HStack(spacing: space.s3) {
+      if let icon {
+        PMIconView(icon)
+          .foregroundStyle(tone.glyph.color)
+      }
+      Text(label)
+        .pmTextStyle(theme.text.sm)
+        .foregroundStyle(tone.label.color)
+        .lineLimit(1)
+        .truncationMode(.tail)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      if let end {
+        end.fixedSize()
+      }
+    }
+  }
+}
+
+/// The colours a NavItem's glyph and label take in its state.
+private struct PMNavItemTone {
+  let glyph: PMDynamicColor
+  let label: PMDynamicColor
+}
+
+private struct PMNavItemToneKey: EnvironmentKey {
+  static let defaultValue: PMNavItemTone? = nil
+}
+
+extension EnvironmentValues {
+  /// The row's colours, which its style sets for the label it draws.
+  fileprivate var pmNavItemTone: PMNavItemTone {
+    get { self[PMNavItemToneKey.self] ?? PMNavItemTone(glyph: PMTheme.default.colors.textMuted, label: PMTheme.default.colors.textSecondary) }
+    set { self[PMNavItemToneKey.self] = newValue }
+  }
+}
+
+/// A NavItem's row: the selection on the current item, the surface with the
+/// primary text under the pointer and while pressed on the others.
+private struct PMNavItemStyle: ButtonStyle {
+  let current: Bool
+
+  func makeBody(configuration: Configuration) -> some View {
+    PMNavItemChrome(current: current, pressed: configuration.isPressed) {
+      configuration.label
+    }
+  }
+}
+
+private struct PMNavItemChrome<Label: View>: View {
+  @Environment(\.pmTheme) private var theme
+  @State private var hovering = false
+  let current: Bool
+  let pressed: Bool
+  @ViewBuilder let label: () -> Label
+
+  var body: some View {
+    let density = theme.defaultDensity
+    let colors = theme.colors
+    let motion = theme.defaultMotion
+    let active = !current && (hovering || pressed)
+    let tone =
+      current
+      ? PMNavItemTone(glyph: colors.selectionText, label: colors.selectionText)
+      : active
+        ? PMNavItemTone(glyph: colors.textSecondary, label: colors.textPrimary)
+        : PMNavItemTone(glyph: colors.textMuted, label: colors.textSecondary)
+    let fill = current ? colors.selectionBg.color : active ? colors.bgSurface.color : .clear
+
+    label()
+      .environment(\.pmNavItemTone, tone)
+      .padding(.horizontal, density.space.s3)
+      .frame(maxWidth: .infinity, minHeight: density.controlHeight.md, alignment: .leading)
+      .background(fill, in: RoundedRectangle(cornerRadius: theme.radius.md))
+      .pmPressFeedback(pressed && !current)
+      .animation(motion.easing.standard.animation(duration: motion.duration.control), value: active)
+      .onHover { hovering = $0 }
+      .pmHitTarget(alignment: .leading)
+  }
+}
+
+// MARK: The bar on a phone
+
+/// What the bar draws for one NavItem, and the press its tab runs.
+struct PMShellDestination {
+  let label: String
+  let icon: PMIconRole?
+  let current: Bool
+  let press: @MainActor () -> Void
+}
+
+/// The destinations the NavItems of the hidden rail publish, in their order.
+struct PMShellDestinationsKey: PreferenceKey {
+  static var defaultValue: [PMShellDestination] { [] }
+
+  static func reduce(value: inout [PMShellDestination], nextValue: () -> [PMShellDestination]) {
+    value.append(contentsOf: nextValue())
+  }
+}
+
+private struct PMShellCollectsKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether a NavItem is in the rail the bar is read from, where it draws
+  /// nothing and publishes its destination.
+  var pmShellCollects: Bool {
+    get { self[PMShellCollectsKey.self] }
+    set { self[PMShellCollectsKey.self] = newValue }
+  }
+}
+
+/// The pages each tab last showed, which the tab keeps while another is in
+/// front. It is not state SwiftUI observes: a tab's page is written while the
+/// shell draws it, and read when the tab is drawn behind another.
+private final class PMShellShownPages {
+  private var pages: [Int: AnyView] = [:]
+
+  /// Keeps `page` as what the tab at `index` shows, and gives it back.
+  func keeping(_ page: AnyView, at index: Int) -> AnyView {
+    pages[index] = page
+    return page
+  }
+
+  /// The page the tab at `index` last showed, or nothing for a tab not yet shown.
+  func page(at index: Int) -> AnyView {
+    pages[index] ?? AnyView(EmptyView())
+  }
+}
+
+/// The system's tab bar over the shell's destinations. The tab of the current
+/// destination holds the shell's content; the others hold the page each last
+/// showed, so each tab's navigation stack stays where the reader left it.
+private struct PMShellTabs<Page: View>: View {
+  @Environment(\.pmTheme) private var theme
+  let destinations: [PMShellDestination]
+  /// The shell's identity, which the tab bar's container carries as the
+  /// content region does, so the frame is found from either.
+  let identity: [String: String]
+  @ViewBuilder let page: () -> Page
+  /// The tab the reader chose last, which is selected while the app marks no
+  /// destination current.
+  @State private var chosen: Int?
+  @State private var shown = PMShellShownPages()
+
+  var body: some View {
+    // The app's router says which destination is current, as on the web, so the
+    // selected tab is the current one; a press asks the router for another.
+    let current = destinations.firstIndex { $0.current }
+    let selected = current ?? chosen ?? 0
+    let live = selected
+    let here = shown.keeping(AnyView(page()), at: live)
+
+    TabView(
+      selection: Binding(
+        get: { selected },
+        set: { next in
+          chosen = next
+          if destinations.indices.contains(next) { destinations[next].press() }
+        })
+    ) {
+      ForEach(destinations.indices, id: \.self) { index in
+        NavigationStack {
+          if index == live { here } else { shown.page(at: index) }
+        }
+        .modifier(PMShellTabBarSurface())
+        .tabItem { tab(destinations[index]) }
+        .tag(index)
+      }
+    }
+    .tint(theme.colors.accentText.color)
+    .pmMember("AppShell", identity)
+  }
+
+  private func tab(_ destination: PMShellDestination) -> some View {
+    Label {
+      Text(destination.label)
+    } icon: {
+      if let icon = destination.icon { Image.pmIcon(icon) }
+    }
+  }
+}
+
+/// The tab bar on the topbar's surface, as the navigation bar is.
+private struct PMShellTabBarSurface: ViewModifier {
+  @Environment(\.pmTheme) private var theme
+
+  func body(content: Content) -> some View {
+    #if os(iOS)
+      content.toolbarBackground(theme.shell.topbarBg.color, for: .tabBar)
+    #else
+      content
+    #endif
+  }
+}
+
+/// A navigation bar that would hold nothing is not drawn: the page draws its
+/// own title, and the tab bar's root page has no menu button. A page pushed
+/// onto the tab's stack draws its own bar, with Back.
+private struct PMShellBarShown: ViewModifier {
+  let shown: Bool
+
+  func body(content: Content) -> some View {
+    #if os(iOS)
+      content.toolbar(shown ? .automatic : .hidden, for: .navigationBar)
+    #else
+      content
+    #endif
+  }
+}
+
 /// `contentLayout: .page`: the children in a centred column no wider than the
 /// recipe's reading measure (`PMRecipe.appShellReadingMeasure` steps of
 /// `space.10`), inset `space.8`, one step less below 40rem.
@@ -306,7 +679,12 @@ public struct AppShellStates: PMStates {
 
   public init() {}
 
-  private static let pages = ["Inbox", "Customers", "Reports"]
+  private static let pages: [(String, PMIconRole)] = [
+    ("Inbox", .inbox), ("Customers", .team), ("Reports", .document),
+  ]
+  private static let more: [(String, PMIconRole)] = [
+    ("Archive", .archive), ("Schedule", .calendar), ("Settings", .settings),
+  ]
   private static let title = "Inbox"
   private static let body = "Every ticket waiting for a reply."
   private static let notice = "Your trial ends in 3 days."
@@ -322,9 +700,22 @@ public struct AppShellStates: PMStates {
           children: AnyView(Text(Self.notice)), tone: .warning)))
   }
 
+  /// The rail: a NavItem per page, the first current, with a count on it.
+  private static func rail(_ pages: [(String, PMIconRole)]) -> PMContent {
+    AnyView(
+      ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
+        PMAppShell.NavItem(
+          props: PMAppShellNavItemProps(
+            current: index == 0,
+            end: index == 0 ? AnyView(PMBadge(props: PMBadgeProps(children: "12"))) : nil,
+            href: "#\(page.0.lowercased())", icon: page.1, label: page.0))
+      })
+  }
+
   private func shell(
     banner: PMContent? = nil, pending: Bool? = nil, layout: PMAppShellContentLayout? = nil,
-    dock: PMContent? = nil
+    dock: PMContent? = nil, compact: PMAppShellCompactNavigation? = nil,
+    pages: [(String, PMIconRole)] = Self.pages
   ) -> some View {
     PMAppShell(
       props: PMAppShellProps(
@@ -338,11 +729,8 @@ public struct AppShellStates: PMStates {
                   PMText(props: PMTextProps(children: AnyView(Text(Self.body)), tone: .secondary))
                 }),
               gap: .s2, p: layout == .page ? nil : .s6))),
-        contentLayout: layout, dock: dock, pending: pending,
-        sidebar: AnyView(
-          ForEach(Self.pages, id: \.self) { page in
-            PMText(props: PMTextProps(children: AnyView(Text(page))))
-          }),
+        compactNavigation: compact, contentLayout: layout, dock: dock, pending: pending,
+        sidebar: Self.rail(pages),
         topbar: PMAppShellTopbar(
           trailing: AnyView(PMAvatar(props: PMAvatarProps(name: "Ada Lovelace", size: .sm))))
       )
@@ -367,6 +755,36 @@ public struct AppShellStates: PMStates {
         expect: ["part": "banner", "contains": "Button"]
       ) {
         shell(banner: Self.banner)
+      },
+      PMStateEntry("bar on a phone — the system's tab bar", expect: ["bar": "true"]) {
+        shell(compact: .bar)
+      },
+      PMStateEntry(
+        "bar on a phone, too many for it — six destinations stay a drawer",
+        expect: ["layout": "stack", "bar": ""]
+      ) {
+        shell(compact: .bar, pages: Self.pages + Self.more)
+      },
+      PMStateEntry(
+        "nav item — rest", expect: ["part": "navItem", "current": ""]
+      ) {
+        PMAppShell.NavItem(props: PMAppShellNavItemProps(href: "#archive", icon: .archive, label: "Archive"))
+      },
+      PMStateEntry(
+        "nav item — current, with a count", expect: ["part": "navItem", "current": "true"]
+      ) {
+        PMAppShell.NavItem(
+          props: PMAppShellNavItemProps(
+            current: true, end: AnyView(PMBadge(props: PMBadgeProps(children: "12"))),
+            href: "#inbox", icon: .inbox, label: "Inbox"))
+      },
+      PMStateEntry("nav item — a button, for a rail that routes in script", expect: ["part": "navItem"]) {
+        PMAppShell.NavItem(props: PMAppShellNavItemProps(icon: .settings, label: "Settings", onSelect: {}))
+      },
+      PMStateEntry("nav item — a long label ends in an ellipsis", expect: ["part": "navItem"]) {
+        PMAppShell.NavItem(
+          props: PMAppShellNavItemProps(
+            href: "#escalations", icon: .archive, label: "Escalations awaiting a second reviewer"))
       },
     ]
   }

@@ -63,6 +63,10 @@ enum PMRecipe {
   /// `archetypes/app-shell.module.css`.
   static let appShellDrawerBelow: CGFloat = 48 * PMGeometry.rem
 
+  /// The most destinations AppShell's bar on a phone holds; a rail with more is the drawer, the
+  /// engine's `APP_SHELL_BAR_MOST`. 5, from `packages/engine/src/conventions/rail-destinations.ts`.
+  static let appShellBarMost: Int = 5
+
   /// The measure of AppShell's reading column, `contentLayout: page`. In multiples of `space.10`:
   /// 16, from `archetypes/app-shell.module.css`.
   static let appShellReadingMeasure: CGFloat = 16

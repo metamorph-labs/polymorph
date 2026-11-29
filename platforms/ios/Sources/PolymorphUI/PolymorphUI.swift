@@ -69,9 +69,14 @@ extension EnvironmentValues {
 }
 
 extension View {
-  /// Renders the subtree under `theme`.
+  /// Renders the subtree under `theme`, and gives the system's own controls
+  /// the pairing's tint, `accent.text`: a tab bar's selected item, a
+  /// navigation bar's Back and buttons, a confirmation dialog's actions, which
+  /// SwiftUI otherwise draws in the platform's blue. The mode is the app's to
+  /// pass (`theme.preferredColorScheme`, or the reader's choice).
   public func pmTheme(_ theme: PMTheme) -> some View {
     environment(\.pmTheme, theme)
+      .tint(theme.colors.accentText.color)
   }
 }
 
@@ -448,6 +453,15 @@ extension Text {
   /// icon is: the run says nothing to assistive technology.
   static func pmIcon(_ role: PMIconRole) -> Text {
     Text(Image(systemName: role.systemName)).accessibilityLabel(Text(verbatim: ""))
+  }
+}
+
+extension Image {
+  /// An icon role as the platform's image, for a system bar that draws only an
+  /// `Image` beside its own label (a tab bar's item), where `PMIconView` would
+  /// not be drawn. The bar sizes and colours it.
+  static func pmIcon(_ role: PMIconRole) -> Image {
+    Image(systemName: role.systemName)
   }
 }
 

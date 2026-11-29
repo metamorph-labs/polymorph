@@ -2430,6 +2430,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'AppShell',
     props: {
       collapsed: 'boolean',
+      compactNavigation: 'string',
       contentLayout: 'string',
       defaultCollapsed: 'boolean',
       messages: 'json',
@@ -2446,7 +2447,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-app-shell-nav-item': {
     tag: 'poly-app-shell-nav-item',
     member: 'AppShellNavItem',
-    props: { icon: 'json', label: 'string', current: 'boolean', href: 'string' },
+    props: { current: 'boolean', href: 'string', icon: 'string', label: 'string' },
     events: {
       onNavigate: { type: 'poly-navigate', listened: true },
       onSelect: { type: 'poly-select' },

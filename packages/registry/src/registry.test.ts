@@ -290,7 +290,8 @@ describe('the prop surfaces are the real ones', () => {
       }
     }
     // A part outside the list is in `parts` only.
-    expect(byName.get('AppShell')?.props.some((prop) => prop.name.includes('.'))).toBe(false)
+    expect(byName.get('Dashboard')?.parts.some((part) => part.name === 'Panel')).toBe(true)
+    expect(byName.get('Dashboard')?.props.some((prop) => prop.name.includes('.'))).toBe(false)
   })
 
   it('reads every compound part from the member’s export, with the part’s props', () => {

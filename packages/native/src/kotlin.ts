@@ -819,6 +819,11 @@ function recipeDeclaration(number: RecipeNumber, value: number): string[] {
         ...doc(`${number.doc} ${value}px, a dp each, from ${where}.`, INDENT),
         `${INDENT}val ${number.name}: Dp get() = ${value}.dp`,
       ]
+    case 'count':
+      return [
+        ...doc(`${number.doc} ${value}, from ${where}.`, INDENT),
+        `${INDENT}const val ${number.name}: Int = ${value}`,
+      ]
   }
 }
 
