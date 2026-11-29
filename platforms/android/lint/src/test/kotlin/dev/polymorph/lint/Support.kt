@@ -61,7 +61,7 @@ abstract class PolymorphTest : LintDetectorTest() {
 
     data class Found(val path: String, val id: String, val line: Int, val severity: String, val message: String)
 
-    private val reportLine = Regex("""^(\S+?):(\d+): (Error|Warning|Information): (.*) \[(\w+)]$""")
+    private val reportLine = Regex("""^(\S+?):(\d+): (Error|Warning|Hint|Information): (.*) \[(\w+)]$""")
 
     fun findings(result: TestLintResult): List<Found> {
         var text = ""

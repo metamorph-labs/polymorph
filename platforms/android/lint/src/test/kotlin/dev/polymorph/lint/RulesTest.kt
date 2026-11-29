@@ -222,13 +222,15 @@ class RulesTest : PolymorphTest() {
     // PolymorphNoUndeclaredExceptions
 
     fun testNothingTurnsARuleOff() {
+        // Lint refuses the annotation itself, as `LintError`, because the issue declares no name
+        // that suppresses it; the check's own report names the lawful route.
         assertEquals(
-            listOf("PolymorphNoUndeclaredExceptions@13", "PolymorphNoRawStyles@14"),
-            found(screen("@Suppress(\"PolymorphNoRawStyles\")\nval late = Color.Red")),
+            listOf("LintError@13", "PolymorphNoRawStyles@14", "PolymorphNoUndeclaredExceptions@13"),
+            found(screen("@Suppress(\"PolymorphNoRawStyles\")\nval late = Color.Red")).sorted(),
         )
         assertEquals(
-            listOf("PolymorphNoUndeclaredExceptions@13", "PolymorphNoRawStyles@14"),
-            found(screen("//noinspection PolymorphNoRawStyles\nval late = Color.Red")),
+            listOf("PolymorphNoRawStyles@14", "PolymorphNoUndeclaredExceptions@13"),
+            found(screen("//noinspection PolymorphNoRawStyles\nval late = Color.Red")).filter { !it.startsWith("LintError") }.sorted(),
         )
         assertEquals(
             emptyList<String>(),

@@ -43,8 +43,8 @@ kotlin {
         jvmTarget = JvmTarget.JVM_17
         // Lint loads the checks with the Kotlin standard library it ships, which may be older
         // than this build's compiler.
-        apiVersion = KotlinVersion.KOTLIN_2_0
-        languageVersion = KotlinVersion.KOTLIN_2_0
+        apiVersion = KotlinVersion.KOTLIN_2_1
+        languageVersion = KotlinVersion.KOTLIN_2_1
     }
     // `src/main/kotlin` holds the checks; `src/generated/kotlin` holds the icon roles
     // `pnpm native:lint` writes from `design/icons.json`.

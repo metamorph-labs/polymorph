@@ -532,7 +532,8 @@ a zone lifts the styles on the members it composes too. A style on the zone's ow
 
 **Nothing turns a rule off.** The Swift tool has no disable comment. The Android checks are
 declared with no suppression names, so `@Suppress`, `@SuppressLint` and `//noinspection` turn none
-of them off. Each attempt is reported as `no-undeclared-exceptions`.
+of them off, and Lint itself reports the annotation as `LintError` ("not allowed to be
+suppressed"). Each attempt is also reported as `no-undeclared-exceptions`, which names the zone.
 
 **The inventory.** `swift package polymorph-lint --inventory` lists every `PMBespoke` zone (rung
 4), `PMDensityScope` and `PMToneScope` (rung 2) and `patch` (rung 3) in a package's source

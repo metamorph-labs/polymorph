@@ -21,20 +21,34 @@ class ExamplesTest : PolymorphTest() {
         "examples/relay/src/main/kotlin/dev/polymorph/examples/relay/InboxScreen.kt rung 2: DensityScope",
     )
 
-    private fun sources() = listOf("examples/relay/src/main", "examples/outbound/app/src/main", "examples/outbound/core/src/main")
-        .flatMap { directory -> File(root, directory).walkTopDown().filter { it.isFile && it.extension == "kt" }.toList() }
-        .sortedBy { it.path }
-        .map { file -> kotlin(file.relativeTo(root).path, file.readText()) }
+    /**
+     * Each source file, by the path Lint reads it at, `src/main/kotlin/…` under its package, with
+     * the path it has in the build. Lint reads a test project's sources from its `src`, and the
+     * example modules' packages do not collide.
+     */
+    private val sources: Map<String, File> =
+        listOf("examples/relay/src/main", "examples/outbound/app/src/main", "examples/outbound/core/src/main")
+            .flatMap { directory ->
+                File(root, directory).walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
+            }
+            .sortedBy { it.path }
+            .associateBy { file -> "src/main/kotlin/" + file.path.substringAfter("/src/main/kotlin/") }
+
+    private fun files() = sources.map { (path, file) -> kotlin(path, file.readText()) }.toTypedArray()
+
+    private fun where(found: Found) = sources[found.path]?.relativeTo(root)?.path ?: found.path
 
     fun testTheExampleAppsHaveThePinnedFindings() {
-        val files = sources()
-        assertTrue(files.size > 30)
-        val result = findings(run(*files.toTypedArray()))
-        assertEquals(pinned, result.map { "${it.path}:${it.line} ${it.id}" })
+        assertTrue(sources.size > 30)
+        val result = findings(run(*files()))
+        assertEquals(pinned, result.map { "${where(it)}:${it.line} ${it.id}" })
     }
 
     fun testTheExampleAppsDeclareTheirExceptions() {
-        val result = findings(run(*sources().toTypedArray(), issues = listOf(Rules.declaredException.issue)))
-        assertEquals(declared, result.map { "${it.path} ${it.message.removePrefix("Declared exception, ").substringBefore('.')}" })
+        val result = findings(run(*files(), issues = listOf(Rules.declaredException.issue)))
+        assertEquals(
+            declared,
+            result.map { "${where(it)} ${it.message.removePrefix("Declared exception, ").substringBefore('.')}" }.sorted(),
+        )
     }
 }
