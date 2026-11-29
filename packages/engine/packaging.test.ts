@@ -165,6 +165,7 @@ describe('the published surface exists', () => {
         installTestTheme: typeof testing.installTestTheme,
         agentRegistrations: typeof testing.agentRegistrations,
         measureLayout: typeof testing.measureLayout,
+        focusAfter: typeof testing.focusAfter,
         qrSymbol: typeof qr.qrSymbol,
         linePath: typeof charts.linePath,
         createReading: typeof charts.createReading,
@@ -217,6 +218,7 @@ describe('the published surface exists', () => {
       installTestTheme: 'function',
       agentRegistrations: 'function',
       measureLayout: 'function',
+      focusAfter: 'function',
       qrSymbol: 'function',
       linePath: 'function',
       // The chart engine's machines and models, which every framework's charts drive.

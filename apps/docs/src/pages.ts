@@ -57,6 +57,9 @@ export const MotionPage = page(() =>
 export const PrinciplesPage = page(() =>
   import('./pages/PrinciplesPage').then((module) => module.PrinciplesPage),
 )
+export const TestingPage = page(() =>
+  import('./pages/TestingPage').then((module) => module.TestingPage),
+)
 export const InstallPage = page(() =>
   import('./pages/InstallPage').then((module) => module.InstallPage),
 )
@@ -84,5 +87,6 @@ export function pageFor(path: string): { preload: () => Promise<void> } {
   if (path === '/motion') return MotionPage
   if (path === '/principles') return PrinciplesPage
   if (path === '/install') return InstallPage
+  if (path === '/testing') return TestingPage
   return NotFoundPage
 }

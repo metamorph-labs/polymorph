@@ -82,6 +82,9 @@ export function ComponentsPage() {
                 : `${count.shown} of ${count.total} components`,
           }}
         />
+        <Text tone="secondary">
+          Writing tests? <Link href="/testing">Find each component by its role and name</Link>.
+        </Text>
         {/* One link per group still on the page, in a row that wraps. A row,
             not a list beside the header: the groups are few and short, and a
             row leaves the cards the page's whole width. */}

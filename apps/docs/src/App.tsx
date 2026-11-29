@@ -17,6 +17,7 @@ import {
   NotFoundPage,
   PrinciplesPage,
   SystemsPage,
+  TestingPage,
   TokensPage,
 } from './pages'
 import { useRoute } from './router'
@@ -134,6 +135,7 @@ export function App() {
     if (path === '/motion') return { layout: 'page', page: <MotionPage system={system} /> }
     if (path === '/principles') return { layout: 'page', page: <PrinciplesPage /> }
     if (path === '/install') return { layout: 'page', page: <InstallPage /> }
+    if (path === '/testing') return { layout: 'page', page: <TestingPage /> }
     return { layout: 'page', page: <NotFoundPage /> }
   })()
 

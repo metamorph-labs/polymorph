@@ -14,6 +14,8 @@ import { agentEntries } from './conventions/agent'
 import amethyst from '../../../design/palettes/amethyst.json' with { type: 'json' }
 import pastel from '../../../design/systems/pastel.json' with { type: 'json' }
 
+export { focusAfter } from './testing/focus'
+export type { FocusAfterOptions } from './testing/focus'
 export { measureLayout } from './testing/measure'
 export type { LayoutFault, LayoutFaultKind, Measurement } from './testing/measure'
 

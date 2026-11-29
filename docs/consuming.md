@@ -1792,6 +1792,34 @@ a fault says `dd "¥158,460" in Stat`. Without it, a fault names the member by w
 puts focus back afterwards, so call it after the actions the test makes and before it reads where
 focus is.
 
+### Lost focus
+
+Focus is lost when the element that has it leaves the page and nothing moves into its place: a
+dialog that closes after its trigger was removed, a step that replaces the field that had focus,
+a row removed by its own button. The browser puts focus on the document's body, and a keyboard
+user starts again from the top of the page. `focusAfter` from `@polymorph/engine/testing` runs an
+action, waits for focus to settle, and returns the element that has it. It throws when focus is
+on the body once the wait is over:
+
+```tsx
+import { focusAfter } from '@polymorph/engine/testing'
+
+it('keeps focus in the list when a member is removed', async () => {
+  render(<Team members={two} />)
+
+  const focused = await focusAfter(() =>
+    userEvent.click(screen.getByRole('button', { name: 'Remove Ana' })),
+  )
+  expect(focused).toBe(screen.getByRole('list', { name: 'Team' }))
+})
+```
+
+A member gives focus back a frame or a task after the change that causes it: an overlay once it
+has closed, an archetype once the new page is drawn. So `focusAfter` reads focus after two frames,
+and while focus is on the body it reads again on each frame for a second (`{ timeout }` changes
+it). Each member's role and name, and where its contract says focus goes when it opens and
+closes, are on the docs site's Testing page.
+
 ### Under jsdom
 
 A suite under jsdom needs no browser: add `jsdom` as a dev dependency and set
