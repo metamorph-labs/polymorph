@@ -1197,7 +1197,9 @@ it inside a running product, with no build: [run-time-screens.md](run-time-scree
 
 ### The format: `polymorph-screen/1`
 
-The schema is `packages/spec/src/schema.ts`.
+The schema is `packages/spec/src/schema.ts`. [screen-spec.md](screen-spec.md) is its reference,
+written from the format: every field, every input type with what it becomes in Swift and Kotlin,
+and every refusal in the check's own words.
 
 ```json
 {

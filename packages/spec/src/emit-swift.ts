@@ -143,7 +143,7 @@ export const SWIFT_RULES: TypeRules = {
 }
 
 /** A type of the table, spelled in Swift. */
-function swiftType(type: NativeType): string {
+export function swiftType(type: NativeType): string {
   switch (type.kind) {
     case 'string':
       return 'String'

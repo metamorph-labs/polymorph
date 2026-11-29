@@ -354,7 +354,8 @@ export function validateSpec(
         `\`${written}\` ${what} "${head}", which the screen does not declare as an input` +
         (scope.size === 0
           ? ''
-          : ` and no enclosing \`$each\` names (${listed([...scope.keys()].map((name) => `\`${name}\``))})`),
+          : ` and no enclosing \`$each\` names (${listed([...scope.keys()].map((name) => `\`${name}\``))})`) +
+        ` — declare \`${head}\` in \`inputs\` with its type, or bind an input that is declared`,
     })
   }
 
@@ -578,7 +579,7 @@ export function validateSpec(
         if (!known.props.has(name)) {
           faults.push({
             path: `${path}.props.${name}`,
-            message: `\`${element.component}\` has no prop \`${name}\`${suggestProp(name, known.props)}`,
+            message: `\`${element.component}\` has no prop \`${name}\`${suggestProp(name, known.props, platform)}`,
           })
         }
       }
@@ -1843,7 +1844,9 @@ function checkIcons(
     path: `${path}.props.icon`,
     message:
       `\`${icon}\` is not an icon role — the set is closed` +
-      (near.length === 0 ? '' : `, did you mean ${near.map((role) => `\`${role}\``).join(', ')}?`),
+      (near.length === 0
+        ? '; the card lists every role'
+        : `, did you mean ${near.map((role) => `\`${role}\``).join(', ')}?`),
   })
 }
 
@@ -2052,7 +2055,7 @@ function checkException(
   if (needed === null) {
     faults.push({
       path: `${path}.exception`,
-      message: `\`${element.component}\` takes no exception — nothing here deviates from the vocabulary`,
+      message: `\`${element.component}\` takes no exception — nothing here deviates from the vocabulary; remove \`exception\``,
     })
     return
   }
@@ -2065,7 +2068,7 @@ function checkException(
   } else if (declared.rung !== needed) {
     faults.push({
       path: `${path}.exception.rung`,
-      message: `\`${element.component}\` is rung ${needed}, declared as rung ${declared.rung}`,
+      message: `\`${element.component}\` is rung ${needed}, declared as rung ${declared.rung} — declare \`"rung": ${needed}\``,
     })
   }
 
@@ -2121,8 +2124,20 @@ function nearest(
  */
 const SUGGESTION_FLOOR = 4
 
-function suggestProp(name: string, props: Set<string>): string {
+function suggestProp(name: string, props: Set<string>, platform: Platform): string {
   const wanted = fold(name)
+  // A spec names a prop as the web does, and a native platform camelCases a hyphenated one
+  // (`aria-label` is `ariaLabel` in Swift and Kotlin), so the camelCased name is the web's.
+  const hyphenated = [...props].find((prop) => prop.includes('-') && camelOf(prop) === name)
+  if (hyphenated !== undefined) {
+    return (
+      ` — a spec names a prop as the web does, \`${hyphenated}\`, which ` +
+      (isNativePlatform(platform)
+        ? `the ${LANGUAGE[platform]} screen writes as \`${name}\``
+        : `Swift and Kotlin write as \`${name}\``) +
+      `; write \`"${hyphenated}"\``
+    )
+  }
   const near = [...props].filter((prop) => {
     const candidate = fold(prop)
     if (Math.min(candidate.length, wanted.length) < SUGGESTION_FLOOR) return false
@@ -2130,3 +2145,7 @@ function suggestProp(name: string, props: Set<string>): string {
   })
   return near.length === 0 ? '' : ` — did you mean \`${near[0] as string}\`?`
 }
+
+/** `aria-label` → `ariaLabel`: a hyphenated prop as Swift and Kotlin name it. */
+const camelOf = (name: string): string =>
+  name.replace(/-([a-z0-9])/g, (_, letter: string) => letter.toUpperCase())

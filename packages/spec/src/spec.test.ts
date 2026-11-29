@@ -491,6 +491,32 @@ describe('the usage rules, told to a spec as the red rules tell code', () => {
   })
 })
 
+describe('a prop’s name, as the web names it', () => {
+  it('says a camelCased name is the hyphenated one, and how each native screen writes it', () => {
+    const named = (platform?: 'ios' | 'android') =>
+      validateComposition(registry, {
+        ...base(),
+        ...(platform === undefined ? {} : { platform }),
+        root: {
+          component: platform === undefined ? 'Stack' : 'SettingsPage',
+          props: platform === undefined ? {} : { title: 'Probe' },
+          children: [
+            {
+              component: 'Button',
+              props: { label: 'Save', ariaLabel: 'Save the draft', onClick: { $: 'onSave' } },
+            },
+          ],
+        },
+      } as ScreenSpec).faults.map(({ message }) => message)
+    expect(named()).toContain(
+      '`Button` has no prop `ariaLabel` — a spec names a prop as the web does, `aria-label`, which Swift and Kotlin write as `ariaLabel`; write `"aria-label"`',
+    )
+    expect(named('android')).toContain(
+      '`Button` has no prop `ariaLabel` — a spec names a prop as the web does, `aria-label`, which the Kotlin screen writes as `ariaLabel`; write `"aria-label"`',
+    )
+  })
+})
+
 describe('a list drawn from an input, and a case chosen by one', () => {
   /*
    * `$each` draws one element for each item of a list an input holds, and
@@ -558,7 +584,7 @@ describe('a list drawn from an input, and a case chosen by one', () => {
       '`$each` draws a list, and `onSave` is an action — name a data input that holds the list',
     )
     expect(probe(stack({ $each: 'lines', as: 'line', element: text('a') }))[0]?.message).toBe(
-      '`lines` draws the list "lines", which the screen does not declare as an input',
+      '`lines` draws the list "lines", which the screen does not declare as an input — declare `lines` in `inputs` with its type, or bind an input that is declared',
     )
   })
 
@@ -581,7 +607,8 @@ describe('a list drawn from an input, and a case chosen by one', () => {
     expect(probe(stack(each(text('a')), text({ $: 'row.name' })))).toEqual([
       {
         path: '$.root.children[1].children[0]',
-        message: '`row.name` binds to "row", which the screen does not declare as an input',
+        message:
+          '`row.name` binds to "row", which the screen does not declare as an input — declare `row` in `inputs` with its type, or bind an input that is declared',
       },
     ])
   })

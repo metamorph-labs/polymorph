@@ -235,7 +235,7 @@ export const KOTLIN_RULES: TypeRules = {
  * A type of the table, spelled in Kotlin. A nested enum is written as its
  * record names it, or, outside the record, through `owner`: `InboxActions.Stage`.
  */
-function kotlinType(type: NativeType, owner: string | null = null): string {
+export function kotlinType(type: NativeType, owner: string | null = null): string {
   const spell = (inner: NativeType) => kotlinType(inner, owner)
   switch (type.kind) {
     case 'string':

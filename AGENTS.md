@@ -60,6 +60,7 @@ pnpm native:version          # write the release's version into the Gradle and D
 pnpm emit:native             # regenerate the native token sources (--check: fail if stale)
 pnpm emit:examples           # regenerate every example app's emitted screens from their specs (--check)
 pnpm emit <spec.json> [out]  # emit a screen for a web framework, SwiftUI or Compose
+pnpm spec:reference          # regenerate docs/screen-spec.md from the spec format (--check)
 pnpm build:packages          # the published builds of the engine, rules, the run-time core, react and each framework's packages
 pnpm size                    # what a consumer ships, against budgets, a page with no build included (needs build:packages; --why)
 pnpm layout                  # the layout measure over every gallery and sample page, at two widths (needs build)
@@ -162,6 +163,8 @@ uploads a tagged release to npmjs.com. Browser tests need
     `pnpm emit:native`.
   - An example app's emitted screens, each found by its header beside the app's `Screens/` or
     `screens/` specs (`docs/tooling.md`): `pnpm emit:examples`.
+  - `docs/screen-spec.md`, the screen spec's reference: `pnpm spec:reference`, from
+    `packages/spec/src/reference.ts`.
   - The plugin for coding agents (`plugins/polymorph/`), its two marketplaces
     (`.claude-plugin/marketplace.json`, `.agents/plugins/marketplace.json`) and
     `packages/tools/server.json`: `pnpm agents`, from `packages/cli/src/plugin.ts` and the skill
@@ -246,6 +249,7 @@ uploads a tagged release to npmjs.com. Browser tests need
 | How does a product draw a screen a model writes while it runs? | [docs/run-time-screens.md](docs/run-time-screens.md) |
 | How do I let a person write formatted text, mention things or comment on words? | [docs/rich-text.md](docs/rich-text.md), then `design/components/rich-text-input.md` |
 | CLI, MCP, registry, spec DSL, workbench | [docs/tooling.md](docs/tooling.md) |
+| Every field, input type and refusal of a screen spec | [docs/screen-spec.md](docs/screen-spec.md) |
 | How does Claude Code, Codex or Cursor use polymorph in another repository? | [docs/harnesses.md](docs/harnesses.md), then `polymorph agents` |
 | Where are the plugin and the MCP server listed, and what does each listing need? | [docs/listing.md](docs/listing.md) |
 | Native platforms: tokens, members, the screen contract, their laws | [docs/native.md](docs/native.md), then `design/native/screen-contract.md` |

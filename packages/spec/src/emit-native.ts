@@ -1084,6 +1084,33 @@ export interface Walk {
   items: { name: string; printed: string | undefined }[]
 }
 
+/** `a`, `a and b`, `a, b and c`. */
+const listed = (items: readonly string[]): string =>
+  items.length <= 1
+    ? items.join('')
+    : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1] as string}`
+
+/**
+ * What to write where a value or an input is not of the type a contract's
+ * prop declares: the input typed as the prop is on the web, with each
+ * vocabulary type it names, which `types` imports from the vocabulary.
+ */
+function typedAs(type: string): string {
+  const vocabulary = [
+    ...new Set(
+      [...type.matchAll(/\bPM([A-Z]\w*)/g)]
+        .map((match) => match[1] as string)
+        .filter((name) => !NATIVE_ONLY.has(name)),
+    ),
+  ]
+  return vocabulary.length === 0
+    ? 'give it a value of that type, or bind an input of that type'
+    : `bind an input of that type, which names ${listed(vocabulary.map((name) => `\`${name}\``))}: declare ${vocabulary.length === 1 ? 'it' : 'them'} in \`types\` under \`${VOCABULARY}\`, and write ${vocabulary.length === 1 ? 'it' : 'each'} in the input's type by ${vocabulary.length === 1 ? 'its' : 'their'} web name`
+}
+
+/** The member packages' types with no web name, which a spec cannot import. */
+const NATIVE_ONLY = new Set(['Content', 'LoadStatus', 'Some'])
+
 /** A value the contract has no place for. */
 const fault = (walk: Walk, message: string): never => {
   throw new NativeContractError(walk.dialect.language, message)
@@ -1157,7 +1184,7 @@ function bound(
 ): { code: string; role: InputRole } {
   const { role, printed } = inputOf(path, walk)
   if (printed !== undefined && !fits(printed, type, generics, walk.dialect.unwrap)) {
-    fault(walk, `${where} is \`${type}\`, and \`${path}\` is \`${printed}\``)
+    fault(walk, `${where} is \`${type}\`, and \`${path}\` is \`${printed}\` — ${typedAs(type)}`)
   }
   return { code: walk.dialect.binding(path, role), role }
 }
@@ -1169,13 +1196,19 @@ export function element(node: SpecElement, walk: Walk): Code {
   const propsName = `PM${owner}${part ?? ''}Props`
   const struct = walk.contract.structs.get(propsName)
   if (struct === undefined) {
-    return fault(walk, `the contract declares no \`${propsName}\` for \`${node.component}\``)
+    return fault(
+      walk,
+      `the contract declares no \`${propsName}\` for \`${node.component}\` — compose the screen ` +
+        'from members and parts the system card lists for the platform, or regenerate the ' +
+        'contracts (`pnpm native:contracts`)',
+    )
   }
   if (!walk.rendered.has(dialect.drawnBy(node.component))) {
     fault(
       walk,
       `\`${node.component}\` has no ${dialect.platform === 'ios' ? 'SwiftUI' : 'Compose'} ` +
-        'rendering yet, so a call to it would not compile',
+        'rendering yet, so a call to it would not compile — leave it out until it is drawn, or ' +
+        'compose the screen from members that are',
     )
   }
 
@@ -1208,7 +1241,11 @@ export function element(node: SpecElement, walk: Walk): Code {
       }
     }
     if (value === null && !param.defaulted) {
-      fault(walk, `${where} is required, and the spec gives it nothing to hold`)
+      fault(
+        walk,
+        `${where} is required, and the spec gives it nothing to hold — write it in \`props\`, or ` +
+          'bind it to an input',
+      )
     }
     return value
   }
@@ -1220,7 +1257,12 @@ export function element(node: SpecElement, walk: Walk): Code {
   }
   const trailed = trailing === null ? null : valueFor(trailing)
   for (const [label, prop] of given) {
-    fault(walk, `\`${propsName}\` declares no \`${label}\` for the prop \`${prop.name}\``)
+    fault(
+      walk,
+      `\`${propsName}\` declares no \`${label}\` for the prop \`${prop.name}\` — the member takes ` +
+        `${listed(struct.params.map((param) => `\`${param.label}\``))} on this platform; leave the ` +
+        'prop out of a screen for it',
+    )
   }
 
   const reason =
@@ -1262,7 +1304,8 @@ function appearance(
     fault(
       walk,
       `\`${owner}\` has ${matches.length === 0 ? 'no' : 'more than one'} lawful cell for ` +
-        `${[variant, tone].filter((half) => half !== undefined).join(' and ')} in \`${name}\``,
+        `${[variant, tone].filter((half) => half !== undefined).join(' and ')} in \`${name}\` — ` +
+        `name one: ${listed(cells.map((cell) => `\`${String(cell.raw)}\``))}`,
     )
   }
   return atom(walk.dialect.enumCase(name, (matches[0] as ContractCase).name))
@@ -1283,7 +1326,7 @@ function valueOf(
   const shape = dialect.shape(type)
   const { base } = shape
   const refuse = (what: string): never =>
-    fault(walk, `${where} is \`${type}\`, and the spec gives it ${what}`)
+    fault(walk, `${where} is \`${type}\`, and the spec gives it ${what} — ${typedAs(type)}`)
 
   if (base.startsWith('PMUnsupported')) {
     fault(
@@ -1359,7 +1402,10 @@ function enumCase(base: string, raw: string | number, where: string, walk: Walk)
     const foundation = FOUNDATION_TYPES.get(base)
     if (foundation === undefined) return null
     if (typeof raw !== 'string' || !foundation.includes(raw)) {
-      return fault(walk, `${where} has no case for ${JSON.stringify(raw)} in \`${base}\``)
+      return fault(
+        walk,
+        `${where} has no case for ${JSON.stringify(raw)} in \`${base}\` — its cases are ${listed(foundation.map((value) => `"${value}"`))}`,
+      )
     }
     return atom(walk.dialect.foundationCase(base, raw))
   }
@@ -1368,7 +1414,10 @@ function enumCase(base: string, raw: string | number, where: string, walk: Walk)
   )
   if (found === undefined) {
     if (declaredEnum.cases.some((entry) => entry.raw !== null)) {
-      fault(walk, `${where} has no case for ${JSON.stringify(raw)} in \`${base}\``)
+      fault(
+        walk,
+        `${where} has no case for ${JSON.stringify(raw)} in \`${base}\` — its cases are ${listed(declaredEnum.cases.map((entry) => JSON.stringify(entry.raw)))}`,
+      )
     }
     return null
   }
@@ -1382,7 +1431,10 @@ function branch(base: string, written: string, where: string, walk: Walk): Code 
   const alternatives = new Set([written, written.replace(/^'(.*)'$/, '"$1"')])
   const index = union.branches.findIndex((entry) => alternatives.has(entry))
   if (index === -1) {
-    fault(walk, `${where} has no case for ${written} in \`${base}\``)
+    fault(
+      walk,
+      `${where} has no case for ${written} in \`${base}\` — its cases are ${listed(union.branches)}`,
+    )
   }
   return atom(walk.dialect.enumCase(base, (union.cases[index] as ContractCase).name))
 }
@@ -1440,12 +1492,18 @@ function structured(
           : valueOf(value, param.type, struct.generics, `${where}’s \`${param.label}\``, walk)
       if (code !== null) args.push({ label: param.label, value: code })
       else if (!param.defaulted) {
-        fault(walk, `${where}’s \`${param.label}\` is required in \`${name}\``)
+        fault(
+          walk,
+          `${where}’s \`${param.label}\` is required in \`${name}\` — write it in the \`$object\``,
+        )
       }
     }
     const [stray] = given.keys()
     if (stray !== undefined) {
-      fault(walk, `${where} is \`${name}\`, which declares no \`${stray}\``)
+      fault(
+        walk,
+        `${where} is \`${name}\`, which declares no \`${stray}\` — its fields are ${listed(struct.params.map((param) => `\`${param.label}\``))}`,
+      )
     }
     return walk.dialect.struct(name, args)
   }
@@ -1534,7 +1592,11 @@ function drawnCodes(items: SpecValue[], where: string, walk: Walk): Code[] {
       if (isBinding(item)) {
         return dialect.text(atom(bound(item.$, dialect.scalars.string, [], where, walk).code))
       }
-      return fault(walk, `${where} draws views, and the spec gives it a structured object`)
+      return fault(
+        walk,
+        `${where} draws views, and the spec gives it a structured object — pass the object to ` +
+          'the prop that takes it',
+      )
     })
 }
 
@@ -1621,7 +1683,11 @@ function textOnly(items: SpecValue[], where: string, walk: Walk): Code {
   if (typeof only === 'string') return atom(dialect.string(only))
   if (typeof only === 'number') return atom(dialect.string(String(only)))
   if (isBinding(only)) return atom(bound(only.$, kind, [], where, walk).code)
-  return fault(walk, `${where} is one \`${kind}\`, and the spec gives it a view`)
+  return fault(
+    walk,
+    `${where} is one \`${kind}\`, and the spec gives it a view — bind one text, or draw the view ` +
+      'beside the member',
+  )
 }
 
 /* -------------------------------------------------------------------------- */
