@@ -79,6 +79,8 @@ public struct PMDataTable<Row>: PMDataTableRendering {
   /// the set, so it is current when the app stops passing `expanded`.
   @State private var ownExpanded: Set<String>
   @State private var latest = PMDataTableLatest()
+  /// The table's own width once it is laid out, which picks the list on iOS.
+  @State private var width: CGFloat?
   private let props: PMDataTableProps<Row>
 
   public init(props: PMDataTableProps<Row>) {
@@ -86,14 +88,26 @@ public struct PMDataTable<Row>: PMDataTableRendering {
     _ownExpanded = State(initialValue: props.defaultExpanded ?? [])
   }
 
-  /// The list on a compact width class, the table otherwise.
+  /// The list on a compact width class or where the table's own width is a
+  /// phone's, the table otherwise.
   private var layout: PMDataTableLayout {
     if let forced { return forced }
     #if os(iOS)
-      return sizeClass == .compact ? .list : .table
+      return Self.form(compact: sizeClass == .compact, width: width)
     #else
       return .table
     #endif
+  }
+
+  /// The list on a compact width class, and where the table's own width is
+  /// under `PMGeometry.compactWidth`, as in a narrow column of a regular
+  /// window (Dashboard's second region on an iPad), where a table's columns
+  /// would break every word. The table otherwise; before the width is
+  /// measured, the width class alone decides.
+  static func form(compact: Bool, width: CGFloat?) -> PMDataTableLayout {
+    if compact { return .list }
+    if let width, width < PMGeometry.compactWidth { return .list }
+    return .table
   }
 
   public var body: some View {
@@ -133,6 +147,9 @@ public struct PMDataTable<Row>: PMDataTableRendering {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.label))
     .pmMember("DataTable", attributes(loading: loading, empty: empty))
+    #if os(iOS)
+      .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+    #endif
   }
 
   private func attributes(loading: Bool, empty: Bool) -> [String: String] {
@@ -461,7 +478,12 @@ public struct PMDataTable<Row>: PMDataTableRendering {
   @ViewBuilder
   private func cell(_ column: PMDataTableColumn<Row>, _ row: Row) -> some View {
     if let draw = column.cell {
+      // The body cell's step and colour, as Table's cell gives its children,
+      // so a word that takes the text around it (RelativeTime, Countdown) is
+      // the size of the cells beside it.
       draw(row)
+        .pmTextStyle(theme.text.sm)
+        .foregroundStyle(theme.colors.textPrimary.color)
     } else {
       Text(column.value(row))
         .pmTextStyle(theme.text.sm)
@@ -538,9 +560,12 @@ public struct PMDataTable<Row>: PMDataTableRendering {
   private func rowAccessibility(
     _ row: Row, id: String, selected: Bool, messages: PMDataTableMessages
   ) -> PMDataTableRowAccessibility {
+    // A column with a drawn cell is read as what it draws, its own element in
+    // a row that contains its elements, so its `value` stays out of the name.
     let label =
       props.getRowName?(row) ?? props.getRowLabel?(row)
-      ?? props.columns.map { "\($0.header): \($0.value(row))" }.joined(separator: ", ")
+      ?? props.columns.filter { $0.cell == nil }.map { "\($0.header): \($0.value(row))" }
+      .joined(separator: ", ")
     return PMDataTableRowAccessibility(
       label: label, selected: selected,
       combined: !props.columns.contains { $0.cell != nil } && !expands(row),

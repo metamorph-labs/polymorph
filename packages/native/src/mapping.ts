@@ -714,8 +714,9 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         type: '(row: Row) => string',
         native:
           'The cell as text: what a row shows where the column has no `cell`, and what ' +
-          'assistive technology reads. The web derives it from `row[key]`; a native row type ' +
-          'has no field to look up by name.',
+          "assistive technology reads of it in the row's name. A column with a `cell` is read " +
+          'as what it draws and stays out of the name. The web derives it from `row[key]`; a ' +
+          'native row type has no field to look up by name.',
       },
       {
         name: 'cell',

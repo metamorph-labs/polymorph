@@ -9,7 +9,8 @@
 //   over a `border.subtle` one, `space.3` and `space.4` inside; numeric cells
 //   take tabular figures, at the side of the column the system chooses
 //   (`theme.numericAlign`, the end unless the system file says start).
-// - **The list** (a compact window, narrower than `PMGeometry.compactWidth`):
+// - **The list** (a compact window, or a table whose own width is narrower than
+//   `PMGeometry.compactWidth`, as in a narrow column of a tablet's window):
 //   a body row's cells stack, the first as the row's title, `space.1` apart and
 //   `space.2` above and below, so a narrow screen drops no column; the header
 //   row becomes a wrapping row of its headers, where the sortable ones stay
@@ -58,7 +59,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
@@ -67,6 +70,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
@@ -81,6 +85,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
@@ -103,9 +108,14 @@ object PMTable : PMTableRendering {
     @Composable
     override fun Render(props: PMTableProps) {
         val theme = PM.theme
-        val window = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.width.toDp() }
-        val form = LocalPMTableLayout.current
-            ?: if (window < PMGeometry.compactWidth) PMTableLayout.List else PMTableLayout.Table
+        val density = LocalDensity.current
+        val window = with(density) { LocalWindowInfo.current.containerSize.width.toDp() }
+        // The table's own width once it is laid out: a narrow region of a wide window (a
+        // Dashboard's second column on a tablet) draws the list, where equal columns would break
+        // every header inside a word. Until it is measured, the window decides.
+        var own by remember { mutableStateOf<Dp?>(null) }
+        val narrow = window < PMGeometry.compactWidth || (own?.let { it < PMGeometry.compactWidth } ?: false)
+        val form = LocalPMTableLayout.current ?: if (narrow) PMTableLayout.List else PMTableLayout.Table
         val name = props.caption ?: props.label
         val attributes = buildMap {
             put("layout", form.value)
@@ -120,7 +130,8 @@ object PMTable : PMTableRendering {
                     name?.let { contentDescription = it }
                     isTraversalGroup = true
                 }
-                .fillMaxWidth(),
+                .fillMaxWidth()
+                .onSizeChanged { own = with(density) { it.width.toDp() } },
         ) {
             val caption = props.caption
             if (caption != null && props.captionVisible == true) {

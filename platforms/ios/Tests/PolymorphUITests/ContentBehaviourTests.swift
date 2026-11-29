@@ -527,6 +527,31 @@
       XCTAssertEqual(crowded.height, fits.height, accuracy: 0.5, "the figure broke")
     }
 
+    /// A DataTable's list draws a cell the column draws itself at the body
+    /// cell's step, as it draws a text cell: a word that takes the text around
+    /// it is the size of the cells beside it.
+    func testADataTablesDrawnCellTakesTheBodyCellsStep() {
+      struct Ticket { let id: String; let when: String }
+      func table(drawn: Bool) -> AnyView {
+        var when = PMDataTableColumn<Ticket>(key: "when", header: "Starts", value: { $0.when })
+        if drawn { when.cell = { AnyView(Text(verbatim: $0.when)) } }
+        return AnyView(
+          PMDataTable(
+          props: PMDataTableProps<Ticket>(
+            columns: [
+              PMDataTableColumn(key: "id", header: "Ticket", value: { $0.id }),
+              when,
+            ],
+            data: [Ticket(id: "Refund request", when: "in 6 days")],
+            emptyState: PMEmptyStateProps(title: "No tickets"), getRowId: { $0.id }, label: "Tickets")
+          )
+          .environment(\.pmDataTableLayout, .list))
+      }
+      XCTAssertEqual(
+        rendered(table(drawn: true), width: 320).height,
+        rendered(table(drawn: false), width: 320).height, accuracy: 0.5)
+    }
+
     /// `loadingLabel` names the value's placeholder in the app's words.
     func testALoadingStatReadsItsLoadingLabel() {
       let scene = Scene(

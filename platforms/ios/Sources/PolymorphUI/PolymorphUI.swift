@@ -1301,6 +1301,11 @@ enum PMGeometry {
 
   /// The recipes' `1px` border, one point at every display scale.
   static let hairline: CGFloat = 1
+
+  /// The narrowest width Material calls medium rather than compact, as
+  /// Android's `PMGeometry.compactWidth`: a DataTable narrower than it is a
+  /// list, whatever the window's width class.
+  static let compactWidth: CGFloat = 600
 }
 
 // MARK: - Rules

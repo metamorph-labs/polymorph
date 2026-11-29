@@ -1675,6 +1675,62 @@ class BehaviourTest {
         onNode(hasText("40.00"), useUnmergedTree = true).assertExists()
     }
 
+    /**
+     * A DataTable row's name leaves out a column the app draws itself: TalkBack reads that cell
+     * as what it draws, not as its `value` (a date the column sorts by, here).
+     */
+    @Test
+    fun aDataTableRowIsNotNamedByADrawnCellsValue() = runComposeUiTest {
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMDataTableLayout provides PMDataTableLayout.List) {
+                    PMDataTable(
+                        columns = listOf(
+                            PMDataTableColumn<Invoice>("name", "Invoice", { it.name }),
+                            PMDataTableColumn("due", "Due", { "2026-12-05" }, cell = { Text("in 6 days") }),
+                        ),
+                        data = INVOICES,
+                        emptyState = PMEmptyStateProps(title = "No invoices"),
+                        getRowId = { it.id },
+                        label = "Invoices",
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(hasContentDescription("2026-12-05", substring = true), useUnmergedTree = true).assertCountEquals(0)
+        onAllNodes(hasContentDescription("Invoice: Invoice 12", substring = true), useUnmergedTree = true).assertCountEquals(1)
+        onAllNodes(hasText("in 6 days"), useUnmergedTree = true).assertCountEquals(INVOICES.size)
+    }
+
+    /** A DataTable in a narrow region of a wide window is a list, as a Table there is. */
+    @Test
+    fun aDataTableInANarrowRegionOfAWideWindowIsAList() = runComposeUiTest {
+        setContent { Scene { Box(Modifier.width(300.dp)) { Invoices(detail = false) } } }
+        waitForIdle()
+        onAllNodes(member("DataTable", "layout" to "list")).assertCountEquals(1)
+    }
+
+    /**
+     * A Table in a narrow region of a wide window (a Dashboard's second column on a tablet) is a
+     * list, where equal columns would break each header inside a word.
+     */
+    @Test
+    fun aTableInANarrowRegionOfAWideWindowIsAList() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(300.dp)) {
+                    PMTable(label = "Spending") {
+                        PMTableRow { PMTableHeader { Text("Category") }; PMTableHeader { Text("Amount") } }
+                        PMTableRow { PMTableCell { Text("Flights") }; PMTableCell { Text("£420") } }
+                    }
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(member("Table", "layout" to "list")).assertCountEquals(1)
+    }
+
     /** A range slider without steps: the focused thumb moves by the step and stops at the other. */
     @Test
     fun aRangeSlidersFocusedThumbMovesByItsStep() = runComposeUiTest {
