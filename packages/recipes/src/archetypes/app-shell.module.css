@@ -327,6 +327,13 @@
  * background attachment pins it to the region's box, so the page scrolls over
  * a still surface.
  *
+ * A word wider than the region breaks where it would overflow (`break-word`),
+ * so a long address or identifier in a page's text never widens the region.
+ * It is not `anywhere`, which would also shrink every member's text minimum
+ * inside the shell to one letter, so a label in a narrow cell (a Stepper's
+ * step, a segment, a table's header) would break letter by letter before its
+ * words did. A member whose own text must break anywhere says so itself.
+ *
  * It is positioned, so it is the containing block of everything it scrolls. A
  * member that hides text from the eye positions it absolutely
  * (`conventions/a11y.module.css`), and an absolutely positioned box belongs to
@@ -339,7 +346,7 @@
   grid-area: content;
   min-inline-size: 0;
   min-block-size: 0;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   overflow-y: auto;
   background: var(--pm-texture-page) var(--pm-bg-app);
 }
