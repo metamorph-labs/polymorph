@@ -545,10 +545,25 @@ const DIRECT_GLYPHS =
  * PhoneInput's country list (`PolymorphUIPhones`) is ordered by the
  * platform's collator for the list's language, as `Intl.Collator` orders the
  * web's; both of the module's targets run on Java's class library, where it
- * is `java.text.Collator`.
+ * is `java.text.Collator`. The charts' formatter (`PolymorphUIChartText`)
+ * prints numbers and dates in a locale, as `Intl.NumberFormat` and
+ * `Intl.DateTimeFormat` print the web's, which Compose's common code cannot:
+ * the class library's number and date formats, the currency they print, the
+ * exact decimal a double holds and the rounding they take, the date they format
+ * and the zone they print it in.
  */
 export const KOTLIN_MEMBER_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   PolymorphUIPhones: ['java.text.Collator'],
+  PolymorphUIChartText: [
+    'java.math.BigDecimal',
+    'java.math.RoundingMode',
+    'java.text.DateFormat',
+    'java.text.NumberFormat',
+    'java.text.SimpleDateFormat',
+    'java.util.Currency',
+    'java.util.Date',
+    'java.util.TimeZone',
+  ],
 }
 
 export interface KotlinContainmentOptions {

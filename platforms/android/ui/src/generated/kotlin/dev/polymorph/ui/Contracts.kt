@@ -696,6 +696,107 @@ fun interface PMBannerRendering {
     fun Render(props: PMBannerProps)
 }
 
+// BarChart
+
+/** `BarChart.mode`. */
+enum class PMBarChartMode(val value: String) {
+    Grouped("grouped"),
+    Stacked("stacked"),
+    Diverging("diverging"),
+}
+
+/** `BarChart.orientation`. */
+enum class PMBarChartOrientation(val value: String) {
+    Horizontal("horizontal"),
+    Vertical("vertical"),
+}
+
+/**
+ * BarChart's props (`design/components/bar-chart.md`): A bar chart for comparing magnitudes across
+ * categories.
+ */
+data class PMBarChartProps(
+    /**
+     * Annotations from the closed union above: line, band and point, literals only. The frame's
+     * shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
+     * `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
+     * dropped, but the annotation itself always draws because the app asked for it explicitly.
+     */
+    val annotations: List<PMChartAnnotation>? = null,
+    val baseline: PMChartBaseline? = null,
+    /** The data rows. `[]` renders the built-in empty state. */
+    val data: List<Map<String, PMChartValue?>>,
+    /**
+     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+     */
+    val emphasis: String? = null,
+    /**
+     * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
+     * a reader nothing.
+     */
+    val label: String,
+    /**
+     * Series drawn as lines over the bars, on the bars' value axis and in their unit: a moving
+     * average of the bars' own measure, say. They take the slots after the bars'. A vertical chart
+     * only; a horizontal one warns and draws no lines. A second measure on a scale of its own is a
+     * second chart.
+     */
+    val lines: List<PMChartSeries>? = null,
+    /**
+     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
+     * state: the app reports errors, and a chart shows only data, never network status.
+     */
+    val loading: Boolean? = null,
+    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
+    val locale: String? = null,
+    /**
+     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
+     * host passes its own, the same object to every chart on the screen.
+     */
+    val messages: PMChartMessages? = null,
+    /**
+     * How multiple series combine; applies at 2 or more series. Mixed signs cannot stack, so
+     * `stacked` with both signs dev-warns and renders grouped. `diverging` is the Likert form on
+     * `stackOffsetDiverging`. **The app splits neutral answers**: it pre-signs values, and the
+     * member never derives a neutral key. Each side's segments take the diverging arms outward from
+     * zero. In this mode the warning is reversed, because signed data is expected.
+     */
+    val mode: PMBarChartMode? = null,
+    /**
+     * Called with the row index, series key and row at the reading position, on Enter, Space or
+     * click.
+     */
+    val onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    /** Use horizontal for long category names, because the system never rotates a label. */
+    val orientation: PMBarChartOrientation? = null,
+    /**
+     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+     * generated hue, because the wheel has eight seats.
+     */
+    val series: List<PMChartSeries>,
+    /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
+    val size: PMControlSize? = null,
+    /**
+     * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
+     * removes only the visual layer.
+     */
+    val tooltip: PMChartTooltip? = null,
+    val x: PMChartXAxis,
+    /** Y axis configuration. The axis renders by default. */
+    val y: PMChartYAxis? = null,
+)
+
+/**
+ * Draws BarChart from its props. The member's file declares `PMBarChart`, an object that implements
+ * it.
+ */
+fun interface PMBarChartRendering {
+    @Composable
+    fun Render(props: PMBarChartProps)
+}
+
 // Bespoke
 
 /** Bespoke's props: Rung 4 of the exception ladder (`docs/rules.md`): a declared escape zone. */
@@ -6336,6 +6437,212 @@ data class PMCarouselSlide(
 )
 
 /**
+ * The web's `ChartAnnotation`: `{ kind: 'line'; value: number; label?: string }`, `{ kind: 'band';
+ * from: number; to: number; label?: string }`, `{ kind: 'point'; x: string | number; y: number;
+ * label: string }`, one case each (`UNIONS` in `packages/native/src/mapping.ts`).
+ */
+sealed interface PMChartAnnotation {
+    /** A reference line at a value of the member’s own domain. */
+    data class Line(val value: PMChartLineAnnotation) : PMChartAnnotation
+    /** A range of the member’s own domain, washed. */
+    data class Band(val value: PMChartBandAnnotation) : PMChartAnnotation
+    /** A place on both axes; `x` is a category, an ISO date or a number, as the x axis is. */
+    data class Point(val value: PMChartPointAnnotation) : PMChartAnnotation
+}
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). The web types each branch of `ChartAnnotation` inline; a
+ * native contract names each branch to make it a case of the union.
+ */
+data class PMChartBandAnnotation(
+    val from: Double,
+    val to: Double,
+    val label: String? = null,
+)
+
+/** The web's `ChartBaseline`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMChartBaseline(
+    val value: Double,
+    val label: String? = null,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). The web types each branch of `ChartAnnotation` inline; a
+ * native contract names each branch to make it a case of the union.
+ */
+data class PMChartLineAnnotation(
+    val value: Double,
+    val label: String? = null,
+)
+
+/** The web's `ChartMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMChartMessages(
+    /**
+     * The summary sentence of a series chart and of Histogram, whose `series` is empty. `measure`
+     * is the `y.label` the values are in, and `xMeasure` a ScatterChart’s `x.label`; each is absent
+     * while the chart names none.
+     */
+    val summary: (PMChartSummaryFacts) -> String,
+    val donutSummary: (PMDonutSummaryFacts) -> String,
+    /** `grid` is absent when there is no data. */
+    val heatmapSummary: (PMHeatmapSummaryFacts) -> String,
+    /** `max` is the shared scale’s top, already formatted. */
+    val radarSummary: (PMRadarSummaryFacts) -> String,
+    val funnelSummary: (PMFunnelSummaryFacts) -> String,
+    /** `groups` is 0 for one level; `absent` counts the items with no positive value. */
+    val treemapSummary: (PMTreemapSummaryFacts) -> String,
+    /** Appended to the summary when, and only when, the member has an `onSelect`. */
+    val activationHint: String,
+    /** The sentence on an empty plot. */
+    val empty: String,
+    /** Said for a gap, which a blank would read as zero. */
+    val noData: String,
+    val showTable: (String) -> String,
+    val hideTable: (String) -> String,
+    val tableLabel: (String) -> String,
+    val segmentColumn: String,
+    val valueColumn: String,
+    val shareColumn: String,
+    val rangeColumn: String,
+    val countColumn: String,
+    val stageColumn: String,
+    val continuedColumn: String,
+    /** The step between two funnel stages, given the rate formatted: `62% continued`. */
+    val continued: (String) -> String,
+    val groupColumn: String,
+    val itemColumn: String,
+    /** The quarter label on a date axis, given the quarter 1–4: `Q3` in English. */
+    val quarter: (Double) -> String,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). The web types each branch of `ChartAnnotation` inline; a
+ * native contract names each branch to make it a case of the union.
+ */
+data class PMChartPointAnnotation(
+    val x: PMChartValue,
+    val y: Double,
+    val label: String,
+)
+
+/** The web's `ChartScaleKind`: "band", "time", "linear". */
+enum class PMChartScaleKind(val value: String) {
+    Band("band"),
+    Time("time"),
+    Linear("linear"),
+}
+
+/** The web's `ChartSeries`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMChartSeries(
+    /** The field name in each row. */
+    val key: String,
+    /** The legend and readout name, never derived from the key. */
+    val label: String,
+    /** The categorical slot 1–8; declaration order by default. */
+    val slot: PMChartSlot? = null,
+    /** A status tone, the alternative to `slot`; it wins when both are set. */
+    val tone: PMSeriesTone? = null,
+    /** Drawn beside the legend key, never in place of it. */
+    val icon: PMIconRole? = null,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). BarChart and ScatterChart type the `onSelect` payload inline;
+ * a native closure takes it as a named value.
+ */
+data class PMChartSeriesSelection(
+    val index: Double,
+    val key: String,
+    val datum: Map<String, PMChartValue?>,
+)
+
+/** The web's `ChartSlot`: 1, 2, 3, 4, 5, 6, 7, 8. */
+enum class PMChartSlot(val value: Int) {
+    Slot1(1),
+    Slot2(2),
+    Slot3(3),
+    Slot4(4),
+    Slot5(5),
+    Slot6(6),
+    Slot7(7),
+    Slot8(8),
+}
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). `ChartMessages.summary` takes the facts as an inline object; a
+ * native closure takes them as a named value.
+ */
+data class PMChartSummaryFacts(
+    val label: String,
+    val series: List<String>,
+    val points: Double,
+    val measure: String? = null,
+    val xMeasure: String? = null,
+)
+
+/**
+ * `false`, `ChartTooltipConfig`, one case each (`UNIONS` in `packages/native/src/mapping.ts`). A
+ * chart’s `tooltip` is a configuration or `false`, which removes the visual layer; the web types it
+ * `false | ChartTooltipConfig`. A native contract names the choice to switch on it.
+ */
+sealed interface PMChartTooltip {
+    /** No visual readout; the spoken readout and the twin remain. */
+    data object Off : PMChartTooltip
+    data class Config(val value: PMChartTooltipConfig) : PMChartTooltip
+}
+
+/**
+ * The web's `ChartTooltipConfig`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
+ */
+data class PMChartTooltipConfig(
+    val indicator: PMTooltipIndicator? = null,
+    val hideLabel: Boolean? = null,
+)
+
+/**
+ * `string`, `number`, one case each (`UNIONS` in `packages/native/src/mapping.ts`). A chart row’s
+ * cell is a category, an ISO date or a measure; the web types it `string | number`, a gap `null`,
+ * and tells them apart at run time. A native contract names the choice to switch on it.
+ */
+sealed interface PMChartValue {
+    /** A category, or an ISO-8601 date on a `time` axis. */
+    data class Text(val value: String) : PMChartValue
+    data class Number(val value: Double) : PMChartValue
+}
+
+/** The web's `ChartXAxis`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMChartXAxis(
+    val key: String,
+    /** `band` by default. */
+    val scale: PMChartScaleKind? = null,
+    val label: String? = null,
+    val format: PMValueFormat? = null,
+    /** A target tick count on a continuous scale. */
+    val ticks: Double? = null,
+)
+
+/** `ChartYAxis.domain`. */
+enum class PMChartYAxisDomain(val value: String) {
+    Auto("auto"),
+    Zero("zero"),
+}
+
+/** The web's `ChartYAxis`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMChartYAxis(
+    val label: String? = null,
+    val format: PMValueFormat? = null,
+    /** A target tick count, about 4–5. */
+    val ticks: Double? = null,
+    /** `auto` fits the data; a bar is always anchored at zero. */
+    val domain: PMChartYAxisDomain? = null,
+)
+
+/**
  * The web's `ChatThreadMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
  */
 data class PMChatThreadMessages(
@@ -6528,6 +6835,15 @@ data class PMDataTableSort(
     val direction: PMSortDirection,
 )
 
+/** The web's `DateGranularity`: "day", "week", "month", "quarter", "year". */
+enum class PMDateGranularity(val value: String) {
+    Day("day"),
+    Week("week"),
+    Month("month"),
+    Quarter("quarter"),
+    Year("year"),
+}
+
 /**
  * The web's `DatePickerMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
  */
@@ -6600,6 +6916,16 @@ data class PMDiffMessages(
     val removed: String,
     /** The text of a collapsed run of unchanged lines, which says how many it holds. */
     val unchanged: (Double) -> String,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). `ChartMessages.donutSummary` takes the facts as an inline
+ * object; a native closure takes them as a named value.
+ */
+data class PMDonutSummaryFacts(
+    val label: String,
+    val segments: Double,
 )
 
 /**
@@ -6702,6 +7028,36 @@ enum class PMFirstDayOfWeek(val value: Int) {
     FirstDayOfWeek5(5),
     FirstDayOfWeek6(6),
 }
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). `ChartMessages.funnelSummary` takes the facts as an inline
+ * object; a native closure takes them as a named value.
+ */
+data class PMFunnelSummaryFacts(
+    val label: String,
+    val stages: Double,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). The grid’s shape in `ChartMessages.heatmapSummary`’s facts,
+ * which the web types inline.
+ */
+data class PMHeatmapGrid(
+    val rows: Double,
+    val columns: Double,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). `ChartMessages.heatmapSummary` takes the facts as an inline
+ * object; a native closure takes them as a named value.
+ */
+data class PMHeatmapSummaryFacts(
+    val label: String,
+    val grid: PMHeatmapGrid? = null,
+)
 
 /**
  * The web's `ImageEditorMessages`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
@@ -7095,6 +7451,18 @@ data class PMPromptTriggerOption(
     val insert: String? = null,
 )
 
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). `ChartMessages.radarSummary` takes the facts as an inline
+ * object; a native closure takes them as a named value.
+ */
+data class PMRadarSummaryFacts(
+    val label: String,
+    val axes: Double,
+    val series: Double,
+    val max: String,
+)
+
 /** The web's `RadioOption`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMRadioOption(
     val value: String,
@@ -7219,6 +7587,14 @@ data class PMSelectOptionGroup(
     val label: String,
     val options: List<PMSelectOption>,
 )
+
+/** The web's `SeriesTone`: "success", "danger", "warning", "info". */
+enum class PMSeriesTone(val value: String) {
+    Success("success"),
+    Danger("danger"),
+    Warning("warning"),
+    Info("info"),
+}
 
 /**
  * `number`, `[number, number]`, one case each (`UNIONS` in `packages/native/src/mapping.ts`).
@@ -7421,6 +7797,12 @@ enum class PMToolCallStatus(val value: String) {
     Approval("approval"),
 }
 
+/** The web's `TooltipIndicator`: "dot", "line". */
+enum class PMTooltipIndicator(val value: String) {
+    Dot("dot"),
+    Line("line"),
+}
+
 /** The web's `TourEnd`: "finished", "dismissed". */
 enum class PMTourEnd(val value: String) {
     Finished("finished"),
@@ -7485,6 +7867,38 @@ data class PMTreeMessages(
     val loading: String,
     /** The row that asks for more of a level. */
     val loadMore: String,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). `ChartMessages.treemapSummary` takes the facts as an inline
+ * object; a native closure takes them as a named value.
+ */
+data class PMTreemapSummaryFacts(
+    val label: String,
+    val items: Double,
+    val groups: Double,
+    val absent: Double,
+)
+
+/** `ValueFormat.style`. */
+enum class PMValueFormatStyle(val value: String) {
+    Decimal("decimal"),
+    Compact("compact"),
+    Percent("percent"),
+    Currency("currency"),
+    Date("date"),
+}
+
+/** The web's `ValueFormat`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMValueFormat(
+    /** `decimal` by default. `percent` takes ratios; `date` formats ISO values. */
+    val style: PMValueFormatStyle? = null,
+    /** ISO 4217, for `currency`. */
+    val currency: String? = null,
+    val maximumFractionDigits: Double? = null,
+    /** The date granularity, for `date` only. */
+    val granularity: PMDateGranularity? = null,
 )
 
 // Opaque types

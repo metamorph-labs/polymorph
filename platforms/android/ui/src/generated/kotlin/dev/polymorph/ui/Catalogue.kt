@@ -22,7 +22,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "AvatarButton", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Badge", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Banner", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "BarChart", status = PMPlatformStatus.Absent, substitute = "Table"),
+    PMCatalogueEntry(name = "BarChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Bespoke", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Breadcrumbs", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Button", status = PMPlatformStatus.Native),

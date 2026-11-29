@@ -18,9 +18,9 @@ class ContractTest {
         val dialog = PMCatalogue.members.first { it.name == "Dialog" }
         assertEquals(PMPlatformStatus.Adapted, dialog.status)
         assertNotNull(dialog.rendersAs)
-        val chart = PMCatalogue.members.first { it.name == "BarChart" }
-        assertEquals(PMPlatformStatus.Absent, chart.status)
-        assertEquals("Table", chart.substitute)
+        val card = PMCatalogue.members.first { it.name == "HoverCard" }
+        assertEquals(PMPlatformStatus.Absent, card.status)
+        assertEquals("Link", card.substitute)
     }
 
     @Test

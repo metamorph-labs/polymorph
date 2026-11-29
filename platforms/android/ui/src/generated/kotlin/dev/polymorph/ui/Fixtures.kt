@@ -20,6 +20,7 @@ val PMFixtures.all: List<PMStates>
         AvatarStates,
         BadgeStates,
         BannerStates,
+        BarChartStates,
         BespokeStates,
         BreadcrumbsStates,
         ButtonStates,

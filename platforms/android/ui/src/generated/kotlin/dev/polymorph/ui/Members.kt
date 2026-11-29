@@ -22,6 +22,7 @@ val PMRenderings.names: List<String>
         "AvatarButton",
         "Badge",
         "Banner",
+        "BarChart",
         "Bespoke",
         "Breadcrumbs",
         "Button",
@@ -366,6 +367,33 @@ fun PMBanner(
     children: PMContent,
 ) {
     PMBanner.Render(PMBannerProps(action = action, dismissLabel = dismissLabel, onDismiss = onDismiss, tone = tone, children = children))
+}
+
+/**
+ * BarChart, drawn by `PMBarChart` from its props given as arguments: the properties of
+ * `PMBarChartProps`.
+ */
+@Composable
+fun PMBarChart(
+    annotations: List<PMChartAnnotation>? = null,
+    baseline: PMChartBaseline? = null,
+    data: List<Map<String, PMChartValue?>>,
+    emphasis: String? = null,
+    label: String,
+    lines: List<PMChartSeries>? = null,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    mode: PMBarChartMode? = null,
+    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    orientation: PMBarChartOrientation? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMBarChart.Render(PMBarChartProps(annotations = annotations, baseline = baseline, data = data, emphasis = emphasis, label = label, lines = lines, loading = loading, locale = locale, messages = messages, mode = mode, onSelect = onSelect, orientation = orientation, series = series, size = size, tooltip = tooltip, x = x, y = y))
 }
 
 /**

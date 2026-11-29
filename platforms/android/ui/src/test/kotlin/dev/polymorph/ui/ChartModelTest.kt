@@ -1,0 +1,302 @@
+package dev.polymorph.ui
+
+import java.io.File
+import kotlin.math.abs
+import kotlin.math.max
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * Each chart member's model (`PM<Member>Model`, ported from the engine's
+ * `<member>-chart.ts`) gives the web's: at the measured boxes the vectors in
+ * `src/test/fixtures/chart-vectors.json` name, the same axes and labels, the
+ * same marks in the same paints, the same annotation layer, the same summary
+ * and the same twin.
+ */
+class ChartModelTest {
+    private val models: Map<String, Any?> = run {
+        @Suppress("UNCHECKED_CAST")
+        val vectors = Json.parse(File(Harness.moduleRoot, "ui/src/test/fixtures/chart-vectors.json").readText()) as Map<String, Any?>
+        @Suppress("UNCHECKED_CAST")
+        vectors["models"] as Map<String, Any?>
+    }
+
+    private val messages = PMSpecDefault.chartMessages
+    private val text = PMChartText("en-US", messages)
+
+    @Suppress("UNCHECKED_CAST")
+    private fun cases(name: String): List<Map<String, Any?>> = models[name] as List<Map<String, Any?>>
+
+    @Test
+    fun aBarChartModelIsTheEngines() {
+        for (case in cases("bar")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            val box = box(input["box"])
+            @Suppress("UNCHECKED_CAST")
+            val hidden = (input["hidden"] as List<String>).toSet()
+            val props = PMBarChartProps(
+                annotations = annotations(input["annotations"]),
+                baseline = (input["baseline"] as Map<*, *>?)?.let { PMChartBaseline(value = it["value"].d(), label = it["label"] as String?) },
+                data = rows(input["data"]),
+                emphasis = input["emphasis"] as String?,
+                label = label,
+                lines = (input["lines"] as List<*>?)?.let(::series),
+                mode = (input["mode"] as String?)?.let { mode -> PMBarChartMode.entries.first { it.value == mode } },
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                orientation = (input["orientation"] as String?)?.let { o -> PMBarChartOrientation.entries.first { it.value == o } },
+                series = series(input["series"] as List<*>),
+                x = xAxis(input["x"]),
+                y = yAxis(input["y"]),
+            )
+            val model = PMBarChartModel(props, hidden, text, messages, box)
+            assertEquals(case["drawn"], model.drawn, "$label drawn")
+            assertEquals(pairs(case["painted"]), model.painted.map { listOf(it.key, role(it.paint)) }, "$label painted")
+            assertEquals(case["visible"], model.visible.map { it.key }, "$label visible")
+            assertEquals(case["categories"], model.categories, "$label categories")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            @Suppress("UNCHECKED_CAST")
+            val axes = case["axes"] as Map<String, Any?>?
+            if (axes == null) {
+                assertTrue(model.yTicks.isEmpty() && model.xTicks.isEmpty(), "$label draws no axes")
+            } else {
+                ticks(axes["y"], model.yTicks, "$label y")
+                ticks(axes["x"], model.xTicks, "$label x")
+            }
+            near(doubles(case["positions"]), model.positions.map { it ?: Double.NaN }, "$label positions")
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val drawn = model.plot!!
+            near(plot["zero"].d(), drawn.zero, "$label zero")
+            assertEquals((plot["grid"] as List<*>).size, drawn.grid.size, "$label gridlines")
+            (plot["grid"] as List<*>).forEachIndexed { index, d -> rule(d as String, drawn.grid[index], "$label gridline $index") }
+            rule(plot["zeroRule"] as String, drawn.zeroRule, "$label zero rule")
+            val bands = plot["bands"] as List<*>
+            assertEquals(bands.size, drawn.bands.size, "$label bands")
+            bands.forEachIndexed { index, entry ->
+                @Suppress("UNCHECKED_CAST")
+                val band = entry as Map<String, Any?>
+                val got = drawn.bands[index]
+                rect(band["hit"], got.hit, "$label band $index hit")
+                val marks = band["marks"] as List<*>
+                assertEquals(marks.size, got.marks.size, "$label band $index marks")
+                marks.forEachIndexed { at, mark ->
+                    val (key, series, d, paint) = mark as List<*>
+                    val shape = got.marks[at]
+                    assertEquals(key, shape.key, "$label band $index mark $at key")
+                    assertEquals(series.d().toInt(), shape.series, "$label band $index mark $at series")
+                    assertEquals(paint, role(shape.paint), "$label band $index mark $at paint")
+                    samePath(d as String, barPath(shape.shape), "$label band $index mark $at")
+                }
+            }
+            val lines = plot["lines"] as List<*>
+            assertEquals(lines.size, drawn.lines.size, "$label lines")
+            lines.forEachIndexed { index, entry ->
+                @Suppress("UNCHECKED_CAST")
+                val line = entry as Map<String, Any?>
+                val got = drawn.lines[index]
+                assertEquals(line["key"], got.key, "$label line $index")
+                assertEquals(line["series"].d().toInt(), got.series, "$label line $index series")
+                assertEquals(line["paint"], role(got.paint), "$label line $index paint")
+                val points = line["points"] as List<*>
+                assertEquals(points.size, got.points.size, "$label line $index points")
+                points.forEachIndexed { at, point ->
+                    val (i, x, y) = point as List<*>
+                    assertEquals(i.d().toInt(), got.points[at].index)
+                    near(x.d(), got.points[at].x, "$label line $index point $at x")
+                    near(y.d(), got.points[at].y, "$label line $index point $at y")
+                }
+            }
+            layers(plot["wash"], plot["ink"], drawn.layers, label)
+        }
+    }
+
+    /* Inputs ---------------------------------------------------------------- */
+
+    private fun Any?.d(): Double = (this as Number).toDouble()
+
+    private fun doubles(value: Any?): List<Double> = (value as List<*>).map { it?.d() ?: Double.NaN }
+
+    private fun pairs(value: Any?): List<List<Any?>> = (value as List<*>).map { it as List<*> }
+
+    private fun box(value: Any?): PMChartBox = (value as Map<*, *>).let { PMChartBox(it["width"].d(), it["height"].d()) }
+
+    private fun rows(value: Any?): List<PMChartRow> = (value as List<*>).map { row ->
+        (row as Map<*, *>).entries.associate { (key, cell) ->
+            key as String to when (cell) {
+                null -> null
+                is Double -> PMChartValue.Number(cell)
+                else -> PMChartValue.Text(cell.toString())
+            }
+        }
+    }
+
+    private fun series(value: List<*>): List<PMChartSeries> = value.map { entry ->
+        val spec = entry as Map<*, *>
+        PMChartSeries(
+            key = spec["key"] as String,
+            label = spec["label"] as String,
+            slot = spec["slot"]?.let { slot -> PMChartSlot.entries.first { it.value == slot.d().toInt() } },
+            tone = (spec["tone"] as String?)?.let { tone -> PMSeriesTone.entries.first { it.value == tone } },
+        )
+    }
+
+    private fun format(value: Any?): PMValueFormat? = (value as Map<*, *>?)?.let { spec ->
+        PMValueFormat(
+            style = (spec["style"] as String?)?.let { style -> PMValueFormatStyle.entries.first { it.value == style } },
+            currency = spec["currency"] as String?,
+            maximumFractionDigits = spec["maximumFractionDigits"]?.d(),
+            granularity = (spec["granularity"] as String?)?.let { g -> PMDateGranularity.entries.first { it.value == g } },
+        )
+    }
+
+    private fun xAxis(value: Any?): PMChartXAxis = (value as Map<*, *>).let { spec ->
+        PMChartXAxis(
+            key = spec["key"] as String,
+            scale = (spec["scale"] as String?)?.let { scale -> PMChartScaleKind.entries.first { it.value == scale } },
+            label = spec["label"] as String?,
+            format = format(spec["format"]),
+            ticks = spec["ticks"]?.d(),
+        )
+    }
+
+    private fun yAxis(value: Any?): PMChartYAxis? = (value as Map<*, *>?)?.let { spec ->
+        PMChartYAxis(
+            label = spec["label"] as String?,
+            format = format(spec["format"]),
+            ticks = spec["ticks"]?.d(),
+            domain = (spec["domain"] as String?)?.let { domain -> PMChartYAxisDomain.entries.first { it.value == domain } },
+        )
+    }
+
+    private fun annotations(value: Any?): List<PMChartAnnotation>? = (value as List<*>?)?.map { entry ->
+        val spec = entry as Map<*, *>
+        when (spec["kind"]) {
+            "line" -> PMChartAnnotation.Line(PMChartLineAnnotation(value = spec["value"].d(), label = spec["label"] as String?))
+            "band" -> PMChartAnnotation.Band(PMChartBandAnnotation(from = spec["from"].d(), to = spec["to"].d(), label = spec["label"] as String?))
+            else -> PMChartAnnotation.Point(
+                PMChartPointAnnotation(
+                    x = (spec["x"] as? String)?.let { PMChartValue.Text(it) } ?: PMChartValue.Number(spec["x"].d()),
+                    y = spec["y"].d(),
+                    label = spec["label"] as String,
+                ),
+            )
+        }
+    }
+
+    /* Comparisons ----------------------------------------------------------- */
+
+    private fun near(expected: Double, actual: Double, label: String) {
+        if (expected.isNaN() && actual.isNaN()) return
+        assertTrue(abs(expected - actual) <= 1e-9 * max(1.0, abs(expected)), "$label: expected $expected, got $actual")
+    }
+
+    private fun near(expected: List<Double>, actual: List<Double>, label: String) {
+        assertEquals(expected.size, actual.size, "$label: expected $expected, got $actual")
+        expected.indices.forEach { near(expected[it], actual[it], "$label[$it]") }
+    }
+
+    /** A paint as the role it names, as the vectors write it: `chart-1`, `danger-solid`, `chart-pos-3`. */
+    private fun role(paint: PMChartPaint): String = when (paint) {
+        is PMChartPaint.Slot -> "chart-${paint.slot.value}"
+        is PMChartPaint.Tone -> "${paint.tone.value}-solid"
+        PMChartPaint.Other -> "chart-other"
+        is PMChartPaint.Arm -> "chart-${if (paint.positive) "pos" else "neg"}-${paint.step}"
+        PMChartPaint.Mid -> "chart-mid"
+        is PMChartPaint.Sequential -> "chart-seq-${paint.step}"
+        PMChartPaint.Axis -> "chart-axis"
+    }
+
+    private fun ticks(expected: Any?, actual: List<PMChartAxisTick>, label: String) {
+        val want = expected as List<*>
+        assertEquals(want.size, actual.size, "$label ticks: $want, got $actual")
+        want.forEachIndexed { index, entry ->
+            val tick = entry as Map<*, *>
+            near(tick["at"].d(), actual[index].at, "$label tick $index at")
+            assertEquals(tick["label"], actual[index].label, "$label tick $index label")
+            assertEquals(tick["align"], actual[index].align?.let { if (it == PMChartAlign.Start) "start" else "end" }, "$label tick $index align")
+        }
+    }
+
+    private fun twin(expected: Any?, actual: PMChartTwin, label: String) {
+        val want = expected as Map<*, *>
+        val columns = (want["columns"] as List<*>).map { it as Map<*, *> }
+        assertEquals(columns.map { it["label"] }, actual.columns.map { it.label }, "$label twin columns")
+        assertEquals(columns.map { it["numeric"] == true }, actual.columns.map { it.numeric }, "$label twin numeric columns")
+        assertEquals(want["rows"], actual.rows, "$label twin rows")
+    }
+
+    private fun rect(expected: Any?, actual: PMChartRect, label: String) {
+        val want = expected as Map<*, *>
+        near(listOf(want["x"].d(), want["y"].d(), want["width"].d(), want["height"].d()), listOf(actual.x, actual.y, actual.width, actual.height), label)
+    }
+
+    private fun numbers(d: String): List<Double> = Regex("""-?\d+(?:\.\d+)?(?:e[-+]?\d+)?""").findAll(d).map { it.value.toDouble() }.toList()
+
+    private fun samePath(expected: String, actual: String, label: String) {
+        assertEquals(expected.filter { it.isLetter() }, actual.filter { it.isLetter() }, "$label commands: $expected, got $actual")
+        near(numbers(expected), numbers(actual), "$label: $expected, got $actual")
+    }
+
+    private fun rule(expected: String, actual: PMChartRule, label: String) =
+        samePath(expected, "M${PMChartMath.js(actual.x1)} ${PMChartMath.js(actual.y1)}L${PMChartMath.js(actual.x2)} ${PMChartMath.js(actual.y2)}", label)
+
+    /** `barPath`'s string for a bar's shape, as the engine writes it. */
+    private fun barPath(shape: PMChartBarShape): String {
+        val n = PMChartMath::js
+        val w = max(0.0, shape.width)
+        val h = max(0.0, shape.height)
+        val r = shape.drawnRadius
+        val x = shape.x
+        val y = shape.y
+        val x1 = x + w
+        val y1 = y + h
+        return when (shape.end) {
+            PMBarEnd.Top -> "M${n(x)} ${n(y1)}L${n(x)} ${n(y + r)}A${n(r)} ${n(r)} 0 0 1 ${n(x + r)} ${n(y)}L${n(x1 - r)} ${n(y)}A${n(r)} ${n(r)} 0 0 1 ${n(x1)} ${n(y + r)}L${n(x1)} ${n(y1)}Z"
+            PMBarEnd.Bottom -> "M${n(x)} ${n(y)}L${n(x)} ${n(y1 - r)}A${n(r)} ${n(r)} 0 0 0 ${n(x + r)} ${n(y1)}L${n(x1 - r)} ${n(y1)}A${n(r)} ${n(r)} 0 0 0 ${n(x1)} ${n(y1 - r)}L${n(x1)} ${n(y)}Z"
+            PMBarEnd.Right -> "M${n(x)} ${n(y)}L${n(x1 - r)} ${n(y)}A${n(r)} ${n(r)} 0 0 1 ${n(x1)} ${n(y + r)}L${n(x1)} ${n(y1 - r)}A${n(r)} ${n(r)} 0 0 1 ${n(x1 - r)} ${n(y1)}L${n(x)} ${n(y1)}Z"
+            PMBarEnd.Left -> "M${n(x1)} ${n(y)}L${n(x + r)} ${n(y)}A${n(r)} ${n(r)} 0 0 0 ${n(x)} ${n(y + r)}L${n(x)} ${n(y1 - r)}A${n(r)} ${n(r)} 0 0 0 ${n(x + r)} ${n(y1)}L${n(x1)} ${n(y1)}Z"
+        }
+    }
+
+    private fun layers(wash: Any?, ink: Any?, actual: PMChartAnnotations.Layers?, label: String) {
+        val washes = wash as List<*>
+        assertEquals(washes.size, actual?.wash?.size ?: 0, "$label washes")
+        washes.forEachIndexed { index, entry ->
+            val w = entry as Map<*, *>
+            val got = actual!!.wash[index]
+            near(listOf(w["x"].d(), w["y"].d(), w["width"].d(), w["height"].d()), listOf(got.x, got.y, got.width, got.height), "$label wash $index")
+        }
+        if (ink == null) {
+            assertEquals(null, actual?.ink, "$label ink")
+            return
+        }
+        val want = ink as Map<*, *>
+        val got = actual!!.ink!!
+        val spans = want["spans"] as List<*>
+        assertEquals(spans.size, got.spans.size, "$label spans")
+        spans.forEachIndexed { index, entry ->
+            val span = entry as Map<*, *>
+            rule(span["from"] as String, got.spans[index].first, "$label span $index from")
+            rule(span["to"] as String, got.spans[index].second, "$label span $index to")
+        }
+        val rules = want["rules"] as List<*>
+        assertEquals(rules.size, got.rules.size, "$label rules")
+        rules.forEachIndexed { index, entry -> rule((entry as Map<*, *>)["d"] as String, got.rules[index], "$label rule $index") }
+        val marks = want["marks"] as List<*>
+        assertEquals(marks.size, got.marks.size, "$label marks")
+        marks.forEachIndexed { index, entry ->
+            val mark = entry as Map<*, *>
+            near(listOf(mark["cx"].d(), mark["cy"].d()), listOf(got.marks[index].first, got.marks[index].second), "$label mark $index")
+        }
+        val labels = (want["labels"] as List<*>).map { it as Map<*, *> }
+        assertEquals(labels.map { it["text"] }, got.labels.map { it.text }, "$label labels")
+        labels.forEachIndexed { index, entry ->
+            near(listOf(entry["x"].d(), entry["y"].d()), listOf(got.labels[index].x, got.labels[index].y), "$label label $index")
+            assertEquals(entry["anchor"] == "end", got.labels[index].end, "$label label $index anchor")
+        }
+    }
+}

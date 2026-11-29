@@ -1003,6 +1003,82 @@ object PMSpecDefault {
         stage = "Image position. Arrow keys pan, plus and minus zoom.",
         loadError = "That image couldn't be read. Choose another file.",
     )
+
+    /**
+     * The chart tier's `messages` (`docs/charts.md`; the engine's
+     * `charts/messages.ts`): the English every chart speaks when the app
+     * passes no catalog, sentence for sentence. A localized app passes its
+     * own, the same object to every chart on the screen, as on the web.
+     */
+    val chartMessages = PMChartMessages(
+        summary = { facts ->
+            val series = if (facts.series.isEmpty()) "" else " showing ${listed(facts.series)}"
+            val measured = if (facts.measure == null && facts.xMeasure == null) {
+                ""
+            } else {
+                " Values${facts.measure?.let { ": $it" } ?: ""}${facts.xMeasure?.let { " against $it" } ?: ""}."
+            }
+            "${facts.label}$series, ${counted(facts.points, "point", "points")}.$measured $CHART_TWIN"
+        },
+        donutSummary = { facts -> "${facts.label}, ${counted(facts.segments, "segment", "segments")}. $CHART_TWIN" },
+        heatmapSummary = { facts ->
+            val grid = facts.grid
+            if (grid == null) {
+                "${facts.label}. $CHART_TWIN"
+            } else {
+                "${facts.label}, ${whole(grid.rows)} rows by ${whole(grid.columns)} columns. $CHART_TWIN"
+            }
+        },
+        radarSummary = { facts ->
+            "${facts.label}, ${whole(facts.axes)} axes by ${whole(facts.series)} series, one shared scale from zero to ${facts.max}. $CHART_TWIN"
+        },
+        funnelSummary = { facts -> "${facts.label}, ${counted(facts.stages, "stage", "stages")}. $CHART_TWIN" },
+        treemapSummary = { facts ->
+            val groups = if (facts.groups == 0.0) "" else " in ${counted(facts.groups, "group", "groups")}"
+            val absent = when (facts.absent) {
+                0.0 -> ""
+                1.0 -> " 1 has no positive value and is not drawn."
+                else -> " ${whole(facts.absent)} have no positive value and are not drawn."
+            }
+            "${facts.label}, ${counted(facts.items, "item", "items")}$groups.$absent $CHART_TWIN"
+        },
+        activationHint = "Enter or Space selects the current reading.",
+        empty = "No data yet",
+        noData = "No data",
+        showTable = { label -> "Show the data table for $label" },
+        hideTable = { label -> "Hide the data table for $label" },
+        tableLabel = { label -> "$label — data" },
+        segmentColumn = "Segment",
+        valueColumn = "Value",
+        shareColumn = "Share",
+        rangeColumn = "Range",
+        countColumn = "Count",
+        stageColumn = "Stage",
+        continuedColumn = "Continued",
+        continued = { rate -> "$rate continued" },
+        groupColumn = "Group",
+        itemColumn = "Item",
+        quarter = { quarter -> "Q${whole(quarter)}" },
+    )
+
+    /** LineChart's and AreaChart's: a trend covers a span of time, so the empty message names the range. */
+    val chartRangeMessages = chartMessages.copy(empty = "No data in this range")
+
+    /** Heatmap's: an empty grid means no activity over the span the axes cover. */
+    val chartGridMessages = chartMessages.copy(empty = "No activity in this range")
+
+    /** The summaries' last sentence: the table twin exists. */
+    private const val CHART_TWIN = "The same data is available as a table."
+
+    /** "Opened", "Opened and Resolved", "Opened, Resolved and Escalated". */
+    private fun listed(names: List<String>): String =
+        if (names.size < 2) names.joinToString("") else "${names.dropLast(1).joinToString(", ")} and ${names.last()}"
+
+    private fun counted(count: Double, one: String, many: String): String =
+        if (count == 1.0) "1 $one" else "${whole(count)} $many"
+
+    /** A count as JavaScript writes it: without a point when it is whole. */
+    private fun whole(count: Double): String = PMChartMath.js(count)
 }
 
 /* Triggers and forms ------------------------------------------------------- */

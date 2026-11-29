@@ -1,0 +1,245 @@
+package dev.polymorph.ui
+
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/**
+ * What the chart members do when a person reads them, composed by Compose for
+ * desktop's test host and driven through its input and semantics: a touch, a
+ * key, a legend key, the twin's toggle, TalkBack's nodes, a parent that asks
+ * for an intrinsic width, a right-to-left layout and a larger font.
+ */
+@OptIn(ExperimentalTestApi::class)
+class ChartBehaviourTest {
+    @Composable
+    private fun Scene(rtl: Boolean = false, fontScale: Float? = null, content: @Composable () -> Unit) {
+        Harness.Scene(Harness.passes.first()) {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+                LocalDensity provides Density(density.density, fontScale ?: density.fontScale),
+            ) { content() }
+        }
+    }
+
+    private fun member(name: String, vararg attributes: Pair<String, String>) = SemanticsMatcher("member $name") { node ->
+        val member = node.config.getOrNull(PMMemberKey) ?: return@SemanticsMatcher false
+        member.name == name && attributes.all { (key, value) -> member.attributes[key] == value }
+    }
+
+    /** The plot: the node with the image role the chart's label names. */
+    private fun plot(label: String) = hasContentDescription(label) and SemanticsMatcher("an image") {
+        it.config.getOrNull(SemanticsProperties.Role) == Role.Image
+    }
+
+    private fun ComposeUiTest.spoken(label: String): String? =
+        onNode(plot(label)).fetchSemanticsNode().config.getOrNull(SemanticsProperties.StateDescription)
+
+    private val channels = listOf(
+        pmRow("channel" to "Email", "tickets" to 214),
+        pmRow("channel" to "Chat", "tickets" to 96),
+        pmRow("channel" to "Phone", "tickets" to 41),
+        pmRow("channel" to "Social", "tickets" to 18),
+    )
+
+    private val weekdays = listOf(
+        pmRow("day" to "Mon", "opened" to 32, "resolved" to 28),
+        pmRow("day" to "Tue", "opened" to 41, "resolved" to 39),
+        pmRow("day" to "Wed", "opened" to 37, "resolved" to 40),
+    )
+
+    private val pair = listOf(PMChartSeries(key = "opened", label = "Opened"), PMChartSeries(key = "resolved", label = "Resolved"))
+
+    /**
+     * BarChart: a touch reads the band under it, as a pointer's hover does on
+     * the web, and a tap on the band already read calls `onSelect` with the
+     * band's index, the series and the row; the plot's state description is
+     * the reading.
+     */
+    @Test
+    fun aBarChartTapReadsABandAndASecondTapSelectsIt() = runComposeUiTest {
+        val chosen = mutableListOf<PMChartSeriesSelection>()
+        setContent {
+            Scene {
+                PMBarChart(data = channels, label = "Tickets by channel", onSelect = { chosen += it }, series = listOf(PMChartSeries(key = "tickets", label = "Tickets")), x = PMChartXAxis(key = "channel"))
+            }
+        }
+        val email = onNode(hasContentDescription("Email: Tickets 214"))
+        val center = email.fetchSemanticsNode().boundsInRoot.center
+        val origin = onNode(plot("Tickets by channel")).fetchSemanticsNode().boundsInRoot.topLeft
+        val tap: SemanticsNodeInteraction.() -> Unit = {
+            performTouchInput { click(Offset(center.x - origin.x, center.y - origin.y)) }
+        }
+        onNode(plot("Tickets by channel")).tap()
+        waitForIdle()
+        assertEquals("Email: Tickets 214", spoken("Tickets by channel"))
+        assertTrue(chosen.isEmpty(), "the first tap only reads")
+        onNode(plot("Tickets by channel")).tap()
+        waitForIdle()
+        assertEquals(1, chosen.size)
+        assertEquals(0.0, chosen[0].index)
+        assertEquals("tickets", chosen[0].key)
+        assertEquals(PMChartValue.Text("Email"), chosen[0].datum["channel"])
+    }
+
+    /**
+     * BarChart's keys (`bar-chart.md`, A11y): the first Right reads the first
+     * band, End the last, Down walks the series and leads the sentence with
+     * it, Enter selects the walked series, Escape returns to the summary.
+     */
+    @Test
+    fun aBarChartIsWalkedByItsKeys() = runComposeUiTest {
+        val chosen = mutableListOf<PMChartSeriesSelection>()
+        setContent {
+            Scene { PMBarChart(data = weekdays, label = "Opened and resolved", onSelect = { chosen += it }, series = pair, x = PMChartXAxis(key = "day")) }
+        }
+        val plot = onNode(plot("Opened and resolved"))
+        val summary = spoken("Opened and resolved")
+        assertTrue(summary!!.startsWith("Opened and resolved showing Opened and Resolved, 3 points."), summary)
+        assertTrue(summary.endsWith(PMSpecDefault.chartMessages.activationHint), summary)
+        plot.requestFocus()
+        plot.performKeyInput { pressKey(Key.DirectionRight) }
+        assertEquals("Mon: Opened 32, Resolved 28", spoken("Opened and resolved"))
+        plot.performKeyInput { pressKey(Key.MoveEnd) }
+        assertEquals("Wed: Opened 37, Resolved 40", spoken("Opened and resolved"))
+        plot.performKeyInput { pressKey(Key.DirectionDown) }
+        plot.performKeyInput { pressKey(Key.DirectionDown) }
+        assertEquals("Resolved: 40 — Wed", spoken("Opened and resolved"))
+        plot.performKeyInput { pressKey(Key.Enter) }
+        assertEquals(listOf("resolved"), chosen.map { it.key })
+        assertEquals(2.0, chosen[0].index)
+        plot.performKeyInput { pressKey(Key.Escape) }
+        assertEquals(summary, spoken("Opened and resolved"))
+    }
+
+    /**
+     * BarChart's legend: each key is a checkbox named by its series, checked
+     * while the series shows. Hiding one takes it out of every band's
+     * reading; the twin, opened by its toggle, still lists it.
+     */
+    @Test
+    fun aBarChartLegendHidesASeriesAndTheTwinKeepsIt() = runComposeUiTest {
+        setContent {
+            Scene { PMBarChart(data = weekdays, label = "Opened and resolved", series = pair, x = PMChartXAxis(key = "day")) }
+        }
+        val key = onNode(hasText("Resolved") and SemanticsMatcher("a checkbox") { it.config.getOrNull(SemanticsProperties.Role) == Role.Checkbox }, useUnmergedTree = false)
+        assertEquals(ToggleableState.On, key.fetchSemanticsNode().config[SemanticsProperties.ToggleableState])
+        onAllNodes(hasContentDescription("Mon: Opened 32, Resolved 28")).assertCountEquals(1)
+        key.performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(ToggleableState.Off, key.fetchSemanticsNode().config[SemanticsProperties.ToggleableState])
+        onAllNodes(hasContentDescription("Mon: Opened 32")).assertCountEquals(1)
+        onNode(member("Button") and hasContentDescription(PMSpecDefault.chartMessages.showTable("Opened and resolved")))
+            .performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        onAllNodes(hasText("Resolved")).fetchSemanticsNodes().let { assertTrue(it.size >= 2, "the twin keeps the hidden series' column") }
+        onAllNodes(hasText("40")).fetchSemanticsNodes().let { assertTrue(it.isNotEmpty(), "the twin keeps the hidden series' values") }
+    }
+
+    /** Every band is a node of its own, named by what the reading says there, which TalkBack reaches. */
+    @Test
+    fun aBarChartGivesTalkBackANodeForEveryBand() = runComposeUiTest {
+        setContent {
+            Scene { PMBarChart(data = channels, label = "Tickets by channel", series = listOf(PMChartSeries(key = "tickets", label = "Tickets")), x = PMChartXAxis(key = "channel")) }
+        }
+        for (said in listOf("Email: Tickets 214", "Chat: Tickets 96", "Phone: Tickets 41", "Social: Tickets 18")) {
+            onAllNodes(hasContentDescription(said)).assertCountEquals(1)
+        }
+        val email = onNode(hasContentDescription("Email: Tickets 214")).fetchSemanticsNode().boundsInRoot
+        val social = onNode(hasContentDescription("Social: Tickets 18")).fetchSemanticsNode().boundsInRoot
+        assertTrue(email.left < social.left, "the bands run left to right")
+        assertTrue(email.height > email.width, "a vertical band's node is the plot's height")
+    }
+
+    /**
+     * A BarChart whose parent asks for its intrinsic width, as a row of
+     * filters or a header's actions does: it measures without a width to
+     * fill, and draws at the width it is then given.
+     */
+    @Test
+    fun aBarChartIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
+        setContent {
+            Scene {
+                Row(Modifier.width(IntrinsicSize.Max)) {
+                    PMBarChart(data = channels, label = "Tickets by channel", series = listOf(PMChartSeries(key = "tickets", label = "Tickets")), x = PMChartXAxis(key = "channel"))
+                }
+            }
+        }
+        waitForIdle()
+        onAllNodes(member("BarChart")).assertCountEquals(1)
+    }
+
+    /**
+     * Right to left (`docs/native.md`): the y gutter moves to the right, as
+     * the web's grid puts it, and the bands keep their physical order, as the
+     * web lays out its marks.
+     */
+    @Test
+    fun aBarChartRightToLeftKeepsItsBandsAndMovesItsGutter() = runComposeUiTest {
+        setContent {
+            Scene(rtl = true) {
+                PMBarChart(data = channels, label = "Tickets by channel", series = listOf(PMChartSeries(key = "tickets", label = "Tickets")), x = PMChartXAxis(key = "channel"))
+            }
+        }
+        val email = onNode(hasContentDescription("Email: Tickets 214")).fetchSemanticsNode().boundsInRoot
+        val social = onNode(hasContentDescription("Social: Tickets 18")).fetchSemanticsNode().boundsInRoot
+        val plot = onNode(plot("Tickets by channel")).fetchSemanticsNode().boundsInRoot
+        assertTrue(email.left < social.left, "the bands keep their physical order")
+        assertTrue(plot.right - social.right > email.left - plot.left, "the gutter is at the right")
+    }
+
+    /**
+     * The engine's estimate of a word's width follows the font scale, so at
+     * twice the type a band axis keeps fewer labels rather than letting them
+     * collide.
+     */
+    @Test
+    fun aLargerFontThinsTheBandLabels() {
+        val text = PMChartText("en-US", PMSpecDefault.chartMessages)
+        val props = PMBarChartProps(
+            data = (1..12).map { pmRow("month" to "Month $it", "tickets" to it * 10) },
+            label = "Tickets by month",
+            series = listOf(PMChartSeries(key = "tickets", label = "Tickets")),
+            x = PMChartXAxis(key = "month"),
+        )
+        val box = PMChartBox(320.0, 200.0)
+        val plain = PMBarChartModel(props, emptySet(), text, PMSpecDefault.chartMessages, box, PMChartGeometry.ESTIMATED_TEXT)
+        val large = PMBarChartModel(props, emptySet(), text, PMSpecDefault.chartMessages, box, PMChartGeometry.ESTIMATED_TEXT * 2)
+        assertTrue(large.xTicks.size < plain.xTicks.size, "${large.xTicks.size} labels at twice the type, ${plain.xTicks.size} at once")
+        assertEquals(plain.xTicks.first().label, large.xTicks.first().label)
+        assertEquals(plain.xTicks.last().label, large.xTicks.last().label)
+    }
+
+}
