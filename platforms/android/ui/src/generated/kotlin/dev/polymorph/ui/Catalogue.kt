@@ -57,7 +57,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "DetailPage", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Dialog", status = PMPlatformStatus.Adapted, rendersAs = "a full-screen dialog on phones, centred on tablets"),
     PMCatalogueEntry(name = "Diff", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "DonutChart", status = PMPlatformStatus.Absent, substitute = "Table"),
+    PMCatalogueEntry(name = "DonutChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Drawer", status = PMPlatformStatus.Adapted, rendersAs = "a bottom sheet on phones, a side sheet on tablets"),
     PMCatalogueEntry(name = "DurationInput", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "EmptyState", status = PMPlatformStatus.Native),

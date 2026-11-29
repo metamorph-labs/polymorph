@@ -2385,6 +2385,43 @@ fun interface PMDiffRendering {
     fun Render(props: PMDiffProps)
 }
 
+// DonutChart
+
+/**
+ * DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
+ * shares at a glance.
+ */
+data class PMDonutChartProps(
+    val center: PMDonutCenter? = null,
+    /** Formats segment values in the tooltip and the twin. */
+    val format: PMValueFormat? = null,
+    val label: String,
+    val loading: Boolean? = null,
+    val locale: String? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
+    /**
+     * Called with the read segment's key, label, value and derived share, on Enter, Space or click.
+     */
+    val onSelect: ((PMDonutSelection) -> Unit)? = null,
+    /** The segments, at most 6. A seventh raises a dev warning suggesting an "Other" segment. */
+    val segments: List<PMDonutSegment>,
+    val size: PMControlSize? = null,
+    val tooltip: PMChartTooltip? = null,
+)
+
+/**
+ * Draws DonutChart from its props. The member's file declares `PMDonutChart`, an object that
+ * implements it.
+ */
+fun interface PMDonutChartRendering {
+    @Composable
+    fun Render(props: PMDonutChartProps)
+}
+
 // Drawer
 
 /** `Drawer.initialFocus`. */
@@ -6916,6 +6953,34 @@ data class PMDiffMessages(
     val removed: String,
     /** The text of a collapsed run of unchanged lines, which says how many it holds. */
     val unchanged: (Double) -> String,
+)
+
+/** The web's `DonutCenter`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMDonutCenter(
+    /** Pre-formatted by the app. */
+    val value: String,
+    val label: String? = null,
+)
+
+/** The web's `DonutSegment`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMDonutSegment(
+    val key: String,
+    val label: String,
+    val value: Double,
+    /** Declaration order by default, so the colour follows the entity. */
+    val slot: PMChartSlot? = null,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). DonutChart and Treemap type the `onSelect` payload inline; a
+ * native closure takes it as a named value.
+ */
+data class PMDonutSelection(
+    val key: String,
+    val label: String,
+    val value: Double,
+    val share: Double,
 )
 
 /**

@@ -56,6 +56,7 @@ val PMRenderings.names: List<String>
         "DetailPage",
         "Dialog",
         "Diff",
+        "DonutChart",
         "Drawer",
         "DurationInput",
         "EmptyState",
@@ -1060,6 +1061,26 @@ fun PMDiff(
     messages: PMDiffMessages? = null,
 ) {
     PMDiff.Render(PMDiffProps(after = after, before = before, context = context, display = display, label = label, messages = messages))
+}
+
+/**
+ * DonutChart, drawn by `PMDonutChart` from its props given as arguments: the properties of
+ * `PMDonutChartProps`.
+ */
+@Composable
+fun PMDonutChart(
+    center: PMDonutCenter? = null,
+    format: PMValueFormat? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMDonutSelection) -> Unit)? = null,
+    segments: List<PMDonutSegment>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMDonutChart.Render(PMDonutChartProps(center = center, format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, segments = segments, size = size, tooltip = tooltip))
 }
 
 /**

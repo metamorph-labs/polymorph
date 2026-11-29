@@ -242,4 +242,38 @@ class ChartBehaviourTest {
         assertEquals(plain.xTicks.last().label, large.xTicks.last().label)
     }
 
+    /**
+     * DonutChart: each segment is a node at its middle, named by its value and
+     * share; a touch there reads it, a second tap selects it with its share,
+     * and the arrows walk the segments clockwise.
+     */
+    @Test
+    fun aDonutChartReadsASegmentUnderATouchAndWalksClockwise() = runComposeUiTest {
+        val chosen = mutableListOf<PMDonutSelection>()
+        val segments = listOf(
+            PMDonutSegment(key = "email", label = "Email", value = 214.0),
+            PMDonutSegment(key = "chat", label = "Chat", value = 96.0),
+            PMDonutSegment(key = "phone", label = "Phone", value = 41.0),
+            PMDonutSegment(key = "social", label = "Social", value = 18.0),
+        )
+        setContent { Scene { PMDonutChart(label = "Open tickets", onSelect = { chosen += it }, segments = segments) } }
+        for (said in listOf("Email: 214, 58%", "Chat: 96, 26%", "Phone: 41, 11.1%", "Social: 18, 4.9%")) {
+            onAllNodes(hasContentDescription(said)).assertCountEquals(1)
+        }
+        val chat = onNode(hasContentDescription("Chat: 96, 26%")).fetchSemanticsNode().boundsInRoot.center
+        val plot = onNode(plot("Open tickets"))
+        val origin = plot.fetchSemanticsNode().boundsInRoot.topLeft
+        repeat(2) {
+            plot.performTouchInput { click(Offset(chat.x - origin.x, chat.y - origin.y)) }
+            waitForIdle()
+        }
+        assertEquals("Chat: 96, 26%", spoken("Open tickets"))
+        assertEquals(listOf("chat"), chosen.map { it.key })
+        assertEquals(96.0 / 369, chosen[0].share, 1e-12)
+        plot.requestFocus()
+        plot.performKeyInput { pressKey(Key.Escape) }
+        plot.performKeyInput { pressKey(Key.DirectionLeft) }
+        assertEquals("Social: 18, 4.9%", spoken("Open tickets"))
+    }
+
 }

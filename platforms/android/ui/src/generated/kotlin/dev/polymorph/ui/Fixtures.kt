@@ -54,6 +54,7 @@ val PMFixtures.all: List<PMStates>
         DetailPageStates,
         DialogStates,
         DiffStates,
+        DonutChartStates,
         DrawerStates,
         DurationInputStates,
         EmptyStateStates,

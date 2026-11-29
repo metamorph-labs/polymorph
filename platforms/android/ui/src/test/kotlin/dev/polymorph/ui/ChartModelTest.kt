@@ -114,6 +114,69 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun aDonutChartModelIsTheEngines() {
+        for (case in cases("donut")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            val segments = (input["segments"] as List<*>).map { entry ->
+                val spec = entry as Map<*, *>
+                PMDonutSegment(
+                    key = spec["key"] as String,
+                    label = spec["label"] as String,
+                    value = spec["value"].d(),
+                    slot = spec["slot"]?.let { slot -> PMChartSlot.entries.first { it.value == slot.d().toInt() } },
+                )
+            }
+            val props = PMDonutChartProps(
+                center = (input["center"] as Map<*, *>?)?.let { PMDonutCenter(value = it["value"] as String, label = it["label"] as String?) },
+                format = format(input["format"]),
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                segments = segments,
+            )
+            val model = PMDonutChartModel(props, text, messages, box(input["box"]))
+            assertEquals(pairs(case["painted"]), model.painted.map { listOf(it.key, role(it.paint)) }, "$label painted")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            twin(case["twin"], model.twin, label)
+            near(case["total"].d(), model.total, "$label total")
+            near(case["radius"].d(), model.radius, "$label radius")
+            near(doubles(case["bearings"]), model.ring.map { it.midAngle }, "$label bearings")
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val arcs = plot["arcs"] as List<*>
+            val drawn = model.plot!!
+            assertEquals(arcs.size, drawn.arcs.size, "$label arcs")
+            arcs.forEachIndexed { at, entry ->
+                val (index, d, hit, paint) = entry as List<*>
+                val arc = drawn.arcs[at]
+                assertEquals(index.d().toInt(), arc.index, "$label arc $at index")
+                assertEquals(paint, role(arc.paint), "$label arc $at paint")
+                D3Path.samePath(d as String, arc.path, "$label arc $at")
+                D3Path.samePath(hit as String, arc.hit, "$label arc $at hit")
+            }
+            val center = plot["center"] as Map<*, *>?
+            assertEquals(center?.get("value"), drawn.center?.value, "$label centre")
+            assertEquals(center?.get("label"), drawn.center?.label, "$label centre label")
+            center?.let { near(listOf(it["x"].d(), it["y"].d(), it["labelY"].d()), listOf(drawn.center!!.x, drawn.center.y, drawn.center.labelY), "$label centre place") }
+            (case["readouts"] as List<*>).forEachIndexed { index, entry ->
+                val readout = entry as Map<*, *>
+                val row = model.row(index, props.format, text)
+                assertEquals(readout["rows"], listOfNotNull(row).map { listOf(it.key, it.label, it.value, role(it.paint)) }, "$label readout $index")
+                assertEquals(readout["announcement"], model.announcement(index, props.format, text), "$label announcement $index")
+                val tooltip = readout["tooltip"] as Map<*, *>?
+                val anchor = model.anchor(index)
+                if (tooltip == null) {
+                    assertEquals(null, anchor, "$label anchor $index")
+                } else {
+                    near(listOf(tooltip["x"].d(), tooltip["y"].d()), listOf(anchor!!.x, anchor.y), "$label anchor $index")
+                    assertEquals(tooltip["side"] == "start", anchor.opensStart, "$label anchor $index side")
+                }
+            }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()
