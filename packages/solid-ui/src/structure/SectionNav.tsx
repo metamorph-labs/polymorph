@@ -11,6 +11,7 @@ import {
   Each,
   agentMember,
   agentPress,
+  appNavigation,
   claimSlot,
   createDerived,
   elementRef,
@@ -86,9 +87,15 @@ export default function SectionNav(given: SectionNavProps): JSX.Element {
         !event.altKey,
   )
   const route = createDerived(() => (event: MouseEvent, href: string): void => {
-    if (!(props.onNavigate !== undefined) || !navigatesHere.value(event)) return
+    if (!navigatesHere.value(event)) return
+    if (props.onNavigate !== undefined) {
+      event.preventDefault()
+      props.onNavigate?.(href)
+      return
+    }
+    if (appNavigation() === undefined) return
     event.preventDefault()
-    props.onNavigate?.(href)
+    appNavigation()?.(href)
   })
   let release1: (() => void) | undefined
   const effect1 = () => {

@@ -1,5 +1,5 @@
 import { cond, describeMember, each, el, identity, js, lit, member, run, text } from '../dsl'
-import { NAVIGATES_HERE } from './link'
+import { NAVIGATES_HERE, routeTo } from './link'
 
 const TWO = [{ label: 'Tickets', href: '#tickets' }, { label: 'Ticket #4182' }]
 
@@ -24,8 +24,9 @@ const SIX = [
  * the root to the current page. It never wraps: above `maxItems` the middle
  * collapses into a Menu, keeping the first crumb and the last two. The last
  * crumb is the current page, text marked `aria-current`, never a link. A
- * caller that listens for `navigate` routes every crumb with an `href`, as
- * Link's caller does (`link.md` §Routing).
+ * caller that listens for `navigate` routes every crumb with an `href`, and
+ * without one the application's navigation does, as for Link (`link.md`
+ * §Routing).
  */
 export default describeMember({
   member: 'Breadcrumbs',
@@ -42,15 +43,15 @@ export default describeMember({
     // The trail as drawn; `null` holds the overflow's place.
     row: 'collapsed ? [...items.slice(0, 1), null, ...items.slice(1).slice(-2)] : items',
     last: 'row.length - 1',
-    // A hidden crumb as a menu command: the item's `onSelect`, else the app's router, else a
-    // navigation like an `<a href>`, so the vocabulary needs no router. A menu item is a
-    // command, not a link, so there is no modified click to leave to the browser.
+    // A hidden crumb as a menu command: the item's `onSelect`, else the caller's router, else the
+    // application's navigation, else a navigation like an `<a href>`, so the vocabulary needs no
+    // router. A menu item is a command, not a link, so there is no modified click to leave to
+    // the browser.
     hidden:
-      "collapsed ? items.slice(1, -2).map((item) => ({ label: item.label, onSelect: () => { if (item.onSelect) item.onSelect(); else if (item.href !== undefined) { if (listening.navigate) emit('navigate', item.href); else window.location.assign(item.href) } } })) : []",
+      "collapsed ? items.slice(1, -2).map((item) => ({ label: item.label, onSelect: () => { if (item.onSelect) item.onSelect(); else if (item.href !== undefined) { if (listening.navigate) emit('navigate', item.href); else if (appNavigation() !== undefined) appNavigation()?.(item.href); else window.location.assign(item.href) } } })) : []",
     navigatesHere: NAVIGATES_HERE,
-    // A crumb's click that would navigate this tab is the app's router's, when it listens.
-    route:
-      "(event: MouseEvent, href: string | undefined): void => { if (href === undefined || !listening.navigate || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href) }",
+    // A crumb's click that would navigate this tab is the app's router's.
+    route: `(event: MouseEvent, href: string | undefined): void => { if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
   },
   // The spec's `agent` fence. A crumb is a choice by its label, the first of two that share one.
   // A crumb on the trail is pressed, and a hidden one runs as its overflow entry does, so the

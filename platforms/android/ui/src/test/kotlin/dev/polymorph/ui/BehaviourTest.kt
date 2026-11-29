@@ -1,5 +1,6 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -2040,6 +2041,33 @@ class BehaviourTest {
     }
 
     /**
+     * A PhoneInput offered no width to fill, by a horizontal scroll or by a row that asks for its
+     * intrinsic width: the row of the country and the number asks for the country at its width
+     * and the number at its least (`phone-input.module.css`), and keeps the typed value.
+     */
+    @Test
+    fun aPhoneInputIsMeasuredWithoutAWidthToFill() {
+        for (scrolls in listOf(true, false)) {
+            runComposeUiTest {
+                setContent {
+                    Scene {
+                        androidx.compose.foundation.layout.Row(
+                            if (scrolls) Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                            else Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                        ) {
+                            PMPhoneInput(ariaLabel = "Phone", defaultValue = "+442079460958", locale = "en-GB")
+                        }
+                    }
+                }
+                waitForIdle()
+                assertEquals("+442079460958", attribute("PhoneInput", "number"), "scrolls: $scrolls")
+                val width = onNode(member("PhoneInput")).fetchSemanticsNode().boundsInRoot.width
+                assertTrue(width > 0f && width < 10_000f, "the row is $width wide (scrolls: $scrolls)")
+            }
+        }
+    }
+
+    /**
      * A SegmentedControl at a large font scale is taller than at 1, so its labels are not cut, as
      * Material's segmented buttons grow with their text; ModeSwitch draws the same track. The scale
      * is 3, so the track outgrows the hit target the member's bounds already reserve.
@@ -2426,6 +2454,29 @@ class BehaviourTest {
         val drawn = (0 until pixels.height).count { y -> (0 until pixels.width).any { x -> pixels[x, y] != fill } }
         assertEquals(recipe, drawn.toFloat(), "the removable chip's surface is not drawn at the recipe's height")
         assertEquals(PM_HIT_TARGET, chip.fetchSemanticsNode().size.height.toFloat(), "the chip keeps no room for its touch areas")
+    }
+
+    /**
+     * A Switch that is off draws its track's edge in `border.field` at rest (`switch.md`), as
+     * Checkbox's box and Radio's circle draw theirs and as the web and SwiftUI draw the track: the
+     * control edge the contrast law holds at 3:1. `border.strong` is the edge under a press.
+     */
+    @Test
+    fun anOffSwitchDrawsItsTrackEdgeInTheFieldRole() = runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+        var field = Color.Unspecified
+        var strong = Color.Unspecified
+        setContent {
+            Scene {
+                field = PM.theme.colors.borderField.color
+                strong = PM.theme.colors.borderStrong.color
+                PMSwitch(ariaLabel = "Notifications")
+            }
+        }
+        waitForIdle()
+        val pixels = captureToImage(onNode(member("Switch")).fetchSemanticsNode()).toPixelMap()
+        val drawn = (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }
+        assertTrue(drawn.any { it == field }, "no pixel of the track's edge is border.field ($field)")
+        assertTrue(drawn.none { it == strong }, "the track's edge at rest is border.strong ($strong)")
     }
 
     /**

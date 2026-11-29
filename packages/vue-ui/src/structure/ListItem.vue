@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue'
 
-import { useListening } from '@polymorph/vue'
+import { appNavigation, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/list.module.css'
 
 export interface ListItemProps {
@@ -55,9 +55,15 @@ const navigatesHere = computed(
       !event.altKey,
 )
 const route = computed(() => (event: MouseEvent): void => {
-  if (props.href === undefined || !listening.navigate || !navigatesHere.value(event)) return
+  if (props.href === undefined || !navigatesHere.value(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    emit('navigate', props.href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  emit('navigate', props.href)
+  appNavigation()?.(props.href)
 })
 </script>
 

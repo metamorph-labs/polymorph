@@ -1114,10 +1114,10 @@ struct PMSVGShape: Shape {
 
 // MARK: - Pictures the app holds
 
-/// How an app hands Image, and the Lightbox that draws through it, a picture
-/// it holds itself: a picture in its asset catalog, one it drew or one it
-/// cached. The loader returns a SwiftUI `Image` for a `src` it holds and `nil`
-/// for one it does not, which Image then fetches as a URL. Set it once around
+/// How an app hands Image, the Lightbox that draws through it, and Avatar a
+/// picture it holds itself: a picture in its asset catalog, one it drew or one
+/// it cached. The loader returns a SwiftUI `Image` for a `src` it holds and
+/// `nil` for one it does not, which the member then fetches as a URL. Set it once around
 /// the app's root with `.environment(\.pmImageLoader, …)`.
 public struct PMImageLoader {
   private let load: @MainActor (String) -> Image?

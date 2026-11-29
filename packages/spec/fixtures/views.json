@@ -1,0 +1,18 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ResultsView",
+  "purpose": "A probe: a page that draws two views the app passes, one among its children and one in a member's node prop beside text.",
+  "types": { "react": ["ReactNode"] },
+  "inputs": [
+    { "name": "results", "type": "ReactNode", "doc": "The results, drawn by the app." },
+    { "name": "preview", "type": "ReactNode" }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": { "title": "Results", "emptyState": { "$object": { "title": "No results" } } },
+    "children": [
+      { "$": "results" },
+      { "component": "Card", "props": { "media": { "$": "preview" } }, "children": ["Preview"] }
+    ]
+  }
+}

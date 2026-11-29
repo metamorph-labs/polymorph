@@ -8,7 +8,7 @@
  */
 import { onDestroy, type Snippet } from 'svelte'
 
-import { agentMember, agentPress, joinSlot, watchEffect } from '@polymorph/svelte'
+import { agentMember, agentPress, appNavigation, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/card.module.css'
 
 export type CardElement = NonNullable<CardProps['as']>
@@ -101,8 +101,14 @@ const navigatesHere = $derived(
 )
 const route = $derived((event: MouseEvent): void => {
   if (href === undefined || !navigatesHere(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    onNavigate?.(href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  onNavigate?.(href)
+  appNavigation()?.(href)
 })
 const pressMedia = $derived((event: MouseEvent): void => {
   const link = cover
@@ -178,7 +184,7 @@ onDestroy(() => release1?.())
             class={styles.cover}
             {href}
             aria-label={label}
-            onclick={(event) => { if (listening.navigate) route(event) }}
+            onclick={(event) => { route(event) }}
           ></a
         >{/if
       }</div
@@ -198,7 +204,7 @@ onDestroy(() => release1?.())
           class={styles.cover}
           {href}
           aria-label={label}
-          onclick={(event) => { if (listening.navigate) route(event) }}
+          onclick={(event) => { route(event) }}
         ></a
       >{/if
     }{/if

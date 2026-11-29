@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
+import { PageTransitions } from '../conventions/PageTransitions'
 import { Breadcrumbs, type BreadcrumbsProps } from './Breadcrumbs'
 
 /**
@@ -139,6 +140,24 @@ describe('routing (`link.md` §Routing)', () => {
 
     expect(onNavigate).toHaveBeenCalledExactlyOnceWith('#northwind')
     // The router took it, so the member did not also open the `href`.
+    expect(window.location.hash).toBe(before)
+  })
+
+  it('routes a crumb chosen from the overflow through the application’s navigation', async () => {
+    // With no `onNavigate` of its own, the trail's overflow takes the one the application gave
+    // `PageTransitions`, as a crumb's click does, in place of opening the `href`.
+    const app = vi.fn()
+    const before = window.location.hash
+    render(
+      <PageTransitions onNavigate={app}>
+        <Breadcrumbs items={SIX} defaultOpen />
+      </PageTransitions>,
+    )
+    await userEvent.click(
+      await vi.waitFor(() => screen.getByRole('menuitem', { name: 'Northwind' })),
+    )
+
+    expect(app).toHaveBeenCalledExactlyOnceWith('#northwind')
     expect(window.location.hash).toBe(before)
   })
 

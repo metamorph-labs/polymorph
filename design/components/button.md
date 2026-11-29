@@ -72,7 +72,7 @@ not. In AppShell's topbar the trailing slot's gap (`--pm-space-3`) and the next 
 Button's own inset hold it: the count covers the gap and at most the first few pixels of the
 neighbour's box, never its glyph. The bar's inline padding (`--pm-space-6`) holds it at the
 window's edge. The count takes no press, so a press on the neighbour under it is the
-neighbour's. The layout measure (`apps/workbench/src/screen/measure.ts`) finds no fault in the
+neighbour's. The layout measure (`measureLayout`, `packages/engine/src/testing/measure.ts`) finds no fault in the
 Button gallery or in AppShell's topbar fixture with two capped counts side by side, at a phone's
 width and a desktop's, in either direction. It takes no press of its own. On a disabled Button it is desaturated and faded, as
 AvatarButton's face is, because its fill would otherwise be the only part at full strength.

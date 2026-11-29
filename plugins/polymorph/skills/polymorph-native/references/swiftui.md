@@ -50,7 +50,7 @@ archetype. When the order is wrong, the compiler names the argument that must co
 | On the web | In SwiftUI |
 | --- | --- |
 | A member, `Button` | `PMButton(props: .init(label: "Save"))`, whose props are `PMButtonProps` |
-| A part, `SettingsRow.Group` | Nested in the member: `PMSettingsRow.Group(props: .init(…))`, whose props are `PMSettingsRowGroupProps`, as `PMTable.Row(props: .init(…))` takes `PMTableRowProps` |
+| A part, `SettingsRow.Group` | Nested in the member: `PMSettingsRow.Group(props: .init(…))`, whose props are `PMSettingsRowGroupProps`, as `PMTable.Row(props: .init(…))` takes `PMTableRowProps`. Table's body is `PMTableBody`, beside the table, because a SwiftUI view reserves the name Body |
 | A string or a boolean | Itself: `label: "Save"`, `disabled: true` |
 | A number | A Swift Double: `lines: 2`. A `PMCalendarDate`'s `year`, `month` and `day` are Doubles too. |
 | A prop that takes one of a few words | A case of the enum `PM<Member><Prop>`: `tone: .accent` is a `PMBadgeTone`. A hyphenated word is camelCased: `.codeBlock`. |
@@ -452,9 +452,11 @@ shell draws its content in a navigation stack that takes no path, so the root ad
 The store formats money and dates before they reach the model, with Foundation's formatters in the
 person's locale: a column's `value`, a `Badge`'s words and a `Stat`'s value are
 text. A column with `numeric: true` draws its figures as the system draws numbers, at the side of
-the column it decides. A `PMCalendarDate` holds Doubles, so the store converts it to
-and from a Foundation date itself. A view under no `.pmTheme(_:)` draws under
-`PMTheme.default`. The words the members write by default, such as a dialog's "Close" or a
+the column it decides. A `PMCalendarDate` holds Doubles: the store makes one from a
+Foundation date with `PMCalendarDate(date, calendar:)` and reads one back with
+`date(in:)`. A picture the app holds in its asset catalog reaches
+`Image` and `Avatar` through `.environment(\.pmImageLoader, .assets())`. A view under no `.pmTheme(_:)` draws
+under `PMTheme.default`. The words the members write by default, such as a dialog's "Close" or a
 page's "Try again", are looked up in the app's string catalog, so the app translates them there.
 
 A pairing's fonts are drawn when they are installed: the app adds the font files to its target and

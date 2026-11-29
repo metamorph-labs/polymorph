@@ -13,7 +13,7 @@ import {
   when,
   type FixtureChild,
 } from '../dsl'
-import { NAVIGATES_HERE } from './link'
+import { NAVIGATES_HERE, routeTo } from './link'
 
 const noop = js('() => {}')
 
@@ -36,8 +36,9 @@ const avatar = (name: string): FixtureChild => fx('Avatar', { name })
  * `::after` covers the row in the recipe. A trailing control comes after the
  * title in the document, so it is drawn above that target. An item with an
  * `href` is a link, and a caller that listens for `navigate` gets the clicks
- * that would navigate this tab, with the browser's navigation stopped, as
- * Link's caller does (`link.md` §Routing). An item without one whose caller
+ * that would navigate this tab, with the browser's navigation stopped, and
+ * without one the application's navigation does, as for Link (`link.md`
+ * §Routing). An item without one whose caller
  * listens for `select` is a button.
  */
 export default describeMember({
@@ -77,8 +78,7 @@ export default describeMember({
       defaults: { current: 'false' },
       derived: {
         navigatesHere: NAVIGATES_HERE,
-        route:
-          "(event: MouseEvent): void => { if (href === undefined || !listening.navigate || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href) }",
+        route: `(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
       },
       template: el(
         'li',

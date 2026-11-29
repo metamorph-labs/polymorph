@@ -3,7 +3,7 @@ import type { Registry, RegistryProp } from '@polymorph/registry'
 import { format, type Options } from 'prettier'
 import ts from 'typescript'
 
-import { propTypes } from './emit-vue'
+import { nodeInputs, propTypes, withNodeType } from './emit-vue'
 import { angularClassName } from './validate'
 import {
   isBinding,
@@ -62,6 +62,11 @@ import {
  * sits beside text, where React drops it. Whitespace between two elements is
  * removed by Angular's compiler under its default `preserveWhitespaces: false`,
  * so elements are written one to a line.
+ *
+ * **An input that is a node** (`ReactNode` from `react` in the spec) is a
+ * `NodeTemplate` here (`withNodeType`), an `ng-template` the parent hands in.
+ * It is drawn with `<ng-container [ngTemplateOutlet]="results()" />` where
+ * the spec binds it, and the component imports `NgTemplateOutlet`.
  *
  * Prettier formats the module with the target's config, the inline template
  * included: it formats a component's `template` with its Angular parser, which
@@ -130,15 +135,20 @@ interface Walk {
   taken: Set<string>
   /** The items of the `$each`es around what is being written, innermost last. */
   items: string[]
+  /** The inputs that are a node, each a template the markup renders. */
+  nodes: ReadonlySet<string>
+  /** Whether a node input was drawn, so the component imports `NgTemplateOutlet`. */
+  outlets: boolean
 }
 
 /** The module, formatted. `header` is the doc comment the React emitter writes. */
 export async function angularScreen(
-  spec: ScreenSpec,
+  written: ScreenSpec,
   registry: Registry,
   header: string,
   local: Options | null,
 ): Promise<string> {
+  const spec = withNodeType(written, 'angular')
   const types = propTypes(registry)
   const walk: Walk = {
     used: new Set(),
@@ -154,6 +164,8 @@ export async function angularScreen(
     names: new Map(),
     taken: new Set([...spec.inputs.map((input) => input.name), ...itemNames(spec.root)]),
     items: [],
+    nodes: nodeInputs(spec, 'angular'),
+    outlets: false,
   }
   const root = elementLines(spec.root, walk, 4)
   const markup = [...walk.hoisted.flat(), ...root]
@@ -166,7 +178,7 @@ export async function angularScreen(
     '',
     '@Component({',
     `  selector: '${angularScreenSelector(spec.name)}',`,
-    `  imports: [${[...walk.used].sort().join(', ')}],`,
+    `  imports: [${[...(walk.outlets ? ['NgTemplateOutlet'] : []), ...[...walk.used].sort()].join(', ')}],`,
     `  template: \`\n${inTemplateLiteral(markup.join('\n'))}\n  \`,`,
     '})',
     spec.inputs.length === 0
@@ -206,6 +218,7 @@ function imports(spec: ScreenSpec, walk: Walk): string[] {
   const members = [...[...walk.used].sort(), ...inline.map((name) => `type ${name}`)]
 
   return [
+    ...(walk.outlets ? ["import { NgTemplateOutlet } from '@angular/common'"] : []),
     `import { Component${spec.inputs.length === 0 ? '' : ', input'} } from '@angular/core'`,
     `import { ${members.join(', ')} } from '${ANGULAR_IMPORT_SOURCE}'`,
     ...[...declared]
@@ -316,18 +329,25 @@ function elementLines(node: SpecElement, walk: Walk, depth: number): string[] {
   if (slots.length === 0 && !content.every(drawsElements)) {
     return [...head, `${pad(depth)}${open}>${run(content, walk)}</${tag.close}>`]
   }
+  const slotted = slots.flatMap((slot) =>
+    wrapped(
+      `ng-container ngProjectAs="[slot=${slot.name}]"`,
+      'ng-container',
+      slot.nodes,
+      walk,
+      depth + 2,
+    ),
+  )
+  if (!content.every(drawsElements)) {
+    // Content that holds text follows the last slot flush, so no line break becomes a space.
+    const last = slotted.length - 1
+    slotted[last] = `${slotted[last] as string}${run(content, walk)}</${tag.close}>`
+    return [...head, `${pad(depth)}${open}>`, ...slotted]
+  }
   return [
     ...head,
     `${pad(depth)}${open}>`,
-    ...slots.flatMap((slot) =>
-      wrapped(
-        `ng-container ngProjectAs="[slot=${slot.name}]"`,
-        'ng-container',
-        slot.nodes,
-        walk,
-        depth + 2,
-      ),
-    ),
+    ...slotted,
     ...children(content, walk, depth + 2),
     `${pad(depth)}</${tag.close}>`,
   ]
@@ -431,6 +451,10 @@ function run(nodes: SpecValue[], walk: Walk): string {
         return (isElement(item) ? elementLines(item, walk, 0) : drawnFrom(item, walk, 0))
           .map((line) => line.trim())
           .join('')
+      }
+      if (isBinding(item) && walk.nodes.has(item.$)) {
+        walk.outlets = true
+        return `<ng-container [ngTemplateOutlet]="${read(item.$, walk)}" />`
       }
       if (isBinding(item)) return `{{ ${read(item.$, walk)} }}`
       return `{{ ${JSON.stringify(item)} }}`

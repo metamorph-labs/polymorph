@@ -421,6 +421,11 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     // A NavItem: a link or a button in the shell's navigation that is no member's. The shell's
     // own toggle and the controls an app puts in the rail are members, which carry `data-member`.
     item: ':scope [data-member="app-shell"] > nav a:not([data-member]), :scope [data-member="app-shell"] > nav button:not([data-member])',
+    // The frame's own children, by element: the skip link first, then the landmarks.
+    skip: ':scope [data-member="app-shell"] > a',
+    sidebar: ':scope [data-member="app-shell"] > nav',
+    topbar: ':scope [data-member="app-shell"] > header',
+    content: ':scope [data-member="app-shell"] > main',
   },
   Plan: {
     list: ':scope [data-member="plan"] > ol',

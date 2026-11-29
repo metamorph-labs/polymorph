@@ -11,6 +11,7 @@ import { Dynamic } from 'solid-js/web'
 import {
   agentMember,
   agentPress,
+  appNavigation,
   claimSlot,
   createDerived,
   elementRef,
@@ -89,8 +90,14 @@ export default function Card(given: CardProps): JSX.Element {
     )
     const route = createDerived(() => (event: MouseEvent): void => {
       if (props.href === undefined || !navigatesHere.value(event)) return
+      if (props.onNavigate !== undefined) {
+        event.preventDefault()
+        props.onNavigate?.(props.href)
+        return
+      }
+      if (appNavigation() === undefined) return
       event.preventDefault()
-      props.onNavigate?.(props.href)
+      appNavigation()?.(props.href)
     })
     const pressMedia = createDerived(() => (event: MouseEvent): void => {
       const link = cover.value
@@ -194,9 +201,7 @@ export default function Card(given: CardProps): JSX.Element {
                   class={styles.cover}
                   href={props.href}
                   aria-label={props.label}
-                  onclick={($event: MouseEvent) =>
-                    props.onNavigate !== undefined && route.value($event)
-                  }
+                  onclick={($event: MouseEvent) => route.value($event)}
                   ref={cover.attach}
                 />
               ) : null}
@@ -219,9 +224,7 @@ export default function Card(given: CardProps): JSX.Element {
                 class={styles.cover}
                 href={props.href}
                 aria-label={props.label}
-                onclick={($event: MouseEvent) =>
-                  props.onNavigate !== undefined && route.value($event)
-                }
+                onclick={($event: MouseEvent) => route.value($event)}
                 ref={cover.attach}
               />
             ) : null}

@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
 
-import { agentMember, agentPress, useListening } from '@polymorph/vue'
+import { agentMember, agentPress, appNavigation, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/card.module.css'
 
 export type CardElement = NonNullable<CardProps['as']>
@@ -68,8 +68,14 @@ const navigatesHere = computed(
 )
 const route = computed(() => (event: MouseEvent): void => {
   if (props.href === undefined || !navigatesHere.value(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    emit('navigate', props.href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  emit('navigate', props.href)
+  appNavigation()?.(props.href)
 })
 const pressMedia = computed(() => (event: MouseEvent): void => {
   const link = cover.value
@@ -150,7 +156,7 @@ onBeforeUnmount(() => release1?.())
           :class="styles.cover"
           :href="href"
           :aria-label="label"
-          @click="listening.navigate && route($event)"
+          @click="route($event)"
         />
       </div>
     </template>
@@ -172,7 +178,7 @@ onBeforeUnmount(() => release1?.())
         :class="styles.cover"
         :href="href"
         :aria-label="label"
-        @click="listening.navigate && route($event)"
+        @click="route($event)"
       />
     </template>
   </component>

@@ -276,6 +276,17 @@ function shapeOf(type: string): Shape {
 /* The tree, in Swift                                                         */
 /* -------------------------------------------------------------------------- */
 
+/**
+ * The view a member or a part is drawn by. A part is nested in its owner's
+ * view (`PMTabs.Content`), except a part named `Body`, which the member
+ * package declares beside its owner (`PMTableBody`): `View` names the type of
+ * a view's `body` `Body`, so a nested `PMTable.Body` would stand in for it.
+ */
+const viewType = (component: string): string => {
+  const [owner = component, part] = component.split('.')
+  return part === 'Body' ? `PM${owner}${part}` : `PM${component}`
+}
+
 /** How Swift writes what the shared walk produces. */
 export const SWIFT: Dialect = {
   language: 'Swift',
@@ -291,7 +302,7 @@ export const SWIFT: Dialect = {
   drawnBy: (component) => `PM${component.split('.')[0] as string}`,
   member: (_, struct) => ({ params: struct.params, trailing: null }),
   call: (component, args, _, note) =>
-    call(`PM${component}`, [{ label: 'props', value: call('.init', args) }], note),
+    call(viewType(component), [{ label: 'props', value: call('.init', args) }], note),
   shape: shapeOf,
   unwrap: (type) =>
     type.endsWith('?') && !topLevelArrow(type) ? unparenthesised(type.slice(0, -1)) : null,

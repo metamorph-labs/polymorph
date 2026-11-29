@@ -192,7 +192,9 @@ private const val SKELETON_ROWS = 5
  * otherwise be a margin beside a sliver (Grid's rule for N=2). `side` is the
  * side region's fixed width (DetailPage's aside), the main region taking the
  * rest; without it the two share the width by `weights` (Dashboard's 2fr 1fr).
- * Stacked, an empty main region adds no gap above the side one.
+ * Stacked, an empty main region adds no gap above the side one. Offered no
+ * width to fill (a parent asking for an intrinsic width, a horizontal scroll),
+ * the regions stack at their own widths and the body is as wide as the wider.
  */
 @Composable
 fun PMPageRegions(
@@ -221,11 +223,12 @@ fun PMPageRegions(
                 second.placeRelative(mainPx + between, 0)
             }
         } else {
-            val fixed = loose.copy(minWidth = width, maxWidth = width)
+            val fixed = if (constraints.hasBoundedWidth) loose.copy(minWidth = width, maxWidth = width) else loose
             val first = measurables[0].measure(fixed)
             val second = measurables[1].measure(fixed)
             val top = if (first.height > 0) first.height + between else 0
-            layout(width, top + second.height) {
+            val wide = if (constraints.hasBoundedWidth) width else maxOf(constraints.minWidth, first.width, second.width)
+            layout(wide, top + second.height) {
                 first.placeRelative(0, 0)
                 second.placeRelative(0, top)
             }
