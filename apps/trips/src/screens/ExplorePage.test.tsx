@@ -33,7 +33,7 @@ describe('Explore', () => {
     const picture = screen.getByRole('img', {
       name: 'A tiled courtyard at dusk with three arches and an orange tree in a pot',
     })
-    expect(picture.getAttribute('src')).toMatch(/lisbon-tile-house-0.*\.webp/)
+    expect(picture.getAttribute('src')).toMatch(/lisbon-tile-house-0.*\.svg/)
   })
 
   it('narrows as the person types', async () => {
