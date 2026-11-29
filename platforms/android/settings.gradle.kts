@@ -23,6 +23,9 @@ rootProject.name = "polymorph-android"
 
 include(":tokens")
 include(":ui")
+// The red rules for Compose application code, as Android Lint checks an app
+// turns on with `lintChecks` (`lint`).
+include(":lint")
 // Relay's inbox, emitted from a screen spec and rendered by an app's own
 // store: the Compose screen emitter's example (`examples/relay`).
 include(":examples:relay")

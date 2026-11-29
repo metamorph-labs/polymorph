@@ -7,7 +7,9 @@
  * It copies the root `Package.swift` and every directory its targets name into
  * a new git repository, tags the commit `v` and the release's version, and
  * builds an app package that depends on that repository by a `file://` URL at
- * exactly that version. SwiftPM resolves a URL dependency only from the
+ * exactly that version, with the red rules' build tool plugin applied to its
+ * target: the lawful app builds, and a colour written out fails its build at
+ * the line. SwiftPM resolves a URL dependency only from the
  * repository's root and only at a tag it reads as a version, so the check fails
  * when either is wrong: a manifest that is missing or names a path that does not
  * exist, or a tag SwiftPM does not accept. The working tree is what is copied,
@@ -75,7 +77,8 @@ let package = Package(
       dependencies: [
         .product(name: "PolymorphTokens", package: "polymorph"),
         .product(name: "PolymorphUI", package: "polymorph"),
-      ]
+      ],
+      plugins: [.plugin(name: "PolymorphLint", package: "polymorph")]
     )
   ]
 )
@@ -94,9 +97,31 @@ public struct Root: View {
   )
   // A cache of its own, so the temporary repository's clone does not stay in
   // SwiftPM's shared cache after the run.
-  run('swift', ['build', '--package-path', app, '--cache-path', resolve(work, 'cache')], work)
+  const build = ['build', '--package-path', app, '--cache-path', resolve(work, 'cache')]
+  run('swift', build, work)
+
+  // The red rules run in the app's build: a colour written out fails it at its line.
+  writeFileSync(
+    resolve(app, 'Sources/App/Late.swift'),
+    `import SwiftUI
+
+struct Late: View {
+  var body: some View { Text(verbatim: "Late").foregroundStyle(.red) }
+}
+`,
+  )
+  const refused = spawnSync('swift', build, { cwd: work, encoding: 'utf8' })
+  const output = `${refused.stdout ?? ''}${refused.stderr ?? ''}`
+  if (
+    refused.status === 0 ||
+    !/Late\.swift:4:\d+: error: .*\[polymorph\/no-raw-styles\]/.test(output)
+  ) {
+    process.stderr.write(output)
+    throw new Error("the PolymorphLint plugin did not fail the app's build at the colour it writes")
+  }
   console.error(
-    `ios-by-url: an app resolves the package by URL at v${release} and builds both libraries`,
+    `ios-by-url: an app resolves the package by URL at v${release}, builds both libraries, ` +
+      'and its build runs the red rules',
   )
 } catch (error) {
   console.error(`ios-by-url: ${error.message}`)

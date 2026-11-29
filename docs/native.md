@@ -922,6 +922,63 @@ allows the download; elsewhere it is skipped, with the reason in its title. The 
 the test reads how far its column scrolls from the semantics tree and renders the screen that much
 taller than a phone, which draws the whole page.
 
+## The red rules on iOS and Android
+
+The red rules hold an app's own SwiftUI and Compose code to the decisions the vocabulary owns, as
+the web's hold TSX: no colour, font or length written out, no style on a member, no platform
+control, gesture, glyph, animation or chart where the system has its own.
+[rules.md](rules.md#the-red-rules-on-ios-and-android) lists the rules, what each reads and what
+the `PMBespoke` zone lifts. A member's own source is never read by them: the members are held by
+their laws ([verification.md](verification.md)).
+
+### On iOS
+
+The Swift package an app already adds by URL offers two plugins. `PolymorphLint` checks a target
+on every build. In a package manifest, the app's target names it:
+
+```swift
+.target(
+  name: "App",
+  dependencies: [.product(name: "PolymorphUI", package: "polymorph")],
+  plugins: [.plugin(name: "PolymorphLint", package: "polymorph")]
+)
+```
+
+In an Xcode project it is the target's Build Phases, Run Build Tool Plug-ins, `PolymorphLint`, and
+Xcode asks once to trust it. Each build then reads the target's Swift files, shows each finding at
+its line in Xcode's issue navigator or in `swift build`'s output, and fails on an error.
+`PolymorphLintCommand` runs the same rules on demand: `swift package polymorph-lint` over every
+source target of a package but its tests, `--target <name>` for one, and `--inventory` for the
+declared exceptions. In Xcode it is in the project's context menu.
+
+The tool is built for the Mac from the package's sources, once, and depends on nothing but
+Foundation: it reads Swift with a lexer of its own rather than SwiftSyntax, so an app resolves no
+other package and meets no SwiftSyntax version another dependency pins. An app that applies no
+plugin builds none of it. The plugin's command declares one output, a Swift file holding a
+comment, so the build runs the check again only when a source changes.
+`platforms/ios/Lint/Package.swift` holds the tool, the plugins and their tests, and the root
+`Package.swift` offers the plugins over the same sources.
+
+### On Android
+
+The checks are an artifact beside `:ui`, published from the same tag. The app's module adds one
+line:
+
+```kotlin
+dependencies {
+    lintChecks("com.github.metamorph-labs.polymorph:lint:v<version>")
+}
+```
+
+or `lintChecks("dev.polymorph:lint")` in a build that includes this one. Android Studio runs the
+checks in the editor as it runs its own, and `./gradlew lint` fails on an error, as Lint's
+`abortOnError` does by default. The jar is compiled against the Lint API of the Android Gradle
+plugin this build uses (`com.android.tools.lint:lint-api` 32.2.1, for plugin 9.2.1), and Lint loads
+it with that API and its own Kotlin standard library, so the app's build gains no dependency. A
+`lint.xml` or a baseline can still turn a check off for a module: that is the module's
+configuration, as an ESLint config is the web app's, and no annotation or comment in a source does
+it.
+
 ## What is here
 
 | Part | Where | State |
@@ -934,6 +991,7 @@ taller than a phone, which draws the whole page.
 | The SwiftUI screen emitter | `packages/spec/src/emit-swift.ts`, `pnpm emit`, the MCP tool `emit_screen` | writes a spec for `ios` as a model, an actions record and a view against the generated contract; `platforms/ios/Examples/Relay` compiles and renders Relay's inbox and new-ticket form |
 | The Compose screen emitter | `packages/spec/src/emit-kotlin.ts`, `pnpm emit`, the MCP tool `emit_screen` | writes a spec for `android` as a model, an actions interface, a composable and the inert actions against the generated contract; `platforms/android/examples/relay` compiles and renders Relay's inbox |
 | The SwiftUI members | `platforms/ios/Sources/PolymorphUI`, checked by `pnpm gate:ios` | the foundation (`PMLoadStatus`, `\.pmTheme`, the icon gateway, the defaults the specs name) and its further files of shared parts (`PolymorphUI+<Topic>.swift`); every native or adapted member's props and rendering protocol, the defaults the specs name (`PMStrings`) and the recipes' numbers (`PMRecipe`), generated from the registry by `pnpm native:contracts`; every member with a file in `Sources/PolymorphUI`, each with its states fixture; the rendering harness, and the accessibility audit on an iPhone simulator. The members the iOS map marks native or adapted that have no view are listed in `packages/native/src/pending.ts`, and its `PLATFORM_GAPS` lists what a member cannot do on iOS that its contract asks, with the reason; see [verification.md](verification.md) and [platforms/ios/README.md](../platforms/ios/README.md) |
+| The red rules for app code | `platforms/ios/Lint` (the Swift tool and its two plugins), `platforms/android/lint` (the Android Lint checks), checked by `pnpm gate:ios` and `pnpm gate:android` | an app applies `PolymorphLint` or adds `lintChecks`; each holds the repository's example apps to the rules ([above](#the-red-rules-on-ios-and-android)) |
 | The Compose members | `platforms/android/ui`, checked by `pnpm gate:android` | the foundation (`LocalPMTheme`, the Material bridge, `PMMember`, the icon gateway, `LocalPMStrings`) and its further files (`PolymorphUI<Topic>.kt`); every native or adapted member's props, rendering interface and composable, the defaults the specs name (`PMStrings`) and the recipes' numbers (`PMRecipe`), generated by `pnpm native:contracts`; every member with a file in `ui/src/main/kotlin`, each with its states fixture; the rendering harness on the JVM target, and the accessibility audit on the Android target under Robolectric. The members without a view are listed in `packages/native/src/kotlin-pending.ts`; see [platforms/android/README.md](../platforms/android/README.md) |
 
 Not here: a SwiftUI view for the members `pending.ts` lists, and a Compose view for the members

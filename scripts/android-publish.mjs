@@ -9,7 +9,8 @@
  * into a Maven repository of its own (`-Dmaven.repo.local`), so the machine's
  * `~/.m2` is left alone. It then checks that each module an app names is
  * there under JitPack's coordinates with a POM and Gradle module metadata: the
- * `tokens` module, and the `ui` module with its `jvm` and Android variants.
+ * `tokens` module, the `ui` module with its `jvm` and Android variants, and the
+ * `lint` module, whose jar must name its registry for Lint to load it.
  * The metadata is what lets Gradle pick the Android variant for an app, so a
  * module published without it would resolve to nothing an Android build uses.
  * The `ui` module's dependency on `tokens` must name the same coordinates, or
@@ -33,8 +34,11 @@ const VERSION = 'v0.0.0-check'
 const GROUP_PATH = 'com/github/metamorph-labs/polymorph'
 const COORDINATES = 'com.github.metamorph-labs.polymorph'
 
-/** The modules an app names, and the variants Kotlin Multiplatform publishes for `ui`. */
-const MODULES = ['tokens', 'ui', 'ui-jvm', 'ui-android']
+/**
+ * The modules an app names, the variants Kotlin Multiplatform publishes for `ui`, and `lint`,
+ * the red rules an app adds with `lintChecks`.
+ */
+const MODULES = ['tokens', 'ui', 'ui-jvm', 'ui-android', 'lint']
 
 const say = (line) => console.error(`android-publish: ${line}`)
 
@@ -92,6 +96,11 @@ try {
       const file = resolve(directory, `${module}-${VERSION}.${extension}`)
       if (!existsSync(file)) throw new Error(`${COORDINATES}:${module} has no .${extension}`)
     }
+  }
+  const jar = resolve(repository, GROUP_PATH, 'lint', VERSION, `lint-${VERSION}.jar`)
+  const manifest = spawnSync('unzip', ['-p', jar, 'META-INF/MANIFEST.MF'], { encoding: 'utf8' })
+  if (!manifest.stdout?.includes('Lint-Registry-v2: dev.polymorph.lint.PolymorphIssueRegistry')) {
+    throw new Error("the lint module's jar names no Lint registry in its manifest")
   }
   const metadata = readFileSync(
     resolve(repository, GROUP_PATH, 'ui', VERSION, `ui-${VERSION}.module`),

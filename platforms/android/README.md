@@ -162,6 +162,12 @@ val today = PMCalendarDate(
 CompositionLocalProvider(LocalPMToday provides today) { App() }
 ```
 
+The red rules for the app's own Kotlin are the `lint` module, Android Lint checks at the same tag:
+`lintChecks("com.github.metamorph-labs.polymorph:lint:v<version>")` in the app module's
+dependencies, or `lintChecks("dev.polymorph:lint")` with this build included. Android Studio shows
+each finding in the editor and `./gradlew lint` fails on one
+([docs/native.md](../../docs/native.md#the-red-rules-on-ios-and-android)).
+
 ## What is in it
 
 | Path | |

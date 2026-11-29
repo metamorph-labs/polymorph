@@ -67,8 +67,8 @@ system `design/defaults.json` names, with its default palette.
 
 An app adds the package by the repository's URL, at a release tag. SwiftPM reads a URL
 dependency from the repository's root, so the root `Package.swift` declares the same two libraries
-over the sources in this directory, and nothing else. SwiftPM names a URL dependency after the
-repository, so the package is `polymorph`.
+over the sources in this directory, and the red rules' two plugins over `Lint`. SwiftPM names a URL
+dependency after the repository, so the package is `polymorph`.
 
 ```swift
 // Package.swift
@@ -90,6 +90,13 @@ version rule. The tags before `v1.0.18` have no `Package.swift` at the root.
 An app that holds a checkout of the repository, or a git submodule of it, can depend on this
 directory by path instead: `.package(path: "../polymorph/platforms/ios")`, or **Add Local…** in
 Xcode. SwiftPM names a path dependency after its directory, so that package is `ios`.
+
+The red rules for the app's own Swift are a build tool plugin: add
+`plugins: [.plugin(name: "PolymorphLint", package: "polymorph")]` to the app's target, or the
+plugin under the target's **Run Build Tool Plug-ins** in Xcode, and each build reports what the
+code decides that the vocabulary owns. `swift package polymorph-lint --inventory` lists the
+declared exceptions. `Lint/` holds the tool, the plugins and their tests, in a `Package.swift` of
+their own ([docs/native.md](../../docs/native.md#the-red-rules-on-ios-and-android)).
 
 This directory's `Package.swift` also holds the tests and the Relay example, which
 `pnpm gate:ios` builds. A law (`packages/native/src/swift-package.test.ts`) holds the two

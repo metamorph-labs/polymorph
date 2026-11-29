@@ -11,9 +11,11 @@ Terms used on this page:
   `@polymorph/solid-ui`, `@polymorph/angular-ui`), with the icon gateway and motion presence in its
   foundation (`@polymorph/react`, `@polymorph/vue`, …) and the motion engine and conventions in
   `@polymorph/engine`. A **member** is one component in it. See [concepts.md](concepts.md). The red
-  rules govern web code. The SwiftUI and Compose members are held by their own laws
-  ([native.md](native.md)).
-- **Red rule**: an ESLint or Stylelint rule that fails the gate.
+  rules govern web code, and their native counterparts govern SwiftUI and Compose application code
+  ([below](#the-red-rules-on-ios-and-android)). The SwiftUI and Compose members are held by their
+  own laws ([native.md](native.md)).
+- **Red rule**: an ESLint or Stylelint rule that fails the gate. On iOS and Android, a rule of the
+  Swift tool or the Android Lint checks, which fails the app's build.
 - **Law**: a test that enforces a design claim. [verification.md](verification.md) covers the test
   suite. The laws a contributor meets are summarised [below](#laws-that-behave-like-rules).
 - **Recipe**: a member's CSS module, such as `packages/recipes/src/controls/button.module.css`.
@@ -477,6 +479,78 @@ Consumers get the rule. The law runs only in this repository and is the more com
 the rule reports a false positive that the law would not, the correct response is a
 `stylelint-disable-next-line` on that line. The known case is a token declared in one stylesheet and
 read from another.
+
+## The red rules on iOS and Android
+
+SwiftUI and Compose application code is held to the same decisions as web code. A SwiftUI app runs
+the rules with a build tool plugin of the Swift package, and an Android app with Android Lint
+checks published beside the member module. [native.md](native.md#the-red-rules-on-ios-and-android)
+says how an app turns them on, and what each adds to its build.
+
+Each rule keeps its web twin's name. Android Lint's ids are one word, so there the name is
+`Polymorph` and the words of the name: `polymorph/no-raw-styles` is `PolymorphNoRawStyles`. A
+report has the web's shape: what was found, then the member, the prop or the theme value that
+answers it, and its rung.
+
+| Rule | What it refuses in SwiftUI | What it refuses in Compose | Rungs |
+| --- | --- | --- | --- |
+| `no-raw-styles` | a colour SwiftUI or UIKit names (`.red`, `Color.orange`, `.secondary`, `UIColor.systemTeal`) or a colour made in the code (`Color(red:…)`, `Color("Brand")`); a font SwiftUI names (`.font(.title)`, `Font.custom(…)`, `.bold()`, `.fontWeight(.semibold)`, `.lineSpacing(4)`, `.dynamicTypeSize(…)`); a number where a modifier or a stack takes a length (`.padding(12)`, `.frame(width: 320)`, `VStack(spacing: 12)`, `RoundedRectangle(cornerRadius: 8)`), and `.padding()` with no length, which is SwiftUI's own inset; a styling modifier on a member (`PMButton(…).frame(maxWidth: .infinity)`) | a colour Compose or Android names (`Color.Red`, `android.graphics.Color.BLACK`) or a colour made in the code (`Color(0xFF2266DD)`, `colorResource(…)`); a font Compose names (`FontWeight.Bold`, `FontFamily.Serif`, `TextStyle(…)`) and a number in `sp` or `em`; a number in `dp`, named by the call it is passed to; a `modifier` passed to a member | 1, 3, 4 |
+| `no-raw-interactive` | a SwiftUI or UIKit control a member draws (`Button`, `Toggle`, `TextField`, `Picker`, `Menu`, `Link`, `NavigationLink`, `UIButton`, …); `.alert`, `.confirmationDialog`, `.popover` and `.contextMenu`; a gesture (`.onTapGesture`, `.onLongPressGesture`, `.gesture`, `.onHover`, `.onKeyPress`, a drag or a drop) | a Material control a member draws (`Button`, `IconButton`, `TextField`, `Checkbox`, `Switch`, `Slider`, `DropdownMenu`, `AlertDialog`, `ModalBottomSheet`, the tab rows, the navigation drawers, …), read by its import; a gesture modifier (`clickable`, `combinedClickable`, `selectable`, `toggleable`, `pointerInput`, `draggable`, `onKeyEvent`) | 1, 4 |
+| `no-external-icons` | an SF Symbol named by its string (`Image(systemName: "trash")`, `systemImage: "…"`), answered with the role `design/icons.json` gives it; an icon set (`SFSafeSymbols`, a module named for icons) | a glyph of Compose's icon library (`Icons.Outlined.Delete`), answered with its role, and Material's `Icon`; another icon set | 1, 4, 5 |
+| `no-external-motion` | `withAnimation`, `.animation`, `.transition`, `.matchedGeometryEffect`, `.contentTransition`, `.phaseAnimator`, `.keyframeAnimator`, `.symbolEffect`, `.scrollTransition` and `.transaction`; a motion library (`Lottie`, `Pow`, `RiveRuntime`) | an import of Compose's animation packages (`androidx.compose.animation…`) or of a motion library (Lottie, Rive) | 1, 4 |
+| `no-external-dataviz` | an import of a chart framework (`Charts`, `DGCharts`) | an import of a chart library (Vico, MPAndroidChart, a package named for charts) | 1, 4 |
+| `one-opener` | `PMPageHeader` and `PMHero` in one file, inside a zone too | the same | 1 |
+| `trailing-icon` | a `trailingIcon` whose role `design/icons.json` does not mark trailing, as a warning | the same | 1, 4 |
+| `no-undeclared-exceptions` | a comment that tries to turn a rule off (`// polymorph-lint:disable`) | `@Suppress`, `@SuppressLint` or `//noinspection` naming a check | none |
+
+**What the rules read.** Every rule reads what the code writes out, as the web's do, and none asks
+the type checker. A value read from the theme (`theme.colors.accentBg.color`,
+`PM.theme.defaultDensity.spacing.s4`) or from a variable is not checked, because a native app may
+draw with the token package's values ([native.md](native.md)). A literal is checked, and so is a
+value the platform names. A member is a call whose name is `PM` and a capital, so a rule reads a
+member whatever its initialiser takes. The Swift tool reads Swift with a lexer of its own: comments
+and strings are not code, a `.` after an expression starts a modifier, and a directive line inside
+a chain does not end it. The Android checks read Kotlin's syntax tree, and a Material control by
+the file's imports, so an app's own `Button` is not Material's.
+
+**What is the app's.** The system's tab bar and navigation stack are the app's while `AppShell`
+has no form with a tab bar: `TabView`, `NavigationStack`, `NavigationSplitView`, `.tabItem`,
+`.navigationDestination`, `.toolbar` and `.sheet` in SwiftUI, and Material's `NavigationBar`,
+`NavigationRail`, `Scaffold` and top app bars in Compose. In SwiftUI the system draws the controls
+of a toolbar's items, of `.swipeActions`, and of an alert, a confirmation dialog, a context menu
+or a menu, so a `Button` there is the system's item: the menu or the dialog is what is reported. A
+platform control that takes only a symbol's name takes a role's:
+`Label(title, systemImage: PMIconRole.search.systemName)`. A preview (`#Preview`, a
+`PreviewProvider`, an `@Preview` function) is drawn by the IDE and never by the app, so no rule
+reads it.
+
+**The zone.** `PMBespoke` is the native zone, and its call is the boundary. What is written inside
+its arguments and its trailing closure is lifted from every rule but `one-opener` and
+`no-undeclared-exceptions`, and a file that declares one may import a motion, chart or icon
+library. In SwiftUI a modifier on a member and a container around the member are the same view, so
+a zone lifts the styles on the members it composes too. A style on the zone's own call stays red.
+
+**Nothing turns a rule off.** The Swift tool has no disable comment. The Android checks are
+declared with no suppression names, so `@Suppress`, `@SuppressLint` and `//noinspection` turn none
+of them off, and Lint itself reports the annotation as `LintError` ("not allowed to be
+suppressed"). Each attempt is also reported as `no-undeclared-exceptions`, which names the zone.
+
+**The inventory.** `swift package polymorph-lint --inventory` lists every `PMBespoke` zone (rung
+4), `PMDensityScope` and `PMToneScope` (rung 2) and `patch` (rung 3) in a package's source
+targets, in the table `pnpm inventory` prints, and exits 1 on an undeclared exception. On Android
+each declared exception is the informational issue `PolymorphDeclaredException`. Lint keeps
+informational issues out of its reports, so a module that wants the list raises it:
+`lint { warning += "PolymorphDeclaredException" }`, and `./gradlew lint` then lists every zone,
+scope and patch.
+
+**What no rule does here.** A length kept in a constant (`let gutter: CGFloat = 16`) and passed by
+name is not read. An image from the asset catalogue (`Image("logo")`, `painterResource(…)`) may be
+a picture or a glyph, so it is not read either. A style on a container around a member, or on a function that returns a member,
+is read as a style on a plain view. Material's colour scheme and type read through `MaterialTheme`
+are not checked, because the bridge fills them from the pairing. A platform view that takes no
+input and has a member (`Divider`, `ProgressView`, Material's `Card` and `HorizontalDivider`) is
+not refused, as `<hr>` and `<progress>` are not on the web. `one-main-button` and `danger-last`
+have no native form yet.
 
 ## Wiring the rules into a config
 
@@ -958,7 +1032,8 @@ binding from, on the tag in an inline template or on `templateUrl`. In the templ
 that boundary still lifts a `style` and a class on what it holds. The component is red either way.
 
 On iOS and Android the member is absent. Its rules are lint rules for web code, and a native
-screen that hosts another library's view declares a `Bespoke` zone.
+screen that hosts another library's view declares a `PMBespoke` zone, which the native red rules
+read ([above](#the-red-rules-on-ios-and-android)).
 
 **What no rule does.** The rules are syntactic, so none can tell another library's component from
 the application's own, and none reports a hosted component that has no boundary. None checks that
