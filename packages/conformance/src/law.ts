@@ -18,6 +18,7 @@ import {
 import { authPageLaw } from './auth-page'
 import { errorSummaryLaw } from './error-summary'
 import { focusAfterRemovalLaw } from './focus-after-removal'
+import { formPageSubmitLaw } from './form-page-submit'
 import { otpPasteLaw } from './otp-input'
 import {
   AGENT_KEYWORDS,
@@ -341,6 +342,7 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   errorSummaryLaw(shell, adapter)
   otpPasteLaw(shell, adapter)
   numberPasteLaw(shell, adapter)
+  formPageSubmitLaw(shell, adapter)
   authPageLaw(shell, adapter)
 }
 

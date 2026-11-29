@@ -1227,6 +1227,32 @@ class BehaviourTest {
     }
 
     /**
+     * FormPage (`form-page.md`, A11y): a submit the handler refuses by marking a field invalid
+     * moves focus into the first invalid field once the page is drawn with the error, here the
+     * second of two.
+     */
+    @Test
+    fun aRefusedSubmitFocusesTheFirstInvalidField() = runComposeUiTest {
+        var error by mutableStateOf<String?>(null)
+        setContent {
+            Scene {
+                PMFormPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    actions = { PMButton(label = "Save", type = PMButtonType.Submit) },
+                    onSubmit = { error = "A subject is required." },
+                    title = "New ticket",
+                ) {
+                    PMFormField(label = "Name") { PMInput() }
+                    PMFormField(error = error, label = "Subject") { PMInput() }
+                }
+            }
+        }
+        onNode(button("Save")).performClick()
+        waitForIdle()
+        onAllNodes(hasSetTextAction())[1].assertIsFocused()
+    }
+
+    /**
      * A Button fills the column of a Stack that stretches its children, as the
      * web's flex column stretches it, and is its label's width in a Stack
      * aligned to the start and in an Inline (`button.md`, Width). An icon-only

@@ -848,6 +848,28 @@
 
     // MARK: Pages
 
+    /// FormPage (`form-page.md`, A11y): a submit the handler refuses by
+    /// marking a field invalid moves focus to the first invalid field once the
+    /// page is drawn with the error, here the second of two.
+    func testARefusedSubmitFocusesTheFirstInvalidField() throws {
+      let scene = Scene(RefusingForm(), size: CGSize(width: 390, height: 640))
+      defer { scene.close() }
+      func fields(_ view: NSView) -> [NSTextField] {
+        ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? [])
+          + view.subviews.flatMap(fields)
+      }
+      // AppKit's window coordinates grow upwards, so the first field is the highest.
+      let ordered = fields(scene.host).sorted {
+        $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY
+      }
+      XCTAssertEqual(ordered.count, 2, "the form has two fields")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      scene.settle()
+      XCTAssertTrue(
+        (scene.window.firstResponder as? NSTextView)?.delegate as? NSTextField === ordered.last,
+        "the invalid field, the second, takes focus")
+    }
+
     /// A page too short for the thread scrolls as a whole, and the composer
     /// keeps its draft and its focus across the change: the page keeps one
     /// structure, and the composer stays pinned inside the window.
@@ -2618,6 +2640,27 @@
 
     private func frame(_ element: NSObject) -> CGRect {
       (element.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue ?? .zero
+    }
+  }
+
+  /// A form whose handler refuses every submit by marking its second field invalid.
+  private struct RefusingForm: View {
+    @State private var error: String?
+
+    var body: some View {
+      PMFormPage(
+        props: PMFormPageProps(
+          loadStatus: .ready,
+          actions: AnyView(PMButton(props: PMButtonProps(label: "Save", type: .submit))),
+          children: AnyView(
+            VStack {
+              PMFormField(
+                props: PMFormFieldProps(children: AnyView(PMInput(props: PMInputProps())), label: "Name"))
+              PMFormField(
+                props: PMFormFieldProps(
+                  children: AnyView(PMInput(props: PMInputProps())), error: error, label: "Subject"))
+            }),
+          onSubmit: { error = "A subject is required." }, title: "New ticket"))
     }
   }
 

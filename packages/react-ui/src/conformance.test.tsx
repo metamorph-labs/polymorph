@@ -15,6 +15,7 @@ import { errorSummaryLaw } from '@polymorph/conformance/error-summary'
 import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal'
 import { otpPasteLaw } from '@polymorph/conformance/otp-input'
 import { numberPasteLaw } from '@polymorph/conformance/number-input'
+import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -416,6 +417,13 @@ otpPasteLaw('React', reactAdapter)
  * The generated shells run the same law through `conformanceLaw`.
  */
 numberPasteLaw('React', reactAdapter)
+
+/**
+ * Where focus goes after a submit FormPage's handler refused
+ * (`@polymorph/conformance/form-page-submit`). The generated shells run the same law through
+ * `conformanceLaw`.
+ */
+formPageSubmitLaw('React', reactAdapter)
 
 /**
  * AuthPage's step (`@polymorph/conformance/auth-page`). The generated shells run the same law

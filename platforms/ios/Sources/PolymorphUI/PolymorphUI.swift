@@ -1247,6 +1247,19 @@ struct PMFieldContext {
   let invalid: Bool
   /// The field's `id`, which an ErrorSummary link names (`PMFieldFocusRequest`).
   var id: String? = nil
+  /// The field itself, which a FormPage's request for its first invalid field
+  /// names (`PMFieldFocusRequest`), whether or not the field has an `id`.
+  var place: Namespace.ID? = nil
+}
+
+/// The invalid fields under a view, in the order they are drawn, each by its
+/// place: what a FormPage reads to focus the first after a refused submit.
+struct PMInvalidFieldsKey: PreferenceKey {
+  static let defaultValue: [Namespace.ID] = []
+
+  static func reduce(value: inout [Namespace.ID], nextValue: () -> [Namespace.ID]) {
+    value.append(contentsOf: nextValue())
+  }
 }
 
 private struct PMFieldKey: EnvironmentKey {
@@ -1263,10 +1276,13 @@ extension EnvironmentValues {
 
 /// A request to move focus to the control of the field whose `id` it names:
 /// what FormPage makes of an ErrorSummary link to `#<id>`, as the web's
-/// fragment link focuses the control with that id. Each request is a new
-/// value, so a second link to the same field moves focus again.
+/// fragment link focuses the control with that id. A request may name the
+/// field by its place instead, as FormPage names the first invalid field after
+/// a refused submit. Each request is a new value, so a second link to the same
+/// field moves focus again.
 struct PMFieldFocusRequest: Equatable {
-  let id: String
+  var id: String? = nil
+  var place: Namespace.ID? = nil
   let serial: Int
 
   /// The field id a link names: `#subject` names `subject`; a link with a
@@ -1322,10 +1338,11 @@ private struct PMNamedFocus: ViewModifier {
     }
   }
 
-  /// Whether `request` names this control's field.
+  /// Whether `request` names this control's field, by its `id` or its place.
   private func names(_ request: PMFieldFocusRequest?) -> Bool {
-    guard let request, let id = field?.id else { return false }
-    return request.id == id
+    guard let request, let field else { return false }
+    if let id = request.id { return id == field.id }
+    return request.place != nil && request.place == field.place
   }
 }
 

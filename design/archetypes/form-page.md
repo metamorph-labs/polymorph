@@ -85,7 +85,14 @@ Entries: header + one Card + actions; two-column row; with destructive tertiary 
 ## Motion / Icons — composition's. A11y — real `<form>`; the actions row is inside
 it; Enter-to-submit works from any field; errors surface per FormField (the first
 invalid field receives focus on a failed submit, an archetype behaviour stated here so
-every form ships it).
+every form ships it). A failed submit is one made while a field is invalid, which the page does
+not pass on, and one the handler refuses by marking fields invalid: once the page is drawn with
+the errors, the first invalid field takes focus, unless the handler moved focus itself, to an
+ErrorSummary, a dialog or the next page. On iOS and Android the page passes every submit on, and
+once its fields are drawn with the errors the handler left, focus moves into the first invalid
+field's control (on iOS, keyboard focus for a field that takes text and VoiceOver's for any
+other). Neither platform tells the page where a handler moved focus, so this follows every submit
+that leaves a field invalid.
 
 ## Keyboard
 

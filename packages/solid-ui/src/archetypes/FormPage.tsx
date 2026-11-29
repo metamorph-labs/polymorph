@@ -44,7 +44,16 @@ export default function FormPage(given: FormPageProps): JSX.Element {
         invalid.focus()
         return
       }
+      const from = document.activeElement
       props.onSubmit?.()
+      requestAnimationFrame(() => {
+        const refused = form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
+        if (
+          refused &&
+          (document.activeElement === from || document.activeElement === document.body)
+        )
+          refused.focus()
+      })
     })
     return (
       <div class={styles.page} data-member="form-page">
