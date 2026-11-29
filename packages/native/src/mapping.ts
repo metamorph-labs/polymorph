@@ -1891,6 +1891,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         doc: '`decimal` by default. `percent` takes ratios; `date` formats ISO values.',
       },
       { name: 'currency', type: 'string', optional: true, doc: 'ISO 4217, for `currency`.' },
+      {
+        name: 'currencyDisplay',
+        type: "'symbol' | 'narrowSymbol' | 'code' | 'name'",
+        optional: true,
+        doc: "How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the code or the name.",
+      },
       { name: 'maximumFractionDigits', type: 'number', optional: true },
       {
         name: 'granularity',

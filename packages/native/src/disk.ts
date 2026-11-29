@@ -248,7 +248,7 @@ export function readWebDeclarations(root: string): WebDeclarations {
     const clause = bases[name]
     if (clause === undefined || seen.has(name)) return own
     const from = topLevel(clause).flatMap((base) => {
-      const omit = /^Omit<\s*(\w+)\s*,(.*)>$/.exec(base)
+      const omit = /^Omit<\s*(\w+)\s*,([\s\S]*)>$/.exec(base)
       const parent = omit?.[1] ?? base
       if (!(parent in declarations.interfaces)) return []
       const omitted = new Set(

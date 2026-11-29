@@ -418,8 +418,11 @@ chart and no prop can carry a raw colour, a formatter function or a draw callbac
   A date-only string is a calendar date and never shifts by timezone. Rows render in the
   order given. Sorting belongs to the app's data logic. **`null` is a gap, never a zero.**
 - **`ValueFormat`** — a closed `Intl` descriptor: `style` (`decimal | compact | percent |
-  currency | date`), `currency`, `maximumFractionDigits`, `granularity`. `percent` takes
-  ratios.
+  currency | date`), `currency`, `currencyDisplay` (`symbol | narrowSymbol | code | name`,
+  `Intl`'s own: "JP¥", "¥", "JPY", "Japanese yen"), `maximumFractionDigits`, `granularity`.
+  `percent` takes ratios. A half rounds away from zero, as `Intl` rounds it, on every
+  platform: SwiftUI's charts write what the web writes for the same format and locale, and an
+  iOS app formats a figure as its charts do with `PMValueFormat.string(_:locale:)`.
 - **`ChartXAxis` / `ChartYAxis`** — `key`, `scale` (`band` default, `time`, `linear`),
   `label`, `format`, `ticks`; `domain: 'auto' | 'zero'` on y. No chart draws an axis title,
   so a label is read as words. `x.label` heads the first column of the twin's table; on a

@@ -84,6 +84,14 @@ export interface ValueFormat {
   style?: 'decimal' | 'compact' | 'percent' | 'currency' | 'date'
   /** ISO 4217; required when style is 'currency'. */
   currency?: string
+  /**
+   * How a `currency` value writes its currency, `Intl`'s own option:
+   * `symbol` (the default, the locale's symbol: "JP¥" in English),
+   * `narrowSymbol` (the shortest: "¥"), `code` ("JPY") or `name`
+   * ("Japanese yen"). An app that writes money with the narrow symbol
+   * elsewhere passes `narrowSymbol`, so a chart writes it the same way.
+   */
+  currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name'
   maximumFractionDigits?: number
   /**
    * Date granularity, for style 'date' only. A `time` scale derives it from its

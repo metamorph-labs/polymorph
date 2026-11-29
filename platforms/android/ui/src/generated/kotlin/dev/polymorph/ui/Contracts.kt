@@ -1718,11 +1718,12 @@ data class PMCountdownProps(
     /**
      * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
      * of seconds, which would start again on every render. A server's "retry after 30" becomes a
-     * moment once, where the app receives it. The forms read: a date and time with an offset
-     * (`2026-12-05T10:00:00Z`, `…+01:00`, with or without fractions of a second), and one without
-     * an offset, read by the platform's parser. A date alone, a zone name in brackets
-     * (`[Europe/London]`) or anything else names no moment, and nothing renders, with a development
-     * warning.
+     * moment once, where the app receives it. The forms read: a date and a time with an offset (`Z`
+     * or `+01:00`, with or without fractions of a second, as `toISOString()` and
+     * `Instant.toString()` write it), and one without an offset, read by the platform's parser. A
+     * date alone, a time followed by a zone's name in brackets (`[Europe/London]`, as
+     * `ZonedDateTime.toString()` writes it) or anything else names no moment, and nothing renders
+     * (the web warns in development).
      */
     val until: String,
 )
@@ -4568,7 +4569,10 @@ data class PMRelativeTimeProps(
     /**
      * ISO-8601 with the chart tier's calendar-date rules (`docs/charts.md`): a date-only string is
      * a **calendar date**, not shifted by timezone ("2026-08-04" is the 4th everywhere), and a full
-     * timestamp keeps its offset.
+     * timestamp keeps its offset. The two count differently. A timestamp counts the time from now,
+     * rounded to the nearest unit: five days and four hours away is "in 5 days". A date counts
+     * calendar days from today in the reader's time zone: the date six days away is "in 6 days" at
+     * any hour. To say how many days until a day, pass the date.
      */
     val value: String,
 )
@@ -6489,8 +6493,9 @@ data class PMDataTableColumn<Row>(
     val header: String,
     /**
      * The cell as text: what a row shows where the column has no `cell`, and what assistive
-     * technology reads. The web derives it from `row[key]`; a native row type has no field to look
-     * up by name.
+     * technology reads of it in the row's name. A column with a `cell` is read as what it draws and
+     * stays out of the name. The web derives it from `row[key]`; a native row type has no field to
+     * look up by name.
      */
     val value: (Row) -> String,
     /** The cell as a view; `value` as text when absent. */
