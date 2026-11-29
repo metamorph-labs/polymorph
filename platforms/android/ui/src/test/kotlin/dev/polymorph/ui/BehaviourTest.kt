@@ -1655,6 +1655,37 @@ class BehaviourTest {
     }
 
     /**
+     * A SegmentedControl at a large font scale is taller than at 1, so its labels are not cut, as
+     * Material's segmented buttons grow with their text; ModeSwitch draws the same track. The scale
+     * is 3, so the track outgrows the hit target the member's bounds already reserve.
+     */
+    @Test
+    fun aSegmentedControlGrowsWithItsText() = runComposeUiTest {
+        var scale by mutableStateOf(1f)
+        setContent {
+            Scene {
+                val density = androidx.compose.ui.platform.LocalDensity.current
+                CompositionLocalProvider(
+                    androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(density.density, scale),
+                ) {
+                    PMSegmentedControl(
+                        label = "Show",
+                        options = listOf(
+                            PMSegmentedControlOption(value = "upcoming", label = "Upcoming"),
+                            PMSegmentedControlOption(value = "past", label = "Past"),
+                        ),
+                    )
+                }
+            }
+        }
+        val track = { onNode(member("SegmentedControl")).fetchSemanticsNode().boundsInRoot.height }
+        val atOne = track()
+        scale = 3f
+        waitForIdle()
+        assertTrue(track() > atOne, "the track kept its height (${track()}) while its text grew")
+    }
+
+    /**
      * A SegmentedControl whose parent asks for its intrinsic width, as a page header's row does
      * of each action: the track is measured with no height to fill, and takes none.
      */

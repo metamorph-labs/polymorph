@@ -1,8 +1,9 @@
 // SegmentedControl (`design/components/segmented-control.md`): a joined row
 // of segments that always holds one value, the control a toolbar or a filter
 // row sets data with. The track is the size's control height on `bg.subtle` at
-// the control radius, and the segments divide it equally, the widest label
-// setting their width. A segment is its icon and its label at the size's type
+// the control radius, taller when a larger font scale makes its labels taller,
+// as Material's segmented buttons grow, and the segments divide it equally, the
+// widest label setting their width. A segment is its icon and its label at the size's type
 // step, padding and gap, in `text.secondary`, `text.primary` under the
 // pointer; the chosen one is a raised chip, `bg.surface` with the control
 // shadow and `radius.sm`, inset half `space-2` on every side, its text
@@ -34,7 +35,7 @@ import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.Text
@@ -55,6 +56,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMShadow
+import kotlin.math.max
 import kotlin.math.min
 
 object PMSegmentedControl : PMSegmentedControlRendering {
@@ -77,7 +79,9 @@ object PMSegmentedControl : PMSegmentedControlRendering {
                 .pmMember("SegmentedControl", attributes)
                 .pmChoiceGroup(name = props.label, error = null, single = true)
                 .pmHitTarget()
-                .height(metrics.height)
+                // The size's control height at least, and taller when the label's text is: a
+                // larger font scale grows the track as Material's segmented buttons grow.
+                .heightIn(min = metrics.height)
                 .background(theme.colors.bgSubtle.color, theme.rounded(theme.radius.control)),
         ) {
             for (option in props.options) {
@@ -96,16 +100,19 @@ object PMSegmentedControl : PMSegmentedControlRendering {
     /**
      * The track's equal columns: each as wide as the widest segment wants, or
      * an equal share of the width offered when that is less, and as tall as
-     * the track.
+     * the track: the size's control height, or the tallest segment's content
+     * when its text is taller.
      */
     @Composable
     private fun Segments(modifier: Modifier, content: @Composable () -> Unit) {
         Layout(content, modifier) { measurables, constraints ->
-            // A parent that asks what width the track wants offers no height to fill.
-            val height = if (constraints.hasBoundedHeight) constraints.maxHeight else constraints.minHeight
             val count = measurables.size
-            val widest = measurables.maxOfOrNull { it.maxIntrinsicWidth(constraints.maxHeight) } ?: 0
+            val widest = measurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
             val each = if (constraints.hasBoundedWidth && count > 0) min(widest, constraints.maxWidth / count) else widest
+            // A parent that asks what width the track wants offers no height to fill, so the
+            // track is the tallest segment's content, never less than the size's height.
+            val tallest = measurables.maxOfOrNull { it.minIntrinsicHeight(each) } ?: 0
+            val height = max(constraints.minHeight, tallest).coerceAtMost(constraints.maxHeight)
             val placeables = measurables.map { it.measure(Constraints.fixed(each, height)) }
             layout(each * count, height) {
                 placeables.forEachIndexed { index, placeable -> placeable.placeRelative(index * each, 0) }

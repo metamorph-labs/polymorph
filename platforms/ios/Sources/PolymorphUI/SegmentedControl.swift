@@ -1,27 +1,30 @@
-// SegmentedControl (`design/components/segmented-control.md`): a joined row
-// of segments that always holds one value, the control a toolbar or a filter
-// row sets data with. The track is the control height on `bg.subtle` at the
-// control radius, and the segments divide it equally, the widest label
-// setting their width. In a row, the control takes its width before its
-// siblings do (`layoutPriority`), so a search field or a line of text beside
-// it gives way first. Offered less than its width all the same, as at the
-// largest text sizes, the track takes the width it is offered and the labels
-// truncate, with the Large Content Viewer for a segment's whole label, as
-// UIKit's own does. A segment is its icon and its label at the size's
+// SegmentedControl (`design/components/segmented-control.md`): a joined row of
+// segments that always holds one value, the control a toolbar or a filter row
+// sets data with. The track is the control height on `bg.subtle` at the control
+// radius, and the segments divide it equally, the widest label setting their
+// width. In a row, the control takes its width before its siblings do
+// (`layoutPriority`), so a search field or a line of text beside it gives way
+// first. Its text grows with Dynamic Type up to the largest size that is not an
+// accessibility size, and its icons grow with it; at the accessibility sizes it
+// keeps that size and the Large Content Viewer shows a segment's whole label,
+// as UIKit's own segmented control does, because a track that kept growing
+// would cut every label. Offered less than its width all the same, the track
+// takes the width it is offered and the labels truncate, with the Large Content
+// Viewer for the whole label. A segment is its icon and its label at the size's
 // type step and padding, `text.secondary`, `text.primary` under the pointer;
 // the chosen one is a raised chip, `bg.surface` with the control shadow and
-// `radius.sm`, inset half `space-2` on every side, its text `text.primary`.
-// The chip is the selection's second channel, so no accent is needed. A
-// disabled segment is `text.disabled`; a chosen disabled one keeps its chip,
-// without the shadow, so its place stays legible. Selection snaps: the chip
-// does not slide and nothing fades.
+// `radius.sm`, inset half `space-2` on every side, its text `text.primary`. The
+// chip is the selection's second channel, so no accent is needed. A disabled
+// segment is `text.disabled`; a chosen disabled one keeps its chip, without the
+// shadow, so its place stays legible. Selection snaps: the chip does not slide
+// and nothing fades.
 //
 // It always holds a value: without `value` or `defaultValue` the first option
 // is chosen. `value` with `onChange` is the controlled pair. Each segment is a
 // button with the selected trait while chosen, its hit area its cell grown to
-// the hit target past the track's edges, inside the room the control keeps
-// for it; the group is named by `label`. There is no `lg`: a form-scale
-// choice is a RadioGroup.
+// the hit target past the track's edges, inside the room the control keeps for
+// it; the group is named by `label`. There is no `lg`: a form-scale choice is a
+// RadioGroup.
 
 import PolymorphTokens
 import SwiftUI
@@ -49,7 +52,7 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
           select(option.value)
         } label: {
           HStack(spacing: metrics.gap) {
-            if let icon = option.icon { PMIconView(icon, size: size) }
+            if let icon = option.icon { PMIconView(icon, size: size, scalesWithText: true) }
             Text(option.label).lineLimit(1)
           }
         }
@@ -63,6 +66,7 @@ public struct PMSegmentedControl: PMSegmentedControlRendering {
     .background(
       theme.colors.bgSubtle.color, in: RoundedRectangle(cornerRadius: theme.radius.control)
     )
+    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     .pmHitTarget()
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.label))

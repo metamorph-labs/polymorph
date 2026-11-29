@@ -389,16 +389,23 @@ public struct PMFile: Hashable, Sendable {
 /// `Icon`, a view built from `PMIconProps` like every other member.
 public struct PMIconView: View {
   @Environment(\.pmTheme) private var theme
+  /// How much Dynamic Type grows body text: 1 at the default size.
+  @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
   public let role: PMIconRole
   public let size: PMControlSize
+  /// Whether the icon grows with Dynamic Type as the label beside it does, as
+  /// a symbol in a system control's label grows. An icon that stands alone in
+  /// a control keeps its size, and the control's Large Content Viewer shows it.
+  public let scalesWithText: Bool
 
-  public init(_ role: PMIconRole, size: PMControlSize = .md) {
+  public init(_ role: PMIconRole, size: PMControlSize = .md, scalesWithText: Bool = false) {
     self.role = role
     self.size = size
+    self.scalesWithText = scalesWithText
   }
 
   public var body: some View {
-    let box = theme.icon.size[size]
+    let box = theme.icon.size[size] * (scalesWithText ? textScale : 1)
     Image(systemName: role.systemName)
       .resizable()
       .scaledToFit()
