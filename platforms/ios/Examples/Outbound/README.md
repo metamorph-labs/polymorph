@@ -1,0 +1,68 @@
+# Outbound for iOS
+
+A trip planner built from Polymorph's SwiftUI members: an app with a tab bar, navigation, forms,
+a keyboard and state, where every other use of the members draws one alone. It is a demonstration
+and is never published to a store. It makes no network call: every value comes from
+`Resources/data.json`, which the app bundles unchanged, and from what the person does in the
+session.
+
+## Run it
+
+It needs Xcode with an iOS simulator runtime. From the repository root:
+
+```sh
+xcodebuild build -project platforms/ios/Examples/Outbound/Outbound.xcodeproj -scheme Outbound \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /tmp/outbound-build \
+  CODE_SIGNING_ALLOWED=NO
+xcrun simctl boot 'iPhone 17'
+xcrun simctl install booted /tmp/outbound-build/Build/Products/Debug-iphonesimulator/Outbound.app
+xcrun simctl launch booted dev.polymorph.examples.outbound
+```
+
+Or open `Outbound.xcodeproj` in Xcode and run the `Outbound` scheme. The project depends on the
+package in `platforms/ios` by path, so a change to a member is in the next build.
+
+A launch can open one screen directly, signed in, under a pairing and a mode
+(`Sources/OutboundExample/LaunchOptions.swift`):
+
+```sh
+xcrun simctl launch booted dev.polymorph.examples.outbound \
+  -outbound.screen budget -outbound.pairing terminal_petrol -outbound.mode dark
+```
+
+`outbound.screen` is `explore`, `stay`, `book`, `trips`, `itinerary`, `budget`, `assistant` or
+`settings`. `outbound.pairing` is a catalogue pairing as `system_palette`.
+
+## What is where
+
+| Path | |
+| --- | --- |
+| `Resources/data.json` | The product's data and words, copied unchanged. Its days are offsets from today, which `Clock` resolves at launch. |
+| `Screens/` | The screen specs the emitter reads: Settings, Trips, the two steps of Sign in and the three steps of Book. |
+| `Sources/OutboundExample/Screens/` | The views emitted from those specs by `emit.sh`. Never edited by hand. |
+| `Sources/OutboundExample/` | The app's own code: the data's types, the clock, money, the stores, the router, the screens written by hand (Explore, a stay, the itinerary, the budget, the assistant) and the root. `platforms/ios/Package.swift` builds it as the target `OutboundExample`, which no product exports. |
+| `App/OutboundApp.swift` | The app's entry. The Xcode project compiles it with `Sources/` into the app. |
+| `Tests/OutboundExampleTests/` | The logic's tests, which `swift test --package-path platforms/ios` runs on macOS: the data and its day offsets, currency, Explore's filters, the booking steps, the trips list, the assistant's script player and the budget's figures. |
+| `UITests/` | UI tests for the simulator: Xcode's accessibility audit over every screen, and a walk through each flow. |
+| `Outbound.xcodeproj` | The app target and the UI test target. Its groups follow the folders, so a new file needs no project change. |
+
+## Emitted and hand-written screens
+
+A screen spec is one tree of members with bindings. It has no way to repeat an element over a
+list and no condition. So a screen whose body is a list of the app's records is written by hand:
+Explore's results, a stay's amenities and reviews, the itinerary's days and bookings, and the
+assistant's turns. The budget is written by hand because a spec cannot hand `BarChart` its rows.
+Sign in and Book are a spec for each step, and a store shows the step it is on.
+
+`sh platforms/ios/Examples/Outbound/emit.sh` writes the emitted views again after a spec changes.
+
+## Checks
+
+```sh
+swift test --package-path platforms/ios --filter OutboundExampleTests
+xcodebuild test -project platforms/ios/Examples/Outbound/Outbound.xcodeproj -scheme Outbound \
+  -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
+```
+
+`pnpm gate:ios` builds and tests the `OutboundExample` target with the rest of the package. It
+does not build the Xcode project or run the UI tests.
