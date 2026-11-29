@@ -79,6 +79,13 @@ AvatarButton's face is, because its fill would otherwise be the only part at ful
 
 An `aria-label` the caller passes names the button over `count.label`, as it does over `label`.
 
+**A press commits the field being edited, on iOS and Android.** A web press moves focus to the
+button, so a field that commits when it loses focus (PhoneInput, NumberInput) has committed
+before `onClick` runs. A tap on iOS or Android moves no focus, so the SwiftUI and Compose Buttons
+run the commit those fields hold before `onClick`, the overlay a trigger opens and the form a
+`submit` button submits (`docs/native.md`, "A press commits the field being edited").
+ProviderButton does the same.
+
 No `className`/`style`/`css` (red rules). Attributes: `data-variant`, `data-tone`,
 `data-size`, `data-state="loading|on|off"?`, `data-disabled?`, `data-icon-only?`.
 `loading` takes precedence over the toggle in `data-state`, so a busy toggle reports

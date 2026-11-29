@@ -12,18 +12,19 @@
 // button place an embedded control; the SwiftUI member sets it flush against
 // the edge.
 //
-// Typing is a draft; the value is committed when the field loses focus or on
-// the keyboard's action key, as the web commits on blur and Enter: the typed
-// number is clamped to `min` and `max`, an empty field commits null, and text
-// that does not read as a number restores the last committed value, so
-// `onChange` only ever reports a number or null. The steppers snap to `step`
-// (1, or 0.01 for a percent) and commit as they fire; an empty field steps to
-// `min`, or to zero. `onBlur` fires after the commit. With a hardware
-// keyboard, the up and down arrows step and Home and End go to `min` and
-// `max`. TalkBack steps the field with its custom actions, named as the
-// steppers are, by `messages` or else "Increase" and "Decrease"; the steppers
-// are buttons TalkBack reaches and the keyboard's focus order leaves out, as
-// the web leaves them out of the Tab order.
+// Typing is a draft; the value is committed when the field loses focus, on the
+// keyboard's action key, and when a Button or ProviderButton is pressed, before
+// the press's own action, because a tap moves no focus (`PMEditing`), as the
+// web commits on blur and Enter: the typed number is clamped to `min` and
+// `max`, an empty field commits null, and text that does not read as a number
+// restores the last committed value, so `onChange` only ever reports a number
+// or null. The steppers snap to `step` (1, or 0.01 for a percent) and commit as
+// they fire; an empty field steps to `min`, or to zero. `onBlur` fires after
+// the commit. With a hardware keyboard, the up and down arrows step and Home
+// and End go to `min` and `max`. TalkBack steps the field with its custom
+// actions, named as the steppers are, by `messages` or else "Increase" and
+// "Decrease"; the steppers are buttons TalkBack reaches and the keyboard's
+// focus order leaves out, as the web leaves them out of the Tab order.
 //
 // `format` formats the shown text: `decimal` (up to three fraction digits),
 // `percent` (the ratio multiplied by 100, whole by default) or `currency` in
@@ -130,6 +131,8 @@ object PMNumberInput : PMNumberInputRendering {
                 NumberRead.Unreadable -> draft = null
             }
         }
+        // A press of a Button commits the number being typed before its action.
+        PMHoldsCommit(draft != null) { commitDraft() }
         val live = !facts.disabled && !facts.readOnly
         fun stepBy(direction: Int) {
             if (live) commit(numbers.stepped(current(), direction))

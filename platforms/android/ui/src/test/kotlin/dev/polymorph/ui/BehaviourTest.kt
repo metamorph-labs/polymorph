@@ -1004,6 +1004,71 @@ class BehaviourTest {
     }
 
     /**
+     * A press of a Button or a ProviderButton commits the field being edited
+     * before the press's own action runs (`docs/native.md`, "A press commits
+     * the field being edited"): a tap on a Compose button moves no focus, so
+     * PhoneInput's and NumberInput's blur never comes.
+     */
+    @Test
+    fun aPressCommitsTheFieldBeingEditedBeforeItsAction() = runComposeUiTest {
+        val events = mutableListOf<String>()
+        setContent {
+            Scene {
+                Column {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { events += "phone $it" })
+                    PMNumberInput(ariaLabel = "Seats", max = 10.0, onChange = { events += "seats $it" })
+                    PMButton(label = "Send code", onClick = { events += "send" })
+                    PMProviderButton(label = "Continue with GitHub", onClick = { events += "continue" }, provider = PMProviderButtonProvider.Github)
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("02079460958")
+        waitForIdle()
+        assertEquals(emptyList(), events, "typing reports no draft")
+        onNode(button("Send code")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "send"), events, "the press commits the number, then runs its action")
+        onNode(button("Send code")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "send", "send"), events, "a second press commits nothing new")
+
+        events.clear()
+        val seats = onNode(member("NumberInput"))
+        seats.performSemanticsAction(SemanticsActions.RequestFocus)
+        seats.performTextInput("12")
+        waitForIdle()
+        assertEquals(emptyList(), events, "typing reports no draft")
+        onNode(member("ProviderButton")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("seats 10.0", "continue"), events, "the press commits the clamped number, then continues")
+    }
+
+    /**
+     * The keyboard's action key in PhoneInput's number submits the form it is
+     * in after the number commits, so the form's `onSubmit` reads the number
+     * typed.
+     */
+    @Test
+    fun theActionKeyCommitsTheNumberBeforeTheFormSubmits() = runComposeUiTest {
+        val events = mutableListOf<String>()
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalPMSubmitAction provides { events += "submit" }) {
+                    PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { events += "phone $it" })
+                }
+            }
+        }
+        val number = onNode(member("Input") and hasSetTextAction())
+        number.performSemanticsAction(SemanticsActions.RequestFocus)
+        number.performTextInput("2079460958")
+        number.performImeAction()
+        waitForIdle()
+        assertEquals(listOf("phone +442079460958", "submit"), events)
+    }
+
+    /**
      * The steppers and the field's step actions are named by `messages`
      * (`number-input.md`, Icons), the app's words, and by `PMStrings`' names
      * when the app passes none.

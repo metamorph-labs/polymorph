@@ -311,6 +311,54 @@
       XCTAssertEqual(attribute(start, "accessibilityValue") ?? "", "", "an empty end has no value")
     }
 
+    /// A press of a Button commits the field being edited before the
+    /// Button's own action runs (`docs/native.md`, "A press commits the field
+    /// being edited"). A press moves no focus here, as a tap on iOS moves
+    /// none, so the field's blur never comes, and the phone pad and the
+    /// number pad have no Return key.
+    func testAButtonPressCommitsTheTypedNumberBeforeItsAction() throws {
+      var events: [String] = []
+      let scene = Scene(
+        VStack {
+          PMPhoneInput(
+            props: PMPhoneInputProps(
+              ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
+              onChange: { events.append("phone \($0)") }))
+          PMButton(props: PMButtonProps(label: "Send code", onClick: { events.append("send") }))
+        })
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("02079460958", into: field)
+      XCTAssertEqual(events, [], "typing reports no draft")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Send code")))
+      XCTAssertEqual(
+        events, ["phone +442079460958", "send"],
+        "the press commits the number, then runs its action")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Send code")))
+      XCTAssertEqual(
+        events, ["phone +442079460958", "send", "send"], "a second press commits nothing new")
+    }
+
+    func testAProviderButtonPressCommitsATypedQuantityBeforeItsAction() throws {
+      var events: [String] = []
+      let scene = Scene(
+        VStack {
+          PMNumberInput(
+            props: PMNumberInputProps(
+              ariaLabel: "Seats", max: 10, onChange: { events.append("seats \($0.map(String.init(describing:)) ?? "nil")") }))
+          PMProviderButton(
+            props: PMProviderButtonProps(
+              label: "Continue with GitHub", onClick: { events.append("continue") }, provider: .github))
+        })
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      scene.type("12", into: field)
+      XCTAssertEqual(events, [], "typing reports no draft")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Continue with GitHub")))
+      XCTAssertEqual(
+        events, ["seats 10.0", "continue"], "the press commits the clamped number, then continues")
+    }
+
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
       let scene = Scene(
         PMPasswordInput(

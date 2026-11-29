@@ -11,8 +11,9 @@
 // Google"), never assembled here. While `loading` the spinner takes the
 // mark's place, the label stays, and a press does nothing; the button reports
 // "Loading" as its value. Disabled, the button is Button's disabled cell and
-// the mark is desaturated and half transparent. A `submit` button submits the
-// form it is in, as Button's does.
+// the mark is desaturated and half transparent. A press first commits the
+// field being edited, and a `submit` button submits the form it is in, as
+// Button's do.
 
 import PolymorphTokens
 import SwiftUI
@@ -33,6 +34,7 @@ public struct PMProviderButton: PMProviderButtonRendering {
 
     Button {
       guard !loading else { return }
+      PMEditing.commit()
       props.onClick?()
       if props.type == .submit { submitAction?() }
     } label: {

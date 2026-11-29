@@ -12,6 +12,8 @@
 // What the web's attributes become: `aria-busy` is the accessibility value
 // (the spinner's "Loading"), `aria-pressed` is the toggle trait with the
 // selected trait while on, `aria-current` is the selected trait, and a
+// press first commits the field being edited (`PMEditing`), because a tap
+// moves no focus and the web's press blurs the field before its click. A
 // `submit` button answers the keyboard's default action (Return) and submits
 // the form it is in: after its own `onClick` it runs the environment's
 // `pmSubmitAction`, which FormPage sets around its actions row, as a web
@@ -57,6 +59,8 @@ public struct PMButton: PMButtonRendering {
       // Detached while loading, so a second press never fires a command
       // already in flight.
       guard !loading else { return }
+      // The field being edited commits first, as the web's press blurs it.
+      PMEditing.commit()
       props.onClick?()
       triggerAction?()
       if props.type == .submit { submitAction?() }

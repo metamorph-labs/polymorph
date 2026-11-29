@@ -20,7 +20,9 @@
 // What the web's attributes become: the click is the button's action, and a
 // disabled button reports itself disabled; `aria-busy` is the state
 // description (the spinner's "Loading"), `aria-pressed` is the toggleable
-// state, and `aria-current` is the selected state. A `submit` button runs
+// state, and `aria-current` is the selected state. A press first commits the
+// field being edited (`PMEditing`), because a tap moves no focus and the web's
+// press blurs the field before its click. A `submit` button runs
 // `LocalPMSubmitAction` after its own `onClick`, which FormPage sets around its
 // actions row, as a web submit button submits its `<form>`; an overlay's
 // trigger runs `LocalPMTriggerAction`. `aria-expanded` is the platform's
@@ -93,6 +95,8 @@ object PMButton : PMButtonRendering {
                 // A settings row names its control by the row's label (`PMFieldContext.nameOnly`).
                 name = props.ariaLabel ?: LocalPMField.current?.takeIf { it.nameOnly }?.label ?: count?.label ?: props.label,
                 onClick = {
+                    // The field being edited commits first, as the web's press blurs it.
+                    PMEditing.commit()
                     props.onClick?.invoke()
                     trigger?.invoke()
                     if (props.type == PMButtonType.Submit) submit?.invoke()
