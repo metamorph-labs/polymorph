@@ -660,3 +660,53 @@ enum PMCountdownTime {
     return Duration.seconds(Swift.max(0, seconds)).formatted(style)
   }
 }
+
+// MARK: - Foundation bridges
+
+extension PMCalendarDate {
+  /// The calendar date `date` falls on in `calendar`'s time zone, with its
+  /// hour and minute when `time` is set: an app's `Date` as the value a
+  /// DatePicker or a Calendar takes. The web's `toCalendarDate`.
+  public init(_ date: Date, calendar: Calendar = .current, time: Bool = false) {
+    self = PMDates.value(date, in: calendar, time: time)
+  }
+
+  /// The moment this date starts in `calendar`'s time zone, or its hour and
+  /// minute when it has them: the value a DatePicker reports as an app's
+  /// `Date`. The web's `toDate(timeZone)`. `nil` for a day the calendar does
+  /// not have (`2026-02-30`).
+  public func date(in calendar: Calendar = .current) -> Date? {
+    let parts = DateComponents(
+      year: Int(year), month: Int(month), day: Int(day), hour: hour.map(Int.init) ?? 0,
+      minute: minute.map(Int.init) ?? 0)
+    guard parts.isValidDate(in: calendar) else { return nil }
+    return calendar.date(from: parts)
+  }
+}
+
+extension PMDateRange {
+  /// The calendar dates two moments fall on in `calendar`'s time zone: an
+  /// app's period (a reservation, a leave) as the value a DateRangePicker takes.
+  public init(start: Date, end: Date, calendar: Calendar = .current) {
+    self.init(start: PMCalendarDate(start, calendar: calendar), end: PMCalendarDate(end, calendar: calendar))
+  }
+}
+
+extension PMTime {
+  /// The time of day of `date` in `calendar`'s time zone, to the millisecond:
+  /// the value a TimeInput takes.
+  public init(_ date: Date, calendar: Calendar = .current) {
+    let parts = calendar.dateComponents([.hour, .minute, .second, .nanosecond], from: date)
+    self.init(
+      hour: Double(parts.hour ?? 0), minute: Double(parts.minute ?? 0),
+      second: Double(parts.second ?? 0), millisecond: Double((parts.nanosecond ?? 0) / 1_000_000))
+  }
+
+  /// `day` at this time of day in `calendar`'s time zone: the value a
+  /// TimeInput reports, on the day an app means.
+  public func date(on day: Date, calendar: Calendar = .current) -> Date? {
+    calendar.date(
+      bySettingHour: Int(hour), minute: Int(minute), second: Int(second), of: day
+    ).map { $0.addingTimeInterval(millisecond / 1_000) }
+  }
+}
