@@ -135,7 +135,9 @@ key ArrowLeft moves-focus-previous on segment when filled
 
 **Text inserted whole** follows `date-picker.md`'s rule, over the two segments: `12/2026` fills
 the month and the year in the order the locale shows them, and `2026-12`, the form the field
-reports, fills them by name in any locale. The month is reported once, not once for each digit.
+reports, fills them by name in any locale. A month's name in the field's locale fills the month by
+name, and the run of four digits beside it the year: `Dec 2026` and `December 2026`. Text that
+holds a word the reader does not know writes nothing. The month is reported once, not once for each digit.
 A month outside 1 to 12 ends the reading, and a read-only or disabled field takes nothing.
 `@polymorph/conformance/segment-text` holds every web renderer to it.
 

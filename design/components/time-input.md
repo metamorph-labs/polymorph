@@ -139,7 +139,9 @@ no such letters, an hour a 12-hour field cannot show, 0 or 13 to 23, is read on 
 and sets the hour and the day period: `21:30` fills 9, 30 and PM. An hour the field can show
 leaves the day period as it was. A 24-hour field takes the hour as written and reads no day
 period. The time of an ISO 8601 date and time (`2026-12-10T09:30`) fills the field, and its date
-is dropped. A read-only or disabled field takes nothing. `@polymorph/conformance/segment-text` holds every web
+is dropped, as is a date written with its month's name before the time
+(`Dec 10, 2026, 9:30 PM`). Text that holds a word the reader does not know writes nothing:
+`9:30 PM` fills an `en-US` field and `9:30 Uhr` does not. A read-only or disabled field takes nothing. `@polymorph/conformance/segment-text` holds every web
 renderer to it.
 
 ## Agent

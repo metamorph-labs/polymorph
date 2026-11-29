@@ -118,7 +118,10 @@ inserted character is typed, as a key is. The field has three text forms:
   this text names a whole duration.
 
 A count its range cannot hold, or a named unit the field does not show, ends the reading there,
-and the counts read before it keep their values. Text with no digits changes nothing, and a
+and the counts read before it keep their values. Text that holds a word which names no unit
+writes nothing at all, because digits read beside a word that is not understood may mean
+something else: `about 2h` and `1 hour and 30 minutes` fill nothing in `en-US`. Text with no
+digits changes nothing, and a
 read-only or disabled field takes nothing. The browser's own insertion is always stopped. Focus
 moves to the last count written. The counts are committed as typed digits are: when focus leaves
 the field or on Enter. `@polymorph/conformance/segment-text` holds every web renderer to it.

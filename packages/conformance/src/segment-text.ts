@@ -9,7 +9,8 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * (`design/components/date-picker.md`, `date-range-picker.md`,
  * `time-input.md`, `month-input.md` and `duration-input.md`). The
  * text is read whole and spread over the segments from the focused one, and
- * in DateRangePicker from the start into the end. Every web shell's
+ * in DateRangePicker from the start into the end. A month written by its name
+ * in the field's locale fills the month by name. Every web shell's
  * `segment-text` test calls the law with a mount of its own. The contract
  * grammar has keys and clicks and no word for inserted text
  * (`docs/conformance.md`), so no contract statement states this.
@@ -165,6 +166,18 @@ export function segmentTextLaw({ shell, mount }: SegmentTextLaw): void {
       await vi.waitFor(() => expect(date.values()).toEqual([12, 10, 2026, 9, 30, 'PM']))
     })
 
+    it('reads a month by its name, so a date written name first fills the date it says', async () => {
+      const date = await field('DatePicker', { locale: 'en-US' })
+      expect(date.types()).toEqual(['month', 'day', 'year'])
+      // Its digits alone, in this field's order, would say 20 October of the year 26.
+      const event = await date.give(0, 'Dec 10, 2026', 'paste')
+      expect(event.defaultPrevented).toBe(true)
+      await vi.waitFor(() => expect(date.values()).toEqual([12, 10, 2026]))
+      await vi.waitFor(() => expect(date.last()).toBe('2026-12-10'))
+      await vi.waitFor(() => expect(date.focused()).toBe(2))
+      expect(date.segments().some((each) => each.textContent?.includes('Dec'))).toBe(false)
+    })
+
     it('ends at a value a segment cannot hold, keeps what came before it and reports nothing', async () => {
       const date = await field('DatePicker', { locale: 'en-GB' })
       const event = await date.give(0, '10/13/2026', 'paste')
@@ -215,6 +228,16 @@ export function segmentTextLaw({ shell, mount }: SegmentTextLaw): void {
       expect(event.defaultPrevented).toBe(true)
       await vi.waitFor(() => expect(range.values()).toEqual([10, 12, 2026, 14, 12, 2026]))
       await vi.waitFor(() => expect(range.last()).toBe('2026-12-10/2026-12-14'))
+      await vi.waitFor(() => expect(range.focused()).toBe(5))
+    })
+
+    it('fills both dates from a range written with its months’ names', async () => {
+      const range = await field('DateRangePicker', { locale: 'de-DE' })
+      expect(range.types()).toEqual(['day', 'month', 'year', 'day', 'month', 'year'])
+      const event = await range.give(0, '10. Dezember 2026 – 14. Januar 2027', 'paste')
+      expect(event.defaultPrevented).toBe(true)
+      await vi.waitFor(() => expect(range.values()).toEqual([10, 12, 2026, 14, 1, 2027]))
+      await vi.waitFor(() => expect(range.last()).toBe('2026-12-10/2027-01-14'))
       await vi.waitFor(() => expect(range.focused()).toBe(5))
     })
 
