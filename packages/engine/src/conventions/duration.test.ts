@@ -283,6 +283,17 @@ describe('text that arrives as one insertion', () => {
     expect(typeTextIntoDuration(draft, 'hours', 'soon', HM)).toEqual({ draft, move: 0 })
     expect(typeTextIntoDuration(draft, 'hours', 'soon', HM).draft).toBe(draft)
   })
+
+  it('writes nothing from text that holds a word which names no unit', () => {
+    const draft = { hours: 3 }
+    for (const text of ['about 2h 30m', '1 hour and 30 minutes', '2h 30m late', '2 Std 30 Min']) {
+      expect(typeTextIntoDuration(draft, 'hours', text, HM), text).toEqual({ draft, move: 0 })
+    }
+    // The same words name the units in de-DE.
+    expect(
+      typeTextIntoDuration(draft, 'hours', '2 Std 30 Min', { ...HM, locale: 'de-DE' }).draft,
+    ).toEqual({ hours: 2, minutes: 30 })
+  })
 })
 
 describe('typing', () => {

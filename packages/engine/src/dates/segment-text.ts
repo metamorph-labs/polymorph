@@ -6,8 +6,37 @@
  * whole here and spread over the segments, from the focused one on, and from
  * one field into the next where a member holds two (DateRangePicker).
  *
- * The text is read as runs of digits. What stands between two runs is a
- * separator, and only its letters are read: they may name the day period.
+ * The text is read as runs of digits and as words, which are runs of letters.
+ * Anything else is a separator and is not read.
+ *
+ * Every word must be one the reader knows, or the text writes nothing at all.
+ * A wrong date written without a sign is worse than no date, and digits read
+ * beside a word that is not understood may mean something else. The words
+ * known are a month's name, a weekday's name, a day period's name, the words
+ * the locale's own formats write between a date's parts (`at` in en-US, `de`
+ * in es-ES, `年` in ja-JP) and ISO 8601's `T` and `Z`. Every name is the field's
+ * locale's, as `Intl` writes it. An English name in a field of another locale
+ * is not read: `Mar` is Tuesday's short name in French, Spanish and Italian.
+ *
+ * - A word that names a month sets the month by name. It is a long or a short
+ *   name, in any case, with a full stop or without, or three letters or more
+ *   that begin one month's long name and no other. The runs beside the name
+ *   fill the day and the year by their widths, whatever order the text has
+ *   them in and whatever order the field shows: a run of one or two digits
+ *   next to the name is the day, and a run of four digits before or after
+ *   them is the year. `10 Dec 2026`, `Dec 10, 2026` and `2026 Dec 10` are one
+ *   date. A run of two digits is never the year of such a date. A date read
+ *   this way fills from whichever segment holds focus. A time after it fills
+ *   the time segments, and a field with no date reads that time and drops the
+ *   date.
+ * - A month's name the rule above cannot place writes nothing: two runs
+ *   before one name, as `10 – 14 Dec 2026` has, or two names with no run
+ *   between them. Months are named in the Gregorian calendar only.
+ * - A weekday's name is skipped where it stands before a date or after one.
+ *   Between the runs of one date it writes nothing. A word that names a
+ *   weekday and a month, as `mar` does in es-ES, is the month after a run.
+ *   Before the date it is the weekday when a month's name follows it there,
+ *   and otherwise it writes nothing.
  *
  * - A segment takes the next run of digits. A run longer than the segment's
  *   width, four digits for a year and two for any other, gives the segment its
@@ -157,29 +186,214 @@ function tokens(text: string, locale: string): Token[] {
       found.push({ digits: part })
       continue
     }
-    const words = (part.match(/[\p{L}\p{M}]+/gu) ?? []).map((word) =>
-      word.toLocaleLowerCase(locale),
-    )
+    const words = wordsOf(part, locale)
     if (words.length > 0) found.push({ words })
   }
   return found
 }
 
+/** The words of a name as the reader compares them: runs of letters, in lower case. */
+function wordsOf(name: string, locale: string): string[] {
+  return (name.match(/[\p{L}\p{M}]+/gu) ?? []).map((word) => word.toLocaleLowerCase(locale))
+}
+
+/** The words of a locale the reader knows besides the day period's names. */
+interface LocaleWords {
+  /** The word of each month's long and short names that no other month's has, to the month's number. */
+  months: Map<string, number>
+  /** The long names, for a word that begins one. */
+  longMonths: [name: string, month: number][]
+  /** The words of each weekday's long and short names. */
+  weekdays: Set<string>
+  /** The long names, for a word that begins one. */
+  longWeekdays: [name: string, weekday: number][]
+  /** The words the locale's formats write between the parts of a date and a time. */
+  literals: Set<string>
+  /** The day period's two names, morning first. */
+  periods: string[]
+}
+
+const LOCALE_WORDS = new Map<string, LocaleWords>()
+
+/**
+ * The names `Intl` writes in a locale. A name is read in the form that stands
+ * alone and in the form a date holds, which differ where a language inflects
+ * its months (`декабрь`, `10 декабря`). A name is read word by word: a word
+ * one month's names alone hold names that month (`desembre` in `de desembre`),
+ * a word every month's name holds stands between a date's parts (`月` in
+ * `12月`), and a word some months share names none. The dates are the
+ * Gregorian calendar's, in UTC, so the host's zone names nothing else.
+ */
+function localeWords(locale: string): LocaleWords {
+  const known = LOCALE_WORDS.get(locale)
+  if (known !== undefined) return known
+  const words: LocaleWords = {
+    months: new Map(),
+    longMonths: [],
+    weekdays: new Set(),
+    longWeekdays: [],
+    literals: new Set(),
+    periods: [],
+  }
+  LOCALE_WORDS.set(locale, words)
+  const format = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, calendar: 'gregory', timeZone: 'UTC' })
+  try {
+    words.periods = dayPeriodNames(locale).map((name) => wordsOf(name, locale).join(''))
+    const named = new Map<string, Set<number>>()
+    for (let month = 1; month <= 12; month++) {
+      const date = new Date(Date.UTC(2026, month - 1, 15))
+      for (const width of ['long', 'short'] as const) {
+        const forms: Intl.DateTimeFormatOptions[] = [
+          { month: width },
+          { day: 'numeric', month: width, year: 'numeric' },
+        ]
+        for (const options of forms) {
+          const written = format(options)
+            .formatToParts(date)
+            .find((part) => part.type === 'month')
+          for (const name of wordsOf(written?.value ?? '', locale)) {
+            named.set(name, (named.get(name) ?? new Set<number>()).add(month))
+            if (width === 'long') words.longMonths.push([name, month])
+          }
+        }
+      }
+    }
+    for (const [name, months] of named) {
+      if (months.size === 1) words.months.set(name, [...months][0] as number)
+      else if (months.size === 12) words.literals.add(name)
+    }
+    words.longMonths = words.longMonths.filter(([name]) => words.months.has(name))
+
+    for (let weekday = 0; weekday < 7; weekday++) {
+      const date = new Date(Date.UTC(2026, 10, 1 + weekday))
+      for (const width of ['long', 'short'] as const) {
+        const forms: Intl.DateTimeFormatOptions[] = [
+          { weekday: width },
+          { weekday: width, day: 'numeric', month: 'long', year: 'numeric' },
+        ]
+        for (const options of forms) {
+          const written = format(options)
+            .formatToParts(date)
+            .find((part) => part.type === 'weekday')
+          for (const name of wordsOf(written?.value ?? '', locale)) {
+            words.weekdays.add(name)
+            if (width === 'long') words.longWeekdays.push([name, weekday])
+          }
+        }
+      }
+    }
+
+    const start = new Date(Date.UTC(2026, 11, 10, 21, 30))
+    const end = new Date(Date.UTC(2027, 0, 14, 9, 5))
+    const styles = ['full', 'long', 'medium', 'short'] as const
+    const formats: Intl.DateTimeFormatOptions[] = [
+      ...styles.map((dateStyle) => ({ dateStyle })),
+      ...styles.map((dateStyle) => ({ dateStyle, timeStyle: 'short' as const })),
+      { timeStyle: 'short' },
+      { hour: 'numeric' },
+      { year: 'numeric', month: 'long' },
+      { month: 'long', day: 'numeric' },
+    ]
+    for (const options of formats) {
+      const written = format(options)
+      for (const part of [
+        ...written.formatToParts(start),
+        ...written.formatRangeToParts(start, end),
+      ]) {
+        if (part.type !== 'literal') continue
+        for (const word of wordsOf(part.value, locale)) words.literals.add(word)
+      }
+    }
+  } catch {
+    // What `Intl` cannot write for a locale is not known, so a word of it in the text writes nothing.
+  }
+  return words
+}
+
+/** The one thing three letters or more begin among long names, or nothing. */
+function begunBy(word: string, names: readonly [string, number][]): number | undefined {
+  if ([...word].length < 3) return undefined
+  const begun = new Set(names.filter(([name]) => name.startsWith(word)).map(([, value]) => value))
+  return begun.size === 1 ? ([...begun][0] as number) : undefined
+}
+
+/** What a word names in a date: a month by its number, a weekday, both, or a word between parts. */
+interface DateWord {
+  month: number | undefined
+  weekday: boolean
+}
+
+/**
+ * A word as a date's: a month's name, a weekday's name or a word the locale's
+ * formats write between parts. `undefined` for any other word. A whole name
+ * is read before a beginning of one, so `mar` in fr-FR is Tuesday's short name
+ * and not the first letters of `mars`.
+ */
+function dateWord(word: string, words: LocaleWords, months: boolean): DateWord | undefined {
+  const month = months ? words.months.get(word) : undefined
+  // A word the formats write between parts is that first: `月` ends a month's number in ja-JP,
+  // and is Monday's short name too.
+  const weekday = words.weekdays.has(word) && !words.literals.has(word)
+  if (month !== undefined || weekday) return { month, weekday }
+  if (words.literals.has(word)) return { month: undefined, weekday: false }
+  const begunMonth = months ? begunBy(word, words.longMonths) : undefined
+  const begunWeekday = begunBy(word, words.longWeekdays) !== undefined
+  if (begunMonth !== undefined || begunWeekday) return { month: begunMonth, weekday: begunWeekday }
+  return undefined
+}
+
+/** The day period letters name, whole or by a beginning the other name does not share. */
+function periodNamed(candidate: string, words: LocaleWords): number | undefined {
+  const matches = words.periods.filter((name) => name !== '' && name.startsWith(candidate))
+  return matches.length === 1 ? words.periods.indexOf(matches[0] as string) : undefined
+}
+
 /**
  * The day period a separator's words name: `0` for the morning, `1` for the
  * afternoon. A name is matched without its punctuation, so `a. m.` is `am`,
- * whole or by a beginning the other name does not share.
+ * whole or by a beginning the other name does not share. A word the locale
+ * writes between a date's parts names a period only as a whole name or as one
+ * of a name's two words: `a` in `a las 9:30` names none.
  */
-function periodOf(words: readonly string[], locale: string): number | undefined {
-  const names = dayPeriodNames(locale).map((name) =>
-    (name.match(/[\p{L}\p{M}]+/gu) ?? []).join('').toLocaleLowerCase(locale),
-  )
-  const said = [...words, ...words.slice(1).map((word, at) => `${words[at]}${word}`)]
-  for (const candidate of said) {
-    const matches = names.filter((name) => name !== '' && name.startsWith(candidate))
-    if (matches.length === 1) return names.indexOf(matches[0] as string)
+function periodOf(words: readonly string[], known: LocaleWords): number | undefined {
+  for (const word of words) {
+    const period = periodNamed(word, known)
+    if (period !== undefined && (!known.literals.has(word) || known.periods.includes(word))) {
+      return period
+    }
+  }
+  for (const [at, word] of words.entries()) {
+    const period = at === 0 ? undefined : periodNamed(`${words[at - 1]}${word}`, known)
+    if (period !== undefined) return period
   }
   return undefined
+}
+
+/**
+ * Whether the reader knows every word of a separator: a date's word, ISO
+ * 8601's `T` or `Z`, or a day period's name, which may be written as two
+ * words (`p. m.`).
+ */
+function knownWords(token: readonly string[], words: LocaleWords, months: boolean): boolean {
+  return token.every((word, at) => {
+    if (word === 't' || word === 'z' || dateWord(word, words, months) !== undefined) return true
+    const before = token[at - 1]
+    const after = token[at + 1]
+    return (
+      periodNamed(word, words) !== undefined ||
+      (before !== undefined && periodNamed(`${before}${word}`, words) !== undefined) ||
+      (after !== undefined && periodNamed(`${word}${after}`, words) !== undefined)
+    )
+  })
+}
+
+/** A date written with its month's name: its parts, and the token after its last one. */
+interface NamedDate {
+  month: number
+  day: string | undefined
+  year: string | undefined
+  next: number
 }
 
 /** An hour of a 24-hour clock as a 12-hour field shows it: 12 or 0 at noon, as its range has it. */
@@ -190,7 +404,9 @@ function shownHour(hour: number, min: number): number {
 
 /**
  * Reads `text` into the fields, from the segment `from` names. See the file's
- * header for the rule. Text with no digits and no day period reads as nothing.
+ * header for the rule. Text with no digits, no month's name and no day period
+ * reads as nothing, and so does text that holds a word the reader does not
+ * know.
  */
 export function readSegmentText(
   text: string,
@@ -200,9 +416,18 @@ export function readSegmentText(
   const first = fields[from.field]
   if (first === undefined) return { writes: [], move: 0 }
   const queue = tokens(text, first.locale)
+  const known = localeWords(first.locale)
+  // A month is named in the Gregorian calendar, so another calendar's field reads no name.
+  const months = first.gregorian !== false
+  const wordOf = (word: string) => dateWord(word, known, months)
+  for (const token of queue) {
+    if ('words' in token && !knownWords(token.words, known, months)) return { writes: [], move: 0 }
+  }
   const writes: SegmentWrite[] = []
   let at = 0
   let ended = false
+  // A word stands where the rule cannot place it: the text writes nothing.
+  let unread = false
 
   const digitsAt = (index: number): string | undefined => {
     const token = queue[index]
@@ -217,7 +442,93 @@ export function readSegmentText(
     return hour !== undefined && hour.length <= 2
   }
 
-  for (let index = from.field; index < fields.length && !ended; index++) {
+  const monthIn = (token: Token | undefined): boolean =>
+    token !== undefined &&
+    'words' in token &&
+    token.words.some((word) => wordOf(word)?.month !== undefined)
+
+  /**
+   * The date written with its month's name that starts at the token `start`.
+   * `undefined` where none starts there, and `null` where a word that names a
+   * weekday and a month cannot be told.
+   */
+  const namedDateAt = (start: number): NamedDate | null | undefined => {
+    let month: number | undefined
+    let day: string | undefined
+    let year: string | undefined
+    // The runs met before the name and after it.
+    let before = 0
+    let after = 0
+    let next = start
+    for (let index = start; index < queue.length; index++) {
+      const token = queue[index] as Token
+      if ('digits' in token) {
+        const run = token.digits
+        const isYear = run.length === 4
+        if (!isYear && run.length > 2) break
+        if (month === undefined) {
+          // Two runs before any name are a date in digits.
+          if (before > 0) return undefined
+          if (isYear) year = run
+          else day = run
+          before++
+          continue
+        }
+        if (isYear) {
+          // The year closes the date: no day is read after it.
+          if (year !== undefined) break
+          year = run
+          next = index + 1
+          break
+        }
+        // The day stands next to the name.
+        if (day !== undefined || after > 0) break
+        day = run
+        after++
+        next = index + 1
+        continue
+      }
+      /** Whether a word is one the locale writes between a date's parts and no name. */
+      const between = (word: string): boolean => {
+        const named = wordOf(word)
+        return named !== undefined && named.month === undefined && !named.weekday
+      }
+      if (month !== undefined) {
+        // Only a word the locale writes between a date's parts stands inside one date.
+        if (!token.words.every(between)) break
+        continue
+      }
+      if (!monthIn(token)) {
+        // A run and then words that name no month: a date in digits, or a time.
+        if (before > 0) return undefined
+        continue
+      }
+      for (const [place, word] of token.words.entries()) {
+        if (between(word)) continue
+        const named = wordOf(word)
+        if (named?.month === undefined) {
+          // A weekday's name or a day period's, which stands before a date and not inside one.
+          if (before > 0 || month !== undefined) return null
+          continue
+        }
+        // Two months' names with no run between them.
+        if (month !== undefined) return null
+        if (named.weekday && before === 0) {
+          // Before the date the word is the weekday, when a month's name follows it there.
+          const follows =
+            token.words.slice(place + 1).some((later) => wordOf(later)?.month !== undefined) ||
+            (digitsAt(index + 1) !== undefined && monthIn(queue[index + 2]))
+          if (!follows) return null
+          continue
+        }
+        month = named.month
+        next = index + 1
+      }
+    }
+    return month === undefined ? undefined : { month, day, year, next }
+  }
+
+  for (let index = from.field; index < fields.length && !ended && !unread; index++) {
     const field = fields[index] as TextField
     const segments = field.segments
     const segmentOf = (type: DateSegmentType) => segments.find((each) => each.type === type)
@@ -228,13 +539,42 @@ export function readSegmentText(
     let clock: number | undefined
     let dateRead = false
     let timeRead = false
+    // Whether the field's date was written with its month's name.
+    let byName = false
 
-    /** The separators before the next run of digits, whose words may name the day period. */
-    const separators = (): void => {
+    /**
+     * The separators before the next run of digits, whose words may name the
+     * day period. `closing` says the field's date may end here: the call is
+     * the one after the field's last run, or the one before its time. The
+     * answer is `left` where a month's name starts the next date and is left
+     * for it, and `unread` where a word stands where the rule cannot place it.
+     */
+    const separators = (closing = false): 'read' | 'left' | 'unread' => {
       for (let token = queue[at]; token !== undefined && 'words' in token; token = queue[at]) {
-        if (twelve) named = periodOf(token.words, field.locale) ?? named
+        const dated = token.words.map(wordOf)
+        if (dated.some((word) => word?.month !== undefined)) {
+          // A month's name no date took. After a whole date it starts the next one.
+          const whole =
+            byName || !DATE_PARTS.some((part) => segmentOf(part) !== undefined && !read.has(part))
+          return closing && whole ? 'left' : 'unread'
+        }
+        if (
+          !closing &&
+          (read.size > 0 || dateRead) &&
+          dated.some((word) => word?.weekday === true)
+        ) {
+          // A weekday's name between the runs of one date.
+          return 'unread'
+        }
+        if (twelve) {
+          const rest = token.words.filter(
+            (_, place) => dated[place]?.month === undefined && dated[place]?.weekday !== true,
+          )
+          named = periodOf(rest, known) ?? named
+        }
         at++
       }
+      return 'read'
     }
 
     /** A value for a segment, or the end of the reading when the segment cannot hold it. */
@@ -261,7 +601,31 @@ export function readSegmentText(
       const segment = segments[position] as TextSegment
       if (dateRead && DATE_PARTS.includes(segment.type)) continue
       if (timeRead && TIME_PARTS.includes(segment.type)) continue
-      separators()
+      if (read.size === 0 && !dateRead) {
+        const date = namedDateAt(at)
+        if (date === null) {
+          unread = true
+          break
+        }
+        if (date !== undefined) {
+          // A date written with its month's name: its parts fill by name.
+          dateRead = true
+          byName = true
+          at = date.next
+          if (date.year !== undefined && !give('year', Number(date.year))) ended = true
+          else if (!give('month', date.month)) ended = true
+          else if (date.day !== undefined && !give('day', Number(date.day))) ended = true
+          // A segment of the date is filled. A segment of the time is met again, for the time.
+          if (!DATE_PARTS.includes(segment.type)) position--
+          continue
+        }
+      }
+      // A date may end where the field's time would start: a range's dates may have no time.
+      const met = separators(
+        TIME_PARTS.includes(segment.type) && !TIME_PARTS.some((part) => read.has(part)),
+      )
+      if (met === 'unread') unread = true
+      if (met !== 'read') break
       if (segment.type === 'dayPeriod') continue
       const run = digitsAt(at)
       if (run === undefined) break
@@ -311,8 +675,12 @@ export function readSegmentText(
       else at++
     }
 
+    if (unread) break
     // Words after the field's last run, as `9:30 PM` ends.
-    separators()
+    if (separators(true) === 'unread') {
+      unread = true
+      break
+    }
     if (at >= queue.length) ended = true
 
     // A day is held to the month and the year the same text gives, else to the draft's.
@@ -344,6 +712,8 @@ export function readSegmentText(
       if (value !== undefined) writes.push({ field: index, type, value })
     }
   }
+
+  if (unread) return { writes: [], move: 0 }
 
   // Where each segment stands, counted across the fields.
   const place = (field: number, type: DateSegmentType): number => {

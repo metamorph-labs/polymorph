@@ -450,3 +450,253 @@ describe('fields that are not the engine’s own', () => {
     })
   })
 })
+
+describe('a date written with its month’s name', () => {
+  const GERMAN: DateFieldOptions = { locale: 'de-DE', parts: DATE }
+  const SPANISH: DateFieldOptions = { locale: 'es-ES', parts: DATE }
+  const DATE_TIME_12: DateFieldOptions = {
+    locale: 'en-US',
+    parts: ['year', 'month', 'day', 'hour', 'minute'],
+  }
+  const TENTH = { day: 10, month: 12, year: 2026 }
+
+  it('fills 10 December 2026 from “Dec 10, 2026” in en-US, whose digits alone say another date', () => {
+    expect(into('Dec 10, 2026', MONTH_FIRST, 'month')).toEqual({ draft: TENTH, move: 2 })
+  })
+
+  it.each([
+    ['en-US', '10 Dec 2026'],
+    ['en-US', 'Dec 10, 2026'],
+    ['en-US', 'December 10, 2026'],
+    ['en-US', '10 December 2026'],
+    ['en-GB', '10 Dec 2026'],
+    ['en-GB', 'Dec 10, 2026'],
+    ['en-GB', 'December 10, 2026'],
+    ['en-GB', '10 December 2026'],
+    ['de-DE', '10 Dez 2026'],
+    ['de-DE', 'Dez 10, 2026'],
+    ['de-DE', 'Dezember 10, 2026'],
+    ['de-DE', '10. Dezember 2026'],
+    ['de-DE', '10. Dez. 2026'],
+  ])('fills the day, the month and the year in %s from “%s”', (locale, text) => {
+    const first = locale === 'en-US' ? 'month' : 'day'
+    expect(into(text, { locale, parts: DATE }, first)).toEqual({ draft: TENTH, move: 2 })
+  })
+
+  it('reads the name whatever its case, with a full stop or without', () => {
+    expect(into('DEC. 10, 2026', MONTH_FIRST, 'month').draft).toEqual(TENTH)
+    expect(into('10 december 2026', DAY_FIRST, 'day').draft).toEqual(TENTH)
+    expect(into('10. DEZEMBER 2026', GERMAN, 'day').draft).toEqual(TENTH)
+  })
+
+  it('reads three letters or more that begin one month’s name alone', () => {
+    // `Intl` writes September's short name as `Sep` in en-US and as `Sept` in en-GB.
+    expect(into('Sept 10, 2026', MONTH_FIRST, 'month').draft).toEqual({ ...TENTH, month: 9 })
+    expect(into('10 Sep 2026', DAY_FIRST, 'day').draft).toEqual({ ...TENTH, month: 9 })
+    // `Ju` begins June and July.
+    expect(into('10 Ju 2026', DAY_FIRST, 'day').draft).toEqual({})
+  })
+
+  it('fills the whole date from a later segment too', () => {
+    expect(into('Dec 10, 2026', MONTH_FIRST, 'year')).toEqual({ draft: TENTH, move: 0 })
+    expect(into('10 Dec 2026', MONTH_FIRST, 'day')).toEqual({ draft: TENTH, move: 1 })
+  })
+
+  it('reads a year written first', () => {
+    expect(into('2026 Dec 10', MONTH_FIRST, 'month').draft).toEqual(TENTH)
+  })
+
+  it('leaves the year when the text names none, and reads no year of two digits', () => {
+    expect(into('10 Dec', DAY_FIRST, 'day')).toEqual({ draft: { day: 10, month: 12 }, move: 1 })
+    expect(into('Dec 10', MONTH_FIRST, 'month').draft).toEqual({ day: 10, month: 12 })
+    expect(into('Dec 10, 26', MONTH_FIRST, 'month').draft).toEqual({ day: 10, month: 12 })
+    expect(into('December', MONTH_FIRST, 'month')).toEqual({ draft: { month: 12 }, move: 0 })
+  })
+
+  it('holds the day to the month the name gives', () => {
+    expect(into('Feb 30, 2026', MONTH_FIRST, 'month').draft).toEqual({ month: 2, year: 2026 })
+    expect(into('29 Feb 2028', DAY_FIRST, 'day').draft).toEqual({ day: 29, month: 2, year: 2028 })
+  })
+
+  it('fills both fields of a range', () => {
+    expect(range('Dec 10, 2026 – Dec 14, 2026', MONTH_FIRST, 'month')).toEqual({
+      drafts: [TENTH, { day: 14, month: 12, year: 2026 }],
+      move: 5,
+    })
+    expect(range('10 Dec 2026 – 14 Jan 2027', DAY_FIRST, 'day')).toEqual({
+      drafts: [TENTH, { day: 14, month: 1, year: 2027 }],
+      move: 5,
+    })
+    expect(range('10. Dezember 2026 – 14. Januar 2027', GERMAN, 'day')).toEqual({
+      drafts: [TENTH, { day: 14, month: 1, year: 2027 }],
+      move: 5,
+    })
+    // One date with a name and one in digits.
+    expect(range('10 Dec 2026 – 14/01/2027', DAY_FIRST, 'day').drafts).toEqual([
+      TENTH,
+      { day: 14, month: 1, year: 2027 },
+    ])
+    expect(range('10/12/2026 – 14 Jan 2027', DAY_FIRST, 'day').drafts).toEqual([
+      TENTH,
+      { day: 14, month: 1, year: 2027 },
+    ])
+  })
+
+  it('leaves a second date to a member with one field', () => {
+    expect(into('Dec 10, 2026 – Dec 14, 2026', MONTH_FIRST, 'month').draft).toEqual(TENTH)
+  })
+
+  it('reads a time after the date where the field shows one', () => {
+    expect(into('10 Dec 2026, 21:30', DATE_TIME, 'day').draft).toEqual({
+      ...TENTH,
+      hour: 21,
+      minute: 30,
+    })
+    expect(into('Dec 10, 2026, 9:30 PM', DATE_TIME_12, 'month').draft).toEqual({
+      ...TENTH,
+      hour: 9,
+      minute: 30,
+      dayPeriod: 1,
+    })
+    // The word `Intl` writes between a long date and its time in en-US.
+    expect(into('December 10, 2026 at 9:30 AM', DATE_TIME_12, 'month').draft).toEqual({
+      ...TENTH,
+      hour: 9,
+      minute: 30,
+      dayPeriod: 0,
+    })
+    expect(into('Dec 10, 9:30 PM', DATE_TIME_12, 'month').draft).toEqual({
+      day: 10,
+      month: 12,
+      hour: 9,
+      minute: 30,
+      dayPeriod: 1,
+    })
+  })
+
+  it('ends a date at the next month’s name where a range’s fields show a time the text lacks', () => {
+    expect(range('Dec 10, 2026 – Dec 14, 2026', DATE_TIME_12, 'month').drafts).toEqual([
+      TENTH,
+      { day: 14, month: 12, year: 2026 },
+    ])
+  })
+
+  it('reads no day period from a word the locale writes before a time', () => {
+    const MEXICO: DateFieldOptions = { ...DATE_TIME_12, locale: 'es-MX' }
+    // `a` begins `a.m.` and no other name, and es-MX writes `a las` before a time.
+    expect(into('10 de diciembre de 2026 a las 9:30', MEXICO, 'day').draft).toEqual({
+      ...TENTH,
+      hour: 9,
+      minute: 30,
+    })
+    expect(into('10 de diciembre de 2026 a las 9:30 p.m.', MEXICO, 'day').draft).toEqual({
+      ...TENTH,
+      hour: 9,
+      minute: 30,
+      dayPeriod: 1,
+    })
+    expect(into('9:30 a. m.', { ...TIME_12, locale: 'es-MX' }, 'hour').draft).toEqual({
+      hour: 9,
+      minute: 30,
+      dayPeriod: 0,
+    })
+  })
+
+  it('gives a time field the time and drops the date', () => {
+    expect(into('Dec 10, 2026, 9:30 PM', TIME_12, 'hour').draft).toEqual({
+      hour: 9,
+      minute: 30,
+      dayPeriod: 1,
+    })
+  })
+
+  it('fills a month field from a month’s name and a year', () => {
+    expect(into('Dec 2026', MONTH, 'month')).toEqual({
+      draft: { month: 12, year: 2026 },
+      move: 1,
+    })
+    expect(into('December 2026', MONTH, 'month').draft).toEqual({ month: 12, year: 2026 })
+    expect(into('December 10, 2026', MONTH, 'month').draft).toEqual({ month: 12, year: 2026 })
+    expect(into('Dezember 2026', { ...MONTH, locale: 'de-DE' }, 'month').draft).toEqual({
+      month: 12,
+      year: 2026,
+    })
+  })
+
+  it('skips a weekday’s name before the date', () => {
+    expect(into('Thu, 10 Dec 2026', DAY_FIRST, 'day').draft).toEqual(TENTH)
+    expect(into('Thursday, December 10, 2026', MONTH_FIRST, 'month').draft).toEqual(TENTH)
+    expect(into('Donnerstag, 10. Dezember 2026', GERMAN, 'day').draft).toEqual(TENTH)
+    expect(into('Do., 10.12.2026', GERMAN, 'day').draft).toEqual(TENTH)
+    expect(range('Thu, 10 Dec 2026 – Mon, 14 Dec 2026', DAY_FIRST, 'day').drafts).toEqual([
+      TENTH,
+      { day: 14, month: 12, year: 2026 },
+    ])
+  })
+
+  it('reads the words the locale’s own formats write between a date’s parts', () => {
+    expect(into('jueves, 10 de diciembre de 2026', SPANISH, 'day').draft).toEqual(TENTH)
+    expect(into('2026年12月10日', YEAR_FIRST, 'year').draft).toEqual(TENTH)
+    // `월` ends a month's number in ko-KR and is Monday's short name too.
+    expect(into('2026년 12월 10일', { locale: 'ko-KR', parts: DATE }, 'year').draft).toEqual(TENTH)
+  })
+
+  it('writes nothing from text that holds a word it does not know', () => {
+    const draft = { day: 4 }
+    for (const text of [
+      'due Dec 10, 2026',
+      'Dec 10, 2026 approx',
+      '10 Dec 2026 to 14 Dec 2026',
+      '10/12/2026 UTC',
+      'Decembre 10, 2026',
+    ]) {
+      const read = into(text, MONTH_FIRST, 'month', draft)
+      expect(read.draft, text).toBe(draft)
+      expect(read.move, text).toBe(0)
+    }
+    expect(into('21:30 Uhr', TIME_12, 'hour').draft).toEqual({})
+  })
+
+  it('reads the locale’s names alone, so an English name writes nothing in de-DE', () => {
+    expect(into('Dec 10, 2026', GERMAN, 'day').draft).toEqual({})
+    expect(into('10 December 2026', GERMAN, 'day').draft).toEqual({})
+    expect(into('10. Dezember 2026', DAY_FIRST, 'day').draft).toEqual({})
+  })
+
+  it('writes nothing where a month’s name stands among runs it cannot place', () => {
+    // Two days before one name: the digits alone would say 14 October in en-US.
+    expect(into('10 – 14 Dec 2026', MONTH_FIRST, 'month').draft).toEqual({})
+    expect(into('2026 10 Dec', MONTH_FIRST, 'month').draft).toEqual({})
+    expect(into('10 Thu Dec 2026', DAY_FIRST, 'day').draft).toEqual({})
+  })
+
+  it('tells a weekday from a month where one word names both', () => {
+    // `mar` is Tuesday and March in es-ES.
+    expect(into('mar, 10 mar 2026', SPANISH, 'day').draft).toEqual({ ...TENTH, month: 3 })
+    expect(into('mar, 10 dic 2026', SPANISH, 'day').draft).toEqual(TENTH)
+    expect(into('10 mar 2026', SPANISH, 'day').draft).toEqual({ ...TENTH, month: 3 })
+    // Before the date and with no month's name after it, the word cannot be told: nothing is written.
+    expect(into('mar 10, 2026', SPANISH, 'day').draft).toEqual({})
+    expect(into('mar, 10/12/2026', SPANISH, 'day').draft).toEqual({})
+  })
+
+  it('reads no month’s name in a calendar that is not Gregorian', () => {
+    const read = readSegmentText(
+      '10 Dec 2026',
+      [
+        {
+          locale: 'en-GB',
+          draft: {},
+          gregorian: false,
+          segments: [
+            { type: 'day', min: 1, max: 30 },
+            { type: 'month', min: 1, max: 12 },
+            { type: 'year', min: 1, max: 9999 },
+          ],
+        },
+      ],
+      { field: 0, type: 'day' },
+    )
+    expect(read).toEqual({ writes: [], move: 0 })
+  })
+})

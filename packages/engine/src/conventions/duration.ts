@@ -352,6 +352,10 @@ const ISO_DURATION = /^\s*P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?\s*
  *   goes on from the count after it: `2h 30m`, `2 hr 30 min`.
  * - A count its range cannot hold, or a named unit the field does not show,
  *   ends the reading there. The counts read before it keep their values.
+ * - Text that holds a word which names no unit writes nothing at all: digits
+ *   read beside a word that is not understood may mean something else, and a
+ *   wrong duration written without a sign is worse than none. `about 2h` and
+ *   `1 hour and 30 minutes` fill nothing in en-US.
  * - ISO 8601's whole duration, `P1DT12H30M`, is a value and not counts: it is
  *   held inside the field's bounds and split across the counts, as a
  *   committed value is, so `PT90M` fills one hour and thirty minutes.
@@ -378,6 +382,12 @@ export function typeTextIntoDuration(
     }
   }
 
+  const unitWords = ORDER.map((each) => unitWordsOf(each, options.locale))
+  const words = (text.match(/[\p{L}\p{M}]+/gu) ?? []).map((each) =>
+    each.toLocaleLowerCase(options.locale),
+  )
+  if (words.some((word) => !unitWords.some((names) => names.has(word)))) return { draft, move: 0 }
+
   const next: Partial<Record<DurationUnit, number>> = { ...draft }
   let position = start
   let last = -1
@@ -389,9 +399,7 @@ export function typeTextIntoDuration(
       options.locale,
     )
     const named =
-      word === undefined
-        ? undefined
-        : ORDER.find((each) => unitWordsOf(each, options.locale).has(word))
+      word === undefined ? undefined : ORDER.find((_, unitAt) => unitWords[unitAt]?.has(word))
     if (named !== undefined) {
       const index = units.indexOf(named)
       if (index === -1 || Number(run) > durationSegmentRange(named, options).max) break
