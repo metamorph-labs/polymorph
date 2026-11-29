@@ -6,6 +6,9 @@
   "baseBranch": "main",
   "fixed": [["@polymorph/*"]],
   "updateInternalDependencies": "patch",
-  "privatePackages": { "version": true, "tag": false },
-  "ignore": ["@polymorph/workbench", "@polymorph/docs"]
+  "privatePackages": {
+    "version": true,
+    "tag": false
+  },
+  "ignore": ["@polymorph/workbench", "@polymorph/docs", "@polymorph/trips"]
 }

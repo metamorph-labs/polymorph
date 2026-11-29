@@ -33,6 +33,8 @@ const dir = (p: string) => fileURLToPath(new URL(p, import.meta.url))
  *    bridge's tests (`@polymorph/elements-ui`, over `@polymorph/elements`).
  *  - `hosted` — the same chromium, for the workbench's two components from
  *    other libraries (`apps/workbench/src/hosted`).
+ *  - `trips` — the same chromium, for the render tests of the Outbound demo's
+ *    screens (`apps/trips`). Its logic tests run in `logic`.
  *
  * The browser projects are rooted at a package that installs React, so Vite's
  * dep optimizer resolves react from that package's `node_modules` rather than
@@ -135,6 +137,51 @@ const hostedProject = (engine: Engine) => ({
   test: {
     name: named('hosted', engine),
     include: [HOSTED_TESTS],
+    ...serialOffChromium(engine),
+    browser: browser(engine),
+  },
+})
+
+/** Outbound's render tests, which the `trips` project runs and `logic` leaves alone. */
+const TRIPS_SCREEN_TESTS = 'src/**/*.test.tsx'
+
+/*
+ * Outbound (`apps/trips`): one render test per screen, in a real browser,
+ * because the screens are page archetypes that lay themselves out by container
+ * queries, with overlays and charts in them. The app reads its pairings from
+ * `virtual:polymorph/theme`, which the engine's Vite plugin provides. The
+ * plugin's module imports the theme engine as source, which this file's loader
+ * hands to Node, so the project resolves the virtual module to a stand-in with
+ * the same exports (`apps/trips/src/test/theme-module.ts`) and the tests
+ * install a real pairing with `installTestTheme`.
+ */
+const tripsProject = (engine: Engine) => ({
+  root: dir('./apps/trips'),
+  define: { __PM_ENGINE__: JSON.stringify(engine) },
+  plugins: [react()],
+  resolve: {
+    dedupe: ['react', 'react-dom'],
+    alias: [
+      {
+        find: /^virtual:polymorph\/theme$/,
+        replacement: dir('./apps/trips/src/test/theme-module.ts'),
+      },
+    ],
+  },
+  optimizeDeps: {
+    include: [
+      '@testing-library/react',
+      'axe-core',
+      '@internationalized/date',
+      'react-dom/client',
+      '@polymorph/react-ui > react-aria',
+      '@polymorph/react-ui > react-stately',
+    ],
+  },
+  test: {
+    name: named('trips', engine),
+    include: [TRIPS_SCREEN_TESTS],
+    setupFiles: [dir('./apps/trips/src/test/setup.ts')],
     ...serialOffChromium(engine),
     browser: browser(engine),
   },
@@ -562,6 +609,10 @@ export default defineConfig({
             // DOM-touching file in this project.
             'apps/workbench/src/**/*.test.{ts,tsx}',
             'apps/docs/src/**/*.test.{ts,tsx}',
+            // Outbound's logic: the data it loads, a booking, a currency, the
+            // assistant's script player. Its screens' render tests are the
+            // `trips` project's.
+            'apps/trips/src/**/*.test.ts',
             // The agent eval's harness, run against its scripted model.
             'eval/*.test.ts',
             // The native contracts and the laws over the SwiftUI members. They
@@ -580,6 +631,7 @@ export default defineConfig({
       angularProject('chromium'),
       elementsProject('chromium'),
       hostedProject('chromium'),
+      tripsProject('chromium'),
       ...(process.env.PM_BROWSER_MATRIX === '1'
         ? MATRIX_ENGINES.flatMap((engine) => [
             coreProject(engine),
@@ -590,6 +642,7 @@ export default defineConfig({
             angularProject(engine),
             elementsProject(engine),
             hostedProject(engine),
+            tripsProject(engine),
           ])
         : []),
     ],

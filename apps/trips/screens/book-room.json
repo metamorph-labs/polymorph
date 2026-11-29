@@ -1,0 +1,179 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookRoomStep",
+  "purpose": "Book, step two: the room as choice cards, and the extras.",
+  "types": {
+    "@polymorph/react-ui": ["ChoiceCardOption"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "The step's name."
+    },
+    {
+      "name": "roomId",
+      "type": "string",
+      "doc": "The room heading's id, which the error summary links to."
+    },
+    {
+      "name": "roomLabel",
+      "type": "string"
+    },
+    {
+      "name": "rooms",
+      "type": "ChoiceCardOption[]"
+    },
+    {
+      "name": "room",
+      "type": "string | undefined"
+    },
+    {
+      "name": "onRoomChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "roomError",
+      "type": "string | undefined",
+      "doc": "Set after a refused continue. An Alert with no title draws nothing."
+    },
+    {
+      "name": "extrasLabel",
+      "type": "string"
+    },
+    {
+      "name": "extrasHelp",
+      "type": "string"
+    },
+    {
+      "name": "extraOptions",
+      "type": "ChoiceCardOption[]"
+    },
+    {
+      "name": "extras",
+      "type": "string[]"
+    },
+    {
+      "name": "onExtrasChange",
+      "type": "(values: string[]) => void"
+    }
+  ],
+  "root": {
+    "component": "Card",
+    "props": {
+      "title": {
+        "$": "title"
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 6
+        },
+        "children": [
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 3
+            },
+            "children": [
+              {
+                "component": "Heading",
+                "props": {
+                  "level": 3,
+                  "id": {
+                    "$": "roomId"
+                  }
+                },
+                "children": [
+                  {
+                    "$": "roomLabel"
+                  }
+                ]
+              },
+              {
+                "component": "Alert",
+                "props": {
+                  "tone": "danger",
+                  "title": {
+                    "$": "roomError"
+                  }
+                }
+              },
+              {
+                "component": "ChoiceCard",
+                "props": {
+                  "mode": "single",
+                  "label": {
+                    "$": "roomLabel"
+                  },
+                  "columns": 2,
+                  "options": {
+                    "$": "rooms"
+                  },
+                  "value": {
+                    "$": "room"
+                  },
+                  "onChange": {
+                    "$": "onRoomChange"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "component": "Stack",
+            "props": {
+              "gap": 3
+            },
+            "children": [
+              {
+                "component": "Heading",
+                "props": {
+                  "level": 3
+                },
+                "children": [
+                  {
+                    "$": "extrasLabel"
+                  }
+                ]
+              },
+              {
+                "component": "Text",
+                "props": {
+                  "tone": "secondary",
+                  "size": "sm"
+                },
+                "children": [
+                  {
+                    "$": "extrasHelp"
+                  }
+                ]
+              },
+              {
+                "component": "ChoiceCard",
+                "props": {
+                  "mode": "multiple",
+                  "label": {
+                    "$": "extrasLabel"
+                  },
+                  "columns": 3,
+                  "options": {
+                    "$": "extraOptions"
+                  },
+                  "value": {
+                    "$": "extras"
+                  },
+                  "onChange": {
+                    "$": "onExtrasChange"
+                  }
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

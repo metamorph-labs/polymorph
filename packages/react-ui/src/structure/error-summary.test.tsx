@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { DateRangePicker } from '../controls/DateRangePicker'
 import { FormField } from '../controls/FormField'
 import { Input } from '../controls/Input'
 import { ErrorSummary, type ErrorSummaryProps } from './ErrorSummary'
@@ -83,6 +84,26 @@ describe('each entry links to its field', () => {
     // The link and the field share one message through FormField's wiring.
     expect(control.getAttribute('aria-describedby')).toBe('subject-error')
     expect(document.getElementById('subject-error')?.textContent).toContain('Subject is required')
+  })
+
+  it('moves focus to the first control of a field whose id is on a group', async () => {
+    render(
+      <>
+        <ErrorSummary
+          title="The stay can't be booked yet"
+          errors={[{ label: 'Choose your dates', fieldId: 'dates' }]}
+        />
+        <FormField label="Dates" error="Choose your dates" id="dates">
+          <DateRangePicker />
+        </FormField>
+      </>,
+    )
+
+    await userEvent.click(screen.getByRole('link', { name: 'Choose your dates' }))
+    // The id is on the group around the segments, which takes no focus. The first segment does.
+    const group = document.getElementById('dates') as HTMLElement
+    expect(group.getAttribute('role')).toBe('group')
+    expect(document.activeElement).toBe(group.querySelector('[role="spinbutton"]'))
   })
 
   it('stays a plain fragment link when the control is not on the page', async () => {

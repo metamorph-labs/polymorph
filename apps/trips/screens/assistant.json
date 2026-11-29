@@ -1,0 +1,127 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AssistantView",
+  "purpose": "The conversation with the scripted assistant: the thread above the composer.",
+  "types": {
+    "../../data/types": ["Words"],
+    "@polymorph/react-ui": ["PromptInputMessages"],
+    "react": ["ReactNode"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "Words['assistant']",
+      "doc": "The screen's words, from the data file."
+    },
+    {
+      "name": "threadLabel",
+      "type": "string"
+    },
+    {
+      "name": "streaming",
+      "type": "boolean"
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "doc": "The empty state with the suggested prompts as Buttons: a spec has no loop."
+    },
+    {
+      "name": "turns",
+      "type": "ReactNode",
+      "doc": "The ChatMessages: a spec has no loop."
+    },
+    {
+      "name": "suggestionRow",
+      "type": "ReactNode",
+      "doc": "The suggested prompts as one row that scrolls sideways, once the conversation has a turn; nothing before that, when the empty state holds them."
+    },
+    {
+      "name": "draft",
+      "type": "string"
+    },
+    {
+      "name": "onDraftChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onSend",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onStop",
+      "type": "() => void"
+    },
+    {
+      "name": "stopMessages",
+      "type": "PromptInputMessages | undefined"
+    }
+  ],
+  "root": {
+    "component": "ConversationPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "thread": {
+        "component": "ChatThread",
+        "props": {
+          "label": {
+            "$": "threadLabel"
+          },
+          "streaming": {
+            "$": "streaming"
+          },
+          "empty": {
+            "$": "empty"
+          }
+        },
+        "children": [
+          {
+            "$": "turns"
+          }
+        ]
+      },
+      "composer": {
+        "component": "Stack",
+        "props": {
+          "gap": 3
+        },
+        "children": [
+          {
+            "$": "suggestionRow"
+          },
+          {
+            "component": "PromptInput",
+            "props": {
+              "label": {
+                "$": "words.composerLabel"
+              },
+              "placeholder": {
+                "$": "words.composerPlaceholder"
+              },
+              "value": {
+                "$": "draft"
+              },
+              "onChange": {
+                "$": "onDraftChange"
+              },
+              "onSubmit": {
+                "$": "onSend"
+              },
+              "onStop": {
+                "$": "onStop"
+              },
+              "streaming": {
+                "$": "streaming"
+              },
+              "messages": {
+                "$": "stopMessages"
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

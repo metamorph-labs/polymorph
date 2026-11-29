@@ -1,0 +1,227 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookDetailsStep",
+  "purpose": "Book, step three: the traveller's details. No payment details are asked for.",
+  "types": {
+    "../../data/types": ["Words"],
+    "@internationalized/date": ["Time"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "The step's name."
+    },
+    {
+      "name": "words",
+      "type": "Words['book']",
+      "doc": "The screen's words, from the data file."
+    },
+    {
+      "name": "nameId",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "emailId",
+      "type": "string"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "onEmailChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emailError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "phone",
+      "type": "string"
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "arrival",
+      "type": "Time | null"
+    },
+    {
+      "name": "onArrivalChange",
+      "type": "(value: Time | null) => void"
+    },
+    {
+      "name": "arrivalHelp",
+      "type": "string"
+    },
+    {
+      "name": "notes",
+      "type": "string"
+    },
+    {
+      "name": "onNotesChange",
+      "type": "(value: string) => void"
+    }
+  ],
+  "root": {
+    "component": "Card",
+    "props": {
+      "title": {
+        "$": "title"
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "id": {
+                "$": "nameId"
+              },
+              "label": {
+                "$": "words.nameLabel"
+              },
+              "error": {
+                "$": "nameError"
+              },
+              "required": true
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "value": {
+                    "$": "name"
+                  },
+                  "onChange": {
+                    "$": "onNameChange"
+                  },
+                  "autoComplete": "name"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "id": {
+                "$": "emailId"
+              },
+              "label": {
+                "$": "words.emailLabel"
+              },
+              "error": {
+                "$": "emailError"
+              },
+              "required": true
+            },
+            "children": [
+              {
+                "component": "Input",
+                "props": {
+                  "type": "email",
+                  "value": {
+                    "$": "email"
+                  },
+                  "onChange": {
+                    "$": "onEmailChange"
+                  },
+                  "autoComplete": "email"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.phoneLabel"
+              }
+            },
+            "children": [
+              {
+                "component": "PhoneInput",
+                "props": {
+                  "value": {
+                    "$": "phone"
+                  },
+                  "onChange": {
+                    "$": "onPhoneChange"
+                  },
+                  "defaultCountry": "GB"
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.arrivalLabel"
+              },
+              "description": {
+                "$": "arrivalHelp"
+              }
+            },
+            "children": [
+              {
+                "component": "TimeInput",
+                "props": {
+                  "value": {
+                    "$": "arrival"
+                  },
+                  "onChange": {
+                    "$": "onArrivalChange"
+                  },
+                  "hourCycle": 24
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.notesLabel"
+              }
+            },
+            "children": [
+              {
+                "component": "Textarea",
+                "props": {
+                  "value": {
+                    "$": "notes"
+                  },
+                  "onChange": {
+                    "$": "onNotesChange"
+                  },
+                  "rows": 3
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

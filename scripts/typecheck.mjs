@@ -130,6 +130,7 @@ const projects = [
   'packages/elements-ui/tsconfig.node.json',
   'apps/workbench/tsconfig.json',
   'apps/docs/tsconfig.json',
+  'apps/trips/tsconfig.json',
   'eval/tsconfig.json',
 ]
 

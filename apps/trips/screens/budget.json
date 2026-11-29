@@ -1,0 +1,115 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BudgetView",
+  "purpose": "One trip's budget: what was spent, what is left, spending by day and by category, and every expense.",
+  "types": {
+    "@polymorph/react-ui": [
+      "StatProps",
+      "DataTableColumn",
+      "ChartSeries",
+      "ChartXAxis",
+      "ChartYAxis",
+      "DonutSegment",
+      "DonutCenter",
+      "ValueFormat",
+      "EmptyStateProps"
+    ],
+    "../../data/types": ["Words", "Spend"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "Words['budget']",
+      "doc": "The screen's words, from the data file."
+    },
+    { "name": "title", "type": "string", "doc": "The budget's name and its trip's." },
+    { "name": "description", "type": "string", "doc": "The budget itself, already formatted." },
+    { "name": "tripHref", "type": "string" },
+    { "name": "tripLabel", "type": "string" },
+    { "name": "onNavigate", "type": "(href: string) => void" },
+    {
+      "name": "stats",
+      "type": "StatProps[]",
+      "doc": "Spent, remaining and per day, already formatted."
+    },
+    { "name": "byDay", "type": "Record<string, string | number | null>[]" },
+    { "name": "daySeries", "type": "ChartSeries[]" },
+    { "name": "dayAxis", "type": "ChartXAxis" },
+    { "name": "moneyAxis", "type": "ChartYAxis" },
+    { "name": "segments", "type": "DonutSegment[]" },
+    { "name": "centre", "type": "DonutCenter" },
+    { "name": "moneyFormat", "type": "ValueFormat" },
+    { "name": "columns", "type": "DataTableColumn<Spend>[]" },
+    { "name": "rows", "type": "Spend[]" },
+    { "name": "rowId", "type": "(row: Spend) => string" },
+    { "name": "noRows", "type": "EmptyStateProps" }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": { "$": "title" },
+      "description": { "$": "description" },
+      "actions": {
+        "component": "Link",
+        "props": {
+          "href": { "$": "tripHref" },
+          "variant": "button",
+          "buttonVariant": "outline",
+          "tone": "neutral",
+          "onNavigate": { "$": "onNavigate" }
+        },
+        "children": [{ "$": "tripLabel" }]
+      },
+      "stats": { "$": "stats" },
+      "primary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "words.byDay" } },
+          "children": [
+            {
+              "component": "BarChart",
+              "props": {
+                "label": { "$": "words.byDay" },
+                "data": { "$": "byDay" },
+                "series": { "$": "daySeries" },
+                "x": { "$": "dayAxis" },
+                "y": { "$": "moneyAxis" }
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": { "$": "words.rows" } },
+          "children": [
+            {
+              "component": "DataTable",
+              "props": {
+                "label": { "$": "words.rows" },
+                "columns": { "$": "columns" },
+                "data": { "$": "rows" },
+                "getRowId": { "$": "rowId" },
+                "emptyState": { "$": "noRows" }
+              }
+            }
+          ]
+        }
+      ],
+      "secondary": {
+        "component": "Dashboard.Panel",
+        "props": { "title": { "$": "words.byCategory" } },
+        "children": [
+          {
+            "component": "DonutChart",
+            "props": {
+              "label": { "$": "words.byCategory" },
+              "segments": { "$": "segments" },
+              "center": { "$": "centre" },
+              "format": { "$": "moneyFormat" }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

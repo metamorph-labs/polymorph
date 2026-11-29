@@ -20,6 +20,10 @@ import styles from '@polymorph/recipes/structure/error-summary.module.css'
  * The app places it, usually above the form and under the PageHeader.
  */
 
+/** What takes focus inside a field whose id is on a group: a native control, or a tab stop. */
+const FIRST_CONTROL =
+  'input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled]), button:not([disabled]), [tabindex]:not([tabindex="-1"])'
+
 export interface ErrorSummaryError {
   /** The message, worded exactly as the field's own error, so both places say the same thing. */
   label: string
@@ -68,6 +72,11 @@ export function ErrorSummary({ title, errors }: ErrorSummaryProps) {
     if (control === null) return
     event.preventDefault()
     control.focus()
+    // A field made of several controls (a date range's segments) puts FormField's id on the group
+    // around them, and a group takes no focus. Its first control does, so the reader still lands
+    // in the field.
+    if (document.activeElement !== control)
+      control.querySelector<HTMLElement>(FIRST_CONTROL)?.focus()
     control.scrollIntoView({ block: 'nearest' })
   }
 
