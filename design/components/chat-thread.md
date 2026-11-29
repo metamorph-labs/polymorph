@@ -26,7 +26,8 @@ passed:
 | --- | --- |
 | React | `children` holds no element: absent, `null`, or an empty list |
 | Vue, Svelte, Solid, Angular, elements | the default slot holds no turn |
-| SwiftUI, Compose | `children` is absent, or it draws no turn: a list of turns that is empty draws the app's `empty`, as an absent one does |
+| Compose | `children` is absent, or it composes no turn: a list of turns that is empty draws the app's `empty`, as an absent one does |
+| SwiftUI | `children` is `nil`. A view cannot count what another view draws, so an app passes `nil` for a thread with no turns |
 
 ## Anatomy
 

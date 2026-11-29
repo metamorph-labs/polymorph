@@ -343,7 +343,9 @@ suggestedPromptsLaw({
           suggestedPrompts={held.suggestedPrompts}
           streaming={held.streaming}
           disabled={held.disabled}
-          messages={held.name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: held.name }}
+          messages={
+            held.name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: held.name }
+          }
           onSubmit={onSubmit}
         />
       )

@@ -7058,6 +7058,8 @@ data class PMPromptInputMessages(
     val loadingSuggestions: String? = null,
     /** The list’s one row, and the status, when no option matches. Default: `No results`. */
     val noSuggestions: String? = null,
+    /** The name of the row of suggested prompts. Default: `Suggested prompts`. */
+    val suggestedPrompts: String? = null,
 )
 
 /** `PromptTrigger.at`. */

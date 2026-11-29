@@ -31,13 +31,7 @@ import styles from '@polymorph/recipes/ai/tool-call.module.css'
  */
 
 export type ToolCallStatus =
-  | 'pending'
-  | 'running'
-  | 'done'
-  | 'error'
-  | 'denied'
-  | 'approval'
-  | 'stopped'
+  'pending' | 'running' | 'done' | 'error' | 'denied' | 'approval' | 'stopped'
 
 export interface ToolCallMessages {
   /** The heading over the call's arguments. */

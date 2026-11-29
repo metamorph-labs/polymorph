@@ -21,7 +21,6 @@ import { ToolCall, type ToolCallProps } from './ToolCall'
 
 beforeAll(installTestTheme)
 
-
 describe('a call the reader stopped', () => {
   it('is not busy, and says it was stopped, in a catalog written before the word too', () => {
     const catalog = {

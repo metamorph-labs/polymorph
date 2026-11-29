@@ -11114,6 +11114,8 @@ public struct PMPromptInputMessages {
   public var loadingSuggestions: String?
   /// The list’s one row, and the status, when no option matches. Default: `No results`.
   public var noSuggestions: String?
+  /// The name of the row of suggested prompts. Default: `Suggested prompts`.
+  public var suggestedPrompts: String?
 
   public init(
     send: String,
@@ -11123,7 +11125,8 @@ public struct PMPromptInputMessages {
     uploading: @escaping @MainActor (String) -> String,
     suggestions: (@MainActor (Double) -> String)? = nil,
     loadingSuggestions: String? = nil,
-    noSuggestions: String? = nil
+    noSuggestions: String? = nil,
+    suggestedPrompts: String? = nil
   ) {
     self.send = send
     self.stop = stop
@@ -11133,6 +11136,7 @@ public struct PMPromptInputMessages {
     self.suggestions = suggestions
     self.loadingSuggestions = loadingSuggestions
     self.noSuggestions = noSuggestions
+    self.suggestedPrompts = suggestedPrompts
   }
 }
 

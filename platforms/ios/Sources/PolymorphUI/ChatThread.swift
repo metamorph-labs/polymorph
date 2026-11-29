@@ -9,9 +9,8 @@
 // `chat.message`, which the thread hands its turns through the environment
 // (`PMChatThreadContext`): `slide-fade` at the `sm` distance from the bottom
 // edge over the control duration, enter only, a fade under Reduce Motion. A
-// thread with no turns draws the app's `empty` slot, centred in the box:
-// `children` is `nil`, or it draws no turn, which the column of turns reports
-// by its height. This member writes no empty text of its own.
+// thread with no turns (`children` is `nil`) draws the app's `empty` slot,
+// centred in the box; this member writes no empty text of its own.
 //
 // Follow is the rule LogView shares (`PMFollow`), two observations, as on the
 // web, with no scheduler: where the column's bottom is against the viewport's,
@@ -59,8 +58,6 @@ public struct PMChatThread: PMChatThreadRendering {
   @State private var detached = false
   @State private var follow = PMFollow("chat-thread")
   @State private var arrivals = PMChatArrivals()
-  /// The turns draw nothing: a list of turns that is empty, read from the column's height.
-  @State private var noTurns = false
   private let props: PMChatThreadProps
 
   public init(props: PMChatThreadProps) {
@@ -73,10 +70,6 @@ public struct PMChatThread: PMChatThreadRendering {
 
     ScrollViewReader { proxy in
       region(proxy)
-        // Turns that draw nothing show the app's empty state, as no turns do.
-        .overlay {
-          if noTurns && props.children != nil { emptySlot }
-        }
         .overlay(alignment: .bottom) {
           if detached {
             PMButton(
@@ -161,7 +154,6 @@ public struct PMChatThread: PMChatThreadRendering {
     return VStack(alignment: .leading, spacing: space.s6) {
       children
     }
-    .onGeometryChange(for: Bool.self) { $0.size.height == 0 } action: { noTurns = $0 }
     .frame(maxWidth: PMChatMeasure.thread(space))
     .padding(space.s5)
     .frame(maxWidth: .infinity)
@@ -309,21 +301,6 @@ public struct ChatThreadStates: PMStates {
                     Self.turns()
                   }),
                 label: Self.label))))
-      },
-      PMStateEntry(
-        "empty, with a list of no turns — the app’s slot",
-        expect: ["label": Self.label, "contains": "EmptyState"]
-      ) {
-        PMChatThread(
-          props: PMChatThreadProps(
-            children: AnyView(ForEach([String](), id: \.self) { Text(verbatim: $0) }),
-            empty: AnyView(
-              PMEmptyState(
-                props: PMEmptyStateProps(
-                  description:
-                    "It can read the workspace, run the tools you allow, and cite what it finds.",
-                  icon: .model, title: "Ask Pilot anything"))),
-            label: Self.label))
       },
       PMStateEntry("empty — the app’s first words, not the thread’s", expect: ["label": Self.label]) {
         PMChatThread(

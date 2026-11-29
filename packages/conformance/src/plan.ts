@@ -203,10 +203,7 @@ export function planLaw({ shell, mount }: PlanLaw): void {
         'Step b, Failed',
       )
       // A stopped step is at the front as a failed one is, ahead of the skipped ones after it.
-      await says(
-        [step('a', 'done'), step('b', 'stopped'), step('c', 'skipped')],
-        'Step b, Stopped',
-      )
+      await says([step('a', 'done'), step('b', 'stopped'), step('c', 'skipped')], 'Step b, Stopped')
       // With neither, the last step that is done or skipped.
       await says([step('a', 'done'), step('b', 'skipped'), step('c', 'pending')], 'Step b, Skipped')
       await says(

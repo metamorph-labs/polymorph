@@ -81,7 +81,8 @@ export default describeMember({
   types: {
     PlanStatus: "'pending' | 'running' | 'done' | 'error' | 'skipped' | 'stopped'",
     PlanStep: '{ id: string; title: string; description?: string; status: PlanStatus }',
-    PlanMessages: "{ status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string } }",
+    PlanMessages:
+      "{ status: Record<Exclude<PlanStatus, 'stopped'>, string> & { stopped?: string } }",
   },
   defaults: {
     messages:

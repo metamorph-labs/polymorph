@@ -197,10 +197,10 @@ public struct ApprovalCardStates: PMStates {
       PMStateEntry("neutral — an everyday request", expect: ["tone": "neutral"]) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            approveLabel: "Send",
+            approveLabel: "Send", denyLabel: "Not now",
             description: "The agent wrote a three-line summary of this conversation.",
-            denyLabel: "Not now", onApprove: {}, onDeny: {},
-            title: "Send the summary to the team channel?", tone: .neutral))
+            onApprove: {}, onDeny: {}, title: "Send the summary to the team channel?",
+            tone: .neutral))
       },
       PMStateEntry("danger — something that cannot be undone", expect: ["tone": "danger"]) {
         PMApprovalCard(

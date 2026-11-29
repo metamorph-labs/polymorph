@@ -34,7 +34,11 @@ export default describeMember({
   // needs a control to open from.
   template: cond(
     'source.href === undefined',
-    [el('span', { part: 'mark', class: ['mark'], attrs: { ...identity('Citation') } }, [text('index')])],
+    [
+      el('span', { part: 'mark', class: ['mark'], attrs: { ...identity('Citation') } }, [
+        text('index'),
+      ]),
+    ],
     [
       member(
         'HoverCard',

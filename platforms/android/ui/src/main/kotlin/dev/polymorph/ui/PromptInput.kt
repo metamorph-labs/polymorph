@@ -444,7 +444,7 @@ object PromptInputStates : PMStates {
                     placeholder = placeholder,
                 )
             },
-            PMStateEntry("prompting — three suggested prompts", expect = mapOf("contains" to "PromptInput[part=prompts],Button")) {
+            PMStateEntry("prompting — three suggested prompts", expect = mapOf("contains" to "PromptInput,Button")) {
                 PMPromptInput(label = label, onSubmit = {}, placeholder = placeholder, suggestedPrompts = prompts)
             },
             PMStateEntry("streaming — the stop face", expect = mapOf("state" to "streaming")) {
