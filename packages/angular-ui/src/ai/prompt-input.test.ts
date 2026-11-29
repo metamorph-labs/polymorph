@@ -87,6 +87,8 @@ const ENGLISH = {
       [streaming]="held().streaming"
       [disabled]="held().disabled"
       [messages]="messages()"
+      [value]="held().value"
+      (change)="law.onChange($event)"
       (submit)="law.onSubmit($event)"
     />
   }`,
@@ -98,6 +100,7 @@ class Prompted {
     streaming: false,
     disabled: false,
     name: undefined,
+    value: undefined,
   })
   readonly messages = () => {
     const name = this.held().name

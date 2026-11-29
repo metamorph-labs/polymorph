@@ -332,7 +332,7 @@ const ENGLISH = {
 
 suggestedPromptsLaw({
   shell: 'React',
-  mount({ props, onSubmit }) {
+  mount({ props, onChange, onSubmit }) {
     let change: (next: Partial<SuggestedPromptsLawProps>) => void = () => {}
     function Held() {
       const [held, setHeld] = useState(props)
@@ -346,6 +346,8 @@ suggestedPromptsLaw({
           messages={
             held.name === undefined ? undefined : { ...ENGLISH, suggestedPrompts: held.name }
           }
+          value={held.value}
+          onChange={onChange}
           onSubmit={onSubmit}
         />
       )

@@ -26,13 +26,15 @@ const named = (name: string | undefined) =>
 /** PromptInput's suggested prompts in the Svelte shell, as the law states them for every web shell. */
 suggestedPromptsLaw({
   shell: 'Svelte',
-  async mount({ props, onSubmit }) {
+  async mount({ props, onChange, onSubmit }) {
     const held = live({
       label: 'Message',
       suggestedPrompts: props.suggestedPrompts,
       streaming: props.streaming,
       disabled: props.disabled,
       messages: named(props.name),
+      value: props.value,
+      onChange,
       onSubmit,
     })
     await render(PromptInput, held)

@@ -21,7 +21,7 @@ action.
 
 ```
 [root]
-  [prompts? <role=group> — one row of Button outline/neutral sm, one per suggested prompt; scrolls sideways when it does not fit]
+  [prompts? <role=group> — one row of Button outline/neutral sm, one per suggested prompt, while the field is empty; scrolls sideways when it does not fit]
   [frame — paints: border, seat, ring, the drop wash]
     [attachments? — a wrapping row of AttachmentChip]
     [field <textarea rows=1> — transparent, grows]
@@ -50,7 +50,7 @@ interface PromptInputProps {
   attachments?: PromptAttachment[] // controlled, always: the chips in the frame as the app knows them
   onRemoveAttachment?: (id: string) => void
   triggers?: PromptTrigger[] // the characters that open a list of suggestions: @ for people, / for commands
-  suggestedPrompts?: string[] // prompts the reader sends with one press: a row of Buttons above the frame
+  suggestedPrompts?: string[] // prompts a press writes into the field: a row of Buttons above the frame while the field is empty
   onAttach?: (files: File[]) => void // files that passed the gate — picker, drop or paste. Draws the attach control. Paired with onReject
   onReject?: (rejections: FileRejection[]) => void // files the gate refused, and why (FileUpload's ear). Required with onAttach
   accept?: string // the native grammar, applied to drops and pastes too
@@ -116,11 +116,20 @@ Attributes: root `data-state="streaming|dragover"` (absent at rest), `data-disab
 - **The field grows** from one line with the prompt, up to `maxRows` lines, then scrolls. This is
   Textarea's autosize, always on.
 - **Suggested prompts.** `suggestedPrompts` draws one Button above the frame for each prompt,
-  labelled with the prompt's words. A press sends that prompt through `onSubmit`, as Enter sends
-  the field's text, and leaves the field's text and the attachments as they are. While `streaming`
-  or `disabled` the Buttons are disabled, because nothing is sent then. The app chooses when there
-  are prompts to suggest (an empty conversation, the turn after a reply) by what it passes, and an
-  empty list draws no row. The row is one line. When its Buttons are wider than the composer, it
+  labelled with the prompt's words. A press writes that prompt into the field, moves focus into
+  the field with the caret after the last word, and sends nothing: the reader reads it, edits it
+  and sends it as they send their own words. It is reported as one change, the whole prompt:
+  `onChange` is called once with it, and a controlled `value` is the app's to set, as it is after
+  a pick from a trigger's list. The attachments stay as they are.
+- **The row is offered only while the field is empty** (whitespace is empty, as for sending). A
+  press never writes over words the reader typed, because replacing them would lose them with no
+  way to see what was lost, and refusing a press on a Button that is there would leave the reader
+  guessing why. So the row leaves as soon as the field holds words, the reader's or a prompt's,
+  and comes back when the field is empty again: after a send, or once the reader deletes the
+  text. Focus is in the field by then, so the row leaving takes no one's focus with it. While
+  `streaming` or `disabled` the Buttons are disabled, because the composer takes no prompt then.
+  The app chooses when there are prompts to suggest (an empty conversation, the turn after a
+  reply) by what it passes, and an empty list draws no row. The row is one line. When its Buttons are wider than the composer, it
   scrolls sideways inside itself, and the page does not; a Button that takes focus is scrolled
   into view. The row is the scroll map's for the same reason as Tabs' strip: a row of short
   controls that a phone cannot fit and that must stay one line above the composer.
@@ -180,9 +189,10 @@ rich text, because the model and the app both read the prompt as text.
 - **At phone width the list stays anchored**, at the composer's width, which is the screen's. It
   does not become Combobox's sheet below `30rem`. The composer sits at the bottom of the screen,
   above the software keyboard, where a bottom sheet would cover the field being typed in.
-- **The suggested prompts on iOS and Android** are the same row above the frame. It scrolls in a
-  SwiftUI scroll view with its indicator hidden, and in a Compose row that scrolls sideways, as
-  Tabs' strip does on each, and a row that fits draws no scroll view.
+- **The suggested prompts on iOS and Android** are the same row above the frame, offered while
+  the field is empty, and a press fills the field and focuses it with the caret at the end. It
+  scrolls in a SwiftUI scroll view with its indicator hidden, and in a Compose row that scrolls
+  sideways, as Tabs' strip does on each, and a row that fits draws no scroll view.
 - **On iOS and Android** the composer draws no list. SwiftUI's text field reports no caret
   position on iOS 17, which the package supports, so it cannot tell which token the caret is in,
   and the Compose rendering draws what the SwiftUI one draws. An `@` or a `/` stays text in the
@@ -197,7 +207,6 @@ key ArrowDown moves-focus-next on field when suggesting
 key ArrowUp moves-focus-previous on field when suggesting
 key Escape closes on field when suggesting
 dismiss both when suggesting
-click activates on prompt when prompting
 ```
 
 ## Recipes (exact tokens)
@@ -239,7 +248,8 @@ removable chip keeps its remove control's reach after its surface (`attachment-c
 | attachable | `onAttach`/`onReject`, two chips | the attach control and the chips |
 | the app's slots | a `Select size="sm"` leading, a `hint` | — |
 | suggesting | `defaultValue="Ask @"`, `autoFocus`, an `@` and a `/` trigger | the people's list above the composer, its first option active |
-| prompting | three `suggestedPrompts` | the row above the frame, a group named "Suggested prompts" |
+| prompting | three `suggestedPrompts`, the field empty | the row above the frame, a group named "Suggested prompts"; `data-empty` |
+| words typed | three `suggestedPrompts`, `defaultValue` | no row: a press would write over the reader's words |
 | streaming | `streaming onStop` | `data-state="streaming"`, the stop face |
 | disabled | `disabled` | `data-disabled` |
 | voice input | a `RecordButton size="sm"` trailing | — |
@@ -274,7 +284,10 @@ English defaults name the controls "Send", "Stop" and "Attach". The hidden
 picker is outside the tab order and the accessibility tree; the attach Button stands in for it in
 both. The suggested prompts are a `group` named by `messages.suggestedPrompts` ("Suggested
 prompts") at every width, whether or not the row overflows, and each prompt is a Button named by
-its words. The row is not a tab stop of its own, because each of its Buttons is one. The frame's ring is the focus convention drawn on the whole composer's edge. The field's own
+its words. The row is not a tab stop of its own, because each of its Buttons is one. After a
+press, focus is in the field, so a screen reader says the field's name and its new value, the
+prompt; that is the whole announcement, and nothing else is said. On iOS the press also moves
+VoiceOver's cursor to the field, because the Button it was on leaves with the row. The frame's ring is the focus convention drawn on the whole composer's edge. The field's own
 outline is suppressed so there is one ring, not two. `data-state="streaming"` is the only new
 state on the root, and the stop control's name states it in words.
 
@@ -316,7 +329,8 @@ where a person sees one. The `leading` and `trailing` slots hold the app's contr
 agent's and are listed within the composer. An agent attaches no file, because a file comes from
 the person's own device through the picker, a drop or a paste. It writes a mention or a command
 as text with `fill`, because a pick writes text, and the suggestion list is a person's aid while
-typing. The app learns of no pick then, so an app that sends mentions reads them from the sent
+typing. A suggested prompt writes text too, so an agent that takes one fills the field with its
+words and sends them with `submit`. The app learns of no pick then, so an app that sends mentions reads them from the sent
 text, as the member's own rule says.
 
 ```agent

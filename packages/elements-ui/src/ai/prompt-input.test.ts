@@ -25,14 +25,14 @@ const named = (name: string | undefined) =>
 /** PromptInput's suggested prompts as an element, as the law states them for every web shell. */
 suggestedPromptsLaw({
   shell: 'Elements',
-  async mount({ props, onSubmit }) {
+  async mount({ props, onChange, onSubmit }) {
     const { name, ...rest } = props
-    const { set } = await mountElement('poly-prompt-input', {
-      label: 'Message',
-      ...rest,
-      messages: named(name),
-      onSubmit,
-    })
+    // A value the law holds is the page's: the element's change event for it is cancelled.
+    const { set } = await mountElement(
+      'poly-prompt-input',
+      { label: 'Message', ...rest, messages: named(name), onChange, onSubmit },
+      { owns: ['value'] },
+    )
     return {
       set(next) {
         const { name: nextName, ...others } = next
