@@ -164,7 +164,7 @@ final class BookingStore {
 
   var datesActions: BookDatesActions {
     BookDatesActions(
-      onSubmit: { self.submit() },
+      onSubmit: { Editing.end { self.submit() } },
       onDatesChange: {
         self.dates = $0
         self.clear("dates")
@@ -195,7 +195,7 @@ final class BookingStore {
 
   var roomActions: BookRoomActions {
     BookRoomActions(
-      onSubmit: { self.submit() },
+      onSubmit: { Editing.end { self.submit() } },
       onRoomChange: {
         if case .single(let id) = $0 { self.room = id }
         self.clear("room")
@@ -213,7 +213,7 @@ final class BookingStore {
 
   var detailsActions: BookDetailsActions {
     BookDetailsActions(
-      onSubmit: { self.submit() },
+      onSubmit: { Editing.end { self.submit() } },
       onNameChange: {
         self.name = $0
         self.clear("name")

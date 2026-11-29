@@ -64,5 +64,31 @@ xcodebuild test -project platforms/ios/Examples/Outbound/Outbound.xcodeproj -sch
   -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
 ```
 
+The first runs the logic's tests on macOS. The second runs the UI tests on a simulator:
+
+- `FlowTests` walks each flow by the names the members publish: signing in by code and by a
+  provider, Explore's search, filters and empty state, a stay and its photos, the three steps of
+  Book and the trip they add, Trips, a day of the itinerary, a ticket, cancelling a booking, the
+  budget, an assistant turn that streams, one that is stopped and an approval, and Settings.
+- `AuditTests` runs Xcode's accessibility audit (`performAccessibilityAudit`) on every screen, and
+  `FlowTests` runs it at the states a walk reaches. `UITests/Support.swift` lists what the audit
+  reports that the app does not cause; anything outside the list fails.
+- `LandscapeTests` opens every screen with the device on its side.
+
+`TEST_RUNNER_OUTBOUND_SHOTS=<folder>` before `xcodebuild` writes each test's screenshots and each
+audit's report into that folder.
+
 `pnpm gate:ios` builds and tests the `OutboundExample` target with the rest of the package. It
 does not build the Xcode project or run the UI tests.
+
+## What the app adds to the members
+
+- The tab bar and the navigation stacks are SwiftUI's own, because AppShell has no form with a
+  tab bar. A page that draws no way back of its own (Book, the itinerary, the budget) is shown
+  under the system's navigation bar, and the others hide it.
+- A stay's pictures are drawn in code from the stay's `scene` and written to the caches folder,
+  because Image and Lightbox take an address and no drawing.
+- The map on a stay's page is a drawing in the vocabulary's Bespoke zone. MapKit loads its tiles
+  from the network, which this app does not use.
+- A form's submit ends editing before it reads the fields (`Editing.swift`), because PhoneInput
+  and NumberInput report a typed value when their field loses focus.

@@ -39,9 +39,7 @@
         "props": {
           "level": 2
         },
-        "children": [
-          "Outbound"
-        ]
+        "children": ["Outbound"]
       },
       "backAction": {
         "component": "Button",

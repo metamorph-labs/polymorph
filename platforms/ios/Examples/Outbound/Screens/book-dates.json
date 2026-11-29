@@ -4,13 +4,8 @@
   "purpose": "Booking a stay, step one: the dates and the number of guests.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": [
-      "DateRange",
-      "ErrorSummaryError"
-    ],
-    "@internationalized/date": [
-      "CalendarDate"
-    ]
+    "@polymorph/react-ui": ["DateRange", "ErrorSummaryError"],
+    "@internationalized/date": ["CalendarDate"]
   },
   "inputs": [
     {

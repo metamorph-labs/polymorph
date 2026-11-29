@@ -1,0 +1,115 @@
+// What every UI test shares: a launch on a named screen, and where a test
+// writes what it saw. `OUTBOUND_SHOTS` names a folder on the host for
+// screenshots and reports; without it a test writes none.
+
+import XCTest
+
+enum Screen: String, CaseIterable {
+  case explore, stay, book, trips, itinerary, budget, assistant, settings
+}
+
+extension XCUIApplication {
+  /// Launches signed in on a screen, under a pairing and a mode.
+  static func outbound(
+    _ screen: Screen?, pairing: String? = nil, mode: String? = nil, extra: [String] = []
+  ) -> XCUIApplication {
+    let app = XCUIApplication()
+    var arguments: [String] = []
+    if let screen { arguments += ["-outbound.screen", screen.rawValue] }
+    if let pairing { arguments += ["-outbound.pairing", pairing] }
+    if let mode { arguments += ["-outbound.mode", mode] }
+    app.launchArguments = arguments + extra
+    app.launch()
+    return app
+  }
+}
+
+enum Output {
+  static var folder: URL? {
+    ProcessInfo.processInfo.environment["OUTBOUND_SHOTS"].map { URL(fileURLWithPath: $0) }
+  }
+
+  static func write(_ text: String, to name: String) {
+    guard let folder else { return }
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    try? text.write(to: folder.appendingPathComponent(name), atomically: true, encoding: .utf8)
+  }
+
+  static func shoot(_ name: String) {
+    guard let folder else { return }
+    try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let image = XCUIScreen.main.screenshot().pngRepresentation
+    try? image.write(to: folder.appendingPathComponent("\(name).png"))
+  }
+}
+
+extension XCUIElement {
+  @discardableResult
+  func waited(_ seconds: TimeInterval = 5, file: StaticString = #filePath, line: UInt = #line) -> XCUIElement {
+    XCTAssertTrue(waitForExistence(timeout: seconds), "\(self) did not appear", file: file, line: line)
+    return self
+  }
+}
+
+/// Xcode's accessibility audit of what the app shows, held to a list.
+///
+/// The audit reads the screen as drawn, so it reports what a member draws as
+/// well as what the app composes. `known` lists what it reports that the app
+/// does not cause, by the kind of issue and the element's label. An issue
+/// outside the list fails the test. Every issue is written to
+/// `audit-<name>.txt`, listed or not, when `OUTBOUND_SHOTS` names a folder.
+enum Audit {
+  struct Known {
+    let kind: XCUIAccessibilityAuditType
+    /// A regular expression the whole label matches.
+    let label: String
+  }
+
+  static let known: [Known] = [
+    // NumberInput: the audit measures the editable line. The member's box takes the tap.
+    Known(kind: .hitRegion, label: "Guests"),
+    // DateRangePicker's dash, Stepper's numbers, Tabs' triggers, EmptyState's words: the members
+    // scale a system font at a fixed size by `ScaledMetric`, which the audit reads as partial.
+    Known(kind: .dynamicType, label: ".*"),
+    // A label held to one line (Button, ProviderButton, List's description, SearchInput), and
+    // RelativeTime, whose name is longer than the words it draws.
+    Known(kind: .textClipped, label: ".*"),
+    // Contrast is measured on the pixels drawn. Under the tab bar's glass the audit reads the
+    // glass. Elsewhere it reports the members' muted and status colours, which the package holds
+    // to APCA and the audit holds to its own measure.
+    Known(kind: .contrast, label: ".*"),
+  ]
+
+  @MainActor
+  static func check(
+    _ app: XCUIApplication, _ name: String, in test: XCTestCase,
+    file: StaticString = #filePath, line: UInt = #line
+  ) {
+    var all: [String] = []
+    var unlisted: [String] = []
+    do {
+      try app.performAccessibilityAudit { issue in
+        let label = issue.element?.label ?? ""
+        let frame = issue.element?.frame ?? .zero
+        let text =
+          "\(issue.compactDescription): '\(label)' at \(Int(frame.minX)),\(Int(frame.minY)) \(Int(frame.width))x\(Int(frame.height))"
+        all.append(text)
+        let listed = known.contains { known in
+          issue.auditType == known.kind
+            && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
+        }
+        if !listed { unlisted.append(text) }
+        return true
+      }
+    } catch {
+      unlisted.append("the audit threw: \(error)")
+    }
+    Output.write(all.joined(separator: "\n") + "\n", to: "audit-\(name).txt")
+    // An issue fails the test and leaves the walk to go on.
+    let before = test.continueAfterFailure
+    test.continueAfterFailure = true
+    XCTAssertEqual(
+      unlisted, [], "the audit of \(name) reports an issue outside the list", file: file, line: line)
+    test.continueAfterFailure = before
+  }
+}

@@ -4,10 +4,7 @@
   "purpose": "Booking a stay, step three: the traveller's details, then a confirmation.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": [
-      "ErrorSummaryError",
-      "Time"
-    ]
+    "@polymorph/react-ui": ["ErrorSummaryError", "Time"]
   },
   "inputs": [
     {

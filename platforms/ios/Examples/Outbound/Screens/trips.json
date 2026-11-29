@@ -4,14 +4,8 @@
   "purpose": "The person's trips, upcoming or past, each with its status and when it starts.",
   "platform": "ios",
   "types": {
-    "@polymorph/react-ui": [
-      "DataTableColumn",
-      "EmptyStateProps",
-      "SegmentedControlOption"
-    ],
-    "./trips": [
-      "TripRow"
-    ]
+    "@polymorph/react-ui": ["DataTableColumn", "EmptyStateProps", "SegmentedControlOption"],
+    "./trips": ["TripRow"]
   },
   "inputs": [
     {

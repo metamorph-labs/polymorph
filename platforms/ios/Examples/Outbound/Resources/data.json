@@ -24,7 +24,13 @@
     },
     "stay": {
       "tabs": ["About", "Amenities", "Reviews"],
-      "facts": { "checkIn": "Check-in", "checkOut": "Check-out", "sleeps": "Sleeps", "host": "Host", "cancellation": "Cancellation" },
+      "facts": {
+        "checkIn": "Check-in",
+        "checkOut": "Check-out",
+        "sleeps": "Sleeps",
+        "host": "Host",
+        "cancellation": "Cancellation"
+      },
       "book": "Book",
       "mapLabel": "Where it is"
     },
@@ -54,7 +60,13 @@
     },
     "trips": {
       "filters": ["Upcoming", "Past"],
-      "statuses": { "confirmed": "Confirmed", "pending": "Pending", "delayed": "Delayed", "completed": "Completed", "cancelled": "Cancelled" },
+      "statuses": {
+        "confirmed": "Confirmed",
+        "pending": "Pending",
+        "delayed": "Delayed",
+        "completed": "Completed",
+        "cancelled": "Cancelled"
+      },
       "emptyUpcomingTitle": "No upcoming trips",
       "emptyUpcomingBody": "Book a stay and it will show here.",
       "emptyPastTitle": "No past trips",
@@ -110,14 +122,28 @@
       "stayAction": "Stay signed in"
     }
   },
-  "person": { "name": "Mira Okafor", "email": "mira@example.com", "phone": "+44 20 7946 0958", "currency": "GBP" },
+  "person": {
+    "name": "Mira Okafor",
+    "email": "mira@example.com",
+    "phone": "+44 20 7946 0958",
+    "currency": "GBP"
+  },
   "currencies": [
     { "code": "GBP", "name": "British pound", "perGBP": 1 },
     { "code": "EUR", "name": "Euro", "perGBP": 1.17 },
     { "code": "USD", "name": "US dollar", "perGBP": 1.27 },
     { "code": "JPY", "name": "Japanese yen", "perGBP": 190 }
   ],
-  "amenities": ["Wi-Fi", "Kitchen", "Breakfast", "Pool", "Air conditioning", "Washer", "Parking", "Step-free access"],
+  "amenities": [
+    "Wi-Fi",
+    "Kitchen",
+    "Breakfast",
+    "Pool",
+    "Air conditioning",
+    "Washer",
+    "Parking",
+    "Step-free access"
+  ],
   "stays": [
     {
       "id": "lisbon-tile-house",
@@ -142,13 +168,38 @@
         { "subject": "rooftop", "colours": ["#F4A261", "#264653", "#E9C46A"] }
       ],
       "rooms": [
-        { "id": "courtyard", "name": "Courtyard room", "description": "Ground floor, opens onto the courtyard.", "extraPerNightGBP": 0 },
-        { "id": "terrace", "name": "Terrace room", "description": "Top floor with a private terrace.", "extraPerNightGBP": 32 }
+        {
+          "id": "courtyard",
+          "name": "Courtyard room",
+          "description": "Ground floor, opens onto the courtyard.",
+          "extraPerNightGBP": 0
+        },
+        {
+          "id": "terrace",
+          "name": "Terrace room",
+          "description": "Top floor with a private terrace.",
+          "extraPerNightGBP": 32
+        }
       ],
       "reviews": [
-        { "author": "Tomás", "rating": 5, "daysAgo": 9, "text": "Quiet at night, and the breakfast is worth staying in for." },
-        { "author": "Priya", "rating": 5, "daysAgo": 31, "text": "Inês met us at the door and marked up a map by hand." },
-        { "author": "Jonas", "rating": 4, "daysAgo": 66, "text": "Steep street with luggage. Lovely once you are in." }
+        {
+          "author": "Tomás",
+          "rating": 5,
+          "daysAgo": 9,
+          "text": "Quiet at night, and the breakfast is worth staying in for."
+        },
+        {
+          "author": "Priya",
+          "rating": 5,
+          "daysAgo": 31,
+          "text": "Inês met us at the door and marked up a map by hand."
+        },
+        {
+          "author": "Jonas",
+          "rating": 4,
+          "daysAgo": 66,
+          "text": "Steep street with luggage. Lovely once you are in."
+        }
       ]
     },
     {
@@ -174,11 +225,26 @@
         { "subject": "street at dusk", "colours": ["#3D405B", "#E07A5F", "#F2CC8F"] }
       ],
       "rooms": [
-        { "id": "whole", "name": "The whole house", "description": "Two tatami rooms, kitchen and garden.", "extraPerNightGBP": 0 }
+        {
+          "id": "whole",
+          "name": "The whole house",
+          "description": "Two tatami rooms, kitchen and garden.",
+          "extraPerNightGBP": 0
+        }
       ],
       "reviews": [
-        { "author": "Elena", "rating": 5, "daysAgo": 4, "text": "The garden in the morning made the trip." },
-        { "author": "Sam", "rating": 5, "daysAgo": 40, "text": "Spotless. Haruto's list of places to eat was better than any guide." }
+        {
+          "author": "Elena",
+          "rating": 5,
+          "daysAgo": 4,
+          "text": "The garden in the morning made the trip."
+        },
+        {
+          "author": "Sam",
+          "rating": 5,
+          "daysAgo": 40,
+          "text": "Spotless. Haruto's list of places to eat was better than any guide."
+        }
       ]
     },
     {
@@ -203,11 +269,26 @@
         { "subject": "kitchen", "colours": ["#F2CC8F", "#81B29A", "#3D405B"] }
       ],
       "rooms": [
-        { "id": "apartment", "name": "The apartment", "description": "One bedroom and a sofa bed.", "extraPerNightGBP": 0 }
+        {
+          "id": "apartment",
+          "name": "The apartment",
+          "description": "One bedroom and a sofa bed.",
+          "extraPerNightGBP": 0
+        }
       ],
       "reviews": [
-        { "author": "Noor", "rating": 5, "daysAgo": 12, "text": "Central and calm, which I did not think was possible." },
-        { "author": "Ben", "rating": 4, "daysAgo": 58, "text": "Hot in the afternoon. The fans help." }
+        {
+          "author": "Noor",
+          "rating": 5,
+          "daysAgo": 12,
+          "text": "Central and calm, which I did not think was possible."
+        },
+        {
+          "author": "Ben",
+          "rating": 4,
+          "daysAgo": 58,
+          "text": "Hot in the afternoon. The fans help."
+        }
       ]
     },
     {
@@ -233,12 +314,32 @@
         { "subject": "northern lights", "colours": ["#0B132B", "#5BC0BE", "#6FFFE9"] }
       ],
       "rooms": [
-        { "id": "loft", "name": "The loft", "description": "Two bedrooms and a harbour view.", "extraPerNightGBP": 0 },
-        { "id": "loft-sauna", "name": "The loft with sauna", "description": "The loft, with the rooftop sauna to yourselves.", "extraPerNightGBP": 45 }
+        {
+          "id": "loft",
+          "name": "The loft",
+          "description": "Two bedrooms and a harbour view.",
+          "extraPerNightGBP": 0
+        },
+        {
+          "id": "loft-sauna",
+          "name": "The loft with sauna",
+          "description": "The loft, with the rooftop sauna to yourselves.",
+          "extraPerNightGBP": 45
+        }
       ],
       "reviews": [
-        { "author": "Aiko", "rating": 5, "daysAgo": 2, "text": "We watched the lights from the sofa." },
-        { "author": "Marek", "rating": 4, "daysAgo": 20, "text": "Expensive, like everything here, and worth it." }
+        {
+          "author": "Aiko",
+          "rating": 5,
+          "daysAgo": 2,
+          "text": "We watched the lights from the sofa."
+        },
+        {
+          "author": "Marek",
+          "rating": 4,
+          "daysAgo": 20,
+          "text": "Expensive, like everything here, and worth it."
+        }
       ]
     },
     {
@@ -263,12 +364,32 @@
         { "subject": "roof terrace", "colours": ["#F28F3B", "#588B8B", "#FFD5C2"] }
       ],
       "rooms": [
-        { "id": "standard", "name": "Courtyard room", "description": "Opens onto the pool.", "extraPerNightGBP": 0 },
-        { "id": "suite", "name": "Roof suite", "description": "Its own stairs to the terrace.", "extraPerNightGBP": 28 }
+        {
+          "id": "standard",
+          "name": "Courtyard room",
+          "description": "Opens onto the pool.",
+          "extraPerNightGBP": 0
+        },
+        {
+          "id": "suite",
+          "name": "Roof suite",
+          "description": "Its own stairs to the terrace.",
+          "extraPerNightGBP": 28
+        }
       ],
       "reviews": [
-        { "author": "Clara", "rating": 5, "daysAgo": 15, "text": "Stepping in from the street feels like closing a door on the noise." },
-        { "author": "Dev", "rating": 4, "daysAgo": 44, "text": "Hard to find the first time. Ask for the walking directions." }
+        {
+          "author": "Clara",
+          "rating": 5,
+          "daysAgo": 15,
+          "text": "Stepping in from the street feels like closing a door on the noise."
+        },
+        {
+          "author": "Dev",
+          "rating": 4,
+          "daysAgo": 44,
+          "text": "Hard to find the first time. Ask for the walking directions."
+        }
       ]
     },
     {
@@ -293,11 +414,21 @@
         { "subject": "cabin", "colours": ["#7A4E2D", "#D8E2DC", "#52796F"] }
       ],
       "rooms": [
-        { "id": "cabin", "name": "The cabin", "description": "Two bedrooms and a loft bed.", "extraPerNightGBP": 0 }
+        {
+          "id": "cabin",
+          "name": "The cabin",
+          "description": "Two bedrooms and a loft bed.",
+          "extraPerNightGBP": 0
+        }
       ],
       "reviews": [
         { "author": "Hannah", "rating": 5, "daysAgo": 27, "text": "No signal and nobody minded." },
-        { "author": "Luis", "rating": 3, "daysAgo": 81, "text": "You need a car. The bus stops a long way short." }
+        {
+          "author": "Luis",
+          "rating": 3,
+          "daysAgo": 81,
+          "text": "You need a car. The bus stops a long way short."
+        }
       ]
     }
   ],
@@ -317,12 +448,62 @@
       "guests": 2,
       "budgetGBP": 1400,
       "items": [
-        { "id": "li-1", "day": 0, "time": "07:40", "kind": "flight", "title": "LHR to LIS", "detail": "Flight OB 214, seat 14C", "ticket": "OB214-MIRA-14C", "delay": { "minutes": 55, "message": "Flight OB 214 leaves 55 minutes late, at 08:35. The gate is unchanged." } },
-        { "id": "li-2", "day": 0, "time": "15:00", "kind": "stay", "title": "Check in at The Tile House", "detail": "Courtyard room, 4 nights" },
-        { "id": "li-3", "day": 1, "time": "10:00", "kind": "activity", "title": "Tile museum", "detail": "Timed entry for two", "ticket": "MNA-2-1000-7731" },
-        { "id": "li-4", "day": 1, "time": "20:30", "kind": "food", "title": "Dinner in Alfama", "detail": "Table for two, fado from nine" },
-        { "id": "li-5", "day": 2, "time": "09:15", "kind": "train", "title": "Train to Sintra", "detail": "Rossio station, return", "ticket": "CP-SINTRA-R-5582" },
-        { "id": "li-6", "day": 4, "time": "18:10", "kind": "flight", "title": "LIS to LHR", "detail": "Flight OB 219, seat 9A", "ticket": "OB219-MIRA-9A" }
+        {
+          "id": "li-1",
+          "day": 0,
+          "time": "07:40",
+          "kind": "flight",
+          "title": "LHR to LIS",
+          "detail": "Flight OB 214, seat 14C",
+          "ticket": "OB214-MIRA-14C",
+          "delay": {
+            "minutes": 55,
+            "message": "Flight OB 214 leaves 55 minutes late, at 08:35. The gate is unchanged."
+          }
+        },
+        {
+          "id": "li-2",
+          "day": 0,
+          "time": "15:00",
+          "kind": "stay",
+          "title": "Check in at The Tile House",
+          "detail": "Courtyard room, 4 nights"
+        },
+        {
+          "id": "li-3",
+          "day": 1,
+          "time": "10:00",
+          "kind": "activity",
+          "title": "Tile museum",
+          "detail": "Timed entry for two",
+          "ticket": "MNA-2-1000-7731"
+        },
+        {
+          "id": "li-4",
+          "day": 1,
+          "time": "20:30",
+          "kind": "food",
+          "title": "Dinner in Alfama",
+          "detail": "Table for two, fado from nine"
+        },
+        {
+          "id": "li-5",
+          "day": 2,
+          "time": "09:15",
+          "kind": "train",
+          "title": "Train to Sintra",
+          "detail": "Rossio station, return",
+          "ticket": "CP-SINTRA-R-5582"
+        },
+        {
+          "id": "li-6",
+          "day": 4,
+          "time": "18:10",
+          "kind": "flight",
+          "title": "LIS to LHR",
+          "detail": "Flight OB 219, seat 9A",
+          "ticket": "OB219-MIRA-9A"
+        }
       ],
       "spending": [
         { "day": -20, "what": "Flights", "category": "Travel", "amountGBP": 264 },
@@ -343,10 +524,40 @@
       "guests": 4,
       "budgetGBP": 4200,
       "items": [
-        { "id": "ky-1", "day": 0, "time": "11:05", "kind": "flight", "title": "LHR to KIX", "detail": "Flight OB 880, seats 31A to 31D", "ticket": "OB880-OKAFOR-31" },
-        { "id": "ky-2", "day": 1, "time": "16:00", "kind": "stay", "title": "Check in at Machiya on Sanjo", "detail": "The whole house, 6 nights" },
-        { "id": "ky-3", "day": 2, "time": "08:30", "kind": "activity", "title": "Fushimi Inari before the crowds", "detail": "No ticket needed" },
-        { "id": "ky-4", "day": 4, "time": "13:00", "kind": "activity", "title": "Tea ceremony", "detail": "Four places", "ticket": "CHA-4-1300-0092" }
+        {
+          "id": "ky-1",
+          "day": 0,
+          "time": "11:05",
+          "kind": "flight",
+          "title": "LHR to KIX",
+          "detail": "Flight OB 880, seats 31A to 31D",
+          "ticket": "OB880-OKAFOR-31"
+        },
+        {
+          "id": "ky-2",
+          "day": 1,
+          "time": "16:00",
+          "kind": "stay",
+          "title": "Check in at Machiya on Sanjo",
+          "detail": "The whole house, 6 nights"
+        },
+        {
+          "id": "ky-3",
+          "day": 2,
+          "time": "08:30",
+          "kind": "activity",
+          "title": "Fushimi Inari before the crowds",
+          "detail": "No ticket needed"
+        },
+        {
+          "id": "ky-4",
+          "day": 4,
+          "time": "13:00",
+          "kind": "activity",
+          "title": "Tea ceremony",
+          "detail": "Four places",
+          "ticket": "CHA-4-1300-0092"
+        }
       ],
       "spending": [
         { "day": -30, "what": "Flights", "category": "Travel", "amountGBP": 2380 },
@@ -364,9 +575,33 @@
       "guests": 2,
       "budgetGBP": 1800,
       "items": [
-        { "id": "re-1", "day": 0, "time": "09:20", "kind": "flight", "title": "LGW to KEF", "detail": "Flight OB 402", "ticket": "OB402-MIRA-22F" },
-        { "id": "re-2", "day": 1, "time": "13:00", "kind": "activity", "title": "Whale watching", "detail": "Old harbour pier", "ticket": "HVAL-2-1300-4410" },
-        { "id": "re-3", "day": 3, "time": "17:45", "kind": "flight", "title": "KEF to LGW", "detail": "Flight OB 405", "ticket": "OB405-MIRA-22F" }
+        {
+          "id": "re-1",
+          "day": 0,
+          "time": "09:20",
+          "kind": "flight",
+          "title": "LGW to KEF",
+          "detail": "Flight OB 402",
+          "ticket": "OB402-MIRA-22F"
+        },
+        {
+          "id": "re-2",
+          "day": 1,
+          "time": "13:00",
+          "kind": "activity",
+          "title": "Whale watching",
+          "detail": "Old harbour pier",
+          "ticket": "HVAL-2-1300-4410"
+        },
+        {
+          "id": "re-3",
+          "day": 3,
+          "time": "17:45",
+          "kind": "flight",
+          "title": "KEF to LGW",
+          "detail": "Flight OB 405",
+          "ticket": "OB405-MIRA-22F"
+        }
       ],
       "spending": [
         { "day": 0, "what": "Flights", "category": "Travel", "amountGBP": 310 },
@@ -412,15 +647,36 @@
           ]
         },
         "toolCalls": [
-          { "name": "read_itinerary", "input": "trip-lisbon, day 2", "result": "Train to Sintra, 09:15 from Rossio, return ticket" },
-          { "name": "search_tickets", "input": "Pena Palace, 2 adults, day 2", "result": "13:30 entry available, £14 each" }
+          {
+            "name": "read_itinerary",
+            "input": "trip-lisbon, day 2",
+            "result": "Train to Sintra, 09:15 from Rossio, return ticket"
+          },
+          {
+            "name": "search_tickets",
+            "input": "Pena Palace, 2 adults, day 2",
+            "result": "13:30 entry available, £14 each"
+          }
         ],
         "text": "You already have the 09:15 train from Rossio, which gets you to Sintra at about ten. I would walk the old town first and take the 434 bus up to Pena Palace for the 13:30 entry, when the morning tour groups have left. The last direct train back is at 19:40.",
         "approval": {
           "title": "Book Pena Palace for two?",
           "summary": "13:30 entry on day 2, two adults, £28 in total. Nothing is charged in this demo.",
-          "adds": { "id": "li-7", "day": 2, "time": "13:30", "kind": "activity", "title": "Pena Palace", "detail": "Timed entry for two", "ticket": "PENA-2-1330-6120" },
-          "spends": { "day": 0, "what": "Pena Palace tickets", "category": "Activities", "amountGBP": 28 },
+          "adds": {
+            "id": "li-7",
+            "day": 2,
+            "time": "13:30",
+            "kind": "activity",
+            "title": "Pena Palace",
+            "detail": "Timed entry for two",
+            "ticket": "PENA-2-1330-6120"
+          },
+          "spends": {
+            "day": 0,
+            "what": "Pena Palace tickets",
+            "category": "Activities",
+            "amountGBP": 28
+          },
           "approved": "Booked. Pena Palace is on day 2 of your itinerary.",
           "declined": "Not booked. The 13:30 entry is held for ten minutes if you change your mind."
         },
@@ -432,8 +688,16 @@
       "delay": {
         "tripId": "trip-lisbon",
         "toolCalls": [
-          { "name": "flight_status", "input": "OB 214", "result": "Delayed 55 minutes, departs 08:35, gate B32" },
-          { "name": "read_itinerary", "input": "trip-lisbon, day 0", "result": "Check-in at The Tile House from 15:00" }
+          {
+            "name": "flight_status",
+            "input": "OB 214",
+            "result": "Delayed 55 minutes, departs 08:35, gate B32"
+          },
+          {
+            "name": "read_itinerary",
+            "input": "trip-lisbon, day 0",
+            "result": "Check-in at The Tile House from 15:00"
+          }
         ],
         "text": "Flight OB 214 now leaves at 08:35, 55 minutes late, from the same gate. You land at about 11:25 instead of 10:30. Nothing else moves: check-in at The Tile House opens at 15:00, so you still have time for lunch before it.",
         "sources": [{ "title": "OB 214 live status", "site": "outbound-air.example" }]
@@ -449,7 +713,11 @@
           ]
         },
         "toolCalls": [
-          { "name": "search_places", "input": "dinner, 800 m of Machiya on Sanjo, party of 4", "result": "3 places" }
+          {
+            "name": "search_places",
+            "input": "dinner, 800 m of Machiya on Sanjo, party of 4",
+            "result": "3 places"
+          }
         ],
         "text": "Three places within a ten-minute walk seat four without a wait on a weeknight:\n\n1. **Kawa**, an izakaya by the river. Haruto's first pick.\n2. **Sanjo Soba**, handmade noodles, closes at eight.\n3. **Tsuki**, a counter with a set menu. Book ahead.\n\nKawa takes walk-ins before half past six.",
         "sources": [

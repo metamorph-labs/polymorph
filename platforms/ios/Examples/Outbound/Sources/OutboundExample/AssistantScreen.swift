@@ -19,7 +19,8 @@ struct AssistantScreen: View {
         loadStatus: .ready,
         composer: AnyView(
           UI.stack(gap: .s3) {
-            if !store.streaming {
+            // The suggestions start a thread. Under one they would take the room its turns need.
+            if store.messages.isEmpty {
               UI.inline(gap: .s2) {
                 ForEach(store.suggestions) { suggestion in
                   PMButton(

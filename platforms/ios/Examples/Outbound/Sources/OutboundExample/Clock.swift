@@ -67,11 +67,20 @@ struct Clock: Sendable {
     date.formatted(.iso8601)
   }
 
-  /// A day as text: "Sat 5 Dec".
+  /// A day as text: "Sat, 5 Dec".
   func dayLabel(_ date: Date) -> String {
-    var style = Date.FormatStyle(date: .abbreviated, time: .omitted)
+    date.formatted(style.weekday(.abbreviated).day().month(.abbreviated))
+  }
+
+  /// A day as the few characters a chart's axis has room for: "5 Dec".
+  func shortDayLabel(_ date: Date) -> String {
+    date.formatted(style.day().month(.abbreviated))
+  }
+
+  private var style: Date.FormatStyle {
+    var style = Date.FormatStyle()
     style.calendar = calendar
     style.timeZone = calendar.timeZone
-    return date.formatted(style.weekday(.abbreviated).day().month(.abbreviated))
+    return style
   }
 }

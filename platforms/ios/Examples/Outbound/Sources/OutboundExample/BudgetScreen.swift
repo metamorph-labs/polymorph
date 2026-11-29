@@ -47,7 +47,7 @@ struct BudgetScreen: View {
                 props: .init(
                   data: figures.days.map {
                     [
-                      "day": .text(dayLabel($0.day)),
+                      "day": .text(app.clock.shortDayLabel(app.clock.day(trip.startInDays + $0.day))),
                       "amount": .number(money.convert($0.pounds)),
                     ]
                   },

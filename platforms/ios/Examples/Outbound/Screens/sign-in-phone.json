@@ -40,9 +40,7 @@
         "props": {
           "level": 2
         },
-        "children": [
-          "Outbound"
-        ]
+        "children": ["Outbound"]
       },
       "description": "Plan the trip. Keep the plan."
     },

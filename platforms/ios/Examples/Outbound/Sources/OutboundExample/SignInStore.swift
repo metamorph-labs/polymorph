@@ -64,7 +64,7 @@ final class SignInStore {
         self.phone = $0
         self.phoneError = nil
       },
-      onSendCode: { self.sendCode() },
+      onSendCode: { Editing.end { self.sendCode() } },
       onApple: { self.app.signIn() },
       onGoogle: { self.app.signIn() })
   }
@@ -80,7 +80,7 @@ final class SignInStore {
         self.codeError = nil
       },
       onCodeComplete: { _ in self.verify() },
-      onVerify: { self.verify() },
+      onVerify: { Editing.end { self.verify() } },
       onBack: { self.back() })
   }
 }

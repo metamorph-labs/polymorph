@@ -9,10 +9,18 @@
   "inputs": [
     { "name": "name", "type": "string", "doc": "The person's name, edited in place." },
     { "name": "onNameCommit", "type": "(value: string) => void" },
-    { "name": "currency", "type": "string | null", "doc": "The code of the currency every price is shown in." },
+    {
+      "name": "currency",
+      "type": "string | null",
+      "doc": "The code of the currency every price is shown in."
+    },
     { "name": "currencyOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
     { "name": "onCurrencyChange", "type": "(value: string | null) => void" },
-    { "name": "pairing", "type": "string | null", "doc": "The pairing the app wears, as `system_palette`." },
+    {
+      "name": "pairing",
+      "type": "string | null",
+      "doc": "The pairing the app wears, as `system_palette`."
+    },
     { "name": "pairingOptions", "type": "(SelectOption | SelectOptionGroup)[]" },
     { "name": "onPairingChange", "type": "(value: string | null) => void" },
     { "name": "mode", "type": "string", "doc": "`system`, `light` or `dark`." },
@@ -24,7 +32,11 @@
     { "name": "onNotifyRemindersChange", "type": "(next: boolean) => void" },
     { "name": "notifyOffers", "type": "boolean" },
     { "name": "onNotifyOffersChange", "type": "(next: boolean) => void" },
-    { "name": "signingOut", "type": "boolean", "doc": "Whether the sign-out confirmation is open." },
+    {
+      "name": "signingOut",
+      "type": "boolean",
+      "doc": "Whether the sign-out confirmation is open."
+    },
     { "name": "onSigningOutChange", "type": "(open: boolean) => void" },
     { "name": "onSignOut", "type": "() => void" },
     { "name": "onConfirmSignOut", "type": "() => void" }
@@ -113,7 +125,10 @@
               "label": "Delays and gate changes",
               "control": {
                 "component": "Switch",
-                "props": { "checked": { "$": "notifyDelays" }, "onCheckedChange": { "$": "onNotifyDelaysChange" } }
+                "props": {
+                  "checked": { "$": "notifyDelays" },
+                  "onCheckedChange": { "$": "onNotifyDelaysChange" }
+                }
               }
             }
           },
@@ -123,7 +138,10 @@
               "label": "Check-in reminders",
               "control": {
                 "component": "Switch",
-                "props": { "checked": { "$": "notifyReminders" }, "onCheckedChange": { "$": "onNotifyRemindersChange" } }
+                "props": {
+                  "checked": { "$": "notifyReminders" },
+                  "onCheckedChange": { "$": "onNotifyRemindersChange" }
+                }
               }
             }
           },
@@ -133,7 +151,10 @@
               "label": "Offers",
               "control": {
                 "component": "Switch",
-                "props": { "checked": { "$": "notifyOffers" }, "onCheckedChange": { "$": "onNotifyOffersChange" } }
+                "props": {
+                  "checked": { "$": "notifyOffers" },
+                  "onCheckedChange": { "$": "onNotifyOffersChange" }
+                }
               }
             }
           }
@@ -151,7 +172,13 @@
           "onConfirm": { "$": "onConfirmSignOut" },
           "trigger": {
             "component": "Button",
-            "props": { "variant": "outline", "tone": "danger", "icon": "signin", "label": "Sign out", "onClick": { "$": "onSignOut" } }
+            "props": {
+              "variant": "outline",
+              "tone": "danger",
+              "icon": "signin",
+              "label": "Sign out",
+              "onClick": { "$": "onSignOut" }
+            }
           }
         }
       }
