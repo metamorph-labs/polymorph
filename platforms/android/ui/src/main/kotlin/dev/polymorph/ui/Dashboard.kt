@@ -5,9 +5,9 @@
 // not a widget canvas: the regions are named and fixed.
 //
 // The stat row takes data, not composables: each `PMStatProps` is a Stat in a
-// Card, in equal tracks that follow Grid's rule with the row's count as the
-// ceiling (all of them from 44rem, half rounded up from 28rem, one below), with
-// the page gutter between them rather than a space step. Stat draws without
+// Card, in equal tracks, all of them from 44rem and two below it, because a
+// stat's figure steps down to fit a half-width card, with the page gutter
+// between them rather than a space step. Stat draws without
 // its spark on Android, and its trend chip carries the direction, as the
 // platform map says. The body is the primary region and the secondary one at 2
 // to 1 from a 44rem body, stacked below it with the secondary second
@@ -48,7 +48,7 @@ object PMDashboard : PMDashboardRendering {
             when (status) {
                 PMLoadStatus.Ready, PMLoadStatus.Empty -> {
                     if (stats.isNotEmpty()) {
-                        PMGridLayout(ceiling = stats.size, gap = space.s6, align = PMCrossAlign.Stretch) {
+                        PMGridLayout(ceiling = stats.size, gap = space.s6, align = PMCrossAlign.Stretch, floor = 2) {
                             for (stat in stats) PMCard { PMStat.Render(stat) }
                         }
                     }
@@ -56,7 +56,7 @@ object PMDashboard : PMDashboardRendering {
                 }
                 PMLoadStatus.Loading -> {
                     val count = maxOf(stats.size, LEAST_STATS)
-                    PMGridLayout(ceiling = count, gap = space.s6, align = PMCrossAlign.Stretch) {
+                    PMGridLayout(ceiling = count, gap = space.s6, align = PMCrossAlign.Stretch, floor = 2) {
                         repeat(count) {
                             PMCard {
                                 Column(verticalArrangement = Arrangement.spacedBy(space.s2)) {

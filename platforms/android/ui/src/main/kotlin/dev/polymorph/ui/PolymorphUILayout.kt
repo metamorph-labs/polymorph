@@ -257,8 +257,10 @@ private fun baselineOf(placeable: Placeable): Int {
  * columns it draws: the width it is offered decides how many, all of them from
  * 44rem, half rounded up from 28rem, one below, never the device, because a
  * Grid in a sheet and a Grid on a page differ in width at the same moment.
- * Children fill tracks in order; every cell is as wide as its track, and a
- * stretched cell as tall as its row.
+ * `floor` is the fewest it draws below 44rem, never more than the ceiling: one
+ * for Grid, two for Dashboard's stat row (`dashboard.md`). Children fill
+ * tracks in order; every cell is as wide as its track, and a stretched cell as
+ * tall as its row.
  */
 @Composable
 fun PMGridLayout(
@@ -266,12 +268,13 @@ fun PMGridLayout(
     gap: Dp,
     align: PMCrossAlign,
     modifier: Modifier = Modifier,
+    floor: Int = 1,
     content: @Composable () -> Unit,
 ) {
     Layout(content, modifier) { measurables, constraints ->
         val between = gap.roundToPx()
         val bounded = constraints.hasBoundedWidth
-        val count = if (bounded) gridColumns(ceiling, constraints.maxWidth.toDp()) else ceiling
+        val count = if (bounded) gridColumns(ceiling, constraints.maxWidth.toDp(), floor) else ceiling
         val track = if (bounded) {
             max(0, (constraints.maxWidth - between * (count - 1)) / count)
         } else {
@@ -310,11 +313,15 @@ fun PMGridLayout(
     }
 }
 
-/** How many columns a width draws: the ceiling from 44rem, half of it rounded up from 28rem, else one. */
-fun gridColumns(ceiling: Int, width: Dp): Int = when {
+/**
+ * How many columns a width draws: the ceiling from 44rem, half of it rounded up
+ * from 28rem, else one, and below 44rem never fewer than `floor` (capped at the
+ * ceiling).
+ */
+fun gridColumns(ceiling: Int, width: Dp, floor: Int = 1): Int = when {
     width >= PMRecipe.gridWideFrom -> ceiling
-    width >= PMRecipe.gridMiddleFrom -> (ceiling + 1) / 2
-    else -> 1
+    width >= PMRecipe.gridMiddleFrom -> max(minOf(floor, ceiling), (ceiling + 1) / 2)
+    else -> max(minOf(floor, ceiling), 1)
 }
 
 /** The narrowest width that draws every column of a Grid's ceiling. */

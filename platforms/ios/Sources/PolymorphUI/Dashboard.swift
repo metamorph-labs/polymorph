@@ -5,9 +5,9 @@
 // and fixed.
 //
 // The stat row takes data, not views: each `StatProps` is a Stat in a Card,
-// in equal tracks that follow Grid's rule with the row's count as the
-// ceiling (all of them from 44rem, half rounded up from 28rem, one below),
-// with the page gutter between them rather than a space step. The body is the
+// in equal tracks, all of them from 44rem and two below it, because a stat's
+// figure steps down to fit a half-width card, with the page gutter between
+// them rather than a space step. The body is the
 // primary region and the secondary one at 2 to 1 from a 44rem body, stacked
 // below it with the secondary second (`PMPageRegions`); with no secondary the
 // primary takes the width. Each region is a column of the app's panels at the
@@ -78,12 +78,15 @@ public struct PMDashboard: PMDashboardRendering {
     }
   }
 
-  /// The stat row: `count` equal tracks at most, by Grid's rule, the page
-  /// gutter between them.
+  /// The stat row: `count` equal tracks from Grid's widest band and two below
+  /// it (`dashboard.md`), the page gutter between them. A stat's figure steps
+  /// down to fit a half-width card, so a phone holds two across.
   private func statRow<Content: View>(count: Int, @ViewBuilder content: () -> Content)
     -> some View
   {
-    PMGridLayout(ceiling: count, gap: theme.defaultDensity.space.s6, align: .stretch) {
+    PMGridLayout(
+      ceiling: count, gap: theme.defaultDensity.space.s6, align: .stretch, floor: 2
+    ) {
       content()
     }
   }

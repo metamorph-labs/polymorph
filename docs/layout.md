@@ -117,7 +117,7 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `48rem` | container (measured) | `ConversationPage` | the aside leaves the split and opens in a `Drawer` from a header control |
 | `48rem` | container (measured) | `MasterDetailPage` | the split becomes one pane: the list, or the selected item's detail under a way back |
 | `44rem` / `28rem` | container | `Grid` | `columns` is a ceiling: N columns at ≥ 44rem, ⌈N/2⌉ from 28 to 44rem, 1 below 28rem |
-| `44rem` / `28rem` | container | `Dashboard` stat row | the same rule as `Grid`, written in the archetype because the row's gap is the page-scoped `--pm-content-gutter` |
+| `44rem` | container | `Dashboard` stat row | N columns at ≥ 44rem and two below it, because a stat's figure steps down to fit a half-width card; written in the archetype because the row's gap is the page-scoped `--pm-content-gutter` |
 | `44rem` | container | `Dashboard` body, `DetailPage` body | two columns stack; the secondary region or aside moves under the main one, and a `DetailPage` aside with `stickyAside` stops staying in view |
 | `40rem` | container | `AppShell` page layout, `ListPage`, `FormPage`, `DetailPage`, `SettingsPage`, `Dashboard`, `MasterDetailPage`, `SearchPage`, `ConversationPage` | page padding steps down one space step on each axis |
 | `36rem` | container | `Table` | the table keeps its `max-content` width and its wrapper pans (`data-overflowing`) instead of crushing columns |

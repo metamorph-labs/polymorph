@@ -648,19 +648,19 @@ describe('Dashboard', () => {
 })
 
 /**
- * The archetype grids follow the Grid rule (`docs/layout.md`).
+ * The archetype grids (`docs/layout.md`).
  *
  * The page declares itself a container, and its content box is exactly the
  * space its regions have, because the inset is subtracted before the query is
- * answered. So a stat row queries the page, gets the width it actually
- * occupies, and steps down as a `Grid` does: full count, then `ceil(N/2)`,
- * then one. It is written in the archetype, not reused, because this row's
- * gutter is the page's own token and `Grid`'s gap is a space step. The rule is
- * shared, but the mechanism cannot be.
+ * answered. So a stat row queries the page and gets the width it actually
+ * occupies: its full count where the page has room, and two across below
+ * `44rem`, because a stat's figure steps down to fit a half-width card
+ * (`dashboard.md`). It is written in the archetype, not a `Grid`, because this
+ * row's gutter is the page's own token and `Grid`'s gap is a space step.
  *
  * The window is 1280 in every case here. Only the host changes.
  */
-describe('the archetype grids follow the Grid rule', () => {
+describe('the archetype grids', () => {
   function statsIn(width: number, count: number) {
     const host = fixedWidthHost(width)
     render(
@@ -684,22 +684,14 @@ describe('the archetype grids follow the Grid rule', () => {
     host.remove()
   })
 
-  it('halves it, rounded up, in the middle band', () => {
-    for (const [count, expected] of [
-      [2, 1],
-      [3, 2],
-      [4, 2],
-    ] as const) {
-      const { host, tracks } = statsIn(700, count)
-      expect(tracks, `${count} stats`).toBe(expected)
-      host.remove()
+  it('draws the stat row two across below 44rem, down to a phone’s width', () => {
+    for (const width of [700, 400, 360]) {
+      for (const count of [2, 3, 4]) {
+        const { host, tracks } = statsIn(width, count)
+        expect(tracks, `${count} stats at ${width}px`).toBe(2)
+        host.remove()
+      }
     }
-  })
-
-  it('falls to one column below 28rem', () => {
-    const { host, tracks } = statsIn(400, 4)
-    expect(tracks).toBe(1)
-    host.remove()
   })
 
   it('stacks the dashboard’s second column below 44rem', () => {

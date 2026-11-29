@@ -47,16 +47,21 @@ struct PMGridLayout: Layout {
   let ceiling: Int
   let gap: CGFloat
   let align: PMGridAlign
+  /// The fewest columns it draws below the widest band, never more than the
+  /// ceiling: one for Grid, two for Dashboard's stat row (`dashboard.md`).
+  var floor = 1
 
   /// The breakpoints the recipe writes, in points: geometry, not theme.
   private static let wide = PMRecipe.gridWideFrom
   private static let middle = PMRecipe.gridMiddleFrom
 
-  /// How many columns a width draws: the ceiling, half of it rounded up, or one.
-  static func columns(ceiling: Int, width: CGFloat) -> Int {
+  /// How many columns a width draws: the ceiling, half of it rounded up, or one,
+  /// and never fewer than `floor` (capped at the ceiling).
+  static func columns(ceiling: Int, width: CGFloat, floor: Int = 1) -> Int {
     if width >= wide { return ceiling }
-    if width >= middle { return (ceiling + 1) / 2 }
-    return 1
+    let least = Swift.min(floor, ceiling)
+    if width >= middle { return Swift.max(least, (ceiling + 1) / 2) }
+    return Swift.max(least, 1)
   }
 
   private func tracks(_ width: CGFloat?, _ subviews: Subviews) -> (count: Int, width: CGFloat) {
@@ -64,7 +69,7 @@ struct PMGridLayout: Layout {
       let widest = subviews.map { $0.sizeThatFits(.unspecified).width }.max() ?? 0
       return (ceiling, widest)
     }
-    let count = Self.columns(ceiling: ceiling, width: width)
+    let count = Self.columns(ceiling: ceiling, width: width, floor: floor)
     return (count, max(0, (width - gap * CGFloat(count - 1)) / CGFloat(count)))
   }
 
