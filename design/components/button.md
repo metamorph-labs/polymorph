@@ -93,6 +93,15 @@ busy. `aria-pressed` still reports the toggle's value.
 `expanded` sets `aria-expanded` and no `data-state`: the recipe draws no expanded cell,
 and the icon the caller passes shows the state.
 
+**Width.** A Button is as wide as its label, its padding and its icons, unless the layout it
+sits in stretches its children across. In a Stack whose `align` is `stretch`, the default, a
+Button fills the column, on every platform: the web's flex column stretches it, the Compose
+Button fills the least width the Stack sets, and the SwiftUI Button fills when the Stack tells it
+to (`\.pmStretched`, which every other member resets for what it holds). In an Inline, a Stack
+with another `align`, or any other member, it keeps its own width. An icon-only Button stays
+square. There is no width prop: where a child sits and how wide it is belongs to the layout, as it
+does for every other child, and a prop would make each call site decide it again.
+
 **No alignment prop (considered and rejected).** Button centres its content. Alignment
 only matters when a container stretches a Button, and a stretched Button is always some
 *other* component: a nav item, a menu row, a settings row. Those components get their

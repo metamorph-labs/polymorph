@@ -401,6 +401,40 @@
       }
     }
 
+    /// A Button fills the column of a Stack that stretches its children, as
+    /// the web's flex column stretches it, and is its label's width in a
+    /// Stack aligned to the start, in an Inline and inside another member
+    /// (`button.md`, Width). An icon-only Button stays square.
+    func testAStretchingStackWidensAButtonAndNothingElseDoes() throws {
+      let scene = Scene(
+        PMStack(
+          props: PMStackProps(
+            children: AnyView(
+              Group {
+                PMButton(props: PMButtonProps(label: "Stretched"))
+                PMButton(props: PMButtonProps(icon: .edit, iconOnly: true, label: "Edit"))
+                PMStack(
+                  props: PMStackProps(
+                    align: .start,
+                    children: AnyView(PMButton(props: PMButtonProps(label: "At the start")))))
+                PMInline(props: PMInlineProps(children: AnyView(PMButton(props: PMButtonProps(label: "In a row")))))
+                PMCard(props: PMCardProps(children: AnyView(PMButton(props: PMButtonProps(label: "In a card")))))
+              }),
+            gap: .s3)
+        )
+        .frame(width: 311),
+        size: CGSize(width: 311, height: 480))
+      defer { scene.close() }
+      let width = { (name: String) in
+        try XCTUnwrap(scene.element(role: .button, named: name).map(self.frame)).width
+      }
+      XCTAssertEqual(try width("Stretched"), 311, accuracy: 1, "a stretching Stack widens its Button")
+      XCTAssertLessThan(try width("Edit"), 100, "an icon-only Button stays square")
+      XCTAssertLessThan(try width("At the start"), 200, "a Stack aligned to the start does not")
+      XCTAssertLessThan(try width("In a row"), 200, "an Inline does not")
+      XCTAssertLessThan(try width("In a card"), 200, "a member inside the Stack does not")
+    }
+
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
       let scene = Scene(
         PMPasswordInput(

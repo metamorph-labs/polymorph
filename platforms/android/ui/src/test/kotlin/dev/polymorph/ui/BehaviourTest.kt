@@ -1064,6 +1064,34 @@ class BehaviourTest {
     }
 
     /**
+     * A Button fills the column of a Stack that stretches its children, as the
+     * web's flex column stretches it, and is its label's width in a Stack
+     * aligned to the start and in an Inline (`button.md`, Width). An icon-only
+     * Button stays square.
+     */
+    @Test
+    fun aStretchingStackWidensAButtonAndNothingElseDoes() = runComposeUiTest {
+        setContent {
+            Scene {
+                Box(Modifier.width(311.dp)) {
+                    PMStack(gap = PMSpaceStep.S3) {
+                        PMButton(label = "Stretched")
+                        PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit")
+                        PMStack(align = PMStackAlign.Start) { PMButton(label = "At the start") }
+                        PMInline { PMButton(label = "In a row") }
+                    }
+                }
+            }
+        }
+        val width = { label: String -> onNode(button(label)).fetchSemanticsNode().boundsInRoot.width }
+        val column = with(density) { 311.dp.toPx() }
+        assertEquals(column, width("Stretched"), 1f, "a stretching Stack widens its Button")
+        assertTrue(width("Edit") < column / 2, "an icon-only Button stays square")
+        assertTrue(width("At the start") < column, "a Stack aligned to the start does not")
+        assertTrue(width("In a row") < column, "an Inline does not")
+    }
+
+    /**
      * The keyboard's action key in PhoneInput's number submits the form it is
      * in after the number commits, so the form's `onSubmit` reads the number
      * typed.

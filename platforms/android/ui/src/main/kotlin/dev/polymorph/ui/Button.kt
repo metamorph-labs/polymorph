@@ -32,6 +32,11 @@
 // name element ids, which Compose has none of, so they have no effect here: a
 // row that labels a button names it through `ariaLabel`.
 //
+// A Button is as wide as its label unless the layout it is in stretches it:
+// in a Stack whose `align` is `stretch`, the default, it fills the column, as
+// the web's flex column stretches it (`button.md`, Width). An icon-only
+// Button stays square.
+//
 // A `count` above zero draws a Badge in its count form, from the centre of an
 // icon-only button's top edge toward its end edge, or after the label of any
 // other, and makes `count.label` the accessible name. The Badge is no
@@ -88,7 +93,10 @@ object PMButton : PMButtonRendering {
             count?.let { put("count", countText(it.value)) }
         }
 
-        Box(contentAlignment = Alignment.Center) {
+        // A layout that stretches its children (a Stack with `align = stretch`, as on the web) sets
+        // the least width, and the button fills it; anywhere else the button is its label's width.
+        // An icon-only button stays square.
+        Box(contentAlignment = Alignment.Center, propagateMinConstraints = !iconOnly) {
             PMButtonFrame(
                 appearance = appearance,
                 size = size,

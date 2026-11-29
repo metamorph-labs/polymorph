@@ -24,6 +24,11 @@
 // SwiftUI has none of, so they have no effect here: a row that labels a button
 // names it through `ariaLabel`.
 //
+// A Button is as wide as its label unless the layout it is in stretches it:
+// in a Stack whose `align` is `stretch`, the default, it fills the column, as
+// the web's flex column stretches it (`pmStretched`, `button.md`, Width). An
+// icon-only Button stays square.
+//
 // A `count` above zero draws a Badge in its count form, from the centre of an
 // icon-only button's top edge toward its trailing edge, or after the label of
 // any other, and makes `count.label` the accessible name. The Badge is hidden
@@ -37,6 +42,7 @@ public struct PMButton: PMButtonRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmTriggerAction) private var triggerAction
   @Environment(\.pmSubmitAction) private var submitAction
+  @Environment(\.pmStretched) private var stretched
   private let props: PMButtonProps
 
   public init(props: PMButtonProps) {
@@ -69,6 +75,9 @@ public struct PMButton: PMButtonRendering {
         label: props.label, icon: props.icon, trailingIcon: props.trailingIcon, controlSize: size,
         iconOnly: iconOnly, loading: loading, count: iconOnly ? nil : count?.value,
         disabled: disabled)
+        // A Stack that stretches its children widens the button to its column,
+        // as the web's flex column does; an icon-only button stays square.
+        .frame(maxWidth: stretched && !iconOnly ? .infinity : nil)
     }
     .buttonStyle(
       PMButtonStyle(

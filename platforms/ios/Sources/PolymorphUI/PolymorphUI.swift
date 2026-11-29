@@ -116,7 +116,27 @@ public struct PMMember: ViewModifier {
   }
 
   public func body(content: Content) -> some View {
-    content.accessibilityIdentifier(identifier)
+    // What the member holds is not stretched by the layout around the member:
+    // only a Stack that stretches says so to its own children (`pmStretched`).
+    content
+      .environment(\.pmStretched, false)
+      .accessibilityIdentifier(identifier)
+  }
+}
+
+private struct PMStretchedKey: EnvironmentKey {
+  static let defaultValue = false
+}
+
+extension EnvironmentValues {
+  /// Whether the layout a view sits in stretches it across: true for the
+  /// children of a Stack whose `align` is `stretch`, as the web's flex column
+  /// stretches them, and false inside every other member, which `pmMember`
+  /// resets. A Button reads it and fills the column (`button.md`, Width); a
+  /// SwiftUI view cannot be widened by its parent, only offered a width.
+  var pmStretched: Bool {
+    get { self[PMStretchedKey.self] }
+    set { self[PMStretchedKey.self] = newValue }
   }
 }
 

@@ -16,7 +16,7 @@ CSS.
 | --- | --- | --- | --- |
 | `gap` | `SpaceStep` (`0–10`) | `0` | token names (numbers of the scale), never lengths |
 | `p` / `px` / `py` | `SpaceStep` | — | padding; `px`/`py` override `p` per axis |
-| `align` | `'stretch' \| 'start' \| 'center' \| 'end'` | `'stretch'` | cross axis |
+| `align` | `'stretch' \| 'start' \| 'center' \| 'end'` | `'stretch'` | cross axis. `stretch` widens each child to the column on every platform, a Button included (`button.md`, Width) |
 | `justify` | `'start' \| 'center' \| 'end' \| 'between'` | `'start'` | main axis |
 | `as` | `'div' \| 'section' \| 'ul' \| 'ol' \| 'form'` | `'div'` | list/form semantics without wrappers |
 | `patch` | `{ gap?, p?, px?, py? }` | — | the patchable set (instance patch, rung 3): the same keys, recorded in the inventory |
