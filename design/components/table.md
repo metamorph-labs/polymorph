@@ -19,7 +19,7 @@ DataTable (`data-table.md`).
 
 Composition API (not a data grid): `Table`, `Table.Head`, `Table.Body`, `Table.Row`,
 `Table.Header` (th), `Table.Cell` (td), `Table.Foot` (tfoot: a totals row for `numeric`
-columns; no props, like Head and Body).
+columns). Head, Body and Foot take their rows and nothing else.
 
 ## API
 
@@ -28,6 +28,9 @@ columns; no props, like Head and Body).
 | `Table` | `stickyHeader` | `boolean` | `false` | |
 | | `caption` | `string \| undefined` | — | names the table, as a `<caption>`. Announced, not drawn |
 | | `captionVisible` | `boolean` | `false` | draw it above the table as well |
+| `Table.Head` | `children` | `ReactNode` | — | the header rows |
+| `Table.Body` | `children` | `ReactNode` | — | the body rows |
+| `Table.Foot` | `children` | `ReactNode` | — | the totals rows |
 | `Table.Header` | `sortable` | `boolean` | `false` | shows sort affordance |
 | | `sortDirection` | `'asc' \| 'desc' \| undefined` | — | controlled by caller |
 | | `onSort` | `() => void` | — | |
@@ -126,6 +129,8 @@ scrolled by keyboard), with `role="region"` + `aria-label` from the nearest
 PageHeader/ListPage title.
 
 ```contract
+role table table
+name table from caption when visible caption
 click activates on row when interactive rows
 ```
 

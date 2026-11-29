@@ -337,6 +337,8 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
     next: ':scope [data-member="carousel"] > :last-child > button:last-child, :scope [data-member="carousel"] > :last-child > :last-child > button',
   },
   Table: {
+    // The `<table>` element: the root is its scroll region.
+    table: ':scope [data-member="table"] table',
     row: ':scope [data-member="table"] tbody tr',
     // A sortable header's own sort button, found by the header's `data-sortable`.
     sort: ':scope [data-member="table"] th[data-sortable] > button',

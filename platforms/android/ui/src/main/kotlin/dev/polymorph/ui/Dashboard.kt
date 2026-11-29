@@ -73,6 +73,12 @@ object PMDashboard : PMDashboardRendering {
         }
     }
 
+    /** A named region: a Card whose `title` is the panel's, drawn in the section-heading recipe as a level-2 heading. */
+    @Composable
+    override fun RenderPanel(props: PMDashboardPanelProps) {
+        PMCard(title = props.title) { props.children() }
+    }
+
     /** The primary region and the secondary one at 2 to 1, or the primary alone. */
     @Composable
     private fun Regions(primary: PMContent, secondary: PMContent?) {

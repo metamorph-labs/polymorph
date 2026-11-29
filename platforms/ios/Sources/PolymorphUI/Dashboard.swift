@@ -23,9 +23,7 @@
 // `Dashboard.Panel`, the named region, is drawn here as `PMDashboard.Panel`:
 // a Card with the panel's title as the card's `title`, which Card draws in
 // the section-heading recipe as a level-2 heading, so a panel and a titled
-// card are one drawing. The registry lists no props for the part, so the
-// contract has no `PMDashboardPanelProps` to build it from, and the part is
-// internal until it does.
+// card are one drawing.
 
 import PolymorphTokens
 import SwiftUI
@@ -114,12 +112,15 @@ extension PMDashboard {
   /// A named region: a Card whose `title` is the panel's, drawn above the
   /// content in the section-heading recipe and spoken as written, as a
   /// level-2 heading.
-  struct Panel: View {
-    let title: String?
-    let content: PMContent
+  public struct Panel: View {
+    private let props: PMDashboardPanelProps
 
-    var body: some View {
-      PMCard(props: PMCardProps(children: content, title: title))
+    public init(props: PMDashboardPanelProps) {
+      self.props = props
+    }
+
+    public var body: some View {
+      PMCard(props: PMCardProps(children: props.children, title: props.title))
     }
   }
 }
@@ -204,7 +205,7 @@ public struct DashboardStates: PMStates {
   }
 
   private static func panel(_ title: String?, _ content: PMContent) -> PMContent {
-    AnyView(PMDashboard.Panel(title: title, content: content))
+    AnyView(PMDashboard.Panel(props: PMDashboardPanelProps(children: content, title: title)))
   }
 
   private static func paragraph(_ string: String) -> PMContent {

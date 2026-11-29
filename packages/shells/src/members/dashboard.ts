@@ -203,14 +203,6 @@ export default describeMember({
       name: 'Panel',
       public: true,
       purpose: 'a named region: a Card with its heading',
-      props: {
-        title: {
-          type: 'string',
-          optional: true,
-          doc: "Rendered as an `h2` with the system's section-heading recipe.",
-        },
-        children: { type: 'ReactNode' },
-      },
       // The title is Card's, so the section-heading recipe is written once, in Card's recipe.
       template: member('Card', { title: 'title' }, { slots: { default: [slot()] } }),
     },

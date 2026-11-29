@@ -1840,13 +1840,25 @@ data class PMDashboardProps(
     val titleEdit: PMContent? = null,
 )
 
+/** The props of Dashboard's `Panel` part. */
+data class PMDashboardPanelProps(
+    val children: PMContent,
+    /** Rendered as an `h2` with the system's section-heading recipe. */
+    val title: String? = null,
+)
+
 /**
  * Draws Dashboard from its props. The member's file declares `PMDashboard`, an object that
- * implements it.
+ * implements it. Each compound part is drawn by a function of its own: `RenderPanel`. Not a `fun
+ * interface`: it declares a function per part.
  */
-fun interface PMDashboardRendering {
+interface PMDashboardRendering {
     @Composable
     fun Render(props: PMDashboardProps)
+
+    /** Draws Dashboard's `Panel` part from its props. */
+    @Composable
+    fun RenderPanel(props: PMDashboardPanelProps)
 }
 
 // DataTable
@@ -5539,6 +5551,21 @@ data class PMTableProps(
     val stickyHeader: Boolean? = null,
 )
 
+/** The props of Table's `Head` part. */
+data class PMTableHeadProps(
+    val children: PMContent? = null,
+)
+
+/** The props of Table's `Body` part. */
+data class PMTableBodyProps(
+    val children: PMContent? = null,
+)
+
+/** The props of Table's `Foot` part. */
+data class PMTableFootProps(
+    val children: PMContent? = null,
+)
+
 /** The props of Table's `Header` part. */
 data class PMTableHeaderProps(
     val children: PMContent? = null,
@@ -5573,12 +5600,25 @@ data class PMTableCellProps(
 
 /**
  * Draws Table from its props. The member's file declares `PMTable`, an object that implements it.
- * Each compound part is drawn by a function of its own: `RenderHeader`, `RenderRow`, `RenderCell`.
- * Not a `fun interface`: it declares a function per part.
+ * Each compound part is drawn by a function of its own: `RenderHead`, `RenderBody`, `RenderFoot`,
+ * `RenderHeader`, `RenderRow`, `RenderCell`. Not a `fun interface`: it declares a function per
+ * part.
  */
 interface PMTableRendering {
     @Composable
     fun Render(props: PMTableProps)
+
+    /** Draws Table's `Head` part from its props. */
+    @Composable
+    fun RenderHead(props: PMTableHeadProps)
+
+    /** Draws Table's `Body` part from its props. */
+    @Composable
+    fun RenderBody(props: PMTableBodyProps)
+
+    /** Draws Table's `Foot` part from its props. */
+    @Composable
+    fun RenderFoot(props: PMTableFootProps)
 
     /** Draws Table's `Header` part from its props. */
     @Composable

@@ -2690,6 +2690,21 @@ public struct PMDashboardProps {
   }
 }
 
+/// The props of Dashboard's `Panel` part.
+public struct PMDashboardPanelProps {
+  public var children: PMContent
+  /// Rendered as an `h2` with the system's section-heading recipe.
+  public var title: String?
+
+  public init(
+    children: PMContent,
+    title: String? = nil
+  ) {
+    self.children = children
+    self.title = title
+  }
+}
+
 /// A view that renders Dashboard from its props. The member's file declares `PMDashboard`, which
 /// conforms to it.
 public protocol PMDashboardRendering: View {
@@ -8090,6 +8105,39 @@ public struct PMTableProps {
     self.label = label
     self.multiselectable = multiselectable
     self.stickyHeader = stickyHeader
+  }
+}
+
+/// The props of Table's `Head` part.
+public struct PMTableHeadProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
+  }
+}
+
+/// The props of Table's `Body` part.
+public struct PMTableBodyProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
+  }
+}
+
+/// The props of Table's `Foot` part.
+public struct PMTableFootProps {
+  public var children: PMContent?
+
+  public init(
+    children: PMContent? = nil
+  ) {
+    self.children = children
   }
 }
 

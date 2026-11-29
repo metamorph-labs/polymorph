@@ -180,6 +180,7 @@ buttons does not read "Details" once per row. The expansion column has a header,
 announced and not drawn.
 
 ```contract
+name table from label
 announces live:polite when some selected
 click activates on row when plain
 attr expander aria-expanded=false when expandable

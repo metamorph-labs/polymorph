@@ -147,6 +147,24 @@ object PMTable : PMTableRendering {
         }
     }
 
+    /** The header rows: they draw as rows of headers, so the group adds nothing. */
+    @Composable
+    override fun RenderHead(props: PMTableHeadProps) {
+        props.children?.invoke()
+    }
+
+    /** The body rows, drawn as they are. */
+    @Composable
+    override fun RenderBody(props: PMTableBodyProps) {
+        props.children?.invoke()
+    }
+
+    /** The totals rows, drawn as they are, after the body. */
+    @Composable
+    override fun RenderFoot(props: PMTableFootProps) {
+        props.children?.invoke()
+    }
+
     /** One row: header cells or body cells, pressable when interactive. */
     @Composable
     override fun RenderRow(props: PMTableRowProps) {
