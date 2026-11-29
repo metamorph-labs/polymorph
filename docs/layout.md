@@ -271,8 +271,25 @@ coarse pointers; drag-to-dismiss sheets; and disabling user zoom.
 | Shell, auth page and wide tables fit a 320px viewport without sideways scroll | [`packages/react-ui/src/archetypes/responsive.test.tsx`](../packages/react-ui/src/archetypes/responsive.test.tsx) |
 | Sheet anatomy, semantics, `dvh` cap and safe-area padding | [`packages/react-ui/src/overlays/sheet.test.tsx`](../packages/react-ui/src/overlays/sheet.test.tsx) and each overlay's own test; `src/overlays/sheet.test.*` in `packages/vue-ui`, `packages/svelte-ui` and `packages/solid-ui` |
 | Touch-target floor at every density | `packages/theme/src/derive.test.ts`, `packages/theme/src/systems.test.ts` |
-| Every state of every member, and the sample pages, at 375px and at 1440px: no sideways scroll, no cut text or control, no crowded small target | `pnpm layout` ([`scripts/layout.mjs`](../scripts/layout.mjs)), in `pnpm gate` ([verification.md](verification.md#the-layout-scan)) |
+| Every state of every member, and the sample pages, at 375px and at 1440px: no sideways scroll, no cut text or control, no figure broken across lines, no crowded small target | `pnpm layout` ([`scripts/layout.mjs`](../scripts/layout.mjs)), in `pnpm gate` ([verification.md](verification.md#the-layout-scan)) |
+| An application's own screens, at the widths its tests set | `measureLayout` from `@polymorph/engine/testing`, in the application's screen tests ([consuming.md](consuming.md#layout-faults)) |
 | The whole product at phone size | the phone lane of `pnpm proof` |
+
+**The layout measure** is one function, `measureLayout`
+([`packages/engine/src/testing/measure.ts`](../packages/engine/src/testing/measure.ts)). It runs in
+the page it measures and imports nothing. `pnpm layout` loads it into each page of the built
+workbench, `render_screen` calls it in the page it draws a spec in, and an application's screen
+test imports it from `@polymorph/engine/testing` and calls it in the page the test renders into. A
+member that fits its gallery can still fail inside a product: a figure in the product's longest
+currency, a label in its language, a member in a column narrower than any fixture's. The
+application's test is where that is measured. [verification.md](verification.md#the-layout-scan)
+lists the faults.
+
+A figure never breaks across lines, because a number read across a line break reads as two
+numbers. The measure reports one that does as `broken-figure`: digits and the marks a number is
+written with, with a sign, a currency or a unit before or after them, whose characters lie on more
+than one line. A member that lets a word break anywhere so that it never overflows breaks a figure
+too wide for it, so the fault is fixed in the member that holds the figure.
 
 **The phone lane** of `pnpm proof` ([`proof/run.mjs`](../proof/run.mjs), `PHONE_SCENES`)
 renders scenes at 375×812 and saves them as `proof/shots/phone-*.png`. The scenes are

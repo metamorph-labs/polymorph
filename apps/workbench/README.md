@@ -41,7 +41,7 @@ workbench chrome and fill the window, as a real product would.
 
 `screen.html` is a second document, beside `index.html`. It has no toolbar and no route. It draws
 one screen spec for the MCP tool `render_screen` and measures its layout faults
-(`src/screen/main.tsx`, `measure.ts`). The composer and this page draw a spec as a product draws a
+(`src/screen/main.tsx`, with the measure `@polymorph/engine/testing` exports). The composer and this page draw a spec as a product draws a
 screen a model writes, with `@polymorph/react/screen` and the run-time core `@polymorph/screen`;
 `src/composer/draw.tsx` holds the options both draw with. The tool has the page built in memory by
 `screen.build.mjs`, and every build of the workbench compiles it too. [docs/tooling.md](../../docs/tooling.md#seeing-a-screen-render_screen)

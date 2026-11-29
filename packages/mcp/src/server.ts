@@ -550,7 +550,8 @@ export const TOOLS: readonly ToolEntry[] = [
       'desktop width (1440px). The answer is JSON followed by one PNG for each view. The ' +
       'JSON lists the layout faults measured in the page: `sideways-scroll` (the page or a ' +
       'region scrolls sideways), `clipped-text` (text cut by its box with no ellipsis, or ' +
-      'drawn outside it), `small-target` (a control under the 24px touch-target floor with ' +
+      'drawn outside it), `broken-figure` (a number laid over more than one line), ' +
+      '`small-target` (a control under the 24px touch-target floor with ' +
       'another control beside it), `cut-off` (text or a control hidden where nothing ' +
       'scrolls to it), `no-gap` (a member touching another member with no space between ' +
       'them, or its border against the inside of a box’s border) and `unseen-focus` (a ' +

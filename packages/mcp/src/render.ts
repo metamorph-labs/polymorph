@@ -96,7 +96,14 @@ export interface InputFill {
 }
 
 export interface LayoutFault {
-  kind: 'sideways-scroll' | 'clipped-text' | 'small-target' | 'cut-off' | 'no-gap' | 'unseen-focus'
+  kind:
+    | 'sideways-scroll'
+    | 'clipped-text'
+    | 'broken-figure'
+    | 'small-target'
+    | 'cut-off'
+    | 'no-gap'
+    | 'unseen-focus'
   element: string
   message: string
 }

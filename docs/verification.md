@@ -380,7 +380,7 @@ pnpm layout breadcrumbs '^/pages/'   # only the routes a pattern matches
 
 `pnpm layout` (`scripts/layout.mjs`) opens the workbench's own pages in Chromium and runs the
 layout measure on each. The measure is the one `render_screen` answers with
-(`apps/workbench/src/screen/measure.ts`). The pages are every member's gallery, the Relay screens
+(`packages/engine/src/testing/measure.ts`). The pages are every member's gallery, the Relay screens
 and the sample pages under `/pages`. A gallery draws every entry of its member's states fixture,
 so the scan reads every state the vocabulary declares. Each page is measured twice, in a 375×812
 window and in a 1440×900 one, with reduced motion, so every state is at rest.
@@ -391,6 +391,7 @@ A fault on any page fails the run:
 | --- | --- |
 | `sideways-scroll` | the page scrolls sideways, or a region does that was not built to pan |
 | `clipped-text` | text its own box cuts with no ellipsis, or a word wider than its box |
+| `broken-figure` | a number, with its sign, currency or unit, laid over more than one line, so it reads as two numbers |
 | `cut-off` | a control or text that a box hides, or that is past the page's edge, with nothing that scrolls to it |
 | `small-target` | a control whose hit area is under 24px, with another control inside the 24px circle centred on it (WCAG 2.5.8) |
 | `no-gap` | a member that touches another member with nothing between them in a box that lays its children out in flow, as a field touches a table in a Card, or whose border lies against the inside of a box's border with no inset |
@@ -875,7 +876,7 @@ either on the first attempt or after correcting itself using the system's own fe
   be drawn (an unlawful spec, an unknown system, data for an input the spec does not declare) is
   refused before a browser starts.
 - `packages/mcp/src/measure.test.ts`: the layout measure `render_screen` answers with
-  (`apps/workbench/src/screen/measure.ts`), in a real Chromium over pages written for it. Each fault kind has a page that has the fault and a page that looks like it and is
+  (`packages/engine/src/testing/measure.ts`), in a real Chromium over pages written for it. Each fault kind has a page that has the fault and a page that looks like it and is
   lawful: text a box cuts and text a member shortens with an ellipsis, a region that pans because
   its content is too wide and a region built to pan, a small control with a neighbour and one
   alone.

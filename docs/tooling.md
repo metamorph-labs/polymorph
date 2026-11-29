@@ -978,7 +978,7 @@ or a failed element. A picture is of the whole page from its top, up to three wi
 and `imageHeight` says how much of the page it shows. The phone is drawn at two device pixels a
 point, so its text can be read.
 
-**The faults** are measured in the page (`apps/workbench/src/screen/measure.ts`), over the whole
+**The faults** are measured in the page (`packages/engine/src/testing/measure.ts`), over the whole
 document and not only the part in the picture. Each names its element as an author would
 (`Button "Create key"`, `span "Seats" in SettingsRow`) and gives the numbers.
 
@@ -986,6 +986,7 @@ document and not only the part in the picture. Each names its element as an auth
 | --- | --- |
 | `sideways-scroll` | The page scrolls sideways, or a layout region pans because its content is too wide for it. A region built to pan is not reported: a table that marks itself overflowing, a tab list, a named or focusable scroll region. |
 | `clipped-text` | Text its own box cuts with no ellipsis, or text drawn outside a box too narrow for it. |
+| `broken-figure` | A figure laid over more than one line: digits and the marks a number is written with, with a sign, currency or unit before or after them, broken where a member lets a word break anywhere. A letter between two digits makes a code, which is not measured. |
 | `small-target` | A control whose hit area is under 24px, with another control inside the 24px circle centred on it. This is WCAG 2.2's target size, with its spacing exception ([layout.md](layout.md) has the floor). The hit area is asked of the page point by point, so a checkbox's label row and a text field's frame count. |
 | `cut-off` | Text or a control hidden by a box that clips it, or lying past an edge of the page, where nothing scrolls to it. |
 | `no-gap` | A member that touches another member with nothing between them, in a box that lays its children out in flow (a field directly above a table in a Card), or whose border lies against the inside of a box's border with no inset. A member that paints nothing (a Table, an Image's frame), a member's own parts, members in a flex or grid container, and a bar that runs edge to edge are not reported. |

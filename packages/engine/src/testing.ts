@@ -14,6 +14,9 @@ import { agentEntries } from './conventions/agent'
 import amethyst from '../../../design/palettes/amethyst.json' with { type: 'json' }
 import pastel from '../../../design/systems/pastel.json' with { type: 'json' }
 
+export { measureLayout } from './testing/measure'
+export type { LayoutFault, LayoutFaultKind, Measurement } from './testing/measure'
+
 /**
  * Installs a real theme so a test can read a computed style and get a token back.
  *

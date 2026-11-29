@@ -512,7 +512,7 @@ colour carries it. It is held to **3:1 by the WCAG contrast ratio** (`FOCUS_MIN_
 text-bearing background and on every wash a focusable part fills with (`FOCUS_WASHES`): the
 accent and status washes at rest, hovered and pressed, and the selected surfaces. The ring is
 drawn inside a part's edge, on the part's own background, so the wash counts as well as the
-surface behind it. The layout measure (`apps/workbench/src/screen/measure.ts`) reports a focus
+surface behind it. The layout measure (`packages/engine/src/testing/measure.ts`) reports a focus
 mark under the same 3:1 as faint. A part with a solid fill draws the ring in its label colour,
 inside the fill with a gap, which the on-solid floor already holds on the fill. The colour is held
 whichever field style a system chooses, and a pinned focus colour is held like a derived one.

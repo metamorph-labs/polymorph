@@ -7,6 +7,7 @@ import {
   setPalette,
   setSystem,
 } from '@polymorph/engine'
+import { measureLayout, type Measurement } from '@polymorph/engine/testing'
 import { ScreenDrawing } from '@polymorph/react/screen'
 import { TooltipProvider } from '@polymorph/react-ui'
 import type { Fill } from '@polymorph/screen'
@@ -18,7 +19,6 @@ import { createRoot, type Root } from 'react-dom/client'
 import { addressOf, drawFault, EVERY_MEMBER, MEMBERS, resolveComponent } from '../composer/draw'
 import { FAMILY_LOADERS } from '../fonts'
 import { ensurePairing, installThemes, SYSTEMS } from '../themes'
-import { measureLayout, type Measurement } from './measure'
 
 /**
  * The screen page: a document that draws one screen spec and measures it.
