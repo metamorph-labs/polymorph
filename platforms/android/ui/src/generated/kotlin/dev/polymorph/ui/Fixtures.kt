@@ -67,6 +67,7 @@ val PMFixtures.all: List<PMStates>
         FunnelChartStates,
         GridStates,
         HeadingStates,
+        HeatmapStates,
         HeroStates,
         HighlightStates,
         HistogramStates,

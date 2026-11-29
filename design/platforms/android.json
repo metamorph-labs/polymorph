@@ -199,9 +199,7 @@
       "status": "native"
     },
     "Heatmap": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "Hero": {
       "status": "native"

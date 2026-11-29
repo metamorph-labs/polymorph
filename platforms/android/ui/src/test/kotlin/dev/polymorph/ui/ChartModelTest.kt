@@ -532,6 +532,69 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun aHeatmapModelIsTheEngines() {
+        for (case in cases("heatmap")) {
+            @Suppress("UNCHECKED_CAST")
+            val input = case["input"] as Map<String, Any?>
+            val label = input["label"] as String
+            val y = input["y"] as Map<*, *>
+            val value = input["value"] as Map<*, *>
+            val props = PMHeatmapProps(
+                data = rows(input["data"]),
+                label = label,
+                onSelect = if (input["selectable"] == true) ({ _ -> }) else null,
+                value = PMHeatmapValue(key = value["key"] as String, format = format(value["format"])),
+                x = xAxis(input["x"]),
+                y = PMHeatmapYAxis(key = y["key"] as String, label = y["label"] as String?),
+            )
+            val grid = PMSpecDefault.chartGridMessages
+            val model = PMHeatmapModel(props, text, grid, box(input["box"]))
+            assertEquals(case["columns"], model.columns, "$label columns")
+            assertEquals(case["rows"], model.bands, "$label rows")
+            assertEquals(case["summary"], model.summary, "$label summary")
+            assertEquals(case["legend"], model.legend, "$label legend")
+            val scale = case["scale"] as Map<*, *>
+            assertEquals(scale["variant"] == "diverging", model.signed, "$label scale")
+            assertEquals(listOf(scale["min"], scale["zero"], scale["max"]), model.bounds.toList(), "$label scale bounds")
+            twin(case["twin"], model.twin, label)
+            @Suppress("UNCHECKED_CAST")
+            val axes = case["axes"] as Map<String, Any?>
+            ticks(axes["y"], model.yTicks, "$label y")
+            ticks(axes["x"], model.xTicks, "$label x")
+            @Suppress("UNCHECKED_CAST")
+            val plot = case["plot"] as Map<String, Any?>
+            val drawn = model.plot!!
+            val painted = drawn.cells.filter { it.paint != null }
+            val cells = plot["cells"] as List<*>
+            assertEquals(cells.size, painted.size, "$label painted cells")
+            cells.forEachIndexed { index, entry ->
+                val e = entry as List<*>
+                val cell = painted[index]
+                assertEquals(listOf(e[0].d().toInt(), e[1].d().toInt()), listOf(cell.column, cell.row), "$label cell $index")
+                near(listOf(e[2].d(), e[3].d(), e[4].d(), e[5].d()), listOf(cell.x, cell.y, cell.width, cell.height), "$label cell $index box")
+                assertEquals(e[6], role(cell.paint!!), "$label cell $index paint")
+            }
+            (plot["hits"] as List<*>).forEachIndexed { index, entry ->
+                val hit = drawn.hits[index]
+                near((entry as List<*>).map { it.d() }, listOf(hit.x, hit.y, hit.width, hit.height), "$label hit $index")
+            }
+            val columns = model.columns.size
+            (case["readouts"] as List<*>).forEachIndexed { flat, entry ->
+                val index = flat % columns
+                val series = flat / columns
+                readout(
+                    entry,
+                    listOfNotNull(model.row(index, series, props.value.format, text, grid.noData)),
+                    model.announcement(index, series, props.value.format, text, grid.noData),
+                    model.columnLabels[index],
+                    model.anchor(index, series),
+                    "$label readout $flat",
+                )
+            }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()

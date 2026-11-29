@@ -407,4 +407,17 @@ class ChartBehaviourTest {
         assertEquals("2–4: 5", spoken("Minutes"))
     }
 
+    /** A Heatmap's arrows walk the columns and Up and Down the rows, and an absent cell reads as no data. */
+    @Test
+    fun aHeatmapIsWalkedAlongBothAxes() = runComposeUiTest {
+        val data = listOf("Mon", "Tue").flatMap { day -> listOf("AM", "PM").map { band -> pmRow("band" to band, "day" to day, "n" to if (day == "Tue" && band == "PM") null else 3) } }
+        setContent { Scene { PMHeatmap(data = data, label = "Volume", value = PMHeatmapValue(key = "n"), x = PMChartXAxis(key = "band"), y = PMHeatmapYAxis(key = "day")) } }
+        val plot = onNode(plot("Volume"))
+        plot.requestFocus()
+        plot.performKeyInput { pressKey(Key.DirectionRight) }
+        assertEquals("AM, Mon: 3", spoken("Volume"))
+        plot.performKeyInput { pressKey(Key.DirectionRight) }
+        plot.performKeyInput { pressKey(Key.DirectionDown) }
+        assertEquals("PM, Tue: ${PMSpecDefault.chartGridMessages.noData}", spoken("Volume"))
+    }
 }

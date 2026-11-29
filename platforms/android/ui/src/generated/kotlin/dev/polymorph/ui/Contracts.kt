@@ -2953,6 +2953,44 @@ fun interface PMHeadingRendering {
     fun Render(props: PMHeadingProps)
 }
 
+// Heatmap
+
+/** Heatmap's props (`design/components/heatmap.md`): A heatmap showing magnitude over a grid. */
+data class PMHeatmapProps(
+    /**
+     * One row per cell. A missing x×y combination shows the **surface**. A `null` value is an
+     * absent cell, shown as — in the twin, and never a zero.
+     */
+    val data: List<Map<String, PMChartValue?>>,
+    val label: String,
+    val loading: Boolean? = null,
+    val locale: String? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
+    /**
+     * Called with the read cell's x, y and value, on Enter, Space or click. An absent cell reports
+     * nothing, because there is no measurement to select.
+     */
+    val onSelect: ((PMHeatmapSelection) -> Unit)? = null,
+    val size: PMControlSize? = null,
+    val tooltip: PMChartTooltip? = null,
+    val value: PMHeatmapValue,
+    val x: PMChartXAxis,
+    val y: PMHeatmapYAxis,
+)
+
+/**
+ * Draws Heatmap from its props. The member's file declares `PMHeatmap`, an object that implements
+ * it.
+ */
+fun interface PMHeatmapRendering {
+    @Composable
+    fun Render(props: PMHeatmapProps)
+}
+
 // Hero
 
 /** `Hero.align`. */
@@ -7531,12 +7569,35 @@ data class PMHeatmapGrid(
 
 /**
  * An object type the web writes inline, field for field (`SHAPES` in
+ * `packages/native/src/mapping.ts`). Heatmap types the `onSelect` payload inline; a native closure
+ * takes it as a named value.
+ */
+data class PMHeatmapSelection(
+    val x: PMChartValue,
+    val y: PMChartValue,
+    val value: Double,
+)
+
+/**
+ * An object type the web writes inline, field for field (`SHAPES` in
  * `packages/native/src/mapping.ts`). `ChartMessages.heatmapSummary` takes the facts as an inline
  * object; a native closure takes them as a named value.
  */
 data class PMHeatmapSummaryFacts(
     val label: String,
     val grid: PMHeatmapGrid? = null,
+)
+
+/** The web's `HeatmapValue`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMHeatmapValue(
+    val key: String,
+    val format: PMValueFormat? = null,
+)
+
+/** The web's `HeatmapYAxis`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
+data class PMHeatmapYAxis(
+    val key: String,
+    val label: String? = null,
 )
 
 /**

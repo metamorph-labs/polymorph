@@ -69,6 +69,7 @@ val PMRenderings.names: List<String>
         "FunnelChart",
         "Grid",
         "Heading",
+        "Heatmap",
         "Hero",
         "Highlight",
         "Histogram",
@@ -1322,6 +1323,27 @@ fun PMHeading(
     level: PMHeadingLevel? = null,
 ) {
     PMHeading.Render(PMHeadingProps(children = children, id = id, level = level))
+}
+
+/**
+ * Heatmap, drawn by `PMHeatmap` from its props given as arguments: the properties of
+ * `PMHeatmapProps`.
+ */
+@Composable
+fun PMHeatmap(
+    data: List<Map<String, PMChartValue?>>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMHeatmapSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    value: PMHeatmapValue,
+    x: PMChartXAxis,
+    y: PMHeatmapYAxis,
+) {
+    PMHeatmap.Render(PMHeatmapProps(data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip, value = value, x = x, y = y))
 }
 
 /** Hero, drawn by `PMHero` from its props given as arguments: the properties of `PMHeroProps`. */

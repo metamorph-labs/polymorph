@@ -69,7 +69,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "FunnelChart", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Grid", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Heading", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "Heatmap", status = PMPlatformStatus.Absent, substitute = "Table"),
+    PMCatalogueEntry(name = "Heatmap", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Hero", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Highlight", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Histogram", status = PMPlatformStatus.Native),
