@@ -597,6 +597,49 @@ describe('Skeleton', () => {
     expect(box.width).toBeCloseTo(Number.parseFloat(tokenLength('--pm-space-10')), 1)
   })
 
+  it('draws a rect at the ratio of the picture it stands in for, as wide as its container', () => {
+    const { container } = render(
+      <div style={{ inlineSize: '320px' }}>
+        <Skeleton shape="rect" aspectRatio={16 / 9} />
+      </div>,
+    )
+    const node = container.querySelector('[data-member="skeleton"]') as HTMLElement
+    expect(node.dataset['ratio']).toBe('')
+    const box = node.getBoundingClientRect()
+    expect(box.width).toBeCloseTo(320, 0)
+    expect(box.height).toBeCloseTo(180, 0)
+  })
+
+  it('keeps a size over a ratio, and gives a ratio not above zero no box', () => {
+    // @ts-expect-error — a rect takes `size` or `aspectRatio`, never both.
+    const both = mount(<Skeleton shape="rect" size={8} aspectRatio={2} />)
+    expect(both.dataset['ratio']).toBeUndefined()
+    expect(both.getBoundingClientRect().height).toBeCloseTo(
+      Number.parseFloat(tokenLength('--pm-space-8')),
+      1,
+    )
+    expect(mount(<Skeleton shape="rect" aspectRatio={0} />).dataset['ratio']).toBeUndefined()
+  })
+
+  it('draws a line at each share of the width that holds it', () => {
+    const shares = {
+      quarter: 1 / 4,
+      third: 1 / 3,
+      half: 1 / 2,
+      twoThirds: 2 / 3,
+      threeQuarters: 3 / 4,
+    }
+    for (const [share, part] of Object.entries(shares)) {
+      const { container } = render(
+        <div style={{ inlineSize: '300px' }}>
+          <Skeleton width={share as keyof typeof shares} />
+        </div>,
+      )
+      const node = container.querySelector('[data-member="skeleton"]') as HTMLElement
+      expect(node.getBoundingClientRect().width, share).toBeCloseTo(300 * part, 0)
+    }
+  })
+
   it('makes a shape with no size a type error', () => {
     // `size` gives a circle its height. Without one it would be full width and
     // zero height.

@@ -5038,6 +5038,11 @@ enum class PMSkeletonWidth(val value: String) {
     Width9("9"),
     Width10("10"),
     Full("full"),
+    Quarter("quarter"),
+    Third("third"),
+    Half("half"),
+    TwoThirds("twoThirds"),
+    ThreeQuarters("threeQuarters"),
 }
 
 /**
@@ -5045,6 +5050,11 @@ enum class PMSkeletonWidth(val value: String) {
  * while content arrives.
  */
 data class PMSkeletonProps(
+    /**
+     * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+     * the picture's box.
+     */
+    val aspectRatio: Double? = null,
     /**
      * Set when the skeleton stands for a named region; makes the root a `role="status"` with this
      * name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
@@ -5054,7 +5064,7 @@ data class PMSkeletonProps(
     val size: PMSpaceStep? = null,
     /** The step whose line box this stands in for. */
     val textStep: PMSkeletonTextStep? = null,
-    /** A space step, or the full width of whatever holds it. */
+    /** A space step, the full width of whatever holds it, or a share of that width. */
     val width: PMSkeletonWidth? = null,
 )
 

@@ -7391,11 +7391,19 @@ public enum PMSkeletonWidth: String, CaseIterable, Sendable {
   case width9 = "9"
   case width10 = "10"
   case full
+  case quarter
+  case third
+  case half
+  case twoThirds
+  case threeQuarters
 }
 
 /// Skeleton's props (`design/components/skeleton.md`): Loading placeholder that holds the layout
 /// while content arrives.
 public struct PMSkeletonProps {
+  /// Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+  /// the picture's box.
+  public var aspectRatio: Double?
   /// Set when the skeleton stands for a named region; makes the root a `role="status"` with this
   /// name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
   public var label: String?
@@ -7403,16 +7411,18 @@ public struct PMSkeletonProps {
   public var size: PMSpaceStep?
   /// The step whose line box this stands in for.
   public var textStep: PMSkeletonTextStep?
-  /// A space step, or the full width of whatever holds it.
+  /// A space step, the full width of whatever holds it, or a share of that width.
   public var width: PMSkeletonWidth?
 
   public init(
+    aspectRatio: Double? = nil,
     label: String? = nil,
     shape: PMSkeletonShape? = nil,
     size: PMSpaceStep? = nil,
     textStep: PMSkeletonTextStep? = nil,
     width: PMSkeletonWidth? = nil
   ) {
+    self.aspectRatio = aspectRatio
     self.label = label
     self.shape = shape
     self.size = size

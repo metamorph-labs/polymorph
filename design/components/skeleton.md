@@ -15,18 +15,30 @@ A loading placeholder that holds the layout while content arrives. It uses ambie
 | --- | --- | --- | --- |
 | `shape` | `'text' \| 'rect' \| 'circle'` | `'text'` | |
 | `textStep` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl' \| '2xl' \| '3xl'` | `'md'` | `text` shape: mimics that step's line box |
-| `width` | `SpaceStep \| '100%'` | `'100%'` | token name or full width; no raw lengths |
+| `width` | `SpaceStep \| 'full' \| SkeletonFraction` | `'full'` | a space step, the full width, or a share of it: `'quarter'`, `'third'`, `'half'`, `'twoThirds'` or `'threeQuarters'`; no raw lengths |
 | `size` | `SpaceStep` | — | `circle`/`rect`: both dims (`rect` may pair `size` height with `width`) |
+| `aspectRatio` | `number` | — | `rect` only, in place of `size`: width over height, the ratio Image takes, so a picture's placeholder is the picture's box. The types refuse both on one rect; given both, `size` holds and the ratio is ignored, and a ratio not above zero gives no box |
 | `label` | `string` | — | when the skeleton stands for a named region: sets `aria-label` on a `role="status"` root |
 
-Attributes: `data-shape`.
+Attributes: `data-shape`, and `data-ratio` on a rect drawn at a ratio.
+
+**A share of the width.** `width` takes the widths a Grid of two, three or four columns gives a
+cell (`grid.md`), and their complements: a quarter, a third, a half, two thirds and three
+quarters of the width that holds the skeleton. A paragraph's placeholder is full lines and a
+last line at a share, so it reads as text and not as a block. The set is closed, because a
+share outside it is a measurement, and a placeholder is not a measurement of its content.
+
+**A picture's box.** A `rect` with `aspectRatio` is `width` wide (the full width by default)
+and as tall as the ratio gives, as Image's frame is with the same `aspectRatio`. A list of
+pictures draws its placeholders at their pictures' ratio, and nothing moves when a picture
+arrives.
 
 ## Dimensions (token-derived)
 
 | Shape | Height | Radius |
 | --- | --- | --- |
 | `text` | `calc(var(--pm-text-<step>-size) * var(--pm-text-<step>-line-height))`, the exact line box it replaces | `--pm-radius-sm` |
-| `rect` | `--pm-space-<size>` | `--pm-radius-md` |
+| `rect` | `--pm-space-<size>`, or `width` over `aspectRatio` | `--pm-radius-md` |
 | `circle` | `--pm-space-<size>` square | `--pm-radius-pill` |
 
 ## Recipe (exact tokens)
@@ -49,6 +61,9 @@ CSS.
 | text steps | `textStep="2xl"` | height matches step |
 | rect | `shape="rect" size={8} width={10}` | — |
 | circle | `shape="circle" size={7}` | — |
+| rect at a ratio | `shape="rect" aspectRatio={16 / 9}` | `data-ratio`; as wide as its container, at the ratio |
+| a paragraph | two full lines and one at `width="twoThirds"` | — |
+| every share of the width | `width` at each share, `textStep="sm"` | — |
 | labeled region | `label="Loading tickets"` | `role="status"`, `aria-label` |
 
 `requiredSelectors`: `[data-shape="text"]`, `[data-shape="circle"]`.
@@ -60,6 +75,12 @@ the motion values (`design/motion/motion.md` §6), scaled by temperament. At `su
 is slower and dimmer, per the temperament table (`design/motion/motion.md` §3). At `none`
 **and** under `prefers-reduced-motion`: a static base fill with no sweep. The placeholder
 itself is the loading signal.
+
+## On iOS and Android
+
+The same shapes, steps and shares, in points and dp. A share is of the width the skeleton is
+offered, and a rect at a ratio is as wide as `width` gives and as tall as the ratio gives, as
+Image's box is.
 
 ## Icons
 

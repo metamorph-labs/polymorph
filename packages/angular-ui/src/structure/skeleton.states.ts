@@ -64,25 +64,62 @@ shape="circle"
 [size]="e11()"
 [pmOverrides]="overrides()"
 ></pm-skeleton>}
-@case (4) {<pm-inline
-[gap]="e16()"
+@case (4) {<pm-skeleton
+shape="rect"
+[aspectRatio]="e12()"
+[pmOverrides]="overrides()"
+></pm-skeleton>}
+@case (5) {<pm-stack
+[gap]="e13()"
 ><pm-skeleton
-shape="circle"
-[size]="e12()"
 [pmOverrides]="overrides()"
 ></pm-skeleton>
-<pm-stack
-[gap]="e13()"
-justify="center"
+<pm-skeleton></pm-skeleton>
+<pm-skeleton
+width="twoThirds"
+></pm-skeleton></pm-stack>}
+@case (6) {<pm-stack
+[gap]="e14()"
 ><pm-skeleton
-textStep="md"
-[width]="e14()"
+textStep="sm"
+width="quarter"
+[pmOverrides]="overrides()"
 ></pm-skeleton>
 <pm-skeleton
 textStep="sm"
-[width]="e15()"
+width="third"
+></pm-skeleton>
+<pm-skeleton
+textStep="sm"
+width="half"
+></pm-skeleton>
+<pm-skeleton
+textStep="sm"
+width="twoThirds"
+></pm-skeleton>
+<pm-skeleton
+textStep="sm"
+width="threeQuarters"
+></pm-skeleton></pm-stack>}
+@case (7) {<pm-inline
+[gap]="e19()"
+><pm-skeleton
+shape="circle"
+[size]="e15()"
+[pmOverrides]="overrides()"
+></pm-skeleton>
+<pm-stack
+[gap]="e16()"
+justify="center"
+><pm-skeleton
+textStep="md"
+[width]="e17()"
+></pm-skeleton>
+<pm-skeleton
+textStep="sm"
+[width]="e18()"
 ></pm-skeleton></pm-stack></pm-inline>}
-@case (5) {<pm-skeleton
+@case (8) {<pm-skeleton
 label="Loading tickets"
 [pmOverrides]="overrides()"
 ></pm-skeleton>}
@@ -136,23 +173,35 @@ export class SkeletonStates {
     return 7
   }
 
-  protected e12(): SkeletonProps['size'] {
-    return 7
+  protected e12(): SkeletonProps['aspectRatio'] {
+    return 1.7777777777777777
   }
 
   protected e13(): StackProps['gap'] {
     return 2
   }
 
-  protected e14(): SkeletonProps['width'] {
+  protected e14(): StackProps['gap'] {
+    return 2
+  }
+
+  protected e15(): SkeletonProps['size'] {
+    return 7
+  }
+
+  protected e16(): StackProps['gap'] {
+    return 2
+  }
+
+  protected e17(): SkeletonProps['width'] {
     return 10
   }
 
-  protected e15(): SkeletonProps['width'] {
+  protected e18(): SkeletonProps['width'] {
     return 9
   }
 
-  protected e16(): InlineProps['gap'] {
+  protected e19(): InlineProps['gap'] {
     return 4
   }
 }
@@ -165,6 +214,12 @@ export const states: ComponentStates = {
     { name: 'text steps — each is the line box it stands in for' },
     { name: 'rect', expect: { 'data-shape': 'rect' } },
     { name: 'circle', expect: { 'data-shape': 'circle' } },
+    {
+      name: 'rect at a ratio — the box of the picture it stands in for',
+      expect: { 'data-shape': 'rect', 'data-ratio': '' },
+    },
+    { name: 'a paragraph — full lines and a last line at a share of the width' },
+    { name: 'every share of the width' },
     { name: 'a loading row, the way a page would use it' },
     {
       name: 'a named region',

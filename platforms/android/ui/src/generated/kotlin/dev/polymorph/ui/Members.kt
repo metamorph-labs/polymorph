@@ -2206,13 +2206,14 @@ fun PMSettingsRowGroup(
  */
 @Composable
 fun PMSkeleton(
+    aspectRatio: Double? = null,
     label: String? = null,
     shape: PMSkeletonShape? = null,
     size: PMSpaceStep? = null,
     textStep: PMSkeletonTextStep? = null,
     width: PMSkeletonWidth? = null,
 ) {
-    PMSkeleton.Render(PMSkeletonProps(label = label, shape = shape, size = size, textStep = textStep, width = width))
+    PMSkeleton.Render(PMSkeletonProps(aspectRatio = aspectRatio, label = label, shape = shape, size = size, textStep = textStep, width = width))
 }
 
 /**

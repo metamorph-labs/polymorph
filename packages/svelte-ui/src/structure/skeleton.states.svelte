@@ -18,10 +18,17 @@ export const states: ComponentStates = {
     { name: 'text steps — each is the line box it stands in for', render: entry2 },
     { name: 'rect', render: entry3, expect: { 'data-shape': 'rect' } },
     { name: 'circle', render: entry4, expect: { 'data-shape': 'circle' } },
-    { name: 'a loading row, the way a page would use it', render: entry5 },
+    {
+      name: 'rect at a ratio — the box of the picture it stands in for',
+      render: entry5,
+      expect: { 'data-shape': 'rect', 'data-ratio': '' },
+    },
+    { name: 'a paragraph — full lines and a last line at a share of the width', render: entry6 },
+    { name: 'every share of the width', render: entry7 },
+    { name: 'a loading row, the way a page would use it', render: entry8 },
     {
       name: 'a named region',
-      render: entry6,
+      render: entry9,
       expect: { role: 'status', 'aria-label': 'Loading tickets', 'aria-hidden': null },
     },
   ],
@@ -32,5 +39,8 @@ export const states: ComponentStates = {
 {#snippet entry2(overrides: Overrides)}<Stack gap={3}><Skeleton textStep="xs" width={10} {...overrides} /><Skeleton textStep="sm" width={10} /><Skeleton textStep="md" width={10} /><Skeleton textStep="lg" width={10} /><Skeleton textStep="xl" width={10} /><Skeleton textStep="2xl" width={10} /><Skeleton textStep="3xl" width={10} /></Stack>{/snippet}
 {#snippet entry3(overrides: Overrides)}<Skeleton shape="rect" size={8} width={10} {...overrides} />{/snippet}
 {#snippet entry4(overrides: Overrides)}<Skeleton shape="circle" size={7} {...overrides} />{/snippet}
-{#snippet entry5(overrides: Overrides)}<Inline gap={4}><Skeleton shape="circle" size={7} {...overrides} /><Stack gap={2} justify="center"><Skeleton textStep="md" width={10} /><Skeleton textStep="sm" width={9} /></Stack></Inline>{/snippet}
-{#snippet entry6(overrides: Overrides)}<Skeleton label="Loading tickets" {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<Skeleton shape="rect" aspectRatio={1.7777777777777777} {...overrides} />{/snippet}
+{#snippet entry6(overrides: Overrides)}<Stack gap={2}><Skeleton {...overrides} /><Skeleton /><Skeleton width="twoThirds" /></Stack>{/snippet}
+{#snippet entry7(overrides: Overrides)}<Stack gap={2}><Skeleton textStep="sm" width="quarter" {...overrides} /><Skeleton textStep="sm" width="third" /><Skeleton textStep="sm" width="half" /><Skeleton textStep="sm" width="twoThirds" /><Skeleton textStep="sm" width="threeQuarters" /></Stack>{/snippet}
+{#snippet entry8(overrides: Overrides)}<Inline gap={4}><Skeleton shape="circle" size={7} {...overrides} /><Stack gap={2} justify="center"><Skeleton textStep="md" width={10} /><Skeleton textStep="sm" width={9} /></Stack></Inline>{/snippet}
+{#snippet entry9(overrides: Overrides)}<Skeleton label="Loading tickets" {...overrides} />{/snippet}

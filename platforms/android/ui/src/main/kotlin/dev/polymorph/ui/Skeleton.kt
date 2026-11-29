@@ -2,7 +2,10 @@
 // layout while content arrives. Every size is a token: a `text` skeleton is
 // exactly the line box of the step it stands in for, so nothing moves when the
 // text arrives; `rect` and `circle` take a space step, and `width` is a space
-// step or the full width.
+// step, the full width, or a share of the width offered (a quarter, a third, a
+// half, two thirds, three quarters). A `rect` with `aspectRatio` in place of
+// `size` is as wide as `width` gives and as tall as the ratio gives, as Image's
+// box is, so a picture takes its placeholder's place without a jump.
 //
 // The `shimmer` sweep moves a band of `bg.raised` across the `bg.subtle` fill
 // over the temperament's ambient period (a calmer temperament sweeps slower).
@@ -23,6 +26,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -51,7 +55,10 @@ object PMSkeleton : PMSkeletonRendering {
         val space = theme.defaultDensity.spacing
         val step = props.textStep ?: PMSkeletonTextStep.Md
         val side = props.size?.let { space[it] }
-        val width: Dp? = props.width?.takeIf { it != PMSkeletonWidth.Full }?.let { space[PMSpaceStep.entries[it.value.toInt()]] }
+        val width: Dp? = props.width?.value?.toIntOrNull()?.let { space[PMSpaceStep.entries[it]] }
+        val share = props.width?.let(::share) ?: 1f
+        // A rect's ratio holds its box in place of a size step; a size wins.
+        val ratio = props.aspectRatio?.takeIf { shape == PMSkeletonShape.Rect && side == null && it > 0 && it.isFinite() }?.toFloat()
         val height = when (shape) {
             PMSkeletonShape.Text -> lineBox(theme, step).dp
             PMSkeletonShape.Rect, PMSkeletonShape.Circle -> side ?: space.s0
@@ -61,20 +68,21 @@ object PMSkeleton : PMSkeletonRendering {
             PMSkeletonShape.Rect -> theme.radius.md
             PMSkeletonShape.Circle -> theme.radius.pill
         }
-        val attributes = if (shape == PMSkeletonShape.Text) {
-            mapOf("shape" to shape.value, "text-step" to step.value)
-        } else {
-            mapOf("shape" to shape.value)
+        val attributes = buildMap {
+            put("shape", shape.value)
+            if (shape == PMSkeletonShape.Text) put("text-step", step.value)
+            if (ratio != null) put("ratio", "true")
         }
         val label = props.label
         val base = theme.colors.bgSubtle.color
         val band = theme.colors.bgRaised.color
         val period = theme.defaultMotion.ambient.shimmer
 
+        val across = if (width != null) Modifier.width(width) else Modifier.fillMaxWidth(share)
         val sized = when {
             shape == PMSkeletonShape.Circle -> Modifier.size(height)
-            width != null -> Modifier.width(width).height(height)
-            else -> Modifier.fillMaxWidth().height(height)
+            ratio != null -> across.aspectRatio(ratio)
+            else -> across.height(height)
         }
         val shimmer = if (period > 0) {
             val phase by rememberInfiniteTransition(label = "shimmer").animateFloat(
@@ -115,6 +123,16 @@ object PMSkeleton : PMSkeletonRendering {
         )
     }
 
+    /** The share of the width offered that a fraction names; a space step and the full width name none. */
+    private fun share(width: PMSkeletonWidth): Float? = when (width) {
+        PMSkeletonWidth.Quarter -> 1f / 4
+        PMSkeletonWidth.Third -> 1f / 3
+        PMSkeletonWidth.Half -> 1f / 2
+        PMSkeletonWidth.TwoThirds -> 2f / 3
+        PMSkeletonWidth.ThreeQuarters -> 3f / 4
+        else -> null
+    }
+
     /** A text step's line box. */
     private fun lineBox(theme: PMTheme, step: PMSkeletonTextStep): Float {
         val text = theme.text
@@ -150,6 +168,12 @@ object SkeletonStates : PMStates {
             },
             PMStateEntry("circle", expect = mapOf("hidden" to "true")) {
                 PMSkeleton(shape = PMSkeletonShape.Circle, size = PMSpaceStep.S7)
+            },
+            PMStateEntry("rect at a ratio", expect = mapOf("shape" to "rect", "ratio" to "true", "label" to "Loading a photograph")) {
+                PMSkeleton(aspectRatio = 16.0 / 9.0, label = "Loading a photograph", shape = PMSkeletonShape.Rect)
+            },
+            PMStateEntry("a line at a share of the width", expect = mapOf("hidden" to "true")) {
+                PMSkeleton(width = PMSkeletonWidth.TwoThirds)
             },
             PMStateEntry("labelled region", expect = mapOf("shape" to "text", "label" to label)) {
                 PMSkeleton(label = label)

@@ -14,6 +14,11 @@ export type SkeletonShape = NonNullable<SkeletonProps['shape']>
 
 export interface SkeletonProps {
   /**
+   * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
+   * the picture's box.
+   */
+  aspectRatio?: number
+  /**
    * Set when the skeleton stands for a named region; makes the root a `role="status"` with this
    * name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
    */
@@ -25,9 +30,9 @@ export interface SkeletonProps {
    */
   textStep?: 'sm' | 'md' | 'lg' | 'xs' | 'xl' | '2xl' | '3xl'
   /**
-   * A space step, or the full width of whatever holds it.
+   * A space step, the full width of whatever holds it, or a share of that width.
    */
-  width?: SpaceStep | 'full'
+  width?: SpaceStep | 'full' | 'quarter' | 'third' | 'half' | 'twoThirds' | 'threeQuarters'
 }
 
 /** Loading placeholder that holds the layout while content arrives. */
@@ -36,13 +41,24 @@ export default function Skeleton(given: SkeletonProps): JSX.Element {
   const step = createDerived(() => (props.shape === 'text' ? (props.textStep ?? 'md') : undefined))
   const span = createDerived(() => (props.shape === 'circle' ? undefined : (props.width ?? 'full')))
   const named = createDerived(() => props.label !== undefined)
+  const ratio = createDerived(() =>
+    props.shape === 'rect' &&
+    props.size === undefined &&
+    props.aspectRatio !== undefined &&
+    props.aspectRatio > 0 &&
+    Number.isFinite(props.aspectRatio)
+      ? props.aspectRatio
+      : undefined,
+  )
   return (
     <div
       class={styles.skeleton}
+      style={{ 'aspect-ratio': ratio.value }}
       data-shape={props.shape}
       data-text-step={step.value}
       data-width={span.value === undefined ? undefined : String(span.value)}
       data-size={props.size === undefined ? undefined : String(props.size)}
+      data-ratio={ratio.value !== undefined ? '' : undefined}
       role={named.value ? 'status' : undefined}
       aria-label={props.label}
       aria-hidden={!named.value ? true : undefined}
