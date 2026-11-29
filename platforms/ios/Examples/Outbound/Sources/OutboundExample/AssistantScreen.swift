@@ -21,14 +21,16 @@ struct AssistantScreen: View {
           UI.stack(gap: .s3) {
             // The suggestions wrap under an empty thread. After the first
             // turn they are one row that scrolls sideways, so they stay in
-            // reach and take one line from the thread.
+            // reach and take one line from the thread. The row scrolls in
+            // SwiftUI's own scroll view: with ScrollArea around it, Xcode's
+            // accessibility audit of this screen does not finish.
             if store.messages.isEmpty {
               UI.inline(gap: .s2) { suggestions }
             } else {
-              PMScrollArea(
-                props: .init(
-                  children: AnyView(UI.inline(gap: .s2, wrap: false) { suggestions }),
-                  label: AssistantScreen.suggestionsLabel, orientation: .horizontal))
+              ScrollView(.horizontal) {
+                UI.inline(gap: .s2, wrap: false) { suggestions }
+              }
+              .scrollIndicators(.hidden)
             }
             PMPromptInput(
               props: .init(
@@ -50,9 +52,6 @@ struct AssistantScreen: View {
               label: words.title, streaming: store.streaming))),
         title: words.title))
   }
-
-  /// The suggested prompts' row, for assistive technology. Not in the product's words.
-  static let suggestionsLabel = "Suggestions"
 
   @ViewBuilder
   private var suggestions: some View {
