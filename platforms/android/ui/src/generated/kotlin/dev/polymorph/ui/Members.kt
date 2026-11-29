@@ -119,6 +119,7 @@ val PMRenderings.names: List<String>
         "Skeleton",
         "Slider",
         "SourceList",
+        "Sparkline",
         "Spinner",
         "SplitButton",
         "SplitPane",
@@ -2298,6 +2299,19 @@ fun PMSourceList(
     sources: List<PMCitationSource>,
 ) {
     PMSourceList.Render(PMSourceListProps(label = label, sources = sources))
+}
+
+/**
+ * Sparkline, drawn by `PMSparkline` from its props given as arguments: the properties of
+ * `PMSparklineProps`.
+ */
+@Composable
+fun PMSparkline(
+    data: List<Double>,
+    label: String,
+    size: PMSparklineSize? = null,
+) {
+    PMSparkline.Render(PMSparklineProps(data = data, label = label, size = size))
 }
 
 /**

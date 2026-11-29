@@ -117,6 +117,7 @@ val PMFixtures.all: List<PMStates>
         SkeletonStates,
         SliderStates,
         SourceListStates,
+        SparklineStates,
         SpinnerStates,
         SplitButtonStates,
         SplitPaneStates,

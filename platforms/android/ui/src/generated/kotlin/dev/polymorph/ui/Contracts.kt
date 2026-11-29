@@ -5260,6 +5260,42 @@ fun interface PMSourceListRendering {
     fun Render(props: PMSourceListProps)
 }
 
+// Sparkline
+
+/** `Sparkline.size`. */
+enum class PMSparklineSize(val value: String) {
+    Sm("sm"),
+    Md("md"),
+}
+
+/**
+ * Sparkline's props (`design/components/sparkline.md`): A small inline trend line beside a number.
+ */
+data class PMSparklineProps(
+    /**
+     * The values in chronological order, as the app supplies them; the Sparkline never sorts. It is
+     * designed for about twelve points. `[]` or a single point renders nothing, because a trend
+     * needs two.
+     */
+    val data: List<Double>,
+    /**
+     * The accessible name, which should state the trend, e.g. "First response, trending down".
+     * There is no table twin, so this is all a screen reader gets.
+     */
+    val label: String,
+    /** `sm` matches the type scale (Stat rows, table cells); `md` suits a larger tile. */
+    val size: PMSparklineSize? = null,
+)
+
+/**
+ * Draws Sparkline from its props. The member's file declares `PMSparkline`, an object that
+ * implements it.
+ */
+fun interface PMSparklineRendering {
+    @Composable
+    fun Render(props: PMSparklineProps)
+}
+
 // Spinner
 
 /**

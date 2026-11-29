@@ -129,7 +129,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "Skeleton", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Slider", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "SourceList", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "Sparkline", status = PMPlatformStatus.Absent, substitute = "Stat"),
+    PMCatalogueEntry(name = "Sparkline", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Spinner", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "SplitButton", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "SplitPane", status = PMPlatformStatus.Adapted, rendersAs = "tablet only, side by side on tablets; one pane at a time on phones"),

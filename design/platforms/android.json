@@ -409,9 +409,7 @@
       "status": "native"
     },
     "Sparkline": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. Stat’s trend chip says which way the number moved.",
-      "substitute": "Stat"
+      "status": "native"
     },
     "Spinner": {
       "status": "native"

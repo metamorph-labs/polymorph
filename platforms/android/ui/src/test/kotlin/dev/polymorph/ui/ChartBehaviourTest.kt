@@ -276,4 +276,22 @@ class ChartBehaviourTest {
         assertEquals("Social: 18, 4.9%", spoken("Open tickets"))
     }
 
+    /** Sparkline: fewer than two values draw nothing at all; two or more are one image named by its label. */
+    @Test
+    fun aSparklineNeedsTwoValuesAndIsOneNamedImage() = runComposeUiTest {
+        setContent {
+            Scene {
+                androidx.compose.foundation.layout.Column {
+                    PMSparkline(data = emptyList(), label = "Nothing yet")
+                    PMSparkline(data = listOf(7.0), label = "One week")
+                    PMSparkline(data = listOf(42.0, 40.0, 41.0, 38.0), label = "First response, trending down")
+                }
+            }
+        }
+        onAllNodes(member("Sparkline")).assertCountEquals(1)
+        val node = onNode(member("Sparkline", "size" to "sm")).fetchSemanticsNode()
+        assertEquals(listOf("First response, trending down"), node.config[SemanticsProperties.ContentDescription])
+        assertEquals(Role.Image, node.config[SemanticsProperties.Role])
+        assertEquals(4f, node.size.width.toFloat() / node.size.height, 0.05f)
+    }
 }

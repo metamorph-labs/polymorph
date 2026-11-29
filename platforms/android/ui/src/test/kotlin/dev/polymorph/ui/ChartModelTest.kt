@@ -177,6 +177,23 @@ class ChartModelTest {
         }
     }
 
+    @Test
+    fun aSparklineIsTheEnginesLine() {
+        for (case in cases("sparkline")) {
+            val data = (case["data"] as List<*>).map { if (it == "NaN") Double.NaN else it.d() }
+            val drawing = PMSparklineGeometry.of(data)
+            val d = case["d"] as String?
+            if (d == null) {
+                assertEquals(null, drawing, "sparkline $data draws nothing")
+                continue
+            }
+            D3Path.samePath(d, drawing!!.path, "sparkline $data")
+            val end = case["end"] as Map<*, *>?
+            assertEquals(end == null, drawing.end == null, "sparkline $data end")
+            end?.let { near(listOf(it["x"].d(), it["y"].d()), listOf(drawing.end!!.first, drawing.end.second), "sparkline $data end") }
+        }
+    }
+
     /* Inputs ---------------------------------------------------------------- */
 
     private fun Any?.d(): Double = (this as Number).toDouble()
