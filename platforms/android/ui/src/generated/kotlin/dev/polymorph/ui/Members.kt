@@ -186,6 +186,7 @@ fun PMAppShell(
     banner: PMContent? = null,
     brand: PMContent? = null,
     collapsed: Boolean? = null,
+    compactNavigation: PMAppShellCompactNavigation? = null,
     contentLayout: PMAppShellContentLayout? = null,
     defaultCollapsed: Boolean? = null,
     dock: PMContent? = null,
@@ -199,7 +200,24 @@ fun PMAppShell(
     transitionKey: String? = null,
     children: PMContent,
 ) {
-    PMAppShell.Render(PMAppShellProps(banner = banner, brand = brand, collapsed = collapsed, contentLayout = contentLayout, defaultCollapsed = defaultCollapsed, dock = dock, messages = messages, navigation = navigation, onCollapsedChange = onCollapsedChange, pending = pending, sidebar = sidebar, sidebarFooter = sidebarFooter, topbar = topbar, transitionKey = transitionKey, children = children))
+    PMAppShell.Render(PMAppShellProps(banner = banner, brand = brand, collapsed = collapsed, compactNavigation = compactNavigation, contentLayout = contentLayout, defaultCollapsed = defaultCollapsed, dock = dock, messages = messages, navigation = navigation, onCollapsedChange = onCollapsedChange, pending = pending, sidebar = sidebar, sidebarFooter = sidebarFooter, topbar = topbar, transitionKey = transitionKey, children = children))
+}
+
+/**
+ * AppShell's `NavItem` part, drawn by `PMAppShell` from its props given as arguments: the
+ * properties of `PMAppShellNavItemProps`.
+ */
+@Composable
+fun PMAppShellNavItem(
+    current: Boolean? = null,
+    end: PMContent? = null,
+    href: String? = null,
+    icon: PMIconRole? = null,
+    label: String,
+    onNavigate: ((String) -> Unit)? = null,
+    onSelect: (() -> Unit)? = null,
+) {
+    PMAppShell.RenderNavItem(PMAppShellNavItemProps(current = current, end = end, href = href, icon = icon, label = label, onNavigate = onNavigate, onSelect = onSelect))
 }
 
 /**

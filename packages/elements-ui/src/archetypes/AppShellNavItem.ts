@@ -13,7 +13,7 @@ import AppShellNavItem, {
 export const definition: ElementDefinition = {
   tag: 'poly-app-shell-nav-item',
   member: 'AppShellNavItem',
-  props: { icon: 'json', label: 'string', current: 'boolean', href: 'string' },
+  props: { current: 'boolean', href: 'string', icon: 'string', label: 'string' },
   events: {
     onNavigate: { type: 'poly-navigate', listened: true },
     onSelect: { type: 'poly-select' },
@@ -25,7 +25,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-app-shell-nav-item>` element. */
 export type PolyAppShellNavItemElement = MemberElement<
   AppShellNavItemProps,
-  'icon' | 'label' | 'current' | 'href'
+  'current' | 'href' | 'icon' | 'label'
 >
 
 export const PolyAppShellNavItem = define(definition, AppShellNavItem)

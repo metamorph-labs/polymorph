@@ -9,6 +9,7 @@ import { mergeProps, useContext, type JSX } from 'solid-js'
 
 import {
   Icon,
+  appNavigation,
   claimSlot,
   createDerived,
   ownerContext,
@@ -23,6 +24,21 @@ import type { AppShellOwner } from './AppShell'
 
 export interface AppShellNavItemProps {
   /**
+   * Marks the current page, with exactly one per rail.
+   */
+  current?: boolean
+  /**
+   * Trailing content, by convention a Badge with a count.
+   */
+  end?: JSX.Element
+  /**
+   * The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+   * and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+   * click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in
+   * a new tab.
+   */
+  href?: string
+  /**
    * Expected in practice, because a collapsed rail is unusable without icons.
    */
   icon?: IconRole
@@ -31,27 +47,17 @@ export interface AppShellNavItemProps {
    */
   label: string
   /**
-   * Marks the current page, with exactly one per rail.
-   */
-  current?: boolean
-  /**
-   * With an `href`, the row is an `<a>` with Link's semantics and NavItem's styling.
-   */
-  href?: string
-  /**
-   * The app's router, on a row with an `href`: a click that would navigate this tab calls it in
-   * place of the browser.
+   * The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that
+   * would navigate this tab calls it in place of the browser, and a click that opens a tab or a
+   * window stays the browser's.
    */
   onNavigate?: (href: string) => void
   /**
-   * For a rail of buttons that routes in script with no `href`; it also fires on every click of
-   * a row with one.
+   * For a rail of buttons that routes in JavaScript with no `href`. It also fires on every click
+   * of a row with an `href`, one that opens a new tab included, so a router uses `onNavigate`
+   * there.
    */
   onSelect?: () => void
-  /**
-   * Trailing content, by convention a Badge with a count.
-   */
-  end?: JSX.Element
 }
 
 /** AppShell.NavItem: a row of the rail, start-aligned, a link or a button. */
@@ -74,14 +80,15 @@ export default function AppShellNavItem(given: AppShellNavItemProps): JSX.Elemen
           !event.altKey,
     )
     const route = createDerived(() => (event: MouseEvent): void => {
-      if (
-        props.href === undefined ||
-        !(props.onNavigate !== undefined) ||
-        !navigatesHere.value(event)
-      )
+      if (props.href === undefined || !navigatesHere.value(event)) return
+      if (props.onNavigate !== undefined) {
+        event.preventDefault()
+        props.onNavigate?.(props.href)
         return
+      }
+      if (appNavigation() === undefined) return
       event.preventDefault()
-      props.onNavigate?.(props.href)
+      appNavigation()?.(props.href)
     })
     return (
       <>

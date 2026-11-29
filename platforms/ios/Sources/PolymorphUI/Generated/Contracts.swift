@@ -350,6 +350,12 @@ public protocol PMAlertRendering: View {
 
 // MARK: - AppShell
 
+/// `AppShell.compactNavigation`.
+public enum PMAppShellCompactNavigation: String, CaseIterable, Sendable {
+  case bar
+  case drawer
+}
+
 /// `AppShell.contentLayout`.
 public enum PMAppShellContentLayout: String, CaseIterable, Sendable {
   case full
@@ -371,6 +377,11 @@ public struct PMAppShellProps {
   public var brand: PMContent?
   public var children: PMContent
   public var collapsed: Bool?
+  /// What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's menu
+  /// button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a rail of
+  /// one to five NavItems with no `sidebarFooter`; any other rail stays the drawer, so a phone
+  /// never loses a destination. At frame widths it changes nothing.
+  public var compactNavigation: PMAppShellCompactNavigation?
   /// A bounded, responsive reading surface for pages composed directly from controls.
   public var contentLayout: PMAppShellContentLayout?
   public var defaultCollapsed: Bool?
@@ -402,6 +413,7 @@ public struct PMAppShellProps {
     brand: PMContent? = nil,
     children: PMContent,
     collapsed: Bool? = nil,
+    compactNavigation: PMAppShellCompactNavigation? = nil,
     contentLayout: PMAppShellContentLayout? = nil,
     defaultCollapsed: Bool? = nil,
     dock: PMContent? = nil,
@@ -418,6 +430,7 @@ public struct PMAppShellProps {
     self.brand = brand
     self.children = children
     self.collapsed = collapsed
+    self.compactNavigation = compactNavigation
     self.contentLayout = contentLayout
     self.defaultCollapsed = defaultCollapsed
     self.dock = dock
@@ -429,6 +442,49 @@ public struct PMAppShellProps {
     self.sidebarFooter = sidebarFooter
     self.topbar = topbar
     self.transitionKey = transitionKey
+  }
+}
+
+/// The props of AppShell's `NavItem` part.
+public struct PMAppShellNavItemProps {
+  /// Marks the current page, with exactly one per rail.
+  public var current: Bool?
+  /// Trailing content, by convention a Badge with a count.
+  public var end: PMContent?
+  /// The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+  /// and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+  /// click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in a
+  /// new tab.
+  public var href: String?
+  /// Expected in practice, because a collapsed rail is unusable without icons.
+  public var icon: PMIconRole?
+  /// The accessible name in every mode, including collapsed.
+  public var label: String
+  /// The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that would
+  /// navigate this tab calls it in place of the browser, and a click that opens a tab or a window
+  /// stays the browser's.
+  public var onNavigate: (@MainActor (String) -> Void)?
+  /// For a rail of buttons that routes in JavaScript with no `href`. It also fires on every click
+  /// of a row with an `href`, one that opens a new tab included, so a router uses `onNavigate`
+  /// there.
+  public var onSelect: (@MainActor () -> Void)?
+
+  public init(
+    current: Bool? = nil,
+    end: PMContent? = nil,
+    href: String? = nil,
+    icon: PMIconRole? = nil,
+    label: String,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    onSelect: (@MainActor () -> Void)? = nil
+  ) {
+    self.current = current
+    self.end = end
+    self.href = href
+    self.icon = icon
+    self.label = label
+    self.onNavigate = onNavigate
+    self.onSelect = onSelect
   }
 }
 

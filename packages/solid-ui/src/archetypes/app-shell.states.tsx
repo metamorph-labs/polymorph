@@ -217,7 +217,7 @@ export const states: ComponentStates = {
       expect: { 'data-collapsed': '' },
     },
     {
-      name: 'no topbar slots — the bar still holds the frame',
+      name: 'no topbar slots — no empty band across the frame',
       render: (overrides = {}) => (
         <AppShell
           brand={
@@ -235,7 +235,10 @@ export const states: ComponentStates = {
           {...overrides}
         >
           <Stack gap={4} p={6}>
-            <p>An empty topbar is still a topbar: its height and its border are structure.</p>
+            <p>
+              A topbar with nothing in it is not drawn at frame widths, so the page starts at the
+              frame’s top. Below the breakpoint it holds the drawer’s menu button.
+            </p>
           </Stack>
         </AppShell>
       ),
@@ -527,6 +530,115 @@ export const states: ComponentStates = {
           </AppShell>
         )
       },
+    },
+    {
+      name: 'bar on a phone — the rail’s items along the frame’s foot',
+      render: (overrides = {}) => (
+        <AppShell
+          compactNavigation="bar"
+          topbar={{ trailing: <Button size="sm" icon="add" label="New ticket" /> }}
+          brand={
+            <Badge variant="solid" tone="accent">
+              Relay
+            </Badge>
+          }
+          sidebar={
+            <>
+              <AppShellNavItem icon="inbox" label="Inbox" current={true} end={<Badge>12</Badge>} />
+              <AppShellNavItem icon="archive" label="Archive" current={false} />
+              <AppShellNavItem icon="settings" label="Settings" current={false} />
+            </>
+          }
+          {...overrides}
+        >
+          <Stack gap={4} p={6}>
+            <p>Below the breakpoint the destinations are a bar under the page.</p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, grouped — the groups’ items in one bar',
+      render: (overrides = {}) => (
+        <AppShell
+          compactNavigation="bar"
+          topbar={{
+            trailing: (
+              <Menu
+                align="end"
+                items={[
+                  { label: 'Account settings', icon: 'settings', onSelect: () => {} },
+                  { kind: 'separator' },
+                  { label: 'Sign out', icon: 'back', tone: 'danger', onSelect: () => {} },
+                ]}
+                trigger={<AvatarButton name="Rowan Ellis" label="Account" size="sm" />}
+              />
+            ),
+          }}
+          brand={
+            <Badge variant="solid" tone="accent">
+              Relay
+            </Badge>
+          }
+          sidebar={
+            <>
+              <AppShellNavGroup label="Platform">
+                <AppShellNavItem
+                  icon="inbox"
+                  label="Inbox"
+                  current={true}
+                  end={<Badge>12</Badge>}
+                />
+                <AppShellNavItem icon="archive" label="Archive" />
+              </AppShellNavGroup>
+              <AppShellNavGroup label="Workspace">
+                <AppShellNavItem icon="team" label="Members" />
+                <AppShellNavItem icon="document" label="Reports" />
+                <AppShellNavItem icon="settings" label="Settings" />
+              </AppShellNavGroup>
+            </>
+          }
+          {...overrides}
+        >
+          <Stack gap={4} p={6}>
+            <p>
+              Each group keeps its name for a reader; the account sits at the end of the topbar.
+            </p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-bar': '' },
+    },
+    {
+      name: 'bar on a phone, too many for it — six destinations stay a drawer',
+      render: (overrides = {}) => (
+        <AppShell
+          compactNavigation="bar"
+          topbar={{ trailing: <Button size="sm" icon="add" label="New ticket" /> }}
+          brand={
+            <Badge variant="solid" tone="accent">
+              Relay
+            </Badge>
+          }
+          sidebar={
+            <>
+              <AppShellNavItem icon="inbox" label="Inbox" current={true} />
+              <AppShellNavItem icon="archive" label="Archive" />
+              <AppShellNavItem icon="team" label="Members" />
+              <AppShellNavItem icon="document" label="Reports" />
+              <AppShellNavItem icon="calendar" label="Schedule" />
+              <AppShellNavItem icon="settings" label="Settings" />
+            </>
+          }
+          {...overrides}
+        >
+          <Stack gap={4} p={6}>
+            <p>Six cells do not fit a phone, so the phone keeps the drawer.</p>
+          </Stack>
+        </AppShell>
+      ),
+      expect: { 'data-bar': null },
     },
     {
       name: 'nav item — rest',

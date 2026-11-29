@@ -8,11 +8,22 @@
  */
 import { computed, inject } from 'vue'
 
-import { Icon, useListening, type IconRole } from '@polymorph/vue'
+import { Icon, appNavigation, useListening, type IconRole } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/app-shell.module.css'
 import Tooltip from '../overlays/Tooltip.vue'
 
 export interface AppShellNavItemProps {
+  /**
+   * Marks the current page, with exactly one per rail.
+   */
+  current?: boolean
+  /**
+   * The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
+   * and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
+   * click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in
+   * a new tab.
+   */
+  href?: string
   /**
    * Expected in practice, because a collapsed rail is unusable without icons.
    */
@@ -21,14 +32,6 @@ export interface AppShellNavItemProps {
    * The accessible name in every mode, including collapsed.
    */
   label: string
-  /**
-   * Marks the current page, with exactly one per rail.
-   */
-  current?: boolean
-  /**
-   * With an `href`, the row is an `<a>` with Link's semantics and NavItem's styling.
-   */
-  href?: string
 }
 
 defineOptions({ name: 'AppShellNavItem', inheritAttrs: false })
@@ -49,9 +52,15 @@ const navigatesHere = computed(
       !event.altKey,
 )
 const route = computed(() => (event: MouseEvent): void => {
-  if (props.href === undefined || !listening.navigate || !navigatesHere.value(event)) return
+  if (props.href === undefined || !navigatesHere.value(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    emit('navigate', props.href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  emit('navigate', props.href)
+  appNavigation()?.(props.href)
 })
 </script>
 

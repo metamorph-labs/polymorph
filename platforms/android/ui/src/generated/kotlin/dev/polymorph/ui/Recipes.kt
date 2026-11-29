@@ -91,6 +91,13 @@ object PMRecipe {
     val appShellDrawerBelow: Dp get() = PMGeometry.rem * 48
 
     /**
+     * The most destinations AppShell's bar on a phone holds; a rail with more is the drawer, the
+     * engine's `APP_SHELL_BAR_MOST`. 5, from
+     * `packages/engine/src/conventions/rail-destinations.ts`.
+     */
+    const val appShellBarMost: Int = 5
+
+    /**
      * The measure of AppShell's reading column, `contentLayout: page`. In multiples of `space.10`:
      * 16, from `archetypes/app-shell.module.css`.
      */
