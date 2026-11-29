@@ -1,0 +1,356 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ExploreView",
+  "purpose": "Search over the stays: the field, the dates and guests, the three filters, and the results the container hands in.",
+  "types": {
+    "../../data/types": ["Words"],
+    "@polymorph/react-ui": [
+      "DateRange",
+      "EmptyStateProps",
+      "FilterResultCount",
+      "SelectOption",
+      "MultiSelectOption"
+    ],
+    "@internationalized/date": ["CalendarDate"],
+    "react": ["ReactNode"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "Words['explore']",
+      "doc": "The screen's words, from the data file."
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "query",
+      "type": "string"
+    },
+    {
+      "name": "onQueryChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "firstDay",
+      "type": "CalendarDate"
+    },
+    {
+      "name": "guests",
+      "type": "number"
+    },
+    {
+      "name": "onGuestsChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "price",
+      "type": "[number, number]"
+    },
+    {
+      "name": "priceMin",
+      "type": "number"
+    },
+    {
+      "name": "priceMax",
+      "type": "number"
+    },
+    {
+      "name": "priceStep",
+      "type": "number"
+    },
+    {
+      "name": "formatPrice",
+      "type": "(value: number) => string"
+    },
+    {
+      "name": "onPriceChange",
+      "type": "(value: [number, number]) => void"
+    },
+    {
+      "name": "rating",
+      "type": "string | null"
+    },
+    {
+      "name": "ratingOptions",
+      "type": "SelectOption[]"
+    },
+    {
+      "name": "anyRating",
+      "type": "string"
+    },
+    {
+      "name": "onRatingChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "amenities",
+      "type": "string[]"
+    },
+    {
+      "name": "amenityOptions",
+      "type": "MultiSelectOption[]"
+    },
+    {
+      "name": "anyAmenity",
+      "type": "string"
+    },
+    {
+      "name": "onAmenitiesChange",
+      "type": "(values: string[]) => void"
+    },
+    {
+      "name": "filtered",
+      "type": "boolean"
+    },
+    {
+      "name": "onClear",
+      "type": "() => void"
+    },
+    {
+      "name": "resultCount",
+      "type": "FilterResultCount"
+    },
+    {
+      "name": "empty",
+      "type": "boolean"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "results",
+      "type": "ReactNode",
+      "doc": "The result cards: a spec has no loop."
+    }
+  ],
+  "root": {
+    "component": "SearchPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "searchLabel": {
+        "$": "words.searchLabel"
+      },
+      "search": {
+        "component": "SearchInput",
+        "props": {
+          "aria-label": {
+            "$": "words.searchLabel"
+          },
+          "placeholder": {
+            "$": "words.searchPlaceholder"
+          },
+          "value": {
+            "$": "query"
+          },
+          "onChange": {
+            "$": "onQueryChange"
+          }
+        }
+      },
+      "filters": {
+        "component": "Stack",
+        "props": {
+          "gap": 4
+        },
+        "children": [
+          {
+            "component": "Grid",
+            "props": {
+              "columns": 4,
+              "gap": 4
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.datesLabel"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "DateRangePicker",
+                    "props": {
+                      "size": "sm",
+                      "value": {
+                        "$": "dates"
+                      },
+                      "onChange": {
+                        "$": "onDatesChange"
+                      },
+                      "minValue": {
+                        "$": "firstDay"
+                      },
+                      "clearable": true
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.guestsLabel"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "NumberInput",
+                    "props": {
+                      "size": "sm",
+                      "value": {
+                        "$": "guests"
+                      },
+                      "onChange": {
+                        "$": "onGuestsChange"
+                      },
+                      "min": 1,
+                      "max": 8,
+                      "step": 1
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.filters.rating"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Select",
+                    "props": {
+                      "size": "sm",
+                      "options": {
+                        "$": "ratingOptions"
+                      },
+                      "emptyOption": {
+                        "$": "anyRating"
+                      },
+                      "value": {
+                        "$": "rating"
+                      },
+                      "onChange": {
+                        "$": "onRatingChange"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "component": "FormField",
+                "props": {
+                  "label": {
+                    "$": "words.filters.amenities"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "MultiSelect",
+                    "props": {
+                      "size": "sm",
+                      "options": {
+                        "$": "amenityOptions"
+                      },
+                      "placeholder": {
+                        "$": "anyAmenity"
+                      },
+                      "value": {
+                        "$": "amenities"
+                      },
+                      "onChange": {
+                        "$": "onAmenitiesChange"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.filters.price"
+              }
+            },
+            "children": [
+              {
+                "component": "Slider",
+                "props": {
+                  "range": true,
+                  "min": {
+                    "$": "priceMin"
+                  },
+                  "max": {
+                    "$": "priceMax"
+                  },
+                  "step": {
+                    "$": "priceStep"
+                  },
+                  "value": {
+                    "$": "price"
+                  },
+                  "onChange": {
+                    "$": "onPriceChange"
+                  },
+                  "formatValue": {
+                    "$": "formatPrice"
+                  },
+                  "showValue": true
+                }
+              }
+            ]
+          },
+          {
+            "component": "FilterBar",
+            "props": {
+              "isFiltered": {
+                "$": "filtered"
+              },
+              "onClear": {
+                "$": "onClear"
+              },
+              "resultCount": {
+                "$": "resultCount"
+              }
+            }
+          }
+        ]
+      },
+      "empty": {
+        "$": "empty"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      }
+    },
+    "children": [
+      {
+        "$": "results"
+      }
+    ]
+  }
+}

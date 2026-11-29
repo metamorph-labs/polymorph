@@ -1,0 +1,117 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TripsView",
+  "purpose": "The trips, upcoming or past. The container hands in the list, which is skeletons while it loads.",
+  "types": {
+    "@polymorph/react-ui": ["SegmentedControlOption", "EmptyStateProps"],
+    "react": ["ReactNode"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    },
+    {
+      "name": "filterLabel",
+      "type": "string"
+    },
+    {
+      "name": "filters",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "filter",
+      "type": "string"
+    },
+    {
+      "name": "onFilterChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "refreshLabel",
+      "type": "string"
+    },
+    {
+      "name": "refreshing",
+      "type": "boolean"
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void"
+    },
+    {
+      "name": "empty",
+      "type": "boolean"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "list",
+      "type": "ReactNode",
+      "doc": "The List of trips, or its skeletons: a spec has no loop and no condition."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "actions": {
+        "component": "Button",
+        "props": {
+          "variant": "outline",
+          "tone": "neutral",
+          "icon": "refresh",
+          "label": {
+            "$": "refreshLabel"
+          },
+          "loading": {
+            "$": "refreshing"
+          },
+          "onClick": {
+            "$": "onRefresh"
+          }
+        }
+      },
+      "filters": {
+        "component": "SegmentedControl",
+        "props": {
+          "size": "sm",
+          "label": {
+            "$": "filterLabel"
+          },
+          "options": {
+            "$": "filters"
+          },
+          "value": {
+            "$": "filter"
+          },
+          "onChange": {
+            "$": "onFilterChange"
+          }
+        }
+      },
+      "empty": {
+        "$": "empty"
+      },
+      "emptyState": {
+        "$": "emptyState"
+      }
+    },
+    "children": [
+      {
+        "$": "list"
+      }
+    ]
+  }
+}

@@ -1,0 +1,164 @@
+import { useState } from 'react'
+
+import {
+  ApprovalCard,
+  Button,
+  ChatMessage,
+  EmptyState,
+  Markdown,
+  Plan,
+  ReasoningDisclosure,
+  SourceList,
+  Stack,
+  Text,
+  ToolCall,
+} from '@polymorph/react-ui'
+
+import type { Reply } from '../logic/assistant'
+import { useApp } from '../state/store'
+import { EXTRA } from '../words'
+import { AssistantView } from './emitted/AssistantView'
+
+interface AnswerProps {
+  messageId: string
+  reply: Reply
+}
+
+/** One reply as it stands: its reasoning, plan, tool calls, text, approval and sources, in the order they arrive. */
+function Answer({ messageId, reply }: AnswerProps) {
+  const { data, dispatch } = useApp()
+  const words = data.words.assistant
+  const extra = EXTRA.assistant
+  const turn = data.assistant.turns[reply.turnId] ?? data.assistant.fallback
+  const approval = turn.approval
+  const decide = (decision: 'approved' | 'denied') =>
+    dispatch({ type: 'decide', messageId, decision, data })
+
+  return (
+    <Stack gap={4}>
+      {reply.reasoning === null ? null : (
+        <ReasoningDisclosure
+          label={reply.reasoning.streaming ? extra.thinking : extra.thought}
+          streaming={reply.reasoning.streaming}
+        >
+          <Text size="sm" tone="secondary">
+            {reply.reasoning.text}
+          </Text>
+        </ReasoningDisclosure>
+      )}
+      {reply.plan === null ? null : <Plan label={reply.plan.title} steps={reply.plan.steps} />}
+      {reply.tools.map((tool) => (
+        <ToolCall
+          key={tool.name}
+          name={tool.name}
+          status={tool.status}
+          summary={tool.input}
+          input={tool.input}
+          output={tool.status === 'done' ? <Text size="sm">{tool.result}</Text> : undefined}
+        />
+      ))}
+      {reply.text === '' ? null : (
+        <Markdown streaming={reply.status === 'streaming'}>{reply.text}</Markdown>
+      )}
+      {reply.asking && approval !== undefined ? (
+        <ApprovalCard
+          title={approval.title}
+          description={approval.summary}
+          approveLabel={words.approve}
+          denyLabel={words.decline}
+          decision={reply.decision ?? undefined}
+          messages={{ approved: approval.approved, denied: approval.declined }}
+          onApprove={() => decide('approved')}
+          onDeny={() => decide('denied')}
+        />
+      ) : null}
+      {reply.cited && turn.sources !== undefined ? (
+        <SourceList
+          label={extra.sources}
+          sources={turn.sources.map((source) => ({
+            title: source.title,
+            domain: source.site,
+            href: `https://${source.site}/`,
+          }))}
+        />
+      ) : null}
+    </Stack>
+  )
+}
+
+/**
+ * The scripted assistant. A suggested prompt plays its turn, and any other text plays the
+ * fallback. The store owns the stream, so a reply keeps arriving while the person is on another
+ * screen.
+ */
+export function AssistantPage() {
+  const { data, state, streaming, ask, stop } = useApp()
+  const [draft, setDraft] = useState('')
+  const words = data.words.assistant
+  const extra = EXTRA.assistant
+  const send = (prompt: string) => {
+    ask(prompt)
+    setDraft('')
+  }
+
+  return (
+    <AssistantView
+      words={words}
+      threadLabel={extra.threadLabel}
+      streaming={streaming}
+      suggestionsLabel={extra.suggestions}
+      suggestions={data.assistant.suggestions.map((suggestion) => ({
+        label: suggestion.prompt,
+        disabled: streaming,
+        onSelect: () => send(suggestion.prompt),
+      }))}
+      empty={
+        <EmptyState
+          icon="comment"
+          title={words.emptyTitle}
+          description={words.emptyBody}
+          action={
+            <Stack gap={2}>
+              {data.assistant.suggestions.map((suggestion) => (
+                <Button
+                  key={suggestion.id}
+                  variant="soft"
+                  label={suggestion.prompt}
+                  onClick={() => send(suggestion.prompt)}
+                />
+              ))}
+            </Stack>
+          }
+        />
+      }
+      turns={state.thread.map((message) =>
+        message.role === 'user' ? (
+          <ChatMessage key={message.id} role="user" author={extra.you}>
+            <Text>{message.text}</Text>
+          </ChatMessage>
+        ) : (
+          <ChatMessage
+            key={message.id}
+            role="assistant"
+            author={extra.name}
+            status={message.reply.status}
+            statusMessage={message.reply.status === 'stopped' ? extra.stopped : undefined}
+          >
+            <Answer messageId={message.id} reply={message.reply} />
+          </ChatMessage>
+        ),
+      )}
+      draft={draft}
+      onDraftChange={setDraft}
+      onSend={send}
+      onStop={stop}
+      stopMessages={{
+        send: extra.send,
+        stop: words.stop,
+        attach: extra.attach,
+        remove: extra.remove,
+        uploading: extra.uploading,
+      }}
+    />
+  )
+}

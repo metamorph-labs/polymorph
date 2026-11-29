@@ -1,0 +1,148 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookDatesStep",
+  "purpose": "Book, step one: the dates and how many guests.",
+  "types": {
+    "@polymorph/react-ui": ["DateRange"],
+    "@internationalized/date": ["CalendarDate"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string",
+      "doc": "The step's name."
+    },
+    {
+      "name": "datesId",
+      "type": "string",
+      "doc": "The dates field's id, which the error summary links to."
+    },
+    {
+      "name": "datesLabel",
+      "type": "string"
+    },
+    {
+      "name": "datesHelp",
+      "type": "string"
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "datesError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "firstDay",
+      "type": "CalendarDate",
+      "doc": "The earliest day a stay can start: today."
+    },
+    {
+      "name": "guestsLabel",
+      "type": "string"
+    },
+    {
+      "name": "guestsHelp",
+      "type": "string"
+    },
+    {
+      "name": "guests",
+      "type": "number"
+    },
+    {
+      "name": "maxGuests",
+      "type": "number"
+    },
+    {
+      "name": "onGuestsChange",
+      "type": "(value: number | null) => void"
+    }
+  ],
+  "root": {
+    "component": "Card",
+    "props": {
+      "title": {
+        "$": "title"
+      }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": {
+          "gap": 5
+        },
+        "children": [
+          {
+            "component": "FormField",
+            "props": {
+              "id": {
+                "$": "datesId"
+              },
+              "label": {
+                "$": "datesLabel"
+              },
+              "description": {
+                "$": "datesHelp"
+              },
+              "error": {
+                "$": "datesError"
+              },
+              "required": true
+            },
+            "children": [
+              {
+                "component": "DateRangePicker",
+                "props": {
+                  "value": {
+                    "$": "dates"
+                  },
+                  "onChange": {
+                    "$": "onDatesChange"
+                  },
+                  "minValue": {
+                    "$": "firstDay"
+                  },
+                  "clearable": true
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "guestsLabel"
+              },
+              "description": {
+                "$": "guestsHelp"
+              }
+            },
+            "children": [
+              {
+                "component": "NumberInput",
+                "props": {
+                  "value": {
+                    "$": "guests"
+                  },
+                  "onChange": {
+                    "$": "onGuestsChange"
+                  },
+                  "min": 1,
+                  "max": {
+                    "$": "maxGuests"
+                  },
+                  "step": 1
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

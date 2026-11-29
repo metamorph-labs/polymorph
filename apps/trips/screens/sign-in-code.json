@@ -1,0 +1,138 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInCodeView",
+  "purpose": "Sign in, second step: the six-digit code. Any six digits sign in.",
+  "types": {
+    "../../data/types": ["Words"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "Words['signIn']",
+      "doc": "The screen's words, from the data file."
+    },
+    {
+      "name": "productName",
+      "type": "string"
+    },
+    {
+      "name": "sentTo",
+      "type": "string",
+      "doc": "Where the code went, already written as a sentence."
+    },
+    {
+      "name": "code",
+      "type": "string"
+    },
+    {
+      "name": "onCodeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onCodeComplete",
+      "type": "(code: string) => void",
+      "doc": "Called when the sixth digit arrives."
+    },
+    {
+      "name": "codeError",
+      "type": "string | undefined",
+      "doc": "Set after a refused verify."
+    },
+    {
+      "name": "onVerify",
+      "type": "() => void"
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "sentTo"
+      },
+      "brand": {
+        "component": "Badge",
+        "props": {
+          "variant": "solid",
+          "tone": "accent"
+        },
+        "children": [
+          {
+            "$": "productName"
+          }
+        ]
+      },
+      "transitionKey": "code",
+      "backAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "size": "sm",
+          "icon": "back",
+          "label": {
+            "$": "backLabel"
+          },
+          "onClick": {
+            "$": "onBack"
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "component": "FormField",
+        "props": {
+          "label": {
+            "$": "words.codeLabel"
+          },
+          "description": {
+            "$": "words.codeHint"
+          },
+          "error": {
+            "$": "codeError"
+          },
+          "required": true
+        },
+        "children": [
+          {
+            "component": "OTPInput",
+            "props": {
+              "length": 6,
+              "value": {
+                "$": "code"
+              },
+              "onChange": {
+                "$": "onCodeChange"
+              },
+              "onComplete": {
+                "$": "onCodeComplete"
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "Button",
+        "props": {
+          "label": {
+            "$": "words.verify"
+          },
+          "onClick": {
+            "$": "onVerify"
+          }
+        }
+      }
+    ]
+  }
+}

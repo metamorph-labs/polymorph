@@ -1,0 +1,143 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "AssistantView",
+  "purpose": "The conversation with the scripted assistant: the thread above the composer.",
+  "types": {
+    "../../data/types": ["Words"],
+    "@polymorph/react-ui": ["MenuEntry", "PromptInputMessages"],
+    "react": ["ReactNode"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "Words['assistant']",
+      "doc": "The screen's words, from the data file."
+    },
+    {
+      "name": "threadLabel",
+      "type": "string"
+    },
+    {
+      "name": "streaming",
+      "type": "boolean"
+    },
+    {
+      "name": "suggestionsLabel",
+      "type": "string"
+    },
+    {
+      "name": "suggestions",
+      "type": "MenuEntry[]"
+    },
+    {
+      "name": "empty",
+      "type": "ReactNode",
+      "doc": "The empty state with the suggested prompts as Buttons: a spec has no loop."
+    },
+    {
+      "name": "turns",
+      "type": "ReactNode",
+      "doc": "The ChatMessages: a spec has no loop."
+    },
+    {
+      "name": "draft",
+      "type": "string"
+    },
+    {
+      "name": "onDraftChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onSend",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onStop",
+      "type": "() => void"
+    },
+    {
+      "name": "stopMessages",
+      "type": "PromptInputMessages | undefined"
+    }
+  ],
+  "root": {
+    "component": "ConversationPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "words.emptyBody"
+      },
+      "actions": {
+        "component": "Menu",
+        "props": {
+          "align": "end",
+          "items": {
+            "$": "suggestions"
+          },
+          "trigger": {
+            "component": "Button",
+            "props": {
+              "variant": "outline",
+              "tone": "neutral",
+              "size": "sm",
+              "icon": "add",
+              "label": {
+                "$": "suggestionsLabel"
+              }
+            }
+          }
+        }
+      },
+      "thread": {
+        "component": "ChatThread",
+        "props": {
+          "label": {
+            "$": "threadLabel"
+          },
+          "streaming": {
+            "$": "streaming"
+          },
+          "empty": {
+            "$": "empty"
+          }
+        },
+        "children": [
+          {
+            "$": "turns"
+          }
+        ]
+      },
+      "composer": {
+        "component": "PromptInput",
+        "props": {
+          "label": {
+            "$": "words.composerLabel"
+          },
+          "placeholder": {
+            "$": "words.composerPlaceholder"
+          },
+          "value": {
+            "$": "draft"
+          },
+          "onChange": {
+            "$": "onDraftChange"
+          },
+          "onSubmit": {
+            "$": "onSend"
+          },
+          "onStop": {
+            "$": "onStop"
+          },
+          "streaming": {
+            "$": "streaming"
+          },
+          "messages": {
+            "$": "stopMessages"
+          }
+        }
+      }
+    }
+  }
+}

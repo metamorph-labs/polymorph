@@ -1,0 +1,352 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SettingsView",
+  "purpose": "Outbound's settings: the person's name, the theme and mode, the notification switches, the currency and the way out.",
+  "types": {
+    "../../data/types": ["Words"],
+    "../../words": ["ExtraWords"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "Words['settings']",
+      "doc": "The screen's words, from the data file."
+    },
+    {
+      "name": "extra",
+      "type": "ExtraWords['settings']",
+      "doc": "The words the data file does not hold."
+    },
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onRename",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "theme",
+      "type": "string | null"
+    },
+    {
+      "name": "themeOptions",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "onThemeChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "modeMessages",
+      "type": "{ system: string; light: string; dark: string }"
+    },
+    {
+      "name": "notifyDelays",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyDelays",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyReminders",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyReminders",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "notifyOffers",
+      "type": "boolean"
+    },
+    {
+      "name": "onNotifyOffers",
+      "type": "(next: boolean) => void"
+    },
+    {
+      "name": "currency",
+      "type": "string | null"
+    },
+    {
+      "name": "currencyOptions",
+      "type": "{ value: string; label: string }[]"
+    },
+    {
+      "name": "onCurrencyChange",
+      "type": "(value: string | null) => void"
+    },
+    {
+      "name": "signOutOpen",
+      "type": "boolean"
+    },
+    {
+      "name": "onSignOutOpenChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onAskSignOut",
+      "type": "() => void"
+    },
+    {
+      "name": "onSignOut",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": {
+        "$": "title"
+      }
+    },
+    "children": [
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.profile"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.nameLabel"
+              },
+              "control": {
+                "component": "InlineEdit",
+                "props": {
+                  "label": {
+                    "$": "words.nameLabel"
+                  },
+                  "value": {
+                    "$": "name"
+                  },
+                  "required": true,
+                  "onCommit": {
+                    "$": "onRename"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.appearance"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.pairingLabel"
+              },
+              "description": {
+                "$": "extra.themeHelp"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": {
+                    "$": "themeOptions"
+                  },
+                  "value": {
+                    "$": "theme"
+                  },
+                  "onChange": {
+                    "$": "onThemeChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.modeLabel"
+              },
+              "control": {
+                "component": "ModeSwitch",
+                "props": {
+                  "label": {
+                    "$": "words.modeLabel"
+                  },
+                  "messages": {
+                    "$": "modeMessages"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "words.notifications"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyDelays"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "checked": {
+                    "$": "notifyDelays"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyDelays"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyReminders"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "checked": {
+                    "$": "notifyReminders"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyReminders"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.notifyOffers"
+              },
+              "control": {
+                "component": "Switch",
+                "props": {
+                  "checked": {
+                    "$": "notifyOffers"
+                  },
+                  "onCheckedChange": {
+                    "$": "onNotifyOffers"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "SettingsRow.Group",
+        "props": {
+          "title": {
+            "$": "extra.account"
+          }
+        },
+        "children": [
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.currencyLabel"
+              },
+              "description": {
+                "$": "extra.currencyHelp"
+              },
+              "control": {
+                "component": "Select",
+                "props": {
+                  "options": {
+                    "$": "currencyOptions"
+                  },
+                  "value": {
+                    "$": "currency"
+                  },
+                  "onChange": {
+                    "$": "onCurrencyChange"
+                  }
+                }
+              }
+            }
+          },
+          {
+            "component": "SettingsRow",
+            "props": {
+              "label": {
+                "$": "words.signOut"
+              },
+              "description": {
+                "$": "extra.signOutHelp"
+              },
+              "control": {
+                "component": "Button",
+                "props": {
+                  "variant": "outline",
+                  "tone": "danger",
+                  "icon": "signin",
+                  "label": {
+                    "$": "words.signOut"
+                  },
+                  "onClick": {
+                    "$": "onAskSignOut"
+                  }
+                }
+              }
+            }
+          }
+        ]
+      },
+      {
+        "component": "ConfirmDialog",
+        "props": {
+          "title": {
+            "$": "words.signOutTitle"
+          },
+          "description": {
+            "$": "extra.signOutBody"
+          },
+          "confirmLabel": {
+            "$": "words.signOutAction"
+          },
+          "cancelLabel": {
+            "$": "words.stayAction"
+          },
+          "tone": "danger",
+          "open": {
+            "$": "signOutOpen"
+          },
+          "onOpenChange": {
+            "$": "onSignOutOpenChange"
+          },
+          "onConfirm": {
+            "$": "onSignOut"
+          }
+        }
+      }
+    ]
+  }
+}
