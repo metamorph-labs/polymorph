@@ -6,13 +6,18 @@ package dev.polymorph.examples.outbound
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
+import dev.polymorph.ui.PMButtonCount
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMCarousel
 import dev.polymorph.ui.PMCarouselSlide
 import dev.polymorph.ui.PMDateRange
 import dev.polymorph.ui.PMDateRangePicker
+import dev.polymorph.ui.PMDrawer
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMFilterBar
 import dev.polymorph.ui.PMFilterResultCount
@@ -55,6 +60,8 @@ fun ExploreRoute(app: Outbound) {
     // The price filter's ends, on whole tens of pounds around the stays' prices.
     val cheapest = floor(app.explore.priceRangeGBP.start / 10) * 10
     val dearest = ceil(app.explore.priceRangeGBP.endInclusive / 10) * 10
+    var filtersOpen by rememberSaveable { mutableStateOf(false) }
+    val filterCount = listOfNotNull(state.maxPriceGBP, state.minRating, state.amenities.takeIf { it.isNotEmpty() }).size
 
     PMSearchPage(
         loadStatus = if (results.isEmpty()) PMLoadStatus.Empty else PMLoadStatus.Ready,
@@ -98,38 +105,13 @@ fun ExploreRoute(app: Outbound) {
                         onChange = { guests -> app.explore.setGuests((guests ?: 1.0).toInt()) },
                     )
                 }
-                PMFormField(label = words.filterPrice) {
-                    PMSlider(
-                        min = cheapest,
-                        max = dearest,
-                        step = 10.0,
-                        showValue = true,
-                        formatValue = { Money.format(it, currency) },
-                        value = PMSliderValue.Single(state.maxPriceGBP ?: dearest),
-                        // The top of the range is any price.
-                        onChange = { value ->
-                            val most = (value as? PMSliderValue.Single)?.value
-                            app.explore.setMaxPrice(most?.takeIf { it < dearest })
-                        },
-                    )
-                }
-                PMFormField(label = words.filterRating) {
-                    PMSelect(
-                        emptyOption = AppWords.ANY_RATING,
-                        options = ratingFloors.map {
-                            PMSelectOptionEntry.Option(PMSelectOption(value = it.toString(), label = "$it ${AppWords.AND_UP}"))
-                        },
-                        value = PMSome(state.minRating?.toString()),
-                        onChange = { value -> app.explore.setMinRating(value?.toDouble()) },
-                    )
-                }
-                PMFormField(label = words.filterAmenities) {
-                    PMMultiSelect(
-                        options = app.data.amenities.map { PMMultiSelectOption(value = it, label = it) },
-                        value = state.amenities.toList(),
-                        onChange = { chosen -> app.explore.setAmenities(chosen.toSet()) },
-                    )
-                }
+                PMButton(
+                    label = AppWords.FILTERS,
+                    icon = PMIconRole.Filter,
+                    appearance = PMButtonAppearance.OutlineNeutral,
+                    count = filterCount.takeIf { it > 0 }?.let { PMButtonCount(value = it.toDouble(), label = "$it ${AppWords.FILTERS}") },
+                    onClick = { filtersOpen = true },
+                )
             }
         },
         emptyState = PMEmptyStateProps(
@@ -159,6 +141,58 @@ fun ExploreRoute(app: Outbound) {
             }
         }
     }
+
+    // The three filters a search can do without open from the Filters button, so a phone's
+    // first screen keeps room for results.
+    PMDrawer(
+        open = filtersOpen,
+        onOpenChange = { filtersOpen = it },
+        title = AppWords.FILTERS,
+        closeLabel = AppWords.CLOSE,
+        footer = {
+            PMButton(
+                label = words.clearFilters,
+                appearance = PMButtonAppearance.OutlineNeutral,
+                disabled = !state.isFiltered,
+                onClick = app.explore::clearFilters,
+            )
+        },
+    ) {
+        PMStack(gap = PMSpaceStep.S5) {
+            PMFormField(label = words.filterPrice) {
+                PMSlider(
+                    min = cheapest,
+                    max = dearest,
+                    step = 10.0,
+                    showValue = true,
+                    formatValue = { Money.format(it, currency) },
+                    value = PMSliderValue.Single(state.maxPriceGBP ?: dearest),
+                    // The top of the range is any price.
+                    onChange = { value ->
+                        val most = (value as? PMSliderValue.Single)?.value
+                        app.explore.setMaxPrice(most?.takeIf { it < dearest })
+                    },
+                )
+            }
+            PMFormField(label = words.filterRating) {
+                PMSelect(
+                    emptyOption = AppWords.ANY_RATING,
+                    options = ratingFloors.map {
+                        PMSelectOptionEntry.Option(PMSelectOption(value = it.toString(), label = "$it ${AppWords.AND_UP}"))
+                    },
+                    value = PMSome(state.minRating?.toString()),
+                    onChange = { value -> app.explore.setMinRating(value?.toDouble()) },
+                )
+            }
+            PMFormField(label = words.filterAmenities) {
+                PMMultiSelect(
+                    options = app.data.amenities.map { PMMultiSelectOption(value = it, label = it) },
+                    value = state.amenities.toList(),
+                    onChange = { chosen -> app.explore.setAmenities(chosen.toSet()) },
+                )
+            }
+        }
+    }
 }
 
 /** A stay's rating as the row every screen draws: the marks, then the number and the count. */
@@ -166,7 +200,7 @@ fun ExploreRoute(app: Outbound) {
 fun StayRating(stay: Stay) {
     PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center) {
         PMRating(
-            label = "${stay.rating} ${AppWords.OUT_OF_FIVE}",
+            label = AppWords.RATING,
             readOnly = true,
             value = PMSome(stay.rating),
         )

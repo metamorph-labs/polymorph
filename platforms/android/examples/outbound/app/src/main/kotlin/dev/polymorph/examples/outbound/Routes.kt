@@ -9,6 +9,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -48,6 +49,7 @@ import kotlinx.coroutines.launch
 fun SignInRoute(app: Outbound) {
     val session by app.session.state.collectAsState()
     val words = app.data.words.signIn
+    val focus = LocalFocusManager.current
     if (session.step == SignInStep.Phone) {
         SignInScreen(
             model = SignInModel(
@@ -60,7 +62,12 @@ fun SignInRoute(app: Outbound) {
             ),
             actions = object : SignInActions {
                 override fun onPhoneChange(value: String) = app.session.setPhone(value)
-                override fun onSendCode() = app.session.sendCode()
+                // PhoneInput reports its number when the field loses focus, and a tap on a
+                // Button moves no focus in Compose, so the focus is cleared before the store reads.
+                override fun onSendCode() {
+                    focus.clearFocus()
+                    app.session.sendCode()
+                }
                 override fun onProvider() = app.session.signInWithProvider()
             },
         )

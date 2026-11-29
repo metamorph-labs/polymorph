@@ -20,6 +20,8 @@ import dev.polymorph.ui.PMFormField
 import dev.polymorph.ui.PMFormPage
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
+import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
 import dev.polymorph.ui.PMStepper
 
@@ -81,30 +83,32 @@ fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
         PMStepper(activeIndex = 1.0, steps = model.steps)
         PMErrorSummary(errors = model.errors, title = model.errorTitle)
         PMCard {
-            PMFormField(
-                error = model.roomError,
-                id = "room",
-                label = model.words.roomLabel,
-                required = true,
-            ) {
-                PMChoiceCard(
-                    columns = PMChoiceCardColumns.Columns1,
+            PMStack(gap = PMSpaceStep.S5) {
+                PMFormField(
+                    error = model.roomError,
+                    id = "room",
                     label = model.words.roomLabel,
-                    mode = PMChoiceCardMode.Single,
-                    onChange = actions::onRoomChange,
-                    options = model.roomOptions,
-                    value = model.room,
-                )
-            }
-            PMFormField(id = "extras", label = model.words.extrasLabel) {
-                PMChoiceCard(
-                    columns = PMChoiceCardColumns.Columns1,
-                    label = model.words.extrasLabel,
-                    mode = PMChoiceCardMode.Multiple,
-                    onChange = actions::onExtrasChange,
-                    options = model.extraOptions,
-                    value = model.extras,
-                )
+                    required = true,
+                ) {
+                    PMChoiceCard(
+                        columns = PMChoiceCardColumns.Columns1,
+                        label = model.words.roomLabel,
+                        mode = PMChoiceCardMode.Single,
+                        onChange = actions::onRoomChange,
+                        options = model.roomOptions,
+                        value = model.room,
+                    )
+                }
+                PMFormField(id = "extras", label = model.words.extrasLabel) {
+                    PMChoiceCard(
+                        columns = PMChoiceCardColumns.Columns1,
+                        label = model.words.extrasLabel,
+                        mode = PMChoiceCardMode.Multiple,
+                        onChange = actions::onExtrasChange,
+                        options = model.extraOptions,
+                        value = model.extras,
+                    )
+                }
             }
         }
     }

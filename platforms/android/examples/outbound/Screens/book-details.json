@@ -180,125 +180,133 @@
         "component": "Card",
         "children": [
           {
-            "component": "FormField",
+            "component": "Stack",
             "props": {
-              "id": "name",
-              "label": {
-                "$": "words.nameLabel"
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "name",
+                  "label": {
+                    "$": "words.nameLabel"
+                  },
+                  "required": true,
+                  "error": {
+                    "$": "nameError"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "autoComplete": "name",
+                      "value": {
+                        "$": "name"
+                      },
+                      "onChange": {
+                        "$": "onNameChange"
+                      }
+                    }
+                  }
+                ]
               },
-              "required": true,
-              "error": {
-                "$": "nameError"
-              }
-            },
-            "children": [
               {
-                "component": "Input",
+                "component": "FormField",
                 "props": {
-                  "autoComplete": "name",
-                  "value": {
-                    "$": "name"
+                  "id": "email",
+                  "label": {
+                    "$": "words.emailLabel"
                   },
-                  "onChange": {
-                    "$": "onNameChange"
+                  "required": true,
+                  "error": {
+                    "$": "emailError"
                   }
-                }
-              }
-            ]
-          },
-          {
-            "component": "FormField",
-            "props": {
-              "id": "email",
-              "label": {
-                "$": "words.emailLabel"
+                },
+                "children": [
+                  {
+                    "component": "Input",
+                    "props": {
+                      "type": "email",
+                      "autoComplete": "email",
+                      "value": {
+                        "$": "email"
+                      },
+                      "onChange": {
+                        "$": "onEmailChange"
+                      }
+                    }
+                  }
+                ]
               },
-              "required": true,
-              "error": {
-                "$": "emailError"
-              }
-            },
-            "children": [
               {
-                "component": "Input",
+                "component": "FormField",
                 "props": {
-                  "type": "email",
-                  "autoComplete": "email",
-                  "value": {
-                    "$": "email"
-                  },
-                  "onChange": {
-                    "$": "onEmailChange"
+                  "id": "phone",
+                  "label": {
+                    "$": "words.phoneLabel"
                   }
-                }
-              }
-            ]
-          },
-          {
-            "component": "FormField",
-            "props": {
-              "id": "phone",
-              "label": {
-                "$": "words.phoneLabel"
-              }
-            },
-            "children": [
+                },
+                "children": [
+                  {
+                    "component": "PhoneInput",
+                    "props": {
+                      "defaultCountry": "GB",
+                      "value": {
+                        "$": "phone"
+                      },
+                      "onChange": {
+                        "$": "onPhoneChange"
+                      }
+                    }
+                  }
+                ]
+              },
               {
-                "component": "PhoneInput",
+                "component": "FormField",
                 "props": {
-                  "defaultCountry": "GB",
-                  "value": {
-                    "$": "phone"
-                  },
-                  "onChange": {
-                    "$": "onPhoneChange"
+                  "id": "arrival",
+                  "label": {
+                    "$": "words.arrivalLabel"
                   }
-                }
-              }
-            ]
-          },
-          {
-            "component": "FormField",
-            "props": {
-              "id": "arrival",
-              "label": {
-                "$": "words.arrivalLabel"
-              }
-            },
-            "children": [
+                },
+                "children": [
+                  {
+                    "component": "TimeInput",
+                    "props": {
+                      "value": {
+                        "$": "arrival"
+                      },
+                      "onChange": {
+                        "$": "onArrivalChange"
+                      }
+                    }
+                  }
+                ]
+              },
               {
-                "component": "TimeInput",
+                "component": "FormField",
                 "props": {
-                  "value": {
-                    "$": "arrival"
-                  },
-                  "onChange": {
-                    "$": "onArrivalChange"
+                  "id": "notes",
+                  "label": {
+                    "$": "words.notesLabel"
                   }
-                }
-              }
-            ]
-          },
-          {
-            "component": "FormField",
-            "props": {
-              "id": "notes",
-              "label": {
-                "$": "words.notesLabel"
-              }
-            },
-            "children": [
-              {
-                "component": "Textarea",
-                "props": {
-                  "rows": 3,
-                  "value": {
-                    "$": "notes"
-                  },
-                  "onChange": {
-                    "$": "onNotesChange"
+                },
+                "children": [
+                  {
+                    "component": "Textarea",
+                    "props": {
+                      "rows": 3,
+                      "value": {
+                        "$": "notes"
+                      },
+                      "onChange": {
+                        "$": "onNotesChange"
+                      }
+                    }
                   }
-                }
+                ]
               }
             ]
           }

@@ -130,7 +130,7 @@ fun StayRoute(app: Outbound, stayId: String) {
                                 PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Center, wrap = true) {
                                     PMHeading(children = review.author, level = PMHeadingLevel.Level4)
                                     PMRating(
-                                        label = "${review.rating.toInt()} ${AppWords.OUT_OF_FIVE}",
+                                        label = AppWords.RATING,
                                         readOnly = true,
                                         size = PMControlSize.Sm,
                                         value = PMSome(review.rating),

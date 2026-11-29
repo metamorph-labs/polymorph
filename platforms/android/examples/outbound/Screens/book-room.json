@@ -148,66 +148,74 @@
         "component": "Card",
         "children": [
           {
-            "component": "FormField",
+            "component": "Stack",
             "props": {
-              "id": "room",
-              "label": {
-                "$": "words.roomLabel"
-              },
-              "required": true,
-              "error": {
-                "$": "roomError"
-              }
+              "gap": 5
             },
             "children": [
               {
-                "component": "ChoiceCard",
+                "component": "FormField",
                 "props": {
+                  "id": "room",
                   "label": {
                     "$": "words.roomLabel"
                   },
-                  "mode": "single",
-                  "columns": 1,
-                  "options": {
-                    "$": "roomOptions"
-                  },
-                  "value": {
-                    "$": "room"
-                  },
-                  "onChange": {
-                    "$": "onRoomChange"
+                  "required": true,
+                  "error": {
+                    "$": "roomError"
                   }
-                }
-              }
-            ]
-          },
-          {
-            "component": "FormField",
-            "props": {
-              "id": "extras",
-              "label": {
-                "$": "words.extrasLabel"
-              }
-            },
-            "children": [
+                },
+                "children": [
+                  {
+                    "component": "ChoiceCard",
+                    "props": {
+                      "label": {
+                        "$": "words.roomLabel"
+                      },
+                      "mode": "single",
+                      "columns": 1,
+                      "options": {
+                        "$": "roomOptions"
+                      },
+                      "value": {
+                        "$": "room"
+                      },
+                      "onChange": {
+                        "$": "onRoomChange"
+                      }
+                    }
+                  }
+                ]
+              },
               {
-                "component": "ChoiceCard",
+                "component": "FormField",
                 "props": {
+                  "id": "extras",
                   "label": {
                     "$": "words.extrasLabel"
-                  },
-                  "mode": "multiple",
-                  "columns": 1,
-                  "options": {
-                    "$": "extraOptions"
-                  },
-                  "value": {
-                    "$": "extras"
-                  },
-                  "onChange": {
-                    "$": "onExtrasChange"
                   }
-                }
+                },
+                "children": [
+                  {
+                    "component": "ChoiceCard",
+                    "props": {
+                      "label": {
+                        "$": "words.extrasLabel"
+                      },
+                      "mode": "multiple",
+                      "columns": 1,
+                      "options": {
+                        "$": "extraOptions"
+                      },
+                      "value": {
+                        "$": "extras"
+                      },
+                      "onChange": {
+                        "$": "onExtrasChange"
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }

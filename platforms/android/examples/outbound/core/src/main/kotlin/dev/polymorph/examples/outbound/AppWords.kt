@@ -20,7 +20,7 @@ object AppWords {
     const val FILTERS = "Filters"
     const val ANY_RATING = "Any rating"
     const val AND_UP = "and up"
-    const val OUT_OF_FIVE = "out of 5"
+    const val RATING = "Rating"
     const val REVIEWS = "reviews"
     const val STAYS = "Stays"
     const val DAYS = "Days"

@@ -161,58 +161,66 @@
         "component": "Card",
         "children": [
           {
-            "component": "FormField",
+            "component": "Stack",
             "props": {
-              "id": "dates",
-              "label": {
-                "$": "datesLabel"
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "FormField",
+                "props": {
+                  "id": "dates",
+                  "label": {
+                    "$": "datesLabel"
+                  },
+                  "required": true,
+                  "error": {
+                    "$": "datesError"
+                  }
+                },
+                "children": [
+                  {
+                    "component": "DateRangePicker",
+                    "props": {
+                      "value": {
+                        "$": "dates"
+                      },
+                      "minValue": {
+                        "$": "today"
+                      },
+                      "onChange": {
+                        "$": "onDatesChange"
+                      }
+                    }
+                  }
+                ]
               },
-              "required": true,
-              "error": {
-                "$": "datesError"
-              }
-            },
-            "children": [
               {
-                "component": "DateRangePicker",
+                "component": "FormField",
                 "props": {
-                  "value": {
-                    "$": "dates"
-                  },
-                  "minValue": {
-                    "$": "today"
-                  },
-                  "onChange": {
-                    "$": "onDatesChange"
+                  "id": "guests",
+                  "label": {
+                    "$": "guestsLabel"
                   }
-                }
-              }
-            ]
-          },
-          {
-            "component": "FormField",
-            "props": {
-              "id": "guests",
-              "label": {
-                "$": "guestsLabel"
-              }
-            },
-            "children": [
-              {
-                "component": "NumberInput",
-                "props": {
-                  "value": {
-                    "$": "guests"
-                  },
-                  "min": 1,
-                  "max": {
-                    "$": "maxGuests"
-                  },
-                  "step": 1,
-                  "onChange": {
-                    "$": "onGuestsChange"
+                },
+                "children": [
+                  {
+                    "component": "NumberInput",
+                    "props": {
+                      "value": {
+                        "$": "guests"
+                      },
+                      "min": 1,
+                      "max": {
+                        "$": "maxGuests"
+                      },
+                      "step": 1,
+                      "onChange": {
+                        "$": "onGuestsChange"
+                      }
+                    }
                   }
-                }
+                ]
               }
             ]
           }

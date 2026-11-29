@@ -8,7 +8,15 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Text
@@ -17,8 +25,12 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import dev.polymorph.ui.LocalPMImageLoader
@@ -57,7 +69,14 @@ fun OutboundRoot(app: Outbound, onDark: (Boolean) -> Unit = {}) {
             LocalPMImageLoader provides loader,
             LocalUriHandler provides links,
         ) {
-            Box(Modifier.fillMaxSize().background(PM.theme.colors.bgApp.color)) {
+            // The app draws edge to edge. The page archetypes make room for the keyboard and for
+            // nothing else, so the frame keeps every screen clear of the status bar and the cutout.
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(PM.theme.colors.bgApp.color)
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal)),
+            ) {
                 if (session.signedIn) Tabs(app) else SignInRoute(app)
                 val notice by app.notice.collectAsState()
                 notice?.let {
@@ -84,8 +103,17 @@ private val tabIcons = mapOf(
 private fun Tabs(app: Outbound) {
     val place by app.router.place.collectAsState()
     BackHandler(enabled = place != Place()) { app.router.back() }
+    val tabsShown = place.stack.isEmpty()
+    var barHeight by remember { mutableStateOf(0) }
+    // What the bar covers at the foot of the window is not the page's to make room for again
+    // when the keyboard opens; a screen with no bar keeps clear of the system's navigation.
+    val below = if (tabsShown) {
+        Modifier.consumeWindowInsets(PaddingValues(bottom = with(LocalDensity.current) { barHeight.toDp() }))
+    } else {
+        Modifier.windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom))
+    }
     Column(Modifier.fillMaxSize()) {
-        Box(Modifier.weight(1f)) {
+        Box(Modifier.weight(1f).then(below)) {
             when (val top = place.top) {
                 null -> when (place.tab) {
                     Tab.Explore -> ExploreRoute(app)
@@ -100,13 +128,13 @@ private fun Tabs(app: Outbound) {
             }
         }
         // The tabs show on the four tab screens, and a screen opened over them takes the whole window.
-        if (place.stack.isEmpty()) {
+        if (tabsShown) {
             PMBespoke(
                 reason = "The bottom navigation. The vocabulary's frame, AppShell, draws its navigation as a " +
                     "drawer on a phone and has no bottom bar, so this is Material's NavigationBar under the " +
                     "pairing's Material bridge, its icons the Icon member's roles.",
             ) {
-                NavigationBar {
+                NavigationBar(Modifier.onSizeChanged { barHeight = it.height }) {
                     Tab.entries.forEach { tab ->
                         NavigationBarItem(
                             selected = tab == place.tab,

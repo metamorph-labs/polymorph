@@ -20,6 +20,8 @@ import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMNumberInput
 import dev.polymorph.ui.PMSome
+import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
 import dev.polymorph.ui.PMStepper
 
@@ -86,26 +88,28 @@ fun BookDatesScreen(model: BookDatesModel, actions: BookDatesActions) {
         PMStepper(activeIndex = 0.0, steps = model.steps)
         PMErrorSummary(errors = model.errors, title = model.errorTitle)
         PMCard {
-            PMFormField(
-                error = model.datesError,
-                id = "dates",
-                label = model.datesLabel,
-                required = true,
-            ) {
-                PMDateRangePicker(
-                    minValue = model.today,
-                    onChange = actions::onDatesChange,
-                    value = PMSome(model.dates),
-                )
-            }
-            PMFormField(id = "guests", label = model.guestsLabel) {
-                PMNumberInput(
-                    max = model.maxGuests,
-                    min = 1.0,
-                    onChange = actions::onGuestsChange,
-                    step = 1.0,
-                    value = PMSome(model.guests),
-                )
+            PMStack(gap = PMSpaceStep.S5) {
+                PMFormField(
+                    error = model.datesError,
+                    id = "dates",
+                    label = model.datesLabel,
+                    required = true,
+                ) {
+                    PMDateRangePicker(
+                        minValue = model.today,
+                        onChange = actions::onDatesChange,
+                        value = PMSome(model.dates),
+                    )
+                }
+                PMFormField(id = "guests", label = model.guestsLabel) {
+                    PMNumberInput(
+                        max = model.maxGuests,
+                        min = 1.0,
+                        onChange = actions::onGuestsChange,
+                        step = 1.0,
+                        value = PMSome(model.guests),
+                    )
+                }
             }
         }
     }

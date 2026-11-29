@@ -19,6 +19,8 @@ import dev.polymorph.ui.PMInputType
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMPhoneInput
 import dev.polymorph.ui.PMSome
+import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
 import dev.polymorph.ui.PMStepper
 import dev.polymorph.ui.PMTextarea
@@ -89,39 +91,45 @@ fun BookDetailsScreen(model: BookDetailsModel, actions: BookDetailsActions) {
         PMStepper(activeIndex = 2.0, steps = model.steps)
         PMErrorSummary(errors = model.errors, title = model.errorTitle)
         PMCard {
-            PMFormField(
-                error = model.nameError,
-                id = "name",
-                label = model.words.nameLabel,
-                required = true,
-            ) {
-                PMInput(autoComplete = "name", onChange = actions::onNameChange, value = model.name)
-            }
-            PMFormField(
-                error = model.emailError,
-                id = "email",
-                label = model.words.emailLabel,
-                required = true,
-            ) {
-                PMInput(
-                    autoComplete = "email",
-                    onChange = actions::onEmailChange,
-                    type = PMInputType.Email,
-                    value = model.email,
-                )
-            }
-            PMFormField(id = "phone", label = model.words.phoneLabel) {
-                PMPhoneInput(
-                    defaultCountry = "GB",
-                    onChange = actions::onPhoneChange,
-                    value = model.phone,
-                )
-            }
-            PMFormField(id = "arrival", label = model.words.arrivalLabel) {
-                PMTimeInput(onChange = actions::onArrivalChange, value = PMSome(model.arrival))
-            }
-            PMFormField(id = "notes", label = model.words.notesLabel) {
-                PMTextarea(onChange = actions::onNotesChange, rows = 3.0, value = model.notes)
+            PMStack(gap = PMSpaceStep.S5) {
+                PMFormField(
+                    error = model.nameError,
+                    id = "name",
+                    label = model.words.nameLabel,
+                    required = true,
+                ) {
+                    PMInput(
+                        autoComplete = "name",
+                        onChange = actions::onNameChange,
+                        value = model.name,
+                    )
+                }
+                PMFormField(
+                    error = model.emailError,
+                    id = "email",
+                    label = model.words.emailLabel,
+                    required = true,
+                ) {
+                    PMInput(
+                        autoComplete = "email",
+                        onChange = actions::onEmailChange,
+                        type = PMInputType.Email,
+                        value = model.email,
+                    )
+                }
+                PMFormField(id = "phone", label = model.words.phoneLabel) {
+                    PMPhoneInput(
+                        defaultCountry = "GB",
+                        onChange = actions::onPhoneChange,
+                        value = model.phone,
+                    )
+                }
+                PMFormField(id = "arrival", label = model.words.arrivalLabel) {
+                    PMTimeInput(onChange = actions::onArrivalChange, value = PMSome(model.arrival))
+                }
+                PMFormField(id = "notes", label = model.words.notesLabel) {
+                    PMTextarea(onChange = actions::onNotesChange, rows = 3.0, value = model.notes)
+                }
             }
         }
         PMConfirmDialog(

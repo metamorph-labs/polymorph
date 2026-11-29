@@ -1563,6 +1563,50 @@ class BehaviourTest {
         assertEquals("35", now())
     }
 
+    /**
+     * A Slider whose parent asks for its intrinsic width, as FilterBar's row does of each filter:
+     * the track is measured with no width to fill, and takes none.
+     */
+    @Test
+    fun aSliderIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
+        setContent {
+            Scene {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                ) {
+                    PMSlider(ariaLabel = "Price", defaultValue = PMSliderValue.Single(40.0))
+                }
+            }
+        }
+        waitForIdle()
+        assertEquals("40", attribute("Slider", "valuenow"))
+    }
+
+    /**
+     * A SegmentedControl whose parent asks for its intrinsic width, as a page header's row does
+     * of each action: the track is measured with no height to fill, and takes none.
+     */
+    @Test
+    fun aSegmentedControlIsMeasuredWithoutAHeightToFill() = runComposeUiTest {
+        setContent {
+            Scene {
+                androidx.compose.foundation.layout.Row(
+                    Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                ) {
+                    PMSegmentedControl(
+                        ariaLabel = "Show",
+                        options = listOf(
+                            PMSegmentedControlOption(value = "upcoming", label = "Upcoming"),
+                            PMSegmentedControlOption(value = "past", label = "Past"),
+                        ),
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        assertEquals("upcoming", attribute("SegmentedControl", "checked"))
+    }
+
     /** A range slider without steps: the focused thumb moves by the step and stops at the other. */
     @Test
     fun aRangeSlidersFocusedThumbMovesByItsStep() = runComposeUiTest {

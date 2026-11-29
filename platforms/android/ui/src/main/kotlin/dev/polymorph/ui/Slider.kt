@@ -349,8 +349,12 @@ object PMSlider : PMSliderRendering {
                 .height(PMBar.height)
                 .layout { measurable, constraints ->
                     val extra = thumb.roundToPx()
-                    val placeable = measurable.measure(Constraints.fixed(constraints.maxWidth + extra, constraints.maxHeight))
-                    layout(constraints.maxWidth, constraints.maxHeight) { placeable.placeRelative(-extra / 2, 0) }
+                    // A parent that asks for the slider's intrinsic width, as FilterBar's row does,
+                    // measures it with no width to fill. The track has no width of its own, so it
+                    // takes the least it is given there.
+                    val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+                    val placeable = measurable.measure(Constraints.fixed(width + extra, constraints.maxHeight))
+                    layout(width, constraints.maxHeight) { placeable.placeRelative(-extra / 2, 0) }
                 }
                 .background(PMBar.track, shape),
         ) {
@@ -359,11 +363,13 @@ object PMSlider : PMSliderRendering {
                     .fillMaxSize()
                     .layout { measurable, constraints ->
                         val half = thumb.roundToPx() / 2
-                        val span = max(0, constraints.maxWidth - half * 2)
+                        // An intrinsic measure gives the fill no width either, as it gives the track none.
+                        val width = if (constraints.hasBoundedWidth) constraints.maxWidth else constraints.minWidth
+                        val span = max(0, width - half * 2)
                         val left = if (from == null) 0 else half + (span * from).roundToInt()
                         val right = half + (span * to).roundToInt()
                         val placeable = measurable.measure(Constraints.fixed(max(0, right - left), constraints.maxHeight))
-                        layout(constraints.maxWidth, constraints.maxHeight) { placeable.placeRelative(left, 0) }
+                        layout(width, constraints.maxHeight) { placeable.placeRelative(left, 0) }
                     }
                     .background(PMBar.fill(fill), shape),
             )
