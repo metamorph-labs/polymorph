@@ -111,7 +111,7 @@ public struct PMChatMessage: PMChatMessageRendering {
         .overlay { Circle().strokeBorder(colors.accentBg.color, lineWidth: 1) }
         .accessibilityHidden(true)
     } else {
-      PMAvatar(props: PMAvatarProps(name: props.author, size: .md, src: props.avatar))
+      PMAvatar(props: PMAvatarProps(name: props.author, src: props.avatar, size: .md))
     }
   }
 
@@ -219,20 +219,20 @@ public struct ChatMessageStates: PMStates {
       Group {
         PMButton(
           props: PMButtonProps(
-            icon: .copy, iconOnly: true, label: "Copy", onClick: {}, size: .sm,
-            appearance: .ghostNeutral))
+            label: "Copy", appearance: .ghostNeutral, size: .sm, icon: .copy, iconOnly: true,
+            onClick: {}))
         PMButton(
           props: PMButtonProps(
-            icon: .refresh, iconOnly: true, label: "Regenerate", onClick: {}, size: .sm,
-            appearance: .ghostNeutral))
+            label: "Regenerate", appearance: .ghostNeutral, size: .sm, icon: .refresh,
+            iconOnly: true, onClick: {}))
         PMButton(
           props: PMButtonProps(
-            icon: .helpful, iconOnly: true, label: "Helpful", onClick: {}, size: .sm,
-            appearance: .ghostNeutral))
+            label: "Helpful", appearance: .ghostNeutral, size: .sm, icon: .helpful, iconOnly: true,
+            onClick: {}))
         PMButton(
           props: PMButtonProps(
-            icon: .unhelpful, iconOnly: true, label: "Not helpful", onClick: {}, size: .sm,
-            appearance: .ghostNeutral))
+            label: "Not helpful", appearance: .ghostNeutral, size: .sm, icon: .unhelpful,
+            iconOnly: true, onClick: {}))
       })
   }
 
@@ -242,7 +242,7 @@ public struct ChatMessageStates: PMStates {
     AnyView(
       PMMarkdown(
         props: PMMarkdownProps(
-          children: paragraphs.joined(separator: "\n\n"), streaming: streaming ? true : nil)))
+          streaming: streaming ? true : nil, children: paragraphs.joined(separator: "\n\n"))))
   }
 
   /// A sentence of the reader's, as written.
@@ -257,26 +257,29 @@ public struct ChatMessageStates: PMStates {
       ) {
         PMChatMessage(
           props: PMChatMessageProps(
-            author: "You", children: Self.words(Self.question), role: .user, time: "09:41"))
+            role: .user, author: "You", time: "09:41", children: Self.words(Self.question)))
       },
       PMStateEntry("the reader, with files — chips under the words", expect: ["role": "user"]) {
         PMChatMessage(
           props: PMChatMessageProps(
+            role: .user,
             author: "You",
+            time: "09:41",
             children: AnyView(
               Group {
                 Text(Self.filesNote)
                 PMInline(
                   props: PMInlineProps(
+                    gap: .s2,
+                    wrap: true,
                     children: AnyView(
                       Group {
                         PMAttachmentChip(
                           props: PMAttachmentChipProps(name: "delivery.log", size: 48_210))
                         PMAttachmentChip(
                           props: PMAttachmentChipProps(name: "retry-policy.pdf", size: 184_320))
-                      }), gap: .s2, wrap: true))
-              }),
-            role: .user, time: "09:41"))
+                      })))
+              })))
       },
       PMStateEntry(
         "the model — full-width prose with the mark, and the actions row",
@@ -284,9 +287,8 @@ public struct ChatMessageStates: PMStates {
       ) {
         PMChatMessage(
           props: PMChatMessageProps(
-            actions: Self.replyActions(), author: "Pilot",
-            children: Self.prose(Self.reply, Self.replyFollowUp), role: .assistant,
-            time: "09:41"))
+            role: .assistant, author: "Pilot", time: "09:41", actions: Self.replyActions(),
+            children: Self.prose(Self.reply, Self.replyFollowUp)))
       },
       PMStateEntry(
         "the model, streaming — busy, no actions yet",
@@ -294,42 +296,41 @@ public struct ChatMessageStates: PMStates {
       ) {
         PMChatMessage(
           props: PMChatMessageProps(
-            author: "Pilot", children: Self.prose(String(Self.reply.prefix(80)), streaming: true),
-            role: .assistant, status: .streaming))
+            role: .assistant, author: "Pilot", status: .streaming,
+            children: Self.prose(String(Self.reply.prefix(80)), streaming: true)))
       },
       PMStateEntry(
         "stopped — the app’s words for a turn the reader ended", expect: ["status": "stopped"]
       ) {
         PMChatMessage(
           props: PMChatMessageProps(
-            actions: Self.replyActions(), author: "Pilot",
-            children: Self.prose(String(Self.reply.prefix(140))), role: .assistant,
-            status: .stopped, statusMessage: "Stopped generating"))
+            role: .assistant, author: "Pilot", status: .stopped,
+            statusMessage: "Stopped generating", actions: Self.replyActions(),
+            children: Self.prose(String(Self.reply.prefix(140)))))
       },
       PMStateEntry("error — a turn that failed", expect: ["status": "error"]) {
         PMChatMessage(
           props: PMChatMessageProps(
-            actions: Self.replyActions(), author: "Pilot", children: AnyView(EmptyView()),
-            role: .assistant, status: .error,
-            statusMessage: "The model did not respond. Try again."))
+            role: .assistant, author: "Pilot", status: .error,
+            statusMessage: "The model did not respond. Try again.", actions: Self.replyActions(),
+            children: AnyView(EmptyView())))
       },
       PMStateEntry(
         "a pictured speaker — an Avatar in the mark", expect: ["role": "user", "label": "Ada Okonkwo"]
       ) {
         PMChatMessage(
           props: PMChatMessageProps(
-            author: "Ada Okonkwo", avatar: Self.pictured,
-            children: Self.words("Can you check the retry schedule?"), role: .user,
-            time: "09:40"))
+            role: .user, author: "Ada Okonkwo", avatar: Self.pictured, time: "09:40",
+            children: Self.words("Can you check the retry schedule?")))
       },
       PMStateEntry(
         "a system notice — the thread talking about itself", expect: ["role": "system"]
       ) {
         PMChatMessage(
           props: PMChatMessageProps(
+            role: .system,
             author: "System",
-            children: Self.words("Context was summarised to make room for the conversation."),
-            role: .system))
+            children: Self.words("Context was summarised to make room for the conversation.")))
       },
     ]
   }

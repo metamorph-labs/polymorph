@@ -211,17 +211,17 @@ public struct SourceListStates: PMStates {
         "three sources — title, host and the passage that answered",
         expect: ["label": "Sources"]
       ) {
-        PMSourceList(props: PMSourceListProps(label: "Sources", sources: Self.sources))
+        PMSourceList(props: PMSourceListProps(sources: Self.sources, label: "Sources"))
       },
       PMStateEntry("titles only — the app knew nothing more", expect: ["label": "Sources"]) {
         PMSourceList(
           props: PMSourceListProps(
-            label: "Sources",
-            sources: Self.sources.map { PMCitationSource(title: $0.title, href: $0.href) }))
+            sources: Self.sources.map { PMCitationSource(title: $0.title, href: $0.href) },
+            label: "Sources"))
       },
       PMStateEntry("one source", expect: ["label": "Sources"]) {
         PMSourceList(
-          props: PMSourceListProps(label: "Sources", sources: Array(Self.sources.prefix(1))))
+          props: PMSourceListProps(sources: Array(Self.sources.prefix(1)), label: "Sources"))
       },
       PMStateEntry(
         "empty — a reply with no sources says nothing about sources", expect: ["hidden": "true"]
@@ -241,7 +241,7 @@ private struct SourceListAfterReply: View {
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s4) {
       PMText(props: PMTextProps(children: AnyView(Text(reply))))
         .accessibilityHidden(true)
-      PMSourceList(props: PMSourceListProps(label: "Sources", sources: []))
+      PMSourceList(props: PMSourceListProps(sources: [], label: "Sources"))
     }
   }
 }

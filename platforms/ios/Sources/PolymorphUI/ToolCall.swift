@@ -109,10 +109,10 @@ public struct PMToolCall: PMToolCallRendering {
         if let input = props.input {
           ToolCallSection(heading: messages.input) {
             if case .string(let command) = input {
-              PMCodeBlock(props: PMCodeBlockProps(children: command, label: messages.input))
+              PMCodeBlock(props: PMCodeBlockProps(label: messages.input, children: command))
             } else {
               PMJsonTree(
-                props: PMJsonTreeProps(data: input, defaultDepth: 1, label: messages.input))
+                props: PMJsonTreeProps(data: input, label: messages.input, defaultDepth: 1))
             }
           }
         }
@@ -275,15 +275,15 @@ public struct ToolCallStates: PMStates {
       ) {
         PMToolCall(
           props: PMToolCallProps(
-            input: Self.input, name: "read_file", status: .running, summary: Self.file))
+            name: "read_file", status: .running, summary: Self.file, input: Self.input))
       },
       PMStateEntry(
         "done — closed, with a duration", expect: ["status": "done", "state": "closed"]
       ) {
         PMToolCall(
           props: PMToolCallProps(
-            duration: "0.4s", input: Self.input, name: "read_file", output: Self.output(),
-            status: .done, summary: Self.file))
+            name: "read_file", status: .done, summary: Self.file, input: Self.input,
+            output: Self.output(), duration: "0.4s"))
       },
       PMStateEntry(
         "done, open — the input as JsonTree, the output as the app composed it",
@@ -291,47 +291,47 @@ public struct ToolCallStates: PMStates {
       ) {
         PMToolCall(
           props: PMToolCallProps(
-            defaultOpen: true, duration: "0.4s", input: Self.input, name: "read_file",
-            output: Self.output(), status: .done, summary: Self.file))
+            name: "read_file", status: .done, summary: Self.file, input: Self.input,
+            output: Self.output(), duration: "0.4s", defaultOpen: true))
       },
       PMStateEntry(
         "a string input — CodeBlock, a shell command", expect: ["status": "done", "state": "open"]
       ) {
         PMToolCall(
           props: PMToolCallProps(
-            defaultOpen: true, duration: "41s", icon: .terminal, input: "pnpm test --project ui",
-            name: "run_command", status: .done, summary: "pnpm test --project ui"))
+            name: "run_command", status: .done, summary: "pnpm test --project ui",
+            input: "pnpm test --project ui", icon: .terminal, duration: "41s", defaultOpen: true))
       },
       PMStateEntry("pending — queued behind the one before it", expect: ["status": "pending"]) {
         PMToolCall(
           props: PMToolCallProps(
-            icon: .network, name: "search_web", status: .pending, summary: "webhook idempotency"))
+            name: "search_web", status: .pending, summary: "webhook idempotency", icon: .network))
       },
       PMStateEntry(
         "awaiting approval — the ApprovalCard beside it asks", expect: ["status": "approval"]
       ) {
         PMToolCall(
           props: PMToolCallProps(
-            icon: .terminal, name: "run_command", status: .approval,
-            summary: "pnpm db:migrate --env staging"))
+            name: "run_command", status: .approval, summary: "pnpm db:migrate --env staging",
+            icon: .terminal))
       },
       PMStateEntry(
         "failed — the app’s words, open", expect: ["status": "error", "state": "open"]
       ) {
         PMToolCall(
           props: PMToolCallProps(
-            defaultOpen: true, icon: .network,
-            message: "The search provider returned 429. Retrying is up to you.",
-            name: "search_web", status: .error, summary: "webhook idempotency"))
+            name: "search_web", status: .error, summary: "webhook idempotency",
+            message: "The search provider returned 429. Retrying is up to you.", icon: .network,
+            defaultOpen: true))
       },
       PMStateEntry("denied", expect: ["status": "denied", "state": "closed"]) {
         PMToolCall(
           props: PMToolCallProps(
-            icon: .terminal, message: "Denied by you.", name: "run_command", status: .denied,
-            summary: "rm -rf dist"))
+            name: "run_command", status: .denied, summary: "rm -rf dist", message: "Denied by you.",
+            icon: .terminal))
       },
       PMStateEntry("nothing inside — a row, not a button", expect: ["status": "done"]) {
-        PMToolCall(props: PMToolCallProps(duration: "0.1s", name: "list_tools", status: .done))
+        PMToolCall(props: PMToolCallProps(name: "list_tools", status: .done, duration: "0.1s"))
       },
       PMStateEntry(
         "the app’s words — the headings from messages, a missing status its default",
@@ -339,10 +339,13 @@ public struct ToolCallStates: PMStates {
       ) {
         PMToolCall(
           props: PMToolCallProps(
-            defaultOpen: true, input: Self.input,
+            name: "read_file",
+            status: .running,
+            summary: Self.file,
+            input: Self.input,
+            defaultOpen: true,
             messages: PMToolCallMessages(
-              input: "Eingabe", output: "Ausgabe", status: [.done: "Fertig"]),
-            name: "read_file", status: .running, summary: Self.file))
+              input: "Eingabe", output: "Ausgabe", status: [.done: "Fertig"])))
       },
     ]
   }

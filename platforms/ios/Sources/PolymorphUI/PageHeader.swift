@@ -68,7 +68,7 @@ public struct PMPageHeader: PMPageHeaderRendering {
   /// The actions in a row: beside the text, as wide as they are; under it,
   /// wrapping when the row is narrower than they are.
   private func row(_ actions: PMContent, wrap: Bool) -> some View {
-    PMInline(props: PMInlineProps(children: actions, gap: .s3, wrap: wrap))
+    PMInline(props: PMInlineProps(gap: .s3, wrap: wrap, children: actions))
       .fixedSize(horizontal: !wrap, vertical: true)
   }
 }
@@ -89,7 +89,7 @@ public struct PageHeaderStates: PMStates {
     AnyView(
       Group {
         PMButton(props: PMButtonProps(label: Self.export, appearance: .ghostNeutral))
-        PMButton(props: PMButtonProps(icon: .add, label: Self.create))
+        PMButton(props: PMButtonProps(label: Self.create, icon: .add))
       })
   }
 
@@ -99,18 +99,18 @@ public struct PageHeaderStates: PMStates {
         PMPageHeader(props: PMPageHeaderProps(title: Self.title))
       },
       PMStateEntry("with description") {
-        PMPageHeader(props: PMPageHeaderProps(description: Self.description, title: Self.title))
+        PMPageHeader(props: PMPageHeaderProps(title: Self.title, description: Self.description))
       },
       PMStateEntry("with actions", expect: ["actions": "true"]) {
-        PMPageHeader(props: PMPageHeaderProps(actions: actions(), title: Self.title))
+        PMPageHeader(props: PMPageHeaderProps(title: Self.title, actions: actions()))
       },
       PMStateEntry("full", expect: ["actions": "true"]) {
         PMPageHeader(
           props: PMPageHeaderProps(
-            actions: actions(), description: Self.description, title: Self.title))
+            title: Self.title, description: Self.description, actions: actions()))
       },
       PMStateEntry("long title and actions", expect: ["actions": "true"]) {
-        PMPageHeader(props: PMPageHeaderProps(actions: actions(), title: Self.long))
+        PMPageHeader(props: PMPageHeaderProps(title: Self.long, actions: actions()))
       },
     ]
   }

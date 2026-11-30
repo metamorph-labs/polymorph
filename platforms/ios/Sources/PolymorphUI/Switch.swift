@@ -175,20 +175,20 @@ public struct SwitchStates: PMStates {
         PMSwitch(props: PMSwitchProps(label: Self.notifications))
       },
       PMStateEntry("on", expect: ["state": "on", "label": Self.notifications]) {
-        PMSwitch(props: PMSwitchProps(defaultChecked: true, label: Self.notifications))
+        PMSwitch(props: PMSwitchProps(label: Self.notifications, defaultChecked: true))
       },
       PMStateEntry(
         "required — the marker the field row cannot render for it",
         expect: ["required": "true", "label": "Accept the terms"]
       ) {
-        PMSwitch(props: PMSwitchProps(ariaRequired: true, label: "Accept the terms"))
+        PMSwitch(props: PMSwitchProps(label: "Accept the terms", ariaRequired: true))
       },
       PMStateEntry("disabled off", expect: ["state": "off", "disabled": "true"]) {
-        PMSwitch(props: PMSwitchProps(disabled: true, label: Self.notifications))
+        PMSwitch(props: PMSwitchProps(label: Self.notifications, disabled: true))
       },
       PMStateEntry("disabled on", expect: ["state": "on", "disabled": "true"]) {
         PMSwitch(
-          props: PMSwitchProps(defaultChecked: true, disabled: true, label: Self.notifications))
+          props: PMSwitchProps(label: Self.notifications, defaultChecked: true, disabled: true))
       },
       PMStateEntry(
         "unlabelled — labelled by its context",

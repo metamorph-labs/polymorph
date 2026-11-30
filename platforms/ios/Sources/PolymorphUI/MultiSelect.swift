@@ -348,24 +348,24 @@ public struct MultiSelectStates: PMStates {
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
         PMMultiSelect(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultValue: ["ana"], options: Self.team, size: size))
+            options: Self.team, defaultValue: ["ana"], size: size, ariaLabel: "Assignees"))
       }
     }
     return [
       PMStateEntry("empty", expect: ["state": "closed", "count": "0"]) {
         PMMultiSelect(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", options: Self.team, placeholder: Self.placeholder))
+            options: Self.team, placeholder: Self.placeholder, ariaLabel: "Assignees"))
       },
       PMStateEntry("with chips — in the options' order", expect: ["count": "3"]) {
         PMMultiSelect(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultValue: ["eli", "ana", "chloe"], options: Self.team))
+            options: Self.team, defaultValue: ["eli", "ana", "chloe"], ariaLabel: "Assignees"))
       },
       PMStateEntry("wrapped — the field grew", expect: ["count": "8"]) {
         PMMultiSelect(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultValue: Self.team.map(\.value), options: Self.team))
+            options: Self.team, defaultValue: Self.team.map(\.value), ariaLabel: "Assignees"))
       },
       PMStateEntry(
         "open filtered",
@@ -376,7 +376,7 @@ public struct MultiSelectStates: PMStates {
       ) {
         MultiSelectOpen(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultInputValue: "an", options: Self.team))
+            options: Self.team, defaultInputValue: "an", ariaLabel: "Assignees"))
       },
       PMStateEntry(
         "open with selections — their checks",
@@ -388,13 +388,13 @@ public struct MultiSelectStates: PMStates {
       ) {
         MultiSelectOpen(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultValue: ["ben", "dev"], options: Self.team))
+            options: Self.team, defaultValue: ["ben", "dev"], ariaLabel: "Assignees"))
       },
       PMStateEntry(
         "loading — skeleton rows",
         expect: ["contains": "MultiSelect[part=list options=0 loading=true]"]
       ) {
-        MultiSelectOpen(props: PMMultiSelectProps(ariaLabel: "Assignees", loading: true, options: []))
+        MultiSelectOpen(props: PMMultiSelectProps(options: [], loading: true, ariaLabel: "Assignees"))
       },
       PMStateEntry(
         "empty results — one line",
@@ -402,27 +402,27 @@ public struct MultiSelectStates: PMStates {
       ) {
         MultiSelectOpen(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultInputValue: "zed", options: Self.team))
+            options: Self.team, defaultInputValue: "zed", ariaLabel: "Assignees"))
       },
       PMStateEntry("at max — the unchosen dimmed", expect: ["at-max": "true"]) {
         MultiSelectOpen(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultValue: ["ana", "ben", "chloe"], max: 3,
-            options: Self.team))
+            options: Self.team, defaultValue: ["ana", "ben", "chloe"], max: 3,
+            ariaLabel: "Assignees"))
       },
       PMStateEntry(
         "custom — the offer row", expect: ["state": "open", "contains": "MultiSelect[part=offer]"]
       ) {
         MultiSelectOpen(
           props: PMMultiSelectProps(
-            allowCustom: true, ariaLabel: "Labels", defaultInputValue: "vip-escalation",
-            options: Self.team))
+            options: Self.team, allowCustom: true, defaultInputValue: "vip-escalation",
+            ariaLabel: "Labels"))
       },
       PMStateEntry("custom — a chip no option carries", expect: ["count": "2"]) {
         PMMultiSelect(
           props: PMMultiSelectProps(
-            allowCustom: true, ariaLabel: "Assignees", defaultValue: ["ana", "contractor"],
-            options: Self.team))
+            options: Self.team, defaultValue: ["ana", "contractor"], allowCustom: true,
+            ariaLabel: "Assignees"))
       },
       PMStateEntry(
         "loading more — rows and skeletons",
@@ -430,20 +430,20 @@ public struct MultiSelectStates: PMStates {
       ) {
         MultiSelectOpen(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", loading: true, options: Array(Self.team.prefix(3))))
+            options: Array(Self.team.prefix(3)), loading: true, ariaLabel: "Assignees"))
       },
     ] + sizes + [
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMMultiSelect(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", invalid: true, options: Self.team,
-            placeholder: Self.placeholder))
+            options: Self.team, placeholder: Self.placeholder, invalid: true,
+            ariaLabel: "Assignees"))
       },
       PMStateEntry("disabled — no remove buttons", expect: ["disabled": "true"]) {
         PMMultiSelect(
           props: PMMultiSelectProps(
-            ariaLabel: "Assignees", defaultValue: ["ana", "ben"], disabled: true,
-            options: Self.team))
+            options: Self.team, defaultValue: ["ana", "ben"], disabled: true,
+            ariaLabel: "Assignees"))
       },
     ]
   }

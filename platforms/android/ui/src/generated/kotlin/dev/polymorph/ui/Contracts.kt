@@ -143,20 +143,20 @@ enum class PMAccordionType(val value: String) {
 
 /** Accordion's props (`design/components/accordion.md`): Disclosure list. */
 data class PMAccordionProps(
+    val items: List<PMAccordionItem>,
+    val type: PMAccordionType? = null,
     /** The open item may be closed again, leaving the list shut. */
     val collapsible: Boolean? = null,
+    val value: PMChoiceValue? = null,
     val defaultValue: PMChoiceValue? = null,
+    val onValueChange: ((PMChoiceValue) -> Unit)? = null,
     val headingLevel: PMAccordionHeadingLevel? = null,
-    val items: List<PMAccordionItem>,
     /**
      * Keeps a closed item's content in the document and `hidden`, so a page's server markup carries
      * it and its state survives a close. Without it the React member leaves closed content out. The
      * generated members keep it in every case.
      */
     val keepMounted: Boolean? = null,
-    val onValueChange: ((PMChoiceValue) -> Unit)? = null,
-    val type: PMAccordionType? = null,
-    val value: PMChoiceValue? = null,
 )
 
 /**
@@ -180,24 +180,24 @@ enum class PMAlertTone(val value: String) {
 
 /** Alert's props (`design/components/alert.md`): Inline status callout. */
 data class PMAlertProps(
+    val tone: PMAlertTone? = null,
+    /** The first line. An empty title counts as no title. */
+    val title: String? = null,
     /** The first action: one `ghost`/`soft` `sm` Button, such as Apply. */
     val action: PMContent? = null,
-    /** The body copy. With no title and no content the Alert renders nothing. */
-    val children: PMContent? = null,
-    /** The ✕'s accessible name, default `Dismiss`; localized hosts pass their own. */
-    val dismissLabel: String? = null,
-    /** `false` hides the tone glyph, for dense stacks where the wash already shows the tone. */
-    val icon: PMUnsupportedAlertIcon? = null,
-    /** Renders the ✕, and is called after the row has closed so the app can unmount it. */
-    val onDismiss: (() -> Unit)? = null,
     /**
      * The second action: one `ghost` `sm` Button after `action`, such as Discard. Two is the most
      * an Alert takes; content that needs more is a Card.
      */
     val secondaryAction: PMContent? = null,
-    /** The first line. An empty title counts as no title. */
-    val title: String? = null,
-    val tone: PMAlertTone? = null,
+    /** Renders the ✕, and is called after the row has closed so the app can unmount it. */
+    val onDismiss: (() -> Unit)? = null,
+    /** The ✕'s accessible name, default `Dismiss`; localized hosts pass their own. */
+    val dismissLabel: String? = null,
+    /** `false` hides the tone glyph, for dense stacks where the wash already shows the tone. */
+    val icon: PMUnsupportedAlertIcon? = null,
+    /** The body copy. With no title and no content the Alert renders nothing. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -230,15 +230,15 @@ enum class PMAppShellNavigation(val value: String) {
 
 /** AppShell's props (`design/archetypes/app-shell.md`): The application frame. */
 data class PMAppShellProps(
+    /** Nav content, from the vocabulary. */
+    val sidebar: PMContent,
     /**
-     * One `Banner`: the notice that holds on every page until its cause ends. It takes a row of its
-     * own across the frame, above the rail and the topbar, so the rail and the content region
-     * shorten by its height and nothing scrolls under it.
+     * Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
+     * `'top'` lays the same navigation along the frame's top row, before the topbar's slots, and
+     * the rail's width collapse does not apply. Below the drawer breakpoint both are the same
+     * drawer.
      */
-    val banner: PMContent? = null,
-    val brand: PMContent? = null,
-    val children: PMContent,
-    val collapsed: Boolean? = null,
+    val navigation: PMAppShellNavigation? = null,
     /**
      * What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's
      * menu button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a rail
@@ -246,9 +246,15 @@ data class PMAppShellProps(
      * never loses a destination. At frame widths it changes nothing.
      */
     val compactNavigation: PMAppShellCompactNavigation? = null,
-    /** A bounded, responsive reading surface for pages composed directly from controls. */
-    val contentLayout: PMAppShellContentLayout? = null,
-    val defaultCollapsed: Boolean? = null,
+    val brand: PMContent? = null,
+    val sidebarFooter: PMContent? = null,
+    val topbar: PMAppShellTopbar? = null,
+    /**
+     * One `Banner`: the notice that holds on every page until its cause ends. It takes a row of its
+     * own across the frame, above the rail and the topbar, so the rail and the content region
+     * shorten by its height and nothing scrolls under it.
+     */
+    val banner: PMContent? = null,
     /**
      * A floating layer pinned to the bottom of the content region, for a product's always-present
      * control (a prompt, a player, a selection bar). It shares the content area's grid cell instead
@@ -258,34 +264,30 @@ data class PMAppShellProps(
      * page underneath. A dock overlays content, so a page with a dock leaves room at its bottom.
      */
     val dock: PMContent? = null,
-    /** Application-localized navigation names. */
-    val messages: PMUnsupportedAppShellMessages? = null,
-    /**
-     * Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
-     * `'top'` lays the same navigation along the frame's top row, before the topbar's slots, and
-     * the rail's width collapse does not apply. Below the drawer breakpoint both are the same
-     * drawer.
-     */
-    val navigation: PMAppShellNavigation? = null,
+    val collapsed: Boolean? = null,
+    val defaultCollapsed: Boolean? = null,
     val onCollapsedChange: ((Boolean) -> Unit)? = null,
-    val pending: Boolean? = null,
-    /** Nav content, from the vocabulary. */
-    val sidebar: PMContent,
-    val sidebarFooter: PMContent? = null,
-    val topbar: PMAppShellTopbar? = null,
+    /** A bounded, responsive reading surface for pages composed directly from controls. */
+    val contentLayout: PMAppShellContentLayout? = null,
     /**
      * Presentation identity for page arrivals; does not key or remount children. A new key also
      * closes the small-viewport drawer.
      */
     val transitionKey: String? = null,
+    val pending: Boolean? = null,
+    /** Application-localized navigation names. */
+    val messages: PMUnsupportedAppShellMessages? = null,
+    val children: PMContent,
 )
 
 /** The props of AppShell's `NavItem` part. */
 data class PMAppShellNavItemProps(
+    /** The accessible name in every mode, including collapsed. */
+    val label: String,
+    /** Expected in practice, because a collapsed rail is unusable without icons. */
+    val icon: PMIconRole? = null,
     /** Marks the current page, with exactly one per rail. */
     val current: Boolean? = null,
-    /** Trailing content, by convention a Badge with a count. */
-    val end: PMContent? = null,
     /**
      * The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
      * and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
@@ -293,10 +295,6 @@ data class PMAppShellNavItemProps(
      * a new tab.
      */
     val href: String? = null,
-    /** Expected in practice, because a collapsed rail is unusable without icons. */
-    val icon: PMIconRole? = null,
-    /** The accessible name in every mode, including collapsed. */
-    val label: String,
     /**
      * The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that
      * would navigate this tab calls it in place of the browser, and a click that opens a tab or a
@@ -309,6 +307,8 @@ data class PMAppShellNavItemProps(
      * there.
      */
     val onSelect: (() -> Unit)? = null,
+    /** Trailing content, by convention a Badge with a count. */
+    val end: PMContent? = null,
 )
 
 /**
@@ -351,30 +351,30 @@ enum class PMApprovalCardTone(val value: String) {
  * agent action.
  */
 data class PMApprovalCardProps(
-    /** The approve button's text (generic default `Allow`), which localized hosts replace. */
-    val approveLabel: String? = null,
-    /** The details, such as a ToolCall, a CodeBlock or a DescriptionList. */
-    val children: PMContent? = null,
-    /** The recorded decision, which replaces the actions with the outcome. */
-    val decision: PMApprovalCardDecision? = null,
-    /** The deny button's text (generic default `Deny`). */
-    val denyLabel: String? = null,
-    val description: String? = null,
-    /** The outcome text for each decision (generic defaults `Allowed` / `Denied`). */
-    val messages: PMApprovalCardMessages? = null,
-    val onApprove: () -> Unit,
-    val onDeny: () -> Unit,
-    /**
-     * The decision being sent, which puts that button in its loading state and disables the other.
-     */
-    val pending: PMApprovalCardPending? = null,
     /** The action, phrased as a question the reader can answer, such as "Run `rm -rf dist`?" */
     val title: String,
+    val onApprove: () -> Unit,
+    val onDeny: () -> Unit,
+    val description: String? = null,
     /**
      * `neutral` for an everyday request (send a message, add an event), `warning` for one that
      * needs care, `danger` for an action that cannot be undone.
      */
     val tone: PMApprovalCardTone? = null,
+    /** The recorded decision, which replaces the actions with the outcome. */
+    val decision: PMApprovalCardDecision? = null,
+    /**
+     * The decision being sent, which puts that button in its loading state and disables the other.
+     */
+    val pending: PMApprovalCardPending? = null,
+    /** The approve button's text (generic default `Allow`), which localized hosts replace. */
+    val approveLabel: String? = null,
+    /** The deny button's text (generic default `Deny`). */
+    val denyLabel: String? = null,
+    /** The outcome text for each decision (generic defaults `Allowed` / `Denied`). */
+    val messages: PMApprovalCardMessages? = null,
+    /** The details, such as a ToolCall, a CodeBlock or a DescriptionList. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -399,6 +399,38 @@ enum class PMAreaChartVariant(val value: String) {
  * change over time.
  */
 data class PMAreaChartProps(
+    /** The data rows. `[]` renders the built-in empty state. */
+    val data: List<Map<String, PMChartValue?>>,
+    /**
+     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+     * generated hue, because the wheel has eight seats.
+     */
+    val series: List<PMChartSeries>,
+    val x: PMChartXAxis,
+    /**
+     * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
+     * a reader nothing.
+     */
+    val label: String,
+    /** Y axis configuration. The axis renders by default. */
+    val y: PMChartYAxis? = null,
+    /** `percent` normalizes each x to 100%, to show shares instead of volumes. */
+    val variant: PMAreaChartVariant? = null,
+    /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
+    val size: PMControlSize? = null,
+    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
+    val locale: String? = null,
+    /**
+     * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
+     * removes only the visual layer.
+     */
+    val tooltip: PMChartTooltip? = null,
+    /**
+     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+     */
+    val emphasis: String? = null,
+    val baseline: PMChartBaseline? = null,
     /**
      * Annotations from the closed union above: line, band and point, literals only. The frame's
      * shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
@@ -406,47 +438,14 @@ data class PMAreaChartProps(
      * dropped, but the annotation itself always draws because the app asked for it explicitly.
      */
     val annotations: List<PMChartAnnotation>? = null,
-    val baseline: PMChartBaseline? = null,
-    /** The data rows. `[]` renders the built-in empty state. */
-    val data: List<Map<String, PMChartValue?>>,
-    /**
-     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
-     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
-     */
-    val emphasis: String? = null,
-    /**
-     * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
-     * a reader nothing.
-     */
-    val label: String,
-    /**
-     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
-     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
-     * state: the app reports errors, and a chart shows only data, never network status.
-     */
-    val loading: Boolean? = null,
-    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
-    val locale: String? = null,
-    /**
-     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
-     * host passes its own, the same object to every chart on the screen.
-     */
-    val messages: PMChartMessages? = null,
+    /** Called with the row at the reading position, on Enter, Space or click. */
+    val onSelect: ((PMChartRowSelection) -> Unit)? = null,
     /**
      * Enables the range brush, for a `time` x only: this member takes no `linear` x and a band has
      * no continuum. The brush reports a committed range and never filters the chart itself. It
      * passes ISO strings and fires on commit only.
      */
     val onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
-    /** Called with the row at the reading position, on Enter, Space or click. */
-    val onSelect: ((PMChartRowSelection) -> Unit)? = null,
-    /**
-     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
-     * generated hue, because the wheel has eight seats.
-     */
-    val series: List<PMChartSeries>,
-    /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
-    val size: PMControlSize? = null,
     /**
      * Syncs the reading position across sibling charts. The broadcast is the x-domain value, never
      * the row index, and Escape or blur clears the whole group. The registry works as described in
@@ -454,15 +453,16 @@ data class PMAreaChartProps(
      */
     val syncId: String? = null,
     /**
-     * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
-     * removes only the visual layer.
+     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
+     * state: the app reports errors, and a chart shows only data, never network status.
      */
-    val tooltip: PMChartTooltip? = null,
-    /** `percent` normalizes each x to 100%, to show shares instead of volumes. */
-    val variant: PMAreaChartVariant? = null,
-    val x: PMChartXAxis,
-    /** Y axis configuration. The axis renders by default. */
-    val y: PMChartYAxis? = null,
+    val loading: Boolean? = null,
+    /**
+     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
+     * host passes its own, the same object to every chart on the screen.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -489,22 +489,12 @@ enum class PMArtifactPaneKind(val value: String) {
  * produced.
  */
 data class PMArtifactPaneProps(
-    /** The header's controls (copy, download, open), as `ghost/neutral/sm` Buttons. */
-    val actions: PMContent? = null,
-    /** The body when `views` is absent or empty. A non-empty `views` replaces it. */
-    val children: PMContent? = null,
-    /**
-     * The close button's accessible name (generic default `Close`), which localized hosts replace.
-     */
-    val closeLabel: String? = null,
-    val defaultView: String? = null,
+    /** The artifact's name, used as the pane's heading and accessible name. */
+    val title: String,
     /** The artifact's kind, which picks the mark (the tier's `artifact` glyph when absent). */
     val kind: PMArtifactPaneKind? = null,
     /** One preformatted line under the title, such as "TypeScript · 142 lines". */
     val meta: String? = null,
-    /** Shows the close button when supplied, and the app decides whether the pane stays mounted. */
-    val onClose: (() -> Unit)? = null,
-    val onViewChange: ((String) -> Unit)? = null,
     /** Whether the artifact is still being written, which shows a spinner and sets `aria-busy`. */
     val streaming: Boolean? = null,
     /**
@@ -512,9 +502,14 @@ data class PMArtifactPaneProps(
      * pass to localize.
      */
     val streamingLabel: String? = null,
-    /** The artifact's name, used as the pane's heading and accessible name. */
-    val title: String,
-    val view: String? = null,
+    /** The header's controls (copy, download, open), as `ghost/neutral/sm` Buttons. */
+    val actions: PMContent? = null,
+    /** Shows the close button when supplied, and the app decides whether the pane stays mounted. */
+    val onClose: (() -> Unit)? = null,
+    /**
+     * The close button's accessible name (generic default `Close`), which localized hosts replace.
+     */
+    val closeLabel: String? = null,
     /**
      * The artifact's views (code, preview). Two or more draw a switch, and a single view is drawn
      * with no switch. When `views` is absent or empty, `children` is the body.
@@ -522,6 +517,11 @@ data class PMArtifactPaneProps(
     val views: List<PMArtifactView>? = null,
     /** The switch's accessible name (generic default `View`). */
     val viewsLabel: String? = null,
+    val view: String? = null,
+    val defaultView: String? = null,
+    val onViewChange: ((String) -> Unit)? = null,
+    /** The body when `views` is absent or empty. A non-empty `views` replaces it. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -540,16 +540,19 @@ fun interface PMArtifactPaneRendering {
  * shown as a chip.
  */
 data class PMAttachmentChipProps(
-    /** The file's URL, which makes the name a link that opens in a new tab (Link's `external`). */
-    val href: String? = null,
-    /**
-     * The leading mark, `document` by default, or `table` or `browser` when the app knows the kind.
-     */
-    val icon: PMIconRole? = null,
-    /** The app's text for a failure, which the chip never writes itself. */
-    val message: String? = null,
     /** The file's name, ellipsed when the row is narrow. */
     val name: String,
+    /**
+     * The size in bytes, formatted by the engine's `formatBytes`, as FileUpload's rows are, so
+     * sizes match in both places.
+     */
+    val size: Double? = null,
+    /** The upload status, where `done` is the rest state. */
+    val status: PMAttachmentStatus? = null,
+    /** The app's text for a failure, which the chip never writes itself. */
+    val message: String? = null,
+    /** The file's URL, which makes the name a link that opens in a new tab (Link's `external`). */
+    val href: String? = null,
     /**
      * Shows the remove button when supplied, and is omitted in a sent message, where removal is
      * over.
@@ -560,17 +563,14 @@ data class PMAttachmentChipProps(
      */
     val removeLabel: String? = null,
     /**
-     * The size in bytes, formatted by the engine's `formatBytes`, as FileUpload's rows are, so
-     * sizes match in both places.
-     */
-    val size: Double? = null,
-    /** The upload status, where `done` is the rest state. */
-    val status: PMAttachmentStatus? = null,
-    /**
      * The status announced while the file uploads (default `{name}: uploading`), which apps pass to
      * localize.
      */
     val uploadingLabel: String? = null,
+    /**
+     * The leading mark, `document` by default, or `table` or `browser` when the app knows the kind.
+     */
+    val icon: PMIconRole? = null,
 )
 
 /**
@@ -586,24 +586,24 @@ fun interface PMAttachmentChipRendering {
 
 /** AudioPlayer's props (`design/components/audio-player.md`): Plays one recording. */
 data class PMAudioPlayerProps(
+    /** The recording's URL. An empty string is the failed state: there is nothing to load. */
+    val src: String,
+    /** Names the player, as a group: "Voice message from Ada". */
+    val label: String,
     /**
      * The recording's length in seconds, shown before the file gives its own. A file's finite
      * length replaces it. A file that gives none, as a recording a browser's `MediaRecorder` wrote,
      * keeps it.
      */
     val duration: Double? = null,
-    /** Names the player, as a group: "Voice message from Ada". */
-    val label: String,
     /** The locale the clock and the spoken lengths are written in; the page's own when absent. */
     val locale: String? = null,
     /** Omit for the generic English defaults; localized hosts pass their own. */
     val messages: PMAudioPlayerMessages? = null,
-    /** The recording played to its end. */
-    val onEnded: (() -> Unit)? = null,
     /** The recording started playing, from a press on its Button. */
     val onPlay: (() -> Unit)? = null,
-    /** The recording's URL. An empty string is the failed state: there is nothing to load. */
-    val src: String,
+    /** The recording played to its end. */
+    val onEnded: (() -> Unit)? = null,
 )
 
 /**
@@ -639,12 +639,19 @@ data class PMAuthPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
+    /** The `<h1>`. */
+    val title: String,
+    /** The product's wordmark, centred above the card. */
+    val brand: PMContent? = null,
     /**
      * An accessible back control, when this step has a return destination. It sits above the title.
      */
     val backAction: PMContent? = null,
-    /** The product's wordmark, centred above the card. */
-    val brand: PMContent? = null,
+    /**
+     * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+     * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+     */
+    val onSubmit: (() -> Unit)? = null,
     /**
      * The line under the actions, inside the card (the login block's structure), such as "Don't
      * have an account? Sign up". It is inside the card, not under it, which is why it is a separate
@@ -653,25 +660,18 @@ data class PMAuthPageProps(
      * the outside position for page-level links.
      */
     val cardFooter: PMContent? = null,
+    /** A row of Links below the card, such as legal, support or a locale switch. */
+    val footer: PMContent? = null,
+    val description: PMContent? = null,
+    val transitionKey: String? = null,
+    /** The layout, where `illustrated` is the public account layout with host-supplied artwork. */
+    val layout: PMAuthPageLayout? = null,
+    val illustration: PMContent? = null,
     /**
      * FormFields and the submit Button. On a status page, the notice and the actions. Omitted when
      * the title and description say everything and the reader has nothing to do here.
      */
     val children: PMContent? = null,
-    val description: PMContent? = null,
-    /** A row of Links below the card, such as legal, support or a locale switch. */
-    val footer: PMContent? = null,
-    val illustration: PMContent? = null,
-    /** The layout, where `illustrated` is the public account layout with host-supplied artwork. */
-    val layout: PMAuthPageLayout? = null,
-    /**
-     * Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
-     * `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
-     */
-    val onSubmit: (() -> Unit)? = null,
-    /** The `<h1>`. */
-    val title: String,
-    val transitionKey: String? = null,
 )
 
 /**
@@ -689,15 +689,15 @@ fun interface PMAuthPageRendering {
  * Avatar's props (`design/components/avatar.md`): A round mark identifying a person or workspace.
  */
 data class PMAvatarProps(
+    /** Initials come from this. "Ada Lovelace" → AL; one word → its first two. */
+    val name: String,
+    val src: String? = null,
+    val size: PMControlSize? = null,
     /**
      * Set only when the avatar stands alone; beside a visible name it would repeat the name, so it
      * is `aria-hidden` instead.
      */
     val label: String? = null,
-    /** Initials come from this. "Ada Lovelace" → AL; one word → its first two. */
-    val name: String,
-    val size: PMControlSize? = null,
-    val src: String? = null,
 )
 
 /**
@@ -716,39 +716,39 @@ fun interface PMAvatarRendering {
  */
 data class PMAvatarButtonProps(
     /**
-     * Marks the button as the current location with `aria-current="page"`, as Button's `current`
-     * does.
+     * Avatar's `name`: the initials, and the `user` glyph when it is empty. Never the accessible
+     * name.
      */
-    val current: Boolean? = null,
-    val disabled: Boolean? = null,
+    val name: String,
     /**
      * The accessible name of the action, such as "Account menu". It is required and it is not the
      * person's name: a face says who, and a button says what a press does.
      */
     val label: String,
+    /** Avatar's `src`: the image. A URL that fails to load leaves the initials. */
+    val src: String? = null,
+    /**
+     * The face's size, which is Avatar's. The box around it is never smaller than the size's
+     * control height.
+     */
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
     /**
      * The action has started and not finished. Keeps focus and name, hides the face behind the
      * spinner, and ignores presses.
      */
     val loading: Boolean? = null,
     /**
-     * Avatar's `name`: the initials, and the `user` glyph when it is empty. Never the accessible
-     * name.
-     */
-    val name: String,
-    val onClick: (() -> Unit)? = null,
-    /**
      * Makes the button a toggle, as Button's `pressed` does: `aria-pressed` mirrors it and
      * `data-state="on|off"` exposes it to CSS. Omitted, the button is not a toggle.
      */
     val pressed: Boolean? = null,
     /**
-     * The face's size, which is Avatar's. The box around it is never smaller than the size's
-     * control height.
+     * Marks the button as the current location with `aria-current="page"`, as Button's `current`
+     * does.
      */
-    val size: PMControlSize? = null,
-    /** Avatar's `src`: the image. A URL that fails to load leaves the initials. */
-    val src: String? = null,
+    val current: Boolean? = null,
+    val onClick: (() -> Unit)? = null,
 )
 
 /**
@@ -781,27 +781,27 @@ enum class PMBadgeVariant(val value: String) {
 
 /** Badge's props (`design/components/badge.md`): Small read-only label for status or category. */
 data class PMBadgeProps(
-    /**
-     * Short text, about two words at most. A dot does not draw it and keeps it for assistive
-     * technology. Required unless `count` is given.
-     */
-    val children: String? = null,
+    val variant: PMBadgeVariant? = null,
+    val tone: PMBadgeTone? = null,
+    /** Leading and decorative; the text carries the meaning. Not drawn by a count or a dot. */
+    val icon: PMIconRole? = null,
     /**
      * A number drawn in the text's place. Past `max` it reads as `max` and a plus sign. Zero or
      * less draws nothing.
      */
     val count: Double? = null,
+    /** The largest count drawn as it is; default 99. */
+    val max: Double? = null,
     /**
      * A mark with no number, for "something is new". `children` names it to a screen reader;
      * without `children` it is hidden from assistive technology.
      */
     val dot: Boolean? = null,
-    /** Leading and decorative; the text carries the meaning. Not drawn by a count or a dot. */
-    val icon: PMIconRole? = null,
-    /** The largest count drawn as it is; default 99. */
-    val max: Double? = null,
-    val tone: PMBadgeTone? = null,
-    val variant: PMBadgeVariant? = null,
+    /**
+     * Short text, about two words at most. A dot does not draw it and keeps it for assistive
+     * technology. Required unless `count` is given.
+     */
+    val children: String? = null,
 )
 
 /**
@@ -827,15 +827,15 @@ enum class PMBannerTone(val value: String) {
  * and stays until its cause ends.
  */
 data class PMBannerProps(
+    val tone: PMBannerTone? = null,
     /** One `ghost` or `soft` `sm` Button, or one Link: the way out of the condition. */
     val action: PMContent? = null,
-    /** The message, in a sentence or two. */
-    val children: PMContent,
-    /** The ✕'s accessible name, default `Dismiss`; localized hosts pass their own. */
-    val dismissLabel: String? = null,
     /** Renders the ✕. The app removes the Banner; it passes this only where hiding it is safe. */
     val onDismiss: (() -> Unit)? = null,
-    val tone: PMBannerTone? = null,
+    /** The ✕'s accessible name, default `Dismiss`; localized hosts pass their own. */
+    val dismissLabel: String? = null,
+    /** The message, in a sentence or two. */
+    val children: PMContent,
 )
 
 /**
@@ -866,21 +866,14 @@ enum class PMBarChartOrientation(val value: String) {
  * categories.
  */
 data class PMBarChartProps(
-    /**
-     * Annotations from the closed union above: line, band and point, literals only. The frame's
-     * shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
-     * `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
-     * dropped, but the annotation itself always draws because the app asked for it explicitly.
-     */
-    val annotations: List<PMChartAnnotation>? = null,
-    val baseline: PMChartBaseline? = null,
     /** The data rows. `[]` renders the built-in empty state. */
     val data: List<Map<String, PMChartValue?>>,
     /**
-     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
-     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+     * generated hue, because the wheel has eight seats.
      */
-    val emphasis: String? = null,
+    val series: List<PMChartSeries>,
+    val x: PMChartXAxis,
     /**
      * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
      * a reader nothing.
@@ -893,19 +886,10 @@ data class PMBarChartProps(
      * second chart.
      */
     val lines: List<PMChartSeries>? = null,
-    /**
-     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
-     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
-     * state: the app reports errors, and a chart shows only data, never network status.
-     */
-    val loading: Boolean? = null,
-    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
-    val locale: String? = null,
-    /**
-     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
-     * host passes its own, the same object to every chart on the screen.
-     */
-    val messages: PMChartMessages? = null,
+    /** Y axis configuration. The axis renders by default. */
+    val y: PMChartYAxis? = null,
+    /** Use horizontal for long category names, because the system never rotates a label. */
+    val orientation: PMBarChartOrientation? = null,
     /**
      * How multiple series combine; applies at 2 or more series. Mixed signs cannot stack, so
      * `stacked` with both signs dev-warns and renders grouped. `diverging` is the Likert form on
@@ -914,28 +898,44 @@ data class PMBarChartProps(
      * zero. In this mode the warning is reversed, because signed data is expected.
      */
     val mode: PMBarChartMode? = null,
-    /**
-     * Called with the row index, series key and row at the reading position, on Enter, Space or
-     * click.
-     */
-    val onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
-    /** Use horizontal for long category names, because the system never rotates a label. */
-    val orientation: PMBarChartOrientation? = null,
-    /**
-     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
-     * generated hue, because the wheel has eight seats.
-     */
-    val series: List<PMChartSeries>,
     /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
     val size: PMControlSize? = null,
+    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
+    val locale: String? = null,
     /**
      * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
      * removes only the visual layer.
      */
     val tooltip: PMChartTooltip? = null,
-    val x: PMChartXAxis,
-    /** Y axis configuration. The axis renders by default. */
-    val y: PMChartYAxis? = null,
+    /**
+     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+     */
+    val emphasis: String? = null,
+    val baseline: PMChartBaseline? = null,
+    /**
+     * Annotations from the closed union above: line, band and point, literals only. The frame's
+     * shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
+     * `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
+     * dropped, but the annotation itself always draws because the app asked for it explicitly.
+     */
+    val annotations: List<PMChartAnnotation>? = null,
+    /**
+     * Called with the row index, series key and row at the reading position, on Enter, Space or
+     * click.
+     */
+    val onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    /**
+     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
+     * state: the app reports errors, and a chart shows only data, never network status.
+     */
+    val loading: Boolean? = null,
+    /**
+     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
+     * host passes its own, the same object to every chart on the screen.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -951,9 +951,9 @@ fun interface PMBarChartRendering {
 
 /** Bespoke's props: Rung 4 of the exception ladder (`docs/rules.md`): a declared escape zone. */
 data class PMBespokeProps(
-    val children: PMContent? = null,
     /** Why the vocabulary was not enough, for a reviewer reading the inventory. */
     val reason: String,
+    val children: PMContent? = null,
 )
 
 /**
@@ -972,21 +972,21 @@ fun interface PMBespokeRendering {
  * current page.
  */
 data class PMBreadcrumbsProps(
-    /** Opens the overflow on mount, for galleries and tests only. */
-    val defaultOpen: Boolean? = null,
     /** The last item is the current page; its `href`/`onSelect` are ignored. */
     val items: List<PMBreadcrumbItem>,
-    /** The landmark's accessible name, default `Breadcrumb`; localized hosts pass their own. */
-    val label: String? = null,
-    /** Above this count, shows the first crumb, overflow and last two; `Infinity` disables it. */
-    val maxItems: Double? = null,
     /**
      * The app's router, for every crumb with an `href` (`link.md` §Routing): a click that would
      * navigate this tab, and a crumb chosen from the overflow, call it in place of the browser.
      */
     val onNavigate: ((String) -> Unit)? = null,
+    /** Above this count, shows the first crumb, overflow and last two; `Infinity` disables it. */
+    val maxItems: Double? = null,
+    /** The landmark's accessible name, default `Breadcrumb`; localized hosts pass their own. */
+    val label: String? = null,
     /** The overflow control's accessible name, default `Show path`. */
     val overflowLabel: String? = null,
+    /** Opens the overflow on mount, for galleries and tests only. */
+    val defaultOpen: Boolean? = null,
 )
 
 /**
@@ -1065,26 +1065,23 @@ enum class PMButtonType(val value: String) {
 
 /** Button's props (`design/components/button.md`): The action primitive. */
 data class PMButtonProps(
+    /** Required. Visible text, or the accessible name when `iconOnly`. */
+    val label: String,
     /**
-     * The id of the region the button shows and hides. Set it only while the region is in the
-     * document, because an id that names nothing is a broken reference.
+     * `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
+     * them: a pair the grid excludes cannot be written.
      */
-    val ariaControls: String? = null,
-    /** Associates supporting status or help copy with the action. */
-    val ariaDescribedby: String? = null,
-    /** Overrides the visible label as the accessible action name when context must be explicit. */
-    val ariaLabel: String? = null,
-    /**
-     * The id of a label elsewhere that names the button, as when `SettingsRow` labels a whole row.
-     * `label` is still the visible text. This prop sets the accessible name.
-     */
-    val ariaLabelledby: String? = null,
-    /**
-     * A count on the button's corner, with the name that says it. Above zero, the count shows as a
-     * Badge and `count.label` is the accessible name. At zero, neither shows and `label` names the
-     * button.
-     */
-    val count: PMButtonCount? = null,
+    val appearance: PMButtonAppearance? = null,
+    val size: PMControlSize? = null,
+    /** Leading icon. It is decorative, because the label names the action. */
+    val icon: PMIconRole? = null,
+    val trailingIcon: PMIconRole? = null,
+    /** Square (width = control height). `label` is still required as the accessible name. */
+    val iconOnly: Boolean? = null,
+    val loading: Boolean? = null,
+    val disabled: Boolean? = null,
+    val type: PMButtonType? = null,
+    val onClick: (() -> Unit)? = null,
     /**
      * Marks the button as the current location with `aria-current="page"`. It sets one attribute
      * and changes no styling. Pagination uses it, because its current page is a `soft/accent`
@@ -1092,21 +1089,15 @@ data class PMButtonProps(
      * to render its own `<button>` and repeat this recipe to add one attribute.
      */
     val current: Boolean? = null,
-    val disabled: Boolean? = null,
     /**
-     * Makes the button a disclosure's trigger. `aria-expanded` mirrors it. When it is omitted, the
-     * button discloses nothing and the attribute does not render. It changes no styling: the icon
-     * the caller passes shows the state.
+     * The id of a label elsewhere that names the button, as when `SettingsRow` labels a whole row.
+     * `label` is still the visible text. This prop sets the accessible name.
      */
-    val expanded: Boolean? = null,
-    /** Leading icon. It is decorative, because the label names the action. */
-    val icon: PMIconRole? = null,
-    /** Square (width = control height). `label` is still required as the accessible name. */
-    val iconOnly: Boolean? = null,
-    /** Required. Visible text, or the accessible name when `iconOnly`. */
-    val label: String,
-    val loading: Boolean? = null,
-    val onClick: (() -> Unit)? = null,
+    val ariaLabelledby: String? = null,
+    /** Overrides the visible label as the accessible action name when context must be explicit. */
+    val ariaLabel: String? = null,
+    /** Associates supporting status or help copy with the action. */
+    val ariaDescribedby: String? = null,
     /**
      * Makes the button a toggle. `aria-pressed` mirrors it and `data-state="on|off"` exposes it to
      * CSS. When it is omitted, the button is not a toggle and neither attribute renders. `loading`
@@ -1114,14 +1105,23 @@ data class PMButtonProps(
      * reports the toggle state.
      */
     val pressed: Boolean? = null,
-    val size: PMControlSize? = null,
     /**
-     * `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
-     * them: a pair the grid excludes cannot be written.
+     * Makes the button a disclosure's trigger. `aria-expanded` mirrors it. When it is omitted, the
+     * button discloses nothing and the attribute does not render. It changes no styling: the icon
+     * the caller passes shows the state.
      */
-    val appearance: PMButtonAppearance? = null,
-    val trailingIcon: PMIconRole? = null,
-    val type: PMButtonType? = null,
+    val expanded: Boolean? = null,
+    /**
+     * The id of the region the button shows and hides. Set it only while the region is in the
+     * document, because an id that names nothing is a broken reference.
+     */
+    val ariaControls: String? = null,
+    /**
+     * A count on the button's corner, with the name that says it. Above zero, the count shows as a
+     * Badge and `count.label` is the accessible name. At zero, neither shows and `label` names the
+     * button.
+     */
+    val count: PMButtonCount? = null,
 )
 
 /**
@@ -1136,27 +1136,27 @@ fun interface PMButtonRendering {
 
 /** Calendar's props (`design/components/calendar.md`): A month grid for choosing a date. */
 data class PMCalendarProps(
-    /** Names the calendar from outside, as DatePicker's popup does. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
+    val value: PMSome<PMCalendarDate?>? = null,
     val defaultValue: PMSome<PMCalendarDate?>? = null,
-    /** Disables the whole grid. */
-    val disabled: Boolean? = null,
-    /** Overrides the locale's first day of the week. */
-    val firstDayOfWeek: PMFirstDayOfWeek? = null,
-    /** Controlled month navigation, for apps that need it. */
-    val focusedValue: PMCalendarDate? = null,
+    val onChange: ((PMCalendarDate?) -> Unit)? = null,
+    val minValue: PMCalendarDate? = null,
+    val maxValue: PMCalendarDate? = null,
     /** App policy, such as booked-out days. Unavailable is not the same as disabled. */
     val isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
     /** Drives names, numbering and the week's first day. Defaults to the app's. */
     val locale: String? = null,
-    val maxValue: PMCalendarDate? = null,
+    /** Overrides the locale's first day of the week. */
+    val firstDayOfWeek: PMFirstDayOfWeek? = null,
+    /** Controlled month navigation, for apps that need it. */
+    val focusedValue: PMCalendarDate? = null,
+    val onFocusChange: ((PMCalendarDate) -> Unit)? = null,
+    /** Disables the whole grid. */
+    val disabled: Boolean? = null,
     /** Defaults to generic English. Localized hosts pass strings from their catalog. */
     val messages: PMCalendarMessages? = null,
-    val minValue: PMCalendarDate? = null,
-    val onChange: ((PMCalendarDate?) -> Unit)? = null,
-    val onFocusChange: ((PMCalendarDate) -> Unit)? = null,
-    val value: PMSome<PMCalendarDate?>? = null,
+    /** Names the calendar from outside, as DatePicker's popup does. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
 )
 
 /**
@@ -1186,32 +1186,32 @@ enum class PMCardHeadingLevel(val value: Int) {
 
 /** Card's props (`design/components/card.md`): A bordered surface that groups related content. */
 data class PMCardProps(
-    val `as`: PMCardAs? = null,
-    val children: PMContent? = null,
+    /**
+     * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
+     * and SettingsRow.Group use.
+     */
+    val title: String? = null,
     /** The title's element, `2` by default; it changes the outline, never the look. */
     val headingLevel: PMCardHeadingLevel? = null,
+    val patch: PMCardPatch? = null,
+    val `as`: PMCardAs? = null,
     /** The navigation target, rendered as a stretched link over the card. */
     val href: String? = null,
     /** The navigation's accessible name. */
     val label: String? = null,
-    /**
-     * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
-     * or a Carousel of them. In a linked card its controls stay operable, and a press on the
-     * picture opens the card.
-     */
-    val media: PMContent? = null,
     /**
      * The app's router. A click the browser would follow in this tab calls it with `href` in place
      * of the browser's navigation; a click with a modifier key or another button stays the
      * browser's (`link.md` §Routing).
      */
     val onNavigate: ((String) -> Unit)? = null,
-    val patch: PMCardPatch? = null,
     /**
-     * The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-     * and SettingsRow.Group use.
+     * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
+     * or a Carousel of them. In a linked card its controls stay operable, and a press on the
+     * picture opens the card.
      */
-    val title: String? = null,
+    val media: PMContent? = null,
+    val children: PMContent? = null,
 )
 
 /** Draws Card from its props. The member's file declares `PMCard`, an object that implements it. */
@@ -1229,28 +1229,28 @@ fun interface PMCardRendering {
  * them.
  */
 data class PMCarouselProps(
-    val defaultIndex: Double? = null,
-    /** The current slide, controlled as in Slider; swiping also calls `onIndexChange`. */
-    val index: Double? = null,
+    /** Slides in reading order; an empty list renders nothing, and the page handles it. */
+    val slides: List<PMCarouselSlide>,
     /** Names the carousel, such as "Product tour" rather than "Carousel". */
     val label: String,
-    /** Wraps from the first slide to the last and back; when off, the end buttons are disabled. */
-    val loop: Boolean? = null,
-    /** The next button's accessible name, "Next slide" by default. */
-    val nextLabel: String? = null,
-    val onIndexChange: ((Double) -> Unit)? = null,
     /**
      * The previous button's accessible name, "Previous slide" by default. A localized host passes
      * both names or neither, so one row never mixes two languages.
      */
     val previousLabel: String? = null,
+    /** The next button's accessible name, "Next slide" by default. */
+    val nextLabel: String? = null,
     /**
      * Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
      * terms); localized hosts pass both or neither.
      */
     val roleDescriptions: PMCarouselRoleDescriptions? = null,
-    /** Slides in reading order; an empty list renders nothing, and the page handles it. */
-    val slides: List<PMCarouselSlide>,
+    /** The current slide, controlled as in Slider; swiping also calls `onIndexChange`. */
+    val index: Double? = null,
+    val defaultIndex: Double? = null,
+    val onIndexChange: ((Double) -> Unit)? = null,
+    /** Wraps from the first slide to the last and back; when off, the end buttons are disabled. */
+    val loop: Boolean? = null,
 )
 
 /**
@@ -1281,24 +1281,24 @@ enum class PMChatMessageStatus(val value: String) {
 
 /** ChatMessage's props (`design/components/chat-message.md`): One turn of a conversation. */
 data class PMChatMessageProps(
-    /**
-     * The hover row of `ghost/neutral/sm iconOnly` Buttons, such as copy, regenerate and helpful.
-     */
-    val actions: PMContent? = null,
+    /** The speaker's role, which sets the layout and is the only frame choice the caller makes. */
+    val role: PMChatMessageRole,
     /** The speaker's name, used as the article's accessible name and first in the meta row. */
     val author: String,
     /** The speaker's picture, replaced by the reader's initials or the model's mark when absent. */
     val avatar: String? = null,
-    /** The turn's content, in reading order. */
-    val children: PMContent,
-    /** The speaker's role, which sets the layout and is the only frame choice the caller makes. */
-    val role: PMChatMessageRole,
+    /** The time, preformatted by the app (Timeline's rule for time). */
+    val time: String? = null,
     /** The turn's status, where `complete` is the rest state and sets no attribute. */
     val status: PMChatMessageStatus? = null,
     /** The app's text for `stopped` or `error`, such as "Stopped" or "Something went wrong". */
     val statusMessage: String? = null,
-    /** The time, preformatted by the app (Timeline's rule for time). */
-    val time: String? = null,
+    /**
+     * The hover row of `ghost/neutral/sm iconOnly` Buttons, such as copy, regenerate and helpful.
+     */
+    val actions: PMContent? = null,
+    /** The turn's content, in reading order. */
+    val children: PMContent,
 )
 
 /**
@@ -1317,16 +1317,16 @@ fun interface PMChatMessageRendering {
  * follows the newest turn.
  */
 data class PMChatThreadProps(
-    /** The turns, as ChatMessages in order. */
-    val children: PMContent? = null,
-    /** Shown in place of the turns while there are none, such as an EmptyState or a Hero. */
-    val empty: PMContent? = null,
     /** The log's accessible name, such as "Conversation" in the app's language. */
     val label: String,
-    /** The thread's only built-in text (generic English default), which localized hosts replace. */
-    val messages: PMChatThreadMessages? = null,
+    /** Shown in place of the turns while there are none, such as an EmptyState or a Hero. */
+    val empty: PMContent? = null,
     /** Whether a reply is arriving, which sets `aria-busy` on the log. */
     val streaming: Boolean? = null,
+    /** The thread's only built-in text (generic English default), which localized hosts replace. */
+    val messages: PMChatThreadMessages? = null,
+    /** The turns, as ChatMessages in order. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -1342,6 +1342,20 @@ fun interface PMChatThreadRendering {
 
 /** Checkbox's props (`design/components/checkbox.md`): Boolean (or indeterminate) choice. */
 data class PMCheckboxProps(
+    /**
+     * Visible inline label. Omit it only where the context labels the box, and then `aria-label` is
+     * required.
+     */
+    val label: String? = null,
+    val checked: PMCheckedState? = null,
+    val defaultChecked: PMCheckedState? = null,
+    val onCheckedChange: ((PMCheckedState) -> Unit)? = null,
+    val disabled: Boolean? = null,
+    /** Usually set by FormField. */
+    val invalid: Boolean? = null,
+    val name: String? = null,
+    val value: String? = null,
+    val id: String? = null,
     val ariaDescribedby: String? = null,
     val ariaLabel: String? = null,
     /**
@@ -1349,20 +1363,6 @@ data class PMCheckboxProps(
      */
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
-    val checked: PMCheckedState? = null,
-    val defaultChecked: PMCheckedState? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    /** Usually set by FormField. */
-    val invalid: Boolean? = null,
-    /**
-     * Visible inline label. Omit it only where the context labels the box, and then `aria-label` is
-     * required.
-     */
-    val label: String? = null,
-    val name: String? = null,
-    val onCheckedChange: ((PMCheckedState) -> Unit)? = null,
-    val value: String? = null,
 )
 
 /**
@@ -1387,30 +1387,30 @@ enum class PMCheckboxGroupOrientation(val value: String) {
  * visible.
  */
 data class PMCheckboxGroupProps(
-    val ariaDescribedby: String? = null,
-    /** Set by FormField, because the group's question is the field's label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
+    /** Items render from data, because free-form children invite custom layouts (Radio's law). */
+    val options: List<PMCheckboxGroupOption>,
+    val value: List<String>? = null,
     val defaultValue: List<String>? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    /** Set on every box, with each option's `value`, which is the native multi-value form data. */
-    val name: String? = null,
     /**
      * Reports checked values in **options order**, not click order, so the result is stable and
      * comparable. The empty array is a lawful state, unlike Radio's no-null rule, because "none of
      * these" is a real answer to a multi-choice question.
      */
     val onChange: ((List<String>) -> Unit)? = null,
-    /** Items render from data, because free-form children invite custom layouts (Radio's law). */
-    val options: List<PMCheckboxGroupOption>,
     /**
      * Horizontal only for ≤3 short labels without descriptions (Radio's guidance, not enforced).
      */
     val orientation: PMCheckboxGroupOrientation? = null,
-    val value: List<String>? = null,
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    /** Set on every box, with each option's `value`, which is the native multi-value form data. */
+    val name: String? = null,
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Set by FormField, because the group's question is the field's label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -1442,28 +1442,28 @@ enum class PMChoiceCardMode(val value: String) {
  * room for a description.
  */
 data class PMChoiceCardProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField, because the group's question is the field's label. */
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
+    val mode: PMChoiceCardMode,
+    /** Items render from data (Radio's law). */
+    val options: List<PMChoiceCardOption>,
+    /** The group's accessible name (`aria-label` on the root). */
+    val label: String,
+    val value: PMChoiceValue? = null,
+    val defaultValue: PMChoiceValue? = null,
+    val onChange: ((PMChoiceValue) -> Unit)? = null,
     /**
      * The maximum column count. The container resolves the actual count on Grid's scale
      * (`grid.md`).
      */
     val columns: PMChoiceCardColumns? = null,
-    val defaultValue: PMChoiceValue? = null,
     val disabled: Boolean? = null,
-    /** On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField. */
-    val id: String? = null,
     /** The choice is wrong or missing: set by FormField from its `error`. */
     val invalid: Boolean? = null,
-    /** The group's accessible name (`aria-label` on the root). */
-    val label: String,
-    val mode: PMChoiceCardMode,
-    val onChange: ((PMChoiceValue) -> Unit)? = null,
-    /** Items render from data (Radio's law). */
-    val options: List<PMChoiceCardOption>,
-    val value: PMChoiceValue? = null,
+    /** On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField. */
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField, because the group's question is the field's label. */
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -1515,19 +1515,19 @@ fun interface PMCodeRendering {
 
 /** CodeBlock's props (`design/components/code-block.md`): Verbatim code. */
 data class PMCodeBlockProps(
-    /** The code, rendered verbatim including whitespace. */
-    val children: String,
-    /** What a screen reader hears after a copy, default `'Copied'`; apps pass a localized one. */
-    val copiedLabel: String? = null,
-    /** Draws the copy control, the block's only control. */
-    val copyable: Boolean? = null,
-    /** The copy control's accessible name, default `'Copy'`; apps pass a localized one. */
-    val copyLabel: String? = null,
     /**
      * The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
      * block'`, and apps pass a localized one.
      */
     val label: String? = null,
+    /** Draws the copy control, the block's only control. */
+    val copyable: Boolean? = null,
+    /** The copy control's accessible name, default `'Copy'`; apps pass a localized one. */
+    val copyLabel: String? = null,
+    /** What a screen reader hears after a copy, default `'Copied'`; apps pass a localized one. */
+    val copiedLabel: String? = null,
+    /** The code, rendered verbatim including whitespace. */
+    val children: String,
 )
 
 /**
@@ -1546,21 +1546,21 @@ fun interface PMCodeBlockRendering {
  * trigger.
  */
 data class PMCollapsibleProps(
-    /** Strings get the content text style; components keep their own (Accordion's rule). */
-    val children: PMContent,
+    /** The trigger's text, naming what is disclosed in the product's words. */
+    val label: String,
     /** Closed by default, because a disclosure that starts open hides nothing. */
     val defaultOpen: Boolean? = null,
+    /** Controlled state, paired with `onOpenChange` as in Radix. */
+    val open: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
     /**
      * Keeps the closed region's content in the document and `hidden`, so a page's server markup
      * carries it and its state survives a close. Without it the React member leaves closed content
      * out. The generated members keep it in every case.
      */
     val keepMounted: Boolean? = null,
-    /** The trigger's text, naming what is disclosed in the product's words. */
-    val label: String,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
-    /** Controlled state, paired with `onOpenChange` as in Radix. */
-    val open: Boolean? = null,
+    /** Strings get the content text style; components keep their own (Accordion's rule). */
+    val children: PMContent,
 )
 
 /**
@@ -1580,30 +1580,30 @@ fun interface PMCollapsibleRendering {
  * anchored on tablets; Android has no system colour picker.
  */
 data class PMColorInputProps(
+    /** Names the swatch button and the popover, for example "Choose accent colour". */
+    val pickerLabel: String,
+    /** Lowercase hex: `#rrggbb`, or `#rrggbbaa` with `alpha`. */
+    val value: String? = null,
+    val defaultValue: String? = null,
+    /** Fires continuously while dragging, as Input does, with no separate commit as on Slider. */
+    val onChange: ((String) -> Unit)? = null,
     /** Enables the alpha channel: the alpha rail, the eight-digit hex and the checker. */
     val alpha: Boolean? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
+    val id: String? = null,
+    /** Serializes the hex through a hidden input. */
+    val name: String? = null,
+    /** Opens the picker on mount, for galleries and tests. Screens let the user open it. */
+    val defaultOpen: Boolean? = null,
+    /** The picker's sliders' names and value texts in the host's words. */
+    val messages: PMColorInputMessages? = null,
     val ariaDescribedby: String? = null,
     /** Set by FormField. Set it directly only when there is no visible label. */
     val ariaLabel: String? = null,
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
-    /** Opens the picker on mount, for galleries and tests. Screens let the user open it. */
-    val defaultOpen: Boolean? = null,
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    /** The picker's sliders' names and value texts in the host's words. */
-    val messages: PMColorInputMessages? = null,
-    /** Serializes the hex through a hidden input. */
-    val name: String? = null,
-    /** Fires continuously while dragging, as Input does, with no separate commit as on Slider. */
-    val onChange: ((String) -> Unit)? = null,
-    /** Names the swatch button and the popover, for example "Choose accent colour". */
-    val pickerLabel: String,
-    val size: PMControlSize? = null,
-    /** Lowercase hex: `#rrggbb`, or `#rrggbbaa` with `alpha`. */
-    val value: String? = null,
 )
 
 /**
@@ -1625,6 +1625,19 @@ enum class PMComboboxPresentation(val value: String) {
 
 /** Combobox's props (`design/components/combobox.md`): Filtered single choice. */
 data class PMComboboxProps(
+    /** The *current* list. In async use, the app supplies a new list for each query. */
+    val options: List<PMComboboxOption>,
+    /**
+     * Selection only by default. Free text that matches nothing resolves to `null` on blur, and the
+     * input restores the selected label. `allowsCustomValue` below is the explicit opt-in, not a
+     * hidden mode of this pair.
+     */
+    val value: PMSome<String?>? = null,
+    val defaultValue: PMSome<String?>? = null,
+    val onChange: ((String?) -> Unit)? = null,
+    /** The controlled input text, which async apps use to drive their queries. */
+    val inputValue: String? = null,
+    val onInputChange: ((String) -> Unit)? = null,
     /**
      * Keeps free text. Blur keeps the draft instead of restoring the selected label. A commit that
      * matches nothing sets the *selection* to `null` and keeps the text, which the app reads
@@ -1632,40 +1645,6 @@ data class PMComboboxProps(
      * then serializes the typed text whenever no option is selected.
      */
     val allowsCustomValue: Boolean? = null,
-    val ariaDescribedby: String? = null,
-    /** Set by FormField. Set it directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    /** Input's clear button. Clearing reports `onChange(null)`. */
-    val clearable: Boolean? = null,
-    /** Opens on mount, for galleries and tests. Screens let the user open it. */
-    val defaultOpen: Boolean? = null,
-    val defaultValue: PMSome<String?>? = null,
-    val disabled: Boolean? = null,
-    /**
-     * Apps localize by passing it. An empty dropdown shows one line of text, not an illustration.
-     */
-    val emptyMessage: String? = null,
-    val filter: PMComboboxFilter? = null,
-    val id: String? = null,
-    /** The controlled input text, which async apps use to drive their queries. */
-    val inputValue: String? = null,
-    val invalid: Boolean? = null,
-    /** Async loading state: skeleton rows in the panel and a spinning glyph in the field. */
-    val loading: Boolean? = null,
-    /** The member's strings. See `ComboboxMessages`. */
-    val messages: PMComboboxMessages? = null,
-    /** Serializes the *selected value*, not the typed text. */
-    val name: String? = null,
-    /**
-     * For touched validation. Fires after the blur has been resolved: free text that matched
-     * nothing is already `null`, and the input shows the selected label again. So a check on leave
-     * reads the resolved value, never the abandoned draft.
-     */
-    val onBlur: (() -> Unit)? = null,
-    val onChange: ((String?) -> Unit)? = null,
-    val onInputChange: ((String) -> Unit)? = null,
     /**
      * Requests the next page. Fires when the highlight reaches the last row or the open listbox is
      * scrolled to its end, while `loading` is false, at most once per `options` length. The app
@@ -1674,22 +1653,43 @@ data class PMComboboxProps(
      * cannot reach a scroll edge when the page fits the panel.
      */
     val onLoadMore: (() -> Unit)? = null,
-    /** The *current* list. In async use, the app supplies a new list for each query. */
-    val options: List<PMComboboxOption>,
+    /** The member's strings. See `ComboboxMessages`. */
+    val messages: PMComboboxMessages? = null,
+    val filter: PMComboboxFilter? = null,
+    /** Async loading state: skeleton rows in the panel and a spinning glyph in the field. */
+    val loading: Boolean? = null,
+    /**
+     * Apps localize by passing it. An empty dropdown shows one line of text, not an illustration.
+     */
+    val emptyMessage: String? = null,
+    /** Input's clear button. Clearing reports `onChange(null)`. */
+    val clearable: Boolean? = null,
+    /**
+     * For touched validation. Fires after the blur has been resolved: free text that matched
+     * nothing is already `null`, and the input shows the selected label again. So a check on leave
+     * reads the resolved value, never the abandoned draft.
+     */
+    val onBlur: (() -> Unit)? = null,
+    val size: PMControlSize? = null,
     val placeholder: String? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
+    /** Serializes the *selected value*, not the typed text. */
+    val name: String? = null,
+    val id: String? = null,
     /**
      * `'auto'` shows the popup as a sheet below `30rem` (the conventions' sheet presentation).
      * `'popover'` keeps the popover at every width. There is no always-sheet value, because the
      * closed union does not allow one (`docs/layout.md`).
      */
     val presentation: PMComboboxPresentation? = null,
-    val size: PMControlSize? = null,
-    /**
-     * Selection only by default. Free text that matches nothing resolves to `null` on blur, and the
-     * input restores the selected label. `allowsCustomValue` below is the explicit opt-in, not a
-     * hidden mode of this pair.
-     */
-    val value: PMSome<String?>? = null,
+    val ariaDescribedby: String? = null,
+    /** Set by FormField. Set it directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
+    /** Opens on mount, for galleries and tests. Screens let the user open it. */
+    val defaultOpen: Boolean? = null,
 )
 
 /**
@@ -1708,32 +1708,32 @@ fun interface PMComboboxRendering {
  * replies.
  */
 data class PMCommentThreadProps(
-    /** `CommentThread.Comment`s, in the order they are read. */
-    val children: PMContent? = null,
     /** Names the list for a reader: "Comments", not "Thread". */
     val label: String,
     /** The words the member writes itself, for every comment in the thread. English by default. */
     val messages: PMCommentThreadMessages? = null,
+    /** `CommentThread.Comment`s, in the order they are read. */
+    val children: PMContent? = null,
 )
 
 /** The props of CommentThread's `Comment` part. */
 data class PMCommentThreadCommentProps(
-    /** The app's controls for this comment: ghost neutral sm Buttons, or a Menu. */
-    val actions: PMContent? = null,
     /** The author's name, drawn first. With the time it names the comment's article. */
     val author: String,
     /** An Avatar with the author's name, drawn in a column one md Avatar wide. */
     val avatar: PMContent? = null,
-    /** The body: Text, Markdown or the app's own nodes, and a row of AttachmentChips. */
-    val children: PMContent? = null,
+    /** When it was written: a RelativeTime, or text the app has formatted. */
+    val time: PMContent? = null,
     /** The comment was changed after it was posted: the head says so after the time. */
     val edited: Boolean? = null,
     /** Labels after the head's words: Badges such as "Internal note" or "Resolved". */
     val meta: PMContent? = null,
+    /** The app's controls for this comment: ghost neutral sm Buttons, or a Menu. */
+    val actions: PMContent? = null,
     /** The replies, as `CommentThread.Comment`s, drawn indented under the comment. */
     val replies: PMContent? = null,
-    /** When it was written: a RelativeTime, or text the app has formatted. */
-    val time: PMContent? = null,
+    /** The body: Text, Markdown or the app's own nodes, and a row of AttachmentChips. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -1769,35 +1769,24 @@ enum class PMConfirmDialogTone(val value: String) {
  * action. On Android it is adapted: a modal bottom sheet.
  */
 data class PMConfirmDialogProps(
-    val cancelLabel: String? = null,
-    val closeLabel: String? = null,
+    val title: String,
     /** The action's verb; it has no default, so the caller must name the action. */
     val confirmLabel: String,
-    /**
-     * A typed confirmation: the phrase the person types before the confirm enables, such as the
-     * name of the project being deleted. The body draws its field, and focus starts there in both
-     * tones.
-     */
-    val confirmWith: String? = null,
-    /**
-     * The phrase field's error while its text cannot become the phrase, `The text does not match`
-     * by default.
-     */
-    val confirmWithError: String? = null,
-    /**
-     * The phrase field's label, `Type {confirmWith} to confirm` by default. Localized hosts pass
-     * their own, with the phrase in it.
-     */
-    val confirmWithLabel: String? = null,
+    /** A Promise puts the dialog into its pending state until it settles. */
+    val onConfirm: () -> Unit,
     /**
      * What happens, when the title does not say it. A confirm that destroys something says what is
      * lost; one whose consequence is plain from its question ("Sign out?") needs none.
      */
     val description: String? = null,
-    /** A Promise puts the dialog into its pending state until it settles. */
-    val onConfirm: () -> Unit,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
+    /**
+     * `accent` for consequential but safe actions; the `danger` default is for destructive ones.
+     */
+    val tone: PMConfirmDialogTone? = null,
+    val cancelLabel: String? = null,
+    val trigger: PMContent? = null,
     val open: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
     /**
      * Dialog's `presentation`, passed through (the sheet presentation,
      * `design/components/README.md`). A confirm is the content-light dialog this option is for.
@@ -1805,12 +1794,23 @@ data class PMConfirmDialogProps(
      * cancel-first initial focus and the pending lock are the same in both forms.
      */
     val presentation: PMConfirmDialogPresentation? = null,
-    val title: String,
+    val closeLabel: String? = null,
     /**
-     * `accent` for consequential but safe actions; the `danger` default is for destructive ones.
+     * A typed confirmation: the phrase the person types before the confirm enables, such as the
+     * name of the project being deleted. The body draws its field, and focus starts there in both
+     * tones.
      */
-    val tone: PMConfirmDialogTone? = null,
-    val trigger: PMContent? = null,
+    val confirmWith: String? = null,
+    /**
+     * The phrase field's label, `Type {confirmWith} to confirm` by default. Localized hosts pass
+     * their own, with the phrase in it.
+     */
+    val confirmWithLabel: String? = null,
+    /**
+     * The phrase field's error while its text cannot become the phrase, `The text does not match`
+     * by default.
+     */
+    val confirmWithError: String? = null,
 )
 
 /**
@@ -1837,13 +1837,6 @@ enum class PMContextMenuPresentation(val value: String) {
  */
 data class PMContextMenuProps(
     /**
-     * The surface: one element, which may be non-interactive, because the trigger is the area, not
-     * a control. The member merges into the child instead of wrapping it in a box. A wrapper
-     * element around a `Table.Row` would break the table, and the panel anchors to the press point,
-     * so the trigger span's rect is never needed.
-     */
-    val children: PMContent,
-    /**
      * Entries in Menu's grammar (`menu.md`), including submenus; this member does not redefine it.
      */
     val entries: List<PMMenuEntry>,
@@ -1855,6 +1848,13 @@ data class PMContextMenuProps(
      * Menu's, the union is closed and has no always-`'sheet'` value.
      */
     val presentation: PMContextMenuPresentation? = null,
+    /**
+     * The surface: one element, which may be non-interactive, because the trigger is the area, not
+     * a control. The member merges into the child instead of wrapping it in a box. A wrapper
+     * element around a `Table.Row` would break the table, and the panel anchors to the press point,
+     * so the trigger span's rect is never needed.
+     */
+    val children: PMContent,
 )
 
 /**
@@ -1884,6 +1884,12 @@ data class PMConversationPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
+    val title: String,
+    /** A ChatThread. */
+    val thread: PMContent,
+    /** A PromptInput. */
+    val composer: PMContent,
+    val description: String? = null,
     /**
      * Vocabulary controls with at most one primary, joined by the aside's toggle below the
      * breakpoint.
@@ -1893,12 +1899,6 @@ data class PMConversationPageProps(
     val aside: PMContent? = null,
     /** The aside's name, used for the separator, the drawer's title and the toggle's label. */
     val asideLabel: String? = null,
-    /** A PromptInput. */
-    val composer: PMContent,
-    val description: String? = null,
-    /** A ChatThread. */
-    val thread: PMContent,
-    val title: String,
 )
 
 /**
@@ -1923,25 +1923,25 @@ enum class PMCopyButtonSize(val value: String) {
  * the clipboard.
  */
 data class PMCopyButtonProps(
-    /**
-     * The confirmation announced to assistive technology ("Copied"). It is required, because a
-     * screen reader user cannot perceive the icon change, so an announcement must exist. The
-     * vocabulary writes no prose, so the app supplies both of this member's strings.
-     */
-    val copiedLabel: String,
-    val disabled: Boolean? = null,
+    /** Written to the clipboard exactly as given, including whitespace. */
+    val value: String,
     /**
      * The accessible name ("Copy install command"). No default, because naming is a decision
      * (Button's law).
      */
     val label: String,
     /**
+     * The confirmation announced to assistive technology ("Copied"). It is required, because a
+     * screen reader user cannot perceive the icon change, so an announcement must exist. The
+     * vocabulary writes no prose, so the app supplies both of this member's strings.
+     */
+    val copiedLabel: String,
+    /**
      * Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a
      * main action.
      */
     val size: PMCopyButtonSize? = null,
-    /** Written to the clipboard exactly as given, including whitespace. */
-    val value: String,
+    val disabled: Boolean? = null,
 )
 
 /**
@@ -1967,25 +1967,6 @@ enum class PMCountdownLargestUnit(val value: String) {
  */
 data class PMCountdownProps(
     /**
-     * Says the time left in a polite line at one minute and at ten seconds. Off, nothing is said.
-     */
-    val announce: Boolean? = null,
-    /** What it counts to, for assistive technology: "Time until you can send a new code". */
-    val label: String,
-    /**
-     * The largest unit the time left is written in. `hour`, the default, counts the hours past a
-     * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from
-     * a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
-     * minutes"), for a moment days away.
-     */
-    val largestUnit: PMCountdownLargestUnit? = null,
-    /** The locale `Intl` writes the digits and the words in; the page's own when absent. */
-    val locale: String? = null,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMCountdownMessages? = null,
-    /** Called once when the moment is reached, and once after mount when it has already passed. */
-    val onEnd: (() -> Unit)? = null,
-    /**
      * The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number
      * of seconds, which would start again on every render. A server's "retry after 30" becomes a
      * moment once, where the app receives it. The forms read: a date and a time with an offset (`Z`
@@ -1996,6 +1977,25 @@ data class PMCountdownProps(
      * (the web warns in development).
      */
     val until: String,
+    /** What it counts to, for assistive technology: "Time until you can send a new code". */
+    val label: String,
+    /**
+     * The largest unit the time left is written in. `hour`, the default, counts the hours past a
+     * day (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from
+     * a day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53
+     * minutes"), for a moment days away.
+     */
+    val largestUnit: PMCountdownLargestUnit? = null,
+    /** Called once when the moment is reached, and once after mount when it has already passed. */
+    val onEnd: (() -> Unit)? = null,
+    /**
+     * Says the time left in a polite line at one minute and at ten seconds. Off, nothing is said.
+     */
+    val announce: Boolean? = null,
+    /** The locale `Intl` writes the digits and the words in; the page's own when absent. */
+    val locale: String? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMCountdownMessages? = null,
 )
 
 /**
@@ -2021,44 +2021,31 @@ enum class PMCursorPaginationMode(val value: String) {
  */
 data class PMCursorPaginationProps(
     /**
-     * The app holds the pager while it does something else to the list: every control is disabled
-     * and none shows busy. Not `pending`, which says the pager's own request is in flight.
-     */
-    val disabled: Boolean? = null,
-    val hasNext: Boolean,
-    /**
      * Whether the list returned a cursor that way; controlled, as cursors belong to the list. The
      * append form does not read it: it has no previous direction.
      */
     val hasPrevious: Boolean,
-    val label: String? = null,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMCursorPaginationMessages? = null,
-    /**
-     * `replace` (the default) swaps the window for its neighbour, so the list stays bounded.
-     * `append` is "Load more": one action that adds the next window below the ones on screen, for a
-     * feed or a log read from the top.
-     */
-    val mode: PMCursorPaginationMode? = null,
-    /**
-     * The next window's address, as `previousHref` is the previous one's: next, or in the append
-     * form its action, is a link to it while it can be pressed, and a plain click calls `onNext`.
-     */
-    val nextHref: String? = null,
+    val hasNext: Boolean,
     /** The next window: in place of this one, or in the append form below it. */
     val onNext: () -> Unit,
-    /** The previous window, in the replace form; the append form has no previous. */
-    val onPrevious: (() -> Unit)? = null,
+    /**
+     * The current window in the app's words, such as "26–50" or "Newest first, page 2"; never a
+     * total, because the list does not return one.
+     */
+    val position: String? = null,
     /**
      * The requested window has not arrived: the pressed direction shows busy and the other is
      * disabled, so a slow fetch cannot be followed by a second request.
      */
     val pending: Boolean? = null,
     /**
-     * The current window in the app's words, such as "26–50" or "Newest first, page 2"; never a
-     * total, because the list does not return one.
+     * The app holds the pager while it does something else to the list: every control is disabled
+     * and none shows busy. Not `pending`, which says the pager's own request is in flight.
      */
-    val position: String? = null,
+    val disabled: Boolean? = null,
+    val label: String? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMCursorPaginationMessages? = null,
     /**
      * The previous window's address, such as `?before=c25`. Given, previous is a link to it while
      * it can be pressed, so a crawler, a new tab and a reader whose script has not loaded can
@@ -2067,6 +2054,19 @@ data class PMCursorPaginationProps(
      * it has no previous direction.
      */
     val previousHref: String? = null,
+    /**
+     * The next window's address, as `previousHref` is the previous one's: next, or in the append
+     * form its action, is a link to it while it can be pressed, and a plain click calls `onNext`.
+     */
+    val nextHref: String? = null,
+    /**
+     * `replace` (the default) swaps the window for its neighbour, so the list stays bounded.
+     * `append` is "Load more": one action that adds the next window below the ones on screen, for a
+     * feed or a log read from the top.
+     */
+    val mode: PMCursorPaginationMode? = null,
+    /** The previous window, in the replace form; the append form has no previous. */
+    val onPrevious: (() -> Unit)? = null,
 )
 
 /**
@@ -2093,28 +2093,28 @@ data class PMDashboardProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
-    /** Header actions, which most dashboards do not have because they only display data. */
-    val actions: PMContent? = null,
-    val description: String? = null,
+    val title: String,
     /** The main column. */
     val primary: PMContent,
-    /** The narrow column. Omit and `primary` spans the full width. */
-    val secondary: PMContent? = null,
-    /** Two to four stats, because more than four belong in a table. */
-    val stats: List<PMStatProps>? = null,
-    val title: String,
+    val description: String? = null,
+    /** Header actions, which most dashboards do not have because they only display data. */
+    val actions: PMContent? = null,
     /**
      * PageHeader's: an InlineEdit of the title, for an overview of one thing the reader names, such
      * as an environment.
      */
     val titleEdit: PMContent? = null,
+    /** Two to four stats, because more than four belong in a table. */
+    val stats: List<PMStatProps>? = null,
+    /** The narrow column. Omit and `primary` spans the full width. */
+    val secondary: PMContent? = null,
 )
 
 /** The props of Dashboard's `Panel` part. */
 data class PMDashboardPanelProps(
-    val children: PMContent,
     /** Rendered as an `h2` with the system's section-heading recipe. */
     val title: String? = null,
+    val children: PMContent,
 )
 
 /**
@@ -2139,20 +2139,18 @@ interface PMDashboardRendering {
  * over `Row`, the web's type parameter.
  */
 data class PMDataTableProps<Row>(
-    /** Shown only while something is selected. */
-    val bulkActions: PMContent? = null,
     val columns: List<PMDataTableColumn<Row>>,
     val data: List<Row>,
-    /**
-     * The rows open at first, while the table holds the set. The set keeps the id of a row that
-     * leaves `data`, so a row that comes back with its page is still open.
-     */
-    val defaultExpanded: Set<String>? = null,
+    val getRowId: (Row) -> String,
     /** Required, because a list without a designed empty state has a bug. */
     val emptyState: PMEmptyStateProps,
-    /** The open rows by id. Controlled when given; without it the table holds the set. */
-    val expanded: Set<String>? = null,
-    val getRowId: (Row) -> String,
+    val label: String,
+    /** Controlled; the type allows exactly one sorted column. */
+    val sort: PMDataTableSort? = null,
+    val onSortChange: ((PMDataTableSort) -> Unit)? = null,
+    /** Passing it turns selection on, even as an empty set. */
+    val selection: Set<String>? = null,
+    val onSelectionChange: ((Set<String>) -> Unit)? = null,
     /**
      * The whole name of a row's checkbox ("Select Invoice 12"), so a screen reader does not hear
      * "Select row" on every row. Only the checkbox reads it.
@@ -2165,27 +2163,10 @@ data class PMDataTableProps<Row>(
      */
     val getRowName: ((Row) -> String)? = null,
     /**
-     * Whether a row has a detail. A row it refuses has an empty cell in the expansion column and
-     * never draws a detail row, whatever `expanded` holds. A function that draws cannot report that
-     * it drew nothing, so the table asks this before it draws the disclosure. Without it every row
-     * has one.
-     */
-    val isRowExpandable: ((Row) -> Boolean)? = null,
-    val label: String,
-    val loading: Boolean? = null,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMDataTableMessages? = null,
-    /** Called with the next set of open rows, controlled or not. */
-    val onExpandedChange: ((Set<String>) -> Unit)? = null,
-    /**
      * Opens the row. Per the "row `interactive` handlers" rule in `data-table.md`, a click on the
      * checkbox selects and does *not* open.
      */
     val onRowClick: ((Row) -> Unit)? = null,
-    val onSelectionChange: ((Set<String>) -> Unit)? = null,
-    val onSortChange: ((PMDataTableSort) -> Unit)? = null,
-    /** A `Pagination` or a `CursorPagination`, rendered below the table. */
-    val pagination: PMContent? = null,
     /**
      * Passing it turns expansion on: each row gets a disclosure, and an open row draws what this
      * returns in a full-width row under itself. It takes one object, so every renderer hands the
@@ -2193,11 +2174,30 @@ data class PMDataTableProps<Row>(
      * removes the id from `expanded` while focus is inside the detail leaves focus on the page.
      */
     val rowDetail: (@Composable (PMDataTableRowDetail<Row>) -> Unit)? = null,
-    /** Passing it turns selection on, even as an empty set. */
-    val selection: Set<String>? = null,
-    /** Controlled; the type allows exactly one sorted column. */
-    val sort: PMDataTableSort? = null,
+    /** The open rows by id. Controlled when given; without it the table holds the set. */
+    val expanded: Set<String>? = null,
+    /**
+     * The rows open at first, while the table holds the set. The set keeps the id of a row that
+     * leaves `data`, so a row that comes back with its page is still open.
+     */
+    val defaultExpanded: Set<String>? = null,
+    /**
+     * Whether a row has a detail. A row it refuses has an empty cell in the expansion column and
+     * never draws a detail row, whatever `expanded` holds. A function that draws cannot report that
+     * it drew nothing, so the table asks this before it draws the disclosure. Without it every row
+     * has one.
+     */
+    val isRowExpandable: ((Row) -> Boolean)? = null,
+    /** Called with the next set of open rows, controlled or not. */
+    val onExpandedChange: ((Set<String>) -> Unit)? = null,
+    /** Shown only while something is selected. */
+    val bulkActions: PMContent? = null,
+    val loading: Boolean? = null,
+    /** A `Pagination` or a `CursorPagination`, rendered below the table. */
+    val pagination: PMContent? = null,
     val stickyHeader: Boolean? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMDataTableMessages? = null,
 )
 
 /**
@@ -2229,31 +2229,29 @@ enum class PMDatePickerPresentation(val value: String) {
  * a calendar popup.
  */
 data class PMDatePickerProps(
-    val ariaDescribedby: String? = null,
-    /** Set by FormField. Set it directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    /** Input's clear button. Clearing returns the segments to their placeholders. */
-    val clearable: Boolean? = null,
-    /** Opens on mount, for galleries and tests. Screens let the user open it. */
-    val defaultOpen: Boolean? = null,
+    /**
+     * `CalendarDateTime`: the same package's datetime type, without a time zone, never a JS `Date`
+     * (Calendar's law). The value type follows the granularity, and React Aria enforces the match
+     * at runtime instead of inventing a midnight time.
+     */
+    val value: PMSome<PMCalendarDate?>? = null,
     val defaultValue: PMSome<PMCalendarDate?>? = null,
-    val disabled: Boolean? = null,
-    val firstDayOfWeek: PMFirstDayOfWeek? = null,
-    val granularity: PMDatePickerGranularity? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
+    val onChange: ((PMCalendarDate?) -> Unit)? = null,
+    val minValue: PMCalendarDate? = null,
+    val maxValue: PMCalendarDate? = null,
     val isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
     /** Orders the segments as well as naming the months. */
     val locale: String? = null,
-    val maxValue: PMCalendarDate? = null,
-    /** Defaults to generic English. Localized hosts pass strings from their catalog. */
-    val messages: PMDatePickerMessages? = null,
-    val minValue: PMCalendarDate? = null,
+    val firstDayOfWeek: PMFirstDayOfWeek? = null,
+    val granularity: PMDatePickerGranularity? = null,
+    /** Input's clear button. Clearing returns the segments to their placeholders. */
+    val clearable: Boolean? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
     /** Serializes ISO-8601, at the granularity. */
     val name: String? = null,
-    val onChange: ((PMCalendarDate?) -> Unit)? = null,
+    val id: String? = null,
     /**
      * `'auto'` shows the popup as a sheet below `30rem` (the conventions' sheet presentation), with
      * Calendar unchanged inside it. `'popover'` keeps the popover at every width. There is no
@@ -2261,13 +2259,15 @@ data class PMDatePickerProps(
      * and the field itself never becomes a sheet.
      */
     val presentation: PMDatePickerPresentation? = null,
-    val size: PMControlSize? = null,
-    /**
-     * `CalendarDateTime`: the same package's datetime type, without a time zone, never a JS `Date`
-     * (Calendar's law). The value type follows the granularity, and React Aria enforces the match
-     * at runtime instead of inventing a midnight time.
-     */
-    val value: PMSome<PMCalendarDate?>? = null,
+    /** Defaults to generic English. Localized hosts pass strings from their catalog. */
+    val messages: PMDatePickerMessages? = null,
+    val ariaDescribedby: String? = null,
+    /** Set by FormField. Set it directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
+    /** Opens on mount, for galleries and tests. Screens let the user open it. */
+    val defaultOpen: Boolean? = null,
 )
 
 /**
@@ -2292,35 +2292,38 @@ enum class PMDateRangePickerPresentation(val value: String) {
  * segmented dates and a calendar popup.
  */
 data class PMDateRangePickerProps(
-    val ariaDescribedby: String? = null,
-    /** Set by FormField. Set it directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
     /**
-     * DatePicker's clear button: reports `onChange(null)` and resets both groups to placeholders.
+     * Both ends or `null`. A half-entered range is never reported. `onChange` fires when the second
+     * end is committed, and clearing reports `null`. Uses `CalendarDate`, never `Date` (Calendar's
+     * law).
      */
-    val clearable: Boolean? = null,
-    /** Opens on mount, for galleries and tests. Screens let the user open it. */
-    val defaultOpen: Boolean? = null,
+    val value: PMSome<PMDateRange?>? = null,
     val defaultValue: PMSome<PMDateRange?>? = null,
-    val disabled: Boolean? = null,
-    val endName: String? = null,
-    val firstDayOfWeek: PMFirstDayOfWeek? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    val isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
-    /** Also orders the segments and picks the separators. */
-    val locale: String? = null,
-    val maxValue: PMCalendarDate? = null,
-    /** Defaults to generic English. Localized hosts pass strings from their catalog. */
-    val messages: PMDateRangePickerMessages? = null,
+    val onChange: ((PMDateRange?) -> Unit)? = null,
     /**
      * react-aria's validation, forwarded. A typed date outside the bounds marks the field invalid.
      * React Aria marks a reversed pair (end before start) invalid on both halves.
      */
     val minValue: PMCalendarDate? = null,
-    val onChange: ((PMDateRange?) -> Unit)? = null,
+    val maxValue: PMCalendarDate? = null,
+    val isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
+    /** Also orders the segments and picks the separators. */
+    val locale: String? = null,
+    val firstDayOfWeek: PMFirstDayOfWeek? = null,
+    /**
+     * DatePicker's clear button: reports `onChange(null)` and resets both groups to placeholders.
+     */
+    val clearable: Boolean? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
+    val id: String? = null,
+    /**
+     * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
+     * cannot carry two values.
+     */
+    val startName: String? = null,
+    val endName: String? = null,
     /**
      * Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows
      * the popup as a sheet below `30rem`, with RangeCalendar unchanged inside it. `'popover'` keeps
@@ -2328,18 +2331,15 @@ data class PMDateRangePickerProps(
      * focus hand-off work the same after re-anchoring.
      */
     val presentation: PMDateRangePickerPresentation? = null,
-    val size: PMControlSize? = null,
-    /**
-     * Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-     * cannot carry two values.
-     */
-    val startName: String? = null,
-    /**
-     * Both ends or `null`. A half-entered range is never reported. `onChange` fires when the second
-     * end is committed, and clearing reports `null`. Uses `CalendarDate`, never `Date` (Calendar's
-     * law).
-     */
-    val value: PMSome<PMDateRange?>? = null,
+    /** Defaults to generic English. Localized hosts pass strings from their catalog. */
+    val messages: PMDateRangePickerMessages? = null,
+    val ariaDescribedby: String? = null,
+    /** Set by FormField. Set it directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
+    /** Opens on mount, for galleries and tests. Screens let the user open it. */
+    val defaultOpen: Boolean? = null,
 )
 
 /**
@@ -2369,9 +2369,9 @@ enum class PMDensityScopeValue(val value: String) {
 
 /** DensityScope's props: Rung 2 of the exception ladder (`docs/rules.md`): a contextual scope. */
 data class PMDensityScopeProps(
+    val value: PMDensityScopeValue,
     val `as`: PMDensityScopeAs? = null,
     val children: PMContent? = null,
-    val value: PMDensityScopeValue,
 )
 
 /**
@@ -2429,38 +2429,15 @@ data class PMDetailPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
-    /**
-     * Header actions under PageHeader's law: at most one solid button, and destructive actions in a
-     * Menu.
-     */
-    val actions: PMContent? = null,
-    /** Stat and meta Cards, and when omitted the body is one column. */
-    val aside: PMContent? = null,
     val backLabel: String,
-    /** The plain body, omitted when `tabs` provides it. */
-    val children: PMContent? = null,
+    val onBack: () -> Unit,
+    /** The entity's name, rendered as the page's `<h1>`. */
+    val title: String,
     /**
      * The entity's picture, drawn above the header at the width of the page's content box: an
      * Image, or a Carousel of them. Its height is the picture's ratio.
      */
     val media: PMContent? = null,
-    /** The identity row, such as Badges, an Avatar and timestamps. */
-    val meta: PMContent? = null,
-    val onBack: () -> Unit,
-    /**
-     * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
-     * main column. It is never taller than the visible box and scrolls inside itself when it is
-     * longer. Default `false`: the aside scrolls with the page.
-     */
-    val stickyAside: Boolean? = null,
-    /**
-     * A full-width `Tabs` as the tabbed body. Use either `tabs` or `children`, not both. A Tabs
-     * renders its own panels, so a page with both would show the tab content and then the children
-     * below it.
-     */
-    val tabs: PMContent? = null,
-    /** The entity's name, rendered as the page's `<h1>`. */
-    val title: String,
     /**
      * An InlineEdit of the entity's name, drawn beside the `<h1>` as PageHeader draws one, with
      * `title` as its `value` and `size="lg"`. The page hands it `valueHidden`. The app gives it its
@@ -2468,6 +2445,29 @@ data class PMDetailPageProps(
      * `error`.
      */
     val titleEdit: PMContent? = null,
+    /** The identity row, such as Badges, an Avatar and timestamps. */
+    val meta: PMContent? = null,
+    /**
+     * Header actions under PageHeader's law: at most one solid button, and destructive actions in a
+     * Menu.
+     */
+    val actions: PMContent? = null,
+    /**
+     * A full-width `Tabs` as the tabbed body. Use either `tabs` or `children`, not both. A Tabs
+     * renders its own panels, so a page with both would show the tab content and then the children
+     * below it.
+     */
+    val tabs: PMContent? = null,
+    /** Stat and meta Cards, and when omitted the body is one column. */
+    val aside: PMContent? = null,
+    /**
+     * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
+     * main column. It is never taller than the visible box and scrolls inside itself when it is
+     * longer. Default `false`: the aside scrolls with the page.
+     */
+    val stickyAside: Boolean? = null,
+    /** The plain body, omitted when `tabs` provides it. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -2498,26 +2498,31 @@ enum class PMDialogPresentation(val value: String) {
  * adapted: a full-screen dialog on phones, centred on tablets.
  */
 data class PMDialogProps(
-    /**
-     * Uses `alertdialog` rather than `dialog`, for an interruption the reader must answer.
-     * ConfirmDialog sets it for its danger tone.
-     */
-    val alert: Boolean? = null,
-    val children: PMContent? = null,
-    val closeLabel: String? = null,
+    val title: String,
+    val open: Boolean? = null,
     val defaultOpen: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
+    /**
+     * A governed control, usually a Button, cloned to receive `onClick`, which also tells the panel
+     * where it was opened from.
+     */
+    val trigger: PMContent? = null,
     val description: String? = null,
-    /** `false` removes ✕ and ignores Escape and outside clicks, forcing a choice. */
-    val dismissible: Boolean? = null,
+    val size: PMControlSize? = null,
     /** Actions. One primary (`solid`), rightmost; dismiss is outline or ghost. */
     val footer: PMContent? = null,
+    /** `false` removes ✕ and ignores Escape and outside clicks, forcing a choice. */
+    val dismissible: Boolean? = null,
     /**
      * Which footer control has focus on open; `dismiss` suits a panel that asks whether you meant
      * it (see `initialFocus`).
      */
     val initialFocus: PMDialogInitialFocus? = null,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
-    val open: Boolean? = null,
+    /**
+     * Uses `alertdialog` rather than `dialog`, for an interruption the reader must answer.
+     * ConfirmDialog sets it for its danger tone.
+     */
+    val alert: Boolean? = null,
     /**
      * `'auto'` is the card, and the whole screen below `30rem` (the overlay class's viewport
      * exemption). `'sheet'` keeps the card above `30rem` and becomes a bottom sheet below it (the
@@ -2527,13 +2532,8 @@ data class PMDialogProps(
      * be a prop.
      */
     val presentation: PMDialogPresentation? = null,
-    val size: PMControlSize? = null,
-    val title: String,
-    /**
-     * A governed control, usually a Button, cloned to receive `onClick`, which also tells the panel
-     * where it was opened from.
-     */
-    val trigger: PMContent? = null,
+    val closeLabel: String? = null,
+    val children: PMContent? = null,
 )
 
 /**
@@ -2555,20 +2555,15 @@ enum class PMDiffDisplay(val value: String) {
 /** Diff's props (`design/components/diff.md`): A changed value or text, shown as old and new. */
 data class PMDiffProps(
     /**
-     * The new value. Missing, `null` or empty means there is none: with a `before`, the change is a
-     * removal. Equal sides are no change.
-     */
-    val after: PMSome<String?>? = null,
-    /**
      * The old value. Missing, `null` or empty means there was none: with an `after`, the change is
      * an addition.
      */
     val before: PMSome<String?>? = null,
     /**
-     * In `lines`, the unchanged lines kept beside each change. The unchanged lines past them are
-     * one row that says how many it holds and shows them when pressed. `Infinity` keeps every line.
+     * The new value. Missing, `null` or empty means there is none: with a `before`, the change is a
+     * removal. Equal sides are no change.
      */
-    val context: Double? = null,
+    val after: PMSome<String?>? = null,
     /**
      * `inline` (the default) is a short value inside a sentence or a cell. `lines` compares two
      * texts of several lines, line by line.
@@ -2579,6 +2574,11 @@ data class PMDiffProps(
      * it.
      */
     val label: String? = null,
+    /**
+     * In `lines`, the unchanged lines kept beside each change. The unchanged lines past them are
+     * one row that says how many it holds and shows them when pressed. `Infinity` keeps every line.
+     */
+    val context: Double? = null,
     /** Omit for the generic English defaults; localized hosts pass their own. */
     val messages: PMDiffMessages? = null,
 )
@@ -2596,25 +2596,25 @@ fun interface PMDiffRendering {
  * shares at a glance.
  */
 data class PMDonutChartProps(
+    /** The segments, at most 6. A seventh raises a dev warning suggesting an "Other" segment. */
+    val segments: List<PMDonutSegment>,
+    val label: String,
     val center: PMDonutCenter? = null,
     /** Formats segment values in the tooltip and the twin. */
     val format: PMValueFormat? = null,
-    val label: String,
-    val loading: Boolean? = null,
+    val size: PMControlSize? = null,
     val locale: String? = null,
+    val tooltip: PMChartTooltip? = null,
+    /**
+     * Called with the read segment's key, label, value and derived share, on Enter, Space or click.
+     */
+    val onSelect: ((PMDonutSelection) -> Unit)? = null,
+    val loading: Boolean? = null,
     /**
      * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
      * host passes the same object to every chart.
      */
     val messages: PMChartMessages? = null,
-    /**
-     * Called with the read segment's key, label, value and derived share, on Enter, Space or click.
-     */
-    val onSelect: ((PMDonutSelection) -> Unit)? = null,
-    /** The segments, at most 6. A seventh raises a dev warning suggesting an "Other" segment. */
-    val segments: List<PMDonutSegment>,
-    val size: PMControlSize? = null,
-    val tooltip: PMChartTooltip? = null,
 )
 
 /**
@@ -2646,29 +2646,29 @@ enum class PMDrawerSide(val value: String) {
  * bottom sheet on phones, a side sheet on tablets.
  */
 data class PMDrawerProps(
-    val children: PMContent? = null,
-    /** The ✕'s accessible name, as in Dialog; localized hosts replace the default `Close`. */
-    val closeLabel: String? = null,
-    val defaultOpen: Boolean? = null,
-    val description: String? = null,
-    /** `false` removes ✕ and ignores Escape and outside clicks, forcing a choice. */
-    val dismissible: Boolean? = null,
-    /** Actions. One primary (`solid`), rightmost; dismiss is outline or ghost. */
-    val footer: PMContent? = null,
-    /**
-     * The same as Dialog's, from the shared focus code: unset focuses the first tabbable per the
-     * focus-order rule, and `dismiss` suits a panel asking whether you meant it.
-     */
-    val initialFocus: PMDrawerInitialFocus? = null,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
-    val open: Boolean? = null,
+    val title: String,
     val side: PMDrawerSide? = null,
     /**
      * Inline size for a start/end sheet, block size for a bottom one. Both derive from the space
      * scale, so a roomier theme gets a larger sheet.
      */
     val size: PMControlSize? = null,
-    val title: String,
+    val open: Boolean? = null,
+    val defaultOpen: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
+    val description: String? = null,
+    /** Actions. One primary (`solid`), rightmost; dismiss is outline or ghost. */
+    val footer: PMContent? = null,
+    /** `false` removes ✕ and ignores Escape and outside clicks, forcing a choice. */
+    val dismissible: Boolean? = null,
+    /**
+     * The same as Dialog's, from the shared focus code: unset focuses the first tabbable per the
+     * focus-order rule, and `dismiss` suits a panel asking whether you meant it.
+     */
+    val initialFocus: PMDrawerInitialFocus? = null,
+    /** The ✕'s accessible name, as in Dialog; localized hosts replace the default `Close`. */
+    val closeLabel: String? = null,
+    val children: PMContent? = null,
 )
 
 /**
@@ -2686,40 +2686,40 @@ fun interface PMDrawerRendering {
  * time.
  */
 data class PMDurationInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    val defaultValue: PMSome<Double?>? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    /** Sets the digits, the unit words and each count's name. */
-    val locale: String? = null,
-    /** The most seconds a commit holds; none by default. */
-    val max: Double? = null,
-    /** The one word the member writes itself. */
-    val messages: PMDurationInputMessages? = null,
-    /** The fewest seconds a commit holds; `0` by default. */
-    val min: Double? = null,
-    /** Posts the committed value as whole seconds, such as `"604800"`. */
-    val name: String? = null,
-    val onChange: ((Double?) -> Unit)? = null,
-    /** Keeps the counts focusable, but arrows and digits do not edit. */
-    val readOnly: Boolean? = null,
-    val size: PMControlSize? = null,
-    /**
-     * Which counts show, in any order; they are drawn largest first. Days, hours and minutes by
-     * default.
-     */
-    val units: List<PMDurationUnit>? = null,
     /**
      * Whole seconds, and `null` for the empty field. `onChange` reports committed values: a step as
      * it fires, typed digits when focus leaves the field or on Enter, each held inside `min` and
      * `max`.
      */
     val value: PMSome<Double?>? = null,
+    val defaultValue: PMSome<Double?>? = null,
+    val onChange: ((Double?) -> Unit)? = null,
+    /**
+     * Which counts show, in any order; they are drawn largest first. Days, hours and minutes by
+     * default.
+     */
+    val units: List<PMDurationUnit>? = null,
+    /** The fewest seconds a commit holds; `0` by default. */
+    val min: Double? = null,
+    /** The most seconds a commit holds; none by default. */
+    val max: Double? = null,
+    /** Sets the digits, the unit words and each count's name. */
+    val locale: String? = null,
+    /** The one word the member writes itself. */
+    val messages: PMDurationInputMessages? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    /** Keeps the counts focusable, but arrows and digits do not edit. */
+    val readOnly: Boolean? = null,
+    val invalid: Boolean? = null,
+    /** Posts the committed value as whole seconds, such as `"604800"`. */
+    val name: String? = null,
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -2745,17 +2745,17 @@ enum class PMEmptyStateHeadingLevel(val value: Int) {
  * nothing to show.
  */
 data class PMEmptyStateProps(
-    /** One Button, `soft`/`accent` by convention, so the page's own primary stays primary. */
-    val action: PMContent? = null,
-    /** What to do about it. */
-    val description: String? = null,
-    /** The title's element, by the page's outline; every level draws the same recipe. */
-    val headingLevel: PMEmptyStateHeadingLevel? = null,
-    val icon: PMIconRole? = null,
-    /** A `ghost` Button, such as "Clear filters". */
-    val secondaryAction: PMContent? = null,
     /** Describes the situation, such as "No tickets yet" rather than "Empty". */
     val title: String,
+    val icon: PMIconRole? = null,
+    /** The title's element, by the page's outline; every level draws the same recipe. */
+    val headingLevel: PMEmptyStateHeadingLevel? = null,
+    /** What to do about it. */
+    val description: String? = null,
+    /** One Button, `soft`/`accent` by convention, so the page's own primary stays primary. */
+    val action: PMContent? = null,
+    /** A `ghost` Button, such as "Clear filters". */
+    val secondaryAction: PMContent? = null,
 )
 
 /**
@@ -2774,12 +2774,12 @@ fun interface PMEmptyStateRendering {
  * a failed submit.
  */
 data class PMErrorSummaryProps(
-    /** Errors in form order, the navigation order (Stat's rule); an empty list renders nothing. */
-    val errors: List<PMErrorSummaryError>,
     /**
      * Text from the app ("The ticket can't be raised yet"); the vocabulary writes no error copy.
      */
     val title: String,
+    /** Errors in form order, the navigation order (Stat's rule); an empty list renders nothing. */
+    val errors: List<PMErrorSummaryError>,
 )
 
 /**
@@ -2798,26 +2798,8 @@ fun interface PMErrorSummaryRendering {
  * states.
  */
 data class PMFileUploadProps(
-    /** The native syntax (`.pdf`, `image/&#42;`, `application/pdf`), applied to drops too. */
-    val accept: String? = null,
-    val ariaDescribedby: String? = null,
-    /** Set by FormField. Set it directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    val disabled: Boolean? = null,
-    /** Always controlled, because the list and what happens to it are the app's state. */
-    val files: List<PMFileUploadItem>? = null,
-    val hint: String? = null,
-    val invalid: Boolean? = null,
-    /** The app's size ceiling, in bytes. A file over it never reaches `onFilesAdd`. */
-    val maxSize: Double? = null,
-    /** All control and announcement text, localized by the application. */
-    val messages: PMFileUploadMessages? = null,
-    /** When `false`, a drop of several files keeps the first that passes and refuses the rest. */
-    val multiple: Boolean? = null,
-    /** Set on the hidden picker, for a native form post. */
-    val name: String? = null,
+    /** When supplied, `error` rows offer a retry. */
+    val onRetry: ((String) -> Unit)? = null,
     /**
      * Only files that passed the gate (`accept`, `maxSize`, `multiple`), from the picker or a drop.
      */
@@ -2835,9 +2817,27 @@ data class PMFileUploadProps(
      */
     val onReject: (List<PMFileRejection>) -> Unit,
     val onRemove: (String) -> Unit,
-    /** When supplied, `error` rows offer a retry. */
-    val onRetry: ((String) -> Unit)? = null,
+    /** Always controlled, because the list and what happens to it are the app's state. */
+    val files: List<PMFileUploadItem>? = null,
+    /** The native syntax (`.pdf`, `image/&#42;`, `application/pdf`), applied to drops too. */
+    val accept: String? = null,
+    /** When `false`, a drop of several files keeps the first that passes and refuses the rest. */
+    val multiple: Boolean? = null,
+    /** The app's size ceiling, in bytes. A file over it never reaches `onFilesAdd`. */
+    val maxSize: Double? = null,
     val title: String? = null,
+    val hint: String? = null,
+    /** All control and announcement text, localized by the application. */
+    val messages: PMFileUploadMessages? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
+    val ariaDescribedby: String? = null,
+    /** Set by FormField. Set it directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
+    /** Set on the hidden picker, for a native form post. */
+    val name: String? = null,
 )
 
 /**
@@ -2862,22 +2862,22 @@ enum class PMFilterBarFold(val value: String) {
  * result count.
  */
 data class PMFilterBarProps(
-    /** Filter controls, each an `sm` `Select` with an `emptyOption`. */
-    val children: PMContent? = null,
+    /** The only input that shows or hides the clear button. */
+    val isFiltered: Boolean,
+    val onClear: () -> Unit,
+    /** A `SearchInput`, `sm` by convention. */
+    val search: PMContent? = null,
+    val resultCount: PMFilterResultCount? = null,
     /**
      * Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
      * below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
      * the count stay in the row.
      */
     val fold: PMFilterBarFold? = null,
-    /** The only input that shows or hides the clear button. */
-    val isFiltered: Boolean,
     /** Omit for the generic English defaults; a key left out keeps its default. */
     val messages: PMFilterBarMessages? = null,
-    val onClear: () -> Unit,
-    val resultCount: PMFilterResultCount? = null,
-    /** A `SearchInput`, `sm` by convention. */
-    val search: PMContent? = null,
+    /** Filter controls, each an `sm` `Select` with an `emptyOption`. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -2902,16 +2902,6 @@ enum class PMFormFieldErrorPresentation(val value: String) {
  * and error.
  */
 data class PMFormFieldProps(
-    /** Exactly one governed control: Input, Select, Checkbox or Switch. */
-    val children: PMContent,
-    /** Help text. Replaced by `error` when there is one, so they never show together. */
-    val description: String? = null,
-    /** When non-empty, the field is invalid. */
-    val error: String? = null,
-    /** Application errors show in toasts. The generic primitive keeps its explicit inline mode. */
-    val errorPresentation: PMFormFieldErrorPresentation? = null,
-    /** Base for the derived ids. Generated when omitted. */
-    val id: String? = null,
     val label: String,
     /**
      * Content at the end of the label's row, as in the login block. By convention a Link, such as
@@ -2921,7 +2911,17 @@ data class PMFormFieldProps(
      * of its own, so it ignores this prop.
      */
     val labelEnd: PMContent? = null,
+    /** Help text. Replaced by `error` when there is one, so they never show together. */
+    val description: String? = null,
+    /** When non-empty, the field is invalid. */
+    val error: String? = null,
+    /** Application errors show in toasts. The generic primitive keeps its explicit inline mode. */
+    val errorPresentation: PMFormFieldErrorPresentation? = null,
     val required: Boolean? = null,
+    /** Base for the derived ids. Generated when omitted. */
+    val id: String? = null,
+    /** Exactly one governed control: Input, Select, Checkbox or Switch. */
+    val children: PMContent,
 )
 
 /**
@@ -2948,10 +2948,9 @@ data class PMFormPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
+    val title: String,
     /** The submit row, with exactly one `solid` Button and quieter variants for the rest. */
     val actions: PMContent,
-    /** Cards of FormFields. */
-    val children: PMContent,
     val description: String? = null,
     /**
      * One action at the start of the actions row, apart from `actions`, which stay at its end: a
@@ -2959,7 +2958,8 @@ data class PMFormPageProps(
      */
     val leadingAction: PMContent? = null,
     val onSubmit: (() -> Unit)? = null,
-    val title: String,
+    /** Cards of FormFields. */
+    val children: PMContent,
 )
 
 /**
@@ -2978,25 +2978,25 @@ fun interface PMFormPageRendering {
  * stages.
  */
 data class PMFunnelChartProps(
-    /** Formats each stage's value in the plot, the tooltip and the twin. */
-    val format: PMValueFormat? = null,
-    val label: String,
-    val loading: Boolean? = null,
-    val locale: String? = null,
-    /**
-     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-     * host passes the same object to every chart.
-     */
-    val messages: PMChartMessages? = null,
-    /** Called with the read stage's index, key, label and value, on Enter, Space or click. */
-    val onSelect: ((PMFunnelSelection) -> Unit)? = null,
-    val size: PMControlSize? = null,
     /**
      * The stages in order, first to last. Drawn as given: a stage that rises is never clamped or
      * reordered.
      */
     val stages: List<PMFunnelStage>,
+    val label: String,
+    /** Formats each stage's value in the plot, the tooltip and the twin. */
+    val format: PMValueFormat? = null,
+    val size: PMControlSize? = null,
+    val locale: String? = null,
     val tooltip: PMChartTooltip? = null,
+    /** Called with the read stage's index, key, label and value, on Enter, Space or click. */
+    val onSelect: ((PMFunnelSelection) -> Unit)? = null,
+    val loading: Boolean? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -3040,15 +3040,15 @@ enum class PMGridColumns(val value: Int) {
  * pairs.
  */
 data class PMGridProps(
-    val align: PMGridAlign? = null,
-    val `as`: PMGridAs? = null,
-    val children: PMContent? = null,
     val columns: PMGridColumns? = null,
     val gap: PMSpaceStep? = null,
     val p: PMSpaceStep? = null,
-    val patch: PMLayoutPatch? = null,
     val px: PMSpaceStep? = null,
     val py: PMSpaceStep? = null,
+    val patch: PMLayoutPatch? = null,
+    val `as`: PMGridAs? = null,
+    val align: PMGridAlign? = null,
+    val children: PMContent? = null,
 )
 
 /** Draws Grid from its props. The member's file declares `PMGrid`, an object that implements it. */
@@ -3071,14 +3071,14 @@ enum class PMHeadingLevel(val value: Int) {
  * screen.
  */
 data class PMHeadingProps(
-    val children: String,
+    /** 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`; never 1, because PageHeader owns the page title. */
+    val level: PMHeadingLevel? = null,
     /**
      * The heading element's id, which a fragment link (`#id`) and a TableOfContents item name, so
      * an app names a section without an element of its own around it.
      */
     val id: String? = null,
-    /** 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`; never 1, because PageHeader owns the page title. */
-    val level: PMHeadingLevel? = null,
+    val children: String,
 )
 
 /**
@@ -3099,24 +3099,24 @@ data class PMHeatmapProps(
      * absent cell, shown as — in the twin, and never a zero.
      */
     val data: List<Map<String, PMChartValue?>>,
+    val x: PMChartXAxis,
+    val y: PMHeatmapYAxis,
+    val value: PMHeatmapValue,
     val label: String,
-    val loading: Boolean? = null,
+    val size: PMControlSize? = null,
     val locale: String? = null,
-    /**
-     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-     * host passes the same object to every chart.
-     */
-    val messages: PMChartMessages? = null,
+    val tooltip: PMChartTooltip? = null,
     /**
      * Called with the read cell's x, y and value, on Enter, Space or click. An absent cell reports
      * nothing, because there is no measurement to select.
      */
     val onSelect: ((PMHeatmapSelection) -> Unit)? = null,
-    val size: PMControlSize? = null,
-    val tooltip: PMChartTooltip? = null,
-    val value: PMHeatmapValue,
-    val x: PMChartXAxis,
-    val y: PMHeatmapYAxis,
+    val loading: Boolean? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -3138,11 +3138,11 @@ enum class PMHeroAlign(val value: String) {
 
 /** Hero's props (`design/components/hero.md`): Large title block that opens a page. */
 data class PMHeroProps(
+    val title: String,
+    val lede: String? = null,
     /** Buttons; the page's primary action goes here when a Hero opens the page. */
     val actions: PMContent? = null,
     val align: PMHeroAlign? = null,
-    val lede: String? = null,
-    val title: String,
 )
 
 /** Draws Hero from its props. The member's file declares `PMHero`, an object that implements it. */
@@ -3155,8 +3155,8 @@ fun interface PMHeroRendering {
 
 /** Highlight's props (`design/components/highlight.md`): The parts of a text that match, marked. */
 data class PMHighlightProps(
-    /** The locale that folds case for `query`, the page's; omitted, the runtime's. */
-    val locale: String? = null,
+    /** The text, drawn whole. */
+    val text: String,
     /**
      * One term or several, each marked wherever it occurs, as written and never as a pattern, with
      * case folded by `locale`. Each term is trimmed, and an empty one marks nothing.
@@ -3169,8 +3169,8 @@ data class PMHighlightProps(
      * text's end.
      */
     val ranges: List<Pair<Double, Double>>? = null,
-    /** The text, drawn whole. */
-    val text: String,
+    /** The locale that folds case for `query`, the page's; omitted, the runtime's. */
+    val locale: String? = null,
 )
 
 /**
@@ -3189,29 +3189,15 @@ fun interface PMHighlightRendering {
  * sample.
  */
 data class PMHistogramProps(
+    /** The raw observations, unbinned and in any order; `[]` renders the empty state. */
+    val data: List<Double>,
+    /** The accessible name. */
+    val label: String,
     /**
      * A **target** bin count. Defaults to d3's Sturges rule (⌈log₂ n⌉ + 1). `d3-array.bin` may
      * adjust it to clean thresholds, as tick counts are.
      */
     val bins: Double? = null,
-    /** The raw observations, unbinned and in any order; `[]` renders the empty state. */
-    val data: List<Double>,
-    /** The accessible name. */
-    val label: String,
-    /** Shows the previous frame at reduced opacity during a refetch. */
-    val loading: Boolean? = null,
-    /** The locale for `Intl` formatting. */
-    val locale: String? = null,
-    /**
-     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-     * host passes the same object to every chart.
-     */
-    val messages: PMChartMessages? = null,
-    /** Called with the read bin's edges and count, on Enter, Space or click. */
-    val onSelect: ((PMHistogramSelection) -> Unit)? = null,
-    val size: PMControlSize? = null,
-    /** The per-bin readout: the range and its count. `false` removes the visual layer only. */
-    val tooltip: PMChartTooltip? = null,
     /**
      * The measure's axis. It is not a `ChartXAxis`: there is no `key`, because the sample is the
      * column, and no `scale`, because it is always linear. Ticks sit at bin edges, thinned to clean
@@ -3223,6 +3209,20 @@ data class PMHistogramProps(
      * 'auto'` raises a dev warning and is ignored, as in BarChart.
      */
     val y: PMChartYAxis? = null,
+    val size: PMControlSize? = null,
+    /** The locale for `Intl` formatting. */
+    val locale: String? = null,
+    /** The per-bin readout: the range and its count. `false` removes the visual layer only. */
+    val tooltip: PMChartTooltip? = null,
+    /** Called with the read bin's edges and count, on Enter, Space or click. */
+    val onSelect: ((PMHistogramSelection) -> Unit)? = null,
+    /** Shows the previous frame at reduced opacity during a refetch. */
+    val loading: Boolean? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -3238,15 +3238,15 @@ fun interface PMHistogramRendering {
 
 /** Icon's props (`design/components/icon.md`): The only component that renders icons. */
 data class PMIconProps(
+    /** A meaning from the closed role enum, never a glyph name. */
+    val name: PMIconRole,
+    val size: PMControlSize? = null,
     /**
      * Accessible name: set it for a meaningful icon (`role="img"` + `aria-label`), omit it for a
      * decorative one (`aria-hidden`), and omit it inside an icon-only Button, which uses its own
      * `label`.
      */
     val label: String? = null,
-    /** A meaning from the closed role enum, never a glyph name. */
-    val name: PMIconRole,
-    val size: PMControlSize? = null,
 )
 
 /** Draws Icon from its props. The member's file declares `PMIcon`, an object that implements it. */
@@ -3296,46 +3296,13 @@ enum class PMImageReferrerPolicy(val value: String) {
 
 /** Image's props (`design/components/image.md`): A read-only picture. */
 data class PMImageProps(
+    /** The picture's URL. An empty string is the failed state: there is nothing to request. */
+    val src: String,
     /**
      * The accessible name. An empty string declares the picture decorative and hides it from
      * assistive technology. Required, because only the caller knows which of the two a picture is.
      */
     val alt: String,
-    /**
-     * Width over height of a frame the picture sits in, for a source whose size is unknown or is
-     * not the shape wanted. Alone, the frame is as wide as its container. With `width` and
-     * `height`, it replaces their ratio.
-     */
-    val aspectRatio: Double? = null,
-    /** The element's CORS mode. Absent, the request is made without CORS. */
-    val crossOrigin: PMImageCrossOrigin? = null,
-    /**
-     * How the browser ranks this fetch among the page's others. `high` is for the one picture that
-     * is the first view's largest content, with `loading="eager"`. Absent, the browser decides.
-     */
-    val fetchPriority: PMImageFetchPriority? = null,
-    /**
-     * How the picture sits in a frame whose ratio is not its own: `contain` shows all of it,
-     * `cover` fills the frame and crops. Defaults to `contain`, because cropping removes content.
-     */
-    val fit: PMImageFit? = null,
-    /** The picture's height in CSS pixels, given together with `width`. */
-    val height: Double? = null,
-    /**
-     * When the browser fetches the picture: `lazy` as the reader nears it, `eager` at once.
-     * Defaults to `lazy`.
-     */
-    val loading: PMImageLoading? = null,
-    /**
-     * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
-     * opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
-     * this press, as it hands one to a Button.
-     */
-    val onClick: (() -> Unit)? = null,
-    /** The element's referrer policy. Absent, the page's own policy applies. */
-    val referrerPolicy: PMImageReferrerPolicy? = null,
-    /** The picture's URL. An empty string is the failed state: there is nothing to request. */
-    val src: String,
     /**
      * Other files of the same picture, in the element's `srcset` form: each a URL with a width
      * (`640w`) or a density (`2x`). The browser picks one for the screen, and one that does not
@@ -3350,6 +3317,39 @@ data class PMImageProps(
      * container.
      */
     val width: Double? = null,
+    /** The picture's height in CSS pixels, given together with `width`. */
+    val height: Double? = null,
+    /**
+     * Width over height of a frame the picture sits in, for a source whose size is unknown or is
+     * not the shape wanted. Alone, the frame is as wide as its container. With `width` and
+     * `height`, it replaces their ratio.
+     */
+    val aspectRatio: Double? = null,
+    /**
+     * How the picture sits in a frame whose ratio is not its own: `contain` shows all of it,
+     * `cover` fills the frame and crops. Defaults to `contain`, because cropping removes content.
+     */
+    val fit: PMImageFit? = null,
+    /**
+     * When the browser fetches the picture: `lazy` as the reader nears it, `eager` at once.
+     * Defaults to `lazy`.
+     */
+    val loading: PMImageLoading? = null,
+    /**
+     * How the browser ranks this fetch among the page's others. `high` is for the one picture that
+     * is the first view's largest content, with `loading="eager"`. Absent, the browser decides.
+     */
+    val fetchPriority: PMImageFetchPriority? = null,
+    /** The element's CORS mode. Absent, the request is made without CORS. */
+    val crossOrigin: PMImageCrossOrigin? = null,
+    /**
+     * Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+     * opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+     * this press, as it hands one to a Button.
+     */
+    val onClick: (() -> Unit)? = null,
+    /** The element's referrer policy. Absent, the page's own policy applies. */
+    val referrerPolicy: PMImageReferrerPolicy? = null,
 )
 
 /**
@@ -3381,31 +3381,31 @@ enum class PMImageEditorMask(val value: String) {
  * fixed crop.
  */
 data class PMImageEditorProps(
+    /** The framed result. A returned promise holds the confirm button busy. */
+    val onConfirm: (ByteArray) -> Unit,
+    /** The image to edit. When omitted, the editor shows its empty state. */
+    val src: String? = null,
     /** The crop's width over its height. */
     val aspectRatio: Double? = null,
-    val disabled: Boolean? = null,
+    /** A preview-only mask over the crop. The exported rectangle is unchanged. */
+    val mask: PMImageEditorMask? = null,
+    /** Shows the mirror control, a command animated like rotate. */
+    val flip: Boolean? = null,
+    /** Shows a reset to minimum zoom: cover, centred, unrotated, unmirrored. */
+    val reset: Boolean? = null,
+    /** Rule-of-thirds lines while panning, to help composition rather than decorate. */
+    val grid: Boolean? = null,
+    /** The maximum zoom as a multiple of cover, clamped to 2-8. */
+    val maxZoom: Double? = null,
     /** The exported rectangle's longest edge, px. */
     val exportSize: Double? = null,
     val exportType: PMImageEditorExportType? = null,
-    /** Shows the mirror control, a command animated like rotate. */
-    val flip: Boolean? = null,
-    /** Rule-of-thirds lines while panning, to help composition rather than decorate. */
-    val grid: Boolean? = null,
-    val id: String? = null,
-    /** A preview-only mask over the crop. The exported rectangle is unchanged. */
-    val mask: PMImageEditorMask? = null,
-    /** The maximum zoom as a multiple of cover, clamped to 2-8. */
-    val maxZoom: Double? = null,
-    /** The member's strings. See `ImageEditorMessages`. */
-    val messages: PMImageEditorMessages? = null,
     /** When omitted, no cancel button renders. */
     val onCancel: (() -> Unit)? = null,
-    /** The framed result. A returned promise holds the confirm button busy. */
-    val onConfirm: (ByteArray) -> Unit,
-    /** Shows a reset to minimum zoom: cover, centred, unrotated, unmirrored. */
-    val reset: Boolean? = null,
-    /** The image to edit. When omitted, the editor shows its empty state. */
-    val src: String? = null,
+    val disabled: Boolean? = null,
+    /** The member's strings. See `ImageEditorMessages`. */
+    val messages: PMImageEditorMessages? = null,
+    val id: String? = null,
 )
 
 /**
@@ -3450,17 +3450,17 @@ enum class PMInlineJustify(val value: String) {
  * meta lines and action groups.
  */
 data class PMInlineProps(
-    val align: PMInlineAlign? = null,
-    val `as`: PMInlineAs? = null,
-    val children: PMContent? = null,
     val gap: PMSpaceStep? = null,
-    val justify: PMInlineJustify? = null,
     val p: PMSpaceStep? = null,
-    val patch: PMLayoutPatch? = null,
     val px: PMSpaceStep? = null,
     val py: PMSpaceStep? = null,
+    val patch: PMLayoutPatch? = null,
+    val `as`: PMInlineAs? = null,
+    val align: PMInlineAlign? = null,
+    val justify: PMInlineJustify? = null,
     /** Tag lists and filter rows. Row gap equals column gap. */
     val wrap: Boolean? = null,
+    val children: PMContent? = null,
 )
 
 /**
@@ -3477,46 +3477,46 @@ fun interface PMInlineRendering {
  * InlineEdit's props (`design/components/inline-edit.md`): A value shown as text, edited in place.
  */
 data class PMInlineEditProps(
-    /** The id of a description of the field and the edit control, as SettingsRow's. */
-    val ariaDescribedby: String? = null,
-    /** The id of a label elsewhere that names the field, as SettingsRow's row label does. */
-    val ariaLabelledby: String? = null,
-    /** Uncontrolled: whether the field is open when the member mounts. It takes no focus then. */
-    val defaultEditing: Boolean? = null,
-    /** The edit control is disabled. The value stays as it is. */
-    val disabled: Boolean? = null,
-    /** Controlled: whether the field is open. The app closes it once a save succeeds. */
-    val editing: Boolean? = null,
-    /** The app's message for a failed save, drawn under the field while it is open. */
-    val error: String? = null,
-    /** Names the field ("Project name") and, through `messages.edit`, the edit control. */
-    val label: String,
-    val maxLength: Double? = null,
-    /** Omit for the English defaults; localized hosts pass their own. */
-    val messages: PMInlineEditMessages? = null,
+    /** The saved value, drawn as text. The app owns it, so after a save it passes the new value. */
+    val value: String,
     /**
      * The reader saved a changed text, reported as typed. An uncontrolled field closes at once. A
      * controlled one (`editing`) stays open until the app closes it. Not called for an unchanged
      * text.
      */
     val onCommit: (String) -> Unit,
+    /** Names the field ("Project name") and, through `messages.edit`, the edit control. */
+    val label: String,
+    /** Controlled: whether the field is open. The app closes it once a save succeeds. */
+    val editing: Boolean? = null,
+    /** Uncontrolled: whether the field is open when the member mounts. It takes no focus then. */
+    val defaultEditing: Boolean? = null,
     /** The reader opened the field, cancelled, or saved an unchanged text. */
     val onEditingChange: ((Boolean) -> Unit)? = null,
     /** A save is in flight: the field is read-only, save is busy and cancel is disabled. */
     val pending: Boolean? = null,
     /** Drawn, muted, in place of an empty value, and the empty field's placeholder. */
     val placeholder: String? = null,
+    /** The app's message for a failed save, drawn under the field while it is open. */
+    val error: String? = null,
     /** A blank text cannot be saved: the save control is disabled and Enter does nothing. */
     val required: Boolean? = null,
+    val maxLength: Double? = null,
+    /** The edit control is disabled. The value stays as it is. */
+    val disabled: Boolean? = null,
     val size: PMControlSize? = null,
-    /** The saved value, drawn as text. The app owns it, so after a save it passes the new value. */
-    val value: String,
     /**
      * Another element beside the member draws the value, as a page's `<h1>` does: the member draws
      * its edit control and its field, and the value describes the edit control without being drawn.
      * A page's `titleEdit` sets it.
      */
     val valueHidden: Boolean? = null,
+    /** Omit for the English defaults; localized hosts pass their own. */
+    val messages: PMInlineEditMessages? = null,
+    /** The id of a description of the field and the edit control, as SettingsRow's. */
+    val ariaDescribedby: String? = null,
+    /** The id of a label elsewhere that names the field, as SettingsRow's row label does. */
+    val ariaLabelledby: String? = null,
 )
 
 /**
@@ -3543,6 +3543,75 @@ enum class PMInputType(val value: String) {
 
 /** Input's props (`design/components/input.md`): Single-line text entry. */
 data class PMInputProps(
+    val size: PMControlSize? = null,
+    /** Leading, decorative. */
+    val icon: PMIconRole? = null,
+    /** Shows a clear button while the field is non-empty. Clearing fires `onChange('')`. */
+    val clearable: Boolean? = null,
+    /** The clear button's accessible name. Defaults to `Clear`. Localized hosts pass their own. */
+    val clearLabel: String? = null,
+    /** Slot for a vocabulary element, such as a Badge or a ghost icon Button. */
+    val trailing: PMContent? = null,
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    val readOnly: Boolean? = null,
+    val value: String? = null,
+    val defaultValue: String? = null,
+    val onChange: ((String) -> Unit)? = null,
+    val placeholder: String? = null,
+    val type: PMInputType? = null,
+    val name: String? = null,
+    val id: String? = null,
+    val autoComplete: String? = null,
+    val maxLength: Double? = null,
+    /** `type="number"` only. Native passthrough, so the platform handles clamping and stepping. */
+    val min: Double? = null,
+    val max: Double? = null,
+    val step: Double? = null,
+    /** For touched validation, where apps mark a field dirty on leave. Native passthrough. */
+    val onBlur: (() -> Unit)? = null,
+    val onFocus: (() -> Unit)? = null,
+    /**
+     * Static text inside the frame, such as a currency mark, a unit or a domain. Strings only,
+     * because a node here would duplicate `trailing`. They are `aria-hidden` and not part of the
+     * value, so a unit that matters belongs in the label or description. The affix is only its
+     * visual form.
+     */
+    val prefix: String? = null,
+    val suffix: String? = null,
+    /**
+     * Native passthrough, for surfaces that already moved the user (a dialog's first field). Never
+     * use it to take focus when a page loads.
+     */
+    val autoFocus: Boolean? = null,
+    /**
+     * The text is typed exactly: nothing corrects it, capitalises it or checks its spelling. For
+     * text that must match letter for letter, such as a typed confirmation's phrase, because a
+     * correction can change it while it is typed.
+     */
+    val exact: Boolean? = null,
+    /**
+     * The native `<input>` itself, for an application binding that must read or restore state only
+     * the element has, such as a caret or a selection, without a `querySelector` into the frame.
+     * Merged with the member's own ref, so both get the same node, and `null` on unmount. Accepts
+     * callback and object refs.
+     */
+    val controlRef: PMUnsupportedInputControlRef? = null,
+    /**
+     * Native passthrough: the selection moved (caret or range, by keyboard or pointer).
+     * `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
+     * member never moves the selection itself. Never fires for `email` or `number`, because the
+     * platform gives those types no selection API.
+     */
+    val onSelect: PMUnsupportedInputOnSelect? = null,
+    /**
+     * Native passthrough for IME composition start. Composition events arrive as the platform fires
+     * them, never suppressed and never repeated as a second change, so a binding that must not
+     * commit mid-composition can wait between the two.
+     */
+    val onCompositionStart: PMUnsupportedInputOnCompositionStart? = null,
+    /** IME composition end. `event.data` is the committed text. */
+    val onCompositionEnd: PMUnsupportedInputOnCompositionEnd? = null,
     val ariaDescribedby: String? = null,
     /** Set by FormField. Set it directly only when there is no visible label. */
     val ariaLabel: String? = null,
@@ -3551,75 +3620,6 @@ data class PMInputProps(
      */
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
-    val autoComplete: String? = null,
-    /**
-     * Native passthrough, for surfaces that already moved the user (a dialog's first field). Never
-     * use it to take focus when a page loads.
-     */
-    val autoFocus: Boolean? = null,
-    /** Shows a clear button while the field is non-empty. Clearing fires `onChange('')`. */
-    val clearable: Boolean? = null,
-    /** The clear button's accessible name. Defaults to `Clear`. Localized hosts pass their own. */
-    val clearLabel: String? = null,
-    /**
-     * The native `<input>` itself, for an application binding that must read or restore state only
-     * the element has, such as a caret or a selection, without a `querySelector` into the frame.
-     * Merged with the member's own ref, so both get the same node, and `null` on unmount. Accepts
-     * callback and object refs.
-     */
-    val controlRef: PMUnsupportedInputControlRef? = null,
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    /**
-     * The text is typed exactly: nothing corrects it, capitalises it or checks its spelling. For
-     * text that must match letter for letter, such as a typed confirmation's phrase, because a
-     * correction can change it while it is typed.
-     */
-    val exact: Boolean? = null,
-    /** Leading, decorative. */
-    val icon: PMIconRole? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    val max: Double? = null,
-    val maxLength: Double? = null,
-    /** `type="number"` only. Native passthrough, so the platform handles clamping and stepping. */
-    val min: Double? = null,
-    val name: String? = null,
-    /** For touched validation, where apps mark a field dirty on leave. Native passthrough. */
-    val onBlur: (() -> Unit)? = null,
-    val onChange: ((String) -> Unit)? = null,
-    /** IME composition end. `event.data` is the committed text. */
-    val onCompositionEnd: PMUnsupportedInputOnCompositionEnd? = null,
-    /**
-     * Native passthrough for IME composition start. Composition events arrive as the platform fires
-     * them, never suppressed and never repeated as a second change, so a binding that must not
-     * commit mid-composition can wait between the two.
-     */
-    val onCompositionStart: PMUnsupportedInputOnCompositionStart? = null,
-    val onFocus: (() -> Unit)? = null,
-    /**
-     * Native passthrough: the selection moved (caret or range, by keyboard or pointer).
-     * `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
-     * member never moves the selection itself. Never fires for `email` or `number`, because the
-     * platform gives those types no selection API.
-     */
-    val onSelect: PMUnsupportedInputOnSelect? = null,
-    val placeholder: String? = null,
-    /**
-     * Static text inside the frame, such as a currency mark, a unit or a domain. Strings only,
-     * because a node here would duplicate `trailing`. They are `aria-hidden` and not part of the
-     * value, so a unit that matters belongs in the label or description. The affix is only its
-     * visual form.
-     */
-    val prefix: String? = null,
-    val readOnly: Boolean? = null,
-    val size: PMControlSize? = null,
-    val step: Double? = null,
-    val suffix: String? = null,
-    /** Slot for a vocabulary element, such as a Badge or a ghost icon Button. */
-    val trailing: PMContent? = null,
-    val type: PMInputType? = null,
-    val value: String? = null,
 )
 
 /**
@@ -3641,13 +3641,13 @@ data class PMJsonTreeProps(
      * than crashing a page that already has a bug.
      */
     val data: PMJSONValue,
+    /** The tree's accessible name, such as "Response body" rather than "JSON". */
+    val label: String,
     /**
      * Levels open at mount (`0` all closed, `Infinity` for payloads known to be small);
      * uncontrolled afterwards, because browsing is not app state.
      */
     val defaultDepth: Double? = null,
-    /** The tree's accessible name, such as "Response body" rather than "JSON". */
-    val label: String,
 )
 
 /**
@@ -3677,26 +3677,26 @@ fun interface PMKbdRendering {
 
 /** Lightbox's props (`design/components/lightbox.md`): A picture opened large over the page. */
 data class PMLightboxProps(
-    /** The picture shown first while the lightbox holds the position. Defaults to 0. */
-    val defaultIndex: Double? = null,
-    val defaultOpen: Boolean? = null,
     /** The pictures in reading order. An empty list opens nothing. */
     val images: List<PMLightboxImage>,
-    /** The picture shown, counted from 0. Controlled, as in Carousel. */
-    val index: Double? = null,
     /** The dialog's accessible name, such as "Attachment preview". It is not drawn. */
     val label: String,
-    /** Omit for the English defaults; localized hosts pass their own. */
-    val messages: PMLightboxMessages? = null,
+    /** The picture shown, counted from 0. Controlled, as in Carousel. */
+    val index: Double? = null,
+    /** The picture shown first while the lightbox holds the position. Defaults to 0. */
+    val defaultIndex: Double? = null,
     /** Called with the index of the picture the reader moved to. */
     val onIndexChange: ((Double) -> Unit)? = null,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
     val open: Boolean? = null,
+    val defaultOpen: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
     /**
      * A governed control, usually a Button, cloned to receive `onClick`, which also tells the panel
      * where it was opened from. As in Dialog.
      */
     val trigger: PMContent? = null,
+    /** Omit for the English defaults; localized hosts pass their own. */
+    val messages: PMLightboxMessages? = null,
 )
 
 /**
@@ -3724,6 +3724,45 @@ enum class PMLineChartVariant(val value: String) {
 
 /** LineChart's props (`design/components/line-chart.md`): A line chart for change over time. */
 data class PMLineChartProps(
+    /** The data rows. `[]` renders the built-in empty state. */
+    val data: List<Map<String, PMChartValue?>>,
+    /**
+     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+     * generated hue, because the wheel has eight seats.
+     */
+    val series: List<PMChartSeries>,
+    val x: PMChartXAxis,
+    /**
+     * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
+     * a reader nothing.
+     */
+    val label: String,
+    /** Y axis configuration. The axis renders by default. */
+    val y: PMChartYAxis? = null,
+    /** `area` adds a light wash of the series hue (about 10% alpha) under the line. */
+    val variant: PMLineChartVariant? = null,
+    /** Point dots of at least 8px with a 2px surface ring, a second channel for CVD and print. */
+    val markers: Boolean? = null,
+    /**
+     * The line shape. `step` is **`curveStepAfter`**: a measurement holds until the next one.
+     * `'linear'` is engine-internal and not offered here.
+     */
+    val curve: PMLineChartCurve? = null,
+    /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
+    val size: PMControlSize? = null,
+    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
+    val locale: String? = null,
+    /**
+     * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
+     * removes only the visual layer.
+     */
+    val tooltip: PMChartTooltip? = null,
+    /**
+     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+     */
+    val emphasis: String? = null,
+    val baseline: PMChartBaseline? = null,
     /**
      * Annotations from the closed union above: line, band and point, literals only. The frame's
      * shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
@@ -3731,39 +3770,8 @@ data class PMLineChartProps(
      * dropped, but the annotation itself always draws because the app asked for it explicitly.
      */
     val annotations: List<PMChartAnnotation>? = null,
-    val baseline: PMChartBaseline? = null,
-    /**
-     * The line shape. `step` is **`curveStepAfter`**: a measurement holds until the next one.
-     * `'linear'` is engine-internal and not offered here.
-     */
-    val curve: PMLineChartCurve? = null,
-    /** The data rows. `[]` renders the built-in empty state. */
-    val data: List<Map<String, PMChartValue?>>,
-    /**
-     * Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
-     * A status-toned series keeps its status colour, because reserved meaning is never greyed out.
-     */
-    val emphasis: String? = null,
-    /**
-     * The chart's accessible name. It is required, as for Progress, because an unnamed chart tells
-     * a reader nothing.
-     */
-    val label: String,
-    /**
-     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
-     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
-     * state: the app reports errors, and a chart shows only data, never network status.
-     */
-    val loading: Boolean? = null,
-    /** The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies. */
-    val locale: String? = null,
-    /** Point dots of at least 8px with a 2px surface ring, a second channel for CVD and print. */
-    val markers: Boolean? = null,
-    /**
-     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
-     * host passes its own, the same object to every chart on the screen.
-     */
-    val messages: PMChartMessages? = null,
+    /** Called with the row at the reading position, on Enter, Space or click. */
+    val onSelect: ((PMChartRowSelection) -> Unit)? = null,
     /**
      * Enables the range brush, for a `time` or `linear` x only, because a band has no continuum.
      * The brush only reports a committed range to app state and never filters the chart itself;
@@ -3771,15 +3779,6 @@ data class PMLineChartProps(
      * `linear`, and fires on commit only.
      */
     val onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
-    /** Called with the row at the reading position, on Enter, Space or click. */
-    val onSelect: ((PMChartRowSelection) -> Unit)? = null,
-    /**
-     * The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
-     * generated hue, because the wheel has eight seats.
-     */
-    val series: List<PMChartSeries>,
-    /** Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region. */
-    val size: PMControlSize? = null,
     /**
      * Syncs the reading position across sibling charts through a module-scope registry, with no
      * provider. The broadcast is the **x-domain value**, never the row index, and each receiver
@@ -3788,15 +3787,16 @@ data class PMLineChartProps(
      */
     val syncId: String? = null,
     /**
-     * Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
-     * removes only the visual layer.
+     * Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+     * previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart
+     * state: the app reports errors, and a chart shows only data, never network status.
      */
-    val tooltip: PMChartTooltip? = null,
-    /** `area` adds a light wash of the series hue (about 10% alpha) under the line. */
-    val variant: PMLineChartVariant? = null,
-    val x: PMChartXAxis,
-    /** Y axis configuration. The axis renders by default. */
-    val y: PMChartYAxis? = null,
+    val loading: Boolean? = null,
+    /**
+     * The tier's message catalog. When omitted, the generic English defaults apply. A localized
+     * host passes its own, the same object to every chart on the screen.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -3836,10 +3836,6 @@ enum class PMLinkVariant(val value: String) {
  * variant.
  */
 data class PMLinkProps(
-    val buttonVariant: PMLinkButtonVariant? = null,
-    val children: String,
-    /** Adds the glyph, the new tab, and the `rel` that makes it safe. */
-    val external: Boolean? = null,
     val href: String,
     /**
      * The app's router. A click the browser would follow in this tab calls it with `href` in place
@@ -3848,11 +3844,15 @@ data class PMLinkProps(
      * data is a Button.
      */
     val onNavigate: ((String) -> Unit)? = null,
-    /** Control size, as on Button. */
-    val size: PMControlSize? = null,
-    val tone: PMLinkTone? = null,
     /** `inline` sits inside a sentence and `standalone` is a row or a title. */
     val variant: PMLinkVariant? = null,
+    /** Adds the glyph, the new tab, and the `rel` that makes it safe. */
+    val external: Boolean? = null,
+    val buttonVariant: PMLinkButtonVariant? = null,
+    val tone: PMLinkTone? = null,
+    /** Control size, as on Button. */
+    val size: PMControlSize? = null,
+    val children: String,
 )
 
 /** Draws Link from its props. The member's file declares `PMLink`, an object that implements it. */
@@ -3868,27 +3868,22 @@ fun interface PMLinkRendering {
  * picked.
  */
 data class PMListProps(
-    /** `List.Item`s. */
-    val children: PMContent? = null,
     /** Names the list for a reader: "Notifications", not "List". */
     val label: String,
+    /** `List.Item`s. */
+    val children: PMContent? = null,
 )
 
 /** The props of List's `Item` part. */
 data class PMListItemProps(
-    /**
-     * The item whose page or detail is open. At most one per list. It has no effect on an item that
-     * is only read, which has no link or button to say it to a screen reader.
-     */
-    val current: Boolean? = null,
+    /** The item's name, and the accessible name of its link or button. */
+    val title: String,
     /** One supporting line under the title. It wraps and is never clipped. */
     val description: String? = null,
-    /** The item navigates: the title is a link whose target covers the row. */
-    val href: String? = null,
-    /** One mark before the text: an Avatar, an Icon or an Image. Not a control. */
-    val leading: PMContent? = null,
     /** A short trailing fact the application has already formatted: a time, a count. */
     val meta: String? = null,
+    /** The item navigates: the title is a link whose target covers the row. */
+    val href: String? = null,
     /**
      * The app's router, on an item with an `href`, as on Link (`link.md` §Routing): a click that
      * would navigate this tab calls it in place of the browser.
@@ -3900,8 +3895,13 @@ data class PMListItemProps(
      * router uses `onNavigate` there.
      */
     val onSelect: (() -> Unit)? = null,
-    /** The item's name, and the accessible name of its link or button. */
-    val title: String,
+    /**
+     * The item whose page or detail is open. At most one per list. It has no effect on an item that
+     * is only read, which has no link or button to say it to a screen reader.
+     */
+    val current: Boolean? = null,
+    /** One mark before the text: an Avatar, an Icon or an Image. Not a control. */
+    val leading: PMContent? = null,
     /**
      * One governed member after the text: a Badge, a Button, a Menu or a Switch. A control takes
      * its own press. A press on anything else in it is a press on the row.
@@ -3944,21 +3944,12 @@ data class PMListPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
-    /** Vocabulary controls, including the page's one primary action. */
-    val actions: PMContent? = null,
-    /**
-     * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'` draws
-     * no surface, so the records sit on the page: use it for a `Grid` of Cards, because cards do
-     * not nest and a Card in the panel is a box inside a box.
-     */
-    val body: PMListPageBody? = null,
-    /** A Table composition, or a `Grid` of Cards when `body` is `'bare'`. */
-    val children: PMContent,
-    val description: String? = null,
+    val title: String,
     /** The empty state, required so the page always defines what it shows with no records. */
     val emptyState: PMEmptyStateProps,
-    /** `sm` controls by convention, and never a solid Button. */
-    val filters: PMContent? = null,
+    val description: String? = null,
+    /** Vocabulary controls, including the page's one primary action. */
+    val actions: PMContent? = null,
     /**
      * The band above the filters (the dashboard block's section cards), with the page's key
      * numbers. By convention it is a `Grid` of Stats in Cards. It is a slot, not part of
@@ -3968,7 +3959,16 @@ data class PMListPageProps(
      * open.
      */
     val summary: PMContent? = null,
-    val title: String,
+    /** `sm` controls by convention, and never a solid Button. */
+    val filters: PMContent? = null,
+    /**
+     * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'` draws
+     * no surface, so the records sit on the page: use it for a `Grid` of Cards, because cards do
+     * not nest and a Card in the panel is a box inside a box.
+     */
+    val body: PMListPageBody? = null,
+    /** A Table composition, or a `Grid` of Cards when `body` is `'bare'`. */
+    val children: PMContent,
 )
 
 /**
@@ -3990,8 +3990,6 @@ data class PMLogViewProps(
     val label: String,
     /** The lines to show, oldest first. The application trims the old ones. */
     val lines: List<PMLogLine>,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMLogViewMessages? = null,
     /**
      * Whether more lines are coming, which draws a caret after the last line and sets `aria-busy`.
      */
@@ -4001,6 +3999,8 @@ data class PMLogViewProps(
      * scrolls the log sideways, for output whose columns line up.
      */
     val wrap: Boolean? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMLogViewMessages? = null,
 )
 
 /**
@@ -4024,8 +4024,11 @@ enum class PMMarkdownSize(val value: String) {
  * Markdown's props (`design/components/markdown.md`): Markdown, rendered through the vocabulary.
  */
 data class PMMarkdownProps(
-    /** The markdown source received so far. */
-    val children: String,
+    /**
+     * Whether more is coming, which renders unfinished constructs as text and shows a caret at the
+     * end.
+     */
+    val streaming: Boolean? = null,
     /** The body text step (Text's `sm` or `md`), which does not change the heading scale. */
     val size: PMMarkdownSize? = null,
     /**
@@ -4033,11 +4036,8 @@ data class PMMarkdownProps(
      * the nth source (without them, `[n]` stays text).
      */
     val sources: List<PMCitationSource>? = null,
-    /**
-     * Whether more is coming, which renders unfinished constructs as text and shows a caret at the
-     * end.
-     */
-    val streaming: Boolean? = null,
+    /** The markdown source received so far. */
+    val children: String,
 )
 
 /**
@@ -4067,18 +4067,7 @@ data class PMMasterDetailPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
-    /** Vocabulary controls with at most one primary. */
-    val actions: PMContent? = null,
-    /** The way back to the list while the detail is drawn alone. */
-    val backLabel: String,
-    val description: String? = null,
-    /** The selected item's detail. Absent means that nothing is selected. */
-    val detail: PMContent? = null,
-    /**
-     * The detail pane while nothing is selected, in the split. Required so the page always decides
-     * it.
-     */
-    val emptyState: PMEmptyStateProps,
+    val title: String,
     /**
      * The list pane: a List (or a Table or a Tree) with its FilterBar and its pagination. The
      * application marks the selected item `current`.
@@ -4086,9 +4075,20 @@ data class PMMasterDetailPageProps(
     val list: PMContent,
     /** Names the list pane's region and the split's separator. */
     val listLabel: String,
+    /**
+     * The detail pane while nothing is selected, in the split. Required so the page always decides
+     * it.
+     */
+    val emptyState: PMEmptyStateProps,
+    /** The way back to the list while the detail is drawn alone. */
+    val backLabel: String,
     /** Called by the way back. The application clears its selection here. */
     val onBack: () -> Unit,
-    val title: String,
+    val description: String? = null,
+    /** Vocabulary controls with at most one primary. */
+    val actions: PMContent? = null,
+    /** The selected item's detail. Absent means that nothing is selected. */
+    val detail: PMContent? = null,
 )
 
 /**
@@ -4119,16 +4119,16 @@ enum class PMMenuPresentation(val value: String) {
  * adapted: a bottom sheet of actions on phones, a dropdown menu on tablets.
  */
 data class PMMenuProps(
-    val align: PMMenuAlign? = null,
-    /** Opens on mount, for galleries and tests; screens let the user open it. */
-    val defaultOpen: Boolean? = null,
+    /** A governed control, usually a `Button` with `iconOnly icon="overflow"`. */
+    val trigger: PMContent,
     val items: List<PMMenuEntry>,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
+    val align: PMMenuAlign? = null,
     /**
      * The controlled pair; uncontrolled is the default. Use it to keep the menu open across several
      * checkbox toggles, or to close it on "apply".
      */
     val open: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
     /**
      * `'auto'` uses a sheet below `30rem` (the sheet presentation, `design/components/README.md`),
      * the phone's standard pattern for "choose from these". `'popover'` keeps the popper at every
@@ -4137,8 +4137,8 @@ data class PMMenuProps(
      * rejects it (`docs/layout.md`).
      */
     val presentation: PMMenuPresentation? = null,
-    /** A governed control, usually a `Button` with `iconOnly icon="overflow"`. */
-    val trigger: PMContent,
+    /** Opens on mount, for galleries and tests; screens let the user open it. */
+    val defaultOpen: Boolean? = null,
 )
 
 /** Draws Menu from its props. The member's file declares `PMMenu`, an object that implements it. */
@@ -4151,22 +4151,22 @@ fun interface PMMenuRendering {
 
 /** Meter's props (`design/components/meter.md`): A measured value in a known range. */
 data class PMMeterProps(
-    /** From this value up, the meter is in its danger band. */
-    val danger: Double? = null,
     /** Required, because an unnamed meter tells a screen reader nothing. */
     val label: String,
-    /** The top of the range: the limit, the quota, the budget. */
-    val max: Double? = null,
-    /** The status glyph's names. English when omitted. */
-    val messages: PMMeterMessages? = null,
-    /** The bottom of the range. */
-    val min: Double? = null,
     /** The measured value, in the range's units. It is drawn clamped to `min`–`max`. */
     val value: Double,
-    /** The value in the app's words, seen under the bar and heard as the meter's value. */
-    val valueText: String? = null,
+    /** The bottom of the range. */
+    val min: Double? = null,
+    /** The top of the range: the limit, the quota, the budget. */
+    val max: Double? = null,
     /** From this value up, the meter is in its warning band. */
     val warning: Double? = null,
+    /** From this value up, the meter is in its danger band. */
+    val danger: Double? = null,
+    /** The value in the app's words, seen under the bar and heard as the meter's value. */
+    val valueText: String? = null,
+    /** The status glyph's names. English when omitted. */
+    val messages: PMMeterMessages? = null,
 )
 
 /**
@@ -4190,13 +4190,17 @@ enum class PMModeSwitchSize(val value: String) {
  * mode.
  */
 data class PMModeSwitchProps(
-    val disabled: Boolean? = null,
     /** The group's accessible name ("Appearance"), because outside a form no FormField names it. */
     val label: String,
-    /** Omit for the English defaults; a localized application passes every key. */
-    val messages: PMModeSwitchMessages? = null,
+    /**
+     * The choice shown, while the application holds it. With it, a choice calls `onChange` and sets
+     * no mode. Without it, the ModeSwitch shows the document's preference and sets the mode.
+     */
+    val value: PMModePreference? = null,
     /** The reader's choice. Uncontrolled, it is called after the mode is set. */
     val onChange: ((PMModePreference) -> Unit)? = null,
+    /** Omit for the English defaults; a localized application passes every key. */
+    val messages: PMModeSwitchMessages? = null,
     /**
      * The three modes in the order the segments are drawn, each once. Omitted, the runtime's order:
      * light, dark, system. An order that leaves a mode out or names one twice draws the default
@@ -4205,11 +4209,7 @@ data class PMModeSwitchProps(
     val order: List<PMModePreference>? = null,
     /** SegmentedControl's sizes: it sits in a toolbar, a menu's header or a settings row. */
     val size: PMModeSwitchSize? = null,
-    /**
-     * The choice shown, while the application holds it. With it, a choice calls `onChange` and sets
-     * no mode. Without it, the ModeSwitch shows the document's preference and sets the mode.
-     */
-    val value: PMModePreference? = null,
+    val disabled: Boolean? = null,
 )
 
 /**
@@ -4228,37 +4228,37 @@ fun interface PMModeSwitchRendering {
  * popup.
  */
 data class PMMonthInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    val defaultValue: PMSome<String?>? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    /** Sets the segment order, the separator and the month's name. */
-    val locale: String? = null,
-    /** The last month the field accepts, as `YYYY-MM`. A later month marks the field invalid. */
-    val max: String? = null,
-    /** Defaults to generic English. Localized hosts pass strings from their catalog. */
-    val messages: PMMonthInputMessages? = null,
-    /**
-     * The first month the field accepts, as `YYYY-MM`. An earlier month marks the field invalid.
-     */
-    val min: String? = null,
-    /** Serializes the month as `YYYY-MM`, as `<input type="month">` does. */
-    val name: String? = null,
-    /** Called with `YYYY-MM` once both segments are filled, and with `null` once one is erased. */
-    val onChange: ((String?) -> Unit)? = null,
-    /** Keeps segments focusable, but arrows and digits do not edit. */
-    val readOnly: Boolean? = null,
-    val size: PMControlSize? = null,
     /**
      * A month as `YYYY-MM`, the form `<input type="month">` reports, or `null` while a segment is
      * empty. Text that is not a month shows as empty.
      */
     val value: PMSome<String?>? = null,
+    val defaultValue: PMSome<String?>? = null,
+    /** Called with `YYYY-MM` once both segments are filled, and with `null` once one is erased. */
+    val onChange: ((String?) -> Unit)? = null,
+    /**
+     * The first month the field accepts, as `YYYY-MM`. An earlier month marks the field invalid.
+     */
+    val min: String? = null,
+    /** The last month the field accepts, as `YYYY-MM`. A later month marks the field invalid. */
+    val max: String? = null,
+    /** Sets the segment order, the separator and the month's name. */
+    val locale: String? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    /** Keeps segments focusable, but arrows and digits do not edit. */
+    val readOnly: Boolean? = null,
+    val invalid: Boolean? = null,
+    /** Serializes the month as `YYYY-MM`, as `<input type="month">` does. */
+    val name: String? = null,
+    val id: String? = null,
+    /** Defaults to generic English. Localized hosts pass strings from their catalog. */
+    val messages: PMMonthInputMessages? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -4285,61 +4285,30 @@ enum class PMMultiSelectPresentation(val value: String) {
  */
 data class PMMultiSelectProps(
     /**
+     * The current list, shaped as in Combobox. With async loading the app supplies it per query.
+     */
+    val options: List<PMMultiSelectOption>,
+    /**
+     * **Always in options order**: the reported array and the chips follow `options`, not click
+     * order. A selection is a set, so the same choices always give the same value.
+     */
+    val value: List<String>? = null,
+    val defaultValue: List<String>? = null,
+    val onChange: ((List<String>) -> Unit)? = null,
+    /**
      * Allows values outside `options` (the spec's boundary with TagInput). Typed text that matches
      * no option and passes `validate` appears as an extra last row, `Add "{text}"`, and choosing it
      * adds a chip. The row is removed, not disabled, when the text is empty or rejected, matches an
      * option, is already selected, or the field is full.
      */
     val allowCustom: Boolean? = null,
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
     /**
-     * The initial filter text, for galleries and tests, like `defaultOpen`. The spec's States table
-     * includes "open filtered", and a fixture cannot type.
+     * Normalizes or rejects custom text, as in TagInput. Return the normalized value, or `null` to
+     * reject it, which hides the mint row. Options chosen from the list skip it.
      */
-    val defaultInputValue: String? = null,
-    /** Opens on mount. For galleries and tests; screens let the user open it. */
-    val defaultOpen: Boolean? = null,
-    val defaultValue: List<String>? = null,
-    val disabled: Boolean? = null,
-    /** The empty-results text, passed in so apps can localize it (as in Combobox). */
-    val emptyMessage: String? = null,
-    /**
-     * `true` filters with the locale-aware contains check (`useFilter`, based on Intl), as in
-     * Combobox. `false` means **the app filtered** (async), so server results are not filtered
-     * again. The mint row is never filtered out, because it is built from the text.
-     */
-    val filter: Boolean? = null,
-    val id: String? = null,
-    /**
-     * The controlled filter text, which async apps use to run their queries (as in Combobox). It is
-     * implemented here by hand because this member uses the lower-level collection hooks.
-     */
-    val inputValue: String? = null,
-    val invalid: Boolean? = null,
-    /** Async loading, as in Combobox, with the same loading and empty recipes. */
-    val loading: Boolean? = null,
-    /**
-     * The maximum number of values, with TagInput's at-max rule. At the maximum the input becomes
-     * read-only but stays focusable, labelled and announced as read-only. Backspace still removes
-     * the last chip, and chips stay removable. Unchecked options are disabled. Checked options stay
-     * active.
-     */
-    val max: Double? = null,
+    val validate: ((String) -> String?)? = null,
     /** The member's strings. See `MultiSelectMessages`. */
     val messages: PMMultiSelectMessages? = null,
-    /** Serializes as in TagInput: a comma-joined hidden input, disabled with the field. */
-    val name: String? = null,
-    /**
-     * Fires when focus leaves the whole field, for touched validation (as in TagInput). Chips,
-     * input and chevron are one control, so moving focus between them is not a blur.
-     */
-    val onBlur: (() -> Unit)? = null,
-    val onChange: ((List<String>) -> Unit)? = null,
-    val onInputChange: ((String) -> Unit)? = null,
     /**
      * Paging, as in Combobox. Fires when the highlight reaches the last real row or the open
      * listbox scrolls to its end, while `loading` is false, at most once per `options` length. The
@@ -4349,28 +4318,59 @@ data class PMMultiSelectProps(
      */
     val onLoadMore: (() -> Unit)? = null,
     /**
-     * The current list, shaped as in Combobox. With async loading the app supplies it per query.
+     * `true` filters with the locale-aware contains check (`useFilter`, based on Intl), as in
+     * Combobox. `false` means **the app filtered** (async), so server results are not filtered
+     * again. The mint row is never filtered out, because it is built from the text.
      */
-    val options: List<PMMultiSelectOption>,
+    val filter: Boolean? = null,
+    /**
+     * The controlled filter text, which async apps use to run their queries (as in Combobox). It is
+     * implemented here by hand because this member uses the lower-level collection hooks.
+     */
+    val inputValue: String? = null,
+    val onInputChange: ((String) -> Unit)? = null,
+    /**
+     * The initial filter text, for galleries and tests, like `defaultOpen`. The spec's States table
+     * includes "open filtered", and a fixture cannot type.
+     */
+    val defaultInputValue: String? = null,
+    /** Async loading, as in Combobox, with the same loading and empty recipes. */
+    val loading: Boolean? = null,
+    /** The empty-results text, passed in so apps can localize it (as in Combobox). */
+    val emptyMessage: String? = null,
+    /**
+     * The maximum number of values, with TagInput's at-max rule. At the maximum the input becomes
+     * read-only but stays focusable, labelled and announced as read-only. Backspace still removes
+     * the last chip, and chips stay removable. Unchecked options are disabled. Checked options stay
+     * active.
+     */
+    val max: Double? = null,
+    /**
+     * Fires when focus leaves the whole field, for touched validation (as in TagInput). Chips,
+     * input and chevron are one control, so moving focus between them is not a blur.
+     */
+    val onBlur: (() -> Unit)? = null,
     /** Shown only while there are no chips, because the chips are the value (as in TagInput). */
     val placeholder: String? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
+    /** Serializes as in TagInput: a comma-joined hidden input, disabled with the field. */
+    val name: String? = null,
+    val id: String? = null,
     /**
      * As in Combobox (`combobox.md`; the conventions' sheet presentation). `'auto'` shows the popup
      * as a sheet below `30rem`, and `'popover'` keeps the popper at every width. There is no
      * always-sheet option.
      */
     val presentation: PMMultiSelectPresentation? = null,
-    val size: PMControlSize? = null,
-    /**
-     * Normalizes or rejects custom text, as in TagInput. Return the normalized value, or `null` to
-     * reject it, which hides the mint row. Options chosen from the list skip it.
-     */
-    val validate: ((String) -> String?)? = null,
-    /**
-     * **Always in options order**: the reported array and the chips follow `options`, not click
-     * order. A selection is a set, so the same choices always give the same value.
-     */
-    val value: List<String>? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
+    /** Opens on mount. For galleries and tests; screens let the user open it. */
+    val defaultOpen: Boolean? = null,
 )
 
 /**
@@ -4388,46 +4388,46 @@ fun interface PMMultiSelectRendering {
  * NumberInput's props (`design/components/number-input.md`): A number field that formats and steps.
  */
 data class PMNumberInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
+    /** `null` is the empty field. */
+    val value: PMSome<Double?>? = null,
     val defaultValue: PMSome<Double?>? = null,
-    val disabled: Boolean? = null,
+    /** Reports committed numbers only, never unparsed text and never `NaN`. */
+    val onChange: ((Double?) -> Unit)? = null,
+    /** Typed values are clamped at commit. The steppers snap to the step and stop at the limits. */
+    val min: Double? = null,
+    val max: Double? = null,
+    val step: Double? = null,
     /**
      * The chart tier's format descriptor, limited to what an editable field can parse back. It
      * formats the displayed text only. The committed value is always the raw number. Raw
      * `Intl.NumberFormatOptions` are not accepted.
      */
     val format: PMNumberFormat? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    val max: Double? = null,
-    /** The steppers' names in the host's words. */
-    val messages: PMNumberInputMessages? = null,
-    /** Typed values are clamped at commit. The steppers snap to the step and stop at the limits. */
-    val min: Double? = null,
-    /** Posts the **plain number** on a hidden input, never the formatted text. */
-    val name: String? = null,
     /** Fires after the commit settles, so touched validation reads the committed number. */
     val onBlur: (() -> Unit)? = null,
-    /** Reports committed numbers only, never unparsed text and never `NaN`. */
-    val onChange: ((Double?) -> Unit)? = null,
     val onFocus: (() -> Unit)? = null,
-    val placeholder: String? = null,
     /**
      * Affixes as defined in `input.md`: strings only, muted, and `aria-hidden`. Use `format` first.
      * Affixes are for units Intl cannot format ("/mo", "per seat").
      */
     val prefix: String? = null,
+    val suffix: String? = null,
+    val size: PMControlSize? = null,
+    val placeholder: String? = null,
+    val disabled: Boolean? = null,
     /** Hides the steppers, because a value that cannot be edited cannot be stepped. */
     val readOnly: Boolean? = null,
-    val size: PMControlSize? = null,
-    val step: Double? = null,
-    val suffix: String? = null,
-    /** `null` is the empty field. */
-    val value: PMSome<Double?>? = null,
+    val invalid: Boolean? = null,
+    val id: String? = null,
+    /** Posts the **plain number** on a hidden input, never the formatted text. */
+    val name: String? = null,
+    /** The steppers' names in the host's words. */
+    val messages: PMNumberInputMessages? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -4452,20 +4452,11 @@ enum class PMOTPInputLength(val value: Int) {
  * digit cells.
  */
 data class PMOTPInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    /** Usually set by FormField, for example for "That code didn't match". */
-    val invalid: Boolean? = null,
     /** The code length, 4 or 6, which are the lengths real code systems use. */
     val length: PMOTPInputLength? = null,
-    /** Set directly on the real input, so no hidden input is needed. */
-    val name: String? = null,
+    /** Digits only. Every write path filters and truncates to `length`. */
+    val value: String? = null,
+    val defaultValue: String? = null,
     /** Never reports a non-digit. */
     val onChange: ((String) -> Unit)? = null,
     /**
@@ -4473,8 +4464,17 @@ data class PMOTPInputProps(
      * Verify button submit from here.
      */
     val onComplete: ((String) -> Unit)? = null,
-    /** Digits only. Every write path filters and truncates to `length`. */
-    val value: String? = null,
+    /** Usually set by FormField, for example for "That code didn't match". */
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    /** Set directly on the real input, so no hidden input is needed. */
+    val name: String? = null,
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -4493,9 +4493,6 @@ fun interface PMOTPInputRendering {
  * top of a working page.
  */
 data class PMPageHeaderProps(
-    /** Vocabulary controls only: one primary, and the rest less prominent. */
-    val actions: PMContent? = null,
-    val description: String? = null,
     val title: String,
     /**
      * An InlineEdit of the title, drawn beside the `<h1>`, with `title` as its `value` and
@@ -4504,6 +4501,9 @@ data class PMPageHeaderProps(
      * `pending` and `error`.
      */
     val titleEdit: PMContent? = null,
+    val description: String? = null,
+    /** Vocabulary controls only: one primary, and the rest less prominent. */
+    val actions: PMContent? = null,
 )
 
 /**
@@ -4527,11 +4527,19 @@ enum class PMPaginationSiblingCount(val value: Int) {
  * Pagination's props (`design/components/pagination.md`): Numbered page controls for paged lists.
  */
 data class PMPaginationProps(
+    /** 1-based and controlled, because the current page belongs to the list. */
+    val page: Double,
+    val pageCount: Double,
+    val onPageChange: (Double) -> Unit,
+    val siblingCount: PMPaginationSiblingCount? = null,
     /**
      * The app holds the pager while it does something else to the list: every control is disabled,
      * the current page too, and no page is asked for.
      */
     val disabled: Boolean? = null,
+    val label: String? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMPaginationMessages? = null,
     /**
      * A page's address, such as `?page=3`. Given, each control that goes to another page is a link
      * to that page's address, so a crawler, a new tab and a reader whose script has not loaded can
@@ -4540,14 +4548,6 @@ data class PMPaginationProps(
      * nowhere to go and a held pager's controls stay buttons.
      */
     val getPageHref: ((Double) -> String)? = null,
-    val label: String? = null,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMPaginationMessages? = null,
-    val onPageChange: (Double) -> Unit,
-    /** 1-based and controlled, because the current page belongs to the list. */
-    val page: Double,
-    val pageCount: Double,
-    val siblingCount: PMPaginationSiblingCount? = null,
 )
 
 /**
@@ -4572,29 +4572,29 @@ enum class PMPasswordInputAutoComplete(val value: String) {
  * with a reveal toggle.
  */
 data class PMPasswordInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
+    /** The toggle's accessible name ("Show password"). The member has no built-in text. */
+    val toggleLabel: String,
+    val value: String? = null,
+    val defaultValue: String? = null,
+    val onChange: ((String) -> Unit)? = null,
+    val placeholder: String? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
+    val readOnly: Boolean? = null,
+    val invalid: Boolean? = null,
     /**
      * Has a default, unlike Input's plain passthrough, because a password field without one breaks
      * password managers and WCAG 1.3.5. Sign-up flows pass `'new-password'`. Other values belong to
      * other members (one-time codes use OTPInput).
      */
     val autoComplete: PMPasswordInputAutoComplete? = null,
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
     val name: String? = null,
-    val onChange: ((String) -> Unit)? = null,
-    val placeholder: String? = null,
-    val readOnly: Boolean? = null,
-    val size: PMControlSize? = null,
-    /** The toggle's accessible name ("Show password"). The member has no built-in text. */
-    val toggleLabel: String,
-    val value: String? = null,
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -4610,43 +4610,43 @@ fun interface PMPasswordInputRendering {
 
 /** PhoneInput's props (`design/components/phone-input.md`): A phone number as one E.164 string. */
 data class PMPhoneInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    /** The regions offered, in this order. Every region, sorted by name, when omitted. */
-    val countries: List<String>? = null,
     /**
-     * ISO 3166-1 alpha-2. The country shown before the reader chooses one, while the value names
-     * none. Defaults to the first of `countries`, else the United States.
+     * An E.164 string (`+442079460958`), or the empty string while the national number has no
+     * digits. A value that is not E.164 is drawn as well as it can be, with a development warning.
      */
-    val defaultCountry: String? = null,
+    val value: String? = null,
     val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    /** On the number's `<input>`, so a link to the field reaches a control that takes focus. */
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    /** The language of the country names and of their order. */
-    val locale: String? = null,
-    /** Every word the member writes itself. See `PhoneInputMessages`. */
-    val messages: PMPhoneInputMessages? = null,
-    /** Serializes the committed E.164 value in one hidden input. */
-    val name: String? = null,
     /**
      * Reports commits, never drafts, as NumberInput does: the reader leaves the number or presses
      * Enter in it, chooses a country, or pastes a number written with its calling code. It fires
      * only for a value that differs from the one the field holds.
      */
     val onChange: ((String) -> Unit)? = null,
+    /**
+     * ISO 3166-1 alpha-2. The country shown before the reader chooses one, while the value names
+     * none. Defaults to the first of `countries`, else the United States.
+     */
+    val defaultCountry: String? = null,
+    /** The regions offered, in this order. Every region, sorted by name, when omitted. */
+    val countries: List<String>? = null,
+    /** The language of the country names and of their order. */
+    val locale: String? = null,
+    /** Every word the member writes itself. See `PhoneInputMessages`. */
+    val messages: PMPhoneInputMessages? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
     /** The number stays focusable and selectable, and the country is shown as read-only text. */
     val readOnly: Boolean? = null,
-    val size: PMControlSize? = null,
-    /**
-     * An E.164 string (`+442079460958`), or the empty string while the national number has no
-     * digits. A value that is not E.164 is drawn as well as it can be, with a development warning.
-     */
-    val value: String? = null,
+    val invalid: Boolean? = null,
+    /** Serializes the committed E.164 value in one hidden input. */
+    val name: String? = null,
+    /** On the number's `<input>`, so a link to the field reaches a control that takes focus. */
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -4664,10 +4664,10 @@ fun interface PMPhoneInputRendering {
 data class PMPlanProps(
     /** The list's accessible name, such as "Plan for this run" rather than "Plan". */
     val label: String,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMPlanMessages? = null,
     /** The steps in reading order. Plan never sorts them, and an empty list renders nothing. */
     val steps: List<PMPlanStep>,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMPlanMessages? = null,
 )
 
 /** Draws Plan from its props. The member's file declares `PMPlan`, an object that implements it. */
@@ -4704,13 +4704,14 @@ enum class PMPopoverSide(val value: String) {
  * content. On Android it is adapted: a modal bottom sheet on phones, anchored on tablets.
  */
 data class PMPopoverProps(
-    val align: PMPopoverAlign? = null,
-    val children: PMContent,
-    val defaultOpen: Boolean? = null,
+    val trigger: PMContent,
     /** The panel's accessible name; required on purpose. */
     val label: String,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
+    val side: PMPopoverSide? = null,
+    val align: PMPopoverAlign? = null,
     val open: Boolean? = null,
+    val defaultOpen: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
     /**
      * `'auto'` stays anchored at every width, because Popover is non-modal by contract and a
      * default must not change that on phones only. `'sheet'` is the app's opt-in: unchanged above
@@ -4718,8 +4719,7 @@ data class PMPopoverProps(
      * `design/components/README.md`), as the spec states.
      */
     val presentation: PMPopoverPresentation? = null,
-    val side: PMPopoverSide? = null,
-    val trigger: PMContent,
+    val children: PMContent,
 )
 
 /**
@@ -4747,16 +4747,16 @@ enum class PMProgressTone(val value: String) {
 
 /** Progress's props (`design/components/progress.md`): Bar showing how much of a task is done. */
 data class PMProgressProps(
+    /** 0–100, clamped, because a bar cannot show more than full or less than empty. */
+    val value: Double,
     /** Required, because an unnamed progress bar tells a screen reader nothing. */
     val label: String,
+    /** `danger` is for a task that failed or ran past its budget, not for "nearly done". */
+    val tone: PMProgressTone? = null,
     /** A bar as wide as its container, or a ring at an icon's size. */
     val shape: PMProgressShape? = null,
     /** The ring's size, Spinner's sizes. A bar takes the width of its container and no size. */
     val size: PMControlSize? = null,
-    /** `danger` is for a task that failed or ran past its budget, not for "nearly done". */
-    val tone: PMProgressTone? = null,
-    /** 0–100, clamped, because a bar cannot show more than full or less than empty. */
-    val value: Double,
 )
 
 /**
@@ -4783,66 +4783,66 @@ enum class PMPromptInputMaxRows(val value: Int) {
  * written and sent.
  */
 data class PMPromptInputProps(
-    /** The native `accept` syntax (`.pdf`, `image/&#42;`), also applied to drops and pastes. */
-    val accept: String? = null,
-    /** The chips in the frame, always controlled by the app. */
-    val attachments: List<PMPromptAttachment>? = null,
-    /** Native passthrough, for a screen that has already moved the reader here. */
-    val autoFocus: Boolean? = null,
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    /** One line under the frame with the app's own note about what happens next. */
-    val hint: String? = null,
-    val id: String? = null,
-    /** The field's accessible name, needed because a composer has no visible label. */
-    val label: String,
-    /**
-     * The toolbar's start slot for `sm` vocabulary controls, such as a model Select or a tools
-     * Menu.
-     */
-    val leading: PMContent? = null,
-    /** How tall the field may grow before it scrolls, in lines. */
-    val maxRows: PMPromptInputMaxRows? = null,
-    /** The maximum file size in bytes, above which a file never reaches `onAttach`. */
-    val maxSize: Double? = null,
-    /** All of the controls' text (generic English defaults), which localized hosts replace. */
-    val messages: PMPromptInputMessages? = null,
-    /** When `false`, only one file is accepted at a time and the rest are rejected as `count`. */
-    val multiple: Boolean? = null,
-    val name: String? = null,
-    /**
-     * Receives files that passed the gate (from the attach button, a drop or a paste) and shows the
-     * attach button.
-     */
-    val onAttach: ((List<PMFile>) -> Unit)? = null,
-    val onChange: ((String) -> Unit)? = null,
-    /**
-     * Receives the files the gate rejected with their reasons, which the app reports in its own
-     * words.
-     */
-    val onReject: ((List<PMFileRejection>) -> Unit)? = null,
-    val onRemoveAttachment: ((String) -> Unit)? = null,
-    /** The stop button's handler while `streaming`. */
-    val onStop: (() -> Unit)? = null,
     /**
      * Called on Enter or the send button, and required because a composer that cannot send is a
      * Textarea.
      */
     val onSubmit: (String) -> Unit,
-    val placeholder: String? = null,
+    /** The field's accessible name, needed because a composer has no visible label. */
+    val label: String,
+    val value: String? = null,
+    val defaultValue: String? = null,
+    val onChange: ((String) -> Unit)? = null,
+    /** The stop button's handler while `streaming`. */
+    val onStop: (() -> Unit)? = null,
     /** Whether a reply is arriving, which turns send into stop and makes Enter do nothing. */
     val streaming: Boolean? = null,
+    val disabled: Boolean? = null,
+    val placeholder: String? = null,
+    /** How tall the field may grow before it scrolls, in lines. */
+    val maxRows: PMPromptInputMaxRows? = null,
+    /** The chips in the frame, always controlled by the app. */
+    val attachments: List<PMPromptAttachment>? = null,
+    val onRemoveAttachment: ((String) -> Unit)? = null,
+    /** The characters that open a list of suggestions: `@` for people, `/` for commands. */
+    val triggers: List<PMPromptTrigger>? = null,
     /**
      * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
      * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
      * and focuses it, and sends nothing.
      */
     val suggestedPrompts: List<String>? = null,
+    /**
+     * Receives files that passed the gate (from the attach button, a drop or a paste) and shows the
+     * attach button.
+     */
+    val onAttach: ((List<PMFile>) -> Unit)? = null,
+    /**
+     * Receives the files the gate rejected with their reasons, which the app reports in its own
+     * words.
+     */
+    val onReject: ((List<PMFileRejection>) -> Unit)? = null,
+    /** The native `accept` syntax (`.pdf`, `image/&#42;`), also applied to drops and pastes. */
+    val accept: String? = null,
+    /** When `false`, only one file is accepted at a time and the rest are rejected as `count`. */
+    val multiple: Boolean? = null,
+    /** The maximum file size in bytes, above which a file never reaches `onAttach`. */
+    val maxSize: Double? = null,
+    /**
+     * The toolbar's start slot for `sm` vocabulary controls, such as a model Select or a tools
+     * Menu.
+     */
+    val leading: PMContent? = null,
     /** The toolbar's end, before the send control. */
     val trailing: PMContent? = null,
-    /** The characters that open a list of suggestions: `@` for people, `/` for commands. */
-    val triggers: List<PMPromptTrigger>? = null,
-    val value: String? = null,
+    /** One line under the frame with the app's own note about what happens next. */
+    val hint: String? = null,
+    /** All of the controls' text (generic English defaults), which localized hosts replace. */
+    val messages: PMPromptInputMessages? = null,
+    /** Native passthrough, for a screen that has already moved the reader here. */
+    val autoFocus: Boolean? = null,
+    val id: String? = null,
+    val name: String? = null,
 )
 
 /**
@@ -4874,27 +4874,27 @@ enum class PMProviderButtonType(val value: String) {
  * with an identity provider.
  */
 data class PMProviderButtonProps(
-    /**
-     * Links supporting text, such as "Your organization requires single sign-on", to the button.
-     */
-    val ariaDescribedby: String? = null,
-    val disabled: Boolean? = null,
+    /** Which mark is drawn, from `BrandMark`'s fixed set. */
+    val provider: PMProviderButtonProvider,
     /**
      * The full label in the app's language, such as "Continue with Google". It is required and
      * passed whole, because the vocabulary has no built-in text, word order around a brand name
      * differs by language, and the provider's terms govern the wording.
      */
     val label: String,
+    val size: PMControlSize? = null,
     /**
      * The sign-in flow has started and not finished. Keeps focus, colours and name, and ignores
      * presses.
      */
     val loading: Boolean? = null,
-    val onClick: (() -> Unit)? = null,
-    /** Which mark is drawn, from `BrandMark`'s fixed set. */
-    val provider: PMProviderButtonProvider,
-    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
     val type: PMProviderButtonType? = null,
+    val onClick: (() -> Unit)? = null,
+    /**
+     * Links supporting text, such as "Your organization requires single sign-on", to the button.
+     */
+    val ariaDescribedby: String? = null,
 )
 
 /**
@@ -4920,20 +4920,20 @@ enum class PMQRCodeErrorCorrection(val value: String) {
  * QRCode's props (`design/components/qr-code.md`): A string drawn as a scannable QR Code symbol.
  */
 data class PMQRCodeProps(
-    /**
-     * Damage tolerance: `L` 7%, `M` 15%, `Q` 25%, `H` 30%. More correction means a denser symbol,
-     * the worse trade on a screen: displays do not get scuffed, and dense symbols scan worse at
-     * arm's length. `M` is the screen default.
-     */
-    val errorCorrection: PMQRCodeErrorCorrection? = null,
+    /** The content, encoded as UTF-8; always controlled, as the symbol is a pure function of it. */
+    val value: String,
     /**
      * The accessible name: what the symbol is *for* ("Authenticator setup code"), never its
      * contents. Required, because the symbol is noise to a reader who cannot scan it.
      */
     val label: String,
     val size: PMControlSize? = null,
-    /** The content, encoded as UTF-8; always controlled, as the symbol is a pure function of it. */
-    val value: String,
+    /**
+     * Damage tolerance: `L` 7%, `M` 15%, `Q` 25%, `H` 30%. More correction means a denser symbol,
+     * the worse trade on a screen: displays do not get scuffed, and dense symbols scan worse at
+     * arm's length. `M` is the screen default.
+     */
+    val errorCorrection: PMQRCodeErrorCorrection? = null,
 )
 
 /**
@@ -4965,39 +4965,39 @@ data class PMRadarChartProps(
      */
     val data: List<Map<String, PMChartValue?>>,
     /**
+     * The polygons, **at most the palette's cap**. Polygons can cross anywhere, so `--pm-chart-cap`
+     * limits them as it limits Scatter.
+     */
+    val series: List<PMChartSeries>,
+    /** The accessible name. */
+    val label: String,
+    /**
      * Formats values in the tooltip and twin. There is no `y` prop: the one shared scale runs from
      * zero to the nice'd maximum across **all** series and axes, and nothing is configurable per
      * axis.
      */
     val format: PMValueFormat? = null,
-    /** The accessible name. */
-    val label: String,
-    /** Shows the previous frame at reduced opacity during a refetch. */
-    val loading: Boolean? = null,
-    /** The locale for `Intl` formatting. */
-    val locale: String? = null,
-    /**
-     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-     * host passes the same object to every chart.
-     */
-    val messages: PMChartMessages? = null,
-    /**
-     * Called with the axis key, series key and value at the reading position, on Enter, Space or
-     * click.
-     */
-    val onSelect: ((PMRadarSelection) -> Unit)? = null,
-    /**
-     * The polygons, **at most the palette's cap**. Polygons can cross anywhere, so `--pm-chart-cap`
-     * limits them as it limits Scatter.
-     */
-    val series: List<PMChartSeries>,
     /** The chart size; the outer radius fits the plot's shorter side, as in DonutChart. */
     val size: PMControlSize? = null,
+    /** The locale for `Intl` formatting. */
+    val locale: String? = null,
     /**
      * The per-vertex readout: an axis label header (`hideLabel` removes it), then the series key
      * glyph, series label and formatted value.
      */
     val tooltip: PMChartTooltip? = null,
+    /**
+     * Called with the axis key, series key and value at the reading position, on Enter, Space or
+     * click.
+     */
+    val onSelect: ((PMRadarSelection) -> Unit)? = null,
+    /** Shows the previous frame at reduced opacity during a refetch. */
+    val loading: Boolean? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -5022,21 +5022,21 @@ enum class PMRadioGroupOrientation(val value: String) {
  * all visible.
  */
 data class PMRadioGroupProps(
+    val options: List<PMRadioOption>,
+    val value: String? = null,
+    val defaultValue: String? = null,
+    val onChange: ((String) -> Unit)? = null,
+    /** Horizontal is for three short labels at most. Guidance, not enforcement. */
+    val orientation: PMRadioGroupOrientation? = null,
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    val name: String? = null,
+    val id: String? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField, because the group's question is the field's label. */
     val ariaLabel: String? = null,
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    val name: String? = null,
-    val onChange: ((String) -> Unit)? = null,
-    val options: List<PMRadioOption>,
-    /** Horizontal is for three short labels at most. Guidance, not enforcement. */
-    val orientation: PMRadioGroupOrientation? = null,
-    val value: String? = null,
 )
 
 /**
@@ -5052,43 +5052,43 @@ fun interface PMRadioGroupRendering {
 
 /** Rating's props (`design/components/rating.md`): A score as a row of marks. */
 data class PMRatingProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField, which names the group with its label. */
-    val ariaLabelledby: String? = null,
-    /** A required rating cannot be cleared by a press. */
-    val ariaRequired: Boolean? = null,
-    val defaultValue: PMSome<Double?>? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
     /**
      * The rating's name. A control's group is named by it ("Rate this answer") unless a FormField
      * names it, and a shown rating's sentence starts with it ("Average rating").
      */
     val label: String,
     /**
-     * Writes the numerals of the marks' names and the shown sentence. Defaults to the page's own.
+     * What the rating holds. A control holds a whole number from 1 to `max`, or `null` for no
+     * rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place.
      */
-    val locale: String? = null,
-    /** The number of marks: a whole number from 2 to 10. Default 5. */
-    val max: Double? = null,
-    val messages: PMRatingMessages? = null,
-    /** Posts the value as a whole number, or nothing when the rating holds none. */
-    val name: String? = null,
+    val value: PMSome<Double?>? = null,
+    val defaultValue: PMSome<Double?>? = null,
     /**
      * The value a press or a key chose, or `null` when a press cleared it. Never called for a shown
      * rating.
      */
     val onChange: ((Double?) -> Unit)? = null,
+    /** The number of marks: a whole number from 2 to 10. Default 5. */
+    val max: Double? = null,
     /** Shows the rating as an image a reader reads and cannot change. */
     val readOnly: Boolean? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
     /** The marks' size: the icon sizes. A control's hit targets stay one size. */
     val size: PMControlSize? = null,
+    /** Posts the value as a whole number, or nothing when the rating holds none. */
+    val name: String? = null,
     /**
-     * What the rating holds. A control holds a whole number from 1 to `max`, or `null` for no
-     * rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place.
+     * Writes the numerals of the marks' names and the shown sentence. Defaults to the page's own.
      */
-    val value: PMSome<Double?>? = null,
+    val locale: String? = null,
+    val messages: PMRatingMessages? = null,
+    val id: String? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField, which names the group with its label. */
+    val ariaLabelledby: String? = null,
+    /** A required rating cannot be cleared by a press. */
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -5106,21 +5106,21 @@ fun interface PMRatingRendering {
  * showing the model's reasoning.
  */
 data class PMReasoningDisclosureProps(
-    /** The reasoning, as a `Markdown size="sm"` or a `StreamingText size="sm"`. */
-    val children: PMContent,
-    /**
-     * Whether it starts open, closed by default so the reasoning is available but out of the way.
-     */
-    val defaultOpen: Boolean? = null,
     /** The trigger's text in the app's words, such as "Thinking…" or "Thought for 12 seconds". */
     val label: String,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
-    /** The controlled open state, paired with `onOpenChange` as in Radix. */
-    val open: Boolean? = null,
     /**
      * Whether the model is still reasoning, which spins the mark and sets `aria-busy` on the root.
      */
     val streaming: Boolean? = null,
+    /**
+     * Whether it starts open, closed by default so the reasoning is available but out of the way.
+     */
+    val defaultOpen: Boolean? = null,
+    /** The controlled open state, paired with `onOpenChange` as in Radix. */
+    val open: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
+    /** The reasoning, as a `Markdown size="sm"` or a `StreamingText size="sm"`. */
+    val children: PMContent,
 )
 
 /**
@@ -5145,14 +5145,17 @@ enum class PMRecordButtonSize(val value: String) {
  * stops recording.
  */
 data class PMRecordButtonProps(
-    val disabled: Boolean? = null,
+    /** The Button's name while not recording: "Record a voice message". */
+    val label: String,
+    /** The Button's name while recording: "Stop recording". */
+    val stopLabel: String,
+    /** The application is recording. The member draws it and never sets it. */
+    val recording: Boolean? = null,
     /**
      * The seconds the application has recorded, drawn as m:ss beside the mark while recording. It
      * is not announced, because a time read out every second interrupts everything else.
      */
     val elapsed: Double? = null,
-    /** The Button's name while not recording: "Record a voice message". */
-    val label: String,
     /**
      * The input level from 0 to 1, drawn as the size of the mark's halo while recording. It is
      * never the only sign of recording: the glyph, the frame, the name and the time say it too.
@@ -5164,15 +5167,12 @@ data class PMRecordButtonProps(
     val onStart: (() -> Unit)? = null,
     /** A press while recording: the application stops. */
     val onStop: (() -> Unit)? = null,
-    /** The application is recording. The member draws it and never sets it. */
-    val recording: Boolean? = null,
+    val disabled: Boolean? = null,
     /**
      * Button's sizes without `lg`. A record control sits beside a field, not as a page's main
      * action.
      */
     val size: PMRecordButtonSize? = null,
-    /** The Button's name while recording: "Stop recording". */
-    val stopLabel: String,
 )
 
 /**
@@ -5211,29 +5211,6 @@ enum class PMRelativeTimeNumeric(val value: String) {
  */
 data class PMRelativeTimeProps(
     /**
-     * Intl's `style` without `short`, which looks like `narrow`. Named `format` (NumberInput's
-     * word) because the governed-props law and `no-raw-styles` read any JSX `style` as raw CSS. In
-     * the absolute form it is the date's length: `narrow` is Intl's `medium` date ("Aug 4, 2026"),
-     * `long` its `long` date.
-     */
-    val format: PMRelativeTimeFormat? = null,
-    /** The locale `Intl` formats with; defaults to the page's own. */
-    val locale: String? = null,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMRelativeTimeMessages? = null,
-    /**
-     * What it says: the distance from now (`relative`, the default), the moment itself (`absolute`,
-     * "Aug 4, 2026, 2:05 PM"), or both, joined by `messages.both` ("Aug 4, 2026, 2:05 PM (2h
-     * ago)"), for a place where the exact moment matters. An instant is written in the time zone of
-     * whatever renders the member: the reader's in a browser, the server's on a server.
-     */
-    val mode: PMRelativeTimeMode? = null,
-    /**
-     * Intl's `numeric` option. `always` (the default) suits scanned queue metadata ("1 day ago");
-     * prose surfaces pass `auto` for "yesterday".
-     */
-    val numeric: PMRelativeTimeNumeric? = null,
-    /**
      * ISO-8601 with the chart tier's calendar-date rules (`docs/charts.md`): a date-only string is
      * a **calendar date**, not shifted by timezone ("2026-08-04" is the 4th everywhere), and a full
      * timestamp keeps its offset. The two count differently. A timestamp counts the time from now,
@@ -5242,6 +5219,29 @@ data class PMRelativeTimeProps(
      * any hour. To say how many days until a day, pass the date.
      */
     val value: String,
+    /** The locale `Intl` formats with; defaults to the page's own. */
+    val locale: String? = null,
+    /**
+     * Intl's `numeric` option. `always` (the default) suits scanned queue metadata ("1 day ago");
+     * prose surfaces pass `auto` for "yesterday".
+     */
+    val numeric: PMRelativeTimeNumeric? = null,
+    /**
+     * Intl's `style` without `short`, which looks like `narrow`. Named `format` (NumberInput's
+     * word) because the governed-props law and `no-raw-styles` read any JSX `style` as raw CSS. In
+     * the absolute form it is the date's length: `narrow` is Intl's `medium` date ("Aug 4, 2026"),
+     * `long` its `long` date.
+     */
+    val format: PMRelativeTimeFormat? = null,
+    /**
+     * What it says: the distance from now (`relative`, the default), the moment itself (`absolute`,
+     * "Aug 4, 2026, 2:05 PM"), or both, joined by `messages.both` ("Aug 4, 2026, 2:05 PM (2h
+     * ago)"), for a place where the exact moment matters. An instant is written in the time zone of
+     * whatever renders the member: the reader's in a browser, the server's on a server.
+     */
+    val mode: PMRelativeTimeMode? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMRelativeTimeMessages? = null,
 )
 
 /**
@@ -5273,36 +5273,36 @@ enum class PMRichTextContentSize(val value: String) {
  * drawn through the vocabulary.
  */
 data class PMRichTextContentProps(
-    /** The drawn annotation that is active, such as the thread the app shows. */
-    val activeAnnotation: String? = null,
-    /** The annotations drawn. Default: every one the document holds. */
-    val annotations: List<String>? = null,
+    /**
+     * The stored document. Any JSON is read as far as it can be; what is not a document draws
+     * nothing.
+     */
+    val value: PMJSONValue,
+    /** The body text step (Text's `sm` or `md`), which does not change the heading scale. */
+    val size: PMRichTextContentSize? = null,
+    /**
+     * The page level the document's level 1 heading is drawn at. Each deeper level adds one, up to
+     * 4. Default 2, one level under the page's title.
+     */
+    val headingLevel: PMRichTextContentHeadingLevel? = null,
     /**
      * The app's rendering of an entity: a Link to the person's page, a HoverCard with their card.
      * `undefined` draws the entity token, so an app can draw one kind itself and leave the others
      * as tokens.
      */
     val entity: (@Composable (PMRichTextEntity) -> Unit)? = null,
-    /**
-     * The page level the document's level 1 heading is drawn at. Each deeper level adds one, up to
-     * 4. Default 2, one level under the page's title.
-     */
-    val headingLevel: PMRichTextContentHeadingLevel? = null,
-    /** The selection bar's words, in the app's language. */
-    val messages: PMRichTextContentMessages? = null,
-    /** A press on a drawn annotation. Without it the highlights take no press and no focus. */
-    val onAnnotationSelect: ((String) -> Unit)? = null,
     /** The app's router, handed to every Link the document draws (`link.md`). */
     val onNavigate: ((String) -> Unit)? = null,
+    /** The annotations drawn. Default: every one the document holds. */
+    val annotations: List<String>? = null,
+    /** The drawn annotation that is active, such as the thread the app shows. */
+    val activeAnnotation: String? = null,
+    /** A press on a drawn annotation. Without it the highlights take no press and no focus. */
+    val onAnnotationSelect: ((String) -> Unit)? = null,
     /** The app's controls for the reader's selected text, in a bar at the selection. */
     val selectionActions: (@Composable (PMRichTextContentSelection) -> Unit)? = null,
-    /** The body text step (Text's `sm` or `md`), which does not change the heading scale. */
-    val size: PMRichTextContentSize? = null,
-    /**
-     * The stored document. Any JSON is read as far as it can be; what is not a document draws
-     * nothing.
-     */
-    val value: PMJSONValue,
+    /** The selection bar's words, in the app's language. */
+    val messages: PMRichTextContentMessages? = null,
 )
 
 /**
@@ -5322,47 +5322,47 @@ fun interface PMRichTextContentRendering {
  */
 data class PMScatterChartProps(
     /**
-     * Annotations from the tier's closed union (line, band and point), all allowed on this member.
-     */
-    val annotations: List<PMChartAnnotation>? = null,
-    val bubble: PMScatterBubble? = null,
-    /**
      * One row per observation. A `null` x, y or bubble value renders **no mark** for that row and
      * series (shown as — in the twin), never a zero.
      */
     val data: List<Map<String, PMChartValue?>>,
-    /** The accessible name. */
-    val label: String,
-    /** Shows the previous frame at reduced opacity during a refetch. */
-    val loading: Boolean? = null,
-    /** The locale for `Intl` formatting. */
-    val locale: String? = null,
-    /**
-     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-     * host passes the same object to every chart.
-     */
-    val messages: PMChartMessages? = null,
-    /**
-     * Called with the row index, series key and row at the reading position, on Enter, Space or
-     * click.
-     */
-    val onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
     /**
      * The series, **at most the palette's cap**. The member reads `--pm-chart-cap` (emitted by the
      * theme at the minimum across modes) and dev-warns above it.
      */
     val series: List<PMChartSeries>,
-    val size: PMControlSize? = null,
-    /** The per-mark readout (no crosshair): the x, y and bubble values, each in its own format. */
-    val tooltip: PMChartTooltip? = null,
     /**
      * The x axis, `linear` or `time`. An omitted `scale` defaults to `'linear'` here, not `'band'`,
      * because a scatter's x is a measure. `band` raises a dev warning naming BarChart, and the axis
      * renders linear.
      */
     val x: PMChartXAxis,
+    /** The accessible name. */
+    val label: String,
     /** The y axis. `domain` defaults to `'auto'` to fit the data; `'zero'` anchors at zero. */
     val y: PMChartYAxis? = null,
+    val bubble: PMScatterBubble? = null,
+    val size: PMControlSize? = null,
+    /** The locale for `Intl` formatting. */
+    val locale: String? = null,
+    /** The per-mark readout (no crosshair): the x, y and bubble values, each in its own format. */
+    val tooltip: PMChartTooltip? = null,
+    /**
+     * Annotations from the tier's closed union (line, band and point), all allowed on this member.
+     */
+    val annotations: List<PMChartAnnotation>? = null,
+    /**
+     * Called with the row index, series key and row at the reading position, on Enter, Space or
+     * click.
+     */
+    val onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    /** Shows the previous frame at reduced opacity during a refetch. */
+    val loading: Boolean? = null,
+    /**
+     * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+     * host passes the same object to every chart.
+     */
+    val messages: PMChartMessages? = null,
 )
 
 /**
@@ -5395,11 +5395,6 @@ enum class PMScrollAreaType(val value: String) {
  */
 data class PMScrollAreaProps(
     /**
-     * The region's content; the consumer sets the region's *size* (a Table port's width, a panel's
-     * height), and ScrollArea fills the box it is given.
-     */
-    val children: PMContent,
-    /**
      * Names the region for keyboard users once it overflows, as in CodeBlock. Required rather than
      * defaulted. The content identifies the region, but a default name would be in one fixed
      * language, and the app's language is unknown here.
@@ -5408,6 +5403,11 @@ data class PMScrollAreaProps(
     /** Which axes may pan; `'both'` draws two rails and the corner. */
     val orientation: PMScrollAreaOrientation? = null,
     val type: PMScrollAreaType? = null,
+    /**
+     * The region's content; the consumer sets the region's *size* (a Table port's width, a panel's
+     * height), and ScrollArea fills the box it is given.
+     */
+    val children: PMContent,
 )
 
 /**
@@ -5423,29 +5423,29 @@ fun interface PMScrollAreaRendering {
 
 /** SearchInput's props (`design/components/search-input.md`): An Input preset for searching. */
 data class PMSearchInputProps(
-    val ariaDescribedby: String? = null,
-    /** Required unless a FormField supplies a label. Search boxes rarely have visible labels. */
-    val ariaLabel: String? = null,
-    /**
-     * Names the field from a label elsewhere on the page, such as `SettingsRow`'s row label, which
-     * is one label for a whole row rather than one per control.
-     */
-    val ariaLabelledby: String? = null,
-    /** The clear button's accessible name, passed to Input. Defaults to `Clear`. */
-    val clearLabel: String? = null,
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val name: String? = null,
+    val value: String? = null,
     val onChange: ((String) -> Unit)? = null,
     val placeholder: String? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
     /**
      * A hint such as `⌘K`. Display only. Menu's `kbd` rule applies here too, and the vocabulary
      * never binds a global shortcut.
      */
     val shortcut: String? = null,
-    val size: PMControlSize? = null,
-    val value: String? = null,
+    /** The clear button's accessible name, passed to Input. Defaults to `Clear`. */
+    val clearLabel: String? = null,
+    /** Required unless a FormField supplies a label. Search boxes rarely have visible labels. */
+    val ariaLabel: String? = null,
+    val ariaDescribedby: String? = null,
+    /**
+     * Names the field from a label elsewhere on the page, such as `SettingsRow`'s row label, which
+     * is one label for a whole row rather than one per control.
+     */
+    val ariaLabelledby: String? = null,
+    val defaultValue: String? = null,
+    val id: String? = null,
+    val name: String? = null,
 )
 
 /**
@@ -5474,22 +5474,7 @@ data class PMSearchPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
-    /** Vocabulary controls, including the page's one primary action. */
-    val actions: PMContent? = null,
-    /** Groups of results, each a Heading, a List and a CursorPagination. None before a query. */
-    val children: PMContent? = null,
-    val description: String? = null,
-    /**
-     * The empty state, required so the page always says what it shows when a query finds nothing.
-     */
-    val emptyState: PMEmptyStateProps,
-    /** A FilterBar, or `sm` controls, under the field. */
-    val filters: PMContent? = null,
-    /**
-     * Makes the landmark a real `<form>`, so Enter in the field submits. Without it the application
-     * searches as the reader types.
-     */
-    val onSubmit: (() -> Unit)? = null,
+    val title: String,
     /**
      * The query field: a SearchInput, or a FormField with an Input whose `trailing` is a submit
      * Button.
@@ -5501,11 +5486,26 @@ data class PMSearchPageProps(
      */
     val searchLabel: String,
     /**
+     * The empty state, required so the page always says what it shows when a query finds nothing.
+     */
+    val emptyState: PMEmptyStateProps,
+    val description: String? = null,
+    /** Vocabulary controls, including the page's one primary action. */
+    val actions: PMContent? = null,
+    /**
+     * Makes the landmark a real `<form>`, so Enter in the field submits. Without it the application
+     * searches as the reader types.
+     */
+    val onSubmit: (() -> Unit)? = null,
+    /** A FilterBar, or `sm` controls, under the field. */
+    val filters: PMContent? = null,
+    /**
      * Keeps the search landmark, the field with its filters, in view while the results scroll under
      * it. Default `false`: the landmark scrolls with the page.
      */
     val stickySearch: Boolean? = null,
-    val title: String,
+    /** Groups of results, each a Heading, a List and a CursorPagination. None before a query. */
+    val children: PMContent? = null,
 )
 
 /**
@@ -5524,16 +5524,16 @@ fun interface PMSearchPageRendering {
  * one section, with the current page marked.
  */
 data class PMSectionNavProps(
+    /** The landmark's accessible name, which tells this navigation from the page's others. */
+    val label: String,
+    /** One link per sibling page, in the order drawn. */
+    val items: List<PMSectionNavItem>,
     /**
      * The `href` of the item whose page the reader is on; without it no item is current. It is
      * compared as the page it names, so a trailing slash, a query or a hash on either side does not
      * stop the match, and neither does an origin on `current` (`location.href`).
      */
     val current: String? = null,
-    /** One link per sibling page, in the order drawn. */
-    val items: List<PMSectionNavItem>,
-    /** The landmark's accessible name, which tells this navigation from the page's others. */
-    val label: String,
     /**
      * The app's router, for every item (`link.md` §Routing): a click that would navigate this tab
      * calls it in place of the browser.
@@ -5563,21 +5563,21 @@ enum class PMSegmentedControlSize(val value: String) {
  * that always holds one value.
  */
 data class PMSegmentedControlProps(
-    val defaultValue: String? = null,
-    /** Disables the whole group. Use `disabled` in `options` for single options. */
-    val disabled: Boolean? = null,
-    /** The group's accessible name, because outside a form there is no FormField to name it. */
-    val label: String,
-    val onChange: ((String) -> Unit)? = null,
     /** Items render from data, because free-form children invite ad hoc layouts (Radio's law). */
     val options: List<PMSegmentedControlOption>,
+    /** The group's accessible name, because outside a form there is no FormField to name it. */
+    val label: String,
+    val value: String? = null,
+    val defaultValue: String? = null,
+    val onChange: ((String) -> Unit)? = null,
     /**
      * There is no `lg`, on purpose. A segmented control is an inline control used in toolbars, page
      * headers and filter rows next to `sm`/`md` controls. A form-sized single choice is RadioGroup
      * in a FormField, not this at 44px.
      */
     val size: PMSegmentedControlSize? = null,
-    val value: String? = null,
+    /** Disables the whole group. Use `disabled` in `options` for single options. */
+    val disabled: Boolean? = null,
 )
 
 /**
@@ -5599,6 +5599,36 @@ enum class PMSelectPresentation(val value: String) {
 
 /** Select's props (`design/components/select.md`): Single-value choice from a closed list. */
 data class PMSelectProps(
+    /** Flat, grouped, or mixed. `emptyOption` stays first and belongs to no group. */
+    val options: List<PMSelectOptionEntry>,
+    val size: PMControlSize? = null,
+    /** Muted, and shown only until there is a value. Cannot be combined with `emptyOption`. */
+    val placeholder: String? = null,
+    /**
+     * Labels a selectable empty choice, always rendered as the **first** item. Choosing it reports
+     * `null`. The trigger then shows this label as a real value, because "All" is a chosen state,
+     * not a missing value.
+     */
+    val emptyOption: String? = null,
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    /**
+     * The chosen option's value. Controlled when given. `null` is nothing chosen: the trigger shows
+     * the placeholder, or the empty choice when `emptyOption` is set. A caller clears the choice
+     * with `null`, because `undefined` is no value, which hands the choice back to the member.
+     */
+    val value: PMSome<String?>? = null,
+    val defaultValue: PMSome<String?>? = null,
+    val onChange: ((String?) -> Unit)? = null,
+    val name: String? = null,
+    val id: String? = null,
+    /**
+     * `'auto'` shows the panel as a sheet below `30rem` (the conventions' sheet presentation, the
+     * usual phone pattern for choosing from a list). `'popover'` keeps the popper at every width,
+     * for the rare pointer-first case that needs precision. There is no always-sheet value, because
+     * a bottom sheet on a wide pointer screen is the wrong pattern (`docs/layout.md`).
+     */
+    val presentation: PMSelectPresentation? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField; set directly only when there is no visible label. */
     val ariaLabel: String? = null,
@@ -5610,36 +5640,6 @@ data class PMSelectProps(
     val ariaRequired: Boolean? = null,
     /** Opens on mount. For galleries and tests; screens let the user open it. */
     val defaultOpen: Boolean? = null,
-    val defaultValue: PMSome<String?>? = null,
-    val disabled: Boolean? = null,
-    /**
-     * Labels a selectable empty choice, always rendered as the **first** item. Choosing it reports
-     * `null`. The trigger then shows this label as a real value, because "All" is a chosen state,
-     * not a missing value.
-     */
-    val emptyOption: String? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    val name: String? = null,
-    val onChange: ((String?) -> Unit)? = null,
-    /** Flat, grouped, or mixed. `emptyOption` stays first and belongs to no group. */
-    val options: List<PMSelectOptionEntry>,
-    /** Muted, and shown only until there is a value. Cannot be combined with `emptyOption`. */
-    val placeholder: String? = null,
-    /**
-     * `'auto'` shows the panel as a sheet below `30rem` (the conventions' sheet presentation, the
-     * usual phone pattern for choosing from a list). `'popover'` keeps the popper at every width,
-     * for the rare pointer-first case that needs precision. There is no always-sheet value, because
-     * a bottom sheet on a wide pointer screen is the wrong pattern (`docs/layout.md`).
-     */
-    val presentation: PMSelectPresentation? = null,
-    val size: PMControlSize? = null,
-    /**
-     * The chosen option's value. Controlled when given. `null` is nothing chosen: the trigger shows
-     * the placeholder, or the empty choice when `emptyOption` is set. A caller clears the choice
-     * with `null`, because `undefined` is no value, which hands the choice back to the member.
-     */
-    val value: PMSome<String?>? = null,
 )
 
 /**
@@ -5660,10 +5660,10 @@ enum class PMSeparatorOrientation(val value: String) {
 
 /** Separator's props (`design/components/separator.md`): A thin line that divides content. */
 data class PMSeparatorProps(
-    /** The divider's text, rendered as given; the caller chooses the case, as in "OR". */
-    val label: String? = null,
     /** Vertical needs a sized flex row to stretch inside. */
     val orientation: PMSeparatorOrientation? = null,
+    /** The divider's text, rendered as given; the caller chooses the case, as in "OR". */
+    val label: String? = null,
 )
 
 /**
@@ -5690,10 +5690,10 @@ data class PMSettingsPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
+    val title: String,
+    val description: String? = null,
     /** `SettingsRow.Group`s. */
     val children: PMContent,
-    val description: String? = null,
-    val title: String,
 )
 
 /**
@@ -5712,17 +5712,17 @@ fun interface PMSettingsPageRendering {
  * beside one control.
  */
 data class PMSettingsRowProps(
+    val label: String,
     /** Exactly one governed control: Switch, Select, Checkbox or Button. */
     val control: PMContent,
     val description: String? = null,
-    val label: String,
 )
 
 /** The props of SettingsRow's `Group` part. */
 data class PMSettingsRowGroupProps(
-    val children: PMContent,
     /** The section heading. */
     val title: String,
+    val children: PMContent,
 )
 
 /**
@@ -5785,6 +5785,12 @@ enum class PMSkeletonWidth(val value: String) {
  * while content arrives.
  */
 data class PMSkeletonProps(
+    val shape: PMSkeletonShape? = null,
+    /** The step whose line box this stands in for. */
+    val textStep: PMSkeletonTextStep? = null,
+    /** A space step, the full width of whatever holds it, or a share of that width. */
+    val width: PMSkeletonWidth? = null,
+    val size: PMSpaceStep? = null,
     /**
      * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
      * the picture's box.
@@ -5795,12 +5801,6 @@ data class PMSkeletonProps(
      * name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
      */
     val label: String? = null,
-    val shape: PMSkeletonShape? = null,
-    val size: PMSpaceStep? = null,
-    /** The step whose line box this stands in for. */
-    val textStep: PMSkeletonTextStep? = null,
-    /** A space step, the full width of whatever holds it, or a share of that width. */
-    val width: PMSkeletonWidth? = null,
 )
 
 /**
@@ -5816,18 +5816,8 @@ fun interface PMSkeletonRendering {
 
 /** Slider's props (`design/components/slider.md`): Value selection from a numeric range. */
 data class PMSliderProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
+    val value: PMSliderValue? = null,
     val defaultValue: PMSliderValue? = null,
-    val disabled: Boolean? = null,
-    /** Formats both the readout and `aria-valuetext`. */
-    val formatValue: ((Double) -> String)? = null,
-    val invalid: Boolean? = null,
-    val max: Double? = null,
-    val min: Double? = null,
     val onChange: ((PMSliderValue) -> Unit)? = null,
     /**
      * Fires on release. Use it for expensive side effects instead of debouncing `onChange`. Radix
@@ -5837,10 +5827,20 @@ data class PMSliderProps(
     val onCommit: ((PMSliderValue) -> Unit)? = null,
     /** Two thumbs on one track. The pair is `[low, high]` and the thumbs cannot cross. */
     val range: Boolean? = null,
+    val min: Double? = null,
+    val max: Double? = null,
+    val step: Double? = null,
     /** Shows the current value at the row's end. Decorative, because the thumb announces it. */
     val showValue: Boolean? = null,
-    val step: Double? = null,
-    val value: PMSliderValue? = null,
+    /** Formats both the readout and `aria-valuetext`. */
+    val formatValue: ((Double) -> String)? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -5858,10 +5858,10 @@ fun interface PMSliderRendering {
  * cites.
  */
 data class PMSourceListProps(
-    /** The list's accessible name, such as "Sources" in the app's language. */
-    val label: String,
     /** The sources in the order the reply numbers them, rendered as given and never sorted. */
     val sources: List<PMCitationSource>,
+    /** The list's accessible name, such as "Sources" in the app's language. */
+    val label: String,
 )
 
 /**
@@ -5915,9 +5915,9 @@ fun interface PMSparklineRendering {
  * Spinner's props (`design/components/spinner.md`): Loading indicator for work of unknown duration.
  */
 data class PMSpinnerProps(
+    val size: PMControlSize? = null,
     /** Announced once, so screen reader users know something is loading. */
     val label: String? = null,
-    val size: PMControlSize? = null,
 )
 
 /**
@@ -5985,23 +5985,10 @@ enum class PMSplitButtonPresentation(val value: String) {
  * variants.
  */
 data class PMSplitButtonProps(
-    /** Opens on mount. For galleries and tests; screens let the user open it. */
-    val defaultOpen: Boolean? = null,
-    /** Disables the whole group, because the halves never differ. */
-    val disabled: Boolean? = null,
-    /** Menu entries exactly as `menu.md` defines them, with every entry kind supported. */
-    val entries: List<PMMenuEntry>,
-    /** A leading icon on the primary half (as in Button). */
-    val icon: PMIconRole? = null,
     /** The primary half's visible text, as in Button, truncated with an ellipsis on overflow. */
     val label: String,
-    /**
-     * Shows the spinner in the primary half's icon slot, following the conventions' loading rule,
-     * and the layout stays the same. The chevron is disabled too. One running command is the whole
-     * group's state, and starting a variant while it runs would be the double-submit bug Button
-     * prevents, at group level.
-     */
-    val loading: Boolean? = null,
+    /** Menu entries exactly as `menu.md` defines them, with every entry kind supported. */
+    val entries: List<PMMenuEntry>,
     /**
      * The chevron half's accessible name ("More resolve options"). It is `iconOnly`, and an unnamed
      * second button would be an unexplained tab stop. Required, because the member has no built-in
@@ -6010,6 +5997,23 @@ data class PMSplitButtonProps(
     val menuLabel: String,
     /** The primary half's handler. Disconnected while `loading` (Button's double-submit rule). */
     val onClick: (() -> Unit)? = null,
+    /** A leading icon on the primary half (as in Button). */
+    val icon: PMIconRole? = null,
+    /**
+     * `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
+     * them: a pair the grid excludes cannot be written.
+     */
+    val appearance: PMSplitButtonAppearance? = null,
+    val size: PMControlSize? = null,
+    /** Disables the whole group, because the halves never differ. */
+    val disabled: Boolean? = null,
+    /**
+     * Shows the spinner in the primary half's icon slot, following the conventions' loading rule,
+     * and the layout stays the same. The chevron is disabled too. One running command is the whole
+     * group's state, and starting a variant while it runs would be the double-submit bug Button
+     * prevents, at group level.
+     */
+    val loading: Boolean? = null,
     /**
      * The menu half's presentation, as in Menu (`menu.md`; the conventions' sheet presentation).
      * `'auto'` shows the panel as a sheet below `30rem`, and `'popover'` keeps the popper. The
@@ -6017,12 +6021,8 @@ data class PMSplitButtonProps(
      * phone-specific form.
      */
     val presentation: PMSplitButtonPresentation? = null,
-    val size: PMControlSize? = null,
-    /**
-     * `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
-     * them: a pair the grid excludes cannot be written.
-     */
-    val appearance: PMSplitButtonAppearance? = null,
+    /** Opens on mount. For galleries and tests; screens let the user open it. */
+    val defaultOpen: Boolean? = null,
 )
 
 /**
@@ -6048,26 +6048,26 @@ enum class PMSplitPaneOrientation(val value: String) {
  * tablets; one pane at a time on phones.
  */
 data class PMSplitPaneProps(
-    val defaultRatio: Double? = null,
+    /** The first pane in reading order: inline-start, or block-start when stacked. */
+    val start: PMContent,
     /** The second pane. */
     val end: PMContent,
-    val endMin: Double? = null,
     /** The separator's accessible name, such as "Resize navigator" rather than "Divider". */
     val label: String,
+    /** The axis of the panes; `horizontal` means side by side, as in Stepper. */
+    val orientation: PMSplitPaneOrientation? = null,
+    /** The start pane's share, 0–1, controlled like Slider's value. */
+    val ratio: Double? = null,
+    val defaultRatio: Double? = null,
+    val onRatioChange: ((Double) -> Unit)? = null,
     /**
      * Fires on release and after each keyboard step, like Slider's `onCommit`, so apps can persist
      * the layout without debouncing `onRatioChange`.
      */
     val onCommit: ((Double) -> Unit)? = null,
-    val onRatioChange: ((Double) -> Unit)? = null,
-    /** The axis of the panes; `horizontal` means side by side, as in Stepper. */
-    val orientation: PMSplitPaneOrientation? = null,
-    /** The start pane's share, 0–1, controlled like Slider's value. */
-    val ratio: Double? = null,
-    /** The first pane in reading order: inline-start, or block-start when stacked. */
-    val start: PMContent,
     /** Content floors in px, drawn by `minmax()` and respected by the keyboard clamp. */
     val startMin: Double? = null,
+    val endMin: Double? = null,
 )
 
 /**
@@ -6108,16 +6108,16 @@ enum class PMStackJustify(val value: String) {
 
 /** Stack's props (`design/components/stack.md`): Vertical layout primitive. */
 data class PMStackProps(
-    val align: PMStackAlign? = null,
-    /** List and form semantics without a wrapper element. */
-    val `as`: PMStackAs? = null,
-    val children: PMContent? = null,
     val gap: PMSpaceStep? = null,
-    val justify: PMStackJustify? = null,
     val p: PMSpaceStep? = null,
-    val patch: PMLayoutPatch? = null,
     val px: PMSpaceStep? = null,
     val py: PMSpaceStep? = null,
+    val align: PMStackAlign? = null,
+    val justify: PMStackJustify? = null,
+    /** List and form semantics without a wrapper element. */
+    val `as`: PMStackAs? = null,
+    val patch: PMLayoutPatch? = null,
+    val children: PMContent? = null,
 )
 
 /**
@@ -6132,18 +6132,35 @@ fun interface PMStackRendering {
 
 /** Stat's props (`design/components/stat.md`): A key number and how it moved. */
 data class PMStatProps(
+    val label: String,
+    /** Already formatted by the app. */
+    val value: String,
+    /** Tabular figures, so a column of these lines up. */
+    val numeric: Boolean? = null,
+    val icon: PMIconRole? = null,
     val delta: PMStatDelta? = null,
     /**
      * The delta's spoken sentence in the host's words, the localization seam; the default is
      * `{direction} {value} — positive` or `— negative`.
      */
     val deltaLabel: ((PMStatDeltaFacts) -> String)? = null,
+    /** The neutral movement chip, top-right. See `StatTrend` for why it is not `delta`. */
+    val trend: PMStatTrend? = null,
+    /**
+     * The trend as a shape: a `Sparkline` at the value row's inline end. It can sit beside `trend`
+     * (words for the direction, a shape for the path) and replaces neither `delta` nor `footer`.
+     * `Sparkline` draws it, and renders nothing for fewer than two points.
+     */
+    val spark: List<Double>? = null,
+    /**
+     * The sparkline's accessible name, as a function of the stat's label because the wording
+     * belongs to the catalog; the default is `{label}, recent trend`.
+     */
+    val sparkLabel: ((String) -> String)? = null,
     /** Shown when there is no delta, such as "vs last week". */
     val description: String? = null,
     /** The two-line footer: the interpretation, then the period it covers. */
     val footer: PMStatFooter? = null,
-    val icon: PMIconRole? = null,
-    val label: String,
     /**
      * The number has not arrived. The label row stays, and the value and each part the caller
      * passes that states the number is a Skeleton of that part's size. `value` stays required, as a
@@ -6156,23 +6173,6 @@ data class PMStatProps(
      * Default "Loading".
      */
     val loadingLabel: String? = null,
-    /** Tabular figures, so a column of these lines up. */
-    val numeric: Boolean? = null,
-    /**
-     * The trend as a shape: a `Sparkline` at the value row's inline end. It can sit beside `trend`
-     * (words for the direction, a shape for the path) and replaces neither `delta` nor `footer`.
-     * `Sparkline` draws it, and renders nothing for fewer than two points.
-     */
-    val spark: List<Double>? = null,
-    /**
-     * The sparkline's accessible name, as a function of the stat's label because the wording
-     * belongs to the catalog; the default is `{label}, recent trend`.
-     */
-    val sparkLabel: ((String) -> String)? = null,
-    /** The neutral movement chip, top-right. See `StatTrend` for why it is not `delta`. */
-    val trend: PMStatTrend? = null,
-    /** Already formatted by the app. */
-    val value: String,
 )
 
 /** Draws Stat from its props. The member's file declares `PMStat`, an object that implements it. */
@@ -6191,6 +6191,8 @@ enum class PMStepperOrientation(val value: String) {
 
 /** Stepper's props (`design/components/stepper.md`): Progress through an ordered flow. */
 data class PMStepperProps(
+    /** Two to five; the spec says a flow with six steps needs a redesign. */
+    val steps: List<PMStep>,
     /** 0-based. Everything before it is completed, everything after it upcoming. */
     val activeIndex: Double,
     /** Renders completed steps as buttons. Active and upcoming stay static. */
@@ -6198,8 +6200,6 @@ data class PMStepperProps(
     val orientation: PMStepperOrientation? = null,
     /** Omit for the generic English sentence; localized hosts pass their own. */
     val spoken: ((PMStepperSpokenStep) -> String)? = null,
-    /** Two to five; the spec says a flow with six steps needs a redesign. */
-    val steps: List<PMStep>,
 )
 
 /**
@@ -6224,12 +6224,12 @@ enum class PMStreamingTextSize(val value: String) {
  * steady caret.
  */
 data class PMStreamingTextProps(
-    /** The text received so far, verbatim, with whitespace and line breaks kept as content. */
-    val children: String,
-    /** The text step (Text's `sm` or `md`), for the same reason Text has two. */
-    val size: PMStreamingTextSize? = null,
     /** Whether more is coming, which shows the caret and sets `aria-busy` on the root. */
     val streaming: Boolean? = null,
+    /** The text step (Text's `sm` or `md`), for the same reason Text has two. */
+    val size: PMStreamingTextSize? = null,
+    /** The text received so far, verbatim, with whitespace and line breaks kept as content. */
+    val children: String,
 )
 
 /**
@@ -6245,6 +6245,18 @@ fun interface PMStreamingTextRendering {
 
 /** Switch's props (`design/components/switch.md`): Immediate on/off setting. */
 data class PMSwitchProps(
+    /**
+     * Visible inline label. Omit it only when the context labels the switch, and then `aria-label`
+     * is required.
+     */
+    val label: String? = null,
+    val checked: Boolean? = null,
+    val defaultChecked: Boolean? = null,
+    val onCheckedChange: ((Boolean) -> Unit)? = null,
+    val disabled: Boolean? = null,
+    val name: String? = null,
+    val value: String? = null,
+    val id: String? = null,
     val ariaDescribedby: String? = null,
     val ariaLabel: String? = null,
     /**
@@ -6253,18 +6265,6 @@ data class PMSwitchProps(
      */
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
-    val checked: Boolean? = null,
-    val defaultChecked: Boolean? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    /**
-     * Visible inline label. Omit it only when the context labels the switch, and then `aria-label`
-     * is required.
-     */
-    val label: String? = null,
-    val name: String? = null,
-    val onCheckedChange: ((Boolean) -> Unit)? = null,
-    val value: String? = null,
 )
 
 /**
@@ -6282,6 +6282,7 @@ fun interface PMSwitchRendering {
  * ListPage. On Android it is adapted: a list on phones, a table on tablets.
  */
 data class PMTableProps(
+    val stickyHeader: Boolean? = null,
     /**
      * Names the **table** with a real `<caption>`, its first child. `label` names the *scroll
      * region*, which exists only while the columns overflow, so a table that fits has no name. That
@@ -6296,7 +6297,6 @@ data class PMTableProps(
      * the table would not be connected to it, and `<caption>` is the element for a table's name.
      */
     val captionVisible: Boolean? = null,
-    val children: PMContent? = null,
     /**
      * The table is a **grid**: one tab stop, arrow keys between cells, and rows that may carry
      * `aria-selected`. Only for a component that owns every cell, in practice DataTable. A
@@ -6311,7 +6311,7 @@ data class PMTableProps(
      * whether "selected" means one of many or the only one.
      */
     val multiselectable: Boolean? = null,
-    val stickyHeader: Boolean? = null,
+    val children: PMContent? = null,
 )
 
 /** The props of Table's `Head` part. */
@@ -6331,20 +6331,18 @@ data class PMTableFootProps(
 
 /** The props of Table's `Header` part. */
 data class PMTableHeaderProps(
-    val children: PMContent? = null,
-    val numeric: Boolean? = null,
-    val onSort: (() -> Unit)? = null,
     val sortable: Boolean? = null,
     /** Controlled by the caller: Table shows the sort control, and DataTable sorts. */
     val sortDirection: PMSortDirection? = null,
+    val onSort: (() -> Unit)? = null,
+    val numeric: Boolean? = null,
+    val children: PMContent? = null,
 )
 
 /** The props of Table's `Row` part. */
 data class PMTableRowProps(
-    val children: PMContent? = null,
     /** Adds hover and a pointer cursor; the row's own primary cell still holds the link. */
     val interactive: Boolean? = null,
-    val onClick: (() -> Unit)? = null,
     /**
      * Visual only in a table and semantic in a grid, because `aria-selected` belongs to a `grid`.
      * `undefined` is a third value. Rows that never set `aria-selected` mean the grid has no
@@ -6353,12 +6351,14 @@ data class PMTableRowProps(
      * reader nothing.
      */
     val selected: Boolean? = null,
+    val onClick: (() -> Unit)? = null,
+    val children: PMContent? = null,
 )
 
 /** The props of Table's `Cell` part. */
 data class PMTableCellProps(
-    val children: PMContent? = null,
     val numeric: Boolean? = null,
+    val children: PMContent? = null,
 )
 
 /**
@@ -6403,10 +6403,10 @@ interface PMTableRendering {
  * the current marked.
  */
 data class PMTableOfContentsProps(
-    /** One link per section, in the page's order. */
-    val items: List<PMTableOfContentsItem>,
     /** The landmark's name, drawn above the list ("On this page"). */
     val label: String,
+    /** One link per section, in the page's order. */
+    val items: List<PMTableOfContentsItem>,
     /** Called with the current section's id, or `null`, each time it changes. */
     val onCurrentChange: ((String?) -> Unit)? = null,
 )
@@ -6430,31 +6430,31 @@ enum class PMTabsOrientation(val value: String) {
 
 /** Tabs's props (`design/components/tabs.md`): Switches between peer views of one subject. */
 data class PMTabsProps(
-    /** One `Tabs.Content` per tab. */
-    val children: PMContent,
+    val tabs: List<PMTabDescriptor>,
+    val value: String? = null,
     val defaultValue: String? = null,
+    val onChange: ((String) -> Unit)? = null,
     /**
      * Keeps inactive panels mounted and `hidden` (Radix `forceMount`), so a form being edited or an
      * embedded player survives a tab switch. The default unmounts them, so the common case does not
      * pay to mount everything.
      */
     val keepMounted: Boolean? = null,
-    val onChange: ((String) -> Unit)? = null,
     /**
      * Vertical is the same component on its side, with the rule down the start edge instead of
      * along the bottom. Use it when labels are long enough that a horizontal strip would wrap,
      * because wrapped tabs no longer read as peers.
      */
     val orientation: PMTabsOrientation? = null,
-    val tabs: List<PMTabDescriptor>,
-    val value: String? = null,
+    /** One `Tabs.Content` per tab. */
+    val children: PMContent,
 )
 
 /** The props of Tabs's `Content` part. */
 data class PMTabsContentProps(
-    val children: PMContent,
     /** The value of the tab this panel belongs to. */
     val value: String,
+    val children: PMContent,
 )
 
 /**
@@ -6475,56 +6475,56 @@ interface PMTabsRendering {
 
 /** TagInput's props (`design/components/tag-input.md`): Free-text tags. */
 data class PMTagInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    /**
-     * The count sentence in the host's words, part of the field's description, the localization
-     * seam; the default is `{count} added`, or `Maximum of {max} added` at the maximum.
-     */
-    val countLabel: ((PMTagInputCountFacts) -> String)? = null,
+    val value: List<String>? = null,
     val defaultValue: List<String>? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    /**
-     * At the maximum the field is read-only, not removed and not disabled. A full field is still
-     * what FormField's label points at, and keyboard users can still reach it. It blocks typing,
-     * not access.
-     */
-    val max: Double? = null,
-    /** Serialises comma-joined into a hidden input, for a native form post. */
-    val name: String? = null,
-    /**
-     * Fires when focus leaves the whole field, for touched validation. Chips and input are one
-     * control, so moving focus between them is not a blur. Only leaving the field is.
-     */
-    val onBlur: (() -> Unit)? = null,
     val onChange: ((List<String>) -> Unit)? = null,
     /**
      * Shown only while empty. The chips are the value, and a placeholder beside them is clutter.
      */
     val placeholder: String? = null,
     /**
-     * What a removal announces in the host's words, the localization seam; the default is `{tag}
-     * removed, {count} remain`, and `{tag} removed, 1 remains` when one tag remains.
-     */
-    val removedLabel: ((String, Double) -> String)? = null,
-    /**
-     * The accessible name of a chip's remove button. It is a function because the tag is data and
-     * the text around it comes from the app's message catalog. Defaults to `Remove {tag}`.
-     */
-    val removeLabel: ((String) -> String)? = null,
-    val size: PMControlSize? = null,
-    /**
      * Normalize or reject: return the tag as it should be stored, or `null` to reject it. A
      * rejection flashes the container and shows no message. Persistent written errors come from
      * FormField.
      */
     val validate: ((String) -> String?)? = null,
-    val value: List<String>? = null,
+    /**
+     * At the maximum the field is read-only, not removed and not disabled. A full field is still
+     * what FormField's label points at, and keyboard users can still reach it. It blocks typing,
+     * not access.
+     */
+    val max: Double? = null,
+    val size: PMControlSize? = null,
+    /**
+     * Fires when focus leaves the whole field, for touched validation. Chips and input are one
+     * control, so moving focus between them is not a blur. Only leaving the field is.
+     */
+    val onBlur: (() -> Unit)? = null,
+    val disabled: Boolean? = null,
+    val invalid: Boolean? = null,
+    /** Serialises comma-joined into a hidden input, for a native form post. */
+    val name: String? = null,
+    val id: String? = null,
+    /**
+     * The accessible name of a chip's remove button. It is a function because the tag is data and
+     * the text around it comes from the app's message catalog. Defaults to `Remove {tag}`.
+     */
+    val removeLabel: ((String) -> String)? = null,
+    /**
+     * The count sentence in the host's words, part of the field's description, the localization
+     * seam; the default is `{count} added`, or `Maximum of {max} added` at the maximum.
+     */
+    val countLabel: ((PMTagInputCountFacts) -> String)? = null,
+    /**
+     * What a removal announces in the host's words, the localization seam; the default is `{tag}
+     * removed, {count} remain`, and `{tag} removed, 1 remains` when one tag remains.
+     */
+    val removedLabel: ((String, Double) -> String)? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -6552,19 +6552,19 @@ enum class PMTextTone(val value: String) {
 
 /** Text's props (`design/components/text.md`): A paragraph of body text. */
 data class PMTextProps(
-    val children: PMContent,
-    /**
-     * The most lines the paragraph draws; the last ends with an ellipsis. Only the drawing is cut,
-     * so the whole text must be reachable another way (the page it opens, a detail view). A value
-     * that is not a whole number reads as the whole number below it, and below 1 nothing is cut.
-     */
-    val lines: Double? = null,
     val size: PMTextSize? = null,
     /**
      * Never below secondary; muted text is a caption, and captions belong to the components that
      * own them.
      */
     val tone: PMTextTone? = null,
+    /**
+     * The most lines the paragraph draws; the last ends with an ellipsis. Only the drawing is cut,
+     * so the whole text must be reachable another way (the page it opens, a detail view). A value
+     * that is not a whole number reads as the whole number below it, and below 1 nothing is cut.
+     */
+    val lines: Double? = null,
+    val children: PMContent,
 )
 
 /** Draws Text from its props. The member's file declares `PMText`, an object that implements it. */
@@ -6583,6 +6583,46 @@ enum class PMTextareaResize(val value: String) {
 
 /** Textarea's props (`design/components/textarea.md`): Multi-line text entry. */
 data class PMTextareaProps(
+    /** The height, in line units. */
+    val rows: Double? = null,
+    /** Never horizontal, because column width belongs to the layout, not the user. */
+    val resize: PMTextareaResize? = null,
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    val readOnly: Boolean? = null,
+    val value: String? = null,
+    val onChange: ((String) -> Unit)? = null,
+    val placeholder: String? = null,
+    val maxLength: Double? = null,
+    val name: String? = null,
+    val id: String? = null,
+    /** For touched validation, as in Input: apps mark a field dirty when focus leaves. */
+    val onBlur: (() -> Unit)? = null,
+    val onFocus: (() -> Unit)? = null,
+    /**
+     * Native passthrough, as in Input. For surfaces that have already moved the user, such as a
+     * dialog's first field. Never use it to take focus when a page loads.
+     */
+    val autoFocus: Boolean? = null,
+    /**
+     * The native `<textarea>`, like Input's `controlRef`, for an application binding that must read
+     * or restore a caret or selection. Merged with the autosizer's ref, so both get the same node,
+     * and `null` on unmount.
+     */
+    val controlRef: PMUnsupportedTextareaControlRef? = null,
+    /**
+     * Native passthrough. Fires when the caret or range moves, by keyboard or pointer.
+     * `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
+     * member never moves the selection itself.
+     */
+    val onSelect: PMUnsupportedTextareaOnSelect? = null,
+    /**
+     * Native passthrough for IME composition start. Composition events arrive as the platform fires
+     * them, never suppressed and never repeated as a second change.
+     */
+    val onCompositionStart: PMUnsupportedTextareaOnCompositionStart? = null,
+    /** Native passthrough for IME composition end. `event.data` is the committed text. */
+    val onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd? = null,
     val ariaDescribedby: String? = null,
     /** Wired by FormField; set directly only when there is no visible label. */
     val ariaLabel: String? = null,
@@ -6593,52 +6633,12 @@ data class PMTextareaProps(
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
     /**
-     * Native passthrough, as in Input. For surfaces that have already moved the user, such as a
-     * dialog's first field. Never use it to take focus when a page loads.
-     */
-    val autoFocus: Boolean? = null,
-    /**
      * Grows with its content. Opt-in, because a field that grows while typing moves everything
      * below it, and the form decides that, not the field. Implies `resize: 'none'`, because a box
      * that resizes itself and can also be dragged would have two owners for one height.
      */
     val autosize: Boolean? = null,
-    /**
-     * The native `<textarea>`, like Input's `controlRef`, for an application binding that must read
-     * or restore a caret or selection. Merged with the autosizer's ref, so both get the same node,
-     * and `null` on unmount.
-     */
-    val controlRef: PMUnsupportedTextareaControlRef? = null,
     val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    val maxLength: Double? = null,
-    val name: String? = null,
-    /** For touched validation, as in Input: apps mark a field dirty when focus leaves. */
-    val onBlur: (() -> Unit)? = null,
-    val onChange: ((String) -> Unit)? = null,
-    /** Native passthrough for IME composition end. `event.data` is the committed text. */
-    val onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd? = null,
-    /**
-     * Native passthrough for IME composition start. Composition events arrive as the platform fires
-     * them, never suppressed and never repeated as a second change.
-     */
-    val onCompositionStart: PMUnsupportedTextareaOnCompositionStart? = null,
-    val onFocus: (() -> Unit)? = null,
-    /**
-     * Native passthrough. Fires when the caret or range moves, by keyboard or pointer.
-     * `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
-     * member never moves the selection itself.
-     */
-    val onSelect: PMUnsupportedTextareaOnSelect? = null,
-    val placeholder: String? = null,
-    val readOnly: Boolean? = null,
-    /** Never horizontal, because column width belongs to the layout, not the user. */
-    val resize: PMTextareaResize? = null,
-    /** The height, in line units. */
-    val rows: Double? = null,
-    val value: String? = null,
 )
 
 /**
@@ -6669,13 +6669,15 @@ enum class PMTimeInputHourCycle(val value: Int) {
  * popup.
  */
 data class PMTimeInputProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
+    /**
+     * `@internationalized/date`'s `Time`: a plain time of day with no date and no time zone, never
+     * a JS `Date` (Calendar's law). The field edits down to its granularity. Finer fields in a
+     * supplied value (seconds on a `Time` the app built) are kept unchanged, never silently set to
+     * zero.
+     */
+    val value: PMSome<PMTime?>? = null,
     val defaultValue: PMSome<PMTime?>? = null,
-    val disabled: Boolean? = null,
+    val onChange: ((PMTime?) -> Unit)? = null,
     /**
      * The segment list: `'minute'` is `[hh] [mm]`, and `'hour'` drops the minute segment. Seconds
      * are not offered, because no known screen edits them, and options are added only when needed.
@@ -6686,25 +6688,23 @@ data class PMTimeInputProps(
      * segment, and `24` never does.
      */
     val hourCycle: PMTimeInputHourCycle? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
     /** Sets the segment order, the day period names and the separator. */
     val locale: String? = null,
-    /** Defaults to generic English (`Empty`). Localized hosts pass strings from their catalog. */
-    val messages: PMTimeInputMessages? = null,
-    /** Serializes the ISO-8601 time in `Time`'s own format, such as `"09:30:00"`. */
-    val name: String? = null,
-    val onChange: ((PMTime?) -> Unit)? = null,
+    val size: PMControlSize? = null,
+    val disabled: Boolean? = null,
     /** Keeps segments focusable and selectable, but arrows and digits do not edit. */
     val readOnly: Boolean? = null,
-    val size: PMControlSize? = null,
-    /**
-     * `@internationalized/date`'s `Time`: a plain time of day with no date and no time zone, never
-     * a JS `Date` (Calendar's law). The field edits down to its granularity. Finer fields in a
-     * supplied value (seconds on a `Time` the app built) are kept unchanged, never silently set to
-     * zero.
-     */
-    val value: PMSome<PMTime?>? = null,
+    val invalid: Boolean? = null,
+    /** Serializes the ISO-8601 time in `Time`'s own format, such as `"09:30:00"`. */
+    val name: String? = null,
+    val id: String? = null,
+    /** Defaults to generic English (`Empty`). Localized hosts pass strings from their catalog. */
+    val messages: PMTimeInputMessages? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -6755,23 +6755,31 @@ enum class PMToastTone(val value: String) {
  * Toast's props (`design/components/toast.md`): Notifications that report the outcome of an action.
  */
 data class PMToastProps(
+    val title: String,
+    val description: String? = null,
+    val tone: PMToastTone? = null,
     /**
      * At most one; a shortcut, never the only way to do what it does. A call with an action that
      * sets neither `durationMs` nor `retained` is pinned, so a reader has the time to reach the
      * action.
      */
     val action: PMToastAction? = null,
-    /** Content supplied by the host, including current, controller-gated recovery controls. */
-    val content: PMContent? = null,
-    val description: String? = null,
-    /** Required recovery actions stay reachable until their owning state resolves. */
-    val dismissible: Boolean? = null,
     /**
      * `Infinity` pins the toast until it is dismissed. A call that sets neither this nor `retained`
      * takes its tone's lifetime (see `retained`); one that sets only `retained` gets
      * `TOAST_DEFAULT_DURATION_MS`.
      */
     val durationMs: Double? = null,
+    /** Content supplied by the host, including current, controller-gated recovery controls. */
+    val content: PMContent? = null,
+    /** Required recovery actions stay reachable until their owning state resolves. */
+    val dismissible: Boolean? = null,
+    /**
+     * State-owned notices are removed by their owner, never evicted by another notification. A call
+     * that sets neither this nor `durationMs` takes its tone's lifetime: danger and warning are
+     * retained and pinned, and the other tones leave after the default duration.
+     */
+    val retained: Boolean? = null,
     /**
      * A live toast's id updates it in place: same card and position, new content, timer restarted.
      * An unknown id raises a new toast. `toast.promise` uses this, not a special path.
@@ -6783,14 +6791,6 @@ data class PMToastProps(
      * (`remove`) and updating it in place do not call it, because the owner already knows.
      */
     val onDismiss: (() -> Unit)? = null,
-    /**
-     * State-owned notices are removed by their owner, never evicted by another notification. A call
-     * that sets neither this nor `durationMs` takes its tone's lifetime: danger and warning are
-     * retained and pinned, and the other tones leave after the default duration.
-     */
-    val retained: Boolean? = null,
-    val title: String,
-    val tone: PMToastTone? = null,
 )
 
 /**
@@ -6817,9 +6817,9 @@ enum class PMToneScopeValue(val value: String) {
 
 /** ToneScope's props: Rung 2 of the exception ladder (`docs/rules.md`): a contextual scope. */
 data class PMToneScopeProps(
+    val value: PMToneScopeValue,
     val `as`: PMToneScopeAs? = null,
     val children: PMContent? = null,
-    val value: PMToneScopeValue,
 )
 
 /**
@@ -6838,29 +6838,29 @@ fun interface PMToneScopeRendering {
  * row.
  */
 data class PMToolCallProps(
-    val defaultOpen: Boolean? = null,
-    /** The duration, preformatted by the app, such as "1.2s". */
-    val duration: String? = null,
+    /** The tool's name as the model called it, such as `read_file` or `search_web`. */
+    val name: String,
+    val status: PMToolCallStatus,
+    /** One line describing the call, such as the file read or the query run. */
+    val summary: String? = null,
+    /** The arguments, rendered as JsonTree for a value or as CodeBlock for a string. */
+    val input: PMJSONValue? = null,
+    /** The result, such as a CodeBlock, a JsonTree or a Markdown. */
+    val output: PMContent? = null,
+    /** The app's text for a failure or a refusal. */
+    val message: String? = null,
     /**
      * The tool's mark, `tool` by default, or `terminal`, `network` or `document` when the app knows
      * the kind.
      */
     val icon: PMIconRole? = null,
-    /** The arguments, rendered as JsonTree for a value or as CodeBlock for a string. */
-    val input: PMJSONValue? = null,
-    /** The app's text for a failure or a refusal. */
-    val message: String? = null,
+    /** The duration, preformatted by the app, such as "1.2s". */
+    val duration: String? = null,
+    val defaultOpen: Boolean? = null,
+    val open: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
     /** All of the card's text (generic English defaults), which localized hosts replace. */
     val messages: PMToolCallMessages? = null,
-    /** The tool's name as the model called it, such as `read_file` or `search_web`. */
-    val name: String,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
-    val open: Boolean? = null,
-    /** The result, such as a CodeBlock, a JsonTree or a Markdown. */
-    val output: PMContent? = null,
-    val status: PMToolCallStatus,
-    /** One line describing the call, such as the file read or the query run. */
-    val summary: String? = null,
 )
 
 /**
@@ -6879,20 +6879,20 @@ fun interface PMToolCallRendering {
  * is adapted: a modal bottom sheet per step, pointing at no part of the screen.
  */
 data class PMTourProps(
+    val steps: List<PMTourStep>,
+    val open: Boolean? = null,
     val defaultOpen: Boolean? = null,
-    val defaultStep: Double? = null,
-    val messages: PMTourMessages? = null,
     /**
      * Called when the reader ends the tour, with why. A tour never opens itself, so its end is the
      * one change it reports. The member stores nothing: the application records that the tour was
      * seen.
      */
     val onEnd: ((PMTourEnd) -> Unit)? = null,
-    val onStepChange: ((Double) -> Unit)? = null,
-    val open: Boolean? = null,
     /** The current step's index, clamped to the steps. */
     val step: Double? = null,
-    val steps: List<PMTourStep>,
+    val defaultStep: Double? = null,
+    val onStepChange: ((Double) -> Unit)? = null,
+    val messages: PMTourMessages? = null,
 )
 
 /** Draws Tour from its props. The member's file declares `PMTour`, an object that implements it. */
@@ -6908,30 +6908,30 @@ fun interface PMTourRendering {
  * picked.
  */
 data class PMTreeProps(
-    /** The branches open at first, while the tree holds the set. */
-    val defaultExpanded: Set<String>? = null,
-    /** The item selected at first, while the tree holds the selection. */
-    val defaultValue: String? = null,
-    /** The open branches by id. Controlled when given; without it the tree holds the set. */
-    val expanded: Set<String>? = null,
-    /** The top level has more items than `items` holds: a last row asks for them. */
-    val hasMore: Boolean? = null,
-    /** The top level. */
-    val items: List<PMTreeItem>,
     /** Names the tree for a reader: "Organization units", not "Tree". */
     val label: String,
-    /** The top level is loading, as an item's `loading` says of its own level. */
-    val loading: Boolean? = null,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMTreeMessages? = null,
-    /** Called with the id of the item a reader selects. */
-    val onChange: ((String) -> Unit)? = null,
+    /** The top level. */
+    val items: List<PMTreeItem>,
+    /** The open branches by id. Controlled when given; without it the tree holds the set. */
+    val expanded: Set<String>? = null,
+    /** The branches open at first, while the tree holds the set. */
+    val defaultExpanded: Set<String>? = null,
     /** Called with the next set of open branches, controlled or not. */
     val onExpandedChange: ((Set<String>) -> Unit)? = null,
-    /** Called with a branch's id, or `null` for the top level, when a reader asks for more. */
-    val onLoadMore: ((String?) -> Unit)? = null,
     /** The selected item's id. Controlled when given, and `null` selects nothing. */
     val value: PMSome<String?>? = null,
+    /** The item selected at first, while the tree holds the selection. */
+    val defaultValue: String? = null,
+    /** Called with the id of the item a reader selects. */
+    val onChange: ((String) -> Unit)? = null,
+    /** The top level is loading, as an item's `loading` says of its own level. */
+    val loading: Boolean? = null,
+    /** The top level has more items than `items` holds: a last row asks for them. */
+    val hasMore: Boolean? = null,
+    /** Called with a branch's id, or `null` for the top level, when a reader asks for more. */
+    val onLoadMore: ((String?) -> Unit)? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMTreeMessages? = null,
 )
 
 /** Draws Tree from its props. The member's file declares `PMTree`, an object that implements it. */
@@ -6953,68 +6953,68 @@ enum class PMTreeSelectPresentation(val value: String) {
  * field.
  */
 data class PMTreeSelectProps(
-    val ariaDescribedby: String? = null,
-    /** Wired by FormField; set directly only when there is no visible label. */
-    val ariaLabel: String? = null,
-    val ariaLabelledby: String? = null,
-    val ariaRequired: Boolean? = null,
-    /** The branches open at first, while the member holds the set. */
-    val defaultExpanded: Set<String>? = null,
-    /** Opens on mount. For galleries and tests; screens let the reader open it. */
-    val defaultOpen: Boolean? = null,
-    /** The node chosen at first, while the member holds the choice. */
-    val defaultValue: String? = null,
-    val disabled: Boolean? = null,
-    /**
-     * Labels a selectable empty choice, drawn as the first top-level item. Choosing it reports
-     * `null`, and the trigger shows this label as a value.
-     */
-    val emptyOption: String? = null,
-    /** The open branches by id. Controlled when given; without it the member holds the set. */
-    val expanded: Set<String>? = null,
-    /** The top level has more items than `items` holds: a last row asks for them. */
-    val hasMore: Boolean? = null,
-    val id: String? = null,
-    val invalid: Boolean? = null,
-    /** Tree's items: the top level, each branch holding the level under it. */
-    val items: List<PMTreeItem>,
     /**
      * Names the tree in the popup, as Tree's `label` does: "Organization units". FormField names
      * the field.
      */
     val label: String,
-    /** The top level is loading, as an item's `loading` says of its own level. */
-    val loading: Boolean? = null,
-    /** Tree's strings, passed to the tree in the popup. Omit for Tree's English defaults. */
-    val messages: PMTreeMessages? = null,
-    /**
-     * A hidden field that submits the chosen id, or the empty string for none and the empty choice.
-     */
-    val name: String? = null,
-    /** Called with the id of the node a reader chooses, and `null` for the empty choice. */
-    val onChange: ((String?) -> Unit)? = null,
+    /** Tree's items: the top level, each branch holding the level under it. */
+    val items: List<PMTreeItem>,
+    /** The open branches by id. Controlled when given; without it the member holds the set. */
+    val expanded: Set<String>? = null,
+    /** The branches open at first, while the member holds the set. */
+    val defaultExpanded: Set<String>? = null,
     /** Called with the next set of open branches, controlled or not. */
     val onExpandedChange: ((Set<String>) -> Unit)? = null,
+    /** The top level is loading, as an item's `loading` says of its own level. */
+    val loading: Boolean? = null,
+    /** The top level has more items than `items` holds: a last row asks for them. */
+    val hasMore: Boolean? = null,
     /** Called with a branch's id, or `null` for the top level, when a reader asks for more. */
     val onLoadMore: ((String?) -> Unit)? = null,
-    /** Muted, and shown while no node is chosen. Cannot be combined with `emptyOption`. */
-    val placeholder: String? = null,
-    /**
-     * `'auto'` shows the popup as a sheet below `30rem`, as Select's. `'popover'` keeps the
-     * anchored popup at every width.
-     */
-    val presentation: PMTreeSelectPresentation? = null,
-    val size: PMControlSize? = null,
     /**
      * The chosen node's id. Controlled when given. `null` is no node, and the empty choice when
      * `emptyOption` is set.
      */
     val value: PMSome<String?>? = null,
+    /** The node chosen at first, while the member holds the choice. */
+    val defaultValue: String? = null,
+    /** Called with the id of the node a reader chooses, and `null` for the empty choice. */
+    val onChange: ((String?) -> Unit)? = null,
     /**
      * What the trigger shows while the chosen node is not in `items`, because its level is not
      * loaded. A node in `items` is shown by its own label.
      */
     val valueLabel: String? = null,
+    /**
+     * Labels a selectable empty choice, drawn as the first top-level item. Choosing it reports
+     * `null`, and the trigger shows this label as a value.
+     */
+    val emptyOption: String? = null,
+    /** Muted, and shown while no node is chosen. Cannot be combined with `emptyOption`. */
+    val placeholder: String? = null,
+    val size: PMControlSize? = null,
+    val invalid: Boolean? = null,
+    val disabled: Boolean? = null,
+    /**
+     * A hidden field that submits the chosen id, or the empty string for none and the empty choice.
+     */
+    val name: String? = null,
+    val id: String? = null,
+    /** Opens on mount. For galleries and tests; screens let the reader open it. */
+    val defaultOpen: Boolean? = null,
+    /**
+     * `'auto'` shows the popup as a sheet below `30rem`, as Select's. `'popover'` keeps the
+     * anchored popup at every width.
+     */
+    val presentation: PMTreeSelectPresentation? = null,
+    /** Tree's strings, passed to the tree in the popup. Omit for Tree's English defaults. */
+    val messages: PMTreeMessages? = null,
+    val ariaDescribedby: String? = null,
+    /** Wired by FormField; set directly only when there is no visible label. */
+    val ariaLabel: String? = null,
+    val ariaLabelledby: String? = null,
+    val ariaRequired: Boolean? = null,
 )
 
 /**
@@ -7030,24 +7030,24 @@ fun interface PMTreeSelectRendering {
 
 /** Treemap's props (`design/components/treemap.md`): A treemap of parts of a whole. */
 data class PMTreemapProps(
-    /** Formats each item's value on its label, in the tooltip and in the twin. */
-    val format: PMValueFormat? = null,
     /**
      * The parts. An item with children is a group; deeper items are summed into the second level.
      */
     val items: List<PMTreemapItem>,
     val label: String,
-    val loading: Boolean? = null,
+    /** Formats each item's value on its label, in the tooltip and in the twin. */
+    val format: PMValueFormat? = null,
+    val size: PMControlSize? = null,
     val locale: String? = null,
+    val tooltip: PMChartTooltip? = null,
+    /** Called with the read item's key, label, value and share, on Enter, Space or click. */
+    val onSelect: ((PMDonutSelection) -> Unit)? = null,
+    val loading: Boolean? = null,
     /**
      * The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
      * host passes the same object to every chart.
      */
     val messages: PMChartMessages? = null,
-    /** Called with the read item's key, label, value and share, on Enter, Space or click. */
-    val onSelect: ((PMDonutSelection) -> Unit)? = null,
-    val size: PMControlSize? = null,
-    val tooltip: PMChartTooltip? = null,
 )
 
 /**

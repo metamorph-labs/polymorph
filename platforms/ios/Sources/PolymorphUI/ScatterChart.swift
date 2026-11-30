@@ -489,8 +489,8 @@ public struct ScatterChartStates: PMStates {
 
   public var entries: [PMStateEntry] {
     let agents = PMScatterChartProps(
-      data: Self.agents, label: "Handle time against satisfaction", series: Self.csat,
-      x: Self.minutes)
+      data: Self.agents, series: Self.csat, x: Self.minutes,
+      label: "Handle time against satisfaction")
     return [
       PMStateEntry(
         "handle time vs CSAT", expect: ["size": "md", "label": "Handle time against satisfaction"]
@@ -498,65 +498,70 @@ public struct ScatterChartStates: PMStates {
       PMStateEntry("two teams") {
         PMScatterChart(
           props: PMScatterChartProps(
-            data: Self.teams, label: "Handle time against satisfaction, by team",
+            data: Self.teams,
             series: [
               PMChartSeries(key: "triage", label: "Triage"),
               PMChartSeries(key: "escalations", label: "Escalations"),
-            ], x: Self.minutes))
+            ],
+            x: Self.minutes,
+            label: "Handle time against satisfaction, by team"))
       },
       PMStateEntry("bubble", expect: ["bubble": "true"]) {
         PMScatterChart(
           props: PMScatterChartProps(
-            bubble: PMScatterBubble(key: "tickets", label: "Tickets handled"), data: Self.withLoad,
-            label: "Handle time, satisfaction and load", series: Self.csat, x: Self.minutes))
+            data: Self.withLoad, series: Self.csat, x: Self.minutes,
+            label: "Handle time, satisfaction and load",
+            bubble: PMScatterBubble(key: "tickets", label: "Tickets handled")))
       },
       PMStateEntry("cap warning") {
         PMScatterChart(
           props: PMScatterChartProps(
-            data: Self.fourTeams, label: "Four teams — past the cap",
+            data: Self.fourTeams,
             series: Self.fourKeys.map { PMChartSeries(key: $0, label: $0.capitalized) },
-            x: Self.minutes))
+            x: Self.minutes, label: "Four teams — past the cap"))
       },
       PMStateEntry("dense") {
         PMScatterChart(
           props: PMScatterChartProps(
-            data: Self.dense, label: "Every conversation this quarter", series: Self.csat,
-            x: Self.minutes))
+            data: Self.dense, series: Self.csat, x: Self.minutes,
+            label: "Every conversation this quarter"))
       },
       PMStateEntry("time x") {
         PMScatterChart(
           props: PMScatterChartProps(
-            data: Self.deploys, label: "Deploys against incident minutes",
-            series: [PMChartSeries(key: "minutes", label: "Incident minutes")],
-            x: PMChartXAxis(key: "date", scale: .time, label: "Deploy date")))
+            data: Self.deploys, series: [PMChartSeries(key: "minutes", label: "Incident minutes")],
+            x: PMChartXAxis(key: "date", scale: .time, label: "Deploy date"),
+            label: "Deploys against incident minutes"))
       },
       PMStateEntry("annotations") {
         PMScatterChart(
           props: PMScatterChartProps(
+            data: Self.agents,
+            series: Self.csat,
+            x: Self.minutes,
+            label: "Handle time against satisfaction, with the target zone",
             annotations: [
               .band(PMChartBandAnnotation(from: 4.5, to: 5, label: "CSAT target")),
               .line(PMChartLineAnnotation(value: 4, label: "Floor")),
-            ], data: Self.agents,
-            label: "Handle time against satisfaction, with the target zone", series: Self.csat,
-            x: Self.minutes))
+            ]))
       },
       PMStateEntry("empty", expect: ["state": "empty"]) {
         PMScatterChart(
           props: PMScatterChartProps(
-            data: [], label: "Handle time against satisfaction", series: Self.csat,
-            x: PMChartXAxis(key: "minutes")))
+            data: [], series: Self.csat, x: PMChartXAxis(key: "minutes"),
+            label: "Handle time against satisfaction"))
       },
       PMStateEntry("loading", expect: ["state": "loading"]) {
         PMScatterChart(
           props: PMScatterChartProps(
-            data: Self.agents, label: "Handle time against satisfaction", loading: true,
-            series: Self.csat, x: PMChartXAxis(key: "minutes")))
+            data: Self.agents, series: Self.csat, x: PMChartXAxis(key: "minutes"),
+            label: "Handle time against satisfaction", loading: true))
       },
       PMStateEntry("tooltip off") {
         PMScatterChart(
           props: PMScatterChartProps(
-            data: Self.agents, label: "Handle time against satisfaction, print",
-            series: Self.csat, tooltip: .off, x: PMChartXAxis(key: "minutes")),
+            data: Self.agents, series: Self.csat, x: PMChartXAxis(key: "minutes"),
+            label: "Handle time against satisfaction, print", tooltip: .off),
           reading: PMChartReading(index: 4))
       },
       PMStateEntry("selectable") {

@@ -52,8 +52,135 @@ struct InboxView: View {
       props: .init(
         loadStatus: model.loadStatus,
         onRetry: actions.onRetry,
+        title: "Inbox",
+        emptyState: PMEmptyStateProps(
+          title: "No tickets match these filters",
+          icon: .search,
+          description: "Every conversation is still here — the filters are hiding them.",
+          secondaryAction: AnyView(
+            PMButton(
+              props: .init(
+                label: "Clear filters",
+                appearance: .ghostNeutral,
+                onClick: actions.onClearFilters
+              )
+            )
+          )
+        ),
         actions: AnyView(
-          PMButton(props: .init(icon: .add, label: "New ticket", onClick: actions.onNewTicket))
+          PMButton(props: .init(label: "New ticket", icon: .add, onClick: actions.onNewTicket))
+        ),
+        summary: AnyView(
+          PMGrid(
+            props: .init(
+              columns: .columns4,
+              gap: .s6,
+              children: AnyView(
+                Group {
+                  PMCard(
+                    props: .init(
+                      children: AnyView(
+                        PMStat(
+                          props: .init(
+                            label: model.summary.open.label,
+                            value: model.summary.open.value,
+                            trend: model.summary.open.trend,
+                            footer: model.summary.open.footer
+                          )
+                        )
+                      )
+                    )
+                  )
+                  PMCard(
+                    props: .init(
+                      children: AnyView(
+                        PMStat(
+                          props: .init(
+                            label: model.summary.urgent.label,
+                            value: model.summary.urgent.value,
+                            trend: model.summary.urgent.trend,
+                            footer: model.summary.urgent.footer
+                          )
+                        )
+                      )
+                    )
+                  )
+                  PMCard(
+                    props: .init(
+                      children: AnyView(
+                        PMStat(
+                          props: .init(
+                            label: model.summary.response.label,
+                            value: model.summary.response.value,
+                            trend: model.summary.response.trend,
+                            footer: model.summary.response.footer
+                          )
+                        )
+                      )
+                    )
+                  )
+                  PMCard(
+                    props: .init(
+                      children: AnyView(
+                        PMStat(
+                          props: .init(
+                            label: model.summary.solved.label,
+                            value: model.summary.solved.value,
+                            trend: model.summary.solved.trend,
+                            footer: model.summary.solved.footer
+                          )
+                        )
+                      )
+                    )
+                  )
+                }
+              )
+            )
+          )
+        ),
+        filters: AnyView(
+          PMFilterBar(
+            props: .init(
+              isFiltered: model.isFiltered,
+              onClear: actions.onClearFilters,
+              search: AnyView(
+                PMSearchInput(
+                  props: .init(
+                    value: model.query,
+                    onChange: actions.onQueryChange,
+                    placeholder: "Search tickets…",
+                    size: .sm,
+                    ariaLabel: "Search tickets"
+                  )
+                )
+              ),
+              resultCount: model.resultCount,
+              children: AnyView(
+                Group {
+                  PMSelect(
+                    props: .init(
+                      options: model.statusOptions,
+                      size: .sm,
+                      emptyOption: "Any status",
+                      value: .some(model.status),
+                      onChange: actions.onStatusChange,
+                      ariaLabel: "Filter by status"
+                    )
+                  )
+                  PMSelect(
+                    props: .init(
+                      options: model.priorityOptions,
+                      size: .sm,
+                      emptyOption: "Any priority",
+                      value: .some(model.priority),
+                      onChange: actions.onPriorityChange,
+                      ariaLabel: "Filter by priority"
+                    )
+                  )
+                }
+              )
+            )
+          )
         ),
         children: AnyView(
           // Rung 2, declared: A queue is scanned rather than read, so more rows in the same
@@ -62,153 +189,26 @@ struct InboxView: View {
           // region.
           PMDensityScope(
             props: .init(
+              value: .compact,
               as: .section,
               children: AnyView(
                 PMDataTable(
                   props: .init(
                     columns: model.columns,
                     data: model.tickets,
-                    emptyState: model.emptyState,
                     getRowId: actions.getRowId,
+                    emptyState: model.emptyState,
                     label: "Tickets",
-                    onRowClick: actions.onRowClick,
-                    onSortChange: actions.onSortChange,
                     sort: model.sort,
+                    onSortChange: actions.onSortChange,
+                    onRowClick: actions.onRowClick,
                     stickyHeader: true
                   )
                 )
-              ),
-              value: .compact
-            )
-          )
-        ),
-        emptyState: PMEmptyStateProps(
-          description: "Every conversation is still here — the filters are hiding them.",
-          icon: .search,
-          secondaryAction: AnyView(
-            PMButton(
-              props: .init(
-                label: "Clear filters",
-                onClick: actions.onClearFilters,
-                appearance: .ghostNeutral
-              )
-            )
-          ),
-          title: "No tickets match these filters"
-        ),
-        filters: AnyView(
-          PMFilterBar(
-            props: .init(
-              children: AnyView(
-                Group {
-                  PMSelect(
-                    props: .init(
-                      ariaLabel: "Filter by status",
-                      emptyOption: "Any status",
-                      onChange: actions.onStatusChange,
-                      options: model.statusOptions,
-                      size: .sm,
-                      value: .some(model.status)
-                    )
-                  )
-                  PMSelect(
-                    props: .init(
-                      ariaLabel: "Filter by priority",
-                      emptyOption: "Any priority",
-                      onChange: actions.onPriorityChange,
-                      options: model.priorityOptions,
-                      size: .sm,
-                      value: .some(model.priority)
-                    )
-                  )
-                }
-              ),
-              isFiltered: model.isFiltered,
-              onClear: actions.onClearFilters,
-              resultCount: model.resultCount,
-              search: AnyView(
-                PMSearchInput(
-                  props: .init(
-                    ariaLabel: "Search tickets",
-                    onChange: actions.onQueryChange,
-                    placeholder: "Search tickets…",
-                    size: .sm,
-                    value: model.query
-                  )
-                )
               )
             )
           )
-        ),
-        summary: AnyView(
-          PMGrid(
-            props: .init(
-              children: AnyView(
-                Group {
-                  PMCard(
-                    props: .init(
-                      children: AnyView(
-                        PMStat(
-                          props: .init(
-                            footer: model.summary.open.footer,
-                            label: model.summary.open.label,
-                            trend: model.summary.open.trend,
-                            value: model.summary.open.value
-                          )
-                        )
-                      )
-                    )
-                  )
-                  PMCard(
-                    props: .init(
-                      children: AnyView(
-                        PMStat(
-                          props: .init(
-                            footer: model.summary.urgent.footer,
-                            label: model.summary.urgent.label,
-                            trend: model.summary.urgent.trend,
-                            value: model.summary.urgent.value
-                          )
-                        )
-                      )
-                    )
-                  )
-                  PMCard(
-                    props: .init(
-                      children: AnyView(
-                        PMStat(
-                          props: .init(
-                            footer: model.summary.response.footer,
-                            label: model.summary.response.label,
-                            trend: model.summary.response.trend,
-                            value: model.summary.response.value
-                          )
-                        )
-                      )
-                    )
-                  )
-                  PMCard(
-                    props: .init(
-                      children: AnyView(
-                        PMStat(
-                          props: .init(
-                            footer: model.summary.solved.footer,
-                            label: model.summary.solved.label,
-                            trend: model.summary.solved.trend,
-                            value: model.summary.solved.value
-                          )
-                        )
-                      )
-                    )
-                  )
-                }
-              ),
-              columns: .columns4,
-              gap: .s6
-            )
-          )
-        ),
-        title: "Inbox"
+        )
       )
     )
   }

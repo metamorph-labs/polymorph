@@ -208,26 +208,26 @@ public struct SectionNavStates: PMStates {
       PMStateEntry(
         "the first page is current", expect: ["label": Self.label, "current": "#users"]
       ) {
-        PMSectionNav(props: PMSectionNavProps(current: "#users", items: Self.four, label: Self.label))
+        PMSectionNav(props: PMSectionNavProps(label: Self.label, items: Self.four, current: "#users"))
       },
       PMStateEntry("a later page is current", expect: ["current": "#roles"]) {
-        PMSectionNav(props: PMSectionNavProps(current: "#roles", items: Self.four, label: Self.label))
+        PMSectionNav(props: PMSectionNavProps(label: Self.label, items: Self.four, current: "#roles"))
       },
       PMStateEntry(
         "no page is current — the reader is outside every item", expect: ["current": ""]
       ) {
-        PMSectionNav(props: PMSectionNavProps(items: Self.four, label: Self.label))
+        PMSectionNav(props: PMSectionNavProps(label: Self.label, items: Self.four))
       },
       PMStateEntry(
         "many pages — the row wraps onto further lines", expect: ["current": "#delegations"]
       ) {
         PMSectionNav(
-          props: PMSectionNavProps(current: "#delegations", items: Self.nine, label: Self.label))
+          props: PMSectionNavProps(label: Self.label, items: Self.nine, current: "#delegations"))
       },
       PMStateEntry(
         "a long label — clipped, so the row does not widen the page", expect: ["current": "#users"]
       ) {
-        PMSectionNav(props: PMSectionNavProps(current: "#users", items: Self.long, label: Self.label))
+        PMSectionNav(props: PMSectionNavProps(label: Self.label, items: Self.long, current: "#users"))
       },
     ]
   }

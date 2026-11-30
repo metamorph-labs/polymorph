@@ -219,19 +219,19 @@ public struct InputStates: PMStates {
   public var entries: [PMStateEntry] {
     let sizes = PMControlSize.allCases.map { size in
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
-        PMInput(props: PMInputProps(ariaLabel: "Search", placeholder: "Search…", size: size))
+        PMInput(props: PMInputProps(size: size, placeholder: "Search…", ariaLabel: "Search"))
       }
     }
     return sizes + [
       PMStateEntry("leading icon", expect: ["icon": "search"]) {
-        PMInput(props: PMInputProps(ariaLabel: "Search", icon: .search, placeholder: "Search…"))
+        PMInput(props: PMInputProps(icon: .search, placeholder: "Search…", ariaLabel: "Search"))
       },
       PMStateEntry("with value") {
-        PMInput(props: PMInputProps(ariaLabel: "Subject", defaultValue: Self.subject))
+        PMInput(props: PMInputProps(defaultValue: Self.subject, ariaLabel: "Subject"))
       },
       PMStateEntry("clearable, with value") {
         PMInput(
-          props: PMInputProps(ariaLabel: "Subject", clearable: true, defaultValue: Self.subject))
+          props: PMInputProps(clearable: true, defaultValue: Self.subject, ariaLabel: "Subject"))
       },
       PMStateEntry(
         "clearable, suppressed — an uneditable value offers no clear",
@@ -239,47 +239,47 @@ public struct InputStates: PMStates {
       ) {
         PMInput(
           props: PMInputProps(
-            ariaLabel: "Subject", clearable: true, defaultValue: Self.subject, readOnly: true))
+            clearable: true, readOnly: true, defaultValue: Self.subject, ariaLabel: "Subject"))
       },
       PMStateEntry("clearable, empty — no clear button") {
         PMInput(
           props: PMInputProps(
-            ariaLabel: "Subject", clearable: true, placeholder: "Nothing to clear"))
+            clearable: true, placeholder: "Nothing to clear", ariaLabel: "Subject"))
       },
       PMStateEntry("number — the decimal keyboard") {
         PMInput(
-          props: PMInputProps(ariaLabel: "Retries", max: 10, min: 0, step: 2, type: .number))
+          props: PMInputProps(type: .number, min: 0, max: 10, step: 2, ariaLabel: "Retries"))
       },
       PMStateEntry("password — a secure field") {
         PMInput(
           props: PMInputProps(
-            ariaLabel: "Password", autoComplete: "current-password", defaultValue: "hunter2",
-            type: .password))
+            defaultValue: "hunter2", type: .password, autoComplete: "current-password",
+            ariaLabel: "Password"))
       },
       PMStateEntry(
         "affixes — a currency mark and a unit, muted beside the value",
         expect: ["prefix": "$", "suffix": "USD"]
       ) {
         PMInput(
-          props: PMInputProps(ariaLabel: "Amount", defaultValue: "120", prefix: "$", suffix: "USD"))
+          props: PMInputProps(defaultValue: "120", prefix: "$", suffix: "USD", ariaLabel: "Amount"))
       },
       PMStateEntry("trailing slot") {
         PMInput(
           props: PMInputProps(
-            ariaLabel: "Workspace", defaultValue: "relay",
-            trailing: PMContent(PMBadge(props: PMBadgeProps(children: "Beta")))))
+            trailing: PMContent(PMBadge(props: PMBadgeProps(children: "Beta"))),
+            defaultValue: "relay", ariaLabel: "Workspace"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMInput(
           props: PMInputProps(
-            ariaLabel: "Query", defaultValue: "???", icon: .search, invalid: true))
+            icon: .search, invalid: true, defaultValue: "???", ariaLabel: "Query"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
-        PMInput(props: PMInputProps(ariaLabel: "Locked", defaultValue: "locked", disabled: true))
+        PMInput(props: PMInputProps(disabled: true, defaultValue: "locked", ariaLabel: "Locked"))
       },
       PMStateEntry("readOnly", expect: ["readonly": "true"]) {
         PMInput(
-          props: PMInputProps(ariaLabel: "Read only", defaultValue: "read only", readOnly: true))
+          props: PMInputProps(readOnly: true, defaultValue: "read only", ariaLabel: "Read only"))
       },
     ]
   }

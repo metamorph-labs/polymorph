@@ -377,36 +377,36 @@ public struct StepperStates: PMStates {
       PMStateEntry(
         "mid-flow — two done, one current, one to come", expect: ["orientation": "horizontal"]
       ) {
-        PMStepper(props: PMStepperProps(activeIndex: 2, steps: Self.migration))
+        PMStepper(props: PMStepperProps(steps: Self.migration, activeIndex: 2))
       },
       PMStateEntry("start — nothing behind you yet") {
-        PMStepper(props: PMStepperProps(activeIndex: 0, steps: Self.migration))
+        PMStepper(props: PMStepperProps(steps: Self.migration, activeIndex: 0))
       },
       PMStateEntry("end — the last step is the current one") {
-        PMStepper(props: PMStepperProps(activeIndex: 3, steps: Self.migration))
+        PMStepper(props: PMStepperProps(steps: Self.migration, activeIndex: 3))
       },
       PMStateEntry("with descriptions") {
-        PMStepper(props: PMStepperProps(activeIndex: 1, steps: Self.described))
+        PMStepper(props: PMStepperProps(steps: Self.described, activeIndex: 1))
       },
       PMStateEntry("revisitable — completed steps are real buttons") {
         PMStepper(
-          props: PMStepperProps(activeIndex: 2, onStepSelect: { _ in }, steps: Self.migration))
+          props: PMStepperProps(steps: Self.migration, activeIndex: 2, onStepSelect: { _ in }))
       },
       PMStateEntry("vertical", expect: ["orientation": "vertical"]) {
         PMStepper(
-          props: PMStepperProps(activeIndex: 2, orientation: .vertical, steps: Self.described))
+          props: PMStepperProps(steps: Self.described, activeIndex: 2, orientation: .vertical))
       },
       PMStateEntry("vertical and revisitable", expect: ["orientation": "vertical"]) {
         PMStepper(
           props: PMStepperProps(
-            activeIndex: 2, onStepSelect: { _ in }, orientation: .vertical,
-            steps: Self.migration))
+            steps: Self.migration, activeIndex: 2, onStepSelect: { _ in },
+            orientation: .vertical))
       },
       PMStateEntry("errored step — the danger family on the mark, the sentence unchanged") {
-        PMStepper(props: PMStepperProps(activeIndex: 2, steps: Self.failed))
+        PMStepper(props: PMStepperProps(steps: Self.failed, activeIndex: 2))
       },
       PMStateEntry("short labels — the web's row, when it fits") {
-        PMStepper(props: PMStepperProps(activeIndex: 1, steps: Self.short))
+        PMStepper(props: PMStepperProps(steps: Self.short, activeIndex: 1))
       },
     ]
   }

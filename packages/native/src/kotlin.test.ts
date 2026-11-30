@@ -395,7 +395,7 @@ describe('the Kotlin mapping', () => {
     // content result is a composable slot too.
     expect(probe).toContain('    val aside: (@Composable (String) -> Unit)? = null,\n')
     expect(contract.files['Members.kt']).toContain(
-      '    PMProbe.Render(PMProbeProps(onKey = onKey, `in` = `in`, range = range, note = note, label = label, aside = aside))\n',
+      '    PMProbe.Render(PMProbeProps(`in` = `in`, label = label, onKey = onKey, aside = aside, note = note, range = range))\n',
     )
   })
 

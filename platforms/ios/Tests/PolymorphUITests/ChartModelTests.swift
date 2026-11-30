@@ -22,9 +22,8 @@ final class ChartModelTests: XCTestCase {
   func testOneSignedSeriesTakesArmThreeBySignInADivergingStackToo() throws {
     let model = BarModel(
       props: PMBarChartProps(
-        data: backlog, label: "Backlog change", mode: .diverging,
-        series: [PMChartSeries(key: "delta", label: "Backlog change")],
-        x: PMChartXAxis(key: "week")),
+        data: backlog, series: [PMChartSeries(key: "delta", label: "Backlog change")],
+        x: PMChartXAxis(key: "week"), label: "Backlog change", mode: .diverging),
       theme: theme, locale: locale, hidden: [])
     XCTAssertEqual(try XCTUnwrap(model.bar(row: 0, series: 0)).paint, theme.chart.pos3)
     XCTAssertEqual(try XCTUnwrap(model.bar(row: 1, series: 0)).paint, theme.chart.neg3)
@@ -33,9 +32,9 @@ final class ChartModelTests: XCTestCase {
   func testAStackBelowZeroKeepsEachDataEndAtItsValue() throws {
     let model = BarModel(
       props: PMBarChartProps(
-        data: [["day": "Mon", "a": -3, "b": -2]], label: "Below zero", mode: .stacked,
+        data: [["day": "Mon", "a": -3, "b": -2]],
         series: [PMChartSeries(key: "a", label: "A"), PMChartSeries(key: "b", label: "B")],
-        x: PMChartXAxis(key: "day")),
+        x: PMChartXAxis(key: "day"), label: "Below zero", mode: .stacked),
       theme: theme, locale: locale, hidden: [])
     let b = try XCTUnwrap(model.bar(row: 0, series: 1))
     // `from` is the end the surface gap is taken at, nearer zero; `to` the data end.
@@ -48,10 +47,9 @@ final class ChartModelTests: XCTestCase {
   func testAZeroSegmentAboveAnotherDrawsNothing() throws {
     let model = BarModel(
       props: PMBarChartProps(
-        data: [["day": "Mon", "urgent": 4, "high": 0, "normal": 17]], label: "Priority",
-        mode: .stacked,
+        data: [["day": "Mon", "urgent": 4, "high": 0, "normal": 17]],
         series: ["urgent", "high", "normal"].map { PMChartSeries(key: $0, label: $0) },
-        x: PMChartXAxis(key: "day")),
+        x: PMChartXAxis(key: "day"), label: "Priority", mode: .stacked),
       theme: theme, locale: locale, hidden: [])
     let high = try XCTUnwrap(model.bar(row: 0, series: 1))
     XCTAssertFalse(model.draws(high, pointsPerUnit: nil))
@@ -65,9 +63,9 @@ final class ChartModelTests: XCTestCase {
   func testAPressOnAWalkedGapReportsNothingAndABandReportsItsFirstSeries() {
     let model = BarModel(
       props: PMBarChartProps(
-        data: [["day": "Mon", "opened": 32, "resolved": nil]], label: "Flow",
+        data: [["day": "Mon", "opened": 32, "resolved": nil]],
         series: [PMChartSeries(key: "opened", label: "Opened"), PMChartSeries(key: "resolved", label: "Resolved")],
-        x: PMChartXAxis(key: "day")),
+        x: PMChartXAxis(key: "day"), label: "Flow"),
       theme: theme, locale: locale, hidden: [])
     XCTAssertEqual(model.selection(at: PMChartReading(index: 0))?.key, "opened")
     XCTAssertNil(model.selection(at: PMChartReading(index: 0, series: 1, onSeries: true)))
@@ -78,8 +76,9 @@ final class ChartModelTests: XCTestCase {
   func testAPointAnnotationSitsOnlyOnABandTheAxisHas() {
     let model = BarModel(
       props: PMBarChartProps(
-        data: [["channel": "Email", "tickets": 214]], label: "Channels",
-        series: [PMChartSeries(key: "tickets", label: "Tickets")], x: PMChartXAxis(key: "channel")),
+        data: [["channel": "Email", "tickets": 214]],
+        series: [PMChartSeries(key: "tickets", label: "Tickets")], x: PMChartXAxis(key: "channel"),
+        label: "Channels"),
       theme: theme, locale: locale, hidden: [])
     XCTAssertEqual(model.band(of: .text("Email")), "Email")
     XCTAssertNil(model.band(of: .text("Fax")))
@@ -101,13 +100,13 @@ final class ChartModelTests: XCTestCase {
   func testADonutsShareIsWrittenToOneDecimalPlace() {
     let model = DonutModel(
       props: PMDonutChartProps(
-        label: "Channels",
         segments: [
           PMDonutSegment(key: "email", label: "Email", value: 214),
           PMDonutSegment(key: "chat", label: "Chat", value: 96),
           PMDonutSegment(key: "phone", label: "Phone", value: 41),
           PMDonutSegment(key: "social", label: "Social", value: 18),
-        ]),
+        ],
+        label: "Channels"),
       theme: theme, locale: locale)
     XCTAssertEqual((0..<4).map(model.shareText), ["58%", "26%", "11.1%", "4.9%"])
     XCTAssertEqual(model.twin.rows[2], ["Phone", "41", "11.1%"])
@@ -127,7 +126,7 @@ final class ChartModelTests: XCTestCase {
 
   func testTheEdgeLabelsThinKeepingTheFirstAndTheLast() {
     let model = HistogramModel(
-      props: PMHistogramProps(bins: 20, data: (0..<100).map(Double.init), label: "Even"),
+      props: PMHistogramProps(data: (0..<100).map(Double.init), label: "Even", bins: 20),
       theme: theme, locale: locale)
     XCTAssertEqual(model.edges.count, 21)
     let kept = model.edgeTicks(width: 120)
@@ -142,8 +141,8 @@ final class ChartModelTests: XCTestCase {
   private func heatmap(_ data: [PMChartRow]) -> HeatmapModel {
     HeatmapModel(
       props: PMHeatmapProps(
-        data: data, label: "Grid", value: PMHeatmapValue(key: "v"), x: PMChartXAxis(key: "x"),
-        y: PMHeatmapYAxis(key: "y")),
+        data: data, x: PMChartXAxis(key: "x"), y: PMHeatmapYAxis(key: "y"),
+        value: PMHeatmapValue(key: "v"), label: "Grid"),
       theme: theme, locale: locale)
   }
 
@@ -164,9 +163,10 @@ final class ChartModelTests: XCTestCase {
   private func scatter(_ data: [PMChartRow], bubble: Bool = false) -> ScatterModel {
     ScatterModel(
       props: PMScatterChartProps(
-        bubble: bubble ? PMScatterBubble(key: "size") : nil, data: data, label: "Scatter",
+        data: data,
         series: [PMChartSeries(key: "y", label: "Y"), PMChartSeries(key: "z", label: "Z")],
-        x: PMChartXAxis(key: "x")),
+        x: PMChartXAxis(key: "x"), label: "Scatter",
+        bubble: bubble ? PMScatterBubble(key: "size") : nil),
       theme: theme, locale: locale, hidden: [])
   }
 
@@ -225,9 +225,8 @@ final class ChartModelTests: XCTestCase {
     PMRangeModel(
       line: PMLineChartProps(
         data: [["w": "W1", "a": 10, "b": 50], ["w": "W2", "a": .number(last.0), "b": .number(last.1)]],
-        label: "Lines",
         series: [PMChartSeries(key: "a", label: "A"), PMChartSeries(key: "b", label: "B")],
-        x: PMChartXAxis(key: "w"), y: PMChartYAxis(domain: domain)),
+        x: PMChartXAxis(key: "w"), label: "Lines", y: PMChartYAxis(domain: domain)),
       theme: theme, locale: locale, hidden: [])
   }
 

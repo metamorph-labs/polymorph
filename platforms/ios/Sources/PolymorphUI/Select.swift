@@ -200,7 +200,7 @@ public struct SelectStates: PMStates {
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Priority", defaultValue: "normal", options: Self.priorities, size: size))
+            options: Self.priorities, size: size, defaultValue: "normal", ariaLabel: "Priority"))
       }
     }
     return [
@@ -210,45 +210,45 @@ public struct SelectStates: PMStates {
       ) {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Priority", options: Self.priorities, placeholder: "Choose a priority"))
+            options: Self.priorities, placeholder: "Choose a priority", ariaLabel: "Priority"))
       },
       PMStateEntry("with value", expect: ["state": "closed", "label": "Priority", "value": "High"])
       {
         PMSelect(
-          props: PMSelectProps(ariaLabel: "Priority", defaultValue: "high", options: Self.priorities))
+          props: PMSelectProps(options: Self.priorities, defaultValue: "high", ariaLabel: "Priority"))
       },
     ] + sizes + [
       PMStateEntry("empty choice, selected", expect: ["value": "All statuses"]) {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Status", defaultValue: .some(nil), emptyOption: "All statuses",
-            options: Self.priorities))
+            options: Self.priorities, emptyOption: "All statuses", defaultValue: .some(nil),
+            ariaLabel: "Status"))
       },
       PMStateEntry("a disabled option in the list", expect: ["value": "High"]) {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Priority", defaultValue: "high", options: Self.withDisabled))
+            options: Self.withDisabled, defaultValue: "high", ariaLabel: "Priority"))
       },
       PMStateEntry("grouped, a value from a group", expect: ["value": "Billing"]) {
         PMSelect(
-          props: PMSelectProps(ariaLabel: "Queue", defaultValue: "billing", options: Self.grouped))
+          props: PMSelectProps(options: Self.grouped, defaultValue: "billing", ariaLabel: "Queue"))
       },
       PMStateEntry("descriptions, a value chosen", expect: ["value": "Urgent"]) {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Priority", defaultValue: "urgent", options: Self.described))
+            options: Self.described, defaultValue: "urgent", ariaLabel: "Priority"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Priority", invalid: true, options: Self.priorities,
-            placeholder: "Choose a priority"))
+            options: Self.priorities, placeholder: "Choose a priority", invalid: true,
+            ariaLabel: "Priority"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Priority", defaultValue: "normal", disabled: true,
-            options: Self.priorities))
+            options: Self.priorities, disabled: true, defaultValue: "normal",
+            ariaLabel: "Priority"))
       },
     ]
   }

@@ -109,7 +109,7 @@ public struct DescriptionListStates: PMStates {
             PMDescriptionListItem(
               term: Self.pairs[0].0,
               detail: AnyView(
-                PMBadge(props: PMBadgeProps(children: Self.waiting, tone: .warning)))),
+                PMBadge(props: PMBadgeProps(tone: .warning, children: Self.waiting)))),
             items()[1],
           ]))
       },

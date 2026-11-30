@@ -63,22 +63,14 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
     PMDashboard(
         loadStatus = model.loadStatus,
         onRetry = actions::onRetry,
-        actions = {
-            PMButton(
-                icon = PMIconRole.Back,
-                label = model.backLabel,
-                onClick = actions::onBack,
-                appearance = PMButtonAppearance.GhostNeutral,
-            )
-        },
-        description = model.tripTitle,
+        title = model.title,
         primary = {
             PMCard(title = model.words.byCategory) {
                 PMDataTable(
                     columns = model.categoryColumns,
                     data = model.categories,
-                    emptyState = model.emptyState,
                     getRowId = actions::getTotalId,
+                    emptyState = model.emptyState,
                     label = model.words.byCategory,
                 )
             }
@@ -86,8 +78,8 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
                 PMDataTable(
                     columns = model.dayColumns,
                     data = model.days,
-                    emptyState = model.emptyState,
                     getRowId = actions::getTotalId,
+                    emptyState = model.emptyState,
                     label = model.words.byDay,
                 )
             }
@@ -95,16 +87,24 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
                 PMDataTable(
                     columns = model.rowColumns,
                     data = model.rows,
-                    emptyState = model.emptyState,
                     getRowId = actions::getRowId,
+                    emptyState = model.emptyState,
                     label = model.words.rows,
-                    onSortChange = actions::onSortChange,
                     sort = model.sort,
+                    onSortChange = actions::onSortChange,
                 )
             }
         },
+        description = model.tripTitle,
+        actions = {
+            PMButton(
+                label = model.backLabel,
+                appearance = PMButtonAppearance.GhostNeutral,
+                icon = PMIconRole.Back,
+                onClick = actions::onBack,
+            )
+        },
         stats = model.stats,
-        title = model.title,
     )
 }
 

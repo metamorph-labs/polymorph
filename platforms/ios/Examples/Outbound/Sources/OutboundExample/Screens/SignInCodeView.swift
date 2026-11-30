@@ -31,50 +31,50 @@ struct SignInCodeView: View {
     PMAuthPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Sign in to Outbound",
         backAction: AnyView(
           PMButton(
             props: .init(
+              label: "Back",
+              appearance: .ghostNeutral,
+              size: .sm,
               icon: .back,
               iconOnly: true,
-              label: "Back",
-              onClick: actions.onBack,
-              size: .sm,
-              appearance: .ghostNeutral
+              onClick: actions.onBack
             )
           )
         ),
         children: AnyView(
           PMStack(
             props: .init(
+              gap: .s5,
               children: AnyView(
                 Group {
                   PMFormField(
                     props: .init(
+                      label: "Six-digit code",
+                      description: "We sent a code to your phone. Any six digits work in this demo.",
+                      error: model.codeError,
+                      required: true,
+                      id: "code",
                       children: AnyView(
                         PMOTPInput(
                           props: .init(
                             length: .length6,
+                            value: model.code,
                             onChange: actions.onCodeChange,
-                            onComplete: actions.onCodeComplete,
-                            value: model.code
+                            onComplete: actions.onCodeComplete
                           )
                         )
-                      ),
-                      description: "We sent a code to your phone. Any six digits work in this demo.",
-                      error: model.codeError,
-                      id: "code",
-                      label: "Six-digit code",
-                      required: true
+                      )
                     )
                   )
                   PMButton(props: .init(label: "Verify", onClick: actions.onVerify))
                 }
-              ),
-              gap: .s5
+              )
             )
           )
-        ),
-        title: "Sign in to Outbound"
+        )
       )
     )
   }

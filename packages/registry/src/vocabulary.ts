@@ -1,7 +1,12 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { basename, dirname, relative, resolve } from 'node:path'
 
-import { compoundParts, PROP_TYPE_OVERRIDES, SPEC_FILE_OVERRIDES } from '@polymorph/rules/spec-api'
+import {
+  compoundParts,
+  PROP_TYPE_OVERRIDES,
+  SPEC_FILE_OVERRIDES,
+  specPropOrder,
+} from '@polymorph/rules/spec-api'
 import ts from 'typescript'
 
 import { readAgentContract, type AgentContract } from './agent'
@@ -111,6 +116,14 @@ export interface RegistryComponent {
   anatomy: string | null
   files: { source: string; styles: string | null; states: string | null }
   props: RegistryProp[]
+  /**
+   * The props the member's spec names, in the order its API section names
+   * them: the root's, then a part's as `Part.prop` (`specPropOrder`). `props`
+   * is sorted by name; this is the order the spec's author chose, which the
+   * native contracts write a member's props in. Empty for a member with no
+   * spec.
+   */
+  specOrder: string[]
   /**
    * Every compound part the member's export carries, with its props, read from
    * the export's type: a property that is itself a function is a part. `props`
@@ -1417,6 +1430,17 @@ function agentIn(
   return readAgentContract(readFileSync(resolve(root, spec), 'utf8'), spec, states, props)
 }
 
+/** The props the spec names, in its order (`specPropOrder`); none without a spec. */
+function specOrderIn(
+  root: string,
+  spec: string | null,
+  name: string,
+  parts: readonly string[],
+): string[] {
+  if (spec === null) return []
+  return specPropOrder(readFileSync(resolve(root, spec), 'utf8'), name, parts)
+}
+
 /** The spec's `## Anatomy` fence: the element tree as the spec draws it. */
 function anatomyIn(root: string, spec: string | null): string | null {
   if (spec === null) return null
@@ -1524,6 +1548,12 @@ export function readVocabulary(
           states: statesFile ? statesPath : null,
         },
         props,
+        specOrder: specOrderIn(
+          root,
+          spec,
+          name,
+          parts.map((part) => part.name),
+        ),
         parts,
         exports: exportsOf(ui, name, symbol, componentByFile),
         grid: gridIn(source),

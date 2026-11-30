@@ -579,10 +579,10 @@ describe('literals, written in the member package’s terms', () => {
     expect(code).toMatch(
       /PMCard \{\n +Text\("Text in a card"\)\n +Text\("42"\)\n +Text\(model\.heading\)\n/,
     )
-    expect(code).toContain('PMBadge(children = "7", tone = PMBadgeTone.Success)')
+    expect(code).toContain('PMBadge(tone = PMBadgeTone.Success, children = "7")')
     expect(code).toContain('PMHeading(children = "One heading")')
     expect(code).toMatch(
-      /PMButton\(\n +label = "Small",\n +size = PMControlSize\.Sm,\n +appearance = PMButtonAppearance\.SolidDanger,\n/,
+      /PMButton\(\n +label = "Small",\n +appearance = PMButtonAppearance\.SolidDanger,\n +size = PMControlSize\.Sm,\n/,
     )
     expect(code).toContain('defaultValue = PMSome("a"),')
     expect(code).toContain('value = PMSome(null),')

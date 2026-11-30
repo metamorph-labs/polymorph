@@ -213,9 +213,9 @@ private struct PMDateRangeField: View {
     }
     PMButton(
       props: PMButtonProps(
-        disabled: disabled, icon: .calendar, iconOnly: true,
-        label: props.messages?.showCalendar ?? PMStrings.datePickerShowCalendar, onClick: onOpen,
-        size: size, appearance: .ghostNeutral))
+        label: props.messages?.showCalendar ?? PMStrings.datePickerShowCalendar,
+        appearance: .ghostNeutral, size: size, icon: .calendar, iconOnly: true, disabled: disabled,
+        onClick: onOpen))
   }
 
   /// One end: its date, or the locale's pattern while the range is empty,
@@ -261,49 +261,48 @@ public struct DateRangePickerStates: PMStates {
         PMDateRangePicker(props: PMDateRangePickerProps(ariaLabel: "Stay"))
       },
       PMStateEntry("filled", expect: ["state": "closed"]) {
-        PMDateRangePicker(props: PMDateRangePickerProps(ariaLabel: "Stay", defaultValue: Self.stay))
+        PMDateRangePicker(props: PMDateRangePickerProps(defaultValue: Self.stay, ariaLabel: "Stay"))
       },
       PMStateEntry("open — the range on the grid", expect: ["state": "open"]) {
-        DateRangeOpen(props: PMDateRangePickerProps(ariaLabel: "Stay", defaultValue: Self.stay))
+        DateRangeOpen(props: PMDateRangePickerProps(defaultValue: Self.stay, ariaLabel: "Stay"))
       },
       PMStateEntry("open — one day", expect: ["state": "open"]) {
         DateRangeOpen(
           props: PMDateRangePickerProps(
-            ariaLabel: "Stay",
-            defaultValue: PMDateRange(start: Self.stay.start, end: Self.stay.start)))
+            defaultValue: PMDateRange(start: Self.stay.start, end: Self.stay.start),
+            ariaLabel: "Stay"))
       },
       PMStateEntry("open — bounds and unavailable days", expect: ["state": "open"]) {
         DateRangeOpen(
           props: PMDateRangePickerProps(
-            ariaLabel: "Stay", defaultValue: Self.stay,
-            isDateUnavailable: { CalendarStates.weekend($0) },
+            defaultValue: Self.stay, minValue: PMCalendarDate(year: 2026, month: 3, day: 4),
             maxValue: PMCalendarDate(year: 2026, month: 3, day: 27),
-            minValue: PMCalendarDate(year: 2026, month: 3, day: 4)))
+            isDateUnavailable: { CalendarStates.weekend($0) }, ariaLabel: "Stay"))
       },
       PMStateEntry(
         "open — anchored, reaching to the nearest refused days", expect: ["state": "open"]
       ) {
         DateRangeOpen(
           props: PMDateRangePickerProps(
-            ariaLabel: "Stay", isDateUnavailable: { CalendarStates.weekend($0) },
+            minValue: PMCalendarDate(year: 2026, month: 3, day: 4),
             maxValue: PMCalendarDate(year: 2026, month: 3, day: 27),
-            minValue: PMCalendarDate(year: 2026, month: 3, day: 4)),
+            isDateUnavailable: { CalendarStates.weekend($0) }, ariaLabel: "Stay"),
           anchor: PMCalendarDate(year: 2026, month: 3, day: 10))
       },
       PMStateEntry("clearable", expect: ["state": "closed"]) {
         PMDateRangePicker(
-          props: PMDateRangePickerProps(ariaLabel: "Stay", clearable: true, defaultValue: Self.stay))
+          props: PMDateRangePickerProps(defaultValue: Self.stay, clearable: true, ariaLabel: "Stay"))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
-        PMDateRangePicker(props: PMDateRangePickerProps(ariaLabel: "Stay", size: .sm))
+        PMDateRangePicker(props: PMDateRangePickerProps(size: .sm, ariaLabel: "Stay"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMDateRangePicker(
-          props: PMDateRangePickerProps(ariaLabel: "Stay", defaultValue: Self.stay, invalid: true))
+          props: PMDateRangePickerProps(defaultValue: Self.stay, invalid: true, ariaLabel: "Stay"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMDateRangePicker(
-          props: PMDateRangePickerProps(ariaLabel: "Stay", defaultValue: Self.stay, disabled: true))
+          props: PMDateRangePickerProps(defaultValue: Self.stay, disabled: true, ariaLabel: "Stay"))
       },
     ]
   }

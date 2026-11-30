@@ -47,99 +47,103 @@ struct SettingsView: View {
     PMSettingsPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Settings",
+        description: "Appearance applies to every screen in Relay the moment it changes.",
         children: AnyView(
           Group {
             PMSettingsRow.Group(
               props: .init(
+                title: "Appearance",
                 children: AnyView(
                   Group {
                     PMSettingsRow(
                       props: .init(
+                        label: "System",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onSystemChange,
                               options: model.systemOptions,
-                              value: .some(model.system)
+                              value: .some(model.system),
+                              onChange: actions.onSystemChange
                             )
                           )
                         ),
-                        description: "Type, shape and spacing — how the product is built.",
-                        label: "System"
+                        description: "Type, shape and spacing — how the product is built."
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Palette",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onPaletteChange,
                               options: model.paletteOptions,
-                              value: .some(model.palette)
+                              value: .some(model.palette),
+                              onChange: actions.onPaletteChange
                             )
                           )
                         ),
-                        description: "The colour it is painted with. Any palette, any system.",
-                        label: "Palette"
+                        description: "The colour it is painted with. Any palette, any system."
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Mode",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onModeChange,
                               options: model.modeOptions,
-                              value: .some(model.mode)
+                              value: .some(model.mode),
+                              onChange: actions.onModeChange
                             )
                           )
                         ),
-                        description: "Follow the operating system, or pin one.",
-                        label: "Mode"
+                        description: "Follow the operating system, or pin one."
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Density",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              emptyOption: "theme default",
-                              onChange: actions.onDensityChange,
                               options: model.densityOptions,
-                              value: .some(model.density)
+                              emptyOption: "theme default",
+                              value: .some(model.density),
+                              onChange: actions.onDensityChange
                             )
                           )
                         ),
-                        description: "Space and control sizes. Never the type scale.",
-                        label: "Density"
+                        description: "Space and control sizes. Never the type scale."
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Motion",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onMotionChange,
                               options: model.motionOptions,
-                              value: .some(model.motion)
+                              value: .some(model.motion),
+                              onChange: actions.onMotionChange
                             )
                           )
                         ),
-                        description: "How much the interface moves. None is a full stop, not a slower version.",
-                        label: "Motion"
+                        description: "How much the interface moves. None is a full stop, not a slower version."
                       )
                     )
                   }
-                ),
-                title: "Appearance"
+                )
               )
             )
             PMSettingsRow.Group(
               props: .init(
+                title: "Notifications",
                 children: AnyView(
                   Group {
                     PMSettingsRow(
                       props: .init(
+                        label: "Daily digest",
                         control: AnyView(
                           PMSwitch(
                             props: .init(
@@ -148,12 +152,12 @@ struct SettingsView: View {
                             )
                           )
                         ),
-                        description: "One summary each morning instead of a notification per reply.",
-                        label: "Daily digest"
+                        description: "One summary each morning instead of a notification per reply."
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Append my signature",
                         control: AnyView(
                           PMCheckbox(
                             props: .init(
@@ -162,19 +166,15 @@ struct SettingsView: View {
                             )
                           )
                         ),
-                        description: "Added to the end of every reply you send.",
-                        label: "Append my signature"
+                        description: "Added to the end of every reply you send."
                       )
                     )
                   }
-                ),
-                title: "Notifications"
+                )
               )
             )
           }
-        ),
-        description: "Appearance applies to every screen in Relay the moment it changes.",
-        title: "Settings"
+        )
       )
     )
   }

@@ -45,8 +45,8 @@ public struct PMDetailPage: PMDetailPageRendering {
       VStack(alignment: .leading, spacing: space.s2) {
         PMButton(
           props: PMButtonProps(
-            icon: .back, label: props.backLabel, onClick: props.onBack, size: .sm,
-            appearance: .ghostNeutral))
+            label: props.backLabel, appearance: .ghostNeutral, size: .sm, icon: .back,
+            onClick: props.onBack))
         if let media = props.media {
           media.frame(maxWidth: .infinity, alignment: .leading)
         } else {
@@ -117,7 +117,7 @@ public struct PMDetailPage: PMDetailPageRendering {
         .accessibilityAddTraits(.isHeader)
         .accessibilityHeading(.h1)
       if let meta = props.meta {
-        PMInline(props: PMInlineProps(align: .center, children: meta, gap: .s3, wrap: true))
+        PMInline(props: PMInlineProps(gap: .s3, align: .center, wrap: true, children: meta))
           .pmTextStyle(theme.text.sm)
           .foregroundStyle(theme.colors.textSecondary.color)
       }
@@ -129,7 +129,7 @@ public struct PMDetailPage: PMDetailPageRendering {
   /// The actions in a row: beside the identity, as wide as they are; under it,
   /// wrapping when the row is narrower than they are.
   private func actionRow(_ actions: PMContent, wrap: Bool) -> some View {
-    PMInline(props: PMInlineProps(children: actions, gap: .s3, wrap: wrap))
+    PMInline(props: PMInlineProps(gap: .s3, wrap: wrap, children: actions))
       .fixedSize(horizontal: !wrap, vertical: true)
   }
 
@@ -152,8 +152,8 @@ public struct DetailPageStates: PMStates {
   private static func meta() -> PMContent {
     AnyView(
       Group {
-        PMBadge(props: PMBadgeProps(children: "Open", tone: .info))
-        PMBadge(props: PMBadgeProps(children: "Urgent", tone: .danger, variant: .outline))
+        PMBadge(props: PMBadgeProps(tone: .info, children: "Open"))
+        PMBadge(props: PMBadgeProps(variant: .outline, tone: .danger, children: "Urgent"))
         PMAvatar(props: PMAvatarProps(name: Self.person, size: .sm))
         Text(Self.person)
         Text(Self.opened)
@@ -176,8 +176,8 @@ public struct DetailPageStates: PMStates {
             children: AnyView(
               PMStat(
                 props: PMStatProps(
-                  delta: PMStatDelta(value: "3m", direction: .down, positive: true),
-                  label: "First response", value: "14m")))))
+                  label: "First response", value: "14m",
+                  delta: PMStatDelta(value: "3m", direction: .down, positive: true))))))
         PMCard(
           props: PMCardProps(
             children: AnyView(PMStat(props: PMStatProps(label: "Replies", value: "6")))))
@@ -200,22 +200,22 @@ public struct DetailPageStates: PMStates {
     return AnyView(
       PMTabs(
         props: PMTabsProps(
+          tabs: tabs,
           children: AnyView(
             Group {
               PMTabs.Content(
                 props: PMTabsContentProps(
-                  children: card("The conversation."), value: "conversation"))
+                  value: "conversation", children: card("The conversation.")))
               PMTabs.Content(
-                props: PMTabsContentProps(children: card("The activity."), value: "activity"))
-            }),
-          tabs: tabs)))
+                props: PMTabsContentProps(value: "activity", children: card("The activity.")))
+            }))))
   }
 
   private static func everything(_ status: PMLoadStatus) -> some View {
     PMDetailPage(
       props: PMDetailPageProps(
-        loadStatus: status, onRetry: {}, actions: actions(), aside: aside(), backLabel: inbox,
-        meta: meta(), onBack: {}, tabs: tabs(), title: title)
+        loadStatus: status, onRetry: {}, backLabel: inbox, onBack: {}, title: title, meta: meta(),
+        actions: actions(), tabs: tabs(), aside: aside())
     )
     .pmFixtureScreenTop()
   }
@@ -233,23 +233,26 @@ public struct DetailPageStates: PMStates {
       ) {
         PMDetailPage(
           props: PMDetailPageProps(
-            loadStatus: .ready, aside: Self.aside(), backLabel: "Back to the catalogue",
-            children: Self.card("The description."),
+            loadStatus: .ready,
+            backLabel: "Back to the catalogue",
+            onBack: {},
+            title: "Harbour print, large",
             media: AnyView(
               PMImage(
                 props: PMImageProps(
-                  alt: "A print of a harbour at dusk", aspectRatio: 16.0 / 9.0, fit: .cover,
-                  src: ""))),
-            onBack: {}, title: "Harbour print, large")
+                  src: "", alt: "A print of a harbour at dusk", aspectRatio: 16.0 / 9.0,
+                  fit: .cover))),
+            aside: Self.aside(),
+            children: Self.card("The description."))
         )
         .pmFixtureScreenTop()
       },
       PMStateEntry("no tabs — one body", expect: ["status": "ready", "contains": "Card,Stat"]) {
         PMDetailPage(
           props: PMDetailPageProps(
-            loadStatus: .ready, aside: Self.aside(), backLabel: "Back to customers",
-            children: Self.card("The account."), meta: Self.meta(), onBack: {},
-            title: "Northwind Traders")
+            loadStatus: .ready, backLabel: "Back to customers", onBack: {},
+            title: "Northwind Traders", meta: Self.meta(), aside: Self.aside(),
+            children: Self.card("The account."))
         )
         .pmFixtureScreenTop()
       },
@@ -258,10 +261,10 @@ public struct DetailPageStates: PMStates {
       ) {
         PMDetailPage(
           props: PMDetailPageProps(
-            loadStatus: .ready,
+            loadStatus: .ready, backLabel: Self.inbox, onBack: {},
+            title: "SSO login loops back to the sign-in page", meta: Self.meta(),
             actions: AnyView(PMButton(props: PMButtonProps(label: "Reply"))),
-            backLabel: Self.inbox, children: Self.card("The conversation."), meta: Self.meta(),
-            onBack: {}, title: "SSO login loops back to the sign-in page")
+            children: Self.card("The conversation."))
         )
         .pmFixtureScreenTop()
       },
@@ -270,8 +273,8 @@ public struct DetailPageStates: PMStates {
       ) {
         PMDetailPage(
           props: PMDetailPageProps(
-            loadStatus: .ready, backLabel: "Back", children: Self.card("The conversation."),
-            onBack: {}, title: "T-2041")
+            loadStatus: .ready, backLabel: "Back", onBack: {}, title: "T-2041",
+            children: Self.card("The conversation."))
         )
         .pmFixtureScreenTop()
       },

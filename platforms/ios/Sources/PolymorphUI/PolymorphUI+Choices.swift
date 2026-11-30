@@ -370,9 +370,9 @@ struct PMOptionList: View {
     VStack(alignment: .leading, spacing: space.s2) {
       PMInput(
         props: PMInputProps(
-          ariaLabel: searchLabel, autoFocus: !framed, clearable: true, icon: .search,
-          onChange: { query = $0 }, placeholder: PMStrings.search, type: .search,
-          value: query))
+          icon: .search, clearable: true, value: query, onChange: { query = $0 },
+          placeholder: PMStrings.search, type: .search, autoFocus: !framed,
+          ariaLabel: searchLabel))
       .onSubmit { onSubmit?() }
       if framed {
         VStack(alignment: .leading, spacing: 0) { rows }

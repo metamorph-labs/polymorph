@@ -79,8 +79,8 @@ public struct ContextMenuStates: PMStates {
       PMStateEntry("closed — the surface alone", expect: ["state": "closed"]) {
         PMContextMenu(
           props: PMContextMenuProps(
-            children: PMContent(ContextMenuSurface(subject: "Refund for a duplicate charge")),
-            entries: Self.mix))
+            entries: Self.mix,
+            children: PMContent(ContextMenuSurface(subject: "Refund for a duplicate charge"))))
       },
       PMStateEntry(
         "the pairing — the row and its open overflow Menu",
@@ -88,9 +88,9 @@ public struct ContextMenuStates: PMStates {
       ) {
         PMContextMenu(
           props: PMContextMenuProps(
+            entries: Self.pairing,
             children: PMContent(
-              ContextMenuRow(subject: "Cannot sign in on mobile", entries: Self.pairing)),
-            entries: Self.pairing))
+              ContextMenuRow(subject: "Cannot sign in on mobile", entries: Self.pairing))))
       },
     ]
   }
@@ -129,12 +129,13 @@ private struct ContextMenuRow: View {
         .frame(maxWidth: .infinity, alignment: .leading)
       PMMenu(
         props: PMMenuProps(
-          align: .end, items: entries,
           trigger: PMContent(
             PMButton(
               props: PMButtonProps(
-                icon: .overflow, iconOnly: true, label: "Ticket actions",
-                appearance: .ghostNeutral)))))
+                label: "Ticket actions", appearance: .ghostNeutral, icon: .overflow,
+                iconOnly: true))),
+          items: entries,
+          align: .end))
     }
     .padding(theme.defaultDensity.space.s3)
     .overlay(alignment: .bottom) { PMRule(theme.colors.borderSubtle) }

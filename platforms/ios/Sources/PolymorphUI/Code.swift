@@ -69,7 +69,7 @@ private struct CodeBeside: View {
 
   var body: some View {
     HStack(alignment: .firstTextBaseline, spacing: theme.defaultDensity.space.s2) {
-      PMText(props: PMTextProps(children: AnyView(Text(lead)), size: size))
+      PMText(props: PMTextProps(size: size, children: AnyView(Text(lead))))
         .accessibilityHidden(true)
       ForEach(code, id: \.self) { PMCode(props: PMCodeProps(children: $0)) }
     }

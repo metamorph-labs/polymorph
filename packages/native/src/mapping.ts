@@ -40,6 +40,8 @@ export interface NativeMember {
   purpose: string
   spec: string | null
   props: RegistryProp[]
+  /** The props the spec names, in its order: the registry's `specOrder`. */
+  specOrder: readonly string[]
   grid: Record<string, string[]> | null
 }
 
@@ -54,6 +56,7 @@ export function platformMembers(registry: Registry, platform: NativePlatform): N
     purpose: component.purpose,
     spec: component.spec,
     props: component.props,
+    specOrder: component.specOrder ?? [],
     grid: component.grid,
   }))
   const primitives = registry.exceptions.primitives.map((primitive) => ({
@@ -63,6 +66,7 @@ export function platformMembers(registry: Registry, platform: NativePlatform): N
     purpose: primitive.purpose,
     spec: null,
     props: primitive.props,
+    specOrder: [],
     grid: null,
   }))
   return [...components, ...primitives].sort((a, b) => byCodePoint(a.name, b.name))
@@ -2976,6 +2980,7 @@ export function resolveMember(pass: Pass, member: NativeMember): MemberModel {
   }
 
   if (appearance) declarations.unshift(resolveAppearance(pass, member, variant, tone))
+  for (const [part, fields] of parts) parts.set(part, inContractOrder(member, part, fields))
 
   const rendering =
     member.entry.status === 'adapted'
@@ -3010,6 +3015,49 @@ export function resolveMember(pass: Pass, member: NativeMember): MemberModel {
   }
   const renderingName = pass.declare(`PM${member.name}Rendering`, member.name)
   return { member, declarations, props, parts: partModels, rendering: renderingName }
+}
+
+/** The fields the native contract adds to a page archetype, which open its props. */
+const ADDED_FIRST = ['loadStatus', 'onRetry']
+
+/**
+ * A struct's fields in the contract's order, which every generated
+ * initialiser, constructor and composable takes them in. A page archetype's
+ * `loadStatus` and `onRetry` come first, `children` last, so a builder or a
+ * composable lambda can trail. Between them the props the type requires come
+ * before the optional ones, and each group is in the order the spec's API
+ * section names its props (`specOrder`), with the props it does not name after
+ * the ones it does, by name. `appearance` stands where the first of `variant`
+ * and `tone` does. The spec's order is the author's; the required props move
+ * first because a call must write them, so they lead it.
+ */
+export function inContractOrder(
+  member: Pick<NativeMember, 'specOrder'>,
+  part: string,
+  fields: readonly FieldModel[],
+): FieldModel[] {
+  const prefix = part === '' ? '' : `${part}.`
+  const named = new Map<string, number>()
+  member.specOrder.forEach((name, index) => {
+    if (!name.startsWith(prefix) || name.slice(prefix.length).includes('.')) return
+    const own = camel(name.slice(prefix.length))
+    if (!named.has(own)) named.set(own, index)
+  })
+  const place = (field: FieldModel): number => {
+    if (field.name !== 'appearance') return named.get(field.name) ?? Infinity
+    return Math.min(named.get('variant') ?? Infinity, named.get('tone') ?? Infinity)
+  }
+  const group = (field: FieldModel): number => {
+    if (part === '' && ADDED_FIRST.includes(field.name)) return ADDED_FIRST.indexOf(field.name)
+    if (field.name === 'children') return 4
+    return field.optional ? 3 : 2
+  }
+  return [...fields].sort(
+    (a, b) =>
+      group(a) - group(b) ||
+      (place(a) === place(b) ? 0 : place(a) < place(b) ? -1 : 1) ||
+      byCodePoint(a.name, b.name),
+  )
 }
 
 function mapProp(

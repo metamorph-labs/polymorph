@@ -31,15 +31,15 @@
     ) -> some View {
       PMAppShell(
         props: PMAppShellProps(
-          children: AnyView(Text(verbatim: "Every ticket")),
-          compactNavigation: compact,
           sidebar: AnyView(
             ForEach(Array(Self.labels.prefix(count).enumerated()), id: \.offset) { index, label in
               PMAppShell.NavItem(
                 props: PMAppShellNavItemProps(
-                  current: index == 0, icon: .inbox, label: label, onSelect: { pressed(label) }))
+                  label: label, icon: .inbox, current: index == 0, onSelect: { pressed(label) }))
             }),
-          sidebarFooter: foot ? AnyView(Text(verbatim: "Rowan Ellis")) : nil)
+          compactNavigation: compact,
+          sidebarFooter: foot ? AnyView(Text(verbatim: "Rowan Ellis")) : nil,
+          children: AnyView(Text(verbatim: "Every ticket")))
       )
       .environment(\.pmShellLayout, .stack)
     }
@@ -87,9 +87,9 @@
       let scene = Scene(
         VStack(spacing: 0) {
           PMAppShell.NavItem(
-            props: PMAppShellNavItemProps(current: true, icon: .inbox, label: "Inbox", onSelect: { pressed.append("Inbox") }))
+            props: PMAppShellNavItemProps(label: "Inbox", icon: .inbox, current: true, onSelect: { pressed.append("Inbox") }))
           PMAppShell.NavItem(
-            props: PMAppShellNavItemProps(icon: .archive, label: "Archive", onSelect: { pressed.append("Archive") }))
+            props: PMAppShellNavItemProps(label: "Archive", icon: .archive, onSelect: { pressed.append("Archive") }))
         })
       defer { scene.close() }
       let archive = try XCTUnwrap(scene.element(role: .button, named: "Archive"))

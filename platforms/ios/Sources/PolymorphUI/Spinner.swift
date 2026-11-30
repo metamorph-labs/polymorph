@@ -66,7 +66,7 @@ private struct SpinnerInContext: View {
   @Environment(\.pmTheme) private var theme
 
   var body: some View {
-    PMSpinner(props: PMSpinnerProps(label: "Deleting", size: .lg))
+    PMSpinner(props: PMSpinnerProps(size: .lg, label: "Deleting"))
       .foregroundStyle(theme.colors.dangerText.color)
   }
 }

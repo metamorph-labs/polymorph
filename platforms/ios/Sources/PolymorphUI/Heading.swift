@@ -87,10 +87,10 @@ public struct HeadingStates: PMStates {
         PMHeading(props: PMHeadingProps(children: Self.section))
       },
       PMStateEntry("subsection", expect: ["level": "3", "label": Self.subsection]) {
-        PMHeading(props: PMHeadingProps(children: Self.subsection, level: .level3))
+        PMHeading(props: PMHeadingProps(level: .level3, children: Self.subsection))
       },
       PMStateEntry("sub-subsection", expect: ["level": "4", "label": Self.subSubsection]) {
-        PMHeading(props: PMHeadingProps(children: Self.subSubsection, level: .level4))
+        PMHeading(props: PMHeadingProps(level: .level4, children: Self.subSubsection))
       },
     ]
   }

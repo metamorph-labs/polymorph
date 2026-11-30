@@ -244,7 +244,7 @@ struct PMLightboxPanel: View {
   private func page(_ at: Int, _ space: PMSpace) -> some View {
     let image = props.images[at]
     let current = at == index
-    return PMImage(props: PMImageProps(alt: image.alt, src: image.src))
+    return PMImage(props: PMImageProps(src: image.src, alt: image.alt))
       .scaleEffect(current ? zoom : 1)
       .offset(current ? pan : .zero)
       .gesture(pinch, including: current ? .all : .subviews)
@@ -269,8 +269,8 @@ struct PMLightboxPanel: View {
         Spacer(minLength: 0)
         PMButton(
           props: PMButtonProps(
-            icon: .close, iconOnly: true, label: messages.close, onClick: close, size: .sm,
-            appearance: .ghostNeutral)
+            label: messages.close, appearance: .ghostNeutral, size: .sm, icon: .close,
+            iconOnly: true, onClick: close)
         )
         .modifier(PMLightboxBacking())
         // VoiceOver starts here, as the web's focus does.
@@ -300,8 +300,8 @@ struct PMLightboxPanel: View {
   private func travelButton(_ icon: PMIconRole, _ label: String, to: Int) -> some View {
     PMButton(
       props: PMButtonProps(
-        disabled: !props.images.indices.contains(to), icon: icon, iconOnly: true, label: label,
-        onClick: { travel(to) }, size: .sm, appearance: .ghostNeutral)
+        label: label, appearance: .ghostNeutral, size: .sm, icon: icon, iconOnly: true,
+        disabled: !props.images.indices.contains(to), onClick: { travel(to) })
     )
     .modifier(PMLightboxBacking())
     .flipsForRightToLeftLayoutDirection(true)

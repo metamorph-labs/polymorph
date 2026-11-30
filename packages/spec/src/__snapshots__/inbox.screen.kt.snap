@@ -78,105 +78,105 @@ fun InboxScreen(model: InboxModel, actions: InboxActions) {
     PMListPage(
         loadStatus = model.loadStatus,
         onRetry = actions::onRetry,
-        actions = {
-            PMButton(icon = PMIconRole.Add, label = "New ticket", onClick = actions::onNewTicket)
-        },
+        title = "Inbox",
         emptyState = PMEmptyStateProps(
-            description = "Every conversation is still here — the filters are hiding them.",
+            title = "No tickets match these filters",
             icon = PMIconRole.Search,
+            description = "Every conversation is still here — the filters are hiding them.",
             secondaryAction = {
                 PMButton(
                     label = "Clear filters",
-                    onClick = actions::onClearFilters,
                     appearance = PMButtonAppearance.GhostNeutral,
+                    onClick = actions::onClearFilters,
                 )
             },
-            title = "No tickets match these filters",
         ),
-        filters = {
-            PMFilterBar(
-                isFiltered = model.isFiltered,
-                onClear = actions::onClearFilters,
-                resultCount = model.resultCount,
-                search = {
-                    PMSearchInput(
-                        ariaLabel = "Search tickets",
-                        onChange = actions::onQueryChange,
-                        placeholder = "Search tickets…",
-                        size = PMControlSize.Sm,
-                        value = model.query,
-                    )
-                },
-            ) {
-                PMSelect(
-                    ariaLabel = "Filter by status",
-                    emptyOption = "Any status",
-                    onChange = actions::onStatusChange,
-                    options = model.statusOptions,
-                    size = PMControlSize.Sm,
-                    value = PMSome(model.status),
-                )
-                PMSelect(
-                    ariaLabel = "Filter by priority",
-                    emptyOption = "Any priority",
-                    onChange = actions::onPriorityChange,
-                    options = model.priorityOptions,
-                    size = PMControlSize.Sm,
-                    value = PMSome(model.priority),
-                )
-            }
+        actions = {
+            PMButton(label = "New ticket", icon = PMIconRole.Add, onClick = actions::onNewTicket)
         },
         summary = {
             PMGrid(columns = PMGridColumns.Columns4, gap = PMSpaceStep.S6) {
                 PMCard {
                     PMStat(
-                        footer = model.summary.open.footer,
                         label = model.summary.open.label,
-                        trend = model.summary.open.trend,
                         value = model.summary.open.value,
+                        trend = model.summary.open.trend,
+                        footer = model.summary.open.footer,
                     )
                 }
                 PMCard {
                     PMStat(
-                        footer = model.summary.urgent.footer,
                         label = model.summary.urgent.label,
-                        trend = model.summary.urgent.trend,
                         value = model.summary.urgent.value,
+                        trend = model.summary.urgent.trend,
+                        footer = model.summary.urgent.footer,
                     )
                 }
                 PMCard {
                     PMStat(
-                        footer = model.summary.response.footer,
                         label = model.summary.response.label,
-                        trend = model.summary.response.trend,
                         value = model.summary.response.value,
+                        trend = model.summary.response.trend,
+                        footer = model.summary.response.footer,
                     )
                 }
                 PMCard {
                     PMStat(
-                        footer = model.summary.solved.footer,
                         label = model.summary.solved.label,
-                        trend = model.summary.solved.trend,
                         value = model.summary.solved.value,
+                        trend = model.summary.solved.trend,
+                        footer = model.summary.solved.footer,
                     )
                 }
             }
         },
-        title = "Inbox",
+        filters = {
+            PMFilterBar(
+                isFiltered = model.isFiltered,
+                onClear = actions::onClearFilters,
+                search = {
+                    PMSearchInput(
+                        value = model.query,
+                        onChange = actions::onQueryChange,
+                        placeholder = "Search tickets…",
+                        size = PMControlSize.Sm,
+                        ariaLabel = "Search tickets",
+                    )
+                },
+                resultCount = model.resultCount,
+            ) {
+                PMSelect(
+                    options = model.statusOptions,
+                    size = PMControlSize.Sm,
+                    emptyOption = "Any status",
+                    value = PMSome(model.status),
+                    onChange = actions::onStatusChange,
+                    ariaLabel = "Filter by status",
+                )
+                PMSelect(
+                    options = model.priorityOptions,
+                    size = PMControlSize.Sm,
+                    emptyOption = "Any priority",
+                    value = PMSome(model.priority),
+                    onChange = actions::onPriorityChange,
+                    ariaLabel = "Filter by priority",
+                )
+            }
+        },
     ) {
         // Rung 2, declared: A queue is scanned rather than read, so more rows in the same viewport
         // is worth more here than the breathing room the rest of the product gets. Nothing new is
         // invented: this is the same theme in its compact variant, applied to a region.
-        PMDensityScope(`as` = PMDensityScopeAs.Section, value = PMDensityScopeValue.Compact) {
+        PMDensityScope(value = PMDensityScopeValue.Compact, `as` = PMDensityScopeAs.Section) {
             PMDataTable(
                 columns = model.columns,
                 data = model.tickets,
-                emptyState = model.emptyState,
                 getRowId = actions::getRowId,
+                emptyState = model.emptyState,
                 label = "Tickets",
-                onRowClick = actions::onRowClick,
-                onSortChange = actions::onSortChange,
                 sort = model.sort,
+                onSortChange = actions::onSortChange,
+                onRowClick = actions::onRowClick,
                 stickyHeader = true,
             )
         }

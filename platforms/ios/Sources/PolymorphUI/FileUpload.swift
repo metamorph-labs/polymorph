@@ -230,8 +230,8 @@ private struct PMFileRow: View {
         let progress = min(100, max(0, file.progress ?? 0))
         PMProgress(
           props: PMProgressProps(
-            label: messages?.progress(file.name) ?? PMStrings.fileUploadProgress(name: file.name),
-            value: progress)
+            value: progress,
+            label: messages?.progress(file.name) ?? PMStrings.fileUploadProgress(name: file.name))
         )
         .frame(width: space.s10)
         Text((progress / 100).formatted(.percent.precision(.fractionLength(0))))
@@ -246,15 +246,15 @@ private struct PMFileRow: View {
         if let onRetry {
           PMButton(
             props: PMButtonProps(
-              icon: .refresh, iconOnly: true, label: messages?.retry ?? PMStrings.fileUploadRetry,
-              onClick: { onRetry(file.id) }, size: .sm, appearance: .ghostNeutral))
+              label: messages?.retry ?? PMStrings.fileUploadRetry, appearance: .ghostNeutral,
+              size: .sm, icon: .refresh, iconOnly: true, onClick: { onRetry(file.id) }))
         }
       }
       PMButton(
         props: PMButtonProps(
-          icon: .close, iconOnly: true,
           label: messages?.remove(file.name) ?? PMStrings.fileUploadRemove(name: file.name),
-          onClick: { onRemove(file.id) }, size: .sm, appearance: .ghostNeutral))
+          appearance: .ghostNeutral, size: .sm, icon: .close, iconOnly: true,
+          onClick: { onRemove(file.id) }))
     }
     .padding(.vertical, space.s2)
     .padding(.horizontal, space.s3)
@@ -276,8 +276,9 @@ public struct FileUploadStates: PMStates {
     -> PMFileUpload
   {
     var props = PMFileUploadProps(
-      accept: ".pdf,image/png", disabled: disabled, files: files, hint: hint, invalid: invalid,
-      maxSize: 10_485_760, onFilesAdd: { _ in }, onReject: { _ in }, onRemove: { _ in })
+      onFilesAdd: { _ in }, onReject: { _ in }, onRemove: { _ in }, files: files,
+      accept: ".pdf,image/png", maxSize: 10_485_760, hint: hint, disabled: disabled,
+      invalid: invalid)
     if retry { props.onRetry = { _ in } }
     return PMFileUpload(props: props)
   }

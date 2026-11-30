@@ -271,23 +271,23 @@ public struct JsonTreeStates: PMStates {
         PMJsonTree(props: PMJsonTreeProps(data: Self.payload, label: Self.body))
       },
       PMStateEntry("closed fist — depth 0", expect: ["label": Self.body]) {
-        PMJsonTree(props: PMJsonTreeProps(data: Self.payload, defaultDepth: 0, label: Self.body))
+        PMJsonTree(props: PMJsonTreeProps(data: Self.payload, label: Self.body, defaultDepth: 0))
       },
       PMStateEntry("wide open — every level", expect: ["label": Self.body]) {
         PMJsonTree(
-          props: PMJsonTreeProps(data: Self.payload, defaultDepth: .infinity, label: Self.body))
+          props: PMJsonTreeProps(data: Self.payload, label: Self.body, defaultDepth: .infinity))
       },
       PMStateEntry("every kind", expect: ["label": "Every kind"]) {
         PMJsonTree(
           props: PMJsonTreeProps(
-            data: Self.everyKind, defaultDepth: .infinity, label: "Every kind"))
+            data: Self.everyKind, label: "Every kind", defaultDepth: .infinity))
       },
       PMStateEntry(
         "empty containers — leaves, no toggle", expect: ["label": "Empty containers"]
       ) {
         PMJsonTree(
           props: PMJsonTreeProps(
-            data: Self.empty, defaultDepth: .infinity, label: "Empty containers"))
+            data: Self.empty, label: "Empty containers", defaultDepth: .infinity))
       },
       PMStateEntry("primitive root", expect: ["label": "A number alone"]) {
         PMJsonTree(props: PMJsonTreeProps(data: 42, label: "A number alone"))

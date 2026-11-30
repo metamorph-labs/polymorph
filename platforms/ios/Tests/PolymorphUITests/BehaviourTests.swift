@@ -40,7 +40,7 @@
       let scene = Scene(
         PMCheckbox(
           props: PMCheckboxProps(
-            checked: .unchecked, label: "Notify me", onCheckedChange: { reported.append($0) })))
+            label: "Notify me", checked: .unchecked, onCheckedChange: { reported.append($0) })))
       defer { scene.close() }
       let box = try XCTUnwrap(scene.element(role: .checkBox, named: "Notify me"))
       press(box)
@@ -78,12 +78,12 @@
       let scene = Scene(
         PMSegmentedControl(
           props: PMSegmentedControlProps(
-            label: "Queue",
             options: [
               PMSegmentedControlOption(value: "all", label: "All"),
               PMSegmentedControlOption(value: "waiting", label: "Waiting on the customer"),
               PMSegmentedControlOption(value: "mine", label: "Mine"),
-            ])))
+            ],
+            label: "Queue")))
       defer { scene.close() }
       let widths = try ["All", "Waiting on the customer", "Mine"].map { label in
         try XCTUnwrap(scene.element(role: .button, named: label).map(frame)).width
@@ -99,7 +99,7 @@
         PMSegmentedControlOption(value: $0.lowercased(), label: $0)
       }
       let control = PMSegmentedControl(
-        props: PMSegmentedControlProps(label: "Queue", options: options))
+        props: PMSegmentedControlProps(options: options, label: "Queue"))
       let alone = Scene(control.fixedSize())
       let natural = try XCTUnwrap(alone.element(role: .button, named: "Waiting").map(frame)).width
       alone.close()
@@ -120,12 +120,15 @@
     {
       PMFilterBar(
         props: PMFilterBarProps(
+          isFiltered: true,
+          onClear: {},
+          resultCount: PMFilterResultCount(shown: 4, total: 27),
+          fold: fold,
+          messages: messages,
           children: AnyView(
             ForEach(["Status", "Assignee"], id: \.self) {
-              PMButton(props: PMButtonProps(label: $0, size: .sm, appearance: .outlineNeutral))
-            }),
-          fold: fold, isFiltered: true, messages: messages, onClear: {},
-          resultCount: PMFilterResultCount(shown: 4, total: 27)))
+              PMButton(props: PMButtonProps(label: $0, appearance: .outlineNeutral, size: .sm))
+            })))
     }
 
     /// Below the 36rem line, measured from the bar's own width, the filters are
@@ -172,14 +175,14 @@
         VStack(spacing: 0) {
           PMSettingsRow(
             props: PMSettingsRowProps(
+              label: "Currency",
               control: AnyView(
-                PMButton(props: PMButtonProps(label: wide, appearance: .outlineNeutral))),
-              label: "Currency"))
+                PMButton(props: PMButtonProps(label: wide, appearance: .outlineNeutral)))))
           PMSettingsRow(
             props: PMSettingsRowProps(
+              label: "Mobile push",
               control: AnyView(
-                PMButton(props: PMButtonProps(label: "On", size: .sm, appearance: .outlineNeutral))),
-              label: "Mobile push"))
+                PMButton(props: PMButtonProps(label: "On", appearance: .outlineNeutral, size: .sm)))))
         }.frame(width: 320), size: CGSize(width: 320, height: 400))
       defer { scene.close() }
       let rows = Scene.elements(in: scene.host).filter {
@@ -202,13 +205,13 @@
         VStack(spacing: 0) {
           PMSettingsRow(
             props: PMSettingsRowProps(
-              control: AnyView(PMButton(props: PMButtonProps(label: "Sign out"))),
-              label: "Signed in as Ada Lovelace"))
+              label: "Signed in as Ada Lovelace",
+              control: AnyView(PMButton(props: PMButtonProps(label: "Sign out")))))
           PMSettingsRow(
             props: PMSettingsRowProps(
+              label: "Display name",
               control: AnyView(
-                PMButton(props: PMButtonProps(icon: .edit, iconOnly: true, label: "Edit"))),
-              label: "Display name"))
+                PMButton(props: PMButtonProps(label: "Edit", icon: .edit, iconOnly: true)))))
         })
       defer { scene.close() }
       XCTAssertNotNil(scene.element(named: "Sign out"), "the Button keeps its own words")
@@ -224,15 +227,15 @@
       let scene = Scene(
         PMSettingsRow(
           props: PMSettingsRowProps(
+            label: "Currency",
             control: AnyView(
               PMSelect(
                 props: PMSelectProps(
-                  defaultValue: .some("gbp"),
                   options: [
                     .option(PMSelectOption(value: "gbp", label: "GBP, British pound")),
                     .option(PMSelectOption(value: "eur", label: "EUR, Euro")),
-                  ]))),
-            label: "Currency")))
+                  ],
+                  defaultValue: .some("gbp")))))))
       defer { scene.close() }
       let named = Scene.elements(in: scene.host).filter { element in
         ["accessibilityLabel", "accessibilityTitle"].contains { key in
@@ -247,11 +250,11 @@
       let scene = Scene(
         PMSegmentedControl(
           props: PMSegmentedControlProps(
-            label: "Queue",
             options: [
               PMSegmentedControlOption(value: "all", label: "All"),
               PMSegmentedControlOption(value: "mine", label: "Mine"),
-            ])
+            ],
+            label: "Queue")
         )
         .environment(\.layoutDirection, .rightToLeft))
       defer { scene.close() }
@@ -338,7 +341,7 @@
     func testALabelledSkeletonIsItsBlockAtEveryMomentOfTheSweep() throws {
       let theme = PMTheme.default
       let scene = Scene(
-        PMSkeleton(props: PMSkeletonProps(label: "Loading tickets", width: .width10)))
+        PMSkeleton(props: PMSkeletonProps(width: .width10, label: "Loading tickets")))
       defer { scene.close() }
       let block = CGSize(
         width: theme.defaultDensity.space.s10, height: theme.text.md.lineBox)
@@ -360,7 +363,7 @@
       let scene = Scene(
         PMInput(
           props: PMInputProps(
-            ariaLabel: "Code", maxLength: 3, onChange: { reported.append($0) })))
+            onChange: { reported.append($0) }, maxLength: 3, ariaLabel: "Code")))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
       scene.type("abc", into: field)
@@ -374,7 +377,7 @@
       let scene = Scene(
         PMTextarea(
           props: PMTextareaProps(
-            ariaLabel: "Note", maxLength: 3, onChange: { reported.append($0) })))
+            onChange: { reported.append($0) }, maxLength: 3, ariaLabel: "Note")))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
       scene.type("abc", into: field)
@@ -389,8 +392,8 @@
       let scene = Scene(
         PMNumberInput(
           props: PMNumberInputProps(
-            ariaLabel: "Agents", defaultValue: 5, onChange: { reported.append($0) },
-            onFocus: { focused += 1 })))
+            defaultValue: 5, onChange: { reported.append($0) }, onFocus: { focused += 1 },
+            ariaLabel: "Agents")))
       defer { scene.close() }
       let step = try XCTUnwrap(scene.element(role: .button, named: PMStrings.numberInputIncrement))
       scene.click(at: frame(step))
@@ -404,14 +407,15 @@
       let french = Scene(
         PMNumberInput(
           props: PMNumberInputProps(
-            ariaLabel: "Agents", defaultValue: 5,
-            messages: PMNumberInputMessages(increment: "Augmenter", decrement: "Diminuer"))))
+            defaultValue: 5,
+            messages: PMNumberInputMessages(increment: "Augmenter", decrement: "Diminuer"),
+            ariaLabel: "Agents")))
       defer { french.close() }
       XCTAssertNotNil(french.element(role: .button, named: "Augmenter"))
       XCTAssertNotNil(french.element(role: .button, named: "Diminuer"))
       XCTAssertNil(french.element(role: .button, named: PMStrings.numberInputIncrement))
       let english = Scene(
-        PMNumberInput(props: PMNumberInputProps(ariaLabel: "Agents", defaultValue: 5)))
+        PMNumberInput(props: PMNumberInputProps(defaultValue: 5, ariaLabel: "Agents")))
       defer { english.close() }
       XCTAssertNotNil(english.element(role: .button, named: PMStrings.numberInputDecrement))
     }
@@ -424,11 +428,11 @@
       let french = Scene(
         PMDateRangePicker(
           props: PMDateRangePickerProps(
-            ariaLabel: "Séjour",
             messages: PMDateRangePickerMessages(
               previousMonth: "Mois précédent", nextMonth: "Mois suivant",
               showCalendar: "Afficher le calendrier", clear: "Effacer",
-              chooseRange: "Choisir les dates", start: "Arrivée", end: "Départ"))))
+              chooseRange: "Choisir les dates", start: "Arrivée", end: "Départ"),
+            ariaLabel: "Séjour")))
       defer { french.close() }
       XCTAssertNotNil(french.element(role: .button, named: "Séjour, Arrivée"))
       XCTAssertNotNil(french.element(role: .button, named: "Séjour, Départ"))
@@ -452,8 +456,8 @@
         VStack {
           PMPhoneInput(
             props: PMPhoneInputProps(
-              ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
-              onChange: { events.append("phone \($0)") }))
+              onChange: { events.append("phone \($0)") }, defaultCountry: "GB", locale: "en-GB",
+              ariaLabel: "Phone"))
           PMButton(props: PMButtonProps(label: "Send code", onClick: { events.append("send") }))
         })
       defer { scene.close() }
@@ -475,10 +479,12 @@
         VStack {
           PMNumberInput(
             props: PMNumberInputProps(
-              ariaLabel: "Seats", max: 10, onChange: { events.append("seats \($0.map(String.init(describing:)) ?? "nil")") }))
+              onChange: { events.append("seats \($0.map(String.init(describing:)) ?? "nil")") },
+              max: 10, ariaLabel: "Seats"))
           PMProviderButton(
             props: PMProviderButtonProps(
-              label: "Continue with GitHub", onClick: { events.append("continue") }, provider: .github))
+              provider: .github, label: "Continue with GitHub",
+              onClick: { events.append("continue") }))
         })
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
@@ -495,7 +501,7 @@
       let scene = Scene(
         PMPhoneInput(
           props: PMPhoneInputProps(
-            ariaLabel: "Phone", defaultValue: "+442079460958", locale: "en-GB")),
+            defaultValue: "+442079460958", locale: "en-GB", ariaLabel: "Phone")),
         size: CGSize(width: 311, height: 120))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
@@ -514,13 +520,13 @@
       let scene = Scene(
         VStack {
           PMProviderButton(
-            props: PMProviderButtonProps(label: "Continue with Google", provider: .google))
+            props: PMProviderButtonProps(provider: .google, label: "Continue with Google"))
           PMProviderButton(
-            props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple)
+            props: PMProviderButtonProps(provider: .apple, label: "Continue with Apple")
           )
           .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
           PMProviderButton(
-            props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple))
+            props: PMProviderButtonProps(provider: .apple, label: "Continue with Apple"))
         })
       defer { scene.close() }
       func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
@@ -548,15 +554,15 @@
         } ?? .zero
       }
       let label = "Continue with the workspace your whole team shares"
-      let apple = PMProviderButton(props: PMProviderButtonProps(label: label, provider: .apple))
+      let apple = PMProviderButton(props: PMProviderButtonProps(provider: .apple, label: label))
         .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
-      let github = PMProviderButton(props: PMProviderButtonProps(label: label, provider: .github))
+      let github = PMProviderButton(props: PMProviderButtonProps(provider: .github, label: label))
       for type in [DynamicTypeSize.large, .accessibility3] {
         let beside = size(github, type, width: 200).height
         XCTAssertGreaterThanOrEqual(
           size(apple, type, width: 200).height, beside - 0.5, "Apple's button is not shorter at \(type)")
       }
-      let short = PMProviderButton(props: PMProviderButtonProps(label: "Go", provider: .apple))
+      let short = PMProviderButton(props: PMProviderButtonProps(provider: .apple, label: "Go"))
       XCTAssertGreaterThanOrEqual(
         size(short, .large).width, PMGeometry.appleButtonMinimumWidth - 0.5)
       XCTAssertGreaterThanOrEqual(
@@ -578,7 +584,7 @@
         let short = height(PMButton(props: PMButtonProps(label: "Go")), size)
         let button = height(PMButton(props: PMButtonProps(label: long)), size)
         let provider = height(
-          PMProviderButton(props: PMProviderButtonProps(label: long, provider: .github)), size)
+          PMProviderButton(props: PMProviderButtonProps(provider: .github, label: long)), size)
         if size.isAccessibilitySize {
           XCTAssertGreaterThan(button, short + 1, "the Button's label wraps at \(size)")
           XCTAssertGreaterThan(provider, short + 1, "the ProviderButton's label wraps at \(size)")
@@ -596,18 +602,18 @@
       let scene = Scene(
         PMStack(
           props: PMStackProps(
+            gap: .s3,
             children: AnyView(
               Group {
                 PMButton(props: PMButtonProps(label: "Stretched"))
-                PMButton(props: PMButtonProps(icon: .edit, iconOnly: true, label: "Edit"))
+                PMButton(props: PMButtonProps(label: "Edit", icon: .edit, iconOnly: true))
                 PMStack(
                   props: PMStackProps(
                     align: .start,
                     children: AnyView(PMButton(props: PMButtonProps(label: "At the start")))))
                 PMInline(props: PMInlineProps(children: AnyView(PMButton(props: PMButtonProps(label: "In a row")))))
                 PMCard(props: PMCardProps(children: AnyView(PMButton(props: PMButtonProps(label: "In a card")))))
-              }),
-            gap: .s3)
+              }))
         )
         .frame(width: 311),
         size: CGSize(width: 311, height: 480))
@@ -632,8 +638,8 @@
       let scene = Scene(
         PMOTPInput(
           props: PMOTPInputProps(
-            ariaLabel: "Code", onChange: { changes.append($0) },
-            onComplete: { completes.append($0) })))
+            onChange: { changes.append($0) }, onComplete: { completes.append($0) },
+            ariaLabel: "Code")))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
       scene.type("42", into: field)
@@ -648,8 +654,8 @@
       let second = Scene(
         PMOTPInput(
           props: PMOTPInputProps(
-            ariaLabel: "Code", defaultValue: "428051", onChange: { full.append($0) },
-            onComplete: { again.append($0) })))
+            defaultValue: "428051", onChange: { full.append($0) }, onComplete: { again.append($0) },
+            ariaLabel: "Code")))
       defer { second.close() }
       second.type("111 222", into: try XCTUnwrap(second.textField()))
       XCTAssertEqual(full, ["111222"], "the pasted code replaces the full one")
@@ -665,8 +671,8 @@
         VStack {
           PMPhoneInput(
             props: PMPhoneInputProps(
-              ariaLabel: "Phone", defaultCountry: "US", locale: "en-GB",
-              onChange: { reported.append($0) }))
+              onChange: { reported.append($0) }, defaultCountry: "US", locale: "en-GB",
+              ariaLabel: "Phone"))
           PMButton(props: PMButtonProps(label: "Save"))
         })
       defer { scene.close() }
@@ -683,8 +689,8 @@
         VStack {
           PMPhoneInput(
             props: PMPhoneInputProps(
-              ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
-              onChange: { reported.append($0) }))
+              onChange: { reported.append($0) }, defaultCountry: "GB", locale: "en-GB",
+              ariaLabel: "Phone"))
           PMButton(props: PMButtonProps(label: "Save"))
         })
       defer { scene.close() }
@@ -699,7 +705,7 @@
         var reported: [Double?] = []
         let scene = Scene(
           VStack {
-            PMNumberInput(props: PMNumberInputProps(ariaLabel: "Amount", onChange: { reported.append($0) }))
+            PMNumberInput(props: PMNumberInputProps(onChange: { reported.append($0) }, ariaLabel: "Amount"))
             PMButton(props: PMButtonProps(label: "Save"))
           }
           .environment(\.locale, Locale(identifier: locale)))
@@ -716,11 +722,11 @@
     func testEveryPressCommitsTheFieldBeingEdited() throws {
       let presses: [(name: String, view: AnyView)] = [
         ("Run", AnyView(PMSplitButton(props: PMSplitButtonProps(
-          entries: [], label: "Run", menuLabel: "More runs", onClick: {})))),
+          label: "Run", entries: [], menuLabel: "More runs", onClick: {})))),
         ("Ada Lovelace", AnyView(PMAvatarButton(props: PMAvatarButtonProps(
-          label: "Ada Lovelace", name: "Ada Lovelace", onClick: {})))),
+          name: "Ada Lovelace", label: "Ada Lovelace", onClick: {})))),
         ("Billing", AnyView(PMLink(props: PMLinkProps(
-          children: "Billing", href: "/billing", onNavigate: { _ in }, variant: .button)))),
+          href: "/billing", onNavigate: { _ in }, variant: .button, children: "Billing")))),
       ]
       for pressable in presses {
         var reported: [String] = []
@@ -728,8 +734,8 @@
           VStack {
             PMPhoneInput(
               props: PMPhoneInputProps(
-                ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
-                onChange: { reported.append($0) }))
+                onChange: { reported.append($0) }, defaultCountry: "GB", locale: "en-GB",
+                ariaLabel: "Phone"))
             pressable.view
           })
         defer { scene.close() }
@@ -746,8 +752,8 @@
         VStack {
           PMColorInput(
             props: PMColorInputProps(
-              ariaLabel: "Brand colour", onChange: { reported.append($0) },
-              pickerLabel: "Pick the brand colour"))
+              pickerLabel: "Pick the brand colour", onChange: { reported.append($0) },
+              ariaLabel: "Brand colour"))
           PMButton(props: PMButtonProps(label: "Save"))
         })
       defer { scene.close() }
@@ -760,7 +766,7 @@
       let scene = Scene(
         PMPasswordInput(
           props: PMPasswordInputProps(
-            ariaLabel: "Password", defaultValue: "hunter2", toggleLabel: "Show password")))
+            toggleLabel: "Show password", defaultValue: "hunter2", ariaLabel: "Password")))
       defer { scene.close() }
       let toggle = try XCTUnwrap(scene.element(named: "Show password"))
       scene.click(at: frame(toggle))
@@ -779,11 +785,12 @@
       let scene = Scene(
         PMTagInput(
           props: PMTagInputProps(
-            ariaLabel: "Labels", onChange: { reported.append($0) },
+            onChange: { reported.append($0) },
             validate: { raw in
               seen.append(raw)
               return raw.contains("?") ? nil : raw
-            })))
+            },
+            ariaLabel: "Labels")))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
       scene.type(" vip ,what?,urg", into: field)
@@ -800,7 +807,7 @@
       let scene = Scene(
         PMTagInput(
           props: PMTagInputProps(
-            ariaLabel: "Labels", onChange: { reported.append($0) }, value: ["old"])))
+            value: ["old"], onChange: { reported.append($0) }, ariaLabel: "Labels")))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
       scene.type("a,b,c", into: field)
@@ -814,7 +821,7 @@
       var reported: [[String]] = []
       let scene = Scene(
         PMTagInput(
-          props: PMTagInputProps(ariaLabel: "Labels", max: 2, onChange: { reported.append($0) })))
+          props: PMTagInputProps(onChange: { reported.append($0) }, max: 2, ariaLabel: "Labels")))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
       scene.type("a,b,c,d", into: field)
@@ -834,7 +841,7 @@
         }
       }
       let english = Scene(
-        PMTagInput(props: PMTagInputProps(ariaLabel: "Labels", defaultValue: ["a", "b"], max: 2)))
+        PMTagInput(props: PMTagInputProps(defaultValue: ["a", "b"], max: 2, ariaLabel: "Labels")))
       let catalog = read(english)
       english.close()
       XCTAssertTrue(
@@ -843,13 +850,14 @@
       let scene = Scene(
         PMTagInput(
           props: PMTagInputProps(
-            ariaLabel: "Schlagwörter",
+            defaultValue: ["a", "b"],
+            max: 2,
             countLabel: { tags in
               given.append(tags)
               return tags.atMax
                 ? "höchstens \(Int(tags.max ?? 0)) Schlagwörter" : "\(Int(tags.count)) Schlagwörter"
             },
-            defaultValue: ["a", "b"], max: 2)))
+            ariaLabel: "Schlagwörter")))
       defer { scene.close() }
       let words = read(scene)
       XCTAssertTrue(words.contains { $0.contains("höchstens 2 Schlagwörter") }, "read: \(words)")
@@ -866,14 +874,15 @@
       var given: [String] = []
       let french = PMTagInput(
         props: PMTagInputProps(
-          ariaLabel: "Étiquettes", defaultValue: ["a", "b"],
+          defaultValue: ["a", "b"],
           removedLabel: { tag, count in
             given.append("\(tag) \(Int(count))")
             return "\(tag) retirée, il en reste \(Int(count))"
-          }))
+          },
+          ariaLabel: "Étiquettes"))
       XCTAssertEqual(french.removal(of: "a", remain: 1), "a retirée, il en reste 1")
       XCTAssertEqual(given, ["a 1"])
-      let english = PMTagInput(props: PMTagInputProps(ariaLabel: "Labels", defaultValue: ["a", "b"]))
+      let english = PMTagInput(props: PMTagInputProps(defaultValue: ["a", "b"], ariaLabel: "Labels"))
       XCTAssertEqual(
         english.removal(of: "a", remain: 1), PMStrings.tagInputRemoved(tag: "a", count: 1))
       // The catalog's sentence says the verb in the singular for the one tag left.
@@ -887,8 +896,8 @@
       let scene = Scene(
         PMCombobox(
           props: PMComboboxProps(
-            ariaLabel: "Assignee", defaultOpen: true, onChange: { chosen.append($0) },
-            onInputChange: { typed.append($0) }, options: ComboboxStates.team)))
+            options: ComboboxStates.team, onChange: { chosen.append($0) },
+            onInputChange: { typed.append($0) }, ariaLabel: "Assignee", defaultOpen: true)))
       defer { scene.close() }
       let panel = try XCTUnwrap(
         NSApp.windows.first { $0 !== scene.window && $0.isVisible && $0.contentView != nil },
@@ -935,11 +944,11 @@
         PMConversationPage(
           props: PMConversationPageProps(
             loadStatus: .ready,
-            composer: AnyView(
-              PMPromptInput(props: PMPromptInputProps(label: "Message", onSubmit: { _ in }))),
-            description: "Pilot can read the workspace and cite what it finds.",
+            title: "Webhook retries",
             thread: AnyView(PMChatThread(props: PMChatThreadProps(label: "Conversation"))),
-            title: "Webhook retries")),
+            composer: AnyView(
+              PMPromptInput(props: PMPromptInputProps(onSubmit: { _ in }, label: "Message"))),
+            description: "Pilot can read the workspace and cite what it finds.")),
         size: CGSize(width: 360, height: 640))
       defer { scene.close() }
       let field = try XCTUnwrap(scene.textField())
@@ -965,7 +974,7 @@
     func testADisabledSliderIsDisabledToAssistiveTechnology() throws {
       let scene = Scene(
         PMSlider(
-          props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(40), disabled: true)))
+          props: PMSliderProps(defaultValue: .single(40), disabled: true, ariaLabel: "Volume")))
       defer { scene.close() }
       let adjustable = try XCTUnwrap(scene.element(named: "Volume"))
       XCTAssertEqual(adjustable.value(forKey: "accessibilityEnabled") as? Bool, false)
@@ -978,12 +987,13 @@
       let scene = Scene(
         PMFilterBar(
           props: PMFilterBarProps(
+            isFiltered: false,
+            onClear: {},
             children: AnyView(
               PMFormField(
                 props: PMFormFieldProps(
-                  children: AnyView(PMSlider(props: PMSliderProps(defaultValue: .single(40)))),
-                  label: "Price"))),
-            isFiltered: false, onClear: {})),
+                  label: "Price",
+                  children: AnyView(PMSlider(props: PMSliderProps(defaultValue: .single(40))))))))),
         size: CGSize(width: 800, height: 240))
       defer { scene.close() }
       let slider = try XCTUnwrap(
@@ -1024,7 +1034,7 @@
         PMTabDescriptor(value: "activity", label: "Activity"),
         PMTabDescriptor(value: "details", label: "Details"),
       ]
-      let scene = Scene(PMTabs(props: PMTabsProps(children: PMContent(EmptyView()), tabs: tabs)))
+      let scene = Scene(PMTabs(props: PMTabsProps(tabs: tabs, children: PMContent(EmptyView()))))
       defer { scene.close() }
       let strip = try XCTUnwrap(
         Scene.elements(in: scene.host).first {
@@ -1051,7 +1061,7 @@
       let scene = Scene(
         PMTabs(
           props: PMTabsProps(
-            children: PMContent(EmptyView()), onChange: { reported.append($0) }, tabs: tabs)))
+            tabs: tabs, onChange: { reported.append($0) }, children: PMContent(EmptyView()))))
       defer { scene.close() }
       for (label, key) in [
         ("Activity", KeyEquivalent.rightArrow), ("Details", .rightArrow),
@@ -1076,8 +1086,8 @@
         let scene = Scene(
           PMTabs(
             props: PMTabsProps(
-              children: PMContent(EmptyView()), onChange: { reported.append($0) }, tabs: tabs,
-              value: value)))
+              tabs: tabs, value: value, onChange: { reported.append($0) },
+              children: PMContent(EmptyView()))))
         defer { scene.close() }
         let first = disabled ? "Details" : "Activity"
         try focus(scene, first)
@@ -1098,7 +1108,7 @@
       let scene = Scene(
         PMTabs(
           props: PMTabsProps(
-            children: PMContent(EmptyView()), defaultValue: "settings", tabs: tabs)),
+            tabs: tabs, defaultValue: "settings", children: PMContent(EmptyView()))),
         size: CGSize(width: width, height: 200))
       defer { scene.close() }
       let strip = try XCTUnwrap(
@@ -1129,7 +1139,7 @@
         PMTabDescriptor(value: "activity", label: "Activity"),
         PMTabDescriptor(value: "details", label: "Details"),
       ]
-      let scene = Scene(PMTabs(props: PMTabsProps(children: PMContent(EmptyView()), tabs: tabs)))
+      let scene = Scene(PMTabs(props: PMTabsProps(tabs: tabs, children: PMContent(EmptyView()))))
       defer { scene.close() }
       func scrollViews(in view: NSView) -> [NSScrollView] {
         (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
@@ -1156,10 +1166,10 @@
       let scene = Scene(
         PMConfirmDialog(
           props: PMConfirmDialogProps(
-            confirmLabel: "Discard", description: "The draft will be lost.",
-            onConfirm: { confirmed += 1 }, onOpenChange: { opens.append($0) }, open: true,
-            title: "Discard this ticket?",
-            trigger: PMContent(PMButton(props: PMButtonProps(label: "Discard"))))))
+            title: "Discard this ticket?", confirmLabel: "Discard", onConfirm: { confirmed += 1 },
+            description: "The draft will be lost.",
+            trigger: PMContent(PMButton(props: PMButtonProps(label: "Discard"))), open: true,
+            onOpenChange: { opens.append($0) })))
       defer { scene.close() }
       let sheet = try XCTUnwrap(scene.window.attachedSheet, "the dialog is presented")
       let action = try XCTUnwrap(
@@ -1181,14 +1191,14 @@
             trigger: PMContent(
               PMAvatarButton(
                 props: PMAvatarButtonProps(
-                  label: "Account menu", name: "Ada Lovelace",
+                  name: "Ada Lovelace", label: "Account menu",
                   onClick: { events.append("press") }))),
             open: { events.append("open") })
           PMOverlayTrigger(
             trigger: PMContent(
               PMAvatarButton(
                 props: PMAvatarButtonProps(
-                  label: "Signing out", loading: true, name: "Ada Lovelace",
+                  name: "Ada Lovelace", label: "Signing out", loading: true,
                   onClick: { events.append("press") }))),
             open: { events.append("open") })
         })
@@ -1211,11 +1221,11 @@
       let scene = Scene(
         PMConfirmDialog(
           props: PMConfirmDialogProps(
-            confirmLabel: "Delete project", confirmWith: "acme-billing",
+            title: "Delete the acme-billing project?", confirmLabel: "Delete project",
+            onConfirm: { confirmed += 1 },
             description: "Its tickets, members and settings are deleted with it.",
-            onConfirm: { confirmed += 1 }, onOpenChange: { opens.append($0) }, open: true,
-            title: "Delete the acme-billing project?",
-            trigger: PMContent(PMButton(props: PMButtonProps(label: "Delete"))))))
+            trigger: PMContent(PMButton(props: PMButtonProps(label: "Delete"))), open: true,
+            onOpenChange: { opens.append($0) }, confirmWith: "acme-billing")))
       defer { scene.close() }
       let sheet = try XCTUnwrap(scene.window.attachedSheet, "the typed confirmation is presented")
       let content = sheet.contentView ?? NSView()
@@ -1266,10 +1276,10 @@
       let scene = Scene(
         PMConfirmDialog(
           props: PMConfirmDialogProps(
-            confirmLabel: "Delete project", confirmWith: "acme-billing",
-            description: "Its tickets, members and settings are deleted with it.",
-            onConfirm: {}, open: true, title: "Delete the acme-billing project?",
-            trigger: PMContent(PMButton(props: PMButtonProps(label: "Delete"))))))
+            title: "Delete the acme-billing project?", confirmLabel: "Delete project",
+            onConfirm: {}, description: "Its tickets, members and settings are deleted with it.",
+            trigger: PMContent(PMButton(props: PMButtonProps(label: "Delete"))), open: true,
+            confirmWith: "acme-billing")))
       defer { scene.close() }
       let sheet = try XCTUnwrap(scene.window.attachedSheet, "the typed confirmation is presented")
       let field = try XCTUnwrap(scene.textField(in: sheet.contentView ?? NSView()))
@@ -1290,7 +1300,7 @@
     /// nothing, as the typed confirmation's field does, where a plain Input's
     /// corrects as the system's setting says.
     func testAnExactInputCorrectsNothing() throws {
-      let scene = Scene(PMInput(props: PMInputProps(ariaLabel: "Project name", exact: true)))
+      let scene = Scene(PMInput(props: PMInputProps(exact: true, ariaLabel: "Project name")))
       defer { scene.close() }
       scene.type("acme", into: try XCTUnwrap(scene.textField()))
       let editor = try XCTUnwrap(scene.window.firstResponder as? NSTextView, "the field is edited")
@@ -1307,7 +1317,7 @@
       let scene = Scene(
         PMRelativeTime(
           props: PMRelativeTimeProps(
-            format: .long, locale: "en_US", messages: messages, mode: .both, value: "2026-08-04"))
+            value: "2026-08-04", locale: "en_US", format: .long, mode: .both, messages: messages))
       )
       defer { scene.close() }
       XCTAssertNotNil(scene.element(named: "a distance, after August 4, 2026"))
@@ -1327,7 +1337,7 @@
     /// props held for it and under the same name.
     func testAPictureLoadsIntoTheBoxItsPropsHeld() throws {
       let scene = Scene(
-        PMImage(props: PMImageProps(alt: "A harbour", height: 100, src: Self.picture, width: 160)))
+        PMImage(props: PMImageProps(src: Self.picture, alt: "A harbour", width: 160, height: 100)))
       defer { scene.close() }
       XCTAssertTrue(
         settles(scene) { self.identity(of: "Image", in: scene)?.attributes["state"] == nil },
@@ -1342,7 +1352,7 @@
       // In a frame of the window's size: a hosting view sizes its window to its
       // content, and this content has no size until its picture arrives.
       let scene = Scene(
-        PMImage(props: PMImageProps(alt: "A harbour", src: Self.picture))
+        PMImage(props: PMImageProps(src: Self.picture, alt: "A harbour"))
           .frame(width: 360, height: 480))
       defer { scene.close() }
       XCTAssertTrue(
@@ -1359,7 +1369,7 @@
       let scene = Scene(
         PMImage(
           props: PMImageProps(
-            alt: "A harbour", height: 100, src: "data:image/png;base64,AAAA", width: 160)))
+            src: "data:image/png;base64,AAAA", alt: "A harbour", width: 160, height: 100)))
       defer { scene.close() }
       XCTAssertTrue(
         settles(scene) { self.identity(of: "Image", in: scene)?.attributes["state"] == "failed" },
@@ -1381,7 +1391,7 @@
       let scene = Scene(
         PMToast(
           props: PMToastProps(
-            durationMs: .infinity, onDismiss: { dismissed += 1 }, title: "Ticket archived")))
+            title: "Ticket archived", durationMs: .infinity, onDismiss: { dismissed += 1 })))
       defer { scene.close() }
       let close = try XCTUnwrap(scene.element(role: .button, named: PMStrings.dismiss))
       press(close)
@@ -1424,11 +1434,11 @@
         (PMToastProps(title: "Saved", tone: .success), false),
         (PMToastProps(title: "Synced", tone: .info), false),
         (PMToastProps(title: "Ticket created"), false),
-        (PMToastProps(retained: false, title: "Could not save", tone: .danger), false),
-        (PMToastProps(durationMs: .infinity, title: "Saved", tone: .success), true),
-        (PMToastProps(action: undo, title: "Ticket archived", tone: .success), true),
-        (PMToastProps(action: undo, title: "Ticket moved"), true),
-        (PMToastProps(action: undo, durationMs: 5000, title: "Ticket closed"), false),
+        (PMToastProps(title: "Could not save", tone: .danger, retained: false), false),
+        (PMToastProps(title: "Saved", tone: .success, durationMs: .infinity), true),
+        (PMToastProps(title: "Ticket archived", tone: .success, action: undo), true),
+        (PMToastProps(title: "Ticket moved", action: undo), true),
+        (PMToastProps(title: "Ticket closed", action: undo, durationMs: 5000), false),
       ]
       for (props, pinned) in cases {
         let scene = Scene(PMToast(props: props))
@@ -1442,10 +1452,10 @@
         VStack {
           PMToast(
             props: PMToastProps(
-              onDismiss: { left.append("success") }, title: "Saved", tone: .success))
+              title: "Saved", tone: .success, onDismiss: { left.append("success") }))
           PMToast(
             props: PMToastProps(
-              onDismiss: { left.append("danger") }, title: "Could not save", tone: .danger))
+              title: "Could not save", tone: .danger, onDismiss: { left.append("danger") }))
         })
       defer { scene.close() }
       RunLoop.main.run(until: Date().addingTimeInterval(5.6))
@@ -1461,7 +1471,7 @@
       let pager = { (messages: PMCursorPaginationMessages?) in
         PMCursorPagination(
           props: PMCursorPaginationProps(
-            hasNext: true, hasPrevious: true, messages: messages, mode: .append, onNext: {}))
+            hasPrevious: true, hasNext: true, onNext: {}, messages: messages, mode: .append))
       }
       let partial = PMCursorPaginationMessages(previous: "Précédent", next: "Suivant")
       let whole = PMCursorPaginationMessages(
@@ -1490,7 +1500,7 @@
       let unpaged = Scene(
         PMCursorPagination(
           props: PMCursorPaginationProps(
-            hasNext: false, hasPrevious: true, mode: .append, onNext: {})))
+            hasPrevious: true, hasNext: false, onNext: {}, mode: .append)))
       defer { unpaged.close() }
       XCTAssertNil(unpaged.element(named: end), "a form that never asked says nothing")
       XCTAssertNil(unpaged.element(named: PMStrings.pagination), "and draws nothing")
@@ -1504,7 +1514,7 @@
       let pager = { (disabled: Bool, hasNext: Bool) in
         PMCursorPagination(
           props: PMCursorPaginationProps(
-            disabled: disabled, hasNext: hasNext, hasPrevious: true, onNext: {}, onPrevious: {}))
+            hasPrevious: true, hasNext: hasNext, onNext: {}, disabled: disabled, onPrevious: {}))
       }
       let enabled = { (scene: Scene, name: String) -> Bool? in
         scene.element(role: .button, named: name)?.value(forKey: "accessibilityEnabled") as? Bool
@@ -1528,7 +1538,7 @@
       let pager = { (disabled: Bool) in
         PMPagination(
           props: PMPaginationProps(
-            disabled: disabled, onPageChange: { _ in }, page: 1, pageCount: 3))
+            page: 1, pageCount: 3, onPageChange: { _ in }, disabled: disabled))
       }
       let enabled = { (scene: Scene, name: String) -> Bool? in
         scene.element(role: .button, named: name)?.value(forKey: "accessibilityEnabled") as? Bool
@@ -1576,12 +1586,12 @@
         VStack {
           PMLink(
             props: PMLinkProps(
-              children: "Tickets", href: "/tickets", onNavigate: { routed.append($0) }))
+              href: "/tickets", onNavigate: { routed.append($0) }, children: "Tickets"))
           PMLink(
             props: PMLinkProps(
-              children: "Status page", external: true, href: "https://example.com/status",
-              onNavigate: { routed.append($0) }))
-          PMLink(props: PMLinkProps(children: "Billing", href: "/billing"))
+              href: "https://example.com/status", onNavigate: { routed.append($0) }, external: true,
+              children: "Status page"))
+          PMLink(props: PMLinkProps(href: "/billing", children: "Billing"))
         }
         .environment(
           \.openURL,
@@ -1648,8 +1658,8 @@
       let card = { (onNavigate: (@MainActor (String) -> Void)?) in
         PMCard(
           props: PMCardProps(
-            children: AnyView(Text("Invoices and the plan.")), href: "/settings/billing",
-            label: "Open billing settings", onNavigate: onNavigate)
+            href: "/settings/billing", label: "Open billing settings", onNavigate: onNavigate,
+            children: AnyView(Text("Invoices and the plan.")))
         )
         .environment(
           \.openURL,
@@ -1684,11 +1694,12 @@
                 })))
           PMCard(
             props: PMCardProps(
+              title: "Billing",
               children: AnyView(
                 Group {
                   Text("Third line")
                   Text("Fourth line")
-                }), title: "Billing"))
+                })))
         }, size: CGSize(width: 360, height: 480))
       defer { scene.close() }
       for (first, second) in [("First line", "Second line"), ("Third line", "Fourth line")] {
@@ -1709,21 +1720,21 @@
         PMCarouselSlide(
           id: name, label: name,
           content: AnyView(
-            PMImage(props: PMImageProps(alt: "Photograph \(name)", aspectRatio: 16.0 / 9.0, src: ""))
+            PMImage(props: PMImageProps(src: "", alt: "Photograph \(name)", aspectRatio: 16.0 / 9.0))
           ))
       }
       let scene = Scene(
         PMCard(
           props: PMCardProps(
-            children: AnyView(Text("A flat by the river.")), href: "/listings/7",
+            href: "/listings/7",
             label: "Open the listing",
+            onNavigate: { routed.append($0) },
             media: AnyView(
               PMCarousel(
                 props: PMCarouselProps(
-                  label: "Photographs", nextLabel: "Next photograph",
-                  onIndexChange: { moved.append($0) }, previousLabel: "Previous photograph",
-                  slides: slides))),
-            onNavigate: { routed.append($0) })),
+                  slides: slides, label: "Photographs", previousLabel: "Previous photograph",
+                  nextLabel: "Next photograph", onIndexChange: { moved.append($0) }))),
+            children: AnyView(Text("A flat by the river.")))),
         size: CGSize(width: 360, height: 640))
       defer { scene.close() }
       press(try XCTUnwrap(scene.element(role: .button, named: "Next photograph")))
@@ -1744,21 +1755,25 @@
       let scene = Scene(
         PMList(
           props: PMListProps(
+            label: "Members",
             children: AnyView(
               Group {
                 PMList.Item(
                   props: PMListItemProps(
-                    href: "/members/ada", onNavigate: { did.append("routed \($0)") },
-                    onSelect: { did.append("selected Ada") }, title: "Ada Okafor"))
+                    title: "Ada Okafor", href: "/members/ada",
+                    onNavigate: { did.append("routed \($0)") },
+                    onSelect: { did.append("selected Ada") }))
                 PMList.Item(
                   props: PMListItemProps(
-                    current: true, onSelect: { did.append("picked Bao") }, title: "Bao Tran",
+                    title: "Bao Tran",
+                    onSelect: { did.append("picked Bao") },
+                    current: true,
                     trailing: AnyView(
                       PMButton(
                         props: PMButtonProps(
-                          label: "Resend", onClick: { did.append("resent") }, size: .sm)))))
-                PMList.Item(props: PMListItemProps(href: "/members/carmen", title: "Carmen Ruiz"))
-              }), label: "Members")
+                          label: "Resend", size: .sm, onClick: { did.append("resent") })))))
+                PMList.Item(props: PMListItemProps(title: "Carmen Ruiz", href: "/members/carmen"))
+              }))
         )
         .environment(
           \.openURL,
@@ -1795,17 +1810,17 @@
         return .handled
       }
       let picked = PMList.Item.rowPress(
-        PMListItemProps(onSelect: { ran.append("picked") }, title: "Bao Tran"), openURL: open)
+        PMListItemProps(title: "Bao Tran", onSelect: { ran.append("picked") }), openURL: open)
       picked?()
       XCTAssertEqual(ran, ["picked"])
       let routed = PMList.Item.rowPress(
         PMListItemProps(
-          href: "/members/ada", onNavigate: { ran.append("routed \($0)") },
-          onSelect: { ran.append("selected") }, title: "Ada Okafor"), openURL: open)
+          title: "Ada Okafor", href: "/members/ada", onNavigate: { ran.append("routed \($0)") },
+          onSelect: { ran.append("selected") }), openURL: open)
       routed?()
       XCTAssertEqual(ran, ["picked", "selected", "routed /members/ada"])
       PMList.Item.rowPress(
-        PMListItemProps(href: "/members/carmen", title: "Carmen Ruiz"), openURL: open)?()
+        PMListItemProps(title: "Carmen Ruiz", href: "/members/carmen"), openURL: open)?()
       XCTAssertEqual(ran.last, "opened /members/carmen")
       XCTAssertNil(
         PMList.Item.rowPress(PMListItemProps(title: "Read only"), openURL: open),
@@ -1815,21 +1830,24 @@
       let scene = Scene(
         PMList(
           props: PMListProps(
+            label: "Invitations",
             children: AnyView(
               Group {
                 PMList.Item(
                   props: PMListItemProps(
-                    onSelect: { did.append("picked Ada") }, title: "Ada Okafor",
+                    title: "Ada Okafor",
+                    onSelect: { did.append("picked Ada") },
                     trailing: AnyView(
                       PMButton(
                         props: PMButtonProps(
-                          label: "Resend", onClick: { did.append("resent") }, size: .sm)))))
+                          label: "Resend", size: .sm, onClick: { did.append("resent") })))))
                 PMList.Item(
                   props: PMListItemProps(
-                    onSelect: { did.append("picked Bao") }, title: "Bao Tran",
+                    title: "Bao Tran",
+                    onSelect: { did.append("picked Bao") },
                     trailing: AnyView(
-                      PMBadge(props: PMBadgeProps(children: "Expired", tone: .warning)))))
-              }), label: "Invitations")))
+                      PMBadge(props: PMBadgeProps(tone: .warning, children: "Expired")))))
+              }))))
       defer { scene.close() }
       let badge = try XCTUnwrap(scene.element(named: "Expired"))
       XCTAssertEqual(
@@ -1940,14 +1958,17 @@
       let scene = Scene(
         PMTree(
           props: PMTreeProps(
-            hasMore: true,
+            label: "Organization units",
             items: [
               PMTreeItem(
                 id: "engineering", label: "Engineering",
                 children: [PMTreeItem(id: "platform", label: "Platform")], hasMore: true),
               PMTreeItem(id: "design", label: "Design", disabled: true),
-            ], label: "Organization units", onChange: { selected.append($0) },
-            onExpandedChange: { opened.append($0) }, onLoadMore: { asked.append($0) })))
+            ],
+            onExpandedChange: { opened.append($0) },
+            onChange: { selected.append($0) },
+            hasMore: true,
+            onLoadMore: { asked.append($0) })))
       defer { scene.close() }
       let named = { (label: String) in
         Scene.elements(in: scene.host).filter {
@@ -2020,7 +2041,7 @@
       let scene = Scene(
         PMTreeSelect(
           props: PMTreeSelectProps(
-            ariaLabel: "Parent unit", defaultValue: "storage", emptyOption: "Top level",
+            label: "Organization units",
             items: [
               PMTreeItem(
                 id: "engineering", label: "Engineering",
@@ -2031,8 +2052,12 @@
                 ]),
               PMTreeItem(
                 id: "sales", label: "Sales", children: [PMTreeItem(id: "emea", label: "EMEA")]),
-            ], label: "Organization units", onChange: { chosen.append($0) },
-            onExpandedChange: { opened.append($0) }),
+            ],
+            onExpandedChange: { opened.append($0) },
+            defaultValue: "storage",
+            onChange: { chosen.append($0) },
+            emptyOption: "Top level",
+            ariaLabel: "Parent unit"),
           inPlace: true),
         size: CGSize(width: 360, height: 640))
       defer { scene.close() }
@@ -2129,7 +2154,7 @@
       let nav = { (onNavigate: (@MainActor (String) -> Void)?) in
         PMSectionNav(
           props: PMSectionNavProps(
-            current: "/identity/users/", items: items, label: "Identity sections",
+            label: "Identity sections", items: items, current: "/identity/users/",
             onNavigate: onNavigate)
         )
         .environment(
@@ -2166,15 +2191,15 @@
         VStack(spacing: 0) {
           PMBanner(
             props: PMBannerProps(
-              children: AnyView(Text(verbatim: "Maintenance on Sunday")),
-              onDismiss: { dismissed.append("Sunday") }, tone: .info))
+              tone: .info, onDismiss: { dismissed.append("Sunday") },
+              children: AnyView(Text(verbatim: "Maintenance on Sunday"))))
           PMBanner(
             props: PMBannerProps(
-              children: AnyView(Text(verbatim: "Maintenance on Monday")), dismissLabel: "Masquer",
-              onDismiss: { dismissed.append("Monday") }))
+              onDismiss: { dismissed.append("Monday") }, dismissLabel: "Masquer",
+              children: AnyView(Text(verbatim: "Maintenance on Monday"))))
           PMBanner(
             props: PMBannerProps(
-              children: AnyView(Text(verbatim: "Payments are unavailable")), tone: .danger))
+              tone: .danger, children: AnyView(Text(verbatim: "Payments are unavailable"))))
         })
       defer { scene.close() }
       press(try XCTUnwrap(scene.element(role: .button, named: PMStrings.dismiss)))
@@ -2197,14 +2222,14 @@
         let scene = Scene(
           PMAppShell(
             props: PMAppShellProps(
+              sidebar: AnyView(Text(verbatim: "Inbox")),
               banner: AnyView(
                 Text(verbatim: "Payments are delayed")
                   .frame(maxWidth: .infinity)
                   .background(GeometryReader { proxy in
                     Color.clear.onAppear { offered = proxy.size.width }
                   })),
-              children: AnyView(Text(verbatim: "Every ticket")),
-              sidebar: AnyView(Text(verbatim: "Inbox")))
+              children: AnyView(Text(verbatim: "Every ticket")))
           )
           .environment(\.pmShellLayout, layout),
           size: size)
@@ -2234,8 +2259,8 @@
       let scene = Scene(
         PMAppShell(
           props: PMAppShellProps(
-            children: AnyView(Text(verbatim: "Every ticket")),
-            sidebar: AnyView(Text(verbatim: "Inbox")))
+            sidebar: AnyView(Text(verbatim: "Inbox")),
+            children: AnyView(Text(verbatim: "Every ticket")))
         )
         .environment(\.pmShellLayout, .stack))
       defer { scene.close() }
@@ -2421,11 +2446,12 @@
         props: PMDataTableProps(
           columns: [PMDataTableColumn(key: "name", header: "Invoice", value: { $0.name })],
           data: [Invoice(id: "i12", name: "Invoice 12"), Invoice(id: "i13", name: "Invoice 13")],
-          defaultExpanded: defaultExpanded, emptyState: PMEmptyStateProps(title: "No invoices"),
-          expanded: expanded, getRowId: { $0.id }, getRowLabel: getRowLabel,
-          getRowName: getRowName, isRowExpandable: isRowExpandable, label: "Invoices",
-          messages: messages, onExpandedChange: onExpandedChange, onRowClick: onRowClick,
-          onSelectionChange: { _ in }, rowDetail: rowDetail, selection: selection)
+          getRowId: { $0.id }, emptyState: PMEmptyStateProps(title: "No invoices"),
+          label: "Invoices", selection: selection, onSelectionChange: { _ in },
+          getRowLabel: getRowLabel, getRowName: getRowName, onRowClick: onRowClick,
+          rowDetail: rowDetail, expanded: expanded, defaultExpanded: defaultExpanded,
+          isRowExpandable: isRowExpandable, onExpandedChange: onExpandedChange,
+          messages: messages)
       )
       .environment(\.pmDataTableLayout, layout)
     }
@@ -2502,8 +2528,8 @@
       let worded = Scene(
         PMMeter(
           props: PMMeterProps(
-            danger: 45, label: "Storage used", max: 50, value: 42, valueText: "42 GB of 50 GB",
-            warning: 40)))
+            label: "Storage used", value: 42, max: 50, warning: 40, danger: 45,
+            valueText: "42 GB of 50 GB")))
       defer { worded.close() }
       let gauge = try XCTUnwrap(worded.element(named: "Storage used"))
       // AppKit publishes a level indicator's value as its fraction and the
@@ -2545,8 +2571,8 @@
       let scene = Scene(
         PMRating(
           props: PMRatingProps(
-            ariaRequired: true, defaultValue: 2, label: "Rate this answer", max: 3,
-            onChange: { reported.append($0) })))
+            label: "Rate this answer", defaultValue: 2, onChange: { reported.append($0) }, max: 3,
+            ariaRequired: true)))
       defer { scene.close() }
       press(try XCTUnwrap(scene.element(named: "2 stars")))
       XCTAssertEqual(reported, [], "a required rating keeps its mark")
@@ -2569,8 +2595,8 @@
       let past = Scene(
         PMCountdown(
           props: PMCountdownProps(
-            label: "Time until the code expires", locale: "en-US", onEnd: { ended += 1 },
-            until: iso.string(from: Date().addingTimeInterval(-5)))))
+            until: iso.string(from: Date().addingTimeInterval(-5)),
+            label: "Time until the code expires", onEnd: { ended += 1 }, locale: "en-US")))
       defer { past.close() }
       XCTAssertEqual(ended, 1, "a moment already past is reported once after the countdown appears")
       past.settle()
@@ -2580,8 +2606,8 @@
       let soon = Scene(
         PMCountdown(
           props: PMCountdownProps(
-            label: "Time until the code expires", locale: "en-US", onEnd: { reached += 1 },
-            until: iso.string(from: Date().addingTimeInterval(1.2)))))
+            until: iso.string(from: Date().addingTimeInterval(1.2)),
+            label: "Time until the code expires", onEnd: { reached += 1 }, locale: "en-US")))
       defer { soon.close() }
       XCTAssertEqual(reached, 0)
       XCTAssertEqual(identity(of: "Countdown", in: soon)?.attributes["ended"], nil)
@@ -2601,8 +2627,8 @@
       let scene = Scene(
         PMInlineEdit(
           props: PMInlineEditProps(
-            label: "Project name", onCommit: { committed.append($0) },
-            onEditingChange: { editing.append($0) }, value: "Acme billing")))
+            value: "Acme billing", onCommit: { committed.append($0) }, label: "Project name",
+            onEditingChange: { editing.append($0) })))
       defer { scene.close() }
       press(try XCTUnwrap(scene.element(named: "Edit Project name")))
       XCTAssertEqual(editing, [true])
@@ -2627,8 +2653,8 @@
       let scene = Scene(
         PMInlineEdit(
           props: PMInlineEditProps(
-            defaultEditing: true, label: "Project name", onCommit: { committed.append($0) },
-            onEditingChange: { editing.append($0) }, value: "Acme billing")))
+            value: "Acme billing", onCommit: { committed.append($0) }, label: "Project name",
+            defaultEditing: true, onEditingChange: { editing.append($0) })))
       defer { scene.close() }
       press(try XCTUnwrap(scene.element(named: "Save")))
       XCTAssertEqual(committed, [], "an unchanged text is not reported")
@@ -2644,8 +2670,8 @@
       let scene = Scene(
         PMInlineEdit(
           props: PMInlineEditProps(
-            defaultEditing: true, label: "Project name", onCommit: { _ in }, required: true,
-            value: "")))
+            value: "", onCommit: { _ in }, label: "Project name", defaultEditing: true,
+            required: true)))
       defer { scene.close() }
       let save = try XCTUnwrap(scene.element(named: "Save"))
       XCTAssertEqual(save.value(forKey: "accessibilityEnabled") as? Bool, false)
@@ -2810,16 +2836,18 @@
       PMFormPage(
         props: PMFormPageProps(
           loadStatus: .ready,
+          title: "New ticket",
           actions: AnyView(PMButton(props: PMButtonProps(label: "Save", type: .submit))),
+          onSubmit: { error = "A subject is required." },
           children: AnyView(
             VStack {
               PMFormField(
-                props: PMFormFieldProps(children: AnyView(PMInput(props: PMInputProps())), label: "Name"))
+                props: PMFormFieldProps(label: "Name", children: AnyView(PMInput(props: PMInputProps()))))
               PMFormField(
                 props: PMFormFieldProps(
-                  children: AnyView(PMInput(props: PMInputProps())), error: error, label: "Subject"))
-            }),
-          onSubmit: { error = "A subject is required." }, title: "New ticket"))
+                  label: "Subject", error: error,
+                  children: AnyView(PMInput(props: PMInputProps()))))
+            })))
     }
   }
 
@@ -2843,8 +2871,8 @@
     var body: some View {
       PMCursorPagination(
         props: PMCursorPaginationProps(
-          hasNext: feed.hasNext, hasPrevious: false, mode: .append,
-          onNext: { feed.hasNext = false }))
+          hasPrevious: false, hasNext: feed.hasNext, onNext: { feed.hasNext = false },
+          mode: .append))
     }
   }
 
@@ -2866,8 +2894,8 @@
       if owner.shown {
         PMToast(
           props: PMToastProps(
-            durationMs: 600, onDismiss: { owner.reported.append(generation) },
-            title: "Ticket archived"))
+            title: "Ticket archived", durationMs: 600,
+            onDismiss: { owner.reported.append(generation) }))
       }
     }
   }

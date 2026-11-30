@@ -161,25 +161,26 @@ public struct AccordionStates: PMStates {
     ] + Self.shipping.dropFirst()
     return [
       PMStateEntry("single, first open", expect: ["type": "single", "open": "1"]) {
-        PMAccordion(props: PMAccordionProps(defaultValue: .single("delivery"), items: Self.shipping))
+        PMAccordion(props: PMAccordionProps(items: Self.shipping, defaultValue: .single("delivery")))
       },
       PMStateEntry("single, all closed", expect: ["type": "single", "open": "0"]) {
-        PMAccordion(props: PMAccordionProps(collapsible: true, items: Self.shipping))
+        PMAccordion(props: PMAccordionProps(items: Self.shipping, collapsible: true))
       },
       PMStateEntry("multiple, two open", expect: ["type": "multiple", "open": "2"]) {
         PMAccordion(
           props: PMAccordionProps(
-            defaultValue: .multiple(["delivery", "sizing"]), items: Self.shipping, type: .multiple
+            items: Self.shipping, type: .multiple,
+            defaultValue: .multiple(["delivery", "sizing"])
           ))
       },
       PMStateEntry("disabled item", expect: ["disabled": "true", "open": "1"]) {
-        PMAccordion(props: PMAccordionProps(defaultValue: .single("delivery"), items: disabled))
+        PMAccordion(props: PMAccordionProps(items: disabled, defaultValue: .single("delivery")))
       },
       PMStateEntry("long content", expect: ["open": "1"]) {
-        PMAccordion(props: PMAccordionProps(defaultValue: .single("refunds"), items: long))
+        PMAccordion(props: PMAccordionProps(items: long, defaultValue: .single("refunds")))
       },
       PMStateEntry("heading level 4", expect: ["open": "0"]) {
-        PMAccordion(props: PMAccordionProps(headingLevel: .headingLevel4, items: Self.shipping))
+        PMAccordion(props: PMAccordionProps(items: Self.shipping, headingLevel: .headingLevel4))
       },
     ]
   }

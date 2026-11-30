@@ -489,6 +489,55 @@ export function fenceProps(
 }
 
 /**
+ * The props a spec names, in the order it names them: the root's under their
+ * own names, then each part's as `Part.prop` (`Row.selected`), the part's name
+ * without the member's. A label's order is its named fence's
+ * (`interface DataTableProps`), then its table rows', then, where it has
+ * neither, its other fences'. A row that names several props
+ * (`value` / `defaultValue` / `onChange(value)`) names them in that order. The
+ * native contracts write a member's props in this order, because the spec's
+ * author put them there.
+ */
+export function specPropOrder(
+  markdown: string,
+  component: string,
+  parts: readonly string[] = [],
+): string[] {
+  const root = parseSpecApi(apiSection(markdown) ?? [], component)
+  const sections = partSections(markdown, component)
+  const order: string[] = []
+  const add = (name: string) => {
+    if (!order.includes(name)) order.push(name)
+  }
+  const label = (described: string, fences: string[], named: string[], prefix: string) => {
+    const rows = [...(root.byLabel.get(described) ?? [])]
+    const fenced = fences.length === 0 ? null : fenceProps(fences, '')
+    const declared = new Set<string>()
+    for (const name of named) {
+      const own = fenceProps(fences, name).named
+      for (const prop of own) declared.add(prop)
+    }
+    for (const prop of [
+      ...declared,
+      ...rows,
+      ...(declared.size === 0 && rows.length === 0 ? [...(fenced?.loose ?? [])] : []),
+    ])
+      add(`${prefix}${prop}`)
+  }
+
+  label(component, root.fences, [PROP_TYPE_OVERRIDES[component] ?? `${component}Props`], '')
+  for (const part of parts) {
+    const described = `${component}.${part}`
+    const section = parseSpecApi(sections.get(described) ?? [], described)
+    for (const [inner, props] of section.byLabel) {
+      root.byLabel.set(inner, new Set([...(root.byLabel.get(inner) ?? []), ...props]))
+    }
+    label(described, section.fences, [`${part}Props`, `${component}${part}Props`], `${part}.`)
+  }
+  return order
+}
+
+/**
  * The spec file for a component, matched on name ignoring separators and case:
  * `DataTable` finds `data-table.md`. It intentionally does not reuse
  * `gallerySlug`'s rule. That function owns the route, and copying its rule here

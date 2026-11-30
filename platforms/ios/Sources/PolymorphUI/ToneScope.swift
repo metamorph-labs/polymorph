@@ -122,13 +122,14 @@ public struct ToneScopeStates: PMStates {
         expect: ["tone": "inverse", "as": "div", "contains": "Heading,Text"]
       ) {
         PMToneScope(
-          props: PMToneScopeProps(children: PMContent(ToneScopeSample()), value: .inverse))
+          props: PMToneScopeProps(value: .inverse, children: PMContent(ToneScopeSample())))
       },
       PMStateEntry(
         "inverse section — a badge and a button", expect: ["tone": "inverse", "as": "section"]
       ) {
         PMToneScope(
           props: PMToneScopeProps(
+            value: .inverse,
             as: .section,
             children: PMContent(
               PMCard(
@@ -136,12 +137,12 @@ public struct ToneScopeStates: PMStates {
                   children: PMContent(
                     PMInline(
                       props: PMInlineProps(
+                        gap: .s3,
                         children: PMContent(
                           Group {
-                            PMBadge(props: PMBadgeProps(children: "Beta", tone: .accent))
+                            PMBadge(props: PMBadgeProps(tone: .accent, children: "Beta"))
                             PMButton(props: PMButtonProps(label: "Try it"))
-                          }), gap: .s3)))))),
-            value: .inverse))
+                          })))))))))
       },
     ]
   }
@@ -157,10 +158,11 @@ private struct ToneScopeSample: View {
         children: PMContent(
           PMStack(
             props: PMStackProps(
+              gap: .s2,
               children: PMContent(
                 Group {
-                  PMHeading(props: PMHeadingProps(children: "What’s new", level: .level3))
-                  PMText(props: PMTextProps(children: PMContent(Text(Self.note)), tone: .secondary))
-                }), gap: .s2)))))
+                  PMHeading(props: PMHeadingProps(level: .level3, children: "What’s new"))
+                  PMText(props: PMTextProps(tone: .secondary, children: PMContent(Text(Self.note))))
+                }))))))
   }
 }

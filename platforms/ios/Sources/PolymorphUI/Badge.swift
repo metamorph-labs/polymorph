@@ -160,7 +160,7 @@ public struct BadgeStates: PMStates {
           "\(variant.rawValue) / \(tone.rawValue)",
           expect: ["variant": variant.rawValue, "tone": tone.rawValue, "label": "Active"]
         ) {
-          PMBadge(props: PMBadgeProps(children: "Active", tone: tone, variant: variant))
+          PMBadge(props: PMBadgeProps(variant: variant, tone: tone, children: "Active"))
         }
       }
     }
@@ -168,21 +168,21 @@ public struct BadgeStates: PMStates {
       "with an icon",
       expect: ["variant": "soft", "tone": "neutral", "label": "Waiting"]
     ) {
-      PMBadge(props: PMBadgeProps(children: "Waiting", icon: .time))
+      PMBadge(props: PMBadgeProps(icon: .time, children: "Waiting"))
     }
     let count = PMStateEntry(
       "a count", expect: ["variant": "solid", "tone": "accent", "count": "3", "label": "3"]
     ) {
-      PMBadge(props: PMBadgeProps(count: 3, tone: .accent, variant: .solid))
+      PMBadge(props: PMBadgeProps(variant: .solid, tone: .accent, count: 3))
     }
     let capped = PMStateEntry(
       "a count past its cap",
       expect: ["variant": "solid", "tone": "accent", "count": "99+", "label": "99+"]
     ) {
-      PMBadge(props: PMBadgeProps(count: 128, tone: .accent, variant: .solid))
+      PMBadge(props: PMBadgeProps(variant: .solid, tone: .accent, count: 128))
     }
     let dot = PMStateEntry("a dot", expect: ["tone": "accent", "dot": "true", "label": "New"]) {
-      PMBadge(props: PMBadgeProps(children: "New", dot: true, tone: .accent))
+      PMBadge(props: PMBadgeProps(tone: .accent, dot: true, children: "New"))
     }
     let dots = PMStateEntry("a dot in every tone", expect: ["dot": "true"]) { DotsOfEveryTone() }
     return cells + [icon, count, capped, dot, dots]
@@ -196,7 +196,7 @@ private struct DotsOfEveryTone: View {
   var body: some View {
     HStack(spacing: theme.defaultDensity.space.s3) {
       ForEach(PMBadgeTone.allCases, id: \.self) { tone in
-        PMBadge(props: PMBadgeProps(children: tone.rawValue, dot: true, tone: tone))
+        PMBadge(props: PMBadgeProps(tone: tone, dot: true, children: tone.rawValue))
       }
     }
   }

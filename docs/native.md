@@ -281,18 +281,34 @@ the tables a native screen is held to, is
 The members a screen composes have contracts of their own, generated from the registry:
 `PM<Member>Props` in `Contracts.swift` (`packages/native/src/contracts.ts`) and in `Contracts.kt`
 (`packages/native/src/kotlin.ts`), and a part's `PM<Member><Part>Props`. Both write a member's
-props in one order. A page archetype other than `AppShell` starts with `loadStatus` and then
-`onRetry`. The web's props follow in the order the registry lists them, which is by name, with
-`variant` and `tone` as one `appearance` where the first of the two falls. The Swift struct's
-fields and its initialiser's parameters, the Kotlin class's constructor parameters and the
-parameters of the composable `Members.kt` declares for the member are all in that order, except
-that the composable takes `children` last, so it can trail. A new prop takes its place by its
-name, so it moves every prop after it one place. Props are passed by name on both platforms:
-Swift's initialiser has a label for every parameter, which a call writes in that order, and the
-screen emitter names every argument of a Kotlin call, which Kotlin matches by name in any order.
-A new optional prop therefore leaves each such call as it was. Kotlin also accepts arguments by
-position, and a call that passed props that way would bind each to whatever prop is now in its
-place.
+props in one order, the contract order:
+
+1. a page archetype other than `AppShell` starts with `loadStatus` and then `onRetry`;
+2. then the props the web's type requires, in the order the member's spec names them in its API
+   section;
+3. then the optional props, in the same order;
+4. the props the spec does not name (the conventions' `aria-*`) come after those it names, in
+   each group, by name;
+5. `children` comes last, so a view builder or a composable lambda can trail.
+
+A part's props are in the order of the part's own table or section. A row that names several
+props (`value` / `defaultValue` / `onChange(value)`) names them in that order, and `variant` and
+`tone` are one `appearance`, where the first of the two falls. The spec's order is its author's:
+a table lists what a reader needs first, first, and keeps a value beside its default and its
+event. The required props lead because every call writes them, and Button's `label` would
+otherwise come seventh. The Swift struct's fields and every initialiser's parameters, the Kotlin
+class's constructor parameters and the parameters of the composables `Members.kt` declares for
+the member are all in that order. `packages/native/src/order.test.ts` holds both platforms'
+contracts to the rule, reading the order from the spec's own text, and the registry publishes it
+as each member's `specOrder`.
+
+Swift's initialiser has a label for every parameter, and a call writes the labels in the
+parameters' order, so the order is API: moving a row in a spec's table moves that argument in
+every Swift call that writes it. A new optional prop takes the place its row gives it and leaves
+each call as it was, because a call that omits it is still in order. The screen emitter names
+every argument of a Kotlin call, which Kotlin matches by name in any order. Kotlin also accepts
+arguments by position, and a call that passed props that way would bind each to whatever prop is
+in its place.
 
 A spec for `ios` or `android` is emitted to this contract (below). The two emitters share the
 type table, the walk over the tree and the faults (`packages/spec/src/emit-native.ts`); each

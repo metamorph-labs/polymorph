@@ -58,7 +58,7 @@ public struct IconStates: PMStates {
       PMStateEntry(
         "labelled — an image with a name", expect: ["name": "warning", "label": "Warning"]
       ) {
-        PMIcon(props: PMIconProps(label: "Warning", name: .warning))
+        PMIcon(props: PMIconProps(name: .warning, label: "Warning"))
       },
       PMStateEntry("inherits the colour of where it sits", expect: ["hidden": "true"]) {
         IconInContext()

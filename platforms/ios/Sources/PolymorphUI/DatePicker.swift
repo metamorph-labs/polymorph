@@ -295,9 +295,9 @@ private struct PMDatePickerField: View {
     }
     PMButton(
       props: PMButtonProps(
-        disabled: disabled, icon: .calendar, iconOnly: true,
         label: props.messages?.showCalendar ?? PMStrings.datePickerShowCalendar,
-        onClick: onOpen, size: size, appearance: .ghostNeutral))
+        appearance: .ghostNeutral, size: size, icon: .calendar, iconOnly: true, disabled: disabled,
+        onClick: onOpen))
   }
 
   /// What the system's picker draws: the date, and at `minute` the time.
@@ -333,60 +333,60 @@ public struct DatePickerStates: PMStates {
         PMDatePicker(props: PMDatePickerProps(ariaLabel: "Due date"))
       },
       PMStateEntry("filled", expect: ["state": "closed"]) {
-        PMDatePicker(props: PMDatePickerProps(ariaLabel: "Due date", defaultValue: Self.due))
+        PMDatePicker(props: PMDatePickerProps(defaultValue: Self.due, ariaLabel: "Due date"))
       },
       PMStateEntry("open — the month grid, the value chosen", expect: ["state": "open"]) {
-        DatePickerOpen(props: PMDatePickerProps(ariaLabel: "Due date", defaultValue: Self.due))
+        DatePickerOpen(props: PMDatePickerProps(defaultValue: Self.due, ariaLabel: "Due date"))
       },
       PMStateEntry("open — empty, bounds and unavailable days", expect: ["state": "open"]) {
         DatePickerOpen(
           props: PMDatePickerProps(
-            ariaLabel: "Delivery day", isDateUnavailable: { CalendarStates.weekend($0) },
+            minValue: PMCalendarDate(year: 2026, month: 3, day: 4),
             maxValue: PMCalendarDate(year: 2026, month: 3, day: 27),
-            minValue: PMCalendarDate(year: 2026, month: 3, day: 4)))
+            isDateUnavailable: { CalendarStates.weekend($0) }, ariaLabel: "Delivery day"))
       },
       PMStateEntry("locale order — en-US", expect: ["placeholder": "true"]) {
-        PMDatePicker(props: PMDatePickerProps(ariaLabel: "Due date", locale: "en-US"))
+        PMDatePicker(props: PMDatePickerProps(locale: "en-US", ariaLabel: "Due date"))
       },
       PMStateEntry("locale order — de-DE", expect: ["placeholder": "true"]) {
-        PMDatePicker(props: PMDatePickerProps(ariaLabel: "Due date", locale: "de-DE"))
+        PMDatePicker(props: PMDatePickerProps(locale: "de-DE", ariaLabel: "Due date"))
       },
       PMStateEntry("clearable", expect: ["state": "closed"]) {
         PMDatePicker(
-          props: PMDatePickerProps(ariaLabel: "Due date", clearable: true, defaultValue: Self.due))
+          props: PMDatePickerProps(defaultValue: Self.due, clearable: true, ariaLabel: "Due date"))
       },
       PMStateEntry("out of range — past maxValue, invalid", expect: ["invalid": "true"]) {
         PMDatePicker(
           props: PMDatePickerProps(
-            ariaLabel: "Due date", defaultValue: Self.due,
-            maxValue: PMCalendarDate(year: 2026, month: 3, day: 13)))
+            defaultValue: Self.due, maxValue: PMCalendarDate(year: 2026, month: 3, day: 13),
+            ariaLabel: "Due date"))
       },
       PMStateEntry("a refused date — invalid", expect: ["invalid": "true"]) {
         PMDatePicker(
           props: PMDatePickerProps(
-            ariaLabel: "Delivery day", defaultValue: Self.due, isDateUnavailable: { _ in true }))
+            defaultValue: Self.due, isDateUnavailable: { _ in true }, ariaLabel: "Delivery day"))
       },
       PMStateEntry("hour — the hour on its own beside the date", expect: ["granularity": "hour"]) {
         PMDatePicker(
           props: PMDatePickerProps(
-            ariaLabel: "Starts", defaultValue: PMCalendarDate(year: 2026, month: 3, day: 18, hour: 9, minute: 0),
-            granularity: .hour))
+            defaultValue: PMCalendarDate(year: 2026, month: 3, day: 18, hour: 9, minute: 0),
+            granularity: .hour, ariaLabel: "Starts"))
       },
       PMStateEntry("datetime — the time beside the date", expect: ["granularity": "minute"]) {
         PMDatePicker(
           props: PMDatePickerProps(
-            ariaLabel: "Starts", defaultValue: PMCalendarDate(year: 2026, month: 3, day: 18, hour: 9, minute: 30),
-            granularity: .minute))
+            defaultValue: PMCalendarDate(year: 2026, month: 3, day: 18, hour: 9, minute: 30),
+            granularity: .minute, ariaLabel: "Starts"))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
-        PMDatePicker(props: PMDatePickerProps(ariaLabel: "Due date", size: .sm))
+        PMDatePicker(props: PMDatePickerProps(size: .sm, ariaLabel: "Due date"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
-        PMDatePicker(props: PMDatePickerProps(ariaLabel: "Due date", invalid: true))
+        PMDatePicker(props: PMDatePickerProps(invalid: true, ariaLabel: "Due date"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMDatePicker(
-          props: PMDatePickerProps(ariaLabel: "Due date", defaultValue: Self.due, disabled: true))
+          props: PMDatePickerProps(defaultValue: Self.due, disabled: true, ariaLabel: "Due date"))
       },
     ]
   }

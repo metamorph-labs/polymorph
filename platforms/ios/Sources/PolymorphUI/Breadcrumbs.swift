@@ -112,16 +112,15 @@ public struct PMBreadcrumbs: PMBreadcrumbsRendering {
   private func overflow(_ hidden: [PMBreadcrumbItem]) -> some View {
     PMMenu(
       props: PMMenuProps(
-        defaultOpen: props.defaultOpen,
-        items: hidden.map { item in
-          .item(PMMenuItemEntry(label: item.label, onSelect: { select(item) }))
-        },
         trigger: AnyView(
           PMButton(
             props: PMButtonProps(
-              icon: .overflow, iconOnly: true,
-              label: props.overflowLabel ?? PMStrings.showPath, size: .sm,
-              appearance: .ghostNeutral)))))
+              label: props.overflowLabel ?? PMStrings.showPath, appearance: .ghostNeutral,
+              size: .sm, icon: .overflow, iconOnly: true))),
+        items: hidden.map { item in
+          .item(PMMenuItemEntry(label: item.label, onSelect: { select(item) }))
+        },
+        defaultOpen: props.defaultOpen))
     .fixedSize()
   }
 
@@ -276,7 +275,7 @@ private struct BreadcrumbsOverflowOpen: View {
   var body: some View {
     let hidden = items.dropFirst().dropLast(2)
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s1) {
-      PMBreadcrumbs(props: PMBreadcrumbsProps(defaultOpen: true, items: items))
+      PMBreadcrumbs(props: PMBreadcrumbsProps(items: items, defaultOpen: true))
       PMMenuPanel(
         entries: hidden.map { .item(PMMenuItemEntry(label: $0.label, onSelect: {})) },
         framed: true, close: {}

@@ -207,37 +207,37 @@ public struct RadioGroupStates: PMStates {
     ]
     return [
       PMStateEntry("unchecked — nothing chosen yet", expect: ["checked": "", "label": "Priority"]) {
-        PMRadioGroup(props: PMRadioGroupProps(ariaLabel: "Priority", options: Self.priorities))
+        PMRadioGroup(props: PMRadioGroupProps(options: Self.priorities, ariaLabel: "Priority"))
       },
       PMStateEntry("checked", expect: ["checked": "normal", "label": "Priority"]) {
         PMRadioGroup(
           props: PMRadioGroupProps(
-            ariaLabel: "Priority", defaultValue: "normal", options: Self.priorities))
+            options: Self.priorities, defaultValue: "normal", ariaLabel: "Priority"))
       },
       PMStateEntry("horizontal", expect: ["orientation": "horizontal", "checked": "low"]) {
         PMRadioGroup(
           props: PMRadioGroupProps(
-            ariaLabel: "Priority", defaultValue: "low", options: Self.priorities,
-            orientation: .horizontal))
+            options: Self.priorities, defaultValue: "low", orientation: .horizontal,
+            ariaLabel: "Priority"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMRadioGroup(
-          props: PMRadioGroupProps(ariaLabel: "Priority", invalid: true, options: Self.priorities))
+          props: PMRadioGroupProps(options: Self.priorities, invalid: true, ariaLabel: "Priority"))
       },
       PMStateEntry("group disabled", expect: ["disabled": "true", "checked": "normal"]) {
         PMRadioGroup(
           props: PMRadioGroupProps(
-            ariaLabel: "Priority", defaultValue: "normal", disabled: true,
-            options: Self.priorities))
+            options: Self.priorities, defaultValue: "normal", disabled: true,
+            ariaLabel: "Priority"))
       },
       PMStateEntry("one option disabled", expect: ["checked": "low"]) {
         PMRadioGroup(
-          props: PMRadioGroupProps(ariaLabel: "Priority", defaultValue: "low", options: oneDisabled))
+          props: PMRadioGroupProps(options: oneDisabled, defaultValue: "low", ariaLabel: "Priority"))
       },
       PMStateEntry("required — the field's marker", expect: ["required": "true"]) {
         PMRadioGroup(
           props: PMRadioGroupProps(
-            ariaLabel: "Priority", ariaRequired: true, options: Self.priorities))
+            options: Self.priorities, ariaLabel: "Priority", ariaRequired: true))
       },
     ]
   }

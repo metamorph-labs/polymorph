@@ -163,7 +163,7 @@ public struct PMConversationPage: PMConversationPageRendering {
     return VStack(alignment: .leading, spacing: space.s5) {
       PMPageHeader(
         props: PMPageHeaderProps(
-          actions: actions(narrow: narrow), description: props.description, title: props.title))
+          title: props.title, description: props.description, actions: actions(narrow: narrow)))
       .onGeometryChange(for: CGFloat.self) {
         $0.size.height
       } action: {
@@ -173,19 +173,20 @@ public struct PMConversationPage: PMConversationPageRendering {
         if let aside = props.aside, split {
           PMSplitPane(
             props: PMSplitPaneProps(
-              defaultRatio: Double(PMRecipe.conversationThreadShare),
-              end: AnyView(
-                aside
-                  .padding(.leading, space.s2)
-                  .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)),
-              endMin: Double(PMRecipe.conversationAsideMin), label: asideLabel,
               start: AnyView(
                 VStack(spacing: space.s4) {
                   thread(height: nil)
                   failure
                   composer
                 }),
-              startMin: Double(PMRecipe.conversationThreadMin))
+              end: AnyView(
+                aside
+                  .padding(.leading, space.s2)
+                  .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)),
+              label: asideLabel,
+              defaultRatio: Double(PMRecipe.conversationThreadShare),
+              startMin: Double(PMRecipe.conversationThreadMin),
+              endMin: Double(PMRecipe.conversationAsideMin))
           )
           .environment(\.pmSplitPaneLayout, .split)
           .frame(height: cramped ? max(0, room - inset - inset) : nil)
@@ -208,8 +209,8 @@ public struct PMConversationPage: PMConversationPageRendering {
     guard props.aside != nil, narrow else { return props.actions }
     let toggle = PMButton(
       props: PMButtonProps(
-        icon: .artifact, label: asideLabel, onClick: { asideOpen = true }, size: .sm,
-        appearance: .outlineNeutral))
+        label: asideLabel, appearance: .outlineNeutral, size: .sm, icon: .artifact,
+        onClick: { asideOpen = true }))
     return AnyView(
       Group {
         if let actions = props.actions {
@@ -264,8 +265,8 @@ public struct PMConversationPage: PMConversationPageRendering {
   /// open while `open` is.
   static func drawer(aside: PMContent, title: String, open: Binding<Bool>) -> PMDrawerProps {
     PMDrawerProps(
-      children: aside, onOpenChange: { open.wrappedValue = $0 }, open: open.wrappedValue,
-      side: .end, size: .lg, title: title)
+      title: title, side: .end, size: .lg, open: open.wrappedValue,
+      onOpenChange: { open.wrappedValue = $0 }, children: aside)
   }
 }
 
@@ -279,7 +280,7 @@ private struct PMConversationSkeletonTurns: View {
   var body: some View {
     let space = theme.defaultDensity.space
     VStack(alignment: .leading, spacing: space.s6) {
-      PMSkeleton(props: PMSkeletonProps(label: PMStrings.loading, width: .width10))
+      PMSkeleton(props: PMSkeletonProps(width: .width10, label: PMStrings.loading))
         .frame(maxWidth: .infinity, alignment: .trailing)
       VStack(alignment: .leading, spacing: space.s2) {
         PMSkeleton(props: PMSkeletonProps())
@@ -317,48 +318,49 @@ public struct ConversationPageStates: PMStates {
   private static let code = "retry(() => post(event), { attempts: 5, idempotencyKey: event.id })"
 
   private static func text(_ string: String, size: PMTextSize? = nil) -> some View {
-    PMText(props: PMTextProps(children: AnyView(Text(string)), size: size))
+    PMText(props: PMTextProps(size: size, children: AnyView(Text(string))))
   }
 
   /// A turn of the thread: the reader's question, or Pilot's reply.
   private static func turn(_ role: PMChatMessageRole, _ words: String) -> some View {
     PMChatMessage(
       props: PMChatMessageProps(
-        author: role == .user ? "You" : "Pilot", children: AnyView(text(words)), role: role))
+        role: role, author: role == .user ? "You" : "Pilot", children: AnyView(text(words))))
   }
 
   private static func thread() -> PMContent {
     AnyView(
       PMChatThread(
         props: PMChatThreadProps(
+          label: "Conversation",
           children: AnyView(
             Group {
               turn(.user, question)
               turn(.assistant, answer)
               turn(.user, followUp)
-            }),
-          label: "Conversation")))
+            }))))
   }
 
   private static func empty() -> PMContent {
     AnyView(
       PMChatThread(
         props: PMChatThreadProps(
+          label: "Conversation",
           empty: AnyView(
             PMEmptyState(
               props: PMEmptyStateProps(
+                title: "Ask Pilot anything",
+                icon: .model,
                 description:
-                  "It can read the workspace, run the tools you allow, and cite what it finds.",
-                icon: .model, title: "Ask Pilot anything"))),
-          label: "Conversation")))
+                  "It can read the workspace, run the tools you allow, and cite what it finds."))))))
   }
 
   private static func aside() -> PMContent {
     AnyView(
       PMArtifactPane(
         props: PMArtifactPaneProps(
-          children: AnyView(PMCodeBlock(props: PMCodeBlockProps(children: code))),
-          kind: .code, meta: "TypeScript · 1 line", title: "deliver.ts")))
+          title: "deliver.ts", kind: .code, meta: "TypeScript · 1 line",
+          children: AnyView(PMCodeBlock(props: PMCodeBlockProps(children: code))))))
   }
 
   /// The page in `status`; without `actions` the header's only Button is the
@@ -369,19 +371,23 @@ public struct ConversationPageStates: PMStates {
   ) -> PMConversationPage {
     PMConversationPage(
       props: PMConversationPageProps(
-        loadStatus: status, onRetry: {},
+        loadStatus: status,
+        onRetry: {},
+        title: title,
+        thread: thread,
+        composer: AnyView(
+          PMPromptInput(
+            props: PMPromptInputProps(
+              onSubmit: { _ in }, label: "Message", placeholder: "Ask Pilot anything…"))),
+        description: aside ? nil : description,
         actions: actions
           ? AnyView(
             PMButton(
               props: PMButtonProps(
-                icon: .add, label: "New chat", size: .sm, appearance: .outlineNeutral)))
+                label: "New chat", appearance: .outlineNeutral, size: .sm, icon: .add)))
           : nil,
-        aside: aside ? Self.aside() : nil, asideLabel: aside ? artifact : nil,
-        composer: AnyView(
-          PMPromptInput(
-            props: PMPromptInputProps(
-              label: "Message", onSubmit: { _ in }, placeholder: "Ask Pilot anything…"))),
-        description: aside ? nil : description, thread: thread, title: title))
+        aside: aside ? Self.aside() : nil,
+        asideLabel: aside ? artifact : nil))
   }
 
   public var entries: [PMStateEntry] {

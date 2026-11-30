@@ -122,8 +122,8 @@ public struct PMImageEditor: PMImageEditorRendering {
         .foregroundStyle(theme.colors.textMuted.color)
       PMButton(
         props: PMButtonProps(
-          disabled: props.disabled, label: say.browse, onClick: { picking = true },
-          appearance: .outlineNeutral))
+          label: say.browse, appearance: .outlineNeutral, disabled: props.disabled,
+          onClick: { picking = true }))
     }
     .multilineTextAlignment(.center)
     .frame(maxWidth: .infinity)
@@ -281,14 +281,17 @@ public struct PMImageEditor: PMImageEditorRendering {
       }
       PMSlider(
         props: PMSliderProps(
-          ariaLabel: say.zoom, disabled: props.disabled,
-          formatValue: { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) },
-          max: roof * 100, min: 100,
+          value: .single((zoom * 100).rounded()),
           onChange: { value in
             if case .single(let percent) = value { setZoom(percent / 100) }
           },
-          showValue: true, step: PMRecipe.imageEditorZoomStep * 100,
-          value: .single((zoom * 100).rounded())))
+          min: 100,
+          max: roof * 100,
+          step: PMRecipe.imageEditorZoomStep * 100,
+          showValue: true,
+          formatValue: { ($0 / 100).formatted(.percent.precision(.fractionLength(0))) },
+          disabled: props.disabled,
+          ariaLabel: say.zoom))
       .frame(maxWidth: .infinity)
     }
   }
@@ -300,13 +303,16 @@ public struct PMImageEditor: PMImageEditorRendering {
     let motion = theme.defaultMotion
     return PMButton(
       props: PMButtonProps(
-        disabled: props.disabled, icon: icon, iconOnly: true, label: label,
+        label: label,
+        appearance: .ghostNeutral,
+        icon: icon,
+        iconOnly: true,
+        disabled: props.disabled,
         onClick: {
           withAnimation(
             reduceMotion ? nil : motion.easing.standard.animation(duration: motion.duration.control)
           ) { change() }
-        },
-        appearance: .ghostNeutral))
+        }))
   }
 
   private func actions(_ image: CGImage) -> some View {
@@ -315,13 +321,13 @@ public struct PMImageEditor: PMImageEditorRendering {
       if let onCancel = props.onCancel {
         PMButton(
           props: PMButtonProps(
-            disabled: props.disabled, label: say.cancel, onClick: onCancel,
-            appearance: .ghostNeutral))
+            label: say.cancel, appearance: .ghostNeutral, disabled: props.disabled,
+            onClick: onCancel))
       }
       PMButton(
         props: PMButtonProps(
-          disabled: props.disabled, label: say.confirm,
-          onClick: { confirm(image) }, appearance: .solidAccent))
+          label: say.confirm, appearance: .solidAccent, disabled: props.disabled,
+          onClick: { confirm(image) }))
     }
   }
 
@@ -632,37 +638,37 @@ public struct ImageEditorStates: PMStates {
     let editor = { (props: PMImageEditorProps) in PMImageEditor(props: props) }
     return [
       PMStateEntry("empty — the doorway", expect: ["empty": "true"]) {
-        editor(PMImageEditorProps(onCancel: {}, onConfirm: { _ in }))
+        editor(PMImageEditorProps(onConfirm: { _ in }, onCancel: {}))
       },
       PMStateEntry("loaded") {
-        editor(PMImageEditorProps(onCancel: {}, onConfirm: { _ in }, src: Self.card))
+        editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card, onCancel: {}))
       },
       PMStateEntry("circle mask", expect: ["mask": "circle"]) {
-        editor(PMImageEditorProps(mask: .circle, onCancel: {}, onConfirm: { _ in }, src: Self.card))
+        editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card, mask: .circle, onCancel: {}))
       },
       PMStateEntry("rounded mask", expect: ["mask": "rounded"]) {
-        editor(PMImageEditorProps(mask: .rounded, onCancel: {}, onConfirm: { _ in }, src: Self.card))
+        editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card, mask: .rounded, onCancel: {}))
       },
       PMStateEntry("every control offered") {
         editor(
           PMImageEditorProps(
-            flip: true, grid: true, maxZoom: 8, onCancel: {}, onConfirm: { _ in }, reset: true,
-            src: Self.card))
+            onConfirm: { _ in }, src: Self.card, flip: true, reset: true, grid: true, maxZoom: 8,
+            onCancel: {}))
       },
       PMStateEntry("wide crop") {
-        editor(PMImageEditorProps(aspectRatio: 16.0 / 9, onCancel: {}, onConfirm: { _ in }, src: Self.card))
+        editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card, aspectRatio: 16.0 / 9, onCancel: {}))
       },
       PMStateEntry("no cancel") {
         editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
-        editor(PMImageEditorProps(disabled: true, onCancel: {}, onConfirm: { _ in }, src: Self.card))
+        editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card, onCancel: {}, disabled: true))
       },
       PMStateEntry("two shapes side by side") {
         // Each stage tracks its column; the row is the fixture's, not a member.
         HStack(alignment: .top, spacing: PMTheme.default.defaultDensity.space.s4) {
-          editor(PMImageEditorProps(mask: .circle, onConfirm: { _ in }, src: Self.card))
-          editor(PMImageEditorProps(aspectRatio: 16.0 / 9, onConfirm: { _ in }, src: Self.card))
+          editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card, mask: .circle))
+          editor(PMImageEditorProps(onConfirm: { _ in }, src: Self.card, aspectRatio: 16.0 / 9))
         }
       },
     ]

@@ -874,7 +874,8 @@ public struct LineChartStates: PMStates {
 
   public var entries: [PMStateEntry] {
     let relay = PMLineChartProps(
-      data: Self.days, label: "Tickets opened and resolved by day", series: Self.pair, x: Self.day)
+      data: Self.days, series: Self.pair, x: Self.day,
+      label: "Tickets opened and resolved by day")
     return [
       PMStateEntry(
         "the Relay pair",
@@ -883,95 +884,100 @@ public struct LineChartStates: PMStates {
       PMStateEntry("single series area", expect: ["variant": "area"]) {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.backlog, label: "Open backlog by day",
-            series: [PMChartSeries(key: "backlog", label: "Open backlog")], variant: .area,
-            x: Self.day))
+            data: Self.backlog, series: [PMChartSeries(key: "backlog", label: "Open backlog")],
+            x: Self.day, label: "Open backlog by day", variant: .area))
       },
       PMStateEntry("markers") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Array(Self.days.prefix(10)), label: "Opened and resolved, with points",
-            markers: true, series: Self.pair, x: Self.day))
+            data: Array(Self.days.prefix(10)), series: Self.pair, x: Self.day,
+            label: "Opened and resolved, with points", markers: true))
       },
       PMStateEntry("gap") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.withGap, label: "Opened and resolved, with a reporting gap",
-            series: Self.pair, x: Self.day))
+            data: Self.withGap, series: Self.pair, x: Self.day,
+            label: "Opened and resolved, with a reporting gap"))
       },
       PMStateEntry("band-of-dates") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.months, label: "Tickets by month",
+            data: Self.months,
             series: [PMChartSeries(key: "tickets", label: "Tickets")],
             x: PMChartXAxis(
               key: "month", label: "Month",
-              format: PMValueFormat(style: .date, granularity: .month))))
+              format: PMValueFormat(style: .date, granularity: .month)),
+            label: "Tickets by month"))
       },
       PMStateEntry("emphasis") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.teamRows, emphasis: "Escalations", label: "Resolution time by team",
-            series: Self.teams, x: Self.week))
+            data: Self.teamRows, series: Self.teams, x: Self.week, label: "Resolution time by team",
+            emphasis: "Escalations"))
       },
       PMStateEntry("baseline") {
         PMLineChart(
           props: PMLineChartProps(
-            baseline: PMChartBaseline(value: 30, label: "SLA"), data: Self.response,
-            label: "First response against the SLA",
-            series: [PMChartSeries(key: "minutes", label: "First response")], x: Self.week))
+            data: Self.response, series: [PMChartSeries(key: "minutes", label: "First response")],
+            x: Self.week, label: "First response against the SLA",
+            baseline: PMChartBaseline(value: 30, label: "SLA")))
       },
       PMStateEntry("max series") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.eightRows, label: "Volume by channel", series: Self.eight, x: Self.week))
+            data: Self.eightRows, series: Self.eight, x: Self.week, label: "Volume by channel"))
       },
       PMStateEntry("status-toned") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.teamRows, label: "Frontline volume and error rate",
+            data: Self.teamRows,
             series: [
               PMChartSeries(key: "Frontline", label: "Frontline"),
               PMChartSeries(key: "Escalations", label: "Error rate", tone: .danger),
-            ], x: Self.week))
+            ],
+            x: Self.week,
+            label: "Frontline volume and error rate"))
       },
       PMStateEntry("y currency") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.refunds, label: "Weekly refunds",
-            series: [PMChartSeries(key: "refunds", label: "Refunds")], x: Self.week,
+            data: Self.refunds,
+            series: [PMChartSeries(key: "refunds", label: "Refunds")],
+            x: Self.week,
+            label: "Weekly refunds",
             y: PMChartYAxis(
               format: PMValueFormat(style: .currency, currency: "USD", maximumFractionDigits: 0))))
       },
       PMStateEntry("empty", expect: ["state": "empty"]) {
         PMLineChart(
           props: PMLineChartProps(
-            data: [], label: "Tickets by day", series: Self.pair, x: PMChartXAxis(key: "day", scale: .time)))
+            data: [], series: Self.pair, x: PMChartXAxis(key: "day", scale: .time),
+            label: "Tickets by day"))
       },
       PMStateEntry("loading", expect: ["state": "loading"]) {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.days, label: "Tickets by day", loading: true, series: Self.pair,
-            x: PMChartXAxis(key: "day", scale: .time)))
+            data: Self.days, series: Self.pair, x: PMChartXAxis(key: "day", scale: .time),
+            label: "Tickets by day", loading: true))
       },
       PMStateEntry("tooltip off") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.days, label: "Tickets by day, print", series: Self.pair, tooltip: .off,
-            x: PMChartXAxis(key: "day", scale: .time)),
+            data: Self.days, series: Self.pair, x: PMChartXAxis(key: "day", scale: .time),
+            label: "Tickets by day, print", tooltip: .off),
           reading: PMChartReading(index: 9))
       },
       PMStateEntry("selectable") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.days, label: "Tickets opened and resolved by day", onSelect: { _ in },
-            series: Self.pair, x: Self.day))
+            data: Self.days, series: Self.pair, x: Self.day,
+            label: "Tickets opened and resolved by day", onSelect: { _ in }))
       },
       PMStateEntry("brushable") {
         PMLineChart(
           props: PMLineChartProps(
-            data: Self.days, label: "Tickets opened by day", onBrushEnd: { _ in },
-            series: [PMChartSeries(key: "opened", label: "Opened")], x: Self.day))
+            data: Self.days, series: [PMChartSeries(key: "opened", label: "Opened")], x: Self.day,
+            label: "Tickets opened by day", onBrushEnd: { _ in }))
       },
       PMStateEntry("reading a day") {
         PMLineChart(props: relay, reading: PMChartReading(index: 9))
@@ -979,9 +985,9 @@ public struct LineChartStates: PMStates {
       PMStateEntry("step curve with markers") {
         PMLineChart(
           props: PMLineChartProps(
-            curve: .step, data: Self.response, label: "First response by week", markers: true,
-            series: [PMChartSeries(key: "minutes", label: "First response")], x: Self.week,
-            y: PMChartYAxis(domain: .zero)))
+            data: Self.response, series: [PMChartSeries(key: "minutes", label: "First response")],
+            x: Self.week, label: "First response by week", y: PMChartYAxis(domain: .zero),
+            markers: true, curve: .step))
       },
     ]
   }

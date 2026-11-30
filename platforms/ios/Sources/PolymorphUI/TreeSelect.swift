@@ -119,11 +119,10 @@ public struct PMTreeSelect: PMTreeSelectRendering {
   private func panel(framed: Bool) -> some View {
     PMTreeSelectPanel(
       tree: PMTreeProps(
-        expanded: branches, hasMore: props.hasMore, items: items, label: props.label,
-        loading: props.loading, messages: props.messages,
-        onChange: { picked in choose(picked == emptyId ? nil : picked) },
-        onExpandedChange: changeExpanded, onLoadMore: props.onLoadMore,
-        value: .some(chosen ?? (props.emptyOption == nil ? nil : emptyId))),
+        label: props.label, items: items, expanded: branches, onExpandedChange: changeExpanded,
+        value: .some(chosen ?? (props.emptyOption == nil ? nil : emptyId)),
+        onChange: { picked in choose(picked == emptyId ? nil : picked) }, loading: props.loading,
+        hasMore: props.hasMore, onLoadMore: props.onLoadMore, messages: props.messages),
       shown: chosen ?? (props.emptyOption == nil ? nil : emptyId), triggerWidth: triggerWidth,
       framed: framed
     ) {
@@ -335,8 +334,8 @@ public struct TreeSelectStates: PMStates {
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue, "value": "Sales"]) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultValue: "sales", items: Self.units(), label: Self.label,
-            size: size))
+            label: Self.label, items: Self.units(), defaultValue: "sales", size: size,
+            ariaLabel: Self.field))
       }
     }
     return [
@@ -349,20 +348,20 @@ public struct TreeSelectStates: PMStates {
       ) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, items: Self.units(), label: Self.label,
-            placeholder: Self.placeholder))
+            label: Self.label, items: Self.units(), placeholder: Self.placeholder,
+            ariaLabel: Self.field))
       },
       PMStateEntry("a value", expect: ["placeholder": "", "value": "Engineering"]) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultValue: "engineering", items: Self.units(),
-            label: Self.label))
+            label: Self.label, items: Self.units(), defaultValue: "engineering",
+            ariaLabel: Self.field))
       },
       PMStateEntry("a value deep in the hierarchy", expect: ["value": "Storage"]) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultValue: "storage", items: Self.units(),
-            label: Self.label))
+            label: Self.label, items: Self.units(), defaultValue: "storage",
+            ariaLabel: Self.field))
       },
       PMStateEntry(
         "open on a value deep in the hierarchy",
@@ -374,8 +373,8 @@ public struct TreeSelectStates: PMStates {
       ) {
         open(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultOpen: true, defaultValue: "storage",
-            items: Self.units(), label: Self.label))
+            label: Self.label, items: Self.units(), defaultValue: "storage", defaultOpen: true,
+            ariaLabel: Self.field))
       },
       PMStateEntry(
         "open, a level loading",
@@ -383,9 +382,9 @@ public struct TreeSelectStates: PMStates {
       ) {
         open(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultExpanded: ["engineering", "platform"], defaultOpen: true,
-            items: Self.units(platformLoading: true), label: Self.label,
-            placeholder: Self.placeholder))
+            label: Self.label, items: Self.units(platformLoading: true),
+            defaultExpanded: ["engineering", "platform"], placeholder: Self.placeholder,
+            defaultOpen: true, ariaLabel: Self.field))
       },
       PMStateEntry(
         "open, a level with more to load",
@@ -393,9 +392,9 @@ public struct TreeSelectStates: PMStates {
       ) {
         open(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultExpanded: ["engineering"], defaultOpen: true,
-            hasMore: true, items: Self.units(engineeringHasMore: true), label: Self.label,
-            placeholder: Self.placeholder))
+            label: Self.label, items: Self.units(engineeringHasMore: true),
+            defaultExpanded: ["engineering"], hasMore: true, placeholder: Self.placeholder,
+            defaultOpen: true, ariaLabel: Self.field))
       },
       PMStateEntry(
         "open, disabled nodes",
@@ -407,25 +406,25 @@ public struct TreeSelectStates: PMStates {
       ) {
         open(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultExpanded: ["engineering", "design"], defaultOpen: true,
-            items: Self.units(applicationsDisabled: true, designDisabled: true),
-            label: Self.label, placeholder: Self.placeholder))
+            label: Self.label, items: Self.units(applicationsDisabled: true, designDisabled: true),
+            defaultExpanded: ["engineering", "design"], placeholder: Self.placeholder,
+            defaultOpen: true, ariaLabel: Self.field))
       },
       PMStateEntry(
         "a value whose level is not loaded", expect: ["placeholder": "", "value": "Billing"]
       ) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultValue: "billing", items: Self.units(),
-            label: Self.label, valueLabel: "Billing"))
+            label: Self.label, items: Self.units(), defaultValue: "billing", valueLabel: "Billing",
+            ariaLabel: Self.field))
       },
       PMStateEntry(
         "the empty choice, chosen", expect: ["placeholder": "", "value": "Top level"]
       ) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, emptyOption: "Top level", items: Self.units(),
-            label: Self.label, value: .some(nil)))
+            label: Self.label, items: Self.units(), value: .some(nil), emptyOption: "Top level",
+            ariaLabel: Self.field))
       },
       PMStateEntry(
         "open on the empty choice",
@@ -433,21 +432,21 @@ public struct TreeSelectStates: PMStates {
       ) {
         open(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultOpen: true, emptyOption: "Top level",
-            items: Self.units(), label: Self.label))
+            label: Self.label, items: Self.units(), emptyOption: "Top level", defaultOpen: true,
+            ariaLabel: Self.field))
       },
     ] + sizes + [
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, invalid: true, items: Self.units(), label: Self.label,
-            placeholder: Self.placeholder))
+            label: Self.label, items: Self.units(), placeholder: Self.placeholder, invalid: true,
+            ariaLabel: Self.field))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultValue: "sales", disabled: true, items: Self.units(),
-            label: Self.label))
+            label: Self.label, items: Self.units(), defaultValue: "sales", disabled: true,
+            ariaLabel: Self.field))
       },
       PMStateEntry(
         "long labels at a narrow width — the value cut",
@@ -455,8 +454,8 @@ public struct TreeSelectStates: PMStates {
       ) {
         select(
           PMTreeSelectProps(
-            ariaLabel: Self.field, defaultValue: "programme", items: Self.long,
-            label: Self.label))
+            label: Self.label, items: Self.long, defaultValue: "programme",
+            ariaLabel: Self.field))
       },
       PMStateEntry(
         "the move-target form",
@@ -477,19 +476,20 @@ private struct TreeSelectForm: View {
   var body: some View {
     PMInline(
       props: PMInlineProps(
+        gap: .s3,
         align: .end,
         children: PMContent(
           Group {
             PMFormField(
               props: PMFormFieldProps(
+                label: "Move under",
                 children: PMContent(
                   PMTreeSelect(
                     props: PMTreeSelectProps(
-                      emptyOption: "Top level", items: items, label: "Organization units",
-                      value: .some(nil)))),
-                label: "Move under"))
+                      label: "Organization units", items: items, value: .some(nil),
+                      emptyOption: "Top level")))))
             PMButton(props: PMButtonProps(label: "Move"))
-          }), gap: .s3)
+          }))
     )
     .accessibilityElement(children: .contain)
     .pmMember("TreeSelect", ["part": "form"])

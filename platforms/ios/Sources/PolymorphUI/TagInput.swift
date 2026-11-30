@@ -256,31 +256,31 @@ public struct TagInputStates: PMStates {
   public var entries: [PMStateEntry] {
     let sizes = [PMControlSize.sm, .lg].map { size in
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
-        PMTagInput(props: PMTagInputProps(ariaLabel: "Labels", defaultValue: Self.labels, size: size))
+        PMTagInput(props: PMTagInputProps(defaultValue: Self.labels, size: size, ariaLabel: "Labels"))
       }
     }
     return [
       PMStateEntry("empty", expect: ["count": "0", "size": "md"]) {
-        PMTagInput(props: PMTagInputProps(ariaLabel: "Labels", placeholder: "Add a label…"))
+        PMTagInput(props: PMTagInputProps(placeholder: "Add a label…", ariaLabel: "Labels"))
       },
       PMStateEntry("with chips", expect: ["count": "3"]) {
-        PMTagInput(props: PMTagInputProps(ariaLabel: "Labels", defaultValue: Self.labels))
+        PMTagInput(props: PMTagInputProps(defaultValue: Self.labels, ariaLabel: "Labels"))
       },
       PMStateEntry("wrapped — the field grew", expect: ["count": "8"]) {
-        PMTagInput(props: PMTagInputProps(ariaLabel: "Labels", defaultValue: Self.long))
+        PMTagInput(props: PMTagInputProps(defaultValue: Self.long, ariaLabel: "Labels"))
       },
       PMStateEntry("at max — the entry kept, taking no text", expect: ["state": "at-max"]) {
         PMTagInput(
-          props: PMTagInputProps(ariaLabel: "Labels", defaultValue: Self.labels, max: 3))
+          props: PMTagInputProps(defaultValue: Self.labels, max: 3, ariaLabel: "Labels"))
       },
     ] + sizes + [
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMTagInput(
-          props: PMTagInputProps(ariaLabel: "Labels", defaultValue: Self.labels, invalid: true))
+          props: PMTagInputProps(defaultValue: Self.labels, invalid: true, ariaLabel: "Labels"))
       },
       PMStateEntry("disabled — no remove buttons", expect: ["disabled": "true"]) {
         PMTagInput(
-          props: PMTagInputProps(ariaLabel: "Labels", defaultValue: Self.labels, disabled: true))
+          props: PMTagInputProps(defaultValue: Self.labels, disabled: true, ariaLabel: "Labels"))
       },
     ]
   }

@@ -21,21 +21,21 @@ public struct PMSearchInput: PMSearchInputRendering {
   public var body: some View {
     PMInputCore(
       props: PMInputProps(
-        ariaDescribedby: props.ariaDescribedby,
-        ariaLabel: props.ariaLabel,
-        ariaLabelledby: props.ariaLabelledby,
+        size: props.size,
+        icon: .search,
         clearable: true,
         clearLabel: props.clearLabel,
-        defaultValue: props.defaultValue,
         disabled: props.disabled,
-        icon: .search,
-        id: props.id,
-        name: props.name,
+        value: props.value,
+        defaultValue: props.defaultValue,
         onChange: props.onChange,
         placeholder: props.placeholder ?? PMStrings.search,
-        size: props.size,
         type: .search,
-        value: props.value),
+        name: props.name,
+        id: props.id,
+        ariaDescribedby: props.ariaDescribedby,
+        ariaLabel: props.ariaLabel,
+        ariaLabelledby: props.ariaLabelledby),
       shortcut: props.shortcut,
       member: "SearchInput")
   }
@@ -84,23 +84,23 @@ public struct SearchInputStates: PMStates {
       PMStateEntry(
         "empty, offering the shortcut that reaches it", expect: ["shortcut": "true", "size": "md"]
       ) {
-        PMSearchInput(props: PMSearchInputProps(ariaLabel: Self.label, shortcut: "⌘K"))
+        PMSearchInput(props: PMSearchInputProps(shortcut: "⌘K", ariaLabel: Self.label))
       },
       PMStateEntry("with a value — the hint yields to the clear button") {
         PMSearchInput(
-          props: PMSearchInputProps(ariaLabel: Self.label, defaultValue: "webhook", shortcut: "⌘K"))
+          props: PMSearchInputProps(shortcut: "⌘K", ariaLabel: Self.label, defaultValue: "webhook"))
       },
       PMStateEntry("no shortcut at all", expect: ["size": "md"]) {
         PMSearchInput(props: PMSearchInputProps(ariaLabel: Self.label))
       },
       PMStateEntry("small — the size a filter row uses", expect: ["size": "sm"]) {
-        PMSearchInput(props: PMSearchInputProps(ariaLabel: Self.label, shortcut: "⌘K", size: .sm))
+        PMSearchInput(props: PMSearchInputProps(size: .sm, shortcut: "⌘K", ariaLabel: Self.label))
       },
       PMStateEntry(
         "disabled — nothing to reach, so nothing to hint at", expect: ["disabled": "true"]
       ) {
         PMSearchInput(
-          props: PMSearchInputProps(ariaLabel: Self.label, disabled: true, shortcut: "⌘K"))
+          props: PMSearchInputProps(disabled: true, shortcut: "⌘K", ariaLabel: Self.label))
       },
     ]
   }

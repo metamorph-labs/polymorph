@@ -139,7 +139,7 @@ private struct PMButtonCountBadge: View {
   let disabled: Bool
 
   var body: some View {
-    PMBadge(props: PMBadgeProps(count: value, tone: .accent, variant: .solid))
+    PMBadge(props: PMBadgeProps(variant: .solid, tone: .accent, count: value))
       .grayscale(disabled ? 1 : 0)
       .opacity(disabled ? PMRecipe.buttonCountDisabledOpacity : 1)
       .allowsHitTesting(false)
@@ -446,7 +446,7 @@ public struct ButtonStates: PMStates {
         "disabled \(variant.rawValue)",
         expect: ["variant": variant.rawValue, "disabled": "true", "label": "Save"]
       ) {
-        PMButton(props: PMButtonProps(disabled: true, label: "Save", appearance: cell))
+        PMButton(props: PMButtonProps(label: "Save", appearance: cell, disabled: true))
       }
     }
     return cells + sizes + [
@@ -454,13 +454,13 @@ public struct ButtonStates: PMStates {
         HStackOfSizes()
       },
       PMStateEntry("leading icon", expect: ["label": "New ticket"]) {
-        PMButton(props: PMButtonProps(icon: .add, label: "New ticket"))
+        PMButton(props: PMButtonProps(label: "New ticket", icon: .add))
       },
       PMStateEntry("trailing icon", expect: ["label": "Continue"]) {
         PMButton(props: PMButtonProps(label: "Continue", trailingIcon: .next))
       },
       PMStateEntry("icon-only", expect: ["icon-only": "true", "label": "Edit"]) {
-        PMButton(props: PMButtonProps(icon: .edit, iconOnly: true, label: "Edit"))
+        PMButton(props: PMButtonProps(label: "Edit", icon: .edit, iconOnly: true))
       },
       PMStateEntry("icon-only at every size", expect: ["icon-only": "true", "size": "sm"]) {
         HStackOfSizes(iconOnly: true)
@@ -471,16 +471,16 @@ public struct ButtonStates: PMStates {
         PMButton(props: PMButtonProps(label: "Saving", loading: true))
       },
       PMStateEntry("loading, with a leading icon it replaces", expect: ["state": "loading"]) {
-        PMButton(props: PMButtonProps(icon: .add, label: "New ticket", loading: true))
+        PMButton(props: PMButtonProps(label: "New ticket", icon: .add, loading: true))
       },
       PMStateEntry("loading + disabled", expect: ["state": "loading", "disabled": "true"]) {
-        PMButton(props: PMButtonProps(disabled: true, label: "Saving", loading: true))
+        PMButton(props: PMButtonProps(label: "Saving", loading: true, disabled: true))
       },
       PMStateEntry("pressed on — the active cell, latched", expect: ["state": "on"]) {
-        PMButton(props: PMButtonProps(label: "Watching", pressed: true, appearance: .softAccent))
+        PMButton(props: PMButtonProps(label: "Watching", appearance: .softAccent, pressed: true))
       },
       PMStateEntry("pressed off — the rest cell", expect: ["state": "off"]) {
-        PMButton(props: PMButtonProps(label: "Watching", pressed: false, appearance: .softAccent))
+        PMButton(props: PMButtonProps(label: "Watching", appearance: .softAccent, pressed: false))
       },
       PMStateEntry(
         "expanded — a disclosure’s trigger while its region shows",
@@ -488,7 +488,8 @@ public struct ButtonStates: PMStates {
       ) {
         PMButton(
           props: PMButtonProps(
-            expanded: true, icon: .up, iconOnly: true, label: "Details", appearance: .ghostNeutral))
+            label: "Details", appearance: .ghostNeutral, icon: .up, iconOnly: true,
+            expanded: true))
       },
       PMStateEntry(
         "collapsed — the same trigger while its region is hidden",
@@ -496,7 +497,8 @@ public struct ButtonStates: PMStates {
       ) {
         PMButton(
           props: PMButtonProps(
-            expanded: false, icon: .down, iconOnly: true, label: "Details", appearance: .ghostNeutral)
+            label: "Details", appearance: .ghostNeutral, icon: .down, iconOnly: true,
+            expanded: false)
         )
       },
       PMStateEntry(
@@ -505,31 +507,31 @@ public struct ButtonStates: PMStates {
       ) {
         PMButton(
           props: PMButtonProps(
-            count: PMButtonCount(value: 3, label: "Notifications, 3 unread"), icon: .notification,
-            iconOnly: true, label: "Notifications", appearance: .ghostNeutral))
+            label: "Notifications", appearance: .ghostNeutral, icon: .notification, iconOnly: true,
+            count: PMButtonCount(value: 3, label: "Notifications, 3 unread")))
       },
       PMStateEntry(
         "a count past its cap", expect: ["count": "99+", "label": "Notifications, 128 unread"]
       ) {
         PMButton(
           props: PMButtonProps(
-            count: PMButtonCount(value: 128, label: "Notifications, 128 unread"),
-            icon: .notification, iconOnly: true, label: "Notifications", appearance: .ghostNeutral)
+            label: "Notifications", appearance: .ghostNeutral, icon: .notification, iconOnly: true,
+            count: PMButtonCount(value: 128, label: "Notifications, 128 unread"))
         )
       },
       PMStateEntry("a count of zero", expect: ["label": "Notifications"]) {
         PMButton(
           props: PMButtonProps(
-            count: PMButtonCount(value: 0, label: "Notifications, 0 unread"), icon: .notification,
-            iconOnly: true, label: "Notifications", appearance: .ghostNeutral))
+            label: "Notifications", appearance: .ghostNeutral, icon: .notification, iconOnly: true,
+            count: PMButtonCount(value: 0, label: "Notifications, 0 unread")))
       },
       PMStateEntry(
         "a count beside a label", expect: ["count": "12", "label": "Inbox, 12 unread"]
       ) {
         PMButton(
           props: PMButtonProps(
-            count: PMButtonCount(value: 12, label: "Inbox, 12 unread"), label: "Inbox",
-            appearance: .outlineNeutral))
+            label: "Inbox", appearance: .outlineNeutral,
+            count: PMButtonCount(value: 12, label: "Inbox, 12 unread")))
       },
     ] + disabled
   }
@@ -545,8 +547,8 @@ private struct HStackOfSizes: View {
       ForEach(PMControlSize.allCases, id: \.self) { size in
         PMButton(
           props: PMButtonProps(
-            icon: iconOnly ? .delete : .add, iconOnly: iconOnly,
-            label: iconOnly ? "Delete (\(size.rawValue))" : size.rawValue, size: size))
+            label: iconOnly ? "Delete (\(size.rawValue))" : size.rawValue, size: size,
+            icon: iconOnly ? .delete : .add, iconOnly: iconOnly))
       }
     }
   }

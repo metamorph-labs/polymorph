@@ -85,13 +85,13 @@ public struct StreamingTextStates: PMStates {
         "arriving — the caret marks where the next word lands",
         expect: ["state": "streaming", "busy": "true", "size": "md", "label": arriving]
       ) {
-        PMStreamingText(props: PMStreamingTextProps(children: arriving, streaming: true))
+        PMStreamingText(props: PMStreamingTextProps(streaming: true, children: arriving))
       },
       PMStateEntry(
         "pending — nothing has landed, so the bar stands where the first line will",
         expect: ["hidden": "true"]
       ) {
-        PMStreamingText(props: PMStreamingTextProps(children: "", streaming: true))
+        PMStreamingText(props: PMStreamingTextProps(streaming: true, children: ""))
       },
       PMStateEntry(
         "complete — Text, with no caret and nothing busy",
@@ -104,7 +104,7 @@ public struct StreamingTextStates: PMStates {
         expect: ["size": "sm", "state": "streaming", "label": Self.status]
       ) {
         PMStreamingText(
-          props: PMStreamingTextProps(children: Self.status, size: .sm, streaming: true))
+          props: PMStreamingTextProps(streaming: true, size: .sm, children: Self.status))
       },
       PMStateEntry("line breaks — whitespace is content", expect: ["label": Self.breaks]) {
         PMStreamingText(props: PMStreamingTextProps(children: Self.breaks))

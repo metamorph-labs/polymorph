@@ -196,20 +196,20 @@ public struct QRCodeStates: PMStates {
         "an authenticator enrolment",
         expect: ["size": "md", "mode": "light", "label": Self.setup]
       ) {
-        PMQRCode(props: PMQRCodeProps(label: Self.setup, value: Self.enrolment))
+        PMQRCode(props: PMQRCodeProps(value: Self.enrolment, label: Self.setup))
       },
       PMStateEntry("small", expect: ["size": "sm", "label": "Ticket 4821"]) {
         PMQRCode(
-          props: PMQRCodeProps(label: "Ticket 4821", size: .sm, value: "https://relay.test/t/4821"))
+          props: PMQRCodeProps(value: "https://relay.test/t/4821", label: "Ticket 4821", size: .sm))
       },
       PMStateEntry("large", expect: ["size": "lg", "label": Self.setup]) {
-        PMQRCode(props: PMQRCodeProps(label: Self.setup, size: .lg, value: Self.enrolment))
+        PMQRCode(props: PMQRCodeProps(value: Self.enrolment, label: Self.setup, size: .lg))
       },
       PMStateEntry(
         "high correction — the same string, a denser symbol", expect: ["size": "md"]
       ) {
         PMQRCode(
-          props: PMQRCodeProps(errorCorrection: .h, label: Self.setup, value: Self.enrolment))
+          props: PMQRCodeProps(value: Self.enrolment, label: Self.setup, errorCorrection: .h))
       },
     ]
   }

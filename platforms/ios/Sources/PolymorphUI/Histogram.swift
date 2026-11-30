@@ -352,7 +352,7 @@ public struct HistogramStates: PMStates {
       PMStateEntry("bins override") {
         PMHistogram(
           props: PMHistogramProps(
-            bins: 20, data: Self.firstResponse, label: "First response time, the finer read",
+            data: Self.firstResponse, label: "First response time, the finer read", bins: 20,
             x: Self.minutes))
       },
       PMStateEntry("format") {

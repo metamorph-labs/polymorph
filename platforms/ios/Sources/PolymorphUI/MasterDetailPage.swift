@@ -61,7 +61,7 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
       VStack(alignment: .leading, spacing: space.s5) {
         PMPageHeader(
           props: PMPageHeaderProps(
-            actions: props.actions, description: props.description, title: props.title))
+            title: props.title, description: props.description, actions: props.actions))
         Group {
           if single {
             pane
@@ -97,13 +97,15 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
   private var split: some View {
     PMSplitPane(
       props: PMSplitPaneProps(
-        defaultRatio: Double(PMRecipe.masterDetailListShare),
+        start: AnyView(listPane),
         end: AnyView(
           detailPane
             .padding(.leading, theme.defaultDensity.space.s5)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)),
-        endMin: Double(PMRecipe.masterDetailDetailMin), label: props.listLabel,
-        start: AnyView(listPane), startMin: Double(PMRecipe.masterDetailListMin))
+        label: props.listLabel,
+        defaultRatio: Double(PMRecipe.masterDetailListShare),
+        startMin: Double(PMRecipe.masterDetailListMin),
+        endMin: Double(PMRecipe.masterDetailDetailMin))
     )
     .environment(\.pmSplitPaneLayout, .split)
   }
@@ -121,8 +123,8 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
         VStack(alignment: .leading, spacing: 0) {
           PMButton(
             props: PMButtonProps(
-              icon: .back, label: props.backLabel, onClick: props.onBack, size: .sm,
-              appearance: .ghostNeutral)
+              label: props.backLabel, appearance: .ghostNeutral, size: .sm, icon: .back,
+              onClick: props.onBack)
           )
           .modifier(PMMasterDetailSpoken(spoken: $backSpoken))
           .padding(.bottom, theme.defaultDensity.space.s3)
@@ -251,16 +253,19 @@ public struct MasterDetailPageStates: PMStates {
     return AnyView(
       PMList(
         props: PMListProps(
+          label: "Tickets",
           children: AnyView(
             ForEach(Array(rows.enumerated()), id: \.offset) { index, ticket in
               PMList.Item(
                 props: PMListItemProps(
-                  current: index == current, description: ticket.from, meta: ticket.time,
-                  onSelect: {}, title: ticket.subject,
+                  title: ticket.subject,
+                  description: ticket.from,
+                  meta: ticket.time,
+                  onSelect: {},
+                  current: index == current,
                   trailing: AnyView(
-                    PMBadge(props: PMBadgeProps(children: ticket.status, tone: ticket.tone)))))
-            }),
-          label: "Tickets")))
+                    PMBadge(props: PMBadgeProps(tone: ticket.tone, children: ticket.status)))))
+            }))))
   }
 
   /// The second ticket's detail: a heading, its meta, its body and its actions.
@@ -268,33 +273,33 @@ public struct MasterDetailPageStates: PMStates {
     AnyView(
       PMStack(
         props: PMStackProps(
+          gap: .s4,
           children: AnyView(
             Group {
               PMHeading(props: PMHeadingProps(children: "Invoice shows the wrong currency"))
               PMInline(
                 props: PMInlineProps(
+                  gap: .s2,
                   align: .center,
                   children: AnyView(
                     Group {
-                      PMBadge(props: PMBadgeProps(children: "Waiting", tone: .warning))
+                      PMBadge(props: PMBadgeProps(tone: .warning, children: "Waiting"))
                       PMText(
                         props: PMTextProps(
-                          children: AnyView(Text(Self.opened)), size: .sm, tone: .secondary))
-                    }),
-                  gap: .s2))
+                          size: .sm, tone: .secondary, children: AnyView(Text(Self.opened))))
+                    })))
               PMText(props: PMTextProps(children: AnyView(Text(Self.body))))
               PMInline(
                 props: PMInlineProps(
+                  gap: .s3,
                   children: AnyView(
                     Group {
                       PMButton(
-                        props: PMButtonProps(icon: .mail, label: "Reply", appearance: .softAccent))
+                        props: PMButtonProps(label: "Reply", appearance: .softAccent, icon: .mail))
                       PMButton(
                         props: PMButtonProps(label: "Close ticket", appearance: .ghostNeutral))
-                    }),
-                  gap: .s3))
-            }),
-          gap: .s4)))
+                    })))
+            }))))
   }
 
   private static func page(
@@ -304,15 +309,20 @@ public struct MasterDetailPageStates: PMStates {
     PMMasterDetailHarness {
       PMMasterDetailPage(
         props: PMMasterDetailPageProps(
-          loadStatus: status, onRetry: {},
-          actions: actions
-            ? AnyView(PMButton(props: PMButtonProps(icon: .add, label: "New ticket"))) : nil,
-          backLabel: "All tickets",
-          description: "Every ticket customers have opened, newest first.", detail: detail,
+          loadStatus: status,
+          onRetry: {},
+          title: "Support",
+          list: list,
+          listLabel: "Tickets",
           emptyState: PMEmptyStateProps(
-            description: "Pick a ticket in the list to read it here.", icon: .inbox,
-            title: "No ticket selected"),
-          list: list, listLabel: "Tickets", onBack: {}, title: "Support"))
+            title: "No ticket selected", icon: .inbox,
+            description: "Pick a ticket in the list to read it here."),
+          backLabel: "All tickets",
+          onBack: {},
+          description: "Every ticket customers have opened, newest first.",
+          actions: actions
+            ? AnyView(PMButton(props: PMButtonProps(label: "New ticket", icon: .add))) : nil,
+          detail: detail))
     }
   }
 

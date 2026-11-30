@@ -23,7 +23,7 @@ public struct PMSettingsPage: PMSettingsPageRendering {
     let status = props.loadStatus
 
     PMPage(measure: PMRecipe.settingsPageMeasure, member: "SettingsPage", status: status) {
-      PMPageHeader(props: PMPageHeaderProps(description: props.description, title: props.title))
+      PMPageHeader(props: PMPageHeaderProps(title: props.title, description: props.description))
       switch status {
       case .ready, .empty:
         props.children
@@ -52,9 +52,9 @@ public struct SettingsPageStates: PMStates {
   private func row(_ label: String, _ control: String) -> some View {
     PMSettingsRow(
       props: PMSettingsRowProps(
+        label: label,
         control: AnyView(
-          PMButton(props: PMButtonProps(label: control, size: .sm, appearance: .outlineNeutral))),
-        label: label))
+          PMButton(props: PMButtonProps(label: control, appearance: .outlineNeutral, size: .sm)))))
   }
 
   private func groups() -> PMContent {
@@ -62,19 +62,19 @@ public struct SettingsPageStates: PMStates {
       Group {
         PMSettingsRow.Group(
           props: PMSettingsRowGroupProps(
-            children: AnyView(Group { row("Email digests", "On"); row("Mobile push", "Off") }),
-            title: "Notifications"))
+            title: "Notifications",
+            children: AnyView(Group { row("Email digests", "On"); row("Mobile push", "Off") })))
         PMSettingsRow.Group(
           props: PMSettingsRowGroupProps(
-            children: AnyView(row("Export data", "Download")), title: "Data"))
+            title: "Data", children: AnyView(row("Export data", "Download"))))
       })
   }
 
   private func page(_ status: PMLoadStatus) -> some View {
     PMSettingsPage(
       props: PMSettingsPageProps(
-        loadStatus: status, onRetry: {}, children: groups(), description: Self.description,
-        title: Self.title)
+        loadStatus: status, onRetry: {}, title: Self.title, description: Self.description,
+        children: groups())
     )
   }
 

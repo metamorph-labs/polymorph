@@ -134,13 +134,14 @@ struct PMPageFailure: View {
   var body: some View {
     PMAlert(
       props: PMAlertProps(
+        tone: .danger,
         action: onRetry.map { retry in
           AnyView(
             PMButton(
               props: PMButtonProps(
-                label: PMStrings.retry, onClick: retry, size: .sm, appearance: .softDanger)))
+                label: PMStrings.retry, appearance: .softDanger, size: .sm, onClick: retry)))
         },
-        children: AnyView(Text(message)), tone: .danger)
+        children: AnyView(Text(message)))
     )
     .pmLiveAnnouncement(message, assertive: true)
   }
@@ -158,7 +159,7 @@ struct PMPageSkeletonRows: View {
       ForEach(0..<rows, id: \.self) { row in
         VStack(alignment: .leading, spacing: space.s2) {
           PMSkeleton(
-            props: PMSkeletonProps(label: row == 0 ? PMStrings.loading : nil, textStep: .sm))
+            props: PMSkeletonProps(textStep: .sm, label: row == 0 ? PMStrings.loading : nil))
           PMSkeleton(props: PMSkeletonProps(textStep: .xs, width: .width10))
         }
       }

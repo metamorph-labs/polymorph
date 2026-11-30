@@ -256,37 +256,37 @@ public enum PMAccordionType: String, CaseIterable, Sendable {
 
 /// Accordion's props (`design/components/accordion.md`): Disclosure list.
 public struct PMAccordionProps {
+  public var items: [PMAccordionItem]
+  public var type: PMAccordionType?
   /// The open item may be closed again, leaving the list shut.
   public var collapsible: Bool?
+  public var value: PMChoiceValue?
   public var defaultValue: PMChoiceValue?
+  public var onValueChange: (@MainActor (PMChoiceValue) -> Void)?
   public var headingLevel: PMAccordionHeadingLevel?
-  public var items: [PMAccordionItem]
   /// Keeps a closed item's content in the document and `hidden`, so a page's server markup carries
   /// it and its state survives a close. Without it the React member leaves closed content out. The
   /// generated members keep it in every case.
   public var keepMounted: Bool?
-  public var onValueChange: (@MainActor (PMChoiceValue) -> Void)?
-  public var type: PMAccordionType?
-  public var value: PMChoiceValue?
 
   public init(
-    collapsible: Bool? = nil,
-    defaultValue: PMChoiceValue? = nil,
-    headingLevel: PMAccordionHeadingLevel? = nil,
     items: [PMAccordionItem],
-    keepMounted: Bool? = nil,
-    onValueChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
     type: PMAccordionType? = nil,
-    value: PMChoiceValue? = nil
+    collapsible: Bool? = nil,
+    value: PMChoiceValue? = nil,
+    defaultValue: PMChoiceValue? = nil,
+    onValueChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    headingLevel: PMAccordionHeadingLevel? = nil,
+    keepMounted: Bool? = nil
   ) {
-    self.collapsible = collapsible
-    self.defaultValue = defaultValue
-    self.headingLevel = headingLevel
     self.items = items
-    self.keepMounted = keepMounted
-    self.onValueChange = onValueChange
     self.type = type
+    self.collapsible = collapsible
     self.value = value
+    self.defaultValue = defaultValue
+    self.onValueChange = onValueChange
+    self.headingLevel = headingLevel
+    self.keepMounted = keepMounted
   }
 }
 
@@ -308,41 +308,41 @@ public enum PMAlertTone: String, CaseIterable, Sendable {
 
 /// Alert's props (`design/components/alert.md`): Inline status callout.
 public struct PMAlertProps {
+  public var tone: PMAlertTone?
+  /// The first line. An empty title counts as no title.
+  public var title: String?
   /// The first action: one `ghost`/`soft` `sm` Button, such as Apply.
   public var action: PMContent?
-  /// The body copy. With no title and no content the Alert renders nothing.
-  public var children: PMContent?
+  /// The second action: one `ghost` `sm` Button after `action`, such as Discard. Two is the most an
+  /// Alert takes; content that needs more is a Card.
+  public var secondaryAction: PMContent?
+  /// Renders the ✕, and is called after the row has closed so the app can unmount it.
+  public var onDismiss: (@MainActor () -> Void)?
   /// The ✕'s accessible name, default `Dismiss`; localized hosts pass their own.
   public var dismissLabel: String?
   /// `false` hides the tone glyph, for dense stacks where the wash already shows the tone.
   public var icon: PMUnsupportedAlertIcon?
-  /// Renders the ✕, and is called after the row has closed so the app can unmount it.
-  public var onDismiss: (@MainActor () -> Void)?
-  /// The second action: one `ghost` `sm` Button after `action`, such as Discard. Two is the most an
-  /// Alert takes; content that needs more is a Card.
-  public var secondaryAction: PMContent?
-  /// The first line. An empty title counts as no title.
-  public var title: String?
-  public var tone: PMAlertTone?
+  /// The body copy. With no title and no content the Alert renders nothing.
+  public var children: PMContent?
 
   public init(
+    tone: PMAlertTone? = nil,
+    title: String? = nil,
     action: PMContent? = nil,
-    children: PMContent? = nil,
+    secondaryAction: PMContent? = nil,
+    onDismiss: (@MainActor () -> Void)? = nil,
     dismissLabel: String? = nil,
     icon: PMUnsupportedAlertIcon? = nil,
-    onDismiss: (@MainActor () -> Void)? = nil,
-    secondaryAction: PMContent? = nil,
-    title: String? = nil,
-    tone: PMAlertTone? = nil
+    children: PMContent? = nil
   ) {
+    self.tone = tone
+    self.title = title
     self.action = action
-    self.children = children
+    self.secondaryAction = secondaryAction
+    self.onDismiss = onDismiss
     self.dismissLabel = dismissLabel
     self.icon = icon
-    self.onDismiss = onDismiss
-    self.secondaryAction = secondaryAction
-    self.title = title
-    self.tone = tone
+    self.children = children
   }
 }
 
@@ -374,21 +374,24 @@ public enum PMAppShellNavigation: String, CaseIterable, Sendable {
 
 /// AppShell's props (`design/archetypes/app-shell.md`): The application frame.
 public struct PMAppShellProps {
-  /// One `Banner`: the notice that holds on every page until its cause ends. It takes a row of its
-  /// own across the frame, above the rail and the topbar, so the rail and the content region
-  /// shorten by its height and nothing scrolls under it.
-  public var banner: PMContent?
-  public var brand: PMContent?
-  public var children: PMContent
-  public var collapsed: Bool?
+  /// Nav content, from the vocabulary.
+  public var sidebar: PMContent
+  /// Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
+  /// `'top'` lays the same navigation along the frame's top row, before the topbar's slots, and the
+  /// rail's width collapse does not apply. Below the drawer breakpoint both are the same drawer.
+  public var navigation: PMAppShellNavigation?
   /// What the navigation is below the drawer breakpoint. `'drawer'` is the drawer the topbar's menu
   /// button opens. `'bar'` lays the same NavItems in a bar along the frame's foot, for a rail of
   /// one to five NavItems with no `sidebarFooter`; any other rail stays the drawer, so a phone
   /// never loses a destination. At frame widths it changes nothing.
   public var compactNavigation: PMAppShellCompactNavigation?
-  /// A bounded, responsive reading surface for pages composed directly from controls.
-  public var contentLayout: PMAppShellContentLayout?
-  public var defaultCollapsed: Bool?
+  public var brand: PMContent?
+  public var sidebarFooter: PMContent?
+  public var topbar: PMAppShellTopbar?
+  /// One `Banner`: the notice that holds on every page until its cause ends. It takes a row of its
+  /// own across the frame, above the rail and the topbar, so the rail and the content region
+  /// shorten by its height and nothing scrolls under it.
+  public var banner: PMContent?
   /// A floating layer pinned to the bottom of the content region, for a product's always-present
   /// control (a prompt, a player, a selection bar). It shares the content area's grid cell instead
   /// of taking its own row. So it floats over the page instead of shortening it, and it re-centres
@@ -396,74 +399,69 @@ public struct PMAppShellProps {
   /// and its children re-enable it, so the space around the floating control still belongs to the
   /// page underneath. A dock overlays content, so a page with a dock leaves room at its bottom.
   public var dock: PMContent?
-  /// Application-localized navigation names.
-  public var messages: PMUnsupportedAppShellMessages?
-  /// Where the navigation is drawn at frame widths. `'rail'` is the column at the frame's start.
-  /// `'top'` lays the same navigation along the frame's top row, before the topbar's slots, and the
-  /// rail's width collapse does not apply. Below the drawer breakpoint both are the same drawer.
-  public var navigation: PMAppShellNavigation?
+  public var collapsed: Bool?
+  public var defaultCollapsed: Bool?
   public var onCollapsedChange: (@MainActor (Bool) -> Void)?
-  public var pending: Bool?
-  /// Nav content, from the vocabulary.
-  public var sidebar: PMContent
-  public var sidebarFooter: PMContent?
-  public var topbar: PMAppShellTopbar?
+  /// A bounded, responsive reading surface for pages composed directly from controls.
+  public var contentLayout: PMAppShellContentLayout?
   /// Presentation identity for page arrivals; does not key or remount children. A new key also
   /// closes the small-viewport drawer.
   public var transitionKey: String?
+  public var pending: Bool?
+  /// Application-localized navigation names.
+  public var messages: PMUnsupportedAppShellMessages?
+  public var children: PMContent
 
   public init(
-    banner: PMContent? = nil,
-    brand: PMContent? = nil,
-    children: PMContent,
-    collapsed: Bool? = nil,
-    compactNavigation: PMAppShellCompactNavigation? = nil,
-    contentLayout: PMAppShellContentLayout? = nil,
-    defaultCollapsed: Bool? = nil,
-    dock: PMContent? = nil,
-    messages: PMUnsupportedAppShellMessages? = nil,
-    navigation: PMAppShellNavigation? = nil,
-    onCollapsedChange: (@MainActor (Bool) -> Void)? = nil,
-    pending: Bool? = nil,
     sidebar: PMContent,
+    navigation: PMAppShellNavigation? = nil,
+    compactNavigation: PMAppShellCompactNavigation? = nil,
+    brand: PMContent? = nil,
     sidebarFooter: PMContent? = nil,
     topbar: PMAppShellTopbar? = nil,
-    transitionKey: String? = nil
+    banner: PMContent? = nil,
+    dock: PMContent? = nil,
+    collapsed: Bool? = nil,
+    defaultCollapsed: Bool? = nil,
+    onCollapsedChange: (@MainActor (Bool) -> Void)? = nil,
+    contentLayout: PMAppShellContentLayout? = nil,
+    transitionKey: String? = nil,
+    pending: Bool? = nil,
+    messages: PMUnsupportedAppShellMessages? = nil,
+    children: PMContent
   ) {
-    self.banner = banner
-    self.brand = brand
-    self.children = children
-    self.collapsed = collapsed
-    self.compactNavigation = compactNavigation
-    self.contentLayout = contentLayout
-    self.defaultCollapsed = defaultCollapsed
-    self.dock = dock
-    self.messages = messages
-    self.navigation = navigation
-    self.onCollapsedChange = onCollapsedChange
-    self.pending = pending
     self.sidebar = sidebar
+    self.navigation = navigation
+    self.compactNavigation = compactNavigation
+    self.brand = brand
     self.sidebarFooter = sidebarFooter
     self.topbar = topbar
+    self.banner = banner
+    self.dock = dock
+    self.collapsed = collapsed
+    self.defaultCollapsed = defaultCollapsed
+    self.onCollapsedChange = onCollapsedChange
+    self.contentLayout = contentLayout
     self.transitionKey = transitionKey
+    self.pending = pending
+    self.messages = messages
+    self.children = children
   }
 }
 
 /// The props of AppShell's `NavItem` part.
 public struct PMAppShellNavItemProps {
+  /// The accessible name in every mode, including collapsed.
+  public var label: String
+  /// Expected in practice, because a collapsed rail is unusable without icons.
+  public var icon: PMIconRole?
   /// Marks the current page, with exactly one per rail.
   public var current: Bool?
-  /// Trailing content, by convention a Badge with a count.
-  public var end: PMContent?
   /// The root swap (`link.md`). With an `href`, the row renders as an `<a>` with Link's semantics
   /// and NavItem's styling. So middle-click, copy link and the browser's status bar work, which a
   /// click handler on a button cannot provide. Rail items rendered as buttons cannot be opened in a
   /// new tab.
   public var href: String?
-  /// Expected in practice, because a collapsed rail is unusable without icons.
-  public var icon: PMIconRole?
-  /// The accessible name in every mode, including collapsed.
-  public var label: String
   /// The app's router, on a row with an `href`, as on Link (`link.md` §Routing): a click that would
   /// navigate this tab calls it in place of the browser, and a click that opens a tab or a window
   /// stays the browser's.
@@ -472,23 +470,25 @@ public struct PMAppShellNavItemProps {
   /// of a row with an `href`, one that opens a new tab included, so a router uses `onNavigate`
   /// there.
   public var onSelect: (@MainActor () -> Void)?
+  /// Trailing content, by convention a Badge with a count.
+  public var end: PMContent?
 
   public init(
-    current: Bool? = nil,
-    end: PMContent? = nil,
-    href: String? = nil,
-    icon: PMIconRole? = nil,
     label: String,
+    icon: PMIconRole? = nil,
+    current: Bool? = nil,
+    href: String? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil,
-    onSelect: (@MainActor () -> Void)? = nil
+    onSelect: (@MainActor () -> Void)? = nil,
+    end: PMContent? = nil
   ) {
-    self.current = current
-    self.end = end
-    self.href = href
-    self.icon = icon
     self.label = label
+    self.icon = icon
+    self.current = current
+    self.href = href
     self.onNavigate = onNavigate
     self.onSelect = onSelect
+    self.end = end
   }
 }
 
@@ -522,51 +522,51 @@ public enum PMApprovalCardTone: String, CaseIterable, Sendable {
 /// ApprovalCard's props (`design/components/approval-card.md`): An in-thread request to allow an
 /// agent action.
 public struct PMApprovalCardProps {
-  /// The approve button's text (generic default `Allow`), which localized hosts replace.
-  public var approveLabel: String?
-  /// The details, such as a ToolCall, a CodeBlock or a DescriptionList.
-  public var children: PMContent?
-  /// The recorded decision, which replaces the actions with the outcome.
-  public var decision: PMApprovalCardDecision?
-  /// The deny button's text (generic default `Deny`).
-  public var denyLabel: String?
-  public var description: String?
-  /// The outcome text for each decision (generic defaults `Allowed` / `Denied`).
-  public var messages: PMApprovalCardMessages?
-  public var onApprove: @MainActor () -> Void
-  public var onDeny: @MainActor () -> Void
-  /// The decision being sent, which puts that button in its loading state and disables the other.
-  public var pending: PMApprovalCardPending?
   /// The action, phrased as a question the reader can answer, such as "Run `rm -rf dist`?"
   public var title: String
+  public var onApprove: @MainActor () -> Void
+  public var onDeny: @MainActor () -> Void
+  public var description: String?
   /// `neutral` for an everyday request (send a message, add an event), `warning` for one that needs
   /// care, `danger` for an action that cannot be undone.
   public var tone: PMApprovalCardTone?
+  /// The recorded decision, which replaces the actions with the outcome.
+  public var decision: PMApprovalCardDecision?
+  /// The decision being sent, which puts that button in its loading state and disables the other.
+  public var pending: PMApprovalCardPending?
+  /// The approve button's text (generic default `Allow`), which localized hosts replace.
+  public var approveLabel: String?
+  /// The deny button's text (generic default `Deny`).
+  public var denyLabel: String?
+  /// The outcome text for each decision (generic defaults `Allowed` / `Denied`).
+  public var messages: PMApprovalCardMessages?
+  /// The details, such as a ToolCall, a CodeBlock or a DescriptionList.
+  public var children: PMContent?
 
   public init(
-    approveLabel: String? = nil,
-    children: PMContent? = nil,
-    decision: PMApprovalCardDecision? = nil,
-    denyLabel: String? = nil,
-    description: String? = nil,
-    messages: PMApprovalCardMessages? = nil,
+    title: String,
     onApprove: @escaping @MainActor () -> Void,
     onDeny: @escaping @MainActor () -> Void,
+    description: String? = nil,
+    tone: PMApprovalCardTone? = nil,
+    decision: PMApprovalCardDecision? = nil,
     pending: PMApprovalCardPending? = nil,
-    title: String,
-    tone: PMApprovalCardTone? = nil
+    approveLabel: String? = nil,
+    denyLabel: String? = nil,
+    messages: PMApprovalCardMessages? = nil,
+    children: PMContent? = nil
   ) {
-    self.approveLabel = approveLabel
-    self.children = children
-    self.decision = decision
-    self.denyLabel = denyLabel
-    self.description = description
-    self.messages = messages
+    self.title = title
     self.onApprove = onApprove
     self.onDeny = onDeny
-    self.pending = pending
-    self.title = title
+    self.description = description
     self.tone = tone
+    self.decision = decision
+    self.pending = pending
+    self.approveLabel = approveLabel
+    self.denyLabel = denyLabel
+    self.messages = messages
+    self.children = children
   }
 }
 
@@ -587,89 +587,89 @@ public enum PMAreaChartVariant: String, CaseIterable, Sendable {
 /// AreaChart's props (`design/components/area-chart.md`): A stacked area chart for part-to-whole
 /// change over time.
 public struct PMAreaChartProps {
+  /// The data rows. `[]` renders the built-in empty state.
+  public var data: [[String: PMChartValue?]]
+  /// The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+  /// generated hue, because the wheel has eight seats.
+  public var series: [PMChartSeries]
+  public var x: PMChartXAxis
+  /// The chart's accessible name. It is required, as for Progress, because an unnamed chart tells a
+  /// reader nothing.
+  public var label: String
+  /// Y axis configuration. The axis renders by default.
+  public var y: PMChartYAxis?
+  /// `percent` normalizes each x to 100%, to show shares instead of volumes.
+  public var variant: PMAreaChartVariant?
+  /// Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region.
+  public var size: PMControlSize?
+  /// The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies.
+  public var locale: String?
+  /// Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
+  /// removes only the visual layer.
+  public var tooltip: PMChartTooltip?
+  /// Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+  /// A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+  public var emphasis: String?
+  public var baseline: PMChartBaseline?
   /// Annotations from the closed union above: line, band and point, literals only. The frame's
   /// shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
   /// `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
   /// dropped, but the annotation itself always draws because the app asked for it explicitly.
   public var annotations: [PMChartAnnotation]?
-  public var baseline: PMChartBaseline?
-  /// The data rows. `[]` renders the built-in empty state.
-  public var data: [[String: PMChartValue?]]
-  /// Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
-  /// A status-toned series keeps its status colour, because reserved meaning is never greyed out.
-  public var emphasis: String?
-  /// The chart's accessible name. It is required, as for Progress, because an unnamed chart tells a
-  /// reader nothing.
-  public var label: String
-  /// Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
-  /// previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart state:
-  /// the app reports errors, and a chart shows only data, never network status.
-  public var loading: Bool?
-  /// The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies.
-  public var locale: String?
-  /// The tier's message catalog. When omitted, the generic English defaults apply. A localized host
-  /// passes its own, the same object to every chart on the screen.
-  public var messages: PMChartMessages?
+  /// Called with the row at the reading position, on Enter, Space or click.
+  public var onSelect: (@MainActor (PMChartRowSelection) -> Void)?
   /// Enables the range brush, for a `time` x only: this member takes no `linear` x and a band has
   /// no continuum. The brush reports a committed range and never filters the chart itself. It
   /// passes ISO strings and fires on commit only.
   public var onBrushEnd: (@MainActor (PMChartBrushRange) -> Void)?
-  /// Called with the row at the reading position, on Enter, Space or click.
-  public var onSelect: (@MainActor (PMChartRowSelection) -> Void)?
-  /// The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
-  /// generated hue, because the wheel has eight seats.
-  public var series: [PMChartSeries]
-  /// Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region.
-  public var size: PMControlSize?
   /// Syncs the reading position across sibling charts. The broadcast is the x-domain value, never
   /// the row index, and Escape or blur clears the whole group. The registry works as described in
   /// `line-chart.md`.
   public var syncId: String?
-  /// Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
-  /// removes only the visual layer.
-  public var tooltip: PMChartTooltip?
-  /// `percent` normalizes each x to 100%, to show shares instead of volumes.
-  public var variant: PMAreaChartVariant?
-  public var x: PMChartXAxis
-  /// Y axis configuration. The axis renders by default.
-  public var y: PMChartYAxis?
+  /// Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+  /// previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart state:
+  /// the app reports errors, and a chart shows only data, never network status.
+  public var loading: Bool?
+  /// The tier's message catalog. When omitted, the generic English defaults apply. A localized host
+  /// passes its own, the same object to every chart on the screen.
+  public var messages: PMChartMessages?
 
   public init(
-    annotations: [PMChartAnnotation]? = nil,
-    baseline: PMChartBaseline? = nil,
     data: [[String: PMChartValue?]],
-    emphasis: String? = nil,
-    label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onBrushEnd: (@MainActor (PMChartBrushRange) -> Void)? = nil,
-    onSelect: (@MainActor (PMChartRowSelection) -> Void)? = nil,
     series: [PMChartSeries],
-    size: PMControlSize? = nil,
-    syncId: String? = nil,
-    tooltip: PMChartTooltip? = nil,
-    variant: PMAreaChartVariant? = nil,
     x: PMChartXAxis,
-    y: PMChartYAxis? = nil
+    label: String,
+    y: PMChartYAxis? = nil,
+    variant: PMAreaChartVariant? = nil,
+    size: PMControlSize? = nil,
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    emphasis: String? = nil,
+    baseline: PMChartBaseline? = nil,
+    annotations: [PMChartAnnotation]? = nil,
+    onSelect: (@MainActor (PMChartRowSelection) -> Void)? = nil,
+    onBrushEnd: (@MainActor (PMChartBrushRange) -> Void)? = nil,
+    syncId: String? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
-    self.annotations = annotations
-    self.baseline = baseline
     self.data = data
-    self.emphasis = emphasis
-    self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onBrushEnd = onBrushEnd
-    self.onSelect = onSelect
     self.series = series
-    self.size = size
-    self.syncId = syncId
-    self.tooltip = tooltip
-    self.variant = variant
     self.x = x
+    self.label = label
     self.y = y
+    self.variant = variant
+    self.size = size
+    self.locale = locale
+    self.tooltip = tooltip
+    self.emphasis = emphasis
+    self.baseline = baseline
+    self.annotations = annotations
+    self.onSelect = onSelect
+    self.onBrushEnd = onBrushEnd
+    self.syncId = syncId
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -692,64 +692,64 @@ public enum PMArtifactPaneKind: String, CaseIterable, Sendable {
 /// ArtifactPane's props (`design/components/artifact-pane.md`): A side pane for one artifact a turn
 /// produced.
 public struct PMArtifactPaneProps {
-  /// The header's controls (copy, download, open), as `ghost/neutral/sm` Buttons.
-  public var actions: PMContent?
-  /// The body when `views` is absent or empty. A non-empty `views` replaces it.
-  public var children: PMContent?
-  /// The close button's accessible name (generic default `Close`), which localized hosts replace.
-  public var closeLabel: String?
-  public var defaultView: String?
+  /// The artifact's name, used as the pane's heading and accessible name.
+  public var title: String
   /// The artifact's kind, which picks the mark (the tier's `artifact` glyph when absent).
   public var kind: PMArtifactPaneKind?
   /// One preformatted line under the title, such as "TypeScript · 142 lines".
   public var meta: String?
-  /// Shows the close button when supplied, and the app decides whether the pane stays mounted.
-  public var onClose: (@MainActor () -> Void)?
-  public var onViewChange: (@MainActor (String) -> Void)?
   /// Whether the artifact is still being written, which shows a spinner and sets `aria-busy`.
   public var streaming: Bool?
   /// The status announced while streaming (default `{title}: still being written`), which apps pass
   /// to localize.
   public var streamingLabel: String?
-  /// The artifact's name, used as the pane's heading and accessible name.
-  public var title: String
-  public var view: String?
+  /// The header's controls (copy, download, open), as `ghost/neutral/sm` Buttons.
+  public var actions: PMContent?
+  /// Shows the close button when supplied, and the app decides whether the pane stays mounted.
+  public var onClose: (@MainActor () -> Void)?
+  /// The close button's accessible name (generic default `Close`), which localized hosts replace.
+  public var closeLabel: String?
   /// The artifact's views (code, preview). Two or more draw a switch, and a single view is drawn
   /// with no switch. When `views` is absent or empty, `children` is the body.
   public var views: [PMArtifactView]?
   /// The switch's accessible name (generic default `View`).
   public var viewsLabel: String?
+  public var view: String?
+  public var defaultView: String?
+  public var onViewChange: (@MainActor (String) -> Void)?
+  /// The body when `views` is absent or empty. A non-empty `views` replaces it.
+  public var children: PMContent?
 
   public init(
-    actions: PMContent? = nil,
-    children: PMContent? = nil,
-    closeLabel: String? = nil,
-    defaultView: String? = nil,
+    title: String,
     kind: PMArtifactPaneKind? = nil,
     meta: String? = nil,
-    onClose: (@MainActor () -> Void)? = nil,
-    onViewChange: (@MainActor (String) -> Void)? = nil,
     streaming: Bool? = nil,
     streamingLabel: String? = nil,
-    title: String,
-    view: String? = nil,
+    actions: PMContent? = nil,
+    onClose: (@MainActor () -> Void)? = nil,
+    closeLabel: String? = nil,
     views: [PMArtifactView]? = nil,
-    viewsLabel: String? = nil
+    viewsLabel: String? = nil,
+    view: String? = nil,
+    defaultView: String? = nil,
+    onViewChange: (@MainActor (String) -> Void)? = nil,
+    children: PMContent? = nil
   ) {
-    self.actions = actions
-    self.children = children
-    self.closeLabel = closeLabel
-    self.defaultView = defaultView
+    self.title = title
     self.kind = kind
     self.meta = meta
-    self.onClose = onClose
-    self.onViewChange = onViewChange
     self.streaming = streaming
     self.streamingLabel = streamingLabel
-    self.title = title
-    self.view = view
+    self.actions = actions
+    self.onClose = onClose
+    self.closeLabel = closeLabel
     self.views = views
     self.viewsLabel = viewsLabel
+    self.view = view
+    self.defaultView = defaultView
+    self.onViewChange = onViewChange
+    self.children = children
   }
 }
 
@@ -764,48 +764,48 @@ public protocol PMArtifactPaneRendering: View {
 /// AttachmentChip's props (`design/components/attachment-chip.md`): A file attached to a prompt,
 /// shown as a chip.
 public struct PMAttachmentChipProps {
-  /// The file's URL, which makes the name a link that opens in a new tab (Link's `external`).
-  public var href: String?
-  /// The leading mark, `document` by default, or `table` or `browser` when the app knows the kind.
-  public var icon: PMIconRole?
-  /// The app's text for a failure, which the chip never writes itself.
-  public var message: String?
   /// The file's name, ellipsed when the row is narrow.
   public var name: String
-  /// Shows the remove button when supplied, and is omitted in a sent message, where removal is
-  /// over.
-  public var onRemove: (@MainActor () -> Void)?
-  /// The remove button's accessible name (default `Remove {name}`), which apps pass to localize.
-  public var removeLabel: String?
   /// The size in bytes, formatted by the engine's `formatBytes`, as FileUpload's rows are, so sizes
   /// match in both places.
   public var size: Double?
   /// The upload status, where `done` is the rest state.
   public var status: PMAttachmentStatus?
+  /// The app's text for a failure, which the chip never writes itself.
+  public var message: String?
+  /// The file's URL, which makes the name a link that opens in a new tab (Link's `external`).
+  public var href: String?
+  /// Shows the remove button when supplied, and is omitted in a sent message, where removal is
+  /// over.
+  public var onRemove: (@MainActor () -> Void)?
+  /// The remove button's accessible name (default `Remove {name}`), which apps pass to localize.
+  public var removeLabel: String?
   /// The status announced while the file uploads (default `{name}: uploading`), which apps pass to
   /// localize.
   public var uploadingLabel: String?
+  /// The leading mark, `document` by default, or `table` or `browser` when the app knows the kind.
+  public var icon: PMIconRole?
 
   public init(
-    href: String? = nil,
-    icon: PMIconRole? = nil,
-    message: String? = nil,
     name: String,
-    onRemove: (@MainActor () -> Void)? = nil,
-    removeLabel: String? = nil,
     size: Double? = nil,
     status: PMAttachmentStatus? = nil,
-    uploadingLabel: String? = nil
+    message: String? = nil,
+    href: String? = nil,
+    onRemove: (@MainActor () -> Void)? = nil,
+    removeLabel: String? = nil,
+    uploadingLabel: String? = nil,
+    icon: PMIconRole? = nil
   ) {
-    self.href = href
-    self.icon = icon
-    self.message = message
     self.name = name
-    self.onRemove = onRemove
-    self.removeLabel = removeLabel
     self.size = size
     self.status = status
+    self.message = message
+    self.href = href
+    self.onRemove = onRemove
+    self.removeLabel = removeLabel
     self.uploadingLabel = uploadingLabel
+    self.icon = icon
   }
 }
 
@@ -819,39 +819,39 @@ public protocol PMAttachmentChipRendering: View {
 
 /// AudioPlayer's props (`design/components/audio-player.md`): Plays one recording.
 public struct PMAudioPlayerProps {
+  /// The recording's URL. An empty string is the failed state: there is nothing to load.
+  public var src: String
+  /// Names the player, as a group: "Voice message from Ada".
+  public var label: String
   /// The recording's length in seconds, shown before the file gives its own. A file's finite length
   /// replaces it. A file that gives none, as a recording a browser's `MediaRecorder` wrote, keeps
   /// it.
   public var duration: Double?
-  /// Names the player, as a group: "Voice message from Ada".
-  public var label: String
   /// The locale the clock and the spoken lengths are written in; the page's own when absent.
   public var locale: String?
   /// Omit for the generic English defaults; localized hosts pass their own.
   public var messages: PMAudioPlayerMessages?
-  /// The recording played to its end.
-  public var onEnded: (@MainActor () -> Void)?
   /// The recording started playing, from a press on its Button.
   public var onPlay: (@MainActor () -> Void)?
-  /// The recording's URL. An empty string is the failed state: there is nothing to load.
-  public var src: String
+  /// The recording played to its end.
+  public var onEnded: (@MainActor () -> Void)?
 
   public init(
-    duration: Double? = nil,
+    src: String,
     label: String,
+    duration: Double? = nil,
     locale: String? = nil,
     messages: PMAudioPlayerMessages? = nil,
-    onEnded: (@MainActor () -> Void)? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
-    src: String
+    onEnded: (@MainActor () -> Void)? = nil
   ) {
-    self.duration = duration
+    self.src = src
     self.label = label
+    self.duration = duration
     self.locale = locale
     self.messages = messages
-    self.onEnded = onEnded
     self.onPlay = onPlay
-    self.src = src
+    self.onEnded = onEnded
   }
 }
 
@@ -879,60 +879,60 @@ public struct PMAuthPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// An accessible back control, when this step has a return destination. It sits above the title.
-  public var backAction: PMContent?
+  /// The `<h1>`.
+  public var title: String
   /// The product's wordmark, centred above the card.
   public var brand: PMContent?
+  /// An accessible back control, when this step has a return destination. It sits above the title.
+  public var backAction: PMContent?
+  /// Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
+  /// `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
+  public var onSubmit: (@MainActor () -> Void)?
   /// The line under the actions, inside the card (the login block's structure), such as "Don't have
   /// an account? Sign up". It is inside the card, not under it, which is why it is a separate slot.
   /// A sentence offering the other account action belongs to the form it is an alternative to.
   /// Below the card it would float on the background, detached from the form. `footer` keeps the
   /// outside position for page-level links.
   public var cardFooter: PMContent?
+  /// A row of Links below the card, such as legal, support or a locale switch.
+  public var footer: PMContent?
+  public var description: PMContent?
+  public var transitionKey: String?
+  /// The layout, where `illustrated` is the public account layout with host-supplied artwork.
+  public var layout: PMAuthPageLayout?
+  public var illustration: PMContent?
   /// FormFields and the submit Button. On a status page, the notice and the actions. Omitted when
   /// the title and description say everything and the reader has nothing to do here.
   public var children: PMContent?
-  public var description: PMContent?
-  /// A row of Links below the card, such as legal, support or a locale switch.
-  public var footer: PMContent?
-  public var illustration: PMContent?
-  /// The layout, where `illustrated` is the public account layout with host-supplied artwork.
-  public var layout: PMAuthPageLayout?
-  /// Makes the card's form a real `<form>`: Enter in a field submits it, and so does a
-  /// `type="submit"` Button in it. A submit while a field is invalid focuses that field instead.
-  public var onSubmit: (@MainActor () -> Void)?
-  /// The `<h1>`.
-  public var title: String
-  public var transitionKey: String?
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    backAction: PMContent? = nil,
-    brand: PMContent? = nil,
-    cardFooter: PMContent? = nil,
-    children: PMContent? = nil,
-    description: PMContent? = nil,
-    footer: PMContent? = nil,
-    illustration: PMContent? = nil,
-    layout: PMAuthPageLayout? = nil,
-    onSubmit: (@MainActor () -> Void)? = nil,
     title: String,
-    transitionKey: String? = nil
+    brand: PMContent? = nil,
+    backAction: PMContent? = nil,
+    onSubmit: (@MainActor () -> Void)? = nil,
+    cardFooter: PMContent? = nil,
+    footer: PMContent? = nil,
+    description: PMContent? = nil,
+    transitionKey: String? = nil,
+    layout: PMAuthPageLayout? = nil,
+    illustration: PMContent? = nil,
+    children: PMContent? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
-    self.backAction = backAction
-    self.brand = brand
-    self.cardFooter = cardFooter
-    self.children = children
-    self.description = description
-    self.footer = footer
-    self.illustration = illustration
-    self.layout = layout
-    self.onSubmit = onSubmit
     self.title = title
+    self.brand = brand
+    self.backAction = backAction
+    self.onSubmit = onSubmit
+    self.cardFooter = cardFooter
+    self.footer = footer
+    self.description = description
     self.transitionKey = transitionKey
+    self.layout = layout
+    self.illustration = illustration
+    self.children = children
   }
 }
 
@@ -946,24 +946,24 @@ public protocol PMAuthPageRendering: View {
 
 /// Avatar's props (`design/components/avatar.md`): A round mark identifying a person or workspace.
 public struct PMAvatarProps {
+  /// Initials come from this. "Ada Lovelace" → AL; one word → its first two.
+  public var name: String
+  public var src: String?
+  public var size: PMControlSize?
   /// Set only when the avatar stands alone; beside a visible name it would repeat the name, so it
   /// is `aria-hidden` instead.
   public var label: String?
-  /// Initials come from this. "Ada Lovelace" → AL; one word → its first two.
-  public var name: String
-  public var size: PMControlSize?
-  public var src: String?
 
   public init(
-    label: String? = nil,
     name: String,
+    src: String? = nil,
     size: PMControlSize? = nil,
-    src: String? = nil
+    label: String? = nil
   ) {
-    self.label = label
     self.name = name
-    self.size = size
     self.src = src
+    self.size = size
+    self.label = label
   }
 }
 
@@ -978,49 +978,49 @@ public protocol PMAvatarRendering: View {
 /// AvatarButton's props (`design/components/avatar-button.md`): A Button preset whose face is an
 /// Avatar.
 public struct PMAvatarButtonProps {
-  /// Marks the button as the current location with `aria-current="page"`, as Button's `current`
-  /// does.
-  public var current: Bool?
-  public var disabled: Bool?
-  /// The accessible name of the action, such as "Account menu". It is required and it is not the
-  /// person's name: a face says who, and a button says what a press does.
-  public var label: String
-  /// The action has started and not finished. Keeps focus and name, hides the face behind the
-  /// spinner, and ignores presses.
-  public var loading: Bool?
   /// Avatar's `name`: the initials, and the `user` glyph when it is empty. Never the accessible
   /// name.
   public var name: String
-  public var onClick: (@MainActor () -> Void)?
-  /// Makes the button a toggle, as Button's `pressed` does: `aria-pressed` mirrors it and
-  /// `data-state="on|off"` exposes it to CSS. Omitted, the button is not a toggle.
-  public var pressed: Bool?
+  /// The accessible name of the action, such as "Account menu". It is required and it is not the
+  /// person's name: a face says who, and a button says what a press does.
+  public var label: String
+  /// Avatar's `src`: the image. A URL that fails to load leaves the initials.
+  public var src: String?
   /// The face's size, which is Avatar's. The box around it is never smaller than the size's control
   /// height.
   public var size: PMControlSize?
-  /// Avatar's `src`: the image. A URL that fails to load leaves the initials.
-  public var src: String?
+  public var disabled: Bool?
+  /// The action has started and not finished. Keeps focus and name, hides the face behind the
+  /// spinner, and ignores presses.
+  public var loading: Bool?
+  /// Makes the button a toggle, as Button's `pressed` does: `aria-pressed` mirrors it and
+  /// `data-state="on|off"` exposes it to CSS. Omitted, the button is not a toggle.
+  public var pressed: Bool?
+  /// Marks the button as the current location with `aria-current="page"`, as Button's `current`
+  /// does.
+  public var current: Bool?
+  public var onClick: (@MainActor () -> Void)?
 
   public init(
-    current: Bool? = nil,
-    disabled: Bool? = nil,
-    label: String,
-    loading: Bool? = nil,
     name: String,
-    onClick: (@MainActor () -> Void)? = nil,
-    pressed: Bool? = nil,
+    label: String,
+    src: String? = nil,
     size: PMControlSize? = nil,
-    src: String? = nil
+    disabled: Bool? = nil,
+    loading: Bool? = nil,
+    pressed: Bool? = nil,
+    current: Bool? = nil,
+    onClick: (@MainActor () -> Void)? = nil
   ) {
-    self.current = current
-    self.disabled = disabled
-    self.label = label
-    self.loading = loading
     self.name = name
-    self.onClick = onClick
-    self.pressed = pressed
-    self.size = size
+    self.label = label
     self.src = src
+    self.size = size
+    self.disabled = disabled
+    self.loading = loading
+    self.pressed = pressed
+    self.current = current
+    self.onClick = onClick
   }
 }
 
@@ -1051,38 +1051,38 @@ public enum PMBadgeVariant: String, CaseIterable, Sendable {
 
 /// Badge's props (`design/components/badge.md`): Small read-only label for status or category.
 public struct PMBadgeProps {
-  /// Short text, about two words at most. A dot does not draw it and keeps it for assistive
-  /// technology. Required unless `count` is given.
-  public var children: String?
+  public var variant: PMBadgeVariant?
+  public var tone: PMBadgeTone?
+  /// Leading and decorative; the text carries the meaning. Not drawn by a count or a dot.
+  public var icon: PMIconRole?
   /// A number drawn in the text's place. Past `max` it reads as `max` and a plus sign. Zero or less
   /// draws nothing.
   public var count: Double?
+  /// The largest count drawn as it is; default 99.
+  public var max: Double?
   /// A mark with no number, for "something is new". `children` names it to a screen reader; without
   /// `children` it is hidden from assistive technology.
   public var dot: Bool?
-  /// Leading and decorative; the text carries the meaning. Not drawn by a count or a dot.
-  public var icon: PMIconRole?
-  /// The largest count drawn as it is; default 99.
-  public var max: Double?
-  public var tone: PMBadgeTone?
-  public var variant: PMBadgeVariant?
+  /// Short text, about two words at most. A dot does not draw it and keeps it for assistive
+  /// technology. Required unless `count` is given.
+  public var children: String?
 
   public init(
-    children: String? = nil,
-    count: Double? = nil,
-    dot: Bool? = nil,
-    icon: PMIconRole? = nil,
-    max: Double? = nil,
+    variant: PMBadgeVariant? = nil,
     tone: PMBadgeTone? = nil,
-    variant: PMBadgeVariant? = nil
+    icon: PMIconRole? = nil,
+    count: Double? = nil,
+    max: Double? = nil,
+    dot: Bool? = nil,
+    children: String? = nil
   ) {
-    self.children = children
-    self.count = count
-    self.dot = dot
-    self.icon = icon
-    self.max = max
-    self.tone = tone
     self.variant = variant
+    self.tone = tone
+    self.icon = icon
+    self.count = count
+    self.max = max
+    self.dot = dot
+    self.children = children
   }
 }
 
@@ -1105,28 +1105,28 @@ public enum PMBannerTone: String, CaseIterable, Sendable {
 /// Banner's props (`design/components/banner.md`): The notice that belongs to the application frame
 /// and stays until its cause ends.
 public struct PMBannerProps {
+  public var tone: PMBannerTone?
   /// One `ghost` or `soft` `sm` Button, or one Link: the way out of the condition.
   public var action: PMContent?
-  /// The message, in a sentence or two.
-  public var children: PMContent
-  /// The ✕'s accessible name, default `Dismiss`; localized hosts pass their own.
-  public var dismissLabel: String?
   /// Renders the ✕. The app removes the Banner; it passes this only where hiding it is safe.
   public var onDismiss: (@MainActor () -> Void)?
-  public var tone: PMBannerTone?
+  /// The ✕'s accessible name, default `Dismiss`; localized hosts pass their own.
+  public var dismissLabel: String?
+  /// The message, in a sentence or two.
+  public var children: PMContent
 
   public init(
+    tone: PMBannerTone? = nil,
     action: PMContent? = nil,
-    children: PMContent,
-    dismissLabel: String? = nil,
     onDismiss: (@MainActor () -> Void)? = nil,
-    tone: PMBannerTone? = nil
+    dismissLabel: String? = nil,
+    children: PMContent
   ) {
-    self.action = action
-    self.children = children
-    self.dismissLabel = dismissLabel
-    self.onDismiss = onDismiss
     self.tone = tone
+    self.action = action
+    self.onDismiss = onDismiss
+    self.dismissLabel = dismissLabel
+    self.children = children
   }
 }
 
@@ -1154,17 +1154,12 @@ public enum PMBarChartOrientation: String, CaseIterable, Sendable {
 /// BarChart's props (`design/components/bar-chart.md`): A bar chart for comparing magnitudes across
 /// categories.
 public struct PMBarChartProps {
-  /// Annotations from the closed union above: line, band and point, literals only. The frame's
-  /// shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
-  /// `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
-  /// dropped, but the annotation itself always draws because the app asked for it explicitly.
-  public var annotations: [PMChartAnnotation]?
-  public var baseline: PMChartBaseline?
   /// The data rows. `[]` renders the built-in empty state.
   public var data: [[String: PMChartValue?]]
-  /// Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
-  /// A status-toned series keeps its status colour, because reserved meaning is never greyed out.
-  public var emphasis: String?
+  /// The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+  /// generated hue, because the wheel has eight seats.
+  public var series: [PMChartSeries]
+  public var x: PMChartXAxis
   /// The chart's accessible name. It is required, as for Progress, because an unnamed chart tells a
   /// reader nothing.
   public var label: String
@@ -1173,74 +1168,79 @@ public struct PMBarChartProps {
   /// only; a horizontal one warns and draws no lines. A second measure on a scale of its own is a
   /// second chart.
   public var lines: [PMChartSeries]?
-  /// Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
-  /// previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart state:
-  /// the app reports errors, and a chart shows only data, never network status.
-  public var loading: Bool?
-  /// The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies.
-  public var locale: String?
-  /// The tier's message catalog. When omitted, the generic English defaults apply. A localized host
-  /// passes its own, the same object to every chart on the screen.
-  public var messages: PMChartMessages?
+  /// Y axis configuration. The axis renders by default.
+  public var y: PMChartYAxis?
+  /// Use horizontal for long category names, because the system never rotates a label.
+  public var orientation: PMBarChartOrientation?
   /// How multiple series combine; applies at 2 or more series. Mixed signs cannot stack, so
   /// `stacked` with both signs dev-warns and renders grouped. `diverging` is the Likert form on
   /// `stackOffsetDiverging`. **The app splits neutral answers**: it pre-signs values, and the
   /// member never derives a neutral key. Each side's segments take the diverging arms outward from
   /// zero. In this mode the warning is reversed, because signed data is expected.
   public var mode: PMBarChartMode?
-  /// Called with the row index, series key and row at the reading position, on Enter, Space or
-  /// click.
-  public var onSelect: (@MainActor (PMChartSeriesSelection) -> Void)?
-  /// Use horizontal for long category names, because the system never rotates a label.
-  public var orientation: PMBarChartOrientation?
-  /// The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
-  /// generated hue, because the wheel has eight seats.
-  public var series: [PMChartSeries]
   /// Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region.
   public var size: PMControlSize?
+  /// The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies.
+  public var locale: String?
   /// Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
   /// removes only the visual layer.
   public var tooltip: PMChartTooltip?
-  public var x: PMChartXAxis
-  /// Y axis configuration. The axis renders by default.
-  public var y: PMChartYAxis?
+  /// Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+  /// A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+  public var emphasis: String?
+  public var baseline: PMChartBaseline?
+  /// Annotations from the closed union above: line, band and point, literals only. The frame's
+  /// shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
+  /// `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
+  /// dropped, but the annotation itself always draws because the app asked for it explicitly.
+  public var annotations: [PMChartAnnotation]?
+  /// Called with the row index, series key and row at the reading position, on Enter, Space or
+  /// click.
+  public var onSelect: (@MainActor (PMChartSeriesSelection) -> Void)?
+  /// Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+  /// previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart state:
+  /// the app reports errors, and a chart shows only data, never network status.
+  public var loading: Bool?
+  /// The tier's message catalog. When omitted, the generic English defaults apply. A localized host
+  /// passes its own, the same object to every chart on the screen.
+  public var messages: PMChartMessages?
 
   public init(
-    annotations: [PMChartAnnotation]? = nil,
-    baseline: PMChartBaseline? = nil,
     data: [[String: PMChartValue?]],
-    emphasis: String? = nil,
+    series: [PMChartSeries],
+    x: PMChartXAxis,
     label: String,
     lines: [PMChartSeries]? = nil,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    mode: PMBarChartMode? = nil,
-    onSelect: (@MainActor (PMChartSeriesSelection) -> Void)? = nil,
+    y: PMChartYAxis? = nil,
     orientation: PMBarChartOrientation? = nil,
-    series: [PMChartSeries],
+    mode: PMBarChartMode? = nil,
     size: PMControlSize? = nil,
+    locale: String? = nil,
     tooltip: PMChartTooltip? = nil,
-    x: PMChartXAxis,
-    y: PMChartYAxis? = nil
+    emphasis: String? = nil,
+    baseline: PMChartBaseline? = nil,
+    annotations: [PMChartAnnotation]? = nil,
+    onSelect: (@MainActor (PMChartSeriesSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
-    self.annotations = annotations
-    self.baseline = baseline
     self.data = data
-    self.emphasis = emphasis
+    self.series = series
+    self.x = x
     self.label = label
     self.lines = lines
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.mode = mode
-    self.onSelect = onSelect
-    self.orientation = orientation
-    self.series = series
-    self.size = size
-    self.tooltip = tooltip
-    self.x = x
     self.y = y
+    self.orientation = orientation
+    self.mode = mode
+    self.size = size
+    self.locale = locale
+    self.tooltip = tooltip
+    self.emphasis = emphasis
+    self.baseline = baseline
+    self.annotations = annotations
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -1254,16 +1254,16 @@ public protocol PMBarChartRendering: View {
 
 /// Bespoke's props: Rung 4 of the exception ladder (`docs/rules.md`): a declared escape zone.
 public struct PMBespokeProps {
-  public var children: PMContent?
   /// Why the vocabulary was not enough, for a reviewer reading the inventory.
   public var reason: String
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
-    reason: String
+    reason: String,
+    children: PMContent? = nil
   ) {
-    self.children = children
     self.reason = reason
+    self.children = children
   }
 }
 
@@ -1278,34 +1278,34 @@ public protocol PMBespokeRendering: View {
 /// Breadcrumbs's props (`design/components/breadcrumbs.md`): Trail of links from the root to the
 /// current page.
 public struct PMBreadcrumbsProps {
-  /// Opens the overflow on mount, for galleries and tests only.
-  public var defaultOpen: Bool?
   /// The last item is the current page; its `href`/`onSelect` are ignored.
   public var items: [PMBreadcrumbItem]
-  /// The landmark's accessible name, default `Breadcrumb`; localized hosts pass their own.
-  public var label: String?
-  /// Above this count, shows the first crumb, overflow and last two; `Infinity` disables it.
-  public var maxItems: Double?
   /// The app's router, for every crumb with an `href` (`link.md` §Routing): a click that would
   /// navigate this tab, and a crumb chosen from the overflow, call it in place of the browser.
   public var onNavigate: (@MainActor (String) -> Void)?
+  /// Above this count, shows the first crumb, overflow and last two; `Infinity` disables it.
+  public var maxItems: Double?
+  /// The landmark's accessible name, default `Breadcrumb`; localized hosts pass their own.
+  public var label: String?
   /// The overflow control's accessible name, default `Show path`.
   public var overflowLabel: String?
+  /// Opens the overflow on mount, for galleries and tests only.
+  public var defaultOpen: Bool?
 
   public init(
-    defaultOpen: Bool? = nil,
     items: [PMBreadcrumbItem],
-    label: String? = nil,
-    maxItems: Double? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil,
-    overflowLabel: String? = nil
+    maxItems: Double? = nil,
+    label: String? = nil,
+    overflowLabel: String? = nil,
+    defaultOpen: Bool? = nil
   ) {
-    self.defaultOpen = defaultOpen
     self.items = items
-    self.label = label
-    self.maxItems = maxItems
     self.onNavigate = onNavigate
+    self.maxItems = maxItems
+    self.label = label
     self.overflowLabel = overflowLabel
+    self.defaultOpen = defaultOpen
   }
 }
 
@@ -1391,88 +1391,88 @@ public enum PMButtonType: String, CaseIterable, Sendable {
 
 /// Button's props (`design/components/button.md`): The action primitive.
 public struct PMButtonProps {
-  /// The id of the region the button shows and hides. Set it only while the region is in the
-  /// document, because an id that names nothing is a broken reference.
-  public var ariaControls: String?
-  /// Associates supporting status or help copy with the action.
-  public var ariaDescribedby: String?
-  /// Overrides the visible label as the accessible action name when context must be explicit.
-  public var ariaLabel: String?
-  /// The id of a label elsewhere that names the button, as when `SettingsRow` labels a whole row.
-  /// `label` is still the visible text. This prop sets the accessible name.
-  public var ariaLabelledby: String?
-  /// A count on the button's corner, with the name that says it. Above zero, the count shows as a
-  /// Badge and `count.label` is the accessible name. At zero, neither shows and `label` names the
-  /// button.
-  public var count: PMButtonCount?
+  /// Required. Visible text, or the accessible name when `iconOnly`.
+  public var label: String
+  /// `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
+  /// them: a pair the grid excludes cannot be written.
+  public var appearance: PMButtonAppearance?
+  public var size: PMControlSize?
+  /// Leading icon. It is decorative, because the label names the action.
+  public var icon: PMIconRole?
+  public var trailingIcon: PMIconRole?
+  /// Square (width = control height). `label` is still required as the accessible name.
+  public var iconOnly: Bool?
+  public var loading: Bool?
+  public var disabled: Bool?
+  public var type: PMButtonType?
+  public var onClick: (@MainActor () -> Void)?
   /// Marks the button as the current location with `aria-current="page"`. It sets one attribute and
   /// changes no styling. Pagination uses it, because its current page is a `soft/accent` Button
   /// that must also announce that it is current. Without this prop, a component would have to
   /// render its own `<button>` and repeat this recipe to add one attribute.
   public var current: Bool?
-  public var disabled: Bool?
-  /// Makes the button a disclosure's trigger. `aria-expanded` mirrors it. When it is omitted, the
-  /// button discloses nothing and the attribute does not render. It changes no styling: the icon
-  /// the caller passes shows the state.
-  public var expanded: Bool?
-  /// Leading icon. It is decorative, because the label names the action.
-  public var icon: PMIconRole?
-  /// Square (width = control height). `label` is still required as the accessible name.
-  public var iconOnly: Bool?
-  /// Required. Visible text, or the accessible name when `iconOnly`.
-  public var label: String
-  public var loading: Bool?
-  public var onClick: (@MainActor () -> Void)?
+  /// The id of a label elsewhere that names the button, as when `SettingsRow` labels a whole row.
+  /// `label` is still the visible text. This prop sets the accessible name.
+  public var ariaLabelledby: String?
+  /// Overrides the visible label as the accessible action name when context must be explicit.
+  public var ariaLabel: String?
+  /// Associates supporting status or help copy with the action.
+  public var ariaDescribedby: String?
   /// Makes the button a toggle. `aria-pressed` mirrors it and `data-state="on|off"` exposes it to
   /// CSS. When it is omitted, the button is not a toggle and neither attribute renders. `loading`
   /// takes precedence in `data-state`, so a busy toggle reports busy, while `aria-pressed` still
   /// reports the toggle state.
   public var pressed: Bool?
-  public var size: PMControlSize?
-  /// `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
-  /// them: a pair the grid excludes cannot be written.
-  public var appearance: PMButtonAppearance?
-  public var trailingIcon: PMIconRole?
-  public var type: PMButtonType?
+  /// Makes the button a disclosure's trigger. `aria-expanded` mirrors it. When it is omitted, the
+  /// button discloses nothing and the attribute does not render. It changes no styling: the icon
+  /// the caller passes shows the state.
+  public var expanded: Bool?
+  /// The id of the region the button shows and hides. Set it only while the region is in the
+  /// document, because an id that names nothing is a broken reference.
+  public var ariaControls: String?
+  /// A count on the button's corner, with the name that says it. Above zero, the count shows as a
+  /// Badge and `count.label` is the accessible name. At zero, neither shows and `label` names the
+  /// button.
+  public var count: PMButtonCount?
 
   public init(
-    ariaControls: String? = nil,
-    ariaDescribedby: String? = nil,
-    ariaLabel: String? = nil,
-    ariaLabelledby: String? = nil,
-    count: PMButtonCount? = nil,
-    current: Bool? = nil,
-    disabled: Bool? = nil,
-    expanded: Bool? = nil,
-    icon: PMIconRole? = nil,
-    iconOnly: Bool? = nil,
     label: String,
-    loading: Bool? = nil,
-    onClick: (@MainActor () -> Void)? = nil,
-    pressed: Bool? = nil,
-    size: PMControlSize? = nil,
     appearance: PMButtonAppearance? = nil,
+    size: PMControlSize? = nil,
+    icon: PMIconRole? = nil,
     trailingIcon: PMIconRole? = nil,
-    type: PMButtonType? = nil
+    iconOnly: Bool? = nil,
+    loading: Bool? = nil,
+    disabled: Bool? = nil,
+    type: PMButtonType? = nil,
+    onClick: (@MainActor () -> Void)? = nil,
+    current: Bool? = nil,
+    ariaLabelledby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaDescribedby: String? = nil,
+    pressed: Bool? = nil,
+    expanded: Bool? = nil,
+    ariaControls: String? = nil,
+    count: PMButtonCount? = nil
   ) {
-    self.ariaControls = ariaControls
-    self.ariaDescribedby = ariaDescribedby
-    self.ariaLabel = ariaLabel
-    self.ariaLabelledby = ariaLabelledby
-    self.count = count
-    self.current = current
-    self.disabled = disabled
-    self.expanded = expanded
-    self.icon = icon
-    self.iconOnly = iconOnly
     self.label = label
-    self.loading = loading
-    self.onClick = onClick
-    self.pressed = pressed
-    self.size = size
     self.appearance = appearance
+    self.size = size
+    self.icon = icon
     self.trailingIcon = trailingIcon
+    self.iconOnly = iconOnly
+    self.loading = loading
+    self.disabled = disabled
     self.type = type
+    self.onClick = onClick
+    self.current = current
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaLabel = ariaLabel
+    self.ariaDescribedby = ariaDescribedby
+    self.pressed = pressed
+    self.expanded = expanded
+    self.ariaControls = ariaControls
+    self.count = count
   }
 }
 
@@ -1486,58 +1486,58 @@ public protocol PMButtonRendering: View {
 
 /// Calendar's props (`design/components/calendar.md`): A month grid for choosing a date.
 public struct PMCalendarProps {
-  /// Names the calendar from outside, as DatePicker's popup does.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
+  public var value: PMCalendarDate??
   public var defaultValue: PMCalendarDate??
-  /// Disables the whole grid.
-  public var disabled: Bool?
-  /// Overrides the locale's first day of the week.
-  public var firstDayOfWeek: PMFirstDayOfWeek?
-  /// Controlled month navigation, for apps that need it.
-  public var focusedValue: PMCalendarDate?
+  public var onChange: (@MainActor (PMCalendarDate?) -> Void)?
+  public var minValue: PMCalendarDate?
+  public var maxValue: PMCalendarDate?
   /// App policy, such as booked-out days. Unavailable is not the same as disabled.
   public var isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)?
   /// Drives names, numbering and the week's first day. Defaults to the app's.
   public var locale: String?
-  public var maxValue: PMCalendarDate?
+  /// Overrides the locale's first day of the week.
+  public var firstDayOfWeek: PMFirstDayOfWeek?
+  /// Controlled month navigation, for apps that need it.
+  public var focusedValue: PMCalendarDate?
+  public var onFocusChange: (@MainActor (PMCalendarDate) -> Void)?
+  /// Disables the whole grid.
+  public var disabled: Bool?
   /// Defaults to generic English. Localized hosts pass strings from their catalog.
   public var messages: PMCalendarMessages?
-  public var minValue: PMCalendarDate?
-  public var onChange: (@MainActor (PMCalendarDate?) -> Void)?
-  public var onFocusChange: (@MainActor (PMCalendarDate) -> Void)?
-  public var value: PMCalendarDate??
+  /// Names the calendar from outside, as DatePicker's popup does.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
 
   public init(
-    ariaLabel: String? = nil,
-    ariaLabelledby: String? = nil,
+    value: PMCalendarDate?? = nil,
     defaultValue: PMCalendarDate?? = nil,
-    disabled: Bool? = nil,
-    firstDayOfWeek: PMFirstDayOfWeek? = nil,
-    focusedValue: PMCalendarDate? = nil,
+    onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
+    minValue: PMCalendarDate? = nil,
+    maxValue: PMCalendarDate? = nil,
     isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
     locale: String? = nil,
-    maxValue: PMCalendarDate? = nil,
-    messages: PMCalendarMessages? = nil,
-    minValue: PMCalendarDate? = nil,
-    onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    focusedValue: PMCalendarDate? = nil,
     onFocusChange: (@MainActor (PMCalendarDate) -> Void)? = nil,
-    value: PMCalendarDate?? = nil
+    disabled: Bool? = nil,
+    messages: PMCalendarMessages? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
-    self.ariaLabel = ariaLabel
-    self.ariaLabelledby = ariaLabelledby
+    self.value = value
     self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.firstDayOfWeek = firstDayOfWeek
-    self.focusedValue = focusedValue
+    self.onChange = onChange
+    self.minValue = minValue
+    self.maxValue = maxValue
     self.isDateUnavailable = isDateUnavailable
     self.locale = locale
-    self.maxValue = maxValue
-    self.messages = messages
-    self.minValue = minValue
-    self.onChange = onChange
+    self.firstDayOfWeek = firstDayOfWeek
+    self.focusedValue = focusedValue
     self.onFocusChange = onFocusChange
-    self.value = value
+    self.disabled = disabled
+    self.messages = messages
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
   }
 }
 
@@ -1565,47 +1565,47 @@ public enum PMCardHeadingLevel: Int, CaseIterable, Sendable {
 
 /// Card's props (`design/components/card.md`): A bordered surface that groups related content.
 public struct PMCardProps {
-  public var `as`: PMCardAs?
-  public var children: PMContent?
+  /// The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
+  /// and SettingsRow.Group use.
+  public var title: String?
   /// The title's element, `2` by default; it changes the outline, never the look.
   public var headingLevel: PMCardHeadingLevel?
+  public var patch: PMCardPatch?
+  public var `as`: PMCardAs?
   /// The navigation target, rendered as a stretched link over the card.
   public var href: String?
   /// The navigation's accessible name.
   public var label: String?
-  /// A picture at the top of the card, edge to edge and clipped to the card's corners: an Image, or
-  /// a Carousel of them. In a linked card its controls stay operable, and a press on the picture
-  /// opens the card.
-  public var media: PMContent?
   /// The app's router. A click the browser would follow in this tab calls it with `href` in place
   /// of the browser's navigation; a click with a modifier key or another button stays the browser's
   /// (`link.md` §Routing).
   public var onNavigate: (@MainActor (String) -> Void)?
-  public var patch: PMCardPatch?
-  /// The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-  /// and SettingsRow.Group use.
-  public var title: String?
+  /// A picture at the top of the card, edge to edge and clipped to the card's corners: an Image, or
+  /// a Carousel of them. In a linked card its controls stay operable, and a press on the picture
+  /// opens the card.
+  public var media: PMContent?
+  public var children: PMContent?
 
   public init(
-    `as`: PMCardAs? = nil,
-    children: PMContent? = nil,
+    title: String? = nil,
     headingLevel: PMCardHeadingLevel? = nil,
+    patch: PMCardPatch? = nil,
+    `as`: PMCardAs? = nil,
     href: String? = nil,
     label: String? = nil,
-    media: PMContent? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil,
-    patch: PMCardPatch? = nil,
-    title: String? = nil
+    media: PMContent? = nil,
+    children: PMContent? = nil
   ) {
-    self.`as` = `as`
-    self.children = children
+    self.title = title
     self.headingLevel = headingLevel
+    self.patch = patch
+    self.`as` = `as`
     self.href = href
     self.label = label
-    self.media = media
     self.onNavigate = onNavigate
-    self.patch = patch
-    self.title = title
+    self.media = media
+    self.children = children
   }
 }
 
@@ -1620,45 +1620,45 @@ public protocol PMCardRendering: View {
 /// Carousel's props (`design/components/carousel.md`): Slides shown one at a time, paged by the
 /// reader.
 public struct PMCarouselProps {
-  public var defaultIndex: Double?
-  /// The current slide, controlled as in Slider; swiping also calls `onIndexChange`.
-  public var index: Double?
+  /// Slides in reading order; an empty list renders nothing, and the page handles it.
+  public var slides: [PMCarouselSlide]
   /// Names the carousel, such as "Product tour" rather than "Carousel".
   public var label: String
-  /// Wraps from the first slide to the last and back; when off, the end buttons are disabled.
-  public var loop: Bool?
-  /// The next button's accessible name, "Next slide" by default.
-  public var nextLabel: String?
-  public var onIndexChange: (@MainActor (Double) -> Void)?
   /// The previous button's accessible name, "Previous slide" by default. A localized host passes
   /// both names or neither, so one row never mixes two languages.
   public var previousLabel: String?
+  /// The next button's accessible name, "Next slide" by default.
+  public var nextLabel: String?
   /// Spoken role names for the region and each slide (default `carousel` and `slide`, the APG's
   /// terms); localized hosts pass both or neither.
   public var roleDescriptions: PMCarouselRoleDescriptions?
-  /// Slides in reading order; an empty list renders nothing, and the page handles it.
-  public var slides: [PMCarouselSlide]
+  /// The current slide, controlled as in Slider; swiping also calls `onIndexChange`.
+  public var index: Double?
+  public var defaultIndex: Double?
+  public var onIndexChange: (@MainActor (Double) -> Void)?
+  /// Wraps from the first slide to the last and back; when off, the end buttons are disabled.
+  public var loop: Bool?
 
   public init(
-    defaultIndex: Double? = nil,
-    index: Double? = nil,
+    slides: [PMCarouselSlide],
     label: String,
-    loop: Bool? = nil,
-    nextLabel: String? = nil,
-    onIndexChange: (@MainActor (Double) -> Void)? = nil,
     previousLabel: String? = nil,
+    nextLabel: String? = nil,
     roleDescriptions: PMCarouselRoleDescriptions? = nil,
-    slides: [PMCarouselSlide]
+    index: Double? = nil,
+    defaultIndex: Double? = nil,
+    onIndexChange: (@MainActor (Double) -> Void)? = nil,
+    loop: Bool? = nil
   ) {
-    self.defaultIndex = defaultIndex
-    self.index = index
-    self.label = label
-    self.loop = loop
-    self.nextLabel = nextLabel
-    self.onIndexChange = onIndexChange
-    self.previousLabel = previousLabel
-    self.roleDescriptions = roleDescriptions
     self.slides = slides
+    self.label = label
+    self.previousLabel = previousLabel
+    self.nextLabel = nextLabel
+    self.roleDescriptions = roleDescriptions
+    self.index = index
+    self.defaultIndex = defaultIndex
+    self.onIndexChange = onIndexChange
+    self.loop = loop
   }
 }
 
@@ -1687,41 +1687,41 @@ public enum PMChatMessageStatus: String, CaseIterable, Sendable {
 
 /// ChatMessage's props (`design/components/chat-message.md`): One turn of a conversation.
 public struct PMChatMessageProps {
-  /// The hover row of `ghost/neutral/sm iconOnly` Buttons, such as copy, regenerate and helpful.
-  public var actions: PMContent?
+  /// The speaker's role, which sets the layout and is the only frame choice the caller makes.
+  public var role: PMChatMessageRole
   /// The speaker's name, used as the article's accessible name and first in the meta row.
   public var author: String
   /// The speaker's picture, replaced by the reader's initials or the model's mark when absent.
   public var avatar: String?
-  /// The turn's content, in reading order.
-  public var children: PMContent
-  /// The speaker's role, which sets the layout and is the only frame choice the caller makes.
-  public var role: PMChatMessageRole
+  /// The time, preformatted by the app (Timeline's rule for time).
+  public var time: String?
   /// The turn's status, where `complete` is the rest state and sets no attribute.
   public var status: PMChatMessageStatus?
   /// The app's text for `stopped` or `error`, such as "Stopped" or "Something went wrong".
   public var statusMessage: String?
-  /// The time, preformatted by the app (Timeline's rule for time).
-  public var time: String?
+  /// The hover row of `ghost/neutral/sm iconOnly` Buttons, such as copy, regenerate and helpful.
+  public var actions: PMContent?
+  /// The turn's content, in reading order.
+  public var children: PMContent
 
   public init(
-    actions: PMContent? = nil,
+    role: PMChatMessageRole,
     author: String,
     avatar: String? = nil,
-    children: PMContent,
-    role: PMChatMessageRole,
+    time: String? = nil,
     status: PMChatMessageStatus? = nil,
     statusMessage: String? = nil,
-    time: String? = nil
+    actions: PMContent? = nil,
+    children: PMContent
   ) {
-    self.actions = actions
+    self.role = role
     self.author = author
     self.avatar = avatar
-    self.children = children
-    self.role = role
+    self.time = time
     self.status = status
     self.statusMessage = statusMessage
-    self.time = time
+    self.actions = actions
+    self.children = children
   }
 }
 
@@ -1736,29 +1736,29 @@ public protocol PMChatMessageRendering: View {
 /// ChatThread's props (`design/components/chat-thread.md`): A scrolling conversation log that
 /// follows the newest turn.
 public struct PMChatThreadProps {
-  /// The turns, as ChatMessages in order.
-  public var children: PMContent?
-  /// Shown in place of the turns while there are none, such as an EmptyState or a Hero.
-  public var empty: PMContent?
   /// The log's accessible name, such as "Conversation" in the app's language.
   public var label: String
-  /// The thread's only built-in text (generic English default), which localized hosts replace.
-  public var messages: PMChatThreadMessages?
+  /// Shown in place of the turns while there are none, such as an EmptyState or a Hero.
+  public var empty: PMContent?
   /// Whether a reply is arriving, which sets `aria-busy` on the log.
   public var streaming: Bool?
+  /// The thread's only built-in text (generic English default), which localized hosts replace.
+  public var messages: PMChatThreadMessages?
+  /// The turns, as ChatMessages in order.
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
-    empty: PMContent? = nil,
     label: String,
+    empty: PMContent? = nil,
+    streaming: Bool? = nil,
     messages: PMChatThreadMessages? = nil,
-    streaming: Bool? = nil
+    children: PMContent? = nil
   ) {
-    self.children = children
-    self.empty = empty
     self.label = label
-    self.messages = messages
+    self.empty = empty
     self.streaming = streaming
+    self.messages = messages
+    self.children = children
   }
 }
 
@@ -1772,52 +1772,52 @@ public protocol PMChatThreadRendering: View {
 
 /// Checkbox's props (`design/components/checkbox.md`): Boolean (or indeterminate) choice.
 public struct PMCheckboxProps {
+  /// Visible inline label. Omit it only where the context labels the box, and then `aria-label` is
+  /// required.
+  public var label: String?
+  public var checked: PMCheckedState?
+  public var defaultChecked: PMCheckedState?
+  public var onCheckedChange: (@MainActor (PMCheckedState) -> Void)?
+  public var disabled: Bool?
+  /// Usually set by FormField.
+  public var invalid: Bool?
+  public var name: String?
+  public var value: String?
+  public var id: String?
   public var ariaDescribedby: String?
   public var ariaLabel: String?
   /// The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var checked: PMCheckedState?
-  public var defaultChecked: PMCheckedState?
-  public var disabled: Bool?
-  public var id: String?
-  /// Usually set by FormField.
-  public var invalid: Bool?
-  /// Visible inline label. Omit it only where the context labels the box, and then `aria-label` is
-  /// required.
-  public var label: String?
-  public var name: String?
-  public var onCheckedChange: (@MainActor (PMCheckedState) -> Void)?
-  public var value: String?
 
   public init(
+    label: String? = nil,
+    checked: PMCheckedState? = nil,
+    defaultChecked: PMCheckedState? = nil,
+    onCheckedChange: (@MainActor (PMCheckedState) -> Void)? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    value: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    checked: PMCheckedState? = nil,
-    defaultChecked: PMCheckedState? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    label: String? = nil,
-    name: String? = nil,
-    onCheckedChange: (@MainActor (PMCheckedState) -> Void)? = nil,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.label = label
+    self.checked = checked
+    self.defaultChecked = defaultChecked
+    self.onCheckedChange = onCheckedChange
+    self.disabled = disabled
+    self.invalid = invalid
+    self.name = name
+    self.value = value
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.checked = checked
-    self.defaultChecked = defaultChecked
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.label = label
-    self.name = name
-    self.onCheckedChange = onCheckedChange
-    self.value = value
   }
 }
 
@@ -1838,55 +1838,55 @@ public enum PMCheckboxGroupOrientation: String, CaseIterable, Sendable {
 /// CheckboxGroup's props (`design/components/checkbox-group.md`): Several independent choices, all
 /// visible.
 public struct PMCheckboxGroupProps {
+  /// Items render from data, because free-form children invite custom layouts (Radio's law).
+  public var options: [PMCheckboxGroupOption]
+  public var value: [String]?
+  public var defaultValue: [String]?
+  /// Reports checked values in **options order**, not click order, so the result is stable and
+  /// comparable. The empty array is a lawful state, unlike Radio's no-null rule, because "none of
+  /// these" is a real answer to a multi-choice question.
+  public var onChange: (@MainActor ([String]) -> Void)?
+  /// Horizontal only for ≤3 short labels without descriptions (Radio's guidance, not enforced).
+  public var orientation: PMCheckboxGroupOrientation?
+  public var invalid: Bool?
+  public var disabled: Bool?
+  /// Set on every box, with each option's `value`, which is the native multi-value form data.
+  public var name: String?
+  public var id: String?
   public var ariaDescribedby: String?
   /// Set by FormField, because the group's question is the field's label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var defaultValue: [String]?
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  /// Set on every box, with each option's `value`, which is the native multi-value form data.
-  public var name: String?
-  /// Reports checked values in **options order**, not click order, so the result is stable and
-  /// comparable. The empty array is a lawful state, unlike Radio's no-null rule, because "none of
-  /// these" is a real answer to a multi-choice question.
-  public var onChange: (@MainActor ([String]) -> Void)?
-  /// Items render from data, because free-form children invite custom layouts (Radio's law).
-  public var options: [PMCheckboxGroupOption]
-  /// Horizontal only for ≤3 short labels without descriptions (Radio's guidance, not enforced).
-  public var orientation: PMCheckboxGroupOrientation?
-  public var value: [String]?
 
   public init(
+    options: [PMCheckboxGroupOption],
+    value: [String]? = nil,
+    defaultValue: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    orientation: PMCheckboxGroupOrientation? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: [String]? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    name: String? = nil,
-    onChange: (@MainActor ([String]) -> Void)? = nil,
-    options: [PMCheckboxGroupOption],
-    orientation: PMCheckboxGroupOrientation? = nil,
-    value: [String]? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.options = options
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.orientation = orientation
+    self.invalid = invalid
+    self.disabled = disabled
+    self.name = name
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.name = name
-    self.onChange = onChange
-    self.options = options
-    self.orientation = orientation
-    self.value = value
   }
 }
 
@@ -1914,54 +1914,54 @@ public enum PMChoiceCardMode: String, CaseIterable, Sendable {
 /// ChoiceCard's props (`design/components/choice-card.md`): Radio or checkbox options as cards with
 /// room for a description.
 public struct PMChoiceCardProps {
+  public var mode: PMChoiceCardMode
+  /// Items render from data (Radio's law).
+  public var options: [PMChoiceCardOption]
+  /// The group's accessible name (`aria-label` on the root).
+  public var label: String
+  public var value: PMChoiceValue?
+  public var defaultValue: PMChoiceValue?
+  public var onChange: (@MainActor (PMChoiceValue) -> Void)?
+  /// The maximum column count. The container resolves the actual count on Grid's scale (`grid.md`).
+  public var columns: PMChoiceCardColumns?
+  public var disabled: Bool?
+  /// The choice is wrong or missing: set by FormField from its `error`.
+  public var invalid: Bool?
+  /// On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
+  public var id: String?
   public var ariaDescribedby: String?
   /// Wired by FormField, because the group's question is the field's label.
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  /// The maximum column count. The container resolves the actual count on Grid's scale (`grid.md`).
-  public var columns: PMChoiceCardColumns?
-  public var defaultValue: PMChoiceValue?
-  public var disabled: Bool?
-  /// On the group, so an ErrorSummary link or a fragment reaches the field. Set by FormField.
-  public var id: String?
-  /// The choice is wrong or missing: set by FormField from its `error`.
-  public var invalid: Bool?
-  /// The group's accessible name (`aria-label` on the root).
-  public var label: String
-  public var mode: PMChoiceCardMode
-  public var onChange: (@MainActor (PMChoiceValue) -> Void)?
-  /// Items render from data (Radio's law).
-  public var options: [PMChoiceCardOption]
-  public var value: PMChoiceValue?
 
   public init(
+    mode: PMChoiceCardMode,
+    options: [PMChoiceCardOption],
+    label: String,
+    value: PMChoiceValue? = nil,
+    defaultValue: PMChoiceValue? = nil,
+    onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    columns: PMChoiceCardColumns? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    columns: PMChoiceCardColumns? = nil,
-    defaultValue: PMChoiceValue? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    label: String,
-    mode: PMChoiceCardMode,
-    onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
-    options: [PMChoiceCardOption],
-    value: PMChoiceValue? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.mode = mode
+    self.options = options
+    self.label = label
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.columns = columns
+    self.disabled = disabled
+    self.invalid = invalid
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.columns = columns
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.label = label
-    self.mode = mode
-    self.onChange = onChange
-    self.options = options
-    self.value = value
   }
 }
 
@@ -2019,30 +2019,30 @@ public protocol PMCodeRendering: View {
 
 /// CodeBlock's props (`design/components/code-block.md`): Verbatim code.
 public struct PMCodeBlockProps {
-  /// The code, rendered verbatim including whitespace.
-  public var children: String
-  /// What a screen reader hears after a copy, default `'Copied'`; apps pass a localized one.
-  public var copiedLabel: String?
+  /// The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
+  /// block'`, and apps pass a localized one.
+  public var label: String?
   /// Draws the copy control, the block's only control.
   public var copyable: Bool?
   /// The copy control's accessible name, default `'Copy'`; apps pass a localized one.
   public var copyLabel: String?
-  /// The accessible name when the block overflows and becomes a scroll region; defaults to `'Code
-  /// block'`, and apps pass a localized one.
-  public var label: String?
+  /// What a screen reader hears after a copy, default `'Copied'`; apps pass a localized one.
+  public var copiedLabel: String?
+  /// The code, rendered verbatim including whitespace.
+  public var children: String
 
   public init(
-    children: String,
-    copiedLabel: String? = nil,
+    label: String? = nil,
     copyable: Bool? = nil,
     copyLabel: String? = nil,
-    label: String? = nil
+    copiedLabel: String? = nil,
+    children: String
   ) {
-    self.children = children
-    self.copiedLabel = copiedLabel
+    self.label = label
     self.copyable = copyable
     self.copyLabel = copyLabel
-    self.label = label
+    self.copiedLabel = copiedLabel
+    self.children = children
   }
 }
 
@@ -2057,34 +2057,34 @@ public protocol PMCodeBlockRendering: View {
 /// Collapsible's props (`design/components/collapsible.md`): A single show-or-hide section with one
 /// trigger.
 public struct PMCollapsibleProps {
-  /// Strings get the content text style; components keep their own (Accordion's rule).
-  public var children: PMContent
+  /// The trigger's text, naming what is disclosed in the product's words.
+  public var label: String
   /// Closed by default, because a disclosure that starts open hides nothing.
   public var defaultOpen: Bool?
+  /// Controlled state, paired with `onOpenChange` as in Radix.
+  public var open: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
   /// Keeps the closed region's content in the document and `hidden`, so a page's server markup
   /// carries it and its state survives a close. Without it the React member leaves closed content
   /// out. The generated members keep it in every case.
   public var keepMounted: Bool?
-  /// The trigger's text, naming what is disclosed in the product's words.
-  public var label: String
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
-  /// Controlled state, paired with `onOpenChange` as in Radix.
-  public var open: Bool?
+  /// Strings get the content text style; components keep their own (Accordion's rule).
+  public var children: PMContent
 
   public init(
-    children: PMContent,
-    defaultOpen: Bool? = nil,
-    keepMounted: Bool? = nil,
     label: String,
+    defaultOpen: Bool? = nil,
+    open: Bool? = nil,
     onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    open: Bool? = nil
+    keepMounted: Bool? = nil,
+    children: PMContent
   ) {
-    self.children = children
-    self.defaultOpen = defaultOpen
-    self.keepMounted = keepMounted
     self.label = label
-    self.onOpenChange = onOpenChange
+    self.defaultOpen = defaultOpen
     self.open = open
+    self.onOpenChange = onOpenChange
+    self.keepMounted = keepMounted
+    self.children = children
   }
 }
 
@@ -2099,65 +2099,65 @@ public protocol PMCollapsibleRendering: View {
 /// ColorInput's props (`design/components/color-input.md`): A colour field with a hex entry and a
 /// picker.
 public struct PMColorInputProps {
+  /// Names the swatch button and the popover, for example "Choose accent colour".
+  public var pickerLabel: String
+  /// Lowercase hex: `#rrggbb`, or `#rrggbbaa` with `alpha`.
+  public var value: String?
+  public var defaultValue: String?
+  /// Fires continuously while dragging, as Input does, with no separate commit as on Slider.
+  public var onChange: (@MainActor (String) -> Void)?
   /// Enables the alpha channel: the alpha rail, the eight-digit hex and the checker.
   public var alpha: Bool?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  public var id: String?
+  /// Serializes the hex through a hidden input.
+  public var name: String?
+  /// Opens the picker on mount, for galleries and tests. Screens let the user open it.
+  public var defaultOpen: Bool?
+  /// The picker's sliders' names and value texts in the host's words.
+  public var messages: PMColorInputMessages?
   public var ariaDescribedby: String?
   /// Set by FormField. Set it directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  /// Opens the picker on mount, for galleries and tests. Screens let the user open it.
-  public var defaultOpen: Bool?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  /// The picker's sliders' names and value texts in the host's words.
-  public var messages: PMColorInputMessages?
-  /// Serializes the hex through a hidden input.
-  public var name: String?
-  /// Fires continuously while dragging, as Input does, with no separate commit as on Slider.
-  public var onChange: (@MainActor (String) -> Void)?
-  /// Names the swatch button and the popover, for example "Choose accent colour".
-  public var pickerLabel: String
-  public var size: PMControlSize?
-  /// Lowercase hex: `#rrggbb`, or `#rrggbbaa` with `alpha`.
-  public var value: String?
 
   public init(
+    pickerLabel: String,
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
     alpha: Bool? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    name: String? = nil,
+    defaultOpen: Bool? = nil,
+    messages: PMColorInputMessages? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultOpen: Bool? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    messages: PMColorInputMessages? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    pickerLabel: String,
-    size: PMControlSize? = nil,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.pickerLabel = pickerLabel
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
     self.alpha = alpha
+    self.size = size
+    self.disabled = disabled
+    self.invalid = invalid
+    self.id = id
+    self.name = name
+    self.defaultOpen = defaultOpen
+    self.messages = messages
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultOpen = defaultOpen
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.messages = messages
-    self.name = name
-    self.onChange = onChange
-    self.pickerLabel = pickerLabel
-    self.size = size
-    self.value = value
   }
 }
 
@@ -2178,114 +2178,114 @@ public enum PMComboboxPresentation: String, CaseIterable, Sendable {
 /// Combobox's props (`design/components/combobox.md`): Filtered single choice. On iOS it is
 /// adapted: a text field; suggestions in a sheet on iPhone, anchored on iPad.
 public struct PMComboboxProps {
+  /// The *current* list. In async use, the app supplies a new list for each query.
+  public var options: [PMComboboxOption]
+  /// Selection only by default. Free text that matches nothing resolves to `null` on blur, and the
+  /// input restores the selected label. `allowsCustomValue` below is the explicit opt-in, not a
+  /// hidden mode of this pair.
+  public var value: String??
+  public var defaultValue: String??
+  public var onChange: (@MainActor (String?) -> Void)?
+  /// The controlled input text, which async apps use to drive their queries.
+  public var inputValue: String?
+  public var onInputChange: (@MainActor (String) -> Void)?
   /// Keeps free text. Blur keeps the draft instead of restoring the selected label. A commit that
   /// matches nothing sets the *selection* to `null` and keeps the text, which the app reads through
   /// the controlled `inputValue` pair (React Aria's semantics, passed through). `name` then
   /// serializes the typed text whenever no option is selected.
   public var allowsCustomValue: Bool?
-  public var ariaDescribedby: String?
-  /// Set by FormField. Set it directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
-  /// Input's clear button. Clearing reports `onChange(null)`.
-  public var clearable: Bool?
-  /// Opens on mount, for galleries and tests. Screens let the user open it.
-  public var defaultOpen: Bool?
-  public var defaultValue: String??
-  public var disabled: Bool?
-  /// Apps localize by passing it. An empty dropdown shows one line of text, not an illustration.
-  public var emptyMessage: String?
-  public var filter: PMComboboxFilter?
-  public var id: String?
-  /// The controlled input text, which async apps use to drive their queries.
-  public var inputValue: String?
-  public var invalid: Bool?
-  /// Async loading state: skeleton rows in the panel and a spinning glyph in the field.
-  public var loading: Bool?
-  /// The member's strings. See `ComboboxMessages`.
-  public var messages: PMComboboxMessages?
-  /// Serializes the *selected value*, not the typed text.
-  public var name: String?
-  /// For touched validation. Fires after the blur has been resolved: free text that matched nothing
-  /// is already `null`, and the input shows the selected label again. So a check on leave reads the
-  /// resolved value, never the abandoned draft.
-  public var onBlur: (@MainActor () -> Void)?
-  public var onChange: (@MainActor (String?) -> Void)?
-  public var onInputChange: (@MainActor (String) -> Void)?
   /// Requests the next page. Fires when the highlight reaches the last row or the open listbox is
   /// scrolled to its end, while `loading` is false, at most once per `options` length. The app
   /// appends the next page and sets `loading`, and the skeleton rows appear below the existing
   /// rows. The highlight trigger is the primary one (WCAG 2.1.1), because keyboard navigation
   /// cannot reach a scroll edge when the page fits the panel.
   public var onLoadMore: (@MainActor () -> Void)?
-  /// The *current* list. In async use, the app supplies a new list for each query.
-  public var options: [PMComboboxOption]
+  /// The member's strings. See `ComboboxMessages`.
+  public var messages: PMComboboxMessages?
+  public var filter: PMComboboxFilter?
+  /// Async loading state: skeleton rows in the panel and a spinning glyph in the field.
+  public var loading: Bool?
+  /// Apps localize by passing it. An empty dropdown shows one line of text, not an illustration.
+  public var emptyMessage: String?
+  /// Input's clear button. Clearing reports `onChange(null)`.
+  public var clearable: Bool?
+  /// For touched validation. Fires after the blur has been resolved: free text that matched nothing
+  /// is already `null`, and the input shows the selected label again. So a check on leave reads the
+  /// resolved value, never the abandoned draft.
+  public var onBlur: (@MainActor () -> Void)?
+  public var size: PMControlSize?
   public var placeholder: String?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  /// Serializes the *selected value*, not the typed text.
+  public var name: String?
+  public var id: String?
   /// `'auto'` shows the popup as a sheet below `30rem` (the conventions' sheet presentation).
   /// `'popover'` keeps the popover at every width. There is no always-sheet value, because the
   /// closed union does not allow one (`docs/layout.md`).
   public var presentation: PMComboboxPresentation?
-  public var size: PMControlSize?
-  /// Selection only by default. Free text that matches nothing resolves to `null` on blur, and the
-  /// input restores the selected label. `allowsCustomValue` below is the explicit opt-in, not a
-  /// hidden mode of this pair.
-  public var value: String??
+  public var ariaDescribedby: String?
+  /// Set by FormField. Set it directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
+  /// Opens on mount, for galleries and tests. Screens let the user open it.
+  public var defaultOpen: Bool?
 
   public init(
+    options: [PMComboboxOption],
+    value: String?? = nil,
+    defaultValue: String?? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    inputValue: String? = nil,
+    onInputChange: (@MainActor (String) -> Void)? = nil,
     allowsCustomValue: Bool? = nil,
+    onLoadMore: (@MainActor () -> Void)? = nil,
+    messages: PMComboboxMessages? = nil,
+    filter: PMComboboxFilter? = nil,
+    loading: Bool? = nil,
+    emptyMessage: String? = nil,
+    clearable: Bool? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    size: PMControlSize? = nil,
+    placeholder: String? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    presentation: PMComboboxPresentation? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil,
-    clearable: Bool? = nil,
-    defaultOpen: Bool? = nil,
-    defaultValue: String?? = nil,
-    disabled: Bool? = nil,
-    emptyMessage: String? = nil,
-    filter: PMComboboxFilter? = nil,
-    id: String? = nil,
-    inputValue: String? = nil,
-    invalid: Bool? = nil,
-    loading: Bool? = nil,
-    messages: PMComboboxMessages? = nil,
-    name: String? = nil,
-    onBlur: (@MainActor () -> Void)? = nil,
-    onChange: (@MainActor (String?) -> Void)? = nil,
-    onInputChange: (@MainActor (String) -> Void)? = nil,
-    onLoadMore: (@MainActor () -> Void)? = nil,
-    options: [PMComboboxOption],
-    placeholder: String? = nil,
-    presentation: PMComboboxPresentation? = nil,
-    size: PMControlSize? = nil,
-    value: String?? = nil
+    defaultOpen: Bool? = nil
   ) {
+    self.options = options
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.inputValue = inputValue
+    self.onInputChange = onInputChange
     self.allowsCustomValue = allowsCustomValue
+    self.onLoadMore = onLoadMore
+    self.messages = messages
+    self.filter = filter
+    self.loading = loading
+    self.emptyMessage = emptyMessage
+    self.clearable = clearable
+    self.onBlur = onBlur
+    self.size = size
+    self.placeholder = placeholder
+    self.disabled = disabled
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.presentation = presentation
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.clearable = clearable
     self.defaultOpen = defaultOpen
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.emptyMessage = emptyMessage
-    self.filter = filter
-    self.id = id
-    self.inputValue = inputValue
-    self.invalid = invalid
-    self.loading = loading
-    self.messages = messages
-    self.name = name
-    self.onBlur = onBlur
-    self.onChange = onChange
-    self.onInputChange = onInputChange
-    self.onLoadMore = onLoadMore
-    self.options = options
-    self.placeholder = placeholder
-    self.presentation = presentation
-    self.size = size
-    self.value = value
   }
 }
 
@@ -2300,61 +2300,61 @@ public protocol PMComboboxRendering: View {
 /// CommentThread's props (`design/components/comment-thread.md`): Comments on a record, with their
 /// replies.
 public struct PMCommentThreadProps {
-  /// `CommentThread.Comment`s, in the order they are read.
-  public var children: PMContent?
   /// Names the list for a reader: "Comments", not "Thread".
   public var label: String
   /// The words the member writes itself, for every comment in the thread. English by default.
   public var messages: PMCommentThreadMessages?
+  /// `CommentThread.Comment`s, in the order they are read.
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
     label: String,
-    messages: PMCommentThreadMessages? = nil
+    messages: PMCommentThreadMessages? = nil,
+    children: PMContent? = nil
   ) {
-    self.children = children
     self.label = label
     self.messages = messages
+    self.children = children
   }
 }
 
 /// The props of CommentThread's `Comment` part.
 public struct PMCommentThreadCommentProps {
-  /// The app's controls for this comment: ghost neutral sm Buttons, or a Menu.
-  public var actions: PMContent?
   /// The author's name, drawn first. With the time it names the comment's article.
   public var author: String
   /// An Avatar with the author's name, drawn in a column one md Avatar wide.
   public var avatar: PMContent?
-  /// The body: Text, Markdown or the app's own nodes, and a row of AttachmentChips.
-  public var children: PMContent?
+  /// When it was written: a RelativeTime, or text the app has formatted.
+  public var time: PMContent?
   /// The comment was changed after it was posted: the head says so after the time.
   public var edited: Bool?
   /// Labels after the head's words: Badges such as "Internal note" or "Resolved".
   public var meta: PMContent?
+  /// The app's controls for this comment: ghost neutral sm Buttons, or a Menu.
+  public var actions: PMContent?
   /// The replies, as `CommentThread.Comment`s, drawn indented under the comment.
   public var replies: PMContent?
-  /// When it was written: a RelativeTime, or text the app has formatted.
-  public var time: PMContent?
+  /// The body: Text, Markdown or the app's own nodes, and a row of AttachmentChips.
+  public var children: PMContent?
 
   public init(
-    actions: PMContent? = nil,
     author: String,
     avatar: PMContent? = nil,
-    children: PMContent? = nil,
+    time: PMContent? = nil,
     edited: Bool? = nil,
     meta: PMContent? = nil,
+    actions: PMContent? = nil,
     replies: PMContent? = nil,
-    time: PMContent? = nil
+    children: PMContent? = nil
   ) {
-    self.actions = actions
     self.author = author
     self.avatar = avatar
-    self.children = children
+    self.time = time
     self.edited = edited
     self.meta = meta
+    self.actions = actions
     self.replies = replies
-    self.time = time
+    self.children = children
   }
 }
 
@@ -2382,66 +2382,66 @@ public enum PMConfirmDialogTone: String, CaseIterable, Sendable {
 /// action. On iOS it is adapted: a confirmation action sheet, or a sheet with the field of a typed
 /// phrase.
 public struct PMConfirmDialogProps {
-  public var cancelLabel: String?
-  public var closeLabel: String?
+  public var title: String
   /// The action's verb; it has no default, so the caller must name the action.
   public var confirmLabel: String
-  /// A typed confirmation: the phrase the person types before the confirm enables, such as the name
-  /// of the project being deleted. The body draws its field, and focus starts there in both tones.
-  public var confirmWith: String?
-  /// The phrase field's error while its text cannot become the phrase, `The text does not match` by
-  /// default.
-  public var confirmWithError: String?
-  /// The phrase field's label, `Type {confirmWith} to confirm` by default. Localized hosts pass
-  /// their own, with the phrase in it.
-  public var confirmWithLabel: String?
+  /// A Promise puts the dialog into its pending state until it settles.
+  public var onConfirm: @MainActor () -> Void
   /// What happens, when the title does not say it. A confirm that destroys something says what is
   /// lost; one whose consequence is plain from its question ("Sign out?") needs none.
   public var description: String?
-  /// A Promise puts the dialog into its pending state until it settles.
-  public var onConfirm: @MainActor () -> Void
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  /// `accent` for consequential but safe actions; the `danger` default is for destructive ones.
+  public var tone: PMConfirmDialogTone?
+  public var cancelLabel: String?
+  public var trigger: PMContent?
   public var open: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
   /// Dialog's `presentation`, passed through (the sheet presentation,
   /// `design/components/README.md`). A confirm is the content-light dialog this option is for.
   /// `'sheet'` keeps the sm card above `30rem` and uses a bottom sheet below it. Footer order,
   /// cancel-first initial focus and the pending lock are the same in both forms.
   public var presentation: PMConfirmDialogPresentation?
-  public var title: String
-  /// `accent` for consequential but safe actions; the `danger` default is for destructive ones.
-  public var tone: PMConfirmDialogTone?
-  public var trigger: PMContent?
+  public var closeLabel: String?
+  /// A typed confirmation: the phrase the person types before the confirm enables, such as the name
+  /// of the project being deleted. The body draws its field, and focus starts there in both tones.
+  public var confirmWith: String?
+  /// The phrase field's label, `Type {confirmWith} to confirm` by default. Localized hosts pass
+  /// their own, with the phrase in it.
+  public var confirmWithLabel: String?
+  /// The phrase field's error while its text cannot become the phrase, `The text does not match` by
+  /// default.
+  public var confirmWithError: String?
 
   public init(
-    cancelLabel: String? = nil,
-    closeLabel: String? = nil,
-    confirmLabel: String,
-    confirmWith: String? = nil,
-    confirmWithError: String? = nil,
-    confirmWithLabel: String? = nil,
-    description: String? = nil,
-    onConfirm: @escaping @MainActor () -> Void,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    open: Bool? = nil,
-    presentation: PMConfirmDialogPresentation? = nil,
     title: String,
+    confirmLabel: String,
+    onConfirm: @escaping @MainActor () -> Void,
+    description: String? = nil,
     tone: PMConfirmDialogTone? = nil,
-    trigger: PMContent? = nil
+    cancelLabel: String? = nil,
+    trigger: PMContent? = nil,
+    open: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    presentation: PMConfirmDialogPresentation? = nil,
+    closeLabel: String? = nil,
+    confirmWith: String? = nil,
+    confirmWithLabel: String? = nil,
+    confirmWithError: String? = nil
   ) {
-    self.cancelLabel = cancelLabel
-    self.closeLabel = closeLabel
-    self.confirmLabel = confirmLabel
-    self.confirmWith = confirmWith
-    self.confirmWithError = confirmWithError
-    self.confirmWithLabel = confirmWithLabel
-    self.description = description
-    self.onConfirm = onConfirm
-    self.onOpenChange = onOpenChange
-    self.open = open
-    self.presentation = presentation
     self.title = title
+    self.confirmLabel = confirmLabel
+    self.onConfirm = onConfirm
+    self.description = description
     self.tone = tone
+    self.cancelLabel = cancelLabel
     self.trigger = trigger
+    self.open = open
+    self.onOpenChange = onOpenChange
+    self.presentation = presentation
+    self.closeLabel = closeLabel
+    self.confirmWith = confirmWith
+    self.confirmWithLabel = confirmWithLabel
+    self.confirmWithError = confirmWithError
   }
 }
 
@@ -2462,11 +2462,6 @@ public enum PMContextMenuPresentation: String, CaseIterable, Sendable {
 /// ContextMenu's props (`design/components/context-menu.md`): Menu's command list on right-click or
 /// long-press, at the press point. On iOS it is adapted: a long-press action sheet.
 public struct PMContextMenuProps {
-  /// The surface: one element, which may be non-interactive, because the trigger is the area, not a
-  /// control. The member merges into the child instead of wrapping it in a box. A wrapper element
-  /// around a `Table.Row` would break the table, and the panel anchors to the press point, so the
-  /// trigger span's rect is never needed.
-  public var children: PMContent
   /// Entries in Menu's grammar (`menu.md`), including submenus; this member does not redefine it.
   public var entries: [PMMenuEntry]
   /// Notifies apps that pause row hover states or refresh entries on open.
@@ -2475,17 +2470,22 @@ public struct PMContextMenuProps {
   /// sheet below `30rem`, and `'popover'` keeps the press-point popper at every width. Like Menu's,
   /// the union is closed and has no always-`'sheet'` value.
   public var presentation: PMContextMenuPresentation?
+  /// The surface: one element, which may be non-interactive, because the trigger is the area, not a
+  /// control. The member merges into the child instead of wrapping it in a box. A wrapper element
+  /// around a `Table.Row` would break the table, and the panel anchors to the press point, so the
+  /// trigger span's rect is never needed.
+  public var children: PMContent
 
   public init(
-    children: PMContent,
     entries: [PMMenuEntry],
     onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    presentation: PMContextMenuPresentation? = nil
+    presentation: PMContextMenuPresentation? = nil,
+    children: PMContent
   ) {
-    self.children = children
     self.entries = entries
     self.onOpenChange = onOpenChange
     self.presentation = presentation
+    self.children = children
   }
 }
 
@@ -2507,6 +2507,12 @@ public struct PMConversationPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
+  public var title: String
+  /// A ChatThread.
+  public var thread: PMContent
+  /// A PromptInput.
+  public var composer: PMContent
+  public var description: String?
   /// Vocabulary controls with at most one primary, joined by the aside's toggle below the
   /// breakpoint.
   public var actions: PMContent?
@@ -2514,33 +2520,27 @@ public struct PMConversationPageProps {
   public var aside: PMContent?
   /// The aside's name, used for the separator, the drawer's title and the toggle's label.
   public var asideLabel: String?
-  /// A PromptInput.
-  public var composer: PMContent
-  public var description: String?
-  /// A ChatThread.
-  public var thread: PMContent
-  public var title: String
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    actions: PMContent? = nil,
-    aside: PMContent? = nil,
-    asideLabel: String? = nil,
+    title: String,
+    thread: PMContent,
     composer: PMContent,
     description: String? = nil,
-    thread: PMContent,
-    title: String
+    actions: PMContent? = nil,
+    aside: PMContent? = nil,
+    asideLabel: String? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
+    self.title = title
+    self.thread = thread
+    self.composer = composer
+    self.description = description
     self.actions = actions
     self.aside = aside
     self.asideLabel = asideLabel
-    self.composer = composer
-    self.description = description
-    self.thread = thread
-    self.title = title
   }
 }
 
@@ -2561,32 +2561,32 @@ public enum PMCopyButtonSize: String, CaseIterable, Sendable {
 /// CopyButton's props (`design/components/copy-button.md`): A Button preset for copying a value to
 /// the clipboard.
 public struct PMCopyButtonProps {
+  /// Written to the clipboard exactly as given, including whitespace.
+  public var value: String
+  /// The accessible name ("Copy install command"). No default, because naming is a decision
+  /// (Button's law).
+  public var label: String
   /// The confirmation announced to assistive technology ("Copied"). It is required, because a
   /// screen reader user cannot perceive the icon change, so an announcement must exist. The
   /// vocabulary writes no prose, so the app supplies both of this member's strings.
   public var copiedLabel: String
-  public var disabled: Bool?
-  /// The accessible name ("Copy install command"). No default, because naming is a decision
-  /// (Button's law).
-  public var label: String
   /// Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a main
   /// action.
   public var size: PMCopyButtonSize?
-  /// Written to the clipboard exactly as given, including whitespace.
-  public var value: String
+  public var disabled: Bool?
 
   public init(
-    copiedLabel: String,
-    disabled: Bool? = nil,
+    value: String,
     label: String,
+    copiedLabel: String,
     size: PMCopyButtonSize? = nil,
-    value: String
+    disabled: Bool? = nil
   ) {
-    self.copiedLabel = copiedLabel
-    self.disabled = disabled
-    self.label = label
-    self.size = size
     self.value = value
+    self.label = label
+    self.copiedLabel = copiedLabel
+    self.size = size
+    self.disabled = disabled
   }
 }
 
@@ -2607,21 +2607,6 @@ public enum PMCountdownLargestUnit: String, CaseIterable, Sendable {
 /// Countdown's props (`design/components/countdown.md`): Time left until a moment, ticking each
 /// second.
 public struct PMCountdownProps {
-  /// Says the time left in a polite line at one minute and at ten seconds. Off, nothing is said.
-  public var announce: Bool?
-  /// What it counts to, for assistive technology: "Time until you can send a new code".
-  public var label: String
-  /// The largest unit the time left is written in. `hour`, the default, counts the hours past a day
-  /// (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from a
-  /// day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53 minutes"),
-  /// for a moment days away.
-  public var largestUnit: PMCountdownLargestUnit?
-  /// The locale `Intl` writes the digits and the words in; the page's own when absent.
-  public var locale: String?
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMCountdownMessages?
-  /// Called once when the moment is reached, and once after mount when it has already passed.
-  public var onEnd: (@MainActor () -> Void)?
   /// The moment it counts to: an ISO-8601 instant, as RelativeTime reads its value. Not a number of
   /// seconds, which would start again on every render. A server's "retry after 30" becomes a moment
   /// once, where the app receives it. The forms read: a date and a time with an offset (`Z` or
@@ -2630,23 +2615,38 @@ public struct PMCountdownProps {
   /// followed by a zone's name in brackets (`[Europe/London]`, as `ZonedDateTime.toString()` writes
   /// it) or anything else names no moment, and nothing renders (the web warns in development).
   public var until: String
+  /// What it counts to, for assistive technology: "Time until you can send a new code".
+  public var label: String
+  /// The largest unit the time left is written in. `hour`, the default, counts the hours past a day
+  /// (`135:53:00`), for a code or a session that ends within hours. `day` writes the days from a
+  /// day on, in front of the clock (`5d 15:53:00`), and says them ("5 days, 15 hours, 53 minutes"),
+  /// for a moment days away.
+  public var largestUnit: PMCountdownLargestUnit?
+  /// Called once when the moment is reached, and once after mount when it has already passed.
+  public var onEnd: (@MainActor () -> Void)?
+  /// Says the time left in a polite line at one minute and at ten seconds. Off, nothing is said.
+  public var announce: Bool?
+  /// The locale `Intl` writes the digits and the words in; the page's own when absent.
+  public var locale: String?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMCountdownMessages?
 
   public init(
-    announce: Bool? = nil,
+    until: String,
     label: String,
     largestUnit: PMCountdownLargestUnit? = nil,
-    locale: String? = nil,
-    messages: PMCountdownMessages? = nil,
     onEnd: (@MainActor () -> Void)? = nil,
-    until: String
+    announce: Bool? = nil,
+    locale: String? = nil,
+    messages: PMCountdownMessages? = nil
   ) {
-    self.announce = announce
+    self.until = until
     self.label = label
     self.largestUnit = largestUnit
+    self.onEnd = onEnd
+    self.announce = announce
     self.locale = locale
     self.messages = messages
-    self.onEnd = onEnd
-    self.until = until
   }
 }
 
@@ -2667,66 +2667,66 @@ public enum PMCursorPaginationMode: String, CaseIterable, Sendable {
 /// CursorPagination's props (`design/components/cursor-pagination.md`): Previous and next controls
 /// for a cursor-paged list.
 public struct PMCursorPaginationProps {
-  /// The app holds the pager while it does something else to the list: every control is disabled
-  /// and none shows busy. Not `pending`, which says the pager's own request is in flight.
-  public var disabled: Bool?
-  public var hasNext: Bool
   /// Whether the list returned a cursor that way; controlled, as cursors belong to the list. The
   /// append form does not read it: it has no previous direction.
   public var hasPrevious: Bool
-  public var label: String?
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMCursorPaginationMessages?
-  /// `replace` (the default) swaps the window for its neighbour, so the list stays bounded.
-  /// `append` is "Load more": one action that adds the next window below the ones on screen, for a
-  /// feed or a log read from the top.
-  public var mode: PMCursorPaginationMode?
-  /// The next window's address, as `previousHref` is the previous one's: next, or in the append
-  /// form its action, is a link to it while it can be pressed, and a plain click calls `onNext`.
-  public var nextHref: String?
+  public var hasNext: Bool
   /// The next window: in place of this one, or in the append form below it.
   public var onNext: @MainActor () -> Void
-  /// The previous window, in the replace form; the append form has no previous.
-  public var onPrevious: (@MainActor () -> Void)?
-  /// The requested window has not arrived: the pressed direction shows busy and the other is
-  /// disabled, so a slow fetch cannot be followed by a second request.
-  public var pending: Bool?
   /// The current window in the app's words, such as "26–50" or "Newest first, page 2"; never a
   /// total, because the list does not return one.
   public var position: String?
+  /// The requested window has not arrived: the pressed direction shows busy and the other is
+  /// disabled, so a slow fetch cannot be followed by a second request.
+  public var pending: Bool?
+  /// The app holds the pager while it does something else to the list: every control is disabled
+  /// and none shows busy. Not `pending`, which says the pager's own request is in flight.
+  public var disabled: Bool?
+  public var label: String?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMCursorPaginationMessages?
   /// The previous window's address, such as `?before=c25`. Given, previous is a link to it while it
   /// can be pressed, so a crawler, a new tab and a reader whose script has not loaded can follow
   /// it. A click the browser would follow in this tab calls `onPrevious` in place of the
   /// navigation; a click with a modifier key opens the address. The append form does not read it:
   /// it has no previous direction.
   public var previousHref: String?
+  /// The next window's address, as `previousHref` is the previous one's: next, or in the append
+  /// form its action, is a link to it while it can be pressed, and a plain click calls `onNext`.
+  public var nextHref: String?
+  /// `replace` (the default) swaps the window for its neighbour, so the list stays bounded.
+  /// `append` is "Load more": one action that adds the next window below the ones on screen, for a
+  /// feed or a log read from the top.
+  public var mode: PMCursorPaginationMode?
+  /// The previous window, in the replace form; the append form has no previous.
+  public var onPrevious: (@MainActor () -> Void)?
 
   public init(
-    disabled: Bool? = nil,
-    hasNext: Bool,
     hasPrevious: Bool,
+    hasNext: Bool,
+    onNext: @escaping @MainActor () -> Void,
+    position: String? = nil,
+    pending: Bool? = nil,
+    disabled: Bool? = nil,
     label: String? = nil,
     messages: PMCursorPaginationMessages? = nil,
-    mode: PMCursorPaginationMode? = nil,
+    previousHref: String? = nil,
     nextHref: String? = nil,
-    onNext: @escaping @MainActor () -> Void,
-    onPrevious: (@MainActor () -> Void)? = nil,
-    pending: Bool? = nil,
-    position: String? = nil,
-    previousHref: String? = nil
+    mode: PMCursorPaginationMode? = nil,
+    onPrevious: (@MainActor () -> Void)? = nil
   ) {
-    self.disabled = disabled
-    self.hasNext = hasNext
     self.hasPrevious = hasPrevious
+    self.hasNext = hasNext
+    self.onNext = onNext
+    self.position = position
+    self.pending = pending
+    self.disabled = disabled
     self.label = label
     self.messages = messages
-    self.mode = mode
-    self.nextHref = nextHref
-    self.onNext = onNext
-    self.onPrevious = onPrevious
-    self.pending = pending
-    self.position = position
     self.previousHref = previousHref
+    self.nextHref = nextHref
+    self.mode = mode
+    self.onPrevious = onPrevious
   }
 }
 
@@ -2747,55 +2747,55 @@ public struct PMDashboardProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// Header actions, which most dashboards do not have because they only display data.
-  public var actions: PMContent?
-  public var description: String?
+  public var title: String
   /// The main column.
   public var primary: PMContent
-  /// The narrow column. Omit and `primary` spans the full width.
-  public var secondary: PMContent?
-  /// Two to four stats, because more than four belong in a table.
-  public var stats: [PMStatProps]?
-  public var title: String
+  public var description: String?
+  /// Header actions, which most dashboards do not have because they only display data.
+  public var actions: PMContent?
   /// PageHeader's: an InlineEdit of the title, for an overview of one thing the reader names, such
   /// as an environment.
   public var titleEdit: PMContent?
+  /// Two to four stats, because more than four belong in a table.
+  public var stats: [PMStatProps]?
+  /// The narrow column. Omit and `primary` spans the full width.
+  public var secondary: PMContent?
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    actions: PMContent? = nil,
-    description: String? = nil,
-    primary: PMContent,
-    secondary: PMContent? = nil,
-    stats: [PMStatProps]? = nil,
     title: String,
-    titleEdit: PMContent? = nil
+    primary: PMContent,
+    description: String? = nil,
+    actions: PMContent? = nil,
+    titleEdit: PMContent? = nil,
+    stats: [PMStatProps]? = nil,
+    secondary: PMContent? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
-    self.actions = actions
-    self.description = description
-    self.primary = primary
-    self.secondary = secondary
-    self.stats = stats
     self.title = title
+    self.primary = primary
+    self.description = description
+    self.actions = actions
     self.titleEdit = titleEdit
+    self.stats = stats
+    self.secondary = secondary
   }
 }
 
 /// The props of Dashboard's `Panel` part.
 public struct PMDashboardPanelProps {
-  public var children: PMContent
   /// Rendered as an `h2` with the system's section-heading recipe.
   public var title: String?
+  public var children: PMContent
 
   public init(
-    children: PMContent,
-    title: String? = nil
+    title: String? = nil,
+    children: PMContent
   ) {
-    self.children = children
     self.title = title
+    self.children = children
   }
 }
 
@@ -2811,18 +2811,18 @@ public protocol PMDashboardRendering: View {
 /// pagination, loading and empty states. On iOS it is adapted: a list on iPhone, a table on iPad.
 /// Generic over `Row`, the web's type parameter.
 public struct PMDataTableProps<Row> {
-  /// Shown only while something is selected.
-  public var bulkActions: PMContent?
   public var columns: [PMDataTableColumn<Row>]
   public var data: [Row]
-  /// The rows open at first, while the table holds the set. The set keeps the id of a row that
-  /// leaves `data`, so a row that comes back with its page is still open.
-  public var defaultExpanded: Set<String>?
+  public var getRowId: @MainActor (Row) -> String
   /// Required, because a list without a designed empty state has a bug.
   public var emptyState: PMEmptyStateProps
-  /// The open rows by id. Controlled when given; without it the table holds the set.
-  public var expanded: Set<String>?
-  public var getRowId: @MainActor (Row) -> String
+  public var label: String
+  /// Controlled; the type allows exactly one sorted column.
+  public var sort: PMDataTableSort?
+  public var onSortChange: (@MainActor (PMDataTableSort) -> Void)?
+  /// Passing it turns selection on, even as an empty set.
+  public var selection: Set<String>?
+  public var onSelectionChange: (@MainActor (Set<String>) -> Void)?
   /// The whole name of a row's checkbox ("Select Invoice 12"), so a screen reader does not hear
   /// "Select row" on every row. Only the checkbox reads it.
   public var getRowLabel: (@MainActor (Row) -> String)?
@@ -2830,81 +2830,81 @@ public struct PMDataTableProps<Row> {
   /// ("Details for Invoice 12"). It is not `getRowLabel`, which is a whole control's name: a
   /// disclosure named from it would read "Details for Select Invoice 12".
   public var getRowName: (@MainActor (Row) -> String)?
-  /// Whether a row has a detail. A row it refuses has an empty cell in the expansion column and
-  /// never draws a detail row, whatever `expanded` holds. A function that draws cannot report that
-  /// it drew nothing, so the table asks this before it draws the disclosure. Without it every row
-  /// has one.
-  public var isRowExpandable: (@MainActor (Row) -> Bool)?
-  public var label: String
-  public var loading: Bool?
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMDataTableMessages?
-  /// Called with the next set of open rows, controlled or not.
-  public var onExpandedChange: (@MainActor (Set<String>) -> Void)?
   /// Opens the row. Per the "row `interactive` handlers" rule in `data-table.md`, a click on the
   /// checkbox selects and does *not* open.
   public var onRowClick: (@MainActor (Row) -> Void)?
-  public var onSelectionChange: (@MainActor (Set<String>) -> Void)?
-  public var onSortChange: (@MainActor (PMDataTableSort) -> Void)?
-  /// A `Pagination` or a `CursorPagination`, rendered below the table.
-  public var pagination: PMContent?
   /// Passing it turns expansion on: each row gets a disclosure, and an open row draws what this
   /// returns in a full-width row under itself. It takes one object, so every renderer hands the
   /// same named values, `row` and `close`. A detail closes itself with `close`: a caller that only
   /// removes the id from `expanded` while focus is inside the detail leaves focus on the page.
   public var rowDetail: (@MainActor (PMDataTableRowDetail<Row>) -> PMContent)?
-  /// Passing it turns selection on, even as an empty set.
-  public var selection: Set<String>?
-  /// Controlled; the type allows exactly one sorted column.
-  public var sort: PMDataTableSort?
+  /// The open rows by id. Controlled when given; without it the table holds the set.
+  public var expanded: Set<String>?
+  /// The rows open at first, while the table holds the set. The set keeps the id of a row that
+  /// leaves `data`, so a row that comes back with its page is still open.
+  public var defaultExpanded: Set<String>?
+  /// Whether a row has a detail. A row it refuses has an empty cell in the expansion column and
+  /// never draws a detail row, whatever `expanded` holds. A function that draws cannot report that
+  /// it drew nothing, so the table asks this before it draws the disclosure. Without it every row
+  /// has one.
+  public var isRowExpandable: (@MainActor (Row) -> Bool)?
+  /// Called with the next set of open rows, controlled or not.
+  public var onExpandedChange: (@MainActor (Set<String>) -> Void)?
+  /// Shown only while something is selected.
+  public var bulkActions: PMContent?
+  public var loading: Bool?
+  /// A `Pagination` or a `CursorPagination`, rendered below the table.
+  public var pagination: PMContent?
   public var stickyHeader: Bool?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMDataTableMessages?
 
   public init(
-    bulkActions: PMContent? = nil,
     columns: [PMDataTableColumn<Row>],
     data: [Row],
-    defaultExpanded: Set<String>? = nil,
-    emptyState: PMEmptyStateProps,
-    expanded: Set<String>? = nil,
     getRowId: @escaping @MainActor (Row) -> String,
+    emptyState: PMEmptyStateProps,
+    label: String,
+    sort: PMDataTableSort? = nil,
+    onSortChange: (@MainActor (PMDataTableSort) -> Void)? = nil,
+    selection: Set<String>? = nil,
+    onSelectionChange: (@MainActor (Set<String>) -> Void)? = nil,
     getRowLabel: (@MainActor (Row) -> String)? = nil,
     getRowName: (@MainActor (Row) -> String)? = nil,
-    isRowExpandable: (@MainActor (Row) -> Bool)? = nil,
-    label: String,
-    loading: Bool? = nil,
-    messages: PMDataTableMessages? = nil,
-    onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
     onRowClick: (@MainActor (Row) -> Void)? = nil,
-    onSelectionChange: (@MainActor (Set<String>) -> Void)? = nil,
-    onSortChange: (@MainActor (PMDataTableSort) -> Void)? = nil,
-    pagination: PMContent? = nil,
     rowDetail: (@MainActor (PMDataTableRowDetail<Row>) -> PMContent)? = nil,
-    selection: Set<String>? = nil,
-    sort: PMDataTableSort? = nil,
-    stickyHeader: Bool? = nil
+    expanded: Set<String>? = nil,
+    defaultExpanded: Set<String>? = nil,
+    isRowExpandable: (@MainActor (Row) -> Bool)? = nil,
+    onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
+    bulkActions: PMContent? = nil,
+    loading: Bool? = nil,
+    pagination: PMContent? = nil,
+    stickyHeader: Bool? = nil,
+    messages: PMDataTableMessages? = nil
   ) {
-    self.bulkActions = bulkActions
     self.columns = columns
     self.data = data
-    self.defaultExpanded = defaultExpanded
-    self.emptyState = emptyState
-    self.expanded = expanded
     self.getRowId = getRowId
+    self.emptyState = emptyState
+    self.label = label
+    self.sort = sort
+    self.onSortChange = onSortChange
+    self.selection = selection
+    self.onSelectionChange = onSelectionChange
     self.getRowLabel = getRowLabel
     self.getRowName = getRowName
-    self.isRowExpandable = isRowExpandable
-    self.label = label
-    self.loading = loading
-    self.messages = messages
-    self.onExpandedChange = onExpandedChange
     self.onRowClick = onRowClick
-    self.onSelectionChange = onSelectionChange
-    self.onSortChange = onSortChange
-    self.pagination = pagination
     self.rowDetail = rowDetail
-    self.selection = selection
-    self.sort = sort
+    self.expanded = expanded
+    self.defaultExpanded = defaultExpanded
+    self.isRowExpandable = isRowExpandable
+    self.onExpandedChange = onExpandedChange
+    self.bulkActions = bulkActions
+    self.loading = loading
+    self.pagination = pagination
     self.stickyHeader = stickyHeader
+    self.messages = messages
   }
 }
 
@@ -2933,88 +2933,88 @@ public enum PMDatePickerPresentation: String, CaseIterable, Sendable {
 /// DatePicker's props (`design/components/date-picker.md`): A date *field* with segmented entry and
 /// a calendar popup.
 public struct PMDatePickerProps {
-  public var ariaDescribedby: String?
-  /// Set by FormField. Set it directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
-  /// Input's clear button. Clearing returns the segments to their placeholders.
-  public var clearable: Bool?
-  /// Opens on mount, for galleries and tests. Screens let the user open it.
-  public var defaultOpen: Bool?
+  /// `CalendarDateTime`: the same package's datetime type, without a time zone, never a JS `Date`
+  /// (Calendar's law). The value type follows the granularity, and React Aria enforces the match at
+  /// runtime instead of inventing a midnight time.
+  public var value: PMCalendarDate??
   public var defaultValue: PMCalendarDate??
-  public var disabled: Bool?
-  public var firstDayOfWeek: PMFirstDayOfWeek?
-  public var granularity: PMDatePickerGranularity?
-  public var id: String?
-  public var invalid: Bool?
+  public var onChange: (@MainActor (PMCalendarDate?) -> Void)?
+  public var minValue: PMCalendarDate?
+  public var maxValue: PMCalendarDate?
   public var isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)?
   /// Orders the segments as well as naming the months.
   public var locale: String?
-  public var maxValue: PMCalendarDate?
-  /// Defaults to generic English. Localized hosts pass strings from their catalog.
-  public var messages: PMDatePickerMessages?
-  public var minValue: PMCalendarDate?
+  public var firstDayOfWeek: PMFirstDayOfWeek?
+  public var granularity: PMDatePickerGranularity?
+  /// Input's clear button. Clearing returns the segments to their placeholders.
+  public var clearable: Bool?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  public var invalid: Bool?
   /// Serializes ISO-8601, at the granularity.
   public var name: String?
-  public var onChange: (@MainActor (PMCalendarDate?) -> Void)?
+  public var id: String?
   /// `'auto'` shows the popup as a sheet below `30rem` (the conventions' sheet presentation), with
   /// Calendar unchanged inside it. `'popover'` keeps the popover at every width. There is no
   /// always-sheet value (`docs/layout.md`). The segments stay the primary input at every width, and
   /// the field itself never becomes a sheet.
   public var presentation: PMDatePickerPresentation?
-  public var size: PMControlSize?
-  /// `CalendarDateTime`: the same package's datetime type, without a time zone, never a JS `Date`
-  /// (Calendar's law). The value type follows the granularity, and React Aria enforces the match at
-  /// runtime instead of inventing a midnight time.
-  public var value: PMCalendarDate??
+  /// Defaults to generic English. Localized hosts pass strings from their catalog.
+  public var messages: PMDatePickerMessages?
+  public var ariaDescribedby: String?
+  /// Set by FormField. Set it directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
+  /// Opens on mount, for galleries and tests. Screens let the user open it.
+  public var defaultOpen: Bool?
 
   public init(
+    value: PMCalendarDate?? = nil,
+    defaultValue: PMCalendarDate?? = nil,
+    onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
+    minValue: PMCalendarDate? = nil,
+    maxValue: PMCalendarDate? = nil,
+    isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
+    locale: String? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    granularity: PMDatePickerGranularity? = nil,
+    clearable: Bool? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    presentation: PMDatePickerPresentation? = nil,
+    messages: PMDatePickerMessages? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil,
-    clearable: Bool? = nil,
-    defaultOpen: Bool? = nil,
-    defaultValue: PMCalendarDate?? = nil,
-    disabled: Bool? = nil,
-    firstDayOfWeek: PMFirstDayOfWeek? = nil,
-    granularity: PMDatePickerGranularity? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
-    locale: String? = nil,
-    maxValue: PMCalendarDate? = nil,
-    messages: PMDatePickerMessages? = nil,
-    minValue: PMCalendarDate? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
-    presentation: PMDatePickerPresentation? = nil,
-    size: PMControlSize? = nil,
-    value: PMCalendarDate?? = nil
+    defaultOpen: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.minValue = minValue
+    self.maxValue = maxValue
+    self.isDateUnavailable = isDateUnavailable
+    self.locale = locale
+    self.firstDayOfWeek = firstDayOfWeek
+    self.granularity = granularity
+    self.clearable = clearable
+    self.size = size
+    self.disabled = disabled
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.presentation = presentation
+    self.messages = messages
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.clearable = clearable
     self.defaultOpen = defaultOpen
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.firstDayOfWeek = firstDayOfWeek
-    self.granularity = granularity
-    self.id = id
-    self.invalid = invalid
-    self.isDateUnavailable = isDateUnavailable
-    self.locale = locale
-    self.maxValue = maxValue
-    self.messages = messages
-    self.minValue = minValue
-    self.name = name
-    self.onChange = onChange
-    self.presentation = presentation
-    self.size = size
-    self.value = value
   }
 }
 
@@ -3036,91 +3036,91 @@ public enum PMDateRangePickerPresentation: String, CaseIterable, Sendable {
 /// segmented dates and a calendar popup. On iOS it is adapted: two date fields, one range calendar;
 /// a sheet on iPhone, anchored on iPad.
 public struct PMDateRangePickerProps {
-  public var ariaDescribedby: String?
-  /// Set by FormField. Set it directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
-  /// DatePicker's clear button: reports `onChange(null)` and resets both groups to placeholders.
-  public var clearable: Bool?
-  /// Opens on mount, for galleries and tests. Screens let the user open it.
-  public var defaultOpen: Bool?
+  /// Both ends or `null`. A half-entered range is never reported. `onChange` fires when the second
+  /// end is committed, and clearing reports `null`. Uses `CalendarDate`, never `Date` (Calendar's
+  /// law).
+  public var value: PMDateRange??
   public var defaultValue: PMDateRange??
-  public var disabled: Bool?
-  public var endName: String?
-  public var firstDayOfWeek: PMFirstDayOfWeek?
-  public var id: String?
-  public var invalid: Bool?
-  public var isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)?
-  /// Also orders the segments and picks the separators.
-  public var locale: String?
-  public var maxValue: PMCalendarDate?
-  /// Defaults to generic English. Localized hosts pass strings from their catalog.
-  public var messages: PMDateRangePickerMessages?
+  public var onChange: (@MainActor (PMDateRange?) -> Void)?
   /// react-aria's validation, forwarded. A typed date outside the bounds marks the field invalid.
   /// React Aria marks a reversed pair (end before start) invalid on both halves.
   public var minValue: PMCalendarDate?
-  public var onChange: (@MainActor (PMDateRange?) -> Void)?
+  public var maxValue: PMCalendarDate?
+  public var isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)?
+  /// Also orders the segments and picks the separators.
+  public var locale: String?
+  public var firstDayOfWeek: PMFirstDayOfWeek?
+  /// DatePicker's clear button: reports `onChange(null)` and resets both groups to placeholders.
+  public var clearable: Bool?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  public var id: String?
+  /// Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
+  /// cannot carry two values.
+  public var startName: String?
+  public var endName: String?
   /// Same as DatePicker (`date-picker.md`, the conventions' sheet presentation). `'auto'` shows the
   /// popup as a sheet below `30rem`, with RangeCalendar unchanged inside it. `'popover'` keeps the
   /// popover at every width. The anchored-range keyboard model, the two-stage Escape and the focus
   /// hand-off work the same after re-anchoring.
   public var presentation: PMDateRangePickerPresentation?
-  public var size: PMControlSize?
-  /// Two hidden inputs serialize ISO-8601, as DatePicker does, once per end, because one `name`
-  /// cannot carry two values.
-  public var startName: String?
-  /// Both ends or `null`. A half-entered range is never reported. `onChange` fires when the second
-  /// end is committed, and clearing reports `null`. Uses `CalendarDate`, never `Date` (Calendar's
-  /// law).
-  public var value: PMDateRange??
+  /// Defaults to generic English. Localized hosts pass strings from their catalog.
+  public var messages: PMDateRangePickerMessages?
+  public var ariaDescribedby: String?
+  /// Set by FormField. Set it directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
+  /// Opens on mount, for galleries and tests. Screens let the user open it.
+  public var defaultOpen: Bool?
 
   public init(
+    value: PMDateRange?? = nil,
+    defaultValue: PMDateRange?? = nil,
+    onChange: (@MainActor (PMDateRange?) -> Void)? = nil,
+    minValue: PMCalendarDate? = nil,
+    maxValue: PMCalendarDate? = nil,
+    isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
+    locale: String? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    clearable: Bool? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    startName: String? = nil,
+    endName: String? = nil,
+    presentation: PMDateRangePickerPresentation? = nil,
+    messages: PMDateRangePickerMessages? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil,
-    clearable: Bool? = nil,
-    defaultOpen: Bool? = nil,
-    defaultValue: PMDateRange?? = nil,
-    disabled: Bool? = nil,
-    endName: String? = nil,
-    firstDayOfWeek: PMFirstDayOfWeek? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
-    locale: String? = nil,
-    maxValue: PMCalendarDate? = nil,
-    messages: PMDateRangePickerMessages? = nil,
-    minValue: PMCalendarDate? = nil,
-    onChange: (@MainActor (PMDateRange?) -> Void)? = nil,
-    presentation: PMDateRangePickerPresentation? = nil,
-    size: PMControlSize? = nil,
-    startName: String? = nil,
-    value: PMDateRange?? = nil
+    defaultOpen: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.minValue = minValue
+    self.maxValue = maxValue
+    self.isDateUnavailable = isDateUnavailable
+    self.locale = locale
+    self.firstDayOfWeek = firstDayOfWeek
+    self.clearable = clearable
+    self.size = size
+    self.disabled = disabled
+    self.invalid = invalid
+    self.id = id
+    self.startName = startName
+    self.endName = endName
+    self.presentation = presentation
+    self.messages = messages
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.clearable = clearable
     self.defaultOpen = defaultOpen
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.endName = endName
-    self.firstDayOfWeek = firstDayOfWeek
-    self.id = id
-    self.invalid = invalid
-    self.isDateUnavailable = isDateUnavailable
-    self.locale = locale
-    self.maxValue = maxValue
-    self.messages = messages
-    self.minValue = minValue
-    self.onChange = onChange
-    self.presentation = presentation
-    self.size = size
-    self.startName = startName
-    self.value = value
   }
 }
 
@@ -3148,18 +3148,18 @@ public enum PMDensityScopeValue: String, CaseIterable, Sendable {
 
 /// DensityScope's props: Rung 2 of the exception ladder (`docs/rules.md`): a contextual scope.
 public struct PMDensityScopeProps {
+  public var value: PMDensityScopeValue
   public var `as`: PMDensityScopeAs?
   public var children: PMContent?
-  public var value: PMDensityScopeValue
 
   public init(
+    value: PMDensityScopeValue,
     `as`: PMDensityScopeAs? = nil,
-    children: PMContent? = nil,
-    value: PMDensityScopeValue
+    children: PMContent? = nil
   ) {
+    self.value = value
     self.`as` = `as`
     self.children = children
-    self.value = value
   }
 }
 
@@ -3212,63 +3212,63 @@ public struct PMDetailPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// Header actions under PageHeader's law: at most one solid button, and destructive actions in a
-  /// Menu.
-  public var actions: PMContent?
-  /// Stat and meta Cards, and when omitted the body is one column.
-  public var aside: PMContent?
   public var backLabel: String
-  /// The plain body, omitted when `tabs` provides it.
-  public var children: PMContent?
+  public var onBack: @MainActor () -> Void
+  /// The entity's name, rendered as the page's `<h1>`.
+  public var title: String
   /// The entity's picture, drawn above the header at the width of the page's content box: an Image,
   /// or a Carousel of them. Its height is the picture's ratio.
   public var media: PMContent?
-  /// The identity row, such as Badges, an Avatar and timestamps.
-  public var meta: PMContent?
-  public var onBack: @MainActor () -> Void
-  /// Keeps the aside in view while the main column scrolls, at the widths where it is beside the
-  /// main column. It is never taller than the visible box and scrolls inside itself when it is
-  /// longer. Default `false`: the aside scrolls with the page.
-  public var stickyAside: Bool?
-  /// A full-width `Tabs` as the tabbed body. Use either `tabs` or `children`, not both. A Tabs
-  /// renders its own panels, so a page with both would show the tab content and then the children
-  /// below it.
-  public var tabs: PMContent?
-  /// The entity's name, rendered as the page's `<h1>`.
-  public var title: String
   /// An InlineEdit of the entity's name, drawn beside the `<h1>` as PageHeader draws one, with
   /// `title` as its `value` and `size="lg"`. The page hands it `valueHidden`. The app gives it its
   /// label, its handlers and, for a save that waits for a server, `editing`, `pending` and `error`.
   public var titleEdit: PMContent?
+  /// The identity row, such as Badges, an Avatar and timestamps.
+  public var meta: PMContent?
+  /// Header actions under PageHeader's law: at most one solid button, and destructive actions in a
+  /// Menu.
+  public var actions: PMContent?
+  /// A full-width `Tabs` as the tabbed body. Use either `tabs` or `children`, not both. A Tabs
+  /// renders its own panels, so a page with both would show the tab content and then the children
+  /// below it.
+  public var tabs: PMContent?
+  /// Stat and meta Cards, and when omitted the body is one column.
+  public var aside: PMContent?
+  /// Keeps the aside in view while the main column scrolls, at the widths where it is beside the
+  /// main column. It is never taller than the visible box and scrolls inside itself when it is
+  /// longer. Default `false`: the aside scrolls with the page.
+  public var stickyAside: Bool?
+  /// The plain body, omitted when `tabs` provides it.
+  public var children: PMContent?
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    actions: PMContent? = nil,
-    aside: PMContent? = nil,
     backLabel: String,
-    children: PMContent? = nil,
-    media: PMContent? = nil,
-    meta: PMContent? = nil,
     onBack: @escaping @MainActor () -> Void,
-    stickyAside: Bool? = nil,
-    tabs: PMContent? = nil,
     title: String,
-    titleEdit: PMContent? = nil
+    media: PMContent? = nil,
+    titleEdit: PMContent? = nil,
+    meta: PMContent? = nil,
+    actions: PMContent? = nil,
+    tabs: PMContent? = nil,
+    aside: PMContent? = nil,
+    stickyAside: Bool? = nil,
+    children: PMContent? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
-    self.actions = actions
-    self.aside = aside
     self.backLabel = backLabel
-    self.children = children
-    self.media = media
-    self.meta = meta
     self.onBack = onBack
-    self.stickyAside = stickyAside
-    self.tabs = tabs
     self.title = title
+    self.media = media
     self.titleEdit = titleEdit
+    self.meta = meta
+    self.actions = actions
+    self.tabs = tabs
+    self.aside = aside
+    self.stickyAside = stickyAside
+    self.children = children
   }
 }
 
@@ -3295,22 +3295,25 @@ public enum PMDialogPresentation: String, CaseIterable, Sendable {
 /// Dialog's props (`design/components/dialog.md`): Modal interruption of the page. On iOS it is
 /// adapted: a modal sheet.
 public struct PMDialogProps {
-  /// Uses `alertdialog` rather than `dialog`, for an interruption the reader must answer.
-  /// ConfirmDialog sets it for its danger tone.
-  public var alert: Bool?
-  public var children: PMContent?
-  public var closeLabel: String?
+  public var title: String
+  public var open: Bool?
   public var defaultOpen: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  /// A governed control, usually a Button, cloned to receive `onClick`, which also tells the panel
+  /// where it was opened from.
+  public var trigger: PMContent?
   public var description: String?
-  /// `false` removes ✕ and ignores Escape and outside clicks, forcing a choice.
-  public var dismissible: Bool?
+  public var size: PMControlSize?
   /// Actions. One primary (`solid`), rightmost; dismiss is outline or ghost.
   public var footer: PMContent?
+  /// `false` removes ✕ and ignores Escape and outside clicks, forcing a choice.
+  public var dismissible: Bool?
   /// Which footer control has focus on open; `dismiss` suits a panel that asks whether you meant it
   /// (see `initialFocus`).
   public var initialFocus: PMDialogInitialFocus?
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
-  public var open: Bool?
+  /// Uses `alertdialog` rather than `dialog`, for an interruption the reader must answer.
+  /// ConfirmDialog sets it for its danger tone.
+  public var alert: Bool?
   /// `'auto'` is the card, and the whole screen below `30rem` (the overlay class's viewport
   /// exemption). `'sheet'` keeps the card above `30rem` and becomes a bottom sheet below it (the
   /// sheet presentation, `design/components/README.md`). It is for content-light confirm and pick
@@ -3318,42 +3321,39 @@ public struct PMDialogProps {
   /// `dismissible`, initial focus and return focus are Dialog's in both forms, which is why it can
   /// be a prop.
   public var presentation: PMDialogPresentation?
-  public var size: PMControlSize?
-  public var title: String
-  /// A governed control, usually a Button, cloned to receive `onClick`, which also tells the panel
-  /// where it was opened from.
-  public var trigger: PMContent?
+  public var closeLabel: String?
+  public var children: PMContent?
 
   public init(
-    alert: Bool? = nil,
-    children: PMContent? = nil,
-    closeLabel: String? = nil,
-    defaultOpen: Bool? = nil,
-    description: String? = nil,
-    dismissible: Bool? = nil,
-    footer: PMContent? = nil,
-    initialFocus: PMDialogInitialFocus? = nil,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    open: Bool? = nil,
-    presentation: PMDialogPresentation? = nil,
-    size: PMControlSize? = nil,
     title: String,
-    trigger: PMContent? = nil
+    open: Bool? = nil,
+    defaultOpen: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    trigger: PMContent? = nil,
+    description: String? = nil,
+    size: PMControlSize? = nil,
+    footer: PMContent? = nil,
+    dismissible: Bool? = nil,
+    initialFocus: PMDialogInitialFocus? = nil,
+    alert: Bool? = nil,
+    presentation: PMDialogPresentation? = nil,
+    closeLabel: String? = nil,
+    children: PMContent? = nil
   ) {
-    self.alert = alert
-    self.children = children
-    self.closeLabel = closeLabel
-    self.defaultOpen = defaultOpen
-    self.description = description
-    self.dismissible = dismissible
-    self.footer = footer
-    self.initialFocus = initialFocus
-    self.onOpenChange = onOpenChange
-    self.open = open
-    self.presentation = presentation
-    self.size = size
     self.title = title
+    self.open = open
+    self.defaultOpen = defaultOpen
+    self.onOpenChange = onOpenChange
     self.trigger = trigger
+    self.description = description
+    self.size = size
+    self.footer = footer
+    self.dismissible = dismissible
+    self.initialFocus = initialFocus
+    self.alert = alert
+    self.presentation = presentation
+    self.closeLabel = closeLabel
+    self.children = children
   }
 }
 
@@ -3373,37 +3373,37 @@ public enum PMDiffDisplay: String, CaseIterable, Sendable {
 
 /// Diff's props (`design/components/diff.md`): A changed value or text, shown as old and new.
 public struct PMDiffProps {
-  /// The new value. Missing, `null` or empty means there is none: with a `before`, the change is a
-  /// removal. Equal sides are no change.
-  public var after: String??
   /// The old value. Missing, `null` or empty means there was none: with an `after`, the change is
   /// an addition.
   public var before: String??
-  /// In `lines`, the unchanged lines kept beside each change. The unchanged lines past them are one
-  /// row that says how many it holds and shows them when pressed. `Infinity` keeps every line.
-  public var context: Double?
+  /// The new value. Missing, `null` or empty means there is none: with a `before`, the change is a
+  /// removal. Equal sides are no change.
+  public var after: String??
   /// `inline` (the default) is a short value inside a sentence or a cell. `lines` compares two
   /// texts of several lines, line by line.
   public var display: PMDiffDisplay?
   /// Names the `lines` form, which is a region. The `lines` form needs it; `inline` does not use
   /// it.
   public var label: String?
+  /// In `lines`, the unchanged lines kept beside each change. The unchanged lines past them are one
+  /// row that says how many it holds and shows them when pressed. `Infinity` keeps every line.
+  public var context: Double?
   /// Omit for the generic English defaults; localized hosts pass their own.
   public var messages: PMDiffMessages?
 
   public init(
-    after: String?? = nil,
     before: String?? = nil,
-    context: Double? = nil,
+    after: String?? = nil,
     display: PMDiffDisplay? = nil,
     label: String? = nil,
+    context: Double? = nil,
     messages: PMDiffMessages? = nil
   ) {
-    self.after = after
     self.before = before
-    self.context = context
+    self.after = after
     self.display = display
     self.label = label
+    self.context = context
     self.messages = messages
   }
 }
@@ -3419,44 +3419,44 @@ public protocol PMDiffRendering: View {
 /// DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
 /// shares at a glance.
 public struct PMDonutChartProps {
+  /// The segments, at most 6. A seventh raises a dev warning suggesting an "Other" segment.
+  public var segments: [PMDonutSegment]
+  public var label: String
   public var center: PMDonutCenter?
   /// Formats segment values in the tooltip and the twin.
   public var format: PMValueFormat?
-  public var label: String
-  public var loading: Bool?
+  public var size: PMControlSize?
   public var locale: String?
+  public var tooltip: PMChartTooltip?
+  /// Called with the read segment's key, label, value and derived share, on Enter, Space or click.
+  public var onSelect: (@MainActor (PMDonutSelection) -> Void)?
+  public var loading: Bool?
   /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
   /// host passes the same object to every chart.
   public var messages: PMChartMessages?
-  /// Called with the read segment's key, label, value and derived share, on Enter, Space or click.
-  public var onSelect: (@MainActor (PMDonutSelection) -> Void)?
-  /// The segments, at most 6. A seventh raises a dev warning suggesting an "Other" segment.
-  public var segments: [PMDonutSegment]
-  public var size: PMControlSize?
-  public var tooltip: PMChartTooltip?
 
   public init(
+    segments: [PMDonutSegment],
+    label: String,
     center: PMDonutCenter? = nil,
     format: PMValueFormat? = nil,
-    label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onSelect: (@MainActor (PMDonutSelection) -> Void)? = nil,
-    segments: [PMDonutSegment],
     size: PMControlSize? = nil,
-    tooltip: PMChartTooltip? = nil
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    onSelect: (@MainActor (PMDonutSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
+    self.segments = segments
+    self.label = label
     self.center = center
     self.format = format
-    self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onSelect = onSelect
-    self.segments = segments
     self.size = size
+    self.locale = locale
     self.tooltip = tooltip
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -3484,52 +3484,52 @@ public enum PMDrawerSide: String, CaseIterable, Sendable {
 /// Drawer's props (`design/components/drawer.md`): Modal side sheet. On iOS it is adapted: a sheet
 /// from the bottom on iPhone, a side panel on iPad.
 public struct PMDrawerProps {
-  public var children: PMContent?
-  /// The ✕'s accessible name, as in Dialog; localized hosts replace the default `Close`.
-  public var closeLabel: String?
-  public var defaultOpen: Bool?
-  public var description: String?
-  /// `false` removes ✕ and ignores Escape and outside clicks, forcing a choice.
-  public var dismissible: Bool?
-  /// Actions. One primary (`solid`), rightmost; dismiss is outline or ghost.
-  public var footer: PMContent?
-  /// The same as Dialog's, from the shared focus code: unset focuses the first tabbable per the
-  /// focus-order rule, and `dismiss` suits a panel asking whether you meant it.
-  public var initialFocus: PMDrawerInitialFocus?
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
-  public var open: Bool?
+  public var title: String
   public var side: PMDrawerSide?
   /// Inline size for a start/end sheet, block size for a bottom one. Both derive from the space
   /// scale, so a roomier theme gets a larger sheet.
   public var size: PMControlSize?
-  public var title: String
+  public var open: Bool?
+  public var defaultOpen: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  public var description: String?
+  /// Actions. One primary (`solid`), rightmost; dismiss is outline or ghost.
+  public var footer: PMContent?
+  /// `false` removes ✕ and ignores Escape and outside clicks, forcing a choice.
+  public var dismissible: Bool?
+  /// The same as Dialog's, from the shared focus code: unset focuses the first tabbable per the
+  /// focus-order rule, and `dismiss` suits a panel asking whether you meant it.
+  public var initialFocus: PMDrawerInitialFocus?
+  /// The ✕'s accessible name, as in Dialog; localized hosts replace the default `Close`.
+  public var closeLabel: String?
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
-    closeLabel: String? = nil,
-    defaultOpen: Bool? = nil,
-    description: String? = nil,
-    dismissible: Bool? = nil,
-    footer: PMContent? = nil,
-    initialFocus: PMDrawerInitialFocus? = nil,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    open: Bool? = nil,
+    title: String,
     side: PMDrawerSide? = nil,
     size: PMControlSize? = nil,
-    title: String
+    open: Bool? = nil,
+    defaultOpen: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    description: String? = nil,
+    footer: PMContent? = nil,
+    dismissible: Bool? = nil,
+    initialFocus: PMDrawerInitialFocus? = nil,
+    closeLabel: String? = nil,
+    children: PMContent? = nil
   ) {
-    self.children = children
-    self.closeLabel = closeLabel
-    self.defaultOpen = defaultOpen
-    self.description = description
-    self.dismissible = dismissible
-    self.footer = footer
-    self.initialFocus = initialFocus
-    self.onOpenChange = onOpenChange
-    self.open = open
+    self.title = title
     self.side = side
     self.size = size
-    self.title = title
+    self.open = open
+    self.defaultOpen = defaultOpen
+    self.onOpenChange = onOpenChange
+    self.description = description
+    self.footer = footer
+    self.dismissible = dismissible
+    self.initialFocus = initialFocus
+    self.closeLabel = closeLabel
+    self.children = children
   }
 }
 
@@ -3544,75 +3544,75 @@ public protocol PMDrawerRendering: View {
 /// DurationInput's props (`design/components/duration-input.md`): A segmented field for a length of
 /// time.
 public struct PMDurationInputProps {
+  /// Whole seconds, and `null` for the empty field. `onChange` reports committed values: a step as
+  /// it fires, typed digits when focus leaves the field or on Enter, each held inside `min` and
+  /// `max`.
+  public var value: Double??
+  public var defaultValue: Double??
+  public var onChange: (@MainActor (Double?) -> Void)?
+  /// Which counts show, in any order; they are drawn largest first. Days, hours and minutes by
+  /// default.
+  public var units: [PMDurationUnit]?
+  /// The fewest seconds a commit holds; `0` by default.
+  public var min: Double?
+  /// The most seconds a commit holds; none by default.
+  public var max: Double?
+  /// Sets the digits, the unit words and each count's name.
+  public var locale: String?
+  /// The one word the member writes itself.
+  public var messages: PMDurationInputMessages?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  /// Keeps the counts focusable, but arrows and digits do not edit.
+  public var readOnly: Bool?
+  public var invalid: Bool?
+  /// Posts the committed value as whole seconds, such as `"604800"`.
+  public var name: String?
+  public var id: String?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var defaultValue: Double??
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  /// Sets the digits, the unit words and each count's name.
-  public var locale: String?
-  /// The most seconds a commit holds; none by default.
-  public var max: Double?
-  /// The one word the member writes itself.
-  public var messages: PMDurationInputMessages?
-  /// The fewest seconds a commit holds; `0` by default.
-  public var min: Double?
-  /// Posts the committed value as whole seconds, such as `"604800"`.
-  public var name: String?
-  public var onChange: (@MainActor (Double?) -> Void)?
-  /// Keeps the counts focusable, but arrows and digits do not edit.
-  public var readOnly: Bool?
-  public var size: PMControlSize?
-  /// Which counts show, in any order; they are drawn largest first. Days, hours and minutes by
-  /// default.
-  public var units: [PMDurationUnit]?
-  /// Whole seconds, and `null` for the empty field. `onChange` reports committed values: a step as
-  /// it fires, typed digits when focus leaves the field or on Enter, each held inside `min` and
-  /// `max`.
-  public var value: Double??
 
   public init(
+    value: Double?? = nil,
+    defaultValue: Double?? = nil,
+    onChange: (@MainActor (Double?) -> Void)? = nil,
+    units: [PMDurationUnit]? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    locale: String? = nil,
+    messages: PMDurationInputMessages? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: Double?? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    locale: String? = nil,
-    max: Double? = nil,
-    messages: PMDurationInputMessages? = nil,
-    min: Double? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (Double?) -> Void)? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    units: [PMDurationUnit]? = nil,
-    value: Double?? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.units = units
+    self.min = min
+    self.max = max
+    self.locale = locale
+    self.messages = messages
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.name = name
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.locale = locale
-    self.max = max
-    self.messages = messages
-    self.min = min
-    self.name = name
-    self.onChange = onChange
-    self.readOnly = readOnly
-    self.size = size
-    self.units = units
-    self.value = value
   }
 }
 
@@ -3634,32 +3634,32 @@ public enum PMEmptyStateHeadingLevel: Int, CaseIterable, Sendable {
 /// EmptyState's props (`design/components/empty-state.md`): The mandatory message for a view with
 /// nothing to show.
 public struct PMEmptyStateProps {
-  /// One Button, `soft`/`accent` by convention, so the page's own primary stays primary.
-  public var action: PMContent?
-  /// What to do about it.
-  public var description: String?
-  /// The title's element, by the page's outline; every level draws the same recipe.
-  public var headingLevel: PMEmptyStateHeadingLevel?
-  public var icon: PMIconRole?
-  /// A `ghost` Button, such as "Clear filters".
-  public var secondaryAction: PMContent?
   /// Describes the situation, such as "No tickets yet" rather than "Empty".
   public var title: String
+  public var icon: PMIconRole?
+  /// The title's element, by the page's outline; every level draws the same recipe.
+  public var headingLevel: PMEmptyStateHeadingLevel?
+  /// What to do about it.
+  public var description: String?
+  /// One Button, `soft`/`accent` by convention, so the page's own primary stays primary.
+  public var action: PMContent?
+  /// A `ghost` Button, such as "Clear filters".
+  public var secondaryAction: PMContent?
 
   public init(
-    action: PMContent? = nil,
-    description: String? = nil,
-    headingLevel: PMEmptyStateHeadingLevel? = nil,
+    title: String,
     icon: PMIconRole? = nil,
-    secondaryAction: PMContent? = nil,
-    title: String
+    headingLevel: PMEmptyStateHeadingLevel? = nil,
+    description: String? = nil,
+    action: PMContent? = nil,
+    secondaryAction: PMContent? = nil
   ) {
-    self.action = action
-    self.description = description
-    self.headingLevel = headingLevel
-    self.icon = icon
-    self.secondaryAction = secondaryAction
     self.title = title
+    self.icon = icon
+    self.headingLevel = headingLevel
+    self.description = description
+    self.action = action
+    self.secondaryAction = secondaryAction
   }
 }
 
@@ -3674,17 +3674,17 @@ public protocol PMEmptyStateRendering: View {
 /// ErrorSummary's props (`design/components/error-summary.md`): Page-level list of form errors
 /// after a failed submit.
 public struct PMErrorSummaryProps {
-  /// Errors in form order, the navigation order (Stat's rule); an empty list renders nothing.
-  public var errors: [PMErrorSummaryError]
   /// Text from the app ("The ticket can't be raised yet"); the vocabulary writes no error copy.
   public var title: String
+  /// Errors in form order, the navigation order (Stat's rule); an empty list renders nothing.
+  public var errors: [PMErrorSummaryError]
 
   public init(
-    errors: [PMErrorSummaryError],
-    title: String
+    title: String,
+    errors: [PMErrorSummaryError]
   ) {
-    self.errors = errors
     self.title = title
+    self.errors = errors
   }
 }
 
@@ -3699,26 +3699,8 @@ public protocol PMErrorSummaryRendering: View {
 /// FileUpload's props (`design/components/file-upload.md`): Dropzone plus a file list with upload
 /// states.
 public struct PMFileUploadProps {
-  /// The native syntax (`.pdf`, `image/*`, `application/pdf`), applied to drops too.
-  public var accept: String?
-  public var ariaDescribedby: String?
-  /// Set by FormField. Set it directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
-  public var disabled: Bool?
-  /// Always controlled, because the list and what happens to it are the app's state.
-  public var files: [PMFileUploadItem]?
-  public var hint: String?
-  public var invalid: Bool?
-  /// The app's size ceiling, in bytes. A file over it never reaches `onFilesAdd`.
-  public var maxSize: Double?
-  /// All control and announcement text, localized by the application.
-  public var messages: PMFileUploadMessages?
-  /// When `false`, a drop of several files keeps the first that passes and refuses the rest.
-  public var multiple: Bool?
-  /// Set on the hidden picker, for a native form post.
-  public var name: String?
+  /// When supplied, `error` rows offer a retry.
+  public var onRetry: (@MainActor (String) -> Void)?
   /// Only files that passed the gate (`accept`, `maxSize`, `multiple`), from the picker or a drop.
   public var onFilesAdd: @MainActor ([PMFile]) -> Void
   /// The counterpart of `onFilesAdd`: every file the gate refused, and why. `file-upload.md`
@@ -3732,48 +3714,66 @@ public struct PMFileUploadProps {
   /// the handler is required.
   public var onReject: @MainActor ([PMFileRejection]) -> Void
   public var onRemove: @MainActor (String) -> Void
-  /// When supplied, `error` rows offer a retry.
-  public var onRetry: (@MainActor (String) -> Void)?
+  /// Always controlled, because the list and what happens to it are the app's state.
+  public var files: [PMFileUploadItem]?
+  /// The native syntax (`.pdf`, `image/*`, `application/pdf`), applied to drops too.
+  public var accept: String?
+  /// When `false`, a drop of several files keeps the first that passes and refuses the rest.
+  public var multiple: Bool?
+  /// The app's size ceiling, in bytes. A file over it never reaches `onFilesAdd`.
+  public var maxSize: Double?
   public var title: String?
+  public var hint: String?
+  /// All control and announcement text, localized by the application.
+  public var messages: PMFileUploadMessages?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  public var ariaDescribedby: String?
+  /// Set by FormField. Set it directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
+  /// Set on the hidden picker, for a native form post.
+  public var name: String?
 
   public init(
+    onRetry: (@MainActor (String) -> Void)? = nil,
+    onFilesAdd: @escaping @MainActor ([PMFile]) -> Void,
+    onReject: @escaping @MainActor ([PMFileRejection]) -> Void,
+    onRemove: @escaping @MainActor (String) -> Void,
+    files: [PMFileUploadItem]? = nil,
     accept: String? = nil,
+    multiple: Bool? = nil,
+    maxSize: Double? = nil,
+    title: String? = nil,
+    hint: String? = nil,
+    messages: PMFileUploadMessages? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil,
-    disabled: Bool? = nil,
-    files: [PMFileUploadItem]? = nil,
-    hint: String? = nil,
-    invalid: Bool? = nil,
-    maxSize: Double? = nil,
-    messages: PMFileUploadMessages? = nil,
-    multiple: Bool? = nil,
-    name: String? = nil,
-    onFilesAdd: @escaping @MainActor ([PMFile]) -> Void,
-    onReject: @escaping @MainActor ([PMFileRejection]) -> Void,
-    onRemove: @escaping @MainActor (String) -> Void,
-    onRetry: (@MainActor (String) -> Void)? = nil,
-    title: String? = nil
+    name: String? = nil
   ) {
+    self.onRetry = onRetry
+    self.onFilesAdd = onFilesAdd
+    self.onReject = onReject
+    self.onRemove = onRemove
+    self.files = files
     self.accept = accept
+    self.multiple = multiple
+    self.maxSize = maxSize
+    self.title = title
+    self.hint = hint
+    self.messages = messages
+    self.disabled = disabled
+    self.invalid = invalid
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.disabled = disabled
-    self.files = files
-    self.hint = hint
-    self.invalid = invalid
-    self.maxSize = maxSize
-    self.messages = messages
-    self.multiple = multiple
     self.name = name
-    self.onFilesAdd = onFilesAdd
-    self.onReject = onReject
-    self.onRemove = onRemove
-    self.onRetry = onRetry
-    self.title = title
   }
 }
 
@@ -3794,37 +3794,37 @@ public enum PMFilterBarFold: String, CaseIterable, Sendable {
 /// FilterBar's props (`design/components/filter-bar.md`): Search and filters with a clear button
 /// and result count.
 public struct PMFilterBarProps {
-  /// Filter controls, each an `sm` `Select` with an `emptyOption`.
-  public var children: PMContent?
+  /// The only input that shows or hides the clear button.
+  public var isFiltered: Bool
+  public var onClear: @MainActor () -> Void
+  /// A `SearchInput`, `sm` by convention.
+  public var search: PMContent?
+  public var resultCount: PMFilterResultCount?
   /// Where the filters sit: omitted, in the row at every width; `'narrow'`, behind one control
   /// below a `36rem` bar; `'always'`, behind it at every width. The search, the clear control and
   /// the count stay in the row.
   public var fold: PMFilterBarFold?
-  /// The only input that shows or hides the clear button.
-  public var isFiltered: Bool
   /// Omit for the generic English defaults; a key left out keeps its default.
   public var messages: PMFilterBarMessages?
-  public var onClear: @MainActor () -> Void
-  public var resultCount: PMFilterResultCount?
-  /// A `SearchInput`, `sm` by convention.
-  public var search: PMContent?
+  /// Filter controls, each an `sm` `Select` with an `emptyOption`.
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
-    fold: PMFilterBarFold? = nil,
     isFiltered: Bool,
-    messages: PMFilterBarMessages? = nil,
     onClear: @escaping @MainActor () -> Void,
+    search: PMContent? = nil,
     resultCount: PMFilterResultCount? = nil,
-    search: PMContent? = nil
+    fold: PMFilterBarFold? = nil,
+    messages: PMFilterBarMessages? = nil,
+    children: PMContent? = nil
   ) {
-    self.children = children
-    self.fold = fold
     self.isFiltered = isFiltered
-    self.messages = messages
     self.onClear = onClear
-    self.resultCount = resultCount
     self.search = search
+    self.resultCount = resultCount
+    self.fold = fold
+    self.messages = messages
+    self.children = children
   }
 }
 
@@ -3845,16 +3845,6 @@ public enum PMFormFieldErrorPresentation: String, CaseIterable, Sendable {
 /// FormField's props (`design/components/form-field.md`): Wraps a control with its label, help text
 /// and error.
 public struct PMFormFieldProps {
-  /// Exactly one governed control: Input, Select, Checkbox or Switch.
-  public var children: PMContent
-  /// Help text. Replaced by `error` when there is one, so they never show together.
-  public var description: String?
-  /// When non-empty, the field is invalid.
-  public var error: String?
-  /// Application errors show in toasts. The generic primitive keeps its explicit inline mode.
-  public var errorPresentation: PMFormFieldErrorPresentation?
-  /// Base for the derived ids. Generated when omitted.
-  public var id: String?
   public var label: String
   /// Content at the end of the label's row, as in the login block. By convention a Link, such as
   /// "Forgot your password?" beside the Password label. It is a slot rather than a `link` prop,
@@ -3862,26 +3852,36 @@ public struct PMFormFieldProps {
   /// row has two ends and the label is at the start. A row-labelled control has no label row of its
   /// own, so it ignores this prop.
   public var labelEnd: PMContent?
+  /// Help text. Replaced by `error` when there is one, so they never show together.
+  public var description: String?
+  /// When non-empty, the field is invalid.
+  public var error: String?
+  /// Application errors show in toasts. The generic primitive keeps its explicit inline mode.
+  public var errorPresentation: PMFormFieldErrorPresentation?
   public var required: Bool?
+  /// Base for the derived ids. Generated when omitted.
+  public var id: String?
+  /// Exactly one governed control: Input, Select, Checkbox or Switch.
+  public var children: PMContent
 
   public init(
-    children: PMContent,
+    label: String,
+    labelEnd: PMContent? = nil,
     description: String? = nil,
     error: String? = nil,
     errorPresentation: PMFormFieldErrorPresentation? = nil,
+    required: Bool? = nil,
     id: String? = nil,
-    label: String,
-    labelEnd: PMContent? = nil,
-    required: Bool? = nil
+    children: PMContent
   ) {
-    self.children = children
+    self.label = label
+    self.labelEnd = labelEnd
     self.description = description
     self.error = error
     self.errorPresentation = errorPresentation
-    self.id = id
-    self.label = label
-    self.labelEnd = labelEnd
     self.required = required
+    self.id = id
+    self.children = children
   }
 }
 
@@ -3902,35 +3902,35 @@ public struct PMFormPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
+  public var title: String
   /// The submit row, with exactly one `solid` Button and quieter variants for the rest.
   public var actions: PMContent
-  /// Cards of FormFields.
-  public var children: PMContent
   public var description: String?
   /// One action at the start of the actions row, apart from `actions`, which stay at its end: a
   /// destructive tertiary action such as "Delete…", routed through ConfirmDialog.
   public var leadingAction: PMContent?
   public var onSubmit: (@MainActor () -> Void)?
-  public var title: String
+  /// Cards of FormFields.
+  public var children: PMContent
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
+    title: String,
     actions: PMContent,
-    children: PMContent,
     description: String? = nil,
     leadingAction: PMContent? = nil,
     onSubmit: (@MainActor () -> Void)? = nil,
-    title: String
+    children: PMContent
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
+    self.title = title
     self.actions = actions
-    self.children = children
     self.description = description
     self.leadingAction = leadingAction
     self.onSubmit = onSubmit
-    self.title = title
+    self.children = children
   }
 }
 
@@ -3945,42 +3945,42 @@ public protocol PMFormPageRendering: View {
 /// FunnelChart's props (`design/components/funnel-chart.md`): A funnel chart of loss between
 /// ordered stages.
 public struct PMFunnelChartProps {
-  /// Formats each stage's value in the plot, the tooltip and the twin.
-  public var format: PMValueFormat?
-  public var label: String
-  public var loading: Bool?
-  public var locale: String?
-  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-  /// host passes the same object to every chart.
-  public var messages: PMChartMessages?
-  /// Called with the read stage's index, key, label and value, on Enter, Space or click.
-  public var onSelect: (@MainActor (PMFunnelSelection) -> Void)?
-  public var size: PMControlSize?
   /// The stages in order, first to last. Drawn as given: a stage that rises is never clamped or
   /// reordered.
   public var stages: [PMFunnelStage]
+  public var label: String
+  /// Formats each stage's value in the plot, the tooltip and the twin.
+  public var format: PMValueFormat?
+  public var size: PMControlSize?
+  public var locale: String?
   public var tooltip: PMChartTooltip?
+  /// Called with the read stage's index, key, label and value, on Enter, Space or click.
+  public var onSelect: (@MainActor (PMFunnelSelection) -> Void)?
+  public var loading: Bool?
+  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+  /// host passes the same object to every chart.
+  public var messages: PMChartMessages?
 
   public init(
-    format: PMValueFormat? = nil,
-    label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onSelect: (@MainActor (PMFunnelSelection) -> Void)? = nil,
-    size: PMControlSize? = nil,
     stages: [PMFunnelStage],
-    tooltip: PMChartTooltip? = nil
+    label: String,
+    format: PMValueFormat? = nil,
+    size: PMControlSize? = nil,
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    onSelect: (@MainActor (PMFunnelSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
-    self.format = format
-    self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onSelect = onSelect
-    self.size = size
     self.stages = stages
+    self.label = label
+    self.format = format
+    self.size = size
+    self.locale = locale
     self.tooltip = tooltip
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -4020,36 +4020,36 @@ public enum PMGridColumns: Int, CaseIterable, Sendable {
 /// Grid's props (`design/components/grid.md`): Equal-track grid for card fields, stat rows and form
 /// pairs.
 public struct PMGridProps {
-  public var align: PMGridAlign?
-  public var `as`: PMGridAs?
-  public var children: PMContent?
   public var columns: PMGridColumns?
   public var gap: PMSpaceStep?
   public var p: PMSpaceStep?
-  public var patch: PMLayoutPatch?
   public var px: PMSpaceStep?
   public var py: PMSpaceStep?
+  public var patch: PMLayoutPatch?
+  public var `as`: PMGridAs?
+  public var align: PMGridAlign?
+  public var children: PMContent?
 
   public init(
-    align: PMGridAlign? = nil,
-    `as`: PMGridAs? = nil,
-    children: PMContent? = nil,
     columns: PMGridColumns? = nil,
     gap: PMSpaceStep? = nil,
     p: PMSpaceStep? = nil,
-    patch: PMLayoutPatch? = nil,
     px: PMSpaceStep? = nil,
-    py: PMSpaceStep? = nil
+    py: PMSpaceStep? = nil,
+    patch: PMLayoutPatch? = nil,
+    `as`: PMGridAs? = nil,
+    align: PMGridAlign? = nil,
+    children: PMContent? = nil
   ) {
-    self.align = align
-    self.`as` = `as`
-    self.children = children
     self.columns = columns
     self.gap = gap
     self.p = p
-    self.patch = patch
     self.px = px
     self.py = py
+    self.patch = patch
+    self.`as` = `as`
+    self.align = align
+    self.children = children
   }
 }
 
@@ -4071,21 +4071,21 @@ public enum PMHeadingLevel: Int, CaseIterable, Sendable {
 /// Heading's props (`design/components/heading.md`): Section headings, levels 2 to 4, for a working
 /// screen.
 public struct PMHeadingProps {
-  public var children: String
+  /// 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`; never 1, because PageHeader owns the page title.
+  public var level: PMHeadingLevel?
   /// The heading element's id, which a fragment link (`#id`) and a TableOfContents item name, so an
   /// app names a section without an element of its own around it.
   public var id: String?
-  /// 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`; never 1, because PageHeader owns the page title.
-  public var level: PMHeadingLevel?
+  public var children: String
 
   public init(
-    children: String,
+    level: PMHeadingLevel? = nil,
     id: String? = nil,
-    level: PMHeadingLevel? = nil
+    children: String
   ) {
-    self.children = children
-    self.id = id
     self.level = level
+    self.id = id
+    self.children = children
   }
 }
 
@@ -4102,45 +4102,45 @@ public struct PMHeatmapProps {
   /// One row per cell. A missing x×y combination shows the **surface**. A `null` value is an absent
   /// cell, shown as — in the twin, and never a zero.
   public var data: [[String: PMChartValue?]]
+  public var x: PMChartXAxis
+  public var y: PMHeatmapYAxis
+  public var value: PMHeatmapValue
   public var label: String
-  public var loading: Bool?
+  public var size: PMControlSize?
   public var locale: String?
-  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-  /// host passes the same object to every chart.
-  public var messages: PMChartMessages?
+  public var tooltip: PMChartTooltip?
   /// Called with the read cell's x, y and value, on Enter, Space or click. An absent cell reports
   /// nothing, because there is no measurement to select.
   public var onSelect: (@MainActor (PMHeatmapSelection) -> Void)?
-  public var size: PMControlSize?
-  public var tooltip: PMChartTooltip?
-  public var value: PMHeatmapValue
-  public var x: PMChartXAxis
-  public var y: PMHeatmapYAxis
+  public var loading: Bool?
+  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+  /// host passes the same object to every chart.
+  public var messages: PMChartMessages?
 
   public init(
     data: [[String: PMChartValue?]],
-    label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onSelect: (@MainActor (PMHeatmapSelection) -> Void)? = nil,
-    size: PMControlSize? = nil,
-    tooltip: PMChartTooltip? = nil,
-    value: PMHeatmapValue,
     x: PMChartXAxis,
-    y: PMHeatmapYAxis
+    y: PMHeatmapYAxis,
+    value: PMHeatmapValue,
+    label: String,
+    size: PMControlSize? = nil,
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    onSelect: (@MainActor (PMHeatmapSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
     self.data = data
-    self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onSelect = onSelect
-    self.size = size
-    self.tooltip = tooltip
-    self.value = value
     self.x = x
     self.y = y
+    self.value = value
+    self.label = label
+    self.size = size
+    self.locale = locale
+    self.tooltip = tooltip
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -4160,22 +4160,22 @@ public enum PMHeroAlign: String, CaseIterable, Sendable {
 
 /// Hero's props (`design/components/hero.md`): Large title block that opens a page.
 public struct PMHeroProps {
+  public var title: String
+  public var lede: String?
   /// Buttons; the page's primary action goes here when a Hero opens the page.
   public var actions: PMContent?
   public var align: PMHeroAlign?
-  public var lede: String?
-  public var title: String
 
   public init(
-    actions: PMContent? = nil,
-    align: PMHeroAlign? = nil,
+    title: String,
     lede: String? = nil,
-    title: String
+    actions: PMContent? = nil,
+    align: PMHeroAlign? = nil
   ) {
+    self.title = title
+    self.lede = lede
     self.actions = actions
     self.align = align
-    self.lede = lede
-    self.title = title
   }
 }
 
@@ -4189,8 +4189,8 @@ public protocol PMHeroRendering: View {
 
 /// Highlight's props (`design/components/highlight.md`): The parts of a text that match, marked.
 public struct PMHighlightProps {
-  /// The locale that folds case for `query`, the page's; omitted, the runtime's.
-  public var locale: String?
+  /// The text, drawn whole.
+  public var text: String
   /// One term or several, each marked wherever it occurs, as written and never as a pattern, with
   /// case folded by `locale`. Each term is trimmed, and an empty one marks nothing.
   public var query: PMChoiceValue?
@@ -4198,19 +4198,19 @@ public struct PMHighlightProps {
   /// units), for an app whose search engine says where its matches are. With `ranges`, `query` is
   /// not used. Ranges that overlap or touch are one mark, and a range is cut at the text's end.
   public var ranges: [(Double, Double)]?
-  /// The text, drawn whole.
-  public var text: String
+  /// The locale that folds case for `query`, the page's; omitted, the runtime's.
+  public var locale: String?
 
   public init(
-    locale: String? = nil,
+    text: String,
     query: PMChoiceValue? = nil,
     ranges: [(Double, Double)]? = nil,
-    text: String
+    locale: String? = nil
   ) {
-    self.locale = locale
+    self.text = text
     self.query = query
     self.ranges = ranges
-    self.text = text
+    self.locale = locale
   }
 }
 
@@ -4225,25 +4225,13 @@ public protocol PMHighlightRendering: View {
 /// Histogram's props (`design/components/histogram.md`): A histogram showing the distribution of
 /// one sample.
 public struct PMHistogramProps {
-  /// A **target** bin count. Defaults to d3's Sturges rule (⌈log₂ n⌉ + 1). `d3-array.bin` may
-  /// adjust it to clean thresholds, as tick counts are.
-  public var bins: Double?
   /// The raw observations, unbinned and in any order; `[]` renders the empty state.
   public var data: [Double]
   /// The accessible name.
   public var label: String
-  /// Shows the previous frame at reduced opacity during a refetch.
-  public var loading: Bool?
-  /// The locale for `Intl` formatting.
-  public var locale: String?
-  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-  /// host passes the same object to every chart.
-  public var messages: PMChartMessages?
-  /// Called with the read bin's edges and count, on Enter, Space or click.
-  public var onSelect: (@MainActor (PMHistogramSelection) -> Void)?
-  public var size: PMControlSize?
-  /// The per-bin readout: the range and its count. `false` removes the visual layer only.
-  public var tooltip: PMChartTooltip?
+  /// A **target** bin count. Defaults to d3's Sturges rule (⌈log₂ n⌉ + 1). `d3-array.bin` may
+  /// adjust it to clean thresholds, as tick counts are.
+  public var bins: Double?
   /// The measure's axis. It is not a `ChartXAxis`: there is no `key`, because the sample is the
   /// column, and no `scale`, because it is always linear. Ticks sit at bin edges, thinned to clean
   /// steps.
@@ -4251,31 +4239,43 @@ public struct PMHistogramProps {
   /// The count axis, **always zero-anchored** because a truncated bar misstates a count. `domain:
   /// 'auto'` raises a dev warning and is ignored, as in BarChart.
   public var y: PMChartYAxis?
+  public var size: PMControlSize?
+  /// The locale for `Intl` formatting.
+  public var locale: String?
+  /// The per-bin readout: the range and its count. `false` removes the visual layer only.
+  public var tooltip: PMChartTooltip?
+  /// Called with the read bin's edges and count, on Enter, Space or click.
+  public var onSelect: (@MainActor (PMHistogramSelection) -> Void)?
+  /// Shows the previous frame at reduced opacity during a refetch.
+  public var loading: Bool?
+  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+  /// host passes the same object to every chart.
+  public var messages: PMChartMessages?
 
   public init(
-    bins: Double? = nil,
     data: [Double],
     label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onSelect: (@MainActor (PMHistogramSelection) -> Void)? = nil,
-    size: PMControlSize? = nil,
-    tooltip: PMChartTooltip? = nil,
+    bins: Double? = nil,
     x: PMHistogramXAxis? = nil,
-    y: PMChartYAxis? = nil
+    y: PMChartYAxis? = nil,
+    size: PMControlSize? = nil,
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    onSelect: (@MainActor (PMHistogramSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
-    self.bins = bins
     self.data = data
     self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onSelect = onSelect
-    self.size = size
-    self.tooltip = tooltip
+    self.bins = bins
     self.x = x
     self.y = y
+    self.size = size
+    self.locale = locale
+    self.tooltip = tooltip
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -4289,22 +4289,22 @@ public protocol PMHistogramRendering: View {
 
 /// Icon's props (`design/components/icon.md`): The only component that renders icons.
 public struct PMIconProps {
+  /// A meaning from the closed role enum, never a glyph name.
+  public var name: PMIconRole
+  public var size: PMControlSize?
   /// Accessible name: set it for a meaningful icon (`role="img"` + `aria-label`), omit it for a
   /// decorative one (`aria-hidden`), and omit it inside an icon-only Button, which uses its own
   /// `label`.
   public var label: String?
-  /// A meaning from the closed role enum, never a glyph name.
-  public var name: PMIconRole
-  public var size: PMControlSize?
 
   public init(
-    label: String? = nil,
     name: PMIconRole,
-    size: PMControlSize? = nil
+    size: PMControlSize? = nil,
+    label: String? = nil
   ) {
-    self.label = label
     self.name = name
     self.size = size
+    self.label = label
   }
 }
 
@@ -4355,34 +4355,11 @@ public enum PMImageReferrerPolicy: String, CaseIterable, Sendable {
 
 /// Image's props (`design/components/image.md`): A read-only picture.
 public struct PMImageProps {
+  /// The picture's URL. An empty string is the failed state: there is nothing to request.
+  public var src: String
   /// The accessible name. An empty string declares the picture decorative and hides it from
   /// assistive technology. Required, because only the caller knows which of the two a picture is.
   public var alt: String
-  /// Width over height of a frame the picture sits in, for a source whose size is unknown or is not
-  /// the shape wanted. Alone, the frame is as wide as its container. With `width` and `height`, it
-  /// replaces their ratio.
-  public var aspectRatio: Double?
-  /// The element's CORS mode. Absent, the request is made without CORS.
-  public var crossOrigin: PMImageCrossOrigin?
-  /// How the browser ranks this fetch among the page's others. `high` is for the one picture that
-  /// is the first view's largest content, with `loading="eager"`. Absent, the browser decides.
-  public var fetchPriority: PMImageFetchPriority?
-  /// How the picture sits in a frame whose ratio is not its own: `contain` shows all of it, `cover`
-  /// fills the frame and crops. Defaults to `contain`, because cropping removes content.
-  public var fit: PMImageFit?
-  /// The picture's height in CSS pixels, given together with `width`.
-  public var height: Double?
-  /// When the browser fetches the picture: `lazy` as the reader nears it, `eager` at once. Defaults
-  /// to `lazy`.
-  public var loading: PMImageLoading?
-  /// Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
-  /// opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
-  /// this press, as it hands one to a Button.
-  public var onClick: (@MainActor () -> Void)?
-  /// The element's referrer policy. Absent, the page's own policy applies.
-  public var referrerPolicy: PMImageReferrerPolicy?
-  /// The picture's URL. An empty string is the failed state: there is nothing to request.
-  public var src: String
   /// Other files of the same picture, in the element's `srcset` form: each a URL with a width
   /// (`640w`) or a density (`2x`). The browser picks one for the screen, and one that does not read
   /// the set requests `src`. For a set that gives widths the member writes the element's `sizes`
@@ -4393,33 +4370,56 @@ public struct PMImageProps {
   /// before the picture loads and are its natural size; the frame is never wider than its
   /// container.
   public var width: Double?
+  /// The picture's height in CSS pixels, given together with `width`.
+  public var height: Double?
+  /// Width over height of a frame the picture sits in, for a source whose size is unknown or is not
+  /// the shape wanted. Alone, the frame is as wide as its container. With `width` and `height`, it
+  /// replaces their ratio.
+  public var aspectRatio: Double?
+  /// How the picture sits in a frame whose ratio is not its own: `contain` shows all of it, `cover`
+  /// fills the frame and crops. Defaults to `contain`, because cropping removes content.
+  public var fit: PMImageFit?
+  /// When the browser fetches the picture: `lazy` as the reader nears it, `eager` at once. Defaults
+  /// to `lazy`.
+  public var loading: PMImageLoading?
+  /// How the browser ranks this fetch among the page's others. `high` is for the one picture that
+  /// is the first view's largest content, with `loading="eager"`. Absent, the browser decides.
+  public var fetchPriority: PMImageFetchPriority?
+  /// The element's CORS mode. Absent, the request is made without CORS.
+  public var crossOrigin: PMImageCrossOrigin?
+  /// Makes the picture a button that runs this when it is pressed, named by `alt`: a picture that
+  /// opens what it shows. A Lightbox or a Dialog that takes the Image as its `trigger` hands it
+  /// this press, as it hands one to a Button.
+  public var onClick: (@MainActor () -> Void)?
+  /// The element's referrer policy. Absent, the page's own policy applies.
+  public var referrerPolicy: PMImageReferrerPolicy?
 
   public init(
-    alt: String,
-    aspectRatio: Double? = nil,
-    crossOrigin: PMImageCrossOrigin? = nil,
-    fetchPriority: PMImageFetchPriority? = nil,
-    fit: PMImageFit? = nil,
-    height: Double? = nil,
-    loading: PMImageLoading? = nil,
-    onClick: (@MainActor () -> Void)? = nil,
-    referrerPolicy: PMImageReferrerPolicy? = nil,
     src: String,
+    alt: String,
     srcSet: String? = nil,
-    width: Double? = nil
+    width: Double? = nil,
+    height: Double? = nil,
+    aspectRatio: Double? = nil,
+    fit: PMImageFit? = nil,
+    loading: PMImageLoading? = nil,
+    fetchPriority: PMImageFetchPriority? = nil,
+    crossOrigin: PMImageCrossOrigin? = nil,
+    onClick: (@MainActor () -> Void)? = nil,
+    referrerPolicy: PMImageReferrerPolicy? = nil
   ) {
-    self.alt = alt
-    self.aspectRatio = aspectRatio
-    self.crossOrigin = crossOrigin
-    self.fetchPriority = fetchPriority
-    self.fit = fit
-    self.height = height
-    self.loading = loading
-    self.onClick = onClick
-    self.referrerPolicy = referrerPolicy
     self.src = src
+    self.alt = alt
     self.srcSet = srcSet
     self.width = width
+    self.height = height
+    self.aspectRatio = aspectRatio
+    self.fit = fit
+    self.loading = loading
+    self.fetchPriority = fetchPriority
+    self.crossOrigin = crossOrigin
+    self.onClick = onClick
+    self.referrerPolicy = referrerPolicy
   }
 }
 
@@ -4448,62 +4448,62 @@ public enum PMImageEditorMask: String, CaseIterable, Sendable {
 /// ImageEditor's props (`design/components/image-editor.md`): Pans, zooms and rotates an image in a
 /// fixed crop.
 public struct PMImageEditorProps {
+  /// The framed result. A returned promise holds the confirm button busy.
+  public var onConfirm: @MainActor (Data) -> Void
+  /// The image to edit. When omitted, the editor shows its empty state.
+  public var src: String?
   /// The crop's width over its height.
   public var aspectRatio: Double?
-  public var disabled: Bool?
+  /// A preview-only mask over the crop. The exported rectangle is unchanged.
+  public var mask: PMImageEditorMask?
+  /// Shows the mirror control, a command animated like rotate.
+  public var flip: Bool?
+  /// Shows a reset to minimum zoom: cover, centred, unrotated, unmirrored.
+  public var reset: Bool?
+  /// Rule-of-thirds lines while panning, to help composition rather than decorate.
+  public var grid: Bool?
+  /// The maximum zoom as a multiple of cover, clamped to 2-8.
+  public var maxZoom: Double?
   /// The exported rectangle's longest edge, px.
   public var exportSize: Double?
   public var exportType: PMImageEditorExportType?
-  /// Shows the mirror control, a command animated like rotate.
-  public var flip: Bool?
-  /// Rule-of-thirds lines while panning, to help composition rather than decorate.
-  public var grid: Bool?
-  public var id: String?
-  /// A preview-only mask over the crop. The exported rectangle is unchanged.
-  public var mask: PMImageEditorMask?
-  /// The maximum zoom as a multiple of cover, clamped to 2-8.
-  public var maxZoom: Double?
-  /// The member's strings. See `ImageEditorMessages`.
-  public var messages: PMImageEditorMessages?
   /// When omitted, no cancel button renders.
   public var onCancel: (@MainActor () -> Void)?
-  /// The framed result. A returned promise holds the confirm button busy.
-  public var onConfirm: @MainActor (Data) -> Void
-  /// Shows a reset to minimum zoom: cover, centred, unrotated, unmirrored.
-  public var reset: Bool?
-  /// The image to edit. When omitted, the editor shows its empty state.
-  public var src: String?
+  public var disabled: Bool?
+  /// The member's strings. See `ImageEditorMessages`.
+  public var messages: PMImageEditorMessages?
+  public var id: String?
 
   public init(
+    onConfirm: @escaping @MainActor (Data) -> Void,
+    src: String? = nil,
     aspectRatio: Double? = nil,
-    disabled: Bool? = nil,
+    mask: PMImageEditorMask? = nil,
+    flip: Bool? = nil,
+    reset: Bool? = nil,
+    grid: Bool? = nil,
+    maxZoom: Double? = nil,
     exportSize: Double? = nil,
     exportType: PMImageEditorExportType? = nil,
-    flip: Bool? = nil,
-    grid: Bool? = nil,
-    id: String? = nil,
-    mask: PMImageEditorMask? = nil,
-    maxZoom: Double? = nil,
-    messages: PMImageEditorMessages? = nil,
     onCancel: (@MainActor () -> Void)? = nil,
-    onConfirm: @escaping @MainActor (Data) -> Void,
-    reset: Bool? = nil,
-    src: String? = nil
+    disabled: Bool? = nil,
+    messages: PMImageEditorMessages? = nil,
+    id: String? = nil
   ) {
+    self.onConfirm = onConfirm
+    self.src = src
     self.aspectRatio = aspectRatio
-    self.disabled = disabled
+    self.mask = mask
+    self.flip = flip
+    self.reset = reset
+    self.grid = grid
+    self.maxZoom = maxZoom
     self.exportSize = exportSize
     self.exportType = exportType
-    self.flip = flip
-    self.grid = grid
-    self.id = id
-    self.mask = mask
-    self.maxZoom = maxZoom
-    self.messages = messages
     self.onCancel = onCancel
-    self.onConfirm = onConfirm
-    self.reset = reset
-    self.src = src
+    self.disabled = disabled
+    self.messages = messages
+    self.id = id
   }
 }
 
@@ -4544,40 +4544,40 @@ public enum PMInlineJustify: String, CaseIterable, Sendable {
 /// Inline's props (`design/components/inline.md`): Horizontal counterpart of Stack for control
 /// rows, meta lines and action groups.
 public struct PMInlineProps {
-  public var align: PMInlineAlign?
-  public var `as`: PMInlineAs?
-  public var children: PMContent?
   public var gap: PMSpaceStep?
-  public var justify: PMInlineJustify?
   public var p: PMSpaceStep?
-  public var patch: PMLayoutPatch?
   public var px: PMSpaceStep?
   public var py: PMSpaceStep?
+  public var patch: PMLayoutPatch?
+  public var `as`: PMInlineAs?
+  public var align: PMInlineAlign?
+  public var justify: PMInlineJustify?
   /// Tag lists and filter rows. Row gap equals column gap.
   public var wrap: Bool?
+  public var children: PMContent?
 
   public init(
-    align: PMInlineAlign? = nil,
-    `as`: PMInlineAs? = nil,
-    children: PMContent? = nil,
     gap: PMSpaceStep? = nil,
-    justify: PMInlineJustify? = nil,
     p: PMSpaceStep? = nil,
-    patch: PMLayoutPatch? = nil,
     px: PMSpaceStep? = nil,
     py: PMSpaceStep? = nil,
-    wrap: Bool? = nil
+    patch: PMLayoutPatch? = nil,
+    `as`: PMInlineAs? = nil,
+    align: PMInlineAlign? = nil,
+    justify: PMInlineJustify? = nil,
+    wrap: Bool? = nil,
+    children: PMContent? = nil
   ) {
-    self.align = align
-    self.`as` = `as`
-    self.children = children
     self.gap = gap
-    self.justify = justify
     self.p = p
-    self.patch = patch
     self.px = px
     self.py = py
+    self.patch = patch
+    self.`as` = `as`
+    self.align = align
+    self.justify = justify
     self.wrap = wrap
+    self.children = children
   }
 }
 
@@ -4591,79 +4591,79 @@ public protocol PMInlineRendering: View {
 
 /// InlineEdit's props (`design/components/inline-edit.md`): A value shown as text, edited in place.
 public struct PMInlineEditProps {
-  /// The id of a description of the field and the edit control, as SettingsRow's.
-  public var ariaDescribedby: String?
-  /// The id of a label elsewhere that names the field, as SettingsRow's row label does.
-  public var ariaLabelledby: String?
-  /// Uncontrolled: whether the field is open when the member mounts. It takes no focus then.
-  public var defaultEditing: Bool?
-  /// The edit control is disabled. The value stays as it is.
-  public var disabled: Bool?
-  /// Controlled: whether the field is open. The app closes it once a save succeeds.
-  public var editing: Bool?
-  /// The app's message for a failed save, drawn under the field while it is open.
-  public var error: String?
-  /// Names the field ("Project name") and, through `messages.edit`, the edit control.
-  public var label: String
-  public var maxLength: Double?
-  /// Omit for the English defaults; localized hosts pass their own.
-  public var messages: PMInlineEditMessages?
+  /// The saved value, drawn as text. The app owns it, so after a save it passes the new value.
+  public var value: String
   /// The reader saved a changed text, reported as typed. An uncontrolled field closes at once. A
   /// controlled one (`editing`) stays open until the app closes it. Not called for an unchanged
   /// text.
   public var onCommit: @MainActor (String) -> Void
+  /// Names the field ("Project name") and, through `messages.edit`, the edit control.
+  public var label: String
+  /// Controlled: whether the field is open. The app closes it once a save succeeds.
+  public var editing: Bool?
+  /// Uncontrolled: whether the field is open when the member mounts. It takes no focus then.
+  public var defaultEditing: Bool?
   /// The reader opened the field, cancelled, or saved an unchanged text.
   public var onEditingChange: (@MainActor (Bool) -> Void)?
   /// A save is in flight: the field is read-only, save is busy and cancel is disabled.
   public var pending: Bool?
   /// Drawn, muted, in place of an empty value, and the empty field's placeholder.
   public var placeholder: String?
+  /// The app's message for a failed save, drawn under the field while it is open.
+  public var error: String?
   /// A blank text cannot be saved: the save control is disabled and Enter does nothing.
   public var required: Bool?
+  public var maxLength: Double?
+  /// The edit control is disabled. The value stays as it is.
+  public var disabled: Bool?
   public var size: PMControlSize?
-  /// The saved value, drawn as text. The app owns it, so after a save it passes the new value.
-  public var value: String
   /// Another element beside the member draws the value, as a page's `<h1>` does: the member draws
   /// its edit control and its field, and the value describes the edit control without being drawn.
   /// A page's `titleEdit` sets it.
   public var valueHidden: Bool?
+  /// Omit for the English defaults; localized hosts pass their own.
+  public var messages: PMInlineEditMessages?
+  /// The id of a description of the field and the edit control, as SettingsRow's.
+  public var ariaDescribedby: String?
+  /// The id of a label elsewhere that names the field, as SettingsRow's row label does.
+  public var ariaLabelledby: String?
 
   public init(
-    ariaDescribedby: String? = nil,
-    ariaLabelledby: String? = nil,
-    defaultEditing: Bool? = nil,
-    disabled: Bool? = nil,
-    editing: Bool? = nil,
-    error: String? = nil,
-    label: String,
-    maxLength: Double? = nil,
-    messages: PMInlineEditMessages? = nil,
+    value: String,
     onCommit: @escaping @MainActor (String) -> Void,
+    label: String,
+    editing: Bool? = nil,
+    defaultEditing: Bool? = nil,
     onEditingChange: (@MainActor (Bool) -> Void)? = nil,
     pending: Bool? = nil,
     placeholder: String? = nil,
+    error: String? = nil,
     required: Bool? = nil,
+    maxLength: Double? = nil,
+    disabled: Bool? = nil,
     size: PMControlSize? = nil,
-    value: String,
-    valueHidden: Bool? = nil
+    valueHidden: Bool? = nil,
+    messages: PMInlineEditMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
-    self.ariaDescribedby = ariaDescribedby
-    self.ariaLabelledby = ariaLabelledby
-    self.defaultEditing = defaultEditing
-    self.disabled = disabled
-    self.editing = editing
-    self.error = error
-    self.label = label
-    self.maxLength = maxLength
-    self.messages = messages
+    self.value = value
     self.onCommit = onCommit
+    self.label = label
+    self.editing = editing
+    self.defaultEditing = defaultEditing
     self.onEditingChange = onEditingChange
     self.pending = pending
     self.placeholder = placeholder
+    self.error = error
     self.required = required
+    self.maxLength = maxLength
+    self.disabled = disabled
     self.size = size
-    self.value = value
     self.valueHidden = valueHidden
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
   }
 }
 
@@ -4688,140 +4688,140 @@ public enum PMInputType: String, CaseIterable, Sendable {
 
 /// Input's props (`design/components/input.md`): Single-line text entry.
 public struct PMInputProps {
+  public var size: PMControlSize?
+  /// Leading, decorative.
+  public var icon: PMIconRole?
+  /// Shows a clear button while the field is non-empty. Clearing fires `onChange('')`.
+  public var clearable: Bool?
+  /// The clear button's accessible name. Defaults to `Clear`. Localized hosts pass their own.
+  public var clearLabel: String?
+  /// Slot for a vocabulary element, such as a Badge or a ghost icon Button.
+  public var trailing: PMContent?
+  public var invalid: Bool?
+  public var disabled: Bool?
+  public var readOnly: Bool?
+  public var value: String?
+  public var defaultValue: String?
+  public var onChange: (@MainActor (String) -> Void)?
+  public var placeholder: String?
+  public var type: PMInputType?
+  public var name: String?
+  public var id: String?
+  public var autoComplete: String?
+  public var maxLength: Double?
+  /// `type="number"` only. Native passthrough, so the platform handles clamping and stepping.
+  public var min: Double?
+  public var max: Double?
+  public var step: Double?
+  /// For touched validation, where apps mark a field dirty on leave. Native passthrough.
+  public var onBlur: (@MainActor () -> Void)?
+  public var onFocus: (@MainActor () -> Void)?
+  /// Static text inside the frame, such as a currency mark, a unit or a domain. Strings only,
+  /// because a node here would duplicate `trailing`. They are `aria-hidden` and not part of the
+  /// value, so a unit that matters belongs in the label or description. The affix is only its
+  /// visual form.
+  public var prefix: String?
+  public var suffix: String?
+  /// Native passthrough, for surfaces that already moved the user (a dialog's first field). Never
+  /// use it to take focus when a page loads.
+  public var autoFocus: Bool?
+  /// The text is typed exactly: nothing corrects it, capitalises it or checks its spelling. For
+  /// text that must match letter for letter, such as a typed confirmation's phrase, because a
+  /// correction can change it while it is typed.
+  public var exact: Bool?
+  /// The native `<input>` itself, for an application binding that must read or restore state only
+  /// the element has, such as a caret or a selection, without a `querySelector` into the frame.
+  /// Merged with the member's own ref, so both get the same node, and `null` on unmount. Accepts
+  /// callback and object refs.
+  public var controlRef: PMUnsupportedInputControlRef?
+  /// Native passthrough: the selection moved (caret or range, by keyboard or pointer).
+  /// `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
+  /// member never moves the selection itself. Never fires for `email` or `number`, because the
+  /// platform gives those types no selection API.
+  public var onSelect: PMUnsupportedInputOnSelect?
+  /// Native passthrough for IME composition start. Composition events arrive as the platform fires
+  /// them, never suppressed and never repeated as a second change, so a binding that must not
+  /// commit mid-composition can wait between the two.
+  public var onCompositionStart: PMUnsupportedInputOnCompositionStart?
+  /// IME composition end. `event.data` is the committed text.
+  public var onCompositionEnd: PMUnsupportedInputOnCompositionEnd?
   public var ariaDescribedby: String?
   /// Set by FormField. Set it directly only when there is no visible label.
   public var ariaLabel: String?
   /// The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var autoComplete: String?
-  /// Native passthrough, for surfaces that already moved the user (a dialog's first field). Never
-  /// use it to take focus when a page loads.
-  public var autoFocus: Bool?
-  /// Shows a clear button while the field is non-empty. Clearing fires `onChange('')`.
-  public var clearable: Bool?
-  /// The clear button's accessible name. Defaults to `Clear`. Localized hosts pass their own.
-  public var clearLabel: String?
-  /// The native `<input>` itself, for an application binding that must read or restore state only
-  /// the element has, such as a caret or a selection, without a `querySelector` into the frame.
-  /// Merged with the member's own ref, so both get the same node, and `null` on unmount. Accepts
-  /// callback and object refs.
-  public var controlRef: PMUnsupportedInputControlRef?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  /// The text is typed exactly: nothing corrects it, capitalises it or checks its spelling. For
-  /// text that must match letter for letter, such as a typed confirmation's phrase, because a
-  /// correction can change it while it is typed.
-  public var exact: Bool?
-  /// Leading, decorative.
-  public var icon: PMIconRole?
-  public var id: String?
-  public var invalid: Bool?
-  public var max: Double?
-  public var maxLength: Double?
-  /// `type="number"` only. Native passthrough, so the platform handles clamping and stepping.
-  public var min: Double?
-  public var name: String?
-  /// For touched validation, where apps mark a field dirty on leave. Native passthrough.
-  public var onBlur: (@MainActor () -> Void)?
-  public var onChange: (@MainActor (String) -> Void)?
-  /// IME composition end. `event.data` is the committed text.
-  public var onCompositionEnd: PMUnsupportedInputOnCompositionEnd?
-  /// Native passthrough for IME composition start. Composition events arrive as the platform fires
-  /// them, never suppressed and never repeated as a second change, so a binding that must not
-  /// commit mid-composition can wait between the two.
-  public var onCompositionStart: PMUnsupportedInputOnCompositionStart?
-  public var onFocus: (@MainActor () -> Void)?
-  /// Native passthrough: the selection moved (caret or range, by keyboard or pointer).
-  /// `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
-  /// member never moves the selection itself. Never fires for `email` or `number`, because the
-  /// platform gives those types no selection API.
-  public var onSelect: PMUnsupportedInputOnSelect?
-  public var placeholder: String?
-  /// Static text inside the frame, such as a currency mark, a unit or a domain. Strings only,
-  /// because a node here would duplicate `trailing`. They are `aria-hidden` and not part of the
-  /// value, so a unit that matters belongs in the label or description. The affix is only its
-  /// visual form.
-  public var prefix: String?
-  public var readOnly: Bool?
-  public var size: PMControlSize?
-  public var step: Double?
-  public var suffix: String?
-  /// Slot for a vocabulary element, such as a Badge or a ghost icon Button.
-  public var trailing: PMContent?
-  public var type: PMInputType?
-  public var value: String?
 
   public init(
+    size: PMControlSize? = nil,
+    icon: PMIconRole? = nil,
+    clearable: Bool? = nil,
+    clearLabel: String? = nil,
+    trailing: PMContent? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    placeholder: String? = nil,
+    type: PMInputType? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    autoComplete: String? = nil,
+    maxLength: Double? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    step: Double? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    onFocus: (@MainActor () -> Void)? = nil,
+    prefix: String? = nil,
+    suffix: String? = nil,
+    autoFocus: Bool? = nil,
+    exact: Bool? = nil,
+    controlRef: PMUnsupportedInputControlRef? = nil,
+    onSelect: PMUnsupportedInputOnSelect? = nil,
+    onCompositionStart: PMUnsupportedInputOnCompositionStart? = nil,
+    onCompositionEnd: PMUnsupportedInputOnCompositionEnd? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    autoComplete: String? = nil,
-    autoFocus: Bool? = nil,
-    clearable: Bool? = nil,
-    clearLabel: String? = nil,
-    controlRef: PMUnsupportedInputControlRef? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    exact: Bool? = nil,
-    icon: PMIconRole? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    max: Double? = nil,
-    maxLength: Double? = nil,
-    min: Double? = nil,
-    name: String? = nil,
-    onBlur: (@MainActor () -> Void)? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    onCompositionEnd: PMUnsupportedInputOnCompositionEnd? = nil,
-    onCompositionStart: PMUnsupportedInputOnCompositionStart? = nil,
-    onFocus: (@MainActor () -> Void)? = nil,
-    onSelect: PMUnsupportedInputOnSelect? = nil,
-    placeholder: String? = nil,
-    prefix: String? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    step: Double? = nil,
-    suffix: String? = nil,
-    trailing: PMContent? = nil,
-    type: PMInputType? = nil,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.size = size
+    self.icon = icon
+    self.clearable = clearable
+    self.clearLabel = clearLabel
+    self.trailing = trailing
+    self.invalid = invalid
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.placeholder = placeholder
+    self.type = type
+    self.name = name
+    self.id = id
+    self.autoComplete = autoComplete
+    self.maxLength = maxLength
+    self.min = min
+    self.max = max
+    self.step = step
+    self.onBlur = onBlur
+    self.onFocus = onFocus
+    self.prefix = prefix
+    self.suffix = suffix
+    self.autoFocus = autoFocus
+    self.exact = exact
+    self.controlRef = controlRef
+    self.onSelect = onSelect
+    self.onCompositionStart = onCompositionStart
+    self.onCompositionEnd = onCompositionEnd
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.autoComplete = autoComplete
-    self.autoFocus = autoFocus
-    self.clearable = clearable
-    self.clearLabel = clearLabel
-    self.controlRef = controlRef
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.exact = exact
-    self.icon = icon
-    self.id = id
-    self.invalid = invalid
-    self.max = max
-    self.maxLength = maxLength
-    self.min = min
-    self.name = name
-    self.onBlur = onBlur
-    self.onChange = onChange
-    self.onCompositionEnd = onCompositionEnd
-    self.onCompositionStart = onCompositionStart
-    self.onFocus = onFocus
-    self.onSelect = onSelect
-    self.placeholder = placeholder
-    self.prefix = prefix
-    self.readOnly = readOnly
-    self.size = size
-    self.step = step
-    self.suffix = suffix
-    self.trailing = trailing
-    self.type = type
-    self.value = value
   }
 }
 
@@ -4838,20 +4838,20 @@ public struct PMJsonTreeProps {
   /// Any JSON value; `undefined` and other non-JSON values render as their `String()` form rather
   /// than crashing a page that already has a bug.
   public var data: PMJSONValue
+  /// The tree's accessible name, such as "Response body" rather than "JSON".
+  public var label: String
   /// Levels open at mount (`0` all closed, `Infinity` for payloads known to be small); uncontrolled
   /// afterwards, because browsing is not app state.
   public var defaultDepth: Double?
-  /// The tree's accessible name, such as "Response body" rather than "JSON".
-  public var label: String
 
   public init(
     data: PMJSONValue,
-    defaultDepth: Double? = nil,
-    label: String
+    label: String,
+    defaultDepth: Double? = nil
   ) {
     self.data = data
-    self.defaultDepth = defaultDepth
     self.label = label
+    self.defaultDepth = defaultDepth
   }
 }
 
@@ -4885,47 +4885,47 @@ public protocol PMKbdRendering: View {
 
 /// Lightbox's props (`design/components/lightbox.md`): A picture opened large over the page.
 public struct PMLightboxProps {
-  /// The picture shown first while the lightbox holds the position. Defaults to 0.
-  public var defaultIndex: Double?
-  public var defaultOpen: Bool?
   /// The pictures in reading order. An empty list opens nothing.
   public var images: [PMLightboxImage]
-  /// The picture shown, counted from 0. Controlled, as in Carousel.
-  public var index: Double?
   /// The dialog's accessible name, such as "Attachment preview". It is not drawn.
   public var label: String
-  /// Omit for the English defaults; localized hosts pass their own.
-  public var messages: PMLightboxMessages?
+  /// The picture shown, counted from 0. Controlled, as in Carousel.
+  public var index: Double?
+  /// The picture shown first while the lightbox holds the position. Defaults to 0.
+  public var defaultIndex: Double?
   /// Called with the index of the picture the reader moved to.
   public var onIndexChange: (@MainActor (Double) -> Void)?
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
   public var open: Bool?
+  public var defaultOpen: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
   /// A governed control, usually a Button, cloned to receive `onClick`, which also tells the panel
   /// where it was opened from. As in Dialog.
   public var trigger: PMContent?
+  /// Omit for the English defaults; localized hosts pass their own.
+  public var messages: PMLightboxMessages?
 
   public init(
-    defaultIndex: Double? = nil,
-    defaultOpen: Bool? = nil,
     images: [PMLightboxImage],
-    index: Double? = nil,
     label: String,
-    messages: PMLightboxMessages? = nil,
+    index: Double? = nil,
+    defaultIndex: Double? = nil,
     onIndexChange: (@MainActor (Double) -> Void)? = nil,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
     open: Bool? = nil,
-    trigger: PMContent? = nil
+    defaultOpen: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    trigger: PMContent? = nil,
+    messages: PMLightboxMessages? = nil
   ) {
-    self.defaultIndex = defaultIndex
-    self.defaultOpen = defaultOpen
     self.images = images
-    self.index = index
     self.label = label
-    self.messages = messages
+    self.index = index
+    self.defaultIndex = defaultIndex
     self.onIndexChange = onIndexChange
-    self.onOpenChange = onOpenChange
     self.open = open
+    self.defaultOpen = defaultOpen
+    self.onOpenChange = onOpenChange
     self.trigger = trigger
+    self.messages = messages
   }
 }
 
@@ -4951,100 +4951,100 @@ public enum PMLineChartVariant: String, CaseIterable, Sendable {
 
 /// LineChart's props (`design/components/line-chart.md`): A line chart for change over time.
 public struct PMLineChartProps {
+  /// The data rows. `[]` renders the built-in empty state.
+  public var data: [[String: PMChartValue?]]
+  /// The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
+  /// generated hue, because the wheel has eight seats.
+  public var series: [PMChartSeries]
+  public var x: PMChartXAxis
+  /// The chart's accessible name. It is required, as for Progress, because an unnamed chart tells a
+  /// reader nothing.
+  public var label: String
+  /// Y axis configuration. The axis renders by default.
+  public var y: PMChartYAxis?
+  /// `area` adds a light wash of the series hue (about 10% alpha) under the line.
+  public var variant: PMLineChartVariant?
+  /// Point dots of at least 8px with a 2px surface ring, a second channel for CVD and print.
+  public var markers: Bool?
+  /// The line shape. `step` is **`curveStepAfter`**: a measurement holds until the next one.
+  /// `'linear'` is engine-internal and not offered here.
+  public var curve: PMLineChartCurve?
+  /// Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region.
+  public var size: PMControlSize?
+  /// The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies.
+  public var locale: String?
+  /// Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
+  /// removes only the visual layer.
+  public var tooltip: PMChartTooltip?
+  /// Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
+  /// A status-toned series keeps its status colour, because reserved meaning is never greyed out.
+  public var emphasis: String?
+  public var baseline: PMChartBaseline?
   /// Annotations from the closed union above: line, band and point, literals only. The frame's
   /// shared annotation layer draws them in `--pm-chart-axis`, with bands washed in
   /// `--pm-chart-other` at 0.08. An annotation never re-centres colour. Colliding labels are
   /// dropped, but the annotation itself always draws because the app asked for it explicitly.
   public var annotations: [PMChartAnnotation]?
-  public var baseline: PMChartBaseline?
-  /// The line shape. `step` is **`curveStepAfter`**: a measurement holds until the next one.
-  /// `'linear'` is engine-internal and not offered here.
-  public var curve: PMLineChartCurve?
-  /// The data rows. `[]` renders the built-in empty state.
-  public var data: [[String: PMChartValue?]]
-  /// Key of the series to emphasise. It keeps its slot colour and the rest use `--pm-chart-other`.
-  /// A status-toned series keeps its status colour, because reserved meaning is never greyed out.
-  public var emphasis: String?
-  /// The chart's accessible name. It is required, as for Progress, because an unnamed chart tells a
-  /// reader nothing.
-  public var label: String
-  /// Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
-  /// previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart state:
-  /// the app reports errors, and a chart shows only data, never network status.
-  public var loading: Bool?
-  /// The locale `Intl` formats with. When omitted, the runtime's own resolved locale applies.
-  public var locale: String?
-  /// Point dots of at least 8px with a 2px surface ring, a second channel for CVD and print.
-  public var markers: Bool?
-  /// The tier's message catalog. When omitted, the generic English defaults apply. A localized host
-  /// passes its own, the same object to every chart on the screen.
-  public var messages: PMChartMessages?
+  /// Called with the row at the reading position, on Enter, Space or click.
+  public var onSelect: (@MainActor (PMChartRowSelection) -> Void)?
   /// Enables the range brush, for a `time` or `linear` x only, because a band has no continuum. The
   /// brush only reports a committed range to app state and never filters the chart itself;
   /// `FilterBar` owns and displays the range. It passes ISO strings for `time` and numbers for
   /// `linear`, and fires on commit only.
   public var onBrushEnd: (@MainActor (PMChartBrushRange) -> Void)?
-  /// Called with the row at the reading position, on Enter, Space or click.
-  public var onSelect: (@MainActor (PMChartRowSelection) -> Void)?
-  /// The series to draw, 1–8. A ninth gets a dev-warning about folding into "Other", never a
-  /// generated hue, because the wheel has eight seats.
-  public var series: [PMChartSeries]
-  /// Frame height, from `--pm-chart-height-*`. The frame never nests a scroll region.
-  public var size: PMControlSize?
   /// Syncs the reading position across sibling charts through a module-scope registry, with no
   /// provider. The broadcast is the **x-domain value**, never the row index, and each receiver maps
   /// it through its own scale. Works for a `time` or `linear` x only, like the brush. Escape or
   /// blur clears the whole group.
   public var syncId: String?
-  /// Tooltip configuration, on with `'dot'` by default. `false`, for print and report surfaces,
-  /// removes only the visual layer.
-  public var tooltip: PMChartTooltip?
-  /// `area` adds a light wash of the series hue (about 10% alpha) under the line.
-  public var variant: PMLineChartVariant?
-  public var x: PMChartXAxis
-  /// Y axis configuration. The axis renders by default.
-  public var y: PMChartYAxis?
+  /// Loading state. On first render the frame shows a quiet `Skeleton`; on refetch it shows the
+  /// previous frame at reduced opacity, with no layout jump or flash. Failure is not a chart state:
+  /// the app reports errors, and a chart shows only data, never network status.
+  public var loading: Bool?
+  /// The tier's message catalog. When omitted, the generic English defaults apply. A localized host
+  /// passes its own, the same object to every chart on the screen.
+  public var messages: PMChartMessages?
 
   public init(
-    annotations: [PMChartAnnotation]? = nil,
-    baseline: PMChartBaseline? = nil,
-    curve: PMLineChartCurve? = nil,
     data: [[String: PMChartValue?]],
-    emphasis: String? = nil,
-    label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    markers: Bool? = nil,
-    messages: PMChartMessages? = nil,
-    onBrushEnd: (@MainActor (PMChartBrushRange) -> Void)? = nil,
-    onSelect: (@MainActor (PMChartRowSelection) -> Void)? = nil,
     series: [PMChartSeries],
-    size: PMControlSize? = nil,
-    syncId: String? = nil,
-    tooltip: PMChartTooltip? = nil,
-    variant: PMLineChartVariant? = nil,
     x: PMChartXAxis,
-    y: PMChartYAxis? = nil
+    label: String,
+    y: PMChartYAxis? = nil,
+    variant: PMLineChartVariant? = nil,
+    markers: Bool? = nil,
+    curve: PMLineChartCurve? = nil,
+    size: PMControlSize? = nil,
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    emphasis: String? = nil,
+    baseline: PMChartBaseline? = nil,
+    annotations: [PMChartAnnotation]? = nil,
+    onSelect: (@MainActor (PMChartRowSelection) -> Void)? = nil,
+    onBrushEnd: (@MainActor (PMChartBrushRange) -> Void)? = nil,
+    syncId: String? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
-    self.annotations = annotations
-    self.baseline = baseline
-    self.curve = curve
     self.data = data
-    self.emphasis = emphasis
-    self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.markers = markers
-    self.messages = messages
-    self.onBrushEnd = onBrushEnd
-    self.onSelect = onSelect
     self.series = series
-    self.size = size
-    self.syncId = syncId
-    self.tooltip = tooltip
-    self.variant = variant
     self.x = x
+    self.label = label
     self.y = y
+    self.variant = variant
+    self.markers = markers
+    self.curve = curve
+    self.size = size
+    self.locale = locale
+    self.tooltip = tooltip
+    self.emphasis = emphasis
+    self.baseline = baseline
+    self.annotations = annotations
+    self.onSelect = onSelect
+    self.onBrushEnd = onBrushEnd
+    self.syncId = syncId
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -5080,40 +5080,40 @@ public enum PMLinkVariant: String, CaseIterable, Sendable {
 /// Link's props (`design/components/link.md`): Navigation as text, with an optional Button-styled
 /// variant.
 public struct PMLinkProps {
-  public var buttonVariant: PMLinkButtonVariant?
-  public var children: String
-  /// Adds the glyph, the new tab, and the `rel` that makes it safe.
-  public var external: Bool?
   public var href: String
   /// The app's router. A click the browser would follow in this tab calls it with `href` in place
   /// of the browser's navigation; a click with a modifier key or another button, and a click on an
   /// `external` link, stay the browser's. It routes and does nothing else: a click that changes
   /// data is a Button.
   public var onNavigate: (@MainActor (String) -> Void)?
-  /// Control size, as on Button.
-  public var size: PMControlSize?
-  public var tone: PMLinkTone?
   /// `inline` sits inside a sentence and `standalone` is a row or a title.
   public var variant: PMLinkVariant?
+  /// Adds the glyph, the new tab, and the `rel` that makes it safe.
+  public var external: Bool?
+  public var buttonVariant: PMLinkButtonVariant?
+  public var tone: PMLinkTone?
+  /// Control size, as on Button.
+  public var size: PMControlSize?
+  public var children: String
 
   public init(
-    buttonVariant: PMLinkButtonVariant? = nil,
-    children: String,
-    external: Bool? = nil,
     href: String,
     onNavigate: (@MainActor (String) -> Void)? = nil,
-    size: PMControlSize? = nil,
+    variant: PMLinkVariant? = nil,
+    external: Bool? = nil,
+    buttonVariant: PMLinkButtonVariant? = nil,
     tone: PMLinkTone? = nil,
-    variant: PMLinkVariant? = nil
+    size: PMControlSize? = nil,
+    children: String
   ) {
-    self.buttonVariant = buttonVariant
-    self.children = children
-    self.external = external
     self.href = href
     self.onNavigate = onNavigate
-    self.size = size
-    self.tone = tone
     self.variant = variant
+    self.external = external
+    self.buttonVariant = buttonVariant
+    self.tone = tone
+    self.size = size
+    self.children = children
   }
 }
 
@@ -5128,33 +5128,30 @@ public protocol PMLinkRendering: View {
 /// List's props (`design/components/list.md`): A column of items of one kind, each read, followed
 /// or picked.
 public struct PMListProps {
-  /// `List.Item`s.
-  public var children: PMContent?
   /// Names the list for a reader: "Notifications", not "List".
   public var label: String
+  /// `List.Item`s.
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
-    label: String
+    label: String,
+    children: PMContent? = nil
   ) {
-    self.children = children
     self.label = label
+    self.children = children
   }
 }
 
 /// The props of List's `Item` part.
 public struct PMListItemProps {
-  /// The item whose page or detail is open. At most one per list. It has no effect on an item that
-  /// is only read, which has no link or button to say it to a screen reader.
-  public var current: Bool?
+  /// The item's name, and the accessible name of its link or button.
+  public var title: String
   /// One supporting line under the title. It wraps and is never clipped.
   public var description: String?
-  /// The item navigates: the title is a link whose target covers the row.
-  public var href: String?
-  /// One mark before the text: an Avatar, an Icon or an Image. Not a control.
-  public var leading: PMContent?
   /// A short trailing fact the application has already formatted: a time, a count.
   public var meta: String?
+  /// The item navigates: the title is a link whose target covers the row.
+  public var href: String?
   /// The app's router, on an item with an `href`, as on Link (`link.md` §Routing): a click that
   /// would navigate this tab calls it in place of the browser.
   public var onNavigate: (@MainActor (String) -> Void)?
@@ -5162,31 +5159,34 @@ public struct PMListItemProps {
   /// one it is also called on every click of the link, one that opens a new tab included, so a
   /// router uses `onNavigate` there.
   public var onSelect: (@MainActor () -> Void)?
-  /// The item's name, and the accessible name of its link or button.
-  public var title: String
+  /// The item whose page or detail is open. At most one per list. It has no effect on an item that
+  /// is only read, which has no link or button to say it to a screen reader.
+  public var current: Bool?
+  /// One mark before the text: an Avatar, an Icon or an Image. Not a control.
+  public var leading: PMContent?
   /// One governed member after the text: a Badge, a Button, a Menu or a Switch. A control takes its
   /// own press. A press on anything else in it is a press on the row.
   public var trailing: PMContent?
 
   public init(
-    current: Bool? = nil,
+    title: String,
     description: String? = nil,
-    href: String? = nil,
-    leading: PMContent? = nil,
     meta: String? = nil,
+    href: String? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil,
     onSelect: (@MainActor () -> Void)? = nil,
-    title: String,
+    current: Bool? = nil,
+    leading: PMContent? = nil,
     trailing: PMContent? = nil
   ) {
-    self.current = current
+    self.title = title
     self.description = description
-    self.href = href
-    self.leading = leading
     self.meta = meta
+    self.href = href
     self.onNavigate = onNavigate
     self.onSelect = onSelect
-    self.title = title
+    self.current = current
+    self.leading = leading
     self.trailing = trailing
   }
 }
@@ -5214,49 +5214,49 @@ public struct PMListPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// Vocabulary controls, including the page's one primary action.
-  public var actions: PMContent?
-  /// What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'` draws
-  /// no surface, so the records sit on the page: use it for a `Grid` of Cards, because cards do not
-  /// nest and a Card in the panel is a box inside a box.
-  public var body: PMListPageBody?
-  /// A Table composition, or a `Grid` of Cards when `body` is `'bare'`.
-  public var children: PMContent
-  public var description: String?
+  public var title: String
   /// The empty state, required so the page always defines what it shows with no records.
   public var emptyState: PMEmptyStateProps
-  /// `sm` controls by convention, and never a solid Button.
-  public var filters: PMContent?
+  public var description: String?
+  /// Vocabulary controls, including the page's one primary action.
+  public var actions: PMContent?
   /// The band above the filters (the dashboard block's section cards), with the page's key numbers.
   /// By convention it is a `Grid` of Stats in Cards. It is a slot, not part of `children`, because
   /// of a law. The body is a panel with Card's surface recipe, and cards do not nest, so stat cards
   /// inside it would be boxes inside a box. It also stays in place during the body swap, because a
   /// filter that matches nothing does not change how many tickets are open.
   public var summary: PMContent?
-  public var title: String
+  /// `sm` controls by convention, and never a solid Button.
+  public var filters: PMContent?
+  /// What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'` draws
+  /// no surface, so the records sit on the page: use it for a `Grid` of Cards, because cards do not
+  /// nest and a Card in the panel is a box inside a box.
+  public var body: PMListPageBody?
+  /// A Table composition, or a `Grid` of Cards when `body` is `'bare'`.
+  public var children: PMContent
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    actions: PMContent? = nil,
-    body: PMListPageBody? = nil,
-    children: PMContent,
-    description: String? = nil,
+    title: String,
     emptyState: PMEmptyStateProps,
-    filters: PMContent? = nil,
+    description: String? = nil,
+    actions: PMContent? = nil,
     summary: PMContent? = nil,
-    title: String
+    filters: PMContent? = nil,
+    body: PMListPageBody? = nil,
+    children: PMContent
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
+    self.title = title
+    self.emptyState = emptyState
+    self.description = description
     self.actions = actions
+    self.summary = summary
+    self.filters = filters
     self.body = body
     self.children = children
-    self.description = description
-    self.emptyState = emptyState
-    self.filters = filters
-    self.summary = summary
-    self.title = title
   }
 }
 
@@ -5274,26 +5274,26 @@ public struct PMLogViewProps {
   public var label: String
   /// The lines to show, oldest first. The application trims the old ones.
   public var lines: [PMLogLine]
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMLogViewMessages?
   /// Whether more lines are coming, which draws a caret after the last line and sets `aria-busy`.
   public var streaming: Bool?
   /// Whether a long line wraps, which is the default. `false` keeps each line on one row and
   /// scrolls the log sideways, for output whose columns line up.
   public var wrap: Bool?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMLogViewMessages?
 
   public init(
     label: String,
     lines: [PMLogLine],
-    messages: PMLogViewMessages? = nil,
     streaming: Bool? = nil,
-    wrap: Bool? = nil
+    wrap: Bool? = nil,
+    messages: PMLogViewMessages? = nil
   ) {
     self.label = label
     self.lines = lines
-    self.messages = messages
     self.streaming = streaming
     self.wrap = wrap
+    self.messages = messages
   }
 }
 
@@ -5313,27 +5313,27 @@ public enum PMMarkdownSize: String, CaseIterable, Sendable {
 
 /// Markdown's props (`design/components/markdown.md`): Markdown, rendered through the vocabulary.
 public struct PMMarkdownProps {
-  /// The markdown source received so far.
-  public var children: String
+  /// Whether more is coming, which renders unfinished constructs as text and shows a caret at the
+  /// end.
+  public var streaming: Bool?
   /// The body text step (Text's `sm` or `md`), which does not change the heading scale.
   public var size: PMMarkdownSize?
   /// The reply's sources in numbered order, which turn each `[n]` in the prose into a Citation to
   /// the nth source (without them, `[n]` stays text).
   public var sources: [PMCitationSource]?
-  /// Whether more is coming, which renders unfinished constructs as text and shows a caret at the
-  /// end.
-  public var streaming: Bool?
+  /// The markdown source received so far.
+  public var children: String
 
   public init(
-    children: String,
+    streaming: Bool? = nil,
     size: PMMarkdownSize? = nil,
     sources: [PMCitationSource]? = nil,
-    streaming: Bool? = nil
+    children: String
   ) {
-    self.children = children
+    self.streaming = streaming
     self.size = size
     self.sources = sources
-    self.streaming = streaming
+    self.children = children
   }
 }
 
@@ -5355,49 +5355,49 @@ public struct PMMasterDetailPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// Vocabulary controls with at most one primary.
-  public var actions: PMContent?
-  /// The way back to the list while the detail is drawn alone.
-  public var backLabel: String
-  public var description: String?
-  /// The selected item's detail. Absent means that nothing is selected.
-  public var detail: PMContent?
-  /// The detail pane while nothing is selected, in the split. Required so the page always decides
-  /// it.
-  public var emptyState: PMEmptyStateProps
+  public var title: String
   /// The list pane: a List (or a Table or a Tree) with its FilterBar and its pagination. The
   /// application marks the selected item `current`.
   public var list: PMContent
   /// Names the list pane's region and the split's separator.
   public var listLabel: String
+  /// The detail pane while nothing is selected, in the split. Required so the page always decides
+  /// it.
+  public var emptyState: PMEmptyStateProps
+  /// The way back to the list while the detail is drawn alone.
+  public var backLabel: String
   /// Called by the way back. The application clears its selection here.
   public var onBack: @MainActor () -> Void
-  public var title: String
+  public var description: String?
+  /// Vocabulary controls with at most one primary.
+  public var actions: PMContent?
+  /// The selected item's detail. Absent means that nothing is selected.
+  public var detail: PMContent?
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    actions: PMContent? = nil,
-    backLabel: String,
-    description: String? = nil,
-    detail: PMContent? = nil,
-    emptyState: PMEmptyStateProps,
+    title: String,
     list: PMContent,
     listLabel: String,
+    emptyState: PMEmptyStateProps,
+    backLabel: String,
     onBack: @escaping @MainActor () -> Void,
-    title: String
+    description: String? = nil,
+    actions: PMContent? = nil,
+    detail: PMContent? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
-    self.actions = actions
-    self.backLabel = backLabel
-    self.description = description
-    self.detail = detail
-    self.emptyState = emptyState
+    self.title = title
     self.list = list
     self.listLabel = listLabel
+    self.emptyState = emptyState
+    self.backLabel = backLabel
     self.onBack = onBack
-    self.title = title
+    self.description = description
+    self.actions = actions
+    self.detail = detail
   }
 }
 
@@ -5424,39 +5424,39 @@ public enum PMMenuPresentation: String, CaseIterable, Sendable {
 /// Menu's props (`design/components/menu.md`): A command list behind a trigger. On iOS it is
 /// adapted: an action sheet on iPhone, a pull-down on iPad.
 public struct PMMenuProps {
-  public var align: PMMenuAlign?
-  /// Opens on mount, for galleries and tests; screens let the user open it.
-  public var defaultOpen: Bool?
+  /// A governed control, usually a `Button` with `iconOnly icon="overflow"`.
+  public var trigger: PMContent
   public var items: [PMMenuEntry]
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  public var align: PMMenuAlign?
   /// The controlled pair; uncontrolled is the default. Use it to keep the menu open across several
   /// checkbox toggles, or to close it on "apply".
   public var open: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
   /// `'auto'` uses a sheet below `30rem` (the sheet presentation, `design/components/README.md`),
   /// the phone's standard pattern for "choose from these". `'popover'` keeps the popper at every
   /// width, for the rare pointer-first embed that needs precision. There is no always-`'sheet'`
   /// value, because a bottom sheet does not suit a wide pointer surface, and the closed union
   /// rejects it (`docs/layout.md`).
   public var presentation: PMMenuPresentation?
-  /// A governed control, usually a `Button` with `iconOnly icon="overflow"`.
-  public var trigger: PMContent
+  /// Opens on mount, for galleries and tests; screens let the user open it.
+  public var defaultOpen: Bool?
 
   public init(
-    align: PMMenuAlign? = nil,
-    defaultOpen: Bool? = nil,
+    trigger: PMContent,
     items: [PMMenuEntry],
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    align: PMMenuAlign? = nil,
     open: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
     presentation: PMMenuPresentation? = nil,
-    trigger: PMContent
+    defaultOpen: Bool? = nil
   ) {
-    self.align = align
-    self.defaultOpen = defaultOpen
-    self.items = items
-    self.onOpenChange = onOpenChange
-    self.open = open
-    self.presentation = presentation
     self.trigger = trigger
+    self.items = items
+    self.align = align
+    self.open = open
+    self.onOpenChange = onOpenChange
+    self.presentation = presentation
+    self.defaultOpen = defaultOpen
   }
 }
 
@@ -5470,41 +5470,41 @@ public protocol PMMenuRendering: View {
 
 /// Meter's props (`design/components/meter.md`): A measured value in a known range.
 public struct PMMeterProps {
-  /// From this value up, the meter is in its danger band.
-  public var danger: Double?
   /// Required, because an unnamed meter tells a screen reader nothing.
   public var label: String
-  /// The top of the range: the limit, the quota, the budget.
-  public var max: Double?
-  /// The status glyph's names. English when omitted.
-  public var messages: PMMeterMessages?
-  /// The bottom of the range.
-  public var min: Double?
   /// The measured value, in the range's units. It is drawn clamped to `min`–`max`.
   public var value: Double
-  /// The value in the app's words, seen under the bar and heard as the meter's value.
-  public var valueText: String?
+  /// The bottom of the range.
+  public var min: Double?
+  /// The top of the range: the limit, the quota, the budget.
+  public var max: Double?
   /// From this value up, the meter is in its warning band.
   public var warning: Double?
+  /// From this value up, the meter is in its danger band.
+  public var danger: Double?
+  /// The value in the app's words, seen under the bar and heard as the meter's value.
+  public var valueText: String?
+  /// The status glyph's names. English when omitted.
+  public var messages: PMMeterMessages?
 
   public init(
-    danger: Double? = nil,
     label: String,
-    max: Double? = nil,
-    messages: PMMeterMessages? = nil,
-    min: Double? = nil,
     value: Double,
+    min: Double? = nil,
+    max: Double? = nil,
+    warning: Double? = nil,
+    danger: Double? = nil,
     valueText: String? = nil,
-    warning: Double? = nil
+    messages: PMMeterMessages? = nil
   ) {
-    self.danger = danger
     self.label = label
-    self.max = max
-    self.messages = messages
-    self.min = min
     self.value = value
-    self.valueText = valueText
+    self.min = min
+    self.max = max
     self.warning = warning
+    self.danger = danger
+    self.valueText = valueText
+    self.messages = messages
   }
 }
 
@@ -5519,70 +5519,70 @@ public protocol PMMeterRendering: View {
 /// MonthInput's props (`design/components/month-input.md`): A segmented month-and-year field with
 /// no popup.
 public struct PMMonthInputProps {
+  /// A month as `YYYY-MM`, the form `<input type="month">` reports, or `null` while a segment is
+  /// empty. Text that is not a month shows as empty.
+  public var value: String??
+  public var defaultValue: String??
+  /// Called with `YYYY-MM` once both segments are filled, and with `null` once one is erased.
+  public var onChange: (@MainActor (String?) -> Void)?
+  /// The first month the field accepts, as `YYYY-MM`. An earlier month marks the field invalid.
+  public var min: String?
+  /// The last month the field accepts, as `YYYY-MM`. A later month marks the field invalid.
+  public var max: String?
+  /// Sets the segment order, the separator and the month's name.
+  public var locale: String?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  /// Keeps segments focusable, but arrows and digits do not edit.
+  public var readOnly: Bool?
+  public var invalid: Bool?
+  /// Serializes the month as `YYYY-MM`, as `<input type="month">` does.
+  public var name: String?
+  public var id: String?
+  /// Defaults to generic English. Localized hosts pass strings from their catalog.
+  public var messages: PMMonthInputMessages?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var defaultValue: String??
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  /// Sets the segment order, the separator and the month's name.
-  public var locale: String?
-  /// The last month the field accepts, as `YYYY-MM`. A later month marks the field invalid.
-  public var max: String?
-  /// Defaults to generic English. Localized hosts pass strings from their catalog.
-  public var messages: PMMonthInputMessages?
-  /// The first month the field accepts, as `YYYY-MM`. An earlier month marks the field invalid.
-  public var min: String?
-  /// Serializes the month as `YYYY-MM`, as `<input type="month">` does.
-  public var name: String?
-  /// Called with `YYYY-MM` once both segments are filled, and with `null` once one is erased.
-  public var onChange: (@MainActor (String?) -> Void)?
-  /// Keeps segments focusable, but arrows and digits do not edit.
-  public var readOnly: Bool?
-  public var size: PMControlSize?
-  /// A month as `YYYY-MM`, the form `<input type="month">` reports, or `null` while a segment is
-  /// empty. Text that is not a month shows as empty.
-  public var value: String??
 
   public init(
+    value: String?? = nil,
+    defaultValue: String?? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    min: String? = nil,
+    max: String? = nil,
+    locale: String? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMMonthInputMessages? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: String?? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    locale: String? = nil,
-    max: String? = nil,
-    messages: PMMonthInputMessages? = nil,
-    min: String? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String?) -> Void)? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    value: String?? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.min = min
+    self.max = max
+    self.locale = locale
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.messages = messages
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.locale = locale
-    self.max = max
-    self.messages = messages
-    self.min = min
-    self.name = name
-    self.onChange = onChange
-    self.readOnly = readOnly
-    self.size = size
-    self.value = value
   }
 }
 
@@ -5603,130 +5603,130 @@ public enum PMMultiSelectPresentation: String, CaseIterable, Sendable {
 /// MultiSelect's props (`design/components/multi-select.md`): Filtered multiple choice. On iOS it
 /// is adapted: a tag field; checklist in a sheet on iPhone, anchored on iPad.
 public struct PMMultiSelectProps {
+  /// The current list, shaped as in Combobox. With async loading the app supplies it per query.
+  public var options: [PMMultiSelectOption]
+  /// **Always in options order**: the reported array and the chips follow `options`, not click
+  /// order. A selection is a set, so the same choices always give the same value.
+  public var value: [String]?
+  public var defaultValue: [String]?
+  public var onChange: (@MainActor ([String]) -> Void)?
   /// Allows values outside `options` (the spec's boundary with TagInput). Typed text that matches
   /// no option and passes `validate` appears as an extra last row, `Add "{text}"`, and choosing it
   /// adds a chip. The row is removed, not disabled, when the text is empty or rejected, matches an
   /// option, is already selected, or the field is full.
   public var allowCustom: Bool?
-  public var ariaDescribedby: String?
-  /// Wired by FormField; set directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
-  /// The initial filter text, for galleries and tests, like `defaultOpen`. The spec's States table
-  /// includes "open filtered", and a fixture cannot type.
-  public var defaultInputValue: String?
-  /// Opens on mount. For galleries and tests; screens let the user open it.
-  public var defaultOpen: Bool?
-  public var defaultValue: [String]?
-  public var disabled: Bool?
-  /// The empty-results text, passed in so apps can localize it (as in Combobox).
-  public var emptyMessage: String?
-  /// `true` filters with the locale-aware contains check (`useFilter`, based on Intl), as in
-  /// Combobox. `false` means **the app filtered** (async), so server results are not filtered
-  /// again. The mint row is never filtered out, because it is built from the text.
-  public var filter: Bool?
-  public var id: String?
-  /// The controlled filter text, which async apps use to run their queries (as in Combobox). It is
-  /// implemented here by hand because this member uses the lower-level collection hooks.
-  public var inputValue: String?
-  public var invalid: Bool?
-  /// Async loading, as in Combobox, with the same loading and empty recipes.
-  public var loading: Bool?
-  /// The maximum number of values, with TagInput's at-max rule. At the maximum the input becomes
-  /// read-only but stays focusable, labelled and announced as read-only. Backspace still removes
-  /// the last chip, and chips stay removable. Unchecked options are disabled. Checked options stay
-  /// active.
-  public var max: Double?
+  /// Normalizes or rejects custom text, as in TagInput. Return the normalized value, or `null` to
+  /// reject it, which hides the mint row. Options chosen from the list skip it.
+  public var validate: (@MainActor (String) -> String?)?
   /// The member's strings. See `MultiSelectMessages`.
   public var messages: PMMultiSelectMessages?
-  /// Serializes as in TagInput: a comma-joined hidden input, disabled with the field.
-  public var name: String?
-  /// Fires when focus leaves the whole field, for touched validation (as in TagInput). Chips, input
-  /// and chevron are one control, so moving focus between them is not a blur.
-  public var onBlur: (@MainActor () -> Void)?
-  public var onChange: (@MainActor ([String]) -> Void)?
-  public var onInputChange: (@MainActor (String) -> Void)?
   /// Paging, as in Combobox. Fires when the highlight reaches the last real row or the open listbox
   /// scrolls to its end, while `loading` is false, at most once per `options` length. The app then
   /// appends the next page and sets `loading`. The highlight trigger is the primary one (WCAG
   /// 2.1.1), because keyboard users cannot reach a scroll edge when the page fits the panel. The
   /// mint row does not count as the last real row.
   public var onLoadMore: (@MainActor () -> Void)?
-  /// The current list, shaped as in Combobox. With async loading the app supplies it per query.
-  public var options: [PMMultiSelectOption]
+  /// `true` filters with the locale-aware contains check (`useFilter`, based on Intl), as in
+  /// Combobox. `false` means **the app filtered** (async), so server results are not filtered
+  /// again. The mint row is never filtered out, because it is built from the text.
+  public var filter: Bool?
+  /// The controlled filter text, which async apps use to run their queries (as in Combobox). It is
+  /// implemented here by hand because this member uses the lower-level collection hooks.
+  public var inputValue: String?
+  public var onInputChange: (@MainActor (String) -> Void)?
+  /// The initial filter text, for galleries and tests, like `defaultOpen`. The spec's States table
+  /// includes "open filtered", and a fixture cannot type.
+  public var defaultInputValue: String?
+  /// Async loading, as in Combobox, with the same loading and empty recipes.
+  public var loading: Bool?
+  /// The empty-results text, passed in so apps can localize it (as in Combobox).
+  public var emptyMessage: String?
+  /// The maximum number of values, with TagInput's at-max rule. At the maximum the input becomes
+  /// read-only but stays focusable, labelled and announced as read-only. Backspace still removes
+  /// the last chip, and chips stay removable. Unchecked options are disabled. Checked options stay
+  /// active.
+  public var max: Double?
+  /// Fires when focus leaves the whole field, for touched validation (as in TagInput). Chips, input
+  /// and chevron are one control, so moving focus between them is not a blur.
+  public var onBlur: (@MainActor () -> Void)?
   /// Shown only while there are no chips, because the chips are the value (as in TagInput).
   public var placeholder: String?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  /// Serializes as in TagInput: a comma-joined hidden input, disabled with the field.
+  public var name: String?
+  public var id: String?
   /// As in Combobox (`combobox.md`; the conventions' sheet presentation). `'auto'` shows the popup
   /// as a sheet below `30rem`, and `'popover'` keeps the popper at every width. There is no
   /// always-sheet option.
   public var presentation: PMMultiSelectPresentation?
-  public var size: PMControlSize?
-  /// Normalizes or rejects custom text, as in TagInput. Return the normalized value, or `null` to
-  /// reject it, which hides the mint row. Options chosen from the list skip it.
-  public var validate: (@MainActor (String) -> String?)?
-  /// **Always in options order**: the reported array and the chips follow `options`, not click
-  /// order. A selection is a set, so the same choices always give the same value.
-  public var value: [String]?
+  public var ariaDescribedby: String?
+  /// Wired by FormField; set directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
+  /// Opens on mount. For galleries and tests; screens let the user open it.
+  public var defaultOpen: Bool?
 
   public init(
+    options: [PMMultiSelectOption],
+    value: [String]? = nil,
+    defaultValue: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
     allowCustom: Bool? = nil,
+    validate: (@MainActor (String) -> String?)? = nil,
+    messages: PMMultiSelectMessages? = nil,
+    onLoadMore: (@MainActor () -> Void)? = nil,
+    filter: Bool? = nil,
+    inputValue: String? = nil,
+    onInputChange: (@MainActor (String) -> Void)? = nil,
+    defaultInputValue: String? = nil,
+    loading: Bool? = nil,
+    emptyMessage: String? = nil,
+    max: Double? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    placeholder: String? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    presentation: PMMultiSelectPresentation? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil,
-    defaultInputValue: String? = nil,
-    defaultOpen: Bool? = nil,
-    defaultValue: [String]? = nil,
-    disabled: Bool? = nil,
-    emptyMessage: String? = nil,
-    filter: Bool? = nil,
-    id: String? = nil,
-    inputValue: String? = nil,
-    invalid: Bool? = nil,
-    loading: Bool? = nil,
-    max: Double? = nil,
-    messages: PMMultiSelectMessages? = nil,
-    name: String? = nil,
-    onBlur: (@MainActor () -> Void)? = nil,
-    onChange: (@MainActor ([String]) -> Void)? = nil,
-    onInputChange: (@MainActor (String) -> Void)? = nil,
-    onLoadMore: (@MainActor () -> Void)? = nil,
-    options: [PMMultiSelectOption],
-    placeholder: String? = nil,
-    presentation: PMMultiSelectPresentation? = nil,
-    size: PMControlSize? = nil,
-    validate: (@MainActor (String) -> String?)? = nil,
-    value: [String]? = nil
+    defaultOpen: Bool? = nil
   ) {
+    self.options = options
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
     self.allowCustom = allowCustom
+    self.validate = validate
+    self.messages = messages
+    self.onLoadMore = onLoadMore
+    self.filter = filter
+    self.inputValue = inputValue
+    self.onInputChange = onInputChange
+    self.defaultInputValue = defaultInputValue
+    self.loading = loading
+    self.emptyMessage = emptyMessage
+    self.max = max
+    self.onBlur = onBlur
+    self.placeholder = placeholder
+    self.size = size
+    self.disabled = disabled
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.presentation = presentation
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultInputValue = defaultInputValue
     self.defaultOpen = defaultOpen
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.emptyMessage = emptyMessage
-    self.filter = filter
-    self.id = id
-    self.inputValue = inputValue
-    self.invalid = invalid
-    self.loading = loading
-    self.max = max
-    self.messages = messages
-    self.name = name
-    self.onBlur = onBlur
-    self.onChange = onChange
-    self.onInputChange = onInputChange
-    self.onLoadMore = onLoadMore
-    self.options = options
-    self.placeholder = placeholder
-    self.presentation = presentation
-    self.size = size
-    self.validate = validate
-    self.value = value
   }
 }
 
@@ -5741,91 +5741,91 @@ public protocol PMMultiSelectRendering: View {
 /// NumberInput's props (`design/components/number-input.md`): A number field that formats and
 /// steps.
 public struct PMNumberInputProps {
+  /// `null` is the empty field.
+  public var value: Double??
+  public var defaultValue: Double??
+  /// Reports committed numbers only, never unparsed text and never `NaN`.
+  public var onChange: (@MainActor (Double?) -> Void)?
+  /// Typed values are clamped at commit. The steppers snap to the step and stop at the limits.
+  public var min: Double?
+  public var max: Double?
+  public var step: Double?
+  /// The chart tier's format descriptor, limited to what an editable field can parse back. It
+  /// formats the displayed text only. The committed value is always the raw number. Raw
+  /// `Intl.NumberFormatOptions` are not accepted.
+  public var format: PMNumberFormat?
+  /// Fires after the commit settles, so touched validation reads the committed number.
+  public var onBlur: (@MainActor () -> Void)?
+  public var onFocus: (@MainActor () -> Void)?
+  /// Affixes as defined in `input.md`: strings only, muted, and `aria-hidden`. Use `format` first.
+  /// Affixes are for units Intl cannot format ("/mo", "per seat").
+  public var prefix: String?
+  public var suffix: String?
+  public var size: PMControlSize?
+  public var placeholder: String?
+  public var disabled: Bool?
+  /// Hides the steppers, because a value that cannot be edited cannot be stepped.
+  public var readOnly: Bool?
+  public var invalid: Bool?
+  public var id: String?
+  /// Posts the **plain number** on a hidden input, never the formatted text.
+  public var name: String?
+  /// The steppers' names in the host's words.
+  public var messages: PMNumberInputMessages?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var defaultValue: Double??
-  public var disabled: Bool?
-  /// The chart tier's format descriptor, limited to what an editable field can parse back. It
-  /// formats the displayed text only. The committed value is always the raw number. Raw
-  /// `Intl.NumberFormatOptions` are not accepted.
-  public var format: PMNumberFormat?
-  public var id: String?
-  public var invalid: Bool?
-  public var max: Double?
-  /// The steppers' names in the host's words.
-  public var messages: PMNumberInputMessages?
-  /// Typed values are clamped at commit. The steppers snap to the step and stop at the limits.
-  public var min: Double?
-  /// Posts the **plain number** on a hidden input, never the formatted text.
-  public var name: String?
-  /// Fires after the commit settles, so touched validation reads the committed number.
-  public var onBlur: (@MainActor () -> Void)?
-  /// Reports committed numbers only, never unparsed text and never `NaN`.
-  public var onChange: (@MainActor (Double?) -> Void)?
-  public var onFocus: (@MainActor () -> Void)?
-  public var placeholder: String?
-  /// Affixes as defined in `input.md`: strings only, muted, and `aria-hidden`. Use `format` first.
-  /// Affixes are for units Intl cannot format ("/mo", "per seat").
-  public var prefix: String?
-  /// Hides the steppers, because a value that cannot be edited cannot be stepped.
-  public var readOnly: Bool?
-  public var size: PMControlSize?
-  public var step: Double?
-  public var suffix: String?
-  /// `null` is the empty field.
-  public var value: Double??
 
   public init(
+    value: Double?? = nil,
+    defaultValue: Double?? = nil,
+    onChange: (@MainActor (Double?) -> Void)? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    step: Double? = nil,
+    format: PMNumberFormat? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    onFocus: (@MainActor () -> Void)? = nil,
+    prefix: String? = nil,
+    suffix: String? = nil,
+    size: PMControlSize? = nil,
+    placeholder: String? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    name: String? = nil,
+    messages: PMNumberInputMessages? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: Double?? = nil,
-    disabled: Bool? = nil,
-    format: PMNumberFormat? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    max: Double? = nil,
-    messages: PMNumberInputMessages? = nil,
-    min: Double? = nil,
-    name: String? = nil,
-    onBlur: (@MainActor () -> Void)? = nil,
-    onChange: (@MainActor (Double?) -> Void)? = nil,
-    onFocus: (@MainActor () -> Void)? = nil,
-    placeholder: String? = nil,
-    prefix: String? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    step: Double? = nil,
-    suffix: String? = nil,
-    value: Double?? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.min = min
+    self.max = max
+    self.step = step
+    self.format = format
+    self.onBlur = onBlur
+    self.onFocus = onFocus
+    self.prefix = prefix
+    self.suffix = suffix
+    self.size = size
+    self.placeholder = placeholder
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.id = id
+    self.name = name
+    self.messages = messages
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.format = format
-    self.id = id
-    self.invalid = invalid
-    self.max = max
-    self.messages = messages
-    self.min = min
-    self.name = name
-    self.onBlur = onBlur
-    self.onChange = onChange
-    self.onFocus = onFocus
-    self.placeholder = placeholder
-    self.prefix = prefix
-    self.readOnly = readOnly
-    self.size = size
-    self.step = step
-    self.suffix = suffix
-    self.value = value
   }
 }
 
@@ -5846,56 +5846,56 @@ public enum PMOTPInputLength: Int, CaseIterable, Sendable {
 /// OTPInput's props (`design/components/otp-input.md`): A verification-code field drawn as separate
 /// digit cells.
 public struct PMOTPInputProps {
-  public var ariaDescribedby: String?
-  /// Wired by FormField; set directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  public var id: String?
-  /// Usually set by FormField, for example for "That code didn't match".
-  public var invalid: Bool?
   /// The code length, 4 or 6, which are the lengths real code systems use.
   public var length: PMOTPInputLength?
-  /// Set directly on the real input, so no hidden input is needed.
-  public var name: String?
+  /// Digits only. Every write path filters and truncates to `length`.
+  public var value: String?
+  public var defaultValue: String?
   /// Never reports a non-digit.
   public var onChange: (@MainActor (String) -> Void)?
   /// Fires once, after `onChange`, when the code becomes full. Apps that want to verify without a
   /// Verify button submit from here.
   public var onComplete: (@MainActor (String) -> Void)?
-  /// Digits only. Every write path filters and truncates to `length`.
-  public var value: String?
+  /// Usually set by FormField, for example for "That code didn't match".
+  public var invalid: Bool?
+  public var disabled: Bool?
+  /// Set directly on the real input, so no hidden input is needed.
+  public var name: String?
+  public var id: String?
+  public var ariaDescribedby: String?
+  /// Wired by FormField; set directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
 
   public init(
+    length: PMOTPInputLength? = nil,
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    onComplete: (@MainActor (String) -> Void)? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    length: PMOTPInputLength? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    onComplete: (@MainActor (String) -> Void)? = nil,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.length = length
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.onComplete = onComplete
+    self.invalid = invalid
+    self.disabled = disabled
+    self.name = name
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.length = length
-    self.name = name
-    self.onChange = onChange
-    self.onComplete = onComplete
-    self.value = value
   }
 }
 
@@ -5910,26 +5910,26 @@ public protocol PMOTPInputRendering: View {
 /// PageHeader's props (`design/components/page-header.md`): Title, description and actions at the
 /// top of a working page.
 public struct PMPageHeaderProps {
-  /// Vocabulary controls only: one primary, and the rest less prominent.
-  public var actions: PMContent?
-  public var description: String?
   public var title: String
   /// An InlineEdit of the title, drawn beside the `<h1>`, with `title` as its `value` and
   /// `size="lg"`. PageHeader hands it `valueHidden`, because the `<h1>` draws the value. The app
   /// gives it its label, its handlers and, for a save that waits for a server, `editing`, `pending`
   /// and `error`.
   public var titleEdit: PMContent?
+  public var description: String?
+  /// Vocabulary controls only: one primary, and the rest less prominent.
+  public var actions: PMContent?
 
   public init(
-    actions: PMContent? = nil,
-    description: String? = nil,
     title: String,
-    titleEdit: PMContent? = nil
+    titleEdit: PMContent? = nil,
+    description: String? = nil,
+    actions: PMContent? = nil
   ) {
-    self.actions = actions
-    self.description = description
     self.title = title
     self.titleEdit = titleEdit
+    self.description = description
+    self.actions = actions
   }
 }
 
@@ -5949,42 +5949,42 @@ public enum PMPaginationSiblingCount: Int, CaseIterable, Sendable {
 
 /// Pagination's props (`design/components/pagination.md`): Numbered page controls for paged lists.
 public struct PMPaginationProps {
+  /// 1-based and controlled, because the current page belongs to the list.
+  public var page: Double
+  public var pageCount: Double
+  public var onPageChange: @MainActor (Double) -> Void
+  public var siblingCount: PMPaginationSiblingCount?
   /// The app holds the pager while it does something else to the list: every control is disabled,
   /// the current page too, and no page is asked for.
   public var disabled: Bool?
+  public var label: String?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMPaginationMessages?
   /// A page's address, such as `?page=3`. Given, each control that goes to another page is a link
   /// to that page's address, so a crawler, a new tab and a reader whose script has not loaded can
   /// follow it. A click the browser would follow in this tab calls `onPageChange` in place of the
   /// navigation; a click with a modifier key opens the address. The current page, a control with
   /// nowhere to go and a held pager's controls stay buttons.
   public var getPageHref: (@MainActor (Double) -> String)?
-  public var label: String?
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMPaginationMessages?
-  public var onPageChange: @MainActor (Double) -> Void
-  /// 1-based and controlled, because the current page belongs to the list.
-  public var page: Double
-  public var pageCount: Double
-  public var siblingCount: PMPaginationSiblingCount?
 
   public init(
-    disabled: Bool? = nil,
-    getPageHref: (@MainActor (Double) -> String)? = nil,
-    label: String? = nil,
-    messages: PMPaginationMessages? = nil,
-    onPageChange: @escaping @MainActor (Double) -> Void,
     page: Double,
     pageCount: Double,
-    siblingCount: PMPaginationSiblingCount? = nil
+    onPageChange: @escaping @MainActor (Double) -> Void,
+    siblingCount: PMPaginationSiblingCount? = nil,
+    disabled: Bool? = nil,
+    label: String? = nil,
+    messages: PMPaginationMessages? = nil,
+    getPageHref: (@MainActor (Double) -> String)? = nil
   ) {
-    self.disabled = disabled
-    self.getPageHref = getPageHref
-    self.label = label
-    self.messages = messages
-    self.onPageChange = onPageChange
     self.page = page
     self.pageCount = pageCount
+    self.onPageChange = onPageChange
     self.siblingCount = siblingCount
+    self.disabled = disabled
+    self.label = label
+    self.messages = messages
+    self.getPageHref = getPageHref
   }
 }
 
@@ -6005,62 +6005,62 @@ public enum PMPasswordInputAutoComplete: String, CaseIterable, Sendable {
 /// PasswordInput's props (`design/components/password-input.md`): An Input preset for passwords,
 /// with a reveal toggle.
 public struct PMPasswordInputProps {
+  /// The toggle's accessible name ("Show password"). The member has no built-in text.
+  public var toggleLabel: String
+  public var value: String?
+  public var defaultValue: String?
+  public var onChange: (@MainActor (String) -> Void)?
+  public var placeholder: String?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  public var readOnly: Bool?
+  public var invalid: Bool?
+  /// Has a default, unlike Input's plain passthrough, because a password field without one breaks
+  /// password managers and WCAG 1.3.5. Sign-up flows pass `'new-password'`. Other values belong to
+  /// other members (one-time codes use OTPInput).
+  public var autoComplete: PMPasswordInputAutoComplete?
+  public var name: String?
+  public var id: String?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  /// Has a default, unlike Input's plain passthrough, because a password field without one breaks
-  /// password managers and WCAG 1.3.5. Sign-up flows pass `'new-password'`. Other values belong to
-  /// other members (one-time codes use OTPInput).
-  public var autoComplete: PMPasswordInputAutoComplete?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  public var name: String?
-  public var onChange: (@MainActor (String) -> Void)?
-  public var placeholder: String?
-  public var readOnly: Bool?
-  public var size: PMControlSize?
-  /// The toggle's accessible name ("Show password"). The member has no built-in text.
-  public var toggleLabel: String
-  public var value: String?
 
   public init(
+    toggleLabel: String,
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    placeholder: String? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    autoComplete: PMPasswordInputAutoComplete? = nil,
+    name: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    autoComplete: PMPasswordInputAutoComplete? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    placeholder: String? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    toggleLabel: String,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.toggleLabel = toggleLabel
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.placeholder = placeholder
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.autoComplete = autoComplete
+    self.name = name
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.autoComplete = autoComplete
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.name = name
-    self.onChange = onChange
-    self.placeholder = placeholder
-    self.readOnly = readOnly
-    self.size = size
-    self.toggleLabel = toggleLabel
-    self.value = value
   }
 }
 
@@ -6074,74 +6074,74 @@ public protocol PMPasswordInputRendering: View {
 
 /// PhoneInput's props (`design/components/phone-input.md`): A phone number as one E.164 string.
 public struct PMPhoneInputProps {
+  /// An E.164 string (`+442079460958`), or the empty string while the national number has no
+  /// digits. A value that is not E.164 is drawn as well as it can be, with a development warning.
+  public var value: String?
+  public var defaultValue: String?
+  /// Reports commits, never drafts, as NumberInput does: the reader leaves the number or presses
+  /// Enter in it, chooses a country, or pastes a number written with its calling code. It fires
+  /// only for a value that differs from the one the field holds.
+  public var onChange: (@MainActor (String) -> Void)?
+  /// ISO 3166-1 alpha-2. The country shown before the reader chooses one, while the value names
+  /// none. Defaults to the first of `countries`, else the United States.
+  public var defaultCountry: String?
+  /// The regions offered, in this order. Every region, sorted by name, when omitted.
+  public var countries: [String]?
+  /// The language of the country names and of their order.
+  public var locale: String?
+  /// Every word the member writes itself. See `PhoneInputMessages`.
+  public var messages: PMPhoneInputMessages?
+  public var size: PMControlSize?
+  public var disabled: Bool?
+  /// The number stays focusable and selectable, and the country is shown as read-only text.
+  public var readOnly: Bool?
+  public var invalid: Bool?
+  /// Serializes the committed E.164 value in one hidden input.
+  public var name: String?
+  /// On the number's `<input>`, so a link to the field reaches a control that takes focus.
+  public var id: String?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  /// The regions offered, in this order. Every region, sorted by name, when omitted.
-  public var countries: [String]?
-  /// ISO 3166-1 alpha-2. The country shown before the reader chooses one, while the value names
-  /// none. Defaults to the first of `countries`, else the United States.
-  public var defaultCountry: String?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  /// On the number's `<input>`, so a link to the field reaches a control that takes focus.
-  public var id: String?
-  public var invalid: Bool?
-  /// The language of the country names and of their order.
-  public var locale: String?
-  /// Every word the member writes itself. See `PhoneInputMessages`.
-  public var messages: PMPhoneInputMessages?
-  /// Serializes the committed E.164 value in one hidden input.
-  public var name: String?
-  /// Reports commits, never drafts, as NumberInput does: the reader leaves the number or presses
-  /// Enter in it, chooses a country, or pastes a number written with its calling code. It fires
-  /// only for a value that differs from the one the field holds.
-  public var onChange: (@MainActor (String) -> Void)?
-  /// The number stays focusable and selectable, and the country is shown as read-only text.
-  public var readOnly: Bool?
-  public var size: PMControlSize?
-  /// An E.164 string (`+442079460958`), or the empty string while the national number has no
-  /// digits. A value that is not E.164 is drawn as well as it can be, with a development warning.
-  public var value: String?
 
   public init(
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    defaultCountry: String? = nil,
+    countries: [String]? = nil,
+    locale: String? = nil,
+    messages: PMPhoneInputMessages? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    countries: [String]? = nil,
-    defaultCountry: String? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    locale: String? = nil,
-    messages: PMPhoneInputMessages? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.defaultCountry = defaultCountry
+    self.countries = countries
+    self.locale = locale
+    self.messages = messages
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.name = name
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.countries = countries
-    self.defaultCountry = defaultCountry
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.locale = locale
-    self.messages = messages
-    self.name = name
-    self.onChange = onChange
-    self.readOnly = readOnly
-    self.size = size
-    self.value = value
   }
 }
 
@@ -6157,19 +6157,19 @@ public protocol PMPhoneInputRendering: View {
 public struct PMPlanProps {
   /// The list's accessible name, such as "Plan for this run" rather than "Plan".
   public var label: String
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMPlanMessages?
   /// The steps in reading order. Plan never sorts them, and an empty list renders nothing.
   public var steps: [PMPlanStep]
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMPlanMessages?
 
   public init(
     label: String,
-    messages: PMPlanMessages? = nil,
-    steps: [PMPlanStep]
+    steps: [PMPlanStep],
+    messages: PMPlanMessages? = nil
   ) {
     self.label = label
-    self.messages = messages
     self.steps = steps
+    self.messages = messages
   }
 }
 
@@ -6205,41 +6205,41 @@ public enum PMPopoverSide: String, CaseIterable, Sendable {
 /// Popover's props (`design/components/popover.md`): An anchored, non-modal surface for rich
 /// content. On iOS it is adapted: a sheet on iPhone, anchored on iPad.
 public struct PMPopoverProps {
-  public var align: PMPopoverAlign?
-  public var children: PMContent
-  public var defaultOpen: Bool?
+  public var trigger: PMContent
   /// The panel's accessible name; required on purpose.
   public var label: String
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  public var side: PMPopoverSide?
+  public var align: PMPopoverAlign?
   public var open: Bool?
+  public var defaultOpen: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
   /// `'auto'` stays anchored at every width, because Popover is non-modal by contract and a default
   /// must not change that on phones only. `'sheet'` is the app's opt-in: unchanged above `30rem`,
   /// and a modal bottom sheet below it (the sheet presentation, `design/components/README.md`), as
   /// the spec states.
   public var presentation: PMPopoverPresentation?
-  public var side: PMPopoverSide?
-  public var trigger: PMContent
+  public var children: PMContent
 
   public init(
-    align: PMPopoverAlign? = nil,
-    children: PMContent,
-    defaultOpen: Bool? = nil,
+    trigger: PMContent,
     label: String,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    open: Bool? = nil,
-    presentation: PMPopoverPresentation? = nil,
     side: PMPopoverSide? = nil,
-    trigger: PMContent
+    align: PMPopoverAlign? = nil,
+    open: Bool? = nil,
+    defaultOpen: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    presentation: PMPopoverPresentation? = nil,
+    children: PMContent
   ) {
-    self.align = align
-    self.children = children
-    self.defaultOpen = defaultOpen
-    self.label = label
-    self.onOpenChange = onOpenChange
-    self.open = open
-    self.presentation = presentation
-    self.side = side
     self.trigger = trigger
+    self.label = label
+    self.side = side
+    self.align = align
+    self.open = open
+    self.defaultOpen = defaultOpen
+    self.onOpenChange = onOpenChange
+    self.presentation = presentation
+    self.children = children
   }
 }
 
@@ -6265,29 +6265,29 @@ public enum PMProgressTone: String, CaseIterable, Sendable {
 
 /// Progress's props (`design/components/progress.md`): Bar showing how much of a task is done.
 public struct PMProgressProps {
+  /// 0–100, clamped, because a bar cannot show more than full or less than empty.
+  public var value: Double
   /// Required, because an unnamed progress bar tells a screen reader nothing.
   public var label: String
+  /// `danger` is for a task that failed or ran past its budget, not for "nearly done".
+  public var tone: PMProgressTone?
   /// A bar as wide as its container, or a ring at an icon's size.
   public var shape: PMProgressShape?
   /// The ring's size, Spinner's sizes. A bar takes the width of its container and no size.
   public var size: PMControlSize?
-  /// `danger` is for a task that failed or ran past its budget, not for "nearly done".
-  public var tone: PMProgressTone?
-  /// 0–100, clamped, because a bar cannot show more than full or less than empty.
-  public var value: Double
 
   public init(
+    value: Double,
     label: String,
-    shape: PMProgressShape? = nil,
-    size: PMControlSize? = nil,
     tone: PMProgressTone? = nil,
-    value: Double
+    shape: PMProgressShape? = nil,
+    size: PMControlSize? = nil
   ) {
+    self.value = value
     self.label = label
+    self.tone = tone
     self.shape = shape
     self.size = size
-    self.tone = tone
-    self.value = value
   }
 }
 
@@ -6310,110 +6310,110 @@ public enum PMPromptInputMaxRows: Int, CaseIterable, Sendable {
 /// PromptInput's props (`design/components/prompt-input.md`): The chat composer, where a prompt is
 /// written and sent.
 public struct PMPromptInputProps {
-  /// The native `accept` syntax (`.pdf`, `image/*`), also applied to drops and pastes.
-  public var accept: String?
-  /// The chips in the frame, always controlled by the app.
-  public var attachments: [PMPromptAttachment]?
-  /// Native passthrough, for a screen that has already moved the reader here.
-  public var autoFocus: Bool?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  /// One line under the frame with the app's own note about what happens next.
-  public var hint: String?
-  public var id: String?
-  /// The field's accessible name, needed because a composer has no visible label.
-  public var label: String
-  /// The toolbar's start slot for `sm` vocabulary controls, such as a model Select or a tools Menu.
-  public var leading: PMContent?
-  /// How tall the field may grow before it scrolls, in lines.
-  public var maxRows: PMPromptInputMaxRows?
-  /// The maximum file size in bytes, above which a file never reaches `onAttach`.
-  public var maxSize: Double?
-  /// All of the controls' text (generic English defaults), which localized hosts replace.
-  public var messages: PMPromptInputMessages?
-  /// When `false`, only one file is accepted at a time and the rest are rejected as `count`.
-  public var multiple: Bool?
-  public var name: String?
-  /// Receives files that passed the gate (from the attach button, a drop or a paste) and shows the
-  /// attach button.
-  public var onAttach: (@MainActor ([PMFile]) -> Void)?
-  public var onChange: (@MainActor (String) -> Void)?
-  /// Receives the files the gate rejected with their reasons, which the app reports in its own
-  /// words.
-  public var onReject: (@MainActor ([PMFileRejection]) -> Void)?
-  public var onRemoveAttachment: (@MainActor (String) -> Void)?
-  /// The stop button's handler while `streaming`.
-  public var onStop: (@MainActor () -> Void)?
   /// Called on Enter or the send button, and required because a composer that cannot send is a
   /// Textarea.
   public var onSubmit: @MainActor (String) -> Void
-  public var placeholder: String?
+  /// The field's accessible name, needed because a composer has no visible label.
+  public var label: String
+  public var value: String?
+  public var defaultValue: String?
+  public var onChange: (@MainActor (String) -> Void)?
+  /// The stop button's handler while `streaming`.
+  public var onStop: (@MainActor () -> Void)?
   /// Whether a reply is arriving, which turns send into stop and makes Enter do nothing.
   public var streaming: Bool?
+  public var disabled: Bool?
+  public var placeholder: String?
+  /// How tall the field may grow before it scrolls, in lines.
+  public var maxRows: PMPromptInputMaxRows?
+  /// The chips in the frame, always controlled by the app.
+  public var attachments: [PMPromptAttachment]?
+  public var onRemoveAttachment: (@MainActor (String) -> Void)?
+  /// The characters that open a list of suggestions: `@` for people, `/` for commands.
+  public var triggers: [PMPromptTrigger]?
   /// Prompts a press writes into the field: a row of Buttons above the frame, offered while the
   /// field is empty, one line that scrolls sideways when it does not fit. A press fills the field
   /// and focuses it, and sends nothing.
   public var suggestedPrompts: [String]?
+  /// Receives files that passed the gate (from the attach button, a drop or a paste) and shows the
+  /// attach button.
+  public var onAttach: (@MainActor ([PMFile]) -> Void)?
+  /// Receives the files the gate rejected with their reasons, which the app reports in its own
+  /// words.
+  public var onReject: (@MainActor ([PMFileRejection]) -> Void)?
+  /// The native `accept` syntax (`.pdf`, `image/*`), also applied to drops and pastes.
+  public var accept: String?
+  /// When `false`, only one file is accepted at a time and the rest are rejected as `count`.
+  public var multiple: Bool?
+  /// The maximum file size in bytes, above which a file never reaches `onAttach`.
+  public var maxSize: Double?
+  /// The toolbar's start slot for `sm` vocabulary controls, such as a model Select or a tools Menu.
+  public var leading: PMContent?
   /// The toolbar's end, before the send control.
   public var trailing: PMContent?
-  /// The characters that open a list of suggestions: `@` for people, `/` for commands.
-  public var triggers: [PMPromptTrigger]?
-  public var value: String?
+  /// One line under the frame with the app's own note about what happens next.
+  public var hint: String?
+  /// All of the controls' text (generic English defaults), which localized hosts replace.
+  public var messages: PMPromptInputMessages?
+  /// Native passthrough, for a screen that has already moved the reader here.
+  public var autoFocus: Bool?
+  public var id: String?
+  public var name: String?
 
   public init(
-    accept: String? = nil,
-    attachments: [PMPromptAttachment]? = nil,
-    autoFocus: Bool? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    hint: String? = nil,
-    id: String? = nil,
-    label: String,
-    leading: PMContent? = nil,
-    maxRows: PMPromptInputMaxRows? = nil,
-    maxSize: Double? = nil,
-    messages: PMPromptInputMessages? = nil,
-    multiple: Bool? = nil,
-    name: String? = nil,
-    onAttach: (@MainActor ([PMFile]) -> Void)? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    onReject: (@MainActor ([PMFileRejection]) -> Void)? = nil,
-    onRemoveAttachment: (@MainActor (String) -> Void)? = nil,
-    onStop: (@MainActor () -> Void)? = nil,
     onSubmit: @escaping @MainActor (String) -> Void,
-    placeholder: String? = nil,
+    label: String,
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    onStop: (@MainActor () -> Void)? = nil,
     streaming: Bool? = nil,
-    suggestedPrompts: [String]? = nil,
-    trailing: PMContent? = nil,
+    disabled: Bool? = nil,
+    placeholder: String? = nil,
+    maxRows: PMPromptInputMaxRows? = nil,
+    attachments: [PMPromptAttachment]? = nil,
+    onRemoveAttachment: (@MainActor (String) -> Void)? = nil,
     triggers: [PMPromptTrigger]? = nil,
-    value: String? = nil
+    suggestedPrompts: [String]? = nil,
+    onAttach: (@MainActor ([PMFile]) -> Void)? = nil,
+    onReject: (@MainActor ([PMFileRejection]) -> Void)? = nil,
+    accept: String? = nil,
+    multiple: Bool? = nil,
+    maxSize: Double? = nil,
+    leading: PMContent? = nil,
+    trailing: PMContent? = nil,
+    hint: String? = nil,
+    messages: PMPromptInputMessages? = nil,
+    autoFocus: Bool? = nil,
+    id: String? = nil,
+    name: String? = nil
   ) {
-    self.accept = accept
-    self.attachments = attachments
-    self.autoFocus = autoFocus
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.hint = hint
-    self.id = id
-    self.label = label
-    self.leading = leading
-    self.maxRows = maxRows
-    self.maxSize = maxSize
-    self.messages = messages
-    self.multiple = multiple
-    self.name = name
-    self.onAttach = onAttach
-    self.onChange = onChange
-    self.onReject = onReject
-    self.onRemoveAttachment = onRemoveAttachment
-    self.onStop = onStop
     self.onSubmit = onSubmit
-    self.placeholder = placeholder
-    self.streaming = streaming
-    self.suggestedPrompts = suggestedPrompts
-    self.trailing = trailing
-    self.triggers = triggers
+    self.label = label
     self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.onStop = onStop
+    self.streaming = streaming
+    self.disabled = disabled
+    self.placeholder = placeholder
+    self.maxRows = maxRows
+    self.attachments = attachments
+    self.onRemoveAttachment = onRemoveAttachment
+    self.triggers = triggers
+    self.suggestedPrompts = suggestedPrompts
+    self.onAttach = onAttach
+    self.onReject = onReject
+    self.accept = accept
+    self.multiple = multiple
+    self.maxSize = maxSize
+    self.leading = leading
+    self.trailing = trailing
+    self.hint = hint
+    self.messages = messages
+    self.autoFocus = autoFocus
+    self.id = id
+    self.name = name
   }
 }
 
@@ -6442,40 +6442,40 @@ public enum PMProviderButtonType: String, CaseIterable, Sendable {
 /// ProviderButton's props (`design/components/provider-button.md`): A Button preset for signing in
 /// with an identity provider.
 public struct PMProviderButtonProps {
-  /// Links supporting text, such as "Your organization requires single sign-on", to the button.
-  public var ariaDescribedby: String?
-  public var disabled: Bool?
+  /// Which mark is drawn, from `BrandMark`'s fixed set.
+  public var provider: PMProviderButtonProvider
   /// The full label in the app's language, such as "Continue with Google". It is required and
   /// passed whole, because the vocabulary has no built-in text, word order around a brand name
   /// differs by language, and the provider's terms govern the wording.
   public var label: String
+  public var size: PMControlSize?
   /// The sign-in flow has started and not finished. Keeps focus, colours and name, and ignores
   /// presses.
   public var loading: Bool?
-  public var onClick: (@MainActor () -> Void)?
-  /// Which mark is drawn, from `BrandMark`'s fixed set.
-  public var provider: PMProviderButtonProvider
-  public var size: PMControlSize?
+  public var disabled: Bool?
   public var type: PMProviderButtonType?
+  public var onClick: (@MainActor () -> Void)?
+  /// Links supporting text, such as "Your organization requires single sign-on", to the button.
+  public var ariaDescribedby: String?
 
   public init(
-    ariaDescribedby: String? = nil,
-    disabled: Bool? = nil,
-    label: String,
-    loading: Bool? = nil,
-    onClick: (@MainActor () -> Void)? = nil,
     provider: PMProviderButtonProvider,
+    label: String,
     size: PMControlSize? = nil,
-    type: PMProviderButtonType? = nil
+    loading: Bool? = nil,
+    disabled: Bool? = nil,
+    type: PMProviderButtonType? = nil,
+    onClick: (@MainActor () -> Void)? = nil,
+    ariaDescribedby: String? = nil
   ) {
-    self.ariaDescribedby = ariaDescribedby
-    self.disabled = disabled
-    self.label = label
-    self.loading = loading
-    self.onClick = onClick
     self.provider = provider
+    self.label = label
     self.size = size
+    self.loading = loading
+    self.disabled = disabled
     self.type = type
+    self.onClick = onClick
+    self.ariaDescribedby = ariaDescribedby
   }
 }
 
@@ -6497,27 +6497,27 @@ public enum PMQRCodeErrorCorrection: String, CaseIterable, Sendable {
 
 /// QRCode's props (`design/components/qr-code.md`): A string drawn as a scannable QR Code symbol.
 public struct PMQRCodeProps {
-  /// Damage tolerance: `L` 7%, `M` 15%, `Q` 25%, `H` 30%. More correction means a denser symbol,
-  /// the worse trade on a screen: displays do not get scuffed, and dense symbols scan worse at
-  /// arm's length. `M` is the screen default.
-  public var errorCorrection: PMQRCodeErrorCorrection?
+  /// The content, encoded as UTF-8; always controlled, as the symbol is a pure function of it.
+  public var value: String
   /// The accessible name: what the symbol is *for* ("Authenticator setup code"), never its
   /// contents. Required, because the symbol is noise to a reader who cannot scan it.
   public var label: String
   public var size: PMControlSize?
-  /// The content, encoded as UTF-8; always controlled, as the symbol is a pure function of it.
-  public var value: String
+  /// Damage tolerance: `L` 7%, `M` 15%, `Q` 25%, `H` 30%. More correction means a denser symbol,
+  /// the worse trade on a screen: displays do not get scuffed, and dense symbols scan worse at
+  /// arm's length. `M` is the screen default.
+  public var errorCorrection: PMQRCodeErrorCorrection?
 
   public init(
-    errorCorrection: PMQRCodeErrorCorrection? = nil,
+    value: String,
     label: String,
     size: PMControlSize? = nil,
-    value: String
+    errorCorrection: PMQRCodeErrorCorrection? = nil
   ) {
-    self.errorCorrection = errorCorrection
+    self.value = value
     self.label = label
     self.size = size
-    self.value = value
+    self.errorCorrection = errorCorrection
   }
 }
 
@@ -6541,55 +6541,55 @@ public struct PMRadarChartProps {
   /// a dev warning naming both lengths. Each row has one field per series key, and `null` is a
   /// **gap**: the polygon breaks at that vertex instead of dipping to zero.
   public var data: [[String: PMChartValue?]]
+  /// The polygons, **at most the palette's cap**. Polygons can cross anywhere, so `--pm-chart-cap`
+  /// limits them as it limits Scatter.
+  public var series: [PMChartSeries]
+  /// The accessible name.
+  public var label: String
   /// Formats values in the tooltip and twin. There is no `y` prop: the one shared scale runs from
   /// zero to the nice'd maximum across **all** series and axes, and nothing is configurable per
   /// axis.
   public var format: PMValueFormat?
-  /// The accessible name.
-  public var label: String
-  /// Shows the previous frame at reduced opacity during a refetch.
-  public var loading: Bool?
-  /// The locale for `Intl` formatting.
-  public var locale: String?
-  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-  /// host passes the same object to every chart.
-  public var messages: PMChartMessages?
-  /// Called with the axis key, series key and value at the reading position, on Enter, Space or
-  /// click.
-  public var onSelect: (@MainActor (PMRadarSelection) -> Void)?
-  /// The polygons, **at most the palette's cap**. Polygons can cross anywhere, so `--pm-chart-cap`
-  /// limits them as it limits Scatter.
-  public var series: [PMChartSeries]
   /// The chart size; the outer radius fits the plot's shorter side, as in DonutChart.
   public var size: PMControlSize?
+  /// The locale for `Intl` formatting.
+  public var locale: String?
   /// The per-vertex readout: an axis label header (`hideLabel` removes it), then the series key
   /// glyph, series label and formatted value.
   public var tooltip: PMChartTooltip?
+  /// Called with the axis key, series key and value at the reading position, on Enter, Space or
+  /// click.
+  public var onSelect: (@MainActor (PMRadarSelection) -> Void)?
+  /// Shows the previous frame at reduced opacity during a refetch.
+  public var loading: Bool?
+  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+  /// host passes the same object to every chart.
+  public var messages: PMChartMessages?
 
   public init(
     axes: [PMRadarAxis],
     data: [[String: PMChartValue?]],
-    format: PMValueFormat? = nil,
-    label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onSelect: (@MainActor (PMRadarSelection) -> Void)? = nil,
     series: [PMChartSeries],
+    label: String,
+    format: PMValueFormat? = nil,
     size: PMControlSize? = nil,
-    tooltip: PMChartTooltip? = nil
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    onSelect: (@MainActor (PMRadarSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
     self.axes = axes
     self.data = data
-    self.format = format
-    self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onSelect = onSelect
     self.series = series
+    self.label = label
+    self.format = format
     self.size = size
+    self.locale = locale
     self.tooltip = tooltip
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -6610,50 +6610,50 @@ public enum PMRadioGroupOrientation: String, CaseIterable, Sendable {
 /// RadioGroup's props (`design/components/radio.md`): Picks one value from a few options that are
 /// all visible.
 public struct PMRadioGroupProps {
+  public var options: [PMRadioOption]
+  public var value: String?
+  public var defaultValue: String?
+  public var onChange: (@MainActor (String) -> Void)?
+  /// Horizontal is for three short labels at most. Guidance, not enforcement.
+  public var orientation: PMRadioGroupOrientation?
+  public var invalid: Bool?
+  public var disabled: Bool?
+  public var name: String?
+  public var id: String?
   public var ariaDescribedby: String?
   /// Wired by FormField, because the group's question is the field's label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  public var name: String?
-  public var onChange: (@MainActor (String) -> Void)?
-  public var options: [PMRadioOption]
-  /// Horizontal is for three short labels at most. Guidance, not enforcement.
-  public var orientation: PMRadioGroupOrientation?
-  public var value: String?
 
   public init(
+    options: [PMRadioOption],
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    orientation: PMRadioGroupOrientation? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    options: [PMRadioOption],
-    orientation: PMRadioGroupOrientation? = nil,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.options = options
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.orientation = orientation
+    self.invalid = invalid
+    self.disabled = disabled
+    self.name = name
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.name = name
-    self.onChange = onChange
-    self.options = options
-    self.orientation = orientation
-    self.value = value
   }
 }
 
@@ -6667,70 +6667,70 @@ public protocol PMRadioGroupRendering: View {
 
 /// Rating's props (`design/components/rating.md`): A score as a row of marks.
 public struct PMRatingProps {
+  /// The rating's name. A control's group is named by it ("Rate this answer") unless a FormField
+  /// names it, and a shown rating's sentence starts with it ("Average rating").
+  public var label: String
+  /// What the rating holds. A control holds a whole number from 1 to `max`, or `null` for no
+  /// rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place.
+  public var value: Double??
+  public var defaultValue: Double??
+  /// The value a press or a key chose, or `null` when a press cleared it. Never called for a shown
+  /// rating.
+  public var onChange: (@MainActor (Double?) -> Void)?
+  /// The number of marks: a whole number from 2 to 10. Default 5.
+  public var max: Double?
+  /// Shows the rating as an image a reader reads and cannot change.
+  public var readOnly: Bool?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  /// The marks' size: the icon sizes. A control's hit targets stay one size.
+  public var size: PMControlSize?
+  /// Posts the value as a whole number, or nothing when the rating holds none.
+  public var name: String?
+  /// Writes the numerals of the marks' names and the shown sentence. Defaults to the page's own.
+  public var locale: String?
+  public var messages: PMRatingMessages?
+  public var id: String?
   public var ariaDescribedby: String?
   /// Wired by FormField, which names the group with its label.
   public var ariaLabelledby: String?
   /// A required rating cannot be cleared by a press.
   public var ariaRequired: Bool?
-  public var defaultValue: Double??
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  /// The rating's name. A control's group is named by it ("Rate this answer") unless a FormField
-  /// names it, and a shown rating's sentence starts with it ("Average rating").
-  public var label: String
-  /// Writes the numerals of the marks' names and the shown sentence. Defaults to the page's own.
-  public var locale: String?
-  /// The number of marks: a whole number from 2 to 10. Default 5.
-  public var max: Double?
-  public var messages: PMRatingMessages?
-  /// Posts the value as a whole number, or nothing when the rating holds none.
-  public var name: String?
-  /// The value a press or a key chose, or `null` when a press cleared it. Never called for a shown
-  /// rating.
-  public var onChange: (@MainActor (Double?) -> Void)?
-  /// Shows the rating as an image a reader reads and cannot change.
-  public var readOnly: Bool?
-  /// The marks' size: the icon sizes. A control's hit targets stay one size.
-  public var size: PMControlSize?
-  /// What the rating holds. A control holds a whole number from 1 to `max`, or `null` for no
-  /// rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place.
-  public var value: Double??
 
   public init(
+    label: String,
+    value: Double?? = nil,
+    defaultValue: Double?? = nil,
+    onChange: (@MainActor (Double?) -> Void)? = nil,
+    max: Double? = nil,
+    readOnly: Bool? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    size: PMControlSize? = nil,
+    name: String? = nil,
+    locale: String? = nil,
+    messages: PMRatingMessages? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: Double?? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    label: String,
-    locale: String? = nil,
-    max: Double? = nil,
-    messages: PMRatingMessages? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (Double?) -> Void)? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    value: Double?? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.label = label
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.max = max
+    self.readOnly = readOnly
+    self.disabled = disabled
+    self.invalid = invalid
+    self.size = size
+    self.name = name
+    self.locale = locale
+    self.messages = messages
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.label = label
-    self.locale = locale
-    self.max = max
-    self.messages = messages
-    self.name = name
-    self.onChange = onChange
-    self.readOnly = readOnly
-    self.size = size
-    self.value = value
   }
 }
 
@@ -6745,32 +6745,32 @@ public protocol PMRatingRendering: View {
 /// ReasoningDisclosure's props (`design/components/reasoning-disclosure.md`): A collapsible section
 /// showing the model's reasoning.
 public struct PMReasoningDisclosureProps {
-  /// The reasoning, as a `Markdown size="sm"` or a `StreamingText size="sm"`.
-  public var children: PMContent
-  /// Whether it starts open, closed by default so the reasoning is available but out of the way.
-  public var defaultOpen: Bool?
   /// The trigger's text in the app's words, such as "Thinking…" or "Thought for 12 seconds".
   public var label: String
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
-  /// The controlled open state, paired with `onOpenChange` as in Radix.
-  public var open: Bool?
   /// Whether the model is still reasoning, which spins the mark and sets `aria-busy` on the root.
   public var streaming: Bool?
+  /// Whether it starts open, closed by default so the reasoning is available but out of the way.
+  public var defaultOpen: Bool?
+  /// The controlled open state, paired with `onOpenChange` as in Radix.
+  public var open: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  /// The reasoning, as a `Markdown size="sm"` or a `StreamingText size="sm"`.
+  public var children: PMContent
 
   public init(
-    children: PMContent,
-    defaultOpen: Bool? = nil,
     label: String,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    streaming: Bool? = nil,
+    defaultOpen: Bool? = nil,
     open: Bool? = nil,
-    streaming: Bool? = nil
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    children: PMContent
   ) {
-    self.children = children
-    self.defaultOpen = defaultOpen
     self.label = label
-    self.onOpenChange = onOpenChange
-    self.open = open
     self.streaming = streaming
+    self.defaultOpen = defaultOpen
+    self.open = open
+    self.onOpenChange = onOpenChange
+    self.children = children
   }
 }
 
@@ -6791,12 +6791,15 @@ public enum PMRecordButtonSize: String, CaseIterable, Sendable {
 /// RecordButton's props (`design/components/record-button.md`): A Button preset that starts and
 /// stops recording.
 public struct PMRecordButtonProps {
-  public var disabled: Bool?
+  /// The Button's name while not recording: "Record a voice message".
+  public var label: String
+  /// The Button's name while recording: "Stop recording".
+  public var stopLabel: String
+  /// The application is recording. The member draws it and never sets it.
+  public var recording: Bool?
   /// The seconds the application has recorded, drawn as m:ss beside the mark while recording. It is
   /// not announced, because a time read out every second interrupts everything else.
   public var elapsed: Double?
-  /// The Button's name while not recording: "Record a voice message".
-  public var label: String
   /// The input level from 0 to 1, drawn as the size of the mark's halo while recording. It is never
   /// the only sign of recording: the glyph, the frame, the name and the time say it too.
   public var level: Double?
@@ -6806,36 +6809,33 @@ public struct PMRecordButtonProps {
   public var onStart: (@MainActor () -> Void)?
   /// A press while recording: the application stops.
   public var onStop: (@MainActor () -> Void)?
-  /// The application is recording. The member draws it and never sets it.
-  public var recording: Bool?
+  public var disabled: Bool?
   /// Button's sizes without `lg`. A record control sits beside a field, not as a page's main
   /// action.
   public var size: PMRecordButtonSize?
-  /// The Button's name while recording: "Stop recording".
-  public var stopLabel: String
 
   public init(
-    disabled: Bool? = nil,
-    elapsed: Double? = nil,
     label: String,
+    stopLabel: String,
+    recording: Bool? = nil,
+    elapsed: Double? = nil,
     level: Double? = nil,
     locale: String? = nil,
     onStart: (@MainActor () -> Void)? = nil,
     onStop: (@MainActor () -> Void)? = nil,
-    recording: Bool? = nil,
-    size: PMRecordButtonSize? = nil,
-    stopLabel: String
+    disabled: Bool? = nil,
+    size: PMRecordButtonSize? = nil
   ) {
-    self.disabled = disabled
-    self.elapsed = elapsed
     self.label = label
+    self.stopLabel = stopLabel
+    self.recording = recording
+    self.elapsed = elapsed
     self.level = level
     self.locale = locale
     self.onStart = onStart
     self.onStop = onStop
-    self.recording = recording
+    self.disabled = disabled
     self.size = size
-    self.stopLabel = stopLabel
   }
 }
 
@@ -6869,23 +6869,6 @@ public enum PMRelativeTimeNumeric: String, CaseIterable, Sendable {
 /// RelativeTime's props (`design/components/relative-time.md`): A timestamp such as "2h ago", or
 /// the moment itself, in a `<time>` element.
 public struct PMRelativeTimeProps {
-  /// Intl's `style` without `short`, which looks like `narrow`. Named `format` (NumberInput's word)
-  /// because the governed-props law and `no-raw-styles` read any JSX `style` as raw CSS. In the
-  /// absolute form it is the date's length: `narrow` is Intl's `medium` date ("Aug 4, 2026"),
-  /// `long` its `long` date.
-  public var format: PMRelativeTimeFormat?
-  /// The locale `Intl` formats with; defaults to the page's own.
-  public var locale: String?
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMRelativeTimeMessages?
-  /// What it says: the distance from now (`relative`, the default), the moment itself (`absolute`,
-  /// "Aug 4, 2026, 2:05 PM"), or both, joined by `messages.both` ("Aug 4, 2026, 2:05 PM (2h ago)"),
-  /// for a place where the exact moment matters. An instant is written in the time zone of whatever
-  /// renders the member: the reader's in a browser, the server's on a server.
-  public var mode: PMRelativeTimeMode?
-  /// Intl's `numeric` option. `always` (the default) suits scanned queue metadata ("1 day ago");
-  /// prose surfaces pass `auto` for "yesterday".
-  public var numeric: PMRelativeTimeNumeric?
   /// ISO-8601 with the chart tier's calendar-date rules (`docs/charts.md`): a date-only string is a
   /// **calendar date**, not shifted by timezone ("2026-08-04" is the 4th everywhere), and a full
   /// timestamp keeps its offset. The two count differently. A timestamp counts the time from now,
@@ -6893,21 +6876,38 @@ public struct PMRelativeTimeProps {
   /// calendar days from today in the reader's time zone: the date six days away is "in 6 days" at
   /// any hour. To say how many days until a day, pass the date.
   public var value: String
+  /// The locale `Intl` formats with; defaults to the page's own.
+  public var locale: String?
+  /// Intl's `numeric` option. `always` (the default) suits scanned queue metadata ("1 day ago");
+  /// prose surfaces pass `auto` for "yesterday".
+  public var numeric: PMRelativeTimeNumeric?
+  /// Intl's `style` without `short`, which looks like `narrow`. Named `format` (NumberInput's word)
+  /// because the governed-props law and `no-raw-styles` read any JSX `style` as raw CSS. In the
+  /// absolute form it is the date's length: `narrow` is Intl's `medium` date ("Aug 4, 2026"),
+  /// `long` its `long` date.
+  public var format: PMRelativeTimeFormat?
+  /// What it says: the distance from now (`relative`, the default), the moment itself (`absolute`,
+  /// "Aug 4, 2026, 2:05 PM"), or both, joined by `messages.both` ("Aug 4, 2026, 2:05 PM (2h ago)"),
+  /// for a place where the exact moment matters. An instant is written in the time zone of whatever
+  /// renders the member: the reader's in a browser, the server's on a server.
+  public var mode: PMRelativeTimeMode?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMRelativeTimeMessages?
 
   public init(
-    format: PMRelativeTimeFormat? = nil,
+    value: String,
     locale: String? = nil,
-    messages: PMRelativeTimeMessages? = nil,
-    mode: PMRelativeTimeMode? = nil,
     numeric: PMRelativeTimeNumeric? = nil,
-    value: String
+    format: PMRelativeTimeFormat? = nil,
+    mode: PMRelativeTimeMode? = nil,
+    messages: PMRelativeTimeMessages? = nil
   ) {
-    self.format = format
-    self.locale = locale
-    self.messages = messages
-    self.mode = mode
-    self.numeric = numeric
     self.value = value
+    self.locale = locale
+    self.numeric = numeric
+    self.format = format
+    self.mode = mode
+    self.messages = messages
   }
 }
 
@@ -6935,53 +6935,53 @@ public enum PMRichTextContentSize: String, CaseIterable, Sendable {
 /// RichTextContent's props (`design/components/rich-text-content.md`): A stored rich-text document
 /// drawn through the vocabulary.
 public struct PMRichTextContentProps {
-  /// The drawn annotation that is active, such as the thread the app shows.
-  public var activeAnnotation: String?
-  /// The annotations drawn. Default: every one the document holds.
-  public var annotations: [String]?
+  /// The stored document. Any JSON is read as far as it can be; what is not a document draws
+  /// nothing.
+  public var value: PMJSONValue
+  /// The body text step (Text's `sm` or `md`), which does not change the heading scale.
+  public var size: PMRichTextContentSize?
+  /// The page level the document's level 1 heading is drawn at. Each deeper level adds one, up to
+  /// 4. Default 2, one level under the page's title.
+  public var headingLevel: PMRichTextContentHeadingLevel?
   /// The app's rendering of an entity: a Link to the person's page, a HoverCard with their card.
   /// `undefined` draws the entity token, so an app can draw one kind itself and leave the others as
   /// tokens.
   public var entity: (@MainActor (PMRichTextEntity) -> PMContent)?
-  /// The page level the document's level 1 heading is drawn at. Each deeper level adds one, up to
-  /// 4. Default 2, one level under the page's title.
-  public var headingLevel: PMRichTextContentHeadingLevel?
-  /// The selection bar's words, in the app's language.
-  public var messages: PMRichTextContentMessages?
-  /// A press on a drawn annotation. Without it the highlights take no press and no focus.
-  public var onAnnotationSelect: (@MainActor (String) -> Void)?
   /// The app's router, handed to every Link the document draws (`link.md`).
   public var onNavigate: (@MainActor (String) -> Void)?
+  /// The annotations drawn. Default: every one the document holds.
+  public var annotations: [String]?
+  /// The drawn annotation that is active, such as the thread the app shows.
+  public var activeAnnotation: String?
+  /// A press on a drawn annotation. Without it the highlights take no press and no focus.
+  public var onAnnotationSelect: (@MainActor (String) -> Void)?
   /// The app's controls for the reader's selected text, in a bar at the selection.
   public var selectionActions: (@MainActor (PMRichTextContentSelection) -> PMContent)?
-  /// The body text step (Text's `sm` or `md`), which does not change the heading scale.
-  public var size: PMRichTextContentSize?
-  /// The stored document. Any JSON is read as far as it can be; what is not a document draws
-  /// nothing.
-  public var value: PMJSONValue
+  /// The selection bar's words, in the app's language.
+  public var messages: PMRichTextContentMessages?
 
   public init(
-    activeAnnotation: String? = nil,
-    annotations: [String]? = nil,
-    entity: (@MainActor (PMRichTextEntity) -> PMContent)? = nil,
-    headingLevel: PMRichTextContentHeadingLevel? = nil,
-    messages: PMRichTextContentMessages? = nil,
-    onAnnotationSelect: (@MainActor (String) -> Void)? = nil,
-    onNavigate: (@MainActor (String) -> Void)? = nil,
-    selectionActions: (@MainActor (PMRichTextContentSelection) -> PMContent)? = nil,
+    value: PMJSONValue,
     size: PMRichTextContentSize? = nil,
-    value: PMJSONValue
+    headingLevel: PMRichTextContentHeadingLevel? = nil,
+    entity: (@MainActor (PMRichTextEntity) -> PMContent)? = nil,
+    onNavigate: (@MainActor (String) -> Void)? = nil,
+    annotations: [String]? = nil,
+    activeAnnotation: String? = nil,
+    onAnnotationSelect: (@MainActor (String) -> Void)? = nil,
+    selectionActions: (@MainActor (PMRichTextContentSelection) -> PMContent)? = nil,
+    messages: PMRichTextContentMessages? = nil
   ) {
-    self.activeAnnotation = activeAnnotation
-    self.annotations = annotations
-    self.entity = entity
-    self.headingLevel = headingLevel
-    self.messages = messages
-    self.onAnnotationSelect = onAnnotationSelect
-    self.onNavigate = onNavigate
-    self.selectionActions = selectionActions
-    self.size = size
     self.value = value
+    self.size = size
+    self.headingLevel = headingLevel
+    self.entity = entity
+    self.onNavigate = onNavigate
+    self.annotations = annotations
+    self.activeAnnotation = activeAnnotation
+    self.onAnnotationSelect = onAnnotationSelect
+    self.selectionActions = selectionActions
+    self.messages = messages
   }
 }
 
@@ -6996,65 +6996,65 @@ public protocol PMRichTextContentRendering: View {
 /// ScatterChart's props (`design/components/scatter-chart.md`): A scatter chart for correlation
 /// between two measures.
 public struct PMScatterChartProps {
-  /// Annotations from the tier's closed union (line, band and point), all allowed on this member.
-  public var annotations: [PMChartAnnotation]?
-  public var bubble: PMScatterBubble?
   /// One row per observation. A `null` x, y or bubble value renders **no mark** for that row and
   /// series (shown as — in the twin), never a zero.
   public var data: [[String: PMChartValue?]]
-  /// The accessible name.
-  public var label: String
-  /// Shows the previous frame at reduced opacity during a refetch.
-  public var loading: Bool?
-  /// The locale for `Intl` formatting.
-  public var locale: String?
-  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
-  /// host passes the same object to every chart.
-  public var messages: PMChartMessages?
-  /// Called with the row index, series key and row at the reading position, on Enter, Space or
-  /// click.
-  public var onSelect: (@MainActor (PMChartSeriesSelection) -> Void)?
   /// The series, **at most the palette's cap**. The member reads `--pm-chart-cap` (emitted by the
   /// theme at the minimum across modes) and dev-warns above it.
   public var series: [PMChartSeries]
-  public var size: PMControlSize?
-  /// The per-mark readout (no crosshair): the x, y and bubble values, each in its own format.
-  public var tooltip: PMChartTooltip?
   /// The x axis, `linear` or `time`. An omitted `scale` defaults to `'linear'` here, not `'band'`,
   /// because a scatter's x is a measure. `band` raises a dev warning naming BarChart, and the axis
   /// renders linear.
   public var x: PMChartXAxis
+  /// The accessible name.
+  public var label: String
   /// The y axis. `domain` defaults to `'auto'` to fit the data; `'zero'` anchors at zero.
   public var y: PMChartYAxis?
+  public var bubble: PMScatterBubble?
+  public var size: PMControlSize?
+  /// The locale for `Intl` formatting.
+  public var locale: String?
+  /// The per-mark readout (no crosshair): the x, y and bubble values, each in its own format.
+  public var tooltip: PMChartTooltip?
+  /// Annotations from the tier's closed union (line, band and point), all allowed on this member.
+  public var annotations: [PMChartAnnotation]?
+  /// Called with the row index, series key and row at the reading position, on Enter, Space or
+  /// click.
+  public var onSelect: (@MainActor (PMChartSeriesSelection) -> Void)?
+  /// Shows the previous frame at reduced opacity during a refetch.
+  public var loading: Bool?
+  /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
+  /// host passes the same object to every chart.
+  public var messages: PMChartMessages?
 
   public init(
-    annotations: [PMChartAnnotation]? = nil,
-    bubble: PMScatterBubble? = nil,
     data: [[String: PMChartValue?]],
-    label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onSelect: (@MainActor (PMChartSeriesSelection) -> Void)? = nil,
     series: [PMChartSeries],
-    size: PMControlSize? = nil,
-    tooltip: PMChartTooltip? = nil,
     x: PMChartXAxis,
-    y: PMChartYAxis? = nil
+    label: String,
+    y: PMChartYAxis? = nil,
+    bubble: PMScatterBubble? = nil,
+    size: PMControlSize? = nil,
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    annotations: [PMChartAnnotation]? = nil,
+    onSelect: (@MainActor (PMChartSeriesSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
-    self.annotations = annotations
-    self.bubble = bubble
     self.data = data
-    self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onSelect = onSelect
     self.series = series
-    self.size = size
-    self.tooltip = tooltip
     self.x = x
+    self.label = label
     self.y = y
+    self.bubble = bubble
+    self.size = size
+    self.locale = locale
+    self.tooltip = tooltip
+    self.annotations = annotations
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 
@@ -7082,9 +7082,6 @@ public enum PMScrollAreaType: String, CaseIterable, Sendable {
 /// ScrollArea's props (`design/components/scroll-area.md`): Token-styled scrollbar for a region
 /// that already scrolls.
 public struct PMScrollAreaProps {
-  /// The region's content; the consumer sets the region's *size* (a Table port's width, a panel's
-  /// height), and ScrollArea fills the box it is given.
-  public var children: PMContent
   /// Names the region for keyboard users once it overflows, as in CodeBlock. Required rather than
   /// defaulted. The content identifies the region, but a default name would be in one fixed
   /// language, and the app's language is unknown here.
@@ -7092,17 +7089,20 @@ public struct PMScrollAreaProps {
   /// Which axes may pan; `'both'` draws two rails and the corner.
   public var orientation: PMScrollAreaOrientation?
   public var type: PMScrollAreaType?
+  /// The region's content; the consumer sets the region's *size* (a Table port's width, a panel's
+  /// height), and ScrollArea fills the box it is given.
+  public var children: PMContent
 
   public init(
-    children: PMContent,
     label: String,
     orientation: PMScrollAreaOrientation? = nil,
-    type: PMScrollAreaType? = nil
+    type: PMScrollAreaType? = nil,
+    children: PMContent
   ) {
-    self.children = children
     self.label = label
     self.orientation = orientation
     self.type = type
+    self.children = children
   }
 }
 
@@ -7116,54 +7116,54 @@ public protocol PMScrollAreaRendering: View {
 
 /// SearchInput's props (`design/components/search-input.md`): An Input preset for searching.
 public struct PMSearchInputProps {
-  public var ariaDescribedby: String?
-  /// Required unless a FormField supplies a label. Search boxes rarely have visible labels.
-  public var ariaLabel: String?
-  /// Names the field from a label elsewhere on the page, such as `SettingsRow`'s row label, which
-  /// is one label for a whole row rather than one per control.
-  public var ariaLabelledby: String?
-  /// The clear button's accessible name, passed to Input. Defaults to `Clear`.
-  public var clearLabel: String?
-  public var defaultValue: String?
-  public var disabled: Bool?
-  public var id: String?
-  public var name: String?
+  public var value: String?
   public var onChange: (@MainActor (String) -> Void)?
   public var placeholder: String?
+  public var size: PMControlSize?
+  public var disabled: Bool?
   /// A hint such as `⌘K`. Display only. Menu's `kbd` rule applies here too, and the vocabulary
   /// never binds a global shortcut.
   public var shortcut: String?
-  public var size: PMControlSize?
-  public var value: String?
+  /// The clear button's accessible name, passed to Input. Defaults to `Clear`.
+  public var clearLabel: String?
+  /// Required unless a FormField supplies a label. Search boxes rarely have visible labels.
+  public var ariaLabel: String?
+  public var ariaDescribedby: String?
+  /// Names the field from a label elsewhere on the page, such as `SettingsRow`'s row label, which
+  /// is one label for a whole row rather than one per control.
+  public var ariaLabelledby: String?
+  public var defaultValue: String?
+  public var id: String?
+  public var name: String?
 
   public init(
-    ariaDescribedby: String? = nil,
-    ariaLabel: String? = nil,
-    ariaLabelledby: String? = nil,
-    clearLabel: String? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    name: String? = nil,
+    value: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     placeholder: String? = nil,
-    shortcut: String? = nil,
     size: PMControlSize? = nil,
-    value: String? = nil
+    disabled: Bool? = nil,
+    shortcut: String? = nil,
+    clearLabel: String? = nil,
+    ariaLabel: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
+    defaultValue: String? = nil,
+    id: String? = nil,
+    name: String? = nil
   ) {
-    self.ariaDescribedby = ariaDescribedby
-    self.ariaLabel = ariaLabel
-    self.ariaLabelledby = ariaLabelledby
-    self.clearLabel = clearLabel
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.name = name
+    self.value = value
     self.onChange = onChange
     self.placeholder = placeholder
-    self.shortcut = shortcut
     self.size = size
-    self.value = value
+    self.disabled = disabled
+    self.shortcut = shortcut
+    self.clearLabel = clearLabel
+    self.ariaLabel = ariaLabel
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
+    self.defaultValue = defaultValue
+    self.id = id
+    self.name = name
   }
 }
 
@@ -7184,55 +7184,55 @@ public struct PMSearchPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  /// Vocabulary controls, including the page's one primary action.
-  public var actions: PMContent?
-  /// Groups of results, each a Heading, a List and a CursorPagination. None before a query.
-  public var children: PMContent?
-  public var description: String?
-  /// The empty state, required so the page always says what it shows when a query finds nothing.
-  public var emptyState: PMEmptyStateProps
-  /// A FilterBar, or `sm` controls, under the field.
-  public var filters: PMContent?
-  /// Makes the landmark a real `<form>`, so Enter in the field submits. Without it the application
-  /// searches as the reader types.
-  public var onSubmit: (@MainActor () -> Void)?
+  public var title: String
   /// The query field: a SearchInput, or a FormField with an Input whose `trailing` is a submit
   /// Button.
   public var search: PMContent
   /// The search landmark's name. A shell often has a search of its own, and two landmarks of one
   /// kind are told apart only by their names.
   public var searchLabel: String
+  /// The empty state, required so the page always says what it shows when a query finds nothing.
+  public var emptyState: PMEmptyStateProps
+  public var description: String?
+  /// Vocabulary controls, including the page's one primary action.
+  public var actions: PMContent?
+  /// Makes the landmark a real `<form>`, so Enter in the field submits. Without it the application
+  /// searches as the reader types.
+  public var onSubmit: (@MainActor () -> Void)?
+  /// A FilterBar, or `sm` controls, under the field.
+  public var filters: PMContent?
   /// Keeps the search landmark, the field with its filters, in view while the results scroll under
   /// it. Default `false`: the landmark scrolls with the page.
   public var stickySearch: Bool?
-  public var title: String
+  /// Groups of results, each a Heading, a List and a CursorPagination. None before a query.
+  public var children: PMContent?
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    actions: PMContent? = nil,
-    children: PMContent? = nil,
-    description: String? = nil,
-    emptyState: PMEmptyStateProps,
-    filters: PMContent? = nil,
-    onSubmit: (@MainActor () -> Void)? = nil,
+    title: String,
     search: PMContent,
     searchLabel: String,
+    emptyState: PMEmptyStateProps,
+    description: String? = nil,
+    actions: PMContent? = nil,
+    onSubmit: (@MainActor () -> Void)? = nil,
+    filters: PMContent? = nil,
     stickySearch: Bool? = nil,
-    title: String
+    children: PMContent? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
-    self.actions = actions
-    self.children = children
-    self.description = description
-    self.emptyState = emptyState
-    self.filters = filters
-    self.onSubmit = onSubmit
+    self.title = title
     self.search = search
     self.searchLabel = searchLabel
+    self.emptyState = emptyState
+    self.description = description
+    self.actions = actions
+    self.onSubmit = onSubmit
+    self.filters = filters
     self.stickySearch = stickySearch
-    self.title = title
+    self.children = children
   }
 }
 
@@ -7247,27 +7247,27 @@ public protocol PMSearchPageRendering: View {
 /// SectionNav's props (`design/components/section-nav.md`): The links between the sibling pages of
 /// one section, with the current page marked.
 public struct PMSectionNavProps {
+  /// The landmark's accessible name, which tells this navigation from the page's others.
+  public var label: String
+  /// One link per sibling page, in the order drawn.
+  public var items: [PMSectionNavItem]
   /// The `href` of the item whose page the reader is on; without it no item is current. It is
   /// compared as the page it names, so a trailing slash, a query or a hash on either side does not
   /// stop the match, and neither does an origin on `current` (`location.href`).
   public var current: String?
-  /// One link per sibling page, in the order drawn.
-  public var items: [PMSectionNavItem]
-  /// The landmark's accessible name, which tells this navigation from the page's others.
-  public var label: String
   /// The app's router, for every item (`link.md` §Routing): a click that would navigate this tab
   /// calls it in place of the browser.
   public var onNavigate: (@MainActor (String) -> Void)?
 
   public init(
-    current: String? = nil,
-    items: [PMSectionNavItem],
     label: String,
+    items: [PMSectionNavItem],
+    current: String? = nil,
     onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
-    self.current = current
-    self.items = items
     self.label = label
+    self.items = items
+    self.current = current
     self.onNavigate = onNavigate
   }
 }
@@ -7289,36 +7289,36 @@ public enum PMSegmentedControlSize: String, CaseIterable, Sendable {
 /// SegmentedControl's props (`design/components/segmented-control.md`): A joined row of segments
 /// that always holds one value.
 public struct PMSegmentedControlProps {
-  public var defaultValue: String?
-  /// Disables the whole group. Use `disabled` in `options` for single options.
-  public var disabled: Bool?
-  /// The group's accessible name, because outside a form there is no FormField to name it.
-  public var label: String
-  public var onChange: (@MainActor (String) -> Void)?
   /// Items render from data, because free-form children invite ad hoc layouts (Radio's law).
   public var options: [PMSegmentedControlOption]
+  /// The group's accessible name, because outside a form there is no FormField to name it.
+  public var label: String
+  public var value: String?
+  public var defaultValue: String?
+  public var onChange: (@MainActor (String) -> Void)?
   /// There is no `lg`, on purpose. A segmented control is an inline control used in toolbars, page
   /// headers and filter rows next to `sm`/`md` controls. A form-sized single choice is RadioGroup
   /// in a FormField, not this at 44px.
   public var size: PMSegmentedControlSize?
-  public var value: String?
+  /// Disables the whole group. Use `disabled` in `options` for single options.
+  public var disabled: Bool?
 
   public init(
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    label: String,
-    onChange: (@MainActor (String) -> Void)? = nil,
     options: [PMSegmentedControlOption],
+    label: String,
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
     size: PMSegmentedControlSize? = nil,
-    value: String? = nil
+    disabled: Bool? = nil
   ) {
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.label = label
-    self.onChange = onChange
     self.options = options
-    self.size = size
+    self.label = label
     self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.size = size
+    self.disabled = disabled
   }
 }
 
@@ -7338,6 +7338,30 @@ public enum PMSelectPresentation: String, CaseIterable, Sendable {
 
 /// Select's props (`design/components/select.md`): Single-value choice from a closed list.
 public struct PMSelectProps {
+  /// Flat, grouped, or mixed. `emptyOption` stays first and belongs to no group.
+  public var options: [PMSelectOptionEntry]
+  public var size: PMControlSize?
+  /// Muted, and shown only until there is a value. Cannot be combined with `emptyOption`.
+  public var placeholder: String?
+  /// Labels a selectable empty choice, always rendered as the **first** item. Choosing it reports
+  /// `null`. The trigger then shows this label as a real value, because "All" is a chosen state,
+  /// not a missing value.
+  public var emptyOption: String?
+  public var invalid: Bool?
+  public var disabled: Bool?
+  /// The chosen option's value. Controlled when given. `null` is nothing chosen: the trigger shows
+  /// the placeholder, or the empty choice when `emptyOption` is set. A caller clears the choice
+  /// with `null`, because `undefined` is no value, which hands the choice back to the member.
+  public var value: String??
+  public var defaultValue: String??
+  public var onChange: (@MainActor (String?) -> Void)?
+  public var name: String?
+  public var id: String?
+  /// `'auto'` shows the panel as a sheet below `30rem` (the conventions' sheet presentation, the
+  /// usual phone pattern for choosing from a list). `'popover'` keeps the popper at every width,
+  /// for the rare pointer-first case that needs precision. There is no always-sheet value, because
+  /// a bottom sheet on a wide pointer screen is the wrong pattern (`docs/layout.md`).
+  public var presentation: PMSelectPresentation?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
@@ -7347,67 +7371,43 @@ public struct PMSelectProps {
   public var ariaRequired: Bool?
   /// Opens on mount. For galleries and tests; screens let the user open it.
   public var defaultOpen: Bool?
-  public var defaultValue: String??
-  public var disabled: Bool?
-  /// Labels a selectable empty choice, always rendered as the **first** item. Choosing it reports
-  /// `null`. The trigger then shows this label as a real value, because "All" is a chosen state,
-  /// not a missing value.
-  public var emptyOption: String?
-  public var id: String?
-  public var invalid: Bool?
-  public var name: String?
-  public var onChange: (@MainActor (String?) -> Void)?
-  /// Flat, grouped, or mixed. `emptyOption` stays first and belongs to no group.
-  public var options: [PMSelectOptionEntry]
-  /// Muted, and shown only until there is a value. Cannot be combined with `emptyOption`.
-  public var placeholder: String?
-  /// `'auto'` shows the panel as a sheet below `30rem` (the conventions' sheet presentation, the
-  /// usual phone pattern for choosing from a list). `'popover'` keeps the popper at every width,
-  /// for the rare pointer-first case that needs precision. There is no always-sheet value, because
-  /// a bottom sheet on a wide pointer screen is the wrong pattern (`docs/layout.md`).
-  public var presentation: PMSelectPresentation?
-  public var size: PMControlSize?
-  /// The chosen option's value. Controlled when given. `null` is nothing chosen: the trigger shows
-  /// the placeholder, or the empty choice when `emptyOption` is set. A caller clears the choice
-  /// with `null`, because `undefined` is no value, which hands the choice back to the member.
-  public var value: String??
 
   public init(
+    options: [PMSelectOptionEntry],
+    size: PMControlSize? = nil,
+    placeholder: String? = nil,
+    emptyOption: String? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    value: String?? = nil,
+    defaultValue: String?? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    presentation: PMSelectPresentation? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil,
-    defaultOpen: Bool? = nil,
-    defaultValue: String?? = nil,
-    disabled: Bool? = nil,
-    emptyOption: String? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String?) -> Void)? = nil,
-    options: [PMSelectOptionEntry],
-    placeholder: String? = nil,
-    presentation: PMSelectPresentation? = nil,
-    size: PMControlSize? = nil,
-    value: String?? = nil
+    defaultOpen: Bool? = nil
   ) {
+    self.options = options
+    self.size = size
+    self.placeholder = placeholder
+    self.emptyOption = emptyOption
+    self.invalid = invalid
+    self.disabled = disabled
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.name = name
+    self.id = id
+    self.presentation = presentation
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
     self.defaultOpen = defaultOpen
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.emptyOption = emptyOption
-    self.id = id
-    self.invalid = invalid
-    self.name = name
-    self.onChange = onChange
-    self.options = options
-    self.placeholder = placeholder
-    self.presentation = presentation
-    self.size = size
-    self.value = value
   }
 }
 
@@ -7427,17 +7427,17 @@ public enum PMSeparatorOrientation: String, CaseIterable, Sendable {
 
 /// Separator's props (`design/components/separator.md`): A thin line that divides content.
 public struct PMSeparatorProps {
-  /// The divider's text, rendered as given; the caller chooses the case, as in "OR".
-  public var label: String?
   /// Vertical needs a sized flex row to stretch inside.
   public var orientation: PMSeparatorOrientation?
+  /// The divider's text, rendered as given; the caller chooses the case, as in "OR".
+  public var label: String?
 
   public init(
-    label: String? = nil,
-    orientation: PMSeparatorOrientation? = nil
+    orientation: PMSeparatorOrientation? = nil,
+    label: String? = nil
   ) {
-    self.label = label
     self.orientation = orientation
+    self.label = label
   }
 }
 
@@ -7458,23 +7458,23 @@ public struct PMSettingsPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
+  public var title: String
+  public var description: String?
   /// `SettingsRow.Group`s.
   public var children: PMContent
-  public var description: String?
-  public var title: String
 
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    children: PMContent,
+    title: String,
     description: String? = nil,
-    title: String
+    children: PMContent
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
-    self.children = children
-    self.description = description
     self.title = title
+    self.description = description
+    self.children = children
   }
 }
 
@@ -7489,34 +7489,34 @@ public protocol PMSettingsPageRendering: View {
 /// SettingsRow's props (`design/components/settings-row.md`): A settings row: label and description
 /// beside one control.
 public struct PMSettingsRowProps {
+  public var label: String
   /// Exactly one governed control: Switch, Select, Checkbox or Button.
   public var control: PMContent
   public var description: String?
-  public var label: String
 
   public init(
+    label: String,
     control: PMContent,
-    description: String? = nil,
-    label: String
+    description: String? = nil
   ) {
+    self.label = label
     self.control = control
     self.description = description
-    self.label = label
   }
 }
 
 /// The props of SettingsRow's `Group` part.
 public struct PMSettingsRowGroupProps {
-  public var children: PMContent
   /// The section heading.
   public var title: String
+  public var children: PMContent
 
   public init(
-    children: PMContent,
-    title: String
+    title: String,
+    children: PMContent
   ) {
-    self.children = children
     self.title = title
+    self.children = children
   }
 }
 
@@ -7570,33 +7570,33 @@ public enum PMSkeletonWidth: String, CaseIterable, Sendable {
 /// Skeleton's props (`design/components/skeleton.md`): Loading placeholder that holds the layout
 /// while content arrives.
 public struct PMSkeletonProps {
+  public var shape: PMSkeletonShape?
+  /// The step whose line box this stands in for.
+  public var textStep: PMSkeletonTextStep?
+  /// A space step, the full width of whatever holds it, or a share of that width.
+  public var width: PMSkeletonWidth?
+  public var size: PMSpaceStep?
   /// Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
   /// the picture's box.
   public var aspectRatio: Double?
   /// Set when the skeleton stands for a named region; makes the root a `role="status"` with this
   /// name. Otherwise it is hidden, because a grey box means nothing to a screen reader.
   public var label: String?
-  public var shape: PMSkeletonShape?
-  public var size: PMSpaceStep?
-  /// The step whose line box this stands in for.
-  public var textStep: PMSkeletonTextStep?
-  /// A space step, the full width of whatever holds it, or a share of that width.
-  public var width: PMSkeletonWidth?
 
   public init(
-    aspectRatio: Double? = nil,
-    label: String? = nil,
     shape: PMSkeletonShape? = nil,
-    size: PMSpaceStep? = nil,
     textStep: PMSkeletonTextStep? = nil,
-    width: PMSkeletonWidth? = nil
+    width: PMSkeletonWidth? = nil,
+    size: PMSpaceStep? = nil,
+    aspectRatio: Double? = nil,
+    label: String? = nil
   ) {
-    self.aspectRatio = aspectRatio
-    self.label = label
     self.shape = shape
-    self.size = size
     self.textStep = textStep
     self.width = width
+    self.size = size
+    self.aspectRatio = aspectRatio
+    self.label = label
   }
 }
 
@@ -7610,18 +7610,8 @@ public protocol PMSkeletonRendering: View {
 
 /// Slider's props (`design/components/slider.md`): Value selection from a numeric range.
 public struct PMSliderProps {
-  public var ariaDescribedby: String?
-  /// Wired by FormField; set directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
+  public var value: PMSliderValue?
   public var defaultValue: PMSliderValue?
-  public var disabled: Bool?
-  /// Formats both the readout and `aria-valuetext`.
-  public var formatValue: (@MainActor (Double) -> String)?
-  public var invalid: Bool?
-  public var max: Double?
-  public var min: Double?
   public var onChange: (@MainActor (PMSliderValue) -> Void)?
   /// Fires on release. Use it for expensive side effects instead of debouncing `onChange`. Radix
   /// commits on pointer release and on each keyboard step, so a blurred slider never holds an
@@ -7629,45 +7619,55 @@ public struct PMSliderProps {
   public var onCommit: (@MainActor (PMSliderValue) -> Void)?
   /// Two thumbs on one track. The pair is `[low, high]` and the thumbs cannot cross.
   public var range: Bool?
+  public var min: Double?
+  public var max: Double?
+  public var step: Double?
   /// Shows the current value at the row's end. Decorative, because the thumb announces it.
   public var showValue: Bool?
-  public var step: Double?
-  public var value: PMSliderValue?
+  /// Formats both the readout and `aria-valuetext`.
+  public var formatValue: (@MainActor (Double) -> String)?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  public var ariaDescribedby: String?
+  /// Wired by FormField; set directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
 
   public init(
-    ariaDescribedby: String? = nil,
-    ariaLabel: String? = nil,
-    ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
+    value: PMSliderValue? = nil,
     defaultValue: PMSliderValue? = nil,
-    disabled: Bool? = nil,
-    formatValue: (@MainActor (Double) -> String)? = nil,
-    invalid: Bool? = nil,
-    max: Double? = nil,
-    min: Double? = nil,
     onChange: (@MainActor (PMSliderValue) -> Void)? = nil,
     onCommit: (@MainActor (PMSliderValue) -> Void)? = nil,
     range: Bool? = nil,
-    showValue: Bool? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
     step: Double? = nil,
-    value: PMSliderValue? = nil
+    showValue: Bool? = nil,
+    formatValue: (@MainActor (Double) -> String)? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.onCommit = onCommit
+    self.range = range
+    self.min = min
+    self.max = max
+    self.step = step
+    self.showValue = showValue
+    self.formatValue = formatValue
+    self.disabled = disabled
+    self.invalid = invalid
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.formatValue = formatValue
-    self.invalid = invalid
-    self.max = max
-    self.min = min
-    self.onChange = onChange
-    self.onCommit = onCommit
-    self.range = range
-    self.showValue = showValue
-    self.step = step
-    self.value = value
   }
 }
 
@@ -7682,17 +7682,17 @@ public protocol PMSliderRendering: View {
 /// SourceList's props (`design/components/source-list.md`): The numbered list of sources a reply
 /// cites.
 public struct PMSourceListProps {
-  /// The list's accessible name, such as "Sources" in the app's language.
-  public var label: String
   /// The sources in the order the reply numbers them, rendered as given and never sorted.
   public var sources: [PMCitationSource]
+  /// The list's accessible name, such as "Sources" in the app's language.
+  public var label: String
 
   public init(
-    label: String,
-    sources: [PMCitationSource]
+    sources: [PMCitationSource],
+    label: String
   ) {
-    self.label = label
     self.sources = sources
+    self.label = label
   }
 }
 
@@ -7744,16 +7744,16 @@ public protocol PMSparklineRendering: View {
 /// Spinner's props (`design/components/spinner.md`): Loading indicator for work of unknown
 /// duration.
 public struct PMSpinnerProps {
+  public var size: PMControlSize?
   /// Announced once, so screen reader users know something is loading.
   public var label: String?
-  public var size: PMControlSize?
 
   public init(
-    label: String? = nil,
-    size: PMControlSize? = nil
+    size: PMControlSize? = nil,
+    label: String? = nil
   ) {
-    self.label = label
     self.size = size
+    self.label = label
   }
 }
 
@@ -7824,61 +7824,61 @@ public enum PMSplitButtonPresentation: String, CaseIterable, Sendable {
 /// SplitButton's props (`design/components/split-button.md`): A default command plus a menu of
 /// variants.
 public struct PMSplitButtonProps {
-  /// Opens on mount. For galleries and tests; screens let the user open it.
-  public var defaultOpen: Bool?
-  /// Disables the whole group, because the halves never differ.
-  public var disabled: Bool?
-  /// Menu entries exactly as `menu.md` defines them, with every entry kind supported.
-  public var entries: [PMMenuEntry]
-  /// A leading icon on the primary half (as in Button).
-  public var icon: PMIconRole?
   /// The primary half's visible text, as in Button, truncated with an ellipsis on overflow.
   public var label: String
-  /// Shows the spinner in the primary half's icon slot, following the conventions' loading rule,
-  /// and the layout stays the same. The chevron is disabled too. One running command is the whole
-  /// group's state, and starting a variant while it runs would be the double-submit bug Button
-  /// prevents, at group level.
-  public var loading: Bool?
+  /// Menu entries exactly as `menu.md` defines them, with every entry kind supported.
+  public var entries: [PMMenuEntry]
   /// The chevron half's accessible name ("More resolve options"). It is `iconOnly`, and an unnamed
   /// second button would be an unexplained tab stop. Required, because the member has no built-in
   /// text (as with PasswordInput's `toggleLabel`).
   public var menuLabel: String
   /// The primary half's handler. Disconnected while `loading` (Button's double-submit rule).
   public var onClick: (@MainActor () -> Void)?
+  /// A leading icon on the primary half (as in Button).
+  public var icon: PMIconRole?
+  /// `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
+  /// them: a pair the grid excludes cannot be written.
+  public var appearance: PMSplitButtonAppearance?
+  public var size: PMControlSize?
+  /// Disables the whole group, because the halves never differ.
+  public var disabled: Bool?
+  /// Shows the spinner in the primary half's icon slot, following the conventions' loading rule,
+  /// and the layout stays the same. The chevron is disabled too. One running command is the whole
+  /// group's state, and starting a variant while it runs would be the double-submit bug Button
+  /// prevents, at group level.
+  public var loading: Bool?
   /// The menu half's presentation, as in Menu (`menu.md`; the conventions' sheet presentation).
   /// `'auto'` shows the panel as a sheet below `30rem`, and `'popover'` keeps the popper. The
   /// control group itself never changes, because the halves are Buttons, and Buttons have no
   /// phone-specific form.
   public var presentation: PMSplitButtonPresentation?
-  public var size: PMControlSize?
-  /// `variant` and `tone` on the web, as one lawful cell of the grid, as `LawfulVariants` types
-  /// them: a pair the grid excludes cannot be written.
-  public var appearance: PMSplitButtonAppearance?
+  /// Opens on mount. For galleries and tests; screens let the user open it.
+  public var defaultOpen: Bool?
 
   public init(
-    defaultOpen: Bool? = nil,
-    disabled: Bool? = nil,
-    entries: [PMMenuEntry],
-    icon: PMIconRole? = nil,
     label: String,
-    loading: Bool? = nil,
+    entries: [PMMenuEntry],
     menuLabel: String,
     onClick: (@MainActor () -> Void)? = nil,
-    presentation: PMSplitButtonPresentation? = nil,
+    icon: PMIconRole? = nil,
+    appearance: PMSplitButtonAppearance? = nil,
     size: PMControlSize? = nil,
-    appearance: PMSplitButtonAppearance? = nil
+    disabled: Bool? = nil,
+    loading: Bool? = nil,
+    presentation: PMSplitButtonPresentation? = nil,
+    defaultOpen: Bool? = nil
   ) {
-    self.defaultOpen = defaultOpen
-    self.disabled = disabled
-    self.entries = entries
-    self.icon = icon
     self.label = label
-    self.loading = loading
+    self.entries = entries
     self.menuLabel = menuLabel
     self.onClick = onClick
-    self.presentation = presentation
-    self.size = size
+    self.icon = icon
     self.appearance = appearance
+    self.size = size
+    self.disabled = disabled
+    self.loading = loading
+    self.presentation = presentation
+    self.defaultOpen = defaultOpen
   }
 }
 
@@ -7900,47 +7900,47 @@ public enum PMSplitPaneOrientation: String, CaseIterable, Sendable {
 /// draggable or keyboard-stepped divider. On iOS it is adapted: iPad side by side; one pane at a
 /// time on iPhone.
 public struct PMSplitPaneProps {
-  public var defaultRatio: Double?
+  /// The first pane in reading order: inline-start, or block-start when stacked.
+  public var start: PMContent
   /// The second pane.
   public var end: PMContent
-  public var endMin: Double?
   /// The separator's accessible name, such as "Resize navigator" rather than "Divider".
   public var label: String
-  /// Fires on release and after each keyboard step, like Slider's `onCommit`, so apps can persist
-  /// the layout without debouncing `onRatioChange`.
-  public var onCommit: (@MainActor (Double) -> Void)?
-  public var onRatioChange: (@MainActor (Double) -> Void)?
   /// The axis of the panes; `horizontal` means side by side, as in Stepper.
   public var orientation: PMSplitPaneOrientation?
   /// The start pane's share, 0–1, controlled like Slider's value.
   public var ratio: Double?
-  /// The first pane in reading order: inline-start, or block-start when stacked.
-  public var start: PMContent
+  public var defaultRatio: Double?
+  public var onRatioChange: (@MainActor (Double) -> Void)?
+  /// Fires on release and after each keyboard step, like Slider's `onCommit`, so apps can persist
+  /// the layout without debouncing `onRatioChange`.
+  public var onCommit: (@MainActor (Double) -> Void)?
   /// Content floors in px, drawn by `minmax()` and respected by the keyboard clamp.
   public var startMin: Double?
+  public var endMin: Double?
 
   public init(
-    defaultRatio: Double? = nil,
+    start: PMContent,
     end: PMContent,
-    endMin: Double? = nil,
     label: String,
-    onCommit: (@MainActor (Double) -> Void)? = nil,
-    onRatioChange: (@MainActor (Double) -> Void)? = nil,
     orientation: PMSplitPaneOrientation? = nil,
     ratio: Double? = nil,
-    start: PMContent,
-    startMin: Double? = nil
+    defaultRatio: Double? = nil,
+    onRatioChange: (@MainActor (Double) -> Void)? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil,
+    startMin: Double? = nil,
+    endMin: Double? = nil
   ) {
-    self.defaultRatio = defaultRatio
+    self.start = start
     self.end = end
-    self.endMin = endMin
     self.label = label
-    self.onCommit = onCommit
-    self.onRatioChange = onRatioChange
     self.orientation = orientation
     self.ratio = ratio
-    self.start = start
+    self.defaultRatio = defaultRatio
+    self.onRatioChange = onRatioChange
+    self.onCommit = onCommit
     self.startMin = startMin
+    self.endMin = endMin
   }
 }
 
@@ -7979,37 +7979,37 @@ public enum PMStackJustify: String, CaseIterable, Sendable {
 
 /// Stack's props (`design/components/stack.md`): Vertical layout primitive.
 public struct PMStackProps {
-  public var align: PMStackAlign?
-  /// List and form semantics without a wrapper element.
-  public var `as`: PMStackAs?
-  public var children: PMContent?
   public var gap: PMSpaceStep?
-  public var justify: PMStackJustify?
   public var p: PMSpaceStep?
-  public var patch: PMLayoutPatch?
   public var px: PMSpaceStep?
   public var py: PMSpaceStep?
+  public var align: PMStackAlign?
+  public var justify: PMStackJustify?
+  /// List and form semantics without a wrapper element.
+  public var `as`: PMStackAs?
+  public var patch: PMLayoutPatch?
+  public var children: PMContent?
 
   public init(
-    align: PMStackAlign? = nil,
-    `as`: PMStackAs? = nil,
-    children: PMContent? = nil,
     gap: PMSpaceStep? = nil,
-    justify: PMStackJustify? = nil,
     p: PMSpaceStep? = nil,
-    patch: PMLayoutPatch? = nil,
     px: PMSpaceStep? = nil,
-    py: PMSpaceStep? = nil
+    py: PMSpaceStep? = nil,
+    align: PMStackAlign? = nil,
+    justify: PMStackJustify? = nil,
+    `as`: PMStackAs? = nil,
+    patch: PMLayoutPatch? = nil,
+    children: PMContent? = nil
   ) {
-    self.align = align
-    self.`as` = `as`
-    self.children = children
     self.gap = gap
-    self.justify = justify
     self.p = p
-    self.patch = patch
     self.px = px
     self.py = py
+    self.align = align
+    self.justify = justify
+    self.`as` = `as`
+    self.patch = patch
+    self.children = children
   }
 }
 
@@ -8023,25 +8023,18 @@ public protocol PMStackRendering: View {
 
 /// Stat's props (`design/components/stat.md`): A key number and how it moved.
 public struct PMStatProps {
+  public var label: String
+  /// Already formatted by the app.
+  public var value: String
+  /// Tabular figures, so a column of these lines up.
+  public var numeric: Bool?
+  public var icon: PMIconRole?
   public var delta: PMStatDelta?
   /// The delta's spoken sentence in the host's words, the localization seam; the default is
   /// `{direction} {value} — positive` or `— negative`.
   public var deltaLabel: (@MainActor (PMStatDeltaFacts) -> String)?
-  /// Shown when there is no delta, such as "vs last week".
-  public var description: String?
-  /// The two-line footer: the interpretation, then the period it covers.
-  public var footer: PMStatFooter?
-  public var icon: PMIconRole?
-  public var label: String
-  /// The number has not arrived. The label row stays, and the value and each part the caller passes
-  /// that states the number is a Skeleton of that part's size. `value` stays required, as a chart's
-  /// rows do with its `loading`: pass what there is, `''` or the last value, and it is not drawn.
-  public var loading: Bool?
-  /// What a screen reader hears in the value's place while `loading`, the value's Skeleton's name.
-  /// Default "Loading".
-  public var loadingLabel: String?
-  /// Tabular figures, so a column of these lines up.
-  public var numeric: Bool?
+  /// The neutral movement chip, top-right. See `StatTrend` for why it is not `delta`.
+  public var trend: PMStatTrend?
   /// The trend as a shape: a `Sparkline` at the value row's inline end. It can sit beside `trend`
   /// (words for the direction, a shape for the path) and replaces neither `delta` nor `footer`.
   /// `Sparkline` draws it, and renders nothing for fewer than two points.
@@ -8049,39 +8042,46 @@ public struct PMStatProps {
   /// The sparkline's accessible name, as a function of the stat's label because the wording belongs
   /// to the catalog; the default is `{label}, recent trend`.
   public var sparkLabel: (@MainActor (String) -> String)?
-  /// The neutral movement chip, top-right. See `StatTrend` for why it is not `delta`.
-  public var trend: PMStatTrend?
-  /// Already formatted by the app.
-  public var value: String
+  /// Shown when there is no delta, such as "vs last week".
+  public var description: String?
+  /// The two-line footer: the interpretation, then the period it covers.
+  public var footer: PMStatFooter?
+  /// The number has not arrived. The label row stays, and the value and each part the caller passes
+  /// that states the number is a Skeleton of that part's size. `value` stays required, as a chart's
+  /// rows do with its `loading`: pass what there is, `''` or the last value, and it is not drawn.
+  public var loading: Bool?
+  /// What a screen reader hears in the value's place while `loading`, the value's Skeleton's name.
+  /// Default "Loading".
+  public var loadingLabel: String?
 
   public init(
+    label: String,
+    value: String,
+    numeric: Bool? = nil,
+    icon: PMIconRole? = nil,
     delta: PMStatDelta? = nil,
     deltaLabel: (@MainActor (PMStatDeltaFacts) -> String)? = nil,
-    description: String? = nil,
-    footer: PMStatFooter? = nil,
-    icon: PMIconRole? = nil,
-    label: String,
-    loading: Bool? = nil,
-    loadingLabel: String? = nil,
-    numeric: Bool? = nil,
+    trend: PMStatTrend? = nil,
     spark: [Double]? = nil,
     sparkLabel: (@MainActor (String) -> String)? = nil,
-    trend: PMStatTrend? = nil,
-    value: String
+    description: String? = nil,
+    footer: PMStatFooter? = nil,
+    loading: Bool? = nil,
+    loadingLabel: String? = nil
   ) {
+    self.label = label
+    self.value = value
+    self.numeric = numeric
+    self.icon = icon
     self.delta = delta
     self.deltaLabel = deltaLabel
-    self.description = description
-    self.footer = footer
-    self.icon = icon
-    self.label = label
-    self.loading = loading
-    self.loadingLabel = loadingLabel
-    self.numeric = numeric
+    self.trend = trend
     self.spark = spark
     self.sparkLabel = sparkLabel
-    self.trend = trend
-    self.value = value
+    self.description = description
+    self.footer = footer
+    self.loading = loading
+    self.loadingLabel = loadingLabel
   }
 }
 
@@ -8101,6 +8101,8 @@ public enum PMStepperOrientation: String, CaseIterable, Sendable {
 
 /// Stepper's props (`design/components/stepper.md`): Progress through an ordered flow.
 public struct PMStepperProps {
+  /// Two to five; the spec says a flow with six steps needs a redesign.
+  public var steps: [PMStep]
   /// 0-based. Everything before it is completed, everything after it upcoming.
   public var activeIndex: Double
   /// Renders completed steps as buttons. Active and upcoming stay static.
@@ -8108,21 +8110,19 @@ public struct PMStepperProps {
   public var orientation: PMStepperOrientation?
   /// Omit for the generic English sentence; localized hosts pass their own.
   public var spoken: (@MainActor (PMStepperSpokenStep) -> String)?
-  /// Two to five; the spec says a flow with six steps needs a redesign.
-  public var steps: [PMStep]
 
   public init(
+    steps: [PMStep],
     activeIndex: Double,
     onStepSelect: (@MainActor (Double) -> Void)? = nil,
     orientation: PMStepperOrientation? = nil,
-    spoken: (@MainActor (PMStepperSpokenStep) -> String)? = nil,
-    steps: [PMStep]
+    spoken: (@MainActor (PMStepperSpokenStep) -> String)? = nil
   ) {
+    self.steps = steps
     self.activeIndex = activeIndex
     self.onStepSelect = onStepSelect
     self.orientation = orientation
     self.spoken = spoken
-    self.steps = steps
   }
 }
 
@@ -8143,21 +8143,21 @@ public enum PMStreamingTextSize: String, CaseIterable, Sendable {
 /// StreamingText's props (`design/components/streaming-text.md`): Plain text still arriving, with a
 /// steady caret.
 public struct PMStreamingTextProps {
-  /// The text received so far, verbatim, with whitespace and line breaks kept as content.
-  public var children: String
-  /// The text step (Text's `sm` or `md`), for the same reason Text has two.
-  public var size: PMStreamingTextSize?
   /// Whether more is coming, which shows the caret and sets `aria-busy` on the root.
   public var streaming: Bool?
+  /// The text step (Text's `sm` or `md`), for the same reason Text has two.
+  public var size: PMStreamingTextSize?
+  /// The text received so far, verbatim, with whitespace and line breaks kept as content.
+  public var children: String
 
   public init(
-    children: String,
+    streaming: Bool? = nil,
     size: PMStreamingTextSize? = nil,
-    streaming: Bool? = nil
+    children: String
   ) {
-    self.children = children
-    self.size = size
     self.streaming = streaming
+    self.size = size
+    self.children = children
   }
 }
 
@@ -8171,49 +8171,49 @@ public protocol PMStreamingTextRendering: View {
 
 /// Switch's props (`design/components/switch.md`): Immediate on/off setting.
 public struct PMSwitchProps {
+  /// Visible inline label. Omit it only when the context labels the switch, and then `aria-label`
+  /// is required.
+  public var label: String?
+  public var checked: Bool?
+  public var defaultChecked: Bool?
+  public var onCheckedChange: (@MainActor (Bool) -> Void)?
+  public var disabled: Bool?
+  public var name: String?
+  public var value: String?
+  public var id: String?
   public var ariaDescribedby: String?
   public var ariaLabel: String?
   /// Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row label, which
   /// is one label for a whole row rather than one per control.
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  public var checked: Bool?
-  public var defaultChecked: Bool?
-  public var disabled: Bool?
-  public var id: String?
-  /// Visible inline label. Omit it only when the context labels the switch, and then `aria-label`
-  /// is required.
-  public var label: String?
-  public var name: String?
-  public var onCheckedChange: (@MainActor (Bool) -> Void)?
-  public var value: String?
 
   public init(
+    label: String? = nil,
+    checked: Bool? = nil,
+    defaultChecked: Bool? = nil,
+    onCheckedChange: (@MainActor (Bool) -> Void)? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    value: String? = nil,
+    id: String? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    checked: Bool? = nil,
-    defaultChecked: Bool? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    label: String? = nil,
-    name: String? = nil,
-    onCheckedChange: (@MainActor (Bool) -> Void)? = nil,
-    value: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.label = label
+    self.checked = checked
+    self.defaultChecked = defaultChecked
+    self.onCheckedChange = onCheckedChange
+    self.disabled = disabled
+    self.name = name
+    self.value = value
+    self.id = id
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.checked = checked
-    self.defaultChecked = defaultChecked
-    self.disabled = disabled
-    self.id = id
-    self.label = label
-    self.name = name
-    self.onCheckedChange = onCheckedChange
-    self.value = value
   }
 }
 
@@ -8228,6 +8228,7 @@ public protocol PMSwitchRendering: View {
 /// Table's props (`design/components/table.md`): A styled native table, the main data display in
 /// ListPage. On iOS it is adapted: a list on iPhone, a table on iPad.
 public struct PMTableProps {
+  public var stickyHeader: Bool?
   /// Names the **table** with a real `<caption>`, its first child. `label` names the *scroll
   /// region*, which exists only while the columns overflow, so a table that fits has no name. That
   /// is fine for a page's main table, but a dashboard's chart twin tables would be announced as
@@ -8238,7 +8239,6 @@ public struct PMTableProps {
   /// already beside it. Not left to composition as Heading's caption is, because a `Text` above the
   /// table would not be connected to it, and `<caption>` is the element for a table's name.
   public var captionVisible: Bool?
-  public var children: PMContent?
   /// The table is a **grid**: one tab stop, arrow keys between cells, and rows that may carry
   /// `aria-selected`. Only for a component that owns every cell, in practice DataTable. A
   /// hand-composed table is a document of prose and links, browsed with the reader's own keys, and
@@ -8249,24 +8249,24 @@ public struct PMTableProps {
   /// Rows can be selected in bulk. Only meaningful inside a grid, where it tells a screen reader
   /// whether "selected" means one of many or the only one.
   public var multiselectable: Bool?
-  public var stickyHeader: Bool?
+  public var children: PMContent?
 
   public init(
+    stickyHeader: Bool? = nil,
     caption: String? = nil,
     captionVisible: Bool? = nil,
-    children: PMContent? = nil,
     grid: Bool? = nil,
     label: String? = nil,
     multiselectable: Bool? = nil,
-    stickyHeader: Bool? = nil
+    children: PMContent? = nil
   ) {
+    self.stickyHeader = stickyHeader
     self.caption = caption
     self.captionVisible = captionVisible
-    self.children = children
     self.grid = grid
     self.label = label
     self.multiselectable = multiselectable
-    self.stickyHeader = stickyHeader
+    self.children = children
   }
 }
 
@@ -8305,65 +8305,65 @@ public struct PMTableFootProps {
 
 /// The props of Table's `Header` part.
 public struct PMTableHeaderProps {
-  public var children: PMContent?
-  public var numeric: Bool?
-  public var onSort: (@MainActor () -> Void)?
   public var sortable: Bool?
   /// Controlled by the caller: Table shows the sort control, and DataTable sorts.
   public var sortDirection: PMSortDirection?
+  public var onSort: (@MainActor () -> Void)?
+  public var numeric: Bool?
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
-    numeric: Bool? = nil,
-    onSort: (@MainActor () -> Void)? = nil,
     sortable: Bool? = nil,
-    sortDirection: PMSortDirection? = nil
+    sortDirection: PMSortDirection? = nil,
+    onSort: (@MainActor () -> Void)? = nil,
+    numeric: Bool? = nil,
+    children: PMContent? = nil
   ) {
-    self.children = children
-    self.numeric = numeric
-    self.onSort = onSort
     self.sortable = sortable
     self.sortDirection = sortDirection
+    self.onSort = onSort
+    self.numeric = numeric
+    self.children = children
   }
 }
 
 /// The props of Table's `Row` part.
 public struct PMTableRowProps {
-  public var children: PMContent?
   /// Adds hover and a pointer cursor; the row's own primary cell still holds the link.
   public var interactive: Bool?
-  public var onClick: (@MainActor () -> Void)?
   /// Visual only in a table and semantic in a grid, because `aria-selected` belongs to a `grid`.
   /// `undefined` is a third value. Rows that never set `aria-selected` mean the grid has no
   /// selection, and `aria-selected="false"` means this row is outside an existing selection.
   /// Defaulting to `false` would announce every plain table row as unselected, which tells the
   /// reader nothing.
   public var selected: Bool?
+  public var onClick: (@MainActor () -> Void)?
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
     interactive: Bool? = nil,
+    selected: Bool? = nil,
     onClick: (@MainActor () -> Void)? = nil,
-    selected: Bool? = nil
+    children: PMContent? = nil
   ) {
-    self.children = children
     self.interactive = interactive
-    self.onClick = onClick
     self.selected = selected
+    self.onClick = onClick
+    self.children = children
   }
 }
 
 /// The props of Table's `Cell` part.
 public struct PMTableCellProps {
-  public var children: PMContent?
   public var numeric: Bool?
+  public var children: PMContent?
 
   public init(
-    children: PMContent? = nil,
-    numeric: Bool? = nil
+    numeric: Bool? = nil,
+    children: PMContent? = nil
   ) {
-    self.children = children
     self.numeric = numeric
+    self.children = children
   }
 }
 
@@ -8378,20 +8378,20 @@ public protocol PMTableRendering: View {
 /// TableOfContents's props (`design/components/table-of-contents.md`): Links to a page's sections,
 /// the current marked.
 public struct PMTableOfContentsProps {
-  /// One link per section, in the page's order.
-  public var items: [PMTableOfContentsItem]
   /// The landmark's name, drawn above the list ("On this page").
   public var label: String
+  /// One link per section, in the page's order.
+  public var items: [PMTableOfContentsItem]
   /// Called with the current section's id, or `null`, each time it changes.
   public var onCurrentChange: (@MainActor (String?) -> Void)?
 
   public init(
-    items: [PMTableOfContentsItem],
     label: String,
+    items: [PMTableOfContentsItem],
     onCurrentChange: (@MainActor (String?) -> Void)? = nil
   ) {
-    self.items = items
     self.label = label
+    self.items = items
     self.onCurrentChange = onCurrentChange
   }
 }
@@ -8412,52 +8412,52 @@ public enum PMTabsOrientation: String, CaseIterable, Sendable {
 
 /// Tabs's props (`design/components/tabs.md`): Switches between peer views of one subject.
 public struct PMTabsProps {
-  /// One `Tabs.Content` per tab.
-  public var children: PMContent
+  public var tabs: [PMTabDescriptor]
+  public var value: String?
   public var defaultValue: String?
+  public var onChange: (@MainActor (String) -> Void)?
   /// Keeps inactive panels mounted and `hidden` (Radix `forceMount`), so a form being edited or an
   /// embedded player survives a tab switch. The default unmounts them, so the common case does not
   /// pay to mount everything.
   public var keepMounted: Bool?
-  public var onChange: (@MainActor (String) -> Void)?
   /// Vertical is the same component on its side, with the rule down the start edge instead of along
   /// the bottom. Use it when labels are long enough that a horizontal strip would wrap, because
   /// wrapped tabs no longer read as peers.
   public var orientation: PMTabsOrientation?
-  public var tabs: [PMTabDescriptor]
-  public var value: String?
+  /// One `Tabs.Content` per tab.
+  public var children: PMContent
 
   public init(
-    children: PMContent,
-    defaultValue: String? = nil,
-    keepMounted: Bool? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    orientation: PMTabsOrientation? = nil,
     tabs: [PMTabDescriptor],
-    value: String? = nil
+    value: String? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    keepMounted: Bool? = nil,
+    orientation: PMTabsOrientation? = nil,
+    children: PMContent
   ) {
-    self.children = children
-    self.defaultValue = defaultValue
-    self.keepMounted = keepMounted
-    self.onChange = onChange
-    self.orientation = orientation
     self.tabs = tabs
     self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.keepMounted = keepMounted
+    self.orientation = orientation
+    self.children = children
   }
 }
 
 /// The props of Tabs's `Content` part.
 public struct PMTabsContentProps {
-  public var children: PMContent
   /// The value of the tab this panel belongs to.
   public var value: String
+  public var children: PMContent
 
   public init(
-    children: PMContent,
-    value: String
+    value: String,
+    children: PMContent
   ) {
-    self.children = children
     self.value = value
+    self.children = children
   }
 }
 
@@ -8471,83 +8471,83 @@ public protocol PMTabsRendering: View {
 
 /// TagInput's props (`design/components/tag-input.md`): Free-text tags.
 public struct PMTagInputProps {
+  public var value: [String]?
+  public var defaultValue: [String]?
+  public var onChange: (@MainActor ([String]) -> Void)?
+  /// Shown only while empty. The chips are the value, and a placeholder beside them is clutter.
+  public var placeholder: String?
+  /// Normalize or reject: return the tag as it should be stored, or `null` to reject it. A
+  /// rejection flashes the container and shows no message. Persistent written errors come from
+  /// FormField.
+  public var validate: (@MainActor (String) -> String?)?
+  /// At the maximum the field is read-only, not removed and not disabled. A full field is still
+  /// what FormField's label points at, and keyboard users can still reach it. It blocks typing, not
+  /// access.
+  public var max: Double?
+  public var size: PMControlSize?
+  /// Fires when focus leaves the whole field, for touched validation. Chips and input are one
+  /// control, so moving focus between them is not a blur. Only leaving the field is.
+  public var onBlur: (@MainActor () -> Void)?
+  public var disabled: Bool?
+  public var invalid: Bool?
+  /// Serialises comma-joined into a hidden input, for a native form post.
+  public var name: String?
+  public var id: String?
+  /// The accessible name of a chip's remove button. It is a function because the tag is data and
+  /// the text around it comes from the app's message catalog. Defaults to `Remove {tag}`.
+  public var removeLabel: (@MainActor (String) -> String)?
+  /// The count sentence in the host's words, part of the field's description, the localization
+  /// seam; the default is `{count} added`, or `Maximum of {max} added` at the maximum.
+  public var countLabel: (@MainActor (PMTagInputCountFacts) -> String)?
+  /// What a removal announces in the host's words, the localization seam; the default is `{tag}
+  /// removed, {count} remain`, and `{tag} removed, 1 remains` when one tag remains.
+  public var removedLabel: (@MainActor (String, Double) -> String)?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  /// The count sentence in the host's words, part of the field's description, the localization
-  /// seam; the default is `{count} added`, or `Maximum of {max} added` at the maximum.
-  public var countLabel: (@MainActor (PMTagInputCountFacts) -> String)?
-  public var defaultValue: [String]?
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  /// At the maximum the field is read-only, not removed and not disabled. A full field is still
-  /// what FormField's label points at, and keyboard users can still reach it. It blocks typing, not
-  /// access.
-  public var max: Double?
-  /// Serialises comma-joined into a hidden input, for a native form post.
-  public var name: String?
-  /// Fires when focus leaves the whole field, for touched validation. Chips and input are one
-  /// control, so moving focus between them is not a blur. Only leaving the field is.
-  public var onBlur: (@MainActor () -> Void)?
-  public var onChange: (@MainActor ([String]) -> Void)?
-  /// Shown only while empty. The chips are the value, and a placeholder beside them is clutter.
-  public var placeholder: String?
-  /// What a removal announces in the host's words, the localization seam; the default is `{tag}
-  /// removed, {count} remain`, and `{tag} removed, 1 remains` when one tag remains.
-  public var removedLabel: (@MainActor (String, Double) -> String)?
-  /// The accessible name of a chip's remove button. It is a function because the tag is data and
-  /// the text around it comes from the app's message catalog. Defaults to `Remove {tag}`.
-  public var removeLabel: (@MainActor (String) -> String)?
-  public var size: PMControlSize?
-  /// Normalize or reject: return the tag as it should be stored, or `null` to reject it. A
-  /// rejection flashes the container and shows no message. Persistent written errors come from
-  /// FormField.
-  public var validate: (@MainActor (String) -> String?)?
-  public var value: [String]?
 
   public init(
+    value: [String]? = nil,
+    defaultValue: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    placeholder: String? = nil,
+    validate: (@MainActor (String) -> String?)? = nil,
+    max: Double? = nil,
+    size: PMControlSize? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    removeLabel: (@MainActor (String) -> String)? = nil,
+    countLabel: (@MainActor (PMTagInputCountFacts) -> String)? = nil,
+    removedLabel: (@MainActor (String, Double) -> String)? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    countLabel: (@MainActor (PMTagInputCountFacts) -> String)? = nil,
-    defaultValue: [String]? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    max: Double? = nil,
-    name: String? = nil,
-    onBlur: (@MainActor () -> Void)? = nil,
-    onChange: (@MainActor ([String]) -> Void)? = nil,
-    placeholder: String? = nil,
-    removedLabel: (@MainActor (String, Double) -> String)? = nil,
-    removeLabel: (@MainActor (String) -> String)? = nil,
-    size: PMControlSize? = nil,
-    validate: (@MainActor (String) -> String?)? = nil,
-    value: [String]? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.placeholder = placeholder
+    self.validate = validate
+    self.max = max
+    self.size = size
+    self.onBlur = onBlur
+    self.disabled = disabled
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.removeLabel = removeLabel
+    self.countLabel = countLabel
+    self.removedLabel = removedLabel
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.countLabel = countLabel
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.max = max
-    self.name = name
-    self.onBlur = onBlur
-    self.onChange = onChange
-    self.placeholder = placeholder
-    self.removedLabel = removedLabel
-    self.removeLabel = removeLabel
-    self.size = size
-    self.validate = validate
-    self.value = value
   }
 }
 
@@ -8573,26 +8573,26 @@ public enum PMTextTone: String, CaseIterable, Sendable {
 
 /// Text's props (`design/components/text.md`): A paragraph of body text.
 public struct PMTextProps {
-  public var children: PMContent
-  /// The most lines the paragraph draws; the last ends with an ellipsis. Only the drawing is cut,
-  /// so the whole text must be reachable another way (the page it opens, a detail view). A value
-  /// that is not a whole number reads as the whole number below it, and below 1 nothing is cut.
-  public var lines: Double?
   public var size: PMTextSize?
   /// Never below secondary; muted text is a caption, and captions belong to the components that own
   /// them.
   public var tone: PMTextTone?
+  /// The most lines the paragraph draws; the last ends with an ellipsis. Only the drawing is cut,
+  /// so the whole text must be reachable another way (the page it opens, a detail view). A value
+  /// that is not a whole number reads as the whole number below it, and below 1 nothing is cut.
+  public var lines: Double?
+  public var children: PMContent
 
   public init(
-    children: PMContent,
-    lines: Double? = nil,
     size: PMTextSize? = nil,
-    tone: PMTextTone? = nil
+    tone: PMTextTone? = nil,
+    lines: Double? = nil,
+    children: PMContent
   ) {
-    self.children = children
-    self.lines = lines
     self.size = size
     self.tone = tone
+    self.lines = lines
+    self.children = children
   }
 }
 
@@ -8612,6 +8612,38 @@ public enum PMTextareaResize: String, CaseIterable, Sendable {
 
 /// Textarea's props (`design/components/textarea.md`): Multi-line text entry.
 public struct PMTextareaProps {
+  /// The height, in line units.
+  public var rows: Double?
+  /// Never horizontal, because column width belongs to the layout, not the user.
+  public var resize: PMTextareaResize?
+  public var invalid: Bool?
+  public var disabled: Bool?
+  public var readOnly: Bool?
+  public var value: String?
+  public var onChange: (@MainActor (String) -> Void)?
+  public var placeholder: String?
+  public var maxLength: Double?
+  public var name: String?
+  public var id: String?
+  /// For touched validation, as in Input: apps mark a field dirty when focus leaves.
+  public var onBlur: (@MainActor () -> Void)?
+  public var onFocus: (@MainActor () -> Void)?
+  /// Native passthrough, as in Input. For surfaces that have already moved the user, such as a
+  /// dialog's first field. Never use it to take focus when a page loads.
+  public var autoFocus: Bool?
+  /// The native `<textarea>`, like Input's `controlRef`, for an application binding that must read
+  /// or restore a caret or selection. Merged with the autosizer's ref, so both get the same node,
+  /// and `null` on unmount.
+  public var controlRef: PMUnsupportedTextareaControlRef?
+  /// Native passthrough. Fires when the caret or range moves, by keyboard or pointer.
+  /// `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
+  /// member never moves the selection itself.
+  public var onSelect: PMUnsupportedTextareaOnSelect?
+  /// Native passthrough for IME composition start. Composition events arrive as the platform fires
+  /// them, never suppressed and never repeated as a second change.
+  public var onCompositionStart: PMUnsupportedTextareaOnCompositionStart?
+  /// Native passthrough for IME composition end. `event.data` is the committed text.
+  public var onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
@@ -8619,94 +8651,62 @@ public struct PMTextareaProps {
   /// is one label for a whole row rather than one per control.
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  /// Native passthrough, as in Input. For surfaces that have already moved the user, such as a
-  /// dialog's first field. Never use it to take focus when a page loads.
-  public var autoFocus: Bool?
   /// Grows with its content. Opt-in, because a field that grows while typing moves everything below
   /// it, and the form decides that, not the field. Implies `resize: 'none'`, because a box that
   /// resizes itself and can also be dragged would have two owners for one height.
   public var autosize: Bool?
-  /// The native `<textarea>`, like Input's `controlRef`, for an application binding that must read
-  /// or restore a caret or selection. Merged with the autosizer's ref, so both get the same node,
-  /// and `null` on unmount.
-  public var controlRef: PMUnsupportedTextareaControlRef?
   public var defaultValue: String?
-  public var disabled: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  public var maxLength: Double?
-  public var name: String?
-  /// For touched validation, as in Input: apps mark a field dirty when focus leaves.
-  public var onBlur: (@MainActor () -> Void)?
-  public var onChange: (@MainActor (String) -> Void)?
-  /// Native passthrough for IME composition end. `event.data` is the committed text.
-  public var onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd?
-  /// Native passthrough for IME composition start. Composition events arrive as the platform fires
-  /// them, never suppressed and never repeated as a second change.
-  public var onCompositionStart: PMUnsupportedTextareaOnCompositionStart?
-  public var onFocus: (@MainActor () -> Void)?
-  /// Native passthrough. Fires when the caret or range moves, by keyboard or pointer.
-  /// `selectionStart`, `selectionEnd` and `selectionDirection` are on `event.currentTarget`. The
-  /// member never moves the selection itself.
-  public var onSelect: PMUnsupportedTextareaOnSelect?
-  public var placeholder: String?
-  public var readOnly: Bool?
-  /// Never horizontal, because column width belongs to the layout, not the user.
-  public var resize: PMTextareaResize?
-  /// The height, in line units.
-  public var rows: Double?
-  public var value: String?
 
   public init(
+    rows: Double? = nil,
+    resize: PMTextareaResize? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    value: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    placeholder: String? = nil,
+    maxLength: Double? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    onFocus: (@MainActor () -> Void)? = nil,
+    autoFocus: Bool? = nil,
+    controlRef: PMUnsupportedTextareaControlRef? = nil,
+    onSelect: PMUnsupportedTextareaOnSelect? = nil,
+    onCompositionStart: PMUnsupportedTextareaOnCompositionStart? = nil,
+    onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil,
-    autoFocus: Bool? = nil,
     autosize: Bool? = nil,
-    controlRef: PMUnsupportedTextareaControlRef? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    maxLength: Double? = nil,
-    name: String? = nil,
-    onBlur: (@MainActor () -> Void)? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
-    onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd? = nil,
-    onCompositionStart: PMUnsupportedTextareaOnCompositionStart? = nil,
-    onFocus: (@MainActor () -> Void)? = nil,
-    onSelect: PMUnsupportedTextareaOnSelect? = nil,
-    placeholder: String? = nil,
-    readOnly: Bool? = nil,
-    resize: PMTextareaResize? = nil,
-    rows: Double? = nil,
-    value: String? = nil
+    defaultValue: String? = nil
   ) {
+    self.rows = rows
+    self.resize = resize
+    self.invalid = invalid
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.value = value
+    self.onChange = onChange
+    self.placeholder = placeholder
+    self.maxLength = maxLength
+    self.name = name
+    self.id = id
+    self.onBlur = onBlur
+    self.onFocus = onFocus
+    self.autoFocus = autoFocus
+    self.controlRef = controlRef
+    self.onSelect = onSelect
+    self.onCompositionStart = onCompositionStart
+    self.onCompositionEnd = onCompositionEnd
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.autoFocus = autoFocus
     self.autosize = autosize
-    self.controlRef = controlRef
     self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.id = id
-    self.invalid = invalid
-    self.maxLength = maxLength
-    self.name = name
-    self.onBlur = onBlur
-    self.onChange = onChange
-    self.onCompositionEnd = onCompositionEnd
-    self.onCompositionStart = onCompositionStart
-    self.onFocus = onFocus
-    self.onSelect = onSelect
-    self.placeholder = placeholder
-    self.readOnly = readOnly
-    self.resize = resize
-    self.rows = rows
-    self.value = value
   }
 }
 
@@ -8733,73 +8733,73 @@ public enum PMTimeInputHourCycle: Int, CaseIterable, Sendable {
 /// TimeInput's props (`design/components/time-input.md`): A segmented time-of-day field with no
 /// popup.
 public struct PMTimeInputProps {
-  public var ariaDescribedby: String?
-  /// Wired by FormField; set directly only when there is no visible label.
-  public var ariaLabel: String?
-  public var ariaLabelledby: String?
-  public var ariaRequired: Bool?
+  /// `@internationalized/date`'s `Time`: a plain time of day with no date and no time zone, never a
+  /// JS `Date` (Calendar's law). The field edits down to its granularity. Finer fields in a
+  /// supplied value (seconds on a `Time` the app built) are kept unchanged, never silently set to
+  /// zero.
+  public var value: PMTime??
   public var defaultValue: PMTime??
-  public var disabled: Bool?
+  public var onChange: (@MainActor (PMTime?) -> Void)?
   /// The segment list: `'minute'` is `[hh] [mm]`, and `'hour'` drops the minute segment. Seconds
   /// are not offered, because no known screen edits them, and options are added only when needed.
   public var granularity: PMTimeInputGranularity?
   /// The locale decides by default, and this prop overrides it. `12` renders the dayPeriod segment,
   /// and `24` never does.
   public var hourCycle: PMTimeInputHourCycle?
-  public var id: String?
-  public var invalid: Bool?
   /// Sets the segment order, the day period names and the separator.
   public var locale: String?
-  /// Defaults to generic English (`Empty`). Localized hosts pass strings from their catalog.
-  public var messages: PMTimeInputMessages?
-  /// Serializes the ISO-8601 time in `Time`'s own format, such as `"09:30:00"`.
-  public var name: String?
-  public var onChange: (@MainActor (PMTime?) -> Void)?
+  public var size: PMControlSize?
+  public var disabled: Bool?
   /// Keeps segments focusable and selectable, but arrows and digits do not edit.
   public var readOnly: Bool?
-  public var size: PMControlSize?
-  /// `@internationalized/date`'s `Time`: a plain time of day with no date and no time zone, never a
-  /// JS `Date` (Calendar's law). The field edits down to its granularity. Finer fields in a
-  /// supplied value (seconds on a `Time` the app built) are kept unchanged, never silently set to
-  /// zero.
-  public var value: PMTime??
+  public var invalid: Bool?
+  /// Serializes the ISO-8601 time in `Time`'s own format, such as `"09:30:00"`.
+  public var name: String?
+  public var id: String?
+  /// Defaults to generic English (`Empty`). Localized hosts pass strings from their catalog.
+  public var messages: PMTimeInputMessages?
+  public var ariaDescribedby: String?
+  /// Wired by FormField; set directly only when there is no visible label.
+  public var ariaLabel: String?
+  public var ariaLabelledby: String?
+  public var ariaRequired: Bool?
 
   public init(
+    value: PMTime?? = nil,
+    defaultValue: PMTime?? = nil,
+    onChange: (@MainActor (PMTime?) -> Void)? = nil,
+    granularity: PMTimeInputGranularity? = nil,
+    hourCycle: PMTimeInputHourCycle? = nil,
+    locale: String? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMTimeInputMessages? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultValue: PMTime?? = nil,
-    disabled: Bool? = nil,
-    granularity: PMTimeInputGranularity? = nil,
-    hourCycle: PMTimeInputHourCycle? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    locale: String? = nil,
-    messages: PMTimeInputMessages? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (PMTime?) -> Void)? = nil,
-    readOnly: Bool? = nil,
-    size: PMControlSize? = nil,
-    value: PMTime?? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.granularity = granularity
+    self.hourCycle = hourCycle
+    self.locale = locale
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.messages = messages
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.granularity = granularity
-    self.hourCycle = hourCycle
-    self.id = id
-    self.invalid = invalid
-    self.locale = locale
-    self.messages = messages
-    self.name = name
-    self.onChange = onChange
-    self.readOnly = readOnly
-    self.size = size
-    self.value = value
   }
 }
 
@@ -8852,19 +8852,25 @@ public enum PMToastTone: String, CaseIterable, Sendable {
 /// Toast's props (`design/components/toast.md`): Notifications that report the outcome of an
 /// action. On iOS it is adapted: an in-app banner above the home indicator.
 public struct PMToastProps {
+  public var title: String
+  public var description: String?
+  public var tone: PMToastTone?
   /// At most one; a shortcut, never the only way to do what it does. A call with an action that
   /// sets neither `durationMs` nor `retained` is pinned, so a reader has the time to reach the
   /// action.
   public var action: PMToastAction?
-  /// Content supplied by the host, including current, controller-gated recovery controls.
-  public var content: PMContent?
-  public var description: String?
-  /// Required recovery actions stay reachable until their owning state resolves.
-  public var dismissible: Bool?
   /// `Infinity` pins the toast until it is dismissed. A call that sets neither this nor `retained`
   /// takes its tone's lifetime (see `retained`); one that sets only `retained` gets
   /// `TOAST_DEFAULT_DURATION_MS`.
   public var durationMs: Double?
+  /// Content supplied by the host, including current, controller-gated recovery controls.
+  public var content: PMContent?
+  /// Required recovery actions stay reachable until their owning state resolves.
+  public var dismissible: Bool?
+  /// State-owned notices are removed by their owner, never evicted by another notification. A call
+  /// that sets neither this nor `durationMs` takes its tone's lifetime: danger and warning are
+  /// retained and pinned, and the other tones leave after the default duration.
+  public var retained: Bool?
   /// A live toast's id updates it in place: same card and position, new content, timer restarted.
   /// An unknown id raises a new toast. `toast.promise` uses this, not a special path.
   public var id: String?
@@ -8872,35 +8878,29 @@ public struct PMToastProps {
   /// it, its time ran out, `toast.dismiss` closed it, or a newer toast evicted it. Removing it
   /// (`remove`) and updating it in place do not call it, because the owner already knows.
   public var onDismiss: (@MainActor () -> Void)?
-  /// State-owned notices are removed by their owner, never evicted by another notification. A call
-  /// that sets neither this nor `durationMs` takes its tone's lifetime: danger and warning are
-  /// retained and pinned, and the other tones leave after the default duration.
-  public var retained: Bool?
-  public var title: String
-  public var tone: PMToastTone?
 
   public init(
-    action: PMToastAction? = nil,
-    content: PMContent? = nil,
-    description: String? = nil,
-    dismissible: Bool? = nil,
-    durationMs: Double? = nil,
-    id: String? = nil,
-    onDismiss: (@MainActor () -> Void)? = nil,
-    retained: Bool? = nil,
     title: String,
-    tone: PMToastTone? = nil
+    description: String? = nil,
+    tone: PMToastTone? = nil,
+    action: PMToastAction? = nil,
+    durationMs: Double? = nil,
+    content: PMContent? = nil,
+    dismissible: Bool? = nil,
+    retained: Bool? = nil,
+    id: String? = nil,
+    onDismiss: (@MainActor () -> Void)? = nil
   ) {
-    self.action = action
-    self.content = content
+    self.title = title
     self.description = description
-    self.dismissible = dismissible
+    self.tone = tone
+    self.action = action
     self.durationMs = durationMs
+    self.content = content
+    self.dismissible = dismissible
+    self.retained = retained
     self.id = id
     self.onDismiss = onDismiss
-    self.retained = retained
-    self.title = title
-    self.tone = tone
   }
 }
 
@@ -8926,18 +8926,18 @@ public enum PMToneScopeValue: String, CaseIterable, Sendable {
 
 /// ToneScope's props: Rung 2 of the exception ladder (`docs/rules.md`): a contextual scope.
 public struct PMToneScopeProps {
+  public var value: PMToneScopeValue
   public var `as`: PMToneScopeAs?
   public var children: PMContent?
-  public var value: PMToneScopeValue
 
   public init(
+    value: PMToneScopeValue,
     `as`: PMToneScopeAs? = nil,
-    children: PMContent? = nil,
-    value: PMToneScopeValue
+    children: PMContent? = nil
   ) {
+    self.value = value
     self.`as` = `as`
     self.children = children
-    self.value = value
   }
 }
 
@@ -8952,54 +8952,54 @@ public protocol PMToneScopeRendering: View {
 /// ToolCall's props (`design/components/tool-call.md`): A tool invocation shown as one expandable
 /// row.
 public struct PMToolCallProps {
-  public var defaultOpen: Bool?
-  /// The duration, preformatted by the app, such as "1.2s".
-  public var duration: String?
-  /// The tool's mark, `tool` by default, or `terminal`, `network` or `document` when the app knows
-  /// the kind.
-  public var icon: PMIconRole?
-  /// The arguments, rendered as JsonTree for a value or as CodeBlock for a string.
-  public var input: PMJSONValue?
-  /// The app's text for a failure or a refusal.
-  public var message: String?
-  /// All of the card's text (generic English defaults), which localized hosts replace.
-  public var messages: PMToolCallMessages?
   /// The tool's name as the model called it, such as `read_file` or `search_web`.
   public var name: String
-  public var onOpenChange: (@MainActor (Bool) -> Void)?
-  public var open: Bool?
-  /// The result, such as a CodeBlock, a JsonTree or a Markdown.
-  public var output: PMContent?
   public var status: PMToolCallStatus
   /// One line describing the call, such as the file read or the query run.
   public var summary: String?
+  /// The arguments, rendered as JsonTree for a value or as CodeBlock for a string.
+  public var input: PMJSONValue?
+  /// The result, such as a CodeBlock, a JsonTree or a Markdown.
+  public var output: PMContent?
+  /// The app's text for a failure or a refusal.
+  public var message: String?
+  /// The tool's mark, `tool` by default, or `terminal`, `network` or `document` when the app knows
+  /// the kind.
+  public var icon: PMIconRole?
+  /// The duration, preformatted by the app, such as "1.2s".
+  public var duration: String?
+  public var defaultOpen: Bool?
+  public var open: Bool?
+  public var onOpenChange: (@MainActor (Bool) -> Void)?
+  /// All of the card's text (generic English defaults), which localized hosts replace.
+  public var messages: PMToolCallMessages?
 
   public init(
-    defaultOpen: Bool? = nil,
-    duration: String? = nil,
-    icon: PMIconRole? = nil,
-    input: PMJSONValue? = nil,
-    message: String? = nil,
-    messages: PMToolCallMessages? = nil,
     name: String,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    open: Bool? = nil,
-    output: PMContent? = nil,
     status: PMToolCallStatus,
-    summary: String? = nil
+    summary: String? = nil,
+    input: PMJSONValue? = nil,
+    output: PMContent? = nil,
+    message: String? = nil,
+    icon: PMIconRole? = nil,
+    duration: String? = nil,
+    defaultOpen: Bool? = nil,
+    open: Bool? = nil,
+    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
+    messages: PMToolCallMessages? = nil
   ) {
-    self.defaultOpen = defaultOpen
-    self.duration = duration
-    self.icon = icon
-    self.input = input
-    self.message = message
-    self.messages = messages
     self.name = name
-    self.onOpenChange = onOpenChange
-    self.open = open
-    self.output = output
     self.status = status
     self.summary = summary
+    self.input = input
+    self.output = output
+    self.message = message
+    self.icon = icon
+    self.duration = duration
+    self.defaultOpen = defaultOpen
+    self.open = open
+    self.onOpenChange = onOpenChange
+    self.messages = messages
   }
 }
 
@@ -9014,37 +9014,37 @@ public protocol PMToolCallRendering: View {
 /// Tour's props (`design/components/tour.md`): Steps pointing at the parts of a page. On iOS it is
 /// adapted: a sheet per step, pointing at no part of the screen.
 public struct PMTourProps {
+  public var steps: [PMTourStep]
+  public var open: Bool?
   public var defaultOpen: Bool?
-  public var defaultStep: Double?
-  public var messages: PMTourMessages?
   /// Called when the reader ends the tour, with why. A tour never opens itself, so its end is the
   /// one change it reports. The member stores nothing: the application records that the tour was
   /// seen.
   public var onEnd: (@MainActor (PMTourEnd) -> Void)?
-  public var onStepChange: (@MainActor (Double) -> Void)?
-  public var open: Bool?
   /// The current step's index, clamped to the steps.
   public var step: Double?
-  public var steps: [PMTourStep]
+  public var defaultStep: Double?
+  public var onStepChange: (@MainActor (Double) -> Void)?
+  public var messages: PMTourMessages?
 
   public init(
-    defaultOpen: Bool? = nil,
-    defaultStep: Double? = nil,
-    messages: PMTourMessages? = nil,
-    onEnd: (@MainActor (PMTourEnd) -> Void)? = nil,
-    onStepChange: (@MainActor (Double) -> Void)? = nil,
+    steps: [PMTourStep],
     open: Bool? = nil,
+    defaultOpen: Bool? = nil,
+    onEnd: (@MainActor (PMTourEnd) -> Void)? = nil,
     step: Double? = nil,
-    steps: [PMTourStep]
+    defaultStep: Double? = nil,
+    onStepChange: (@MainActor (Double) -> Void)? = nil,
+    messages: PMTourMessages? = nil
   ) {
-    self.defaultOpen = defaultOpen
-    self.defaultStep = defaultStep
-    self.messages = messages
-    self.onEnd = onEnd
-    self.onStepChange = onStepChange
-    self.open = open
-    self.step = step
     self.steps = steps
+    self.open = open
+    self.defaultOpen = defaultOpen
+    self.onEnd = onEnd
+    self.step = step
+    self.defaultStep = defaultStep
+    self.onStepChange = onStepChange
+    self.messages = messages
   }
 }
 
@@ -9059,57 +9059,57 @@ public protocol PMTourRendering: View {
 /// Tree's props (`design/components/tree.md`): A hierarchy opened level by level, with one item
 /// picked.
 public struct PMTreeProps {
-  /// The branches open at first, while the tree holds the set.
-  public var defaultExpanded: Set<String>?
-  /// The item selected at first, while the tree holds the selection.
-  public var defaultValue: String?
-  /// The open branches by id. Controlled when given; without it the tree holds the set.
-  public var expanded: Set<String>?
-  /// The top level has more items than `items` holds: a last row asks for them.
-  public var hasMore: Bool?
-  /// The top level.
-  public var items: [PMTreeItem]
   /// Names the tree for a reader: "Organization units", not "Tree".
   public var label: String
-  /// The top level is loading, as an item's `loading` says of its own level.
-  public var loading: Bool?
-  /// Omit for the generic English defaults; localized hosts pass their own.
-  public var messages: PMTreeMessages?
-  /// Called with the id of the item a reader selects.
-  public var onChange: (@MainActor (String) -> Void)?
+  /// The top level.
+  public var items: [PMTreeItem]
+  /// The open branches by id. Controlled when given; without it the tree holds the set.
+  public var expanded: Set<String>?
+  /// The branches open at first, while the tree holds the set.
+  public var defaultExpanded: Set<String>?
   /// Called with the next set of open branches, controlled or not.
   public var onExpandedChange: (@MainActor (Set<String>) -> Void)?
-  /// Called with a branch's id, or `null` for the top level, when a reader asks for more.
-  public var onLoadMore: (@MainActor (String?) -> Void)?
   /// The selected item's id. Controlled when given, and `null` selects nothing.
   public var value: String??
+  /// The item selected at first, while the tree holds the selection.
+  public var defaultValue: String?
+  /// Called with the id of the item a reader selects.
+  public var onChange: (@MainActor (String) -> Void)?
+  /// The top level is loading, as an item's `loading` says of its own level.
+  public var loading: Bool?
+  /// The top level has more items than `items` holds: a last row asks for them.
+  public var hasMore: Bool?
+  /// Called with a branch's id, or `null` for the top level, when a reader asks for more.
+  public var onLoadMore: (@MainActor (String?) -> Void)?
+  /// Omit for the generic English defaults; localized hosts pass their own.
+  public var messages: PMTreeMessages?
 
   public init(
-    defaultExpanded: Set<String>? = nil,
-    defaultValue: String? = nil,
-    expanded: Set<String>? = nil,
-    hasMore: Bool? = nil,
-    items: [PMTreeItem],
     label: String,
-    loading: Bool? = nil,
-    messages: PMTreeMessages? = nil,
-    onChange: (@MainActor (String) -> Void)? = nil,
+    items: [PMTreeItem],
+    expanded: Set<String>? = nil,
+    defaultExpanded: Set<String>? = nil,
     onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
+    value: String?? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    loading: Bool? = nil,
+    hasMore: Bool? = nil,
     onLoadMore: (@MainActor (String?) -> Void)? = nil,
-    value: String?? = nil
+    messages: PMTreeMessages? = nil
   ) {
-    self.defaultExpanded = defaultExpanded
-    self.defaultValue = defaultValue
-    self.expanded = expanded
-    self.hasMore = hasMore
-    self.items = items
     self.label = label
-    self.loading = loading
-    self.messages = messages
-    self.onChange = onChange
+    self.items = items
+    self.expanded = expanded
+    self.defaultExpanded = defaultExpanded
     self.onExpandedChange = onExpandedChange
-    self.onLoadMore = onLoadMore
     self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.loading = loading
+    self.hasMore = hasMore
+    self.onLoadMore = onLoadMore
+    self.messages = messages
   }
 }
 
@@ -9130,111 +9130,111 @@ public enum PMTreeSelectPresentation: String, CaseIterable, Sendable {
 /// TreeSelect's props (`design/components/tree-select.md`): Picks one node of a hierarchy, in a
 /// field.
 public struct PMTreeSelectProps {
+  /// Names the tree in the popup, as Tree's `label` does: "Organization units". FormField names the
+  /// field.
+  public var label: String
+  /// Tree's items: the top level, each branch holding the level under it.
+  public var items: [PMTreeItem]
+  /// The open branches by id. Controlled when given; without it the member holds the set.
+  public var expanded: Set<String>?
+  /// The branches open at first, while the member holds the set.
+  public var defaultExpanded: Set<String>?
+  /// Called with the next set of open branches, controlled or not.
+  public var onExpandedChange: (@MainActor (Set<String>) -> Void)?
+  /// The top level is loading, as an item's `loading` says of its own level.
+  public var loading: Bool?
+  /// The top level has more items than `items` holds: a last row asks for them.
+  public var hasMore: Bool?
+  /// Called with a branch's id, or `null` for the top level, when a reader asks for more.
+  public var onLoadMore: (@MainActor (String?) -> Void)?
+  /// The chosen node's id. Controlled when given. `null` is no node, and the empty choice when
+  /// `emptyOption` is set.
+  public var value: String??
+  /// The node chosen at first, while the member holds the choice.
+  public var defaultValue: String?
+  /// Called with the id of the node a reader chooses, and `null` for the empty choice.
+  public var onChange: (@MainActor (String?) -> Void)?
+  /// What the trigger shows while the chosen node is not in `items`, because its level is not
+  /// loaded. A node in `items` is shown by its own label.
+  public var valueLabel: String?
+  /// Labels a selectable empty choice, drawn as the first top-level item. Choosing it reports
+  /// `null`, and the trigger shows this label as a value.
+  public var emptyOption: String?
+  /// Muted, and shown while no node is chosen. Cannot be combined with `emptyOption`.
+  public var placeholder: String?
+  public var size: PMControlSize?
+  public var invalid: Bool?
+  public var disabled: Bool?
+  /// A hidden field that submits the chosen id, or the empty string for none and the empty choice.
+  public var name: String?
+  public var id: String?
+  /// Opens on mount. For galleries and tests; screens let the reader open it.
+  public var defaultOpen: Bool?
+  /// `'auto'` shows the popup as a sheet below `30rem`, as Select's. `'popover'` keeps the anchored
+  /// popup at every width.
+  public var presentation: PMTreeSelectPresentation?
+  /// Tree's strings, passed to the tree in the popup. Omit for Tree's English defaults.
+  public var messages: PMTreeMessages?
   public var ariaDescribedby: String?
   /// Wired by FormField; set directly only when there is no visible label.
   public var ariaLabel: String?
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
-  /// The branches open at first, while the member holds the set.
-  public var defaultExpanded: Set<String>?
-  /// Opens on mount. For galleries and tests; screens let the reader open it.
-  public var defaultOpen: Bool?
-  /// The node chosen at first, while the member holds the choice.
-  public var defaultValue: String?
-  public var disabled: Bool?
-  /// Labels a selectable empty choice, drawn as the first top-level item. Choosing it reports
-  /// `null`, and the trigger shows this label as a value.
-  public var emptyOption: String?
-  /// The open branches by id. Controlled when given; without it the member holds the set.
-  public var expanded: Set<String>?
-  /// The top level has more items than `items` holds: a last row asks for them.
-  public var hasMore: Bool?
-  public var id: String?
-  public var invalid: Bool?
-  /// Tree's items: the top level, each branch holding the level under it.
-  public var items: [PMTreeItem]
-  /// Names the tree in the popup, as Tree's `label` does: "Organization units". FormField names the
-  /// field.
-  public var label: String
-  /// The top level is loading, as an item's `loading` says of its own level.
-  public var loading: Bool?
-  /// Tree's strings, passed to the tree in the popup. Omit for Tree's English defaults.
-  public var messages: PMTreeMessages?
-  /// A hidden field that submits the chosen id, or the empty string for none and the empty choice.
-  public var name: String?
-  /// Called with the id of the node a reader chooses, and `null` for the empty choice.
-  public var onChange: (@MainActor (String?) -> Void)?
-  /// Called with the next set of open branches, controlled or not.
-  public var onExpandedChange: (@MainActor (Set<String>) -> Void)?
-  /// Called with a branch's id, or `null` for the top level, when a reader asks for more.
-  public var onLoadMore: (@MainActor (String?) -> Void)?
-  /// Muted, and shown while no node is chosen. Cannot be combined with `emptyOption`.
-  public var placeholder: String?
-  /// `'auto'` shows the popup as a sheet below `30rem`, as Select's. `'popover'` keeps the anchored
-  /// popup at every width.
-  public var presentation: PMTreeSelectPresentation?
-  public var size: PMControlSize?
-  /// The chosen node's id. Controlled when given. `null` is no node, and the empty choice when
-  /// `emptyOption` is set.
-  public var value: String??
-  /// What the trigger shows while the chosen node is not in `items`, because its level is not
-  /// loaded. A node in `items` is shown by its own label.
-  public var valueLabel: String?
 
   public init(
+    label: String,
+    items: [PMTreeItem],
+    expanded: Set<String>? = nil,
+    defaultExpanded: Set<String>? = nil,
+    onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
+    loading: Bool? = nil,
+    hasMore: Bool? = nil,
+    onLoadMore: (@MainActor (String?) -> Void)? = nil,
+    value: String?? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    valueLabel: String? = nil,
+    emptyOption: String? = nil,
+    placeholder: String? = nil,
+    size: PMControlSize? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    defaultOpen: Bool? = nil,
+    presentation: PMTreeSelectPresentation? = nil,
+    messages: PMTreeMessages? = nil,
     ariaDescribedby: String? = nil,
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil,
-    ariaRequired: Bool? = nil,
-    defaultExpanded: Set<String>? = nil,
-    defaultOpen: Bool? = nil,
-    defaultValue: String? = nil,
-    disabled: Bool? = nil,
-    emptyOption: String? = nil,
-    expanded: Set<String>? = nil,
-    hasMore: Bool? = nil,
-    id: String? = nil,
-    invalid: Bool? = nil,
-    items: [PMTreeItem],
-    label: String,
-    loading: Bool? = nil,
-    messages: PMTreeMessages? = nil,
-    name: String? = nil,
-    onChange: (@MainActor (String?) -> Void)? = nil,
-    onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
-    onLoadMore: (@MainActor (String?) -> Void)? = nil,
-    placeholder: String? = nil,
-    presentation: PMTreeSelectPresentation? = nil,
-    size: PMControlSize? = nil,
-    value: String?? = nil,
-    valueLabel: String? = nil
+    ariaRequired: Bool? = nil
   ) {
+    self.label = label
+    self.items = items
+    self.expanded = expanded
+    self.defaultExpanded = defaultExpanded
+    self.onExpandedChange = onExpandedChange
+    self.loading = loading
+    self.hasMore = hasMore
+    self.onLoadMore = onLoadMore
+    self.value = value
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.valueLabel = valueLabel
+    self.emptyOption = emptyOption
+    self.placeholder = placeholder
+    self.size = size
+    self.invalid = invalid
+    self.disabled = disabled
+    self.name = name
+    self.id = id
+    self.defaultOpen = defaultOpen
+    self.presentation = presentation
+    self.messages = messages
     self.ariaDescribedby = ariaDescribedby
     self.ariaLabel = ariaLabel
     self.ariaLabelledby = ariaLabelledby
     self.ariaRequired = ariaRequired
-    self.defaultExpanded = defaultExpanded
-    self.defaultOpen = defaultOpen
-    self.defaultValue = defaultValue
-    self.disabled = disabled
-    self.emptyOption = emptyOption
-    self.expanded = expanded
-    self.hasMore = hasMore
-    self.id = id
-    self.invalid = invalid
-    self.items = items
-    self.label = label
-    self.loading = loading
-    self.messages = messages
-    self.name = name
-    self.onChange = onChange
-    self.onExpandedChange = onExpandedChange
-    self.onLoadMore = onLoadMore
-    self.placeholder = placeholder
-    self.presentation = presentation
-    self.size = size
-    self.value = value
-    self.valueLabel = valueLabel
   }
 }
 
@@ -9249,41 +9249,41 @@ public protocol PMTreeSelectRendering: View {
 /// Treemap's props (`design/components/treemap.md`): A treemap of parts of a whole. On iOS it is
 /// adapted: SwiftUI shapes.
 public struct PMTreemapProps {
-  /// Formats each item's value on its label, in the tooltip and in the twin.
-  public var format: PMValueFormat?
   /// The parts. An item with children is a group; deeper items are summed into the second level.
   public var items: [PMTreemapItem]
   public var label: String
-  public var loading: Bool?
+  /// Formats each item's value on its label, in the tooltip and in the twin.
+  public var format: PMValueFormat?
+  public var size: PMControlSize?
   public var locale: String?
+  public var tooltip: PMChartTooltip?
+  /// Called with the read item's key, label, value and share, on Enter, Space or click.
+  public var onSelect: (@MainActor (PMDonutSelection) -> Void)?
+  public var loading: Bool?
   /// The chart tier's string catalog (`ChartMessages`). Defaults to generic English; a localized
   /// host passes the same object to every chart.
   public var messages: PMChartMessages?
-  /// Called with the read item's key, label, value and share, on Enter, Space or click.
-  public var onSelect: (@MainActor (PMDonutSelection) -> Void)?
-  public var size: PMControlSize?
-  public var tooltip: PMChartTooltip?
 
   public init(
-    format: PMValueFormat? = nil,
     items: [PMTreemapItem],
     label: String,
-    loading: Bool? = nil,
-    locale: String? = nil,
-    messages: PMChartMessages? = nil,
-    onSelect: (@MainActor (PMDonutSelection) -> Void)? = nil,
+    format: PMValueFormat? = nil,
     size: PMControlSize? = nil,
-    tooltip: PMChartTooltip? = nil
+    locale: String? = nil,
+    tooltip: PMChartTooltip? = nil,
+    onSelect: (@MainActor (PMDonutSelection) -> Void)? = nil,
+    loading: Bool? = nil,
+    messages: PMChartMessages? = nil
   ) {
-    self.format = format
     self.items = items
     self.label = label
-    self.loading = loading
-    self.locale = locale
-    self.messages = messages
-    self.onSelect = onSelect
+    self.format = format
     self.size = size
+    self.locale = locale
     self.tooltip = tooltip
+    self.onSelect = onSelect
+    self.loading = loading
+    self.messages = messages
   }
 }
 

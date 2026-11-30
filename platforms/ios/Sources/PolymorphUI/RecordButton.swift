@@ -59,9 +59,10 @@ public struct PMRecordButton: PMRecordButtonRendering {
       }
       PMButton(
         props: PMButtonProps(
-          disabled: props.disabled ?? false, icon: recording ? .stop : .record, iconOnly: true,
-          label: recording ? props.stopLabel : props.label, onClick: press,
-          size: size == .sm ? .sm : .md, appearance: recording ? .outlineNeutral : .ghostNeutral))
+          label: recording ? props.stopLabel : props.label,
+          appearance: recording ? .outlineNeutral : .ghostNeutral, size: size == .sm ? .sm : .md,
+          icon: recording ? .stop : .record, iconOnly: true, disabled: props.disabled ?? false,
+          onClick: press))
     }
     .accessibilityElement(children: .contain)
     .pmMember(
@@ -134,8 +135,8 @@ public struct RecordButtonStates: PMStates {
   ) -> PMRecordButton {
     PMRecordButton(
       props: PMRecordButtonProps(
-        disabled: disabled, elapsed: elapsed, label: label, level: level, recording: recording,
-        size: size, stopLabel: stop))
+        label: label, stopLabel: stop, recording: recording, elapsed: elapsed, level: level,
+        disabled: disabled, size: size))
   }
 
   public var entries: [PMStateEntry] {

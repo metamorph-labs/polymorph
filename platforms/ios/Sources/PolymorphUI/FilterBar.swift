@@ -62,8 +62,8 @@ public struct PMFilterBar: PMFilterBarRendering {
       if props.isFiltered {
         PMButton(
           props: PMButtonProps(
-            icon: .clear, label: words.clear, onClick: props.onClear, size: .sm,
-            appearance: .ghostNeutral)
+            label: words.clear, appearance: .ghostNeutral, size: .sm, icon: .clear,
+            onClick: props.onClear)
         )
         .transition(.opacity)
       }
@@ -97,19 +97,19 @@ public struct PMFilterBar: PMFilterBarRendering {
     let space = theme.defaultDensity.space
     return PMPopover(
       props: PMPopoverProps(
+        trigger: AnyView(
+          PMButton(
+            props: PMButtonProps(
+              label: words.filters, appearance: .outlineNeutral, size: .sm, icon: .filter))),
+        label: words.filters,
+        open: panelOpen,
+        onOpenChange: { panelOpen = $0 },
+        presentation: .sheet,
         children: AnyView(
           VStack(alignment: .leading, spacing: space.s4) {
             props.children
           }
-          .frame(maxWidth: .infinity, alignment: .leading)),
-        label: words.filters,
-        onOpenChange: { panelOpen = $0 },
-        open: panelOpen,
-        presentation: .sheet,
-        trigger: AnyView(
-          PMButton(
-            props: PMButtonProps(
-              icon: .filter, label: words.filters, size: .sm, appearance: .outlineNeutral)))))
+          .frame(maxWidth: .infinity, alignment: .leading))))
   }
 
   private func attributes(folded: Bool) -> [String: String] {
@@ -235,29 +235,29 @@ public struct FilterBarStates: PMStates {
   private func controls() -> PMContent {
     AnyView(
       ForEach(Self.filters, id: \.self) { filter in
-        PMButton(props: PMButtonProps(label: filter, size: .sm, appearance: .outlineNeutral))
+        PMButton(props: PMButtonProps(label: filter, appearance: .outlineNeutral, size: .sm))
       })
   }
 
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("unfiltered") {
-        PMFilterBar(props: PMFilterBarProps(children: controls(), isFiltered: false, onClear: {}))
+        PMFilterBar(props: PMFilterBarProps(isFiltered: false, onClear: {}, children: controls()))
       },
       PMStateEntry("filtered", expect: ["filtered": "true"]) {
-        PMFilterBar(props: PMFilterBarProps(children: controls(), isFiltered: true, onClear: {}))
+        PMFilterBar(props: PMFilterBarProps(isFiltered: true, onClear: {}, children: controls()))
       },
       PMStateEntry("with a count", expect: ["filtered": "true"]) {
         PMFilterBar(
           props: PMFilterBarProps(
-            children: controls(), isFiltered: true, onClear: {},
-            resultCount: PMFilterResultCount(shown: 12, total: 48)))
+            isFiltered: true, onClear: {}, resultCount: PMFilterResultCount(shown: 12, total: 48),
+            children: controls()))
       },
       PMStateEntry("a count without a total") {
         PMFilterBar(
           props: PMFilterBarProps(
-            children: controls(), isFiltered: false, onClear: {},
-            resultCount: PMFilterResultCount(shown: 25)))
+            isFiltered: false, onClear: {}, resultCount: PMFilterResultCount(shown: 25),
+            children: controls()))
       },
       PMStateEntry(
         "folded while filtered — the clear button beside the fold control",
@@ -265,13 +265,13 @@ public struct FilterBarStates: PMStates {
       ) {
         PMFilterBar(
           props: PMFilterBarProps(
-            children: controls(), fold: .always, isFiltered: true, onClear: {},
-            resultCount: PMFilterResultCount(shown: 12, total: 48)))
+            isFiltered: true, onClear: {}, resultCount: PMFilterResultCount(shown: 12, total: 48),
+            fold: .always, children: controls()))
       },
       PMStateEntry("folded with nothing filtered", expect: ["folded": "true"]) {
         PMFilterBar(
           props: PMFilterBarProps(
-            children: controls(), fold: .always, isFiltered: false, onClear: {}))
+            isFiltered: false, onClear: {}, fold: .always, children: controls()))
       },
     ]
   }

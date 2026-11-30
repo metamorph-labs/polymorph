@@ -198,29 +198,29 @@ public struct SegmentedControlStates: PMStates {
       PMStateEntry(
         "three options — the first chosen", expect: ["checked": "open", "size": "md", "label": "Queue"]
       ) {
-        PMSegmentedControl(props: PMSegmentedControlProps(label: "Queue", options: Self.scope))
+        PMSegmentedControl(props: PMSegmentedControlProps(options: Self.scope, label: "Queue"))
       },
       PMStateEntry("with icons", expect: ["checked": "dark"]) {
         PMSegmentedControl(
           props: PMSegmentedControlProps(
-            defaultValue: "dark", label: "Appearance", options: Self.appearance))
+            options: Self.appearance, label: "Appearance", defaultValue: "dark"))
       },
       PMStateEntry("disabled option", expect: ["checked": "open"]) {
-        PMSegmentedControl(props: PMSegmentedControlProps(label: "Queue", options: closedOff))
+        PMSegmentedControl(props: PMSegmentedControlProps(options: closedOff, label: "Queue"))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
         PMSegmentedControl(
-          props: PMSegmentedControlProps(label: "Queue", options: Self.scope, size: .sm))
+          props: PMSegmentedControlProps(options: Self.scope, label: "Queue", size: .sm))
       },
       PMStateEntry("controlled", expect: ["checked": "pending"]) {
         PMSegmentedControl(
           props: PMSegmentedControlProps(
-            label: "Queue", onChange: { _ in }, options: Self.scope, value: "pending"))
+            options: Self.scope, label: "Queue", value: "pending", onChange: { _ in }))
       },
       PMStateEntry("group disabled", expect: ["disabled": "true"]) {
         PMSegmentedControl(
           props: PMSegmentedControlProps(
-            defaultValue: "pending", disabled: true, label: "Queue", options: Self.scope))
+            options: Self.scope, label: "Queue", defaultValue: "pending", disabled: true))
       },
     ]
   }

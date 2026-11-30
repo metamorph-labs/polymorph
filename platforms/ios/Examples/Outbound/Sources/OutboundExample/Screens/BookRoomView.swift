@@ -42,72 +42,75 @@ struct BookRoomView: View {
     PMFormPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Book",
         actions: AnyView(
           Group {
             PMButton(
-              props: .init(label: "Back", onClick: actions.onBack, appearance: .ghostNeutral)
+              props: .init(label: "Back", appearance: .ghostNeutral, onClick: actions.onBack)
             )
             PMButton(props: .init(label: "Continue", trailingIcon: .forward, type: .submit))
           }
         ),
+        description: model.stay,
+        onSubmit: actions.onSubmit,
         children: AnyView(
           Group {
             PMStepper(
               props: .init(
-                activeIndex: 1,
                 steps: [
                   PMStep(label: "Dates and guests"),
                   PMStep(label: "Room and extras"),
                   PMStep(label: "Your details"),
-                ]
+                ],
+                activeIndex: 1
               )
             )
-            PMErrorSummary(props: .init(errors: model.errors, title: "Check this step"))
+            PMErrorSummary(props: .init(title: "Check this step", errors: model.errors))
             PMCard(
               props: .init(
                 children: AnyView(
                   PMStack(
                     props: .init(
+                      gap: .s5,
                       children: AnyView(
                         Group {
                           PMFormField(
                             props: .init(
+                              label: "Room",
+                              error: model.roomError,
+                              required: true,
+                              id: "room",
                               children: AnyView(
                                 PMChoiceCard(
                                   props: .init(
-                                    columns: .columns1,
-                                    label: "Room",
                                     mode: .single,
-                                    onChange: actions.onRoomChange,
                                     options: model.roomOptions,
-                                    value: model.room
+                                    label: "Room",
+                                    value: model.room,
+                                    onChange: actions.onRoomChange,
+                                    columns: .columns1
                                   )
                                 )
-                              ),
-                              error: model.roomError,
-                              id: "room",
-                              label: "Room",
-                              required: true
+                              )
                             )
                           )
                           PMFormField(
                             props: .init(
+                              label: "Extras",
+                              id: "extras",
                               children: AnyView(
                                 PMCheckboxGroup(
                                   props: .init(
-                                    onChange: actions.onExtrasChange,
                                     options: model.extraOptions,
-                                    value: model.extras
+                                    value: model.extras,
+                                    onChange: actions.onExtrasChange
                                   )
                                 )
-                              ),
-                              id: "extras",
-                              label: "Extras"
+                              )
                             )
                           )
                         }
-                      ),
-                      gap: .s5
+                      )
                     )
                   )
                 )
@@ -115,15 +118,12 @@ struct BookRoomView: View {
             )
             PMCard(
               props: .init(
-                children: AnyView(PMDescriptionList(props: .init(items: model.summary))),
-                title: "Your booking"
+                title: "Your booking",
+                children: AnyView(PMDescriptionList(props: .init(items: model.summary)))
               )
             )
           }
-        ),
-        description: model.stay,
-        onSubmit: actions.onSubmit,
-        title: "Book"
+        )
       )
     )
   }

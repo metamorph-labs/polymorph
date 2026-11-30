@@ -212,19 +212,19 @@ public struct LinkStates: PMStates {
       ) {
         PMLink(
           props: PMLinkProps(
-            children: "Open the audit trail", href: "https://example.com/audit",
-            variant: .standalone))
+            href: "https://example.com/audit", variant: .standalone,
+            children: "Open the audit trail"))
       },
       PMStateEntry("external — the glyph after the text", expect: ["external": "true"]) {
-        PMLink(props: PMLinkProps(children: "Status page", external: true, href: Self.status))
+        PMLink(props: PMLinkProps(href: Self.status, external: true, children: "Status page"))
       },
       PMStateEntry(
         "external and standalone", expect: ["external": "true", "variant": "standalone"]
       ) {
         PMLink(
           props: PMLinkProps(
-            children: "Webhook documentation", external: true,
-            href: "https://example.com/docs", variant: .standalone))
+            href: "https://example.com/docs", variant: .standalone, external: true,
+            children: "Webhook documentation"))
       },
       PMStateEntry(
         "the costume, default — soft, accent, md",
@@ -232,21 +232,21 @@ public struct LinkStates: PMStates {
       ) {
         PMLink(
           props: PMLinkProps(
-            children: "View billing", href: "https://example.com/billing", variant: .button))
+            href: "https://example.com/billing", variant: .button, children: "View billing"))
       },
       PMStateEntry("the costume as solid", expect: ["variant": "solid", "tone": "accent"]) {
         PMLink(
           props: PMLinkProps(
-            buttonVariant: .solid, children: "Start setup", href: "https://example.com/setup",
-            variant: .button))
+            href: "https://example.com/setup", variant: .button, buttonVariant: .solid,
+            children: "Start setup"))
       },
       PMStateEntry(
         "the costume as outline neutral", expect: ["variant": "outline", "tone": "neutral"]
       ) {
         PMLink(
           props: PMLinkProps(
-            buttonVariant: .outline, children: "Read the docs", href: "https://example.com/docs",
-            tone: .neutral, variant: .button))
+            href: "https://example.com/docs", variant: .button, buttonVariant: .outline,
+            tone: .neutral, children: "Read the docs"))
       },
       PMStateEntry(
         "external in costume — the glyph in Button's trailing slot",
@@ -254,8 +254,8 @@ public struct LinkStates: PMStates {
       ) {
         PMLink(
           props: PMLinkProps(
-            buttonVariant: .outline, children: "Status page", external: true, href: Self.status,
-            variant: .button))
+            href: Self.status, variant: .button, external: true, buttonVariant: .outline,
+            children: "Status page"))
       },
     ]
   }
@@ -269,7 +269,7 @@ private struct InlineSentence: View {
   var body: some View {
     HStack(spacing: 0) {
       PMLink(
-        props: PMLinkProps(children: "The delivery log", href: "https://example.com/deliveries"))
+        props: PMLinkProps(href: "https://example.com/deliveries", children: "The delivery log"))
       Text(after)
     }
     .pmTextStyle(theme.text.md)

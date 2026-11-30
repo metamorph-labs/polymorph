@@ -87,8 +87,8 @@ public struct PMAlert: PMAlertRendering {
           if props.onDismiss != nil {
             PMButton(
               props: PMButtonProps(
-                icon: .close, iconOnly: true, label: props.dismissLabel ?? PMStrings.dismiss,
-                onClick: dismiss, size: .sm, appearance: .ghostNeutral))
+                label: props.dismissLabel ?? PMStrings.dismiss, appearance: .ghostNeutral,
+                size: .sm, icon: .close, iconOnly: true, onClick: dismiss))
           }
         }
         .padding(space.s4)
@@ -171,45 +171,47 @@ public struct AlertStates: PMStates {
   public var entries: [PMStateEntry] {
     let tones = PMAlertTone.allCases.map { tone in
       PMStateEntry(tone.rawValue, expect: ["tone": tone.rawValue]) {
-        PMAlert(props: PMAlertProps(children: copy(Self.body), title: Self.title, tone: tone))
+        PMAlert(props: PMAlertProps(tone: tone, title: Self.title, children: copy(Self.body)))
       }
     }
     return tones + [
       PMStateEntry("body only", expect: ["tone": "danger"]) {
-        PMAlert(props: PMAlertProps(children: copy(Self.short), tone: .danger))
+        PMAlert(props: PMAlertProps(tone: .danger, children: copy(Self.short)))
       },
       PMStateEntry("title only", expect: ["tone": "danger"]) {
-        PMAlert(props: PMAlertProps(title: Self.unsaved, tone: .danger))
+        PMAlert(props: PMAlertProps(tone: .danger, title: Self.unsaved))
       },
       PMStateEntry("with action", expect: ["tone": "warning"]) {
         PMAlert(
           props: PMAlertProps(
+            tone: .warning,
+            title: Self.title,
             action: AnyView(
-              PMButton(props: PMButtonProps(label: Self.action, size: .sm, appearance: .ghostNeutral))),
-            children: copy(Self.body), title: Self.title, tone: .warning))
+              PMButton(props: PMButtonProps(label: Self.action, appearance: .ghostNeutral, size: .sm))),
+            children: copy(Self.body)))
       },
       PMStateEntry("with two actions", expect: ["tone": "info"]) {
         PMAlert(
           props: PMAlertProps(
+            title: "Imported fields need review",
             action: AnyView(
-              PMButton(props: PMButtonProps(label: "Apply", size: .sm, appearance: .softAccent))),
-            children: copy(Self.review),
+              PMButton(props: PMButtonProps(label: "Apply", appearance: .softAccent, size: .sm))),
             secondaryAction: AnyView(
-              PMButton(props: PMButtonProps(label: "Discard", size: .sm, appearance: .ghostNeutral))),
-            title: "Imported fields need review"))
+              PMButton(props: PMButtonProps(label: "Discard", appearance: .ghostNeutral, size: .sm))),
+            children: copy(Self.review)))
       },
       PMStateEntry("dismissible", expect: ["tone": "info"]) {
         PMAlert(
-          props: PMAlertProps(children: copy(Self.body), onDismiss: {}, title: Self.title))
+          props: PMAlertProps(title: Self.title, onDismiss: {}, children: copy(Self.body)))
       },
       PMStateEntry("icon suppressed", expect: ["tone": "success"]) {
         PMAlert(
           props: PMAlertProps(
-            children: copy(Self.short), icon: PMUnsupportedAlertIcon(), tone: .success))
+            tone: .success, icon: PMUnsupportedAlertIcon(), children: copy(Self.short)))
       },
       // An empty title and a dismiss handler still give the Alert nothing to show.
       PMStateEntry("nothing to say", expect: ["hidden": "true", "renders": "nothing"]) {
-        PMAlert(props: PMAlertProps(onDismiss: {}, title: "", tone: .danger))
+        PMAlert(props: PMAlertProps(tone: .danger, title: "", onDismiss: {}))
       },
     ]
   }

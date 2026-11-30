@@ -72,37 +72,35 @@ interface TicketActions {
 fun TicketScreen(model: TicketModel, actions: TicketActions, composer: PMContent) {
     PMDetailPage(
         loadStatus = model.loadStatus,
-        actions = {
-            PMButton(icon = PMIconRole.Comment, label = "Reply", onClick = actions::onReply)
-        },
-        aside = { PMCard { PMTimeline(events = model.history, label = "Ticket history") } },
         backLabel = "Back to inbox",
+        onBack = actions::onBack,
+        title = model.subject,
         meta = {
             when (model.status) {
                 TicketModel.Status.Open -> {
                     PMBadge(
-                        children = "Open",
-                        tone = PMBadgeTone.Info,
                         variant = PMBadgeVariant.Soft,
+                        tone = PMBadgeTone.Info,
+                        children = "Open",
                     )
                 }
                 TicketModel.Status.Waiting -> {
                     PMBadge(
-                        children = "Waiting on the customer",
-                        tone = PMBadgeTone.Warning,
                         variant = PMBadgeVariant.Soft,
+                        tone = PMBadgeTone.Warning,
+                        children = "Waiting on the customer",
                     )
                 }
                 TicketModel.Status.Solved -> {
                     PMBadge(
-                        children = "Solved",
-                        tone = PMBadgeTone.Success,
                         variant = PMBadgeVariant.Soft,
+                        tone = PMBadgeTone.Success,
+                        children = "Solved",
                     )
                 }
             }
             if (model.isAssigned) {
-                PMInline(align = PMInlineAlign.Center, gap = PMSpaceStep.S2) {
+                PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center) {
                     PMAvatar(name = model.assignee, size = PMControlSize.Sm)
                     PMText { Text(model.assignee) }
                 }
@@ -110,33 +108,35 @@ fun TicketScreen(model: TicketModel, actions: TicketActions, composer: PMContent
                 PMText(tone = PMTextTone.Secondary) { Text("Unassigned") }
             }
         },
-        onBack = actions::onBack,
-        title = model.subject,
+        actions = {
+            PMButton(label = "Reply", icon = PMIconRole.Comment, onClick = actions::onReply)
+        },
+        aside = { PMCard { PMTimeline(events = model.history, label = "Ticket history") } },
     ) {
         PMStack(gap = PMSpaceStep.S4) {
             model.replies.forEach { reply ->
                 key(reply.id) {
                     PMCard {
                         PMStack(gap = PMSpaceStep.S3) {
-                            PMInline(align = PMInlineAlign.Center, gap = PMSpaceStep.S2) {
+                            PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Center) {
                                 PMAvatar(name = reply.author, size = PMControlSize.Sm)
                                 PMText { Text(reply.author) }
                                 if (reply.isInternal) {
                                     PMBadge(
-                                        children = "Internal note",
-                                        tone = PMBadgeTone.Neutral,
                                         variant = PMBadgeVariant.Outline,
+                                        tone = PMBadgeTone.Neutral,
+                                        children = "Internal note",
                                     )
                                 }
                             }
                             PMText { Text(reply.body) }
                             PMInline {
                                 PMButton(
-                                    icon = PMIconRole.Quote,
                                     label = "Quote",
-                                    onClick = { actions.onQuote(reply.id) },
-                                    size = PMControlSize.Sm,
                                     appearance = PMButtonAppearance.GhostNeutral,
+                                    size = PMControlSize.Sm,
+                                    icon = PMIconRole.Quote,
+                                    onClick = { actions.onQuote(reply.id) },
                                 )
                             }
                         }

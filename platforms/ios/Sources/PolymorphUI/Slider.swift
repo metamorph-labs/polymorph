@@ -356,37 +356,37 @@ public struct SliderStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("rest", expect: ["range": "false", "valuenow": "40"]) {
-        PMSlider(props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(40)))
+        PMSlider(props: PMSliderProps(defaultValue: .single(40), ariaLabel: "Volume"))
       },
       PMStateEntry("zero", expect: ["valuenow": "0"]) {
-        PMSlider(props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(0)))
+        PMSlider(props: PMSliderProps(defaultValue: .single(0), ariaLabel: "Volume"))
       },
       PMStateEntry("full", expect: ["valuenow": "100"]) {
-        PMSlider(props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(100)))
+        PMSlider(props: PMSliderProps(defaultValue: .single(100), ariaLabel: "Volume"))
       },
       PMStateEntry("stepped", expect: ["valuenow": "30"]) {
-        PMSlider(props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(30), step: 10))
+        PMSlider(props: PMSliderProps(defaultValue: .single(30), step: 10, ariaLabel: "Volume"))
       },
       PMStateEntry("with readout", expect: ["valuenow": "40", "readout": "true"]) {
         PMSlider(
-          props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(40), showValue: true))
+          props: PMSliderProps(defaultValue: .single(40), showValue: true, ariaLabel: "Volume"))
       },
       PMStateEntry("formatted", expect: ["valuenow": "40", "valuetext": "40%", "readout": "true"]) {
         PMSlider(
           props: PMSliderProps(
-            ariaLabel: "Volume", defaultValue: .single(40), formatValue: { "\(Int($0))%" },
-            showValue: true))
+            defaultValue: .single(40), showValue: true, formatValue: { "\(Int($0))%" },
+            ariaLabel: "Volume"))
       },
       PMStateEntry("range — two thumbs, the fill between", expect: ["range": "true", "valuenow": "20,60"]) {
         PMSlider(
           props: PMSliderProps(
-            ariaLabel: "Price", defaultValue: .range((20, 60)), range: true, showValue: true))
+            defaultValue: .range((20, 60)), range: true, showValue: true, ariaLabel: "Price"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
-        PMSlider(props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(40), invalid: true))
+        PMSlider(props: PMSliderProps(defaultValue: .single(40), invalid: true, ariaLabel: "Volume"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
-        PMSlider(props: PMSliderProps(ariaLabel: "Volume", defaultValue: .single(40), disabled: true))
+        PMSlider(props: PMSliderProps(defaultValue: .single(40), disabled: true, ariaLabel: "Volume"))
       },
     ]
   }

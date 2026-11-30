@@ -264,8 +264,8 @@ struct PMMonthGrid: View {
       HStack(spacing: space.s2) {
         PMButton(
           props: PMButtonProps(
-            disabled: disabled, icon: .previous, iconOnly: true, label: previousLabel,
-            onClick: { step(-1, from: shown) }, size: .sm, appearance: .ghostNeutral))
+            label: previousLabel, appearance: .ghostNeutral, size: .sm, icon: .previous,
+            iconOnly: true, disabled: disabled, onClick: { step(-1, from: shown) }))
         Text(shown.formatted(.dateTime.month(.wide).year().locale(resolvedLocale)))
           .pmTextStyle(theme.text.sm)
           .pmTabularFigures(true)
@@ -274,8 +274,8 @@ struct PMMonthGrid: View {
           .accessibilityAddTraits(.isHeader)
         PMButton(
           props: PMButtonProps(
-            disabled: disabled, icon: .next, iconOnly: true, label: nextLabel,
-            onClick: { step(1, from: shown) }, size: .sm, appearance: .ghostNeutral))
+            label: nextLabel, appearance: .ghostNeutral, size: .sm, icon: .next, iconOnly: true,
+            disabled: disabled, onClick: { step(1, from: shown) }))
       }
       .frame(minHeight: density.controlHeight.sm)
       HStack(spacing: 0) {

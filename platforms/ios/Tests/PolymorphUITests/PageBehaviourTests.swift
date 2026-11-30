@@ -25,16 +25,19 @@
     private func inbox(selected: Bool, onBack: @escaping @MainActor () -> Void) -> some View {
       PMMasterDetailPage(
         props: PMMasterDetailPageProps(
-          loadStatus: .ready, backLabel: "All tickets",
-          detail: selected ? AnyView(Text(verbatim: "Refund for a duplicate charge")) : nil,
-          emptyState: PMEmptyStateProps(title: "No ticket selected"),
+          loadStatus: .ready,
+          title: "Support",
           list: AnyView(
             PMList(
               props: PMListProps(
+                label: "Tickets",
                 children: AnyView(
-                  PMList.Item(props: PMListItemProps(onSelect: {}, title: "Login loop"))),
-                label: "Tickets"))),
-          listLabel: "Tickets", onBack: onBack, title: "Support"))
+                  PMList.Item(props: PMListItemProps(title: "Login loop", onSelect: {})))))),
+          listLabel: "Tickets",
+          emptyState: PMEmptyStateProps(title: "No ticket selected"),
+          backLabel: "All tickets",
+          onBack: onBack,
+          detail: selected ? AnyView(Text(verbatim: "Refund for a duplicate charge")) : nil))
     }
 
     /// The page's arrangement, from its identifier.

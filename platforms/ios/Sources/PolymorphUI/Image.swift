@@ -255,7 +255,7 @@ public struct ImageStates: PMStates {
       PMStateEntry(
         "a picture at its own size", expect: ["fit": "contain", "sized": "true", "label": Self.alt]
       ) {
-        PMImage(props: PMImageProps(alt: Self.alt, height: 100, src: Self.picture, width: 160))
+        PMImage(props: PMImageProps(src: Self.picture, alt: Self.alt, width: 160, height: 100))
       },
       PMStateEntry(
         "a picture that takes a press",
@@ -263,37 +263,38 @@ public struct ImageStates: PMStates {
       ) {
         PMImage(
           props: PMImageProps(
-            alt: Self.alt, aspectRatio: 1.6, fit: .cover, onClick: {}, src: Self.picture))
+            src: Self.picture, alt: Self.alt, aspectRatio: 1.6, fit: .cover, onClick: {}))
       },
       PMStateEntry("decorative", expect: ["hidden": "true"]) {
-        PMImage(props: PMImageProps(alt: "", height: 100, src: Self.picture, width: 160))
+        PMImage(props: PMImageProps(src: Self.picture, alt: "", width: 160, height: 100))
       },
       PMStateEntry("contained", expect: ["fit": "contain", "sized": "true"]) {
         PMImage(
           props: PMImageProps(
-            alt: Self.alt, aspectRatio: 1, height: 100, src: Self.picture, width: 160))
+            src: Self.picture, alt: Self.alt, width: 160, height: 100, aspectRatio: 1))
       },
       PMStateEntry("cover", expect: ["fit": "cover", "sized": "true"]) {
         PMImage(
           props: PMImageProps(
-            alt: Self.alt, aspectRatio: 1, fit: .cover, height: 100, src: Self.picture, width: 160))
+            src: Self.picture, alt: Self.alt, width: 160, height: 100, aspectRatio: 1,
+            fit: .cover))
       },
       PMStateEntry("a frame that takes its container", expect: ["sized": "true"]) {
-        PMImage(props: PMImageProps(alt: Self.alt, aspectRatio: 2, src: Self.picture))
+        PMImage(props: PMImageProps(src: Self.picture, alt: Self.alt, aspectRatio: 2))
       },
       PMStateEntry(
         "failed — a meaningful image",
         expect: ["state": "failed", "sized": "true", "label": Self.alt]
       ) {
-        PMImage(props: PMImageProps(alt: Self.alt, height: 100, src: "", width: 160))
+        PMImage(props: PMImageProps(src: "", alt: Self.alt, width: 160, height: 100))
       },
       PMStateEntry("failed — a decorative image", expect: ["hidden": "true"]) {
-        PMImage(props: PMImageProps(alt: "", height: 100, src: "", width: 160))
+        PMImage(props: PMImageProps(src: "", alt: "", width: 160, height: 100))
       },
       PMStateEntry(
         "failed with no size given", expect: ["state": "failed", "sized": "", "label": Self.alt]
       ) {
-        PMImage(props: PMImageProps(alt: Self.alt, src: ""))
+        PMImage(props: PMImageProps(src: "", alt: Self.alt))
       },
     ]
   }

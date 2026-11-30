@@ -95,7 +95,7 @@ public struct EmptyStateStates: PMStates {
   private func button(
     _ label: String, _ appearance: PMButtonAppearance, icon: PMIconRole? = nil
   ) -> PMContent {
-    AnyView(PMButton(props: PMButtonProps(icon: icon, label: label, appearance: appearance)))
+    AnyView(PMButton(props: PMButtonProps(label: label, appearance: appearance, icon: icon)))
   }
 
   public var entries: [PMStateEntry] {
@@ -104,30 +104,31 @@ public struct EmptyStateStates: PMStates {
         PMEmptyState(props: PMEmptyStateProps(title: Self.title))
       },
       PMStateEntry("standard", expect: ["icon": "inbox"]) {
-        PMEmptyState(props: PMEmptyStateProps(description: Self.description, title: Self.title))
+        PMEmptyState(props: PMEmptyStateProps(title: Self.title, description: Self.description))
       },
       PMStateEntry(
         "inside a titled section, level 3", expect: ["icon": "inbox", "headingLevel": "3"]
       ) {
-        PMEmptyState(props: PMEmptyStateProps(headingLevel: .headingLevel3, title: Self.title))
+        PMEmptyState(props: PMEmptyStateProps(title: Self.title, headingLevel: .headingLevel3))
       },
       PMStateEntry("with action") {
         PMEmptyState(
           props: PMEmptyStateProps(
-            action: button(Self.create, .softAccent, icon: .add), description: Self.description,
-            title: Self.title))
+            title: Self.title, description: Self.description,
+            action: button(Self.create, .softAccent, icon: .add)))
       },
       PMStateEntry("with both actions") {
         PMEmptyState(
           props: PMEmptyStateProps(
-            action: button(Self.create, .softAccent, icon: .add), description: Self.description,
-            secondaryAction: button(Self.importLabel, .ghostNeutral), title: Self.title))
+            title: Self.title, description: Self.description,
+            action: button(Self.create, .softAccent, icon: .add),
+            secondaryAction: button(Self.importLabel, .ghostNeutral)))
       },
       PMStateEntry("filtered dry", expect: ["icon": "search"]) {
         PMEmptyState(
           props: PMEmptyStateProps(
-            icon: .search, secondaryAction: button(Self.clear, .ghostNeutral),
-            title: Self.noResults))
+            title: Self.noResults, icon: .search,
+            secondaryAction: button(Self.clear, .ghostNeutral)))
       },
     ]
   }

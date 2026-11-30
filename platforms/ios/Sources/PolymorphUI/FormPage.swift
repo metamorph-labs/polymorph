@@ -53,7 +53,7 @@ public struct PMFormPage: PMFormPageRendering {
       }
 
     PMPage(measure: PMRecipe.formPageMeasure, member: "FormPage", status: status) {
-      PMPageHeader(props: PMPageHeaderProps(description: props.description, title: props.title))
+      PMPageHeader(props: PMPageHeaderProps(title: props.title, description: props.description))
       if let failure {
         // Above the cards, which keep what the person typed.
         PMPageFailure(message: failure, onRetry: props.onRetry)
@@ -146,32 +146,36 @@ public struct FormPageStates: PMStates {
           children: AnyView(
             PMStack(
               props: PMStackProps(
+                gap: .s5,
                 children: AnyView(
                   Group {
                     PMFormField(
                       props: PMFormFieldProps(
+                        label: Self.subject,
                         children: AnyView(
-                          PMInput(props: PMInputProps(defaultValue: Self.typed))),
-                        label: Self.subject))
+                          PMInput(props: PMInputProps(defaultValue: Self.typed)))))
                     PMDescriptionList(
                       props: PMDescriptionListProps(
                         items: Self.fields.map {
                           PMDescriptionListItem(term: $0.0, detail: AnyView(Text($0.1)))
                         }))
-                  }),
-                gap: .s5))))))
+                  })))))))
   }
 
   private func page(_ status: PMLoadStatus) -> some View {
     PMFormPage(
       props: PMFormPageProps(
-        loadStatus: status, onRetry: {},
+        loadStatus: status,
+        onRetry: {},
+        title: Self.title,
         actions: AnyView(
           Group {
             PMButton(props: PMButtonProps(label: Self.cancel, appearance: .ghostNeutral))
             PMButton(props: PMButtonProps(label: Self.create, type: .submit))
           }),
-        children: card(), description: Self.description, onSubmit: {}, title: Self.title)
+        description: Self.description,
+        onSubmit: {},
+        children: card())
     )
   }
 

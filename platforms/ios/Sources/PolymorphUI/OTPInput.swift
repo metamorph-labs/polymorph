@@ -198,24 +198,24 @@ public struct OTPInputStates: PMStates {
         PMOTPInput(props: PMOTPInputProps(ariaLabel: Self.name))
       },
       PMStateEntry("four", expect: ["length": "4", "filled": "0"]) {
-        PMOTPInput(props: PMOTPInputProps(ariaLabel: Self.name, length: .length4))
+        PMOTPInput(props: PMOTPInputProps(length: .length4, ariaLabel: Self.name))
       },
       PMStateEntry("partial", expect: ["filled": "2"]) {
-        PMOTPInput(props: PMOTPInputProps(ariaLabel: Self.name, defaultValue: "42"))
+        PMOTPInput(props: PMOTPInputProps(defaultValue: "42", ariaLabel: Self.name))
       },
       PMStateEntry("full", expect: ["filled": "6"]) {
-        PMOTPInput(props: PMOTPInputProps(ariaLabel: Self.name, defaultValue: "428051"))
+        PMOTPInput(props: PMOTPInputProps(defaultValue: "428051", ariaLabel: Self.name))
       },
       PMStateEntry("a pasted code — digits only, cut at the length", expect: ["filled": "4"]) {
         PMOTPInput(
-          props: PMOTPInputProps(ariaLabel: Self.name, defaultValue: "42-80 51", length: .length4))
+          props: PMOTPInputProps(length: .length4, defaultValue: "42-80 51", ariaLabel: Self.name))
       },
       PMStateEntry("invalid", expect: ["invalid": "true", "filled": "6"]) {
         PMOTPInput(
-          props: PMOTPInputProps(ariaLabel: Self.name, defaultValue: "428051", invalid: true))
+          props: PMOTPInputProps(defaultValue: "428051", invalid: true, ariaLabel: Self.name))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
-        PMOTPInput(props: PMOTPInputProps(ariaLabel: Self.name, disabled: true))
+        PMOTPInput(props: PMOTPInputProps(disabled: true, ariaLabel: Self.name))
       },
     ]
   }

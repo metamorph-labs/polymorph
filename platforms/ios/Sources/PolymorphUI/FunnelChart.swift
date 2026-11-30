@@ -372,7 +372,7 @@ public struct FunnelChartStates: PMStates {
   }
 
   public var entries: [PMStateEntry] {
-    let lifecycle = PMFunnelChartProps(label: "Tickets from opened to rated", stages: Self.lifecycle)
+    let lifecycle = PMFunnelChartProps(stages: Self.lifecycle, label: "Tickets from opened to rated")
     return [
       PMStateEntry("lifecycle", expect: ["size": "md", "label": "Tickets from opened to rated"]) {
         PMFunnelChart(props: lifecycle)
@@ -380,58 +380,57 @@ public struct FunnelChartStates: PMStates {
       PMStateEntry("two stages") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Tickets opened and assigned", stages: Array(Self.lifecycle.prefix(2))))
+            stages: Array(Self.lifecycle.prefix(2)), label: "Tickets opened and assigned"))
       },
       PMStateEntry("one stage") {
         PMFunnelChart(
-          props: PMFunnelChartProps(label: "Tickets opened", stages: Array(Self.lifecycle.prefix(1))))
+          props: PMFunnelChartProps(stages: Array(Self.lifecycle.prefix(1)), label: "Tickets opened"))
       },
       // No share and no step can be stated against a first stage of zero.
       PMStateEntry("first stage zero") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Agents invited this week",
             stages: [
               PMFunnelStage(key: "invited", label: "Invited", value: 0),
               PMFunnelStage(key: "joined", label: "Joined", value: 0),
               PMFunnelStage(key: "active", label: "Active", value: 0),
-            ]))
+            ],
+            label: "Agents invited this week"))
       },
       PMStateEntry("zero in the middle") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Escalations this week",
             stages: [
               PMFunnelStage(key: "escalated", label: "Escalated", value: 46),
               PMFunnelStage(key: "engineering", label: "Sent to engineering", value: 0),
               PMFunnelStage(key: "fixed", label: "Fixed", value: 0),
-            ]))
+            ],
+            label: "Escalations this week"))
       },
       PMStateEntry("equal stages") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Urgent tickets",
             stages: [
               PMFunnelStage(key: "opened", label: "Opened", value: 320),
               PMFunnelStage(key: "assigned", label: "Assigned", value: 320),
               PMFunnelStage(key: "replied", label: "First reply", value: 290),
-            ]))
+            ],
+            label: "Urgent tickets"))
       },
       // Drawn as given: the member never clamps or reorders.
       PMStateEntry("rising stage") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Workspaces from trial to paid",
             stages: [
               PMFunnelStage(key: "trial", label: "Started a trial", value: 400),
               PMFunnelStage(key: "invited", label: "Invited a teammate", value: 520),
               PMFunnelStage(key: "paid", label: "Paid", value: 180),
-            ]))
+            ],
+            label: "Workspaces from trial to paid"))
       },
       PMStateEntry("long labels") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Identity verification",
             stages: [
               PMFunnelStage(
                 key: "verify",
@@ -441,40 +440,41 @@ public struct FunnelChartStates: PMStates {
                 key: "upload", label: "Uploaded both sides of the card and a recent photograph",
                 value: 1630),
               PMFunnelStage(key: "approved", label: "Approved", value: 1410),
-            ]))
+            ],
+            label: "Identity verification"))
       },
       PMStateEntry("twelve stages") {
-        PMFunnelChart(props: PMFunnelChartProps(label: "Self-serve help path", stages: Self.twelve))
+        PMFunnelChart(props: PMFunnelChartProps(stages: Self.twelve, label: "Self-serve help path"))
       },
       PMStateEntry("format") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            format: PMValueFormat(style: .currency, currency: "USD", maximumFractionDigits: 0),
-            label: "Seat revenue by stage",
             stages: [
               PMFunnelStage(key: "pipeline", label: "Pipeline", value: 1_840_000),
               PMFunnelStage(key: "qualified", label: "Qualified", value: 920_000),
               PMFunnelStage(key: "proposal", label: "Proposal", value: 410_000),
               PMFunnelStage(key: "won", label: "Won", value: 126_000),
-            ]))
+            ],
+            label: "Seat revenue by stage",
+            format: PMValueFormat(style: .currency, currency: "USD", maximumFractionDigits: 0)))
       },
       PMStateEntry("small", expect: ["size": "sm"]) {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Tickets from opened to rated", size: .sm, stages: Self.lifecycle))
+            stages: Self.lifecycle, label: "Tickets from opened to rated", size: .sm))
       },
       PMStateEntry("empty", expect: ["state": "empty"]) {
-        PMFunnelChart(props: PMFunnelChartProps(label: "Tickets from opened to rated", stages: []))
+        PMFunnelChart(props: PMFunnelChartProps(stages: [], label: "Tickets from opened to rated"))
       },
       PMStateEntry("loading", expect: ["state": "loading"]) {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Tickets from opened to rated", loading: true, stages: Self.lifecycle))
+            stages: Self.lifecycle, label: "Tickets from opened to rated", loading: true))
       },
       PMStateEntry("tooltip off") {
         PMFunnelChart(
           props: PMFunnelChartProps(
-            label: "Tickets from opened to rated, print", stages: Self.lifecycle, tooltip: .off),
+            stages: Self.lifecycle, label: "Tickets from opened to rated, print", tooltip: .off),
           reading: PMChartReading(index: 1))
       },
       PMStateEntry("selectable") {

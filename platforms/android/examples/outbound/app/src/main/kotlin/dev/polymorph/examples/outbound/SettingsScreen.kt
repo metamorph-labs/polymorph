@@ -76,107 +76,107 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
     PMSettingsPage(loadStatus = model.loadStatus, title = model.title) {
         PMSettingsRowGroup(title = model.words.profile) {
             PMSettingsRow(
+                label = model.words.nameLabel,
                 control = {
                     PMInlineEdit(
-                        label = model.words.nameLabel,
-                        onCommit = actions::onNameCommit,
-                        required = true,
                         value = model.name,
+                        onCommit = actions::onNameCommit,
+                        label = model.words.nameLabel,
+                        required = true,
                     )
                 },
-                label = model.words.nameLabel,
             )
             PMSettingsRow(
+                label = model.words.currencyLabel,
                 control = {
                     PMSelect(
-                        ariaLabel = model.words.currencyLabel,
-                        onChange = actions::onCurrencyChange,
                         options = model.currencyOptions,
                         value = PMSome(model.currency),
+                        onChange = actions::onCurrencyChange,
+                        ariaLabel = model.words.currencyLabel,
                     )
                 },
-                label = model.words.currencyLabel,
             )
         }
         PMSettingsRowGroup(title = model.words.appearance) {
             PMSettingsRow(
+                label = model.words.pairingLabel,
                 control = {
                     PMSelect(
-                        ariaLabel = model.words.pairingLabel,
-                        onChange = actions::onPairingChange,
                         options = model.pairingOptions,
                         value = PMSome(model.pairing),
+                        onChange = actions::onPairingChange,
+                        ariaLabel = model.words.pairingLabel,
                     )
                 },
-                label = model.words.pairingLabel,
             )
             PMSettingsRow(
+                label = model.words.modeLabel,
                 control = {
                     PMModeSwitch(
                         label = model.words.modeLabel,
-                        messages = model.modeMessages,
-                        onChange = actions::onModeChange,
-                        size = PMModeSwitchSize.Sm,
                         value = model.mode,
+                        onChange = actions::onModeChange,
+                        messages = model.modeMessages,
+                        size = PMModeSwitchSize.Sm,
                     )
                 },
-                label = model.words.modeLabel,
             )
         }
         PMSettingsRowGroup(title = model.words.notifications) {
             PMSettingsRow(
+                label = model.words.notifyDelays,
                 control = {
                     PMSwitch(
-                        ariaLabel = model.words.notifyDelays,
                         checked = model.notifyDelays,
                         onCheckedChange = actions::onNotifyDelaysChange,
+                        ariaLabel = model.words.notifyDelays,
                     )
                 },
-                label = model.words.notifyDelays,
             )
             PMSettingsRow(
+                label = model.words.notifyReminders,
                 control = {
                     PMSwitch(
-                        ariaLabel = model.words.notifyReminders,
                         checked = model.notifyReminders,
                         onCheckedChange = actions::onNotifyRemindersChange,
+                        ariaLabel = model.words.notifyReminders,
                     )
                 },
-                label = model.words.notifyReminders,
             )
             PMSettingsRow(
+                label = model.words.notifyOffers,
                 control = {
                     PMSwitch(
-                        ariaLabel = model.words.notifyOffers,
                         checked = model.notifyOffers,
                         onCheckedChange = actions::onNotifyOffersChange,
+                        ariaLabel = model.words.notifyOffers,
                     )
                 },
-                label = model.words.notifyOffers,
             )
         }
         PMSettingsRowGroup(title = model.accountTitle) {
             PMSettingsRow(
+                label = model.name,
                 control = {
                     PMButton(
-                        ariaLabel = model.words.signOut,
                         label = model.words.signOut,
-                        onClick = actions::onSignOutAsk,
                         appearance = PMButtonAppearance.OutlineDanger,
+                        onClick = actions::onSignOutAsk,
+                        ariaLabel = model.words.signOut,
                     )
                 },
-                label = model.name,
             )
         }
         PMConfirmDialog(
-            cancelLabel = model.words.stayAction,
-            confirmLabel = model.words.signOutAction,
-            description = model.signOutBody,
-            onConfirm = actions::onSignOut,
-            onOpenChange = actions::onSignOutOpenChange,
-            open = model.signOutOpen,
             title = model.words.signOutTitle,
+            confirmLabel = model.words.signOutAction,
+            onConfirm = actions::onSignOut,
+            description = model.signOutBody,
             tone = PMConfirmDialogTone.Danger,
+            cancelLabel = model.words.stayAction,
+            open = model.signOutOpen,
+            onOpenChange = actions::onSignOutOpenChange,
         )
     }
 }

@@ -47,19 +47,20 @@ struct BudgetScreen: View {
     let status = app.shown(.ready)
     let stats = [
       PMStatProps(
-        description: "of \(money.text(figures.budget))", icon: .ledger, label: words.spent,
-        numeric: true, value: money.text(figures.spent)),
+        label: words.spent, value: money.text(figures.spent), numeric: true, icon: .ledger,
+        description: "of \(money.text(figures.budget))"),
       PMStatProps(
-        description: figures.left, label: words.remaining, numeric: true,
-        value: money.text(figures.remaining)),
+        label: words.remaining, value: money.text(figures.remaining), numeric: true,
+        description: figures.left),
       PMStatProps(
-        description: "Over \(trip.nights) \(trip.nights == 1 ? "night" : "nights")",
-        label: words.perDay, numeric: true, value: money.text(figures.perDay)),
+        label: words.perDay, value: money.text(figures.perDay), numeric: true,
+        description: "Over \(trip.nights) \(trip.nights == 1 ? "night" : "nights")"),
     ]
     PMDashboard(
       props: .init(
-        loadStatus: status, onRetry: { app.retry() },
-        description: trip.title,
+        loadStatus: status,
+        onRetry: { app.retry() },
+        title: app.words.itinerary.budget,
         primary: AnyView(
           Group {
             if tight(status) {
@@ -86,14 +87,14 @@ struct BudgetScreen: View {
             UI.card(title: words.byCategory) {
               PMDonutChart(
                 props: .init(
-                  // The centre's value is drawn at a size that breaks a long
+                  segments: figures.categories.map {
+                    PMDonutSegment(key: $0.name, label: $0.name, value: money.convert($0.pounds))
+                  },
+                  label: words.byCategory, // The centre's value is drawn at a size that breaks a long
                   // figure at the accessibility sizes, where the row above says it.
                   center: typeSize.isAccessibilitySize
                     ? nil : PMDonutCenter(value: money.text(figures.spent), label: words.spent),
-                  format: format, label: words.byCategory,
-                  segments: figures.categories.map {
-                    PMDonutSegment(key: $0.name, label: $0.name, value: money.convert($0.pounds))
-                  }))
+                  format: format))
             }
             UI.card(title: words.byDay) {
               PMBarChart(
@@ -104,25 +105,25 @@ struct BudgetScreen: View {
                       "amount": .number(money.convert($0.pounds)),
                     ]
                   },
-                  label: words.byDay,
                   series: [PMChartSeries(key: "amount", label: words.columns.amount)],
                   x: PMChartXAxis(key: "day", scale: .band, label: words.columns.day),
+                  label: words.byDay,
                   y: PMChartYAxis(label: words.columns.amount, format: format)))
             }
           }),
+        description: trip.title,
+        stats: tight(status) ? nil : stats,
         secondary: AnyView(
           UI.card(title: words.rows) {
             PMDataTable(
               props: .init(
-                columns: columns, data: expenses,
-                emptyState: PMEmptyStateProps(icon: .ledger, title: words.rows),
-                getRowId: { String($0.id) }, getRowName: { $0.what }, label: words.rows))
+                columns: columns, data: expenses, getRowId: { String($0.id) },
+                emptyState: PMEmptyStateProps(title: words.rows, icon: .ledger), label: words.rows,
+                getRowName: { $0.what }))
           }
           // Dashboard's second column is narrow at every width, and DataTable picks its
           // table from the window's width class, so the column says it is compact.
-          .environment(\.horizontalSizeClass, .compact)),
-        stats: tight(status) ? nil : stats,
-        title: app.words.itinerary.budget))
+          .environment(\.horizontalSizeClass, .compact))))
   }
 
   /// A figure as a row: its label and second line, and its value at the

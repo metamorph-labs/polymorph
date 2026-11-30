@@ -84,72 +84,72 @@ interface BookDetailsActions {
 fun BookDetailsScreen(model: BookDetailsModel, actions: BookDetailsActions) {
     PMFormPage(
         loadStatus = model.loadStatus,
+        title = model.title,
         actions = {
             PMButton(
                 label = model.words.back,
-                onClick = actions::onBack,
                 appearance = PMButtonAppearance.OutlineNeutral,
+                onClick = actions::onBack,
             )
             PMButton(label = model.words.submit, onClick = actions::onSubmit)
         },
         description = model.stayName,
         onSubmit = actions::onSubmit,
-        title = model.title,
     ) {
-        PMStepper(activeIndex = 2.0, steps = model.steps)
-        PMErrorSummary(errors = model.errors, title = model.errorTitle)
+        PMStepper(steps = model.steps, activeIndex = 2.0)
+        PMErrorSummary(title = model.errorTitle, errors = model.errors)
         PMCard {
             PMStack(gap = PMSpaceStep.S5) {
                 PMFormField(
-                    error = model.nameError,
-                    id = "name",
                     label = model.words.nameLabel,
+                    error = model.nameError,
                     required = true,
+                    id = "name",
                 ) {
                     PMInput(
-                        autoComplete = "name",
-                        onChange = actions::onNameChange,
                         value = model.name,
+                        onChange = actions::onNameChange,
+                        autoComplete = "name",
                     )
                 }
                 PMFormField(
-                    error = model.emailError,
-                    id = "email",
                     label = model.words.emailLabel,
+                    error = model.emailError,
                     required = true,
+                    id = "email",
                 ) {
                     PMInput(
-                        autoComplete = "email",
+                        value = model.email,
                         onChange = actions::onEmailChange,
                         type = PMInputType.Email,
-                        value = model.email,
+                        autoComplete = "email",
                     )
                 }
-                PMFormField(id = "phone", label = model.words.phoneLabel) {
+                PMFormField(label = model.words.phoneLabel, id = "phone") {
                     PMPhoneInput(
-                        defaultCountry = "GB",
-                        onChange = actions::onPhoneChange,
                         value = model.phone,
+                        onChange = actions::onPhoneChange,
+                        defaultCountry = "GB",
                     )
                 }
-                PMFormField(id = "arrival", label = model.words.arrivalLabel) {
-                    PMTimeInput(onChange = actions::onArrivalChange, value = PMSome(model.arrival))
+                PMFormField(label = model.words.arrivalLabel, id = "arrival") {
+                    PMTimeInput(value = PMSome(model.arrival), onChange = actions::onArrivalChange)
                 }
-                PMFormField(id = "notes", label = model.words.notesLabel) {
-                    PMTextarea(onChange = actions::onNotesChange, rows = 3.0, value = model.notes)
+                PMFormField(label = model.words.notesLabel, id = "notes") {
+                    PMTextarea(rows = 3.0, value = model.notes, onChange = actions::onNotesChange)
                 }
             }
         }
         PMCard(title = model.summaryTitle) { PMDescriptionList(items = model.summary) }
         PMConfirmDialog(
-            cancelLabel = model.words.cancelAction,
-            confirmLabel = model.words.confirmAction,
-            description = model.confirmBody,
-            onConfirm = actions::onConfirm,
-            onOpenChange = actions::onConfirmOpenChange,
-            open = model.confirming,
             title = model.words.confirmTitle,
+            confirmLabel = model.words.confirmAction,
+            onConfirm = actions::onConfirm,
+            description = model.confirmBody,
             tone = PMConfirmDialogTone.Accent,
+            cancelLabel = model.words.cancelAction,
+            open = model.confirming,
+            onOpenChange = actions::onConfirmOpenChange,
         )
     }
 }

@@ -40,12 +40,12 @@ public struct PMListPage: PMListPageRendering {
     PMPage(measure: PMRecipe.listPageMeasure, member: "ListPage", status: status) {
       PMPageHeader(
         props: PMPageHeaderProps(
-          actions: props.actions, description: props.description, title: props.title))
+          title: props.title, description: props.description, actions: props.actions))
       if let summary = props.summary {
         summary
       }
       if let filters = props.filters {
-        PMInline(props: PMInlineProps(children: filters, gap: .s3, wrap: true))
+        PMInline(props: PMInlineProps(gap: .s3, wrap: true, children: filters))
       }
       if props.body == .bare {
         // No surface and no inset: the region is the page's content box.
@@ -102,24 +102,27 @@ public struct ListPageStates: PMStates {
     let empty =
       filtered
       ? PMEmptyStateProps(
+        title: "No tickets match these filters",
         icon: .search,
         secondaryAction: AnyView(
-          PMButton(props: PMButtonProps(label: Self.clear, appearance: .ghostNeutral))),
-        title: "No tickets match these filters")
+          PMButton(props: PMButtonProps(label: Self.clear, appearance: .ghostNeutral))))
       : PMEmptyStateProps(title: "No tickets yet")
     return PMListPage(
       props: PMListPageProps(
-        loadStatus: status, onRetry: {},
-        actions: AnyView(PMButton(props: PMButtonProps(icon: .add, label: Self.create))),
-        body: cards ? .bare : nil,
-        children: cards ? self.cards() : PMPageSamples.table(), description: Self.description,
+        loadStatus: status,
+        onRetry: {},
+        title: Self.title,
         emptyState: empty,
+        description: Self.description,
+        actions: AnyView(PMButton(props: PMButtonProps(label: Self.create, icon: .add))),
+        summary: summary,
         filters: AnyView(
           Group {
-            PMBadge(props: PMBadgeProps(children: "Open", variant: .outline))
-            PMBadge(props: PMBadgeProps(children: "High", variant: .outline))
+            PMBadge(props: PMBadgeProps(variant: .outline, children: "Open"))
+            PMBadge(props: PMBadgeProps(variant: .outline, children: "High"))
           }),
-        summary: summary, title: Self.title)
+        body: cards ? .bare : nil,
+        children: cards ? self.cards() : PMPageSamples.table())
     )
   }
 
@@ -127,6 +130,8 @@ public struct ListPageStates: PMStates {
     AnyView(
       PMGrid(
         props: PMGridProps(
+          columns: .columns4,
+          gap: .s6,
           children: AnyView(
             Group {
               PMCard(
@@ -135,8 +140,7 @@ public struct ListPageStates: PMStates {
               PMCard(
                 props: PMCardProps(
                   children: AnyView(PMStat(props: PMStatProps(label: "Waiting", value: "36")))))
-            }),
-          columns: .columns4, gap: .s6)))
+            }))))
   }
 
   /// A collection of cards, the records of a bare body.
@@ -144,18 +148,19 @@ public struct ListPageStates: PMStates {
     AnyView(
       PMGrid(
         props: PMGridProps(
+          columns: .columns2,
+          gap: .s6,
           children: AnyView(
             Group {
               PMCard(
                 props: PMCardProps(
-                  children: AnyView(PMText(props: PMTextProps(children: PMContent(Text(Self.atlas))))),
-                  title: "Atlas"))
+                  title: "Atlas",
+                  children: AnyView(PMText(props: PMTextProps(children: PMContent(Text(Self.atlas)))))))
               PMCard(
                 props: PMCardProps(
-                  children: AnyView(PMText(props: PMTextProps(children: PMContent(Text(Self.beacon))))),
-                  title: "Beacon"))
-            }),
-          columns: .columns2, gap: .s6)))
+                  title: "Beacon",
+                  children: AnyView(PMText(props: PMTextProps(children: PMContent(Text(Self.beacon)))))))
+            }))))
   }
 
   public var entries: [PMStateEntry] {

@@ -69,49 +69,49 @@ interface BookRoomActions {
 fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
     PMFormPage(
         loadStatus = model.loadStatus,
+        title = model.title,
         actions = {
             PMButton(
                 label = model.words.back,
-                onClick = actions::onBack,
                 appearance = PMButtonAppearance.OutlineNeutral,
+                onClick = actions::onBack,
             )
             PMButton(
                 label = model.words.next,
-                onClick = actions::onNext,
                 trailingIcon = PMIconRole.Forward,
+                onClick = actions::onNext,
             )
         },
         description = model.stayName,
         onSubmit = actions::onSubmit,
-        title = model.title,
     ) {
-        PMStepper(activeIndex = 1.0, steps = model.steps)
-        PMErrorSummary(errors = model.errors, title = model.errorTitle)
+        PMStepper(steps = model.steps, activeIndex = 1.0)
+        PMErrorSummary(title = model.errorTitle, errors = model.errors)
         PMCard {
             PMStack(gap = PMSpaceStep.S5) {
                 PMFormField(
-                    error = model.roomError,
-                    id = "room",
                     label = model.words.roomLabel,
+                    error = model.roomError,
                     required = true,
+                    id = "room",
                 ) {
                     PMChoiceCard(
-                        columns = PMChoiceCardColumns.Columns1,
-                        label = model.words.roomLabel,
                         mode = PMChoiceCardMode.Single,
-                        onChange = actions::onRoomChange,
                         options = model.roomOptions,
+                        label = model.words.roomLabel,
                         value = model.room,
+                        onChange = actions::onRoomChange,
+                        columns = PMChoiceCardColumns.Columns1,
                     )
                 }
-                PMFormField(id = "extras", label = model.words.extrasLabel) {
+                PMFormField(label = model.words.extrasLabel, id = "extras") {
                     PMChoiceCard(
-                        columns = PMChoiceCardColumns.Columns1,
-                        label = model.words.extrasLabel,
                         mode = PMChoiceCardMode.Multiple,
-                        onChange = actions::onExtrasChange,
                         options = model.extraOptions,
+                        label = model.words.extrasLabel,
                         value = model.extras,
+                        onChange = actions::onExtrasChange,
+                        columns = PMChoiceCardColumns.Columns1,
                     )
                 }
             }

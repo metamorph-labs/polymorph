@@ -258,7 +258,7 @@ public struct SettingsRowStates: PMStates {
   }
 
   private func button(_ label: String) -> PMContent {
-    AnyView(PMButton(props: PMButtonProps(label: label, size: .sm, appearance: .outlineNeutral)))
+    AnyView(PMButton(props: PMButtonProps(label: label, appearance: .outlineNeutral, size: .sm)))
   }
 
   public var entries: [PMStateEntry] {
@@ -266,27 +266,27 @@ public struct SettingsRowStates: PMStates {
       PMStateEntry("row", expect: ["described": "true", "label": Self.email]) {
         PMSettingsRow(
           props: PMSettingsRowProps(
-            control: toggle(on: true), description: Self.emailNote, label: Self.email))
+            label: Self.email, control: toggle(on: true), description: Self.emailNote))
       },
       PMStateEntry("row without description", expect: ["label": Self.mobile]) {
-        PMSettingsRow(props: PMSettingsRowProps(control: toggle(), label: Self.mobile))
+        PMSettingsRow(props: PMSettingsRowProps(label: Self.mobile, control: toggle()))
       },
       PMStateEntry("group of three rows", expect: ["part": "group"]) {
         PMSettingsRow.Group(
           props: PMSettingsRowGroupProps(
+            title: Self.group,
             children: AnyView(
               Group {
                 PMSettingsRow(
                   props: PMSettingsRowProps(
-                    control: toggle(on: true), description: Self.emailNote, label: Self.email))
+                    label: Self.email, control: toggle(on: true), description: Self.emailNote))
                 PMSettingsRow(
-                  props: PMSettingsRowProps(control: toggle(), label: Self.mobile))
+                  props: PMSettingsRowProps(label: Self.mobile, control: toggle()))
                 PMSettingsRow(
                   props: PMSettingsRowProps(
-                    control: button(Self.download), description: Self.exportNote,
-                    label: Self.export))
-              }),
-            title: Self.group))
+                    label: Self.export, control: button(Self.download),
+                    description: Self.exportNote))
+              })))
       },
     ]
   }

@@ -109,14 +109,13 @@ public struct PMApprovalCard: PMApprovalCardRendering {
     return PMInlineLayout(gap: theme.defaultDensity.space.s3, align: .center, justify: .start, wrap: true) {
       PMButton(
         props: PMButtonProps(
-          disabled: pending == .denied, label: props.approveLabel ?? PMStrings.approve,
-          loading: pending == .approved, onClick: props.onApprove, size: .sm,
-          appearance: tone == .danger ? .solidDanger : .solidAccent))
+          label: props.approveLabel ?? PMStrings.approve,
+          appearance: tone == .danger ? .solidDanger : .solidAccent, size: .sm,
+          loading: pending == .approved, disabled: pending == .denied, onClick: props.onApprove))
       PMButton(
         props: PMButtonProps(
-          disabled: pending == .approved, label: props.denyLabel ?? PMStrings.deny,
-          loading: pending == .denied, onClick: props.onDeny, size: .sm,
-          appearance: .outlineNeutral))
+          label: props.denyLabel ?? PMStrings.deny, appearance: .outlineNeutral, size: .sm,
+          loading: pending == .denied, disabled: pending == .approved, onClick: props.onDeny))
     }
   }
 
@@ -191,23 +190,22 @@ public struct ApprovalCardStates: PMStates {
       ) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            children: command(Self.migrateCommand), description: Self.migrateDetail,
-            onApprove: {}, onDeny: {}, title: Self.migrate))
+            title: Self.migrate, onApprove: {}, onDeny: {}, description: Self.migrateDetail,
+            children: command(Self.migrateCommand)))
       },
       PMStateEntry("neutral — an everyday request", expect: ["tone": "neutral"]) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            approveLabel: "Send", denyLabel: "Not now",
+            title: "Send the summary to the team channel?", onApprove: {}, onDeny: {},
             description: "The agent wrote a three-line summary of this conversation.",
-            onApprove: {}, onDeny: {}, title: "Send the summary to the team channel?",
-            tone: .neutral))
+            tone: .neutral, approveLabel: "Send", denyLabel: "Not now"))
       },
       PMStateEntry("danger — something that cannot be undone", expect: ["tone": "danger"]) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            approveLabel: "Delete", children: command("rm -rf dist"), denyLabel: "Keep",
-            description: "This removes dist/ and everything under it.", onApprove: {},
-            onDeny: {}, title: Self.delete, tone: .danger))
+            title: Self.delete, onApprove: {}, onDeny: {},
+            description: "This removes dist/ and everything under it.", tone: .danger,
+            approveLabel: "Delete", denyLabel: "Keep", children: command("rm -rf dist")))
       },
       PMStateEntry(
         "pending — the answer is on its way",
@@ -215,20 +213,20 @@ public struct ApprovalCardStates: PMStates {
       ) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            onApprove: {}, onDeny: {}, pending: .approved, title: Self.migrate))
+            title: Self.migrate, onApprove: {}, onDeny: {}, pending: .approved))
       },
       PMStateEntry(
         "allowed — the record, the actions gone", expect: ["decision": "approved"]
       ) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            children: command(Self.migrateCommand), decision: .approved, onApprove: {},
-            onDeny: {}, title: Self.migrate))
+            title: Self.migrate, onApprove: {}, onDeny: {}, decision: .approved,
+            children: command(Self.migrateCommand)))
       },
       PMStateEntry("denied", expect: ["decision": "denied", "tone": "danger"]) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            decision: .denied, onApprove: {}, onDeny: {}, title: Self.delete, tone: .danger))
+            title: Self.delete, onApprove: {}, onDeny: {}, tone: .danger, decision: .denied))
       },
       PMStateEntry(
         "title only — the question is the whole card",
@@ -236,7 +234,7 @@ public struct ApprovalCardStates: PMStates {
       ) {
         PMApprovalCard(
           props: PMApprovalCardProps(
-            onApprove: {}, onDeny: {}, title: "Open the pull request in the browser?"))
+            title: "Open the pull request in the browser?", onApprove: {}, onDeny: {}))
       },
     ]
   }

@@ -126,8 +126,8 @@ extension View {
       if shown, let notice = app.notice {
         PMToast(
           props: .init(
-            id: String(notice.id), onDismiss: { app.dismissNotice() }, title: notice.title,
-            tone: .success))
+            title: notice.title, tone: .success, id: String(notice.id),
+            onDismiss: { app.dismissNotice() }))
       }
     }
   }

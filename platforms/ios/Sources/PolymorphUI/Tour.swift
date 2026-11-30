@@ -201,8 +201,8 @@ struct PMTourPanel: View {
     .overlay(alignment: .topTrailing) {
       PMButton(
         props: PMButtonProps(
-          icon: .close, iconOnly: true, label: messages.close, onClick: close, size: .sm,
-          appearance: .ghostNeutral)
+          label: messages.close, appearance: .ghostNeutral, size: .sm, icon: .close, iconOnly: true,
+          onClick: close)
       )
       .padding(closeInset)
     }
@@ -230,12 +230,12 @@ struct PMTourPanel: View {
       if index > 0 {
         PMButton(
           props: PMButtonProps(
-            label: messages.previous, onClick: previous, size: .sm, appearance: .outlineNeutral))
+            label: messages.previous, appearance: .outlineNeutral, size: .sm, onClick: previous))
       }
       PMButton(
         props: PMButtonProps(
-          label: last ? messages.done : messages.next, onClick: next, size: .sm,
-          appearance: .solidAccent))
+          label: last ? messages.done : messages.next, appearance: .solidAccent, size: .sm,
+          onClick: next))
     }
   }
 }

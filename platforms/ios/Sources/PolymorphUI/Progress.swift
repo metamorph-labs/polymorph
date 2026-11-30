@@ -112,22 +112,22 @@ public struct ProgressStates: PMStates {
   public var entries: [PMStateEntry] {
     [0, 33, 100].map { value in
       PMStateEntry("\(value)", expect: ["tone": "accent", "valuenow": "\(value)", "label": "Upload"]) {
-        PMProgress(props: PMProgressProps(label: "Upload", value: Double(value)))
+        PMProgress(props: PMProgressProps(value: Double(value), label: "Upload"))
       }
     } + [
       PMStateEntry("danger at 80", expect: ["tone": "danger", "label": "Storage used"]) {
-        PMProgress(props: PMProgressProps(label: "Storage used", tone: .danger, value: 80))
+        PMProgress(props: PMProgressProps(value: 80, label: "Storage used", tone: .danger))
       }
     ] + PMControlSize.allCases.map { size in
       PMStateEntry(
         "ring \(size.rawValue)",
         expect: ["shape": "ring", "size": size.rawValue, "valuenow": "60", "label": "Uploading"]
       ) {
-        PMProgress(props: PMProgressProps(label: "Uploading", shape: .ring, size: size, value: 60))
+        PMProgress(props: PMProgressProps(value: 60, label: "Uploading", shape: .ring, size: size))
       }
     } + [
       PMStateEntry("ring danger", expect: ["shape": "ring", "tone": "danger", "label": "Upload failed"]) {
-        PMProgress(props: PMProgressProps(label: "Upload failed", shape: .ring, tone: .danger, value: 80))
+        PMProgress(props: PMProgressProps(value: 80, label: "Upload failed", tone: .danger, shape: .ring))
       }
     ]
   }

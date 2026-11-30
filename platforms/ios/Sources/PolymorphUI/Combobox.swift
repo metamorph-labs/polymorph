@@ -223,17 +223,17 @@ public struct ComboboxStates: PMStates {
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
         PMCombobox(
           props: PMComboboxProps(
-            ariaLabel: "Assignee", defaultValue: "ana", options: Self.team, size: size))
+            options: Self.team, defaultValue: "ana", size: size, ariaLabel: "Assignee"))
       }
     }
     return [
       PMStateEntry("closed rest", expect: ["state": "closed", "placeholder": "true"]) {
         PMCombobox(
           props: PMComboboxProps(
-            ariaLabel: "Assignee", options: Self.team, placeholder: "Search the team…"))
+            options: Self.team, placeholder: "Search the team…", ariaLabel: "Assignee"))
       },
       PMStateEntry("with value", expect: ["state": "closed", "placeholder": ""]) {
-        PMCombobox(props: PMComboboxProps(ariaLabel: "Assignee", defaultValue: "ben", options: Self.team))
+        PMCombobox(props: PMComboboxProps(options: Self.team, defaultValue: "ben", ariaLabel: "Assignee"))
       },
     ] + sizes + [
       PMStateEntry(
@@ -245,26 +245,26 @@ public struct ComboboxStates: PMStates {
       ) {
         Self.open(
           PMComboboxProps(
-            ariaLabel: "Assignee", inputValue: "e", options: Self.team,
-            placeholder: "Search the team…"))
+            options: Self.team, inputValue: "e", placeholder: "Search the team…",
+            ariaLabel: "Assignee"))
       },
       PMStateEntry(
         "open with selection — its check",
         expect: ["state": "open", "contains": "Combobox[part=option value=chloe checked=true]"]
       ) {
-        Self.open(PMComboboxProps(ariaLabel: "Assignee", defaultValue: "chloe", options: Self.team))
+        Self.open(PMComboboxProps(options: Self.team, defaultValue: "chloe", ariaLabel: "Assignee"))
       },
       PMStateEntry(
         "loading — skeleton rows",
         expect: ["state": "open", "contains": "Combobox[part=list options=0 loading=true]"]
       ) {
-        Self.open(PMComboboxProps(ariaLabel: "Assignee", loading: true, options: []))
+        Self.open(PMComboboxProps(options: [], loading: true, ariaLabel: "Assignee"))
       },
       PMStateEntry(
         "empty results — one line",
         expect: ["state": "open", "contains": "Combobox[part=list options=0 loading=]"]
       ) {
-        Self.open(PMComboboxProps(ariaLabel: "Assignee", inputValue: "zed", options: Self.team))
+        Self.open(PMComboboxProps(options: Self.team, inputValue: "zed", ariaLabel: "Assignee"))
       },
       PMStateEntry(
         "descriptions",
@@ -273,7 +273,7 @@ public struct ComboboxStates: PMStates {
           "contains": "Combobox[part=option value=billing],Combobox[part=option value=access]",
         ]
       ) {
-        Self.open(PMComboboxProps(ariaLabel: "Queue", options: Self.described))
+        Self.open(PMComboboxProps(options: Self.described, ariaLabel: "Queue"))
       },
       PMStateEntry(
         "clearable with value",
@@ -281,31 +281,32 @@ public struct ComboboxStates: PMStates {
       ) {
         PMCombobox(
           props: PMComboboxProps(
-            ariaLabel: "Assignee", clearable: true, defaultValue: "eli", options: Self.team))
+            options: Self.team, defaultValue: "eli", clearable: true, ariaLabel: "Assignee"))
       },
       PMStateEntry(
         "custom value — the typed text stands", expect: ["state": "closed", "placeholder": ""]
       ) {
         PMCombobox(
           props: PMComboboxProps(
-            allowsCustomValue: true, ariaLabel: "Tag", inputValue: "vip-escalation",
-            options: Self.described))
+            options: Self.described, inputValue: "vip-escalation", allowsCustomValue: true,
+            ariaLabel: "Tag"))
       },
       PMStateEntry(
         "loading more — rows and skeletons",
         expect: ["contains": "Combobox[part=list options=5 loading=true]"]
       ) {
-        Self.open(PMComboboxProps(ariaLabel: "Assignee", loading: true, options: Self.team))
+        Self.open(PMComboboxProps(options: Self.team, loading: true, ariaLabel: "Assignee"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMCombobox(
           props: PMComboboxProps(
-            ariaLabel: "Assignee", invalid: true, options: Self.team, placeholder: "Search the team…"))
+            options: Self.team, placeholder: "Search the team…", invalid: true,
+            ariaLabel: "Assignee"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMCombobox(
           props: PMComboboxProps(
-            ariaLabel: "Assignee", defaultValue: "ana", disabled: true, options: Self.team))
+            options: Self.team, defaultValue: "ana", disabled: true, ariaLabel: "Assignee"))
       },
     ]
   }

@@ -645,9 +645,9 @@ describe('literals, written in the member package’s terms', () => {
     )
     expect(code).toContain('Text(verbatim: "Text in a card")')
     expect(code).toContain('Text(verbatim: "42")')
-    expect(code).toContain('PMBadge(props: .init(children: "7", tone: .success))')
+    expect(code).toContain('PMBadge(props: .init(tone: .success, children: "7"))')
     expect(code).toContain('PMHeading(props: .init(children: "One heading"))')
-    expect(code).toContain('size: .sm, appearance: .solidDanger')
+    expect(code).toContain('label: "Small", appearance: .solidDanger, size: .sm')
     expect(code).toContain('defaultValue: "a"')
     expect(code).toContain('value: .some(nil)')
     expect(code).toContain('.option(PMSelectOption(value: "a", label: "A"))')
@@ -758,7 +758,7 @@ describe('literals, written in the member package’s terms', () => {
     )
     expect(code).toContain('PMTabs.Content(')
     expect(code).toMatch(
-      /PMTabs\.Content\(\s*props: \.init\(\s*children: AnyView\(Text\(verbatim: "Two replies"\)\),\s*value: "replies"/,
+      /PMTabs\.Content\(\s*props: \.init\(\s*value: "replies",\s*children: AnyView\(Text\(verbatim: "Two replies"\)\)/,
     )
   })
 

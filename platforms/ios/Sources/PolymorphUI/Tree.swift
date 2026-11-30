@@ -417,7 +417,7 @@ private struct PMTreeBusyRow: View {
   var body: some View {
     let density = theme.defaultDensity
     HStack(spacing: 0) {
-      PMSpinner(props: PMSpinnerProps(label: words, size: .sm))
+      PMSpinner(props: PMSpinnerProps(size: .sm, label: words))
         .foregroundStyle(theme.colors.textMuted.color)
         .frame(width: density.controlHeight.sm)
       Text(words)
@@ -502,20 +502,20 @@ public struct TreeStates: PMStates {
         "a small tree — one branch open",
         expect: ["label": Self.label, "contains": "Tree[part=row item=engineering expanded=true]"]
       ) {
-        PMTree(props: PMTreeProps(defaultExpanded: ["engineering"], items: Self.units(), label: Self.label))
+        PMTree(props: PMTreeProps(label: Self.label, items: Self.units(), defaultExpanded: ["engineering"]))
       },
       PMStateEntry(
         "nothing open", expect: ["contains": "Tree[part=row item=engineering expanded=false]"]
       ) {
-        PMTree(props: PMTreeProps(items: Self.units(), label: Self.label))
+        PMTree(props: PMTreeProps(label: Self.label, items: Self.units()))
       },
       PMStateEntry(
         "a selected item", expect: ["contains": "Tree[part=row item=applications selected=true]"]
       ) {
         PMTree(
           props: PMTreeProps(
-            defaultExpanded: ["engineering"], defaultValue: "applications", items: Self.units(),
-            label: Self.label))
+            label: Self.label, items: Self.units(), defaultExpanded: ["engineering"],
+            defaultValue: "applications"))
       },
       PMStateEntry(
         "a branch that is loading",
@@ -523,7 +523,8 @@ public struct TreeStates: PMStates {
       ) {
         PMTree(
           props: PMTreeProps(
-            defaultExpanded: ["design"], items: Self.units(designLoading: true), label: Self.label))
+            label: Self.label, items: Self.units(designLoading: true),
+            defaultExpanded: ["design"]))
       },
       PMStateEntry(
         "a level with more to load",
@@ -531,8 +532,8 @@ public struct TreeStates: PMStates {
       ) {
         PMTree(
           props: PMTreeProps(
-            defaultExpanded: ["engineering"], hasMore: true,
-            items: Self.units(engineeringHasMore: true), label: Self.label))
+            label: Self.label, items: Self.units(engineeringHasMore: true),
+            defaultExpanded: ["engineering"], hasMore: true))
       },
       PMStateEntry(
         "more of a level loading — the row that asks is busy",
@@ -540,9 +541,9 @@ public struct TreeStates: PMStates {
       ) {
         PMTree(
           props: PMTreeProps(
-            defaultExpanded: ["engineering"],
+            label: Self.label,
             items: Self.units(engineeringHasMore: true, engineeringLoading: true),
-            label: Self.label))
+            defaultExpanded: ["engineering"]))
       },
       PMStateEntry(
         "a disabled item",
@@ -550,19 +551,19 @@ public struct TreeStates: PMStates {
       ) {
         PMTree(
           props: PMTreeProps(
-            defaultExpanded: ["engineering", "design"], items: Self.units(designDisabled: true),
-            label: Self.label))
+            label: Self.label, items: Self.units(designDisabled: true),
+            defaultExpanded: ["engineering", "design"]))
       },
       PMStateEntry(
         "a deep tree — four levels", expect: ["contains": "Tree[part=row item=runtime level=3]"]
       ) {
         PMTree(
           props: PMTreeProps(
-            defaultExpanded: ["company", "engineering", "platform"], items: Self.deep,
-            label: Self.label))
+            label: Self.label, items: Self.deep,
+            defaultExpanded: ["company", "engineering", "platform"]))
       },
       PMStateEntry("long labels at a narrow width", expect: ["label": Self.label]) {
-        PMTree(props: PMTreeProps(defaultExpanded: ["programme"], items: Self.long, label: Self.label))
+        PMTree(props: PMTreeProps(label: Self.label, items: Self.long, defaultExpanded: ["programme"]))
       },
     ]
   }

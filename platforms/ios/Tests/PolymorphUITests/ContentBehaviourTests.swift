@@ -87,8 +87,8 @@
       let scene = Scene(
         PMPlan(
           props: PMPlanProps(
-            label: "Plan", messages: PMPlanMessages(status: [.running: "Läuft"]),
-            steps: [Self.step("a", .running), Self.step("b", .skipped)])))
+            label: "Plan", steps: [Self.step("a", .running), Self.step("b", .skipped)],
+            messages: PMPlanMessages(status: [.running: "Läuft"]))))
       defer { scene.close() }
       XCTAssertNotNil(scene.element(named: "Step a, Läuft"))
       XCTAssertNotNil(scene.element(named: "Step b, \(PMStrings.planSkipped)"))
@@ -127,7 +127,7 @@
       let scene = Scene(
         PMTableOfContents(
           props: PMTableOfContentsProps(
-            items: items, label: "On this page", onCurrentChange: { reported.append($0) })
+            label: "On this page", items: items, onCurrentChange: { reported.append($0) })
         )
         .environment(
           \.openURL,
@@ -173,8 +173,8 @@
         PMCommentThread.Comment(
           props: PMCommentThreadCommentProps(
             author: author, avatar: PMContent(PMAvatar(props: PMAvatarProps(name: author))),
-            children: PMContent(Text("A comment by \(author).")), edited: edited,
-            replies: replies, time: PMContent(Text("09:40")))))
+            time: PMContent(Text("09:40")), edited: edited, replies: replies,
+            children: PMContent(Text("A comment by \(author).")))))
     }
 
     /// The thread is a container named by its label, each comment one named
@@ -186,11 +186,11 @@
       let words = PMStrings.commentThreadMessages
       let thread = PMCommentThread(
         props: PMCommentThreadProps(
+          label: "Comments",
           children: Self.comment(
             "Ada Okafor",
             replies: Self.comment(
-              "Bao Tran", edited: true, replies: Self.comment("Carmen Ruiz"))),
-          label: "Comments"))
+              "Bao Tran", edited: true, replies: Self.comment("Carmen Ruiz")))))
       let scene = Scene(
         thread.frame(maxHeight: .infinity, alignment: .top), size: CGSize(width: 360, height: 640))
       defer { scene.close() }
@@ -281,7 +281,7 @@
       defer { drawn.close() }
       XCTAssertEqual(headingLevels(in: drawn), ["2", "3", "4"])
       let deeper = Scene(
-        PMRichTextContent(props: PMRichTextContentProps(headingLevel: .headingLevel3, value: blocks)))
+        PMRichTextContent(props: PMRichTextContentProps(value: blocks, headingLevel: .headingLevel3)))
       defer { deeper.close() }
       XCTAssertEqual(headingLevels(in: deeper), ["3", "4", "4"])
     }
@@ -302,7 +302,7 @@
         ]}
         """#)
       let scene = Scene(
-        PMRichTextContent(props: PMRichTextContentProps(onNavigate: { _ in }, value: value)))
+        PMRichTextContent(props: PMRichTextContentProps(value: value, onNavigate: { _ in })))
       defer { scene.close() }
       XCTAssertNotNil(scene.element(role: .link, named: "the guide"))
       XCTAssertNotNil(scene.element(role: .link, named: "the site"))
@@ -334,12 +334,6 @@
       let scene = Scene(
         PMRichTextContent(
           props: PMRichTextContentProps(
-            entity: { entity in
-              entity.kind == "user"
-                ? PMContent(
-                  PMLink(props: PMLinkProps(children: entity.label, href: "/people/\(entity.id)")))
-                : PMRichTextContent.entityToken(entity)
-            },
             value: Self.richText(
               #"""
               {"type":"paragraph","content":[
@@ -348,7 +342,13 @@
                 {"type":"entity","kind":"issue","id":"i_142","label":"#142"},
                 {"type":"text","text":" before Friday?"}
               ]}
-              """#)))
+              """#),
+            entity: { entity in
+              entity.kind == "user"
+                ? PMContent(
+                  PMLink(props: PMLinkProps(href: "/people/\(entity.id)", children: entity.label)))
+                : PMRichTextContent.entityToken(entity)
+            }))
         .environment(
           \.openURL,
           OpenURLAction { url in
@@ -389,8 +389,8 @@
       let scene = Scene(
         PMRichTextContent(
           props: PMRichTextContentProps(
-            activeAnnotation: "thread-2", onAnnotationSelect: { selected.append($0) },
-            value: RichTextContentStates.overlapping)))
+            value: RichTextContentStates.overlapping, activeAnnotation: "thread-2",
+            onAnnotationSelect: { selected.append($0) })))
       defer { scene.close() }
       for words in ["twice ", "as long", " as the last one"] {
         XCTAssertNotNil(scene.element(role: .link, named: words), "\(words) takes no tap")
@@ -424,8 +424,8 @@
       let scene = Scene(
         PMRichTextContent(
           props: PMRichTextContentProps(
-            onAnnotationSelect: { selected.append($0) }, onNavigate: { navigated.append($0) },
-            value: value)))
+            value: value, onNavigate: { navigated.append($0) },
+            onAnnotationSelect: { selected.append($0) })))
       defer { scene.close() }
       XCTAssertNotNil(scene.element(role: .link, named: "the guide"))
       XCTAssertEqual(Set(customActions(in: scene).keys), ["see"])
@@ -459,8 +459,8 @@
       let scene = Scene(
         PMRichTextContent(
           props: PMRichTextContentProps(
-            onAnnotationSelect: { selected.append($0) },
-            value: RichTextContentStates.annotatedHeading)))
+            value: RichTextContentStates.annotatedHeading,
+            onAnnotationSelect: { selected.append($0) })))
       defer { scene.close() }
       XCTAssertNotNil(scene.element(role: .init(rawValue: "AXHeading"), named: "Webhook retries"))
       _ = customActions(in: scene)["retries"]?.handler?()
@@ -478,8 +478,8 @@
       let scene = Scene(
         PMStat(
           props: PMStatProps(
-            delta: PMStatDelta(value: "12%", direction: .up), label: "Revenue", loading: true,
-            trend: PMStatTrend(direction: .up, label: "+12.5%"), value: "$48,200")))
+            label: "Revenue", value: "$48,200", delta: PMStatDelta(value: "12%", direction: .up),
+            trend: PMStatTrend(direction: .up, label: "+12.5%"), loading: true)))
       defer { scene.close() }
       XCTAssertNotNil(
         scene.element(named: "Revenue, \(PMStrings.loading)"), "the stat is not read as loading")
@@ -543,7 +543,7 @@
               when,
             ],
             data: [Ticket(id: "Refund request", when: "in 6 days")],
-            emptyState: PMEmptyStateProps(title: "No tickets"), getRowId: { $0.id }, label: "Tickets")
+            getRowId: { $0.id }, emptyState: PMEmptyStateProps(title: "No tickets"), label: "Tickets")
           )
           .environment(\.pmDataTableLayout, .list))
       }
@@ -555,7 +555,7 @@
     /// `loadingLabel` names the value's placeholder in the app's words.
     func testALoadingStatReadsItsLoadingLabel() {
       let scene = Scene(
-        PMStat(props: PMStatProps(label: "Umsatz", loading: true, loadingLabel: "Lädt", value: "")))
+        PMStat(props: PMStatProps(label: "Umsatz", value: "", loading: true, loadingLabel: "Lädt")))
       defer { scene.close() }
       XCTAssertNotNil(scene.element(named: "Umsatz, Lädt"))
     }
@@ -567,12 +567,13 @@
       let scene = Scene(
         PMStat(
           props: PMStatProps(
+            label: "Umsatz",
+            value: "41.900 €",
             delta: PMStatDelta(value: "8%", direction: .down),
             deltaLabel: { delta in
               "\(delta.direction == .down ? "gesunken" : "gestiegen") um \(delta.value), "
                 + (delta.positive ? "gut" : "schlecht")
-            },
-            label: "Umsatz", value: "41.900 €")))
+            })))
       defer { scene.close() }
       let read = Scene.elements(in: scene.host).flatMap { element in
         ["accessibilityLabel", "accessibilityValue", "accessibilityTitle"].compactMap {
@@ -593,12 +594,12 @@
       let given = Scene(
         PMArtifactPane(
           props: PMArtifactPaneProps(
-            streaming: true, streamingLabel: "deliver.ts wird geschrieben", title: "deliver.ts")))
+            title: "deliver.ts", streaming: true, streamingLabel: "deliver.ts wird geschrieben")))
       XCTAssertNotNil(given.element(named: "deliver.ts wird geschrieben"))
       XCTAssertNil(given.element(named: standard))
       given.close()
       let absent = Scene(
-        PMArtifactPane(props: PMArtifactPaneProps(streaming: true, title: "deliver.ts")))
+        PMArtifactPane(props: PMArtifactPaneProps(title: "deliver.ts", streaming: true)))
       defer { absent.close() }
       XCTAssertNotNil(absent.element(named: standard))
     }
@@ -609,9 +610,9 @@
     /// A11y), and the string catalog's "Copied" when the app passes none.
     func testACodeBlockAnnouncesACopyInTheAppsWords() {
       let given = PMCodeBlock(
-        props: PMCodeBlockProps(children: "pnpm install", copiedLabel: "Kopiert", copyable: true))
+        props: PMCodeBlockProps(copyable: true, copiedLabel: "Kopiert", children: "pnpm install"))
       XCTAssertEqual(given.confirmation, "Kopiert")
-      let absent = PMCodeBlock(props: PMCodeBlockProps(children: "pnpm install", copyable: true))
+      let absent = PMCodeBlock(props: PMCodeBlockProps(copyable: true, children: "pnpm install"))
       XCTAssertEqual(absent.confirmation, PMStrings.copied)
     }
 

@@ -30,8 +30,10 @@ enum PMPageSamples {
             PMDataTableColumn(key: "subject", header: "Subject", value: { $0.subject }),
             PMDataTableColumn(key: "status", header: "Status", value: { $0.status }),
           ],
-          data: tickets, emptyState: PMEmptyStateProps(title: "No tickets yet"),
-          getRowId: { $0.id }, label: "Tickets"))
+          data: tickets,
+          getRowId: { $0.id },
+          emptyState: PMEmptyStateProps(title: "No tickets yet"),
+          label: "Tickets"))
       .environment(\.pmDataTableLayout, .list))
   }
 }

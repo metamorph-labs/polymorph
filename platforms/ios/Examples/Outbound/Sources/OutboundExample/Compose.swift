@@ -12,25 +12,25 @@ enum UI {
     _ words: String, tone: PMTextTone? = nil, size: PMTextSize? = nil, lines: Double? = nil
   ) -> PMText {
     PMText(
-      props: .init(children: AnyView(Text(verbatim: words)), lines: lines, size: size, tone: tone))
+      props: .init(size: size, tone: tone, lines: lines, children: AnyView(Text(verbatim: words))))
   }
 
   /// Text that holds a member which is a word, such as a RelativeTime.
   static func text(
     tone: PMTextTone? = nil, size: PMTextSize? = nil, @ViewBuilder _ content: () -> some View
   ) -> PMText {
-    PMText(props: .init(children: AnyView(content()), size: size, tone: tone))
+    PMText(props: .init(size: size, tone: tone, children: AnyView(content())))
   }
 
   static func heading(_ words: String, level: PMHeadingLevel = .level2) -> PMHeading {
-    PMHeading(props: .init(children: words, level: level))
+    PMHeading(props: .init(level: level, children: words))
   }
 
   /// A column of members.
   static func stack(
     gap: PMSpaceStep = .s4, align: PMStackAlign? = nil, @ViewBuilder _ content: () -> some View
   ) -> PMStack {
-    PMStack(props: .init(align: align, children: AnyView(content()), gap: gap))
+    PMStack(props: .init(gap: gap, align: align, children: AnyView(content())))
   }
 
   /// A row of members.
@@ -40,17 +40,17 @@ enum UI {
   ) -> PMInline {
     PMInline(
       props: .init(
-        align: align, children: AnyView(content()), gap: gap, justify: justify, wrap: wrap))
+        gap: gap, align: align, justify: justify, wrap: wrap, children: AnyView(content())))
   }
 
   static func card(title: String? = nil, @ViewBuilder _ content: () -> some View) -> PMCard {
-    PMCard(props: .init(children: AnyView(content()), title: title))
+    PMCard(props: .init(title: title, children: AnyView(content())))
   }
 
   static func field(
     _ label: String, id: String? = nil, @ViewBuilder _ control: () -> some View
   ) -> PMFormField {
-    PMFormField(props: .init(children: AnyView(control()), id: id, label: label))
+    PMFormField(props: .init(label: label, id: id, children: AnyView(control())))
   }
 }
 
@@ -59,6 +59,6 @@ extension PMStack {
   /// not from a page archetype.
   @MainActor
   func padded() -> some View {
-    PMStack(props: .init(children: AnyView(self), px: .s6, py: .s5))
+    PMStack(props: .init(px: .s6, py: .s5, children: AnyView(self)))
   }
 }

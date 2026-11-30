@@ -52,28 +52,29 @@ struct ItineraryScreen: View {
     let stay = app.stay(trip.stayId)
     PMMasterDetailPage(
       props: .init(
-        loadStatus: app.shown(.ready), onRetry: { app.retry() },
+        loadStatus: app.shown(.ready),
+        onRetry: { app.retry() },
+        title: trip.title,
+        list: AnyView(list(days, shown: shown)),
+        listLabel: trip.title,
+        emptyState: PMEmptyStateProps(title: trip.title, icon: .calendar),
+        backLabel: trip.title,
+        onBack: { picked = nil },
+        description: stay.map {
+          "\($0.name), \($0.city) · \(app.clock.range(from: app.clock.day(trip.startInDays), nights: trip.nights))"
+        },
         actions: AnyView(
           UI.inline {
             PMBadge(
               props: .init(
-                children: app.words.trips.statuses[trip.status.rawValue],
-                tone: TripsStore.tone(trip.status)))
+                tone: TripsStore.tone(trip.status),
+                children: app.words.trips.statuses[trip.status.rawValue]))
             PMButton(
               props: .init(
-                icon: .ledger, label: words.budget,
-                onClick: { app.router.open(.budget(trip.id)) }, appearance: .outlineNeutral))
+                label: words.budget, appearance: .outlineNeutral, icon: .ledger,
+                onClick: { app.router.open(.budget(trip.id)) }))
           }),
-        backLabel: trip.title,
-        description: stay.map {
-          "\($0.name), \($0.city) · \(app.clock.range(from: app.clock.day(trip.startInDays), nights: trip.nights))"
-        },
-        detail: shown.map { day in AnyView(DayDetail(trip: trip, day: day)) },
-        emptyState: PMEmptyStateProps(icon: .calendar, title: trip.title),
-        list: AnyView(list(days, shown: shown)),
-        listLabel: trip.title,
-        onBack: { picked = nil },
-        title: trip.title))
+        detail: shown.map { day in AnyView(DayDetail(trip: trip, day: day)) }))
   }
 
   @ViewBuilder
@@ -82,7 +83,7 @@ struct ItineraryScreen: View {
     UI.stack(gap: .s4) {
       if let delay = trip.items.compactMap(\.delay).first {
         PMBanner(
-          props: .init(children: AnyView(Text(verbatim: delay.message)), tone: .warning))
+          props: .init(tone: .warning, children: AnyView(Text(verbatim: delay.message))))
       }
       if departure > Date() {
         UI.card {
@@ -95,7 +96,7 @@ struct ItineraryScreen: View {
               if let left = app.clock.daysAndHours(until: departure, from: context.date) {
                 UI.text(left)
               } else {
-                PMCountdown(props: .init(label: words.countdownLabel, until: Clock.iso(departure)))
+                PMCountdown(props: .init(until: Clock.iso(departure), label: words.countdownLabel))
               }
             }
           }
@@ -104,8 +105,8 @@ struct ItineraryScreen: View {
       if days.isEmpty {
         PMEmptyState(
           props: .init(
-            icon: .calendar,
-            title: app.words.trips.statuses[trip.status.rawValue] ?? trip.title))
+            title: app.words.trips.statuses[trip.status.rawValue] ?? trip.title,
+            icon: .calendar))
       } else {
         ForEach(days) { day in
           DayCard(trip: trip, day: day, onPick: { picked = day.day })
@@ -127,11 +128,14 @@ struct DayCard: View {
     let label = app.clock.dayLabel(day.date)
     PMCard(
       props: .init(
+        href: "day/\(day.day)",
+        label: "\(label): \(day.items.map(\.title).joined(separator: ", "))",
+        onNavigate: { _ in onPick() },
         children: AnyView(
           UI.stack(gap: .s3) {
             UI.inline(justify: .between) {
               UI.heading(label, level: .level3)
-              PMBadge(props: .init(children: "Day \(day.day + 1)", tone: .neutral))
+              PMBadge(props: .init(tone: .neutral, children: "Day \(day.day + 1)"))
             }
             UI.stack(gap: .s2) {
               ForEach(day.items) { item in
@@ -145,10 +149,7 @@ struct DayCard: View {
                 }
               }
             }
-          }),
-        href: "day/\(day.day)",
-        label: "\(label): \(day.items.map(\.title).joined(separator: ", "))",
-        onNavigate: { _ in onPick() }))
+          })))
   }
 }
 
@@ -174,7 +175,7 @@ struct DayDetail: View {
     UI.stack(gap: .s5) {
       UI.inline(gap: .s3) {
         UI.heading(app.clock.dayLabel(day.date))
-        PMBadge(props: .init(children: "Day \(day.day + 1)", tone: .neutral))
+        PMBadge(props: .init(tone: .neutral, children: "Day \(day.day + 1)"))
       }
       PMTimeline(
         props: .init(
@@ -193,28 +194,31 @@ struct DayDetail: View {
             UI.inline {
               PMDialog(
                 props: .init(
+                  title: words.ticket,
+                  trigger: AnyView(
+                    PMButton(
+                      props: .init(
+                        label: words.showTicket, appearance: .outlineNeutral, icon: .visible))),
+                  description: item.title,
                   children: AnyView(
                     UI.stack(gap: .s4, align: .center) {
                       PMQRCode(
                         props: .init(
-                          label: "\(words.ticket): \(item.title)", size: .lg,
-                          value: item.ticket ?? ""))
+                          value: item.ticket ?? "", label: "\(words.ticket): \(item.title)",
+                          size: .lg))
                       PMCode(props: .init(children: item.ticket ?? ""))
-                    }),
-                  description: item.title, title: words.ticket,
-                  trigger: AnyView(
-                    PMButton(
-                      props: .init(
-                        icon: .visible, label: words.showTicket, appearance: .outlineNeutral)))))
+                    })))
               PMConfirmDialog(
                 props: .init(
-                  cancelLabel: words.keepAction, confirmLabel: words.cancelAction,
-                  description: words.cancelBody,
+                  title: words.cancelTitle,
+                  confirmLabel: words.cancelAction,
                   onConfirm: {
                     app.cancelBooking(item.id, in: trip.id)
                     app.announce(words.cancelled)
                   },
-                  title: words.cancelTitle, tone: .danger,
+                  description: words.cancelBody,
+                  tone: .danger,
+                  cancelLabel: words.keepAction,
                   trigger: AnyView(
                     PMButton(
                       props: .init(label: words.cancelBooking, appearance: .outlineDanger)))))
