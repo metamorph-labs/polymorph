@@ -114,7 +114,14 @@ final class FlowTests: XCTestCase {
     dump(app, "stay-lightbox")
     Audit.check(app, "stay-lightbox", in: self)
     Output.shoot("flow-stay-lightbox")
-    app.buttons["Close"].firstMatch.waited().tap()
+    // Its controls are inside the safe area: under the status bar, above the home indicator.
+    let close = app.buttons["Close"].firstMatch.waited()
+    let screen = app.windows.firstMatch.frame
+    XCTAssertGreaterThan(close.frame.minY, screen.minY + 44, "the close Button is under the status bar")
+    let position = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' of 3'")).firstMatch
+      .waited()
+    XCTAssertLessThan(position.frame.maxY, screen.maxY - 21, "the position is on the home indicator")
+    close.tap()
 
     // The bar's way back returns to Explore.
     app.navigationBars.buttons.firstMatch.tap()
@@ -344,8 +351,8 @@ final class FlowTests: XCTestCase {
     sleep(1)
     Output.shoot("flow-settings-dark")
 
-    // Another pairing redraws the app at once.
-    app.buttons["Plain, neutral"].firstMatch.tap()
+    // Another pairing redraws the app at once. A row's control is one stop, named by the row.
+    app.buttons["Theme"].firstMatch.tap()
     dump(app, "settings-theme-open")
     Audit.check(app, "settings-theme-open", in: self)
     app.buttons["Terminal, petrol"].firstMatch.waited().tap()
@@ -354,7 +361,7 @@ final class FlowTests: XCTestCase {
     app.buttons["Light"].tap()
 
     // The currency changes every price.
-    app.buttons["GBP, British pound"].firstMatch.tap()
+    app.buttons["Currency"].firstMatch.tap()
     app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'EUR'")).firstMatch.waited().tap()
     app.tabBars.buttons["Explore"].tap()
     app.staticTexts.matching(NSPredicate(format: "label CONTAINS '€'")).firstMatch.waited()

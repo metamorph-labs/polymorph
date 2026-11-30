@@ -104,8 +104,9 @@ enum Audit {
         // Text the audit sees drawn and finds no element for is reported with no element. It is
         // the page under a sheet, a popover or the tab bar's glass.
         let unplaced = issue.auditType == .elementDetection && issue.element == nil
-        // The keyboard is the system's, and its own keys are not the app's to name.
-        let onKeyboard = keyboard.map { !frame.isEmpty && $0.intersects(frame) } ?? false
+        // The keyboard is the system's, and its own keys are not the app's to name. Its bar
+        // publishes a button's words with no frame, which is reported at 0,0.
+        let onKeyboard = keyboard.map { frame.isEmpty || $0.intersects(frame) } ?? false
         let listed = unplaced || onKeyboard || known.contains { known in
           issue.auditType == known.kind
             && label.range(of: "^(\(known.label))$", options: .regularExpression) != nil
