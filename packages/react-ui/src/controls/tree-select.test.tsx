@@ -396,9 +396,12 @@ describe('an agent', () => {
         expect(opened.results[0]).toMatchObject({ ok: true, changed: { open: { to: true } } })
         await vi.waitFor(() => expect(tree()).not.toBeNull())
         expect(sheet() !== null).toBe(inSheet)
-        // The Tree in the popup is registered.
-        const inside = agentRegistrations().filter(({ id }) => id !== member?.id)
-        expect(inside.map((registration) => registration.member)).toEqual(['Tree'])
+        // The Tree in the popup is registered. It registers in an effect, after it is drawn.
+        const registered = () => agentRegistrations().filter(({ id }) => id !== member?.id)
+        await vi.waitFor(() =>
+          expect(registered().map((registration) => registration.member)).toEqual(['Tree']),
+        )
+        const inside = registered()
         // It is not listed, found or run while the popup is open: `choose` is the one path.
         expect(bridge.snapshot().members.map((listed) => listed.member)).toEqual(['TreeSelect'])
         expect(bridge.query({ member: 'Tree' })).toEqual([])

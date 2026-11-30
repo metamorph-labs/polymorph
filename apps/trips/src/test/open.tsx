@@ -16,6 +16,9 @@ export interface OpenOptions {
  */
 export function open(path: string, { initial, pace = FAST }: OpenOptions = {}): RenderResult {
   window.localStorage.clear()
-  window.history.replaceState(null, '', path)
+  // Written only when it changes, because WebKit limits how often a page writes its history.
+  if (window.location.pathname + window.location.search !== path) {
+    window.history.replaceState(null, '', path)
+  }
   return render(<App data={DATA} initial={{ signedIn: true, ...initial }} pace={pace} />)
 }
