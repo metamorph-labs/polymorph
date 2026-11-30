@@ -135,7 +135,8 @@ includeBuild(${JSON.stringify(LIBRARY)}) {
 `,
     )
     if (sdk !== undefined) writeFileSync(resolve(app, 'local.properties'), `sdk.dir=${sdk}\n`)
-  })
+    // Reading the registry takes longer than a hook's default time when coverage is measured.
+  }, 120_000)
 
   it('carries a Gradle wrapper that runs', () => {
     expect(statSync(resolve(app, 'gradlew')).mode & 0o111).not.toBe(0)

@@ -91,7 +91,8 @@ describe('the iOS app init writes', () => {
       manifest,
       written.replace(release, `.package(name: "polymorph", path: ${JSON.stringify(ROOT)}),`),
     )
-  })
+    // Reading the registry takes longer than a hook's default time when coverage is measured.
+  }, 120_000)
 
   it.skipIf(!hasSwift)(
     title('builds its renamed package with swift build', hasSwift, 'xcrun swift'),
