@@ -17,9 +17,11 @@
 //
 // The reading position: a tap reads the cell under it and a tap on the cell
 // already read calls `onSelect` (an absent cell reports nothing). Left and
-// right walk x, up and down walk y; VoiceOver's swipes walk the cells in
-// reading order. The read cell takes a 2-point ring of the surface inside a
-// 1-point outline in `chart.axis`.
+// right walk x and stop at the row's ends, up and down walk y once a cell is
+// read; VoiceOver's swipes walk every cell in reading order, row after row.
+// The column and row labels are thinned to fit by the engine's estimate. The
+// read cell takes a 2-point ring of the surface inside a 1-point outline in
+// `chart.axis`.
 
 import Charts
 import PolymorphTokens
@@ -42,13 +44,17 @@ public struct PMHeatmap: PMHeatmapRendering {
     _reading = State(initialValue: reading)
   }
 
+  /// The plot's measured size, which the column and row labels are thinned to.
+  @State private var plotSize: CGSize?
+
   public var body: some View {
     let model = HeatmapModel(props: props, theme: theme, locale: locale)
     let state = PMChartState(empty: props.data.isEmpty, loading: props.loading)
     PMChartFrame(
       member: "Heatmap", label: props.label, size: props.size ?? .md, state: state,
       attributes: model.signed ? ["scale": "diverging"] : ["scale": "sequential"],
-      empty: model.messages.empty, twin: model.twin, messages: model.messages
+      empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
       if props.data.isEmpty {
         PMChartSkeleton()
@@ -56,7 +62,8 @@ public struct PMHeatmap: PMHeatmapRendering {
         plot(model)
       }
     } legend: {
-      if !props.data.isEmpty {
+      // Only over measured cells: a grid of gaps has no range to show.
+      if !props.data.isEmpty && model.measured {
         HeatmapScale(model: model)
       }
     }
@@ -125,16 +132,24 @@ public struct PMHeatmap: PMHeatmapRendering {
     .chartXScale(domain: model.columns)
     .chartYScale(domain: model.rows)
     .chartXAxis {
-      PMChartAxes.band(model.columns) { column in
+      let label = { (column: String) in
         model.columns.firstIndex(of: column).map { model.columnLabels[$0] } ?? column
       }
+      let kept = model.keptColumns(width: plotSize?.width)
+      PMChartAxes.band(
+        kept,
+        anchors: PMChartAxes.bandAnchors(
+          model.columns, kept: kept, length: plotSize?.width, label: label),
+        label: label)
     }
     .chartYAxis {
-      PMChartAxes.band(model.rows, vertical: false, gutter: true) { $0 }
+      PMChartAxes.band(model.keptRows(height: plotSize?.height), vertical: false, gutter: true) { $0 }
     }
     .chartOverlay { proxy in
       GeometryReader { overlay in
         Rectangle().fill(.clear).contentShape(.rect)
+          .onAppear { plotSize = proxy.plotSize }
+          .onChange(of: proxy.plotSize) { _, size in plotSize = size }
           .gesture(
             SpatialTapGesture().onEnded { tap in
               guard let frame = proxy.plotFrame else { return }
@@ -150,7 +165,7 @@ public struct PMHeatmap: PMHeatmapRendering {
     }
     .pmChartPlot(
       label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
-      interactive: true, descriptor: model.descriptor
+      interactive: true, descriptor: model.descriptor, blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
@@ -171,36 +186,40 @@ public struct PMHeatmap: PMHeatmapRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: HeatmapModel) {
+  /// The keys, as the engine's reading takes them, a cell being a column
+  /// (`index`) and a row (`series`): Left and Right walk the row, starting on
+  /// the first row, Up and Down the column once a cell is read, Home and End go
+  /// to the row's first and last column, and every walk stops at its ends.
+  /// VoiceOver's swipes walk every cell in reading order, row after row, which
+  /// its one dimension reaches the whole grid by. `false` for a key the page
+  /// keeps.
+  private func handle(_ key: PMChartKey, model: HeatmapModel) -> Bool {
     let columns = model.columns.count
     let rows = model.rows.count
-    guard columns > 0, rows > 0 else { return }
-    let at = reading ?? PMChartReading(index: -1, series: 0)
+    guard columns > 0, rows > 0 else { return false }
     switch key {
-    case .next, .extendNext:
-      // In reading order: along the row, then onto the next row.
-      if at.index + 1 < columns {
-        reading = PMChartReading(index: at.index + 1, series: at.series)
-      } else if at.series + 1 < rows {
-        reading = PMChartReading(index: 0, series: at.series + 1)
-      } else {
-        reading = PMChartReading(index: columns - 1, series: rows - 1)
-      }
-    case .previous, .extendPrevious:
-      if reading == nil {
-        reading = PMChartReading(index: columns - 1, series: rows - 1)
-      } else if at.index > 0 {
-        reading = PMChartReading(index: at.index - 1, series: at.series)
-      } else if at.series > 0 {
-        reading = PMChartReading(index: columns - 1, series: at.series - 1)
-      }
-    case .down:
-      reading = PMChartReading(index: max(0, at.index), series: min(rows - 1, at.series + (reading == nil ? 0 : 1)))
-    case .up:
-      reading = PMChartReading(index: max(0, at.index), series: max(0, at.series - 1))
-    case .activate: activate(model)
-    case .escape: reading = nil
+    case .next, .extendNext: reading = .step(reading, by: 1, count: columns)
+    case .previous, .extendPrevious: reading = .step(reading, by: -1, count: columns)
+    case .first, .last: reading = .end(reading, last: key == .last, count: columns)
+    case .down, .up:
+      guard
+        let walked = PMChartReading.walkSeries(reading, by: key == .down ? 1 : -1, count: rows)
+      else { return false }
+      reading = walked
+    case .increment, .decrement:
+      let last = columns * rows - 1
+      let at = reading.map { $0.series * columns + $0.index }
+      let next = at.map { min(last, max(0, $0 + (key == .increment ? 1 : -1))) }
+        ?? (key == .increment ? 0 : last)
+      reading = PMChartReading(index: next % columns, series: next / columns)
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
+      activate(model)
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
   private func activate(_ model: HeatmapModel) {
@@ -222,6 +241,7 @@ private struct HeatmapScale: View {
 
   var body: some View {
     let space = theme.defaultDensity.space
+    // The swatches are colour alone; their ends' figures are read as text.
     let swatches = HStack(spacing: PMChartMetrics.gap) {
       ForEach(model.scaleSteps.indices, id: \.self) { index in
         RoundedRectangle(cornerRadius: theme.radius.sm)
@@ -229,9 +249,10 @@ private struct HeatmapScale: View {
           .frame(width: space.s4, height: space.s3)
       }
     }
+    .accessibilityHidden(true)
     Group {
       if model.signed {
-        VStack(alignment: .leading, spacing: space.s1) {
+        VStack(alignment: .leading, spacing: space.s2) {
           swatches
           HStack(spacing: space.s2) {
             PMChartTick(model.bounds[0])
@@ -251,13 +272,12 @@ private struct HeatmapScale: View {
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
-    .accessibilityHidden(true)
   }
 }
 
 /// The heatmap's drawing (`heatmapModel`, `gridGeometry`).
 @MainActor
-private struct HeatmapModel {
+struct HeatmapModel {
   struct Cell {
     let column: Int
     let row: Int
@@ -291,10 +311,11 @@ private struct HeatmapModel {
     let data = props.data
     let columns = PMChartBands.of(data, props.x.key)
     let rows = PMChartBands.of(data, props.y.key)
+    // The first row for a pair wins, because the chart never reorders.
     var values: [String: Double?] = [:]
     for row in data {
       let key = "\(row.pmCell(props.x.key)?.written ?? "")\u{0}\(row.pmCell(props.y.key)?.written ?? "")"
-      values[key] = row.pmMeasure(props.value.key)
+      if values.index(forKey: key) == nil { values.updateValue(row.pmMeasure(props.value.key), forKey: key) }
     }
     let measures = data.compactMap { $0.pmMeasure(props.value.key) }
     let low = measures.min() ?? 0
@@ -354,6 +375,29 @@ private struct HeatmapModel {
   func cell(column: Int, row: Int) -> Cell? {
     guard columns.indices.contains(column), rows.indices.contains(row) else { return nil }
     return cells[row * columns.count + column]
+  }
+
+  /// Whether any cell holds a measure: the scale legend shows only then.
+  var measured: Bool { cells.contains { $0.paint != nil } }
+
+  /// The columns whose labels are drawn on a plot `width` wide: as many as fit
+  /// at the widest label's estimated width, at an even stride with the first
+  /// and the last kept (`gridGeometry`'s `thinLabels`); every column before
+  /// the plot is measured.
+  func keptColumns(width: CGFloat?) -> [String] {
+    guard let width else { return columns }
+    let widest =
+      columnLabels.map { PMChartMetrics.estimate($0, size: PMRecipe.chartTextEstimate) }.max() ?? 0
+    let capacity = PMChartThinning.capacity(width, each: widest, gap: PMRecipe.chartLabelGap)
+    return PMChartThinning.kept(columns.count, capacity: capacity).map { columns[$0] }
+  }
+
+  /// The rows whose labels are drawn down a plot `height` tall, a line box each.
+  func keptRows(height: CGFloat?) -> [String] {
+    guard let height else { return rows }
+    let line = PMRecipe.chartTextEstimate * PMRecipe.chartLineEstimate
+    return PMChartThinning.kept(rows.count, capacity: PMChartThinning.capacity(height, each: line))
+      .map { rows[$0] }
   }
 
   /// The readout's row for a cell: its row's name and its value, or "no data".
@@ -446,6 +490,10 @@ public struct HeatmapStates: PMStates {
     }
   }
 
+  /// The axes with no labels, as the web's empty, loading and print entries pass them.
+  private static let bare = PMChartXAxis(key: "band")
+  private static let bareRow = PMHeatmapYAxis(key: "day")
+
   private static func grid(
     _ data: [PMChartRow], _ label: String, x: PMChartXAxis = PMChartXAxis(key: "band", label: "Hour"),
     y: PMHeatmapYAxis = PMHeatmapYAxis(key: "day", label: "Day"),
@@ -481,14 +529,19 @@ public struct HeatmapStates: PMStates {
             y: PMHeatmapYAxis(key: "channel", label: "Channel")))
       },
       PMStateEntry("empty", expect: ["state": "empty"]) {
-        PMHeatmap(props: Self.grid([], "Ticket volume by weekday and hour"))
+        PMHeatmap(props: Self.grid([], "Ticket volume by weekday and hour", x: Self.bare, y: Self.bareRow))
       },
       PMStateEntry("loading", expect: ["state": "loading"]) {
-        PMHeatmap(props: Self.grid(Self.week, "Ticket volume by weekday and hour", loading: true))
+        PMHeatmap(
+          props: Self.grid(
+            Self.week, "Ticket volume by weekday and hour", x: Self.bare, y: Self.bareRow,
+            loading: true))
       },
       PMStateEntry("tooltip off") {
         PMHeatmap(
-          props: Self.grid(Self.week, "Ticket volume by weekday and hour, print", tooltip: .off),
+          props: Self.grid(
+            Self.week, "Ticket volume by weekday and hour, print", x: Self.bare, y: Self.bareRow,
+            tooltip: .off),
           reading: PMChartReading(index: 3, series: 1))
       },
       PMStateEntry("diverging", expect: ["scale": "diverging"]) {
@@ -496,6 +549,14 @@ public struct HeatmapStates: PMStates {
           props: Self.grid(
             Self.staffing, "Staffing delta vs plan by weekday and shift",
             x: PMChartXAxis(key: "shift", label: "Shift"), value: PMHeatmapValue(key: "delta")))
+      },
+      PMStateEntry("selectable") {
+        PMHeatmap(
+          props: {
+            var props = week
+            props.onSelect = { _ in }
+            return props
+          }())
       },
       PMStateEntry("reading a cell") {
         PMHeatmap(props: week, reading: PMChartReading(index: 3, series: 1))

@@ -126,6 +126,11 @@ summary is `messages.funnelSummary`, given the chart's name and its stage count.
 without the plot. The words drawn on the plot are hidden from the tree, because the live region
 and the twin say them. Colour carries nothing: every bar is the same series.
 
+**On iOS** VoiceOver's swipe up and down walk the stages and a double tap calls `onSelect`. The
+label column takes the measured width of the labels it draws, where the engine estimates every
+label's, so a bar may run a few points longer than on the web; each bar's length against the
+largest is the engine's.
+
 ## Agent
 
 A FunnelChart with `onSelect` is listed for an agent, named by its `label`; without `onSelect` a

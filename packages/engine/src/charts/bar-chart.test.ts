@@ -236,6 +236,18 @@ describe('barChartModel: stacked', () => {
     expect(b && c && b.top - c.bottom).toBeCloseTo(2, 6)
   })
 
+  it('takes the gap at the baseline end on a horizontal stack too, so the total keeps its place', () => {
+    const across = { ...STACK, orientation: 'horizontal' as const }
+    const model = barChartModel(input(across))
+    const [a, b, c] = marksOf(across).map(extent)
+    expect(a?.left).toBeCloseTo(model.plot?.zero ?? Number.NaN, 6)
+    expect(a && b && b.left - a.right).toBeCloseTo(2, 6)
+    expect(b && c && c.left - b.right).toBeCloseTo(2, 6)
+    // The outermost segment ends at the stack's total, 120, where its tick is.
+    const total = model.axes?.x.find((tick) => tick.label === '120')
+    expect(c?.right).toBeCloseTo(total?.at ?? Number.NaN, 6)
+  })
+
   it('rounds only the end of the data, the top of the stack', () => {
     const [a, b, c] = marksOf(STACK)
     expect(a?.d).toContain('A0 0')

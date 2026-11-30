@@ -51,7 +51,8 @@ public struct PMFunnelChart: PMFunnelChartRendering {
     let state = PMChartState(empty: props.stages.isEmpty, loading: props.loading)
     PMChartFrame(
       member: "FunnelChart", label: props.label, size: props.size ?? .md, state: state,
-      attributes: [:], empty: model.messages.empty, twin: model.twin, messages: model.messages
+      attributes: [:], empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
       if props.stages.isEmpty {
         PMChartSkeleton()
@@ -113,7 +114,7 @@ public struct PMFunnelChart: PMFunnelChartRendering {
     .accessibilityHidden(false)
     .pmChartPlot(
       label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
-      interactive: true, descriptor: model.descriptor
+      interactive: true, descriptor: model.descriptor, blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
@@ -231,14 +232,23 @@ public struct PMFunnelChart: PMFunnelChartRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: FunnelModel) {
+  /// The keys, as the engine's reading takes them: Left and Right walk the
+  /// stages, Up and Down are not the chart's. `false` for a key the page keeps.
+  private func handle(_ key: PMChartKey, model: FunnelModel) -> Bool {
     let count = props.stages.count
     switch key {
-    case .next, .extendNext, .down: reading = .step(reading, by: 1, count: count)
-    case .previous, .extendPrevious, .up: reading = .step(reading, by: -1, count: count)
-    case .activate: activate(model)
-    case .escape: reading = nil
+    case .next, .extendNext, .increment: reading = .step(reading, by: 1, count: count)
+    case .previous, .extendPrevious, .decrement: reading = .step(reading, by: -1, count: count)
+    case .first, .last: reading = .end(reading, last: key == .last, count: count)
+    case .up, .down: return false
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
+      activate(model)
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
   private func activate(_ model: FunnelModel) {
@@ -466,6 +476,14 @@ public struct FunnelChartStates: PMStates {
           props: PMFunnelChartProps(
             label: "Tickets from opened to rated, print", stages: Self.lifecycle, tooltip: .off),
           reading: PMChartReading(index: 1))
+      },
+      PMStateEntry("selectable") {
+        PMFunnelChart(
+          props: {
+            var props = lifecycle
+            props.onSelect = { _ in }
+            return props
+          }())
       },
       PMStateEntry("reading a stage") {
         PMFunnelChart(props: lifecycle, reading: PMChartReading(index: 1))

@@ -23,11 +23,8 @@ import SwiftUI
 public struct PMAreaChart: PMAreaChartRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.locale) private var environmentLocale
-  @State private var hidden: Set<String> = []
-  @State private var local: PMChartReading?
-  @State private var brush: PMChartBrush?
-  @State private var touchRange: ClosedRange<Double>?
   private let props: PMAreaChartProps
+  private let reading: PMChartReading?
 
   public init(props: PMAreaChartProps) {
     self.init(props: props, reading: nil)
@@ -36,101 +33,22 @@ public struct PMAreaChart: PMAreaChartRendering {
   /// A chart already read at `reading`: the states fixture's way to show the readout.
   init(props: PMAreaChartProps, reading: PMChartReading?) {
     self.props = props
-    _local = State(initialValue: reading)
+    self.reading = reading
   }
 
   public var body: some View {
-    let model = PMRangeModel(area: props, theme: theme, locale: locale, hidden: hidden)
-    let state = PMChartState(empty: props.data.isEmpty, loading: props.loading)
-    PMChartFrame(
-      member: "AreaChart", label: props.label, size: props.size ?? .md, state: state,
-      attributes: ["variant": (props.variant ?? .stacked).rawValue],
-      empty: model.messages.empty, twin: model.twin, messages: model.messages
-    ) {
-      if props.data.isEmpty {
-        PMChartSkeleton()
-      } else {
-        PMRangePlot(
-          model: model, reading: reading(model), brush: brush, touchRange: $touchRange,
-          label: props.label, selectable: props.onSelect != nil, brushable: brushable(model),
-          handle: { handle($0, model: model) }, tapped: { tapped($0, model: model) },
-          committed: { commit($0, model: model) })
-      }
-    } legend: {
-      if model.painted.count >= 2 {
-        PMChartLegend(series: model.painted, shape: .rect, hidden: hidden) { key in
-          if hidden.contains(key) { hidden.remove(key) } else { hidden.insert(key) }
-        }
-      }
+    let locale = props.locale.map { Locale(identifier: $0) } ?? environmentLocale
+    // The brush and the sync need a continuum, which this member has on a time x only.
+    PMRangeChart(
+      config: PMRangeChart.Config(
+        member: "AreaChart", label: props.label, size: props.size ?? .md, loading: props.loading,
+        empty: props.data.isEmpty, attributes: ["variant": (props.variant ?? .stacked).rawValue],
+        legend: .rect, onSelect: props.onSelect, onBrushEnd: props.onBrushEnd,
+        syncId: props.syncId, continuous: [.time], xKey: props.x.key),
+      reading: reading
+    ) { hidden in
+      PMRangeModel(area: props, theme: theme, locale: locale, hidden: hidden)
     }
-  }
-
-  private var locale: Locale { props.locale.map { Locale(identifier: $0) } ?? environmentLocale }
-
-  /// The brush and the sync need a continuum, which this member has on a time x only.
-  private func brushable(_ model: PMRangeModel) -> Bool {
-    props.onBrushEnd != nil && model.xs.kind == .time
-  }
-
-  // MARK: Reading
-
-  private func reading(_ model: PMRangeModel) -> PMChartReading? {
-    if let local { return local }
-    guard let group = props.syncId, model.xs.kind == .time,
-      let value = PMChartSync.shared.value(group), let index = model.xs.nearest(value)
-    else { return nil }
-    return PMChartReading(index: index)
-  }
-
-  private func read(_ reading: PMChartReading?, model: PMRangeModel) {
-    local = reading
-    if let group = props.syncId, model.xs.kind == .time {
-      PMChartSync.shared.publish(group, reading.flatMap { model.xs.domainValues[$0.index] })
-    }
-  }
-
-  private func tapped(_ index: Int, model: PMRangeModel) {
-    if local?.index == index, props.onSelect != nil {
-      activate(model)
-    } else {
-      read(PMChartReading(index: index), model: model)
-    }
-  }
-
-  private func handle(_ key: PMChartKey, model: PMRangeModel) {
-    let count = model.rows.count
-    switch key {
-    case .next, .up: read(.step(local, by: 1, count: count), model: model)
-    case .previous, .down: read(.step(local, by: -1, count: count), model: model)
-    case .extendNext, .extendPrevious:
-      guard brushable(model) else {
-        read(.step(local, by: key == .extendNext ? 1 : -1, count: count), model: model)
-        return
-      }
-      let from = brush?.anchor ?? local?.index ?? 0
-      let edge = min(count - 1, max(0, (brush?.edge ?? from) + (key == .extendNext ? 1 : -1)))
-      brush = PMChartBrush(anchor: from, edge: edge)
-      read(PMChartReading(index: edge), model: model)
-    case .activate:
-      if let brush { commit(brush, model: model) } else { activate(model) }
-    case .escape:
-      if brush != nil { brush = nil } else { read(nil, model: model) }
-    }
-  }
-
-  private func commit(_ span: PMChartBrush, model: PMRangeModel) {
-    brush = nil
-    guard let onBrushEnd = props.onBrushEnd,
-      let range = model.xs.range(span.anchor, span.edge, rows: model.rows, key: props.x.key)
-    else { return }
-    onBrushEnd(range)
-  }
-
-  private func activate(_ model: PMRangeModel) {
-    guard let onSelect = props.onSelect, let index = local?.index,
-      model.rows.indices.contains(index)
-    else { return }
-    onSelect(PMChartRowSelection(index: Double(index), datum: model.rows[index]))
   }
 }
 
@@ -160,7 +78,8 @@ extension PMRangeModel {
     // The twin reads every declared series; a share is of the shown stack, so
     // a hidden series' cells show the value alone.
     let xs = PMChartXValues(
-      rows: props.data, x: props.x, kind: props.x.kind(inferredFrom: props.data), text: text)
+      rows: props.data, x: props.x, kind: props.x.kind(inferredFrom: props.data), text: text,
+      countsGranularity: true)
     let twin = PMChartTwinModel(
       columns: [
         PMChartTwinModel.Column(label: props.x.label ?? PMChartTwinModel.columnName(props.x.key))
@@ -301,6 +220,18 @@ public struct AreaChartStates: PMStates {
         PMAreaChart(
           props: Self.chart(Self.backlog, "Open backlog, print", tooltip: .off),
           reading: PMChartReading(index: 3))
+      },
+      PMStateEntry("selectable") {
+        PMAreaChart(
+          props: PMAreaChartProps(
+            data: Self.backlog, label: "Open backlog by priority", onSelect: { _ in },
+            series: Self.priority, x: Self.week))
+      },
+      PMStateEntry("brushable") {
+        PMAreaChart(
+          props: PMAreaChartProps(
+            data: Self.days, label: "Open backlog by day", onBrushEnd: { _ in },
+            series: Self.priority, x: PMChartXAxis(key: "day", scale: .time, label: "Day")))
       },
       PMStateEntry("reading the percent shares", expect: ["variant": "percent"]) {
         PMAreaChart(

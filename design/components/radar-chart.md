@@ -118,6 +118,11 @@ vertex is read, and they stop at the first and the last series. Otherwise the ke
 `bar-chart.md` states them: Escape and an Escape with nothing read, the defaults the reading
 prevents, and Enter and Space with and without `onSelect`.
 
+**On iOS** SwiftUI shapes draw the chart, because Swift Charts has no radial scale, and the radius
+leaves room for the axis names inside the plot. VoiceOver's swipe up and down walk every vertex,
+spoke by spoke and at a spoke each polygon, and a double tap calls `onSelect`. A tap reads the
+vertex nearest it within the least hit area, and a tap on the vertex read calls `onSelect`.
+
 ## Agent
 
 A RadarChart is listed for an agent, named by its `label`, while a person has something to operate

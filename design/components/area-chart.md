@@ -115,6 +115,8 @@ bottom-up in stacking order. No draw-on; value changes re-render.
 As `line-chart.md`. The percent variant's twin shows both value and share in each
 cell, so the normalised view is never the only one.
 
+**On iOS** the reading, the brush and `syncId` are LineChart's (`line-chart.md`), on a `time` x.
+
 ## Agent
 
 As `line-chart.md`: an AreaChart is listed for an agent, named by its `label`, while a person has

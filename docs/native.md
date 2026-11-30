@@ -1050,6 +1050,41 @@ it with that API and its own Kotlin standard library, so the app's build gains n
 configuration, as an ESLint config is the web app's, and no annotation or comment in a source does
 it.
 
+## Charts on iOS
+
+On iOS, Swift Charts draws the marks, the axes and the gridlines of every chart member except
+RadarChart and Treemap, which SwiftUI shapes draw, because Swift Charts has no radial scale and no
+mark that tiles a box by area. What a chart shows is the chart engine's (`packages/engine/src/charts/`),
+and `PolymorphUI+Charts.swift` ports each part of it that makes a number or a word: the series'
+slots, the stacks, a value axis's domain and ticks (d3's `nice` and `ticks`), a time axis's nice'd
+domain and ticks on the local calendar (d3's time intervals) and the granularity its labels and
+rows take from the tick step, the bins, a heatmap's steps and arms, a funnel's shares and fit, a
+treemap's tiling and plates, which band and edge labels fit by the engine's estimate of their
+width, which end labels a line keeps, and the sentences. Each member hands those values to Swift
+Charts, so a chart on iOS spans the same domain and prints the same ticks, totals, shares and
+words as on the web. `ChartVectorTests` holds the port to the engine's vectors
+(`packages/native/src/chart-vectors.ts`), and `ChartScaleTests`, `ChartReadingTests` and
+`ChartModelTests` hold it to the cases the states fixtures meet.
+
+Swift Charts decides where a band sits on its scale, the shape of a monotone curve, and what
+happens to a label that still collides, which happens only where a word is wider than the
+engine's estimate of it.
+
+The reading is the platform's. The plot is one accessibility element named by the chart's label,
+whose value is the reading where the reader is and the summary sentence at rest, where the web
+has a polite live region. VoiceOver's swipe up and down walk every position in reading order,
+which reaches every mark with one dimension, a double tap calls `onSelect`, the escape gesture
+clears the reading, and the audio graph plays the series. Touch has no hover, so a tap reads a mark
+and a tap on the mark read calls `onSelect`. A LineChart's or an AreaChart's brush by touch is
+Swift Charts' range selection, two fingers on iOS. A hardware keyboard has the web's keys: the
+arrows, Home and End, Up and Down where the member walks a second axis, Shift with an arrow for the
+brush, Return, Space and Escape; a key that is not the chart's, such as Escape with nothing read,
+is left to the page, and keyboard focus leaving the plot clears the reading.
+
+Not drawn on iOS: the marks' entrance (`chart.marks` in `design/motion/motion.json`) and the eased
+lift of the other marks while one is read, which change at once. The frame's refetch fade is
+drawn, and Reduce Motion removes it. The agent bridge belongs to a web page (`docs/agents.md`).
+
 ## What is here
 
 | Part | Where | State |
@@ -1068,6 +1103,6 @@ it.
 Not here: a SwiftUI view for the members `pending.ts` lists, and a Compose view for the members
 `kotlin-pending.ts` lists. A screen for a platform that uses a member the platform does not draw
 is a fault until it is drawn. The charts draw through Swift Charts, except RadarChart and Treemap, which Swift
-Charts cannot draw and SwiftUI shapes draw instead, and on Compose's canvas on Android ("Charts on
-Android", above). A native app can also draw with the tokens directly: every
+Charts cannot draw and SwiftUI shapes draw instead ("Charts on iOS", above), and on Compose's
+canvas on Android ("Charts on Android", above). A native app can also draw with the tokens directly: every
 colour, length, type step and motion value the web uses is in the token package as a value.

@@ -35,6 +35,9 @@ public struct PMBarChart: PMBarChartRendering {
   @Environment(\.locale) private var environmentLocale
   @State private var hidden: Set<String>
   @State private var reading: PMChartReading?
+  /// The plot's measured size, without the axes' gutters: the band axis the
+  /// bars' thickness is taken from, as the engine takes it from the plot.
+  @State private var plotSize: CGSize?
   private let props: PMBarChartProps
 
   public init(props: PMBarChartProps) {
@@ -57,7 +60,8 @@ public struct PMBarChart: PMBarChartRendering {
       attributes: [
         "orientation": (props.orientation ?? .vertical).rawValue, "mode": model.drawn,
       ],
-      empty: model.messages.empty, twin: model.twin, messages: model.messages
+      empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
       if props.data.isEmpty {
         PMChartSkeleton()
@@ -83,31 +87,44 @@ public struct PMBarChart: PMBarChartRendering {
   private func plot(_ model: BarModel) -> some View {
     let vertical = model.vertical
     let annotations = PMChartAnnotationLayer(
-      annotations: model.annotations, theme: theme, horizontalValues: !vertical)
+      annotations: model.annotations, theme: theme, horizontalValues: !vertical, plot: plotSize,
+      domain: model.domain)
     return GeometryReader { geometry in
-      let slot = model.slot(length: vertical ? geometry.size.width : geometry.size.height, theme: theme)
+      // The plot's band axis once it is measured; the whole chart's before.
+      let length =
+        plotSize.map { vertical ? $0.width : $0.height }
+        ?? (vertical ? geometry.size.width : geometry.size.height)
+      let slot = model.slot(length: length, theme: theme)
+      // Points per unit of value along the value axis: the measured plot's, or
+      // the whole chart's before the plot is measured.
+      let unit = model.pointsPerUnit(
+        plotSize.map { vertical ? $0.height : $0.width }
+          ?? (vertical ? geometry.size.height : geometry.size.width))
       Chart {
         annotations.wash()
         ForEach(Array(model.rows.enumerated()), id: \.offset) { index, _ in
           ForEach(Array(model.bars.enumerated()), id: \.element.key) { at, entry in
-            if let bar = model.bar(row: index, series: at) {
-              mark(bar, model: model, slot: slot)
+            if let bar = model.bar(row: index, series: at), model.draws(bar, pointsPerUnit: unit) {
+              mark(bar, model: model, slot: slot, unit: unit)
                 .opacity(reading == nil || reading?.index == index ? 1 : PMChartMetrics.lift)
             }
           }
         }
         zeroRule(vertical: vertical)
         annotations.ink()
+        annotations.points { value -> String? in model.band(of: value) }
         lines(model)
         if let reading, model.tooltip.visible, model.categories.indices.contains(reading.index) {
           readout(model, at: reading)
         }
       }
       .chartLegend(.hidden)
-      .modifier(BarAxes(model: model, theme: theme))
+      .modifier(BarAxes(model: model, theme: theme, length: plotSize.map { vertical ? $0.width : $0.height }))
       .chartOverlay { proxy in
         GeometryReader { overlay in
           Rectangle().fill(.clear).contentShape(.rect)
+            .onAppear { plotSize = proxy.plotSize }
+            .onChange(of: proxy.plotSize) { _, size in plotSize = size }
             .gesture(
               SpatialTapGesture().onEnded { tap in
                 guard let frame = proxy.plotFrame else { return }
@@ -124,36 +141,39 @@ public struct PMBarChart: PMBarChartRendering {
     }
     .pmChartPlot(
       label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
-      interactive: !model.rows.isEmpty, descriptor: model.descriptor
+      interactive: !model.rows.isEmpty, descriptor: model.descriptor, blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
   @ChartContentBuilder
-  private func mark(_ bar: BarModel.Bar, model: BarModel, slot: CGFloat) -> some ChartContent {
+  private func mark(_ bar: BarModel.Bar, model: BarModel, slot: CGFloat, unit: CGFloat)
+    -> some ChartContent
+  {
     let xName = props.x.label ?? props.x.key
     let yName = bar.series.label
     let corners = BarModel.dataEnd(
       vertical: model.vertical, positive: bar.positive, rounded: bar.outermost)
-    let gap = bar.inner ? PMChartMetrics.gap : 0
+    // The surface gap is taken at the segment's inner end, the one nearer
+    // zero, as a length of value at this scale, so each data end keeps its value.
+    let gap = bar.inner && unit > 0 ? Double(PMChartMetrics.gap / unit) : 0
+    let from = bar.from + (bar.to >= bar.from ? gap : -gap)
     if model.vertical {
       BarMark(
-        x: .value(xName, bar.band), yStart: .value(yName, bar.from), yEnd: .value(yName, bar.to),
+        x: .value(xName, bar.band), yStart: .value(yName, from), yEnd: .value(yName, bar.to),
         width: .fixed(slot)
       )
       .foregroundStyle(bar.paint.color)
       .clipShape(corners)
-      .offset(yStart: bar.positive ? -gap : 0, yEnd: bar.positive ? 0 : gap)
       .position(
         by: .value(xName, model.layered ? "" : bar.series.key), axis: .horizontal,
         span: .fixed(model.groupSpan(slot)))
     } else {
       BarMark(
-        xStart: .value(yName, bar.from), xEnd: .value(yName, bar.to), y: .value(xName, bar.band),
+        xStart: .value(yName, from), xEnd: .value(yName, bar.to), y: .value(xName, bar.band),
         height: .fixed(slot)
       )
       .foregroundStyle(bar.paint.color)
       .clipShape(corners)
-      .offset(xStart: bar.positive ? gap : 0, xEnd: bar.positive ? 0 : -gap)
       .position(
         by: .value(xName, model.layered ? "" : bar.series.key), axis: .vertical,
         span: .fixed(model.groupSpan(slot)))
@@ -259,25 +279,35 @@ public struct PMBarChart: PMBarChartRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: BarModel) {
+  /// The keys, as the engine's reading takes them; `false` for a key that is
+  /// not the chart's, which the page keeps.
+  private func handle(_ key: PMChartKey, model: BarModel) -> Bool {
+    let count = model.rows.count
     switch key {
-    case .next, .extendNext: reading = .step(reading, by: 1, count: model.rows.count)
-    case .previous, .extendPrevious: reading = .step(reading, by: -1, count: model.rows.count)
-    case .down: reading = .walkSeries(reading, by: 1, count: model.visible.count)
-    case .up: reading = .walkSeries(reading, by: -1, count: model.visible.count)
-    case .activate: activate(model)
-    case .escape: reading = nil
+    case .next, .extendNext, .increment: reading = .step(reading, by: 1, count: count)
+    case .previous, .extendPrevious, .decrement: reading = .step(reading, by: -1, count: count)
+    case .first, .last: reading = .end(reading, last: key == .last, count: count)
+    case .down, .up:
+      guard
+        let walked = PMChartReading.walkSeries(
+          reading, by: key == .down ? 1 : -1, count: model.visible.count, wholeFirst: true)
+      else { return false }
+      reading = walked
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
+      activate(model)
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
   private func activate(_ model: BarModel) {
-    guard let onSelect = props.onSelect, let reading, model.rows.indices.contains(reading.index),
-      model.visible.indices.contains(reading.series)
+    guard let onSelect = props.onSelect, let reading,
+      let selection = model.selection(at: reading)
     else { return }
-    onSelect(
-      PMChartSeriesSelection(
-        index: Double(reading.index), key: model.visible[reading.series].key,
-        datum: model.rows[reading.index]))
+    onSelect(selection)
   }
 }
 
@@ -286,12 +316,21 @@ public struct PMBarChart: PMBarChartRendering {
 private struct BarAxes: ViewModifier {
   let model: BarModel
   let theme: PMTheme
+  /// The band axis's measured length, which its labels are thinned to.
+  let length: CGFloat?
 
   func body(content: Content) -> some View {
     let value = PMChartAxes.value(model.domain, theme.chart.grid, vertical: model.vertical) {
       model.text.number($0, model.format)
     }
-    let band = PMChartAxes.band(model.bands, vertical: model.vertical) {
+    let kept = PMChartAxes.thinned(model.bands, length: length, across: model.vertical) {
+      model.label(forBand: $0)
+    }
+    let anchors =
+      model.vertical
+      ? PMChartAxes.bandAnchors(model.bands, kept: kept, length: length) { model.label(forBand: $0) }
+      : [:]
+    let band = PMChartAxes.band(kept, vertical: model.vertical, anchors: anchors) {
       model.label(forBand: $0)
     }
     if model.vertical {
@@ -313,7 +352,7 @@ private struct BarAxes: ViewModifier {
 /// What the chart draws, from its props, the hidden series and the theme: the
 /// engine's `barChartModel` with the measured geometry left to Swift Charts.
 @MainActor
-private struct BarModel {
+struct BarModel {
   struct Bar {
     let band: String
     let series: PMChartPaint
@@ -447,7 +486,8 @@ private struct BarModel {
     bands.firstIndex(of: band).map { categories[$0] } ?? band
   }
 
-  /// One bar's bounds and paint, or `nil` for a gap.
+  /// One bar's bounds and paint, or `nil` for a gap. `from` is the end
+  /// nearer zero and `to` the data end.
   func bar(row index: Int, series at: Int) -> Bar? {
     let entry = bars[at]
     let row = rows[index]
@@ -464,9 +504,14 @@ private struct BarModel {
       let outermost =
         diverging ? !(at + 1..<bars.count).contains(where: sameSide) : at == bars.count - 1
       let inner = diverging ? (0..<at).contains(where: sameSide) : at > 0
+      // A diverging stack writes a negative segment outer end first.
+      let (near, far) =
+        abs(segment.from) <= abs(segment.to) ? (segment.from, segment.to) : (segment.to, segment.from)
+      // One signed series takes arm 3 by sign in a stack too (`barChartModel`).
+      let paint = signed ? PMChartPalette.diverging(positive ? 3 : -3, theme.chart) : entry.paint
       return Bar(
-        band: band, series: entry, from: segment.from, to: segment.to, positive: positive,
-        paint: entry.paint, outermost: outermost, inner: inner)
+        band: band, series: entry, from: near, to: far, positive: positive,
+        paint: paint, outermost: outermost, inner: inner)
     }
     guard let value = row.pmMeasure(entry.key) else { return nil }
     let positive = value >= 0
@@ -474,6 +519,40 @@ private struct BarModel {
     return Bar(
       band: band, series: entry, from: 0, to: value, positive: positive, paint: paint,
       outermost: true, inner: false)
+  }
+
+  /// Points per unit of value along a value axis `length` long.
+  func pointsPerUnit(_ length: CGFloat) -> CGFloat {
+    let span = domain.upper - domain.lower
+    return span > 0 ? length / CGFloat(span) : 0
+  }
+
+  /// Whether a bar is drawn: a segment above another loses the surface gap
+  /// from its length, and one no longer than the gap draws nothing, as the
+  /// engine's `max(0, length − gap)` draws nothing.
+  func draws(_ bar: Bar, pointsPerUnit unit: CGFloat?) -> Bool {
+    guard bar.inner else { return true }
+    let span = abs(bar.to - bar.from)
+    guard let unit else { return span > 0 }
+    return CGFloat(span) * unit > PMChartMetrics.gap
+  }
+
+  /// A point annotation's band: its `x` as the band axis writes it, when the
+  /// axis has that band (`categoryAt`); `nil` places nothing.
+  func band(of value: PMChartValue) -> String? {
+    let band = value.written
+    return bands.contains(band) ? band : nil
+  }
+
+  /// What `onSelect` reports at a reading (`barChartSelection`): the band's
+  /// row and the walked series, or the first shown series for a whole band;
+  /// `nil` at a walked mark whose value is a gap, where nothing is drawn.
+  func selection(at reading: PMChartReading) -> PMChartSeriesSelection? {
+    guard rows.indices.contains(reading.index), !visible.isEmpty else { return nil }
+    let entry = visible.indices.contains(reading.series) ? visible[reading.series] : visible[0]
+    let datum = rows[reading.index]
+    if reading.onSeries && datum.pmMeasure(entry.key) == nil { return nil }
+    return PMChartSeriesSelection(index: Double(reading.index), key: entry.key, datum: datum)
   }
 
   /// A bar's thickness for a band axis `length` long: the group fills at most
@@ -777,6 +856,18 @@ public struct BarChartStates: PMStates {
               PMChartSeries(key: "normal", label: "Normal"),
             ], x: Self.day))
       },
+      PMStateEntry("grouped with line") {
+        PMBarChart(
+          props: PMBarChartProps(
+            data: zip(Self.byWeekday, [30, 38, 35, 31, 20]).map { row, lastWeek in
+              var row = row
+              row["lastWeek"] = .number(Double(lastWeek))
+              return row
+            },
+            label: "Opened and resolved by weekday, with last week",
+            lines: [PMChartSeries(key: "lastWeek", label: "Opened last week")], series: Self.pair,
+            x: Self.day))
+      },
       PMStateEntry("line with a gap") {
         PMBarChart(
           props: PMBarChartProps(
@@ -788,6 +879,39 @@ public struct BarChartStates: PMStates {
             label: "Tickets opened by week, one average missing", lines: Self.average,
             series: [PMChartSeries(key: "opened", label: "Opened")], x: Self.week),
           reading: PMChartReading(index: 2, series: 1, onSeries: true))
+      },
+    ]
+    entries += [
+      PMStateEntry("signed with line") {
+        PMBarChart(
+          props: PMBarChartProps(
+            data: zip(Self.backlogDelta, [6, 2, -1, -5]).map { row, trend in
+              var row = row
+              row["trend"] = .number(Double(trend))
+              return row
+            },
+            label: "Backlog change by week, with its trend",
+            lines: [PMChartSeries(key: "trend", label: "Trend")],
+            series: [PMChartSeries(key: "delta", label: "Backlog change")],
+            x: PMChartXAxis(key: "week", label: "Week")))
+      },
+      PMStateEntry("long labels with line") {
+        PMBarChart(
+          props: PMBarChartProps(
+            data: zip(Self.byAgent, [80, 71, 66, 49, 41]).map { row, lastMonth in
+              var row = row
+              row["lastMonth"] = .number(Double(lastMonth))
+              return row
+            },
+            label: "Tickets by agent, with last month",
+            lines: [PMChartSeries(key: "lastMonth", label: "Last month")], series: Self.tickets,
+            x: PMChartXAxis(key: "agent", label: "Agent")))
+      },
+      PMStateEntry("selectable") {
+        PMBarChart(
+          props: PMBarChartProps(
+            data: Self.byChannel, label: "Tickets by channel", onSelect: { _ in },
+            series: Self.tickets, x: PMChartXAxis(key: "channel", label: "Channel")))
       },
     ]
     entries += [

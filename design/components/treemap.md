@@ -131,7 +131,8 @@ group.
 
 On iOS, each tile is an accessibility element VoiceOver finds in reading order, named by its group
 and its label with its value and share as its value, as Swift Charts exposes each mark; the plot
-stays one focus stop for the keyboard, which the arrows walk.
+stays one focus stop for the keyboard, which the arrows walk. The summary sentence is the first
+element VoiceOver finds in the plot.
 
 ## Agent
 

@@ -511,7 +511,13 @@ export function barChartModel(input: BarChartInput): BarChartModel {
             })
           : at > 0
         const gap = layered && inner ? MARK_GAP_PX : 0
-        const start = Math.min(near, far) + (positive ? 0 : gap)
+        /*
+         * The baseline end is the larger px of a vertical positive segment and
+         * the smaller of a horizontal one, because a vertical axis runs up and a
+         * horizontal one runs right, so the gap is taken from the start of the
+         * span exactly when the segment's baseline end is there.
+         */
+        const start = Math.min(near, far) + (positive === vertical ? 0 : gap)
         const length = Math.max(0, Math.abs(far - near) - gap)
         const offset = layered ? 0 : at * (slot + MARK_GAP_PX)
         const bandPos = groupStart + offset

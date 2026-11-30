@@ -31,11 +31,8 @@ import SwiftUI
 public struct PMLineChart: PMLineChartRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.locale) private var environmentLocale
-  @State private var hidden: Set<String> = []
-  @State private var local: PMChartReading?
-  @State private var brush: PMChartBrush?
-  @State private var touchRange: ClosedRange<Double>?
   private let props: PMLineChartProps
+  private let reading: PMChartReading?
 
   public init(props: PMLineChartProps) {
     self.init(props: props, reading: nil)
@@ -44,108 +41,250 @@ public struct PMLineChart: PMLineChartRendering {
   /// A chart already read at `reading`: the states fixture's way to show the readout.
   init(props: PMLineChartProps, reading: PMChartReading?) {
     self.props = props
-    _local = State(initialValue: reading)
+    self.reading = reading
   }
 
   public var body: some View {
-    let model = PMRangeModel(
-      line: props, theme: theme, locale: locale, hidden: hidden)
-    let state = PMChartState(empty: props.data.isEmpty, loading: props.loading)
+    let locale = props.locale.map { Locale(identifier: $0) } ?? environmentLocale
+    PMRangeChart(
+      config: PMRangeChart.Config(
+        member: "LineChart", label: props.label, size: props.size ?? .md, loading: props.loading,
+        empty: props.data.isEmpty, attributes: ["variant": (props.variant ?? .line).rawValue],
+        legend: .line, onSelect: props.onSelect, onBrushEnd: props.onBrushEnd,
+        syncId: props.syncId, continuous: [.time, .linear], xKey: props.x.key),
+      reading: reading
+    ) { hidden in
+      PMRangeModel(line: props, theme: theme, locale: locale, hidden: hidden)
+    }
+  }
+}
+
+// MARK: - What LineChart and AreaChart share around the plot
+
+/// LineChart's and AreaChart's reading and brush (the engine's reading machine
+/// and `brush.ts`): the arrows walk the rows, Home and End go to the ends, Up
+/// and Down are not the chart's, since the readout already lists every series.
+/// With a brush, Shift and an arrow extend a range from the reading position,
+/// Return commits it, once and only when it spans two rows, and the committed
+/// range stays on the plot; Escape first clears a range, then the reading.
+struct PMRangeWalk: Equatable {
+  var reading: PMChartReading?
+  var brush: PMChartBrush?
+
+  /// What a key did: nothing that is the chart's, a move, an activation at the
+  /// reading, or a range committed.
+  enum Outcome: Equatable {
+    case ignored, moved, activate
+    case commit(PMChartBrush)
+  }
+
+  /// The range on screen, when it was built on these `count` rows.
+  func range(_ count: Int) -> PMChartBrush? { brush?.live(count) }
+
+  mutating func press(_ key: PMChartKey, count: Int, brushable: Bool, selectable: Bool) -> Outcome {
+    guard count > 0 else { return .ignored }
+    switch key {
+    case .escape:
+      if range(count) != nil {
+        brush = nil
+        return .moved
+      }
+      guard reading != nil else { return .ignored }
+      reading = nil
+      return .moved
+    case .extendNext, .extendPrevious:
+      let delta = key == .extendNext ? 1 : -1
+      guard brushable else {
+        reading = .step(reading, by: delta, count: count)
+        return .moved
+      }
+      // From the live reading position; with none, the first press lands on an end.
+      let at = reading?.index
+      let next = at.map { min(count - 1, max(0, $0 + delta)) } ?? (delta > 0 ? 0 : count - 1)
+      let open = range(count).flatMap { $0.committed ? nil : $0 }
+      brush = PMChartBrush(anchor: open?.anchor ?? at ?? next, edge: next, rows: count)
+      var moved = reading ?? PMChartReading(index: next)
+      moved.index = next
+      reading = moved
+      return .moved
+    case .enter:
+      if brushable, var open = range(count), !open.committed, open.anchor != open.edge {
+        open.committed = true
+        brush = open
+        return .commit(open)
+      }
+      return selectable ? .activate : .ignored
+    case .activate:
+      return selectable ? .activate : .ignored
+    case .next, .increment:
+      reading = .step(reading, by: 1, count: count)
+      return .moved
+    case .previous, .decrement:
+      reading = .step(reading, by: -1, count: count)
+      return .moved
+    case .first, .last:
+      reading = .end(reading, last: key == .last, count: count)
+      return .moved
+    case .up, .down:
+      return .ignored
+    }
+  }
+
+  /// Keyboard focus left the plot: a range not yet committed and the reading go.
+  mutating func blur(count: Int) {
+    if let open = range(count), !open.committed { brush = nil }
+    reading = nil
+  }
+
+  /// A pointer's range that ended on two different rows, committed and kept.
+  mutating func dragged(_ anchor: Int, _ edge: Int, count: Int) -> PMChartBrush? {
+    guard anchor != edge else { return nil }
+    let range = PMChartBrush(anchor: anchor, edge: edge, committed: true, rows: count)
+    brush = range
+    return range
+  }
+}
+
+/// A LineChart or an AreaChart: the frame, the plot, the legend that hides a
+/// series, and the reading, the brush and the `syncId` group the two share.
+struct PMRangeChart: View {
+  /// What the member tells the chart about itself.
+  struct Config {
+    let member: String
+    let label: String
+    let size: PMControlSize
+    let loading: Bool?
+    let empty: Bool
+    let attributes: [String: String]
+    let legend: PMChartLegend.Shape
+    let onSelect: (@MainActor (PMChartRowSelection) -> Void)?
+    let onBrushEnd: (@MainActor (PMChartBrushRange) -> Void)?
+    let syncId: String?
+    /// The x scales the brush and the group work on.
+    let continuous: Set<PMChartAxisKind>
+    let xKey: String
+  }
+
+  @State private var hidden: Set<String> = []
+  @State private var walk: PMRangeWalk
+  @State private var touchRange: ClosedRange<Double>?
+  @State private var syncID = UUID()
+  private let config: Config
+  private let model: @MainActor (Set<String>) -> PMRangeModel
+
+  init(
+    config: Config, reading: PMChartReading?,
+    model: @escaping @MainActor (Set<String>) -> PMRangeModel
+  ) {
+    self.config = config
+    self.model = model
+    _walk = State(initialValue: PMRangeWalk(reading: reading))
+  }
+
+  var body: some View {
+    let model = model(hidden)
+    let state = PMChartState(empty: config.empty, loading: config.loading)
     PMChartFrame(
-      member: "LineChart", label: props.label, size: props.size ?? .md, state: state,
-      attributes: ["variant": (props.variant ?? .line).rawValue],
-      empty: model.messages.empty, twin: model.twin, messages: model.messages
+      member: config.member, label: config.label, size: config.size, state: state,
+      attributes: config.attributes, empty: model.messages.empty, summary: model.summary,
+      twin: model.twin, messages: model.messages
     ) {
-      if props.data.isEmpty {
+      if config.empty {
         PMChartSkeleton()
       } else {
         PMRangePlot(
-          model: model, reading: reading(model), brush: brush, touchRange: $touchRange,
-          label: props.label, selectable: props.onSelect != nil, brushable: brushable(model),
-          handle: { handle($0, model: model) }, tapped: { tapped($0, model: model) },
-          committed: { commit($0, model: model) })
+          model: model, reading: walk.reading, brush: walk.range(model.rows.count),
+          touchRange: $touchRange, label: config.label, selectable: config.onSelect != nil,
+          brushable: brushable(model), handle: { press($0, model: model) },
+          tapped: { tapped($0, model: model) },
+          committed: { dragged($0, model: model) }, blurred: { blur(model) })
       }
     } legend: {
       if model.painted.count >= 2 {
-        PMChartLegend(series: model.painted, shape: .line, hidden: hidden) { key in
+        PMChartLegend(series: model.painted, shape: config.legend, hidden: hidden) { key in
           if hidden.contains(key) { hidden.remove(key) } else { hidden.insert(key) }
         }
       }
     }
+    .modifier(PMChartSyncMember(group: group(model), id: syncID) { receive($0, model: model) })
   }
-
-  private var locale: Locale { props.locale.map { Locale(identifier: $0) } ?? environmentLocale }
 
   private func brushable(_ model: PMRangeModel) -> Bool {
-    props.onBrushEnd != nil && model.xs.kind != .band
+    config.onBrushEnd != nil && config.continuous.contains(model.xs.kind)
   }
 
-  // MARK: Reading
-
-  /// The reading here, or the group's when another chart in it is read.
-  private func reading(_ model: PMRangeModel) -> PMChartReading? {
-    if let local { return local }
-    guard let group = props.syncId, model.xs.kind != .band,
-      let value = PMChartSync.shared.value(group), let index = model.xs.nearest(value)
-    else { return nil }
-    return PMChartReading(index: index)
+  /// The `syncId` group, on the x scales this member shares a reading on.
+  private func group(_ model: PMRangeModel) -> String? {
+    config.continuous.contains(model.xs.kind) ? config.syncId : nil
   }
 
-  private func read(_ reading: PMChartReading?, model: PMRangeModel) {
-    local = reading
-    if let group = props.syncId, model.xs.kind != .band {
-      PMChartSync.shared.publish(group, reading.flatMap { model.xs.domainValues[$0.index] })
+  private func press(_ key: PMChartKey, model: PMRangeModel) -> Bool {
+    let before = walk.reading?.index
+    let outcome = walk.press(
+      key, count: model.rows.count, brushable: brushable(model), selectable: config.onSelect != nil)
+    if walk.reading?.index != before { send(model) }
+    switch outcome {
+    case .ignored: return false
+    case .moved: break
+    case .activate: activate(model)
+    case .commit(let range): report(range, model: model)
     }
+    return true
   }
 
   private func tapped(_ index: Int, model: PMRangeModel) {
-    if local?.index == index, props.onSelect != nil {
+    if walk.reading?.index == index, config.onSelect != nil {
       activate(model)
     } else {
-      read(PMChartReading(index: index), model: model)
+      walk.reading = PMChartReading(index: index)
+      send(model)
     }
   }
 
-  private func handle(_ key: PMChartKey, model: PMRangeModel) {
-    let count = model.rows.count
-    switch key {
-    case .next, .up: read(.step(local, by: 1, count: count), model: model)
-    case .previous, .down: read(.step(local, by: -1, count: count), model: model)
-    case .extendNext, .extendPrevious:
-      guard brushable(model) else {
-        read(.step(local, by: key == .extendNext ? 1 : -1, count: count), model: model)
-        return
-      }
-      let from = brush?.anchor ?? local?.index ?? 0
-      let edge = min(count - 1, max(0, (brush?.edge ?? from) + (key == .extendNext ? 1 : -1)))
-      brush = PMChartBrush(anchor: from, edge: edge)
-      read(PMChartReading(index: edge), model: model)
-    case .activate:
-      if let brush {
-        commit(brush, model: model)
-      } else {
-        activate(model)
-      }
-    case .escape:
-      // Two stages: the first cancels a brush, the second clears the reading.
-      if brush != nil {
-        brush = nil
-      } else {
-        read(nil, model: model)
-      }
+  private func dragged(_ span: PMChartBrush, model: PMRangeModel) {
+    if let range = walk.dragged(span.anchor, span.edge, count: model.rows.count) {
+      report(range, model: model)
     }
   }
 
-  private func commit(_ span: PMChartBrush, model: PMRangeModel) {
-    brush = nil
-    guard let onBrushEnd = props.onBrushEnd,
-      let range = model.xs.range(span.anchor, span.edge, rows: model.rows, key: props.x.key)
+  private func blur(_ model: PMRangeModel) {
+    let read = walk.reading != nil
+    walk.blur(count: model.rows.count)
+    if read { send(model) }
+  }
+
+  /// Sends the reading's x-domain value to the group; nothing for a row with
+  /// no x position, because sending none would clear the group.
+  private func send(_ model: PMRangeModel) {
+    guard let group = group(model) else { return }
+    guard let reading = walk.reading else {
+      PMChartSync.shared.publish(group, from: syncID, nil)
+      return
+    }
+    guard model.xs.domainValues.indices.contains(reading.index),
+      let value = model.xs.domainValues[reading.index]
+    else { return }
+    PMChartSync.shared.publish(group, from: syncID, value)
+  }
+
+  /// Another chart in the group read a value: this chart reads its nearest row.
+  private func receive(_ value: Double?, model: PMRangeModel) {
+    guard let value else {
+      walk.reading = nil
+      return
+    }
+    if let index = model.xs.nearest(value) { walk.reading = PMChartReading(index: index) }
+  }
+
+  private func report(_ span: PMChartBrush, model: PMRangeModel) {
+    guard let onBrushEnd = config.onBrushEnd,
+      let range = model.xs.range(span.anchor, span.edge, rows: model.rows, key: config.xKey)
     else { return }
     onBrushEnd(range)
   }
 
   private func activate(_ model: PMRangeModel) {
-    guard let onSelect = props.onSelect, let index = local?.index,
+    guard let onSelect = config.onSelect, let index = walk.reading?.index,
       model.rows.indices.contains(index)
     else { return }
     onSelect(PMChartRowSelection(index: Double(index), datum: model.rows[index]))
@@ -168,6 +307,8 @@ struct PMRangeModel {
   let rows: [PMChartRow]
   let x: PMChartXAxis
   let xs: PMChartXValues
+  /// A linear x's domain and ticks, which fit the data (`auto`).
+  let xDomain: PMChartDomain
   let fill: Fill
   let curve: InterpolationMethod
   let markers: Bool
@@ -222,10 +363,12 @@ struct PMRangeModel {
     tooltip: PMChartTooltip?, label: String, measure: String?, size: PMControlSize,
     theme: PMTheme, cellFormat: PMValueFormat?, twin: PMChartTwinModel? = nil
   ) {
-    let xs = PMChartXValues(rows: rows, x: x, kind: kind, text: text)
+    let xs = PMChartXValues(rows: rows, x: x, kind: kind, text: text, countsGranularity: true)
     self.rows = rows
     self.x = x
     self.xs = xs
+    self.xDomain = PMChartScale.value(
+      xs.numbers.compactMap { $0 }, zero: false, count: x.ticks ?? 5)
     self.fill = fill
     self.curve = curve
     self.markers = markers
@@ -291,17 +434,37 @@ struct PMRangeModel {
     }
   }
 
-  /// The selective end labels (`endLabelsFor`): each shown series' last value
-  /// at the plot's end, all dropped when two would sit closer than a line.
-  var endLabels: [(series: Int, value: Double, text: String)] {
+  /// One end label: the series it ends, its value and its text, and whether
+  /// it sits below the endpoint.
+  struct EndLabel {
+    let series: Int
+    let value: Double
+    let text: String
+    let below: Bool
+  }
+
+  /// The selective end labels (`endLabelsFor`): each shown series' last value,
+  /// its text above the endpoint, or below it where the plot has no room above
+  /// (`labelBaseline`), and all of them dropped when two baselines on a plot
+  /// `height` tall would come nearer than a line of the engine's estimated text.
+  func endLabels(height: CGFloat) -> [EndLabel] {
     guard !stacked, let last = rows.indices.last else { return [] }
-    let labels = visible.indices.compactMap { at -> (series: Int, value: Double, text: String)? in
-      rows[last].pmMeasure(visible[at].key).map { (at, $0, text.number($0, format)) }
+    let span = domain.upper - domain.lower
+    let estimate = PMRecipe.chartTextEstimate
+    let gap = PMChartMetrics.marker + PMChartMetrics.endLabelGap
+    var labels: [EndLabel] = []
+    var baselines: [CGFloat] = []
+    for at in visible.indices {
+      guard let value = rows[last].pmMeasure(visible[at].key) else { continue }
+      let y = span > 0 ? CGFloat((domain.upper - value) / span) * height : height
+      let fits = y - gap - estimate >= 0
+      baselines.append(fits ? y - gap : y + gap + estimate)
+      labels.append(EndLabel(series: at, value: value, text: text.number(value, format), below: !fits))
     }
-    let span = max(domain.upper - domain.lower, .leastNonzeroMagnitude)
-    let positions = labels.map { $0.value / span * height }.sorted()
-    let line = theme.text.xs.lineBox
-    for (a, b) in zip(positions, positions.dropFirst()) where b - a < line { return [] }
+    let sorted = baselines.sorted()
+    for (a, b) in zip(sorted, sorted.dropFirst()) where b - a < estimate * PMRecipe.chartLabelLine {
+      return []
+    }
     return labels
   }
 
@@ -352,9 +515,13 @@ struct PMRangePlot: View {
   let label: String
   let selectable: Bool
   let brushable: Bool
-  let handle: (PMChartKey) -> Void
+  let handle: (PMChartKey) -> Bool
   let tapped: (Int) -> Void
   let committed: (PMChartBrush) -> Void
+  let blurred: () -> Void
+  /// The plot's measured size, without the axes: the height the end labels'
+  /// collisions are measured on, as the engine measures them on the plot.
+  @State private var plotSize: CGSize? = nil
 
   var body: some View {
     Group {
@@ -366,7 +533,7 @@ struct PMRangePlot: View {
     }
     .pmChartPlot(
       label: label, spoken: spoken, selectable: selectable, interactive: true,
-      descriptor: model.descriptor, handle: handle)
+      descriptor: model.descriptor, blurred: blurred, handle: handle)
   }
 
   private var spoken: String {
@@ -379,7 +546,8 @@ struct PMRangePlot: View {
   private var xName: String { model.x.label ?? model.x.key }
 
   private func chart<X: Plottable & Comparable>(_ xs: [X?]) -> some View {
-    let layer = PMChartAnnotationLayer(annotations: model.annotations, theme: theme)
+    let layer = PMChartAnnotationLayer(
+      annotations: model.annotations, theme: theme, plot: plotSize, domain: model.domain)
     let stroke = StrokeStyle(
       lineWidth: PMChartMetrics.stroke, lineCap: .round, lineJoin: .round)
     return Chart {
@@ -429,14 +597,18 @@ struct PMRangePlot: View {
       }
       layer.ink()
       layer.points { value -> X? in self.x(of: value, like: xs) }
-      ForEach(model.endLabels, id: \.series) { end in
-        if let index = model.rows.indices.last, let x = xs[index] {
-          PointMark(x: .value(xName, x), y: .value(label, end.value))
+      ForEach(model.endLabels(height: plotSize?.height ?? model.height), id: \.series) { ending in
+        // At the plot's end, as the web sets them: the domain's end on a
+        // continuous x, the last band on a band one.
+        if let x = end(of: xs) {
+          // Above the endpoint, or below it where the plot has no room above.
+          PointMark(x: .value(xName, x), y: .value(label, ending.value))
             .opacity(0)
             .annotation(
-              position: .top, alignment: .trailing, spacing: PMChartMetrics.marker,
-              overflowResolution: .init(x: .fit(to: .plot), y: .fit(to: .plot))
-            ) { PMChartTick(end.text) }
+              position: ending.below ? .bottom : .top, alignment: .trailing,
+              spacing: PMChartMetrics.marker + PMChartMetrics.endLabelGap,
+              overflowResolution: .init(x: .fit(to: .plot), y: .disabled)
+            ) { PMChartEndLabel(text: ending.text) }
         }
       }
       if let reading, model.rows.indices.contains(reading.index), let x = xs[reading.index] {
@@ -460,7 +632,7 @@ struct PMRangePlot: View {
     .chartYAxis {
       PMChartAxes.value(model.domain, theme.chart.grid) { model.text.number($0, model.format) }
     }
-    .modifier(PMRangeXAxis(model: model, xs: xs))
+    .modifier(PMRangeXAxis(model: model, xs: xs, width: plotSize?.width))
     .modifier(PMRangeBrushSelection(xs: xs, kind: model.xs.kind, on: brushable, range: $touchRange))
     .onChange(of: touchRange) { previous, now in
       // The gesture ended: commit the rows nearest its two ends.
@@ -472,6 +644,8 @@ struct PMRangePlot: View {
     .chartOverlay { proxy in
       GeometryReader { overlay in
         Rectangle().fill(.clear).contentShape(.rect)
+          .onAppear { plotSize = proxy.plotSize }
+          .onChange(of: proxy.plotSize) { _, size in plotSize = size }
           .gesture(
             SpatialTapGesture().onEnded { tap in
               guard let frame = proxy.plotFrame else { return }
@@ -523,11 +697,22 @@ struct PMRangePlot: View {
     return min(a, b)...max(a, b)
   }
 
+  /// Where the plot ends along x: the nice'd domain's end on a time or a
+  /// linear axis, which the last row may sit before, or the last row's band.
+  private func end<X>(of xs: [X?]) -> X? {
+    switch model.xs.kind {
+    case .time: return model.xs.time?.upper as? X
+    case .linear: return model.xDomain.upper as? X
+    case .band: return model.rows.indices.last.flatMap { xs[$0] }
+    }
+  }
+
   /// An annotation's x mapped through this axis.
   private func x<X>(of value: PMChartValue, like xs: [X?]) -> X? {
     switch (model.xs.kind, value) {
-    case (.band, .text(let band)): return band as? X
-    case (.band, .number): return value.written as? X
+    case (.band, _):
+      // A point on a band the axis does not have is not drawn (`categoryAt`).
+      return model.xs.bands.contains(value.written) ? value.written as? X : nil
     case (.time, .text(let text)): return PMChartTime.parse(text) as? X
     case (.linear, .number(let number)): return number as? X
     default: return nil
@@ -540,31 +725,44 @@ struct PMRangePlot: View {
 private struct PMRangeXAxis<X: Plottable>: ViewModifier {
   let model: PMRangeModel
   let xs: [X?]
+  /// The plot's measured width, which band labels are thinned to.
+  let width: CGFloat?
 
   func body(content: Content) -> some View {
     let text = model.text
     let format = model.x.format
     switch model.xs.kind {
     case .band:
+      let label = { (band: String) in
+        model.xs.bands.firstIndex(of: band).map { model.xs.labels[$0] } ?? band
+      }
+      let kept = PMChartAxes.thinned(model.xs.bands, length: width, across: true, label: label)
+      let anchors = PMChartAxes.bandAnchors(model.xs.bands, kept: kept, length: width, label: label)
       content.chartXAxis {
-        PMChartAxes.band(model.xs.bands) { band in
-          model.xs.bands.firstIndex(of: band).map { model.xs.labels[$0] } ?? band
-        }
+        PMChartAxes.band(kept, anchors: anchors) { label($0) }
       }
     case .time:
-      let dates = model.xs.dates.compactMap { $0 }
-      let span = (dates.max() ?? .now).timeIntervalSince(dates.min() ?? .now)
-      let count = Int(model.x.ticks ?? 5)
-      let granularity = format?.granularity ?? PMChartTime.granularity(step: span / Double(count))
-      content
-        .chartXScale(domain: (dates.min() ?? .now)...(dates.max() ?? .now))
-        .chartXAxis { PMChartAxes.time(count) { text.date($0, granularity) } }
+      // The engine's nice'd domain and ticks, so the plot spans and labels
+      // the dates the web's does.
+      let granularity = model.xs.granularity
+      if let time = model.xs.time {
+        content
+          .chartXScale(domain: time.range)
+          .chartXAxis {
+            PMChartAxes.time(time, length: width) { text.date($0, granularity) }
+          }
+      } else {
+        content
+      }
     case .linear:
-      let numbers = model.xs.numbers.compactMap { $0 }
-      let domain = PMChartScale.value(numbers, zero: false, count: model.x.ticks ?? 5)
+      let domain = model.xDomain
       content
         .chartXScale(domain: domain.range)
-        .chartXAxis { PMChartAxes.continuous(domain.ticks) { text.number($0, format) } }
+        .chartXAxis {
+          PMChartAxes.continuous(domain.ticks, span: domain.range, length: width) {
+            text.number($0, format)
+          }
+        }
     }
   }
 }
@@ -762,6 +960,18 @@ public struct LineChartStates: PMStates {
             data: Self.days, label: "Tickets by day, print", series: Self.pair, tooltip: .off,
             x: PMChartXAxis(key: "day", scale: .time)),
           reading: PMChartReading(index: 9))
+      },
+      PMStateEntry("selectable") {
+        PMLineChart(
+          props: PMLineChartProps(
+            data: Self.days, label: "Tickets opened and resolved by day", onSelect: { _ in },
+            series: Self.pair, x: Self.day))
+      },
+      PMStateEntry("brushable") {
+        PMLineChart(
+          props: PMLineChartProps(
+            data: Self.days, label: "Tickets opened by day", onBrushEnd: { _ in },
+            series: [PMChartSeries(key: "opened", label: "Opened")], x: Self.day))
       },
       PMStateEntry("reading a day") {
         PMLineChart(props: relay, reading: PMChartReading(index: 9))

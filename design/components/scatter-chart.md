@@ -117,6 +117,11 @@ the catalog's `noData` text, and a press there reports nothing. `role="img"` sta
 unless axe reports a problem. Identity never relies on colour alone: the cap keeps adjacent slots
 far apart, and the legend and twin carry the names.
 
+**On iOS** VoiceOver's swipe up and down walk every mark, the rows of the first series and then of
+the next, because a swipe has one dimension; a hardware keyboard's arrows walk as above. A tap
+reads the mark nearest it within the least hit area, a tap on the mark read calls `onSelect`, and a
+tap away from every mark clears the reading.
+
 ## Agent
 
 A ScatterChart is listed for an agent, named by its `label`, while a person has something to operate

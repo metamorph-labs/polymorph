@@ -21,9 +21,10 @@ The tier's decisions live in the engine, and its rendering lives in each framewo
 Every web framework's chart members (React, Vue, Svelte, Solid and Angular) draw SVG from the
 engine's models. On iOS, Swift Charts draws every chart member except `RadarChart` and `Treemap`,
 which SwiftUI shapes draw because Swift Charts has no radial scale and no mark that tiles a box by
-area. `PolymorphUI+Charts.swift` ports the engine's slots, stacks, domains, ticks, bins, a funnel's
-shares and steps, a treemap's tiling, and sentences, so an iOS chart shows the same numbers as the
-web. Android has no first-party charting framework, so the Android map marks every chart member
+area. `PolymorphUI+Charts.swift` ports the engine's slots, stacks, domains, ticks, a time axis's
+nice'd domain and ticks, bins, a funnel's shares and steps, a treemap's tiling, the labels that fit
+and sentences, so an iOS chart shows the same numbers as the web ([native.md](native.md#charts-on-ios)).
+Android has no first-party charting framework, so the Android map marks every chart member
 absent and names `Table` (the chart's table twin) as the substitute, or `Stat` for `Sparkline`
 (`design/platforms/ios.json`, `design/platforms/android.json`).
 
