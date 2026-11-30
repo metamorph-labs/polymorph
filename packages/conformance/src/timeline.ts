@@ -346,10 +346,11 @@ export function timelineLaw({ shell, adapter }: TimelineLaw): void {
     it('draws the focus mark on the event’s own edge, inside it', async () => {
       const root = await draw(LINKED)
       const link = root.querySelector('a') as HTMLAnchorElement
-      // A key first, so a focus from the script counts as a keyboard's.
-      await userEvent.keyboard('{Shift}')
-      link.focus()
-      await vi.waitFor(() => expect(link.matches(':focus-visible')).toBe(true))
+      // A keyboard's focus, which every engine draws as one. Each engine decides by its own
+      // rule whether a script's focus after a key press is visible, and Tab passes over links
+      // in WebKit (`TAB_PASSES_BUTTONS`).
+      link.focus({ focusVisible: true } as FocusOptions)
+      expect(link.matches(':focus-visible')).toBe(true)
       const event = link.closest('li') as HTMLElement
       const style = getComputedStyle(event)
       const width = length('--pm-focus-width')
