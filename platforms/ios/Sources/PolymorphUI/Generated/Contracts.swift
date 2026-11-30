@@ -3416,8 +3416,8 @@ public protocol PMDiffRendering: View {
 
 // MARK: - DonutChart
 
-/// DonutChart's props (`design/components/donut-chart.md`): The centre figure's steps, largest
-/// first (`donut-chart.md`, Recipe).
+/// DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
+/// shares at a glance.
 public struct PMDonutChartProps {
   public var center: PMDonutCenter?
   /// Formats segment values in the tooltip and the twin.

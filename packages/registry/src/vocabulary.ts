@@ -346,14 +346,28 @@ function declarationFile(checker: ts.TypeChecker, symbol: ts.Symbol): ts.SourceF
  * The spec citation is stripped. Every one of those blocks opens with
  * "… (`design/components/x.md`)", and the registry has a separate field for that
  * path. Repeating it would spend the system card's budget on punctuation.
+ *
+ * A block on the line above a declaration the file does not export is that
+ * declaration's own JSDoc (DonutChart's centre ladder, a constant above the
+ * opening comment), not the component's purpose, so the first block that is
+ * not one is read.
  */
 export function purposeOf(source: ts.SourceFile): string {
   const imports = source.statements.filter(ts.isImportDeclaration)
   const after = imports.length === 0 ? 0 : (imports[imports.length - 1] as ts.Node).getEnd()
 
   const text = source.getFullText()
-  const open = text.indexOf('/**', after)
-  const close = open === -1 ? -1 : text.indexOf('*/', open)
+  let open = text.indexOf('/**', after)
+  let close = open === -1 ? -1 : text.indexOf('*/', open)
+  while (
+    close !== -1 &&
+    /^\*\/[ \t]*\r?\n[ \t]*(?:const|let|function|type|interface|class|enum)\b/.test(
+      text.slice(close),
+    )
+  ) {
+    open = text.indexOf('/**', close)
+    close = open === -1 ? -1 : text.indexOf('*/', open)
+  }
   if (open === -1 || close === -1) return ''
 
   const body = text

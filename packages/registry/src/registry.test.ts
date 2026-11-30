@@ -18,7 +18,7 @@ import { describe, expect, it } from 'vitest'
 
 import { agentSection, readAgent } from './agent'
 import { specOfMember } from './behaviour'
-import { fixtureFacts, FLATTENED_PARTS } from './vocabulary'
+import { fixtureFacts, FLATTENED_PARTS, purposeOf } from './vocabulary'
 import { buildRegistry, renderRegistry, type Registry } from './build'
 import { firstDifference } from './diff'
 import { REGISTRY_SHAPE, SCHEMA_ID } from './schema'
@@ -187,6 +187,30 @@ describe('it covers the whole vocabulary', () => {
   it('gives every component a purpose and a prop surface', () => {
     const mute = registry.components.filter((component) => component.purpose === '')
     expect(mute.map((component) => component.name)).toEqual([])
+  })
+
+  it("reads a purpose from the file's opening comment, not from a constant's JSDoc above it", () => {
+    const source = ts.createSourceFile(
+      'Chart.tsx',
+      [
+        "import { a } from 'b'",
+        '',
+        '/** The steps, largest first. */',
+        "const LADDER = ['2xl', 'xl'] as const",
+        '',
+        '/**',
+        ' * A chart that shows a share (`design/components/chart.md`).',
+        ' */',
+        '',
+        'export function Chart() {}',
+      ].join('\n'),
+      ts.ScriptTarget.Latest,
+      true,
+    )
+    expect(purposeOf(source)).toBe('A chart that shows a share')
+    expect(registry.components.find((component) => component.name === 'DonutChart')?.purpose).toBe(
+      'A donut chart showing part-to-whole shares at a glance',
+    )
   })
 
   it('finds the spec each component was built from', () => {

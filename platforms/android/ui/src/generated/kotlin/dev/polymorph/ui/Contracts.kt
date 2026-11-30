@@ -2592,8 +2592,8 @@ fun interface PMDiffRendering {
 // DonutChart
 
 /**
- * DonutChart's props (`design/components/donut-chart.md`): The centre figure's steps, largest first
- * (`donut-chart.md`, Recipe).
+ * DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
+ * shares at a glance.
  */
 data class PMDonutChartProps(
     val center: PMDonutCenter? = null,
