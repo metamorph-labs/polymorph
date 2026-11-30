@@ -237,9 +237,9 @@ extension PMSettingsRow {
   }
 }
 
-/// SettingsRow's states, from the spec: a group of three rows (a Switch, a
-/// Select and a Button stand in as Buttons, the control this slice can rely
-/// on), a row without a description, and a row on its own.
+/// SettingsRow's states, from the spec: a group of three rows (two Switches
+/// and a Button), a row without a description, and a row on its own. A Switch
+/// is named by the row; a Button that shows its label keeps it as its name.
 public struct SettingsRowStates: PMStates {
   public let member = "SettingsRow"
 
@@ -251,11 +251,13 @@ public struct SettingsRowStates: PMStates {
   private static let mobile = "Mobile push"
   private static let export = "Export data"
   private static let exportNote = "A CSV of every ticket in this workspace."
-  private static let on = "On"
-  private static let off = "Off"
   private static let download = "Download"
 
-  private func control(_ label: String) -> PMContent {
+  private func toggle(on: Bool = false) -> PMContent {
+    AnyView(PMSwitch(props: PMSwitchProps(defaultChecked: on)))
+  }
+
+  private func button(_ label: String) -> PMContent {
     AnyView(PMButton(props: PMButtonProps(label: label, size: .sm, appearance: .outlineNeutral)))
   }
 
@@ -264,10 +266,10 @@ public struct SettingsRowStates: PMStates {
       PMStateEntry("row", expect: ["described": "true", "label": Self.email]) {
         PMSettingsRow(
           props: PMSettingsRowProps(
-            control: control(Self.on), description: Self.emailNote, label: Self.email))
+            control: toggle(on: true), description: Self.emailNote, label: Self.email))
       },
       PMStateEntry("row without description", expect: ["label": Self.mobile]) {
-        PMSettingsRow(props: PMSettingsRowProps(control: control(Self.off), label: Self.mobile))
+        PMSettingsRow(props: PMSettingsRowProps(control: toggle(), label: Self.mobile))
       },
       PMStateEntry("group of three rows", expect: ["part": "group"]) {
         PMSettingsRow.Group(
@@ -276,12 +278,12 @@ public struct SettingsRowStates: PMStates {
               Group {
                 PMSettingsRow(
                   props: PMSettingsRowProps(
-                    control: control(Self.on), description: Self.emailNote, label: Self.email))
+                    control: toggle(on: true), description: Self.emailNote, label: Self.email))
                 PMSettingsRow(
-                  props: PMSettingsRowProps(control: control(Self.off), label: Self.mobile))
+                  props: PMSettingsRowProps(control: toggle(), label: Self.mobile))
                 PMSettingsRow(
                   props: PMSettingsRowProps(
-                    control: control(Self.download), description: Self.exportNote,
+                    control: button(Self.download), description: Self.exportNote,
                     label: Self.export))
               }),
             title: Self.group))

@@ -124,6 +124,10 @@ public struct PMProviderButton: PMProviderButtonRendering {
         .signInWithAppleButtonStyle(colorScheme == .dark ? .white : .whiteOutline)
         .clipShape(RoundedRectangle(cornerRadius: theme.radius.control))
       }
+      // The room a Button takes in the layout: the hit target's height, the
+      // button drawn at the control's height in it. UIKit still takes Apple's
+      // taps over the button's own area.
+      .frame(minHeight: theme.defaultDensity.hitTarget)
       .disabled(disabled || loading)
       .opacity(disabled ? PMRecipe.brandMarkDisabledOpacity : 1)
       .modifier(PMProviderBusy(busy: loading))
