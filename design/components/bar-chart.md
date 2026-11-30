@@ -200,6 +200,14 @@ default prevented, so an arrow does not scroll the page. Enter on a
 whole band reports the first series, and with nothing read Enter and Space report
 nothing. Without `onSelect`, Enter and Space are not the chart's.
 
+**On iOS** the plot is one accessibility element named by `label`, whose value is the reading
+where the reader is and the summary sentence at rest, where the web has a live region. VoiceOver's
+swipe up and down walk the bands, whose sentence names every series, a double tap calls
+`onSelect`, and the audio graph plays the bars. Touch has no hover, so a tap reads a band and a tap
+on the band read calls `onSelect`. A hardware keyboard has the keys above. Swift Charts draws the
+bars at the thickness the engine gives them, on the engine's zero-based domain and ticks, with the
+band labels the engine's estimate keeps (`docs/native.md`, "Charts").
+
 ## Agent
 
 A BarChart is listed for an agent, named by its `label`, while a person has something to operate in

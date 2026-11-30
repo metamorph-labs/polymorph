@@ -119,6 +119,10 @@ activate at the reading position and the visually hidden summary mentions the ac
 `role="img"` remains. Colour never identifies anything, because there is only one series.
 Position carries the meaning, and the twin carries the numbers.
 
+**On iOS** VoiceOver's swipe up and down walk the bins, a double tap calls `onSelect`, a tap reads
+a bin and a tap on the bin read calls `onSelect`. A flat sample's one bar fills the plot, and the
+edge labels are the ones the engine's estimate keeps.
+
 ## Agent
 
 A Histogram with `onSelect` is listed for an agent, named by its `label`; without `onSelect` a

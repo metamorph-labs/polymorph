@@ -115,6 +115,10 @@ donut has one ring. Otherwise the keys are as `bar-chart.md` states them: Escape
 with nothing read, the defaults the reading prevents, and Enter and Space with and without
 `onSelect`.
 
+**On iOS** VoiceOver's swipe up and down walk the segments and a double tap calls `onSelect`. A
+tap reads the segment at its bearing from the centre, so the hole and the corners of the plot are
+part of the target, which touch, with no hover to aim by, needs.
+
 ## Agent
 
 A DonutChart with `onSelect` is listed for an agent, named by its `label`; without `onSelect` a

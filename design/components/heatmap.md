@@ -128,6 +128,11 @@ and read with the catalog's `noData` text, and Enter or Space there reports noth
 the keys are as `bar-chart.md` states them: Escape and an Escape with nothing read, the defaults
 the reading prevents, and Enter and Space with and without `onSelect`.
 
+**On iOS** VoiceOver's swipe up and down walk every cell in reading order, row after row, because a
+swipe has one dimension; a hardware keyboard's arrows walk as above. A double tap calls `onSelect`,
+a tap reads the cell under it and a tap on the cell read calls `onSelect`. The scale legend's
+figures are read as text and its swatches are not.
+
 ## Agent
 
 A Heatmap with `onSelect` is listed for an agent, named by its `label`; without `onSelect` a person

@@ -125,6 +125,14 @@ active brush, the second clears the reading. With `onSelect`, Enter/Space activa
 position, and the visually hidden summary describes the activation. `role="img"` stays unless axe
 reports a problem.
 
+**On iOS** the plot is one accessibility element named by `label`, whose value is the reading
+or, at rest, the summary sentence. VoiceOver's swipe up and down walk the rows, and a double tap
+calls `onSelect`. A tap reads the nearest row and a tap on the row read calls `onSelect`, because
+touch has no hover. The brush by touch is Swift Charts' range selection, two fingers on iOS, which
+commits when they lift on two different rows; a hardware keyboard builds and commits it with Shift,
+the arrows and Return, as above. A time axis spans the engine's nice'd domain with its ticks, so the
+first and the last row may sit in from the plot's ends, as on the web (`docs/native.md`, "Charts").
+
 ## Agent
 
 A LineChart is listed for an agent, named by its `label`, while a person has something to operate in
