@@ -12,6 +12,10 @@ import styles from '@polymorph/recipes/structure/skeleton.module.css'
 
 export type SkeletonShape = NonNullable<SkeletonProps['shape']>
 
+export type SkeletonWidth = NonNullable<SkeletonProps['width']>
+
+export type SkeletonFraction = Exclude<NonNullable<SkeletonProps['width']>, SpaceStep | 'full'>
+
 /** Loading placeholder that holds the layout while content arrives: the inputs it takes, by the React member's prop names. */
 export interface SkeletonProps {
   /**

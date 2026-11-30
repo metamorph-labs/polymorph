@@ -397,7 +397,12 @@ export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsR
 export { SettingsRowGroup } from './structure/SettingsRowGroup'
 export type { SettingsRowGroupProps } from './structure/SettingsRowGroup'
 export { Skeleton } from './structure/Skeleton'
-export type { SkeletonProps, SkeletonShape } from './structure/Skeleton'
+export type {
+  SkeletonFraction,
+  SkeletonProps,
+  SkeletonShape,
+  SkeletonWidth,
+} from './structure/Skeleton'
 export { Slider } from './controls/Slider'
 export type { SliderProps } from './controls/Slider'
 export { SourceList } from './ai/SourceList'

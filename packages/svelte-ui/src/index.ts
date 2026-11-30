@@ -438,7 +438,12 @@ export const SettingsRow = /* @__PURE__ */ Object.assign(SettingsRowRoot, {
 export type { SettingsRowGroupProps } from './structure/SettingsRowGroup.svelte'
 export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsRow.svelte'
 export { default as Skeleton } from './structure/Skeleton.svelte'
-export type { SkeletonProps, SkeletonShape } from './structure/Skeleton.svelte'
+export type {
+  SkeletonFraction,
+  SkeletonProps,
+  SkeletonShape,
+  SkeletonWidth,
+} from './structure/Skeleton.svelte'
 export { default as Slider } from './controls/Slider.svelte'
 export type { SliderProps } from './controls/Slider.svelte'
 export { default as SourceList } from './ai/SourceList.svelte'

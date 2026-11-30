@@ -11,6 +11,8 @@ export default describeMember({
   recipe: 'structure/skeleton',
   types: {
     SkeletonShape: "NonNullable<SkeletonProps['shape']>",
+    SkeletonWidth: "NonNullable<SkeletonProps['width']>",
+    SkeletonFraction: "Exclude<NonNullable<SkeletonProps['width']>, SpaceStep | 'full'>",
   },
   defaults: { shape: lit('text') },
   derived: {

@@ -407,7 +407,12 @@ export const SettingsRow = /* @__PURE__ */ Object.assign(SettingsRowRoot, {
 export type { SettingsRowGroupProps } from './structure/SettingsRowGroup'
 export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsRow'
 export { default as Skeleton } from './structure/Skeleton'
-export type { SkeletonProps, SkeletonShape } from './structure/Skeleton'
+export type {
+  SkeletonFraction,
+  SkeletonProps,
+  SkeletonShape,
+  SkeletonWidth,
+} from './structure/Skeleton'
 export { default as Slider } from './controls/Slider'
 export type { SliderProps } from './controls/Slider'
 export { default as SourceList } from './ai/SourceList'

@@ -426,7 +426,12 @@ export const SettingsRow = /* @__PURE__ */ Object.assign(SettingsRowRoot, {
 export type { SettingsRowGroupProps } from './structure/SettingsRowGroup.vue'
 export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsRow.vue'
 export { default as Skeleton } from './structure/Skeleton.vue'
-export type { SkeletonProps, SkeletonShape } from './structure/Skeleton.vue'
+export type {
+  SkeletonFraction,
+  SkeletonProps,
+  SkeletonShape,
+  SkeletonWidth,
+} from './structure/Skeleton.vue'
 export { default as Slider } from './controls/Slider.vue'
 export type { SliderProps } from './controls/Slider.vue'
 export { default as SourceList } from './ai/SourceList.vue'

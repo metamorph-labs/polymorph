@@ -22,6 +22,7 @@
 import '@polymorph/recipes/base.css'
 
 export { PageTransitions, usePageTransitionPending } from './conventions/PageTransitions'
+export type { PageTransitionsProps } from './conventions/PageTransitions'
 
 export { dataAttrs, dataFlag } from '@polymorph/react'
 export type { StateAttributeInput, StateAttributes, StateName } from '@polymorph/react'
@@ -315,7 +316,7 @@ export type {
 export { Diff } from './structure/Diff'
 export type { DiffMessages, DiffProps } from './structure/Diff'
 export { EmptyState } from './structure/EmptyState'
-export type { EmptyStateProps } from './structure/EmptyState'
+export type { EmptyStateHeadingLevel, EmptyStateProps } from './structure/EmptyState'
 export { ErrorSummary } from './structure/ErrorSummary'
 export type { ErrorSummaryError, ErrorSummaryProps } from './structure/ErrorSummary'
 export { FilterBar } from './structure/FilterBar'
@@ -364,7 +365,12 @@ export type { SettingsGroupProps, SettingsRowProps } from './structure/SettingsR
 export { Separator } from './structure/Separator'
 export type { SeparatorOrientation, SeparatorProps } from './structure/Separator'
 export { Skeleton } from './structure/Skeleton'
-export type { SkeletonProps, SkeletonShape } from './structure/Skeleton'
+export type {
+  SkeletonFraction,
+  SkeletonProps,
+  SkeletonShape,
+  SkeletonWidth,
+} from './structure/Skeleton'
 export { Spinner } from './structure/Spinner'
 export type { SpinnerProps } from './structure/Spinner'
 export { Stat } from './structure/Stat'

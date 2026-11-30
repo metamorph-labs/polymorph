@@ -12,6 +12,10 @@ import styles from '@polymorph/recipes/structure/skeleton.module.css'
 
 export type SkeletonShape = NonNullable<SkeletonProps['shape']>
 
+export type SkeletonWidth = NonNullable<SkeletonProps['width']>
+
+export type SkeletonFraction = Exclude<NonNullable<SkeletonProps['width']>, SpaceStep | 'full'>
+
 export interface SkeletonProps {
   /**
    * Width over height, in place of `size`: the ratio Image takes, so a picture's placeholder is
