@@ -53,7 +53,8 @@ public struct PMTreemap: PMTreemapRendering {
     let state = PMChartState(empty: props.items.isEmpty, loading: props.loading)
     PMChartFrame(
       member: "Treemap", label: props.label, size: props.size ?? .md, state: state,
-      attributes: [:], empty: model.messages.empty, twin: model.twin, messages: model.messages
+      attributes: [:], empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
       if props.items.isEmpty {
         PMChartSkeleton()
@@ -89,6 +90,13 @@ public struct PMTreemap: PMTreemapRendering {
         ForEach(tiles.filter { $0.plate != nil }, id: \.index) { tile in
           if let plate = tile.plate { self.plate(plate) }
         }
+        // The summary first, as the web's visually hidden sentence comes
+        // before the plot, then the tiles in reading order.
+        Color.clear
+          .frame(maxWidth: .infinity, maxHeight: .infinity)
+          .accessibilityElement()
+          .accessibilityLabel(Text(model.text.spoken(model.summary, selectable: props.onSelect != nil)))
+          .accessibilitySortPriority(Double(tiles.count + 1))
         ForEach(tiles, id: \.index) { tile in
           element(tile, model: model, count: tiles.count)
         }
@@ -116,7 +124,8 @@ public struct PMTreemap: PMTreemapRendering {
         })
     }
     .pmChartMarks(
-      label: props.label, interactive: !model.tiling.leaves.isEmpty, descriptor: model.descriptor
+      label: props.label, interactive: !model.tiling.leaves.isEmpty, descriptor: model.descriptor,
+      blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
@@ -173,15 +182,24 @@ public struct PMTreemap: PMTreemapRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: TreemapModel) {
+  /// The keys, as the engine's reading takes them: Left and Right walk the
+  /// tiles in reading order, Up and Down are not the chart's. `false` for a key
+  /// the page keeps.
+  private func handle(_ key: PMChartKey, model: TreemapModel) -> Bool {
     let count = model.tiling.leaves.count
     switch key {
-    case .next, .extendNext, .down: reading = .step(reading, by: 1, count: count)
-    case .previous, .extendPrevious, .up: reading = .step(reading, by: -1, count: count)
-    case .activate:
+    case .next, .extendNext, .increment: reading = .step(reading, by: 1, count: count)
+    case .previous, .extendPrevious, .decrement: reading = .step(reading, by: -1, count: count)
+    case .first, .last: reading = .end(reading, last: key == .last, count: count)
+    case .up, .down: return false
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
       if let reading { select(reading.index, model) }
-    case .escape: reading = nil
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
   private func select(_ index: Int, _ model: TreemapModel) {
@@ -211,7 +229,7 @@ private struct TreemapActivation: ViewModifier {
 /// What the chart draws, from its props and the theme: the engine's
 /// `treemapModel` with its tiles laid out at the measured plot.
 @MainActor
-private struct TreemapModel {
+struct TreemapModel {
   let tiling: PMTreemapTiling
   /// The groups with their colours, for the legend and the tiles: the
   /// top-level items when any has children, else none.
@@ -250,12 +268,14 @@ private struct TreemapModel {
     self.label = props.label
   }
 
-  /// How the plates' words are estimated, as the engine estimates them, and
-  /// the plate's padding across, `space-1`.
+  /// How the plates' words are estimated and how much padding across the fit
+  /// test allows for, as the engine's are, so the same tiles take a plate on
+  /// iOS as on the web; the plate draws its own padding, `space-1`.
   func metrics(_ theme: PMTheme) -> PMTreemapTiling.Metrics {
     let size = PMRecipe.chartTextEstimate
     return PMTreemapTiling.Metrics(
-      size: size, line: size * PMRecipe.chartLineEstimate, padding: theme.defaultDensity.space.s1)
+      size: size, line: size * PMRecipe.chartLineEstimate,
+      padding: PMRecipe.treemapPlateFitPadding)
   }
 
   /// A tile's paint: its group's colour with groups, else slot 1.
@@ -437,6 +457,14 @@ public struct TreemapStates: PMStates {
           props: PMTreemapProps(
             items: Self.storage, label: "Storage by kind, in gigabytes, print", tooltip: .off),
           reading: PMChartReading(index: 1))
+      },
+      PMStateEntry("selectable") {
+        PMTreemap(
+          props: {
+            var props = storage
+            props.onSelect = { _ in }
+            return props
+          }())
       },
       PMStateEntry("reading a tile") {
         PMTreemap(props: teams, reading: PMChartReading(index: 2))
