@@ -9,6 +9,7 @@ import {
   readFileSync,
   realpathSync,
   rmSync,
+  statSync,
   symlinkSync,
   writeFileSync,
 } from 'node:fs'
@@ -26,6 +27,14 @@ import { namedFiles, PUBLISHED_NAMES, TOOLS_PACKAGE, type Registry } from '@poly
 import ts from 'typescript'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import {
+  NATIVE_PLATFORMS,
+  planNativeInit,
+  readStarterTree,
+  renderStarterBundle,
+  STARTER_BUNDLE,
+  starterBundle,
+} from '../cli/src/init-native'
 import { buildElementsUi, lockElementsUiDist } from '../elements-ui/dist-lock'
 // What the native emitters read of each platform's member package. A test may
 // read the spec package; the tools ship what it names.
@@ -250,9 +259,13 @@ describe('the tarball', () => {
         if (!path.startsWith('dist/')) return true
         const inside = path.slice('dist/'.length)
         return !(
-          ['polymorph.js', 'polymorph-mcp.js', 'emit.js', 'registry/registry.json'].includes(
-            inside,
-          ) ||
+          [
+            'polymorph.js',
+            'polymorph-mcp.js',
+            'emit.js',
+            'registry/registry.json',
+            STARTER_BUNDLE,
+          ].includes(inside) ||
           inside.startsWith('screen/') ||
           BUNDLED.test(inside) ||
           source.has(inside)
@@ -277,6 +290,12 @@ describe('the tarball', () => {
 
   it('ships the page render_screen draws in, built', () => {
     expect(existsSync(resolve(INSTALLED, 'dist/screen/screen.html'))).toBe(true)
+  })
+
+  it('ships the native starters as this tree holds them', () => {
+    expect(readFileSync(resolve(INSTALLED, 'dist', STARTER_BUNDLE), 'utf8')).toBe(
+      renderStarterBundle(starterBundle(ROOT)),
+    )
   })
 
   it('names no path of this machine', () => {
@@ -347,7 +366,29 @@ describe('the installed CLI', () => {
     }
     const init = bin('polymorph', ['init', '--help'])
     expect(init.stdout).toContain('--registry <name>')
+    expect(init.stdout).toContain('--platform <name>')
   })
+
+  it.each(NATIVE_PLATFORMS)(
+    'writes the %s app the checkout’s starter gives, from the starters it ships',
+    (platform) => {
+      const parent = resolve(SCRATCH, `native-${platform}`)
+      mkdirSync(parent, { recursive: true })
+      const output = bin('polymorph', ['init', 'zephyr', '--platform', platform], parent)
+      expect(output.code, `${output.stdout}${output.stderr}`).toBe(0)
+      const app = resolve(parent, 'zephyr')
+      const plan = planNativeInit(registry, readStarterTree(ROOT, platform), {
+        platform,
+        dir: app,
+      })
+      expect(filesBelow(app)).toEqual(plan.steps.map((step) => step.path).sort())
+      for (const step of plan.steps) {
+        const written = resolve(app, step.path)
+        expect(readFileSync(written).equals(step.contents), step.path).toBe(true)
+        expect((statSync(written).mode & 0o111) !== 0, step.path).toBe(step.executable)
+      }
+    },
+  )
 
   it('lists an app on a dry run, and writes nothing', () => {
     const { code, stdout } = bin('polymorph', ['init', 'dry', '--no-install', '--dry-run'])

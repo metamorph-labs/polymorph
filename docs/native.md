@@ -254,21 +254,28 @@ only.
 
 ### A starter app on iOS
 
-`platforms/ios/Starter` is the frame above as the smallest app that runs, for a
-person to copy and rename ([platforms/ios/README.md](../platforms/ios/README.md), "Starting an
-app"). Its root installs the pairing once, draws AppShell with `compactNavigation: .bar` around
-two destinations, and pushes a row's page with `navigationDestination(item:)` bound to its store,
-so the router and Back are a few lines of the app's own code. Its app's code is a package target,
-whose test runs on a Mac, and its app bundle and UI test are an Xcode project, because SwiftPM
-builds neither. Polymorph is named in one line of its `Package.swift`. A launch argument holds
-every page in one load state (`-state loading`, `empty` or `failed`), and two more pick the screen
-and the pairing (`-screen`, `-pairing`), which is how its UI test opens and shoots each screen.
+`platforms/ios/Starter` is the frame above as the smallest app that runs
+([platforms/ios/README.md](../platforms/ios/README.md), "Starting an app"). A new app starts from
+it with `polymorph init <dir> --platform ios`, which writes it with the app's name and bundle
+identifier, and Polymorph named by URL at the release of the command line
+([tooling.md](tooling.md#init)). Its root installs the pairing once, draws AppShell with
+`compactNavigation: .bar` around two destinations, and pushes a row's page with
+`navigationDestination(item:)` bound to its store, so the router and Back are a few lines of the
+app's own code. Its app's code is a package target, whose test runs on a Mac, and its app bundle
+and UI test are an Xcode project, because SwiftPM builds neither. Polymorph is named in one line of
+its `Package.swift`. A launch argument holds every page in one load state (`-state loading`,
+`empty` or `failed`), and two more pick the screen and the pairing (`-screen`, `-pairing`), which
+is how its UI test opens and shoots each screen. `pnpm gate:ios` builds it, runs its tests on the
+Mac and on a simulator, and builds the app `init` writes from it, renamed, with `swift build` and
+reads its project with `xcodebuild -list` (`packages/cli/starter-ios.test.ts`).
 
 ### A starter app on Android
 
-`platforms/android/starter` is the smallest Android application built from the members, to copy
-and rename ([its README](../platforms/android/starter/README.md) lists what a copy changes). It is
-the frame above in a few files:
+`platforms/android/starter` is the smallest Android application built from the members
+([its README](../platforms/android/starter/README.md)). A new app starts from it with
+`polymorph init <dir> --platform android`, which writes it with the app's name, application id and
+Kotlin package, the Gradle wrapper, and Polymorph named by its JitPack coordinates at the release
+of the command line ([tooling.md](tooling.md#init)). It is the frame above in a few files:
 
 - `MainActivity` draws edge to edge and sets the system bars' icons from the mode the app is drawn
   in.
@@ -288,8 +295,14 @@ the frame above in a few files:
 It depends on the published modules, and inside this repository its `settings.gradle.kts`
 substitutes the library build for them, so it always builds against the members beside it.
 `pnpm gate:android` builds it, runs its two tests and Android Lint on it where an SDK is installed
-(`scripts/android-audit.mjs`), and `ExamplesTest` and `pnpm emit:examples --check` hold its code
-and its emitted screen without one.
+(`scripts/android-audit.mjs`), compiles the app `init` writes from it, renamed
+(`packages/cli/starter-android.test.ts`), and `ExamplesTest` and `pnpm emit:examples --check` hold
+its code and its emitted screen without one.
+
+Each starter is written against the members of the release that carries it. `init` names the
+release it is itself, so the published tools at version X write the starter of X against X. A
+starter therefore needs the release that carries it: an app written from a newer starter does not
+build against an older release.
 
 ## The screen contract
 
@@ -1238,7 +1251,7 @@ drawn, and Reduce Motion removes it. The agent bridge belongs to a web page (`do
 | The SwiftUI screen emitter | `packages/spec/src/emit-swift.ts`, `pnpm emit`, the MCP tool `emit_screen` | writes a spec for `ios` as a model, an actions record and a view against the generated contract; `platforms/ios/Examples/Relay` compiles and renders Relay's inbox and new-ticket form |
 | The Compose screen emitter | `packages/spec/src/emit-kotlin.ts`, `pnpm emit`, the MCP tool `emit_screen` | writes a spec for `android` as a model, an actions interface, a composable and the inert actions against the generated contract; `platforms/android/examples/relay` compiles and renders Relay's inbox |
 | The SwiftUI members | `platforms/ios/Sources/PolymorphUI`, checked by `pnpm gate:ios` | the foundation (`PMLoadStatus`, `\.pmTheme`, the icon gateway, the defaults the specs name) and its further files of shared parts (`PolymorphUI+<Topic>.swift`); every native or adapted member's props and rendering protocol, the defaults the specs name (`PMStrings`) and the recipes' numbers (`PMRecipe`), generated from the registry by `pnpm native:contracts`; every member with a file in `Sources/PolymorphUI`, each with its states fixture; the rendering harness, and the accessibility audit on an iPhone simulator. The members the iOS map marks native or adapted that have no view are listed in `packages/native/src/pending.ts`, and its `PLATFORM_GAPS` lists what a member cannot do on iOS that its contract asks, with the reason; see [verification.md](verification.md) and [platforms/ios/README.md](../platforms/ios/README.md) |
-| A starter app for iOS | `platforms/ios/Starter`, checked by `pnpm gate:ios` | a package and an Xcode project to copy: AppShell with two destinations, a pushed page, Settings, one emitted page, a unit test and a UI test ([An app's frame](#an-apps-frame)) |
+| A starter app for iOS | `platforms/ios/Starter`, checked by `pnpm gate:ios` | a package and an Xcode project that `polymorph init --platform ios` writes a new app from: AppShell with two destinations, a pushed page, Settings, one emitted page, a unit test and a UI test ([An app's frame](#an-apps-frame)) |
 | The red rules for app code | `platforms/ios/Lint` (the Swift tool and its two plugins), `platforms/android/lint` (the Android Lint checks), checked by `pnpm gate:ios` and `pnpm gate:android` | an app applies `PolymorphLint` or adds `lintChecks`; each holds the repository's example apps to the rules ([above](#the-red-rules-on-ios-and-android)) |
 | The Compose members | `platforms/android/ui`, checked by `pnpm gate:android` | the foundation (`LocalPMTheme`, the Material bridge, `PMMember`, the icon gateway, `LocalPMStrings`) and its further files (`PolymorphUI<Topic>.kt`); every native or adapted member's props, rendering interface and composable, the defaults the specs name (`PMStrings`) and the recipes' numbers (`PMRecipe`), generated by `pnpm native:contracts`; every member with a file in `ui/src/main/kotlin`, each with its states fixture; the rendering harness on the JVM target, and the accessibility audit on the Android target under Robolectric. The members without a view are listed in `packages/native/src/kotlin-pending.ts`; see [platforms/android/README.md](../platforms/android/README.md) |
 

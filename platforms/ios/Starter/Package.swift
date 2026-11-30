@@ -10,8 +10,8 @@ let package = Package(
   platforms: [.iOS(.v17), .macOS(.v14)],
   products: [.library(name: "StarterKit", targets: ["StarterKit"])],
   dependencies: [
-    // Polymorph, from the repository this directory is in. A copy outside it names the release:
-    // .package(url: "https://github.com/metamorph-labs/polymorph", from: "<version>"),
+    // Polymorph, by its path in the repository this directory is in. An app that
+    // `polymorph init` writes names the release by URL here instead.
     .package(name: "polymorph", path: "../../.."),
   ],
   targets: [

@@ -46,7 +46,7 @@ node ../polymorph/packages/cli/bin/polymorph.js init my-app
 
 | Command | What it does |
 | --- | --- |
-| `polymorph init <dir>` | Writes a new Vite app into a new or empty directory, in React or in the framework `--framework` names: that framework's packages as npm aliases (`@polymorph/rules` as a dev dependency), a catalogue theme compiled by the Vite plugin, the lint configs, an `.mcp.json` for the MCP server, the system card, `AGENTS.md`, and a first screen emitted from its spec. Then installs it with the package manager that ran the command. From the published package the app installs from npmjs.com, its `.mcp.json` runs `npx -y @metamorph-labs/polymorph@^<version> mcp`, and it lists that package as a dev dependency. From a checkout it installs from GitHub Packages through an `.npmrc` that names the token (`NODE_AUTH_TOKEN` or `gh auth token`), and its `.mcp.json` runs the checkout's server by its path. `--registry npmjs\|github` chooses the registry either way |
+| `polymorph init <dir>` | Writes a new Vite app into a new or empty directory, in React or in the framework `--framework` names: that framework's packages as npm aliases (`@polymorph/rules` as a dev dependency), a catalogue theme compiled by the Vite plugin, the lint configs, an `.mcp.json` for the MCP server, the system card, `AGENTS.md`, and a first screen emitted from its spec. Then installs it with the package manager that ran the command. From the published package the app installs from npmjs.com, its `.mcp.json` runs `npx -y @metamorph-labs/polymorph@^<version> mcp`, and it lists that package as a dev dependency. From a checkout it installs from GitHub Packages through an `.npmrc` that names the token (`NODE_AUTH_TOKEN` or `gh auth token`), and its `.mcp.json` runs the checkout's server by its path. `--registry npmjs\|github` chooses the registry either way. `--platform ios` or `--platform android` writes a native app instead, from the platform's starter, with the app's name, identifier and Kotlin package (`--name`, `--id`, `--package`) and Polymorph named at this release ([docs/tooling.md](../../docs/tooling.md#init)) |
 | `polymorph add <item…>` | Vendors members (`button`) in the install's framework, the exception ladder's primitives (`bespoke`, `third-party`, `density-scope`, `tone-scope`), a theme (`theme:pastel`: a system, its default palette and its fonts) or a palette (`palette:orchid`) |
 | `polymorph diff` | Lists what you have changed since the install, and what has changed upstream |
 | `polymorph update` | Re-vendors the files you have not edited, keeps and reports the files you have edited, and recompiles the installed themes |
@@ -68,7 +68,9 @@ default `plain`), `--framework <name>` (`react`, the default, `vue`, `svelte`, `
 `angular`: the app `init` writes and the members `add` vendors; once an install has
 `polymorph.json`, `add` uses the framework it records and refuses another; `check` reads every file
 in it instead of inferring each file's), `--registry <name>` (`npmjs` or `github`: where `init`'s
-app installs the packages from), `--no-install` (`init` writes the app and skips the install),
+app installs the packages from), `--platform <name>` (`web`, the default, `ios` or `android`: the
+platform `init` writes the app for), `--name <name>`, `--id <id>` and `--package <name>` (a native
+app's name, bundle identifier or application id, and Kotlin package), `--no-install` (`init` writes the app and skips the install),
 `--json` (`check` prints its report as JSON, and a verb that asks a tool prints exactly the tool's
 answer). `polymorph <verb> --help` prints every flag of one verb.
 

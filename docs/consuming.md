@@ -58,8 +58,10 @@ node ../polymorph/packages/cli/bin/polymorph.js init my-app
 ```
 
 `--framework vue`, `svelte`, `solid` or `angular` writes the app in that framework; the default is
-`react`. The directory must be new or empty (a lone `.git` is allowed), and outside any checkout of
-polymorph. For React, `init` writes:
+`react`. `--platform ios` or `--platform android` writes a native app from the platform's starter
+instead ([An iOS app](#an-ios-app), [An Android app](#an-android-app)). The directory must be new
+or empty (a lone `.git` is allowed), and outside any checkout of polymorph. For React, `init`
+writes:
 
 | File | What it is |
 | --- | --- |
@@ -1419,9 +1421,30 @@ elements ([frameworks.md](frameworks.md#the-tools-in-elements)).
 
 ## An iOS app
 
-The SwiftUI members ship in one Swift package with two libraries for iOS 17 and macOS 14 or
-later: `PolymorphTokens`, every house pairing as a `PMTheme`, and `PolymorphUI`, the members. The
-package is not on a registry. An app adds it by this repository's URL, and SwiftPM takes the
+A new app starts from the iOS starter, which the published tools write with your app's name and
+bundle identifier:
+
+```sh
+npx -y @metamorph-labs/polymorph@latest init my-app --platform ios --id com.yourcompany.myapp
+open my-app/MyApp.xcodeproj
+```
+
+`init` writes `platforms/ios/Starter` ([native.md](native.md#a-starter-app-on-ios)): an Xcode
+project for the app and its UI test, and a package with the app's code, its unit test and the red
+rules' plugin. `--name` names the app (by default the directory's name, as `MyApp`), which names
+the project, its targets and scheme, the library (`MyAppKit`) and the types. A name whose Swift
+module the iOS or macOS SDK ships is refused, because the two would hide each other (`Home` makes
+`HomeKit`). `--id` is the bundle identifier; without it the app has `com.example.<name>`, which no
+store accepts. `Package.swift` names Polymorph by this repository's URL, `from:` the release of
+the command line that wrote it. The starter is written against the members of the release that
+carries it, so an app the tools at version X write builds against X and later releases. From a
+checkout between releases, the starter may use what the last release lacks; raise the version in
+`Package.swift` to the next release once it is out. [tooling.md](tooling.md#init) lists every
+rewrite.
+
+The rest of this section adds Polymorph to an app that exists. The SwiftUI members ship in one
+Swift package with two libraries for iOS 17 and macOS 14 or later: `PolymorphTokens`, every house
+pairing as a `PMTheme`, and `PolymorphUI`, the members. The package is not on a registry. An app adds it by this repository's URL, and SwiftPM takes the
 version from the release tag (`v1.0.18` is version 1.0.18). SwiftPM names a URL dependency after
 the repository, so the package is `polymorph`:
 
@@ -1485,7 +1508,27 @@ font, a length, a platform control or a gesture the vocabulary owns at its line
 
 ## An Android app
 
-The Compose members ship in one Gradle build, `platforms/android`: `:tokens`
+A new app starts from the Android starter, which the published tools write with your app's name,
+application id and Kotlin package:
+
+```sh
+npx -y @metamorph-labs/polymorph@latest init my-app --platform android --id com.yourcompany.myapp
+cd my-app && ./gradlew :app:assembleDebug
+```
+
+`init` writes `platforms/android/starter` ([native.md](native.md#a-starter-app-on-android)) with the
+Gradle wrapper of `platforms/android` beside it. `--name` names the app (by default the directory's
+name, as `MyApp`): the Gradle project, the label and the window theme. `--id` is the application
+id; without it the app has `com.example.<name>`, which no store accepts. `--package` is the Kotlin
+package and namespace, the application id when it is left out. `app/build.gradle.kts` names
+Polymorph at the release of the command line that wrote it, and Gradle fetches it from JitPack.
+The build needs a JDK 17 or later and an Android SDK, named by `ANDROID_HOME` or by `sdk.dir` in
+`local.properties`. As on iOS, the starter is written against the members of the release that
+carries it, so an app the tools at version X write builds against X.
+[tooling.md](tooling.md#init) lists every rewrite.
+
+The rest of this section adds Polymorph to an app that exists. The Compose members ship in one
+Gradle build, `platforms/android`: `:tokens`
 (`dev.polymorph.tokens`, plain Kotlin, every house pairing as a `PMTheme`) and `:ui`
 (`dev.polymorph.ui`, the members, on Compose Multiplatform with `jvm` and `android` targets).
 JitPack builds it from this repository's release tags, as `jitpack.yml` says, so an app depends on

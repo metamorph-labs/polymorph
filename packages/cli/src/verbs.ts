@@ -150,9 +150,17 @@ export const VERBS: readonly Verb[] = [
     group: 'start',
     summary: 'Write a new app: packages, theme, rules, agent tools and a first screen.',
     usage:
-      'polymorph init <dir> [--framework <name>] [--system <name>] [--template <name>] ' +
-      '[--registry <name>] [--dir <path>] [--no-install] [--dry-run]',
+      'polymorph init <dir> [--platform <name>] [--framework <name>] [--system <name>] ' +
+      '[--template <name>] [--registry <name>] [--dir <path>] [--name <name>] [--id <id>] ' +
+      '[--package <name>] [--no-install] [--dry-run]',
     flags: [
+      {
+        name: 'platform',
+        value: 'name',
+        summary:
+          '`web` (default), `ios` or `android`: a native app written from the platform’s ' +
+          'starter, which names Polymorph at this release and installs nothing',
+      },
       {
         name: 'framework',
         value: 'name',
@@ -182,6 +190,25 @@ export const VERBS: readonly Verb[] = [
         name: 'dir',
         value: 'path',
         summary: `for \`elements\`, the static directory the page is written in (default \`${ELEMENTS_DIR.split('/')[0]}\`)`,
+      },
+      {
+        name: 'name',
+        value: 'name',
+        summary:
+          'for `ios` and `android`, the app’s name, a capital letter then letters and digits ' +
+          '(default: the directory’s name as `MyApp`)',
+      },
+      {
+        name: 'id',
+        value: 'id',
+        summary:
+          'for `ios`, the bundle identifier; for `android`, the application id (default ' +
+          '`com.example.<name>`, a placeholder no store takes)',
+      },
+      {
+        name: 'package',
+        value: 'name',
+        summary: 'for `android`, the Kotlin package and namespace (default: the application id)',
       },
       {
         name: 'no-install',

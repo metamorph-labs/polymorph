@@ -46,8 +46,8 @@ pnpm test                    # vitest: logic (node) + the browser projects (real
 pnpm exec vitest run <path>  # a subset — a file, a directory, or --project <name>
 pnpm test:coverage           # coverage thresholds; they only ever go up
 pnpm gate                    # the web gate: typecheck, lint, inventory, test, coverage, builds, the site, size, the static-page check, the Next.js gate
-pnpm gate:ios                # the iOS gate: contracts, examples, native laws, swift build/test, the package by URL, audit (Xcode)
-pnpm gate:android            # the Android gate: contracts, examples, Kotlin laws, Gradle build and harness (JDK)
+pnpm gate:ios                # the iOS gate: contracts, examples, native laws, swift build/test, the package by URL, audit, the starter and the app init writes from it (Xcode)
+pnpm gate:android            # the Android gate: contracts, examples, Kotlin laws, Gradle build and harness, the starter and the app init writes from it (JDK)
 pnpm gate:engines            # the Firefox and WebKit gate: the browser projects and the static-page check again, on both engines
 pnpm gate:next               # the Next.js gate by itself: an App Router app built from the published builds (--no-build, or a stage)
 pnpm gate:no-build           # the static-page check: the elements' no-build files on a plain page, three engines (--no-build, or an engine)

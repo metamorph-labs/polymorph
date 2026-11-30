@@ -51,6 +51,28 @@ export type {
 } from './init'
 
 /**
+ * A native app from a platform's starter (`polymorph init --platform ios|android`): the starter's
+ * files (`readStarter`, from a checkout or the bundle the published tools ship), the plan
+ * (`planNativeInit`, the files as data) and its writing (`writeNative`).
+ */
+export {
+  NATIVE_PLATFORMS,
+  planNativeInit,
+  readStarter,
+  renderStarterBundle,
+  STARTER_BUNDLE,
+  starterBundle,
+  writeNative,
+} from './init-native'
+export type {
+  NativeNames,
+  NativePlan,
+  NativePlatform,
+  NativeStep,
+  StarterFile,
+} from './init-native'
+
+/**
  * The files a coding agent reads, as one plan (`planAgents`) that `init`, `polymorph agents`
  * and the repository's plugin (`pluginFiles`) all write from.
  */

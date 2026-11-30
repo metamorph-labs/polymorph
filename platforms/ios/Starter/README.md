@@ -2,8 +2,7 @@
 
 The smallest iOS app built from Polymorph's SwiftUI members: AppShell with two destinations on the
 system's tab bar, a list whose rows open a page of their own, a settings page that changes the
-pairing and the mode, one page emitted from a screen spec, a unit test and a UI test. Copy this
-directory to start an app.
+pairing and the mode, one page emitted from a screen spec, a unit test and a UI test.
 
 ## Run it
 
@@ -34,8 +33,14 @@ xcrun simctl launch booted dev.polymorph.starter -screen settings -pairing termi
 | `App/` | The app's entry and its asset catalog, whose icon is a placeholder. |
 | `UITests/` | Launches each screen and keeps a screenshot of it. |
 
-## Make it yours
+`emit.sh` runs the Polymorph command line at the release `Package.swift` names. The emitted view
+is never edited by hand: change its spec and run `emit.sh` again.
 
-Rename `Starter` (the directory, the project, its targets and scheme, `StarterKit`, `StarterApp`),
-set the bundle identifier `dev.polymorph.starter` in the project, and in `Package.swift` replace
-the line that names Polymorph by its path with the line under it that names the release by URL.
+## In this repository
+
+This directory is the template `polymorph init <dir> --platform ios` writes an app from. Here
+`Package.swift` names Polymorph by its path, so the starter builds against the members beside it,
+and `pnpm emit:examples` writes `HomeView.swift`. An app that `init` writes names Polymorph by URL
+at the release of the command line that wrote it, and carries its own name and bundle identifier
+in place of `Starter` and `dev.polymorph.starter`
+([docs/native.md](../../../docs/native.md#a-starter-app-on-ios)).

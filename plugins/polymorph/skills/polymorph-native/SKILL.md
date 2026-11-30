@@ -33,12 +33,22 @@ that release. A newer release is the same lines with its version.
 | Android | Two Gradle modules that JitPack builds from the tag, `com.github.metamorph-labs.polymorph:tokens:v1.0.19` and `com.github.metamorph-labs.polymorph:ui:v1.0.19`, or the same modules from a checkout of polymorph | [references/compose.md](references/compose.md) |
 | Flutter or Dart | The tokens only: polymorph has no Flutter members | [references/flutter.md](references/flutter.md) |
 
-An iOS app is an Xcode project and an Android app is a Gradle build, and the IDE writes each. When
-the repository has neither, ask the person to create the app: in Xcode, File › New › Project ›
-App, with the SwiftUI interface; in Android Studio, New Project › Empty Activity, which is
-Compose. Then add the packages. Until the iOS app exists, its screens can live in a Swift
-package's library target, which `swift build` compiles on a Mac and the app later adds as a
-local package. [references/swiftui.md](references/swiftui.md) has that `Package.swift`.
+An iOS app is an Xcode project and an Android app is a Gradle build. When the repository has
+neither, `init` writes one from the platform's starter, with the packages added at this
+release:
+
+```sh
+npx -y @metamorph-labs/polymorph@1.0.19 init my-app --platform ios --id com.example.myapp
+npx -y @metamorph-labs/polymorph@1.0.19 init my-app --platform android --id com.example.myapp
+```
+
+The iOS starter is an Xcode project for the app and its UI test, and a Swift package with the
+app's code, its unit test and the red rules' plugin; the Android starter is a Gradle build with
+its wrapper, one activity, a store test and a launch test. Each has AppShell with a list page and a
+settings page. `--name` names the app (by default the directory's name as MyApp), `--id` is
+the bundle identifier or application id, and `--package` the Kotlin package on Android. Ask the
+person for the identifier: the default, `com.example.<name>`, is one no store accepts. The
+directory must be new or empty.
 
 ## 3. Read the vocabulary for the platform
 

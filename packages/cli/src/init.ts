@@ -41,6 +41,8 @@ import {
   UnshippedPageError,
 } from './elements'
 import { installedEslintFragment, stylelintFragment } from './emit'
+import { InitError } from './init-error'
+import { initNative, isNativePlatform, PLATFORMS } from './init-native'
 import { ANGULAR_INIT } from './init-angular'
 import {
   frameworkWelcomeSpec,
@@ -243,12 +245,7 @@ export interface InitPlan {
   steps: InitStep[]
 }
 
-export class InitError extends Error {
-  constructor(message: string) {
-    super(message)
-    this.name = 'InitError'
-  }
-}
+export { InitError }
 
 export { DEFAULT_SYSTEM }
 
@@ -1112,6 +1109,14 @@ const AGENT_FILES_LINE =
 const row = (label: string, value: string) => `  ${label.padEnd(11)}${value}`
 
 export interface InitFlags {
+  /** `web` (the default), `ios` or `android`: a native app from the platform's starter. */
+  platform?: string
+  /** For `ios` and `android`, the app's name; derived from the directory when omitted. */
+  name?: string
+  /** For `ios`, the bundle identifier; for `android`, the application id. */
+  id?: string
+  /** For `android`, the Kotlin package; the application id when omitted. */
+  package?: string
   system?: string
   /** `app`: a starter in place of the welcome screen. */
   template?: string
@@ -1141,6 +1146,30 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
   if (given === undefined || extra.length > 0) {
     cli.out('polymorph init: name one directory for the new app — `polymorph init my-app`')
     return { code: 1 }
+  }
+  const platform = flags.platform ?? 'web'
+  if (!(PLATFORMS as readonly string[]).includes(platform)) {
+    cli.out(`polymorph init: there is no platform called "${platform}" — ${PLATFORMS.join(', ')}`)
+    return { code: 1 }
+  }
+  const misplaced = misplacedFlags(flags, isNativePlatform(platform))
+  if (misplaced !== null) {
+    cli.out(misplaced)
+    return { code: 1 }
+  }
+  if (isNativePlatform(platform)) {
+    const dir = resolve(cli.root, given)
+    const refusal = refuseDirectory(dir, cli.source, cli.registry)
+    if (refusal !== null) {
+      cli.out(refusal)
+      return { code: 1 }
+    }
+    return initNative(cli, given, dir, platform, {
+      dryRun: flags.dryRun,
+      ...(flags.name === undefined ? {} : { name: flags.name }),
+      ...(flags.id === undefined ? {} : { id: flags.id }),
+      ...(flags.package === undefined ? {} : { package: flags.package }),
+    })
   }
   if (!cli.programs) {
     cli.out(
@@ -1243,6 +1272,42 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
   cli.out(`Next: cd ${given} && ${dev}`)
   cli.out(AGENT_FILES_LINE)
   return { code: 0 }
+}
+
+/**
+ * Why the flags name something the platform's app does not have, or `null`.
+ * A web app takes a framework, a template, a system, a registry and a static
+ * directory, and a native app names its app, identifier and package instead,
+ * so a flag of the other kind is refused rather than ignored.
+ */
+function misplacedFlags(flags: InitFlags, native: boolean): string | null {
+  const web = {
+    framework: flags.framework,
+    template: flags.template,
+    system: flags.system,
+    registry: flags.registry,
+    dir: flags.dir,
+  }
+  const named = { name: flags.name, id: flags.id, package: flags.package }
+  const set = (values: Record<string, string | undefined>): string[] =>
+    Object.entries(values)
+      .filter(([, value]) => value !== undefined)
+      .map(([flag]) => `--${flag}`)
+  if (native) {
+    const wrong = set(web)
+    if (wrong.length === 0) return null
+    return (
+      `polymorph init: ${wrong.join(', ')} ${wrong.length === 1 ? 'is' : 'are'} for a web app — a ` +
+      'native app is written from its platform’s starter, which offers every catalogue pairing ' +
+      'in its settings and installs nothing'
+    )
+  }
+  const wrong = set(named)
+  if (wrong.length === 0) return null
+  return (
+    `polymorph init: ${wrong.join(', ')} ${wrong.length === 1 ? 'is' : 'are'} for a native app — ` +
+    'add --platform ios or --platform android'
+  )
 }
 
 /**

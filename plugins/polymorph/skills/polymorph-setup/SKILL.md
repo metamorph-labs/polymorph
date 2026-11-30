@@ -15,7 +15,7 @@ name: the unscoped `polymorph` package on npm is someone else's.
 
 | You find | The route |
 | --- | --- |
-| No app yet | A new app: `init` |
+| No app yet | A new app: `init`, with `--platform ios` or `android` for a native one |
 | `@polymorph/*` packages in `package.json`, often as npm aliases of `@metamorph-labs/polymorph-*` | Packages: the app installs the vocabulary |
 | `polymorph.json` with `files`, and member source under its `dir` (`src/polymorph/`) | Vendoring: the members are copied into the repository as source the team owns |
 | `polymorph.json` with `"framework": "elements"` | A page with no build: the elements are copied into a static directory |
@@ -37,6 +37,8 @@ npx -y @metamorph-labs/polymorph@1.0.19 init my-app --template app
 npx -y @metamorph-labs/polymorph@1.0.19 init my-app --framework vue
 npx -y @metamorph-labs/polymorph@1.0.19 init my-app --system plain --no-install
 npx -y @metamorph-labs/polymorph@1.0.19 init my-site --framework elements
+npx -y @metamorph-labs/polymorph@1.0.19 init my-app --platform ios --id com.example.myapp
+npx -y @metamorph-labs/polymorph@1.0.19 init my-app --platform android --id com.example.myapp
 ```
 
 `init` writes a new Vite app into an empty directory: the packages, a theme from a catalogue system
@@ -48,6 +50,14 @@ installs nothing. `--template app`, for React, writes a starter in place of the 
 AppShell with a ListPage and a SettingsPage, the app's own router given once to `PageTransitions`,
 and a test that measures each page with `measureLayout`. Start there when the app has more than
 one page.
+
+`--platform ios` or `--platform android` writes a native app instead, from the platform's
+starter: an Xcode project and a Swift package, or a Gradle build with its wrapper, with AppShell,
+a list page, a settings page and tests. `--name` names the app (by default the directory's name
+as MyApp), `--id` is its bundle identifier or application id (by default
+`com.example.<name>`, which no store accepts, so ask the person for theirs), and `--package` is
+the Kotlin package on Android. Polymorph is named at this release, by URL in `Package.swift` or by
+its JitPack coordinates. It installs nothing; the `polymorph-native` skill takes over from there.
 
 ## An existing app: vendoring
 

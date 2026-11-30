@@ -172,6 +172,10 @@ theme sheet, an example page, an MCP config and a system card. \`add\`
 installs no element by name, because the page loads every one;
 \`add theme:<system>\` writes the theme sheet again, and \`update\` copies
 the files again.
+With \`--platform ios\` or \`--platform android\` it writes a native app from
+the platform's starter, with the app's name (\`--name\`), identifier (\`--id\`)
+and, on Android, Kotlin package (\`--package\`), and Polymorph named at this
+release: by URL in \`Package.swift\`, or by its JitPack coordinates.
 `
 
 /** Whether a command line asks for help. A verb's own `--help` prints its usage and flags. */
@@ -276,6 +280,10 @@ export function run(cli: Cli, argv: string[]): Outcome {
 }
 
 interface Flags {
+  platform?: string
+  name?: string
+  id?: string
+  package?: string
   dir?: string
   out?: string
   system?: string
@@ -303,6 +311,18 @@ function parse(argv: string[]): { flags: Flags; rest: string[] } {
     else if (argument === '--framework') {
       index += 1
       flags.framework = argv[index]
+    } else if (argument === '--platform') {
+      index += 1
+      flags.platform = argv[index]
+    } else if (argument === '--name') {
+      index += 1
+      flags.name = argv[index]
+    } else if (argument === '--id') {
+      index += 1
+      flags.id = argv[index]
+    } else if (argument === '--package') {
+      index += 1
+      flags.package = argv[index]
     } else if (argument === '--system') {
       index += 1
       flags.system = argv[index]
