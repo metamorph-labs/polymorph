@@ -268,6 +268,15 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The width below which each of a FilterBar's clusters takes a line of its own.",
   },
   {
+    name: 'filterBarFilterWidth',
+    recipes: ['structure/filter-bar.module.css'],
+    pattern: new RegExp(String.raw`\.filters > \* \{[^}]*?flex: 0 1 ${spaceTen}`),
+    unit: 'space10',
+    doc:
+      'The width each filter of a FilterBar that folds takes in its row while it is wide, ' +
+      'unless the filter needs more, as a range of two dates does.',
+  },
+  {
     name: 'chatThreadMeasure',
     recipes: ['ai/chat-thread.module.css'],
     pattern: new RegExp(String.raw`\.list \{[^}]*?max-inline-size: ${spaceTen}`),

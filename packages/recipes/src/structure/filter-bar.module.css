@@ -45,13 +45,17 @@
    The box draws nothing and lays out nothing, so each filter is an item of the
    row, and each takes the same compact width: a Slider, which fills what it is
    given, would otherwise take the whole line, and a FormField around one would
-   take its label's width. Each shrinks to the floor before it wraps. */
+   take its label's width. Each shrinks to the floor before it wraps. Each sits
+   at the top of its line, so the labels of FormFields of different heights
+   share one line: centred, a Slider's field, taller by its value's line, would
+   put its label above the others. */
 .filters {
   display: contents;
 }
 
 .filters > * {
   flex: 0 1 calc(var(--pm-space-10) * 2);
+  align-self: flex-start;
   min-inline-size: calc(var(--pm-space-9) * 2);
 }
 

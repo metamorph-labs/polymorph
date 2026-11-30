@@ -155,6 +155,55 @@
       XCTAssertNil(scene.element(role: .button, named: "Status"))
     }
 
+    /// A bar that folds keeps its filters, while wide, as compact fields of
+    /// one width that share the row, each at the top of its line, so the
+    /// labels of fields of different heights line up: a Slider that shows its
+    /// value is taller than a Select by the value's line (`filter-bar.md`,
+    /// Recipe).
+    func testAWideBarKeepsItsFiltersCompactWithTheirLabelsOnOneLine() throws {
+      let filters = AnyView(
+        Group {
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Rating",
+              children: AnyView(
+                PMSelect(
+                  props: PMSelectProps(
+                    options: [.option(PMSelectOption(value: "4", label: "4 or more"))], size: .sm,
+                    emptyOption: "Any rating")))))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Price per night",
+              children: AnyView(
+                PMSlider(props: PMSliderProps(defaultValue: 120, max: 300, showValue: true)))))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Guests",
+              children: AnyView(PMNumberInput(props: PMNumberInputProps(defaultValue: 2, size: .sm)))))
+        })
+      // A bar offered no width is the 36rem line wide; this one is given a page's width.
+      let scene = Scene(
+        PMFilterBar(
+          props: PMFilterBarProps(isFiltered: false, onClear: {}, fold: .narrow, children: filters)
+        )
+        .frame(width: 1000),
+        size: CGSize(width: 1100, height: 300))
+      defer { scene.close() }
+      let compact = PMTheme.default.defaultDensity.space.s10 * PMRecipe.filterBarFilterWidth
+      let fields = Scene.elements(in: scene.host).filter {
+        ($0.value(forKey: "accessibilityIdentifier") as? String)?.hasPrefix("member:FormField") ?? false
+      }
+      XCTAssertEqual(fields.count, 3)
+      let frames = fields.map { ($0 as AnyObject).accessibilityFrame() as CGRect }
+      for frame in frames {
+        XCTAssertEqual(frame.width, compact, accuracy: 1, "a filter is \(frame.width) wide, not \(compact)")
+      }
+      // Each field's label is its first line, so fields whose tops are level have their labels on
+      // one line. AppKit's screen coordinates grow upwards: a field's top is its frame's maxY.
+      let tops = frames.map(\.maxY)
+      XCTAssertTrue(tops.allSatisfy { abs($0 - tops[0]) < 1 }, "the fields' tops are at \(tops)")
+    }
+
     /// A key the app gives replaces its default, and a key it leaves out keeps it.
     func testTheBarTakesItsWordsOneAtATime() throws {
       let scene = Scene(

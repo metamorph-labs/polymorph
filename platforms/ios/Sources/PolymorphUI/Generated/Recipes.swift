@@ -109,6 +109,11 @@ enum PMRecipe {
   /// `structure/filter-bar.module.css`.
   static let filterBarNarrowBelow: CGFloat = 36 * PMGeometry.rem
 
+  /// The width each filter of a FilterBar that folds takes in its row while it is wide, unless the
+  /// filter needs more, as a range of two dates does. In multiples of `space.10`: 2, from
+  /// `structure/filter-bar.module.css`.
+  static let filterBarFilterWidth: CGFloat = 2
+
   /// The measure of ChatThread's column of turns. In multiples of `space.10`: 8, from
   /// `ai/chat-thread.module.css`.
   static let chatThreadMeasure: CGFloat = 8

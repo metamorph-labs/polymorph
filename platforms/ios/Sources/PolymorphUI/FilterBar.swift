@@ -18,7 +18,10 @@
 // folds at every width. The search, the clear button and the count stay in the
 // row; folded and narrow, the search takes its own line and the rest share the
 // next. The panel's open state belongs to the folded arrangement, so a bar that
-// widens past the line closes it.
+// widens past the line closes it. While a bar that folds is wide, each filter
+// in its row is a compact field of one width (`PMRecipe.filterBarFilterWidth`
+// × `space.10`), or the width it needs when it cannot be that narrow, at the
+// top of its line, so the labels of fields of different heights share a line.
 
 import PolymorphTokens
 import SwiftUI
@@ -49,7 +52,11 @@ public struct PMFilterBar: PMFilterBarRendering {
     let count = props.resultCount.map { words.resultCount($0) }
     let folded = folded
 
-    PMFilterBarLayout(gap: theme.defaultDensity.space.s3, folded: folded) {
+    let space = theme.defaultDensity.space
+    PMFilterBarLayout(
+      gap: space.s3, folded: folded,
+      compact: props.fold == nil ? nil : space.s10 * PMRecipe.filterBarFilterWidth
+    ) {
       if let search = props.search {
         search
           .layoutValue(key: PMFilterBarSearch.self, value: true)
@@ -66,6 +73,7 @@ public struct PMFilterBar: PMFilterBarRendering {
             onClick: props.onClear)
         )
         .transition(.opacity)
+        .layoutValue(key: PMFilterBarClear.self, value: true)
       }
       if let count {
         Text(count)
@@ -145,12 +153,20 @@ private struct PMFilterBarCount: LayoutValueKey {
   static let defaultValue = false
 }
 
+/// The clear button, which is not a filter.
+private struct PMFilterBarClear: LayoutValueKey {
+  static let defaultValue = false
+}
+
 /// The bar's row: an Inline that wraps, with the count pushed to the end of its
 /// line; below 36rem every child takes a line of its own, except while folded,
 /// when only the search does and the short clusters after it share a line.
 private struct PMFilterBarLayout: Layout {
   let gap: CGFloat
   let folded: Bool
+  /// The width of each filter in the row of a bar that folds, while it is wide; `nil` for a bar
+  /// that never folds, whose filters keep their own widths.
+  let compact: CGFloat?
 
   /// The width below which each cluster takes its own line, the recipe's
   /// 36rem. Geometry, not theme.
@@ -176,13 +192,24 @@ private struct PMFilterBarLayout: Layout {
         if subview[PMFilterBarCount.self], folded || !stacked(bounds.width) {
           x = bounds.maxX - extent.width
         }
+        let top = compactWidth(subview, bounds.width) == nil ? (row.height - extent.height) / 2 : 0
         subview.place(
-          at: CGPoint(x: x, y: y + (row.height - extent.height) / 2), anchor: .topLeading,
-          proposal: ProposedViewSize(extent))
+          at: CGPoint(x: x, y: y + top), anchor: .topLeading, proposal: ProposedViewSize(extent))
         x += extent.width + gap
       }
       y += row.height + gap
     }
+  }
+
+  /// A filter's width in the row of a bar that folds, while it is wide: the compact width, or
+  /// the least the filter takes when it cannot be that narrow, never wider than the row. `nil`
+  /// for the search, the clear button and the count, and while the bar keeps filters' own widths.
+  private func compactWidth(_ subview: LayoutSubview, _ width: CGFloat) -> CGFloat? {
+    guard let compact, !folded, !stacked(width), !subview[PMFilterBarSearch.self],
+      !subview[PMFilterBarClear.self], !subview[PMFilterBarCount.self]
+    else { return nil }
+    let least = subview.sizeThatFits(ProposedViewSize(width: 0, height: nil)).width
+    return min(width, max(compact, least))
   }
 
   /// The lines: one child each when stacked, otherwise as many as fit.
@@ -198,6 +225,9 @@ private struct PMFilterBarLayout: Layout {
       let extent: CGSize
       if ownLine {
         extent = subviews[index].sizeThatFits(ProposedViewSize(width: width, height: nil))
+      } else if let compact = compactWidth(subviews[index], width) {
+        let filter = subviews[index].sizeThatFits(ProposedViewSize(width: compact, height: nil))
+        extent = CGSize(width: compact, height: filter.height)
       } else {
         let ideal = subviews[index].sizeThatFits(.unspecified)
         extent =

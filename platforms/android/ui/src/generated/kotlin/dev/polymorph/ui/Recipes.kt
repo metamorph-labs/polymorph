@@ -160,6 +160,13 @@ object PMRecipe {
     val filterBarNarrowBelow: Dp get() = PMGeometry.rem * 36
 
     /**
+     * The width each filter of a FilterBar that folds takes in its row while it is wide, unless the
+     * filter needs more, as a range of two dates does. In multiples of `space.10`: 2, from
+     * `structure/filter-bar.module.css`.
+     */
+    const val filterBarFilterWidth: Int = 2
+
+    /**
      * The measure of ChatThread's column of turns. In multiples of `space.10`: 8, from
      * `ai/chat-thread.module.css`.
      */
