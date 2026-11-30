@@ -911,6 +911,10 @@ export const UNEXPORTED_TYPES: Readonly<
       "the Svelte and Angular foundations declare BrandMark's props inline and export no type",
     frameworks: ['svelte', 'angular'],
   },
+  PageTransitionsProps: {
+    reason:
+      'PageTransitions is a convention each foundation exports with its props declared inline; no generated vocabulary has it',
+  },
 }
 
 /** Whether a framework's vocabulary leaves a type the React vocabulary exports out. */
