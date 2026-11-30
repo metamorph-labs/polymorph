@@ -103,9 +103,34 @@ async function settled(roots: () => Element[]): Promise<string[]> {
   return JSON.parse(last) as string[]
 }
 
-/** An image in the copy loads again, so its box is read once it has. */
+/**
+ * Whether a box that clips its content holds `image` outside its view: a Carousel's later slide.
+ * The browser fetches a lazy image there only when it is scrolled into view.
+ */
+function clippedAway(image: HTMLImageElement): boolean {
+  const box = image.getBoundingClientRect()
+  for (let parent = image.parentElement; parent !== null; parent = parent.parentElement) {
+    const style = getComputedStyle(parent)
+    if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+    const view = parent.getBoundingClientRect()
+    const outside =
+      box.right <= view.left ||
+      box.left >= view.right ||
+      box.bottom <= view.top ||
+      box.top >= view.bottom
+    if (outside) return true
+  }
+  return false
+}
+
+/**
+ * An image in the copy loads again, so its box is read once it has. A lazy image clipped out of
+ * view loads in neither the mount nor the copy, and its `decode()` would wait for ever.
+ */
 async function loaded(roots: readonly Element[]): Promise<void> {
-  const images = roots.flatMap((root) => [...root.querySelectorAll('img')])
+  const images = roots
+    .flatMap((root) => [...root.querySelectorAll('img')])
+    .filter((image) => image.loading !== 'lazy' || !clippedAway(image))
   await Promise.all(images.map((image) => image.decode().catch(() => undefined)))
 }
 
