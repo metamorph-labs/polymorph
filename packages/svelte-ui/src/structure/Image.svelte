@@ -154,6 +154,7 @@ const decorative = $derived(alt === '')
 const fills = $derived(!sized && status === 'loaded' && sizeless === request)
 const sizelessIn = $derived((element: HTMLImageElement): boolean => {
   if (element.naturalWidth === 0) return true
+  if (element.parentElement?.hasAttribute('data-sizeless') === true) return true
   if (element.getBoundingClientRect().width > 0) return false
   let container = element.parentElement?.parentElement ?? null
   while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display))
