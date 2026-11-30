@@ -15,12 +15,16 @@
 // value; a flat extent puts every bubble at the largest. Scatter is an
 // any-neighbour form, so the palette's `chartCap` is its series limit; past
 // it the chart still draws what it is given. The legend toggles a series and
-// both domains refit; the twin always holds every series.
+// the y domain refits, as the engine's does; the twin always holds every
+// series.
 //
-// The reading position: a tap reads the nearest mark (the engine's naive
-// scan) and a tap on the mark already read calls `onSelect`. Left and right
-// walk the rows within the series, up and down switch series at the same
-// row; the read mark's ring thickens and the other series ease to 0.8.
+// The reading position: a tap reads the nearest mark within the least hit
+// area (the engine's naive scan), a tap on the mark already read calls
+// `onSelect`, and a tap away from every mark clears the reading. Left and
+// right walk the rows within the series, up and down switch series at the
+// same row once a mark is read, and VoiceOver's swipes walk every mark,
+// series by series; the read mark's ring thickens and the other series ease
+// to 0.8.
 
 import Charts
 import PolymorphTokens
@@ -43,13 +47,17 @@ public struct PMScatterChart: PMScatterChartRendering {
     _reading = State(initialValue: reading)
   }
 
+  /// The plot's measured size, which places the annotations' labels.
+  @State private var plotSize: CGSize?
+
   public var body: some View {
     let model = ScatterModel(props: props, theme: theme, locale: locale, hidden: hidden)
     let state = PMChartState(empty: props.data.isEmpty, loading: props.loading)
     PMChartFrame(
       member: "ScatterChart", label: props.label, size: props.size ?? .md, state: state,
       attributes: props.bubble == nil ? [:] : ["bubble": "true"],
-      empty: model.messages.empty, twin: model.twin, messages: model.messages
+      empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
       if props.data.isEmpty {
         PMChartSkeleton()
@@ -72,8 +80,20 @@ public struct PMScatterChart: PMScatterChartRendering {
 
   private func plot<X: Plottable & Comparable>(_ model: ScatterModel, xs: [X?]) -> some View {
     let xName = props.x.label ?? props.x.key
-    let layer = PMChartAnnotationLayer(annotations: props.annotations ?? [], theme: theme)
+    let layer = PMChartAnnotationLayer(
+      annotations: props.annotations ?? [], theme: theme, plot: plotSize, domain: model.yDomain)
     return Chart {
+      // The zero rules lie under the washes and the marks, as the web draws them.
+      if model.yDomain.holdsZero {
+        RuleMark(y: .value(props.label, 0))
+          .lineStyle(StrokeStyle(lineWidth: PMChartMetrics.hairline))
+          .foregroundStyle(theme.chart.axis.color)
+      }
+      if model.xs.kind == .linear, let zero = 0.0 as? X, model.xDomain.holdsZero {
+        RuleMark(x: .value(xName, zero))
+          .lineStyle(StrokeStyle(lineWidth: PMChartMetrics.hairline))
+          .foregroundStyle(theme.chart.axis.color)
+      }
       layer.wash()
       ForEach(Array(model.visible.enumerated()), id: \.element.key) { at, entry in
         ForEach(model.rows.indices, id: \.self) { index in
@@ -89,16 +109,6 @@ public struct PMScatterChart: PMScatterChartRendering {
           }
         }
       }
-      if model.yDomain.holdsZero {
-        RuleMark(y: .value(props.label, 0))
-          .lineStyle(StrokeStyle(lineWidth: PMChartMetrics.hairline))
-          .foregroundStyle(theme.chart.axis.color)
-      }
-      if model.xs.kind == .linear, let zero = 0.0 as? X, model.xDomain.holdsZero {
-        RuleMark(x: .value(xName, zero))
-          .lineStyle(StrokeStyle(lineWidth: PMChartMetrics.hairline))
-          .foregroundStyle(theme.chart.axis.color)
-      }
       layer.ink()
       layer.points { value -> X? in
         switch value {
@@ -106,8 +116,8 @@ public struct PMScatterChart: PMScatterChartRendering {
         case .text(let text): return PMChartTime.parse(text) as? X
         }
       }
-      if let reading, model.tooltip.visible, model.visible.indices.contains(reading.series),
-        model.rows.indices.contains(reading.index), let x = xs[reading.index],
+      // A readout only at a mark the plot draws (`scatterChartReadout`).
+      if let reading, model.tooltip.visible, model.draws(reading), let x = xs[reading.index],
         let y = model.rows[reading.index].pmMeasure(model.visible[reading.series].key)
       {
         PointMark(x: .value(xName, x), y: .value(props.label, y))
@@ -129,22 +139,29 @@ public struct PMScatterChart: PMScatterChartRendering {
         model.text.number($0, props.y?.format)
       }
     }
-    .modifier(ScatterXAxis(model: model, grid: theme.chart.grid))
+    .modifier(ScatterXAxis(model: model, grid: theme.chart.grid, width: plotSize?.width))
     .chartOverlay { proxy in
       GeometryReader { overlay in
         Rectangle().fill(.clear).contentShape(.rect)
+          .onAppear { plotSize = proxy.plotSize }
+          .onChange(of: proxy.plotSize) { _, size in plotSize = size }
           .gesture(
             SpatialTapGesture().onEnded { tap in
               guard let frame = proxy.plotFrame else { return }
               let origin = overlay[frame].origin
               let at = CGPoint(x: tap.location.x - origin.x, y: tap.location.y - origin.y)
-              if let nearest = model.nearest(at, xs: xs, proxy: proxy) { tapped(nearest, model: model) }
+              // A tap away from every mark is over the surface, not over data.
+              if let nearest = model.nearest(at, xs: xs, proxy: proxy) {
+                tapped(nearest, model: model)
+              } else {
+                reading = nil
+              }
             })
       }
     }
     .pmChartPlot(
       label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
-      interactive: true, descriptor: model.descriptor
+      interactive: true, descriptor: model.descriptor, blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
@@ -167,21 +184,39 @@ public struct PMScatterChart: PMScatterChartRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: ScatterModel) {
+  /// The keys, as the engine's reading takes them: Left and Right walk the
+  /// rows of a series, Up and Down the series once a mark is read, Home and End
+  /// go to the first and the last row. VoiceOver's swipes walk every row of
+  /// every shown series in turn, which its one dimension reaches all marks by.
+  /// `false` for a key the page keeps.
+  private func handle(_ key: PMChartKey, model: ScatterModel) -> Bool {
+    let count = model.rows.count
     switch key {
-    case .next, .extendNext: reading = .step(reading, by: 1, count: model.rows.count)
-    case .previous, .extendPrevious: reading = .step(reading, by: -1, count: model.rows.count)
-    case .down: reading = .walkSeries(reading, by: 1, count: model.visible.count)
-    case .up: reading = .walkSeries(reading, by: -1, count: model.visible.count)
-    case .activate: activate(model)
-    case .escape: reading = nil
+    case .next, .extendNext: reading = .step(reading, by: 1, count: count)
+    case .previous, .extendPrevious: reading = .step(reading, by: -1, count: count)
+    case .increment, .decrement:
+      reading = model.walk(reading, forward: key == .increment)
+    case .first, .last: reading = .end(reading, last: key == .last, count: count)
+    case .down, .up:
+      guard
+        let walked = PMChartReading.walkSeries(
+          reading, by: key == .down ? 1 : -1, count: model.visible.count)
+      else { return false }
+      reading = walked
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
+      activate(model)
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
+  /// `onSelect` at the mark read; nothing where the plot draws no mark
+  /// (`scatterChartSelection`).
   private func activate(_ model: ScatterModel) {
-    guard let onSelect = props.onSelect, let reading, model.rows.indices.contains(reading.index),
-      model.visible.indices.contains(reading.series)
-    else { return }
+    guard let onSelect = props.onSelect, let reading, model.draws(reading) else { return }
     onSelect(
       PMChartSeriesSelection(
         index: Double(reading.index), key: model.visible[reading.series].key,
@@ -193,33 +228,31 @@ public struct PMScatterChart: PMScatterChartRendering {
 private struct ScatterXAxis: ViewModifier {
   let model: ScatterModel
   let grid: PMDynamicColor
+  /// The plot's measured width, which places the end labels.
+  let width: CGFloat?
 
   func body(content: Content) -> some View {
     switch model.xs.kind {
     case .time:
-      let dates = model.xs.dates.compactMap { $0 }
-      let low = dates.min() ?? .now
-      let high = dates.max() ?? .now
-      let count = Int(model.x.ticks ?? 5)
-      let granularity =
-        model.x.format?.granularity
-        ?? PMChartTime.granularity(step: high.timeIntervalSince(low) / Double(count))
-      content
-        .chartXScale(domain: low...high)
-        .chartXAxis {
-          AxisMarks(values: .automatic(desiredCount: count)) { value in
-            AxisGridLine(stroke: StrokeStyle(lineWidth: PMChartMetrics.hairline))
-              .foregroundStyle(grid.color)
-            AxisValueLabel(anchor: .top, collisionResolution: .greedy, orientation: .horizontal) {
-              if let date = value.as(Date.self) { PMChartTick(model.text.date(date, granularity)) }
-            }
+      // The engine's nice'd domain and ticks, so the plot spans and labels
+      // the dates the web's does.
+      let granularity = model.xs.granularity
+      if let time = model.xs.time {
+        content
+          .chartXScale(domain: time.range)
+          .chartXAxis {
+            PMChartAxes.time(time, grid: grid, length: width) { model.text.date($0, granularity) }
           }
-        }
+      } else {
+        content
+      }
     default:
       content
         .chartXScale(domain: model.xDomain.range)
         .chartXAxis {
-          PMChartAxes.both(model.xDomain.ticks, grid, vertical: false) {
+          PMChartAxes.both(
+            model.xDomain.ticks, grid, vertical: false, span: model.xDomain.range, length: width
+          ) {
             model.text.number($0, model.x.format)
           }
         }
@@ -229,7 +262,7 @@ private struct ScatterXAxis: ViewModifier {
 
 /// The scatter's drawing (`scatterChartModel`).
 @MainActor
-private struct ScatterModel {
+struct ScatterModel {
   let rows: [PMChartRow]
   let x: PMChartXAxis
   let xs: PMChartXValues
@@ -308,11 +341,8 @@ private struct ScatterModel {
   func diameter(_ index: Int) -> CGFloat? {
     guard let bubble else { return marker }
     guard let value = rows[index].pmMeasure(bubble.key) else { return nil }
-    guard let (low, high) = bubbleExtent, high > low else { return largest }
-    let (minimum, maximum) = (marker / 2, largest / 2)
-    // `scaleSqrt`: the radius runs with the square root across the domain.
-    let t = (value.squareRoot() - low.squareRoot()) / (high.squareRoot() - low.squareRoot())
-    return 2 * (minimum + CGFloat(t) * (maximum - minimum))
+    guard let extent = bubbleExtent else { return largest }
+    return 2 * PMChartScale.sqrtRadius(value, extent: extent, range: (marker / 2, largest / 2))
   }
 
   /// The readout's rows at a mark: its y value, then its bubble value.
@@ -334,20 +364,46 @@ private struct ScatterModel {
     return found
   }
 
-  /// The mark nearest a point on the plot, by the engine's naive scan, among
-  /// the shown series' drawn marks.
+  /// The mark nearest a point on the plot and nearer than the least hit
+  /// area, by the engine's naive scan (`nearest2D`), among the shown series'
+  /// drawn marks; `nil` when none is that near.
   func nearest<X: Plottable>(_ point: CGPoint, xs: [X?], proxy: ChartProxy) -> PMChartReading? {
     var best: (PMChartReading, CGFloat)?
     for (at, entry) in visible.enumerated() {
       for index in rows.indices {
-        guard let x = xs[index], let y = rows[index].pmMeasure(entry.key),
-          let position = proxy.position(for: (x: x, y: y))
+        guard draws(PMChartReading(index: index, series: at)), let x = xs[index],
+          let y = rows[index].pmMeasure(entry.key), let position = proxy.position(for: (x: x, y: y))
         else { continue }
         let distance = hypot(position.x - point.x, position.y - point.y)
-        if distance < (best?.1 ?? .infinity) { best = (PMChartReading(index: index, series: at), distance) }
+        if distance < (best?.1 ?? PMChartMetrics.hitMinimum) {
+          best = (PMChartReading(index: index, series: at), distance)
+        }
       }
     }
     return best?.0
+  }
+
+  /// Whether the plot draws a mark at a reading (`drawsPoint`): the row has
+  /// an x, the series a value, and in bubble mode the row a size.
+  func draws(_ reading: PMChartReading) -> Bool {
+    guard rows.indices.contains(reading.index), visible.indices.contains(reading.series) else {
+      return false
+    }
+    return xs.domainValues[reading.index] != nil
+      && rows[reading.index].pmMeasure(visible[reading.series].key) != nil
+      && diameter(reading.index) != nil
+  }
+
+  /// VoiceOver's walk: the next or the previous row of the series, then the
+  /// first or the last row of the series after or before it, stopping at the
+  /// first and the last mark.
+  func walk(_ reading: PMChartReading?, forward: Bool) -> PMChartReading? {
+    guard !rows.isEmpty, !visible.isEmpty else { return nil }
+    let count = rows.count
+    let last = count * visible.count - 1
+    let at = reading.map { $0.series * count + $0.index }
+    let next = at.map { min(last, max(0, $0 + (forward ? 1 : -1))) } ?? (forward ? 0 : last)
+    return PMChartReading(index: next % count, series: next / count)
   }
 
   var descriptor: PMChartDescriptor? {
@@ -502,6 +558,14 @@ public struct ScatterChartStates: PMStates {
             data: Self.agents, label: "Handle time against satisfaction, print",
             series: Self.csat, tooltip: .off, x: PMChartXAxis(key: "minutes")),
           reading: PMChartReading(index: 4))
+      },
+      PMStateEntry("selectable") {
+        PMScatterChart(
+          props: {
+            var props = agents
+            props.onSelect = { _ in }
+            return props
+          }())
       },
       PMStateEntry("reading a mark") {
         PMScatterChart(props: agents, reading: PMChartReading(index: 4))
