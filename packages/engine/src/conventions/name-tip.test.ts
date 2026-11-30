@@ -182,6 +182,24 @@ describe('hover', () => {
     expect(bubble()).toBeNull()
   })
 
+  it('opens none when the page moves under a pointer that has not moved since its press', async () => {
+    const button = tipped('Archive')
+    let pressed: PointerEvent | undefined
+    button.addEventListener('pointerdown', (event) => (pressed = event))
+    await userEvent.click(button)
+    // The browser leaves and enters the button again where the pointer rests, as it does when a
+    // Menu the press opened is placed over the button and then beside it.
+    const at = { pointerType: 'mouse', clientX: pressed?.clientX, clientY: pressed?.clientY }
+    button.dispatchEvent(new PointerEvent('pointerleave', at))
+    button.dispatchEvent(new PointerEvent('pointerenter', at))
+    await vi.advanceTimersByTimeAsync(TOOLTIP_DELAY_MS * 2)
+    expect(bubble()).toBeNull()
+    // The pointer moving away and back is the reader pointing at the button again.
+    await restPointer()
+    await hoverAndWait(button)
+    expect(bubble()?.textContent).toBe('Archive')
+  })
+
   it('does not open after the delay when the button is pressed first', async () => {
     const button = tipped('Archive')
     await userEvent.hover(button)

@@ -21,6 +21,9 @@ import { TOOLTIP_DELAY_MS, TOOLTIP_SKIP_DELAY_MS } from './tooltip'
  *   `aria-label` and nothing is announced twice.
  * - **When.** Hover by a mouse opens it after `TOOLTIP_DELAY_MS`, at once
  *   while another tip shows or within `TOOLTIP_SKIP_DELAY_MS` of one closing.
+ *   After a press, hover opens none until the pointer moves: a Menu or Dialog
+ *   the press opens moves the page under the resting pointer, which enters
+ *   the trigger or a close button again without the reader pointing at it.
  *   Touch and pen contact do not open it. Focus opens it when the person
  *   moved focus to the button with the keyboard: the last key pressed was
  *   Tab, an arrow key, Home or End, the focus came with that key or within two
@@ -74,6 +77,12 @@ let closedAt = 0
  * notes cost more than the Button fixtures' size ceilings leave (`scripts/size/README.md`).
  */
 let moving = 0
+/**
+ * Where the pointer last pressed, until it moves. A press closes any tip, and no tip opens on
+ * hover until the pointer moves, because a control the page moves under a resting pointer is not
+ * one the reader pointed at.
+ */
+let pressedAt: { x: number; y: number } | null = null
 /** True once the window's listeners are added, with the first tip. */
 let listening = false
 
@@ -200,11 +209,15 @@ export function nameTip(
           }),
         )
       },
-      pointerdown() {
+      pointerdown(event) {
         moving = 0
+        const { clientX: x, clientY: y } = event as PointerEvent
+        pressedAt = { x, y }
         close()
       },
       pointermove(event) {
+        const { clientX: x, clientY: y } = event as PointerEvent
+        if (pressedAt && (pressedAt.x !== x || pressedAt.y !== y)) pressedAt = null
         if (owner && held && !over(event as PointerEvent)) close()
       },
       scroll(event) {
@@ -229,10 +242,14 @@ export function nameTip(
     control,
     {
       pointerenter(event) {
-        if ((event as PointerEvent).pointerType !== 'mouse' || mine()) return
+        const { pointerType, clientX: x, clientY: y } = event as PointerEvent
+        if (pointerType !== 'mouse' || mine()) return
         // The browser enters the control again when the page moves under a resting pointer, so
-        // an earlier wait ends before a new one starts.
+        // an earlier wait ends before a new one starts. A pointer that has not moved since its
+        // last press starts no wait: a press that opens a Menu or a Dialog moves the page under
+        // it, and the trigger or a close button is entered again where it rests.
         wait()
+        if (pressedAt && pressedAt.x === x && pressedAt.y === y) return
         if (owner || Date.now() - closedAt < TOOLTIP_SKIP_DELAY_MS) show(true)
         else timer = setTimeout(show, TOOLTIP_DELAY_MS, true)
       },
