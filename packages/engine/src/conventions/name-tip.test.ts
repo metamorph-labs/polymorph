@@ -113,6 +113,10 @@ describe('hover', () => {
   })
 
   it('opens the next tip at once while one shows, and within the skip delay after one closes', async () => {
+    // The skip delay is read from `Date`, which is faked with the timers here, so the test
+    // measures the delay and not how long the runner takes to move the pointer under load.
+    vi.useRealTimers()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const one = tipped('Archive')
     const two = tipped('Delete', 'left: 236px; top: 200px')
     const far = tipped('Share', 'left: 600px; top: 400px')
@@ -129,6 +133,9 @@ describe('hover', () => {
     await userEvent.hover(far)
     expect(bubble()?.textContent).toBe('Share')
 
+    // The last tip closes on the real clock, so the close it records is never later than the
+    // real time the next test reads.
+    vi.useRealTimers()
     await restPointer()
     await fakeTimersAfterSkip()
     await userEvent.hover(one)
