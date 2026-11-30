@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useMemo, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react'
+import { flushSync } from 'react-dom'
 import { useLocale } from 'react-aria'
 
 import {
@@ -176,7 +177,11 @@ export function PhoneInput({
 
   function onNumberKeyDown(event: KeyboardEvent<HTMLSpanElement>) {
     // The Enter that confirms an input method's candidate is the input method's (`composingKey`).
-    if (event.key === 'Enter' && !composingKey(event.nativeEvent)) commitDraft()
+    // The commit is rendered before the key goes on, so the submit that Enter makes, and a
+    // handler of the same key after this one, read the committed number. A render React
+    // schedules runs only once the browser reaches a microtask checkpoint, and a submit an
+    // application makes from its own key handler comes before one.
+    if (event.key === 'Enter' && !composingKey(event.nativeEvent)) flushSync(commitDraft)
   }
 
   /**

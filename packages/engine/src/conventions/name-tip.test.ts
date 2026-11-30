@@ -113,6 +113,10 @@ describe('hover', () => {
   })
 
   it('opens the next tip at once while one shows, and within the skip delay after one closes', async () => {
+    // The skip delay is read from `Date`, which is faked with the timers here, so the test
+    // measures the delay and not how long the runner takes to move the pointer under load.
+    vi.useRealTimers()
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'Date'] })
     const one = tipped('Archive')
     const two = tipped('Delete', 'left: 236px; top: 200px')
     const far = tipped('Share', 'left: 600px; top: 400px')
@@ -129,6 +133,9 @@ describe('hover', () => {
     await userEvent.hover(far)
     expect(bubble()?.textContent).toBe('Share')
 
+    // The last tip closes on the real clock, so the close it records is never later than the
+    // real time the next test reads.
+    vi.useRealTimers()
     await restPointer()
     await fakeTimersAfterSkip()
     await userEvent.hover(one)
@@ -180,6 +187,24 @@ describe('hover', () => {
     expect(bubble()).toBeNull()
     await vi.advanceTimersByTimeAsync(TOOLTIP_DELAY_MS * 2)
     expect(bubble()).toBeNull()
+  })
+
+  it('opens none when the page moves under a pointer that has not moved since its press', async () => {
+    const button = tipped('Archive')
+    let pressed: PointerEvent | undefined
+    button.addEventListener('pointerdown', (event) => (pressed = event))
+    await userEvent.click(button)
+    // The browser leaves and enters the button again where the pointer rests, as it does when a
+    // Menu the press opened is placed over the button and then beside it.
+    const at = { pointerType: 'mouse', clientX: pressed?.clientX, clientY: pressed?.clientY }
+    button.dispatchEvent(new PointerEvent('pointerleave', at))
+    button.dispatchEvent(new PointerEvent('pointerenter', at))
+    await vi.advanceTimersByTimeAsync(TOOLTIP_DELAY_MS * 2)
+    expect(bubble()).toBeNull()
+    // The pointer moving away and back is the reader pointing at the button again.
+    await restPointer()
+    await hoverAndWait(button)
+    expect(bubble()?.textContent).toBe('Archive')
   })
 
   it('does not open after the delay when the button is pressed first', async () => {

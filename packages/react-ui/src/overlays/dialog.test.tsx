@@ -179,6 +179,13 @@ describe('opening and closing', () => {
   it.skipIf(TAB_PASSES_BUTTONS)(
     'keeps the Dialog open when Escape closes the tip of a button the reader tabbed to',
     async () => {
+      // An earlier test's press on the close button leaves the pointer where this Dialog draws
+      // its own, whose name tip would open on hover. The pointer rests in a corner instead.
+      const corner = document.createElement('div')
+      corner.style.cssText = 'position: fixed; left: 0; bottom: 0; width: 8px; height: 8px'
+      document.body.append(corner)
+      await userEvent.hover(corner, { force: true })
+      corner.remove()
       render(
         <Dialog title="Discard?" trigger={<Button label="Open" />}>
           <Button label="Keep" />

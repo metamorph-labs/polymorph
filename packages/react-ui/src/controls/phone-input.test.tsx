@@ -93,6 +93,42 @@ describe('PhoneInput and an input method', () => {
   })
 })
 
+describe('PhoneInput in a form', () => {
+  it('renders its Enter commit before the key goes on, so the submit reads the number', async () => {
+    const submitted = vi.fn()
+    function Signup() {
+      const [phone, setPhone] = useState('')
+      return (
+        <form
+          // The application submits from its own key handler, in the dispatch of the key that
+          // commits, where React has not yet run a render it scheduled.
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter') return
+            event.preventDefault()
+            event.currentTarget.requestSubmit()
+          }}
+          onSubmit={(event) => {
+            event.preventDefault()
+            submitted(phone)
+          }}
+        >
+          <PhoneInput
+            aria-label="Mobile"
+            defaultCountry="GB"
+            locale="en-GB"
+            value={phone}
+            onChange={setPhone}
+          />
+        </form>
+      )
+    }
+    render(<Signup />)
+    await userEvent.click(screen.getByRole('textbox', { name: 'Mobile' }))
+    await userEvent.keyboard('2079460958{Enter}')
+    expect(submitted).toHaveBeenCalledExactlyOnceWith('+442079460958')
+  })
+})
+
 describe('PhoneInput in a FormField', () => {
   it('is one group named by the label, with both controls described and named apart', () => {
     render(

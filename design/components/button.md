@@ -120,7 +120,10 @@ follow their platforms' own controls and show none.
   visible label shows none, and so does a disabled one.
 - **When it opens.** A mouse rests on the button for `TOOLTIP_DELAY_MS`, or enters it while
   another tip shows or within `TOOLTIP_SKIP_DELAY_MS` of one closing, when it opens at once. These
-  are Tooltip's delays. Touch and pen contact do not open it. Focus opens it when the reader
+  are Tooltip's delays. After a press, hover opens none until the pointer moves: a Menu or
+  Dialog the press opens moves the page under the resting pointer, which enters the trigger or a
+  close button again without the reader pointing at it, and a tip there would take the first
+  Escape. Touch and pen contact do not open it. Focus opens it when the reader
   moved focus to the button with the keyboard: the last key pressed was Tab, an arrow key, Home
   or End, with no press since, the focus came with that key or within two frames of its release,
   and the button matches `:focus-visible`. So a Tab and the roving focus a member gives on an
