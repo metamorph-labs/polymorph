@@ -35,13 +35,21 @@ import { resolve } from 'node:path'
  *    `scripts/native-audits/thresholds.json` allows (`android`), and when a
  *    host test fails in any other way. `PM_MEMBERS=TimeInput,Carousel` audits only
  *    the members it names, and then fails on any defect;
- * 3. without one, says that neither ran, and exits 0.
+ * 3. with one, builds the starter app (`platforms/android/starter`), a build of
+ *    its own that includes this one, through the same wrapper and with the
+ *    SDK in `ANDROID_HOME`: `:app:assembleDebug`, `:app:testDebugUnitTest`
+ *    (the store's test, and the launch test, which opens the activity at each
+ *    destination under Robolectric) and `:app:lintDebug` (Android Lint with
+ *    the red rules, which fails on an error), and fails when any of them
+ *    fails;
+ * 4. without one, says that none of them ran, and exits 0.
  *
  * `docs/verification.md` ("The Android gate") describes the whole gate.
  */
 
 const ROOT = resolve(import.meta.dirname, '..')
 const PROJECT = resolve(ROOT, 'platforms/android')
+const STARTER = resolve(PROJECT, 'starter')
 const GRADLE = resolve(PROJECT, 'gradlew')
 const RESULTS = resolve(PROJECT, 'ui/build/test-results/testAndroidHostTest')
 
@@ -141,8 +149,9 @@ const sdk = sdkDirectory()
 if (sdk === undefined) {
   say(
     'skipped — no Android SDK is installed (ANDROID_HOME, ANDROID_SDK_ROOT and ' +
-      'platforms/android/local.properties name none), so the Android library is not built and ' +
-      'the accessibility audit does not run; the JVM target was built and tested above',
+      'platforms/android/local.properties name none), so the Android library is not built, ' +
+      'the accessibility audit does not run and the starter app is not built; the JVM target ' +
+      'was built and tested above',
   )
   process.exit(0)
 }
@@ -207,3 +216,30 @@ say(counted)
 if (report.defects.length < THRESHOLD) {
   say(`lower "android" in scripts/native-audits/thresholds.json to ${report.defects.length}`)
 }
+
+say('building the starter app, its tests and Lint (platforms/android/starter)')
+const starter = spawnSync(
+  GRADLE,
+  [
+    '-p',
+    STARTER,
+    '--console=plain',
+    ':app:assembleDebug',
+    ':app:testDebugUnitTest',
+    ':app:lintDebug',
+  ],
+  {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 256 * 1024 * 1024,
+    env: { ...process.env, ANDROID_HOME: sdk },
+  },
+)
+if (starter.status !== 0) {
+  process.stderr.write((starter.stdout ?? '') + (starter.stderr ?? ''))
+  say('failed — the starter app does not build, a test of it fails, or Lint finds an error in it')
+  process.exit(1)
+}
+say(
+  'the starter app builds, its store and launch tests pass, and Lint with the red rules finds no error',
+)

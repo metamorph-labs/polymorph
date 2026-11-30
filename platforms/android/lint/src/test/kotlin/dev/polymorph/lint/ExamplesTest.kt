@@ -4,7 +4,7 @@ import java.io.File
 
 /**
  * The example apps' own Kotlin, read as an app's build reads it: every file under `src/main` of
- * `examples/relay` and of `examples/outbound`'s modules. The findings are pinned, as the
+ * `examples/relay`, of `examples/outbound`'s modules and of the starter app (`starter/app`). The findings are pinned, as the
  * inventory's law pins the web's exceptions, so a rule that starts or stops reporting on them is
  * a deliberate edit here. Each pinned finding is one the app should fix; a lawful platform use the
  * rules must allow, and a false report, are fixed in the rules and never pinned.
@@ -16,8 +16,7 @@ class ExamplesTest : PolymorphTest() {
 
     private val declared = listOf(
         "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/MapPlaceholder.kt rung 4: Bespoke",
-        "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/OutboundRoot.kt rung 4: Bespoke",
-        "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/TripsScreen.kt rung 4: Bespoke",
+        "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/Routes.kt rung 4: Bespoke",
         "examples/relay/src/main/kotlin/dev/polymorph/examples/relay/InboxScreen.kt rung 2: DensityScope",
     )
 
@@ -27,7 +26,12 @@ class ExamplesTest : PolymorphTest() {
      * example modules' packages do not collide.
      */
     private val sources: Map<String, File> =
-        listOf("examples/relay/src/main", "examples/outbound/app/src/main", "examples/outbound/core/src/main")
+        listOf(
+            "examples/relay/src/main",
+            "examples/outbound/app/src/main",
+            "examples/outbound/core/src/main",
+            "starter/app/src/main",
+        )
             .flatMap { directory ->
                 File(root, directory).walkTopDown().filter { it.isFile && it.extension == "kt" }.toList()
             }

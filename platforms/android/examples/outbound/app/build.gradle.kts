@@ -42,6 +42,8 @@ dependencies {
     implementation("dev.polymorph:tokens")
     implementation("dev.polymorph:ui")
     implementation("androidx.activity:activity-compose:1.12.2")
+    // The red rules for the app's own Kotlin, as Android Lint checks: `./gradlew lint`.
+    lintChecks("dev.polymorph:lint")
 
     // The Compose test libraries at the release the member module brings.
     androidTestImplementation("androidx.compose.ui:ui-test-junit4:1.12.1")

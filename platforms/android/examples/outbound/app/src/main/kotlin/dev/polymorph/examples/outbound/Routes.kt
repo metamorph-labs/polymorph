@@ -1,23 +1,33 @@
 // The routes of the emitted screens. Each reads its store, builds the model
 // its screen's spec declares, and implements the screen's actions against the
 // stores and the router. The screens themselves (`*Screen.kt`, written by
-// `emit-screens.sh` from `Screens/*.json`) hold none of this.
+// `pnpm emit:examples` from `Screens/*.json`) hold none of this.
 
 package dev.polymorph.examples.outbound
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import dev.polymorph.ui.PMBadge
+import kotlinx.coroutines.launch
+import dev.polymorph.ui.PMBespoke
 import dev.polymorph.ui.PMBadgeTone
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMChoiceCardOption
+import dev.polymorph.ui.PMChartSeries
+import dev.polymorph.ui.PMChartValue
+import dev.polymorph.ui.PMChartXAxis
+import dev.polymorph.ui.PMChartYAxis
 import dev.polymorph.ui.PMDataTableColumn
+import dev.polymorph.ui.PMDonutCenter
+import dev.polymorph.ui.PMDonutSegment
 import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMDataTableSort
 import dev.polymorph.ui.PMDateRange
@@ -25,25 +35,34 @@ import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMErrorSummaryError
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
-import dev.polymorph.ui.PMMeter
 import dev.polymorph.ui.PMModePreference
 import dev.polymorph.ui.PMModeSwitchMessages
+import dev.polymorph.ui.PMProviderButtonProvider
 import dev.polymorph.ui.PMSelectOption
+import dev.polymorph.ui.PMSegmentedControlOption
 import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSortDirection
 import dev.polymorph.ui.PMStatProps
 import dev.polymorph.ui.PMStep
 import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTime
+import dev.polymorph.ui.PMValueFormat
+import dev.polymorph.ui.PMValueFormatCurrencyDisplay
+import dev.polymorph.ui.PMValueFormatStyle
 import java.time.LocalDate
 
 /* Sign in ------------------------------------------------------------------ */
+
+/** A provider that signs in at once, with the words its button says. */
+data class SignInProvider(val provider: PMProviderButtonProvider, val label: String)
+
+/** The providers' order in the bundled data's words. */
+private val providers = listOf(PMProviderButtonProvider.Google, PMProviderButtonProvider.Microsoft)
 
 @Composable
 fun SignInRoute(app: Outbound) {
     val session by app.session.state.collectAsState()
     val words = app.data.words.signIn
-    val focus = LocalFocusManager.current
     if (session.step == SignInStep.Phone) {
         SignInScreen(
             model = SignInModel(
@@ -51,18 +70,12 @@ fun SignInRoute(app: Outbound) {
                 words = words,
                 tagline = app.data.product.tagline,
                 phone = session.phone,
-                googleLabel = words.providers[0],
-                microsoftLabel = words.providers[1],
+                providers = providers.zip(words.providers, ::SignInProvider),
                 phoneError = AppWords.PHONE_REQUIRED.takeIf { session.fault == SignInFault.Phone },
             ),
             actions = object : SignInActions {
                 override fun onPhoneChange(value: String) = app.session.setPhone(value)
-                // PhoneInput reports its number when the field loses focus, and a tap on a
-                // Button moves no focus in Compose, so the focus is cleared before the store reads.
-                override fun onSendCode() {
-                    focus.clearFocus()
-                    app.session.sendCode()
-                }
+                override fun onSendCode() = app.session.sendCode()
                 override fun onProvider() = app.session.signInWithProvider()
             },
         )
@@ -114,7 +127,6 @@ fun SettingsRoute(app: Outbound) {
                 PMSelectOptionEntry.Option(PMSelectOption(value = it.code, label = "${it.name} (${it.code})"))
             },
             accountTitle = AppWords.ACCOUNT,
-            signOutBody = AppWords.SIGN_OUT_BODY,
             signOutOpen = signOutOpen,
         ),
         actions = object : SettingsActions {
@@ -159,16 +171,86 @@ fun statusTone(status: TripStatus): PMBadgeTone = when (status) {
     TripStatus.Cancelled -> PMBadgeTone.Danger
 }
 
-/* Budget ------------------------------------------------------------------- */
-
-/** One total of the budget's two summaries: a category's or a day's. */
-data class BudgetTotal(
+/** One trip as its card shows it: the stay's first picture, the title, the status and the dates. */
+data class TripCard(
     val id: String,
-    val label: String,
-    val amount: String,
-    /** The total as a part of everything spent, from 0 to 100. */
-    val share: Double,
+    val href: String,
+    val title: String,
+    val picture: String,
+    val pictureAlt: String,
+    /** The stay and its city. */
+    val place: String,
+    val status: String,
+    val statusTone: PMBadgeTone,
+    val dates: String,
+    /** The nights and the guests. */
+    val party: String,
+    /** The first day, as an ISO date, which RelativeTime counts the days to. */
+    val start: String,
 )
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun TripsRoute(app: Outbound) {
+    val state by app.trips.state.collectAsState()
+    val scope = rememberCoroutineScope()
+    val words = app.data.words.trips
+    LaunchedEffect(app) { app.trips.load() }
+    val visible = TripsStore.visible(state.trips, state.filter, app.data.today)
+    val status = loadStatus(app, "trips", empty = visible.isEmpty())
+    val upcoming = state.filter == TripFilter.Upcoming
+    PMBespoke(
+        reason = "Pull to refresh. No member refreshes a page, so Material's pull-to-refresh box wraps " +
+            "the screen and reads the page's own scroll.",
+    ) {
+        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { scope.launch { app.trips.refresh() } }) {
+            TripsScreen(
+                model = TripsModel(
+                    loadStatus = if (state.loading) PMLoadStatus.Loading else status,
+                    title = app.data.words.tabs[Tab.Trips.ordinal],
+                    filterLabel = AppWords.TRIP_FILTER,
+                    filters = TripFilter.entries.map {
+                        PMSegmentedControlOption(value = it.name, label = words.filters[it.ordinal])
+                    },
+                    filter = state.filter.name,
+                    emptyState = PMEmptyStateProps(
+                        title = if (upcoming) words.emptyUpcomingTitle else words.emptyPastTitle,
+                        description = if (upcoming) words.emptyUpcomingBody else words.emptyPastBody,
+                        icon = PMIconRole.Calendar,
+                        action = if (upcoming) {
+                            { PMButton(label = words.findStay, onClick = { app.router.select(Tab.Explore) }) }
+                        } else {
+                            null
+                        },
+                    ),
+                    trips = visible.mapNotNull { trip ->
+                        val stay = app.data.stays.firstOrNull { it.id == trip.stayId } ?: return@mapNotNull null
+                        TripCard(
+                            id = trip.id,
+                            href = "trip:${trip.id}",
+                            title = trip.title,
+                            picture = Scenes.url(stay, 0),
+                            pictureAlt = stay.scenes.first().alt,
+                            place = "${stay.name}, ${stay.city}",
+                            status = words.status(trip.status),
+                            statusTone = statusTone(trip.status),
+                            dates = "${trip.start.short()} to ${trip.end.short()}",
+                            party = "${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}",
+                            start = trip.start.toString(),
+                        )
+                    },
+                ),
+                actions = object : TripsActions {
+                    override fun onRetry() = app.loads.retry("trips")
+                    override fun onFilterChange(value: String) = app.trips.setFilter(TripFilter.valueOf(value))
+                    override fun onOpen(tripId: String, href: String) = app.router.open(Destination.Itinerary(tripId))
+                },
+            )
+        }
+    }
+}
+
+/* Budget ------------------------------------------------------------------- */
 
 /** One expense as the table shows it, with what the sort orders by. */
 data class BudgetRow(
@@ -201,27 +283,13 @@ fun BudgetRoute(app: Outbound, tripId: String) {
     val currency = app.data.currency(session.currencyCode)
     val budget = Budget.of(trip)
     fun money(amountGBP: Double) = Money.format(amountGBP, currency)
-    fun share(amountGBP: Double) = if (budget.spentGBP > 0) amountGBP / budget.spentGBP * 100 else 0.0
-    val totalColumns = { first: String ->
-        listOf(
-            PMDataTableColumn<BudgetTotal>(key = "label", header = first, value = { it.label }),
-            PMDataTableColumn(key = "amount", header = words.columnAmount, value = { it.amount }, numeric = true),
-            // Android has no chart members, so each total's part of the spending is a Meter.
-            PMDataTableColumn(
-                key = "share",
-                header = AppWords.SHARE,
-                value = { AppWords.percent(it.share) },
-                cell = {
-                    PMMeter(
-                        label = "${it.label}: ${AppWords.SHARE}",
-                        value = it.share,
-                        max = 100.0,
-                        valueText = AppWords.percent(it.share),
-                    )
-                },
-            ),
-        )
-    }
+    // The charts write money as the app does: the currency's own sign, in whole units.
+    val format = PMValueFormat(
+        style = PMValueFormatStyle.Currency,
+        currency = currency.code,
+        currencyDisplay = PMValueFormatCurrencyDisplay.NarrowSymbol,
+        maximumFractionDigits = 0.0,
+    )
     val rows = budget.rows.mapIndexed { index, (date, spend) ->
         BudgetRow("row-$index", date, date.short(), spend.what, spend.category, spend.amountGBP, money(spend.amountGBP))
     }
@@ -254,10 +322,17 @@ fun BudgetRoute(app: Outbound, tripId: String) {
                     numeric = true,
                 ),
             ),
-            categoryColumns = totalColumns(words.columnCategory),
-            categories = budget.byCategory.map { (category, amount) -> BudgetTotal(category, category, money(amount), share(amount)) },
-            dayColumns = totalColumns(words.columnDay),
-            days = budget.byDay.map { (date, amount) -> BudgetTotal(date.toString(), date.dayMonth(), money(amount), share(amount)) },
+            categories = budget.byCategory.map { (category, amount) ->
+                PMDonutSegment(key = category, label = category, value = Money.convert(amount, currency))
+            },
+            spent = PMDonutCenter(value = money(budget.spentGBP), label = words.spent),
+            money = format,
+            days = budget.byDay.map { (date, amount) ->
+                mapOf("day" to PMChartValue.Text(date.dayMonth()), "amount" to PMChartValue.Number(Money.convert(amount, currency)))
+            },
+            daySeries = listOf(PMChartSeries(key = "amount", label = words.columnAmount)),
+            dayAxis = PMChartXAxis(key = "day", label = words.columnDay),
+            moneyAxis = PMChartYAxis(label = words.columnAmount, format = format),
             rowColumns = listOf(
                 PMDataTableColumn(key = "what", header = words.columnWhat, value = { it.what }, sortable = true),
                 PMDataTableColumn(key = "day", header = words.columnDay, value = { it.day }, sortable = true),
@@ -280,7 +355,6 @@ fun BudgetRoute(app: Outbound, tripId: String) {
             override fun onBack() {
                 app.router.back()
             }
-            override fun getTotalId(total: BudgetTotal): String = total.id
             override fun getRowId(row: BudgetRow): String = row.id
             override fun onSortChange(sort: PMDataTableSort) = setSort(sort)
         },
@@ -303,13 +377,6 @@ fun BookRoute(app: Outbound, stayId: String) {
     val current = draft ?: return
     val stay = app.data.stay(stayId)
     val words = app.data.words.book
-    val focus = LocalFocusManager.current
-    // PhoneInput and NumberInput report when the field loses focus, and a tap on a Button moves
-    // no focus in Compose, so the focus is cleared before the store reads the draft.
-    val leaveFieldThen: (() -> Unit) -> Unit = { then ->
-        focus.clearFocus()
-        then()
-    }
     val currency = app.data.currency(session.currencyCode)
     val title = app.data.words.stay.book
     val steps = words.steps.mapIndexed { index, label ->
@@ -366,9 +433,9 @@ fun BookRoute(app: Outbound, stayId: String) {
                     app.booking.edit { copy(checkIn = value?.start?.local(), checkOut = value?.end?.local()) }
                 override fun onGuestsChange(value: Double?) =
                     app.booking.edit { copy(guests = (value ?: 1.0).toInt().coerceIn(1, stay.sleeps)) }
-                override fun onNext() = leaveFieldThen { app.booking.next() }
+                override fun onNext() = app.booking.next()
                 override fun onBack() = leave()
-                override fun onSubmit() = leaveFieldThen { app.booking.next() }
+                override fun onSubmit() = app.booking.next()
             },
         )
         1 -> BookRoomScreen(
@@ -403,9 +470,9 @@ fun BookRoute(app: Outbound, stayId: String) {
             actions = object : BookRoomActions {
                 override fun onRoomChange(value: String) = app.booking.edit { copy(roomId = value) }
                 override fun onExtrasChange(value: List<String>) = app.booking.edit { copy(extras = value.toSet()) }
-                override fun onNext() = leaveFieldThen { app.booking.next() }
+                override fun onNext() = app.booking.next()
                 override fun onBack() = app.booking.back()
-                override fun onSubmit() = leaveFieldThen { app.booking.next() }
+                override fun onSubmit() = app.booking.next()
             },
         )
         else -> BookDetailsScreen(
@@ -449,7 +516,7 @@ fun BookRoute(app: Outbound, stayId: String) {
                     }
                 }
                 override fun onBack() = app.booking.back()
-                override fun onSubmit() = leaveFieldThen { app.booking.submit() }
+                override fun onSubmit() = app.booking.submit()
             },
         )
     }

@@ -1,28 +1,25 @@
-// Explore, written by hand: the search over the stays. A screen spec has no
-// repetition, so it cannot write one Card for each stay a search keeps.
+// Explore, written by hand: the search over the stays, each result a Card
+// whose media is the stay's pictures.
 
 package dev.polymorph.examples.outbound
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
-import dev.polymorph.ui.PMButtonCount
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMCarousel
 import dev.polymorph.ui.PMCarouselSlide
 import dev.polymorph.ui.PMDateRange
 import dev.polymorph.ui.PMDateRangePicker
-import dev.polymorph.ui.PMDrawer
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMFilterBar
+import dev.polymorph.ui.PMFilterBarFold
 import dev.polymorph.ui.PMFilterResultCount
 import dev.polymorph.ui.PMFormField
+import dev.polymorph.ui.PMGrid
+import dev.polymorph.ui.PMGridColumns
 import dev.polymorph.ui.PMHeading
 import dev.polymorph.ui.PMHeadingLevel
 import dev.polymorph.ui.PMIconRole
@@ -41,11 +38,11 @@ import dev.polymorph.ui.PMSearchPage
 import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSelectOption
 import dev.polymorph.ui.PMSelectOptionEntry
-import dev.polymorph.ui.PMSlider
 import dev.polymorph.ui.PMSkeleton
 import dev.polymorph.ui.PMSkeletonShape
 import dev.polymorph.ui.PMSkeletonTextStep
 import dev.polymorph.ui.PMSkeletonWidth
+import dev.polymorph.ui.PMSlider
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMText
@@ -53,25 +50,20 @@ import dev.polymorph.ui.PMTextTone
 import kotlin.math.ceil
 import kotlin.math.floor
 
-/** The window width, in dp, from which a picture is drawn wide. */
-const val MEDIUM_WIDTH = 600
-
-/** A picture's width over its height: on a phone, and in a wide window. */
+/** A picture's width over its height. */
 const val PICTURE = 1.5
-const val WIDE_PICTURE = 2.4
 
 private val ratingFloors = listOf(4.5, 4.8)
 
 /** How many results stand in while Explore loads. */
 private const val PLACEHOLDERS = 3
 
-/** A result's place while Explore loads: a picture's block and two lines. */
+/** A result's place while Explore loads: the picture's box, the name's line and a shorter one. */
 @Composable
 private fun ResultPlaceholder() {
-    PMCard {
+    PMCard(media = { PMSkeleton(shape = PMSkeletonShape.Rect, aspectRatio = PICTURE) }) {
         PMStack(gap = PMSpaceStep.S3) {
-            PMSkeleton(shape = PMSkeletonShape.Rect, size = PMSpaceStep.S10, width = PMSkeletonWidth.Full)
-            PMSkeleton(shape = PMSkeletonShape.Text, textStep = PMSkeletonTextStep.Lg, width = PMSkeletonWidth.Full)
+            PMSkeleton(shape = PMSkeletonShape.Text, textStep = PMSkeletonTextStep.Lg, width = PMSkeletonWidth.TwoThirds)
             PMSkeleton(shape = PMSkeletonShape.Text, width = PMSkeletonWidth.Full)
         }
     }
@@ -87,9 +79,6 @@ fun ExploreRoute(app: Outbound) {
     // The price filter's ends, on whole tens of pounds around the stays' prices.
     val cheapest = floor(app.explore.priceRangeGBP.start / 10) * 10
     val dearest = ceil(app.explore.priceRangeGBP.endInclusive / 10) * 10
-    var filtersOpen by rememberSaveable { mutableStateOf(false) }
-    // The dates count as a filter in use; the guests always hold a number, so they do not.
-    val filterCount = listOfNotNull(state.checkIn, state.maxPriceGBP, state.minRating, state.amenities.takeIf { it.isNotEmpty() }).size
 
     val status = loadStatus(app, "explore", empty = results.isEmpty())
 
@@ -107,19 +96,65 @@ fun ExploreRoute(app: Outbound) {
                 onChange = app.explore::setQuery,
             )
         },
+        // On a phone the filters fold behind one Filters button, so the first screen holds the
+        // search field and the first result's picture.
         filters = {
             PMFilterBar(
                 isFiltered = state.isFiltered,
                 onClear = app.explore::clearFilters,
                 resultCount = if (status == PMLoadStatus.Loading) null else PMFilterResultCount(shown = results.size.toDouble(), total = app.data.stays.size.toDouble()),
+                fold = PMFilterBarFold.Narrow,
             ) {
-                PMButton(
-                    label = AppWords.FILTERS,
-                    icon = PMIconRole.Filter,
-                    appearance = PMButtonAppearance.OutlineNeutral,
-                    count = filterCount.takeIf { it > 0 }?.let { PMButtonCount(value = it.toDouble(), label = "$it ${AppWords.FILTERS}") },
-                    onClick = { filtersOpen = true },
-                )
+                PMFormField(label = words.datesLabel) {
+                    PMDateRangePicker(
+                        clearable = true,
+                        minValue = app.data.today.calendar(),
+                        value = if (state.checkIn != null && state.checkOut != null) {
+                            PMDateRange(state.checkIn!!.calendar(), state.checkOut!!.calendar())
+                        } else {
+                            null
+                        },
+                        onChange = { range -> app.explore.setDates(range?.start?.local(), range?.end?.local()) },
+                    )
+                }
+                PMFormField(label = words.guestsLabel) {
+                    PMNumberInput(
+                        min = 1.0,
+                        max = ExploreStore.MAX_GUESTS.toDouble(),
+                        step = 1.0,
+                        value = state.guests.toDouble(),
+                        onChange = { guests -> app.explore.setGuests((guests ?: 1.0).toInt()) },
+                    )
+                }
+                PMFormField(label = words.filterPrice) {
+                    PMSlider(
+                        min = cheapest,
+                        max = dearest,
+                        step = 10.0,
+                        showValue = true,
+                        formatValue = { Money.format(it, currency) },
+                        value = state.maxPriceGBP ?: dearest,
+                        // The top of the range is any price.
+                        onChange = { most -> app.explore.setMaxPrice(most.takeIf { it < dearest }) },
+                    )
+                }
+                PMFormField(label = words.filterRating) {
+                    PMSelect(
+                        emptyOption = AppWords.ANY_RATING,
+                        options = ratingFloors.map {
+                            PMSelectOptionEntry.Option(PMSelectOption(value = it.toString(), label = "$it ${AppWords.OR_MORE}"))
+                        },
+                        value = state.minRating?.toString(),
+                        onChange = { value -> app.explore.setMinRating(value?.toDouble()) },
+                    )
+                }
+                PMFormField(label = words.filterAmenities) {
+                    PMMultiSelect(
+                        options = app.data.amenities.map { PMMultiSelectOption(value = it, label = it) },
+                        value = state.amenities.toList(),
+                        onChange = { chosen -> app.explore.setAmenities(chosen.toSet()) },
+                    )
+                }
             }
         },
         emptyState = PMEmptyStateProps(
@@ -139,93 +174,17 @@ fun ExploreRoute(app: Outbound) {
             },
         ),
     ) {
-        // One column at every width. A Grid asks each cell for its intrinsic height, and a
-        // Carousel cannot answer, so the cards cannot share a row. A wide window gets a wider
-        // picture, so a card does not fill the screen.
-        val wide = LocalConfiguration.current.screenWidthDp >= MEDIUM_WIDTH
-        PMStack(gap = PMSpaceStep.S7) {
-            // SearchPage draws its children while it loads, so the placeholders are the screen's.
+        PMGrid(columns = PMGridColumns.Columns2, gap = PMSpaceStep.S7) {
             if (status == PMLoadStatus.Loading) {
                 repeat(PLACEHOLDERS) { ResultPlaceholder() }
-                return@PMStack
-            }
-            results.forEach { stay ->
-                StayCard(
-                    stay = stay,
-                    aspectRatio = if (wide) WIDE_PICTURE else PICTURE,
-                    price = "${Money.format(stay.pricePerNightGBP, currency)} ${words.perNight}",
-                    onOpen = { app.router.open(Destination.StayDetail(stay.id)) },
-                )
-            }
-        }
-    }
-
-    // Every filter opens from the one Filters button, so a phone's first screen holds the
-    // search field and the first result's picture.
-    PMDrawer(
-        open = filtersOpen,
-        onOpenChange = { filtersOpen = it },
-        title = AppWords.FILTERS,
-        closeLabel = AppWords.CLOSE,
-        footer = {
-            PMButton(
-                label = words.clearFilters,
-                appearance = PMButtonAppearance.OutlineNeutral,
-                disabled = !state.isFiltered,
-                onClick = app.explore::clearFilters,
-            )
-        },
-    ) {
-        PMStack(gap = PMSpaceStep.S5) {
-            PMFormField(label = words.datesLabel) {
-                PMDateRangePicker(
-                    clearable = true,
-                    minValue = app.data.today.calendar(),
-                    value = if (state.checkIn != null && state.checkOut != null) {
-                        PMDateRange(state.checkIn!!.calendar(), state.checkOut!!.calendar())
-                    } else {
-                        null
-                    },
-                    onChange = { range -> app.explore.setDates(range?.start?.local(), range?.end?.local()) },
-                )
-            }
-            PMFormField(label = words.guestsLabel) {
-                PMNumberInput(
-                    min = 1.0,
-                    max = ExploreStore.MAX_GUESTS.toDouble(),
-                    step = 1.0,
-                    value = state.guests.toDouble(),
-                    onChange = { guests -> app.explore.setGuests((guests ?: 1.0).toInt()) },
-                )
-            }
-            PMFormField(label = words.filterPrice) {
-                PMSlider(
-                    min = cheapest,
-                    max = dearest,
-                    step = 10.0,
-                    showValue = true,
-                    formatValue = { Money.format(it, currency) },
-                    value = state.maxPriceGBP ?: dearest,
-                    // The top of the range is any price.
-                    onChange = { most -> app.explore.setMaxPrice(most.takeIf { it < dearest }) },
-                )
-            }
-            PMFormField(label = words.filterRating) {
-                PMSelect(
-                    emptyOption = AppWords.ANY_RATING,
-                    options = ratingFloors.map {
-                        PMSelectOptionEntry.Option(PMSelectOption(value = it.toString(), label = "$it ${AppWords.OR_MORE}"))
-                    },
-                    value = state.minRating?.toString(),
-                    onChange = { value -> app.explore.setMinRating(value?.toDouble()) },
-                )
-            }
-            PMFormField(label = words.filterAmenities) {
-                PMMultiSelect(
-                    options = app.data.amenities.map { PMMultiSelectOption(value = it, label = it) },
-                    value = state.amenities.toList(),
-                    onChange = { chosen -> app.explore.setAmenities(chosen.toSet()) },
-                )
+            } else {
+                results.forEach { stay ->
+                    StayCard(
+                        stay = stay,
+                        price = "${Money.format(stay.pricePerNightGBP, currency)} ${words.perNight}",
+                        onOpen = { app.router.open(Destination.StayDetail(stay.id)) },
+                    )
+                }
             }
         }
     }
@@ -244,37 +203,49 @@ fun StayRating(stay: Stay, count: String = "(${stay.reviewCount} ${AppWords.REVI
     }
 }
 
-/** The stay's pictures as a carousel's slides. */
-fun sceneSlides(stay: Stay, aspectRatio: Double = PICTURE): List<PMCarouselSlide> = stay.scenes.mapIndexed { index, scene ->
-    PMCarouselSlide(
-        id = "${stay.id}-$index",
-        label = scene.subject,
-        content = { PMImage(alt = scene.alt, src = Scenes.url(stay, index), aspectRatio = aspectRatio, fit = PMImageFit.Cover) },
-    )
-}
-
 /**
- * One result: the pictures, then a card with the stay's name, place, rating and price. The card
- * under the pictures is the link. One Card cannot hold both: a Card with an `href` lays its link
- * over everything it holds, which would take the carousel's swipes and buttons.
+ * The stay's pictures as a carousel's slides. With `onOpen`, a press on a picture calls it with
+ * the picture's index.
  */
-@Composable
-private fun StayCard(stay: Stay, aspectRatio: Double, price: String, onOpen: () -> Unit) {
-    PMStack(gap = PMSpaceStep.S2) {
-        PMCarousel(
-            label = "${stay.name}: ${AppWords.PHOTOS}",
-            previousLabel = AppWords.PREVIOUS_PHOTO,
-            nextLabel = AppWords.NEXT_PHOTO,
-            slides = sceneSlides(stay, aspectRatio),
+fun sceneSlides(stay: Stay, aspectRatio: Double = PICTURE, onOpen: ((Int) -> Unit)? = null): List<PMCarouselSlide> =
+    stay.scenes.mapIndexed { index, scene ->
+        PMCarouselSlide(
+            id = "${stay.id}-$index",
+            label = scene.subject,
+            content = {
+                PMImage(
+                    src = Scenes.url(stay, index),
+                    alt = scene.alt,
+                    aspectRatio = aspectRatio,
+                    fit = PMImageFit.Cover,
+                    onClick = onOpen?.let { open -> { open(index) } },
+                )
+            },
         )
-        PMCard(href = "stay:${stay.id}", label = stay.name, onNavigate = { onOpen() }) {
-            PMStack(gap = PMSpaceStep.S2) {
-                PMHeading(children = stay.name, level = PMHeadingLevel.Level3)
-                PMText("${stay.kind} in ${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
-                PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
-                    StayRating(stay, count = "(${stay.reviewCount})")
-                    PMText(price)
-                }
+    }
+
+/** One result: the stay's pictures as the card's media, then its name, place, rating and price. */
+@Composable
+private fun StayCard(stay: Stay, price: String, onOpen: () -> Unit) {
+    PMCard(
+        href = "stay:${stay.id}",
+        label = stay.name,
+        onNavigate = { onOpen() },
+        media = {
+            PMCarousel(
+                label = "${stay.name}: ${AppWords.PHOTOS}",
+                previousLabel = AppWords.PREVIOUS_PHOTO,
+                nextLabel = AppWords.NEXT_PHOTO,
+                slides = sceneSlides(stay),
+            )
+        },
+    ) {
+        PMStack(gap = PMSpaceStep.S2) {
+            PMHeading(stay.name, level = PMHeadingLevel.Level3)
+            PMText("${stay.kind} in ${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
+            PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
+                StayRating(stay, count = "(${stay.reviewCount})")
+                PMText(price)
             }
         }
     }

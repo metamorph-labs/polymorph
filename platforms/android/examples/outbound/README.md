@@ -20,6 +20,7 @@ and an Android SDK named by `sdk.dir` in `examples/outbound/local.properties`, o
 ```sh
 ./gradlew -p examples/outbound :core:test            # the stores, on the JVM
 ./gradlew -p examples/outbound :app:assembleDebug    # the debug APK
+./gradlew -p examples/outbound :app:lintDebug        # Android Lint with the red rules (`lintChecks`)
 adb install -r examples/outbound/app/build/outputs/apk/debug/app-debug.apk
 adb shell am start -n dev.polymorph.examples.outbound/.MainActivity
 adb shell am start -n dev.polymorph.examples.outbound/.MainActivity --es hold loading   # or empty, or failed
@@ -34,17 +35,14 @@ Trips, the itinerary, the budget) in that state. A failed screen's retry ends th
 | Path | What |
 | --- | --- |
 | `core/` | A Kotlin module with no Android in it: the data's types and reader, the stores (session, explore, trips, booking, assistant, loads), the router and money, with their tests. |
-| `Screens/*.json` | The screen specs the emitter reads. `emit-screens.sh` writes each to `app/src/main/kotlin/…/<Name>Screen.kt`, and `emit-screens.sh --check` fails when one is stale. |
+| `Screens/*.json` | The screen specs the emitter reads. `pnpm emit:examples` writes each to the file under `app/src/main/kotlin/…` that declares its model, and `pnpm emit:examples --check` fails when one is stale. |
 | `app/…/Routes.kt` | The app code of each emitted screen: it builds the screen's model from the stores and hands the stores' functions to its actions. |
-| `app/…/ExploreScreen.kt`, `StayScreen.kt`, `TripsScreen.kt`, `ItineraryScreen.kt`, `AssistantScreen.kt` | The screens written by hand, because a spec has no repetition over data and no condition. |
-| `app/…/OutboundRoot.kt` | The frame: the theme, the tab bar, which screen is drawn, the system Back and the toast. |
+| `app/…/ExploreScreen.kt`, `StayScreen.kt`, `ItineraryScreen.kt`, `AssistantScreen.kt` | The screens written by hand. A Carousel's slides, a lightbox opened from a picture, a detail pane that is there only once a day is picked and a turn's parts are the app's own composition. |
+| `app/…/OutboundRoot.kt` | The frame: the theme, sign-in, AppShell with the four tabs as its bar on a phone, which screen is drawn, the system Back and the toast. |
 | `app/src/androidTest` | The Accessibility Test Framework's checks over every screen. |
 
 ## What is not a member
 
-- The tab bar is Material's `NavigationBar` inside `PMBespoke`. The vocabulary's `AppShell` is a
-  drawer on a phone, and the product asks for a bar at the bottom. Its colours and icons are the
-  theme's.
 - Pull to refresh on Trips is Material's `PullToRefreshBox` inside `PMBespoke`. No member has
   the gesture.
 - The map on the stay screen is a drawn placeholder inside `PMBespoke` (`MapPlaceholder.kt`).

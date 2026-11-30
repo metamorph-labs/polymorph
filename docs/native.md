@@ -237,7 +237,9 @@ drawer keep clear of the system bars, and the content keeps clear of the navigat
 the bar on a phone, Material's bar does. A page inside the frame pads for the on-screen keyboard
 only, and AppShell consumes the insets it padded, and the bar's height, so a page's keyboard
 padding is what the keyboard covers above the frame's foot. An app pads nothing around AppShell.
-A screen drawn outside the frame (an AuthPage before sign-in) pads for the system bars itself.
+A screen drawn outside the frame (an AuthPage before sign-in) pads for the system bars itself. A
+Toast the app shows over its pages goes in AppShell's content, beside the page: the content ends
+above the bar, so the Toast sits above it, where a Toast drawn over the whole frame covers the bar.
 
 **How the theme reaches the system's chrome.** `.pmTheme(theme)` installs the pairing and sets the
 tint, the pairing's `accent.text`, which the system's own controls take: the tab bar's selected
@@ -249,6 +251,33 @@ wear the pairing. The status bar's and the navigation bar's icons are the activi
 them light or dark from the mode it draws in (`WindowCompat.getInsetsController(window,
 view).isAppearanceLightStatusBars`), because the members' module has no code that runs on Android
 only.
+
+### A starter app on Android
+
+`platforms/android/starter` is the smallest Android application built from the members, to copy
+and rename ([its README](../platforms/android/starter/README.md) lists what a copy changes). It is
+the frame above in a few files:
+
+- `MainActivity` draws edge to edge and sets the system bars' icons from the mode the app is drawn
+  in.
+- `App.kt` provides the theme once, at the root, in the mode the person chose, and draws AppShell
+  with `compactNavigation = Bar` and two NavItems. The app's router is one value in its store, the
+  destination shown, and a `BackHandler` returns to the first destination; at the first, Back is
+  the system's. No navigation library is used.
+- The list page is emitted from `Screens/home.json`, and the settings page, with the theme picker
+  (a Select over `PMThemes.catalogue`) and ModeSwitch, is written by hand.
+- A debug build reads three intent extras at launch: `screen` opens a destination, `pairing` draws
+  the app in a catalogue pairing, and `state` holds every page in `loading`, `empty` or `failed`,
+  so each load state can be looked at and shot without a network that fails.
+- `StoreTest` holds the store on the JVM, and `LaunchTest` launches the activity with the debug
+  extras at each destination under Robolectric, so neither needs a device. The app module adds
+  the red rules with `lintChecks`.
+
+It depends on the published modules, and inside this repository its `settings.gradle.kts`
+substitutes the library build for them, so it always builds against the members beside it.
+`pnpm gate:android` builds it, runs its two tests and Android Lint on it where an SDK is installed
+(`scripts/android-audit.mjs`), and `ExamplesTest` and `pnpm emit:examples --check` hold its code
+and its emitted screen without one.
 
 ## The screen contract
 

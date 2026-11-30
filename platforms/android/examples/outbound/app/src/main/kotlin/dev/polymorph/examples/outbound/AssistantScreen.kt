@@ -1,6 +1,6 @@
 // The assistant, written by hand: a thread of turns over the composer. A
-// screen spec cannot write a turn for each message, or the parts a turn has
-// only when the script gives them.
+// turn's parts are there only when the script gives them, and each is drawn
+// from the script's own types.
 
 package dev.polymorph.examples.outbound
 
@@ -10,9 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import dev.polymorph.ui.PMApprovalCard
+import dev.polymorph.ui.PMApprovalCardDecision
+import dev.polymorph.ui.PMApprovalCardMessages
+import dev.polymorph.ui.PMApprovalCardTone
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
-import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMChatMessage
 import dev.polymorph.ui.PMChatMessageRole
 import dev.polymorph.ui.PMChatMessageStatus
@@ -21,10 +24,7 @@ import dev.polymorph.ui.PMCitationSource
 import dev.polymorph.ui.PMControlSize
 import dev.polymorph.ui.PMConversationPage
 import dev.polymorph.ui.PMEmptyState
-import dev.polymorph.ui.PMHeading
-import dev.polymorph.ui.PMHeadingLevel
 import dev.polymorph.ui.PMIconRole
-import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMJSONValue
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMMarkdown
@@ -33,12 +33,9 @@ import dev.polymorph.ui.PMPlanStatus
 import dev.polymorph.ui.PMPlanStep
 import dev.polymorph.ui.PMPromptInput
 import dev.polymorph.ui.PMReasoningDisclosure
-import dev.polymorph.ui.PMScrollArea
-import dev.polymorph.ui.PMScrollAreaOrientation
 import dev.polymorph.ui.PMSourceList
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMText
-import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStackAlign
 import dev.polymorph.ui.PMToolCall
@@ -70,43 +67,31 @@ fun AssistantRoute(app: Outbound) {
                         },
                     )
                 },
-                // The member draws `empty` only when it has no children at all.
-                children = if (state.messages.isEmpty()) {
-                    null
-                } else {
-                    {
-                        state.messages.forEach { message ->
-                            if (message.fromPerson) {
-                                PMChatMessage(author = session.name, role = PMChatMessageRole.User) { PMText(message.text) }
-                            } else {
-                                AssistantTurn(app, message)
-                            }
-                        }
-                    }
-                },
-            )
-        },
-        composer = {
-            PMStack(gap = PMSpaceStep.S3) {
-                // One row that scrolls sideways: a phone has no room for three rows above the composer.
-                if (state.messages.isNotEmpty()) {
-                    PMScrollArea(label = AppWords.SUGGESTIONS, orientation = PMScrollAreaOrientation.Horizontal) {
-                        PMInline(gap = PMSpaceStep.S2, wrap = false) { Suggestions(app, state.streaming) }
+            ) {
+                state.messages.forEach { message ->
+                    if (message.fromPerson) {
+                        PMChatMessage(author = session.name, role = PMChatMessageRole.User) { PMText(message.text) }
+                    } else {
+                        AssistantTurn(app, message)
                     }
                 }
-                PMPromptInput(
-                    label = words.composerLabel,
-                    placeholder = words.composerPlaceholder,
-                    value = draft,
-                    onChange = { draft = it },
-                    onSubmit = { text ->
-                        app.assistant.send(text)
-                        draft = ""
-                    },
-                    streaming = state.streaming,
-                    onStop = app.assistant::stop,
-                )
             }
+        },
+        composer = {
+            PMPromptInput(
+                onSubmit = { text ->
+                    app.assistant.send(text)
+                    draft = ""
+                },
+                label = words.composerLabel,
+                value = draft,
+                onChange = { draft = it },
+                onStop = app.assistant::stop,
+                streaming = state.streaming,
+                placeholder = words.composerPlaceholder,
+                // Once the conversation has a turn, the suggestions are the row above the composer.
+                suggestedPrompts = app.data.assistant.suggestions.map { it.prompt }.takeIf { state.messages.isNotEmpty() },
+            )
         },
     )
 }
@@ -167,26 +152,21 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
                 PMMarkdown(children = message.text, streaming = message.streaming)
             }
             message.approval?.let { approval ->
-                // ApprovalCard's tones are warning and danger. Booking a table is neither, so the
-                // question is a Card with the two answers.
-                PMCard {
-                    PMStack(gap = PMSpaceStep.S3) {
-                        PMHeading(children = approval.title, level = PMHeadingLevel.Level4)
-                        PMText(approval.summary, tone = PMTextTone.Secondary)
-                        when (message.decision) {
-                            ApprovalDecision.Approved -> PMText(approval.approved)
-                            ApprovalDecision.Declined -> PMText(approval.declined)
-                            null -> PMInline(gap = PMSpaceStep.S2, wrap = true) {
-                                PMButton(label = words.approve, onClick = { app.assistant.approve(message.id) })
-                                PMButton(
-                                    label = words.decline,
-                                    appearance = PMButtonAppearance.OutlineNeutral,
-                                    onClick = { app.assistant.decline(message.id) },
-                                )
-                            }
-                        }
-                    }
-                }
+                PMApprovalCard(
+                    title = approval.title,
+                    onApprove = { app.assistant.approve(message.id) },
+                    onDeny = { app.assistant.decline(message.id) },
+                    description = approval.summary,
+                    tone = PMApprovalCardTone.Neutral,
+                    decision = when (message.decision) {
+                        ApprovalDecision.Approved -> PMApprovalCardDecision.Approved
+                        ApprovalDecision.Declined -> PMApprovalCardDecision.Denied
+                        null -> null
+                    },
+                    approveLabel = words.approve,
+                    denyLabel = words.decline,
+                    messages = PMApprovalCardMessages(approved = approval.approved, denied = approval.declined),
+                )
             }
             if (message.sources.isNotEmpty()) {
                 PMSourceList(
@@ -200,7 +180,7 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
     }
 }
 
-/** The script's suggested prompts, each a Button that sends it. */
+/** The script's suggested prompts in the empty conversation, each a Button that sends it. */
 @Composable
 private fun Suggestions(app: Outbound, streaming: Boolean) {
     app.data.assistant.suggestions.forEach { suggestion ->

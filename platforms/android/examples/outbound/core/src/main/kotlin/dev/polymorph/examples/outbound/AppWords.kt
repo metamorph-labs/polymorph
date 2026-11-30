@@ -5,7 +5,6 @@
 package dev.polymorph.examples.outbound
 
 object AppWords {
-    const val SIGN_OUT_BODY = "Your trips and settings stay as they are for this session."
     const val ACCOUNT = "Account"
     const val ERROR_SUMMARY = "Check this step"
     const val TRIP_FILTER = "Which trips"
@@ -13,8 +12,6 @@ object AppWords {
     const val PHOTOS = "Photos"
     const val PREVIOUS_PHOTO = "Previous photo"
     const val NEXT_PHOTO = "Next photo"
-    const val VIEW_PHOTOS = "View photos"
-    const val FILTERS = "Filters"
     const val ANY_RATING = "Any rating"
     const val OR_MORE = "or more"
     const val PHONE_REQUIRED = "Enter your phone number"
@@ -29,13 +26,11 @@ object AppWords {
     const val MAP_NOTE = "A drawn placeholder. This demo reaches no network, so it loads no map."
     const val REASONING = "Reasoning"
     const val SOURCES = "Sources"
-    const val SUGGESTIONS = "Suggested prompts"
     const val YOU = "You"
     const val STOPPED = "Stopped"
     const val LOAD_FAILED = "This did not load."
     const val LINKS_CLOSED = "Links do not open in this demo"
     const val CLOSE = "Close"
-    const val SHARE = "Share"
     const val VIEW_STAY = "View stay"
 
     const val SUMMARY = "Summary"
@@ -53,19 +48,6 @@ object AppWords {
     fun overNights(count: Int): String = "Over ${nights(count)}"
 
     fun totalIs(total: String, body: String): String = "$SUMMARY_TOTAL $total. $body"
-
-    /**
-     * The time left as days and hours, while more than a day is left: "5 days 16 hours". Null in
-     * the last day, which a Countdown draws to the second.
-     */
-    fun daysAndHours(seconds: Long): String? {
-        val days = seconds / 86_400
-        val hours = seconds % 86_400 / 3_600
-        if (days < 1) return null
-        return (if (days == 1L) "1 day" else "$days days") + " " + (if (hours == 1L) "1 hour" else "$hours hours")
-    }
-
-    fun percent(share: Double): String = "${Math.round(share)}%"
 
     fun ofBudget(budget: String): String = "of $budget"
 

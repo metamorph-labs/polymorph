@@ -6,17 +6,26 @@
 package dev.polymorph.examples.outbound
 
 import androidx.compose.runtime.Composable
+import dev.polymorph.ui.PMBarChart
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
-import dev.polymorph.ui.PMCard
+import dev.polymorph.ui.PMChartSeries
+import dev.polymorph.ui.PMChartValue
+import dev.polymorph.ui.PMChartXAxis
+import dev.polymorph.ui.PMChartYAxis
 import dev.polymorph.ui.PMDashboard
+import dev.polymorph.ui.PMDashboardPanel
 import dev.polymorph.ui.PMDataTable
 import dev.polymorph.ui.PMDataTableColumn
 import dev.polymorph.ui.PMDataTableSort
+import dev.polymorph.ui.PMDonutCenter
+import dev.polymorph.ui.PMDonutChart
+import dev.polymorph.ui.PMDonutSegment
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMStatProps
+import dev.polymorph.ui.PMValueFormat
 
 /** What `BudgetScreen` shows. `loadStatus` says which of the four load states it is in. */
 data class BudgetModel(
@@ -27,12 +36,17 @@ data class BudgetModel(
     val backLabel: String,
     /** Spent, remaining and per day, in the person's currency. */
     val stats: List<PMStatProps>,
-    val categoryColumns: List<PMDataTableColumn<BudgetTotal>>,
-    /** Each category's total: the table that stands where the web draws a chart. */
-    val categories: List<BudgetTotal>,
-    val dayColumns: List<PMDataTableColumn<BudgetTotal>>,
-    /** Each day's total. */
-    val days: List<BudgetTotal>,
+    /** Each category's spending, in the person's currency. */
+    val categories: List<PMDonutSegment>,
+    /** Everything spent, in the donut's centre. */
+    val spent: PMDonutCenter,
+    /** The person's currency in whole units, as the app writes money. */
+    val money: PMValueFormat,
+    /** Each day's spending: the day's words and the amount. */
+    val days: List<Map<String, PMChartValue?>>,
+    val daySeries: List<PMChartSeries>,
+    val dayAxis: PMChartXAxis,
+    val moneyAxis: PMChartYAxis,
     val rowColumns: List<PMDataTableColumn<BudgetRow>>,
     /** Every expense, already sorted. */
     val rows: List<BudgetRow>,
@@ -52,7 +66,6 @@ interface BudgetActions {
     fun onBack()
     /** Loads the budget again after a failure. */
     fun onRetry()
-    fun getTotalId(total: BudgetTotal): String
     fun getRowId(row: BudgetRow): String
     fun onSortChange(sort: PMDataTableSort)
 }
@@ -65,25 +78,24 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
         onRetry = actions::onRetry,
         title = model.title,
         primary = {
-            PMCard(title = model.words.byCategory) {
-                PMDataTable(
-                    columns = model.categoryColumns,
-                    data = model.categories,
-                    getRowId = actions::getTotalId,
-                    emptyState = model.emptyState,
+            PMDashboardPanel(title = model.words.byCategory) {
+                PMDonutChart(
+                    segments = model.categories,
                     label = model.words.byCategory,
+                    center = model.spent,
+                    format = model.money,
                 )
             }
-            PMCard(title = model.words.byDay) {
-                PMDataTable(
-                    columns = model.dayColumns,
+            PMDashboardPanel(title = model.words.byDay) {
+                PMBarChart(
                     data = model.days,
-                    getRowId = actions::getTotalId,
-                    emptyState = model.emptyState,
+                    series = model.daySeries,
+                    x = model.dayAxis,
                     label = model.words.byDay,
+                    y = model.moneyAxis,
                 )
             }
-            PMCard(title = model.words.rows) {
+            PMDashboardPanel(title = model.words.rows) {
                 PMDataTable(
                     columns = model.rowColumns,
                     data = model.rows,
@@ -115,7 +127,6 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
 object BudgetInert : BudgetActions {
     override fun onBack() {}
     override fun onRetry() {}
-    override fun getTotalId(total: BudgetTotal): String = ""
     override fun getRowId(row: BudgetRow): String = ""
     override fun onSortChange(sort: PMDataTableSort) {}
 }
