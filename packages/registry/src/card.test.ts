@@ -177,12 +177,24 @@ const card = renderSystemCard(registry)
  * model not told draws two main Buttons in a Dialog, puts Delete before
  * Cancel, and writes a check mark after a label, and the screen validation
  * then refuses the screen for a rule the card never stated.
+ * It also includes props given to members already on the card, one name each
+ * on its member's line: AppShell's `compactNavigation`, ListPage's `body`,
+ * SearchPage's `stickySearch`, Card's and DetailPage's `media`, Image's
+ * `onClick`, Skeleton's `aspectRatio`, EmptyState's `headingLevel`,
+ * Timeline's `onNavigate` with its agent segment, FilterBar's `fold`,
+ * PromptInput's `suggestedPrompts`, ModeSwitch's `order`, Countdown's
+ * `largestUnit`, AuthPage's `onSubmit` and ChoiceCard's `id` and `invalid`. It
+ * also includes the `location` and `signout` icon roles and the iOS line's note
+ * that only iOS draws ProviderButton's `apple`. A model not told of
+ * `compactNavigation` puts a phone app's few destinations in a drawer, and one
+ * not told of `stickySearch` lets a long result list scroll the search away. No
+ * member's purpose on the card grew.
  *
  * `packages/mcp/src/tools.test.ts` and `packages/mcp/transcript.test.ts` check
  * the same number from the tool that serves the card, so the three move
  * together.
  */
-const BUDGET_CHARS = 40_870
+const BUDGET_CHARS = 40_910
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

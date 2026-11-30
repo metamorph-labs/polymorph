@@ -76,9 +76,21 @@ import { VOCABULARY } from './vocabulary'
  * collection of Cards. A model not told of it puts the Cards in the panel,
  * which is Card's own surface. ListPage's purpose is three words, so nothing of
  * its own was left to shorten in its place.
+ *
+ * It also includes props given to members already on the card, the ones the
+ * system card's budget lists (`packages/registry/src/card.test.ts`), with their
+ * types, and the data types' new fields: TimelineEvent's `current`, `href` and
+ * `onSelect`, ValueFormat's `currencyDisplay`, FilterBarMessages' `filters` and
+ * PromptInputMessages' `suggestedPrompts`. ToolCall's and Plan's `stopped`
+ * status prints its words' type in full, `Record<…> & { stopped?: string }`,
+ * because `stopped` is optional there, so a `messages` written before it still
+ * type-checks. ChoiceCard's FormField props print one by one, because ChoiceCard
+ * takes no `aria-label` (its `label` names the group) and `aria-*` stands for
+ * all four. The subset grew by Card's `media` and EmptyState's `headingLevel`.
+ * No member's purpose grew.
  */
-const BUDGET_CHARS = 61_164
-const SUBSET_BUDGET_CHARS = 13_600
+const BUDGET_CHARS = 62_010
+const SUBSET_BUDGET_CHARS = 13_625
 
 /** What a host that draws forms, lists and simple pages might allow. */
 const SUBSET = [
