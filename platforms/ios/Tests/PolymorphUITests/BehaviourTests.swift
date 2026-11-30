@@ -677,6 +677,29 @@
       XCTAssertLessThan(try width("In a card"), 200, "a member inside the Stack does not")
     }
 
+    /// A `submit` Button in an AuthPage's card fills the card under its
+    /// fields, as the web's archetype stretches it, and a Button of another
+    /// type keeps its label's width (`button.md`, Width).
+    func testASubmitButtonFillsAnAuthPagesCardAndAnotherButtonDoesNot() throws {
+      let scene = Scene(
+        PMAuthPage(
+          props: PMAuthPageProps(
+            loadStatus: .ready,
+            title: "Sign in",
+            children: AnyView(
+              Group {
+                PMButton(props: PMButtonProps(label: "Continue", type: .submit))
+                PMButton(props: PMButtonProps(label: "Use a passkey"))
+              }))),
+        size: CGSize(width: 390, height: 640))
+      defer { scene.close() }
+      let width = { (name: String) in
+        try XCTUnwrap(scene.element(role: .button, named: name).map(self.frame)).width
+      }
+      XCTAssertGreaterThan(try width("Continue"), 250, "the submit Button fills the card")
+      XCTAssertLessThan(try width("Use a passkey"), 200, "a Button of another type keeps its own width")
+    }
+
     /// A code that arrives whole, as a paste or the code the keyboard offers
     /// from Messages does, replaces the digits the field holds and completes
     /// once (`otp-input.md`, API); a full code replaced by another does not

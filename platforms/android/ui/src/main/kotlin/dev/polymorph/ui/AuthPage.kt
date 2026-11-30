@@ -32,9 +32,10 @@
 // `ready`. A new `transitionKey` fades the column in again, keeping its
 // fields (`PMPageArrival`).
 //
-// Not drawn: the web stretches a `submit` Button to the Card's width, and
-// Button draws at its own width, with no way for the Card to ask for more;
-// the illustrated layout's taller fields, its larger title and its staggered
+// A `submit` Button in the Card fills the Card's width, as the web's archetype
+// stretches it (`LocalPMSubmitFills`).
+//
+// Not drawn: the illustrated layout's taller fields, its larger title and its staggered
 // field entrances reach into the app's fields, which a composable cannot.
 
 package dev.polymorph.ui
@@ -221,7 +222,11 @@ object PMAuthPage : PMAuthPageRendering {
                 PMPageArrival(props.transitionKey) {
                     // With `onSubmit` the fields and buttons submit the step: the keyboard's
                     // action key in a field, and a `submit` Button, as FormPage's do.
-                    CompositionLocalProvider(LocalPMSubmitAction provides (props.onSubmit ?: LocalPMSubmitAction.current)) {
+                    // A `submit` Button fills the card's width under its fields, as on the web.
+                    CompositionLocalProvider(
+                        LocalPMSubmitAction provides (props.onSubmit ?: LocalPMSubmitAction.current),
+                        LocalPMSubmitFills provides true,
+                    ) {
                         Column(verticalArrangement = Arrangement.spacedBy(space.s6)) { children() }
                     }
                 }

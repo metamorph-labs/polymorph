@@ -1123,6 +1123,14 @@ val LocalPMTriggerAction = compositionLocalOf<(() -> Unit)?> { null }
 val LocalPMSubmitAction = compositionLocalOf<(() -> Unit)?> { null }
 
 /**
+ * Whether a `submit` Button fills the width it is offered. AuthPage sets it
+ * around its card's content, where the card sets the width and the fields
+ * fill it, as the web's archetype stretches the card's submit button
+ * (`auth-page.md`). It is false everywhere else.
+ */
+internal val LocalPMSubmitFills = compositionLocalOf { false }
+
+/**
  * The invalid fields under a FormPage, each by the focus requester on its
  * control and its place in the page: what the page focuses the first of, the
  * highest, after a submit its handler refused (`form-page.md`, A11y).

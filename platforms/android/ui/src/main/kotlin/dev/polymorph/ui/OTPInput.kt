@@ -76,12 +76,19 @@ object PMOTPInput : PMOTPInputRendering {
 
         var draft by remember { mutableStateOf(digits(props.defaultValue ?: "", length)) }
         val code = digits(props.value ?: draft, length)
+        // The code last written, which an edit is compared with. A second key that arrives before
+        // the screen is drawn again adds to the field's text, so against the code this composition
+        // drew it would read as two digits at once and replace the code like a paste.
+        val written = remember { arrayOf(code) }
+        written[0] = code
         val write: (String) -> Unit = { next ->
-            if (next != code) {
+            val before = written[0]
+            if (next != before) {
+                written[0] = next
                 draft = next
                 props.onChange?.invoke(next)
                 // Once, when the code becomes full: a full code replaced by another is not completed again.
-                if (next.length == length && code.length < length) props.onComplete?.invoke(next)
+                if (next.length == length && before.length < length) props.onComplete?.invoke(next)
             }
         }
         val interaction = remember { MutableInteractionSource() }
@@ -97,7 +104,7 @@ object PMOTPInput : PMOTPInputRendering {
         BasicTextField(
             // The caret stays at the end: a code is entered, not edited in the middle.
             value = TextFieldValue(code, TextRange(code.length)),
-            onValueChange = { next -> write(entered(code, next.text, length)) },
+            onValueChange = { next -> write(entered(written[0], next.text, length)) },
             modifier = Modifier
                 .pmMember("OTPInput", attributes)
                 .pmFieldError(facts)

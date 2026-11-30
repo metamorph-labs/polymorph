@@ -1340,6 +1340,28 @@ class BehaviourTest {
     }
 
     /**
+     * A `submit` Button in an AuthPage's card fills the card under its fields,
+     * as the web's archetype stretches it, and a Button of another type keeps
+     * its label's width (`button.md`, Width).
+     */
+    @Test
+    fun aSubmitButtonFillsAnAuthPagesCardAndAnotherButtonDoesNot() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMAuthPage(loadStatus = PMLoadStatus.Ready, title = "Sign in") {
+                    PMFormField(label = "Email") { PMInput() }
+                    PMButton(label = "Continue", type = PMButtonType.Submit)
+                    PMButton(label = "Use a passkey")
+                }
+            }
+        }
+        val field = onNode(member("FormField")).fetchSemanticsNode().boundsInRoot.width
+        val width = { label: String -> onNode(button(label)).fetchSemanticsNode().boundsInRoot.width }
+        assertEquals(field, width("Continue"), 1f, "the submit Button is as wide as the field above it")
+        assertTrue(width("Use a passkey") < field / 2, "a Button of another type keeps its own width")
+    }
+
+    /**
      * A code that arrives whole, as a paste or autofill's does, replaces the
      * digits the field holds and completes once (`otp-input.md`, API); a full
      * code replaced by another does not complete again.
@@ -1362,6 +1384,34 @@ class BehaviourTest {
         waitForIdle()
         assertEquals("111222", changes.last())
         assertEquals(listOf("123456"), completes, "a full code replaced by another completes once")
+    }
+
+    /**
+     * Two digits typed before the screen is drawn again are two typed digits:
+     * each is added to the code, and neither replaces what was entered. The
+     * field compares what arrives with the code it last wrote, not the code
+     * the last composition drew, which is one digit behind for the second key.
+     */
+    @Test
+    fun twoDigitsTypedInsideOneFrameAreAddedToTheCode() = runComposeUiTest {
+        val changes = mutableListOf<String>()
+        val completes = mutableListOf<String>()
+        setContent {
+            Scene { PMOTPInput(ariaLabel = "Code", onChange = { changes += it }, onComplete = { completes += it }) }
+        }
+        val field = onNode(member("OTPInput"))
+        field.performSemanticsAction(SemanticsActions.RequestFocus)
+        for (digit in "1234") field.performTextInput(digit.toString())
+        waitForIdle()
+        assertEquals("1234", changes.last())
+        // No frame is drawn between the two keys.
+        mainClock.autoAdvance = false
+        field.performTextInput("5")
+        field.performTextInput("6")
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals("123456", changes.last(), "the sixth digit is added to the five before it")
+        assertEquals(listOf("123456"), completes)
     }
 
     /**

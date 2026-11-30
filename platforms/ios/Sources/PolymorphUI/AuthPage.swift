@@ -27,9 +27,10 @@
 // because the Card's content is drawn at one place in every state. `empty` is
 // `ready`. A new `transitionKey` fades the column in again, keeping its fields.
 //
-// Not drawn: the web stretches a `submit` Button to the Card's width, and
-// Button draws at its own width, with no way for the Card to ask for more;
-// the illustrated layout's taller fields and its staggered field entrances
+// A `submit` Button in the Card fills the Card's width, as the web's archetype
+// stretches it (`pmSubmitFills`).
+//
+// Not drawn: the illustrated layout's taller fields and its staggered field entrances
 // reach into the app's fields, which a SwiftUI view cannot.
 
 import PolymorphTokens
@@ -178,7 +179,11 @@ public struct PMAuthPage: PMAuthPageRendering {
       }
       // With `onSubmit` a `submit` Button in the fields submits the step, as
       // FormPage's actions do.
-      props.children.map { $0.environment(\.pmSubmitAction, props.onSubmit ?? submitAction) }
+      // A `submit` Button fills the card's width under its fields, as on the web.
+      props.children.map {
+        $0.environment(\.pmSubmitAction, props.onSubmit ?? submitAction)
+          .environment(\.pmSubmitFills, true)
+      }
       if let cardFooter = props.cardFooter {
         cardFooter
           .pmTextStyle(theme.text.sm)
