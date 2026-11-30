@@ -8,7 +8,7 @@
     "css": 6
   },
   "list-page": {
-    "js": 77,
+    "js": 78,
     "css": 8
   },
   "dialog": {
@@ -36,7 +36,7 @@
     "css": 5
   },
   "agent-bridge": {
-    "js": 77,
+    "js": 78,
     "css": 7
   },
   "elements-button": {
@@ -52,7 +52,7 @@
     "css": 49
   },
   "elements-screen": {
-    "js": 89,
+    "js": 91,
     "css": 49
   }
 }

@@ -166,6 +166,18 @@ from the page's JSON, and finds the chunk `<poly-screen>` imports by the event i
 dispatches (`poly-action`), as it finds the bridge by its marker; an agent setting's chunks are
 counted without the screen's.
 
+`list-page`'s JavaScript ceiling is 78 kB and `agent-bridge`'s is 78 kB. Each measured 77.0 kB
+against a ceiling of 77 kB, and now measures 77.2 kB and 77.1 kB. `pnpm size --why` shows no package
+either page did not already ship. About 0.6 kB of each, before compression, is the glyph data of two
+icon roles, `signout` and `location`, which every page that draws an Icon carries with the other
+roles. The rest is code the page's members and the React foundation gained, about 0.3 kB and 0.2 kB
+before compression.
+
+`elements-screen`'s JavaScript ceiling is 91 kB: it measures 90.1 kB, up from 88.5 kB, and the
+ceiling is the next kilobyte. The run-time screen now reads a spec's `$each` and `$when`, about
+2 kB of `@polymorph/spec` before compression, and the vocabulary table names the props the members
+gained. `pnpm size --why elements-screen` shows no package the page did not already fetch.
+
 `elements-all`'s ceiling is its measurement, 455.2 kB, rounded up with a kilobyte added: 457 kB, up
 from 412 kB (it measured 398.6 kB before the run-time screen). `polymorph-all.js` holds every
 element and everything a page might load, and now holds the run-time screen as well: about 36 kB of
