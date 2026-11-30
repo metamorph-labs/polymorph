@@ -3,12 +3,15 @@ import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 
+import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { radarChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import type { ResolvedTheme } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { mount } from '../mount'
 import RadarChart from './RadarChart.vue'
+import { vueAdapter } from '../conformance/vue'
+import { states } from './radar-chart.states'
 
 /**
  * RadarChart in the Vue shell (`design/components/radar-chart.md`): the rings,
@@ -197,4 +200,16 @@ radarChartReadingLaw({
     await nextTick()
     return mounted
   },
+})
+
+/*
+ * No part of a state is drawn past the chart's inline edges, and every axis name is inside the
+ * plot on both axes (`@polymorph/conformance/chart-box`).
+ */
+chartBoxLaw({
+  shell: 'Vue',
+  member: 'RadarChart',
+  entries: states.entries,
+  adapter: vueAdapter,
+  textInPlot: true,
 })

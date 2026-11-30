@@ -13,9 +13,11 @@
 // circles, because the scale exists only on the spokes, and carry no figures
 // (the maximum is in the summary and the twin); a `null` is a gap: the
 // polygon breaks at that vertex instead of dipping to zero, and closes only
-// when every vertex is present. The axis names sit outside the spokes' ends in
-// `text.xs`; on a phone they would leave the frame, so the ring's radius gives
-// them a line of room. It is an any-neighbour form, so the palette's
+// when every vertex is present. The axis names sit 8 points past the spokes'
+// ends in `text.xs`, inside the plot: the radius is the engine's
+// (`radarRadius`), the largest that leaves each name room on both axes, its
+// width estimated as the engine estimates it and its height a line. It is an
+// any-neighbour form, so the palette's
 // `chartCap` is its series limit; past it the chart still draws what it is
 // given. The twin is the axes × series grid, which shows the values without
 // the polygon's distortion.
@@ -77,9 +79,8 @@ public struct PMRadarChart: PMRadarChartRendering {
     GeometryReader { geometry in
       let space = theme.defaultDensity.space
       let center = CGPoint(x: geometry.size.width / 2, y: geometry.size.height / 2)
-      // A line of room past each spoke for its axis name.
-      let room = theme.text.xs.lineBox + space.s2
-      let radius = max(0, min(geometry.size.width, geometry.size.height) / 2 - room)
+      // Room inside the plot for every axis name past its spoke.
+      let radius = model.radius(in: geometry.size)
       let at = model.geometry(center: center, radius: radius)
       let stroke = StrokeStyle(
         lineWidth: PMChartMetrics.stroke, lineCap: .round, lineJoin: .round)
@@ -118,7 +119,7 @@ public struct PMRadarChart: PMRadarChartRendering {
         }
         ForEach(Array(model.axes.enumerated()), id: \.offset) { index, axis in
           let angle = at.angles[index]
-          let end = PMPolar.point(angle, radius + space.s2, around: center)
+          let end = PMPolar.point(angle, radius + RadarModel.labelOffset, around: center)
           // Anchored away from the centre: beside a sideways spoke, above or
           // below a vertical one.
           Color.clear
@@ -245,6 +246,36 @@ public struct PMRadarChart: PMRadarChartRendering {
   }
 }
 
+/// RadarChart's outer radius, as the engine's `radarRadius` gives it: the largest that keeps every
+/// axis name inside the plot, and at most half its shorter side. Beside a sideways spoke a name
+/// runs outward its estimated width; above or below a vertical one it is centred on it, a line
+/// tall. A name too wide for the plot at any radius sets no bound.
+@MainActor
+enum PMRadarRadius {
+  /// How far past a spoke's end its name sits: the engine's `LABEL_OFFSET_PX`.
+  static let labelOffset = PMRecipe.radarLabelOffset
+
+  /// The sine past which a name sits beside its spoke, and the cosine past which above or below.
+  private static let tilt = Double(PMRecipe.radarLabelTilt)
+
+  static func of(_ size: CGSize, names: [String]) -> CGFloat {
+    let half = CGSize(width: size.width / 2, height: size.height / 2)
+    let line = PMRecipe.chartTextEstimate * PMRecipe.chartLineEstimate
+    var radius = min(half.width, half.height)
+    func bound(_ room: CGFloat, _ share: Double) {
+      guard share >= 1e-9, room > 0 else { return }
+      radius = min(radius, room / CGFloat(share) - labelOffset)
+    }
+    for (index, name) in names.enumerated() {
+      let angle = PMPolar.angle(index, of: names.count)
+      let width = PMChartMetrics.estimate(name, size: PMRecipe.chartTextEstimate)
+      bound(half.width - (abs(sin(angle)) > tilt ? width : width / 2), abs(sin(angle)))
+      bound(half.height - (abs(cos(angle)) > tilt ? line : line / 2), abs(cos(angle)))
+    }
+    return max(0, radius)
+  }
+}
+
 /// The radar's drawing (`radarChartModel`).
 @MainActor
 private struct RadarModel {
@@ -326,6 +357,14 @@ private struct RadarModel {
   /// The value row `axis` holds for a series, or `nil` for a gap.
   func value(axis index: Int, series key: String) -> Double? {
     rows.indices.contains(index) ? rows[index].pmMeasure(key) : nil
+  }
+
+  /// How far past a spoke's end its name sits: the engine's `LABEL_OFFSET_PX`.
+  static let labelOffset = PMRadarRadius.labelOffset
+
+  /// The outer radius in a plot of `size` (`PMRadarRadius`).
+  func radius(in size: CGSize) -> CGFloat {
+    PMRadarRadius.of(size, names: axes.map(\.label))
   }
 
   func geometry(center: CGPoint, radius: CGFloat) -> Layout {

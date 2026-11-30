@@ -593,9 +593,23 @@ object PMRecipe {
     val chartTextEstimate: Dp get() = 12.dp
 
     /**
+     * How far past a RadarChart spoke's end its axis name sits, the engine's `LABEL_OFFSET_PX`.
+     * 8px, a dp each, from `packages/engine/src/charts/radar-chart.ts`.
+     */
+    val radarLabelOffset: Dp get() = 8.dp
+
+    /**
+     * The sine past which a RadarChart axis name sits beside its spoke, and the cosine past which
+     * above or below it, the engine's `LABEL_TILT`. 0.35, from
+     * `packages/engine/src/charts/radar-chart.ts`.
+     */
+    const val radarLabelTilt: Float = 0.35f
+
+    /**
      * The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`:
-     * FunnelChart's and Treemap's `LINE_PX`. 1.5, from
-     * `packages/engine/src/charts/funnel-chart.ts`, `packages/engine/src/charts/treemap.ts`.
+     * FunnelChart's, Treemap's and RadarChart's `LINE_PX`. 1.5, from
+     * `packages/engine/src/charts/funnel-chart.ts`, `packages/engine/src/charts/treemap.ts`,
+     * `packages/engine/src/charts/radar-chart.ts`.
      */
     const val chartLineEstimate: Float = 1.5f
 

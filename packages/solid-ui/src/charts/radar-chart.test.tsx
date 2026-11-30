@@ -2,12 +2,15 @@ import { getByRole } from '@testing-library/dom'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { radarChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import type { ResolvedTheme } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { mount } from '../mount'
 import RadarChart, { type RadarChartProps } from './RadarChart'
+import { solidAdapter } from '../conformance/solid'
+import { states } from './radar-chart.states'
 
 /**
  * RadarChart in the Solid shell (`design/components/radar-chart.md`): the rings,
@@ -191,4 +194,16 @@ describe('RadarChart', () => {
 radarChartReadingLaw({
   shell: 'Solid',
   mount: (props) => mount(() => <RadarChart {...props} />),
+})
+
+/*
+ * No part of a state is drawn past the chart's inline edges, and every axis name is inside the
+ * plot on both axes (`@polymorph/conformance/chart-box`).
+ */
+chartBoxLaw({
+  shell: 'Solid',
+  member: 'RadarChart',
+  entries: states.entries,
+  adapter: solidAdapter,
+  textInPlot: true,
 })

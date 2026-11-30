@@ -823,12 +823,30 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The type size the engine estimates a chart's words at, `ESTIMATED_AXIS_TEXT_PX`.",
   },
   {
+    name: 'radarLabelOffset',
+    root: 'packages/engine/src',
+    recipes: ['charts/radar-chart.ts'],
+    pattern: /const LABEL_OFFSET_PX = (\d+)/,
+    unit: 'px',
+    doc: "How far past a RadarChart spoke's end its axis name sits, the engine's `LABEL_OFFSET_PX`.",
+  },
+  {
+    name: 'radarLabelTilt',
+    root: 'packages/engine/src',
+    recipes: ['charts/radar-chart.ts'],
+    pattern: /const LABEL_TILT = (\d*\.\d+)/,
+    unit: 'fraction',
+    doc:
+      'The sine past which a RadarChart axis name sits beside its spoke, and the cosine past ' +
+      "which above or below it, the engine's `LABEL_TILT`.",
+  },
+  {
     name: 'chartLineEstimate',
     root: 'packages/engine/src',
-    recipes: ['charts/funnel-chart.ts', 'charts/treemap.ts'],
+    recipes: ['charts/funnel-chart.ts', 'charts/treemap.ts', 'charts/radar-chart.ts'],
     pattern: /const LINE_PX = ESTIMATED_AXIS_TEXT_PX \* (\d*\.?\d+)/,
     unit: 'fraction',
-    doc: "The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`: FunnelChart's and Treemap's `LINE_PX`.",
+    doc: "The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`: FunnelChart's, Treemap's and RadarChart's `LINE_PX`.",
   },
   {
     name: 'chartMonthDays',

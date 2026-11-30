@@ -31,7 +31,7 @@ shared `ChartFrame` without cartesian axes, and its grammar types are the tier's
 | `data` | `readonly ChartDatum[]` | required | **one row per axis, in the axes' order**. Rows render in the given order (the grammar's law), and the member binds row *i* to `axes[i]`; a row/axes count mismatch gives a dev warning naming both lengths. Each row has one field per series key; `null` is a **gap**: the polygon breaks at that vertex instead of dropping to zero |
 | `series` | `readonly ChartSeries[]` | required | **≤ the palette's cap**. This is an any-neighbour form, so `--pm-chart-cap` limits it exactly as it limits Scatter. The member reads the token (emitted by the theme at the mode minimum) and dev-warns beyond it (3 canonical; carmine and orchid cap at 2 in dark, the measured caps) |
 | `format` | `ValueFormat` | — | formats values in the tooltip and twin. The radar has no `y` prop: the one shared scale runs from zero to the nice'd maximum across **all** series and axes, and nothing per-axis can be configured |
-| `size` | `ChartSize` | `'md'` | frame heights per `bar-chart.md`'s recipe; the polygon's outer radius fits the plot's shorter side (DonutChart's rule) |
+| `size` | `ChartSize` | `'md'` | frame heights per `bar-chart.md`'s recipe; the polygon's outer radius is the largest that keeps every axis name inside the plot, and never more than half its shorter side (§Recipe, axis labels) |
 | `label` | `string` | required | the accessible name |
 | `locale` | `string` | — | `Intl` formats |
 | `tooltip` | `ChartTooltipConfig \| false` | on, `'dot'` | **vertex mark-as-target**: each vertex has its own readout: axis label header (`hideLabel` removes it), then [series key glyph · series label · formatted value] |
@@ -62,7 +62,7 @@ shared scale refits its maximum to the remaining series, and the twin never hide
 | vertex markers | r 4 (8px) filled with `paint` · **2px ring in `--pm-bg-surface`**; always on, and legible where polygons cross. A vertex is a reading position, and radial position is harder to judge than cartesian position |
 | spokes | `--pm-chart-grid` · 1px solid hairline, center to each axis |
 | rings | `--pm-chart-grid` · 1px solid hairline · **~4** concentric steps (the y-tick default, applied radially), the outermost at the domain maximum. Rings are **polygons through the spokes, not circles**, because a circle implies a continuous scale between axes that does not exist; the scale exists only on the spokes |
-| axis labels | outside the plot at each spoke's end · `text.xs` quartet · `--pm-text-muted`; text uses text tokens, never series colour. Rings carry no figures (never a number on every point); the domain maximum is in the summary sentence and the twin |
+| axis labels | 8px past each spoke's end, inside the plot · `text.xs` quartet · `--pm-text-muted`; text uses text tokens, never series colour. Beside a sideways spoke a name runs outward from its anchor; above or below a vertical one it is centred on it. The radius leaves each name room inside the plot on both axes, its width estimated as the engine estimates a chart's words (`estimateTextWidth`) and its height a line (`ESTIMATED_AXIS_TEXT_PX` × 1.5) *(a chart outside a padded panel would otherwise draw its top name over what is above it)*. A name too wide for the plot at any radius is cut at the plot's edge. Rings carry no figures (never a number on every point); the domain maximum is in the summary sentence and the twin |
 | hover/active lift | the transient emphasis mechanism: the active vertex's polygon stays at full strength, and other polygons ease to opacity 0.8 over `--pm-motion-duration-control` × `--pm-motion-easing-standard`. The active vertex's surface ring thickens 2 → 3px (`[data-active]`, a selector the selectors law checks) |
 | hit area | per vertex, using the engine's naive 2D nearest scan, clamped at `HIT_TARGET_MIN` (24px). At most 18 vertices is well within the scan's declared range |
 | empty state | copy: **"No data yet"**, the English default of `messages.empty`; a localized host's catalog replaces it |
@@ -119,7 +119,7 @@ vertex is read, and they stop at the first and the last series. Otherwise the ke
 prevents, and Enter and Space with and without `onSelect`.
 
 **On iOS** SwiftUI shapes draw the chart, because Swift Charts has no radial scale, and the radius
-leaves room for the axis names inside the plot. VoiceOver's swipe up and down walk every vertex,
+leaves room for the axis names inside the plot as the engine does. VoiceOver's swipe up and down walk every vertex,
 spoke by spoke and at a spoke each polygon, and a double tap calls `onSelect`. A tap reads the
 vertex nearest it within the least hit area, and a tap on the vertex read calls `onSelect`.
 

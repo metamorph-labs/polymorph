@@ -8,9 +8,12 @@ import {
   type ChartSeries,
   type ResolvedTheme,
 } from '@polymorph/react'
+import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { radarChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { RadarChart, type RadarChartProps } from './RadarChart'
+import { reactAdapter } from '../conformance/react'
+import { states } from './radar-chart.states'
 
 /**
  * Browser checks: the rings draw as polygons, and a gap breaks the profile
@@ -133,4 +136,16 @@ describe('RadarChart', () => {
 radarChartReadingLaw({
   shell: 'React',
   mount: async (props) => render(<RadarChart {...props} />),
+})
+
+/*
+ * No part of a state is drawn past the chart's inline edges, and every axis name is inside the
+ * plot on both axes (`@polymorph/conformance/chart-box`).
+ */
+chartBoxLaw({
+  shell: 'React',
+  member: 'RadarChart',
+  entries: states.entries,
+  adapter: reactAdapter,
+  textInPlot: true,
 })

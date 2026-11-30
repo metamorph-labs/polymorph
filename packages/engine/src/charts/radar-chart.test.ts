@@ -61,12 +61,44 @@ describe('the radar model', () => {
     expect(radarChartModel(chart({ loading: true })).state).toBe('loading')
   })
 
-  it('centres the drawing and fits the outer radius to the shorter side', () => {
+  it('centres the drawing and leaves the top axis name a line of room inside the plot', () => {
     const plot = radarChartModel(chart()).plot
     expect(plot?.center).toEqual({ x: 200, y: 150 })
     expect(plot?.transform).toBe('translate(200 150)')
-    expect(plot?.radius).toBe(150)
+    // Half the shorter side, less the name's offset past the spoke (8) and its line (12 × 1.5).
+    expect(plot?.radius).toBe(150 - 8 - 18)
     expect(plot?.angles).toHaveLength(5)
+  })
+
+  it('keeps every axis name inside the plot, on both axes, at a phone’s width too', () => {
+    // A name's box as the radius leaves room for it: beside a sideways spoke it runs outward
+    // from its anchor, above or below a vertical one it is centred on it and a line tall.
+    for (const box of [BOX, { width: 311, height: 240 }, { width: 200, height: 200 }]) {
+      for (const count of [3, 4, 5]) {
+        const plot = radarChartModel(
+          chart({ axes: AXES.slice(0, count), data: ROWS.slice(0, count), box }),
+        ).plot
+        expect(plot).not.toBeNull()
+        for (const [index, name] of (plot?.labels ?? []).entries()) {
+          const angle = plot?.angles[index] ?? 0
+          const width = name.text.length * 12 * 0.6
+          const left = name.anchor === 'start' ? 0 : name.anchor === 'end' ? -width : -width / 2
+          const end = {
+            x: Math.sin(angle) * ((plot?.radius ?? 0) + 8),
+            y: -Math.cos(angle) * ((plot?.radius ?? 0) + 8),
+          }
+          const line = Math.abs(Math.cos(angle)) > 0.35 ? 18 : 9
+          const top =
+            Math.cos(angle) > 0.35 ? end.y - line : Math.cos(angle) < -0.35 ? end.y : end.y - line
+          const bottom = Math.cos(angle) > 0.35 ? end.y : end.y + line
+          const where = `${name.text} in ${box.width}×${box.height} with ${count} axes`
+          expect(end.x + left, where).toBeGreaterThanOrEqual(-box.width / 2 - 1e-9)
+          expect(end.x + left + width, where).toBeLessThanOrEqual(box.width / 2 + 1e-9)
+          expect(top, where).toBeGreaterThanOrEqual(-box.height / 2 - 1e-9)
+          expect(bottom, where).toBeLessThanOrEqual(box.height / 2 + 1e-9)
+        }
+      }
+    }
   })
 
   it('draws the rings as closed polygons through the spokes, then one spoke per axis', () => {
@@ -106,7 +138,8 @@ describe('the radar model', () => {
     // Series-major positions for the pointer, with the gap left unplaced.
     expect(model.positions).toHaveLength(10)
     expect(model.positions[2]).toBeNull()
-    expect(model.positions[0]).toEqual({ x: 200, y: 150 - (4.5 / 5) * 150 })
+    // The radius is the plot's half height less the top name's offset and line: 150 - 8 - 18.
+    expect(model.positions[0]).toEqual({ x: 200, y: 150 - (4.5 / 5) * 124 })
   })
 
   it('refits the shared scale to the visible series, and keeps the full maximum with none', () => {
@@ -183,7 +216,8 @@ describe('the radar readout and selection', () => {
   })
 
   it('places the tooltip just outside the vertex, inside the block margins, and flips its side', () => {
-    const input = chart()
+    // A short plot, where the top vertex is near enough to the top for the margin to hold it.
+    const input = chart({ box: { width: 400, height: 100 } })
     const model = radarChartModel(input)
     const top = radarChartReadout(input, model, at(0)).tooltip
     expect(top?.header).toBe('First response')

@@ -403,9 +403,19 @@ enum PMRecipe {
   /// each, from `packages/engine/src/charts/cartesian.ts`.
   static let chartTextEstimate: CGFloat = 12
 
+  /// How far past a RadarChart spoke's end its axis name sits, the engine's `LABEL_OFFSET_PX`. 8px,
+  /// a point each, from `packages/engine/src/charts/radar-chart.ts`.
+  static let radarLabelOffset: CGFloat = 8
+
+  /// The sine past which a RadarChart axis name sits beside its spoke, and the cosine past which
+  /// above or below it, the engine's `LABEL_TILT`. 0.35, from
+  /// `packages/engine/src/charts/radar-chart.ts`.
+  static let radarLabelTilt: CGFloat = 0.35
+
   /// The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`:
-  /// FunnelChart's and Treemap's `LINE_PX`. 1.5, from `packages/engine/src/charts/funnel-chart.ts`,
-  /// `packages/engine/src/charts/treemap.ts`.
+  /// FunnelChart's, Treemap's and RadarChart's `LINE_PX`. 1.5, from
+  /// `packages/engine/src/charts/funnel-chart.ts`, `packages/engine/src/charts/treemap.ts`,
+  /// `packages/engine/src/charts/radar-chart.ts`.
   static let chartLineEstimate: CGFloat = 1.5
 
   /// A month's length in days when a time axis's stated granularity sets its tick count, the

@@ -1,5 +1,6 @@
 import { Component, signal } from '@angular/core'
 
+import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import {
   radarChartReadingLaw,
   type RadarReadingLawProps,
@@ -7,6 +8,8 @@ import {
 
 import { mountComponent } from '../mount'
 import { RadarChart } from './RadarChart'
+import { angularAdapter } from '../conformance/angular'
+import { states } from './radar-chart.states'
 
 /**
  * RadarChart in the Angular shell: its reading position and the keys that
@@ -55,4 +58,16 @@ radarChartReadingLaw({
     await new Promise<void>((settle) => requestAnimationFrame(() => settle()))
     return mounted
   },
+})
+
+/*
+ * No part of a state is drawn past the chart's inline edges, and every axis name is inside the
+ * plot on both axes (`@polymorph/conformance/chart-box`).
+ */
+chartBoxLaw({
+  shell: 'Angular',
+  member: 'RadarChart',
+  entries: states.entries,
+  adapter: angularAdapter,
+  textInPlot: true,
 })
