@@ -112,6 +112,42 @@
         }.count, 0, "a page with no way back draws a button")
     }
 
+    /// SearchPage with `stickySearch` keeps its search block in view while the
+    /// results scroll under it; without it the block scrolls away with the page
+    /// (`search-page.md`, The search that stays in view).
+    func testASearchThatStaysInViewIsPinnedWhileTheResultsScroll() throws {
+      func page(sticky: Bool) -> some View {
+        PMSearchPage(
+          props: PMSearchPageProps(
+            loadStatus: .ready, title: "Search",
+            search: AnyView(PMSearchInput(props: PMSearchInputProps(ariaLabel: "Search the workspace"))),
+            searchLabel: "Workspace", emptyState: PMEmptyStateProps(title: "Nothing found"),
+            stickySearch: sticky,
+            children: AnyView(
+              VStack(alignment: .leading, spacing: 0) {
+                ForEach(0..<60, id: \.self) { Text(verbatim: "Result \($0)").frame(height: 40) }
+              })))
+      }
+      func scrollViews(in view: NSView) -> [NSScrollView] {
+        (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
+      }
+      for sticky in [true, false] {
+        let scene = Scene(page(sticky: sticky), size: CGSize(width: 360, height: 480))
+        defer { scene.close() }
+        let scroll = try XCTUnwrap(scrollViews(in: scene.host).first, "the page draws no scroll view")
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: 1200))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        scene.settle()
+        let field = try XCTUnwrap(scene.textField())
+        let shown = scroll.documentVisibleRect
+        let drawn = field.convert(field.bounds, to: scroll.documentView)
+        XCTAssertGreaterThan(shown.minY, 600, "the page did not scroll")
+        XCTAssertEqual(
+          shown.intersects(drawn), sticky,
+          sticky ? "the search block scrolled away" : "the search block stayed without the prop")
+      }
+    }
+
     // MARK: Helpers
 
     private func press(_ element: NSObject) {
