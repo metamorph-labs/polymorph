@@ -45,7 +45,8 @@ public struct PMDonutChart: PMDonutChartRendering {
     let state = PMChartState(empty: props.segments.isEmpty, loading: props.loading)
     PMChartFrame(
       member: "DonutChart", label: props.label, size: props.size ?? .md, state: state,
-      attributes: [:], empty: model.messages.empty, twin: model.twin, messages: model.messages
+      attributes: [:], empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
       if props.segments.isEmpty {
         PMChartSkeleton()
@@ -129,7 +130,7 @@ public struct PMDonutChart: PMDonutChartRendering {
     }
     .pmChartPlot(
       label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
-      interactive: true, descriptor: model.descriptor
+      interactive: true, descriptor: model.descriptor, blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
@@ -151,18 +152,30 @@ public struct PMDonutChart: PMDonutChartRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: DonutModel) {
+  /// The keys, as the engine's reading takes them: Left and Right walk the
+  /// ring, Up and Down are not the chart's. `false` for a key the page keeps.
+  private func handle(_ key: PMChartKey, model: DonutModel) -> Bool {
     let count = props.segments.count
     switch key {
-    case .next, .extendNext, .down: reading = .step(reading, by: 1, count: count)
-    case .previous, .extendPrevious, .up: reading = .step(reading, by: -1, count: count)
-    case .activate: activate(model)
-    case .escape: reading = nil
+    case .next, .extendNext, .increment: reading = .step(reading, by: 1, count: count)
+    case .previous, .extendPrevious, .decrement: reading = .step(reading, by: -1, count: count)
+    case .first, .last: reading = .end(reading, last: key == .last, count: count)
+    case .up, .down: return false
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
+      activate(model)
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
+  /// `onSelect` at the segment read (`donutChartSelection`); nothing for a
+  /// segment whose value is not a number, which the payload's value must be.
   private func activate(_ model: DonutModel) {
-    guard let onSelect = props.onSelect, let reading, props.segments.indices.contains(reading.index)
+    guard let onSelect = props.onSelect, let reading, props.segments.indices.contains(reading.index),
+      props.segments[reading.index].value.isFinite
     else { return }
     let segment = props.segments[reading.index]
     onSelect(
@@ -174,7 +187,7 @@ public struct PMDonutChart: PMDonutChartRendering {
 
 /// The donut's drawing (`donutChartModel`).
 @MainActor
-private struct DonutModel {
+struct DonutModel {
   let segments: [PMDonutSegment]
   let painted: [PMChartPaint]
   /// The total of the positive finite values, which every share divides by.
@@ -194,7 +207,7 @@ private struct DonutModel {
     let share: (Double) -> Double = { value in
       value.isFinite && value > 0 && total > 0 ? value / total : 0
     }
-    let percent = PMValueFormat(style: .percent)
+    let percent = Self.shareFormat
     self.segments = props.segments
     self.painted = PMChartPalette.series(
       props.segments.map { PMChartSeries(key: $0.key, label: $0.label, slot: $0.slot) }, theme)
@@ -226,8 +239,11 @@ private struct DonutModel {
     segments[index].value.isFinite ? text.number(segments[index].value, format) : "—"
   }
 
+  /// A share, to one decimal place, as the engine's `SHARE` writes it.
+  static let shareFormat = PMValueFormat(style: .percent, maximumFractionDigits: 1)
+
   func shareText(_ index: Int) -> String {
-    text.number(share(index), PMValueFormat(style: .percent))
+    text.number(share(index), Self.shareFormat)
   }
 
   func row(_ index: Int) -> PMChartReadoutRow {
@@ -372,6 +388,14 @@ public struct DonutChartStates: PMStates {
           props: PMDonutChartProps(
             label: "Open tickets by channel, print", segments: Self.channels, tooltip: .off),
           reading: PMChartReading(index: 1))
+      },
+      PMStateEntry("selectable") {
+        PMDonutChart(
+          props: {
+            var props = open
+            props.onSelect = { _ in }
+            return props
+          }())
       },
       PMStateEntry("reading a segment") {
         PMDonutChart(props: open, reading: PMChartReading(index: 1))
