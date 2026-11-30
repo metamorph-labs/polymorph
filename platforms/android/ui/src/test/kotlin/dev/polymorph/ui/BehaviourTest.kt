@@ -1365,6 +1365,34 @@ class BehaviourTest {
     }
 
     /**
+     * Two digits typed before the screen is drawn again are two typed digits:
+     * each is added to the code, and neither replaces what was entered. The
+     * field compares what arrives with the code it last wrote, not the code
+     * the last composition drew, which is one digit behind for the second key.
+     */
+    @Test
+    fun twoDigitsTypedInsideOneFrameAreAddedToTheCode() = runComposeUiTest {
+        val changes = mutableListOf<String>()
+        val completes = mutableListOf<String>()
+        setContent {
+            Scene { PMOTPInput(ariaLabel = "Code", onChange = { changes += it }, onComplete = { completes += it }) }
+        }
+        val field = onNode(member("OTPInput"))
+        field.performSemanticsAction(SemanticsActions.RequestFocus)
+        for (digit in "1234") field.performTextInput(digit.toString())
+        waitForIdle()
+        assertEquals("1234", changes.last())
+        // No frame is drawn between the two keys.
+        mainClock.autoAdvance = false
+        field.performTextInput("5")
+        field.performTextInput("6")
+        mainClock.autoAdvance = true
+        waitForIdle()
+        assertEquals("123456", changes.last(), "the sixth digit is added to the five before it")
+        assertEquals(listOf("123456"), completes)
+    }
+
+    /**
      * A number written with its calling code that arrives whole sets the
      * country and replaces the digits the field held, and a national number
      * with spaces keeps its digits, under the country shown.
