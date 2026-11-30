@@ -237,7 +237,7 @@ export default function AppShell(given: AppShellProps): JSX.Element {
           rail.value &&
           drawerToggle.value &&
           window.getComputedStyle(drawerToggle.value).display !== 'none' &&
-          rail.value.getAnimations().forEach((animation) => animation.finish())
+          rail.value.getAnimations?.().forEach((animation) => animation.finish())
         )
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)

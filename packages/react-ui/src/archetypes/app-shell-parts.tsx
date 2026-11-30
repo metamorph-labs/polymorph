@@ -289,7 +289,7 @@ export function AppShellRoot({
     const observer = new ResizeObserver(() => {
       if (nav.closest('[data-drawer]') !== null) return
       if (getComputedStyle(toggleBox).display === 'none') return
-      for (const animation of nav.getAnimations()) animation.finish()
+      for (const animation of nav.getAnimations?.() ?? []) animation.finish()
     })
     observer.observe(toggleBox)
     return () => observer.disconnect()

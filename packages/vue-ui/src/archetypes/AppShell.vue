@@ -192,7 +192,7 @@ const effect5 = () => {
       rail.value &&
       drawerToggle.value &&
       window.getComputedStyle(drawerToggle.value).display !== 'none' &&
-      rail.value.getAnimations().forEach((animation) => animation.finish())
+      rail.value.getAnimations?.().forEach((animation) => animation.finish())
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [drawerToggle.value]) if (element) resize?.observe(element)

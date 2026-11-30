@@ -642,7 +642,7 @@ export class AppShell {
         this.rail.value &&
         this.drawerToggle.value &&
         window.getComputedStyle(this.drawerToggle.value).display !== 'none' &&
-        this.rail.value.getAnimations().forEach((animation) => animation.finish())
+        this.rail.value.getAnimations?.().forEach((animation) => animation.finish())
       )
     }
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)

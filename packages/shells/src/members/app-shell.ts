@@ -335,10 +335,11 @@ export default describeMember({
     },
     // A window that narrows past the breakpoint draws the rail closed, as the drawer it now is: the
     // rail was in the grid and has no drawer to close, so the slide the narrowing starts is
-    // finished at once. The drawer's button is drawn exactly where the drawer exists.
+    // finished at once. The drawer's button is drawn exactly where the drawer exists. The effect
+    // runs on mount too, and a document without the Web Animations API has no `getAnimations`.
     {
       resize: ['drawerToggle'],
-      run: "!drawer && rail && drawerToggle && window.getComputedStyle(drawerToggle).display !== 'none' && rail.getAnimations().forEach((animation) => animation.finish())",
+      run: "!drawer && rail && drawerToggle && window.getComputedStyle(drawerToggle).display !== 'none' && rail.getAnimations?.().forEach((animation) => animation.finish())",
     },
     // The bar counts the rail's destinations, again whenever the rail's content changes.
     {
