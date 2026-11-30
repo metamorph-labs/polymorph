@@ -10,8 +10,9 @@
 // maximum lands in it; a non-finite observation is dropped. The count axis is
 // always anchored at zero. The bins touch, with no band padding and no
 // thickness cap: a 2-point surface gap split across each shared edge is the only
-// separator, and the data end is rounded. The ticks sit at bin edges, which
-// Swift Charts thins where they would collide. A bin is labelled "a–b", both
+// separator, and the data end is rounded. The ticks sit at bin edges, thinned
+// to fit by the engine's estimate, the first and the last kept; a flat
+// sample's one bar fills the plot. A bin is labelled "a–b", both
 // edges in `x.format`, in the readout, the spoken reading and the twin.
 //
 // The reading position: a tap reads the bin under it and a tap on the bin
@@ -25,6 +26,8 @@ public struct PMHistogram: PMHistogramRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.locale) private var environmentLocale
   @State private var reading: PMChartReading?
+  /// The plot's measured width, which the edge labels are thinned to.
+  @State private var plotWidth: CGFloat?
   private let props: PMHistogramProps
 
   public init(props: PMHistogramProps) {
@@ -39,12 +42,14 @@ public struct PMHistogram: PMHistogramRendering {
 
   public var body: some View {
     let model = HistogramModel(props: props, theme: theme, locale: locale)
-    let state = PMChartState(empty: model.bins.isEmpty, loading: props.loading)
+    // Empty is a sample with no observations, as on every chart (`chartState`).
+    let state = PMChartState(empty: props.data.isEmpty, loading: props.loading)
     PMChartFrame(
       member: "Histogram", label: props.label, size: props.size ?? .md, state: state,
-      attributes: [:], empty: model.messages.empty, twin: model.twin, messages: model.messages
+      attributes: [:], empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
-      if model.bins.isEmpty {
+      if props.data.isEmpty {
         PMChartSkeleton()
       } else {
         plot(model)
@@ -65,8 +70,10 @@ public struct PMHistogram: PMHistogramRendering {
     return Chart {
       ForEach(Array(model.bins.enumerated()), id: \.offset) { index, bin in
         if bin.count > 0 {
+          // A flat sample's one bin fills the plot.
           RectangleMark(
-            xStart: .value(name, bin.from), xEnd: .value(name, bin.to),
+            xStart: .value(name, model.flat ? model.xRange.lowerBound : bin.from),
+            xEnd: .value(name, model.flat ? model.xRange.upperBound : bin.to),
             yStart: .value(count, 0), yEnd: .value(count, Double(bin.count))
           )
           .foregroundStyle(paint.color)
@@ -99,16 +106,20 @@ public struct PMHistogram: PMHistogramRendering {
     }
     .chartLegend(.hidden)
     .chartYScale(domain: model.domain.range)
-    .chartXScale(domain: model.edges[0]...(model.edges.last ?? model.edges[0]))
+    .chartXScale(domain: model.xRange)
     .chartYAxis {
       PMChartAxes.value(model.domain, theme.chart.grid) { model.text.number($0, props.y?.format) }
     }
     .chartXAxis {
-      PMChartAxes.continuous(model.edges) { model.text.number($0, props.x?.format) }
+      PMChartAxes.continuous(model.edgeTicks(width: plotWidth), span: model.xRange, length: plotWidth) {
+        model.text.number($0, props.x?.format)
+      }
     }
     .chartOverlay { proxy in
       GeometryReader { overlay in
         Rectangle().fill(.clear).contentShape(.rect)
+          .onAppear { plotWidth = proxy.plotSize.width }
+          .onChange(of: proxy.plotSize) { _, size in plotWidth = size.width }
           .gesture(
             SpatialTapGesture().onEnded { tap in
               guard let frame = proxy.plotFrame,
@@ -121,7 +132,8 @@ public struct PMHistogram: PMHistogramRendering {
     }
     .pmChartPlot(
       label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
-      interactive: true, descriptor: model.descriptor
+      interactive: !model.bins.isEmpty, descriptor: model.descriptor,
+      blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
@@ -142,13 +154,24 @@ public struct PMHistogram: PMHistogramRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: HistogramModel) {
+  /// The keys, as the engine's reading takes them: Left and Right walk the
+  /// bins, Up and Down are not the chart's, because a sample has one series.
+  /// `false` for a key the page keeps.
+  private func handle(_ key: PMChartKey, model: HistogramModel) -> Bool {
+    let count = model.bins.count
     switch key {
-    case .next, .extendNext, .up: reading = .step(reading, by: 1, count: model.bins.count)
-    case .previous, .extendPrevious, .down: reading = .step(reading, by: -1, count: model.bins.count)
-    case .activate: activate(model)
-    case .escape: reading = nil
+    case .next, .extendNext, .increment: reading = .step(reading, by: 1, count: count)
+    case .previous, .extendPrevious, .decrement: reading = .step(reading, by: -1, count: count)
+    case .first, .last: reading = .end(reading, last: key == .last, count: count)
+    case .up, .down: return false
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
+      activate(model)
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
   private func activate(_ model: HistogramModel) {
@@ -163,10 +186,16 @@ public struct PMHistogram: PMHistogramRendering {
 
 /// The histogram's drawing (`histogramModel`).
 @MainActor
-private struct HistogramModel {
+struct HistogramModel {
   let bins: [(from: Double, to: Double, count: Int)]
-  /// The bins' edges, one more than the bins: the x axis's ticks.
+  /// The bins' edges, one more than the bins: the x axis's ticks; a flat
+  /// sample's one edge.
   let edges: [Double]
+  /// Whether every observation is the same value: one bin with equal edges.
+  let flat: Bool
+  /// The measure across the plot: the first edge to the last, or half a unit
+  /// either side of a flat sample's value, so its bar has a width.
+  let xRange: ClosedRange<Double>
   /// Each bin as "a–b", both edges in `x.format`.
   let ranges: [String]
   let domain: PMChartDomain
@@ -177,6 +206,7 @@ private struct HistogramModel {
   let twin: PMChartTwinModel
   let countLabel: String
   let yFormat: PMValueFormat?
+  let xFormat: PMValueFormat?
   let label: String
   let rangeLabel: String
   let paint: PMDynamicColor
@@ -191,7 +221,12 @@ private struct HistogramModel {
     let countLabel = props.y?.label ?? messages.countColumn
     let rangeLabel = props.x?.label ?? messages.rangeColumn
     self.bins = bins
-    self.edges = bins.isEmpty ? [0] : [bins[0].from] + bins.map(\.to)
+    let first = bins.first?.from ?? 0
+    let last = bins.last?.to ?? 1
+    let flat = !(last > first)
+    self.flat = flat
+    self.edges = bins.isEmpty ? [] : flat ? [first] : [first] + bins.map(\.to)
+    self.xRange = flat ? (first - 0.5)...(first + 0.5) : first...last
     self.ranges = ranges
     self.domain = PMChartScale.value(
       bins.map { Double($0.count) }, zero: true, count: props.y?.ticks ?? 5)
@@ -209,10 +244,24 @@ private struct HistogramModel {
       rows: zip(ranges, bins).map { [$0, text.number(Double($1.count), props.y?.format)] })
     self.countLabel = countLabel
     self.yFormat = props.y?.format
+    self.xFormat = props.x?.format
     self.label = props.label
     self.rangeLabel = rangeLabel
     self.paint = theme.chart.chart1
   }
+  /// The edges whose labels are drawn on a plot `width` wide: as many as fit
+  /// at the widest label's estimated width, at an even stride with the first
+  /// and the last kept (`thinLabels`, `labelCapacity`); every edge before the
+  /// plot is measured.
+  func edgeTicks(width: CGFloat?) -> [Double] {
+    guard let width else { return edges }
+    let widest =
+      edges.map { PMChartMetrics.estimate(text.number($0, xFormat), size: PMRecipe.chartTextEstimate) }
+      .max() ?? 0
+    let capacity = PMChartThinning.capacity(width, each: widest, gap: PMRecipe.chartLabelGap)
+    return PMChartThinning.kept(edges.count, capacity: capacity).map { edges[$0] }
+  }
+
 
   func row(at index: Int) -> PMChartReadoutRow {
     PMChartReadoutRow(
@@ -326,6 +375,14 @@ public struct HistogramStates: PMStates {
           props: PMHistogramProps(
             data: Self.firstResponse, label: "First response time, print", tooltip: .off),
           reading: PMChartReading(index: 2))
+      },
+      PMStateEntry("selectable") {
+        PMHistogram(
+          props: {
+            var props = week
+            props.onSelect = { _ in }
+            return props
+          }())
       },
       PMStateEntry("reading a bin") {
         PMHistogram(props: week, reading: PMChartReading(index: 2))
