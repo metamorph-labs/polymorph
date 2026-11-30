@@ -32,7 +32,11 @@ function run(command, args, { timeout } = {}) {
     maxBuffer: 256 * 1024 * 1024,
     timeout,
   })
-  return { ok: result.status === 0, out: `${result.stdout ?? ''}${result.stderr ?? ''}`, error: result.error }
+  return {
+    ok: result.status === 0,
+    out: `${result.stdout ?? ''}${result.stderr ?? ''}`,
+    error: result.error,
+  }
 }
 
 if (process.platform !== 'darwin' || !run('xcrun', ['--find', 'xcodebuild']).ok) {
@@ -51,7 +55,8 @@ const wanted = JSON.parse(
 ).ios.device
 const types = runtime.supportedDeviceTypes ?? []
 const type =
-  types.find((each) => each.name === wanted) ?? types.find((each) => each.productFamily === 'iPhone')
+  types.find((each) => each.name === wanted) ??
+  types.find((each) => each.productFamily === 'iPhone')
 if (!type) {
   say(`failed — ${runtime.name} supports no iPhone`)
   process.exit(1)

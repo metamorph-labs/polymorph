@@ -263,7 +263,9 @@ describe(`the generated contracts (${GENERATED})`, () => {
     expect(file).not.toContain('MARK')
     // An initialiser without `children` takes no view builder, which a trailing closure could
     // fall into: `PMCard { … }` is the card's content, never its media.
-    const bare = [...file.matchAll(/and no content[^\n]*\n {2}public init[^]*?\n {2}\) \{/g)]
+    const bare = [
+      ...file.matchAll(/and no content[^\n]*\n {2}public init(?:\(\) \{|[^]*?\n {2}\) \{)/g),
+    ]
     expect(bare.length).toBeGreaterThan(0)
     for (const init of bare) expect(init[0]).not.toContain('@ViewBuilder')
     for (const member of ['PMCard', 'PMDetailPage', 'PMDialog']) {
