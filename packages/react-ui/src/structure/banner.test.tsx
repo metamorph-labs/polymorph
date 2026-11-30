@@ -209,10 +209,12 @@ describe('in an AppShell', () => {
   const shell = () => document.querySelector<HTMLElement>('[data-member="app-shell"]')!
   const rect = (selector: string) => shell().querySelector(selector)!.getBoundingClientRect()
 
+  // A topbar that holds nothing is not drawn, so the frame's topbar holds a Button.
   function Frame({ notice }: { notice?: boolean }) {
     return (
       <AppShell
         sidebar={<AppShell.NavItem icon="inbox" label="Inbox" />}
+        topbar={{ trailing: <Button size="sm" label="Help" /> }}
         {...(notice ? { banner: <Banner tone="warning">Your trial ends in 3 days.</Banner> } : {})}
       >
         <p>The page.</p>

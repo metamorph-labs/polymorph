@@ -380,8 +380,12 @@ describe('DetailPage', () => {
 
     async function framed(height: number) {
       await browser.viewport(1280, height)
+      // A topbar that holds nothing is not drawn, so the frame's topbar holds a Button.
       render(
-        <AppShell sidebar={<Button variant="ghost" tone="neutral" label="Runbooks" />}>
+        <AppShell
+          sidebar={<Button variant="ghost" tone="neutral" label="Runbooks" />}
+          topbar={{ trailing: <Button size="sm" label="Share" /> }}
+        >
           <DetailPage
             backLabel="Back"
             onBack={() => {}}
