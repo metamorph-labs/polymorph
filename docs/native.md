@@ -298,7 +298,8 @@ a table lists what a reader needs first, first, and keeps a value beside its def
 event. The required props lead because every call writes them, and Button's `label` would
 otherwise come seventh. The Swift struct's fields and every initialiser's parameters, the Kotlin
 class's constructor parameters and the parameters of the composables `Members.kt` declares for
-the member are all in that order. `packages/native/src/order.test.ts` holds both platforms'
+the member are all in that order, except that a member whose `children` are words takes them
+first in its composables and its SwiftUI view initialisers ("A member written by hand", below). `packages/native/src/order.test.ts` holds both platforms'
 contracts to the rule, reading the order from the spec's own text, and the registry publishes it
 as each member's `specOrder`.
 
@@ -366,9 +367,9 @@ Each initialiser calls the generated `props:` one, which stays: the screen emitt
 a member's own rendering builds the props it hands on. A new member gets its initialisers from its
 contract. On Android the composables in `Members.kt` already take content as Compose does, a
 `children` slot as the trailing lambda and every other slot as a `@Composable` lambda; their words
-lead in the same way (`PMHeading("Inbox", level = …)`), and the same four members have a second
+lead in the same way (`PMHeading("Inbox", level = …)`), and the same members have a second
 composable that takes their words as `text` (`PMText("Drafts are kept", tone = …)`), drawn as
-Material's `Text`. The list of the four is `WORDS` in `packages/native/src/contracts.ts`.
+Material's `Text`. The list of them is `WORDS` in `packages/native/src/contracts.ts`.
 
 ### Moving a native app to this API
 

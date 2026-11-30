@@ -68,7 +68,7 @@ that typed an input `ChoiceValue` types it `string` or `string[]`, as its mode t
 its contract (`Generated/Members.swift`) that take its props as arguments: words first and
 unlabelled, each content slot a view builder, and `children` the trailing one. Text, Alert,
 Banner and Collapsible also take their words as a string. The `props:` initialiser stays, and the
-screen emitter writes it. In Compose, a member's words now lead its composable, and the same four
+screen emitter writes it. In Compose, a member's words now lead its composable, and the same
 members have a composable that takes their words as `text`. This is additive in use, though the
 Compose parameter order changes with the rest.
 
