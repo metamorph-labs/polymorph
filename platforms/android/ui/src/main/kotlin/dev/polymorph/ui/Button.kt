@@ -34,8 +34,9 @@
 //
 // A Button is as wide as its label unless the layout it is in stretches it:
 // in a Stack whose `align` is `stretch`, the default, it fills the column, as
-// the web's flex column stretches it (`button.md`, Width). An icon-only
-// Button stays square.
+// the web's flex column stretches it (`button.md`, Width), and a `submit`
+// Button in an AuthPage's card fills the card. An icon-only Button stays
+// square.
 //
 // A `count` above zero draws a Badge in its count form, from the centre of an
 // icon-only button's top edge toward its end edge, or after the label of any
@@ -49,6 +50,7 @@ package dev.polymorph.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.wrapContentWidth
@@ -75,6 +77,8 @@ object PMButton : PMButtonRendering {
         val iconOnly = props.iconOnly ?: false
         val trigger = LocalPMTriggerAction.current
         val submit = LocalPMSubmitAction.current
+        // In an AuthPage's card a `submit` Button fills the card's width (`LocalPMSubmitFills`).
+        val fills = LocalPMSubmitFills.current && props.type == PMButtonType.Submit && !iconOnly
         val metrics = PMControlMetrics(size, PM.theme)
 
         // Loading takes precedence over the toggle in the state, as on the
@@ -96,7 +100,11 @@ object PMButton : PMButtonRendering {
         // A layout that stretches its children (a Stack with `align = stretch`, as on the web) sets
         // the least width, and the button fills it; anywhere else the button is its label's width.
         // An icon-only button stays square.
-        Box(contentAlignment = Alignment.Center, propagateMinConstraints = !iconOnly) {
+        Box(
+            modifier = if (fills) Modifier.fillMaxWidth() else Modifier,
+            contentAlignment = Alignment.Center,
+            propagateMinConstraints = !iconOnly,
+        ) {
             PMButtonFrame(
                 appearance = appearance,
                 size = size,

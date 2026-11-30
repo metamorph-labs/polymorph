@@ -26,8 +26,9 @@
 //
 // A Button is as wide as its label unless the layout it is in stretches it:
 // in a Stack whose `align` is `stretch`, the default, it fills the column, as
-// the web's flex column stretches it (`pmStretched`, `button.md`, Width). An
-// icon-only Button stays square.
+// the web's flex column stretches it (`pmStretched`, `button.md`, Width), and
+// a `submit` Button in an AuthPage's card fills the card. An icon-only Button
+// stays square.
 //
 // A `count` above zero draws a Badge in its count form, from the centre of an
 // icon-only button's top edge toward its trailing edge, or after the label of
@@ -43,6 +44,7 @@ public struct PMButton: PMButtonRendering {
   @Environment(\.pmTriggerAction) private var triggerAction
   @Environment(\.pmSubmitAction) private var submitAction
   @Environment(\.pmStretched) private var stretched
+  @Environment(\.pmSubmitFills) private var submitFills
   private let props: PMButtonProps
 
   public init(props: PMButtonProps) {
@@ -77,7 +79,8 @@ public struct PMButton: PMButtonRendering {
         disabled: disabled)
         // A Stack that stretches its children widens the button to its column,
         // as the web's flex column does; an icon-only button stays square.
-        .frame(maxWidth: stretched && !iconOnly ? .infinity : nil)
+        // A `submit` Button in an AuthPage's card fills the card (`pmSubmitFills`).
+        .frame(maxWidth: (stretched || (submitFills && props.type == .submit)) && !iconOnly ? .infinity : nil)
     }
     .buttonStyle(
       PMButtonStyle(

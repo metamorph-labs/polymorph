@@ -1222,6 +1222,19 @@ extension EnvironmentValues {
     get { self[PMSubmitActionKey.self] }
     set { self[PMSubmitActionKey.self] = newValue }
   }
+
+  /// Whether a `submit` Button fills the width it is offered. AuthPage sets it
+  /// around its card's content, where the card sets the width and the fields
+  /// fill it, as the web's archetype stretches the card's submit button
+  /// (`auth-page.md`). It is false everywhere else.
+  var pmSubmitFills: Bool {
+    get { self[PMSubmitFillsKey.self] }
+    set { self[PMSubmitFillsKey.self] = newValue }
+  }
+}
+
+private struct PMSubmitFillsKey: EnvironmentKey {
+  static let defaultValue = false
 }
 
 // MARK: - The field being edited

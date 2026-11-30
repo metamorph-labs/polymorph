@@ -98,7 +98,9 @@ sits in stretches its children across. In a Stack whose `align` is `stretch`, th
 Button fills the column, on every platform: the web's flex column stretches it, the Compose
 Button fills the least width the Stack sets, and the SwiftUI Button fills when the Stack tells it
 to (`\.pmStretched`, which every other member resets for what it holds). In an Inline, a Stack
-with another `align`, or any other member, it keeps its own width. An icon-only Button stays
+with another `align`, or any other member, it keeps its own width. The one exception is a
+`type="submit"` Button in an AuthPage's card, which fills the card under its fields on every
+platform (`auth-page.md`). An icon-only Button stays
 square. There is no width prop: where a child sits and how wide it is belongs to the layout, as it
 does for every other child, and a prop would make each call site decide it again.
 

@@ -1340,6 +1340,28 @@ class BehaviourTest {
     }
 
     /**
+     * A `submit` Button in an AuthPage's card fills the card under its fields,
+     * as the web's archetype stretches it, and a Button of another type keeps
+     * its label's width (`button.md`, Width).
+     */
+    @Test
+    fun aSubmitButtonFillsAnAuthPagesCardAndAnotherButtonDoesNot() = runComposeUiTest {
+        setContent {
+            Scene {
+                PMAuthPage(loadStatus = PMLoadStatus.Ready, title = "Sign in") {
+                    PMFormField(label = "Email") { PMInput() }
+                    PMButton(label = "Continue", type = PMButtonType.Submit)
+                    PMButton(label = "Use a passkey")
+                }
+            }
+        }
+        val field = onNode(member("FormField")).fetchSemanticsNode().boundsInRoot.width
+        val width = { label: String -> onNode(button(label)).fetchSemanticsNode().boundsInRoot.width }
+        assertEquals(field, width("Continue"), 1f, "the submit Button is as wide as the field above it")
+        assertTrue(width("Use a passkey") < field / 2, "a Button of another type keeps its own width")
+    }
+
+    /**
      * A code that arrives whole, as a paste or autofill's does, replaces the
      * digits the field holds and completes once (`otp-input.md`, API); a full
      * code replaced by another does not complete again.
