@@ -31,6 +31,14 @@
 // then `onNavigate` with the `href`, or opens the `href` through
 // `LocalUriHandler`; a row with no `href` is a button.
 //
+// In a collapsed rail, which keeps `space.2` at its sides as the web's does, a
+// NavItem draws its glyph alone, centred, in a fill `space.2` in from the
+// rail's edges, and takes touches over the rail's whole width. Its label is
+// its content description, so TalkBack names it as it does in the open rail,
+// and its `end` stays in the tree, read after the name and not drawn: the
+// web's visually hidden label and `end`. The web's tooltip on a collapsed item
+// is for a pointer and is not drawn (the platform map's note).
+//
 // AppShell keeps the app's content clear of the system bars and a display
 // cutout, in an app drawn edge to edge (the default from API 35): the topbar's
 // surface reaches under the status bar and its slots start below it, the rail
@@ -140,10 +148,12 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalUriHandler
@@ -154,8 +164,11 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import kotlinx.coroutines.launch
 
 /** Which frame an AppShell draws. */
@@ -175,6 +188,9 @@ private val LocalPMShellBar = compositionLocalOf<RowScope?> { null }
 
 /** The NavItems the rail holds, which each adds itself to while it is composed. */
 private val LocalPMShellItems = compositionLocalOf<SnapshotStateList<Any>?> { null }
+
+/** Whether the rail a NavItem is drawn in is collapsed, so the item draws its glyph alone. */
+private val LocalPMShellCollapsed = compositionLocalOf { false }
 
 object PMAppShell : PMAppShellRendering {
     @Composable
@@ -430,6 +446,7 @@ object PMAppShell : PMAppShellRendering {
         val colors = theme.colors
         val motion = theme.defaultMotion
         val current = props.current == true
+        val collapsed = LocalPMShellCollapsed.current
         val interaction = remember { MutableInteractionSource() }
         val hovered by interaction.collectIsHoveredAsState()
         val pressed by interaction.collectIsPressedAsState()
@@ -463,8 +480,12 @@ object PMAppShell : PMAppShellRendering {
             spec,
             label = "glyph",
         )
+        // Collapsed, the row reaches over the rail's `space.2` sides, so it takes touches over the
+        // rail's whole width, and draws its fill inside them, where the web's collapsed item is.
+        val side = if (collapsed) space.s2 else 0.dp
         Row(
             Modifier
+                .overhang(side)
                 .pmMember("AppShell", navItemAttributes(current))
                 .fillMaxWidth()
                 // The click first, so the merged node keeps the row's action.
@@ -474,28 +495,68 @@ object PMAppShell : PMAppShellRendering {
                     role = if (props.href == null) Role.Button else null,
                     onClick = press,
                 )
-                .semantics { if (current) selected = true }
+                .semantics {
+                    if (current) selected = true
+                    // The label a collapsed rail does not draw stays the item's name.
+                    if (collapsed) contentDescription = props.label
+                }
                 .pmHitTarget()
+                .padding(horizontal = side)
                 .pmPressFeedback(pressed && !current)
                 .pmFocusRing(focused, theme.radius.md.dp, onFill = if (current) label else null)
                 .clip(theme.rounded(theme.radius.md))
                 .background(fill)
                 .heightIn(min = density.controlHeight.md.dp)
-                .padding(horizontal = space.s3),
-            horizontalArrangement = Arrangement.spacedBy(space.s3),
+                .padding(horizontal = if (collapsed) 0.dp else space.s3),
+            horizontalArrangement = if (collapsed) Arrangement.Center else Arrangement.spacedBy(space.s3),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             props.icon?.let { PMIconView(it, tint = glyph) }
-            Text(
-                props.label,
-                style = theme.text.sm.textStyle,
-                color = label,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            props.end?.invoke()
+            if (collapsed) {
+                props.end?.let { end -> Unseen(end) }
+            } else {
+                Text(
+                    props.label,
+                    style = theme.text.sm.textStyle,
+                    color = label,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                props.end?.invoke()
+            }
         }
+    }
+
+    /**
+     * Lays the rest of the chain out `side` wider at each end than the room it is given, and
+     * takes only that room: the web's negative inline margin.
+     */
+    private fun Modifier.overhang(side: Dp): Modifier = if (side == 0.dp) {
+        this
+    } else {
+        layout { measurable, constraints ->
+            val reach = side.roundToPx()
+            val placeable = measurable.measure(constraints.offset(horizontal = 2 * reach))
+            layout((placeable.width - 2 * reach).coerceAtLeast(0), placeable.height) { placeable.placeRelative(-reach, 0) }
+        }
+    }
+
+    /**
+     * Words read and not drawn, the web's visually hidden class: `content` takes no room in the
+     * row and is one pixel square inside, because Android leaves a node with no size out of the
+     * accessibility tree, and it draws nothing.
+     */
+    @Composable
+    private fun Unseen(content: PMContent) {
+        Box(
+            Modifier
+                .layout { measurable, _ ->
+                    val pixel = measurable.measure(Constraints.fixed(1, 1))
+                    layout(0, 0) { pixel.placeRelative(0, 0) }
+                }
+                .drawWithContent {},
+        ) { content() }
     }
 
     private fun navItemAttributes(current: Boolean) = buildMap {
@@ -534,7 +595,7 @@ object PMAppShell : PMAppShellRendering {
                     contentDescription = strings.primaryNavigation
                     isTraversalGroup = true
                 }
-                .padding(space.s4),
+                .padding(horizontal = if (collapsed) space.s2 else space.s4, vertical = space.s4),
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
             Row(
@@ -556,11 +617,13 @@ object PMAppShell : PMAppShellRendering {
                     )
                 }
             }
-            Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(space.s2),
-            ) { props.sidebar() }
-            props.sidebarFooter?.invoke()
+            CompositionLocalProvider(LocalPMShellCollapsed provides collapsed) {
+                Column(
+                    Modifier.weight(1f).verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(space.s2),
+                ) { props.sidebar() }
+                props.sidebarFooter?.invoke()
+            }
         }
     }
 
@@ -664,8 +727,9 @@ object PMAppShell : PMAppShellRendering {
 
 /**
  * AppShell's states: the phone's frame with each content layout, pending, a
- * dock and the drawer open, the tablet's frame, open and collapsed, laid out
- * at a tablet's width, and the phone's frame with a banner.
+ * dock and the drawer open, the tablet's frame, open and collapsed, and
+ * collapsed with a NavItem in the rail's footer, laid out at a tablet's width,
+ * and the phone's frame with a banner.
  */
 object AppShellStates : PMStates {
     override val member = "AppShell"
@@ -694,6 +758,7 @@ object AppShellStates : PMStates {
         collapsed: Boolean? = null,
         compact: PMAppShellCompactNavigation? = null,
         rail: List<Pair<String, PMIconRole>> = pages,
+        footer: PMContent? = null,
     ) {
         PMAppShell(
             banner = banner,
@@ -703,6 +768,7 @@ object AppShellStates : PMStates {
             defaultCollapsed = collapsed,
             dock = dock,
             pending = pending,
+            sidebarFooter = footer,
             sidebar = {
                 rail.forEachIndexed { index, (label, icon) ->
                     PMAppShellNavItem(
@@ -734,10 +800,10 @@ object AppShellStates : PMStates {
     }
 
     @Composable
-    private fun Tablet(collapsed: Boolean) {
+    private fun Tablet(collapsed: Boolean, footer: PMContent? = null) {
         CompositionLocalProvider(LocalPMShellLayout provides PMShellLayout.Split) {
             PMFixtureWidth(PMGeometry.compactWidth) {
-                Box(Modifier.height(PMGeometry.compactWidth * TABLET_ASPECT)) { Shell(collapsed = collapsed) }
+                Box(Modifier.height(PMGeometry.compactWidth * TABLET_ASPECT)) { Shell(collapsed = collapsed, footer = footer) }
             }
         }
     }
@@ -761,6 +827,12 @@ object AppShellStates : PMStates {
             PMStateEntry("tablet, the rail beside the content", expect = mapOf("layout" to "split")) { Tablet(collapsed = false) },
             PMStateEntry("tablet, collapsed", expect = mapOf("layout" to "split", "collapsed" to "true")) {
                 Tablet(collapsed = true)
+            },
+            PMStateEntry(
+                "tablet, collapsed, a NavItem in the footer — its glyph alone too",
+                expect = mapOf("layout" to "split", "collapsed" to "true"),
+            ) {
+                Tablet(collapsed = true, footer = { PMAppShellNavItem(href = "#settings", icon = PMIconRole.Settings, label = "Settings") })
             },
             PMStateEntry(
                 "with a banner — a notice across the frame, above the rail and the topbar",
