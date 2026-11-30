@@ -20,9 +20,11 @@
 // given. The twin is the axes × series grid, which shows the values without
 // the polygon's distortion.
 //
-// The reading position: a tap reads the nearest vertex and a tap on the vertex
-// already read calls `onSelect`. Left and right walk the axes, up and down
-// switch series at the same axis; the read vertex's ring thickens, the other
+// The reading position: a tap reads the nearest vertex within the least hit
+// area and a tap on the vertex already read calls `onSelect`. Left and right
+// walk the axes around the polygon, past the last to the first, up and down
+// switch series at the same axis once a vertex is read, and VoiceOver's
+// swipes walk every vertex; the read vertex's ring thickens, the other
 // polygons ease to 0.8, and the readout opens outward from the vertex.
 
 import PolymorphTokens
@@ -51,7 +53,8 @@ public struct PMRadarChart: PMRadarChartRendering {
     let state = PMChartState(empty: props.data.isEmpty || props.axes.isEmpty, loading: props.loading)
     PMChartFrame(
       member: "RadarChart", label: props.label, size: props.size ?? .md, state: state,
-      attributes: [:], empty: model.messages.empty, twin: model.twin, messages: model.messages
+      attributes: [:], empty: model.messages.empty, summary: model.summary, twin: model.twin,
+      messages: model.messages
     ) {
       if props.data.isEmpty || props.axes.isEmpty {
         PMChartSkeleton()
@@ -97,9 +100,9 @@ public struct PMRadarChart: PMRadarChartRendering {
           let points = at.points[series]
           let profile = PMPolar.profile(points)
           Group {
-            if points.allSatisfy({ $0 != nil }) {
-              profile.fill(entry.paint.color.opacity(PMChartMetrics.wash))
-            }
+            // A profile with gaps is washed run by run, each closed across its
+            // ends, as the web's path fills.
+            profile.fill(entry.paint.color.opacity(PMChartMetrics.wash))
             profile.stroke(entry.paint.color, style: stroke)
             ForEach(points.indices, id: \.self) { index in
               if let point = points[index] {
@@ -146,13 +149,18 @@ public struct PMRadarChart: PMRadarChartRendering {
       .contentShape(.rect)
       .gesture(
         SpatialTapGesture().onEnded { tap in
-          if let nearest = at.nearest(tap.location) { tapped(nearest, model: model) }
+          // A tap away from every vertex is over the surface, not over data.
+          if let nearest = at.nearest(tap.location) {
+            tapped(nearest, model: model)
+          } else {
+            reading = nil
+          }
         })
     }
     .accessibilityHidden(false)
     .pmChartPlot(
       label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
-      interactive: true, descriptor: model.descriptor
+      interactive: true, descriptor: model.descriptor, blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
 
@@ -191,15 +199,39 @@ public struct PMRadarChart: PMRadarChartRendering {
     }
   }
 
-  private func handle(_ key: PMChartKey, model: RadarModel) {
+  /// The keys, as the engine's reading takes them: Left and Right walk the
+  /// spokes around the polygon, past the last to the first; Home and End go to
+  /// the first and the last spoke; Up and Down walk the series once a vertex is
+  /// read. `false` for a key the page keeps.
+  private func handle(_ key: PMChartKey, model: RadarModel) -> Bool {
+    let count = model.axes.count
     switch key {
-    case .next, .extendNext: reading = .step(reading, by: 1, count: model.axes.count)
-    case .previous, .extendPrevious: reading = .step(reading, by: -1, count: model.axes.count)
-    case .down: reading = .walkSeries(reading, by: 1, count: model.visible.count)
-    case .up: reading = .walkSeries(reading, by: -1, count: model.visible.count)
-    case .activate: activate(model)
-    case .escape: reading = nil
+    case .next, .extendNext: reading = .step(reading, by: 1, count: count, wraps: true)
+    case .previous, .extendPrevious: reading = .step(reading, by: -1, count: count, wraps: true)
+    case .increment, .decrement:
+      // VoiceOver's one dimension: spoke by spoke, and at a spoke each
+      // polygon, the order the agent's items take, stopping at the ends.
+      let series = max(1, model.visible.count)
+      let last = count * series - 1
+      let at = reading.map { $0.index * series + min($0.series, series - 1) }
+      let next = at.map { min(last, max(0, $0 + (key == .increment ? 1 : -1))) }
+        ?? (key == .increment ? 0 : last)
+      reading = count > 0 ? PMChartReading(index: next / series, series: next % series) : nil
+    case .first, .last: reading = .end(reading, last: key == .last, count: count)
+    case .down, .up:
+      guard
+        let walked = PMChartReading.walkSeries(
+          reading, by: key == .down ? 1 : -1, count: model.visible.count)
+      else { return false }
+      reading = walked
+    case .activate, .enter:
+      guard props.onSelect != nil else { return false }
+      activate(model)
+    case .escape:
+      guard reading != nil else { return false }
+      reading = nil
     }
+    return true
   }
 
   private func activate(_ model: RadarModel) {
@@ -223,14 +255,15 @@ private struct RadarModel {
     let rings: [CGFloat]
     let points: [[CGPoint?]]
 
-    /// The vertex nearest a point, by the engine's naive scan.
+    /// The vertex nearest a point and nearer than the least hit area, by the
+    /// engine's naive scan (`nearest2D`); `nil` when no vertex is that near.
     func nearest(_ point: CGPoint) -> PMChartReading? {
       var best: (PMChartReading, CGFloat)?
       for (series, vertices) in points.enumerated() {
         for (index, vertex) in vertices.enumerated() {
           guard let vertex else { continue }
           let distance = hypot(vertex.x - point.x, vertex.y - point.y)
-          if distance < (best?.1 ?? .infinity) {
+          if distance < (best?.1 ?? PMChartMetrics.hitMinimum) {
             best = (PMChartReading(index: index, series: series), distance)
           }
         }
@@ -442,6 +475,14 @@ public struct RadarChartStates: PMStates {
             axes: Self.skills, data: Self.coaching, label: "Coaching profile, print",
             series: Self.pair, tooltip: .off),
           reading: PMChartReading(index: 2))
+      },
+      PMStateEntry("selectable") {
+        PMRadarChart(
+          props: {
+            var props = coaching
+            props.onSelect = { _ in }
+            return props
+          }())
       },
       PMStateEntry("reading a vertex") {
         PMRadarChart(props: coaching, reading: PMChartReading(index: 2))
