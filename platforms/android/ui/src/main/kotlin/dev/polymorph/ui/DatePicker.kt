@@ -96,10 +96,10 @@ object PMDatePicker : PMDatePickerRendering {
         val granularity = props.granularity ?: PMDatePickerGranularity.Day
         val timed = granularity != PMDatePickerGranularity.Day
 
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         // The controlled `value` when given (null inside it is no date),
         // otherwise the field's own.
-        val current = if (props.value != null) props.value.value else own
+        val current = props.value.or(own)
         // A date or a time entered before the other waits here until the
         // value is complete.
         var waitingDate by remember { mutableStateOf<PMCalendarDate?>(null) }
@@ -294,11 +294,11 @@ object DatePickerStates : PMStates {
                 PMDatePicker(ariaLabel = due, locale = "en-US")
             },
             PMStateEntry("filled", expect = mapOf("state" to "closed", "granularity" to "day")) {
-                PMDatePicker(ariaLabel = due, defaultValue = PMSome(chosen), locale = "en-US")
+                PMDatePicker(ariaLabel = due, defaultValue = chosen, locale = "en-US")
             },
             PMStateEntry("open — Material's date picker in a dialog", expect = mapOf("state" to "open")) {
                 PMFixturePhone {
-                    PMDatePicker(ariaLabel = due, defaultOpen = true, defaultValue = PMSome(chosen), locale = "en-US")
+                    PMDatePicker(ariaLabel = due, defaultOpen = true, defaultValue = chosen, locale = "en-US")
                 }
             },
             PMStateEntry("open, titled, Monday first", expect = mapOf("state" to "open")) {
@@ -306,7 +306,7 @@ object DatePickerStates : PMStates {
                     PMDatePicker(
                         ariaLabel = due,
                         defaultOpen = true,
-                        defaultValue = PMSome(chosen),
+                        defaultValue = chosen,
                         firstDayOfWeek = PMFirstDayOfWeek.FirstDayOfWeek1,
                         locale = "en-US",
                         messages = PMDatePickerMessages(
@@ -323,26 +323,26 @@ object DatePickerStates : PMStates {
                 PMDatePicker(ariaLabel = "Fälligkeitsdatum", locale = "de-DE")
             },
             PMStateEntry("filled — de-DE", expect = mapOf("state" to "closed")) {
-                PMDatePicker(ariaLabel = "Fälligkeitsdatum", defaultValue = PMSome(chosen), locale = "de-DE")
+                PMDatePicker(ariaLabel = "Fälligkeitsdatum", defaultValue = chosen, locale = "de-DE")
             },
             PMStateEntry("clearable", expect = mapOf("state" to "closed")) {
-                PMDatePicker(ariaLabel = due, clearable = true, defaultValue = PMSome(chosen), locale = "en-US")
+                PMDatePicker(ariaLabel = due, clearable = true, defaultValue = chosen, locale = "en-US")
             },
             PMStateEntry("out of range — after maxValue", expect = mapOf("invalid" to "true")) {
                 PMDatePicker(
                     ariaLabel = due,
-                    defaultValue = PMSome(chosen),
+                    defaultValue = chosen,
                     locale = "en-US",
                     maxValue = PMCalendarDate(year = 2026.0, month = 3.0, day = 10.0),
                 )
             },
             PMStateEntry("a refused date — invalid", expect = mapOf("invalid" to "true")) {
-                PMDatePicker(ariaLabel = "Delivery day", defaultValue = PMSome(chosen), isDateUnavailable = { true }, locale = "en-US")
+                PMDatePicker(ariaLabel = "Delivery day", defaultValue = chosen, isDateUnavailable = { true }, locale = "en-US")
             },
             PMStateEntry("datetime — the time after the date", expect = mapOf("granularity" to "minute")) {
                 PMDatePicker(
                     ariaLabel = "Starts",
-                    defaultValue = PMSome(PMCalendarDate(year = 2026.0, month = 3.0, day = 18.0, hour = 9.0, minute = 30.0)),
+                    defaultValue = PMCalendarDate(year = 2026.0, month = 3.0, day = 18.0, hour = 9.0, minute = 30.0),
                     granularity = PMDatePickerGranularity.Minute,
                     locale = "en-US",
                 )
@@ -354,13 +354,13 @@ object DatePickerStates : PMStates {
                 PMDatePicker(ariaLabel = due, locale = "en-US", size = PMControlSize.Sm)
             },
             PMStateEntry("lg", expect = mapOf("size" to "lg")) {
-                PMDatePicker(ariaLabel = due, defaultValue = PMSome(chosen), locale = "en-US", size = PMControlSize.Lg)
+                PMDatePicker(ariaLabel = due, defaultValue = chosen, locale = "en-US", size = PMControlSize.Lg)
             },
             PMStateEntry("invalid", expect = mapOf("invalid" to "true")) {
                 PMDatePicker(ariaLabel = due, invalid = true, locale = "en-US")
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMDatePicker(ariaLabel = due, defaultValue = PMSome(chosen), disabled = true, locale = "en-US")
+                PMDatePicker(ariaLabel = due, defaultValue = chosen, disabled = true, locale = "en-US")
             },
         )
 }

@@ -56,10 +56,10 @@ object PMMonthInput : PMMonthInputRendering {
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
         val readOnly = props.readOnly ?: false
 
-        var own by remember { mutableStateOf(PMDates.month(props.defaultValue?.value)) }
+        var own by remember { mutableStateOf(PMDates.month(props.defaultValue)) }
         // The controlled `value` when given (null inside it, or text that is
         // not a month, is none), otherwise the field's own.
-        val current = if (props.value != null) PMDates.month(props.value.value) else own
+        val current = props.value.let { if (it is PMHeld.App) PMDates.month(it.value) else own }
         val invalid = (props.invalid ?: false) || (field?.invalid ?: false) ||
             PMDates.monthOutOfBounds(current, props.min, props.max)
         val name = props.ariaLabel ?: field?.label
@@ -137,7 +137,7 @@ object MonthInputStates : PMStates {
                 PMMonthInput(ariaLabel = expires, locale = "en-US")
             },
             PMStateEntry("filled", expect = mapOf("size" to "md", "month" to expiry)) {
-                PMMonthInput(ariaLabel = expires, defaultValue = PMSome(expiry), locale = "en-US")
+                PMMonthInput(ariaLabel = expires, defaultValue = expiry, locale = "en-US")
             },
             PMStateEntry("sizes side by side", expect = mapOf("size" to "sm")) {
                 MonthInputSizes()
@@ -145,31 +145,31 @@ object MonthInputStates : PMStates {
             PMStateEntry("out-of-range value", expect = mapOf("invalid" to "true", "month" to "2026-02")) {
                 PMMonthInput(
                     ariaLabel = "Billing month, before the first allowed month",
-                    defaultValue = PMSome("2026-02"),
+                    defaultValue = "2026-02",
                     locale = "en-US",
                     max = "2027-02",
                     min = "2026-03",
                 )
             },
             PMStateEntry("locale order — en-US", expect = mapOf("month" to expiry)) {
-                PMMonthInput(ariaLabel = expires, defaultValue = PMSome(expiry), locale = "en-US")
+                PMMonthInput(ariaLabel = expires, defaultValue = expiry, locale = "en-US")
             },
             PMStateEntry("locale order — ja-JP", expect = mapOf("month" to expiry)) {
-                PMMonthInput(ariaLabel = "有効期限", defaultValue = PMSome(expiry), locale = "ja-JP")
+                PMMonthInput(ariaLabel = "有効期限", defaultValue = expiry, locale = "ja-JP")
             },
             PMStateEntry("right-to-left locale — he-IL", expect = mapOf("month" to expiry)) {
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {
-                    PMMonthInput(ariaLabel = "תוקף", defaultValue = PMSome(expiry), locale = "he-IL")
+                    PMMonthInput(ariaLabel = "תוקף", defaultValue = expiry, locale = "he-IL")
                 }
             },
             PMStateEntry("readOnly", expect = mapOf("readonly" to "true")) {
-                PMMonthInput(ariaLabel = expires, defaultValue = PMSome(expiry), locale = "en-US", readOnly = true)
+                PMMonthInput(ariaLabel = expires, defaultValue = expiry, locale = "en-US", readOnly = true)
             },
             PMStateEntry("invalid", expect = mapOf("invalid" to "true")) {
                 PMMonthInput(ariaLabel = "Expires, required", invalid = true, locale = "en-US")
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMMonthInput(ariaLabel = expires, defaultValue = PMSome(expiry), disabled = true, locale = "en-US")
+                PMMonthInput(ariaLabel = expires, defaultValue = expiry, disabled = true, locale = "en-US")
             },
             // The field a FormField governs, named by its label through the
             // field context, as FormField hands it over. FormField's own node
@@ -192,7 +192,7 @@ object MonthInputStates : PMStates {
     private fun MonthInputSizes() {
         Column(verticalArrangement = Arrangement.spacedBy(PM.theme.defaultDensity.spacing.s3)) {
             for (size in PMControlSize.entries) {
-                PMMonthInput(ariaLabel = "Expires (${size.value})", defaultValue = PMSome(expiry), locale = "en-US", size = size)
+                PMMonthInput(ariaLabel = "Expires (${size.value})", defaultValue = expiry, locale = "en-US", size = size)
             }
         }
     }

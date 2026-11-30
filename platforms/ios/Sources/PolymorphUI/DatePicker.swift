@@ -47,7 +47,7 @@ public struct PMDatePicker: PMDatePickerRendering {
 
   public init(props: PMDatePickerProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
     _presented = State(initialValue: props.defaultOpen ?? false)
   }
 
@@ -85,7 +85,7 @@ public struct PMDatePicker: PMDatePickerRendering {
   /// The chosen date: the controlled `value` when given (`nil` inside it is
   /// none), otherwise the field's own.
   private var value: PMCalendarDate? {
-    props.value ?? draft
+    props.value.or(draft)
   }
 
   private var timed: Bool {
@@ -402,7 +402,7 @@ private struct DatePickerOpen: View {
   let props: PMDatePickerProps
 
   var body: some View {
-    let current = props.defaultValue ?? nil
+    let current = props.defaultValue
     let invalid = PMDatePicker.refused(props, current)
     let calendar = PMDates.calendar(locale)
     VStack(alignment: .trailing, spacing: theme.defaultDensity.space.s1) {

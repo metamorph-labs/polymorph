@@ -26,11 +26,11 @@ public struct PMCalendar: PMCalendarRendering {
 
   public init(props: PMCalendarProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
-    let current = props.value ?? draft
+    let current = props.value.or(draft)
     let disabled = props.disabled ?? false
 
     PMMonthGrid(

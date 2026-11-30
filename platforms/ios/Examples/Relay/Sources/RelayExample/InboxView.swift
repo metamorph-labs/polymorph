@@ -162,7 +162,7 @@ struct InboxView: View {
                       options: model.statusOptions,
                       size: .sm,
                       emptyOption: "Any status",
-                      value: .some(model.status),
+                      value: model.status,
                       onChange: actions.onStatusChange,
                       ariaLabel: "Filter by status"
                     )
@@ -172,7 +172,7 @@ struct InboxView: View {
                       options: model.priorityOptions,
                       size: .sm,
                       emptyOption: "Any priority",
-                      value: .some(model.priority),
+                      value: model.priority,
                       onChange: actions.onPriorityChange,
                       ariaLabel: "Filter by priority"
                     )

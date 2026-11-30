@@ -459,7 +459,7 @@ object PromptInputStates : PMStates {
                 PMPromptInput(
                     hint = "Relay can make mistakes. Check what it changes.",
                     label = label,
-                    leading = { PMSelect(ariaLabel = "Model", defaultValue = PMSome("fast"), options = models, size = PMControlSize.Sm) },
+                    leading = { PMSelect(ariaLabel = "Model", defaultValue = "fast", options = models, size = PMControlSize.Sm) },
                     onSubmit = {},
                     placeholder = placeholder,
                 )

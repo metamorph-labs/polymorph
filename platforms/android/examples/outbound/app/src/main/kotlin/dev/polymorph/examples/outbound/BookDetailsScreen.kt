@@ -21,7 +21,6 @@ import dev.polymorph.ui.PMInput
 import dev.polymorph.ui.PMInputType
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMPhoneInput
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
@@ -133,7 +132,7 @@ fun BookDetailsScreen(model: BookDetailsModel, actions: BookDetailsActions) {
                     )
                 }
                 PMFormField(label = model.words.arrivalLabel, id = "arrival") {
-                    PMTimeInput(value = PMSome(model.arrival), onChange = actions::onArrivalChange)
+                    PMTimeInput(value = model.arrival, onChange = actions::onArrivalChange)
                 }
                 PMFormField(label = model.words.notesLabel, id = "notes") {
                     PMTextarea(rows = 3.0, value = model.notes, onChange = actions::onNotesChange)

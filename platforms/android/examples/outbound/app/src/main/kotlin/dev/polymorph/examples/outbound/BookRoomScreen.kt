@@ -11,9 +11,7 @@ import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMChoiceCard
 import dev.polymorph.ui.PMChoiceCardColumns
-import dev.polymorph.ui.PMChoiceCardMode
 import dev.polymorph.ui.PMChoiceCardOption
-import dev.polymorph.ui.PMChoiceValue
 import dev.polymorph.ui.PMDescriptionList
 import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMErrorSummary
@@ -40,10 +38,10 @@ data class BookRoomModel(
     val errors: List<PMErrorSummaryError>,
     /** Each room with what it adds to a night, in the person's currency. */
     val roomOptions: List<PMChoiceCardOption>,
-    val room: PMChoiceValue?,
+    val room: String,
     val roomError: String?,
     val extraOptions: List<PMChoiceCardOption>,
-    val extras: PMChoiceValue,
+    val extras: List<String>,
     val summaryTitle: String,
     /** The stay, dates, nights, guests, room, extras and total so far. */
     val summary: List<PMDescriptionListItem>,
@@ -57,8 +55,8 @@ data class BookRoomModel(
 
 /** The code the app supplies to `BookRoomScreen`, one function per action. */
 interface BookRoomActions {
-    fun onRoomChange(value: PMChoiceValue)
-    fun onExtrasChange(value: PMChoiceValue)
+    fun onRoomChange(value: String)
+    fun onExtrasChange(value: List<String>)
     fun onNext()
     fun onBack()
     fun onSubmit()
@@ -96,7 +94,6 @@ fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
                     id = "room",
                 ) {
                     PMChoiceCard(
-                        mode = PMChoiceCardMode.Single,
                         options = model.roomOptions,
                         label = model.words.roomLabel,
                         value = model.room,
@@ -106,7 +103,6 @@ fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
                 }
                 PMFormField(label = model.words.extrasLabel, id = "extras") {
                     PMChoiceCard(
-                        mode = PMChoiceCardMode.Multiple,
                         options = model.extraOptions,
                         label = model.words.extrasLabel,
                         value = model.extras,
@@ -125,8 +121,8 @@ fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
  * action that answers returns the empty value of its result.
  */
 object BookRoomInert : BookRoomActions {
-    override fun onRoomChange(value: PMChoiceValue) {}
-    override fun onExtrasChange(value: PMChoiceValue) {}
+    override fun onRoomChange(value: String) {}
+    override fun onExtrasChange(value: List<String>) {}
     override fun onNext() {}
     override fun onBack() {}
     override fun onSubmit() {}

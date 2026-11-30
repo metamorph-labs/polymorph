@@ -269,22 +269,91 @@ public struct PMAccordionProps {
   /// generated members keep it in every case.
   public var keepMounted: Bool?
 
+  /// `type` `single`, without `value`: the member holds its own value, from `defaultValue`.
   public init(
     items: [PMAccordionItem],
-    type: PMAccordionType? = nil,
     collapsible: Bool? = nil,
-    value: PMChoiceValue? = nil,
-    defaultValue: PMChoiceValue? = nil,
-    onValueChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    defaultValue: String? = nil,
+    onValueChange: (@MainActor (String) -> Void)? = nil,
     headingLevel: PMAccordionHeadingLevel? = nil,
     keepMounted: Bool? = nil
   ) {
     self.items = items
-    self.type = type
+    self.type = .single
     self.collapsible = collapsible
-    self.value = value
-    self.defaultValue = defaultValue
-    self.onValueChange = onValueChange
+    self.value = nil
+    self.defaultValue = defaultValue.map(PMChoiceValue.single)
+    self.onValueChange = onValueChange.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.headingLevel = headingLevel
+    self.keepMounted = keepMounted
+  }
+
+  /// `type` `single`, with `value`: the app holds the value, a `String`, and passes it on every
+  /// draw.
+  public init(
+    items: [PMAccordionItem],
+    collapsible: Bool? = nil,
+    value: String,
+    defaultValue: String? = nil,
+    onValueChange: (@MainActor (String) -> Void)? = nil,
+    headingLevel: PMAccordionHeadingLevel? = nil,
+    keepMounted: Bool? = nil
+  ) {
+    self.items = items
+    self.type = .single
+    self.collapsible = collapsible
+    self.value = .single(value)
+    self.defaultValue = defaultValue.map(PMChoiceValue.single)
+    self.onValueChange = onValueChange.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.headingLevel = headingLevel
+    self.keepMounted = keepMounted
+  }
+
+  /// `type` `multiple`, without `value`: the member holds its own value, from `defaultValue`, which
+  /// this case requires.
+  public init(
+    items: [PMAccordionItem],
+    collapsible: Bool? = nil,
+    defaultValue: [String],
+    onValueChange: (@MainActor ([String]) -> Void)? = nil,
+    headingLevel: PMAccordionHeadingLevel? = nil,
+    keepMounted: Bool? = nil
+  ) {
+    self.items = items
+    self.type = .multiple
+    self.collapsible = collapsible
+    self.value = nil
+    self.defaultValue = .multiple(defaultValue)
+    self.onValueChange = onValueChange.map { report in
+      { @MainActor value in if case .multiple(let payload) = value { report(payload) } }
+    }
+    self.headingLevel = headingLevel
+    self.keepMounted = keepMounted
+  }
+
+  /// `type` `multiple`, with `value`: the app holds the value, a `[String]`, and passes it on every
+  /// draw.
+  public init(
+    items: [PMAccordionItem],
+    collapsible: Bool? = nil,
+    value: [String],
+    defaultValue: [String]? = nil,
+    onValueChange: (@MainActor ([String]) -> Void)? = nil,
+    headingLevel: PMAccordionHeadingLevel? = nil,
+    keepMounted: Bool? = nil
+  ) {
+    self.items = items
+    self.type = .multiple
+    self.collapsible = collapsible
+    self.value = .multiple(value)
+    self.defaultValue = defaultValue.map(PMChoiceValue.multiple)
+    self.onValueChange = onValueChange.map { report in
+      { @MainActor value in if case .multiple(let payload) = value { report(payload) } }
+    }
     self.headingLevel = headingLevel
     self.keepMounted = keepMounted
   }
@@ -1486,8 +1555,10 @@ public protocol PMButtonRendering: View {
 
 /// Calendar's props (`design/components/calendar.md`): A month grid for choosing a date.
 public struct PMCalendarProps {
-  public var value: PMCalendarDate??
-  public var defaultValue: PMCalendarDate??
+  /// Who holds the value: the app, with the value a call passes, empty included, or the member,
+  /// from `defaultValue`. A call sets it by passing `value` or leaving it out.
+  public var value: PMHeld<PMCalendarDate?>
+  public var defaultValue: PMCalendarDate?
   public var onChange: (@MainActor (PMCalendarDate?) -> Void)?
   public var minValue: PMCalendarDate?
   public var maxValue: PMCalendarDate?
@@ -1508,9 +1579,9 @@ public struct PMCalendarProps {
   public var ariaLabel: String?
   public var ariaLabelledby: String?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    value: PMCalendarDate?? = nil,
-    defaultValue: PMCalendarDate?? = nil,
+    defaultValue: PMCalendarDate? = nil,
     onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
     minValue: PMCalendarDate? = nil,
     maxValue: PMCalendarDate? = nil,
@@ -1524,7 +1595,41 @@ public struct PMCalendarProps {
     ariaLabel: String? = nil,
     ariaLabelledby: String? = nil
   ) {
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.minValue = minValue
+    self.maxValue = maxValue
+    self.isDateUnavailable = isDateUnavailable
+    self.locale = locale
+    self.firstDayOfWeek = firstDayOfWeek
+    self.focusedValue = focusedValue
+    self.onFocusChange = onFocusChange
+    self.disabled = disabled
+    self.messages = messages
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    value: PMCalendarDate?,
+    defaultValue: PMCalendarDate? = nil,
+    onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
+    minValue: PMCalendarDate? = nil,
+    maxValue: PMCalendarDate? = nil,
+    isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
+    locale: String? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    focusedValue: PMCalendarDate? = nil,
+    onFocusChange: (@MainActor (PMCalendarDate) -> Void)? = nil,
+    disabled: Bool? = nil,
+    messages: PMCalendarMessages? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil
+  ) {
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.minValue = minValue
@@ -1934,13 +2039,12 @@ public struct PMChoiceCardProps {
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
+  /// `mode` `single`, without `value`: the member holds its own value, from `defaultValue`.
   public init(
-    mode: PMChoiceCardMode,
     options: [PMChoiceCardOption],
     label: String,
-    value: PMChoiceValue? = nil,
-    defaultValue: PMChoiceValue? = nil,
-    onChange: (@MainActor (PMChoiceValue) -> Void)? = nil,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
     columns: PMChoiceCardColumns? = nil,
     disabled: Bool? = nil,
     invalid: Bool? = nil,
@@ -1949,12 +2053,112 @@ public struct PMChoiceCardProps {
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
   ) {
-    self.mode = mode
+    self.mode = .single
     self.options = options
     self.label = label
-    self.value = value
-    self.defaultValue = defaultValue
-    self.onChange = onChange
+    self.value = nil
+    self.defaultValue = defaultValue.map(PMChoiceValue.single)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.columns = columns
+    self.disabled = disabled
+    self.invalid = invalid
+    self.id = id
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// `mode` `single`, with `value`: the app holds the value, a `String`, and passes it on every
+  /// draw.
+  public init(
+    options: [PMChoiceCardOption],
+    label: String,
+    value: String,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    columns: PMChoiceCardColumns? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.mode = .single
+    self.options = options
+    self.label = label
+    self.value = .single(value)
+    self.defaultValue = defaultValue.map(PMChoiceValue.single)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.columns = columns
+    self.disabled = disabled
+    self.invalid = invalid
+    self.id = id
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// `mode` `multiple`, without `value`: the member holds its own value, from `defaultValue`, which
+  /// this case requires.
+  public init(
+    options: [PMChoiceCardOption],
+    label: String,
+    defaultValue: [String],
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    columns: PMChoiceCardColumns? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.mode = .multiple
+    self.options = options
+    self.label = label
+    self.value = nil
+    self.defaultValue = .multiple(defaultValue)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .multiple(let payload) = value { report(payload) } }
+    }
+    self.columns = columns
+    self.disabled = disabled
+    self.invalid = invalid
+    self.id = id
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// `mode` `multiple`, with `value`: the app holds the value, a `[String]`, and passes it on every
+  /// draw.
+  public init(
+    options: [PMChoiceCardOption],
+    label: String,
+    value: [String],
+    defaultValue: [String]? = nil,
+    onChange: (@MainActor ([String]) -> Void)? = nil,
+    columns: PMChoiceCardColumns? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.mode = .multiple
+    self.options = options
+    self.label = label
+    self.value = .multiple(value)
+    self.defaultValue = defaultValue.map(PMChoiceValue.multiple)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .multiple(let payload) = value { report(payload) } }
+    }
     self.columns = columns
     self.disabled = disabled
     self.invalid = invalid
@@ -2182,9 +2386,11 @@ public struct PMComboboxProps {
   public var options: [PMComboboxOption]
   /// Selection only by default. Free text that matches nothing resolves to `null` on blur, and the
   /// input restores the selected label. `allowsCustomValue` below is the explicit opt-in, not a
-  /// hidden mode of this pair.
-  public var value: String??
-  public var defaultValue: String??
+  /// hidden mode of this pair. Who holds the value: the app, with the value a call passes, empty
+  /// included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+  /// out.
+  public var value: PMHeld<String?>
+  public var defaultValue: String?
   public var onChange: (@MainActor (String?) -> Void)?
   /// The controlled input text, which async apps use to drive their queries.
   public var inputValue: String?
@@ -2232,10 +2438,10 @@ public struct PMComboboxProps {
   /// Opens on mount, for galleries and tests. Screens let the user open it.
   public var defaultOpen: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
     options: [PMComboboxOption],
-    value: String?? = nil,
-    defaultValue: String?? = nil,
+    defaultValue: String? = nil,
     onChange: (@MainActor (String?) -> Void)? = nil,
     inputValue: String? = nil,
     onInputChange: (@MainActor (String) -> Void)? = nil,
@@ -2261,7 +2467,65 @@ public struct PMComboboxProps {
     defaultOpen: Bool? = nil
   ) {
     self.options = options
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.inputValue = inputValue
+    self.onInputChange = onInputChange
+    self.allowsCustomValue = allowsCustomValue
+    self.onLoadMore = onLoadMore
+    self.messages = messages
+    self.filter = filter
+    self.loading = loading
+    self.emptyMessage = emptyMessage
+    self.clearable = clearable
+    self.onBlur = onBlur
+    self.size = size
+    self.placeholder = placeholder
+    self.disabled = disabled
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.presentation = presentation
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+    self.defaultOpen = defaultOpen
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    options: [PMComboboxOption],
+    value: String?,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    inputValue: String? = nil,
+    onInputChange: (@MainActor (String) -> Void)? = nil,
+    allowsCustomValue: Bool? = nil,
+    onLoadMore: (@MainActor () -> Void)? = nil,
+    messages: PMComboboxMessages? = nil,
+    filter: PMComboboxFilter? = nil,
+    loading: Bool? = nil,
+    emptyMessage: String? = nil,
+    clearable: Bool? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    size: PMControlSize? = nil,
+    placeholder: String? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    presentation: PMComboboxPresentation? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil,
+    defaultOpen: Bool? = nil
+  ) {
+    self.options = options
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.inputValue = inputValue
@@ -2935,9 +3199,11 @@ public enum PMDatePickerPresentation: String, CaseIterable, Sendable {
 public struct PMDatePickerProps {
   /// `CalendarDateTime`: the same package's datetime type, without a time zone, never a JS `Date`
   /// (Calendar's law). The value type follows the granularity, and React Aria enforces the match at
-  /// runtime instead of inventing a midnight time.
-  public var value: PMCalendarDate??
-  public var defaultValue: PMCalendarDate??
+  /// runtime instead of inventing a midnight time. Who holds the value: the app, with the value a
+  /// call passes, empty included, or the member, from `defaultValue`. A call sets it by passing
+  /// `value` or leaving it out.
+  public var value: PMHeld<PMCalendarDate?>
+  public var defaultValue: PMCalendarDate?
   public var onChange: (@MainActor (PMCalendarDate?) -> Void)?
   public var minValue: PMCalendarDate?
   public var maxValue: PMCalendarDate?
@@ -2969,9 +3235,9 @@ public struct PMDatePickerProps {
   /// Opens on mount, for galleries and tests. Screens let the user open it.
   public var defaultOpen: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    value: PMCalendarDate?? = nil,
-    defaultValue: PMCalendarDate?? = nil,
+    defaultValue: PMCalendarDate? = nil,
     onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
     minValue: PMCalendarDate? = nil,
     maxValue: PMCalendarDate? = nil,
@@ -2993,7 +3259,57 @@ public struct PMDatePickerProps {
     ariaRequired: Bool? = nil,
     defaultOpen: Bool? = nil
   ) {
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.minValue = minValue
+    self.maxValue = maxValue
+    self.isDateUnavailable = isDateUnavailable
+    self.locale = locale
+    self.firstDayOfWeek = firstDayOfWeek
+    self.granularity = granularity
+    self.clearable = clearable
+    self.size = size
+    self.disabled = disabled
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.presentation = presentation
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+    self.defaultOpen = defaultOpen
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    value: PMCalendarDate?,
+    defaultValue: PMCalendarDate? = nil,
+    onChange: (@MainActor (PMCalendarDate?) -> Void)? = nil,
+    minValue: PMCalendarDate? = nil,
+    maxValue: PMCalendarDate? = nil,
+    isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
+    locale: String? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    granularity: PMDatePickerGranularity? = nil,
+    clearable: Bool? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    presentation: PMDatePickerPresentation? = nil,
+    messages: PMDatePickerMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil,
+    defaultOpen: Bool? = nil
+  ) {
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.minValue = minValue
@@ -3038,9 +3354,10 @@ public enum PMDateRangePickerPresentation: String, CaseIterable, Sendable {
 public struct PMDateRangePickerProps {
   /// Both ends or `null`. A half-entered range is never reported. `onChange` fires when the second
   /// end is committed, and clearing reports `null`. Uses `CalendarDate`, never `Date` (Calendar's
-  /// law).
-  public var value: PMDateRange??
-  public var defaultValue: PMDateRange??
+  /// law). Who holds the value: the app, with the value a call passes, empty included, or the
+  /// member, from `defaultValue`. A call sets it by passing `value` or leaving it out.
+  public var value: PMHeld<PMDateRange?>
+  public var defaultValue: PMDateRange?
   public var onChange: (@MainActor (PMDateRange?) -> Void)?
   /// react-aria's validation, forwarded. A typed date outside the bounds marks the field invalid.
   /// React Aria marks a reversed pair (end before start) invalid on both halves.
@@ -3075,9 +3392,9 @@ public struct PMDateRangePickerProps {
   /// Opens on mount, for galleries and tests. Screens let the user open it.
   public var defaultOpen: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    value: PMDateRange?? = nil,
-    defaultValue: PMDateRange?? = nil,
+    defaultValue: PMDateRange? = nil,
     onChange: (@MainActor (PMDateRange?) -> Void)? = nil,
     minValue: PMCalendarDate? = nil,
     maxValue: PMCalendarDate? = nil,
@@ -3099,7 +3416,57 @@ public struct PMDateRangePickerProps {
     ariaRequired: Bool? = nil,
     defaultOpen: Bool? = nil
   ) {
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.minValue = minValue
+    self.maxValue = maxValue
+    self.isDateUnavailable = isDateUnavailable
+    self.locale = locale
+    self.firstDayOfWeek = firstDayOfWeek
+    self.clearable = clearable
+    self.size = size
+    self.disabled = disabled
+    self.invalid = invalid
+    self.id = id
+    self.startName = startName
+    self.endName = endName
+    self.presentation = presentation
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+    self.defaultOpen = defaultOpen
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    value: PMDateRange?,
+    defaultValue: PMDateRange? = nil,
+    onChange: (@MainActor (PMDateRange?) -> Void)? = nil,
+    minValue: PMCalendarDate? = nil,
+    maxValue: PMCalendarDate? = nil,
+    isDateUnavailable: (@MainActor (PMCalendarDate) -> Bool)? = nil,
+    locale: String? = nil,
+    firstDayOfWeek: PMFirstDayOfWeek? = nil,
+    clearable: Bool? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    startName: String? = nil,
+    endName: String? = nil,
+    presentation: PMDateRangePickerPresentation? = nil,
+    messages: PMDateRangePickerMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil,
+    defaultOpen: Bool? = nil
+  ) {
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.minValue = minValue
@@ -3375,10 +3742,10 @@ public enum PMDiffDisplay: String, CaseIterable, Sendable {
 public struct PMDiffProps {
   /// The old value. Missing, `null` or empty means there was none: with an `after`, the change is
   /// an addition.
-  public var before: String??
+  public var before: String?
   /// The new value. Missing, `null` or empty means there is none: with a `before`, the change is a
   /// removal. Equal sides are no change.
-  public var after: String??
+  public var after: String?
   /// `inline` (the default) is a short value inside a sentence or a cell. `lines` compares two
   /// texts of several lines, line by line.
   public var display: PMDiffDisplay?
@@ -3392,8 +3759,8 @@ public struct PMDiffProps {
   public var messages: PMDiffMessages?
 
   public init(
-    before: String?? = nil,
-    after: String?? = nil,
+    before: String? = nil,
+    after: String? = nil,
     display: PMDiffDisplay? = nil,
     label: String? = nil,
     context: Double? = nil,
@@ -3546,9 +3913,10 @@ public protocol PMDrawerRendering: View {
 public struct PMDurationInputProps {
   /// Whole seconds, and `null` for the empty field. `onChange` reports committed values: a step as
   /// it fires, typed digits when focus leaves the field or on Enter, each held inside `min` and
-  /// `max`.
-  public var value: Double??
-  public var defaultValue: Double??
+  /// `max`. Who holds the value: the app, with the value a call passes, empty included, or the
+  /// member, from `defaultValue`. A call sets it by passing `value` or leaving it out.
+  public var value: PMHeld<Double?>
+  public var defaultValue: Double?
   public var onChange: (@MainActor (Double?) -> Void)?
   /// Which counts show, in any order; they are drawn largest first. Days, hours and minutes by
   /// default.
@@ -3575,9 +3943,9 @@ public struct PMDurationInputProps {
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    value: Double?? = nil,
-    defaultValue: Double?? = nil,
+    defaultValue: Double? = nil,
     onChange: (@MainActor (Double?) -> Void)? = nil,
     units: [PMDurationUnit]? = nil,
     min: Double? = nil,
@@ -3595,7 +3963,49 @@ public struct PMDurationInputProps {
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
   ) {
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.units = units
+    self.min = min
+    self.max = max
+    self.locale = locale
+    self.messages = messages
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    value: Double?,
+    defaultValue: Double? = nil,
+    onChange: (@MainActor (Double?) -> Void)? = nil,
+    units: [PMDurationUnit]? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    locale: String? = nil,
+    messages: PMDurationInputMessages? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.units = units
@@ -5520,9 +5930,11 @@ public protocol PMMeterRendering: View {
 /// no popup.
 public struct PMMonthInputProps {
   /// A month as `YYYY-MM`, the form `<input type="month">` reports, or `null` while a segment is
-  /// empty. Text that is not a month shows as empty.
-  public var value: String??
-  public var defaultValue: String??
+  /// empty. Text that is not a month shows as empty. Who holds the value: the app, with the value a
+  /// call passes, empty included, or the member, from `defaultValue`. A call sets it by passing
+  /// `value` or leaving it out.
+  public var value: PMHeld<String?>
+  public var defaultValue: String?
   /// Called with `YYYY-MM` once both segments are filled, and with `null` once one is erased.
   public var onChange: (@MainActor (String?) -> Void)?
   /// The first month the field accepts, as `YYYY-MM`. An earlier month marks the field invalid.
@@ -5547,9 +5959,9 @@ public struct PMMonthInputProps {
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    value: String?? = nil,
-    defaultValue: String?? = nil,
+    defaultValue: String? = nil,
     onChange: (@MainActor (String?) -> Void)? = nil,
     min: String? = nil,
     max: String? = nil,
@@ -5566,7 +5978,47 @@ public struct PMMonthInputProps {
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
   ) {
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.min = min
+    self.max = max
+    self.locale = locale
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    value: String?,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    min: String? = nil,
+    max: String? = nil,
+    locale: String? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMMonthInputMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.min = min
@@ -5741,9 +6193,11 @@ public protocol PMMultiSelectRendering: View {
 /// NumberInput's props (`design/components/number-input.md`): A number field that formats and
 /// steps.
 public struct PMNumberInputProps {
-  /// `null` is the empty field.
-  public var value: Double??
-  public var defaultValue: Double??
+  /// `null` is the empty field. Who holds the value: the app, with the value a call passes, empty
+  /// included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+  /// out.
+  public var value: PMHeld<Double?>
+  public var defaultValue: Double?
   /// Reports committed numbers only, never unparsed text and never `NaN`.
   public var onChange: (@MainActor (Double?) -> Void)?
   /// Typed values are clamped at commit. The steppers snap to the step and stop at the limits.
@@ -5778,9 +6232,9 @@ public struct PMNumberInputProps {
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    value: Double?? = nil,
-    defaultValue: Double?? = nil,
+    defaultValue: Double? = nil,
     onChange: (@MainActor (Double?) -> Void)? = nil,
     min: Double? = nil,
     max: Double? = nil,
@@ -5803,7 +6257,59 @@ public struct PMNumberInputProps {
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
   ) {
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.min = min
+    self.max = max
+    self.step = step
+    self.format = format
+    self.onBlur = onBlur
+    self.onFocus = onFocus
+    self.prefix = prefix
+    self.suffix = suffix
+    self.size = size
+    self.placeholder = placeholder
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.id = id
+    self.name = name
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    value: Double?,
+    defaultValue: Double? = nil,
+    onChange: (@MainActor (Double?) -> Void)? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    step: Double? = nil,
+    format: PMNumberFormat? = nil,
+    onBlur: (@MainActor () -> Void)? = nil,
+    onFocus: (@MainActor () -> Void)? = nil,
+    prefix: String? = nil,
+    suffix: String? = nil,
+    size: PMControlSize? = nil,
+    placeholder: String? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    id: String? = nil,
+    name: String? = nil,
+    messages: PMNumberInputMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.min = min
@@ -6671,9 +7177,11 @@ public struct PMRatingProps {
   /// names it, and a shown rating's sentence starts with it ("Average rating").
   public var label: String
   /// What the rating holds. A control holds a whole number from 1 to `max`, or `null` for no
-  /// rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place.
-  public var value: Double??
-  public var defaultValue: Double??
+  /// rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place. Who holds
+  /// the value: the app, with the value a call passes, empty included, or the member, from
+  /// `defaultValue`. A call sets it by passing `value` or leaving it out.
+  public var value: PMHeld<Double?>
+  public var defaultValue: Double?
   /// The value a press or a key chose, or `null` when a press cleared it. Never called for a shown
   /// rating.
   public var onChange: (@MainActor (Double?) -> Void)?
@@ -6697,10 +7205,10 @@ public struct PMRatingProps {
   /// A required rating cannot be cleared by a press.
   public var ariaRequired: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
     label: String,
-    value: Double?? = nil,
-    defaultValue: Double?? = nil,
+    defaultValue: Double? = nil,
     onChange: (@MainActor (Double?) -> Void)? = nil,
     max: Double? = nil,
     readOnly: Bool? = nil,
@@ -6716,7 +7224,45 @@ public struct PMRatingProps {
     ariaRequired: Bool? = nil
   ) {
     self.label = label
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.max = max
+    self.readOnly = readOnly
+    self.disabled = disabled
+    self.invalid = invalid
+    self.size = size
+    self.name = name
+    self.locale = locale
+    self.messages = messages
+    self.id = id
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    label: String,
+    value: Double?,
+    defaultValue: Double? = nil,
+    onChange: (@MainActor (Double?) -> Void)? = nil,
+    max: Double? = nil,
+    readOnly: Bool? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    size: PMControlSize? = nil,
+    name: String? = nil,
+    locale: String? = nil,
+    messages: PMRatingMessages? = nil,
+    id: String? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.label = label
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.max = max
@@ -7351,9 +7897,11 @@ public struct PMSelectProps {
   public var disabled: Bool?
   /// The chosen option's value. Controlled when given. `null` is nothing chosen: the trigger shows
   /// the placeholder, or the empty choice when `emptyOption` is set. A caller clears the choice
-  /// with `null`, because `undefined` is no value, which hands the choice back to the member.
-  public var value: String??
-  public var defaultValue: String??
+  /// with `null`, because `undefined` is no value, which hands the choice back to the member. Who
+  /// holds the value: the app, with the value a call passes, empty included, or the member, from
+  /// `defaultValue`. A call sets it by passing `value` or leaving it out.
+  public var value: PMHeld<String?>
+  public var defaultValue: String?
   public var onChange: (@MainActor (String?) -> Void)?
   public var name: String?
   public var id: String?
@@ -7372,6 +7920,7 @@ public struct PMSelectProps {
   /// Opens on mount. For galleries and tests; screens let the user open it.
   public var defaultOpen: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
     options: [PMSelectOptionEntry],
     size: PMControlSize? = nil,
@@ -7379,8 +7928,7 @@ public struct PMSelectProps {
     emptyOption: String? = nil,
     invalid: Bool? = nil,
     disabled: Bool? = nil,
-    value: String?? = nil,
-    defaultValue: String?? = nil,
+    defaultValue: String? = nil,
     onChange: (@MainActor (String?) -> Void)? = nil,
     name: String? = nil,
     id: String? = nil,
@@ -7397,7 +7945,47 @@ public struct PMSelectProps {
     self.emptyOption = emptyOption
     self.invalid = invalid
     self.disabled = disabled
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.name = name
+    self.id = id
+    self.presentation = presentation
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+    self.defaultOpen = defaultOpen
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    options: [PMSelectOptionEntry],
+    size: PMControlSize? = nil,
+    placeholder: String? = nil,
+    emptyOption: String? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    value: String?,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    presentation: PMSelectPresentation? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil,
+    defaultOpen: Bool? = nil
+  ) {
+    self.options = options
+    self.size = size
+    self.placeholder = placeholder
+    self.emptyOption = emptyOption
+    self.invalid = invalid
+    self.disabled = disabled
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.name = name
@@ -7634,12 +8222,11 @@ public struct PMSliderProps {
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
+  /// `range` left out, without `value`: the member holds its own value, from `defaultValue`.
   public init(
-    value: PMSliderValue? = nil,
-    defaultValue: PMSliderValue? = nil,
-    onChange: (@MainActor (PMSliderValue) -> Void)? = nil,
-    onCommit: (@MainActor (PMSliderValue) -> Void)? = nil,
-    range: Bool? = nil,
+    defaultValue: Double? = nil,
+    onChange: (@MainActor (Double) -> Void)? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil,
     min: Double? = nil,
     max: Double? = nil,
     step: Double? = nil,
@@ -7652,11 +8239,137 @@ public struct PMSliderProps {
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
   ) {
-    self.value = value
-    self.defaultValue = defaultValue
-    self.onChange = onChange
-    self.onCommit = onCommit
-    self.range = range
+    self.value = nil
+    self.defaultValue = defaultValue.map(PMSliderValue.single)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.onCommit = onCommit.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.range = false
+    self.min = min
+    self.max = max
+    self.step = step
+    self.showValue = showValue
+    self.formatValue = formatValue
+    self.disabled = disabled
+    self.invalid = invalid
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// `range` left out, with `value`: the app holds the value, a `Double`, and passes it on every
+  /// draw.
+  public init(
+    value: Double,
+    defaultValue: Double? = nil,
+    onChange: (@MainActor (Double) -> Void)? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    step: Double? = nil,
+    showValue: Bool? = nil,
+    formatValue: (@MainActor (Double) -> String)? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.value = .single(value)
+    self.defaultValue = defaultValue.map(PMSliderValue.single)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.onCommit = onCommit.map { report in
+      { @MainActor value in if case .single(let payload) = value { report(payload) } }
+    }
+    self.range = false
+    self.min = min
+    self.max = max
+    self.step = step
+    self.showValue = showValue
+    self.formatValue = formatValue
+    self.disabled = disabled
+    self.invalid = invalid
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// `range` set, without `value`: the member holds its own value, from `defaultValue`, which this
+  /// case requires.
+  public init(
+    defaultValue: (Double, Double),
+    onChange: (@MainActor ((Double, Double)) -> Void)? = nil,
+    onCommit: (@MainActor ((Double, Double)) -> Void)? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    step: Double? = nil,
+    showValue: Bool? = nil,
+    formatValue: (@MainActor (Double) -> String)? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.value = nil
+    self.defaultValue = .range(defaultValue)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .range(let payload) = value { report(payload) } }
+    }
+    self.onCommit = onCommit.map { report in
+      { @MainActor value in if case .range(let payload) = value { report(payload) } }
+    }
+    self.range = true
+    self.min = min
+    self.max = max
+    self.step = step
+    self.showValue = showValue
+    self.formatValue = formatValue
+    self.disabled = disabled
+    self.invalid = invalid
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// `range` set, with `value`: the app holds the value, a `(Double, Double)`, and passes it on
+  /// every draw.
+  public init(
+    value: (Double, Double),
+    defaultValue: (Double, Double)? = nil,
+    onChange: (@MainActor ((Double, Double)) -> Void)? = nil,
+    onCommit: (@MainActor ((Double, Double)) -> Void)? = nil,
+    min: Double? = nil,
+    max: Double? = nil,
+    step: Double? = nil,
+    showValue: Bool? = nil,
+    formatValue: (@MainActor (Double) -> String)? = nil,
+    disabled: Bool? = nil,
+    invalid: Bool? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.value = .range(value)
+    self.defaultValue = defaultValue.map(PMSliderValue.range)
+    self.onChange = onChange.map { report in
+      { @MainActor value in if case .range(let payload) = value { report(payload) } }
+    }
+    self.onCommit = onCommit.map { report in
+      { @MainActor value in if case .range(let payload) = value { report(payload) } }
+    }
+    self.range = true
     self.min = min
     self.max = max
     self.step = step
@@ -8736,9 +9449,10 @@ public struct PMTimeInputProps {
   /// `@internationalized/date`'s `Time`: a plain time of day with no date and no time zone, never a
   /// JS `Date` (Calendar's law). The field edits down to its granularity. Finer fields in a
   /// supplied value (seconds on a `Time` the app built) are kept unchanged, never silently set to
-  /// zero.
-  public var value: PMTime??
-  public var defaultValue: PMTime??
+  /// zero. Who holds the value: the app, with the value a call passes, empty included, or the
+  /// member, from `defaultValue`. A call sets it by passing `value` or leaving it out.
+  public var value: PMHeld<PMTime?>
+  public var defaultValue: PMTime?
   public var onChange: (@MainActor (PMTime?) -> Void)?
   /// The segment list: `'minute'` is `[hh] [mm]`, and `'hour'` drops the minute segment. Seconds
   /// are not offered, because no known screen edits them, and options are added only when needed.
@@ -8764,9 +9478,9 @@ public struct PMTimeInputProps {
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
-    value: PMTime?? = nil,
-    defaultValue: PMTime?? = nil,
+    defaultValue: PMTime? = nil,
     onChange: (@MainActor (PMTime?) -> Void)? = nil,
     granularity: PMTimeInputGranularity? = nil,
     hourCycle: PMTimeInputHourCycle? = nil,
@@ -8783,7 +9497,47 @@ public struct PMTimeInputProps {
     ariaLabelledby: String? = nil,
     ariaRequired: Bool? = nil
   ) {
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.granularity = granularity
+    self.hourCycle = hourCycle
+    self.locale = locale
+    self.size = size
+    self.disabled = disabled
+    self.readOnly = readOnly
+    self.invalid = invalid
+    self.name = name
+    self.id = id
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    value: PMTime?,
+    defaultValue: PMTime? = nil,
+    onChange: (@MainActor (PMTime?) -> Void)? = nil,
+    granularity: PMTimeInputGranularity? = nil,
+    hourCycle: PMTimeInputHourCycle? = nil,
+    locale: String? = nil,
+    size: PMControlSize? = nil,
+    disabled: Bool? = nil,
+    readOnly: Bool? = nil,
+    invalid: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    messages: PMTimeInputMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.granularity = granularity
@@ -9069,8 +9823,10 @@ public struct PMTreeProps {
   public var defaultExpanded: Set<String>?
   /// Called with the next set of open branches, controlled or not.
   public var onExpandedChange: (@MainActor (Set<String>) -> Void)?
-  /// The selected item's id. Controlled when given, and `null` selects nothing.
-  public var value: String??
+  /// The selected item's id. Controlled when given, and `null` selects nothing. Who holds the
+  /// value: the app, with the value a call passes, empty included, or the member, from
+  /// `defaultValue`. A call sets it by passing `value` or leaving it out.
+  public var value: PMHeld<String?>
   /// The item selected at first, while the tree holds the selection.
   public var defaultValue: String?
   /// Called with the id of the item a reader selects.
@@ -9084,13 +9840,13 @@ public struct PMTreeProps {
   /// Omit for the generic English defaults; localized hosts pass their own.
   public var messages: PMTreeMessages?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
     label: String,
     items: [PMTreeItem],
     expanded: Set<String>? = nil,
     defaultExpanded: Set<String>? = nil,
     onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
-    value: String?? = nil,
     defaultValue: String? = nil,
     onChange: (@MainActor (String) -> Void)? = nil,
     loading: Bool? = nil,
@@ -9103,7 +9859,37 @@ public struct PMTreeProps {
     self.expanded = expanded
     self.defaultExpanded = defaultExpanded
     self.onExpandedChange = onExpandedChange
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.loading = loading
+    self.hasMore = hasMore
+    self.onLoadMore = onLoadMore
+    self.messages = messages
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    label: String,
+    items: [PMTreeItem],
+    expanded: Set<String>? = nil,
+    defaultExpanded: Set<String>? = nil,
+    onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
+    value: String?,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String) -> Void)? = nil,
+    loading: Bool? = nil,
+    hasMore: Bool? = nil,
+    onLoadMore: (@MainActor (String?) -> Void)? = nil,
+    messages: PMTreeMessages? = nil
+  ) {
+    self.label = label
+    self.items = items
+    self.expanded = expanded
+    self.defaultExpanded = defaultExpanded
+    self.onExpandedChange = onExpandedChange
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.loading = loading
@@ -9148,8 +9934,10 @@ public struct PMTreeSelectProps {
   /// Called with a branch's id, or `null` for the top level, when a reader asks for more.
   public var onLoadMore: (@MainActor (String?) -> Void)?
   /// The chosen node's id. Controlled when given. `null` is no node, and the empty choice when
-  /// `emptyOption` is set.
-  public var value: String??
+  /// `emptyOption` is set. Who holds the value: the app, with the value a call passes, empty
+  /// included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+  /// out.
+  public var value: PMHeld<String?>
   /// The node chosen at first, while the member holds the choice.
   public var defaultValue: String?
   /// Called with the id of the node a reader chooses, and `null` for the empty choice.
@@ -9181,6 +9969,7 @@ public struct PMTreeSelectProps {
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
+  /// Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
   public init(
     label: String,
     items: [PMTreeItem],
@@ -9190,7 +9979,6 @@ public struct PMTreeSelectProps {
     loading: Bool? = nil,
     hasMore: Bool? = nil,
     onLoadMore: (@MainActor (String?) -> Void)? = nil,
-    value: String?? = nil,
     defaultValue: String? = nil,
     onChange: (@MainActor (String?) -> Void)? = nil,
     valueLabel: String? = nil,
@@ -9217,7 +10005,65 @@ public struct PMTreeSelectProps {
     self.loading = loading
     self.hasMore = hasMore
     self.onLoadMore = onLoadMore
-    self.value = value
+    self.value = .member
+    self.defaultValue = defaultValue
+    self.onChange = onChange
+    self.valueLabel = valueLabel
+    self.emptyOption = emptyOption
+    self.placeholder = placeholder
+    self.size = size
+    self.invalid = invalid
+    self.disabled = disabled
+    self.name = name
+    self.id = id
+    self.defaultOpen = defaultOpen
+    self.presentation = presentation
+    self.messages = messages
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabel = ariaLabel
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaRequired = ariaRequired
+  }
+
+  /// With `value`: the app holds the value and passes it on every draw, `nil` for no value; the
+  /// member reports each change and draws what it is given.
+  public init(
+    label: String,
+    items: [PMTreeItem],
+    expanded: Set<String>? = nil,
+    defaultExpanded: Set<String>? = nil,
+    onExpandedChange: (@MainActor (Set<String>) -> Void)? = nil,
+    loading: Bool? = nil,
+    hasMore: Bool? = nil,
+    onLoadMore: (@MainActor (String?) -> Void)? = nil,
+    value: String?,
+    defaultValue: String? = nil,
+    onChange: (@MainActor (String?) -> Void)? = nil,
+    valueLabel: String? = nil,
+    emptyOption: String? = nil,
+    placeholder: String? = nil,
+    size: PMControlSize? = nil,
+    invalid: Bool? = nil,
+    disabled: Bool? = nil,
+    name: String? = nil,
+    id: String? = nil,
+    defaultOpen: Bool? = nil,
+    presentation: PMTreeSelectPresentation? = nil,
+    messages: PMTreeMessages? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabel: String? = nil,
+    ariaLabelledby: String? = nil,
+    ariaRequired: Bool? = nil
+  ) {
+    self.label = label
+    self.items = items
+    self.expanded = expanded
+    self.defaultExpanded = defaultExpanded
+    self.onExpandedChange = onExpandedChange
+    self.loading = loading
+    self.hasMore = hasMore
+    self.onLoadMore = onLoadMore
+    self.value = .app(value)
     self.defaultValue = defaultValue
     self.onChange = onChange
     self.valueLabel = valueLabel

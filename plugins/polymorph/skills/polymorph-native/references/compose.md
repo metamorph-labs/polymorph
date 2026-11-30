@@ -48,12 +48,12 @@ without a default, such as `label` on `PMButton`, must be given.
 | A prop that holds an element (`control`, `actions`, `search`) | A `@Composable` lambda: `control = { PMSwitch(…) }` |
 | Words where an element goes, as `Text`'s children or a table cell's | Material's `Text("…")`, which takes the style the member provides. `PMText` is for words with a size or tone of their own. |
 | A callback | A function without the DOM event. A required action binds as a reference, `onClick = actions::onSignOut`, and an optional one as itself, `onRetry = actions.onRetry` |
-| A value the app controls that may be null, as `Select`'s `value` | `value = PMSome(model.frequency)`: given, `null` included. Left out, the member holds the value itself. A value that cannot be null is passed as itself: `value = model.query`. |
+| A value the app controls, as `Select`'s `value` | Itself, `value = model.frequency`, a `String?` whose `null` is no choice: the app holds the value. Left out, the member holds its own, from `defaultValue`. |
+| A value whose type a mode decides, as `Slider`'s with `range` or `ChoiceCard`'s with `mode` | The mode's own type, and no mode: `value = model.price` is one thumb, `value = model.span`, a `Pair<Double, Double>`, two; one string is one card, and a list of strings several. |
 | A data type, such as `SelectOption` or `DateRange` | `PM` and its name: `PMSelectOptionEntry.Option(PMSelectOption(value = "now", label = "As they happen"))`, `PMDateRange(start, end)` of two `PMCalendarDate(year = 2026.0, month = 3.0, day = 18.0)` |
 | A member's props passed as a value, as `ListPage`'s `emptyState` | That member's props class: `PMEmptyStateProps(title = "No orders match")` |
 
-`PMSome` tells a value that is given as null from a value left out. A prop
-named `as` is written between backticks in Kotlin, because `as` is a keyword there.
+A prop named `as` is written between backticks in Kotlin, because `as` is a keyword there.
 
 ## Where the declarations are
 
@@ -61,7 +61,7 @@ named `as` is written between backticks in Kotlin, because `as` is a keyword the
 `Contracts.kt` every props class, enum and data type, both in
 `platforms/android/ui/src/generated/kotlin/dev/polymorph/ui/`. `PolymorphUI.kt` in
 `platforms/android/ui/src/main/kotlin/dev/polymorph/ui/` declares `PMLoadStatus`,
-`PMSome`, `PMControlSize` and `PMContent`, and the
+`PMControlSize` and `PMContent`, and the
 `PolymorphUI*.kt` files beside it the composition locals. An app on JitPack has the compiled
 modules only: an IDE opens a declaration, or the files are in the repository at the release tag,
 under `https://github.com/metamorph-labs/polymorph/tree/v1.0.19/platforms/android/ui/src`. With a checkout beside the app, print
@@ -90,7 +90,6 @@ import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSettingsPage
 import dev.polymorph.ui.PMSettingsRow
 import dev.polymorph.ui.PMSettingsRowGroup
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSwitch
 
 /** What `NotificationsScreen` shows. `loadStatus` says which of the four load states it is in. */
@@ -117,33 +116,33 @@ fun NotificationsScreen(model: NotificationsModel, actions: NotificationsActions
     PMSettingsPage(loadStatus = model.loadStatus, title = "Notifications") {
         PMSettingsRowGroup(title = "Email") {
             PMSettingsRow(
+                label = "Morning digest",
                 control = {
                     PMSwitch(checked = model.digest, onCheckedChange = actions::onDigestChange)
                 },
                 description = "One email with what changed overnight.",
-                label = "Morning digest",
             )
             PMSettingsRow(
+                label = "Alerts",
                 control = {
                     PMSelect(
-                        onChange = actions::onFrequencyChange,
                         options = model.frequencyOptions,
-                        value = PMSome(model.frequency),
+                        value = model.frequency,
+                        onChange = actions::onFrequencyChange,
                     )
                 },
-                label = "Alerts",
             )
         }
         PMSettingsRowGroup(title = "Account") {
             PMSettingsRow(
+                label = "This device",
                 control = {
                     PMButton(
                         label = "Sign out",
-                        onClick = actions::onSignOut,
                         appearance = PMButtonAppearance.OutlineDanger,
+                        onClick = actions::onSignOut,
                     )
                 },
-                label = "This device",
             )
         }
     }
@@ -184,7 +183,6 @@ import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMListPage
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMSearchInput
-import dev.polymorph.ui.PMSome
 
 /** What `OrdersScreen` shows. `loadStatus` says which of the four load states it is in. */
 data class OrdersModel(
@@ -215,13 +213,14 @@ fun OrdersScreen(model: OrdersModel, actions: OrdersActions) {
     PMListPage(
         loadStatus = model.loadStatus,
         onRetry = actions::onRetry,
+        title = "Orders",
         emptyState = PMEmptyStateProps(
             icon = PMIconRole.Search,
             secondaryAction = {
                 PMButton(
                     label = "Clear filters",
-                    onClick = actions::onClearFilters,
                     appearance = PMButtonAppearance.GhostNeutral,
+                    onClick = actions::onClearFilters,
                 )
             },
             title = "No orders match these filters",
@@ -232,28 +231,27 @@ fun OrdersScreen(model: OrdersModel, actions: OrdersActions) {
                 onClear = actions::onClearFilters,
                 search = {
                     PMSearchInput(
-                        ariaLabel = "Search orders",
+                        value = model.query,
                         onChange = actions::onQueryChange,
                         size = PMControlSize.Sm,
-                        value = model.query,
+                        ariaLabel = "Search orders",
                     )
                 },
             ) {
                 PMDateRangePicker(
-                    ariaLabel = "Placed between",
+                    value = model.placed,
                     onChange = actions::onPlacedChange,
                     size = PMControlSize.Sm,
-                    value = PMSome(model.placed),
+                    ariaLabel = "Placed between",
                 )
             }
         },
-        title = "Orders",
     ) {
         PMDataTable(
             columns = model.columns,
             data = model.orders,
-            emptyState = PMEmptyStateProps(icon = PMIconRole.Inbox, title = "No orders yet"),
             getRowId = actions::getRowId,
+            emptyState = PMEmptyStateProps(icon = PMIconRole.Inbox, title = "No orders yet"),
             label = "Orders",
             onRowClick = actions::onOpenOrder,
         )
@@ -326,9 +324,9 @@ val orderColumns: List<PMDataTableColumn<Order>> = listOf(
         value = { it.status.label },
         cell = { order ->
             PMBadge(
-                children = order.status.label,
-                tone = if (order.status == Order.Status.Open) PMBadgeTone.Accent else PMBadgeTone.Neutral,
                 variant = PMBadgeVariant.Soft,
+                tone = if (order.status == Order.Status.Open) PMBadgeTone.Accent else PMBadgeTone.Neutral,
+                children = order.status.label,
             )
         },
     ),

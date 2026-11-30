@@ -16,7 +16,7 @@ struct BookRoomModel {
   var summary: [PMDescriptionListItem]
   /// What the last press refused; empty while nothing is refused.
   var errors: [PMErrorSummaryError]
-  var room: PMChoiceValue
+  var room: String
   var roomOptions: [PMChoiceCardOption]
   var roomError: String?
   var extras: [String]
@@ -27,7 +27,7 @@ struct BookRoomModel {
 struct BookRoomActions {
   /// Return in a field and the submit Button call it.
   let onSubmit: @MainActor () -> Void
-  let onRoomChange: @MainActor (PMChoiceValue) -> Void
+  let onRoomChange: @MainActor (String) -> Void
   let onExtrasChange: @MainActor ([String]) -> Void
   let onBack: @MainActor () -> Void
 }
@@ -83,7 +83,6 @@ struct BookRoomView: View {
                               children: AnyView(
                                 PMChoiceCard(
                                   props: .init(
-                                    mode: .single,
                                     options: model.roomOptions,
                                     label: "Room",
                                     value: model.room,

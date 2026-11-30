@@ -86,8 +86,8 @@ object PMDiff : PMDiffRendering {
     @Composable
     override fun Render(props: PMDiffProps) {
         // An empty value draws nothing a reader can see, so it reads as a missing one.
-        val old = props.before?.value.orEmpty()
-        val next = props.after?.value.orEmpty()
+        val old = props.before.orEmpty()
+        val next = props.after.orEmpty()
         val messages = props.messages ?: PMSpecDefault.strings.diffMessages
         if (old.isEmpty() && next.isEmpty()) return
         if (props.display == PMDiffDisplay.Lines) {
@@ -349,11 +349,11 @@ object DiffStates : PMStates {
     private const val NARROW_BOX = 2
 
     @Composable
-    private fun Inline(before: String?, after: String?) = PMDiff(after = PMSome(after), before = PMSome(before))
+    private fun Inline(before: String?, after: String?) = PMDiff(after = after, before = before)
 
     @Composable
     private fun Lines(label: String, before: String?, after: String, context: Double? = null) =
-        PMDiff(after = PMSome(after), before = PMSome(before), context = context, display = PMDiffDisplay.Lines, label = label)
+        PMDiff(after = after, before = before, context = context, display = PMDiffDisplay.Lines, label = label)
 
     override val entries: List<PMStateEntry>
         get() = listOf(

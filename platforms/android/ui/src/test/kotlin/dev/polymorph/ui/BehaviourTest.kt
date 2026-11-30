@@ -922,7 +922,7 @@ class BehaviourTest {
         var value by mutableStateOf<String?>("a")
         var options by mutableStateOf(fruit)
         setContent {
-            Scene { PMCombobox(ariaLabel = "Fruit", onChange = { value = it }, options = options, value = PMSome(value)) }
+            Scene { PMCombobox(ariaLabel = "Fruit", onChange = { value = it }, options = options, value = value) }
         }
         val field = onNode(hasSetTextAction())
         field.assert(hasText("Apple"))
@@ -956,7 +956,7 @@ class BehaviourTest {
                     onChange = { value = it },
                     onInputChange = { query -> options = fruit.filter { it.label.startsWith(query, ignoreCase = true) } },
                     options = options,
-                    value = PMSome(value),
+                    value = value,
                 )
             }
         }
@@ -1455,7 +1455,7 @@ class BehaviourTest {
             null to listOf(strings.numberInputIncrement, strings.numberInputDecrement),
         )) {
             runComposeUiTest {
-                setContent { Scene { PMNumberInput(ariaLabel = "Seats", defaultValue = PMSome(5.0), messages = messages) } }
+                setContent { Scene { PMNumberInput(ariaLabel = "Seats", defaultValue = 5.0, messages = messages) } }
                 for (name in names) {
                     onAllNodes(hasContentDescription(name) and hasClickAction(), useUnmergedTree = true).assertCountEquals(1)
                 }
@@ -1985,7 +1985,7 @@ class BehaviourTest {
     /** Slider with a step that does not divide its range: the keys and TalkBack's adjustment move by the step. */
     @Test
     fun aSliderWithoutStepsMovesByItsStep() = runComposeUiTest {
-        setContent { Scene { PMSlider(ariaLabel = "Volume", defaultValue = PMSliderValue.Single(42.0), step = 7.0) } }
+        setContent { Scene { PMSlider(ariaLabel = "Volume", defaultValue = 42.0, step = 7.0) } }
         val thumb = onNode(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
         val now = { attribute("Slider", "valuenow") }
         thumb.requestFocus()
@@ -2086,7 +2086,7 @@ class BehaviourTest {
                     Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
                 ) {
                     PMFormField(label = "Price") {
-                        PMSlider(defaultValue = PMSliderValue.Single(40.0))
+                        PMSlider(defaultValue = 40.0)
                     }
                 }
             }
@@ -2308,7 +2308,7 @@ class BehaviourTest {
     /** A range slider without steps: the focused thumb moves by the step and stops at the other. */
     @Test
     fun aRangeSlidersFocusedThumbMovesByItsStep() = runComposeUiTest {
-        setContent { Scene { PMSlider(ariaLabel = "Price", defaultValue = PMSliderValue.Range(14.0 to 21.0), range = true, step = 7.0) } }
+        setContent { Scene { PMSlider(ariaLabel = "Price", defaultValue = 14.0 to 21.0, step = 7.0) } }
         val thumbs = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
         thumbs[1].requestFocus()
         thumbs[1].performKeyInput { pressKey(Key.DirectionRight) }
@@ -2324,7 +2324,7 @@ class BehaviourTest {
      */
     @Test
     fun aRangeSlidersThumbMovesByTalkBacksAdjustment() = runComposeUiTest {
-        setContent { Scene { PMSlider(ariaLabel = "Price", defaultValue = PMSliderValue.Range(15.0 to 60.0), range = true, step = 15.0) } }
+        setContent { Scene { PMSlider(ariaLabel = "Price", defaultValue = 15.0 to 60.0, step = 15.0) } }
         val thumbs = onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.SetProgress))
         thumbs[0].performSemanticsAction(SemanticsActions.SetProgress) { it(20f) }
         waitForIdle()
@@ -2379,7 +2379,7 @@ class BehaviourTest {
             Scene(rtl = true) {
                 PMTimeInput(
                     ariaLabel = "Opens at",
-                    defaultValue = PMSome(PMTime(hour = 17.0, minute = 45.0, second = 0.0, millisecond = 0.0)),
+                    defaultValue = PMTime(hour = 17.0, minute = 45.0, second = 0.0, millisecond = 0.0),
                     hourCycle = PMTimeInputHourCycle.HourCycle24,
                     locale = "en-US",
                 )

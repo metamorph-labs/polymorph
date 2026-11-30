@@ -102,12 +102,12 @@ struct ExploreScreen: View {
     UI.field(words.datesLabel) {
       PMDateRangePicker(
         props: .init(
-          value: .some(store.dates), onChange: { store.dates = $0 },
+          value: store.dates, onChange: { store.dates = $0 },
           minValue: app.clock.calendarDate(inDays: 0), clearable: true))
     }
     UI.field(words.guestsLabel) {
       PMNumberInput(
-        props: .init(value: .some(store.guests), onChange: { store.guests = $0 }, min: 1, max: 8, step: 1))
+        props: .init(value: store.guests, onChange: { store.guests = $0 }, min: 1, max: 8, step: 1))
     }
       PMSelect(
         props: .init(
@@ -118,7 +118,7 @@ struct ExploreScreen: View {
           },
           size: .sm,
           emptyOption: words.filters.price,
-          value: .some(store.maxPrice.map { String($0) }),
+          value: store.maxPrice.map { String($0) },
           onChange: { store.maxPrice = $0.flatMap(Double.init) },
           ariaLabel: words.filters.price))
       PMSelect(
@@ -128,7 +128,7 @@ struct ExploreScreen: View {
           },
           size: .sm,
           emptyOption: ExploreScreen.anyRating,
-          value: .some(store.minRating.map { String($0) }),
+          value: store.minRating.map { String($0) },
           onChange: { store.minRating = $0.flatMap(Double.init) },
           ariaLabel: words.filters.rating))
       PMMultiSelect(
@@ -235,7 +235,7 @@ struct StayRating: View {
 
   var body: some View {
     UI.inline(gap: .s2) {
-      PMRating(props: .init(label: "Rating", value: .some(stay.rating), readOnly: true, size: .sm))
+      PMRating(props: .init(label: "Rating", value: stay.rating, readOnly: true, size: .sm))
       UI.text("\(stay.rating.formatted()) (\(stay.reviewCount))", tone: .secondary, size: .sm)
     }
   }

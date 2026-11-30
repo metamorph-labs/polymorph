@@ -21,7 +21,6 @@ import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSettingsPage
 import dev.polymorph.ui.PMSettingsRow
 import dev.polymorph.ui.PMSettingsRowGroup
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSwitch
 
 /** What `SettingsScreen` shows. `loadStatus` says which of the four load states it is in. */
@@ -91,7 +90,7 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
                 control = {
                     PMSelect(
                         options = model.currencyOptions,
-                        value = PMSome(model.currency),
+                        value = model.currency,
                         onChange = actions::onCurrencyChange,
                         ariaLabel = model.words.currencyLabel,
                     )
@@ -104,7 +103,7 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
                 control = {
                     PMSelect(
                         options = model.pairingOptions,
-                        value = PMSome(model.pairing),
+                        value = model.pairing,
                         onChange = actions::onPairingChange,
                         ariaLabel = model.words.pairingLabel,
                     )

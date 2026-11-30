@@ -115,10 +115,10 @@ object PMDateRangePicker : PMDateRangePickerRendering {
         val metrics = PMControlMetrics(size, theme)
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
 
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         // The controlled `value` when given (null inside it is no range),
         // otherwise the field's own.
-        val current = if (props.value != null) props.value.value else own
+        val current = props.value.or(own)
         var open by remember { mutableStateOf(props.defaultOpen == true && !disabled) }
         // A range is refused when it is reversed, or when any day it spans
         // cannot be chosen, its ends included.
@@ -318,11 +318,11 @@ object DateRangePickerStates : PMStates {
                 PMDateRangePicker(ariaLabel = window, locale = "en-US")
             },
             PMStateEntry("range filled", expect = mapOf("state" to "closed")) {
-                PMDateRangePicker(ariaLabel = window, defaultValue = PMSome(report), locale = "en-US")
+                PMDateRangePicker(ariaLabel = window, defaultValue = report, locale = "en-US")
             },
             PMStateEntry("open with range — full screen on a phone", expect = mapOf("state" to "open")) {
                 PMFixturePhone {
-                    PMDateRangePicker(ariaLabel = window, defaultOpen = true, defaultValue = PMSome(report), locale = "en-US")
+                    PMDateRangePicker(ariaLabel = window, defaultOpen = true, defaultValue = report, locale = "en-US")
                 }
             },
             PMStateEntry("one-day range — open", expect = mapOf("state" to "open")) {
@@ -330,7 +330,7 @@ object DateRangePickerStates : PMStates {
                     PMDateRangePicker(
                         ariaLabel = window,
                         defaultOpen = true,
-                        defaultValue = PMSome(PMDateRange(report.start, report.start)),
+                        defaultValue = PMDateRange(report.start, report.start),
                         locale = "en-US",
                     )
                 }
@@ -340,7 +340,7 @@ object DateRangePickerStates : PMStates {
                     PMDateRangePicker(
                         ariaLabel = window,
                         defaultOpen = true,
-                        defaultValue = PMSome(PMDateRange(PMCalendarDate(year = 2026.0, month = 6.0, day = 8.0), PMCalendarDate(year = 2026.0, month = 6.0, day = 12.0))),
+                        defaultValue = PMDateRange(PMCalendarDate(year = 2026.0, month = 6.0, day = 8.0), PMCalendarDate(year = 2026.0, month = 6.0, day = 12.0)),
                         isDateUnavailable = { weekend(it) },
                         locale = "en-US",
                         messages = PMDateRangePickerMessages(
@@ -356,7 +356,7 @@ object DateRangePickerStates : PMStates {
             PMStateEntry("out of range — after maxValue", expect = mapOf("invalid" to "true")) {
                 PMDateRangePicker(
                     ariaLabel = window,
-                    defaultValue = PMSome(report),
+                    defaultValue = report,
                     locale = "en-US",
                     maxValue = PMCalendarDate(year = 2026.0, month = 6.0, day = 10.0),
                 )
@@ -364,19 +364,19 @@ object DateRangePickerStates : PMStates {
             PMStateEntry("across an unavailable day — the weekend inside refused", expect = mapOf("invalid" to "true")) {
                 PMDateRangePicker(
                     ariaLabel = window,
-                    defaultValue = PMSome(PMDateRange(report.start, PMCalendarDate(year = 2026.0, month = 6.0, day = 12.0))),
+                    defaultValue = PMDateRange(report.start, PMCalendarDate(year = 2026.0, month = 6.0, day = 12.0)),
                     isDateUnavailable = { weekend(it) },
                     locale = "en-US",
                 )
             },
             PMStateEntry("reversed — the end before the start", expect = mapOf("invalid" to "true")) {
-                PMDateRangePicker(ariaLabel = window, defaultValue = PMSome(PMDateRange(report.end, report.start)), locale = "en-US")
+                PMDateRangePicker(ariaLabel = window, defaultValue = PMDateRange(report.end, report.start), locale = "en-US")
             },
             PMStateEntry("clearable", expect = mapOf("state" to "closed")) {
-                PMDateRangePicker(ariaLabel = window, clearable = true, defaultValue = PMSome(report), locale = "en-US")
+                PMDateRangePicker(ariaLabel = window, clearable = true, defaultValue = report, locale = "en-US")
             },
             PMStateEntry("locale de-DE", expect = mapOf("state" to "closed")) {
-                PMDateRangePicker(ariaLabel = "Berichtszeitraum", defaultValue = PMSome(report), locale = "de-DE")
+                PMDateRangePicker(ariaLabel = "Berichtszeitraum", defaultValue = report, locale = "de-DE")
             },
             PMStateEntry("sm", expect = mapOf("size" to "sm")) {
                 PMDateRangePicker(ariaLabel = window, locale = "en-US", size = PMControlSize.Sm)
@@ -385,7 +385,7 @@ object DateRangePickerStates : PMStates {
                 PMDateRangePicker(ariaLabel = window, invalid = true, locale = "en-US")
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMDateRangePicker(ariaLabel = window, defaultValue = PMSome(report), disabled = true, locale = "en-US")
+                PMDateRangePicker(ariaLabel = window, defaultValue = report, disabled = true, locale = "en-US")
             },
             PMStateEntry("centred on a tablet", expect = mapOf("state" to "open", "form" to "centred")) {
                 PMFixtureWidth(PMGeometry.compactWidth) {

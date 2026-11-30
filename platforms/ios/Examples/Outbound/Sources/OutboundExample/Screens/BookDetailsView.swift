@@ -155,7 +155,7 @@ struct BookDetailsView: View {
                               children: AnyView(
                                 PMTimeInput(
                                   props: .init(
-                                    value: .some(model.arrival),
+                                    value: model.arrival,
                                     onChange: actions.onArrivalChange
                                   )
                                 )

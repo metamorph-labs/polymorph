@@ -27,6 +27,33 @@ import SwiftUI
 /// A renderable child: what the web types as `ReactNode` or an element.
 public typealias PMContent = AnyView
 
+// MARK: - Held values
+
+/// Who holds a member's controlled value that may be empty, as Select's `value`: the app, which
+/// passes the value on every draw, `nil` for no value, or the member, from its `defaultValue`.
+/// The web tells the two apart by `null` and `undefined`. Here a call tells them apart by whether
+/// it passes `value` at all: the generated initialiser that takes `value` stores `.app`, and the
+/// one without it `.member`, so an app passes its own state as it is and never writes this type.
+public enum PMHeld<Value> {
+  /// The member holds its own value.
+  case member
+  /// The app holds the value, which `nil` inside it says is empty.
+  case app(Value)
+
+  /// The app's value, or `own` while the member holds its own.
+  public func or(_ own: Value) -> Value {
+    if case .app(let value) = self { value } else { own }
+  }
+
+  /// Whether the app holds the value.
+  public var byApp: Bool {
+    if case .app = self { true } else { false }
+  }
+}
+
+extension PMHeld: Equatable where Value: Equatable {}
+extension PMHeld: Sendable where Value: Sendable {}
+
 // MARK: - Sizes
 
 /// The size scale every sized control shares, `ControlSize` on the web. A

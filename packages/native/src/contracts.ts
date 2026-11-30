@@ -4,6 +4,7 @@ import {
   platformMembers,
   renderedMembers,
   resolveContracts,
+  shapesOf,
   wrap,
   type AppearanceModel,
   type Dialect,
@@ -12,8 +13,12 @@ import {
   type Mapped,
   type MemberModel,
   type NamedModel,
+  type ModeLiteral,
   type NativeMember,
+  type Setting,
+  type ShapeParam,
   type StructModel,
+  type StructShape,
   type UnionModel,
 } from './mapping'
 import { readRecipeNumbers, recipeSources, RECIPES, type RecipeNumber } from './recipes'
@@ -297,7 +302,13 @@ const SWIFT: Dialect = {
   tuple: (elements) => `(${elements.join(', ')})`,
   function: (params, returns: Mapped) =>
     `@MainActor (${params.join(', ')}) -> ${returns.isFunction ? `(${returns.text})` : returns.text}`,
-  optional: (mapped) => (mapped.isFunction ? `(${mapped.text})?` : `${mapped.text}?`),
+  // One level: a type that is already optional stays as it is.
+  optional: (mapped) =>
+    mapped.isFunction
+      ? `(${mapped.text})?`
+      : mapped.text.endsWith('?')
+        ? mapped.text
+        : `${mapped.text}?`,
   record: (key, value) => `[${key}: ${value}]`,
   unknown: 'PMJSONValue',
   // `Blob` is bytes the member made (ImageEditor's export), in the media type
@@ -343,7 +354,73 @@ function enumSource(
 const enumModelSource = (model: EnumModel) =>
   enumSource(model.name, model.raw === 'int' ? 'Int' : 'String', model.cases, model.summary)
 
-function structSource({ name, summary, fields, parameters }: StructModel): string[] {
+/** A mode prop's value as Swift: `true`, `.multiple`. */
+const modeLiteral = (literal: ModeLiteral) =>
+  literal.kind === 'boolean' ? String(literal.value) : `.${identifier(literal.name)}`
+
+/** What a shape's parameter is stored as: the parameter, or the stored type made from it. */
+function swiftInto(param: ShapeParam): string {
+  const name = identifier(param.field.name)
+  const { into } = param
+  switch (into.kind) {
+    case 'same':
+      return name
+    case 'held':
+      return `.app(${name})`
+    case 'case':
+      return param.optional
+        ? `${name}.map(${into.union}.${identifier(into.name)})`
+        : `.${identifier(into.name)}(${name})`
+    case 'callback': {
+      const call = (report: string) =>
+        `{ @MainActor value in if case .${identifier(into.name)}(let payload) = value { ${report}(payload) } }`
+      return param.optional ? `${name}.map { report in\n      ${call('report')}\n    }` : call(name)
+    }
+  }
+}
+
+/** What a shape sets a field it takes no parameter for to. */
+function swiftSetting(setting: Setting): string {
+  switch (setting.kind) {
+    case 'member':
+      return '.member'
+    case 'mode':
+      return modeLiteral(setting.literal)
+    case 'none':
+      return 'nil'
+  }
+}
+
+/** A shape's initialiser: its parameters, and a line per field. */
+function initSource(struct: StructModel, shape: StructShape): string[] {
+  const lines = shape.doc === null ? [] : doc(shape.doc, '  ')
+  if (struct.fields.length === 0) return [...lines, '  public init() {}']
+  const params = shape.params.map((param) => {
+    const type = param.isFunction ? `@escaping ${param.type}` : param.type
+    return `${identifier(param.field.name)}: ${type}${param.optional ? ' = nil' : ''}`
+  })
+  lines.push(
+    params.length === 0 ? '  public init() {' : '  public init(',
+    ...params.map((param, index) => `    ${param}${index < params.length - 1 ? ',' : ''}`),
+    ...(params.length === 0 ? [] : ['  ) {']),
+  )
+  for (const field of struct.fields) {
+    const param = shape.params.find((each) => each.field === field)
+    const setting = shape.settings.find((each) => each.field === field)
+    const value =
+      param !== undefined
+        ? swiftInto(param)
+        : setting !== undefined
+          ? swiftSetting(setting.to)
+          : 'nil'
+    lines.push(`    self.${identifier(field.name)} = ${value}`)
+  }
+  lines.push('  }')
+  return lines
+}
+
+function structSource(struct: StructModel): string[] {
+  const { name, summary, fields, parameters } = struct
   const generics = parameters.length === 0 ? '' : `<${parameters.join(', ')}>`
   const lines = [...doc(summary, ''), `public struct ${name}${generics} {`]
   for (const field of fields) {
@@ -351,22 +428,10 @@ function structSource({ name, summary, fields, parameters }: StructModel): strin
     lines.push(`  public var ${identifier(field.name)}: ${field.type}`)
   }
   if (fields.length > 0) lines.push('')
-  const params = fields.map((field) => {
-    const type = field.isFunction ? `@escaping ${field.type}` : field.type
-    return `${identifier(field.name)}: ${type}${field.optional ? ' = nil' : ''}`
+  shapesOf(struct, SWIFT).forEach((shape, index) => {
+    if (index > 0) lines.push('')
+    lines.push(...initSource(struct, shape))
   })
-  if (params.length === 0) {
-    lines.push('  public init() {}')
-  } else {
-    lines.push(
-      '  public init(',
-      ...params.map((param, index) => `    ${param}${index < params.length - 1 ? ',' : ''}`),
-      '  ) {',
-    )
-    for (const field of fields)
-      lines.push(`    self.${identifier(field.name)} = ${identifier(field.name)}`)
-    lines.push('  }')
-  }
   lines.push('}')
   return lines
 }

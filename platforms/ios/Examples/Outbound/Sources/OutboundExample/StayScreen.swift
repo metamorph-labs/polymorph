@@ -144,7 +144,7 @@ struct StayScreen: View {
                         UI.stack(gap: .s2, align: .start) {
                           PMRating(
                             props: .init(
-                              label: "Rating", value: .some(review.rating), readOnly: true,
+                              label: "Rating", value: review.rating, readOnly: true,
                               size: .sm))
                           UI.text(review.text)
                         })))

@@ -43,9 +43,10 @@ project file, so ask the person to take this step rather than editing `project.p
 A file imports PolymorphUI, and also PolymorphTokens where it names a
 `PMTheme`. A member is a view built from one value of its
 props, `PM<Member>(props: .init(…))`. The initialiser takes the props as labelled arguments, in
-the order it declares them: the order `component` lists the props in, with
-`appearance` where `tone` would be, and `loadStatus` and `onRetry` first on a page
-archetype. When the order is wrong, the compiler names the argument that must come first.
+the order it declares them: `loadStatus` and `onRetry` first on a page archetype, then the
+props the member requires, then the optional ones, each in the order its spec lists them, with
+`appearance` where `variant` would be, and `children` last. When the order is wrong, the
+compiler names the argument that must come first.
 
 | On the web | In SwiftUI |
 | --- | --- |
@@ -60,7 +61,8 @@ archetype. When the order is wrong, the compiler names the argument that must co
 | A child, or a prop that holds an element (`control`, `trigger`, `actions`) | `PMContent`, SwiftUI's type-erased view: `AnyView(…)`, and several as `AnyView(Group { … })` |
 | Words where an element goes, as `Text`'s children or a table cell's | SwiftUI's `AnyView(Text("…"))`, which takes the member's type step and colour. `PMText` is for words with a size or tone of their own. |
 | A callback, `onClick` | A `@MainActor` closure without the DOM event: `onClick: actions.onSave`, `onChange: { value in … }` |
-| A value the app controls that may be null, as `Select`'s `value` | `T??`, written `.some(model.frequency)`: given, `nil` included. Left out, the member holds the value itself. A value that cannot be null is passed as itself: `value: model.query`. |
+| A value the app controls, as `Select`'s `value` | Itself, `value: model.frequency`, a `String?` whose `nil` is no choice: the app holds the value. Left out, the member holds its own, from `defaultValue`. |
+| A value whose type a mode decides, as `Slider`'s with `range` or `ChoiceCard`'s with `mode` | The mode's own type, and no mode: `value: model.price` is one thumb, `value: model.span`, a `(Double, Double)`, two; `value: model.plan`, one string, is one card, and `value: model.addOns`, a list of strings, several. |
 | A data type, such as `SelectOption` or `DateRange` | `PM` and its name: `.option(PMSelectOption(value: "now", label: "As they happen"))`, `PMDateRange(start:end:)` of two `PMCalendarDate(year:month:day:)` |
 | A member's props passed as a value, as `ListPage`'s `emptyState` | That member's props struct: `PMEmptyStateProps(icon: .search, title: "No orders match")` |
 
@@ -114,14 +116,17 @@ struct NotificationsView: View {
     PMSettingsPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Notifications",
         children: AnyView(
           Group {
             PMSettingsRow.Group(
               props: .init(
+                title: "Email",
                 children: AnyView(
                   Group {
                     PMSettingsRow(
                       props: .init(
+                        label: "Morning digest",
                         control: AnyView(
                           PMSwitch(
                             props: .init(
@@ -130,53 +135,50 @@ struct NotificationsView: View {
                             )
                           )
                         ),
-                        description: "One email with what changed overnight.",
-                        label: "Morning digest"
+                        description: "One email with what changed overnight."
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Alerts",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onFrequencyChange,
                               options: model.frequencyOptions,
-                              value: .some(model.frequency)
+                              value: model.frequency,
+                              onChange: actions.onFrequencyChange
                             )
                           )
-                        ),
-                        label: "Alerts"
+                        )
                       )
                     )
                   }
-                ),
-                title: "Email"
+                )
               )
             )
             PMSettingsRow.Group(
               props: .init(
+                title: "Account",
                 children: AnyView(
                   PMSettingsRow(
                     props: .init(
+                      label: "This device",
                       control: AnyView(
                         PMButton(
                           props: .init(
                             label: "Sign out",
-                            onClick: actions.onSignOut,
-                            appearance: .outlineDanger
+                            appearance: .outlineDanger,
+                            onClick: actions.onSignOut
                           )
                         )
-                      ),
-                      label: "This device"
+                      )
                     )
                   )
-                ),
-                title: "Account"
+                )
               )
             )
           }
-        ),
-        title: "Notifications"
+        )
       )
     )
   }
@@ -238,60 +240,60 @@ struct OrdersView: View {
       props: .init(
         loadStatus: model.loadStatus,
         onRetry: actions.onRetry,
-        children: AnyView(
-          PMDataTable(
-            props: .init(
-              columns: model.columns,
-              data: model.orders,
-              emptyState: PMEmptyStateProps(icon: .inbox, title: "No orders yet"),
-              getRowId: actions.getRowId,
-              label: "Orders",
-              onRowClick: actions.onOpenOrder
-            )
-          )
-        ),
+        title: "Orders",
         emptyState: PMEmptyStateProps(
+          title: "No orders match these filters",
           icon: .search,
           secondaryAction: AnyView(
             PMButton(
               props: .init(
                 label: "Clear filters",
-                onClick: actions.onClearFilters,
-                appearance: .ghostNeutral
+                appearance: .ghostNeutral,
+                onClick: actions.onClearFilters
               )
             )
-          ),
-          title: "No orders match these filters"
+          )
         ),
         filters: AnyView(
           PMFilterBar(
             props: .init(
-              children: AnyView(
-                PMDateRangePicker(
-                  props: .init(
-                    ariaLabel: "Placed between",
-                    onChange: actions.onPlacedChange,
-                    size: .sm,
-                    value: .some(model.placed)
-                  )
-                )
-              ),
               isFiltered: model.isFiltered,
               onClear: actions.onClearFilters,
               search: AnyView(
                 PMSearchInput(
                   props: .init(
-                    ariaLabel: "Search orders",
+                    value: model.query,
                     onChange: actions.onQueryChange,
                     size: .sm,
-                    value: model.query
+                    ariaLabel: "Search orders"
+                  )
+                )
+              ),
+              children: AnyView(
+                PMDateRangePicker(
+                  props: .init(
+                    value: model.placed,
+                    onChange: actions.onPlacedChange,
+                    size: .sm,
+                    ariaLabel: "Placed between"
                   )
                 )
               )
             )
           )
         ),
-        title: "Orders"
+        children: AnyView(
+          PMDataTable(
+            props: .init(
+              columns: model.columns,
+              data: model.orders,
+              getRowId: actions.getRowId,
+              emptyState: PMEmptyStateProps(title: "No orders yet", icon: .inbox),
+              label: "Orders",
+              onRowClick: actions.onOpenOrder
+            )
+          )
+        )
       )
     )
   }
@@ -349,8 +351,8 @@ extension OrdersModel {
           AnyView(
             PMBadge(
               props: .init(
-                children: order.status.rawValue.capitalized,
-                tone: order.status == .open ? .accent : .neutral, variant: .soft)))
+                variant: .soft, tone: order.status == .open ? .accent : .neutral,
+                children: order.status.rawValue.capitalized)))
         }),
       PMDataTableColumn(key: "total", header: "Total", value: { $0.total }, numeric: true),
     ]
@@ -480,12 +482,12 @@ struct Flagged: View {
   var body: some View {
     PMBespoke(
       props: .init(
+        reason: "Unread marker: the vocabulary has no dot that is not a Badge.",
         children: AnyView(
           Circle().fill(theme.colors.accentBg.color)
             .frame(width: theme.defaultDensity.space.s6, height: theme.defaultDensity.space.s6)
             .accessibilityHidden(true)
-        ),
-        reason: "Unread marker: the vocabulary has no dot that is not a Badge."
+        )
       )
     )
   }

@@ -52,7 +52,7 @@ public struct PMTreeSelect: PMTreeSelectRendering {
     _ownValue = State(initialValue: props.defaultValue)
     _ownExpanded = State(
       initialValue: opens
-        ? Self.revealed(props.items, start, props.value ?? props.defaultValue) : start)
+        ? Self.revealed(props.items, start, props.value.or(props.defaultValue)) : start)
     _presented = State(initialValue: opens)
   }
 
@@ -120,7 +120,7 @@ public struct PMTreeSelect: PMTreeSelectRendering {
     PMTreeSelectPanel(
       tree: PMTreeProps(
         label: props.label, items: items, expanded: branches, onExpandedChange: changeExpanded,
-        value: .some(chosen ?? (props.emptyOption == nil ? nil : emptyId)),
+        value: chosen ?? (props.emptyOption == nil ? nil : emptyId),
         onChange: { picked in choose(picked == emptyId ? nil : picked) }, loading: props.loading,
         hasMore: props.hasMore, onLoadMore: props.onLoadMore, messages: props.messages),
       shown: chosen ?? (props.emptyOption == nil ? nil : emptyId), triggerWidth: triggerWidth,
@@ -133,7 +133,7 @@ public struct PMTreeSelect: PMTreeSelectRendering {
   /// The chosen node: the controlled `value` when given (`nil` inside it is
   /// none, or the empty choice), otherwise the member's own.
   private var chosen: String? {
-    props.value ?? ownValue
+    props.value.or(ownValue)
   }
 
   /// The open branches: the controlled `expanded` when given, otherwise the member's own.
@@ -423,7 +423,7 @@ public struct TreeSelectStates: PMStates {
       ) {
         select(
           PMTreeSelectProps(
-            label: Self.label, items: Self.units(), value: .some(nil), emptyOption: "Top level",
+            label: Self.label, items: Self.units(), value: nil, emptyOption: "Top level",
             ariaLabel: Self.field))
       },
       PMStateEntry(
@@ -486,7 +486,7 @@ private struct TreeSelectForm: View {
                 children: PMContent(
                   PMTreeSelect(
                     props: PMTreeSelectProps(
-                      label: "Organization units", items: items, value: .some(nil),
+                      label: "Organization units", items: items, value: nil,
                       emptyOption: "Top level")))))
             PMButton(props: PMButtonProps(label: "Move"))
           }))

@@ -219,7 +219,7 @@ object SettingsRowStates : PMStates {
     private fun Notifications() {
         PMSettingsRowGroup(title = notifications) {
             PMSettingsRow(control = { PMSwitch(defaultChecked = true) }, description = emailNote, label = email)
-            PMSettingsRow(control = { PMSelect(defaultValue = PMSome("7"), options = times, size = PMControlSize.Sm) }, label = digest)
+            PMSettingsRow(control = { PMSelect(defaultValue = "7", options = times, size = PMControlSize.Sm) }, label = digest)
             PMSettingsRow(
                 control = { PMButton(label = download, size = PMControlSize.Sm, appearance = PMButtonAppearance.OutlineNeutral) },
                 description = exportNote,

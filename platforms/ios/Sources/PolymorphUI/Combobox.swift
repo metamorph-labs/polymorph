@@ -43,7 +43,7 @@ public struct PMCombobox: PMComboboxRendering {
 
   public init(props: PMComboboxProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
     _typed = State(initialValue: "")
     _presented = State(initialValue: props.defaultOpen ?? false)
   }
@@ -109,7 +109,7 @@ public struct PMCombobox: PMComboboxRendering {
   /// The chosen value: the controlled `value` when given (`nil` inside it is
   /// none), otherwise the field's own.
   private var current: String? {
-    props.value ?? draft
+    props.value.or(draft)
   }
 
   /// What the field shows: the chosen option's label, or the kept custom text.
@@ -318,7 +318,7 @@ private struct ComboboxOpen: View {
   let props: PMComboboxProps
 
   var body: some View {
-    let chosen = props.options.first { $0.value == props.defaultValue ?? nil }?.label
+    let chosen = props.options.first { $0.value == props.defaultValue }?.label
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s1) {
       PMChoiceField(
         text: chosen ?? props.placeholder ?? "", placeholder: chosen == nil,
@@ -326,7 +326,7 @@ private struct ComboboxOpen: View {
         loading: props.loading ?? false, name: props.ariaLabel ?? "", value: chosen ?? "",
         chevronLabel: PMStrings.combobox(nil).showOptions, onOpen: {})
       PMCombobox.list(
-        props, query: .constant(props.inputValue ?? ""), current: props.defaultValue ?? nil,
+        props, query: .constant(props.inputValue ?? ""), current: props.defaultValue,
         framed: true, choose: { _ in }, submit: {})
     }
     .accessibilityElement(children: .contain)

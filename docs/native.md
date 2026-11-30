@@ -310,6 +310,42 @@ every argument of a Kotlin call, which Kotlin matches by name in any order. Kotl
 arguments by position, and a call that passed props that way would bind each to whatever prop is
 in its place.
 
+### A controlled value is the app's own state
+
+A call passes a member its value as the app holds it: `value: store.guests`, where `guests` is a
+`Double?`, in Swift, and `value = state.guests` in Kotlin. No value is wrapped, and no generated
+type has two levels of optionality. The rule has three parts, the same on both platforms:
+
+- **Absent and `null` are one value.** A prop the web types `T | null` and may leave out is one
+  optional, `T?`, wherever leaving it out and passing `null` mean the same: `defaultValue`,
+  Diff's `before` and `after`.
+- **A controlled value that takes `null` is held.** Select's, Combobox's and Tree's `value`, the
+  date and time fields', NumberInput's, DurationInput's and Rating's: the web tells the member
+  holding its own value (`undefined`) from the app's empty value (`null`). A call tells them apart
+  by whether it passes `value` at all. Each such member has two initialisers in Swift and two
+  composables in Kotlin: one without `value`, where the member holds its own from
+  `defaultValue`, and one with `value: T?`, required, where the app holds it and `nil` or `null`
+  is no value. The props store which in `PMHeld` (`.member`, `.app(value)`), declared in each
+  foundation, which a member reads as `props.value.or(own)` and an app never writes. SwiftUI's
+  `Picker(selection:)` and Material's controls take the app's state the same way: the value given
+  is the one drawn.
+- **A value whose type another prop decides takes its case's own type.** Slider's value is a
+  number, or a `(low, high)` pair with `range`; Accordion's and ChoiceCard's is one string, or a
+  list in `multiple`. Each case has its own two initialisers or composables, with and without
+  `value`, whose value, default and callbacks take the case's type and which set the deciding
+  prop themselves: `PMSlider(props: .init(value: store.price, onChange: { store.price = $0 }))`,
+  and `.init(value: store.span)` for a `(Double, Double)` is the range. The first case is the
+  one a call that gives neither value takes, so a later case's call without `value` gives its
+  `defaultValue` (`defaultValue: []` for an empty `multiple`). The props store the union
+  (`PMSliderValue`, `PMChoiceValue`), which the member switches on. This is the shape of
+  SwiftUI's `List(selection:)`, whose selection's type says single or multiple, and of Material's
+  `Slider` beside `RangeSlider`, here as one member.
+
+A `MultiSelect`'s value stays a list, `[String]` and `List<String>`, in the options' order, which
+a set would not keep. `packages/native/src/values.test.ts` holds both platforms' contracts to the
+rule: no type with two optional levels, no initialiser or composable that takes `PMHeld` or a
+moded member's union, and the two calls of each held value and each moded case.
+
 A spec for `ios` or `android` is emitted to this contract (below). The two emitters share the
 type table, the walk over the tree and the faults (`packages/spec/src/emit-native.ts`); each
 spells the result in its own language.
@@ -358,9 +394,11 @@ literals onto
 them: `"sm"` is `.sm`, `"variant": "ghost", "tone": "neutral"` is `appearance: .ghostNeutral`, a
 structured object is the struct its prop holds (`PMEmptyStateProps(…)`), an element is
 `AnyView(PM<Member>(props: .init(…)))`, and several elements are one `AnyView(Group { … })`. A
-binding in an event prop reads `actions`, any other binding `model`, and a model value bound to a
-prop that is both nullable and optional is passed as `.some(…)`. A value the contract has no
-place for is refused with a `SwiftContractError` (a `NativeContractError`) and nothing is
+binding in an event prop reads `actions`, any other binding `model`, and a value is passed as it
+is. Where the contract has several initialisers for a member, the emitter writes the one the
+spec's props take: the one with `value` when the spec gives it, and a moded member's case by the
+literal of its deciding prop (`"range": true`), which it then leaves out. A value the contract has
+no place for is refused with a `SwiftContractError` (a `NativeContractError`) and nothing is
 written: a `columns` of 5 where `PMGridColumns` has no such case, a prop the contract declares as
 `PMUnsupported…` because the table cannot express it, a binding whose input's type is not the
 prop's (`Text(verbatim:)` given a `Double`, an optional action where a closure is required), or a
@@ -876,9 +914,9 @@ literal is written in the package's terms: `"sm"` is `PMControlSize.Sm`, `"varia
 class its prop holds, a list is `listOf(…)`, a number is a `Double` (`1.0`), and text drawn where a
 view goes is Material's `Text("…")`, which takes the style and colour the member around it
 provides. A required action is bound as a reference, `actions::onNewTicket`, and an optional one,
-an input typed `(() => void) | null`, as itself: `onRetry = actions.onRetry`. Any value given to a
-prop that is both nullable and optional is wrapped in `PMSome`. What the contract has no place for
-is refused with a
+an input typed `(() => void) | null`, as itself: `onRetry = actions.onRetry`. A value is passed
+as it is, and where `Members.kt` declares several composables for a member, the emitter calls the
+one the spec's props take, as on iOS. What the contract has no place for is refused with a
 `KotlinContractError`, as on iOS, and validation holds the spec to the same faults. The file is
 laid out at 100 columns with Kotlin's four-space indent and trailing commas, and the same spec and
 path give the same bytes.

@@ -28,3 +28,38 @@ Kotlin calls name their arguments and need no change; a call that passed props b
 them in the new order. The registry publishes each member's `specOrder`, the props its spec names
 in the order it names them, and `@polymorph/rules/spec-api` exports `specPropOrder`, which reads
 it from a spec's text.
+
+**A controlled value is the app's own state.** No native type has two levels of optionality any
+more, and no value is wrapped: Swift's `T??` and Kotlin's `PMSome` are gone. A member whose
+`value` may be empty (Select, Combobox, Tree, TreeSelect, Calendar, DatePicker, DateRangePicker,
+TimeInput, MonthInput, NumberInput, DurationInput, Rating) has two initialisers, or two
+composables: without `value` the member holds its own from `defaultValue`, and with `value: T?`
+the app holds it and `nil` or `null` is no value. `defaultValue`, and Diff's `before` and `after`,
+are one optional `T?`. Slider, Accordion and ChoiceCard take their value as their mode's own type,
+and the call no longer writes the mode: `range`, `type` and `mode` are set by the initialiser
+the value's type picks.
+
+```swift
+// Before
+PMSelect(props: .init(onChange: { store.currency = $0 }, options: currencies, value: .some(store.currency)))
+PMSlider(props: .init(onChange: { if case .single(let v) = $0 { store.price = v } }, value: .single(store.price)))
+PMChoiceCard(props: .init(label: "Add-ons", mode: .multiple, options: addOns, value: .multiple(store.addOns)))
+// After
+PMSelect(props: .init(options: currencies, value: store.currency, onChange: { store.currency = $0 }))
+PMSlider(props: .init(value: store.price, onChange: { store.price = $0 }))
+PMChoiceCard(props: .init(options: addOns, label: "Add-ons", value: store.addOns))
+```
+
+```kotlin
+// Before
+PMSelect(options = currencies, value = PMSome(state.currency), onChange = { store.setCurrency(it) })
+PMSlider(value = PMSliderValue.Single(state.price), onChange = { (it as? PMSliderValue.Single)?.let { v -> store.setPrice(v.value) } })
+// After
+PMSelect(options = currencies, value = state.currency, onChange = { store.setCurrency(it) })
+PMSlider(value = state.price, onChange = { store.setPrice(it) })
+```
+
+A ChoiceCard in `multiple` mode, or an Accordion of `type` `multiple`, that starts with nothing
+chosen passes `defaultValue: []`; a range Slider passes its pair as `value` or `defaultValue`. A
+member's own rendering reads a held value with `props.value.or(own)` (`PMHeld`). A screen spec
+that typed an input `ChoiceValue` types it `string` or `string[]`, as its mode takes.

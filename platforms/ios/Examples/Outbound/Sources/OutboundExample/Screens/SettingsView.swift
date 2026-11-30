@@ -82,7 +82,7 @@ struct SettingsView: View {
                           PMSelect(
                             props: .init(
                               options: model.currencyOptions,
-                              value: .some(model.currency),
+                              value: model.currency,
                               onChange: actions.onCurrencyChange
                             )
                           )
@@ -105,7 +105,7 @@ struct SettingsView: View {
                           PMSelect(
                             props: .init(
                               options: model.pairingOptions,
-                              value: .some(model.pairing),
+                              value: model.pairing,
                               onChange: actions.onPairingChange
                             )
                           )

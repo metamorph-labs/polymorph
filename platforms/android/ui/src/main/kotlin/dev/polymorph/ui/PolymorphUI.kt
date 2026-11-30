@@ -120,12 +120,27 @@ import kotlin.math.sin
 typealias PMContent = @Composable () -> Unit
 
 /**
- * A value given, which may itself be null: the second level of an optional
- * prop whose type admits `null`, Swift's `T??`. A Select's `value` is absent
- * (`null`: the Select holds its own choice) or given (`PMSome(null)`: the app
- * holds it, and nothing is chosen).
+ * Who holds a member's controlled value that may be empty, as Select's
+ * `value`: the app, which passes the value on every composition, `null` for no
+ * value, or the member, from its `defaultValue`. The web tells the two apart
+ * by `null` and `undefined`. Here a call tells them apart by whether it passes
+ * `value` at all: the generated composable that takes `value` stores `App`,
+ * and the one without it `Member`, so an app passes its own state as it is and
+ * never writes this type.
  */
-data class PMSome<out T>(val value: T)
+sealed interface PMHeld<out T> {
+    /** The member holds its own value. */
+    data object Member : PMHeld<Nothing>
+
+    /** The app holds the value, which `null` inside it says is empty. */
+    data class App<out T>(val value: T) : PMHeld<T>
+}
+
+/** The app's value, or [own] while the member holds its own. */
+fun <T> PMHeld<T>.or(own: T): T = if (this is PMHeld.App) value else own
+
+/** Whether the app holds the value. */
+val PMHeld<*>.byApp: Boolean get() = this is PMHeld.App
 
 /* Data --------------------------------------------------------------------- */
 

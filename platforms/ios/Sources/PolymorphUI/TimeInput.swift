@@ -34,7 +34,7 @@ public struct PMTimeInput: PMTimeInputRendering {
 
   public init(props: PMTimeInputProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
@@ -128,7 +128,7 @@ public struct PMTimeInput: PMTimeInputRendering {
   /// The time: the controlled `value` when given (`nil` inside it is none),
   /// otherwise the field's own.
   private var value: PMTime? {
-    props.value ?? draft
+    props.value.or(draft)
   }
 
   /// The locale, with `hourCycle`'s clock when it is set.

@@ -82,13 +82,11 @@ public struct PMAudioPlayer: PMAudioPlayerRendering {
       } else {
         PMSlider(
           props: PMSliderProps(
-            value: .single(seekable ? position : 0),
-            onChange: { value in if case .single(let second) = value { scrub = second } },
-            onCommit: { value in
-              if case .single(let second) = value {
-                scrub = nil
-                playback.seek(second)
-              }
+            value: seekable ? position : 0,
+            onChange: { scrub = $0 },
+            onCommit: { second in
+              scrub = nil
+              playback.seek(second)
             },
             min: 0,
             max: seekable ? total : 1,

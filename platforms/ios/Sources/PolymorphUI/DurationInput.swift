@@ -44,7 +44,7 @@ public struct PMDurationInput: PMDurationInputRendering {
 
   public init(props: PMDurationInputProps) {
     self.props = props
-    _own = State(initialValue: props.defaultValue ?? nil)
+    _own = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
@@ -102,7 +102,7 @@ public struct PMDurationInput: PMDurationInputRendering {
   /// The seconds the field holds: the controlled `value` when given (`nil`
   /// inside it is the empty field), otherwise the field's own.
   private var value: Double? {
-    props.value ?? own
+    props.value.or(own)
   }
 
   private var options: PMDurationOptions {

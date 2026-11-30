@@ -31,7 +31,7 @@ public struct PMSelect: PMSelectRendering {
 
   public init(props: PMSelectProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
@@ -82,7 +82,7 @@ public struct PMSelect: PMSelectRendering {
   /// The controlled `value` when given (`nil` inside it is the empty choice),
   /// otherwise the select's own.
   private var current: String? {
-    props.value ?? draft
+    props.value.or(draft)
   }
 
   private var selection: Binding<String?> {
@@ -221,7 +221,7 @@ public struct SelectStates: PMStates {
       PMStateEntry("empty choice, selected", expect: ["value": "All statuses"]) {
         PMSelect(
           props: PMSelectProps(
-            options: Self.priorities, emptyOption: "All statuses", defaultValue: .some(nil),
+            options: Self.priorities, emptyOption: "All statuses", defaultValue: nil,
             ariaLabel: "Status"))
       },
       PMStateEntry("a disabled option in the list", expect: ["value": "High"]) {

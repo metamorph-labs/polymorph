@@ -63,7 +63,7 @@ struct SettingsView: View {
                           PMSelect(
                             props: .init(
                               options: model.systemOptions,
-                              value: .some(model.system),
+                              value: model.system,
                               onChange: actions.onSystemChange
                             )
                           )
@@ -78,7 +78,7 @@ struct SettingsView: View {
                           PMSelect(
                             props: .init(
                               options: model.paletteOptions,
-                              value: .some(model.palette),
+                              value: model.palette,
                               onChange: actions.onPaletteChange
                             )
                           )
@@ -93,7 +93,7 @@ struct SettingsView: View {
                           PMSelect(
                             props: .init(
                               options: model.modeOptions,
-                              value: .some(model.mode),
+                              value: model.mode,
                               onChange: actions.onModeChange
                             )
                           )
@@ -109,7 +109,7 @@ struct SettingsView: View {
                             props: .init(
                               options: model.densityOptions,
                               emptyOption: "theme default",
-                              value: .some(model.density),
+                              value: model.density,
                               onChange: actions.onDensityChange
                             )
                           )
@@ -124,7 +124,7 @@ struct SettingsView: View {
                           PMSelect(
                             props: .init(
                               options: model.motionOptions,
-                              value: .some(model.motion),
+                              value: model.motion,
                               onChange: actions.onMotionChange
                             )
                           )

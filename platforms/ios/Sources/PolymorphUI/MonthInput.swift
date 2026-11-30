@@ -37,7 +37,7 @@ public struct PMMonthInput: PMMonthInputRendering {
 
   public init(props: PMMonthInputProps) {
     self.props = props
-    _draft = State(initialValue: PMDates.month(props.defaultValue ?? nil))
+    _draft = State(initialValue: PMDates.month(props.defaultValue))
   }
 
   public var body: some View {
@@ -111,7 +111,7 @@ public struct PMMonthInput: PMMonthInputRendering {
   /// The month: the controlled `value` when given (`nil` inside it, or text
   /// that is not a month, is none), otherwise the field's own.
   private var value: PMMonth? {
-    props.value.map { PMDates.month($0) } ?? draft
+    props.value.byApp ? PMDates.month(props.value.or(nil)) : draft
   }
 
   private var locale: Locale {

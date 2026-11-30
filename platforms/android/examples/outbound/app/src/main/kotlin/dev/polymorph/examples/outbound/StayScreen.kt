@@ -33,7 +33,6 @@ import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMRating
 import dev.polymorph.ui.PMRelativeTime
 import dev.polymorph.ui.PMRelativeTimeFormat
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMTabDescriptor
@@ -163,7 +162,7 @@ private fun StayTabs(stay: Stay, words: StayWords, tab: String, onTab: (String) 
                                 label = AppWords.RATING,
                                 readOnly = true,
                                 size = PMControlSize.Sm,
-                                value = PMSome(review.rating),
+                                value = review.rating,
                             )
                             PMText(tone = PMTextTone.Secondary, size = PMTextSize.Sm) {
                                 PMRelativeTime(value = review.date.toString(), format = PMRelativeTimeFormat.Long)

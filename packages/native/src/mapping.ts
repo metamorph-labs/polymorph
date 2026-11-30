@@ -1993,6 +1993,14 @@ export interface Union {
    * Without it, the key is an alias the web exports.
    */
   native?: string
+  /**
+   * Set on a member's value whose type another prop decides: the props that
+   * decide it, and the value of that prop for each case, by the case's name.
+   * The first case is the one a member takes when the prop is absent. A member
+   * that has such a prop takes the value as its case's own type, in one
+   * initialiser per case, and the case sets the prop (`modedShapes`).
+   */
+  mode?: { props: readonly string[]; cases: Readonly<Record<string, boolean | string>> }
 }
 
 /**
@@ -2066,6 +2074,7 @@ export const UNIONS: Readonly<Record<string, Union>> = {
       { name: 'single', type: 'string' },
       { name: 'multiple', type: 'string[]' },
     ],
+    mode: { props: ['mode', 'type'], cases: { single: 'single', multiple: 'multiple' } },
   },
   CheckedState: {
     cases: [
@@ -2128,6 +2137,7 @@ export const UNIONS: Readonly<Record<string, Union>> = {
       { name: 'single', type: 'number' },
       { name: 'range', type: '[number, number]' },
     ],
+    mode: { props: ['range'], cases: { single: false, range: true } },
   },
 }
 
@@ -2307,6 +2317,12 @@ export interface FieldModel {
   isFunction: boolean
   optional: boolean
   doc?: string
+  /**
+   * Set on a controlled value that takes `null` (Select's `value`): the field
+   * is stored as `PMHeld<plain>`, which says whether the app holds the value,
+   * and an initialiser takes it as `plain`, the one optional (`heldShapes`).
+   */
+  held?: { plain: string }
 }
 
 export interface EnumCaseModel {
@@ -2352,6 +2368,75 @@ export interface StructModel {
   summary: string
   fields: FieldModel[]
   parameters: readonly string[]
+  /** Set where another prop decides the type of the value: Slider's `range`. */
+  moded?: ModedModel
+}
+
+/** How a mode prop's value is written: a boolean, or a case of the prop's enum. */
+export type ModeLiteral =
+  { kind: 'boolean'; value: boolean } | { kind: 'case'; enum: string; name: string }
+
+/** One case of a moded value: the union's case, its payload's type, and the mode it sets. */
+export interface ModeCase {
+  /** The union's case: `single`, `range`. */
+  name: string
+  /** The case's payload, in the dialect: `Double`, `(Double, Double)`. */
+  payload: string
+  /** What the case sets the mode prop to. */
+  literal: ModeLiteral
+}
+
+/**
+ * A value whose type another prop decides (`UNIONS`' `mode`): Slider's `value`
+ * is a number, or a pair with `range`. The struct stores the union, and each
+ * case has initialisers of its own that take the case's type.
+ */
+export interface ModedModel {
+  /** The union the fields store: `PMSliderValue`. */
+  union: string
+  /** The prop that decides the case: `range`. */
+  mode: string
+  cases: ModeCase[]
+  /** The controlled value, `value`, and its default, `defaultValue`. */
+  value: string
+  values: string[]
+  /** The callbacks that report a value of the union: `onChange`, `onCommit`. */
+  callbacks: string[]
+}
+
+/** How a shape's parameter becomes its field. */
+export type Into =
+  | { kind: 'same' }
+  /** Into `PMHeld.app`: the app holds the value. */
+  | { kind: 'held' }
+  /** Into the union's case: `.single(value)`. */
+  | { kind: 'case'; union: string; name: string }
+  /** A callback of the case's type, called with the payload of a value of that case. */
+  | { kind: 'callback'; union: string; name: string }
+
+export interface ShapeParam {
+  /** The field the parameter sets, which names it. */
+  field: FieldModel
+  type: string
+  isFunction: boolean
+  /** Whether a call may leave it out: it defaults to `nil` or `null`. */
+  optional: boolean
+  into: Into
+}
+
+/** What a shape sets a field it takes no parameter for to. */
+export type Setting = { kind: 'member' } | { kind: 'mode'; literal: ModeLiteral } | { kind: 'none' }
+
+/**
+ * One way a call writes a struct: a generated initialiser in Swift, a
+ * composable in Kotlin. Most structs have one, every field a parameter.
+ */
+export interface StructShape {
+  params: ShapeParam[]
+  /** The fields the shape sets without a parameter, in field order. */
+  settings: { field: FieldModel; to: Setting }[]
+  /** What the shape is for, for its doc comment; `null` for a struct's one shape. */
+  doc: string | null
 }
 
 export interface MemberModel {
@@ -2894,6 +2979,8 @@ export function resolveMember(pass: Pass, member: NativeMember): MemberModel {
   }
 
   const parameters = typeParameters(member)
+  /** The fields whose prop both may be left out and takes `null`. */
+  const twoLevels = new Set<FieldModel>()
   const variant = member.props.find((prop) => prop.name === 'variant')
   const tone = member.props.find((prop) => prop.name === 'tone')
   const appearance = member.grid !== null && variant !== undefined && tone !== undefined
@@ -2954,7 +3041,9 @@ export function resolveMember(pass: Pass, member: NativeMember): MemberModel {
       pass.scope = part === '' ? parameters : new Set()
       const mapped = mapProp(pass, prop, propName, typeStem, `${owner}.${propName}`)
       declarations.push(...mapped.declarations)
-      fields.push(field(mapped.mapped, mapped.omittable))
+      const made = field(mapped.mapped, mapped.omittable)
+      if (mapped.omittable && mapped.nullable) twoLevels.add(made)
+      fields.push(made)
     } catch (error) {
       if (!(error instanceof Unsupported) && !(error instanceof TypeSyntaxError)) throw error
       const type = pass.declare(
@@ -2981,6 +3070,8 @@ export function resolveMember(pass: Pass, member: NativeMember): MemberModel {
 
   if (appearance) declarations.unshift(resolveAppearance(pass, member, variant, tone))
   for (const [part, fields] of parts) parts.set(part, inContractOrder(member, part, fields))
+  for (const fields of parts.values()) holdControlled(fields, twoLevels)
+  const moded = modedOf(pass, member, parts.get('') ?? [], declarations)
 
   const rendering =
     member.entry.status === 'adapted'
@@ -2999,6 +3090,7 @@ export function resolveMember(pass: Pass, member: NativeMember): MemberModel {
     summary: `${member.name}'s props${specNote}: ${member.purpose.replace(/\.$/, '')}.${rendering}${genericNote}`,
     fields: parts.get('') ?? [],
     parameters: generic,
+    ...(moded === undefined ? {} : { moded }),
   }
   const partModels: StructModel[] = []
   for (const [part, fields] of parts) {
@@ -3060,13 +3152,219 @@ export function inContractOrder(
   )
 }
 
+/**
+ * Marks each controlled value that takes `null`: a field whose prop may be
+ * left out and takes `null`, beside a `default<Name>` field. The web tells the
+ * app's empty value (`null`) from the member holding its own (`undefined`);
+ * the field stores which as `PMHeld`, and a call tells them apart by whether
+ * it passes the value at all.
+ */
+function holdControlled(fields: FieldModel[], twoLevels: ReadonlySet<FieldModel>): void {
+  const names = new Set(fields.map((field) => field.name))
+  for (const field of fields) {
+    if (!twoLevels.has(field) || !names.has(`default${capitalise(field.name)}`)) continue
+    field.held = { plain: field.type }
+    field.type = `PMHeld<${field.type}>`
+    field.optional = false
+    const held =
+      'Who holds the value: the app, with the value a call passes, empty included, or the ' +
+      'member, from `defaultValue`. A call sets it by passing `value` or leaving it out.'
+    field.doc = field.doc === undefined ? held : `${field.doc} ${held}`
+  }
+}
+
+/**
+ * A member's moded value (`UNIONS`' `mode`): its root fields that store a
+ * union another prop decides the case of, the callbacks that report one, and
+ * each case's type and mode. `undefined` for a member with none.
+ */
+function modedOf(
+  pass: Pass,
+  member: NativeMember,
+  fields: readonly FieldModel[],
+  declarations: readonly Declaration[],
+): ModedModel | undefined {
+  const bare = (type: string) => type.replace(/\?$/, '')
+  for (const [name, union] of Object.entries(UNIONS)) {
+    if (union.mode === undefined) continue
+    const type = `PM${name}`
+    const values = fields.filter((field) => bare(field.type) === type)
+    const mode = fields.find((field) => union.mode?.props.includes(field.name))
+    if (values.length === 0 || mode === undefined) continue
+    const value = values.find((field) =>
+      values.some((other) => other.name === `default${capitalise(field.name)}`),
+    )
+    if (value === undefined) {
+      throw new Error(`native contracts: ${member.name}'s ${type} has no controlled value`)
+    }
+    const callbacks = fields
+      .filter((field) => field.type.includes(`(${type}) ->`))
+      .map((field) => field.name)
+    const modeEnum = declarations.find(
+      (declaration): declaration is EnumModel =>
+        declaration.kind === 'enum' && declaration.name === bare(mode.type),
+    )
+    const cases = union.cases.map((entry): ModeCase => {
+      const set = union.mode?.cases[entry.name]
+      if (set === undefined) {
+        throw new Error(`native contracts: ${name}'s mode names no value for ${entry.name}`)
+      }
+      let literal: ModeLiteral
+      if (typeof set === 'boolean') {
+        literal = { kind: 'boolean', value: set }
+      } else {
+        const found = modeEnum?.cases.find((each) => each.raw === set)
+        if (modeEnum === undefined || found === undefined) {
+          throw new Error(`native contracts: ${member.name}'s ${mode.name} has no case ${set}`)
+        }
+        literal = { kind: 'case', enum: modeEnum.name, name: found.name }
+      }
+      return {
+        name: entry.name,
+        payload: pass.nested(parseType(entry.type), `${member.name}.${value.name}`).text,
+        literal,
+      }
+    })
+    if (fields.some((field) => field.held !== undefined)) {
+      throw new Error(`native contracts: ${member.name} holds a value and has a moded one`)
+    }
+    return {
+      union: type,
+      mode: mode.name,
+      cases,
+      value: value.name,
+      values: values.map((field) => field.name),
+      callbacks,
+    }
+  }
+  return undefined
+}
+
+/**
+ * The ways a call writes a struct, in the order the generators declare them.
+ *
+ * - A struct with neither a held nor a moded value has one shape: every field
+ *   a parameter, as the field is.
+ * - A held value (Select's `value`) has two. Without `value`, the member holds
+ *   its own, from `defaultValue`. With `value`, required and the one optional
+ *   `T?`, the app holds it, and `nil` is no value. So `value: store.choice`
+ *   takes the app's state as it is, and a call that leaves `value` out leaves
+ *   the member uncontrolled, as on the web.
+ * - A moded value (Slider's single number or `range` pair) has two per case,
+ *   the same two: the value, its default and its callbacks take the case's
+ *   type, and the shape sets the mode prop, which takes no parameter. A case
+ *   after the first needs one of its values (a call to the second shape takes
+ *   `value`, and to the first `defaultValue`), so a call that gives neither is
+ *   the first case.
+ */
+export function shapesOf(struct: StructModel, dialect: Dialect): StructShape[] {
+  const same = (field: FieldModel): ShapeParam => ({
+    field,
+    type: field.type,
+    isFunction: field.isFunction,
+    optional: field.optional,
+    into: { kind: 'same' },
+  })
+  const held = struct.fields.find((field) => field.held !== undefined)
+  const { moded } = struct
+  if (held !== undefined) {
+    const own: StructShape = {
+      params: struct.fields.filter((field) => field !== held).map(same),
+      settings: [{ field: held, to: { kind: 'member' } }],
+      doc:
+        `Without \`${held.name}\`: the member holds its own value, from ` +
+        `\`default${capitalise(held.name)}\`, and reports each change.`,
+    }
+    const app: StructShape = {
+      params: struct.fields.map((field) =>
+        field === held
+          ? {
+              field,
+              type: held.held?.plain ?? field.type,
+              isFunction: false,
+              optional: false,
+              into: { kind: 'held' },
+            }
+          : same(field),
+      ),
+      settings: [],
+      doc:
+        `With \`${held.name}\`: the app holds the value and passes it on every draw, ` +
+        '`nil` for no value; the member reports each change and draws what it is given.',
+    }
+    return [own, app]
+  }
+  if (moded === undefined) return [{ params: struct.fields.map(same), settings: [], doc: null }]
+
+  const shapes: StructShape[] = []
+  moded.cases.forEach((entry, index) => {
+    const literal: Setting = { kind: 'mode', literal: entry.literal }
+    const said =
+      entry.literal.kind === 'boolean'
+        ? `\`${moded.mode}\` ${entry.literal.value ? 'set' : 'left out'}`
+        : `\`${moded.mode}\` \`${entry.literal.name}\``
+    const param = (field: FieldModel, controlled: boolean): ShapeParam | null => {
+      if (field.name === moded.mode) return null
+      if (moded.values.includes(field.name)) {
+        if (field.name === moded.value && !controlled) return null
+        const required =
+          (field.name === moded.value && controlled) ||
+          (!controlled && index > 0 && field.name !== moded.value)
+        return {
+          field,
+          type: required
+            ? entry.payload
+            : dialect.optional({ text: entry.payload, isFunction: false }),
+          isFunction: false,
+          optional: !required,
+          into: { kind: 'case', union: moded.union, name: entry.name },
+        }
+      }
+      if (moded.callbacks.includes(field.name)) {
+        const callback: Mapped = {
+          text: dialect.function([entry.payload], { text: dialect.void, isFunction: false }),
+          isFunction: true,
+        }
+        return {
+          field,
+          type: field.optional ? dialect.optional(callback) : callback.text,
+          isFunction: !field.optional,
+          optional: field.optional,
+          into: { kind: 'callback', union: moded.union, name: entry.name },
+        }
+      }
+      return same(field)
+    }
+    for (const controlled of [false, true]) {
+      const params = struct.fields.flatMap((field) => param(field, controlled) ?? [])
+      const settings: StructShape['settings'] = struct.fields.flatMap((field) =>
+        field.name === moded.mode
+          ? [{ field, to: literal }]
+          : field.name === moded.value && !controlled
+            ? [{ field, to: { kind: 'none' } as Setting }]
+            : [],
+      )
+      shapes.push({
+        params,
+        settings,
+        doc: controlled
+          ? `${said}, with \`${moded.value}\`: the app holds the value, a \`${entry.payload}\`, ` +
+            'and passes it on every draw.'
+          : `${said}, without \`${moded.value}\`: the member holds its own value, from ` +
+            `\`${moded.values.find((name) => name !== moded.value) ?? ''}\`${index > 0 ? ', which this case requires' : ''}.`,
+      })
+    }
+  })
+  return shapes
+}
+
 function mapProp(
   pass: Pass,
   prop: RegistryProp,
   propName: string,
   typeStem: string,
   usedBy: string,
-): { mapped: Mapped; omittable: boolean; declarations: EnumModel[] } {
+): { mapped: Mapped; omittable: boolean; nullable: boolean; declarations: EnumModel[] } {
   const dialect = pass.dialect
   const parsed = parseType(prop.type)
   const all = branches(parsed)
@@ -3150,13 +3448,15 @@ function mapProp(
     base = alike
   }
 
-  // `null` is a value the prop takes (a cleared Select); omission is another.
-  // Each is one level of optionality, so a prop that is both has two.
+  // `null` is a value the prop takes (a cleared Select), and omission is
+  // another, but a native type has one level of optionality: absent and `null`
+  // are one value. A controlled value keeps the two apart by which initialiser
+  // a call takes (`heldShapes`), so no type has two levels.
   // A required prop whose type admits `undefined` may still be left out, so
   // it is defaulted like an optional one.
   const omittable = prop.optional || undefinedBranch
-  const mapped = optionalIf(dialect, omittable, optionalIf(dialect, nullable, base))
-  return { mapped, omittable, declarations }
+  const mapped = optionalIf(dialect, omittable || nullable, base)
+  return { mapped, omittable, nullable, declarations }
 }
 
 function stringEnum(

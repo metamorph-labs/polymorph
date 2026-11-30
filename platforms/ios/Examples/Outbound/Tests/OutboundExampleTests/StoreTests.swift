@@ -53,7 +53,7 @@ final class StoreTests: XCTestCase {
     store.submit()
     XCTAssertEqual(store.step, .room)
     XCTAssertEqual(store.roomModel.roomError, "Choose a room")
-    store.roomActions.onRoomChange(.single("terrace"))
+    store.roomActions.onRoomChange("terrace")
     store.submit()
     XCTAssertEqual(store.step, .details)
 

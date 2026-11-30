@@ -83,10 +83,10 @@ object PMDurationInput : PMDurationInputRendering {
         val options = PMDurationOptions(units = props.units, min = props.min, max = props.max)
         val units = PMDurationCounts.units(props.units)
 
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         // The seconds the field holds: the controlled `value` when given (null
         // inside it is the empty field), otherwise the field's own.
-        val value = if (props.value != null) props.value.value else own
+        val value = props.value.or(own)
         // The digits each count holds, a draft between commits, and the value
         // they were last drawn from.
         var texts by remember { mutableStateOf(textsOf(PMDurationCounts.draft(value, options))) }
@@ -233,38 +233,38 @@ object DurationInputStates : PMStates {
                 PMDurationInput(ariaLabel = lifetime)
             },
             PMStateEntry("filled", expect = mapOf("size" to "md", "seconds" to "604800")) {
-                PMDurationInput(ariaLabel = lifetime, defaultValue = PMSome(week))
+                PMDurationInput(ariaLabel = lifetime, defaultValue = week)
             },
             PMStateEntry("days only", expect = mapOf("units" to "days", "seconds" to "2592000")) {
-                PMDurationInput(ariaLabel = "Absolute lifetime", defaultValue = PMSome(2_592_000.0), units = listOf(PMDurationUnit.Days))
+                PMDurationInput(ariaLabel = "Absolute lifetime", defaultValue = 2_592_000.0, units = listOf(PMDurationUnit.Days))
             },
             PMStateEntry("with seconds", expect = mapOf("units" to "minutes,seconds", "seconds" to "300")) {
                 PMDurationInput(
                     ariaLabel = "Request timeout",
-                    defaultValue = PMSome(300.0),
+                    defaultValue = 300.0,
                     units = listOf(PMDurationUnit.Minutes, PMDurationUnit.Seconds),
                 )
             },
             PMStateEntry("bounded", expect = mapOf("seconds" to "900")) {
-                PMDurationInput(ariaLabel = lifetime, defaultValue = PMSome(900.0), max = week, min = 900.0)
+                PMDurationInput(ariaLabel = lifetime, defaultValue = 900.0, max = week, min = 900.0)
             },
             PMStateEntry("remainder", expect = mapOf("units" to "minutes", "seconds" to "90")) {
-                PMDurationInput(ariaLabel = "Grace period", defaultValue = PMSome(90.0), units = listOf(PMDurationUnit.Minutes))
+                PMDurationInput(ariaLabel = "Grace period", defaultValue = 90.0, units = listOf(PMDurationUnit.Minutes))
             },
             PMStateEntry("locale", expect = mapOf("seconds" to "5400")) {
-                PMDurationInput(ariaLabel = "Inaktivitätsdauer", defaultValue = PMSome(5_400.0), locale = "de-DE")
+                PMDurationInput(ariaLabel = "Inaktivitätsdauer", defaultValue = 5_400.0, locale = "de-DE")
             },
             PMStateEntry("sm", expect = mapOf("size" to "sm")) {
-                PMDurationInput(ariaLabel = lifetime, defaultValue = PMSome(week), size = PMControlSize.Sm)
+                PMDurationInput(ariaLabel = lifetime, defaultValue = week, size = PMControlSize.Sm)
             },
             PMStateEntry("readOnly", expect = mapOf("readonly" to "true")) {
-                PMDurationInput(ariaLabel = lifetime, defaultValue = PMSome(week), readOnly = true)
+                PMDurationInput(ariaLabel = lifetime, defaultValue = week, readOnly = true)
             },
             PMStateEntry("invalid", expect = mapOf("invalid" to "true")) {
                 PMDurationInput(ariaLabel = "Inactivity lifetime, required", invalid = true)
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMDurationInput(ariaLabel = lifetime, defaultValue = PMSome(week), disabled = true)
+                PMDurationInput(ariaLabel = lifetime, defaultValue = week, disabled = true)
             },
         )
 }

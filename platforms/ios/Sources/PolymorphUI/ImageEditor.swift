@@ -281,10 +281,8 @@ public struct PMImageEditor: PMImageEditorRendering {
       }
       PMSlider(
         props: PMSliderProps(
-          value: .single((zoom * 100).rounded()),
-          onChange: { value in
-            if case .single(let percent) = value { setZoom(percent / 100) }
-          },
+          value: (zoom * 100).rounded(),
+          onChange: { setZoom($0 / 100) },
           min: 100,
           max: roof * 100,
           step: PMRecipe.imageEditorZoomStep * 100,

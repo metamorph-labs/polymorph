@@ -44,7 +44,7 @@ public struct PMNumberInput: PMNumberInputRendering {
 
   public init(props: PMNumberInputProps) {
     self.props = props
-    _kept = State(initialValue: props.defaultValue ?? nil)
+    _kept = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
@@ -125,7 +125,7 @@ public struct PMNumberInput: PMNumberInputRendering {
   /// The committed number: the controlled `value` when given (`nil` inside it
   /// is the empty field), otherwise the field's own.
   private var value: Double? {
-    props.value ?? kept
+    props.value.or(kept)
   }
 
   /// The text the field shows: the draft while there is one, otherwise the

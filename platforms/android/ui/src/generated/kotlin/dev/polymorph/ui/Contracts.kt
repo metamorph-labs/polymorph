@@ -1136,8 +1136,12 @@ fun interface PMButtonRendering {
 
 /** Calendar's props (`design/components/calendar.md`): A month grid for choosing a date. */
 data class PMCalendarProps(
-    val value: PMSome<PMCalendarDate?>? = null,
-    val defaultValue: PMSome<PMCalendarDate?>? = null,
+    /**
+     * Who holds the value: the app, with the value a call passes, empty included, or the member,
+     * from `defaultValue`. A call sets it by passing `value` or leaving it out.
+     */
+    val value: PMHeld<PMCalendarDate?> = PMHeld.Member,
+    val defaultValue: PMCalendarDate? = null,
     val onChange: ((PMCalendarDate?) -> Unit)? = null,
     val minValue: PMCalendarDate? = null,
     val maxValue: PMCalendarDate? = null,
@@ -1630,10 +1634,12 @@ data class PMComboboxProps(
     /**
      * Selection only by default. Free text that matches nothing resolves to `null` on blur, and the
      * input restores the selected label. `allowsCustomValue` below is the explicit opt-in, not a
-     * hidden mode of this pair.
+     * hidden mode of this pair. Who holds the value: the app, with the value a call passes, empty
+     * included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+     * out.
      */
-    val value: PMSome<String?>? = null,
-    val defaultValue: PMSome<String?>? = null,
+    val value: PMHeld<String?> = PMHeld.Member,
+    val defaultValue: String? = null,
     val onChange: ((String?) -> Unit)? = null,
     /** The controlled input text, which async apps use to drive their queries. */
     val inputValue: String? = null,
@@ -2232,10 +2238,12 @@ data class PMDatePickerProps(
     /**
      * `CalendarDateTime`: the same package's datetime type, without a time zone, never a JS `Date`
      * (Calendar's law). The value type follows the granularity, and React Aria enforces the match
-     * at runtime instead of inventing a midnight time.
+     * at runtime instead of inventing a midnight time. Who holds the value: the app, with the value
+     * a call passes, empty included, or the member, from `defaultValue`. A call sets it by passing
+     * `value` or leaving it out.
      */
-    val value: PMSome<PMCalendarDate?>? = null,
-    val defaultValue: PMSome<PMCalendarDate?>? = null,
+    val value: PMHeld<PMCalendarDate?> = PMHeld.Member,
+    val defaultValue: PMCalendarDate? = null,
     val onChange: ((PMCalendarDate?) -> Unit)? = null,
     val minValue: PMCalendarDate? = null,
     val maxValue: PMCalendarDate? = null,
@@ -2295,10 +2303,11 @@ data class PMDateRangePickerProps(
     /**
      * Both ends or `null`. A half-entered range is never reported. `onChange` fires when the second
      * end is committed, and clearing reports `null`. Uses `CalendarDate`, never `Date` (Calendar's
-     * law).
+     * law). Who holds the value: the app, with the value a call passes, empty included, or the
+     * member, from `defaultValue`. A call sets it by passing `value` or leaving it out.
      */
-    val value: PMSome<PMDateRange?>? = null,
-    val defaultValue: PMSome<PMDateRange?>? = null,
+    val value: PMHeld<PMDateRange?> = PMHeld.Member,
+    val defaultValue: PMDateRange? = null,
     val onChange: ((PMDateRange?) -> Unit)? = null,
     /**
      * react-aria's validation, forwarded. A typed date outside the bounds marks the field invalid.
@@ -2558,12 +2567,12 @@ data class PMDiffProps(
      * The old value. Missing, `null` or empty means there was none: with an `after`, the change is
      * an addition.
      */
-    val before: PMSome<String?>? = null,
+    val before: String? = null,
     /**
      * The new value. Missing, `null` or empty means there is none: with a `before`, the change is a
      * removal. Equal sides are no change.
      */
-    val after: PMSome<String?>? = null,
+    val after: String? = null,
     /**
      * `inline` (the default) is a short value inside a sentence or a cell. `lines` compares two
      * texts of several lines, line by line.
@@ -2689,10 +2698,11 @@ data class PMDurationInputProps(
     /**
      * Whole seconds, and `null` for the empty field. `onChange` reports committed values: a step as
      * it fires, typed digits when focus leaves the field or on Enter, each held inside `min` and
-     * `max`.
+     * `max`. Who holds the value: the app, with the value a call passes, empty included, or the
+     * member, from `defaultValue`. A call sets it by passing `value` or leaving it out.
      */
-    val value: PMSome<Double?>? = null,
-    val defaultValue: PMSome<Double?>? = null,
+    val value: PMHeld<Double?> = PMHeld.Member,
+    val defaultValue: Double? = null,
     val onChange: ((Double?) -> Unit)? = null,
     /**
      * Which counts show, in any order; they are drawn largest first. Days, hours and minutes by
@@ -4230,10 +4240,12 @@ fun interface PMModeSwitchRendering {
 data class PMMonthInputProps(
     /**
      * A month as `YYYY-MM`, the form `<input type="month">` reports, or `null` while a segment is
-     * empty. Text that is not a month shows as empty.
+     * empty. Text that is not a month shows as empty. Who holds the value: the app, with the value
+     * a call passes, empty included, or the member, from `defaultValue`. A call sets it by passing
+     * `value` or leaving it out.
      */
-    val value: PMSome<String?>? = null,
-    val defaultValue: PMSome<String?>? = null,
+    val value: PMHeld<String?> = PMHeld.Member,
+    val defaultValue: String? = null,
     /** Called with `YYYY-MM` once both segments are filled, and with `null` once one is erased. */
     val onChange: ((String?) -> Unit)? = null,
     /**
@@ -4388,9 +4400,13 @@ fun interface PMMultiSelectRendering {
  * NumberInput's props (`design/components/number-input.md`): A number field that formats and steps.
  */
 data class PMNumberInputProps(
-    /** `null` is the empty field. */
-    val value: PMSome<Double?>? = null,
-    val defaultValue: PMSome<Double?>? = null,
+    /**
+     * `null` is the empty field. Who holds the value: the app, with the value a call passes, empty
+     * included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+     * out.
+     */
+    val value: PMHeld<Double?> = PMHeld.Member,
+    val defaultValue: Double? = null,
     /** Reports committed numbers only, never unparsed text and never `NaN`. */
     val onChange: ((Double?) -> Unit)? = null,
     /** Typed values are clamped at commit. The steppers snap to the step and stop at the limits. */
@@ -5059,10 +5075,12 @@ data class PMRatingProps(
     val label: String,
     /**
      * What the rating holds. A control holds a whole number from 1 to `max`, or `null` for no
-     * rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place.
+     * rating. A shown rating holds any value from 0 to `max`, drawn to one decimal place. Who holds
+     * the value: the app, with the value a call passes, empty included, or the member, from
+     * `defaultValue`. A call sets it by passing `value` or leaving it out.
      */
-    val value: PMSome<Double?>? = null,
-    val defaultValue: PMSome<Double?>? = null,
+    val value: PMHeld<Double?> = PMHeld.Member,
+    val defaultValue: Double? = null,
     /**
      * The value a press or a key chose, or `null` when a press cleared it. Never called for a shown
      * rating.
@@ -5615,10 +5633,12 @@ data class PMSelectProps(
     /**
      * The chosen option's value. Controlled when given. `null` is nothing chosen: the trigger shows
      * the placeholder, or the empty choice when `emptyOption` is set. A caller clears the choice
-     * with `null`, because `undefined` is no value, which hands the choice back to the member.
+     * with `null`, because `undefined` is no value, which hands the choice back to the member. Who
+     * holds the value: the app, with the value a call passes, empty included, or the member, from
+     * `defaultValue`. A call sets it by passing `value` or leaving it out.
      */
-    val value: PMSome<String?>? = null,
-    val defaultValue: PMSome<String?>? = null,
+    val value: PMHeld<String?> = PMHeld.Member,
+    val defaultValue: String? = null,
     val onChange: ((String?) -> Unit)? = null,
     val name: String? = null,
     val id: String? = null,
@@ -6673,10 +6693,11 @@ data class PMTimeInputProps(
      * `@internationalized/date`'s `Time`: a plain time of day with no date and no time zone, never
      * a JS `Date` (Calendar's law). The field edits down to its granularity. Finer fields in a
      * supplied value (seconds on a `Time` the app built) are kept unchanged, never silently set to
-     * zero.
+     * zero. Who holds the value: the app, with the value a call passes, empty included, or the
+     * member, from `defaultValue`. A call sets it by passing `value` or leaving it out.
      */
-    val value: PMSome<PMTime?>? = null,
-    val defaultValue: PMSome<PMTime?>? = null,
+    val value: PMHeld<PMTime?> = PMHeld.Member,
+    val defaultValue: PMTime? = null,
     val onChange: ((PMTime?) -> Unit)? = null,
     /**
      * The segment list: `'minute'` is `[hh] [mm]`, and `'hour'` drops the minute segment. Seconds
@@ -6918,8 +6939,12 @@ data class PMTreeProps(
     val defaultExpanded: Set<String>? = null,
     /** Called with the next set of open branches, controlled or not. */
     val onExpandedChange: ((Set<String>) -> Unit)? = null,
-    /** The selected item's id. Controlled when given, and `null` selects nothing. */
-    val value: PMSome<String?>? = null,
+    /**
+     * The selected item's id. Controlled when given, and `null` selects nothing. Who holds the
+     * value: the app, with the value a call passes, empty included, or the member, from
+     * `defaultValue`. A call sets it by passing `value` or leaving it out.
+     */
+    val value: PMHeld<String?> = PMHeld.Member,
     /** The item selected at first, while the tree holds the selection. */
     val defaultValue: String? = null,
     /** Called with the id of the item a reader selects. */
@@ -6974,9 +6999,11 @@ data class PMTreeSelectProps(
     val onLoadMore: ((String?) -> Unit)? = null,
     /**
      * The chosen node's id. Controlled when given. `null` is no node, and the empty choice when
-     * `emptyOption` is set.
+     * `emptyOption` is set. Who holds the value: the app, with the value a call passes, empty
+     * included, or the member, from `defaultValue`. A call sets it by passing `value` or leaving it
+     * out.
      */
-    val value: PMSome<String?>? = null,
+    val value: PMHeld<String?> = PMHeld.Member,
     /** The node chosen at first, while the member holds the choice. */
     val defaultValue: String? = null,
     /** Called with the id of the node a reader chooses, and `null` for the empty choice. */

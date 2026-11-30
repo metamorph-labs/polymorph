@@ -391,35 +391,35 @@ struct InboxView: View {
       props: .init(
         loadStatus: model.loadStatus,
         onRetry: actions.onRetry,
+        title: "Inbox",
+        emptyState: PMEmptyStateProps(title: "No tickets match these filters", icon: .search),
         actions: AnyView(
-          PMButton(props: .init(icon: .add, label: "New ticket", onClick: actions.onNewTicket))),
+          PMButton(props: .init(label: "New ticket", icon: .add, onClick: actions.onNewTicket))),
+        summary: AnyView(PMGrid(props: .init(/* four PMCards, each a PMStat */))),
+        filters: AnyView(
+          PMFilterBar(
+            props: .init(
+              isFiltered: model.isFiltered, onClear: actions.onClearFilters,
+              /* search: the PMSearchInput, */ resultCount: model.resultCount,
+              children: AnyView(
+                PMSelect(
+                  props: .init(
+                    options: model.statusOptions, emptyOption: "Any status",
+                    value: model.status, onChange: actions.onStatusChange,
+                    ariaLabel: "Filter by status"))
+                /* , and the priority PMSelect … */)))),
         children: AnyView(
           // Rung 2, declared: A queue is scanned rather than read, so more rows in the same …
           PMDensityScope(
             props: .init(
-              as: .section,
+              value: .compact, as: .section,
               children: AnyView(
                 PMDataTable(
                   props: .init(
-                    columns: model.columns, data: model.tickets, emptyState: model.emptyState,
-                    getRowId: actions.getRowId, label: "Tickets", onRowClick: actions.onRowClick,
-                    onSortChange: actions.onSortChange, sort: model.sort, stickyHeader: true))),
-              value: .compact))),
-        emptyState: PMEmptyStateProps(icon: .search, title: "No tickets match these filters"),
-        filters: AnyView(
-          PMFilterBar(
-            props: .init(
-              children: AnyView(
-                PMSelect(
-                  props: .init(
-                    ariaLabel: "Filter by status", emptyOption: "Any status",
-                    onChange: actions.onStatusChange, options: model.statusOptions,
-                    value: .some(model.status)))
-                /* , and the priority PMSelect … */),
-              isFiltered: model.isFiltered, onClear: actions.onClearFilters,
-              resultCount: model.resultCount /* , search: the PMSearchInput … */))),
-        summary: AnyView(PMGrid(props: .init(/* four PMCards, each a PMStat */))),
-        title: "Inbox"))
+                    columns: model.columns, data: model.tickets, getRowId: actions.getRowId,
+                    emptyState: model.emptyState, label: "Tickets", sort: model.sort,
+                    onSortChange: actions.onSortChange, onRowClick: actions.onRowClick,
+                    stickyHeader: true))))))))
   }
 }
 

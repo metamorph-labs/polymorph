@@ -42,8 +42,6 @@ import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSelectOption
 import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSlider
-import dev.polymorph.ui.PMSliderValue
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSkeleton
 import dev.polymorph.ui.PMSkeletonShape
 import dev.polymorph.ui.PMSkeletonTextStep
@@ -182,13 +180,11 @@ fun ExploreRoute(app: Outbound) {
                 PMDateRangePicker(
                     clearable = true,
                     minValue = app.data.today.calendar(),
-                    value = PMSome(
-                        if (state.checkIn != null && state.checkOut != null) {
-                            PMDateRange(state.checkIn!!.calendar(), state.checkOut!!.calendar())
-                        } else {
-                            null
-                        },
-                    ),
+                    value = if (state.checkIn != null && state.checkOut != null) {
+                        PMDateRange(state.checkIn!!.calendar(), state.checkOut!!.calendar())
+                    } else {
+                        null
+                    },
                     onChange = { range -> app.explore.setDates(range?.start?.local(), range?.end?.local()) },
                 )
             }
@@ -197,7 +193,7 @@ fun ExploreRoute(app: Outbound) {
                     min = 1.0,
                     max = ExploreStore.MAX_GUESTS.toDouble(),
                     step = 1.0,
-                    value = PMSome(state.guests.toDouble()),
+                    value = state.guests.toDouble(),
                     onChange = { guests -> app.explore.setGuests((guests ?: 1.0).toInt()) },
                 )
             }
@@ -208,12 +204,9 @@ fun ExploreRoute(app: Outbound) {
                     step = 10.0,
                     showValue = true,
                     formatValue = { Money.format(it, currency) },
-                    value = PMSliderValue.Single(state.maxPriceGBP ?: dearest),
+                    value = state.maxPriceGBP ?: dearest,
                     // The top of the range is any price.
-                    onChange = { value ->
-                        val most = (value as? PMSliderValue.Single)?.value
-                        app.explore.setMaxPrice(most?.takeIf { it < dearest })
-                    },
+                    onChange = { most -> app.explore.setMaxPrice(most.takeIf { it < dearest }) },
                 )
             }
             PMFormField(label = words.filterRating) {
@@ -222,7 +215,7 @@ fun ExploreRoute(app: Outbound) {
                     options = ratingFloors.map {
                         PMSelectOptionEntry.Option(PMSelectOption(value = it.toString(), label = "$it ${AppWords.OR_MORE}"))
                     },
-                    value = PMSome(state.minRating?.toString()),
+                    value = state.minRating?.toString(),
                     onChange = { value -> app.explore.setMinRating(value?.toDouble()) },
                 )
             }
@@ -244,7 +237,7 @@ fun StayRating(stay: Stay, count: String = "(${stay.reviewCount} ${AppWords.REVI
         PMRating(
             label = AppWords.RATING,
             readOnly = true,
-            value = PMSome(stay.rating),
+            value = stay.rating,
         )
         Paragraph("${stay.rating} $count", tone = PMTextTone.Secondary)
     }

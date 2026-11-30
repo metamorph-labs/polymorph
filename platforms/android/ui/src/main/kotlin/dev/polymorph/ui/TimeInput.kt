@@ -55,10 +55,10 @@ object PMTimeInput : PMTimeInputRendering {
         val granularity = props.granularity ?: PMTimeInputGranularity.Minute
         val minutes = granularity == PMTimeInputGranularity.Minute
 
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         // The controlled `value` when given (null inside it is no time),
         // otherwise the field's own.
-        val current = if (props.value != null) props.value.value else own
+        val current = props.value.or(own)
         val name = props.ariaLabel ?: field?.label
         val failure = if (invalid) field?.error ?: strings.invalid else null
         val first = remember { FocusRequester() }
@@ -139,25 +139,25 @@ object TimeInputStates : PMStates {
                 PMTimeInput(ariaLabel = opens, locale = "en-US")
             },
             PMStateEntry("filled — a business-hours start", expect = mapOf("granularity" to "minute")) {
-                PMTimeInput(ariaLabel = opens, defaultValue = PMSome(nine), locale = "en-US")
+                PMTimeInput(ariaLabel = opens, defaultValue = nine, locale = "en-US")
             },
             PMStateEntry("12-hour clock — the afternoon", expect = mapOf("granularity" to "minute")) {
-                PMTimeInput(ariaLabel = opens, defaultValue = PMSome(evening), hourCycle = PMTimeInputHourCycle.HourCycle12, locale = "en-US")
+                PMTimeInput(ariaLabel = opens, defaultValue = evening, hourCycle = PMTimeInputHourCycle.HourCycle12, locale = "en-US")
             },
             PMStateEntry("24-hour clock — no day period", expect = mapOf("granularity" to "minute")) {
-                PMTimeInput(ariaLabel = opens, defaultValue = PMSome(evening), hourCycle = PMTimeInputHourCycle.HourCycle24, locale = "en-US")
+                PMTimeInput(ariaLabel = opens, defaultValue = evening, hourCycle = PMTimeInputHourCycle.HourCycle24, locale = "en-US")
             },
             PMStateEntry("locale cycle — de-DE, 24-hour by its region", expect = mapOf("granularity" to "minute")) {
-                PMTimeInput(ariaLabel = "Öffnet um", defaultValue = PMSome(evening), locale = "de-DE")
+                PMTimeInput(ariaLabel = "Öffnet um", defaultValue = evening, locale = "de-DE")
             },
             PMStateEntry("hour only", expect = mapOf("granularity" to "hour")) {
-                PMTimeInput(ariaLabel = opens, defaultValue = PMSome(nine), granularity = PMTimeInputGranularity.Hour, locale = "en-US")
+                PMTimeInput(ariaLabel = opens, defaultValue = nine, granularity = PMTimeInputGranularity.Hour, locale = "en-US")
             },
             PMStateEntry("readOnly", expect = mapOf("readonly" to "true")) {
-                PMTimeInput(ariaLabel = opens, defaultValue = PMSome(nine), locale = "en-US", readOnly = true)
+                PMTimeInput(ariaLabel = opens, defaultValue = nine, locale = "en-US", readOnly = true)
             },
             PMStateEntry("sm", expect = mapOf("size" to "sm")) {
-                PMTimeInput(ariaLabel = opens, defaultValue = PMSome(nine), locale = "en-US", size = PMControlSize.Sm)
+                PMTimeInput(ariaLabel = opens, defaultValue = nine, locale = "en-US", size = PMControlSize.Sm)
             },
             PMStateEntry("lg", expect = mapOf("size" to "lg")) {
                 PMTimeInput(ariaLabel = opens, locale = "en-US", size = PMControlSize.Lg)
@@ -166,7 +166,7 @@ object TimeInputStates : PMStates {
                 PMTimeInput(ariaLabel = opens, invalid = true, locale = "en-US")
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMTimeInput(ariaLabel = opens, defaultValue = PMSome(nine), disabled = true, locale = "en-US")
+                PMTimeInput(ariaLabel = opens, defaultValue = nine, disabled = true, locale = "en-US")
             },
         )
 }

@@ -235,7 +235,7 @@
                     .option(PMSelectOption(value: "gbp", label: "GBP, British pound")),
                     .option(PMSelectOption(value: "eur", label: "EUR, Euro")),
                   ],
-                  defaultValue: .some("gbp")))))))
+                  defaultValue: "gbp"))))))
       defer { scene.close() }
       let named = Scene.elements(in: scene.host).filter { element in
         ["accessibilityLabel", "accessibilityTitle"].contains { key in
@@ -974,7 +974,7 @@
     func testADisabledSliderIsDisabledToAssistiveTechnology() throws {
       let scene = Scene(
         PMSlider(
-          props: PMSliderProps(defaultValue: .single(40), disabled: true, ariaLabel: "Volume")))
+          props: PMSliderProps(defaultValue: 40, disabled: true, ariaLabel: "Volume")))
       defer { scene.close() }
       let adjustable = try XCTUnwrap(scene.element(named: "Volume"))
       XCTAssertEqual(adjustable.value(forKey: "accessibilityEnabled") as? Bool, false)
@@ -993,7 +993,7 @@
               PMFormField(
                 props: PMFormFieldProps(
                   label: "Price",
-                  children: AnyView(PMSlider(props: PMSliderProps(defaultValue: .single(40))))))))),
+                  children: AnyView(PMSlider(props: PMSliderProps(defaultValue: 40)))))))),
         size: CGSize(width: 800, height: 240))
       defer { scene.close() }
       let slider = try XCTUnwrap(

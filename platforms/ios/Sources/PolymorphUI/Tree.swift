@@ -90,7 +90,7 @@ public struct PMTree: PMTreeRendering {
   /// The selected item: the controlled `value` when given (`nil` inside it
   /// selects nothing), otherwise the tree's own.
   private var selected: String? {
-    props.value ?? ownValue
+    props.value.or(ownValue)
   }
 
   /// Opens or closes a branch. The tree's own set follows every change,

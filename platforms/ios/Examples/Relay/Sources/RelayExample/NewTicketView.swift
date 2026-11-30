@@ -145,7 +145,7 @@ struct NewTicketView: View {
                                         PMSelect(
                                           props: .init(
                                             options: model.priorityOptions,
-                                            value: .some(model.priority),
+                                            value: model.priority,
                                             onChange: actions.onPriorityChange
                                           )
                                         )
@@ -170,7 +170,7 @@ struct NewTicketView: View {
                                         PMCombobox(
                                           props: .init(
                                             options: model.assigneeOptions,
-                                            value: .some(model.assignee),
+                                            value: model.assignee,
                                             onChange: actions.onAssigneeChange,
                                             clearable: true,
                                             placeholder: "Search the team…"
@@ -186,7 +186,7 @@ struct NewTicketView: View {
                                       children: AnyView(
                                         PMDatePicker(
                                           props: .init(
-                                            value: .some(model.due),
+                                            value: model.due,
                                             onChange: actions.onDueChange,
                                             minValue: model.minDue,
                                             clearable: true

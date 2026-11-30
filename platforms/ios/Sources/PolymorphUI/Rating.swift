@@ -49,13 +49,13 @@ public struct PMRating: PMRatingRendering {
 
   public init(props: PMRatingProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
     let readOnly = props.readOnly ?? false
     let model = PMRatingModel(
-      value: props.value ?? draft, label: props.label, max: props.max, readOnly: readOnly,
+      value: props.value.or(draft), label: props.label, max: props.max, readOnly: readOnly,
       locale: props.locale.map(Locale.init(identifier:)) ?? environmentLocale,
       messages: props.messages)
     let size = props.size ?? .md
@@ -185,7 +185,7 @@ public struct PMRating: PMRatingRendering {
 
   /// Reports a choice only when it changes what the rating holds.
   private func settle(_ next: Int?) {
-    let holding = (props.value ?? draft).flatMap { value in
+    let holding = props.value.or(draft).flatMap { value in
       PMRatingModel.held(value, max: PMRatingModel.count(props.max), readOnly: false)
     }
     guard next.map(Double.init) != holding else { return }

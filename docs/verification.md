@@ -2342,7 +2342,7 @@ The mapping is the Swift one's, from the same resolution, written in Kotlin:
 | `unknown` | `PMJSONValue`, any JSON value, declared in the foundation: JsonTree's `data`, ToolCall's `input` |
 | a name in `JSON_TYPES` (RichTextContent's `RichTextDocument`, `RichTextMark`) | `PMJSONValue`, as on iOS: `PMRichTextEntity`'s `marks` is `List<PMJSONValue>?` |
 | `T \| null` | `T?` |
-| an optional prop that also takes `null` | `PMSome<T?>?`: `null` is absent, and `PMSome(null)` is the value `null`, as Swift's `T??` is |
+| an optional prop that also takes `null` | `T?`, one level, as in Swift; a controlled `value` that takes `null` is stored as `PMHeld<T?>` and taken by two composables, with `value` and without (`docs/native.md`, "A controlled value is the app's own state") |
 
 `kotlin.test.ts` holds the files to the registry (the freshness law), to determinism, to snapshots
 of Button's, Dialog's and DataTable's contracts, to the mapping above, and to two counts of its

@@ -27,7 +27,6 @@ import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMSearchInput
 import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSelectOptionEntry
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStat
 
@@ -151,7 +150,7 @@ fun InboxScreen(model: InboxModel, actions: InboxActions) {
                     options = model.statusOptions,
                     size = PMControlSize.Sm,
                     emptyOption = "Any status",
-                    value = PMSome(model.status),
+                    value = model.status,
                     onChange = actions::onStatusChange,
                     ariaLabel = "Filter by status",
                 )
@@ -159,7 +158,7 @@ fun InboxScreen(model: InboxModel, actions: InboxActions) {
                     options = model.priorityOptions,
                     size = PMControlSize.Sm,
                     emptyOption = "Any priority",
-                    value = PMSome(model.priority),
+                    value = model.priority,
                     onChange = actions::onPriorityChange,
                     ariaLabel = "Filter by priority",
                 )

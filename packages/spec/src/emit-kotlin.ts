@@ -30,6 +30,7 @@ import {
   type ContractCase,
   type ContractEnum,
   type ContractParam,
+  type ContractShape,
   type ContractStruct,
   type Dialect,
   type Forbidden,
@@ -287,7 +288,7 @@ function rawOf(args: string | undefined): string | number | null {
  * `class`, an `enum class` with one entry a line, and a `sealed interface`
  * with one `data class` or `data object` a line, each under its KDoc.
  */
-export function readKotlinContract(source: string): Contract {
+export function readKotlinContract(source: string, calls?: string): Contract {
   const structs = new Map<string, ContractStruct>()
   const enums = new Map<string, ContractEnum>()
   const lines = source.split('\n')
@@ -312,7 +313,9 @@ export function readKotlinContract(source: string): Contract {
     if (data !== null) {
       const params: ContractParam[] = []
       for (at += 1; at < lines.length && !(lines[at] as string).startsWith(')'); at += 1) {
-        const param = /^ {4}val (`?)(\w+)\1: (.+?)( = null)?,$/.exec(lines[at] as string)
+        const param = /^ {4}val (`?)(\w+)\1: (.+?)( = null| = PMHeld\.Member)?,$/.exec(
+          lines[at] as string,
+        )
         if (param === null) continue
         params.push({
           label: param[2] as string,
@@ -371,14 +374,84 @@ export function readKotlinContract(source: string): Contract {
 
     doc = []
   }
+  if (calls !== undefined) {
+    for (const [name, shapes] of composableShapes(calls)) {
+      const struct = structs.get(name)
+      if (struct === undefined || shapes.length < 2) continue
+      struct.shapes = shapes
+      struct.fields = new Map(struct.params.map((param) => [param.label, param.type]))
+    }
+  }
   return { structs, enums }
 }
 
-/** A Kotlin type's shape: its base type, its optional levels (`?` and `PMSome`), and what it is. */
+/** Splits a call's arguments at the commas outside any bracket, brace or string. */
+function topLevelArguments(text: string): string[] {
+  const parts: string[] = []
+  let depth = 0
+  let quoted = false
+  let start = 0
+  for (let at = 0; at < text.length; at += 1) {
+    const char = text[at] as string
+    if (quoted) {
+      if (char === '\\') at += 1
+      else if (char === '"') quoted = false
+      continue
+    }
+    if (char === '"') quoted = true
+    else if ('([{'.includes(char)) depth += 1
+    else if (')]}'.includes(char)) depth -= 1
+    else if (char === ',' && depth === 0) {
+      parts.push(text.slice(start, at).trim())
+      start = at + 1
+    }
+  }
+  const last = text.slice(start).trim()
+  if (last !== '') parts.push(last)
+  return parts
+}
+
+/**
+ * The composables `Members.kt` declares for each props class, by the class's
+ * name, each as a shape: its parameters, a line each at four spaces, and the
+ * properties its body sets to a literal it takes no parameter for (a mode,
+ * `range = true`). The generator writes the body as one line,
+ * `PMSlider.Render(PMSliderProps(…))`.
+ */
+function composableShapes(source: string): Map<string, ContractShape[]> {
+  const found = new Map<string, ContractShape[]>()
+  const lines = source.split('\n')
+  for (let at = 0; at < lines.length; at += 1) {
+    if (!/^fun (?:<[^>]*> )?PM\w+\($/.test(lines[at] as string)) continue
+    const params: ContractParam[] = []
+    for (at += 1; at < lines.length && lines[at] !== ') {'; at += 1) {
+      const param = /^ {4}(`?)(\w+)\1: (.+?)( = null)?,$/.exec(lines[at] as string)
+      if (param === null) continue
+      params.push({
+        label: param[2] as string,
+        type: param[3] as string,
+        defaulted: param[4] !== undefined,
+      })
+    }
+    const body = /^ {4}PM\w+\.Render\w*\((PM\w+)(?:<[^>]*>)?\((.*)\)\)$/.exec(lines[at + 1] ?? '')
+    if (body === null) continue
+    const fixed = new Map<string, string>()
+    for (const argument of topLevelArguments(body[2] as string)) {
+      const set = /^(`?)(\w+)\1 = (true|false|[A-Z]\w*\.[A-Z]\w*)$/.exec(argument)
+      if (set !== null && !params.some((param) => param.label === set[2])) {
+        fixed.set(set[2] as string, set[3] as string)
+      }
+    }
+    const name = body[1] as string
+    found.set(name, [...(found.get(name) ?? []), { params, fixed }])
+  }
+  return found
+}
+
+/** A Kotlin type's shape: its base type, whether it is nullable, and what it is. */
 function shapeOf(type: string): Shape {
   let base = type.trim()
   let level = 0
-  let some = false
   for (;;) {
     if (topLevelArrow(base)) break
     if (base.endsWith('?')) {
@@ -391,13 +464,6 @@ function shapeOf(type: string): Shape {
       base = inner
       continue
     }
-    const wrapped = /^PMSome<(.+)>$/.exec(base)
-    if (wrapped !== null) {
-      base = wrapped[1] as string
-      level += 1
-      some = true
-      continue
-    }
     break
   }
   return {
@@ -405,7 +471,6 @@ function shapeOf(type: string): Shape {
     optional: level,
     closure: topLevelArrow(base),
     content: base === 'PMContent',
-    some,
   }
 }
 
@@ -442,8 +507,7 @@ export const KOTLIN: Dialect = {
   shape: shapeOf,
   unwrap: (type) => {
     if (topLevelArrow(type)) return null
-    if (type.endsWith('?')) return unparenthesised(type.slice(0, -1))
-    return /^PMSome<(.+)>$/.exec(type)?.[1] ?? null
+    return type.endsWith('?') ? unparenthesised(type.slice(0, -1)) : null
   },
   sequence: (base) => {
     const sequence = /^(List|Set)<(.+)>$/.exec(base)
@@ -453,14 +517,8 @@ export const KOTLIN: Dialect = {
   number: kotlinDouble,
   enumCase: (enumName, caseName) => `${enumName}.${caseName}`,
   foundationCase: (enumName, raw) => `${enumName}.${capitalise(raw)}`,
-  none: (shape) =>
-    shape.some
-      ? call('PMSome', [{ label: null, value: atom('null') }])
-      : shape.optional > 0
-        ? atom('null')
-        : null,
-  given: (code, shape, source) =>
-    shape.some && source !== 'action' ? call('PMSome', [{ label: null, value: code }]) : code,
+  none: (shape) => (shape.optional > 0 ? atom('null') : null),
+  given: (code) => code,
   list: (items, set) =>
     call(
       set ? 'setOf' : 'listOf',
@@ -606,7 +664,7 @@ export function kotlinScreen(
   marker: string,
   kotlinPackage: string | null,
 ): string {
-  const contract = readKotlinContract(native.contract)
+  const contract = readKotlinContract(native.contract, native.calls)
   const names = kotlinNames(spec.name)
   const context = {
     modules: modulesOf(spec),

@@ -75,11 +75,11 @@ object PMSelect : PMSelectRendering {
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
         val invalid = (props.invalid ?: false) || (field?.invalid ?: false)
         val colors = theme.colors
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         var open by remember { mutableStateOf(props.defaultOpen == true && !disabled) }
         // The controlled `value` when given (null inside it is the empty
         // choice), otherwise the select's own.
-        val current = if (props.value != null) props.value.value else own
+        val current = props.value.or(own)
         val options = props.options.flatMap { entry ->
             when (entry) {
                 is PMSelectOptionEntry.Option -> listOf(entry.value)
@@ -269,41 +269,41 @@ object SelectStates : PMStates {
                 expect = mapOf("state" to "closed", "size" to "md", "placeholder" to "true", "label" to priority),
             ) { PMSelect(ariaLabel = priority, options = priorities, placeholder = choose) },
             PMStateEntry("with value", expect = mapOf("state" to "closed", "label" to priority, "value" to "High")) {
-                PMSelect(ariaLabel = priority, defaultValue = PMSome("high"), options = priorities)
+                PMSelect(ariaLabel = priority, defaultValue = "high", options = priorities)
             },
         ) + listOf(PMControlSize.Sm, PMControlSize.Lg).map { size ->
             PMStateEntry("size ${size.value}", expect = mapOf("size" to size.value)) {
-                PMSelect(ariaLabel = priority, defaultValue = PMSome("normal"), options = priorities, size = size)
+                PMSelect(ariaLabel = priority, defaultValue = "normal", options = priorities, size = size)
             }
         } + listOf(
             PMStateEntry("open, a value chosen", expect = mapOf("state" to "open")) {
                 PMFixtureRoom(priorities.size + 1) {
-                    PMSelect(ariaLabel = priority, defaultOpen = true, defaultValue = PMSome("high"), options = priorities)
+                    PMSelect(ariaLabel = priority, defaultOpen = true, defaultValue = "high", options = priorities)
                 }
             },
             PMStateEntry("empty choice, selected", expect = mapOf("value" to "All statuses")) {
-                PMSelect(ariaLabel = "Status", defaultValue = PMSome(null), emptyOption = "All statuses", options = priorities)
+                PMSelect(ariaLabel = "Status", defaultValue = null, emptyOption = "All statuses", options = priorities)
             },
             PMStateEntry("a disabled option in the list", expect = mapOf("state" to "open", "value" to "High")) {
                 PMFixtureRoom(withDisabled.size + 1) {
-                    PMSelect(ariaLabel = priority, defaultOpen = true, defaultValue = PMSome("high"), options = withDisabled)
+                    PMSelect(ariaLabel = priority, defaultOpen = true, defaultValue = "high", options = withDisabled)
                 }
             },
             PMStateEntry("grouped, a value from a group", expect = mapOf("state" to "open", "value" to "Billing")) {
                 PMFixtureRoom(grouped.size * 3 + 1) {
-                    PMSelect(ariaLabel = "Queue", defaultOpen = true, defaultValue = PMSome("billing"), options = grouped)
+                    PMSelect(ariaLabel = "Queue", defaultOpen = true, defaultValue = "billing", options = grouped)
                 }
             },
             PMStateEntry("descriptions, a value chosen", expect = mapOf("state" to "open", "value" to "Urgent")) {
                 PMFixtureRoom(described.size * 2 + 1) {
-                    PMSelect(ariaLabel = priority, defaultOpen = true, defaultValue = PMSome("urgent"), options = described)
+                    PMSelect(ariaLabel = priority, defaultOpen = true, defaultValue = "urgent", options = described)
                 }
             },
             PMStateEntry("invalid", expect = mapOf("invalid" to "true")) {
                 PMSelect(ariaLabel = priority, invalid = true, options = priorities, placeholder = choose)
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMSelect(ariaLabel = priority, defaultValue = PMSome("normal"), disabled = true, options = priorities)
+                PMSelect(ariaLabel = priority, defaultValue = "normal", disabled = true, options = priorities)
             },
         )
 }

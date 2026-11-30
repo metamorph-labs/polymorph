@@ -226,7 +226,7 @@ object SearchPageStates : PMStates {
                         PMFilterBar(isFiltered = true, onClear = {}, resultCount = PMFilterResultCount(shown = 3.0)) {
                             PMSelect(
                                 ariaLabel = "Kind",
-                                defaultValue = PMSome("tickets"),
+                                defaultValue = "tickets",
                                 emptyOption = "Any kind",
                                 options = options("Tickets", "Articles"),
                                 size = PMControlSize.Sm,

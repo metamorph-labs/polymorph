@@ -145,19 +145,19 @@ object AccordionStates : PMStates {
             val long = listOf(PMAccordionItem(value = "refunds", label = "How are refunds paid?", content = { Text(policy) })) + shipping.drop(1)
             return listOf(
                 PMStateEntry("single, first open", expect = mapOf("type" to "single", "open" to "1")) {
-                    PMAccordion(defaultValue = PMChoiceValue.Single("delivery"), items = shipping)
+                    PMAccordion(defaultValue = "delivery", items = shipping)
                 },
                 PMStateEntry("single, all closed", expect = mapOf("type" to "single", "open" to "0")) {
                     PMAccordion(collapsible = true, items = shipping)
                 },
                 PMStateEntry("multiple, two open", expect = mapOf("type" to "multiple", "open" to "2")) {
-                    PMAccordion(defaultValue = PMChoiceValue.Multiple(listOf("delivery", "sizing")), items = shipping, type = PMAccordionType.Multiple)
+                    PMAccordion(defaultValue = listOf("delivery", "sizing"), items = shipping)
                 },
                 PMStateEntry("disabled item", expect = mapOf("disabled" to "true", "open" to "1")) {
-                    PMAccordion(defaultValue = PMChoiceValue.Single("delivery"), items = disabled)
+                    PMAccordion(defaultValue = "delivery", items = disabled)
                 },
                 PMStateEntry("long content", expect = mapOf("open" to "1")) {
-                    PMAccordion(defaultValue = PMChoiceValue.Single("refunds"), items = long)
+                    PMAccordion(defaultValue = "refunds", items = long)
                 },
             )
         }

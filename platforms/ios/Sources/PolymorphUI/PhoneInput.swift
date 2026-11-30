@@ -119,7 +119,7 @@ public struct PMPhoneInput: PMPhoneInputRendering {
       PMCombobox(
         props: PMComboboxProps(
           options: options.map { PMComboboxOption(value: $0.region, label: $0.label) },
-          value: .some(country),
+          value: country,
           onChange: { next in
             if let next { commit(next, national) }
           },

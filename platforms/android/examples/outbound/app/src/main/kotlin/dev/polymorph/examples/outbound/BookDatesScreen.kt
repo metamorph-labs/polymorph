@@ -21,7 +21,6 @@ import dev.polymorph.ui.PMFormPage
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMNumberInput
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
@@ -101,14 +100,14 @@ fun BookDatesScreen(model: BookDatesModel, actions: BookDatesActions) {
                     id = "dates",
                 ) {
                     PMDateRangePicker(
-                        value = PMSome(model.dates),
+                        value = model.dates,
                         onChange = actions::onDatesChange,
                         minValue = model.today,
                     )
                 }
                 PMFormField(label = model.guestsLabel, id = "guests") {
                     PMNumberInput(
-                        value = PMSome(model.guests),
+                        value = model.guests,
                         onChange = actions::onGuestsChange,
                         min = 1.0,
                         max = model.maxGuests,

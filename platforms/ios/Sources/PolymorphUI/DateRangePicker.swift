@@ -42,7 +42,7 @@ public struct PMDateRangePicker: PMDateRangePickerRendering {
 
   public init(props: PMDateRangePickerProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
     _presented = State(initialValue: props.defaultOpen ?? false)
   }
 
@@ -76,7 +76,7 @@ public struct PMDateRangePicker: PMDateRangePickerRendering {
   /// The chosen range: the controlled `value` when given (`nil` inside it is
   /// none), otherwise the field's own.
   private var value: PMDateRange? {
-    props.value ?? draft
+    props.value.or(draft)
   }
 
   private var locale: Locale {
@@ -320,18 +320,18 @@ private struct DateRangeOpen: View {
   var body: some View {
     VStack(alignment: .trailing, spacing: theme.defaultDensity.space.s1) {
       PMDateRangePicker.field(
-        props, value: props.defaultValue ?? nil, size: props.size ?? .md, invalid: false,
+        props, value: props.defaultValue, size: props.size ?? .md, invalid: false,
         disabled: false, open: true, locale: locale, name: props.ariaLabel ?? "", hint: nil,
         onOpen: {}, onClear: {})
       PMDateRangePicker.grid(
-        props, value: props.defaultValue ?? nil, anchor: anchor, pick: { _ in })
+        props, value: props.defaultValue, anchor: anchor, pick: { _ in })
         .modifier(PMPanelFrame(visible: true))
     }
     .accessibilityElement(children: .contain)
     .pmMember(
       "DateRangePicker",
       PMDateRangePicker.attributes(
-        props, value: props.defaultValue ?? nil, size: props.size ?? .md, open: true,
+        props, value: props.defaultValue, size: props.size ?? .md, open: true,
         invalid: false))
   }
 }

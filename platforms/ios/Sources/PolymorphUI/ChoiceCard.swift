@@ -255,34 +255,34 @@ public struct ChoiceCardStates: PMStates {
       ) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            mode: .single, options: Self.plans, label: "Plan", defaultValue: .single("team"),
+            options: Self.plans, label: "Plan", defaultValue: "team",
             columns: .columns3))
       },
       PMStateEntry("multiple, two selected", expect: ["mode": "multiple", "checked": "2"]) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            mode: .multiple, options: Self.channels, label: "Channels",
-            defaultValue: .multiple(["email", "inapp"])))
+            options: Self.channels, label: "Channels",
+            defaultValue: ["email", "inapp"]))
       },
       PMStateEntry("descriptions and icons", expect: ["checked": "0"]) {
         PMChoiceCard(
-          props: PMChoiceCardProps(mode: .multiple, options: Self.channels, label: "Channels"))
+          props: PMChoiceCardProps(options: Self.channels, label: "Channels", defaultValue: []))
       },
       PMStateEntry("invalid — no choice made", expect: ["invalid": "true", "checked": "0"]) {
         PMChoiceCard(
-          props: PMChoiceCardProps(mode: .single, options: Self.plans, label: "Plan", invalid: true))
+          props: PMChoiceCardProps(options: Self.plans, label: "Plan", invalid: true))
       },
       PMStateEntry("disabled option", expect: ["checked": "1"]) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            mode: .multiple, options: webhookOff, label: "Channels",
-            defaultValue: .multiple(["email"])))
+            options: webhookOff, label: "Channels",
+            defaultValue: ["email"]))
       },
       PMStateEntry("2-column — the ceiling the width resolves", expect: ["columns": "2"]) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            mode: .multiple, options: Self.channels, label: "Channels",
-            defaultValue: .multiple(["chat"]), columns: .columns2))
+            options: Self.channels, label: "Channels",
+            defaultValue: ["chat"], columns: .columns2))
       },
     ]
   }

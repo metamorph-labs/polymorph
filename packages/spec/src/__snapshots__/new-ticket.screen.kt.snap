@@ -25,7 +25,6 @@ import dev.polymorph.ui.PMInputType
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSelectOptionEntry
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMSwitch
@@ -138,7 +137,7 @@ fun NewTicketScreen(model: NewTicketModel, actions: NewTicketActions) {
                     ) {
                         PMSelect(
                             options = model.priorityOptions,
-                            value = PMSome(model.priority),
+                            value = model.priority,
                             onChange = actions::onPriorityChange,
                         )
                     }
@@ -147,7 +146,7 @@ fun NewTicketScreen(model: NewTicketModel, actions: NewTicketActions) {
                     PMFormField(label = "Assignee", description = "Who picks this up, if anyone.") {
                         PMCombobox(
                             options = model.assigneeOptions,
-                            value = PMSome(model.assignee),
+                            value = model.assignee,
                             onChange = actions::onAssigneeChange,
                             clearable = true,
                             placeholder = "Search the team…",
@@ -158,7 +157,7 @@ fun NewTicketScreen(model: NewTicketModel, actions: NewTicketActions) {
                         description = "The day it has to be answered.",
                     ) {
                         PMDatePicker(
-                            value = PMSome(model.due),
+                            value = model.due,
                             onChange = actions::onDueChange,
                             minValue = model.minDue,
                             clearable = true,

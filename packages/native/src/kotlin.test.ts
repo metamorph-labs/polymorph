@@ -257,8 +257,12 @@ describe('the Kotlin mapping', () => {
     field('Input', 'onChange: ((String) -> Unit)? = null')
     field('Input', 'onBlur: (() -> Unit)? = null')
     field('Pagination', 'onPageChange: (Double) -> Unit')
-    // Null is a value and omission another: an optional prop that takes null has two levels.
-    field('Select', 'value: PMSome<String?>? = null')
+    // A controlled value that takes null is held: who holds it, and the app's value.
+    field('Select', 'value: PMHeld<String?> = PMHeld.Member')
+    field('Select', 'defaultValue: String? = null')
+    field('Diff', 'before: String? = null')
+    expect(set.files['Members.kt']).toContain('    value: String?,\n')
+    expect(set.files['Members.kt']).toContain('value = PMHeld.App(value)')
     field('Select', 'onChange: ((String?) -> Unit)? = null')
     field('Select', 'options: List<PMSelectOptionEntry>')
     field('Toast', 'action: PMToastAction? = null')

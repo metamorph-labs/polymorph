@@ -314,7 +314,10 @@ describe('the mapping', () => {
       .filter((line) => line.includes(' -> '))
     expect(closures.length).toBeGreaterThan(50)
     expect(closures.filter((line) => !/@MainActor \(/.test(line))).toEqual([])
-    field('Select', 'value: String??')
+    // A controlled value that takes null is held: who holds it, and the app's value.
+    field('Select', 'value: PMHeld<String?>')
+    field('Select', 'defaultValue: String?')
+    field('Diff', 'before: String?')
     field('Select', 'options: [PMSelectOptionEntry]')
     field('Toast', 'action: PMToastAction?')
     field('Menu', 'items: [PMMenuEntry]')
@@ -349,9 +352,14 @@ describe('the mapping', () => {
     field('Slider', 'onCommit: (@MainActor (PMSliderValue) -> Void)?')
     // `CalendarDateTime` is a `CalendarDate` with a time (`SHAPE_ALIASES`), so
     // DatePicker's two branches are one type, and so are its two closures.
-    field('DatePicker', 'value: PMCalendarDate??')
+    field('DatePicker', 'value: PMHeld<PMCalendarDate?>')
     field('DatePicker', 'onChange: (@MainActor (PMCalendarDate?) -> Void)?')
-    field('TimeInput', 'value: PMTime??')
+    field('TimeInput', 'value: PMHeld<PMTime?>')
+    // Each case takes its own type, and sets the mode itself.
+    expect(contracts.Slider).toContain('    value: (Double, Double),\n')
+    expect(contracts.Slider).toContain('    self.range = true\n')
+    expect(contracts.ChoiceCard).toContain('    value: [String],\n')
+    expect(contracts.ChoiceCard).toContain('    self.mode = .multiple\n')
     const file = set.files['Contracts.swift'] ?? ''
     expect(file).toContain('public enum PMSliderValue {\n  case single(Double)\n')
     expect(file).toContain('  case range((Double, Double))\n')

@@ -79,7 +79,7 @@ struct BookDatesView: View {
                               children: AnyView(
                                 PMDateRangePicker(
                                   props: .init(
-                                    value: .some(model.dates),
+                                    value: model.dates,
                                     onChange: actions.onDatesChange,
                                     minValue: model.today
                                   )
@@ -94,7 +94,7 @@ struct BookDatesView: View {
                               children: AnyView(
                                 PMNumberInput(
                                   props: .init(
-                                    value: .some(model.guests),
+                                    value: model.guests,
                                     onChange: actions.onGuestsChange,
                                     min: 1,
                                     max: model.sleeps,

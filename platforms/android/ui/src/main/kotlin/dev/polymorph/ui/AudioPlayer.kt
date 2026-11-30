@@ -136,15 +136,13 @@ object PMAudioPlayer : PMAudioPlayerRendering {
                         formatValue = spoken,
                         max = if (seekable) total else 1.0,
                         min = 0.0,
-                        onChange = { value -> (value as? PMSliderValue.Single)?.let { scrub = it.value } },
-                        onCommit = { value ->
-                            (value as? PMSliderValue.Single)?.let {
-                                scrub = null
-                                playback.seek(it.value)
-                            }
+                        onChange = { scrub = it },
+                        onCommit = { second ->
+                            scrub = null
+                            playback.seek(second)
                         },
                         step = 1.0,
-                        value = PMSliderValue.Single(if (seekable) position else 0.0),
+                        value = if (seekable) position else 0.0,
                     )
                 }
                 Row(

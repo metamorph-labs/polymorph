@@ -48,8 +48,8 @@ public struct PMDiff: PMDiffRendering {
 
   public var body: some View {
     // An empty value draws nothing a reader can see, so it reads as a missing one.
-    let old = (props.before ?? nil) ?? ""
-    let next = (props.after ?? nil) ?? ""
+    let old = props.before ?? ""
+    let next = props.after ?? ""
     let messages = props.messages ?? PMStrings.diffMessages
 
     if old.isEmpty && next.isEmpty {
@@ -276,7 +276,7 @@ public struct DiffStates: PMStates {
   ].joined(separator: "\n")
 
   private static func inline(_ before: String?, _ after: String?) -> PMDiff {
-    PMDiff(props: PMDiffProps(before: .some(before), after: .some(after)))
+    PMDiff(props: PMDiffProps(before: before, after: after))
   }
 
   private static func lines(
@@ -284,7 +284,7 @@ public struct DiffStates: PMStates {
   ) -> PMDiff {
     PMDiff(
       props: PMDiffProps(
-        before: .some(before), after: .some(after), display: .lines, label: label,
+        before: before, after: after, display: .lines, label: label,
         context: context))
   }
 
