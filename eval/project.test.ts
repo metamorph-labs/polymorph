@@ -244,6 +244,14 @@ beforeAll(async () => {
   Object.assign(runs, { cli, codex })
 }, 420_000)
 
+/**
+ * The limit of a later section's setup, which is one eval: `polymorph init` and `polymorph
+ * agents` set its app up, one harness runs, and the judge's processes read what it left. That
+ * takes about 25 s on a machine that runs nothing else, and ran past 90 s beside the rest of the
+ * suite, as the eight runs above take several times their own minute there.
+ */
+const ONE_EVAL_MS = 300_000
+
 afterAll(() => {
   runner.stopAll()
   rmSync(SCRATCH, { recursive: true, force: true })
@@ -418,7 +426,7 @@ describe('the project lane, with tools that have the `agents` verb', () => {
       ...LANE,
       ...['--runner', 'codex', '--tools', toolsWithAgents()],
     ])
-  }, 90_000)
+  }, ONE_EVAL_MS)
 
   it('runs the verb, and the harness finds the MCP server and the skill it wrote', () => {
     const { results } = runs.codexTools as Evaluation
@@ -452,7 +460,7 @@ describe('the project lane, through a stand-in for the owner’s Claude Code', (
       // A sign-in from the environment, so Claude Code gets a configuration directory of the run's own.
       { ANTHROPIC_API_KEY: '', CLAUDE_CODE_OAUTH_TOKEN: 'local-token' },
     )
-  }, 90_000)
+  }, ONE_EVAL_MS)
 
   it('stops a harness at its time budget, and judges what it left', () => {
     const { results, code } = runs.timed as Evaluation
