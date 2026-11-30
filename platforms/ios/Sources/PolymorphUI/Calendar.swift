@@ -26,11 +26,11 @@ public struct PMCalendar: PMCalendarRendering {
 
   public init(props: PMCalendarProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
-    let current = props.value ?? draft
+    let current = props.value.or(draft)
     let disabled = props.disabled ?? false
 
     PMMonthGrid(
@@ -71,7 +71,7 @@ public struct CalendarStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("month with selection", expect: ["selected": "2026-03-18"]) {
-        PMCalendar(props: PMCalendarProps(ariaLabel: "Due date", defaultValue: Self.chosen))
+        PMCalendar(props: PMCalendarProps(defaultValue: Self.chosen, ariaLabel: "Due date"))
       },
       PMStateEntry("today visible", expect: [:]) {
         PMCalendar(props: PMCalendarProps(ariaLabel: "Due date"))
@@ -79,24 +79,23 @@ public struct CalendarStates: PMStates {
       PMStateEntry("min and max bounds", expect: ["selected": "2026-03-18"]) {
         PMCalendar(
           props: PMCalendarProps(
-            ariaLabel: "Due date", defaultValue: Self.chosen,
-            maxValue: PMCalendarDate(year: 2026, month: 3, day: 24),
-            minValue: PMCalendarDate(year: 2026, month: 3, day: 10)))
+            defaultValue: Self.chosen, minValue: PMCalendarDate(year: 2026, month: 3, day: 10),
+            maxValue: PMCalendarDate(year: 2026, month: 3, day: 24), ariaLabel: "Due date"))
       },
       PMStateEntry("unavailable dates — the weekends struck", expect: ["selected": "2026-03-18"]) {
         PMCalendar(
           props: PMCalendarProps(
-            ariaLabel: "Delivery day", defaultValue: Self.chosen,
-            isDateUnavailable: { CalendarStates.weekend($0) }))
+            defaultValue: Self.chosen, isDateUnavailable: { CalendarStates.weekend($0) },
+            ariaLabel: "Delivery day"))
       },
       PMStateEntry("week start override — Monday first", expect: ["selected": "2026-03-18"]) {
         PMCalendar(
           props: PMCalendarProps(
-            ariaLabel: "Due date", defaultValue: Self.chosen, firstDayOfWeek: .firstDayOfWeek1))
+            defaultValue: Self.chosen, firstDayOfWeek: .firstDayOfWeek1, ariaLabel: "Due date"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMCalendar(
-          props: PMCalendarProps(ariaLabel: "Due date", defaultValue: Self.chosen, disabled: true))
+          props: PMCalendarProps(defaultValue: Self.chosen, disabled: true, ariaLabel: "Due date"))
       },
     ]
   }

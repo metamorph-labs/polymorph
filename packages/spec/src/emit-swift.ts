@@ -26,6 +26,7 @@ import {
   type ContractCase,
   type ContractEnum,
   type ContractParam,
+  type ContractShape,
   type ContractStruct,
   type Dialect,
   type FlowLine,
@@ -201,9 +202,13 @@ export function readSwiftContract(source: string): Contract {
 
     const struct = /^public struct (\w+)(?:<([^>]*)>)? \{$/.exec(line)
     if (struct !== null) {
-      const params: ContractParam[] = []
+      const shapes: ContractShape[] = []
+      const fields = new Map<string, string>()
       for (at += 1; at < lines.length && lines[at] !== '}'; at += 1) {
+        const field = /^ {2}public var (`?)(\w+)\1: (.+)$/.exec(lines[at] as string)
+        if (field !== null) fields.set(field[2] as string, field[3] as string)
         if (lines[at] !== '  public init(') continue
+        const params: ContractParam[] = []
         for (at += 1; at < lines.length && lines[at] !== '  ) {'; at += 1) {
           const param = /^ {4}(`?)(\w+)\1: (.+?)( = nil)?,?$/.exec(lines[at] as string)
           if (param === null) continue
@@ -213,8 +218,21 @@ export function readSwiftContract(source: string): Contract {
             defaulted: param[4] !== undefined,
           })
         }
+        // A field the body sets to a literal, which no parameter names: a mode.
+        const fixed = new Map<string, string>()
+        for (at += 1; at < lines.length && lines[at] !== '  }'; at += 1) {
+          const set = /^ {4}self\.(`?)(\w+)\1 = (true|false|\.\w+)$/.exec(lines[at] as string)
+          if (set !== null && !params.some((param) => param.label === set[2])) {
+            fixed.set(set[2] as string, set[3] as string)
+          }
+        }
+        shapes.push({ params, fixed })
       }
-      structs.set(struct[1] as string, { params, generics: genericsOf(struct[2]) })
+      structs.set(struct[1] as string, {
+        params: shapes[0]?.params ?? [],
+        generics: genericsOf(struct[2]),
+        ...(shapes.length > 1 ? { shapes, fields } : {}),
+      })
       doc = []
       continue
     }
@@ -269,7 +287,7 @@ function shapeOf(type: string): Shape {
     base = base.slice(1, -1)
   }
   const closure = base.startsWith('@MainActor')
-  return { base, optional: level, closure, content: base === 'PMContent', some: false }
+  return { base, optional: level, closure, content: base === 'PMContent' }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -317,12 +335,8 @@ export const SWIFT: Dialect = {
   number: (value) => String(value),
   enumCase: (_, caseName) => `.${caseName}`,
   foundationCase: (_, raw) => `.${raw}`,
-  none: (shape) =>
-    shape.optional === 2 ? atom('.some(nil)') : shape.optional === 1 ? atom('nil') : null,
-  given: (code, shape, source) =>
-    source === 'model' && shape.optional === 2 && code.kind === 'atom'
-      ? atom(`.some(${code.text})`)
-      : code,
+  none: (shape) => (shape.optional > 0 ? atom('nil') : null),
+  given: (code) => code,
   list: (items) => ({ kind: 'array', items }),
   struct: (name, args) => call(name, args),
   unionCase: (_, caseName, payload) => call(`.${caseName}`, [{ label: null, value: payload }]),

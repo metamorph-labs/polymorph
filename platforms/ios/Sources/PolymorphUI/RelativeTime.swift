@@ -282,7 +282,7 @@ public struct RelativeTimeStates: PMStates {
   ) -> PMRelativeTime {
     PMRelativeTime(
       props: PMRelativeTimeProps(
-        format: format, locale: "en-US", mode: mode, numeric: numeric, value: value))
+        value: value, locale: "en-US", numeric: numeric, format: format, mode: mode))
   }
 
   public var entries: [PMStateEntry] {

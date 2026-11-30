@@ -74,18 +74,18 @@ public struct TextStates: PMStates {
       },
       PMStateEntry("secondary sm", expect: ["size": "sm", "tone": "secondary", "label": Self.note]) {
         PMText(
-          props: PMTextProps(children: AnyView(Text(Self.note)), size: .sm, tone: .secondary))
+          props: PMTextProps(size: .sm, tone: .secondary, children: AnyView(Text(Self.note))))
       },
       PMStateEntry("with emphasis", expect: ["size": "md", "tone": "primary"]) {
         PMText(props: PMTextProps(children: AnyView(Text(LocalizedStringKey(Self.emphasis)))))
       },
       PMStateEntry("one line", expect: ["lines": "1", "label": Self.long]) {
-        PMText(props: PMTextProps(children: AnyView(Text(Self.long)), lines: 1))
+        PMText(props: PMTextProps(lines: 1, children: AnyView(Text(Self.long))))
       },
       PMStateEntry("three lines", expect: ["lines": "3", "label": Self.paragraph]) {
         PMText(
           props: PMTextProps(
-            children: AnyView(Text(Self.paragraph)), lines: 3, size: .sm, tone: .secondary))
+            size: .sm, tone: .secondary, lines: 3, children: AnyView(Text(Self.paragraph))))
       },
     ]
   }

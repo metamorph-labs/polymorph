@@ -121,14 +121,14 @@ public struct CountdownStates: PMStates {
         expect: ["ended": "", "label": Self.expires, "value": "4 minutes, 59 seconds"]
       ) {
         CountdownInText(
-          props: PMCountdownProps(label: Self.expires, locale: "en-US", until: Self.moment(299)))
+          props: PMCountdownProps(until: Self.moment(299), label: Self.expires, locale: "en-US"))
       },
       PMStateEntry(
         "hours — h:mm:ss from an hour", expect: ["value": "1 hour, 2 minutes, 5 seconds"]
       ) {
         CountdownInText(
           props: PMCountdownProps(
-            label: "Time until the session ends", locale: "en-US", until: Self.moment(3725)))
+            until: Self.moment(3725), label: "Time until the session ends", locale: "en-US"))
       },
       PMStateEntry(
         "days — the days in front of the clock, with largestUnit day",
@@ -136,18 +136,18 @@ public struct CountdownStates: PMStates {
       ) {
         CountdownInText(
           props: PMCountdownProps(
-            label: "Time until departure", largestUnit: .day, locale: "en-US",
-            until: Self.moment(5 * 86_400 + 3725)))
+            until: Self.moment(5 * 86_400 + 3725), label: "Time until departure", largestUnit: .day,
+            locale: "en-US"))
       },
       PMStateEntry(
         "ended — 0:00 once the moment is reached", expect: ["ended": "true", "value": "0 seconds"]
       ) {
         CountdownInText(
-          props: PMCountdownProps(label: Self.expires, locale: "en-US", until: Self.moment(-5)))
+          props: PMCountdownProps(until: Self.moment(-5), label: Self.expires, locale: "en-US"))
       },
       PMStateEntry("locale — the locale’s numerals and words", expect: ["label": Self.expires]) {
         CountdownInText(
-          props: PMCountdownProps(label: Self.expires, locale: "ar-EG", until: Self.moment(299)))
+          props: PMCountdownProps(until: Self.moment(299), label: Self.expires, locale: "ar-EG"))
       },
       PMStateEntry(
         "announced — a polite line at one minute and at ten seconds",
@@ -155,7 +155,7 @@ public struct CountdownStates: PMStates {
       ) {
         CountdownInText(
           props: PMCountdownProps(
-            announce: true, label: Self.expires, locale: "en-US", until: Self.moment(65)))
+            until: Self.moment(65), label: Self.expires, announce: true, locale: "en-US"))
       },
       PMStateEntry(
         "beside a Button — the application enables it at the end",
@@ -168,7 +168,7 @@ public struct CountdownStates: PMStates {
       PMStateEntry(
         "invalid — no moment, so nothing renders", expect: ["hidden": "true", "renders": "nothing"]
       ) {
-        PMCountdown(props: PMCountdownProps(label: Self.expires, until: "not-a-moment"))
+        PMCountdown(props: PMCountdownProps(until: "not-a-moment", label: Self.expires))
       },
     ]
   }
@@ -192,13 +192,13 @@ private struct ResendBeside: View {
         Text(lead).accessibilityHidden(true)
         PMCountdown(
           props: PMCountdownProps(
-            label: label, locale: "en-US", onEnd: { locked = false }, until: until))
+            until: until, label: label, onEnd: { locked = false }, locale: "en-US"))
       }
       .pmTextStyle(theme.text.md)
       .foregroundStyle(theme.colors.textPrimary.color)
       PMButton(
         props: PMButtonProps(
-          disabled: locked, label: action, size: .sm, appearance: .outlineNeutral))
+          label: action, appearance: .outlineNeutral, size: .sm, disabled: locked))
     }
   }
 }

@@ -44,7 +44,7 @@ public struct PMNumberInput: PMNumberInputRendering {
 
   public init(props: PMNumberInputProps) {
     self.props = props
-    _kept = State(initialValue: props.defaultValue ?? nil)
+    _kept = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
@@ -125,7 +125,7 @@ public struct PMNumberInput: PMNumberInputRendering {
   /// The committed number: the controlled `value` when given (`nil` inside it
   /// is the empty field), otherwise the field's own.
   private var value: Double? {
-    props.value ?? kept
+    props.value.or(kept)
   }
 
   /// The text the field shows: the draft while there is one, otherwise the
@@ -337,11 +337,11 @@ public struct NumberInputStates: PMStates {
         ]
       ) {
         PMNumberInput(
-          props: PMNumberInputProps(ariaLabel: "Agents on this plan", placeholder: "0"))
+          props: PMNumberInputProps(placeholder: "0", ariaLabel: "Agents on this plan"))
       },
       PMStateEntry("with value", expect: ["valuenow": "5", "valuetext": "5"]) {
         PMNumberInput(
-          props: PMNumberInputProps(ariaLabel: "Agents", defaultValue: 5, min: 1, step: 1))
+          props: PMNumberInputProps(defaultValue: 5, min: 1, step: 1, ariaLabel: "Agents"))
         .environment(\.locale, Self.american)
       },
       PMStateEntry(
@@ -352,15 +352,15 @@ public struct NumberInputStates: PMStates {
             "NumberInput[part=decrement disabled=true],NumberInput[part=increment disabled=]",
         ]
       ) {
-        PMNumberInput(props: PMNumberInputProps(ariaLabel: "Agents", defaultValue: 1, min: 1))
+        PMNumberInput(props: PMNumberInputProps(defaultValue: 1, min: 1, ariaLabel: "Agents"))
       },
       PMStateEntry(
         "currency — the per-seat price", expect: ["valuenow": "29", "valuetext": "$29.00"]
       ) {
         PMNumberInput(
           props: PMNumberInputProps(
-            ariaLabel: "Price per seat", defaultValue: 29,
-            format: PMNumberFormat(currency: "USD", style: .currency)))
+            defaultValue: 29, format: PMNumberFormat(currency: "USD", style: .currency),
+            ariaLabel: "Price per seat"))
         .environment(\.locale, Self.american)
       },
       PMStateEntry(
@@ -369,30 +369,30 @@ public struct NumberInputStates: PMStates {
       ) {
         PMNumberInput(
           props: PMNumberInputProps(
-            ariaLabel: "CSAT target", defaultValue: 0.9, format: PMNumberFormat(style: .percent)))
+            defaultValue: 0.9, format: PMNumberFormat(style: .percent), ariaLabel: "CSAT target"))
         .environment(\.locale, Self.american)
       },
       PMStateEntry("affixed — hours", expect: ["valuenow": "4", "suffix": "hrs"]) {
         PMNumberInput(
-          props: PMNumberInputProps(ariaLabel: "First response", defaultValue: 4, suffix: "hrs"))
+          props: PMNumberInputProps(defaultValue: 4, suffix: "hrs", ariaLabel: "First response"))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
-        PMNumberInput(props: PMNumberInputProps(ariaLabel: "Agents", defaultValue: 5, size: .sm))
+        PMNumberInput(props: PMNumberInputProps(defaultValue: 5, size: .sm, ariaLabel: "Agents"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
-        PMNumberInput(props: PMNumberInputProps(ariaLabel: "Agents", defaultValue: 0, invalid: true))
+        PMNumberInput(props: PMNumberInputProps(defaultValue: 0, invalid: true, ariaLabel: "Agents"))
       },
       PMStateEntry("disabled — the steppers disabled with it", expect: ["disabled": "true"]) {
-        PMNumberInput(props: PMNumberInputProps(ariaLabel: "Agents", defaultValue: 5, disabled: true))
+        PMNumberInput(props: PMNumberInputProps(defaultValue: 5, disabled: true, ariaLabel: "Agents"))
       },
       PMStateEntry("readOnly — no steppers", expect: ["readonly": "true"]) {
-        PMNumberInput(props: PMNumberInputProps(ariaLabel: "Agents", defaultValue: 5, readOnly: true))
+        PMNumberInput(props: PMNumberInputProps(defaultValue: 5, readOnly: true, ariaLabel: "Agents"))
       },
       PMStateEntry("readOnly currency — the formatted text", expect: ["readonly": "true"]) {
         PMNumberInput(
           props: PMNumberInputProps(
-            ariaLabel: "Price per seat", defaultValue: 1234.5,
-            format: PMNumberFormat(currency: "USD", style: .currency), readOnly: true))
+            defaultValue: 1234.5, format: PMNumberFormat(currency: "USD", style: .currency),
+            readOnly: true, ariaLabel: "Price per seat"))
       },
     ]
   }

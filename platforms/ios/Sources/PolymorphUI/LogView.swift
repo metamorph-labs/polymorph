@@ -76,8 +76,8 @@ public struct PMLogView: PMLogViewRendering {
           if detached {
             PMButton(
               props: PMButtonProps(
-                icon: .down, label: messages.jumpToLatest, onClick: { jump(proxy) }, size: .sm,
-                appearance: .outlineNeutral)
+                label: messages.jumpToLatest, appearance: .outlineNeutral, size: .sm, icon: .down,
+                onClick: { jump(proxy) })
             )
             .background(
               theme.colors.bgRaised.color, in: RoundedRectangle(cornerRadius: theme.radius.control)

@@ -1725,13 +1725,14 @@ struct PMChartTwin: View {
     VStack(alignment: .trailing, spacing: theme.defaultDensity.space.s3) {
       PMButton(
         props: PMButtonProps(
-          icon: .table, iconOnly: true,
           label: open ? messages.hideTable(label) : messages.showTable(label),
-          onClick: { open.toggle() }, size: .sm, appearance: .ghostNeutral))
+          appearance: .ghostNeutral, size: .sm, icon: .table, iconOnly: true,
+          onClick: { open.toggle() }))
       if open {
         PMTable(
           props: PMTableProps(
             caption: name,
+            label: name,
             children: AnyView(
               Group {
                 PMTable.Row(
@@ -1740,7 +1741,7 @@ struct PMChartTwin: View {
                       ForEach(Array(model.columns.enumerated()), id: \.offset) { _, column in
                         PMTable.Header(
                           props: PMTableHeaderProps(
-                            children: AnyView(Text(column.label)), numeric: column.numeric))
+                            numeric: column.numeric, children: AnyView(Text(column.label))))
                       })))
                 ForEach(Array(model.rows.enumerated()), id: \.offset) { _, row in
                   PMTable.Row(
@@ -1749,13 +1750,12 @@ struct PMChartTwin: View {
                         ForEach(Array(row.enumerated()), id: \.offset) { at, cell in
                           PMTable.Cell(
                             props: PMTableCellProps(
-                              children: AnyView(Text(cell.isEmpty ? "—" : cell)),
                               numeric: model.columns.indices.contains(at)
-                                && model.columns[at].numeric))
+                                && model.columns[at].numeric,
+                              children: AnyView(Text(cell.isEmpty ? "—" : cell))))
                         })))
                 }
-              }),
-            label: name))
+              })))
         .frame(maxWidth: .infinity, alignment: .leading)
       }
     }

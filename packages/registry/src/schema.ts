@@ -94,6 +94,12 @@ const COMPONENT = obj(
       ),
     }),
     props: arr(PROP),
+    specOrder: arr(str(), {
+      description:
+        'The props the spec names, in the order its API section names them: the root’s, then ' +
+        'a part’s as `Part.prop`. `props` is sorted by name; the native contracts write a ' +
+        'member’s props in this order.',
+    }),
     parts: arr(
       obj({
         name: str({ description: 'The property of the export that holds it: `Row` of `Table`.' }),

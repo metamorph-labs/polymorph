@@ -143,8 +143,8 @@ extension InboxModel {
         .option(PMSelectOption(value: $0.rawValue, label: $0.rawValue.capitalized))
       },
       emptyState: PMEmptyStateProps(
-        description: "New conversations land here as customers write in.", icon: .inbox,
-        title: "No tickets yet")
+        title: "No tickets yet", icon: .inbox,
+        description: "New conversations land here as customers write in.")
     )
   }
 
@@ -159,8 +159,8 @@ extension InboxModel {
           AnyView(
             PMBadge(
               props: .init(
-                children: ticket.status.rawValue.capitalized,
-                tone: ticket.status == .open ? .accent : .neutral, variant: .soft)))
+                variant: .soft, tone: ticket.status == .open ? .accent : .neutral,
+                children: ticket.status.rawValue.capitalized)))
         }),
       PMDataTableColumn(
         key: "priority", header: "Priority", value: { $0.priority.rawValue.capitalized },

@@ -241,7 +241,7 @@ public struct PMAuthPage: PMAuthPageRendering {
   @ViewBuilder
   private var footer: some View {
     if let footer = props.footer {
-      PMInline(props: PMInlineProps(children: footer, gap: .s3, justify: .center, wrap: true))
+      PMInline(props: PMInlineProps(gap: .s3, justify: .center, wrap: true, children: footer))
         .pmTextStyle(theme.text.sm)
         .foregroundStyle(theme.colors.textSecondary.color)
     }
@@ -266,19 +266,21 @@ public struct AuthPageStates: PMStates {
   private static let failure = "We could not reach the server. Your details are kept."
 
   private static func brand() -> PMContent {
-    AnyView(PMBadge(props: PMBadgeProps(children: product, tone: .accent, variant: .solid)))
+    AnyView(PMBadge(props: PMBadgeProps(variant: .solid, tone: .accent, children: product)))
   }
 
   private static func signUp() -> PMContent {
     AnyView(
       PMInline(
         props: PMInlineProps(
+          gap: .s1,
+          justify: .center,
+          wrap: true,
           children: AnyView(
             Group {
               Text(noAccount)
-              PMLink(props: PMLinkProps(children: "Sign up", href: "#signup"))
-            }),
-          gap: .s1, justify: .center, wrap: true)))
+              PMLink(props: PMLinkProps(href: "#signup", children: "Sign up"))
+            }))))
   }
 
   private static func description() -> PMContent {
@@ -290,30 +292,31 @@ public struct AuthPageStates: PMStates {
       Group {
         PMFormField(
           props: PMFormFieldProps(
+            label: "Email",
             children: AnyView(
               PMInput(
                 props: PMInputProps(
-                  autoComplete: "email", placeholder: "you@example.com", type: .email))),
-            label: "Email"))
+                  placeholder: "you@example.com", type: .email, autoComplete: "email")))))
         PMFormField(
           props: PMFormFieldProps(
-            children: AnyView(
-              PMInput(props: PMInputProps(autoComplete: "current-password", type: .password))),
-            error: error, label: "Password",
+            label: "Password",
             labelEnd: AnyView(
               PMLink(
                 props: PMLinkProps(
-                  children: "Forgot your password?", href: "#reset", variant: .standalone)))))
+                  href: "#reset", variant: .standalone, children: "Forgot your password?"))),
+            error: error,
+            children: AnyView(
+              PMInput(props: PMInputProps(type: .password, autoComplete: "current-password")))))
         PMStack(
           props: PMStackProps(
+            gap: .s3,
             children: AnyView(
               Group {
                 PMButton(props: PMButtonProps(label: "Sign in", type: .submit))
                 PMButton(
                   props: PMButtonProps(
                     label: "Email me a sign-in link", appearance: .outlineNeutral))
-              }),
-            gap: .s3))
+              })))
       })
   }
 
@@ -323,16 +326,20 @@ public struct AuthPageStates: PMStates {
   ) -> some View {
     PMAuthPage(
       props: PMAuthPageProps(
-        loadStatus: status, onRetry: {},
+        loadStatus: status,
+        onRetry: {},
+        title: title,
+        brand: brand(),
         backAction: back
           ? AnyView(
             PMButton(
               props: PMButtonProps(
-                icon: .back, iconOnly: true, label: "Back", size: .sm,
-                appearance: .ghostNeutral)))
+                label: "Back", appearance: .ghostNeutral, size: .sm, icon: .back, iconOnly: true)))
           : nil,
-        brand: brand(), cardFooter: signUp(), children: fields(error: error),
-        description: description(), footer: footer, title: title)
+        cardFooter: signUp(),
+        footer: footer,
+        description: description(),
+        children: fields(error: error))
     )
     .pmFixtureScreenTop()
   }
@@ -340,9 +347,9 @@ public struct AuthPageStates: PMStates {
   private static func illustrated() -> some View {
     PMAuthPage(
       props: PMAuthPageProps(
-        loadStatus: .ready, brand: AnyView(Text(product)), cardFooter: signUp(),
-        children: fields(), description: description(),
-        illustration: AnyView(PMAuthSampleArt()), layout: .illustrated, title: title)
+        loadStatus: .ready, title: title, brand: AnyView(Text(product)), cardFooter: signUp(),
+        description: description(), layout: .illustrated, illustration: AnyView(PMAuthSampleArt()),
+        children: fields())
     )
     .pmFixtureScreenTop()
   }
@@ -362,8 +369,8 @@ public struct AuthPageStates: PMStates {
         Self.signIn(
           footer: AnyView(
             Group {
-              PMLink(props: PMLinkProps(children: "Use SSO", href: "#sso"))
-              PMLink(props: PMLinkProps(children: "Support", href: "#help"))
+              PMLink(props: PMLinkProps(href: "#sso", children: "Use SSO"))
+              PMLink(props: PMLinkProps(href: "#help", children: "Support"))
             }))
       },
       PMStateEntry(
@@ -379,16 +386,17 @@ public struct AuthPageStates: PMStates {
         PMAuthPage(
           props: PMAuthPageProps(
             loadStatus: .ready,
+            title: "Reset your password",
+            description: AnyView(Text(Self.emailed)),
             children: AnyView(
               Group {
                 PMFormField(
                   props: PMFormFieldProps(
+                    label: "Email",
                     children: AnyView(
-                      PMInput(props: PMInputProps(autoComplete: "email", type: .email))),
-                    label: "Email"))
+                      PMInput(props: PMInputProps(type: .email, autoComplete: "email")))))
                 PMButton(props: PMButtonProps(label: "Send the link", type: .submit))
-              }),
-            description: AnyView(Text(Self.emailed)), title: "Reset your password")
+              }))
         )
       },
       PMStateEntry(
@@ -430,13 +438,15 @@ public struct AuthPageStates: PMStates {
       ) {
         PMAuthPage(
           props: PMAuthPageProps(
-            loadStatus: .ready, brand: Self.brand(),
+            loadStatus: .ready,
+            title: "Page not found",
+            brand: Self.brand(),
+            description: AnyView(Text(Self.noPage)),
             children: AnyView(
               PMLink(
                 props: PMLinkProps(
-                  buttonVariant: .solid, children: "Go to overview", href: "#overview",
-                  variant: .button))),
-            description: AnyView(Text(Self.noPage)), title: "Page not found")
+                  href: "#overview", variant: .button, buttonVariant: .solid,
+                  children: "Go to overview"))))
         )
         .pmFixtureScreenTop()
       },
@@ -446,8 +456,8 @@ public struct AuthPageStates: PMStates {
       ) {
         PMAuthPage(
           props: PMAuthPageProps(
-            loadStatus: .ready, description: AnyView(Text(Self.expired)),
-            title: "This link has expired")
+            loadStatus: .ready, title: "This link has expired",
+            description: AnyView(Text(Self.expired)))
         )
         .pmFixtureScreenTop()
       },

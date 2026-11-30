@@ -120,8 +120,8 @@ public struct PMInlineEdit: PMInlineEditRendering {
       }
       PMButton(
         props: PMButtonProps(
-          disabled: disabled, icon: .edit, iconOnly: true, label: messages.edit(props.label),
-          onClick: { open(by: true) }, size: size, appearance: .ghostNeutral))
+          label: messages.edit(props.label), appearance: .ghostNeutral, size: size, icon: .edit,
+          iconOnly: true, disabled: disabled, onClick: { open(by: true) }))
       .accessibilityValue(Text(props.value))
       .focused($editFocused)
       .modifier(PMSpokenFocus(spoken: $editSpoken))
@@ -141,9 +141,9 @@ public struct PMInlineEdit: PMInlineEditRendering {
       HStack(spacing: space.s2) {
         PMInput(
           props: PMInputProps(
-            autoFocus: takesFocus, disabled: disabled, maxLength: props.maxLength,
-            onBlur: { within = false }, onChange: { draft = $0 }, onFocus: { within = true },
-            placeholder: props.placeholder, readOnly: pending, size: size, value: draft)
+            size: size, disabled: disabled, readOnly: pending, value: draft,
+            onChange: { draft = $0 }, placeholder: props.placeholder, maxLength: props.maxLength,
+            onBlur: { within = false }, onFocus: { within = true }, autoFocus: takesFocus)
         )
         .environment(
           \.pmField,
@@ -155,12 +155,12 @@ public struct PMInlineEdit: PMInlineEditRendering {
         .frame(maxWidth: .infinity)
         PMButton(
           props: PMButtonProps(
-            disabled: disabled || refused, icon: .confirm, iconOnly: true, label: messages.save,
-            loading: pending, onClick: commit, size: size, appearance: .softAccent))
+            label: messages.save, appearance: .softAccent, size: size, icon: .confirm,
+            iconOnly: true, loading: pending, disabled: disabled || refused, onClick: commit))
         PMButton(
           props: PMButtonProps(
-            disabled: disabled || pending, icon: .close, iconOnly: true, label: messages.cancel,
-            onClick: cancel, size: size, appearance: .ghostNeutral))
+            label: messages.cancel, appearance: .ghostNeutral, size: size, icon: .close,
+            iconOnly: true, disabled: disabled || pending, onClick: cancel))
       }
       if invalid {
         PMFieldErrorRow(text: error)
@@ -255,17 +255,17 @@ public struct InlineEditStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("rest", expect: ["size": "md", "editing": ""]) {
-        PMInlineEdit(props: PMInlineEditProps(label: Self.label, onCommit: { _ in }, value: Self.value))
+        PMInlineEdit(props: PMInlineEditProps(value: Self.value, onCommit: { _ in }, label: Self.label))
       },
       PMStateEntry("empty — the placeholder, muted", expect: ["editing": ""]) {
         PMInlineEdit(
           props: PMInlineEditProps(
-            label: Self.label, onCommit: { _ in }, placeholder: "Name this project", value: ""))
+            value: "", onCommit: { _ in }, label: Self.label, placeholder: "Name this project"))
       },
       PMStateEntry("editing", expect: ["editing": "true", "contains": "Input,Button"]) {
         PMInlineEdit(
           props: PMInlineEditProps(
-            defaultEditing: true, label: Self.label, onCommit: { _ in }, value: Self.value))
+            value: Self.value, onCommit: { _ in }, label: Self.label, defaultEditing: true))
       },
       PMStateEntry(
         "pending — the field read-only, save busy, cancel disabled",
@@ -273,8 +273,8 @@ public struct InlineEditStates: PMStates {
       ) {
         PMInlineEdit(
           props: PMInlineEditProps(
-            defaultEditing: true, label: Self.label, onCommit: { _ in }, pending: true,
-            value: Self.value))
+            value: Self.value, onCommit: { _ in }, label: Self.label, defaultEditing: true,
+            pending: true))
       },
       PMStateEntry(
         "failed — the error under the field, tied to it",
@@ -282,8 +282,8 @@ public struct InlineEditStates: PMStates {
       ) {
         PMInlineEdit(
           props: PMInlineEditProps(
-            defaultEditing: true, error: "A project with this name already exists.",
-            label: Self.label, onCommit: { _ in }, value: Self.value))
+            value: Self.value, onCommit: { _ in }, label: Self.label, defaultEditing: true,
+            error: "A project with this name already exists."))
       },
       PMStateEntry(
         "required, blank — save disabled",
@@ -291,31 +291,33 @@ public struct InlineEditStates: PMStates {
       ) {
         PMInlineEdit(
           props: PMInlineEditProps(
-            defaultEditing: true, label: Self.label, onCommit: { _ in }, required: true, value: ""))
+            value: "", onCommit: { _ in }, label: Self.label, defaultEditing: true,
+            required: true))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMInlineEdit(
           props: PMInlineEditProps(
-            disabled: true, label: Self.label, onCommit: { _ in }, value: Self.value))
+            value: Self.value, onCommit: { _ in }, label: Self.label, disabled: true))
       },
       PMStateEntry("size sm", expect: ["size": "sm"]) {
         PMInlineEdit(
-          props: PMInlineEditProps(label: Self.label, onCommit: { _ in }, size: .sm, value: Self.value))
+          props: PMInlineEditProps(value: Self.value, onCommit: { _ in }, label: Self.label, size: .sm))
       },
       PMStateEntry("size lg", expect: ["size": "lg"]) {
         PMInlineEdit(
-          props: PMInlineEditProps(label: Self.label, onCommit: { _ in }, size: .lg, value: Self.value))
+          props: PMInlineEditProps(value: Self.value, onCommit: { _ in }, label: Self.label, size: .lg))
       },
       PMStateEntry("long value — it wraps, and the field fills the width it is given") {
         PMInlineEdit(
           props: PMInlineEditProps(
-            label: Self.label, onCommit: { _ in },
-            value: "Acme billing reconciliation for the northern region, second quarter"))
+            value: "Acme billing reconciliation for the northern region, second quarter",
+            onCommit: { _ in }, label: Self.label))
       },
       PMStateEntry("value hidden — the edit control alone", expect: ["value-hidden": "true"]) {
         PMInlineEdit(
           props: PMInlineEditProps(
-            label: Self.label, onCommit: { _ in }, size: .lg, value: Self.value, valueHidden: true))
+            value: Self.value, onCommit: { _ in }, label: Self.label, size: .lg,
+            valueHidden: true))
       },
     ]
   }

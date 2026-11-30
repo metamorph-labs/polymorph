@@ -213,9 +213,9 @@ public struct PMDataTable<Row>: PMDataTableRendering {
       if expands(row) {
         PMButton(
           props: PMButtonProps(
-            expanded: shown, icon: shown ? .up : .down, iconOnly: true,
-            label: detailsName(row, messages), onClick: { toggleExpanded(id) }, size: .sm,
-            appearance: .ghostNeutral))
+            label: detailsName(row, messages), appearance: .ghostNeutral, size: .sm,
+            icon: shown ? .up : .down, iconOnly: true, onClick: { toggleExpanded(id) },
+            expanded: shown))
       }
     }
     .frame(width: disclosureColumn)
@@ -279,7 +279,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
                 .frame(width: disclosureColumn)
             }
             ForEach(Array(props.columns.enumerated()), id: \.offset) { column, _ in
-              PMSkeleton(props: PMSkeletonProps(label: busy(index, column), textStep: .sm))
+              PMSkeleton(props: PMSkeletonProps(textStep: .sm, label: busy(index, column)))
                 .padding(.vertical, space.s3)
                 .padding(.horizontal, space.s4)
                 .frame(maxWidth: .infinity)
@@ -343,7 +343,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
             Spacer(minLength: 0).frame(width: disclosureColumn)
           }
           if !sortable.isEmpty {
-            PMInline(props: PMInlineProps(children: sortBar(sortable), gap: .s4, wrap: true))
+            PMInline(props: PMInlineProps(gap: .s4, wrap: true, children: sortBar(sortable)))
               .padding(.horizontal, space.s2)
           }
         }
@@ -363,7 +363,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
                 .frame(width: disclosureColumn)
             }
             VStack(alignment: .leading, spacing: space.s2) {
-              PMSkeleton(props: PMSkeletonProps(label: busy(index, 0), textStep: .sm))
+              PMSkeleton(props: PMSkeletonProps(textStep: .sm, label: busy(index, 0)))
               PMSkeleton(props: PMSkeletonProps(textStep: .xs, width: .width10))
             }
           }
@@ -459,9 +459,9 @@ public struct PMDataTable<Row>: PMDataTableRendering {
   ) -> some View {
     PMCheckbox(
       props: PMCheckboxProps(
-        ariaLabel: selectName(row, messages),
         checked: selected ? .checked : .unchecked,
-        onCheckedChange: { _ in toggle(id) }))
+        onCheckedChange: { _ in toggle(id) },
+        ariaLabel: selectName(row, messages)))
   }
 
   /// The list's sortable headers, each with the table header's behaviour.
@@ -536,13 +536,14 @@ public struct PMDataTable<Row>: PMDataTableRendering {
       ids.isEmpty || chosen == 0 ? .unchecked : chosen == ids.count ? .checked : .indeterminate
     return PMCheckbox(
       props: PMCheckboxProps(
-        ariaLabel: messages.selectAll, checked: state,
+        checked: state,
         onCheckedChange: { next in
           // Adds or removes this page's rows, never the rest of the set: a
           // selection kept across pages survives the header.
           props.onSelectionChange?(
             next == .checked ? selection.union(ids) : selection.subtracting(ids))
-        }))
+        },
+        ariaLabel: messages.selectAll))
   }
 
   private func toggle(_ id: String) {
@@ -716,7 +717,7 @@ private struct PMDataTableBulkBar: View {
       .pmTextStyle(theme.text.sm)
       .foregroundStyle(theme.colors.accentText.color)
     guard let actions else { return AnyView(count) }
-    let row = PMInline(props: PMInlineProps(children: actions, gap: .s3, wrap: true))
+    let row = PMInline(props: PMInlineProps(gap: .s3, wrap: true, children: actions))
     return AnyView(
       Group {
         count
@@ -727,7 +728,7 @@ private struct PMDataTableBulkBar: View {
   var body: some View {
     let space = theme.defaultDensity.space
     let shape = RoundedRectangle(cornerRadius: theme.radius.sm)
-    PMInline(props: PMInlineProps(children: content, gap: .s3, justify: .between, wrap: true))
+    PMInline(props: PMInlineProps(gap: .s3, justify: .between, wrap: true, children: content))
       .padding(.vertical, space.s2)
       .padding(.horizontal, space.s4)
       .background(theme.colors.selectionSurface.color, in: shape)
@@ -768,7 +769,7 @@ public struct DataTableStates: PMStates {
   ]
   private static let label = "Tickets"
   private static let empty = PMEmptyStateProps(
-    icon: .search, title: "No tickets match these filters")
+    title: "No tickets match these filters", icon: .search)
   private static let archive = "Archive"
   private static let note = "The customer was charged twice for one order."
   private static let done = "Done"
@@ -778,15 +779,17 @@ public struct DataTableStates: PMStates {
     AnyView(
       PMInline(
         props: PMInlineProps(
+          gap: .s3,
           align: .center,
+          justify: .between,
+          wrap: true,
           children: AnyView(
             Group {
-              PMText(props: PMTextProps(children: AnyView(Text(Self.note)), size: .sm))
+              PMText(props: PMTextProps(size: .sm, children: AnyView(Text(Self.note))))
               PMButton(
                 props: PMButtonProps(
-                  label: Self.done, onClick: detail.close, size: .sm, appearance: .ghostNeutral))
-            }),
-          gap: .s3, justify: .between, wrap: true)))
+                  label: Self.done, appearance: .ghostNeutral, size: .sm, onClick: detail.close))
+            }))))
   }
 
   private func columns(sortable: Bool = false) -> [PMDataTableColumn<Ticket>] {
@@ -817,19 +820,30 @@ public struct DataTableStates: PMStates {
     if let refuses { isRowExpandable = { $0.id != refuses } }
     return PMDataTable(
       props: PMDataTableProps(
+        columns: columns(sortable: sortable),
+        data: data,
+        getRowId: { $0.id },
+        emptyState: Self.empty,
+        label: Self.label,
+        sort: sort,
+        onSortChange: { _ in },
+        selection: selection,
+        onSelectionChange: { _ in },
+        getRowName: { $0.subject },
+        onRowClick: { _ in },
+        rowDetail: rowDetail,
+        defaultExpanded: open,
+        isRowExpandable: isRowExpandable,
         bulkActions: AnyView(
-          PMButton(props: PMButtonProps(label: Self.archive, size: .sm, appearance: .ghostNeutral))),
-        columns: columns(sortable: sortable), data: data, defaultExpanded: open,
-        emptyState: Self.empty, getRowId: { $0.id }, getRowName: { $0.subject },
-        isRowExpandable: isRowExpandable, label: Self.label, loading: loading,
-        onRowClick: { _ in }, onSelectionChange: { _ in }, onSortChange: { _ in },
-        pagination: pagination, rowDetail: rowDetail, selection: selection, sort: sort,
+          PMButton(props: PMButtonProps(label: Self.archive, appearance: .ghostNeutral, size: .sm))),
+        loading: loading,
+        pagination: pagination,
         stickyHeader: stickyHeader))
   }
 
   public var entries: [PMStateEntry] {
     let pager = AnyView(
-      PMPagination(props: PMPaginationProps(onPageChange: { _ in }, page: 2, pageCount: 5)))
+      PMPagination(props: PMPaginationProps(page: 2, pageCount: 5, onPageChange: { _ in })))
     return [
       PMStateEntry("table", expect: ["layout": "table", "rows": "3", "label": Self.label]) {
         table().environment(\.pmDataTableLayout, .table).pmFixtureWidth(PMFixtureWindow.narrowIPad)

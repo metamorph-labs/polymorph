@@ -74,8 +74,8 @@ public struct PMChatThread: PMChatThreadRendering {
           if detached {
             PMButton(
               props: PMButtonProps(
-                icon: .down, label: messages.jumpToLatest, onClick: { jump(proxy) }, size: .sm,
-                appearance: .outlineNeutral)
+                label: messages.jumpToLatest, appearance: .outlineNeutral, size: .sm, icon: .down,
+                onClick: { jump(proxy) })
             )
             // The backing is the drawn control's height: the Button's layout
             // is the hit target, taller than what it draws.
@@ -238,23 +238,25 @@ public struct ChatThreadStates: PMStates {
     Group {
       PMChatMessage(
         props: PMChatMessageProps(
-          author: "You", children: ChatMessageStates.words(ChatMessageStates.question),
-          role: .user, time: "09:40"))
+          role: .user, author: "You", time: "09:40",
+          children: ChatMessageStates.words(ChatMessageStates.question)))
       PMChatMessage(
         props: PMChatMessageProps(
-          actions: ChatMessageStates.replyActions(), author: "Pilot",
+          role: .assistant,
+          author: "Pilot",
+          time: "09:41",
+          actions: ChatMessageStates.replyActions(),
           children: ChatMessageStates.prose(
-            ChatMessageStates.reply, ChatMessageStates.replyFollowUp),
-          role: .assistant, time: "09:41"))
+            ChatMessageStates.reply, ChatMessageStates.replyFollowUp)))
       PMChatMessage(
         props: PMChatMessageProps(
-          author: "You", children: ChatMessageStates.words("What changed in the last release?"),
-          role: .user, time: "09:43"))
+          role: .user, author: "You", time: "09:43",
+          children: ChatMessageStates.words("What changed in the last release?")))
       PMChatMessage(
         props: PMChatMessageProps(
-          actions: ChatMessageStates.replyActions(), author: "Pilot",
-          children: ChatMessageStates.prose(Self.changes, Self.changesFollowUp),
-          role: .assistant, time: "09:43"))
+          role: .assistant, author: "Pilot", time: "09:43",
+          actions: ChatMessageStates.replyActions(),
+          children: ChatMessageStates.prose(Self.changes, Self.changesFollowUp)))
     }
   }
 
@@ -263,7 +265,7 @@ public struct ChatThreadStates: PMStates {
       PMStateEntry(
         "a conversation — four turns, both registers", expect: ["label": Self.label]
       ) {
-        PMChatThread(props: PMChatThreadProps(children: AnyView(Self.turns()), label: Self.label))
+        PMChatThread(props: PMChatThreadProps(label: Self.label, children: AnyView(Self.turns())))
       },
       PMStateEntry(
         "streaming — the newest turn still arriving, the log busy",
@@ -271,20 +273,22 @@ public struct ChatThreadStates: PMStates {
       ) {
         PMChatThread(
           props: PMChatThreadProps(
+            label: Self.label,
+            streaming: true,
             children: AnyView(
               Group {
                 PMChatMessage(
                   props: PMChatMessageProps(
-                    author: "You", children: ChatMessageStates.words(ChatMessageStates.question),
-                    role: .user, time: "09:40"))
+                    role: .user, author: "You", time: "09:40",
+                    children: ChatMessageStates.words(ChatMessageStates.question)))
                 PMChatMessage(
                   props: PMChatMessageProps(
+                    role: .assistant,
                     author: "Pilot",
+                    status: .streaming,
                     children: ChatMessageStates.prose(
-                      String(ChatMessageStates.reply.prefix(120)), streaming: true),
-                    role: .assistant, status: .streaming))
-              }),
-            label: Self.label, streaming: true)
+                      String(ChatMessageStates.reply.prefix(120)), streaming: true)))
+              }))
         )
       },
       PMStateEntry(
@@ -295,23 +299,24 @@ public struct ChatThreadStates: PMStates {
           content: AnyView(
             PMChatThread(
               props: PMChatThreadProps(
+                label: Self.label,
                 children: AnyView(
                   Group {
                     Self.turns()
                     Self.turns()
-                  }),
-                label: Self.label))))
+                  })))))
       },
       PMStateEntry("empty — the app’s first words, not the thread’s", expect: ["label": Self.label]) {
         PMChatThread(
           props: PMChatThreadProps(
+            label: Self.label,
             empty: AnyView(
               PMEmptyState(
                 props: PMEmptyStateProps(
+                  title: "Ask Pilot anything",
+                  icon: .model,
                   description:
-                    "It can read the workspace, run the tools you allow, and cite what it finds.",
-                  icon: .model, title: "Ask Pilot anything"))),
-            label: Self.label))
+                    "It can read the workspace, run the tools you allow, and cite what it finds.")))))
       },
     ]
   }

@@ -45,7 +45,7 @@ class ChoiceBehaviourTest {
         val reported = mutableListOf<Double?>()
         setContent {
             Scene {
-                PMRating(ariaRequired = true, defaultValue = PMSome(2.0), label = "Rate this answer", max = 3.0, onChange = { reported += it })
+                PMRating(ariaRequired = true, defaultValue = 2.0, label = "Rate this answer", max = 3.0, onChange = { reported += it })
             }
         }
         onNode(hasContentDescription("2 stars")).performSemanticsAction(SemanticsActions.OnClick)

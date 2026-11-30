@@ -103,16 +103,16 @@ final class TripsStore {
     let words = app.words.trips
     let upcoming = filter == .upcoming
     return PMEmptyStateProps(
+      title: upcoming ? words.emptyUpcomingTitle : words.emptyPastTitle,
+      icon: .calendar,
+      description: upcoming ? words.emptyUpcomingBody : words.emptyPastBody,
       action: upcoming
         ? AnyView(
           PMButton(
             props: .init(
-              icon: .search, label: words.findStay,
+              label: words.findStay, icon: .search,
               onClick: { [app] in app.router.show(.explore) })))
-        : nil,
-      description: upcoming ? words.emptyUpcomingBody : words.emptyPastBody,
-      icon: .calendar,
-      title: upcoming ? words.emptyUpcomingTitle : words.emptyPastTitle)
+        : nil)
   }
 
   func open(_ row: TripRow) {

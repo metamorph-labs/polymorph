@@ -34,53 +34,53 @@ struct SignInPhoneView: View {
     PMAuthPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Sign in to Outbound",
+        description: AnyView(Text(verbatim: "Plan the trip. Keep the plan.")),
         children: AnyView(
           PMStack(
             props: .init(
+              gap: .s5,
               children: AnyView(
                 Group {
-                  PMImage(props: .init(alt: "", aspectRatio: 2, fit: .cover, src: model.picture))
+                  PMImage(props: .init(src: model.picture, alt: "", aspectRatio: 2, fit: .cover))
                   PMFormField(
                     props: .init(
+                      label: "Phone number",
+                      error: model.phoneError,
+                      required: true,
+                      id: "phone",
                       children: AnyView(
                         PMPhoneInput(
                           props: .init(
-                            defaultCountry: "GB",
+                            value: model.phone,
                             onChange: actions.onPhoneChange,
-                            value: model.phone
+                            defaultCountry: "GB"
                           )
                         )
-                      ),
-                      error: model.phoneError,
-                      id: "phone",
-                      label: "Phone number",
-                      required: true
+                      )
                     )
                   )
                   PMButton(props: .init(label: "Send code", onClick: actions.onSendCode))
                   PMSeparator(props: .init())
                   PMProviderButton(
                     props: .init(
+                      provider: .google,
                       label: "Continue with Google",
-                      onClick: actions.onGoogle,
-                      provider: .google
+                      onClick: actions.onGoogle
                     )
                   )
                   PMProviderButton(
                     props: .init(
+                      provider: .microsoft,
                       label: "Continue with Microsoft",
-                      onClick: actions.onMicrosoft,
-                      provider: .microsoft
+                      onClick: actions.onMicrosoft
                     )
                   )
                 }
-              ),
-              gap: .s5
+              )
             )
           )
-        ),
-        description: AnyView(Text(verbatim: "Plan the trip. Keep the plan.")),
-        title: "Sign in to Outbound"
+        )
       )
     )
   }

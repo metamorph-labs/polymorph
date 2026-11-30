@@ -504,24 +504,24 @@ object SliderStates : PMStates {
     override val entries: List<PMStateEntry>
         get() = listOf(
             PMStateEntry("rest", expect = mapOf("range" to "false", "valuenow" to "40")) {
-                PMSlider(ariaLabel = volume, defaultValue = PMSliderValue.Single(40.0))
+                PMSlider(ariaLabel = volume, defaultValue = 40.0)
             },
             PMStateEntry("zero", expect = mapOf("valuenow" to "0")) {
-                PMSlider(ariaLabel = volume, defaultValue = PMSliderValue.Single(0.0))
+                PMSlider(ariaLabel = volume, defaultValue = 0.0)
             },
             PMStateEntry("full", expect = mapOf("valuenow" to "100")) {
-                PMSlider(ariaLabel = volume, defaultValue = PMSliderValue.Single(100.0))
+                PMSlider(ariaLabel = volume, defaultValue = 100.0)
             },
             PMStateEntry("stepped", expect = mapOf("valuenow" to "30")) {
-                PMSlider(ariaLabel = volume, defaultValue = PMSliderValue.Single(30.0), step = 10.0)
+                PMSlider(ariaLabel = volume, defaultValue = 30.0, step = 10.0)
             },
             PMStateEntry("with readout", expect = mapOf("valuenow" to "40")) {
-                PMSlider(ariaLabel = volume, defaultValue = PMSliderValue.Single(40.0), showValue = true)
+                PMSlider(ariaLabel = volume, defaultValue = 40.0, showValue = true)
             },
             PMStateEntry("formatted", expect = mapOf("valuenow" to "40")) {
                 PMSlider(
                     ariaLabel = volume,
-                    defaultValue = PMSliderValue.Single(40.0),
+                    defaultValue = 40.0,
                     formatValue = { "${it.toInt()}%" },
                     showValue = true,
                 )
@@ -529,22 +529,21 @@ object SliderStates : PMStates {
             PMStateEntry("range — two thumbs, the fill between", expect = mapOf("range" to "true", "valuenow" to "20,60")) {
                 PMSlider(
                     ariaLabel = "Price",
-                    defaultValue = PMSliderValue.Range(20.0 to 60.0),
+                    defaultValue = 20.0 to 60.0,
                     formatValue = { "\$${it.toInt()}" },
-                    range = true,
                     showValue = true,
                 )
             },
             PMStateEntry("invalid", expect = mapOf("invalid" to "true")) {
-                PMSlider(ariaLabel = volume, defaultValue = PMSliderValue.Single(40.0), invalid = true)
+                PMSlider(ariaLabel = volume, defaultValue = 40.0, invalid = true)
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMSlider(ariaLabel = volume, defaultValue = PMSliderValue.Single(40.0), disabled = true)
+                PMSlider(ariaLabel = volume, defaultValue = 40.0, disabled = true)
             },
             PMStateEntry("a custom scale — 0.5 steps from 1 to 5", expect = mapOf("valuenow" to "3.5")) {
                 PMSlider(
                     ariaLabel = "Rating",
-                    defaultValue = PMSliderValue.Single(3.5),
+                    defaultValue = 3.5,
                     max = 5.0,
                     min = 1.0,
                     showValue = true,

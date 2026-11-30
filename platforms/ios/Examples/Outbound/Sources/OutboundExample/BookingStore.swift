@@ -209,7 +209,7 @@ final class BookingStore {
   var roomModel: BookRoomModel {
     BookRoomModel(
       loadStatus: .ready, stay: subject, summary: summary, errors: refusals(["room"]),
-      room: .single(room ?? ""),
+      room: room ?? "",
       roomOptions: stay.rooms.map { room in
         PMChoiceCardOption(
           value: room.id, label: room.name,
@@ -231,7 +231,7 @@ final class BookingStore {
     BookRoomActions(
       onSubmit: { Editing.end { self.submit() } },
       onRoomChange: {
-        if case .single(let id) = $0 { self.room = id }
+        self.room = $0
         self.clear("room")
       },
       onExtrasChange: { self.extras = $0 },

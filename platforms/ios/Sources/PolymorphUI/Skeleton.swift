@@ -220,7 +220,7 @@ public struct SkeletonStates: PMStates {
         PMSkeleton(props: PMSkeletonProps(textStep: .textStep2xl))
       },
       PMStateEntry("rect", expect: ["hidden": "true"]) {
-        PMSkeleton(props: PMSkeletonProps(shape: .rect, size: .s8, width: .width10))
+        PMSkeleton(props: PMSkeletonProps(shape: .rect, width: .width10, size: .s8))
       },
       PMStateEntry("circle", expect: ["hidden": "true"]) {
         PMSkeleton(props: PMSkeletonProps(shape: .circle, size: .s7))
@@ -231,7 +231,7 @@ public struct SkeletonStates: PMStates {
       ) {
         PMSkeleton(
           props: PMSkeletonProps(
-            aspectRatio: 16.0 / 9.0, label: "Loading a photograph", shape: .rect))
+            shape: .rect, aspectRatio: 16.0 / 9.0, label: "Loading a photograph"))
       },
       PMStateEntry("a line at a share of the width", expect: ["hidden": "true"]) {
         PMSkeleton(props: PMSkeletonProps(width: .twoThirds))

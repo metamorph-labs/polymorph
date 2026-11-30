@@ -747,7 +747,7 @@ private struct PMRichTextBlockView: View {
           inlines: PMRichTextPiece.headingInlines(inlines),
           step: PMHeading.style(drawn, in: theme), heading: drawn, context: context)
       } else {
-        PMHeading(props: PMHeadingProps(children: text, level: drawn))
+        PMHeading(props: PMHeadingProps(level: drawn, children: text))
       }
     case .list(let ordered, let start, let items):
       PMRichTextList(ordered: ordered, start: start, items: items, context: context)
@@ -760,7 +760,7 @@ private struct PMRichTextBlockView: View {
     case .code(let language, let text):
       // A stored block is never partial, so it is copyable unless it holds
       // nothing to copy; the language is the writer's name for what it holds.
-      PMCodeBlock(props: PMCodeBlockProps(children: text, copyable: !text.isEmpty, label: language))
+      PMCodeBlock(props: PMCodeBlockProps(label: language, copyable: !text.isEmpty, children: text))
     case .found(let text, let holdsEntity):
       if !text.isEmpty {
         PMRichTextParagraph(
@@ -1650,8 +1650,8 @@ public struct RichTextContentStates: PMStates {
   ) -> PMRichTextContent {
     PMRichTextContent(
       props: PMRichTextContentProps(
-        activeAnnotation: activeAnnotation, annotations: annotations, entity: entity,
-        onAnnotationSelect: onAnnotationSelect, size: size, value: value))
+        value: value, size: size, entity: entity, annotations: annotations,
+        activeAnnotation: activeAnnotation, onAnnotationSelect: onAnnotationSelect))
   }
 
   public var entries: [PMStateEntry] {
@@ -1688,7 +1688,7 @@ public struct RichTextContentStates: PMStates {
         Self.content(Self.entities) { entity in
           entity.kind == "user"
             ? PMContent(
-              PMLink(props: PMLinkProps(children: entity.label, href: "/people/\(entity.id)")))
+              PMLink(props: PMLinkProps(href: "/people/\(entity.id)", children: entity.label)))
             : PMRichTextContent.entityToken(entity)
         }
       },

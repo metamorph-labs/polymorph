@@ -143,8 +143,8 @@ public struct PMPromptInput: PMPromptInputRendering {
       ForEach(Array(prompts.enumerated()), id: \.offset) { _, prompt in
         PMButton(
           props: PMButtonProps(
-            disabled: off, label: prompt, onClick: { suggest(prompt) }, size: .sm,
-            appearance: .outlineNeutral)
+            label: prompt, appearance: .outlineNeutral, size: .sm, disabled: off,
+            onClick: { suggest(prompt) })
         )
         .fixedSize()
       }
@@ -238,9 +238,10 @@ public struct PMPromptInput: PMPromptInputRendering {
     }
     return PMAttachmentChip(
       props: PMAttachmentChipProps(
-        message: attachment.message, name: attachment.name, onRemove: onRemove,
-        removeLabel: messages.remove(attachment.name), size: attachment.size,
-        status: attachment.status, uploadingLabel: messages.uploading(attachment.name)))
+        name: attachment.name, size: attachment.size, status: attachment.status,
+        message: attachment.message, onRemove: onRemove,
+        removeLabel: messages.remove(attachment.name),
+        uploadingLabel: messages.uploading(attachment.name)))
   }
 
   // MARK: The field
@@ -317,8 +318,8 @@ public struct PMPromptInput: PMPromptInputRendering {
       if props.onAttach != nil {
         PMButton(
           props: PMButtonProps(
-            disabled: disabled, icon: .attach, iconOnly: true, label: messages.attach,
-            onClick: { picking = true }, size: .sm, appearance: .ghostNeutral)
+            label: messages.attach, appearance: .ghostNeutral, size: .sm, icon: .attach,
+            iconOnly: true, disabled: disabled, onClick: { picking = true })
         )
         .pmHitTarget(drawn: drawn)
       }
@@ -334,13 +335,13 @@ public struct PMPromptInput: PMPromptInputRendering {
           if props.streaming == true {
             PMButton(
               props: PMButtonProps(
-                icon: .stop, iconOnly: true, label: messages.stop, onClick: props.onStop,
-                size: .sm, appearance: .outlineNeutral))
+                label: messages.stop, appearance: .outlineNeutral, size: .sm, icon: .stop,
+                iconOnly: true, onClick: props.onStop))
           } else {
             PMButton(
               props: PMButtonProps(
-                disabled: disabled || empty, icon: .send, iconOnly: true, label: messages.send,
-                onClick: submit, size: .sm, appearance: .solidAccent))
+                label: messages.send, appearance: .solidAccent, size: .sm, icon: .send,
+                iconOnly: true, disabled: disabled || empty, onClick: submit))
           }
         }
         .pmHitTarget(drawn: drawn)
@@ -472,35 +473,37 @@ public struct PromptInputStates: PMStates {
       PMStateEntry(
         "empty — one line, send waits for words", expect: ["empty": "true", "max-rows": "8"]
       ) {
-        PMPromptInput(props: PMPromptInputProps(label: Self.label, onSubmit: { _ in }, placeholder: Self.ask))
+        PMPromptInput(props: PMPromptInputProps(onSubmit: { _ in }, label: Self.label, placeholder: Self.ask))
       },
       PMStateEntry("with a prompt — send is live", expect: ["max-rows": "8"]) {
         PMPromptInput(
-          props: PMPromptInputProps(defaultValue: Self.prompt, label: Self.label, onSubmit: { _ in }))
+          props: PMPromptInputProps(onSubmit: { _ in }, label: Self.label, defaultValue: Self.prompt))
       },
       PMStateEntry(
         "grown — several lines, up to the ceiling", expect: ["max-rows": "4"]
       ) {
         PMPromptInput(
           props: PMPromptInputProps(
-            defaultValue: Self.grown, label: Self.label, maxRows: .maxRows4, onSubmit: { _ in }))
+            onSubmit: { _ in }, label: Self.label, defaultValue: Self.grown, maxRows: .maxRows4))
       },
       PMStateEntry("attachable — the attach control, and two chips in the frame") {
         PMPromptInput(
           props: PMPromptInputProps(
-            attachments: Self.attachments, label: Self.label, onAttach: { _ in },
-            onReject: { _ in }, onRemoveAttachment: { _ in }, onSubmit: { _ in },
-            placeholder: "Ask about these files…"))
+            onSubmit: { _ in }, label: Self.label, placeholder: "Ask about these files…",
+            attachments: Self.attachments, onRemoveAttachment: { _ in }, onAttach: { _ in },
+            onReject: { _ in }))
       },
       PMStateEntry("the app’s slots — a model picker leading, a hint beneath") {
         PMPromptInput(
           props: PMPromptInputProps(
-            hint: "Return to send · Shift-Return for a new line", label: Self.label,
+            onSubmit: { _ in },
+            label: Self.label,
+            placeholder: Self.ask,
             leading: AnyView(
               PMSelect(
                 props: PMSelectProps(
-                  ariaLabel: "Model", defaultValue: "fast", options: Self.models, size: .sm))),
-            onSubmit: { _ in }, placeholder: Self.ask))
+                  options: Self.models, size: .sm, defaultValue: "fast", ariaLabel: "Model"))),
+            hint: "Return to send · Shift-Return for a new line"))
       },
       PMStateEntry(
         "prompting — three suggested prompts above the frame",
@@ -508,7 +511,7 @@ public struct PromptInputStates: PMStates {
       ) {
         PMPromptInput(
           props: PMPromptInputProps(
-            label: Self.label, onSubmit: { _ in }, placeholder: Self.ask,
+            onSubmit: { _ in }, label: Self.label, placeholder: Self.ask,
             suggestedPrompts: Self.prompts))
       },
       PMStateEntry(
@@ -516,19 +519,19 @@ public struct PromptInputStates: PMStates {
       ) {
         PMPromptInput(
           props: PMPromptInputProps(
-            defaultValue: Self.prompt, label: Self.label, onSubmit: { _ in },
+            onSubmit: { _ in }, label: Self.label, defaultValue: Self.prompt,
             suggestedPrompts: Self.prompts))
       },
       PMStateEntry("streaming — send has become stop", expect: ["state": "streaming"]) {
         PMPromptInput(
           props: PMPromptInputProps(
-            label: Self.label, onStop: {}, onSubmit: { _ in }, streaming: true))
+            onSubmit: { _ in }, label: Self.label, onStop: {}, streaming: true))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMPromptInput(
           props: PMPromptInputProps(
-            defaultValue: "A prompt nobody can send", disabled: true, label: Self.label,
-            onSubmit: { _ in }))
+            onSubmit: { _ in }, label: Self.label, defaultValue: "A prompt nobody can send",
+            disabled: true))
       },
     ]
   }

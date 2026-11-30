@@ -70,8 +70,8 @@ extension QueueStats {
       tickets.isEmpty
       ? PMStatProps(label: "First response", value: "—")
       : PMStatProps(
-        label: "First response", trend: PMStatTrend(direction: .down, label: "12 min faster"),
-        value: "1h 04m")
+        label: "First response", value: "1h 04m",
+        trend: PMStatTrend(direction: .down, label: "12 min faster"))
     solved = PMStatProps(label: "Solved", value: count { $0.status == .solved })
   }
 }

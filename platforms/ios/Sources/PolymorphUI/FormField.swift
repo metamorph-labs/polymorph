@@ -140,7 +140,7 @@ public struct FormFieldStates: PMStates {
     PMContent(
       PMInput(
         props: PMInputProps(
-          defaultValue: disabled ? "Login loop" : nil, disabled: disabled,
+          disabled: disabled, defaultValue: disabled ? "Login loop" : nil,
           placeholder: "What went wrong?")))
   }
 
@@ -148,8 +148,8 @@ public struct FormFieldStates: PMStates {
     PMContent(
       PMLink(
         props: PMLinkProps(
-          children: "Forgot your password?", href: "https://example.com/reset",
-          variant: .standalone)))
+          href: "https://example.com/reset", variant: .standalone,
+          children: "Forgot your password?")))
   }
 
   private static var password: PMContent {
@@ -164,22 +164,22 @@ public struct FormFieldStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("plain", expect: ["kind": "field"]) {
-        PMFormField(props: PMFormFieldProps(children: Self.subjectInput(), label: Self.subject))
+        PMFormField(props: PMFormFieldProps(label: Self.subject, children: Self.subjectInput()))
       },
       PMStateEntry("described", expect: ["kind": "field"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.subjectInput(), description: Self.help, label: Self.subject))
+            label: Self.subject, description: Self.help, children: Self.subjectInput()))
       },
       PMStateEntry("required", expect: ["required": "true"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.subjectInput(), label: Self.subject, required: true))
+            label: Self.subject, required: true, children: Self.subjectInput()))
       },
       PMStateEntry("labelEnd — the row has two ends") {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.password, label: "Password", labelEnd: Self.forgot))
+            label: "Password", labelEnd: Self.forgot, children: Self.password))
       },
       PMStateEntry(
         "labelEnd, required and in error — the row holds all three",
@@ -187,75 +187,76 @@ public struct FormFieldStates: PMStates {
       ) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.password, error: "That password does not match.", label: "Password",
-            labelEnd: Self.forgot, required: true))
+            label: "Password", labelEnd: Self.forgot, error: "That password does not match.",
+            required: true, children: Self.password))
       },
       PMStateEntry("error", expect: ["invalid": "true"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.subjectInput(), error: Self.missing, label: Self.subject))
+            label: Self.subject, error: Self.missing, children: Self.subjectInput()))
       },
       PMStateEntry("error replaces description", expect: ["invalid": "true"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.subjectInput(), description: Self.help, error: Self.missing,
-            label: Self.subject))
+            label: Self.subject, description: Self.help, error: Self.missing,
+            children: Self.subjectInput()))
       },
       PMStateEntry(
         "error in a toast — the field stays invalid, no message", expect: ["invalid": "true"]
       ) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.subjectInput(), error: Self.missing, errorPresentation: .toast,
-            label: Self.subject))
+            label: Self.subject, error: Self.missing, errorPresentation: .toast,
+            children: Self.subjectInput()))
       },
       PMStateEntry("disabled control", expect: ["disabled": "true"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.subjectInput(disabled: true),
-            description: "Locked while the ticket is closed.", label: Self.subject))
+            label: Self.subject, description: "Locked while the ticket is closed.",
+            children: Self.subjectInput(disabled: true)))
       },
       PMStateEntry("with Textarea") {
         PMFormField(
           props: PMFormFieldProps(
+            label: "What happened?",
+            error: "Tell us what you were doing at the time.",
             children: PMContent(
-              PMTextarea(props: PMTextareaProps(defaultValue: "It broke.", rows: 2))),
-            error: "Tell us what you were doing at the time.", label: "What happened?"))
+              PMTextarea(props: PMTextareaProps(rows: 2, defaultValue: "It broke.")))))
       },
       PMStateEntry("with Select", expect: ["required": "true"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.select(), description: "How fast this needs an answer.",
-            label: "Priority", required: true))
+            label: "Priority", description: "How fast this needs an answer.", required: true,
+            children: Self.select()))
       },
       PMStateEntry("with Select, in error", expect: ["invalid": "true"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: Self.select(), error: "Pick a priority before sending.", label: "Priority",
-            required: true))
+            label: "Priority", error: "Pick a priority before sending.", required: true,
+            children: Self.select()))
       },
       PMStateEntry("with SearchInput — the field is as wide as it is given") {
         PMFormField(
           props: PMFormFieldProps(
+            label: "Search accounts",
             children: PMContent(
-              PMSearchInput(props: PMSearchInputProps(placeholder: "Search accounts…"))),
-            label: "Search accounts"))
+              PMSearchInput(props: PMSearchInputProps(placeholder: "Search accounts…")))))
       },
       PMStateEntry(
         "with Checkbox — the field label becomes the row label", expect: ["kind": "row-labelled"]
       ) {
         PMFormField(
           props: PMFormFieldProps(
-            children: PMContent(PMCheckbox(props: PMCheckboxProps())),
-            description: "You can turn this off later.", label: "Email me about replies"))
+            label: "Email me about replies", description: "You can turn this off later.",
+            children: PMContent(PMCheckbox(props: PMCheckboxProps()))))
       },
       PMStateEntry(
         "with Checkbox, in error", expect: ["kind": "row-labelled", "invalid": "true"]
       ) {
         PMFormField(
           props: PMFormFieldProps(
-            children: PMContent(PMCheckbox(props: PMCheckboxProps())),
-            error: "You have to accept the terms to continue.", label: "Accept the terms"))
+            label: "Accept the terms", error: "You have to accept the terms to continue.",
+            children: PMContent(PMCheckbox(props: PMCheckboxProps()))))
       },
       PMStateEntry(
         "required Checkbox — the row carries the marker",
@@ -263,24 +264,25 @@ public struct FormFieldStates: PMStates {
       ) {
         PMFormField(
           props: PMFormFieldProps(
-            children: PMContent(PMCheckbox(props: PMCheckboxProps())), label: "Accept the terms",
-            required: true))
+            label: "Accept the terms", required: true,
+            children: PMContent(PMCheckbox(props: PMCheckboxProps()))))
       },
       PMStateEntry("with Switch", expect: ["kind": "row-labelled"]) {
         PMFormField(
           props: PMFormFieldProps(
-            children: PMContent(PMSwitch(props: PMSwitchProps())), label: "Desktop notifications"))
+            label: "Desktop notifications",
+            children: PMContent(PMSwitch(props: PMSwitchProps()))))
       },
       PMStateEntry(
         "described Switch — the message sits below the row", expect: ["kind": "row-labelled"]
       ) {
         PMFormField(
           props: PMFormFieldProps(
-            children: PMContent(PMSwitch(props: PMSwitchProps())),
+            label: "Send a daily digest",
             description:
               "One summary each morning instead of a notification per reply. Long enough to wrap, "
               + "because the message runs the full width of the field.",
-            label: "Send a daily digest"))
+            children: PMContent(PMSwitch(props: PMSwitchProps()))))
       },
     ]
   }

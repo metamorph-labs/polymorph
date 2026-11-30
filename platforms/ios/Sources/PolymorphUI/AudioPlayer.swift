@@ -63,9 +63,9 @@ public struct PMAudioPlayer: PMAudioPlayerRendering {
     HStack(spacing: space.s3) {
       PMButton(
         props: PMButtonProps(
-          disabled: props.src.isEmpty, icon: playback.playing ? .pause : .run, iconOnly: true,
-          label: playback.playing ? messages.pause : messages.play,
-          onClick: { playback.toggle() }, size: .md, appearance: .softAccent)
+          label: playback.playing ? messages.pause : messages.play, appearance: .softAccent,
+          size: .md, icon: playback.playing ? .pause : .run, iconOnly: true,
+          disabled: props.src.isEmpty, onClick: { playback.toggle() })
       )
       .modifier(PMAudioPlayerHint(hint: failing ? messages.failed : nil))
       if failing {
@@ -82,17 +82,18 @@ public struct PMAudioPlayer: PMAudioPlayerRendering {
       } else {
         PMSlider(
           props: PMSliderProps(
-            ariaLabel: messages.scrubber, disabled: !seekable,
-            formatValue: { spoken($0, known: known, total: total, messages) },
-            max: seekable ? total : 1, min: 0,
-            onChange: { value in if case .single(let second) = value { scrub = second } },
-            onCommit: { value in
-              if case .single(let second) = value {
-                scrub = nil
-                playback.seek(second)
-              }
+            value: seekable ? position : 0,
+            onChange: { scrub = $0 },
+            onCommit: { second in
+              scrub = nil
+              playback.seek(second)
             },
-            step: 1, value: .single(seekable ? position : 0))
+            min: 0,
+            max: seekable ? total : 1,
+            step: 1,
+            formatValue: { spoken($0, known: known, total: total, messages) },
+            disabled: !seekable,
+            ariaLabel: messages.scrubber)
         )
         .frame(minWidth: space.s10)
         HStack(spacing: space.s1) {
@@ -384,11 +385,11 @@ public struct AudioPlayerStates: PMStates {
       ) {
         PMAudioPlayer(
           props: PMAudioPlayerProps(
-            duration: 18, label: "Voice message from Ada", src: Self.recording(18)))
+            src: Self.recording(18), label: "Voice message from Ada", duration: 18))
       },
       PMStateEntry("the file’s own length — no duration passed", expect: ["state": ""]) {
         PMAudioPlayer(
-          props: PMAudioPlayerProps(label: "Recorded call, ticket 4182", src: Self.recording(18)))
+          props: PMAudioPlayerProps(src: Self.recording(18), label: "Recorded call, ticket 4182"))
       },
       PMStateEntry(
         "localized — the clock and the spoken position in German",
@@ -396,8 +397,8 @@ public struct AudioPlayerStates: PMStates {
       ) {
         PMAudioPlayer(
           props: PMAudioPlayerProps(
-            duration: 18, label: "Sprachnachricht von Ada", locale: "de-DE",
-            messages: Self.german, src: Self.recording(18)))
+            src: Self.recording(18), label: "Sprachnachricht von Ada", duration: 18,
+            locale: "de-DE", messages: Self.german))
       },
       PMStateEntry("two players — starting one pauses the other") {
         AudioPlayerPair()
@@ -406,7 +407,7 @@ public struct AudioPlayerStates: PMStates {
         "failed — no file to load", expect: ["state": "failed", "label": "Voice message from Ada"]
       ) {
         PMAudioPlayer(
-          props: PMAudioPlayerProps(duration: 18, label: "Voice message from Ada", src: ""))
+          props: PMAudioPlayerProps(src: "", label: "Voice message from Ada", duration: 18))
       },
     ]
   }
@@ -420,11 +421,10 @@ private struct AudioPlayerPair: View {
     VStack(spacing: theme.defaultDensity.space.s4) {
       PMAudioPlayer(
         props: PMAudioPlayerProps(
-          duration: 18, label: "Voice message from Ada",
-          src: AudioPlayerStates.recording(18)))
+          src: AudioPlayerStates.recording(18), label: "Voice message from Ada", duration: 18))
       PMAudioPlayer(
         props: PMAudioPlayerProps(
-          duration: 7, label: "Voice message from Grace", src: AudioPlayerStates.recording(7)))
+          src: AudioPlayerStates.recording(7), label: "Voice message from Grace", duration: 7))
     }
   }
 }

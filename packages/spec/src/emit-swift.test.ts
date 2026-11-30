@@ -645,11 +645,12 @@ describe('literals, written in the member package’s terms', () => {
     )
     expect(code).toContain('Text(verbatim: "Text in a card")')
     expect(code).toContain('Text(verbatim: "42")')
-    expect(code).toContain('PMBadge(props: .init(children: "7", tone: .success))')
+    expect(code).toContain('PMBadge(props: .init(tone: .success, children: "7"))')
     expect(code).toContain('PMHeading(props: .init(children: "One heading"))')
-    expect(code).toContain('size: .sm, appearance: .solidDanger')
+    expect(code).toContain('label: "Small", appearance: .solidDanger, size: .sm')
     expect(code).toContain('defaultValue: "a"')
-    expect(code).toContain('value: .some(nil)')
+    // Select's value given as null: the initialiser that takes `value`, and nothing chosen.
+    expect(code).toContain('value: nil')
     expect(code).toContain('.option(PMSelectOption(value: "a", label: "A"))')
     expect(code).toMatch(/\.group\(\n +PMSelectOptionGroup\(\n +label: "Group",\n/)
     expect(code).toContain('options: [PMSelectOption(value: "b", label: "B", disabled: true)]')
@@ -687,9 +688,67 @@ describe('literals, written in the member package’s terms', () => {
         },
       }),
     )
-    expect(code).toContain('defaultValue: .single(40)')
-    expect(code).toContain('value: .single("billing")')
-    expect(code).toContain('defaultValue: .multiple(["audit", "export"])')
+    // The value takes its mode's own type, and the mode is the initialiser's to set.
+    expect(code).toContain('defaultValue: 40')
+    expect(code).toContain('value: "billing"')
+    expect(code).toContain('defaultValue: ["audit", "export"]')
+    expect(code).not.toMatch(/\bmode: /)
+  })
+
+  it('calls the shape a held or moded value takes: with its value, and its mode set', async () => {
+    const code = await emitProbe(
+      probe({
+        inputs: [
+          { name: 'price', type: 'number' },
+          { name: 'onPriceChange', type: '(value: number) => void' },
+          { name: 'guests', type: 'number | null' },
+          { name: 'onGuestsChange', type: '(value: number | null) => void' },
+        ],
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [
+            {
+              component: 'Slider',
+              props: {
+                ariaLabel: 'Price',
+                range: false,
+                value: { $: 'price' },
+                onChange: { $: 'onPriceChange' },
+              },
+            },
+            {
+              component: 'NumberInput',
+              props: {
+                ariaLabel: 'Guests',
+                value: { $: 'guests' },
+                onChange: { $: 'onGuestsChange' },
+              },
+            },
+          ],
+        },
+      }),
+    )
+    // The value is the model's own, and the shape sets `range`, which the call leaves out.
+    expect(code).toContain('value: model.price,')
+    expect(code).toContain('onChange: actions.onPriceChange')
+    expect(code).toContain('value: model.guests,')
+    expect(code).not.toMatch(/\brange: /)
+    // A range with neither value has no shape: a later case gives its value.
+    const result = await emitCheckedScreen(
+      probe({
+        inputs: [],
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [{ component: 'Slider', props: { ariaLabel: 'Price', range: true } }],
+        },
+      }),
+      { native: ios },
+    )
+    expect(result.fatal ?? '').toMatch(
+      /`Slider` takes no such set of props on this platform — give it `defaultValue` or `value`/,
+    )
   })
 
   it('writes a structured prop as the struct its type names, and text where a view goes', async () => {
@@ -758,7 +817,7 @@ describe('literals, written in the member package’s terms', () => {
     )
     expect(code).toContain('PMTabs.Content(')
     expect(code).toMatch(
-      /PMTabs\.Content\(\s*props: \.init\(\s*children: AnyView\(Text\(verbatim: "Two replies"\)\),\s*value: "replies"/,
+      /PMTabs\.Content\(\s*props: \.init\(\s*value: "replies",\s*children: AnyView\(Text\(verbatim: "Two replies"\)\)/,
     )
   })
 

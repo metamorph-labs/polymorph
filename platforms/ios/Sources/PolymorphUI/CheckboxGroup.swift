@@ -50,8 +50,8 @@ public struct PMCheckboxGroup: PMCheckboxGroupRendering {
         VStack(alignment: .leading, spacing: space.s1) {
           PMCheckbox(
             props: PMCheckboxProps(
-              checked: current.contains(option.value) ? .checked : .unchecked, disabled: off,
-              label: option.label, onCheckedChange: { toggle(option.value, $0) }))
+              label: option.label, checked: current.contains(option.value) ? .checked : .unchecked,
+              onCheckedChange: { toggle(option.value, $0) }, disabled: off))
           if let description = option.description {
             Text(description)
               .pmTextStyle(theme.text.xs)
@@ -139,43 +139,43 @@ public struct CheckboxGroupStates: PMStates {
     return [
       PMStateEntry("none checked", expect: ["checked": "0", "label": "Notify about"]) {
         PMCheckboxGroup(
-          props: PMCheckboxGroupProps(ariaLabel: "Notify about", options: Self.changes))
+          props: PMCheckboxGroupProps(options: Self.changes, ariaLabel: "Notify about"))
       },
       PMStateEntry("two checked", expect: ["checked": "2"]) {
         PMCheckboxGroup(
           props: PMCheckboxGroupProps(
-            ariaLabel: "Notify about", defaultValue: ["status", "replies"],
-            options: Self.changes))
+            options: Self.changes, defaultValue: ["status", "replies"],
+            ariaLabel: "Notify about"))
       },
       PMStateEntry("descriptions", expect: ["checked": "1"]) {
         PMCheckboxGroup(
           props: PMCheckboxGroupProps(
-            ariaLabel: "Notify about", defaultValue: ["replies"], options: Self.described))
+            options: Self.described, defaultValue: ["replies"], ariaLabel: "Notify about"))
       },
       PMStateEntry("horizontal", expect: ["orientation": "horizontal"]) {
         PMCheckboxGroup(
           props: PMCheckboxGroupProps(
-            ariaLabel: "Notify about", options: Self.changes, orientation: .horizontal))
+            options: Self.changes, orientation: .horizontal, ariaLabel: "Notify about"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMCheckboxGroup(
-          props: PMCheckboxGroupProps(ariaLabel: "Notify about", invalid: true, options: Self.changes))
+          props: PMCheckboxGroupProps(options: Self.changes, invalid: true, ariaLabel: "Notify about"))
       },
       PMStateEntry("group disabled", expect: ["disabled": "true"]) {
         PMCheckboxGroup(
           props: PMCheckboxGroupProps(
-            ariaLabel: "Notify about", defaultValue: ["replies"], disabled: true,
-            options: Self.changes))
+            options: Self.changes, defaultValue: ["replies"], disabled: true,
+            ariaLabel: "Notify about"))
       },
       PMStateEntry("one option disabled", expect: ["checked": "1"]) {
         PMCheckboxGroup(
           props: PMCheckboxGroupProps(
-            ariaLabel: "Notify about", defaultValue: ["replies"], options: oneDisabled))
+            options: oneDisabled, defaultValue: ["replies"], ariaLabel: "Notify about"))
       },
       PMStateEntry("required", expect: ["required": "true"]) {
         PMCheckboxGroup(
           props: PMCheckboxGroupProps(
-            ariaLabel: "Notify the reporter about", ariaRequired: true, options: Self.described))
+            options: Self.described, ariaLabel: "Notify the reporter about", ariaRequired: true))
       },
     ]
   }

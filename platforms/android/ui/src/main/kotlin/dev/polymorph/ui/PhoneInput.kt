@@ -162,7 +162,7 @@ object PMPhoneInput : PMPhoneInputRendering {
                         onChange = { next -> if (next != null) commit(next, national) },
                         options = options.map { PMComboboxOption(value = it.region, label = it.label) },
                         size = size,
-                        value = PMSome(country),
+                        value = country,
                     )
                 }
             }

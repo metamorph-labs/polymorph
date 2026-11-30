@@ -21,22 +21,23 @@ struct TripsScreen: View {
           app.retry()
           Task { await store.load() }
         },
-        // Each trip is a Card, and cards do not nest, so the body draws no panel around them.
-        body: .bare,
-        children: AnyView(
-          UI.stack(gap: .s6) {
-            ForEach(store.rows, id: \.id) { row in TripCard(row: row, store: store, scenes: scenes) }
-          }),
+        title: app.words.tabs[1],
         emptyState: store.emptyState,
         filters: AnyView(
           PMSegmentedControl(
             props: .init(
-              label: app.words.tabs[1], onChange: { store.choose(.init(rawValue: $0) ?? .upcoming) },
               options: zip(TripsStore.Filter.allCases, words.filters).map {
                 PMSegmentedControlOption(value: $0.rawValue, label: $1)
               },
-              value: store.filter.rawValue))),
-        title: app.words.tabs[1]))
+              label: app.words.tabs[1],
+              value: store.filter.rawValue,
+              onChange: { store.choose(.init(rawValue: $0) ?? .upcoming) }))),
+        // Each trip is a Card, and cards do not nest, so the body draws no panel around them.
+        body: .bare,
+        children: AnyView(
+          PMStack(gap: .s6) {
+            ForEach(store.rows, id: \.id) { row in TripCard(row: row, store: store, scenes: scenes) }
+          })))
     .refreshable { await store.refresh() }
     .task { if !store.loaded { await store.load() } }
   }
@@ -53,27 +54,28 @@ struct TripCard: View {
     let stay = app.stay(row.stayId)
     PMCard(
       props: .init(
+        href: "trip/\(row.id)",
+        label: row.title,
+        onNavigate: { _ in store.open(row) },
         children: AnyView(
-          UI.stack(gap: .s3) {
+          PMStack(gap: .s3) {
             if let stay, let picture = scenes.pictures(of: stay).first {
               PMImage(
                 props: .init(
-                  alt: picture.alt, aspectRatio: 2.4, fit: .cover, src: picture.src))
+                  src: picture.src, alt: picture.alt, aspectRatio: 2.4, fit: .cover))
             }
-            UI.inline(justify: .between) {
-              UI.heading(row.title, level: .level3)
-              PMBadge(props: .init(children: row.statusLabel, tone: TripsStore.tone(row.status)))
+            PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+              PMHeading(row.title, level: .level3)
+              PMBadge(props: .init(tone: TripsStore.tone(row.status), children: row.statusLabel))
             }
-            UI.stack(gap: .s1) {
-              UI.text(row.place, tone: .secondary, size: .sm)
-              UI.text(row.dates, size: .sm)
+            PMStack(gap: .s1) {
+              PMText(row.place, size: .sm, tone: .secondary)
+              PMText(row.dates, size: .sm)
             }
-            UI.inline(justify: .between) {
-              UI.text(row.length, tone: .secondary, size: .sm)
-              UI.text(size: .sm) { PMRelativeTime(props: .init(format: .long, value: row.starts)) }
+            PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+              PMText(row.length, size: .sm, tone: .secondary)
+              PMText(size: .sm) { PMRelativeTime(props: .init(value: row.starts, format: .long)) }
             }
-          }),
-        href: "trip/\(row.id)", label: row.title,
-        onNavigate: { _ in store.open(row) }))
+          })))
   }
 }

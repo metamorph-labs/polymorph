@@ -104,10 +104,10 @@ object PMNumberInput : PMNumberInputRendering {
         val facts = pmFieldFacts(props.ariaLabel, props.placeholder, props.disabled, props.invalid, props.readOnly)
         val numbers = NumberRules(props.min, props.max, props.step, props.format)
 
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         // The controlled `value` when given (null inside it is the empty
         // field), otherwise the field's own.
-        val value = if (props.value != null) props.value.value else own
+        val value = props.value.or(own)
         // The text being typed, or null while the field shows the committed value.
         var draft by remember { mutableStateOf<String?>(null) }
         val shown = draft ?: value?.let { numbers.format(it) } ?: ""
@@ -443,47 +443,47 @@ object NumberInputStates : PMStates {
                 PMNumberInput(ariaLabel = agents, placeholder = "0")
             },
             PMStateEntry("with value", expect = mapOf("size" to "md", "label" to agents)) {
-                PMNumberInput(ariaLabel = agents, defaultValue = PMSome(5.0), min = 1.0, step = 1.0)
+                PMNumberInput(ariaLabel = agents, defaultValue = 5.0, min = 1.0, step = 1.0)
             },
             PMStateEntry("at the rail — step down disabled") {
-                PMNumberInput(ariaLabel = agents, defaultValue = PMSome(1.0), min = 1.0)
+                PMNumberInput(ariaLabel = agents, defaultValue = 1.0, min = 1.0)
             },
             PMStateEntry("currency — the per-seat price") {
                 PMNumberInput(
                     ariaLabel = "Price per seat",
-                    defaultValue = PMSome(29.0),
+                    defaultValue = 29.0,
                     format = PMNumberFormat(currency = "USD", style = PMNumberFormatStyle.Currency),
                 )
             },
             PMStateEntry("percent — the CSAT target, stepping by 0.01") {
                 PMNumberInput(
                     ariaLabel = "CSAT target",
-                    defaultValue = PMSome(0.9),
+                    defaultValue = 0.9,
                     format = PMNumberFormat(style = PMNumberFormatStyle.Percent),
                 )
             },
             PMStateEntry("affixed — the first-response target in hours") {
-                PMNumberInput(ariaLabel = "First response within", defaultValue = PMSome(4.0), suffix = "hrs")
+                PMNumberInput(ariaLabel = "First response within", defaultValue = 4.0, suffix = "hrs")
             },
             PMStateEntry("sm", expect = mapOf("size" to "sm")) {
                 PMNumberInput(ariaLabel = agents, size = PMControlSize.Sm)
             },
             PMStateEntry("lg, a large number grouped", expect = mapOf("size" to "lg")) {
-                PMNumberInput(ariaLabel = "Monthly tickets", defaultValue = PMSome(1234567.0), size = PMControlSize.Lg)
+                PMNumberInput(ariaLabel = "Monthly tickets", defaultValue = 1234567.0, size = PMControlSize.Lg)
             },
             PMStateEntry("invalid", expect = mapOf("invalid" to "true")) {
                 PMNumberInput(ariaLabel = agents, invalid = true)
             },
             PMStateEntry("disabled — the steppers disabled with it", expect = mapOf("disabled" to "true")) {
-                PMNumberInput(ariaLabel = agents, defaultValue = PMSome(5.0), disabled = true)
+                PMNumberInput(ariaLabel = agents, defaultValue = 5.0, disabled = true)
             },
             PMStateEntry("readOnly — no steppers", expect = mapOf("readonly" to "true")) {
-                PMNumberInput(ariaLabel = agents, defaultValue = PMSome(5.0), readOnly = true)
+                PMNumberInput(ariaLabel = agents, defaultValue = 5.0, readOnly = true)
             },
             PMStateEntry("readOnly currency — the formatted text", expect = mapOf("readonly" to "true")) {
                 PMNumberInput(
                     ariaLabel = "Price per seat",
-                    defaultValue = PMSome(1234.5),
+                    defaultValue = 1234.5,
                     format = PMNumberFormat(currency = "USD", style = PMNumberFormatStyle.Currency),
                     readOnly = true,
                 )

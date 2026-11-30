@@ -695,9 +695,10 @@ public struct AppShellStates: PMStates {
     AnyView(
       PMBanner(
         props: PMBannerProps(
+          tone: .warning,
           action: AnyView(
-            PMButton(props: PMButtonProps(label: Self.upgrade, size: .sm, appearance: .softAccent))),
-          children: AnyView(Text(Self.notice)), tone: .warning)))
+            PMButton(props: PMButtonProps(label: Self.upgrade, appearance: .softAccent, size: .sm))),
+          children: AnyView(Text(Self.notice)))))
   }
 
   /// The rail: a NavItem per page, the first current, with a count on it.
@@ -706,9 +707,8 @@ public struct AppShellStates: PMStates {
       ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
         PMAppShell.NavItem(
           props: PMAppShellNavItemProps(
-            current: index == 0,
-            end: index == 0 ? AnyView(PMBadge(props: PMBadgeProps(children: "12"))) : nil,
-            href: "#\(page.0.lowercased())", icon: page.1, label: page.0))
+            label: page.0, icon: page.1, current: index == 0, href: "#\(page.0.lowercased())",
+            end: index == 0 ? AnyView(PMBadge(props: PMBadgeProps(children: "12"))) : nil))
       })
   }
 
@@ -719,20 +719,24 @@ public struct AppShellStates: PMStates {
   ) -> some View {
     PMAppShell(
       props: PMAppShellProps(
+        sidebar: Self.rail(pages),
+        compactNavigation: compact,
+        topbar: PMAppShellTopbar(
+          trailing: AnyView(PMAvatar(props: PMAvatarProps(name: "Ada Lovelace", size: .sm)))),
         banner: banner,
+        dock: dock,
+        contentLayout: layout,
+        pending: pending,
         children: AnyView(
           PMStack(
             props: PMStackProps(
+              gap: .s2,
+              p: layout == .page ? nil : .s6,
               children: AnyView(
                 Group {
                   PMHeading(props: PMHeadingProps(children: Self.title))
-                  PMText(props: PMTextProps(children: AnyView(Text(Self.body)), tone: .secondary))
-                }),
-              gap: .s2, p: layout == .page ? nil : .s6))),
-        compactNavigation: compact, contentLayout: layout, dock: dock, pending: pending,
-        sidebar: Self.rail(pages),
-        topbar: PMAppShellTopbar(
-          trailing: AnyView(PMAvatar(props: PMAvatarProps(name: "Ada Lovelace", size: .sm))))
+                  PMText(props: PMTextProps(tone: .secondary, children: AnyView(Text(Self.body))))
+                }))))
       )
     )
     .environment(\.pmShellLayout, .stack)
@@ -745,7 +749,7 @@ public struct AppShellStates: PMStates {
       PMStateEntry("pending", expect: ["pending": "true"]) { shell(pending: true) },
       PMStateEntry("with a dock") {
         shell(
-          dock: AnyView(PMButton(props: PMButtonProps(icon: .send, label: "Ask a question"))))
+          dock: AnyView(PMButton(props: PMButtonProps(label: "Ask a question", icon: .send))))
       },
       // The banner's region is the first element the shell exposes, so the
       // entry's root is that part. SwiftUI folds the Banner's own container
@@ -768,23 +772,24 @@ public struct AppShellStates: PMStates {
       PMStateEntry(
         "nav item — rest", expect: ["part": "navItem", "current": ""]
       ) {
-        PMAppShell.NavItem(props: PMAppShellNavItemProps(href: "#archive", icon: .archive, label: "Archive"))
+        PMAppShell.NavItem(props: PMAppShellNavItemProps(label: "Archive", icon: .archive, href: "#archive"))
       },
       PMStateEntry(
         "nav item — current, with a count", expect: ["part": "navItem", "current": "true"]
       ) {
         PMAppShell.NavItem(
           props: PMAppShellNavItemProps(
-            current: true, end: AnyView(PMBadge(props: PMBadgeProps(children: "12"))),
-            href: "#inbox", icon: .inbox, label: "Inbox"))
+            label: "Inbox", icon: .inbox, current: true, href: "#inbox",
+            end: AnyView(PMBadge(props: PMBadgeProps(children: "12")))))
       },
       PMStateEntry("nav item — a button, for a rail that routes in script", expect: ["part": "navItem"]) {
-        PMAppShell.NavItem(props: PMAppShellNavItemProps(icon: .settings, label: "Settings", onSelect: {}))
+        PMAppShell.NavItem(props: PMAppShellNavItemProps(label: "Settings", icon: .settings, onSelect: {}))
       },
       PMStateEntry("nav item — a long label ends in an ellipsis", expect: ["part": "navItem"]) {
         PMAppShell.NavItem(
           props: PMAppShellNavItemProps(
-            href: "#escalations", icon: .archive, label: "Escalations awaiting a second reviewer"))
+            label: "Escalations awaiting a second reviewer", icon: .archive,
+            href: "#escalations"))
       },
     ]
   }

@@ -417,9 +417,9 @@ private struct PMMarkdownBlockView: View {
     case .image(let url, let alt):
       PMMarkdownImage(url: url, alt: alt, step: context.step)
     case .heading(let depth, let text):
-      PMHeading(props: PMHeadingProps(children: text, level: level(depth)))
+      PMHeading(props: PMHeadingProps(level: level(depth), children: text))
     case .code(let code, let closed):
-      PMCodeBlock(props: PMCodeBlockProps(children: code, copyable: closed))
+      PMCodeBlock(props: PMCodeBlockProps(copyable: closed, children: code))
     case .quote(let inner):
       VStack(alignment: .leading, spacing: space.s3) {
         PMMarkdownBlocks(blocks: inner, context: context, caret: caret)
@@ -689,7 +689,7 @@ private struct PMMarkdownTable: View {
                   ForEach(Array(header.enumerated()), id: \.offset) { column, text in
                     PMTable.Header(
                       props: PMTableHeaderProps(
-                        children: cell(text), numeric: numeric[column]))
+                        numeric: numeric[column], children: cell(text)))
                   })))
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
               PMTable.Row(
@@ -697,7 +697,7 @@ private struct PMMarkdownTable: View {
                   children: AnyView(
                     ForEach(Array(row.enumerated()), id: \.offset) { column, text in
                       PMTable.Cell(
-                        props: PMTableCellProps(children: cell(text), numeric: numeric[column]))
+                        props: PMTableCellProps(numeric: numeric[column], children: cell(text)))
                     })))
             }
           })))
@@ -848,7 +848,7 @@ public struct MarkdownStates: PMStates {
     streaming: Bool? = nil
   ) -> PMMarkdown {
     PMMarkdown(
-      props: PMMarkdownProps(children: source, size: size, sources: sources, streaming: streaming))
+      props: PMMarkdownProps(streaming: streaming, size: size, sources: sources, children: source))
   }
 
   public var entries: [PMStateEntry] {

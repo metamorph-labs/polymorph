@@ -11,9 +11,7 @@ import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMCard
 import dev.polymorph.ui.PMChoiceCard
 import dev.polymorph.ui.PMChoiceCardColumns
-import dev.polymorph.ui.PMChoiceCardMode
 import dev.polymorph.ui.PMChoiceCardOption
-import dev.polymorph.ui.PMChoiceValue
 import dev.polymorph.ui.PMDescriptionList
 import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMErrorSummary
@@ -40,10 +38,10 @@ data class BookRoomModel(
     val errors: List<PMErrorSummaryError>,
     /** Each room with what it adds to a night, in the person's currency. */
     val roomOptions: List<PMChoiceCardOption>,
-    val room: PMChoiceValue?,
+    val room: String,
     val roomError: String?,
     val extraOptions: List<PMChoiceCardOption>,
-    val extras: PMChoiceValue,
+    val extras: List<String>,
     val summaryTitle: String,
     /** The stay, dates, nights, guests, room, extras and total so far. */
     val summary: List<PMDescriptionListItem>,
@@ -57,8 +55,8 @@ data class BookRoomModel(
 
 /** The code the app supplies to `BookRoomScreen`, one function per action. */
 interface BookRoomActions {
-    fun onRoomChange(value: PMChoiceValue)
-    fun onExtrasChange(value: PMChoiceValue)
+    fun onRoomChange(value: String)
+    fun onExtrasChange(value: List<String>)
     fun onNext()
     fun onBack()
     fun onSubmit()
@@ -69,49 +67,47 @@ interface BookRoomActions {
 fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
     PMFormPage(
         loadStatus = model.loadStatus,
+        title = model.title,
         actions = {
             PMButton(
                 label = model.words.back,
-                onClick = actions::onBack,
                 appearance = PMButtonAppearance.OutlineNeutral,
+                onClick = actions::onBack,
             )
             PMButton(
                 label = model.words.next,
-                onClick = actions::onNext,
                 trailingIcon = PMIconRole.Forward,
+                onClick = actions::onNext,
             )
         },
         description = model.stayName,
         onSubmit = actions::onSubmit,
-        title = model.title,
     ) {
-        PMStepper(activeIndex = 1.0, steps = model.steps)
-        PMErrorSummary(errors = model.errors, title = model.errorTitle)
+        PMStepper(steps = model.steps, activeIndex = 1.0)
+        PMErrorSummary(title = model.errorTitle, errors = model.errors)
         PMCard {
             PMStack(gap = PMSpaceStep.S5) {
                 PMFormField(
-                    error = model.roomError,
-                    id = "room",
                     label = model.words.roomLabel,
+                    error = model.roomError,
                     required = true,
+                    id = "room",
                 ) {
                     PMChoiceCard(
-                        columns = PMChoiceCardColumns.Columns1,
-                        label = model.words.roomLabel,
-                        mode = PMChoiceCardMode.Single,
-                        onChange = actions::onRoomChange,
                         options = model.roomOptions,
+                        label = model.words.roomLabel,
                         value = model.room,
+                        onChange = actions::onRoomChange,
+                        columns = PMChoiceCardColumns.Columns1,
                     )
                 }
-                PMFormField(id = "extras", label = model.words.extrasLabel) {
+                PMFormField(label = model.words.extrasLabel, id = "extras") {
                     PMChoiceCard(
-                        columns = PMChoiceCardColumns.Columns1,
-                        label = model.words.extrasLabel,
-                        mode = PMChoiceCardMode.Multiple,
-                        onChange = actions::onExtrasChange,
                         options = model.extraOptions,
+                        label = model.words.extrasLabel,
                         value = model.extras,
+                        onChange = actions::onExtrasChange,
+                        columns = PMChoiceCardColumns.Columns1,
                     )
                 }
             }
@@ -125,8 +121,8 @@ fun BookRoomScreen(model: BookRoomModel, actions: BookRoomActions) {
  * action that answers returns the empty value of its result.
  */
 object BookRoomInert : BookRoomActions {
-    override fun onRoomChange(value: PMChoiceValue) {}
-    override fun onExtrasChange(value: PMChoiceValue) {}
+    override fun onRoomChange(value: String) {}
+    override fun onExtrasChange(value: List<String>) {}
     override fun onNext() {}
     override fun onBack() {}
     override fun onSubmit() {}

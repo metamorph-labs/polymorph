@@ -118,26 +118,26 @@ public struct StackStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("gap 3", expect: ["gap": "3", "align": "stretch"]) {
-        PMStack(props: PMStackProps(children: chips(), gap: .s3))
+        PMStack(props: PMStackProps(gap: .s3, children: chips()))
       },
       PMStateEntry("gap 6", expect: ["gap": "6"]) {
-        PMStack(props: PMStackProps(children: chips(), gap: .s6))
+        PMStack(props: PMStackProps(gap: .s6, children: chips()))
       },
       PMStateEntry("padded", expect: ["p": "5"]) {
-        PMStack(props: PMStackProps(children: chips(), gap: .s2, p: .s5))
+        PMStack(props: PMStackProps(gap: .s2, p: .s5, children: chips()))
       },
       PMStateEntry("axis override", expect: ["p": "5", "py": "2"]) {
-        PMStack(props: PMStackProps(children: chips(), gap: .s2, p: .s5, py: .s2))
+        PMStack(props: PMStackProps(gap: .s2, p: .s5, py: .s2, children: chips()))
       },
       PMStateEntry("align and justify", expect: ["align": "center", "justify": "between"]) {
-        PMStack(props: PMStackProps(align: .center, children: chips(), justify: .between))
+        PMStack(props: PMStackProps(align: .center, justify: .between, children: chips()))
           .frame(maxHeight: .infinity)
       },
       PMStateEntry("as list", expect: ["as": "ul"]) {
-        PMStack(props: PMStackProps(as: .ul, children: chips(), gap: .s1))
+        PMStack(props: PMStackProps(gap: .s1, as: .ul, children: chips()))
       },
       PMStateEntry("patched", expect: ["gap": "2", "patched": "true"]) {
-        PMStack(props: PMStackProps(children: chips(), gap: .s6, patch: PMLayoutPatch(gap: .s2)))
+        PMStack(props: PMStackProps(gap: .s6, patch: PMLayoutPatch(gap: .s2), children: chips()))
       },
     ]
   }

@@ -191,34 +191,34 @@ public struct CheckboxStates: PMStates {
         PMCheckbox(props: PMCheckboxProps(label: Self.replies))
       },
       PMStateEntry("checked", expect: ["state": "checked", "label": Self.replies]) {
-        PMCheckbox(props: PMCheckboxProps(checked: .checked, label: Self.replies))
+        PMCheckbox(props: PMCheckboxProps(label: Self.replies, checked: .checked))
       },
       PMStateEntry("indeterminate", expect: ["state": "indeterminate", "label": "Select all"]) {
-        PMCheckbox(props: PMCheckboxProps(checked: .indeterminate, label: "Select all"))
+        PMCheckbox(props: PMCheckboxProps(label: "Select all", checked: .indeterminate))
       },
       PMStateEntry("uncontrolled, checked by default", expect: ["state": "checked"]) {
-        PMCheckbox(props: PMCheckboxProps(defaultChecked: .checked, label: Self.replies))
+        PMCheckbox(props: PMCheckboxProps(label: Self.replies, defaultChecked: .checked))
       },
       PMStateEntry("invalid", expect: ["invalid": "true", "label": Self.terms]) {
-        PMCheckbox(props: PMCheckboxProps(invalid: true, label: Self.terms))
+        PMCheckbox(props: PMCheckboxProps(label: Self.terms, invalid: true))
       },
       PMStateEntry(
         "required — the marker the field row cannot render for it",
         expect: ["required": "true", "label": Self.terms]
       ) {
-        PMCheckbox(props: PMCheckboxProps(ariaRequired: true, label: Self.terms))
+        PMCheckbox(props: PMCheckboxProps(label: Self.terms, ariaRequired: true))
       },
       PMStateEntry("disabled", expect: ["disabled": "true", "state": "unchecked"]) {
-        PMCheckbox(props: PMCheckboxProps(disabled: true, label: Self.replies))
+        PMCheckbox(props: PMCheckboxProps(label: Self.replies, disabled: true))
       },
       PMStateEntry("disabled checked", expect: ["disabled": "true", "state": "checked"]) {
-        PMCheckbox(props: PMCheckboxProps(checked: .checked, disabled: true, label: Self.replies))
+        PMCheckbox(props: PMCheckboxProps(label: Self.replies, checked: .checked, disabled: true))
       },
       PMStateEntry(
         "disabled indeterminate", expect: ["disabled": "true", "state": "indeterminate"]
       ) {
         PMCheckbox(
-          props: PMCheckboxProps(checked: .indeterminate, disabled: true, label: "Select all"))
+          props: PMCheckboxProps(label: "Select all", checked: .indeterminate, disabled: true))
       },
       PMStateEntry(
         "no label — a Table selection cell", expect: ["state": "unchecked", "label": "Select row"]

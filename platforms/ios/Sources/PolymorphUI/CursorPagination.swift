@@ -76,8 +76,8 @@ public struct PMCursorPagination: PMCursorPaginationRendering {
       VStack(alignment: .leading, spacing: 0) {
         PMInline(
           props: PMInlineProps(
-            align: .center, children: append ? more(pending, ended: ended) : controls(pending),
-            gap: .s2, wrap: true))
+            gap: .s2, align: .center, wrap: true,
+            children: append ? more(pending, ended: ended) : controls(pending)))
         // Under the row: beside the position, two muted texts read as one phrase.
         if ended {
           Text(words.end)
@@ -140,8 +140,8 @@ public struct PMCursorPagination: PMCursorPaginationRendering {
   private func more(_ pending: Bool, ended: Bool) -> PMContent {
     // A busy action is not disabled, so it keeps its focus through a hold.
     let action = PMButtonProps(
-      disabled: (props.disabled ?? false) && !pending, label: words.more, loading: pending,
-      onClick: go(.next), size: .sm, appearance: .outlineNeutral)
+      label: words.more, appearance: .outlineNeutral, size: .sm, loading: pending,
+      disabled: (props.disabled ?? false) && !pending, onClick: go(.next))
     return AnyView(
       Group {
         if let position = props.position {
@@ -161,13 +161,14 @@ public struct PMCursorPagination: PMCursorPaginationRendering {
     let messages = props.messages ?? PMStrings.cursorPaginationMessages
     let held = props.disabled ?? false
     let previous = PMButtonProps(
-      disabled: !props.hasPrevious || (pending ? asked != .previous : held), icon: .previous,
-      label: messages.previous, loading: pending && asked == .previous,
-      onClick: go(.previous), size: .sm, appearance: .ghostNeutral)
+      label: messages.previous, appearance: .ghostNeutral, size: .sm, icon: .previous,
+      loading: pending && asked == .previous,
+      disabled: !props.hasPrevious || (pending ? asked != .previous : held),
+      onClick: go(.previous))
     let next = PMButtonProps(
-      disabled: !props.hasNext || (pending ? asked != .next : held), label: messages.next,
-      loading: pending && asked == .next, onClick: go(.next), size: .sm,
-      appearance: .ghostNeutral, trailingIcon: .next)
+      label: messages.next, appearance: .ghostNeutral, size: .sm, trailingIcon: .next,
+      loading: pending && asked == .next,
+      disabled: !props.hasNext || (pending ? asked != .next : held), onClick: go(.next))
     return AnyView(
       Group {
         PMButton(props: previous)
@@ -222,8 +223,8 @@ public struct CursorPaginationStates: PMStates {
   ) -> PMCursorPagination {
     PMCursorPagination(
       props: PMCursorPaginationProps(
-        disabled: disabled, hasNext: next, hasPrevious: previous, onNext: {}, onPrevious: {},
-        pending: pending, position: position))
+        hasPrevious: previous, hasNext: next, onNext: {}, position: position, pending: pending,
+        disabled: disabled, onPrevious: {}))
   }
 
   /// The append form, which never reads `hasPrevious`, so every entry passes
@@ -234,8 +235,8 @@ public struct CursorPaginationStates: PMStates {
   ) -> PMCursorPagination {
     PMCursorPagination(
       props: PMCursorPaginationProps(
-        disabled: disabled, hasNext: next, hasPrevious: false, mode: .append, onNext: {},
-        pending: pending, position: position),
+        hasPrevious: false, hasNext: next, onNext: {}, position: position, pending: pending,
+        disabled: disabled, mode: .append),
       paged: paged)
   }
 
@@ -264,8 +265,8 @@ public struct CursorPaginationStates: PMStates {
       PMStateEntry("localized", expect: ["label": Self.french]) {
         PMCursorPagination(
           props: PMCursorPaginationProps(
-            hasNext: true, hasPrevious: true, label: Self.french, messages: Self.messages,
-            onNext: {}, onPrevious: {}))
+            hasPrevious: true, hasNext: true, onNext: {}, label: Self.french,
+            messages: Self.messages, onPrevious: {}))
       },
       PMStateEntry("append — more to load") {
         more(next: true)

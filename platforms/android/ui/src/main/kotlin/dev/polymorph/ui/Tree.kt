@@ -124,7 +124,7 @@ object PMTree : PMTreeRendering {
         // The controlled `expanded` and `value` when given (null inside `value`
         // selects nothing), otherwise the tree's own.
         val open = props.expanded ?: ownExpanded
-        val selected = if (props.value != null) props.value.value else ownValue
+        val selected = props.value.or(ownValue)
         val pick = LocalPMTreePick.current
         val loading = props.loading == true
         val shared = Shared(

@@ -86,11 +86,10 @@ public struct PMPhoneInput: PMPhoneInputRendering {
       )
       PMInput(
         props: PMInputProps(
-          ariaLabel: props.ariaLabel, autoComplete: "tel-national", disabled: disabled,
-          invalid: invalid,
-          onBlur: { commitDraft(country: country) },
-          onChange: { type($0, country: country, national: national) },
-          readOnly: readOnly, size: size, type: .tel, value: national))
+          size: size, invalid: invalid, disabled: disabled, readOnly: readOnly, value: national,
+          onChange: { type($0, country: country, national: national) }, type: .tel,
+          autoComplete: "tel-national", onBlur: { commitDraft(country: country) },
+          ariaLabel: props.ariaLabel))
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     // A press of a Button commits the number being typed before its action.
@@ -114,23 +113,25 @@ public struct PMPhoneInput: PMPhoneInputRendering {
     if readOnly {
       PMInput(
         props: PMInputProps(
-          ariaLabel: countryName, disabled: disabled, invalid: invalid, readOnly: true, size: size,
-          value: label))
+          size: size, invalid: invalid, disabled: disabled, readOnly: true, value: label,
+          ariaLabel: countryName))
     } else {
       PMCombobox(
         props: PMComboboxProps(
-          ariaLabel: countryName, disabled: disabled,
-          emptyMessage: props.messages?.noCountry ?? PMStrings.phoneInputNoCountry,
-          invalid: invalid,
+          options: options.map { PMComboboxOption(value: $0.region, label: $0.label) },
+          value: country,
+          onChange: { next in
+            if let next { commit(next, national) }
+          },
           messages: PMComboboxMessages(
             showOptions: props.messages?.showCountries ?? PMStrings.phoneInputShowCountries,
             options: props.messages?.countriesShown
               ?? { PMStrings.phoneInputCountriesShown(count: $0) }),
-          onChange: { next in
-            if let next { commit(next, national) }
-          },
-          options: options.map { PMComboboxOption(value: $0.region, label: $0.label) },
-          size: size, value: .some(country)))
+          emptyMessage: props.messages?.noCountry ?? PMStrings.phoneInputNoCountry,
+          size: size,
+          disabled: disabled,
+          invalid: invalid,
+          ariaLabel: countryName))
     }
   }
 
@@ -257,22 +258,24 @@ public struct PhoneInputStates: PMStates {
         "empty — the country before the reader chooses one",
         expect: ["size": "md", "country": "GB", "number": ""]
       ) {
-        PMPhoneInput(props: PMPhoneInputProps(ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB"))
+        PMPhoneInput(props: PMPhoneInputProps(defaultCountry: "GB", locale: "en-GB", ariaLabel: "Phone"))
       },
       PMStateEntry("with value", expect: ["country": "GB", "number": Self.london]) {
-        PMPhoneInput(props: PMPhoneInputProps(ariaLabel: "Phone", defaultValue: Self.london, locale: "en-GB"))
+        PMPhoneInput(props: PMPhoneInputProps(defaultValue: Self.london, locale: "en-GB", ariaLabel: "Phone"))
       },
       PMStateEntry("shared code — Canada keeps +1", expect: ["country": "CA", "number": Self.toronto]) {
         PMPhoneInput(
           props: PMPhoneInputProps(
-            ariaLabel: "Phone", defaultCountry: "CA", defaultValue: Self.toronto, locale: "en-CA"))
+            defaultValue: Self.toronto, defaultCountry: "CA", locale: "en-CA",
+            ariaLabel: "Phone"))
       },
       PMStateEntry(
         "countries — three regions, in the order given", expect: ["country": "IE", "options": "GB,IE,FR"]
       ) {
         PMPhoneInput(
           props: PMPhoneInputProps(
-            ariaLabel: "Phone", countries: ["GB", "IE", "FR"], defaultCountry: "IE", locale: "en-GB"))
+            defaultCountry: "IE", countries: ["GB", "IE", "FR"], locale: "en-GB",
+            ariaLabel: "Phone"))
       },
       PMStateEntry(
         "value outside the list — its country is listed first",
@@ -280,38 +283,38 @@ public struct PhoneInputStates: PMStates {
       ) {
         PMPhoneInput(
           props: PMPhoneInputProps(
-            ariaLabel: "Phone", countries: ["GB", "IE"], defaultValue: Self.sanFrancisco,
-            locale: "en-GB"))
+            defaultValue: Self.sanFrancisco, countries: ["GB", "IE"], locale: "en-GB",
+            ariaLabel: "Phone"))
       },
       PMStateEntry("locale — the names in German", expect: ["country": "GB"]) {
-        PMPhoneInput(props: PMPhoneInputProps(ariaLabel: "Telefon", defaultValue: Self.london, locale: "de-DE"))
+        PMPhoneInput(props: PMPhoneInputProps(defaultValue: Self.london, locale: "de-DE", ariaLabel: "Telefon"))
       },
       PMStateEntry("sizes side by side", expect: ["size": "sm"]) {
         PhoneInputSizes(value: Self.london)
       },
       PMStateEntry("size sm", expect: ["size": "sm"]) {
         PMPhoneInput(
-          props: PMPhoneInputProps(ariaLabel: "Phone", defaultValue: Self.london, locale: "en-GB", size: .sm))
+          props: PMPhoneInputProps(defaultValue: Self.london, locale: "en-GB", size: .sm, ariaLabel: "Phone"))
       },
       PMStateEntry("size lg", expect: ["size": "lg"]) {
         PMPhoneInput(
-          props: PMPhoneInputProps(ariaLabel: "Phone", defaultValue: Self.london, locale: "en-GB", size: .lg))
+          props: PMPhoneInputProps(defaultValue: Self.london, locale: "en-GB", size: .lg, ariaLabel: "Phone"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMPhoneInput(
-          props: PMPhoneInputProps(ariaLabel: "Phone", defaultValue: Self.london, invalid: true, locale: "en-GB"))
+          props: PMPhoneInputProps(defaultValue: Self.london, locale: "en-GB", invalid: true, ariaLabel: "Phone"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMPhoneInput(
-          props: PMPhoneInputProps(ariaLabel: "Phone", defaultValue: Self.london, disabled: true, locale: "en-GB"))
+          props: PMPhoneInputProps(defaultValue: Self.london, locale: "en-GB", disabled: true, ariaLabel: "Phone"))
       },
       PMStateEntry("readOnly — the country as read-only text", expect: ["readonly": "true"]) {
         PMPhoneInput(
-          props: PMPhoneInputProps(ariaLabel: "Phone", defaultValue: Self.london, locale: "en-GB", readOnly: true))
+          props: PMPhoneInputProps(defaultValue: Self.london, locale: "en-GB", readOnly: true, ariaLabel: "Phone"))
       },
       PMStateEntry("in a form — the hidden input carries the value", expect: ["number": Self.london]) {
         PMPhoneInput(
-          props: PMPhoneInputProps(ariaLabel: "Phone", defaultValue: Self.london, locale: "en-GB", name: "phone"))
+          props: PMPhoneInputProps(defaultValue: Self.london, locale: "en-GB", name: "phone", ariaLabel: "Phone"))
       },
     ]
   }
@@ -328,7 +331,8 @@ private struct PhoneInputSizes: View {
       ForEach(PMControlSize.allCases, id: \.self) { size in
         PMPhoneInput(
           props: PMPhoneInputProps(
-            ariaLabel: "Phone (\(size.rawValue))", defaultValue: value, locale: "en-GB", size: size))
+            defaultValue: value, locale: "en-GB", size: size,
+            ariaLabel: "Phone (\(size.rawValue))"))
       }
     }
   }

@@ -74,7 +74,7 @@ public struct DensityScopeStates: PMStates {
     let densities = PMDensityScopeValue.allCases.map { value in
       PMStateEntry(value.rawValue, expect: ["density": value.rawValue, "as": "div"]) {
         PMDensityScope(
-          props: PMDensityScopeProps(children: PMContent(DensityScopeSample()), value: value))
+          props: PMDensityScopeProps(value: value, children: PMContent(DensityScopeSample())))
       }
     }
     return densities + [
@@ -83,7 +83,7 @@ public struct DensityScopeStates: PMStates {
         expect: ["density": "compact", "as": "section"]
       ) {
         PMDensityScope(
-          props: PMDensityScopeProps(as: .section, children: PMPageSamples.table(), value: .compact))
+          props: PMDensityScopeProps(value: .compact, as: .section, children: PMPageSamples.table()))
       }
     ]
   }
@@ -94,16 +94,18 @@ private struct DensityScopeSample: View {
   var body: some View {
     PMStack(
       props: PMStackProps(
+        gap: .s4,
         children: PMContent(
           Group {
-            PMInput(props: PMInputProps(ariaLabel: "Subject", defaultValue: "Refund request"))
+            PMInput(props: PMInputProps(defaultValue: "Refund request", ariaLabel: "Subject"))
             PMInline(
               props: PMInlineProps(
+                gap: .s3,
                 children: PMContent(
                   Group {
                     PMButton(props: PMButtonProps(label: "Cancel", appearance: .outlineNeutral))
                     PMButton(props: PMButtonProps(label: "Save"))
-                  }), gap: .s3))
-          }), gap: .s4))
+                  })))
+          })))
   }
 }

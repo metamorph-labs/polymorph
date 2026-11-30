@@ -21,7 +21,6 @@ import dev.polymorph.ui.PMFormPage
 import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMNumberInput
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStep
@@ -74,45 +73,45 @@ interface BookDatesActions {
 fun BookDatesScreen(model: BookDatesModel, actions: BookDatesActions) {
     PMFormPage(
         loadStatus = model.loadStatus,
+        title = model.title,
         actions = {
             PMButton(
                 label = model.words.back,
-                onClick = actions::onBack,
                 appearance = PMButtonAppearance.OutlineNeutral,
+                onClick = actions::onBack,
             )
             PMButton(
                 label = model.words.next,
-                onClick = actions::onNext,
                 trailingIcon = PMIconRole.Forward,
+                onClick = actions::onNext,
             )
         },
         description = model.stayName,
         onSubmit = actions::onSubmit,
-        title = model.title,
     ) {
-        PMStepper(activeIndex = 0.0, steps = model.steps)
-        PMErrorSummary(errors = model.errors, title = model.errorTitle)
+        PMStepper(steps = model.steps, activeIndex = 0.0)
+        PMErrorSummary(title = model.errorTitle, errors = model.errors)
         PMCard {
             PMStack(gap = PMSpaceStep.S5) {
                 PMFormField(
-                    error = model.datesError,
-                    id = "dates",
                     label = model.datesLabel,
+                    error = model.datesError,
                     required = true,
+                    id = "dates",
                 ) {
                     PMDateRangePicker(
-                        minValue = model.today,
+                        value = model.dates,
                         onChange = actions::onDatesChange,
-                        value = PMSome(model.dates),
+                        minValue = model.today,
                     )
                 }
-                PMFormField(id = "guests", label = model.guestsLabel) {
+                PMFormField(label = model.guestsLabel, id = "guests") {
                     PMNumberInput(
-                        max = model.maxGuests,
-                        min = 1.0,
+                        value = model.guests,
                         onChange = actions::onGuestsChange,
+                        min = 1.0,
+                        max = model.maxGuests,
                         step = 1.0,
-                        value = PMSome(model.guests),
                     )
                 }
             }

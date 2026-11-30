@@ -213,39 +213,39 @@ public struct ProviderButtonStates: PMStates {
   public var entries: [PMStateEntry] {
     let sizes = [PMControlSize.sm, .lg].map { size in
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
-        PMProviderButton(props: PMProviderButtonProps(label: Self.google, provider: .google, size: size))
+        PMProviderButton(props: PMProviderButtonProps(provider: .google, label: Self.google, size: size))
       }
     }
     return [
       PMStateEntry(
         "google", expect: ["provider": "google", "variant": "outline", "tone": "neutral", "size": "md"]
       ) {
-        PMProviderButton(props: PMProviderButtonProps(label: Self.google, provider: .google))
+        PMProviderButton(props: PMProviderButtonProps(provider: .google, label: Self.google))
       },
       PMStateEntry("microsoft", expect: ["provider": "microsoft"]) {
         PMProviderButton(
-          props: PMProviderButtonProps(label: "Continue with Microsoft", provider: .microsoft))
+          props: PMProviderButtonProps(provider: .microsoft, label: "Continue with Microsoft"))
       },
       PMStateEntry("github — the mark in the text colour", expect: ["provider": "github"]) {
-        PMProviderButton(props: PMProviderButtonProps(label: "Continue with GitHub", provider: .github))
+        PMProviderButton(props: PMProviderButtonProps(provider: .github, label: "Continue with GitHub"))
       },
     ] + sizes + [
       PMStateEntry("loading", expect: ["state": "loading", "value": "Loading"]) {
         PMProviderButton(
-          props: PMProviderButtonProps(label: Self.google, loading: true, provider: .google))
+          props: PMProviderButtonProps(provider: .google, label: Self.google, loading: true))
       },
       PMStateEntry("disabled — the mark desaturated", expect: ["disabled": "true"]) {
         PMProviderButton(
-          props: PMProviderButtonProps(disabled: true, label: Self.google, provider: .google))
+          props: PMProviderButtonProps(provider: .google, label: Self.google, disabled: true))
       },
       PMStateEntry("a chooser — each the column's width", expect: ["provider": "google"]) {
         ProviderChooser()
       },
       PMStateEntry("localized — a German sentence", expect: ["provider": "google"]) {
-        PMProviderButton(props: PMProviderButtonProps(label: "Mit Google fortfahren", provider: .google))
+        PMProviderButton(props: PMProviderButtonProps(provider: .google, label: "Mit Google fortfahren"))
       },
       PMStateEntry("apple — Apple's own button, on iOS only", expect: ["provider": "apple"]) {
-        PMProviderButton(props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple))
+        PMProviderButton(props: PMProviderButtonProps(provider: .apple, label: "Continue with Apple"))
           .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
       },
     ]
@@ -258,10 +258,10 @@ private struct ProviderChooser: View {
 
   var body: some View {
     VStack(spacing: theme.defaultDensity.space.s3) {
-      PMProviderButton(props: PMProviderButtonProps(label: "Continue with Google", provider: .google))
+      PMProviderButton(props: PMProviderButtonProps(provider: .google, label: "Continue with Google"))
       PMProviderButton(
-        props: PMProviderButtonProps(label: "Continue with Microsoft", provider: .microsoft))
-      PMProviderButton(props: PMProviderButtonProps(label: "Continue with GitHub", provider: .github))
+        props: PMProviderButtonProps(provider: .microsoft, label: "Continue with Microsoft"))
+      PMProviderButton(props: PMProviderButtonProps(provider: .github, label: "Continue with GitHub"))
     }
   }
 }

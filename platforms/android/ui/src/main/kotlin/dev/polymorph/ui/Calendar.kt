@@ -107,10 +107,10 @@ object PMCalendar : PMCalendarRendering {
         val density = theme.defaultDensity
         val space = density.spacing
         val motion = theme.defaultMotion
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         // The controlled `value` when given (null inside it is no day),
         // otherwise the calendar's own.
-        val current = if (props.value != null) props.value.value else own
+        val current = props.value.or(own)
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
         val messages = props.messages ?: PMSpecDefault.strings.calendarMessages
         val today = PMDates.today
@@ -363,7 +363,7 @@ object CalendarStates : PMStates {
     override val entries: List<PMStateEntry>
         get() = listOf(
             PMStateEntry("month with selection", expect = mapOf("selected" to "2026-03-18", "month" to "2026-03", "label" to due)) {
-                PMCalendar(ariaLabel = due, defaultValue = PMSome(chosen), locale = "en-US")
+                PMCalendar(ariaLabel = due, defaultValue = chosen, locale = "en-US")
             },
             PMStateEntry("today visible — the 12th ringed, nothing chosen", expect = mapOf("month" to "2026-03")) {
                 CompositionLocalProvider(LocalPMToday provides PMCalendarDate(year = 2026.0, month = 3.0, day = 12.0)) {
@@ -372,13 +372,13 @@ object CalendarStates : PMStates {
             },
             PMStateEntry("today chosen — the selection wins", expect = mapOf("selected" to "2026-03-18")) {
                 CompositionLocalProvider(LocalPMToday provides chosen) {
-                    PMCalendar(ariaLabel = due, defaultValue = PMSome(chosen), locale = "en-US")
+                    PMCalendar(ariaLabel = due, defaultValue = chosen, locale = "en-US")
                 }
             },
             PMStateEntry("min and max bounds — the days outside struck", expect = mapOf("selected" to "2026-03-18")) {
                 PMCalendar(
                     ariaLabel = due,
-                    defaultValue = PMSome(chosen),
+                    defaultValue = chosen,
                     locale = "en-US",
                     maxValue = PMCalendarDate(year = 2026.0, month = 3.0, day = 24.0),
                     minValue = PMCalendarDate(year = 2026.0, month = 3.0, day = 10.0),
@@ -387,7 +387,7 @@ object CalendarStates : PMStates {
             PMStateEntry("unavailable dates — the weekends struck", expect = mapOf("selected" to "2026-03-18")) {
                 PMCalendar(
                     ariaLabel = "Delivery day",
-                    defaultValue = PMSome(chosen),
+                    defaultValue = chosen,
                     isDateUnavailable = { weekend(it) },
                     locale = "en-US",
                 )
@@ -395,13 +395,13 @@ object CalendarStates : PMStates {
             PMStateEntry("week start override — Monday first", expect = mapOf("selected" to "2026-03-18")) {
                 PMCalendar(
                     ariaLabel = due,
-                    defaultValue = PMSome(chosen),
+                    defaultValue = chosen,
                     firstDayOfWeek = PMFirstDayOfWeek.FirstDayOfWeek1,
                     locale = "en-US",
                 )
             },
             PMStateEntry("locale de-DE — its names, Monday first by region", expect = mapOf("selected" to "2026-03-18")) {
-                PMCalendar(ariaLabel = "Fälligkeitsdatum", defaultValue = PMSome(chosen), locale = "de-DE")
+                PMCalendar(ariaLabel = "Fälligkeitsdatum", defaultValue = chosen, locale = "de-DE")
             },
             PMStateEntry("a short month — four rows", expect = mapOf("month" to "2026-02")) {
                 PMCalendar(
@@ -412,7 +412,7 @@ object CalendarStates : PMStates {
                 )
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMCalendar(ariaLabel = due, defaultValue = PMSome(chosen), disabled = true, locale = "en-US")
+                PMCalendar(ariaLabel = due, defaultValue = chosen, disabled = true, locale = "en-US")
             },
         )
 }

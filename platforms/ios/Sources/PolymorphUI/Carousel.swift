@@ -70,16 +70,15 @@ public struct PMCarousel: PMCarouselRendering {
         HStack(spacing: space.s3) {
           PMButton(
             props: PMButtonProps(
-              disabled: !loop && index == 0, icon: .previous, iconOnly: true,
-              label: props.previousLabel ?? PMStrings.carouselPrevious, onClick: { step(-1) },
-              size: .sm,
-              appearance: .ghostNeutral))
+              label: props.previousLabel ?? PMStrings.carouselPrevious, appearance: .ghostNeutral,
+              size: .sm, icon: .previous, iconOnly: true, disabled: !loop && index == 0,
+              onClick: { step(-1) }))
           rail
           PMButton(
             props: PMButtonProps(
-              disabled: !loop && index == props.slides.count - 1, icon: .next, iconOnly: true,
-              label: props.nextLabel ?? PMStrings.carouselNext, onClick: { step(1) }, size: .sm,
-              appearance: .ghostNeutral))
+              label: props.nextLabel ?? PMStrings.carouselNext, appearance: .ghostNeutral,
+              size: .sm, icon: .next, iconOnly: true,
+              disabled: !loop && index == props.slides.count - 1, onClick: { step(1) }))
         }
       }
       .accessibilityElement(children: .contain)
@@ -262,12 +261,12 @@ public struct CarouselStates: PMStates {
               children: AnyView(
                 PMStack(
                   props: PMStackProps(
+                    gap: .s2,
                     children: AnyView(
                       Group {
-                        PMHeading(props: PMHeadingProps(children: slide.title, level: .level3))
+                        PMHeading(props: PMHeadingProps(level: .level3, children: slide.title))
                         PMText(props: PMTextProps(children: AnyView(Text(slide.body))))
-                      }),
-                    gap: .s2)))))))
+                      }))))))))
     }
   }
 
@@ -277,9 +276,8 @@ public struct CarouselStates: PMStates {
   ) -> some View {
     PMCarousel(
       props: PMCarouselProps(
-        defaultIndex: defaultIndex, index: index, label: label, loop: loop,
-        nextLabel: Self.next, previousLabel: Self.previous, roleDescriptions: roles,
-        slides: Self.slides)
+        slides: Self.slides, label: label, previousLabel: Self.previous, nextLabel: Self.next,
+        roleDescriptions: roles, index: index, defaultIndex: defaultIndex, loop: loop)
     )
   }
 

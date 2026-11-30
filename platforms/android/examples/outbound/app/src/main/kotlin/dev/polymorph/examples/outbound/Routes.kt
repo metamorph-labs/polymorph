@@ -17,7 +17,6 @@ import dev.polymorph.ui.PMBadge
 import dev.polymorph.ui.PMBadgeTone
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMChoiceCardOption
-import dev.polymorph.ui.PMChoiceValue
 import dev.polymorph.ui.PMDataTableColumn
 import dev.polymorph.ui.PMDescriptionListItem
 import dev.polymorph.ui.PMDataTableSort
@@ -34,6 +33,7 @@ import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSortDirection
 import dev.polymorph.ui.PMStatProps
 import dev.polymorph.ui.PMStep
+import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTime
 import java.time.LocalDate
 
@@ -333,7 +333,7 @@ fun BookRoute(app: Outbound, stayId: String) {
         words.extrasLabel to
             (app.data.extras.filter { it.id in current.extras }.joinToString { it.name }.ifEmpty { AppWords.NONE }),
         AppWords.SUMMARY_TOTAL to total,
-    ).map { (term, detail) -> PMDescriptionListItem(term = term, detail = { Paragraph(detail) }) }
+    ).map { (term, detail) -> PMDescriptionListItem(term = term, detail = { PMText(detail) }) }
     val leave = {
         app.booking.close()
         app.router.back()
@@ -390,7 +390,7 @@ fun BookRoute(app: Outbound, stayId: String) {
                         description = "${room.description} $price ${app.data.words.explore.perNight}.",
                     )
                 },
-                room = current.roomId?.let { PMChoiceValue.Single(it) },
+                room = current.roomId.orEmpty(),
                 roomError = current.error(BookingField.Room),
                 extraOptions = app.data.extras.map { extra ->
                     val price = extra.pricePerNightGBP?.let {
@@ -398,13 +398,11 @@ fun BookRoute(app: Outbound, stayId: String) {
                     } ?: Money.format(extra.priceGBP ?: 0.0, currency)
                     PMChoiceCardOption(value = extra.id, label = extra.name, description = price)
                 },
-                extras = PMChoiceValue.Multiple(current.extras.toList()),
+                extras = current.extras.toList(),
             ),
             actions = object : BookRoomActions {
-                override fun onRoomChange(value: PMChoiceValue) =
-                    app.booking.edit { copy(roomId = (value as? PMChoiceValue.Single)?.value) }
-                override fun onExtrasChange(value: PMChoiceValue) =
-                    app.booking.edit { copy(extras = (value as? PMChoiceValue.Multiple)?.value.orEmpty().toSet()) }
+                override fun onRoomChange(value: String) = app.booking.edit { copy(roomId = value) }
+                override fun onExtrasChange(value: List<String>) = app.booking.edit { copy(extras = value.toSet()) }
                 override fun onNext() = leaveFieldThen { app.booking.next() }
                 override fun onBack() = app.booking.back()
                 override fun onSubmit() = leaveFieldThen { app.booking.next() }

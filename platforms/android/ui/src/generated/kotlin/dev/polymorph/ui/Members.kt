@@ -5,6 +5,7 @@
 
 package dev.polymorph.ui
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
 /** Every member with a rendering in `src/main/kotlin`, by name, in the catalogue’s order. */
@@ -154,20 +155,72 @@ val PMRenderings.names: List<String>
 
 /**
  * Accordion, drawn by `PMAccordion` from its props given as arguments: the properties of
- * `PMAccordionProps`.
+ * `PMAccordionProps`. `type` `single`, without `value`: the member holds its own value, from
+ * `defaultValue`.
  */
 @Composable
 fun PMAccordion(
-    collapsible: Boolean? = null,
-    defaultValue: PMChoiceValue? = null,
-    headingLevel: PMAccordionHeadingLevel? = null,
     items: List<PMAccordionItem>,
+    collapsible: Boolean? = null,
+    defaultValue: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    headingLevel: PMAccordionHeadingLevel? = null,
     keepMounted: Boolean? = null,
-    onValueChange: ((PMChoiceValue) -> Unit)? = null,
-    type: PMAccordionType? = null,
-    value: PMChoiceValue? = null,
 ) {
-    PMAccordion.Render(PMAccordionProps(collapsible = collapsible, defaultValue = defaultValue, headingLevel = headingLevel, items = items, keepMounted = keepMounted, onValueChange = onValueChange, type = type, value = value))
+    PMAccordion.Render(PMAccordionProps(items = items, type = PMAccordionType.Single, collapsible = collapsible, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onValueChange = onValueChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, headingLevel = headingLevel, keepMounted = keepMounted))
+}
+
+/**
+ * Accordion, drawn by `PMAccordion` from its props given as arguments: the properties of
+ * `PMAccordionProps`. `type` `single`, with `value`: the app holds the value, a `String`, and
+ * passes it on every draw.
+ */
+@Composable
+fun PMAccordion(
+    items: List<PMAccordionItem>,
+    collapsible: Boolean? = null,
+    value: String,
+    defaultValue: String? = null,
+    onValueChange: ((String) -> Unit)? = null,
+    headingLevel: PMAccordionHeadingLevel? = null,
+    keepMounted: Boolean? = null,
+) {
+    PMAccordion.Render(PMAccordionProps(items = items, type = PMAccordionType.Single, collapsible = collapsible, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onValueChange = onValueChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, headingLevel = headingLevel, keepMounted = keepMounted))
+}
+
+/**
+ * Accordion, drawn by `PMAccordion` from its props given as arguments: the properties of
+ * `PMAccordionProps`. `type` `multiple`, without `value`: the member holds its own value, from
+ * `defaultValue`, which this case requires.
+ */
+@Composable
+fun PMAccordion(
+    items: List<PMAccordionItem>,
+    collapsible: Boolean? = null,
+    defaultValue: List<String>,
+    onValueChange: ((List<String>) -> Unit)? = null,
+    headingLevel: PMAccordionHeadingLevel? = null,
+    keepMounted: Boolean? = null,
+) {
+    PMAccordion.Render(PMAccordionProps(items = items, type = PMAccordionType.Multiple, collapsible = collapsible, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onValueChange = onValueChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, headingLevel = headingLevel, keepMounted = keepMounted))
+}
+
+/**
+ * Accordion, drawn by `PMAccordion` from its props given as arguments: the properties of
+ * `PMAccordionProps`. `type` `multiple`, with `value`: the app holds the value, a `List<String>`,
+ * and passes it on every draw.
+ */
+@Composable
+fun PMAccordion(
+    items: List<PMAccordionItem>,
+    collapsible: Boolean? = null,
+    value: List<String>,
+    defaultValue: List<String>? = null,
+    onValueChange: ((List<String>) -> Unit)? = null,
+    headingLevel: PMAccordionHeadingLevel? = null,
+    keepMounted: Boolean? = null,
+) {
+    PMAccordion.Render(PMAccordionProps(items = items, type = PMAccordionType.Multiple, collapsible = collapsible, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onValueChange = onValueChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, headingLevel = headingLevel, keepMounted = keepMounted))
 }
 
 /**
@@ -176,16 +229,34 @@ fun PMAccordion(
  */
 @Composable
 fun PMAlert(
+    tone: PMAlertTone? = null,
+    title: String? = null,
     action: PMContent? = null,
+    secondaryAction: PMContent? = null,
+    onDismiss: (() -> Unit)? = null,
     dismissLabel: String? = null,
     icon: PMUnsupportedAlertIcon? = null,
-    onDismiss: (() -> Unit)? = null,
-    secondaryAction: PMContent? = null,
-    title: String? = null,
-    tone: PMAlertTone? = null,
     children: PMContent? = null,
 ) {
-    PMAlert.Render(PMAlertProps(action = action, dismissLabel = dismissLabel, icon = icon, onDismiss = onDismiss, secondaryAction = secondaryAction, title = title, tone = tone, children = children))
+    PMAlert.Render(PMAlertProps(tone = tone, title = title, action = action, secondaryAction = secondaryAction, onDismiss = onDismiss, dismissLabel = dismissLabel, icon = icon, children = children))
+}
+
+/**
+ * Alert, drawn by `PMAlert` from its props given as arguments: the properties of `PMAlertProps`,
+ * its words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMAlert(
+    text: String,
+    tone: PMAlertTone? = null,
+    title: String? = null,
+    action: PMContent? = null,
+    secondaryAction: PMContent? = null,
+    onDismiss: (() -> Unit)? = null,
+    dismissLabel: String? = null,
+    icon: PMUnsupportedAlertIcon? = null,
+) {
+    PMAlert.Render(PMAlertProps(tone = tone, title = title, action = action, secondaryAction = secondaryAction, onDismiss = onDismiss, dismissLabel = dismissLabel, icon = icon, children = { Text(text) }))
 }
 
 /**
@@ -194,24 +265,24 @@ fun PMAlert(
  */
 @Composable
 fun PMAppShell(
-    banner: PMContent? = null,
-    brand: PMContent? = null,
-    collapsed: Boolean? = null,
-    compactNavigation: PMAppShellCompactNavigation? = null,
-    contentLayout: PMAppShellContentLayout? = null,
-    defaultCollapsed: Boolean? = null,
-    dock: PMContent? = null,
-    messages: PMUnsupportedAppShellMessages? = null,
-    navigation: PMAppShellNavigation? = null,
-    onCollapsedChange: ((Boolean) -> Unit)? = null,
-    pending: Boolean? = null,
     sidebar: PMContent,
+    navigation: PMAppShellNavigation? = null,
+    compactNavigation: PMAppShellCompactNavigation? = null,
+    brand: PMContent? = null,
     sidebarFooter: PMContent? = null,
     topbar: PMAppShellTopbar? = null,
+    banner: PMContent? = null,
+    dock: PMContent? = null,
+    collapsed: Boolean? = null,
+    defaultCollapsed: Boolean? = null,
+    onCollapsedChange: ((Boolean) -> Unit)? = null,
+    contentLayout: PMAppShellContentLayout? = null,
     transitionKey: String? = null,
+    pending: Boolean? = null,
+    messages: PMUnsupportedAppShellMessages? = null,
     children: PMContent,
 ) {
-    PMAppShell.Render(PMAppShellProps(banner = banner, brand = brand, collapsed = collapsed, compactNavigation = compactNavigation, contentLayout = contentLayout, defaultCollapsed = defaultCollapsed, dock = dock, messages = messages, navigation = navigation, onCollapsedChange = onCollapsedChange, pending = pending, sidebar = sidebar, sidebarFooter = sidebarFooter, topbar = topbar, transitionKey = transitionKey, children = children))
+    PMAppShell.Render(PMAppShellProps(sidebar = sidebar, navigation = navigation, compactNavigation = compactNavigation, brand = brand, sidebarFooter = sidebarFooter, topbar = topbar, banner = banner, dock = dock, collapsed = collapsed, defaultCollapsed = defaultCollapsed, onCollapsedChange = onCollapsedChange, contentLayout = contentLayout, transitionKey = transitionKey, pending = pending, messages = messages, children = children))
 }
 
 /**
@@ -220,15 +291,15 @@ fun PMAppShell(
  */
 @Composable
 fun PMAppShellNavItem(
-    current: Boolean? = null,
-    end: PMContent? = null,
-    href: String? = null,
-    icon: PMIconRole? = null,
     label: String,
+    icon: PMIconRole? = null,
+    current: Boolean? = null,
+    href: String? = null,
     onNavigate: ((String) -> Unit)? = null,
     onSelect: (() -> Unit)? = null,
+    end: PMContent? = null,
 ) {
-    PMAppShell.RenderNavItem(PMAppShellNavItemProps(current = current, end = end, href = href, icon = icon, label = label, onNavigate = onNavigate, onSelect = onSelect))
+    PMAppShell.RenderNavItem(PMAppShellNavItemProps(label = label, icon = icon, current = current, href = href, onNavigate = onNavigate, onSelect = onSelect, end = end))
 }
 
 /**
@@ -237,19 +308,19 @@ fun PMAppShellNavItem(
  */
 @Composable
 fun PMApprovalCard(
-    approveLabel: String? = null,
-    decision: PMApprovalCardDecision? = null,
-    denyLabel: String? = null,
-    description: String? = null,
-    messages: PMApprovalCardMessages? = null,
+    title: String,
     onApprove: () -> Unit,
     onDeny: () -> Unit,
-    pending: PMApprovalCardPending? = null,
-    title: String,
+    description: String? = null,
     tone: PMApprovalCardTone? = null,
+    decision: PMApprovalCardDecision? = null,
+    pending: PMApprovalCardPending? = null,
+    approveLabel: String? = null,
+    denyLabel: String? = null,
+    messages: PMApprovalCardMessages? = null,
     children: PMContent? = null,
 ) {
-    PMApprovalCard.Render(PMApprovalCardProps(approveLabel = approveLabel, decision = decision, denyLabel = denyLabel, description = description, messages = messages, onApprove = onApprove, onDeny = onDeny, pending = pending, title = title, tone = tone, children = children))
+    PMApprovalCard.Render(PMApprovalCardProps(title = title, onApprove = onApprove, onDeny = onDeny, description = description, tone = tone, decision = decision, pending = pending, approveLabel = approveLabel, denyLabel = denyLabel, messages = messages, children = children))
 }
 
 /**
@@ -258,25 +329,25 @@ fun PMApprovalCard(
  */
 @Composable
 fun PMAreaChart(
-    annotations: List<PMChartAnnotation>? = null,
-    baseline: PMChartBaseline? = null,
     data: List<Map<String, PMChartValue?>>,
-    emphasis: String? = null,
-    label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
-    onSelect: ((PMChartRowSelection) -> Unit)? = null,
     series: List<PMChartSeries>,
-    size: PMControlSize? = null,
-    syncId: String? = null,
-    tooltip: PMChartTooltip? = null,
-    variant: PMAreaChartVariant? = null,
     x: PMChartXAxis,
+    label: String,
     y: PMChartYAxis? = null,
+    variant: PMAreaChartVariant? = null,
+    size: PMControlSize? = null,
+    locale: String? = null,
+    tooltip: PMChartTooltip? = null,
+    emphasis: String? = null,
+    baseline: PMChartBaseline? = null,
+    annotations: List<PMChartAnnotation>? = null,
+    onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    syncId: String? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMAreaChart.Render(PMAreaChartProps(annotations = annotations, baseline = baseline, data = data, emphasis = emphasis, label = label, loading = loading, locale = locale, messages = messages, onBrushEnd = onBrushEnd, onSelect = onSelect, series = series, size = size, syncId = syncId, tooltip = tooltip, variant = variant, x = x, y = y))
+    PMAreaChart.Render(PMAreaChartProps(data = data, series = series, x = x, label = label, y = y, variant = variant, size = size, locale = locale, tooltip = tooltip, emphasis = emphasis, baseline = baseline, annotations = annotations, onSelect = onSelect, onBrushEnd = onBrushEnd, syncId = syncId, loading = loading, messages = messages))
 }
 
 /**
@@ -285,22 +356,22 @@ fun PMAreaChart(
  */
 @Composable
 fun PMArtifactPane(
-    actions: PMContent? = null,
-    closeLabel: String? = null,
-    defaultView: String? = null,
+    title: String,
     kind: PMArtifactPaneKind? = null,
     meta: String? = null,
-    onClose: (() -> Unit)? = null,
-    onViewChange: ((String) -> Unit)? = null,
     streaming: Boolean? = null,
     streamingLabel: String? = null,
-    title: String,
-    view: String? = null,
+    actions: PMContent? = null,
+    onClose: (() -> Unit)? = null,
+    closeLabel: String? = null,
     views: List<PMArtifactView>? = null,
     viewsLabel: String? = null,
+    view: String? = null,
+    defaultView: String? = null,
+    onViewChange: ((String) -> Unit)? = null,
     children: PMContent? = null,
 ) {
-    PMArtifactPane.Render(PMArtifactPaneProps(actions = actions, closeLabel = closeLabel, defaultView = defaultView, kind = kind, meta = meta, onClose = onClose, onViewChange = onViewChange, streaming = streaming, streamingLabel = streamingLabel, title = title, view = view, views = views, viewsLabel = viewsLabel, children = children))
+    PMArtifactPane.Render(PMArtifactPaneProps(title = title, kind = kind, meta = meta, streaming = streaming, streamingLabel = streamingLabel, actions = actions, onClose = onClose, closeLabel = closeLabel, views = views, viewsLabel = viewsLabel, view = view, defaultView = defaultView, onViewChange = onViewChange, children = children))
 }
 
 /**
@@ -309,17 +380,17 @@ fun PMArtifactPane(
  */
 @Composable
 fun PMAttachmentChip(
-    href: String? = null,
-    icon: PMIconRole? = null,
-    message: String? = null,
     name: String,
-    onRemove: (() -> Unit)? = null,
-    removeLabel: String? = null,
     size: Double? = null,
     status: PMAttachmentStatus? = null,
+    message: String? = null,
+    href: String? = null,
+    onRemove: (() -> Unit)? = null,
+    removeLabel: String? = null,
     uploadingLabel: String? = null,
+    icon: PMIconRole? = null,
 ) {
-    PMAttachmentChip.Render(PMAttachmentChipProps(href = href, icon = icon, message = message, name = name, onRemove = onRemove, removeLabel = removeLabel, size = size, status = status, uploadingLabel = uploadingLabel))
+    PMAttachmentChip.Render(PMAttachmentChipProps(name = name, size = size, status = status, message = message, href = href, onRemove = onRemove, removeLabel = removeLabel, uploadingLabel = uploadingLabel, icon = icon))
 }
 
 /**
@@ -328,15 +399,15 @@ fun PMAttachmentChip(
  */
 @Composable
 fun PMAudioPlayer(
-    duration: Double? = null,
+    src: String,
     label: String,
+    duration: Double? = null,
     locale: String? = null,
     messages: PMAudioPlayerMessages? = null,
-    onEnded: (() -> Unit)? = null,
     onPlay: (() -> Unit)? = null,
-    src: String,
+    onEnded: (() -> Unit)? = null,
 ) {
-    PMAudioPlayer.Render(PMAudioPlayerProps(duration = duration, label = label, locale = locale, messages = messages, onEnded = onEnded, onPlay = onPlay, src = src))
+    PMAudioPlayer.Render(PMAudioPlayerProps(src = src, label = label, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded))
 }
 
 /**
@@ -347,19 +418,19 @@ fun PMAudioPlayer(
 fun PMAuthPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    backAction: PMContent? = null,
-    brand: PMContent? = null,
-    cardFooter: PMContent? = null,
-    description: PMContent? = null,
-    footer: PMContent? = null,
-    illustration: PMContent? = null,
-    layout: PMAuthPageLayout? = null,
-    onSubmit: (() -> Unit)? = null,
     title: String,
+    brand: PMContent? = null,
+    backAction: PMContent? = null,
+    onSubmit: (() -> Unit)? = null,
+    cardFooter: PMContent? = null,
+    footer: PMContent? = null,
+    description: PMContent? = null,
     transitionKey: String? = null,
+    layout: PMAuthPageLayout? = null,
+    illustration: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMAuthPage.Render(PMAuthPageProps(loadStatus = loadStatus, onRetry = onRetry, backAction = backAction, brand = brand, cardFooter = cardFooter, description = description, footer = footer, illustration = illustration, layout = layout, onSubmit = onSubmit, title = title, transitionKey = transitionKey, children = children))
+    PMAuthPage.Render(PMAuthPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, brand = brand, backAction = backAction, onSubmit = onSubmit, cardFooter = cardFooter, footer = footer, description = description, transitionKey = transitionKey, layout = layout, illustration = illustration, children = children))
 }
 
 /**
@@ -367,12 +438,12 @@ fun PMAuthPage(
  */
 @Composable
 fun PMAvatar(
-    label: String? = null,
     name: String,
-    size: PMControlSize? = null,
     src: String? = null,
+    size: PMControlSize? = null,
+    label: String? = null,
 ) {
-    PMAvatar.Render(PMAvatarProps(label = label, name = name, size = size, src = src))
+    PMAvatar.Render(PMAvatarProps(name = name, src = src, size = size, label = label))
 }
 
 /**
@@ -381,17 +452,17 @@ fun PMAvatar(
  */
 @Composable
 fun PMAvatarButton(
-    current: Boolean? = null,
-    disabled: Boolean? = null,
-    label: String,
-    loading: Boolean? = null,
     name: String,
-    onClick: (() -> Unit)? = null,
-    pressed: Boolean? = null,
-    size: PMControlSize? = null,
+    label: String,
     src: String? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    loading: Boolean? = null,
+    pressed: Boolean? = null,
+    current: Boolean? = null,
+    onClick: (() -> Unit)? = null,
 ) {
-    PMAvatarButton.Render(PMAvatarButtonProps(current = current, disabled = disabled, label = label, loading = loading, name = name, onClick = onClick, pressed = pressed, size = size, src = src))
+    PMAvatarButton.Render(PMAvatarButtonProps(name = name, label = label, src = src, size = size, disabled = disabled, loading = loading, pressed = pressed, current = current, onClick = onClick))
 }
 
 /**
@@ -400,14 +471,14 @@ fun PMAvatarButton(
 @Composable
 fun PMBadge(
     children: String? = null,
-    count: Double? = null,
-    dot: Boolean? = null,
-    icon: PMIconRole? = null,
-    max: Double? = null,
-    tone: PMBadgeTone? = null,
     variant: PMBadgeVariant? = null,
+    tone: PMBadgeTone? = null,
+    icon: PMIconRole? = null,
+    count: Double? = null,
+    max: Double? = null,
+    dot: Boolean? = null,
 ) {
-    PMBadge.Render(PMBadgeProps(children = children, count = count, dot = dot, icon = icon, max = max, tone = tone, variant = variant))
+    PMBadge.Render(PMBadgeProps(variant = variant, tone = tone, icon = icon, count = count, max = max, dot = dot, children = children))
 }
 
 /**
@@ -416,13 +487,28 @@ fun PMBadge(
  */
 @Composable
 fun PMBanner(
-    action: PMContent? = null,
-    dismissLabel: String? = null,
-    onDismiss: (() -> Unit)? = null,
     tone: PMBannerTone? = null,
+    action: PMContent? = null,
+    onDismiss: (() -> Unit)? = null,
+    dismissLabel: String? = null,
     children: PMContent,
 ) {
-    PMBanner.Render(PMBannerProps(action = action, dismissLabel = dismissLabel, onDismiss = onDismiss, tone = tone, children = children))
+    PMBanner.Render(PMBannerProps(tone = tone, action = action, onDismiss = onDismiss, dismissLabel = dismissLabel, children = children))
+}
+
+/**
+ * Banner, drawn by `PMBanner` from its props given as arguments: the properties of `PMBannerProps`,
+ * its words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMBanner(
+    text: String,
+    tone: PMBannerTone? = null,
+    action: PMContent? = null,
+    onDismiss: (() -> Unit)? = null,
+    dismissLabel: String? = null,
+) {
+    PMBanner.Render(PMBannerProps(tone = tone, action = action, onDismiss = onDismiss, dismissLabel = dismissLabel, children = { Text(text) }))
 }
 
 /**
@@ -431,25 +517,25 @@ fun PMBanner(
  */
 @Composable
 fun PMBarChart(
-    annotations: List<PMChartAnnotation>? = null,
-    baseline: PMChartBaseline? = null,
     data: List<Map<String, PMChartValue?>>,
-    emphasis: String? = null,
+    series: List<PMChartSeries>,
+    x: PMChartXAxis,
     label: String,
     lines: List<PMChartSeries>? = null,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    mode: PMBarChartMode? = null,
-    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
-    orientation: PMBarChartOrientation? = null,
-    series: List<PMChartSeries>,
-    size: PMControlSize? = null,
-    tooltip: PMChartTooltip? = null,
-    x: PMChartXAxis,
     y: PMChartYAxis? = null,
+    orientation: PMBarChartOrientation? = null,
+    mode: PMBarChartMode? = null,
+    size: PMControlSize? = null,
+    locale: String? = null,
+    tooltip: PMChartTooltip? = null,
+    emphasis: String? = null,
+    baseline: PMChartBaseline? = null,
+    annotations: List<PMChartAnnotation>? = null,
+    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMBarChart.Render(PMBarChartProps(annotations = annotations, baseline = baseline, data = data, emphasis = emphasis, label = label, lines = lines, loading = loading, locale = locale, messages = messages, mode = mode, onSelect = onSelect, orientation = orientation, series = series, size = size, tooltip = tooltip, x = x, y = y))
+    PMBarChart.Render(PMBarChartProps(data = data, series = series, x = x, label = label, lines = lines, y = y, orientation = orientation, mode = mode, size = size, locale = locale, tooltip = tooltip, emphasis = emphasis, baseline = baseline, annotations = annotations, onSelect = onSelect, loading = loading, messages = messages))
 }
 
 /**
@@ -470,14 +556,14 @@ fun PMBespoke(
  */
 @Composable
 fun PMBreadcrumbs(
-    defaultOpen: Boolean? = null,
     items: List<PMBreadcrumbItem>,
-    label: String? = null,
-    maxItems: Double? = null,
     onNavigate: ((String) -> Unit)? = null,
+    maxItems: Double? = null,
+    label: String? = null,
     overflowLabel: String? = null,
+    defaultOpen: Boolean? = null,
 ) {
-    PMBreadcrumbs.Render(PMBreadcrumbsProps(defaultOpen = defaultOpen, items = items, label = label, maxItems = maxItems, onNavigate = onNavigate, overflowLabel = overflowLabel))
+    PMBreadcrumbs.Render(PMBreadcrumbsProps(items = items, onNavigate = onNavigate, maxItems = maxItems, label = label, overflowLabel = overflowLabel, defaultOpen = defaultOpen))
 }
 
 /**
@@ -485,50 +571,75 @@ fun PMBreadcrumbs(
  */
 @Composable
 fun PMButton(
-    ariaControls: String? = null,
-    ariaDescribedby: String? = null,
-    ariaLabel: String? = null,
-    ariaLabelledby: String? = null,
-    count: PMButtonCount? = null,
-    current: Boolean? = null,
-    disabled: Boolean? = null,
-    expanded: Boolean? = null,
-    icon: PMIconRole? = null,
-    iconOnly: Boolean? = null,
     label: String,
-    loading: Boolean? = null,
-    onClick: (() -> Unit)? = null,
-    pressed: Boolean? = null,
-    size: PMControlSize? = null,
     appearance: PMButtonAppearance? = null,
+    size: PMControlSize? = null,
+    icon: PMIconRole? = null,
     trailingIcon: PMIconRole? = null,
+    iconOnly: Boolean? = null,
+    loading: Boolean? = null,
+    disabled: Boolean? = null,
     type: PMButtonType? = null,
+    onClick: (() -> Unit)? = null,
+    current: Boolean? = null,
+    ariaLabelledby: String? = null,
+    ariaLabel: String? = null,
+    ariaDescribedby: String? = null,
+    pressed: Boolean? = null,
+    expanded: Boolean? = null,
+    ariaControls: String? = null,
+    count: PMButtonCount? = null,
 ) {
-    PMButton.Render(PMButtonProps(ariaControls = ariaControls, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, count = count, current = current, disabled = disabled, expanded = expanded, icon = icon, iconOnly = iconOnly, label = label, loading = loading, onClick = onClick, pressed = pressed, size = size, appearance = appearance, trailingIcon = trailingIcon, type = type))
+    PMButton.Render(PMButtonProps(label = label, appearance = appearance, size = size, icon = icon, trailingIcon = trailingIcon, iconOnly = iconOnly, loading = loading, disabled = disabled, type = type, onClick = onClick, current = current, ariaLabelledby = ariaLabelledby, ariaLabel = ariaLabel, ariaDescribedby = ariaDescribedby, pressed = pressed, expanded = expanded, ariaControls = ariaControls, count = count))
 }
 
 /**
  * Calendar, drawn by `PMCalendar` from its props given as arguments: the properties of
- * `PMCalendarProps`.
+ * `PMCalendarProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMCalendar(
-    ariaLabel: String? = null,
-    ariaLabelledby: String? = null,
-    defaultValue: PMSome<PMCalendarDate?>? = null,
-    disabled: Boolean? = null,
-    firstDayOfWeek: PMFirstDayOfWeek? = null,
-    focusedValue: PMCalendarDate? = null,
+    defaultValue: PMCalendarDate? = null,
+    onChange: ((PMCalendarDate?) -> Unit)? = null,
+    minValue: PMCalendarDate? = null,
+    maxValue: PMCalendarDate? = null,
     isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
     locale: String? = null,
-    maxValue: PMCalendarDate? = null,
-    messages: PMCalendarMessages? = null,
-    minValue: PMCalendarDate? = null,
-    onChange: ((PMCalendarDate?) -> Unit)? = null,
+    firstDayOfWeek: PMFirstDayOfWeek? = null,
+    focusedValue: PMCalendarDate? = null,
     onFocusChange: ((PMCalendarDate) -> Unit)? = null,
-    value: PMSome<PMCalendarDate?>? = null,
+    disabled: Boolean? = null,
+    messages: PMCalendarMessages? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
 ) {
-    PMCalendar.Render(PMCalendarProps(ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, defaultValue = defaultValue, disabled = disabled, firstDayOfWeek = firstDayOfWeek, focusedValue = focusedValue, isDateUnavailable = isDateUnavailable, locale = locale, maxValue = maxValue, messages = messages, minValue = minValue, onChange = onChange, onFocusChange = onFocusChange, value = value))
+    PMCalendar.Render(PMCalendarProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, focusedValue = focusedValue, onFocusChange = onFocusChange, disabled = disabled, messages = messages, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby))
+}
+
+/**
+ * Calendar, drawn by `PMCalendar` from its props given as arguments: the properties of
+ * `PMCalendarProps`. With `value`: the app holds the value and passes it on every draw, `nil` for
+ * no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMCalendar(
+    value: PMCalendarDate?,
+    defaultValue: PMCalendarDate? = null,
+    onChange: ((PMCalendarDate?) -> Unit)? = null,
+    minValue: PMCalendarDate? = null,
+    maxValue: PMCalendarDate? = null,
+    isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
+    locale: String? = null,
+    firstDayOfWeek: PMFirstDayOfWeek? = null,
+    focusedValue: PMCalendarDate? = null,
+    onFocusChange: ((PMCalendarDate) -> Unit)? = null,
+    disabled: Boolean? = null,
+    messages: PMCalendarMessages? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+) {
+    PMCalendar.Render(PMCalendarProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, focusedValue = focusedValue, onFocusChange = onFocusChange, disabled = disabled, messages = messages, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby))
 }
 
 /**
@@ -537,17 +648,17 @@ fun PMCalendar(
  */
 @Composable
 fun PMCard(
-    `as`: PMCardAs? = null,
+    title: String? = null,
     headingLevel: PMCardHeadingLevel? = null,
+    patch: PMCardPatch? = null,
+    `as`: PMCardAs? = null,
     href: String? = null,
     label: String? = null,
-    media: PMContent? = null,
     onNavigate: ((String) -> Unit)? = null,
-    patch: PMCardPatch? = null,
-    title: String? = null,
+    media: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMCard.Render(PMCardProps(`as` = `as`, headingLevel = headingLevel, href = href, label = label, media = media, onNavigate = onNavigate, patch = patch, title = title, children = children))
+    PMCard.Render(PMCardProps(title = title, headingLevel = headingLevel, patch = patch, `as` = `as`, href = href, label = label, onNavigate = onNavigate, media = media, children = children))
 }
 
 /**
@@ -556,17 +667,17 @@ fun PMCard(
  */
 @Composable
 fun PMCarousel(
-    defaultIndex: Double? = null,
-    index: Double? = null,
-    label: String,
-    loop: Boolean? = null,
-    nextLabel: String? = null,
-    onIndexChange: ((Double) -> Unit)? = null,
-    previousLabel: String? = null,
-    roleDescriptions: PMCarouselRoleDescriptions? = null,
     slides: List<PMCarouselSlide>,
+    label: String,
+    previousLabel: String? = null,
+    nextLabel: String? = null,
+    roleDescriptions: PMCarouselRoleDescriptions? = null,
+    index: Double? = null,
+    defaultIndex: Double? = null,
+    onIndexChange: ((Double) -> Unit)? = null,
+    loop: Boolean? = null,
 ) {
-    PMCarousel.Render(PMCarouselProps(defaultIndex = defaultIndex, index = index, label = label, loop = loop, nextLabel = nextLabel, onIndexChange = onIndexChange, previousLabel = previousLabel, roleDescriptions = roleDescriptions, slides = slides))
+    PMCarousel.Render(PMCarouselProps(slides = slides, label = label, previousLabel = previousLabel, nextLabel = nextLabel, roleDescriptions = roleDescriptions, index = index, defaultIndex = defaultIndex, onIndexChange = onIndexChange, loop = loop))
 }
 
 /**
@@ -575,16 +686,16 @@ fun PMCarousel(
  */
 @Composable
 fun PMChatMessage(
-    actions: PMContent? = null,
+    role: PMChatMessageRole,
     author: String,
     avatar: String? = null,
-    role: PMChatMessageRole,
+    time: String? = null,
     status: PMChatMessageStatus? = null,
     statusMessage: String? = null,
-    time: String? = null,
+    actions: PMContent? = null,
     children: PMContent,
 ) {
-    PMChatMessage.Render(PMChatMessageProps(actions = actions, author = author, avatar = avatar, role = role, status = status, statusMessage = statusMessage, time = time, children = children))
+    PMChatMessage.Render(PMChatMessageProps(role = role, author = author, avatar = avatar, time = time, status = status, statusMessage = statusMessage, actions = actions, children = children))
 }
 
 /**
@@ -593,13 +704,13 @@ fun PMChatMessage(
  */
 @Composable
 fun PMChatThread(
-    empty: PMContent? = null,
     label: String,
-    messages: PMChatThreadMessages? = null,
+    empty: PMContent? = null,
     streaming: Boolean? = null,
+    messages: PMChatThreadMessages? = null,
     children: PMContent? = null,
 ) {
-    PMChatThread.Render(PMChatThreadProps(empty = empty, label = label, messages = messages, streaming = streaming, children = children))
+    PMChatThread.Render(PMChatThreadProps(label = label, empty = empty, streaming = streaming, messages = messages, children = children))
 }
 
 /**
@@ -608,21 +719,21 @@ fun PMChatThread(
  */
 @Composable
 fun PMCheckbox(
+    label: String? = null,
+    checked: PMCheckedState? = null,
+    defaultChecked: PMCheckedState? = null,
+    onCheckedChange: ((PMCheckedState) -> Unit)? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    value: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    checked: PMCheckedState? = null,
-    defaultChecked: PMCheckedState? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    label: String? = null,
-    name: String? = null,
-    onCheckedChange: ((PMCheckedState) -> Unit)? = null,
-    value: String? = null,
 ) {
-    PMCheckbox.Render(PMCheckboxProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, checked = checked, defaultChecked = defaultChecked, disabled = disabled, id = id, invalid = invalid, label = label, name = name, onCheckedChange = onCheckedChange, value = value))
+    PMCheckbox.Render(PMCheckboxProps(label = label, checked = checked, defaultChecked = defaultChecked, onCheckedChange = onCheckedChange, disabled = disabled, invalid = invalid, name = name, value = value, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -631,44 +742,111 @@ fun PMCheckbox(
  */
 @Composable
 fun PMCheckboxGroup(
+    options: List<PMCheckboxGroupOption>,
+    value: List<String>? = null,
+    defaultValue: List<String>? = null,
+    onChange: ((List<String>) -> Unit)? = null,
+    orientation: PMCheckboxGroupOrientation? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: List<String>? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    name: String? = null,
-    onChange: ((List<String>) -> Unit)? = null,
-    options: List<PMCheckboxGroupOption>,
-    orientation: PMCheckboxGroupOrientation? = null,
-    value: List<String>? = null,
 ) {
-    PMCheckboxGroup.Render(PMCheckboxGroupProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, name = name, onChange = onChange, options = options, orientation = orientation, value = value))
+    PMCheckboxGroup.Render(PMCheckboxGroupProps(options = options, value = value, defaultValue = defaultValue, onChange = onChange, orientation = orientation, invalid = invalid, disabled = disabled, name = name, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
  * ChoiceCard, drawn by `PMChoiceCard` from its props given as arguments: the properties of
- * `PMChoiceCardProps`.
+ * `PMChoiceCardProps`. `mode` `single`, without `value`: the member holds its own value, from
+ * `defaultValue`.
  */
 @Composable
 fun PMChoiceCard(
+    options: List<PMChoiceCardOption>,
+    label: String,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    columns: PMChoiceCardColumns? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    columns: PMChoiceCardColumns? = null,
-    defaultValue: PMChoiceValue? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    label: String,
-    mode: PMChoiceCardMode,
-    onChange: ((PMChoiceValue) -> Unit)? = null,
-    options: List<PMChoiceCardOption>,
-    value: PMChoiceValue? = null,
 ) {
-    PMChoiceCard.Render(PMChoiceCardProps(ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, columns = columns, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, label = label, mode = mode, onChange = onChange, options = options, value = value))
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = null, defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * ChoiceCard, drawn by `PMChoiceCard` from its props given as arguments: the properties of
+ * `PMChoiceCardProps`. `mode` `single`, with `value`: the app holds the value, a `String`, and
+ * passes it on every draw.
+ */
+@Composable
+fun PMChoiceCard(
+    options: List<PMChoiceCardOption>,
+    label: String,
+    value: String,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    columns: PMChoiceCardColumns? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Single, options = options, label = label, value = PMChoiceValue.Single(value), defaultValue = defaultValue?.let { PMChoiceValue.Single(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Single) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * ChoiceCard, drawn by `PMChoiceCard` from its props given as arguments: the properties of
+ * `PMChoiceCardProps`. `mode` `multiple`, without `value`: the member holds its own value, from
+ * `defaultValue`, which this case requires.
+ */
+@Composable
+fun PMChoiceCard(
+    options: List<PMChoiceCardOption>,
+    label: String,
+    defaultValue: List<String>,
+    onChange: ((List<String>) -> Unit)? = null,
+    columns: PMChoiceCardColumns? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = null, defaultValue = PMChoiceValue.Multiple(defaultValue), onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * ChoiceCard, drawn by `PMChoiceCard` from its props given as arguments: the properties of
+ * `PMChoiceCardProps`. `mode` `multiple`, with `value`: the app holds the value, a `List<String>`,
+ * and passes it on every draw.
+ */
+@Composable
+fun PMChoiceCard(
+    options: List<PMChoiceCardOption>,
+    label: String,
+    value: List<String>,
+    defaultValue: List<String>? = null,
+    onChange: ((List<String>) -> Unit)? = null,
+    columns: PMChoiceCardColumns? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMChoiceCard.Render(PMChoiceCardProps(mode = PMChoiceCardMode.Multiple, options = options, label = label, value = PMChoiceValue.Multiple(value), defaultValue = defaultValue?.let { PMChoiceValue.Multiple(it) }, onChange = onChange?.let { report -> { value: PMChoiceValue -> if (value is PMChoiceValue.Multiple) report(value.value) } }, columns = columns, disabled = disabled, invalid = invalid, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -698,12 +876,12 @@ fun PMCode(
 @Composable
 fun PMCodeBlock(
     children: String,
-    copiedLabel: String? = null,
+    label: String? = null,
     copyable: Boolean? = null,
     copyLabel: String? = null,
-    label: String? = null,
+    copiedLabel: String? = null,
 ) {
-    PMCodeBlock.Render(PMCodeBlockProps(children = children, copiedLabel = copiedLabel, copyable = copyable, copyLabel = copyLabel, label = label))
+    PMCodeBlock.Render(PMCodeBlockProps(label = label, copyable = copyable, copyLabel = copyLabel, copiedLabel = copiedLabel, children = children))
 }
 
 /**
@@ -712,14 +890,30 @@ fun PMCodeBlock(
  */
 @Composable
 fun PMCollapsible(
-    defaultOpen: Boolean? = null,
-    keepMounted: Boolean? = null,
     label: String,
-    onOpenChange: ((Boolean) -> Unit)? = null,
+    defaultOpen: Boolean? = null,
     open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    keepMounted: Boolean? = null,
     children: PMContent,
 ) {
-    PMCollapsible.Render(PMCollapsibleProps(defaultOpen = defaultOpen, keepMounted = keepMounted, label = label, onOpenChange = onOpenChange, open = open, children = children))
+    PMCollapsible.Render(PMCollapsibleProps(label = label, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, keepMounted = keepMounted, children = children))
+}
+
+/**
+ * Collapsible, drawn by `PMCollapsible` from its props given as arguments: the properties of
+ * `PMCollapsibleProps`, its words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMCollapsible(
+    text: String,
+    label: String,
+    defaultOpen: Boolean? = null,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    keepMounted: Boolean? = null,
+) {
+    PMCollapsible.Render(PMCollapsibleProps(label = label, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, keepMounted = keepMounted, children = { Text(text) }))
 }
 
 /**
@@ -728,60 +922,97 @@ fun PMCollapsible(
  */
 @Composable
 fun PMColorInput(
+    pickerLabel: String,
+    value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
     alpha: Boolean? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
+    name: String? = null,
+    defaultOpen: Boolean? = null,
+    messages: PMColorInputMessages? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultOpen: Boolean? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    messages: PMColorInputMessages? = null,
-    name: String? = null,
-    onChange: ((String) -> Unit)? = null,
-    pickerLabel: String,
-    size: PMControlSize? = null,
-    value: String? = null,
 ) {
-    PMColorInput.Render(PMColorInputProps(alpha = alpha, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, messages = messages, name = name, onChange = onChange, pickerLabel = pickerLabel, size = size, value = value))
+    PMColorInput.Render(PMColorInputProps(pickerLabel = pickerLabel, value = value, defaultValue = defaultValue, onChange = onChange, alpha = alpha, size = size, disabled = disabled, invalid = invalid, id = id, name = name, defaultOpen = defaultOpen, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
  * Combobox, drawn by `PMCombobox` from its props given as arguments: the properties of
- * `PMComboboxProps`.
+ * `PMComboboxProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMCombobox(
+    options: List<PMComboboxOption>,
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    inputValue: String? = null,
+    onInputChange: ((String) -> Unit)? = null,
     allowsCustomValue: Boolean? = null,
+    onLoadMore: (() -> Unit)? = null,
+    messages: PMComboboxMessages? = null,
+    filter: PMComboboxFilter? = null,
+    loading: Boolean? = null,
+    emptyMessage: String? = null,
+    clearable: Boolean? = null,
+    onBlur: (() -> Unit)? = null,
+    size: PMControlSize? = null,
+    placeholder: String? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    presentation: PMComboboxPresentation? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    clearable: Boolean? = null,
     defaultOpen: Boolean? = null,
-    defaultValue: PMSome<String?>? = null,
-    disabled: Boolean? = null,
-    emptyMessage: String? = null,
-    filter: PMComboboxFilter? = null,
-    id: String? = null,
-    inputValue: String? = null,
-    invalid: Boolean? = null,
-    loading: Boolean? = null,
-    messages: PMComboboxMessages? = null,
-    name: String? = null,
-    onBlur: (() -> Unit)? = null,
-    onChange: ((String?) -> Unit)? = null,
-    onInputChange: ((String) -> Unit)? = null,
-    onLoadMore: (() -> Unit)? = null,
-    options: List<PMComboboxOption>,
-    placeholder: String? = null,
-    presentation: PMComboboxPresentation? = null,
-    size: PMControlSize? = null,
-    value: PMSome<String?>? = null,
 ) {
-    PMCombobox.Render(PMComboboxProps(allowsCustomValue = allowsCustomValue, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, clearable = clearable, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, emptyMessage = emptyMessage, filter = filter, id = id, inputValue = inputValue, invalid = invalid, loading = loading, messages = messages, name = name, onBlur = onBlur, onChange = onChange, onInputChange = onInputChange, onLoadMore = onLoadMore, options = options, placeholder = placeholder, presentation = presentation, size = size, value = value))
+    PMCombobox.Render(PMComboboxProps(options = options, value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, inputValue = inputValue, onInputChange = onInputChange, allowsCustomValue = allowsCustomValue, onLoadMore = onLoadMore, messages = messages, filter = filter, loading = loading, emptyMessage = emptyMessage, clearable = clearable, onBlur = onBlur, size = size, placeholder = placeholder, disabled = disabled, invalid = invalid, name = name, id = id, presentation = presentation, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+}
+
+/**
+ * Combobox, drawn by `PMCombobox` from its props given as arguments: the properties of
+ * `PMComboboxProps`. With `value`: the app holds the value and passes it on every draw, `nil` for
+ * no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMCombobox(
+    options: List<PMComboboxOption>,
+    value: String?,
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    inputValue: String? = null,
+    onInputChange: ((String) -> Unit)? = null,
+    allowsCustomValue: Boolean? = null,
+    onLoadMore: (() -> Unit)? = null,
+    messages: PMComboboxMessages? = null,
+    filter: PMComboboxFilter? = null,
+    loading: Boolean? = null,
+    emptyMessage: String? = null,
+    clearable: Boolean? = null,
+    onBlur: (() -> Unit)? = null,
+    size: PMControlSize? = null,
+    placeholder: String? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    presentation: PMComboboxPresentation? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+    defaultOpen: Boolean? = null,
+) {
+    PMCombobox.Render(PMComboboxProps(options = options, value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, inputValue = inputValue, onInputChange = onInputChange, allowsCustomValue = allowsCustomValue, onLoadMore = onLoadMore, messages = messages, filter = filter, loading = loading, emptyMessage = emptyMessage, clearable = clearable, onBlur = onBlur, size = size, placeholder = placeholder, disabled = disabled, invalid = invalid, name = name, id = id, presentation = presentation, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
@@ -803,16 +1034,16 @@ fun PMCommentThread(
  */
 @Composable
 fun PMCommentThreadComment(
-    actions: PMContent? = null,
     author: String,
     avatar: PMContent? = null,
+    time: PMContent? = null,
     edited: Boolean? = null,
     meta: PMContent? = null,
+    actions: PMContent? = null,
     replies: PMContent? = null,
-    time: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMCommentThread.RenderComment(PMCommentThreadCommentProps(actions = actions, author = author, avatar = avatar, edited = edited, meta = meta, replies = replies, time = time, children = children))
+    PMCommentThread.RenderComment(PMCommentThreadCommentProps(author = author, avatar = avatar, time = time, edited = edited, meta = meta, actions = actions, replies = replies, children = children))
 }
 
 /**
@@ -821,22 +1052,22 @@ fun PMCommentThreadComment(
  */
 @Composable
 fun PMConfirmDialog(
-    cancelLabel: String? = null,
-    closeLabel: String? = null,
-    confirmLabel: String,
-    confirmWith: String? = null,
-    confirmWithError: String? = null,
-    confirmWithLabel: String? = null,
-    description: String? = null,
-    onConfirm: () -> Unit,
-    onOpenChange: ((Boolean) -> Unit)? = null,
-    open: Boolean? = null,
-    presentation: PMConfirmDialogPresentation? = null,
     title: String,
+    confirmLabel: String,
+    onConfirm: () -> Unit,
+    description: String? = null,
     tone: PMConfirmDialogTone? = null,
+    cancelLabel: String? = null,
     trigger: PMContent? = null,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    presentation: PMConfirmDialogPresentation? = null,
+    closeLabel: String? = null,
+    confirmWith: String? = null,
+    confirmWithLabel: String? = null,
+    confirmWithError: String? = null,
 ) {
-    PMConfirmDialog.Render(PMConfirmDialogProps(cancelLabel = cancelLabel, closeLabel = closeLabel, confirmLabel = confirmLabel, confirmWith = confirmWith, confirmWithError = confirmWithError, confirmWithLabel = confirmWithLabel, description = description, onConfirm = onConfirm, onOpenChange = onOpenChange, open = open, presentation = presentation, title = title, tone = tone, trigger = trigger))
+    PMConfirmDialog.Render(PMConfirmDialogProps(title = title, confirmLabel = confirmLabel, onConfirm = onConfirm, description = description, tone = tone, cancelLabel = cancelLabel, trigger = trigger, open = open, onOpenChange = onOpenChange, presentation = presentation, closeLabel = closeLabel, confirmWith = confirmWith, confirmWithLabel = confirmWithLabel, confirmWithError = confirmWithError))
 }
 
 /**
@@ -861,15 +1092,15 @@ fun PMContextMenu(
 fun PMConversationPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
+    title: String,
+    thread: PMContent,
+    composer: PMContent,
+    description: String? = null,
     actions: PMContent? = null,
     aside: PMContent? = null,
     asideLabel: String? = null,
-    composer: PMContent,
-    description: String? = null,
-    thread: PMContent,
-    title: String,
 ) {
-    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, aside = aside, asideLabel = asideLabel, composer = composer, description = description, thread = thread, title = title))
+    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, thread = thread, composer = composer, description = description, actions = actions, aside = aside, asideLabel = asideLabel))
 }
 
 /**
@@ -878,13 +1109,13 @@ fun PMConversationPage(
  */
 @Composable
 fun PMCopyButton(
-    copiedLabel: String,
-    disabled: Boolean? = null,
-    label: String,
-    size: PMCopyButtonSize? = null,
     value: String,
+    label: String,
+    copiedLabel: String,
+    size: PMCopyButtonSize? = null,
+    disabled: Boolean? = null,
 ) {
-    PMCopyButton.Render(PMCopyButtonProps(copiedLabel = copiedLabel, disabled = disabled, label = label, size = size, value = value))
+    PMCopyButton.Render(PMCopyButtonProps(value = value, label = label, copiedLabel = copiedLabel, size = size, disabled = disabled))
 }
 
 /**
@@ -893,15 +1124,15 @@ fun PMCopyButton(
  */
 @Composable
 fun PMCountdown(
-    announce: Boolean? = null,
+    until: String,
     label: String,
     largestUnit: PMCountdownLargestUnit? = null,
+    onEnd: (() -> Unit)? = null,
+    announce: Boolean? = null,
     locale: String? = null,
     messages: PMCountdownMessages? = null,
-    onEnd: (() -> Unit)? = null,
-    until: String,
 ) {
-    PMCountdown.Render(PMCountdownProps(announce = announce, label = label, largestUnit = largestUnit, locale = locale, messages = messages, onEnd = onEnd, until = until))
+    PMCountdown.Render(PMCountdownProps(until = until, label = label, largestUnit = largestUnit, onEnd = onEnd, announce = announce, locale = locale, messages = messages))
 }
 
 /**
@@ -910,20 +1141,20 @@ fun PMCountdown(
  */
 @Composable
 fun PMCursorPagination(
-    disabled: Boolean? = null,
-    hasNext: Boolean,
     hasPrevious: Boolean,
+    hasNext: Boolean,
+    onNext: () -> Unit,
+    position: String? = null,
+    pending: Boolean? = null,
+    disabled: Boolean? = null,
     label: String? = null,
     messages: PMCursorPaginationMessages? = null,
-    mode: PMCursorPaginationMode? = null,
-    nextHref: String? = null,
-    onNext: () -> Unit,
-    onPrevious: (() -> Unit)? = null,
-    pending: Boolean? = null,
-    position: String? = null,
     previousHref: String? = null,
+    nextHref: String? = null,
+    mode: PMCursorPaginationMode? = null,
+    onPrevious: (() -> Unit)? = null,
 ) {
-    PMCursorPagination.Render(PMCursorPaginationProps(disabled = disabled, hasNext = hasNext, hasPrevious = hasPrevious, label = label, messages = messages, mode = mode, nextHref = nextHref, onNext = onNext, onPrevious = onPrevious, pending = pending, position = position, previousHref = previousHref))
+    PMCursorPagination.Render(PMCursorPaginationProps(hasPrevious = hasPrevious, hasNext = hasNext, onNext = onNext, position = position, pending = pending, disabled = disabled, label = label, messages = messages, previousHref = previousHref, nextHref = nextHref, mode = mode, onPrevious = onPrevious))
 }
 
 /**
@@ -934,15 +1165,15 @@ fun PMCursorPagination(
 fun PMDashboard(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    actions: PMContent? = null,
-    description: String? = null,
-    primary: PMContent,
-    secondary: PMContent? = null,
-    stats: List<PMStatProps>? = null,
     title: String,
+    primary: PMContent,
+    description: String? = null,
+    actions: PMContent? = null,
     titleEdit: PMContent? = null,
+    stats: List<PMStatProps>? = null,
+    secondary: PMContent? = null,
 ) {
-    PMDashboard.Render(PMDashboardProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, primary = primary, secondary = secondary, stats = stats, title = title, titleEdit = titleEdit))
+    PMDashboard.Render(PMDashboardProps(loadStatus = loadStatus, onRetry = onRetry, title = title, primary = primary, description = description, actions = actions, titleEdit = titleEdit, stats = stats, secondary = secondary))
 }
 
 /**
@@ -963,94 +1194,160 @@ fun PMDashboardPanel(
  */
 @Composable
 fun <Row> PMDataTable(
-    bulkActions: PMContent? = null,
     columns: List<PMDataTableColumn<Row>>,
     data: List<Row>,
-    defaultExpanded: Set<String>? = null,
-    emptyState: PMEmptyStateProps,
-    expanded: Set<String>? = null,
     getRowId: (Row) -> String,
+    emptyState: PMEmptyStateProps,
+    label: String,
+    sort: PMDataTableSort? = null,
+    onSortChange: ((PMDataTableSort) -> Unit)? = null,
+    selection: Set<String>? = null,
+    onSelectionChange: ((Set<String>) -> Unit)? = null,
     getRowLabel: ((Row) -> String)? = null,
     getRowName: ((Row) -> String)? = null,
-    isRowExpandable: ((Row) -> Boolean)? = null,
-    label: String,
-    loading: Boolean? = null,
-    messages: PMDataTableMessages? = null,
-    onExpandedChange: ((Set<String>) -> Unit)? = null,
     onRowClick: ((Row) -> Unit)? = null,
-    onSelectionChange: ((Set<String>) -> Unit)? = null,
-    onSortChange: ((PMDataTableSort) -> Unit)? = null,
-    pagination: PMContent? = null,
     rowDetail: (@Composable (PMDataTableRowDetail<Row>) -> Unit)? = null,
-    selection: Set<String>? = null,
-    sort: PMDataTableSort? = null,
+    expanded: Set<String>? = null,
+    defaultExpanded: Set<String>? = null,
+    isRowExpandable: ((Row) -> Boolean)? = null,
+    onExpandedChange: ((Set<String>) -> Unit)? = null,
+    bulkActions: PMContent? = null,
+    loading: Boolean? = null,
+    pagination: PMContent? = null,
     stickyHeader: Boolean? = null,
+    messages: PMDataTableMessages? = null,
 ) {
-    PMDataTable.Render(PMDataTableProps(bulkActions = bulkActions, columns = columns, data = data, defaultExpanded = defaultExpanded, emptyState = emptyState, expanded = expanded, getRowId = getRowId, getRowLabel = getRowLabel, getRowName = getRowName, isRowExpandable = isRowExpandable, label = label, loading = loading, messages = messages, onExpandedChange = onExpandedChange, onRowClick = onRowClick, onSelectionChange = onSelectionChange, onSortChange = onSortChange, pagination = pagination, rowDetail = rowDetail, selection = selection, sort = sort, stickyHeader = stickyHeader))
+    PMDataTable.Render(PMDataTableProps(columns = columns, data = data, getRowId = getRowId, emptyState = emptyState, label = label, sort = sort, onSortChange = onSortChange, selection = selection, onSelectionChange = onSelectionChange, getRowLabel = getRowLabel, getRowName = getRowName, onRowClick = onRowClick, rowDetail = rowDetail, expanded = expanded, defaultExpanded = defaultExpanded, isRowExpandable = isRowExpandable, onExpandedChange = onExpandedChange, bulkActions = bulkActions, loading = loading, pagination = pagination, stickyHeader = stickyHeader, messages = messages))
 }
 
 /**
  * DatePicker, drawn by `PMDatePicker` from its props given as arguments: the properties of
- * `PMDatePickerProps`.
+ * `PMDatePickerProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMDatePicker(
+    defaultValue: PMCalendarDate? = null,
+    onChange: ((PMCalendarDate?) -> Unit)? = null,
+    minValue: PMCalendarDate? = null,
+    maxValue: PMCalendarDate? = null,
+    isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
+    locale: String? = null,
+    firstDayOfWeek: PMFirstDayOfWeek? = null,
+    granularity: PMDatePickerGranularity? = null,
+    clearable: Boolean? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    presentation: PMDatePickerPresentation? = null,
+    messages: PMDatePickerMessages? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    clearable: Boolean? = null,
     defaultOpen: Boolean? = null,
-    defaultValue: PMSome<PMCalendarDate?>? = null,
-    disabled: Boolean? = null,
-    firstDayOfWeek: PMFirstDayOfWeek? = null,
-    granularity: PMDatePickerGranularity? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
+) {
+    PMDatePicker.Render(PMDatePickerProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, granularity = granularity, clearable = clearable, size = size, disabled = disabled, invalid = invalid, name = name, id = id, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+}
+
+/**
+ * DatePicker, drawn by `PMDatePicker` from its props given as arguments: the properties of
+ * `PMDatePickerProps`. With `value`: the app holds the value and passes it on every draw, `nil` for
+ * no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMDatePicker(
+    value: PMCalendarDate?,
+    defaultValue: PMCalendarDate? = null,
+    onChange: ((PMCalendarDate?) -> Unit)? = null,
+    minValue: PMCalendarDate? = null,
+    maxValue: PMCalendarDate? = null,
     isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
     locale: String? = null,
-    maxValue: PMCalendarDate? = null,
-    messages: PMDatePickerMessages? = null,
-    minValue: PMCalendarDate? = null,
-    name: String? = null,
-    onChange: ((PMCalendarDate?) -> Unit)? = null,
-    presentation: PMDatePickerPresentation? = null,
+    firstDayOfWeek: PMFirstDayOfWeek? = null,
+    granularity: PMDatePickerGranularity? = null,
+    clearable: Boolean? = null,
     size: PMControlSize? = null,
-    value: PMSome<PMCalendarDate?>? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    presentation: PMDatePickerPresentation? = null,
+    messages: PMDatePickerMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+    defaultOpen: Boolean? = null,
 ) {
-    PMDatePicker.Render(PMDatePickerProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, clearable = clearable, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, firstDayOfWeek = firstDayOfWeek, granularity = granularity, id = id, invalid = invalid, isDateUnavailable = isDateUnavailable, locale = locale, maxValue = maxValue, messages = messages, minValue = minValue, name = name, onChange = onChange, presentation = presentation, size = size, value = value))
+    PMDatePicker.Render(PMDatePickerProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, granularity = granularity, clearable = clearable, size = size, disabled = disabled, invalid = invalid, name = name, id = id, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
  * DateRangePicker, drawn by `PMDateRangePicker` from its props given as arguments: the properties
- * of `PMDateRangePickerProps`.
+ * of `PMDateRangePickerProps`. Without `value`: the member holds its own value, from
+ * `defaultValue`, and reports each change.
  */
 @Composable
 fun PMDateRangePicker(
+    defaultValue: PMDateRange? = null,
+    onChange: ((PMDateRange?) -> Unit)? = null,
+    minValue: PMCalendarDate? = null,
+    maxValue: PMCalendarDate? = null,
+    isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
+    locale: String? = null,
+    firstDayOfWeek: PMFirstDayOfWeek? = null,
+    clearable: Boolean? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
+    startName: String? = null,
+    endName: String? = null,
+    presentation: PMDateRangePickerPresentation? = null,
+    messages: PMDateRangePickerMessages? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    clearable: Boolean? = null,
     defaultOpen: Boolean? = null,
-    defaultValue: PMSome<PMDateRange?>? = null,
-    disabled: Boolean? = null,
-    endName: String? = null,
-    firstDayOfWeek: PMFirstDayOfWeek? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
+) {
+    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+}
+
+/**
+ * DateRangePicker, drawn by `PMDateRangePicker` from its props given as arguments: the properties
+ * of `PMDateRangePickerProps`. With `value`: the app holds the value and passes it on every draw,
+ * `nil` for no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMDateRangePicker(
+    value: PMDateRange?,
+    defaultValue: PMDateRange? = null,
+    onChange: ((PMDateRange?) -> Unit)? = null,
+    minValue: PMCalendarDate? = null,
+    maxValue: PMCalendarDate? = null,
     isDateUnavailable: ((PMCalendarDate) -> Boolean)? = null,
     locale: String? = null,
-    maxValue: PMCalendarDate? = null,
-    messages: PMDateRangePickerMessages? = null,
-    minValue: PMCalendarDate? = null,
-    onChange: ((PMDateRange?) -> Unit)? = null,
-    presentation: PMDateRangePickerPresentation? = null,
+    firstDayOfWeek: PMFirstDayOfWeek? = null,
+    clearable: Boolean? = null,
     size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
     startName: String? = null,
-    value: PMSome<PMDateRange?>? = null,
+    endName: String? = null,
+    presentation: PMDateRangePickerPresentation? = null,
+    messages: PMDateRangePickerMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+    defaultOpen: Boolean? = null,
 ) {
-    PMDateRangePicker.Render(PMDateRangePickerProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, clearable = clearable, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, endName = endName, firstDayOfWeek = firstDayOfWeek, id = id, invalid = invalid, isDateUnavailable = isDateUnavailable, locale = locale, maxValue = maxValue, messages = messages, minValue = minValue, onChange = onChange, presentation = presentation, size = size, startName = startName, value = value))
+    PMDateRangePicker.Render(PMDateRangePickerProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, minValue = minValue, maxValue = maxValue, isDateUnavailable = isDateUnavailable, locale = locale, firstDayOfWeek = firstDayOfWeek, clearable = clearable, size = size, disabled = disabled, invalid = invalid, id = id, startName = startName, endName = endName, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
@@ -1059,11 +1356,11 @@ fun PMDateRangePicker(
  */
 @Composable
 fun PMDensityScope(
-    `as`: PMDensityScopeAs? = null,
     value: PMDensityScopeValue,
+    `as`: PMDensityScopeAs? = null,
     children: PMContent? = null,
 ) {
-    PMDensityScope.Render(PMDensityScopeProps(`as` = `as`, value = value, children = children))
+    PMDensityScope.Render(PMDensityScopeProps(value = value, `as` = `as`, children = children))
 }
 
 /**
@@ -1086,19 +1383,19 @@ fun PMDescriptionList(
 fun PMDetailPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    actions: PMContent? = null,
-    aside: PMContent? = null,
     backLabel: String,
-    media: PMContent? = null,
-    meta: PMContent? = null,
     onBack: () -> Unit,
-    stickyAside: Boolean? = null,
-    tabs: PMContent? = null,
     title: String,
+    media: PMContent? = null,
     titleEdit: PMContent? = null,
+    meta: PMContent? = null,
+    actions: PMContent? = null,
+    tabs: PMContent? = null,
+    aside: PMContent? = null,
+    stickyAside: Boolean? = null,
     children: PMContent? = null,
 ) {
-    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, aside = aside, backLabel = backLabel, media = media, meta = meta, onBack = onBack, stickyAside = stickyAside, tabs = tabs, title = title, titleEdit = titleEdit, children = children))
+    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, backLabel = backLabel, onBack = onBack, title = title, media = media, titleEdit = titleEdit, meta = meta, actions = actions, tabs = tabs, aside = aside, stickyAside = stickyAside, children = children))
 }
 
 /**
@@ -1107,35 +1404,35 @@ fun PMDetailPage(
  */
 @Composable
 fun PMDialog(
-    alert: Boolean? = null,
-    closeLabel: String? = null,
-    defaultOpen: Boolean? = null,
-    description: String? = null,
-    dismissible: Boolean? = null,
-    footer: PMContent? = null,
-    initialFocus: PMDialogInitialFocus? = null,
-    onOpenChange: ((Boolean) -> Unit)? = null,
-    open: Boolean? = null,
-    presentation: PMDialogPresentation? = null,
-    size: PMControlSize? = null,
     title: String,
+    open: Boolean? = null,
+    defaultOpen: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
     trigger: PMContent? = null,
+    description: String? = null,
+    size: PMControlSize? = null,
+    footer: PMContent? = null,
+    dismissible: Boolean? = null,
+    initialFocus: PMDialogInitialFocus? = null,
+    alert: Boolean? = null,
+    presentation: PMDialogPresentation? = null,
+    closeLabel: String? = null,
     children: PMContent? = null,
 ) {
-    PMDialog.Render(PMDialogProps(alert = alert, closeLabel = closeLabel, defaultOpen = defaultOpen, description = description, dismissible = dismissible, footer = footer, initialFocus = initialFocus, onOpenChange = onOpenChange, open = open, presentation = presentation, size = size, title = title, trigger = trigger, children = children))
+    PMDialog.Render(PMDialogProps(title = title, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, trigger = trigger, description = description, size = size, footer = footer, dismissible = dismissible, initialFocus = initialFocus, alert = alert, presentation = presentation, closeLabel = closeLabel, children = children))
 }
 
 /** Diff, drawn by `PMDiff` from its props given as arguments: the properties of `PMDiffProps`. */
 @Composable
 fun PMDiff(
-    after: PMSome<String?>? = null,
-    before: PMSome<String?>? = null,
-    context: Double? = null,
+    before: String? = null,
+    after: String? = null,
     display: PMDiffDisplay? = null,
     label: String? = null,
+    context: Double? = null,
     messages: PMDiffMessages? = null,
 ) {
-    PMDiff.Render(PMDiffProps(after = after, before = before, context = context, display = display, label = label, messages = messages))
+    PMDiff.Render(PMDiffProps(before = before, after = after, display = display, label = label, context = context, messages = messages))
 }
 
 /**
@@ -1144,18 +1441,18 @@ fun PMDiff(
  */
 @Composable
 fun PMDonutChart(
+    segments: List<PMDonutSegment>,
+    label: String,
     center: PMDonutCenter? = null,
     format: PMValueFormat? = null,
-    label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onSelect: ((PMDonutSelection) -> Unit)? = null,
-    segments: List<PMDonutSegment>,
     size: PMControlSize? = null,
+    locale: String? = null,
     tooltip: PMChartTooltip? = null,
+    onSelect: ((PMDonutSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMDonutChart.Render(PMDonutChartProps(center = center, format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, segments = segments, size = size, tooltip = tooltip))
+    PMDonutChart.Render(PMDonutChartProps(segments = segments, label = label, center = center, format = format, size = size, locale = locale, tooltip = tooltip, onSelect = onSelect, loading = loading, messages = messages))
 }
 
 /**
@@ -1164,48 +1461,77 @@ fun PMDonutChart(
  */
 @Composable
 fun PMDrawer(
-    closeLabel: String? = null,
-    defaultOpen: Boolean? = null,
-    description: String? = null,
-    dismissible: Boolean? = null,
-    footer: PMContent? = null,
-    initialFocus: PMDrawerInitialFocus? = null,
-    onOpenChange: ((Boolean) -> Unit)? = null,
-    open: Boolean? = null,
+    title: String,
     side: PMDrawerSide? = null,
     size: PMControlSize? = null,
-    title: String,
+    open: Boolean? = null,
+    defaultOpen: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    description: String? = null,
+    footer: PMContent? = null,
+    dismissible: Boolean? = null,
+    initialFocus: PMDrawerInitialFocus? = null,
+    closeLabel: String? = null,
     children: PMContent? = null,
 ) {
-    PMDrawer.Render(PMDrawerProps(closeLabel = closeLabel, defaultOpen = defaultOpen, description = description, dismissible = dismissible, footer = footer, initialFocus = initialFocus, onOpenChange = onOpenChange, open = open, side = side, size = size, title = title, children = children))
+    PMDrawer.Render(PMDrawerProps(title = title, side = side, size = size, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, description = description, footer = footer, dismissible = dismissible, initialFocus = initialFocus, closeLabel = closeLabel, children = children))
 }
 
 /**
  * DurationInput, drawn by `PMDurationInput` from its props given as arguments: the properties of
- * `PMDurationInputProps`.
+ * `PMDurationInputProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMDurationInput(
+    defaultValue: Double? = null,
+    onChange: ((Double?) -> Unit)? = null,
+    units: List<PMDurationUnit>? = null,
+    min: Double? = null,
+    max: Double? = null,
+    locale: String? = null,
+    messages: PMDurationInputMessages? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: PMSome<Double?>? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    locale: String? = null,
-    max: Double? = null,
-    messages: PMDurationInputMessages? = null,
-    min: Double? = null,
-    name: String? = null,
-    onChange: ((Double?) -> Unit)? = null,
-    readOnly: Boolean? = null,
-    size: PMControlSize? = null,
-    units: List<PMDurationUnit>? = null,
-    value: PMSome<Double?>? = null,
 ) {
-    PMDurationInput.Render(PMDurationInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, locale = locale, max = max, messages = messages, min = min, name = name, onChange = onChange, readOnly = readOnly, size = size, units = units, value = value))
+    PMDurationInput.Render(PMDurationInputProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, units = units, min = min, max = max, locale = locale, messages = messages, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * DurationInput, drawn by `PMDurationInput` from its props given as arguments: the properties of
+ * `PMDurationInputProps`. With `value`: the app holds the value and passes it on every draw, `nil`
+ * for no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMDurationInput(
+    value: Double?,
+    defaultValue: Double? = null,
+    onChange: ((Double?) -> Unit)? = null,
+    units: List<PMDurationUnit>? = null,
+    min: Double? = null,
+    max: Double? = null,
+    locale: String? = null,
+    messages: PMDurationInputMessages? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMDurationInput.Render(PMDurationInputProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, units = units, min = min, max = max, locale = locale, messages = messages, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -1214,14 +1540,14 @@ fun PMDurationInput(
  */
 @Composable
 fun PMEmptyState(
-    action: PMContent? = null,
-    description: String? = null,
-    headingLevel: PMEmptyStateHeadingLevel? = null,
-    icon: PMIconRole? = null,
-    secondaryAction: PMContent? = null,
     title: String,
+    icon: PMIconRole? = null,
+    headingLevel: PMEmptyStateHeadingLevel? = null,
+    description: String? = null,
+    action: PMContent? = null,
+    secondaryAction: PMContent? = null,
 ) {
-    PMEmptyState.Render(PMEmptyStateProps(action = action, description = description, headingLevel = headingLevel, icon = icon, secondaryAction = secondaryAction, title = title))
+    PMEmptyState.Render(PMEmptyStateProps(title = title, icon = icon, headingLevel = headingLevel, description = description, action = action, secondaryAction = secondaryAction))
 }
 
 /**
@@ -1230,10 +1556,10 @@ fun PMEmptyState(
  */
 @Composable
 fun PMErrorSummary(
-    errors: List<PMErrorSummaryError>,
     title: String,
+    errors: List<PMErrorSummaryError>,
 ) {
-    PMErrorSummary.Render(PMErrorSummaryProps(errors = errors, title = title))
+    PMErrorSummary.Render(PMErrorSummaryProps(title = title, errors = errors))
 }
 
 /**
@@ -1242,26 +1568,26 @@ fun PMErrorSummary(
  */
 @Composable
 fun PMFileUpload(
+    onRetry: ((String) -> Unit)? = null,
+    onFilesAdd: (List<PMFile>) -> Unit,
+    onReject: (List<PMFileRejection>) -> Unit,
+    onRemove: (String) -> Unit,
+    files: List<PMFileUploadItem>? = null,
     accept: String? = null,
+    multiple: Boolean? = null,
+    maxSize: Double? = null,
+    title: String? = null,
+    hint: String? = null,
+    messages: PMFileUploadMessages? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    disabled: Boolean? = null,
-    files: List<PMFileUploadItem>? = null,
-    hint: String? = null,
-    invalid: Boolean? = null,
-    maxSize: Double? = null,
-    messages: PMFileUploadMessages? = null,
-    multiple: Boolean? = null,
     name: String? = null,
-    onFilesAdd: (List<PMFile>) -> Unit,
-    onReject: (List<PMFileRejection>) -> Unit,
-    onRemove: (String) -> Unit,
-    onRetry: ((String) -> Unit)? = null,
-    title: String? = null,
 ) {
-    PMFileUpload.Render(PMFileUploadProps(accept = accept, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, disabled = disabled, files = files, hint = hint, invalid = invalid, maxSize = maxSize, messages = messages, multiple = multiple, name = name, onFilesAdd = onFilesAdd, onReject = onReject, onRemove = onRemove, onRetry = onRetry, title = title))
+    PMFileUpload.Render(PMFileUploadProps(onRetry = onRetry, onFilesAdd = onFilesAdd, onReject = onReject, onRemove = onRemove, files = files, accept = accept, multiple = multiple, maxSize = maxSize, title = title, hint = hint, messages = messages, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, name = name))
 }
 
 /**
@@ -1270,15 +1596,15 @@ fun PMFileUpload(
  */
 @Composable
 fun PMFilterBar(
-    fold: PMFilterBarFold? = null,
     isFiltered: Boolean,
-    messages: PMFilterBarMessages? = null,
     onClear: () -> Unit,
-    resultCount: PMFilterResultCount? = null,
     search: PMContent? = null,
+    resultCount: PMFilterResultCount? = null,
+    fold: PMFilterBarFold? = null,
+    messages: PMFilterBarMessages? = null,
     children: PMContent? = null,
 ) {
-    PMFilterBar.Render(PMFilterBarProps(fold = fold, isFiltered = isFiltered, messages = messages, onClear = onClear, resultCount = resultCount, search = search, children = children))
+    PMFilterBar.Render(PMFilterBarProps(isFiltered = isFiltered, onClear = onClear, search = search, resultCount = resultCount, fold = fold, messages = messages, children = children))
 }
 
 /**
@@ -1287,16 +1613,16 @@ fun PMFilterBar(
  */
 @Composable
 fun PMFormField(
+    label: String,
+    labelEnd: PMContent? = null,
     description: String? = null,
     error: String? = null,
     errorPresentation: PMFormFieldErrorPresentation? = null,
-    id: String? = null,
-    label: String,
-    labelEnd: PMContent? = null,
     required: Boolean? = null,
+    id: String? = null,
     children: PMContent,
 ) {
-    PMFormField.Render(PMFormFieldProps(description = description, error = error, errorPresentation = errorPresentation, id = id, label = label, labelEnd = labelEnd, required = required, children = children))
+    PMFormField.Render(PMFormFieldProps(label = label, labelEnd = labelEnd, description = description, error = error, errorPresentation = errorPresentation, required = required, id = id, children = children))
 }
 
 /**
@@ -1307,14 +1633,14 @@ fun PMFormField(
 fun PMFormPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
+    title: String,
     actions: PMContent,
     description: String? = null,
     leadingAction: PMContent? = null,
     onSubmit: (() -> Unit)? = null,
-    title: String,
     children: PMContent,
 ) {
-    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, leadingAction = leadingAction, onSubmit = onSubmit, title = title, children = children))
+    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, actions = actions, description = description, leadingAction = leadingAction, onSubmit = onSubmit, children = children))
 }
 
 /**
@@ -1323,17 +1649,17 @@ fun PMFormPage(
  */
 @Composable
 fun PMFunnelChart(
-    format: PMValueFormat? = null,
-    label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onSelect: ((PMFunnelSelection) -> Unit)? = null,
-    size: PMControlSize? = null,
     stages: List<PMFunnelStage>,
+    label: String,
+    format: PMValueFormat? = null,
+    size: PMControlSize? = null,
+    locale: String? = null,
     tooltip: PMChartTooltip? = null,
+    onSelect: ((PMFunnelSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMFunnelChart.Render(PMFunnelChartProps(format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, stages = stages, tooltip = tooltip))
+    PMFunnelChart.Render(PMFunnelChartProps(stages = stages, label = label, format = format, size = size, locale = locale, tooltip = tooltip, onSelect = onSelect, loading = loading, messages = messages))
 }
 
 /**
@@ -1342,17 +1668,17 @@ fun PMFunnelChart(
  */
 @Composable
 fun PMGrid(
-    align: PMGridAlign? = null,
-    `as`: PMGridAs? = null,
     columns: PMGridColumns? = null,
     gap: PMSpaceStep? = null,
     p: PMSpaceStep? = null,
-    patch: PMLayoutPatch? = null,
     px: PMSpaceStep? = null,
     py: PMSpaceStep? = null,
+    patch: PMLayoutPatch? = null,
+    `as`: PMGridAs? = null,
+    align: PMGridAlign? = null,
     children: PMContent? = null,
 ) {
-    PMGrid.Render(PMGridProps(align = align, `as` = `as`, columns = columns, gap = gap, p = p, patch = patch, px = px, py = py, children = children))
+    PMGrid.Render(PMGridProps(columns = columns, gap = gap, p = p, px = px, py = py, patch = patch, `as` = `as`, align = align, children = children))
 }
 
 /**
@@ -1362,10 +1688,10 @@ fun PMGrid(
 @Composable
 fun PMHeading(
     children: String,
-    id: String? = null,
     level: PMHeadingLevel? = null,
+    id: String? = null,
 ) {
-    PMHeading.Render(PMHeadingProps(children = children, id = id, level = level))
+    PMHeading.Render(PMHeadingProps(level = level, id = id, children = children))
 }
 
 /**
@@ -1375,29 +1701,29 @@ fun PMHeading(
 @Composable
 fun PMHeatmap(
     data: List<Map<String, PMChartValue?>>,
-    label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onSelect: ((PMHeatmapSelection) -> Unit)? = null,
-    size: PMControlSize? = null,
-    tooltip: PMChartTooltip? = null,
-    value: PMHeatmapValue,
     x: PMChartXAxis,
     y: PMHeatmapYAxis,
+    value: PMHeatmapValue,
+    label: String,
+    size: PMControlSize? = null,
+    locale: String? = null,
+    tooltip: PMChartTooltip? = null,
+    onSelect: ((PMHeatmapSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMHeatmap.Render(PMHeatmapProps(data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip, value = value, x = x, y = y))
+    PMHeatmap.Render(PMHeatmapProps(data = data, x = x, y = y, value = value, label = label, size = size, locale = locale, tooltip = tooltip, onSelect = onSelect, loading = loading, messages = messages))
 }
 
 /** Hero, drawn by `PMHero` from its props given as arguments: the properties of `PMHeroProps`. */
 @Composable
 fun PMHero(
+    title: String,
+    lede: String? = null,
     actions: PMContent? = null,
     align: PMHeroAlign? = null,
-    lede: String? = null,
-    title: String,
 ) {
-    PMHero.Render(PMHeroProps(actions = actions, align = align, lede = lede, title = title))
+    PMHero.Render(PMHeroProps(title = title, lede = lede, actions = actions, align = align))
 }
 
 /**
@@ -1406,12 +1732,12 @@ fun PMHero(
  */
 @Composable
 fun PMHighlight(
-    locale: String? = null,
+    text: String,
     query: PMChoiceValue? = null,
     ranges: List<Pair<Double, Double>>? = null,
-    text: String,
+    locale: String? = null,
 ) {
-    PMHighlight.Render(PMHighlightProps(locale = locale, query = query, ranges = ranges, text = text))
+    PMHighlight.Render(PMHighlightProps(text = text, query = query, ranges = ranges, locale = locale))
 }
 
 /**
@@ -1420,29 +1746,29 @@ fun PMHighlight(
  */
 @Composable
 fun PMHistogram(
-    bins: Double? = null,
     data: List<Double>,
     label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onSelect: ((PMHistogramSelection) -> Unit)? = null,
-    size: PMControlSize? = null,
-    tooltip: PMChartTooltip? = null,
+    bins: Double? = null,
     x: PMHistogramXAxis? = null,
     y: PMChartYAxis? = null,
+    size: PMControlSize? = null,
+    locale: String? = null,
+    tooltip: PMChartTooltip? = null,
+    onSelect: ((PMHistogramSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMHistogram.Render(PMHistogramProps(bins = bins, data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip, x = x, y = y))
+    PMHistogram.Render(PMHistogramProps(data = data, label = label, bins = bins, x = x, y = y, size = size, locale = locale, tooltip = tooltip, onSelect = onSelect, loading = loading, messages = messages))
 }
 
 /** Icon, drawn by `PMIcon` from its props given as arguments: the properties of `PMIconProps`. */
 @Composable
 fun PMIcon(
-    label: String? = null,
     name: PMIconRole,
     size: PMControlSize? = null,
+    label: String? = null,
 ) {
-    PMIcon.Render(PMIconProps(label = label, name = name, size = size))
+    PMIcon.Render(PMIconProps(name = name, size = size, label = label))
 }
 
 /**
@@ -1450,20 +1776,20 @@ fun PMIcon(
  */
 @Composable
 fun PMImage(
-    alt: String,
-    aspectRatio: Double? = null,
-    crossOrigin: PMImageCrossOrigin? = null,
-    fetchPriority: PMImageFetchPriority? = null,
-    fit: PMImageFit? = null,
-    height: Double? = null,
-    loading: PMImageLoading? = null,
-    onClick: (() -> Unit)? = null,
-    referrerPolicy: PMImageReferrerPolicy? = null,
     src: String,
+    alt: String,
     srcSet: String? = null,
     width: Double? = null,
+    height: Double? = null,
+    aspectRatio: Double? = null,
+    fit: PMImageFit? = null,
+    loading: PMImageLoading? = null,
+    fetchPriority: PMImageFetchPriority? = null,
+    crossOrigin: PMImageCrossOrigin? = null,
+    onClick: (() -> Unit)? = null,
+    referrerPolicy: PMImageReferrerPolicy? = null,
 ) {
-    PMImage.Render(PMImageProps(alt = alt, aspectRatio = aspectRatio, crossOrigin = crossOrigin, fetchPriority = fetchPriority, fit = fit, height = height, loading = loading, onClick = onClick, referrerPolicy = referrerPolicy, src = src, srcSet = srcSet, width = width))
+    PMImage.Render(PMImageProps(src = src, alt = alt, srcSet = srcSet, width = width, height = height, aspectRatio = aspectRatio, fit = fit, loading = loading, fetchPriority = fetchPriority, crossOrigin = crossOrigin, onClick = onClick, referrerPolicy = referrerPolicy))
 }
 
 /**
@@ -1472,22 +1798,22 @@ fun PMImage(
  */
 @Composable
 fun PMImageEditor(
+    onConfirm: (ByteArray) -> Unit,
+    src: String? = null,
     aspectRatio: Double? = null,
-    disabled: Boolean? = null,
+    mask: PMImageEditorMask? = null,
+    flip: Boolean? = null,
+    reset: Boolean? = null,
+    grid: Boolean? = null,
+    maxZoom: Double? = null,
     exportSize: Double? = null,
     exportType: PMImageEditorExportType? = null,
-    flip: Boolean? = null,
-    grid: Boolean? = null,
-    id: String? = null,
-    mask: PMImageEditorMask? = null,
-    maxZoom: Double? = null,
-    messages: PMImageEditorMessages? = null,
     onCancel: (() -> Unit)? = null,
-    onConfirm: (ByteArray) -> Unit,
-    reset: Boolean? = null,
-    src: String? = null,
+    disabled: Boolean? = null,
+    messages: PMImageEditorMessages? = null,
+    id: String? = null,
 ) {
-    PMImageEditor.Render(PMImageEditorProps(aspectRatio = aspectRatio, disabled = disabled, exportSize = exportSize, exportType = exportType, flip = flip, grid = grid, id = id, mask = mask, maxZoom = maxZoom, messages = messages, onCancel = onCancel, onConfirm = onConfirm, reset = reset, src = src))
+    PMImageEditor.Render(PMImageEditorProps(onConfirm = onConfirm, src = src, aspectRatio = aspectRatio, mask = mask, flip = flip, reset = reset, grid = grid, maxZoom = maxZoom, exportSize = exportSize, exportType = exportType, onCancel = onCancel, disabled = disabled, messages = messages, id = id))
 }
 
 /**
@@ -1496,18 +1822,18 @@ fun PMImageEditor(
  */
 @Composable
 fun PMInline(
-    align: PMInlineAlign? = null,
-    `as`: PMInlineAs? = null,
     gap: PMSpaceStep? = null,
-    justify: PMInlineJustify? = null,
     p: PMSpaceStep? = null,
-    patch: PMLayoutPatch? = null,
     px: PMSpaceStep? = null,
     py: PMSpaceStep? = null,
+    patch: PMLayoutPatch? = null,
+    `as`: PMInlineAs? = null,
+    align: PMInlineAlign? = null,
+    justify: PMInlineJustify? = null,
     wrap: Boolean? = null,
     children: PMContent? = null,
 ) {
-    PMInline.Render(PMInlineProps(align = align, `as` = `as`, gap = gap, justify = justify, p = p, patch = patch, px = px, py = py, wrap = wrap, children = children))
+    PMInline.Render(PMInlineProps(gap = gap, p = p, px = px, py = py, patch = patch, `as` = `as`, align = align, justify = justify, wrap = wrap, children = children))
 }
 
 /**
@@ -1516,25 +1842,25 @@ fun PMInline(
  */
 @Composable
 fun PMInlineEdit(
-    ariaDescribedby: String? = null,
-    ariaLabelledby: String? = null,
-    defaultEditing: Boolean? = null,
-    disabled: Boolean? = null,
-    editing: Boolean? = null,
-    error: String? = null,
-    label: String,
-    maxLength: Double? = null,
-    messages: PMInlineEditMessages? = null,
+    value: String,
     onCommit: (String) -> Unit,
+    label: String,
+    editing: Boolean? = null,
+    defaultEditing: Boolean? = null,
     onEditingChange: ((Boolean) -> Unit)? = null,
     pending: Boolean? = null,
     placeholder: String? = null,
+    error: String? = null,
     required: Boolean? = null,
+    maxLength: Double? = null,
+    disabled: Boolean? = null,
     size: PMControlSize? = null,
-    value: String,
     valueHidden: Boolean? = null,
+    messages: PMInlineEditMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
 ) {
-    PMInlineEdit.Render(PMInlineEditProps(ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, defaultEditing = defaultEditing, disabled = disabled, editing = editing, error = error, label = label, maxLength = maxLength, messages = messages, onCommit = onCommit, onEditingChange = onEditingChange, pending = pending, placeholder = placeholder, required = required, size = size, value = value, valueHidden = valueHidden))
+    PMInlineEdit.Render(PMInlineEditProps(value = value, onCommit = onCommit, label = label, editing = editing, defaultEditing = defaultEditing, onEditingChange = onEditingChange, pending = pending, placeholder = placeholder, error = error, required = required, maxLength = maxLength, disabled = disabled, size = size, valueHidden = valueHidden, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
 }
 
 /**
@@ -1542,42 +1868,42 @@ fun PMInlineEdit(
  */
 @Composable
 fun PMInput(
+    size: PMControlSize? = null,
+    icon: PMIconRole? = null,
+    clearable: Boolean? = null,
+    clearLabel: String? = null,
+    trailing: PMContent? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    placeholder: String? = null,
+    type: PMInputType? = null,
+    name: String? = null,
+    id: String? = null,
+    autoComplete: String? = null,
+    maxLength: Double? = null,
+    min: Double? = null,
+    max: Double? = null,
+    step: Double? = null,
+    onBlur: (() -> Unit)? = null,
+    onFocus: (() -> Unit)? = null,
+    prefix: String? = null,
+    suffix: String? = null,
+    autoFocus: Boolean? = null,
+    exact: Boolean? = null,
+    controlRef: PMUnsupportedInputControlRef? = null,
+    onSelect: PMUnsupportedInputOnSelect? = null,
+    onCompositionStart: PMUnsupportedInputOnCompositionStart? = null,
+    onCompositionEnd: PMUnsupportedInputOnCompositionEnd? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    autoComplete: String? = null,
-    autoFocus: Boolean? = null,
-    clearable: Boolean? = null,
-    clearLabel: String? = null,
-    controlRef: PMUnsupportedInputControlRef? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    exact: Boolean? = null,
-    icon: PMIconRole? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    max: Double? = null,
-    maxLength: Double? = null,
-    min: Double? = null,
-    name: String? = null,
-    onBlur: (() -> Unit)? = null,
-    onChange: ((String) -> Unit)? = null,
-    onCompositionEnd: PMUnsupportedInputOnCompositionEnd? = null,
-    onCompositionStart: PMUnsupportedInputOnCompositionStart? = null,
-    onFocus: (() -> Unit)? = null,
-    onSelect: PMUnsupportedInputOnSelect? = null,
-    placeholder: String? = null,
-    prefix: String? = null,
-    readOnly: Boolean? = null,
-    size: PMControlSize? = null,
-    step: Double? = null,
-    suffix: String? = null,
-    trailing: PMContent? = null,
-    type: PMInputType? = null,
-    value: String? = null,
 ) {
-    PMInput.Render(PMInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, autoComplete = autoComplete, autoFocus = autoFocus, clearable = clearable, clearLabel = clearLabel, controlRef = controlRef, defaultValue = defaultValue, disabled = disabled, exact = exact, icon = icon, id = id, invalid = invalid, max = max, maxLength = maxLength, min = min, name = name, onBlur = onBlur, onChange = onChange, onCompositionEnd = onCompositionEnd, onCompositionStart = onCompositionStart, onFocus = onFocus, onSelect = onSelect, placeholder = placeholder, prefix = prefix, readOnly = readOnly, size = size, step = step, suffix = suffix, trailing = trailing, type = type, value = value))
+    PMInput.Render(PMInputProps(size = size, icon = icon, clearable = clearable, clearLabel = clearLabel, trailing = trailing, invalid = invalid, disabled = disabled, readOnly = readOnly, value = value, defaultValue = defaultValue, onChange = onChange, placeholder = placeholder, type = type, name = name, id = id, autoComplete = autoComplete, maxLength = maxLength, min = min, max = max, step = step, onBlur = onBlur, onFocus = onFocus, prefix = prefix, suffix = suffix, autoFocus = autoFocus, exact = exact, controlRef = controlRef, onSelect = onSelect, onCompositionStart = onCompositionStart, onCompositionEnd = onCompositionEnd, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -1587,10 +1913,10 @@ fun PMInput(
 @Composable
 fun PMJsonTree(
     data: PMJSONValue,
-    defaultDepth: Double? = null,
     label: String,
+    defaultDepth: Double? = null,
 ) {
-    PMJsonTree.Render(PMJsonTreeProps(data = data, defaultDepth = defaultDepth, label = label))
+    PMJsonTree.Render(PMJsonTreeProps(data = data, label = label, defaultDepth = defaultDepth))
 }
 
 /** Kbd, drawn by `PMKbd` from its props given as arguments: the properties of `PMKbdProps`. */
@@ -1607,18 +1933,18 @@ fun PMKbd(
  */
 @Composable
 fun PMLightbox(
-    defaultIndex: Double? = null,
-    defaultOpen: Boolean? = null,
     images: List<PMLightboxImage>,
-    index: Double? = null,
     label: String,
-    messages: PMLightboxMessages? = null,
+    index: Double? = null,
+    defaultIndex: Double? = null,
     onIndexChange: ((Double) -> Unit)? = null,
-    onOpenChange: ((Boolean) -> Unit)? = null,
     open: Boolean? = null,
+    defaultOpen: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
     trigger: PMContent? = null,
+    messages: PMLightboxMessages? = null,
 ) {
-    PMLightbox.Render(PMLightboxProps(defaultIndex = defaultIndex, defaultOpen = defaultOpen, images = images, index = index, label = label, messages = messages, onIndexChange = onIndexChange, onOpenChange = onOpenChange, open = open, trigger = trigger))
+    PMLightbox.Render(PMLightboxProps(images = images, label = label, index = index, defaultIndex = defaultIndex, onIndexChange = onIndexChange, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, trigger = trigger, messages = messages))
 }
 
 /**
@@ -1627,42 +1953,42 @@ fun PMLightbox(
  */
 @Composable
 fun PMLineChart(
-    annotations: List<PMChartAnnotation>? = null,
-    baseline: PMChartBaseline? = null,
-    curve: PMLineChartCurve? = null,
     data: List<Map<String, PMChartValue?>>,
-    emphasis: String? = null,
-    label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    markers: Boolean? = null,
-    messages: PMChartMessages? = null,
-    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
-    onSelect: ((PMChartRowSelection) -> Unit)? = null,
     series: List<PMChartSeries>,
-    size: PMControlSize? = null,
-    syncId: String? = null,
-    tooltip: PMChartTooltip? = null,
-    variant: PMLineChartVariant? = null,
     x: PMChartXAxis,
+    label: String,
     y: PMChartYAxis? = null,
+    variant: PMLineChartVariant? = null,
+    markers: Boolean? = null,
+    curve: PMLineChartCurve? = null,
+    size: PMControlSize? = null,
+    locale: String? = null,
+    tooltip: PMChartTooltip? = null,
+    emphasis: String? = null,
+    baseline: PMChartBaseline? = null,
+    annotations: List<PMChartAnnotation>? = null,
+    onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    syncId: String? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMLineChart.Render(PMLineChartProps(annotations = annotations, baseline = baseline, curve = curve, data = data, emphasis = emphasis, label = label, loading = loading, locale = locale, markers = markers, messages = messages, onBrushEnd = onBrushEnd, onSelect = onSelect, series = series, size = size, syncId = syncId, tooltip = tooltip, variant = variant, x = x, y = y))
+    PMLineChart.Render(PMLineChartProps(data = data, series = series, x = x, label = label, y = y, variant = variant, markers = markers, curve = curve, size = size, locale = locale, tooltip = tooltip, emphasis = emphasis, baseline = baseline, annotations = annotations, onSelect = onSelect, onBrushEnd = onBrushEnd, syncId = syncId, loading = loading, messages = messages))
 }
 
 /** Link, drawn by `PMLink` from its props given as arguments: the properties of `PMLinkProps`. */
 @Composable
 fun PMLink(
-    buttonVariant: PMLinkButtonVariant? = null,
     children: String,
-    external: Boolean? = null,
     href: String,
     onNavigate: ((String) -> Unit)? = null,
-    size: PMControlSize? = null,
-    tone: PMLinkTone? = null,
     variant: PMLinkVariant? = null,
+    external: Boolean? = null,
+    buttonVariant: PMLinkButtonVariant? = null,
+    tone: PMLinkTone? = null,
+    size: PMControlSize? = null,
 ) {
-    PMLink.Render(PMLinkProps(buttonVariant = buttonVariant, children = children, external = external, href = href, onNavigate = onNavigate, size = size, tone = tone, variant = variant))
+    PMLink.Render(PMLinkProps(href = href, onNavigate = onNavigate, variant = variant, external = external, buttonVariant = buttonVariant, tone = tone, size = size, children = children))
 }
 
 /**
@@ -1683,17 +2009,17 @@ fun PMList(
  */
 @Composable
 fun PMListItem(
-    current: Boolean? = null,
+    title: String,
     description: String? = null,
-    href: String? = null,
-    leading: PMContent? = null,
     meta: String? = null,
+    href: String? = null,
     onNavigate: ((String) -> Unit)? = null,
     onSelect: (() -> Unit)? = null,
-    title: String,
+    current: Boolean? = null,
+    leading: PMContent? = null,
     trailing: PMContent? = null,
 ) {
-    PMList.RenderItem(PMListItemProps(current = current, description = description, href = href, leading = leading, meta = meta, onNavigate = onNavigate, onSelect = onSelect, title = title, trailing = trailing))
+    PMList.RenderItem(PMListItemProps(title = title, description = description, meta = meta, href = href, onNavigate = onNavigate, onSelect = onSelect, current = current, leading = leading, trailing = trailing))
 }
 
 /**
@@ -1704,16 +2030,16 @@ fun PMListItem(
 fun PMListPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    actions: PMContent? = null,
-    body: PMListPageBody? = null,
-    description: String? = null,
-    emptyState: PMEmptyStateProps,
-    filters: PMContent? = null,
-    summary: PMContent? = null,
     title: String,
+    emptyState: PMEmptyStateProps,
+    description: String? = null,
+    actions: PMContent? = null,
+    summary: PMContent? = null,
+    filters: PMContent? = null,
+    body: PMListPageBody? = null,
     children: PMContent,
 ) {
-    PMListPage.Render(PMListPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, body = body, description = description, emptyState = emptyState, filters = filters, summary = summary, title = title, children = children))
+    PMListPage.Render(PMListPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, emptyState = emptyState, description = description, actions = actions, summary = summary, filters = filters, body = body, children = children))
 }
 
 /**
@@ -1724,11 +2050,11 @@ fun PMListPage(
 fun PMLogView(
     label: String,
     lines: List<PMLogLine>,
-    messages: PMLogViewMessages? = null,
     streaming: Boolean? = null,
     wrap: Boolean? = null,
+    messages: PMLogViewMessages? = null,
 ) {
-    PMLogView.Render(PMLogViewProps(label = label, lines = lines, messages = messages, streaming = streaming, wrap = wrap))
+    PMLogView.Render(PMLogViewProps(label = label, lines = lines, streaming = streaming, wrap = wrap, messages = messages))
 }
 
 /**
@@ -1738,11 +2064,11 @@ fun PMLogView(
 @Composable
 fun PMMarkdown(
     children: String,
+    streaming: Boolean? = null,
     size: PMMarkdownSize? = null,
     sources: List<PMCitationSource>? = null,
-    streaming: Boolean? = null,
 ) {
-    PMMarkdown.Render(PMMarkdownProps(children = children, size = size, sources = sources, streaming = streaming))
+    PMMarkdown.Render(PMMarkdownProps(streaming = streaming, size = size, sources = sources, children = children))
 }
 
 /**
@@ -1753,31 +2079,31 @@ fun PMMarkdown(
 fun PMMasterDetailPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    actions: PMContent? = null,
-    backLabel: String,
-    description: String? = null,
-    detail: PMContent? = null,
-    emptyState: PMEmptyStateProps,
+    title: String,
     list: PMContent,
     listLabel: String,
+    emptyState: PMEmptyStateProps,
+    backLabel: String,
     onBack: () -> Unit,
-    title: String,
+    description: String? = null,
+    actions: PMContent? = null,
+    detail: PMContent? = null,
 ) {
-    PMMasterDetailPage.Render(PMMasterDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, backLabel = backLabel, description = description, detail = detail, emptyState = emptyState, list = list, listLabel = listLabel, onBack = onBack, title = title))
+    PMMasterDetailPage.Render(PMMasterDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, list = list, listLabel = listLabel, emptyState = emptyState, backLabel = backLabel, onBack = onBack, description = description, actions = actions, detail = detail))
 }
 
 /** Menu, drawn by `PMMenu` from its props given as arguments: the properties of `PMMenuProps`. */
 @Composable
 fun PMMenu(
-    align: PMMenuAlign? = null,
-    defaultOpen: Boolean? = null,
-    items: List<PMMenuEntry>,
-    onOpenChange: ((Boolean) -> Unit)? = null,
-    open: Boolean? = null,
-    presentation: PMMenuPresentation? = null,
     trigger: PMContent,
+    items: List<PMMenuEntry>,
+    align: PMMenuAlign? = null,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    presentation: PMMenuPresentation? = null,
+    defaultOpen: Boolean? = null,
 ) {
-    PMMenu.Render(PMMenuProps(align = align, defaultOpen = defaultOpen, items = items, onOpenChange = onOpenChange, open = open, presentation = presentation, trigger = trigger))
+    PMMenu.Render(PMMenuProps(trigger = trigger, items = items, align = align, open = open, onOpenChange = onOpenChange, presentation = presentation, defaultOpen = defaultOpen))
 }
 
 /**
@@ -1785,16 +2111,16 @@ fun PMMenu(
  */
 @Composable
 fun PMMeter(
-    danger: Double? = null,
     label: String,
-    max: Double? = null,
-    messages: PMMeterMessages? = null,
-    min: Double? = null,
     value: Double,
-    valueText: String? = null,
+    min: Double? = null,
+    max: Double? = null,
     warning: Double? = null,
+    danger: Double? = null,
+    valueText: String? = null,
+    messages: PMMeterMessages? = null,
 ) {
-    PMMeter.Render(PMMeterProps(danger = danger, label = label, max = max, messages = messages, min = min, value = value, valueText = valueText, warning = warning))
+    PMMeter.Render(PMMeterProps(label = label, value = value, min = min, max = max, warning = warning, danger = danger, valueText = valueText, messages = messages))
 }
 
 /**
@@ -1803,42 +2129,70 @@ fun PMMeter(
  */
 @Composable
 fun PMModeSwitch(
-    disabled: Boolean? = null,
     label: String,
-    messages: PMModeSwitchMessages? = null,
+    value: PMModePreference? = null,
     onChange: ((PMModePreference) -> Unit)? = null,
+    messages: PMModeSwitchMessages? = null,
     order: List<PMModePreference>? = null,
     size: PMModeSwitchSize? = null,
-    value: PMModePreference? = null,
+    disabled: Boolean? = null,
 ) {
-    PMModeSwitch.Render(PMModeSwitchProps(disabled = disabled, label = label, messages = messages, onChange = onChange, order = order, size = size, value = value))
+    PMModeSwitch.Render(PMModeSwitchProps(label = label, value = value, onChange = onChange, messages = messages, order = order, size = size, disabled = disabled))
 }
 
 /**
  * MonthInput, drawn by `PMMonthInput` from its props given as arguments: the properties of
- * `PMMonthInputProps`.
+ * `PMMonthInputProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMMonthInput(
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    min: String? = null,
+    max: String? = null,
+    locale: String? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    messages: PMMonthInputMessages? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: PMSome<String?>? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    locale: String? = null,
-    max: String? = null,
-    messages: PMMonthInputMessages? = null,
-    min: String? = null,
-    name: String? = null,
-    onChange: ((String?) -> Unit)? = null,
-    readOnly: Boolean? = null,
-    size: PMControlSize? = null,
-    value: PMSome<String?>? = null,
 ) {
-    PMMonthInput.Render(PMMonthInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, locale = locale, max = max, messages = messages, min = min, name = name, onChange = onChange, readOnly = readOnly, size = size, value = value))
+    PMMonthInput.Render(PMMonthInputProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, min = min, max = max, locale = locale, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, id = id, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * MonthInput, drawn by `PMMonthInput` from its props given as arguments: the properties of
+ * `PMMonthInputProps`. With `value`: the app holds the value and passes it on every draw, `nil` for
+ * no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMMonthInput(
+    value: String?,
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    min: String? = null,
+    max: String? = null,
+    locale: String? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    messages: PMMonthInputMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMMonthInput.Render(PMMonthInputProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, min = min, max = max, locale = locale, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, id = id, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -1847,69 +2201,103 @@ fun PMMonthInput(
  */
 @Composable
 fun PMMultiSelect(
+    options: List<PMMultiSelectOption>,
+    value: List<String>? = null,
+    defaultValue: List<String>? = null,
+    onChange: ((List<String>) -> Unit)? = null,
     allowCustom: Boolean? = null,
+    validate: ((String) -> String?)? = null,
+    messages: PMMultiSelectMessages? = null,
+    onLoadMore: (() -> Unit)? = null,
+    filter: Boolean? = null,
+    inputValue: String? = null,
+    onInputChange: ((String) -> Unit)? = null,
+    defaultInputValue: String? = null,
+    loading: Boolean? = null,
+    emptyMessage: String? = null,
+    max: Double? = null,
+    onBlur: (() -> Unit)? = null,
+    placeholder: String? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    presentation: PMMultiSelectPresentation? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultInputValue: String? = null,
     defaultOpen: Boolean? = null,
-    defaultValue: List<String>? = null,
-    disabled: Boolean? = null,
-    emptyMessage: String? = null,
-    filter: Boolean? = null,
-    id: String? = null,
-    inputValue: String? = null,
-    invalid: Boolean? = null,
-    loading: Boolean? = null,
-    max: Double? = null,
-    messages: PMMultiSelectMessages? = null,
-    name: String? = null,
-    onBlur: (() -> Unit)? = null,
-    onChange: ((List<String>) -> Unit)? = null,
-    onInputChange: ((String) -> Unit)? = null,
-    onLoadMore: (() -> Unit)? = null,
-    options: List<PMMultiSelectOption>,
-    placeholder: String? = null,
-    presentation: PMMultiSelectPresentation? = null,
-    size: PMControlSize? = null,
-    validate: ((String) -> String?)? = null,
-    value: List<String>? = null,
 ) {
-    PMMultiSelect.Render(PMMultiSelectProps(allowCustom = allowCustom, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultInputValue = defaultInputValue, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, emptyMessage = emptyMessage, filter = filter, id = id, inputValue = inputValue, invalid = invalid, loading = loading, max = max, messages = messages, name = name, onBlur = onBlur, onChange = onChange, onInputChange = onInputChange, onLoadMore = onLoadMore, options = options, placeholder = placeholder, presentation = presentation, size = size, validate = validate, value = value))
+    PMMultiSelect.Render(PMMultiSelectProps(options = options, value = value, defaultValue = defaultValue, onChange = onChange, allowCustom = allowCustom, validate = validate, messages = messages, onLoadMore = onLoadMore, filter = filter, inputValue = inputValue, onInputChange = onInputChange, defaultInputValue = defaultInputValue, loading = loading, emptyMessage = emptyMessage, max = max, onBlur = onBlur, placeholder = placeholder, size = size, disabled = disabled, invalid = invalid, name = name, id = id, presentation = presentation, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
  * NumberInput, drawn by `PMNumberInput` from its props given as arguments: the properties of
- * `PMNumberInputProps`.
+ * `PMNumberInputProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMNumberInput(
+    defaultValue: Double? = null,
+    onChange: ((Double?) -> Unit)? = null,
+    min: Double? = null,
+    max: Double? = null,
+    step: Double? = null,
+    format: PMNumberFormat? = null,
+    onBlur: (() -> Unit)? = null,
+    onFocus: (() -> Unit)? = null,
+    prefix: String? = null,
+    suffix: String? = null,
+    size: PMControlSize? = null,
+    placeholder: String? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
+    name: String? = null,
+    messages: PMNumberInputMessages? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: PMSome<Double?>? = null,
-    disabled: Boolean? = null,
-    format: PMNumberFormat? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    max: Double? = null,
-    messages: PMNumberInputMessages? = null,
-    min: Double? = null,
-    name: String? = null,
-    onBlur: (() -> Unit)? = null,
-    onChange: ((Double?) -> Unit)? = null,
-    onFocus: (() -> Unit)? = null,
-    placeholder: String? = null,
-    prefix: String? = null,
-    readOnly: Boolean? = null,
-    size: PMControlSize? = null,
-    step: Double? = null,
-    suffix: String? = null,
-    value: PMSome<Double?>? = null,
 ) {
-    PMNumberInput.Render(PMNumberInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, format = format, id = id, invalid = invalid, max = max, messages = messages, min = min, name = name, onBlur = onBlur, onChange = onChange, onFocus = onFocus, placeholder = placeholder, prefix = prefix, readOnly = readOnly, size = size, step = step, suffix = suffix, value = value))
+    PMNumberInput.Render(PMNumberInputProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, min = min, max = max, step = step, format = format, onBlur = onBlur, onFocus = onFocus, prefix = prefix, suffix = suffix, size = size, placeholder = placeholder, disabled = disabled, readOnly = readOnly, invalid = invalid, id = id, name = name, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * NumberInput, drawn by `PMNumberInput` from its props given as arguments: the properties of
+ * `PMNumberInputProps`. With `value`: the app holds the value and passes it on every draw, `nil`
+ * for no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMNumberInput(
+    value: Double?,
+    defaultValue: Double? = null,
+    onChange: ((Double?) -> Unit)? = null,
+    min: Double? = null,
+    max: Double? = null,
+    step: Double? = null,
+    format: PMNumberFormat? = null,
+    onBlur: (() -> Unit)? = null,
+    onFocus: (() -> Unit)? = null,
+    prefix: String? = null,
+    suffix: String? = null,
+    size: PMControlSize? = null,
+    placeholder: String? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    id: String? = null,
+    name: String? = null,
+    messages: PMNumberInputMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMNumberInput.Render(PMNumberInputProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, min = min, max = max, step = step, format = format, onBlur = onBlur, onFocus = onFocus, prefix = prefix, suffix = suffix, size = size, placeholder = placeholder, disabled = disabled, readOnly = readOnly, invalid = invalid, id = id, name = name, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -1918,21 +2306,21 @@ fun PMNumberInput(
  */
 @Composable
 fun PMOTPInput(
+    length: PMOTPInputLength? = null,
+    value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    onComplete: ((String) -> Unit)? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    length: PMOTPInputLength? = null,
-    name: String? = null,
-    onChange: ((String) -> Unit)? = null,
-    onComplete: ((String) -> Unit)? = null,
-    value: String? = null,
 ) {
-    PMOTPInput.Render(PMOTPInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, length = length, name = name, onChange = onChange, onComplete = onComplete, value = value))
+    PMOTPInput.Render(PMOTPInputProps(length = length, value = value, defaultValue = defaultValue, onChange = onChange, onComplete = onComplete, invalid = invalid, disabled = disabled, name = name, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -1941,12 +2329,12 @@ fun PMOTPInput(
  */
 @Composable
 fun PMPageHeader(
-    actions: PMContent? = null,
-    description: String? = null,
     title: String,
     titleEdit: PMContent? = null,
+    description: String? = null,
+    actions: PMContent? = null,
 ) {
-    PMPageHeader.Render(PMPageHeaderProps(actions = actions, description = description, title = title, titleEdit = titleEdit))
+    PMPageHeader.Render(PMPageHeaderProps(title = title, titleEdit = titleEdit, description = description, actions = actions))
 }
 
 /**
@@ -1955,16 +2343,16 @@ fun PMPageHeader(
  */
 @Composable
 fun PMPagination(
-    disabled: Boolean? = null,
-    getPageHref: ((Double) -> String)? = null,
-    label: String? = null,
-    messages: PMPaginationMessages? = null,
-    onPageChange: (Double) -> Unit,
     page: Double,
     pageCount: Double,
+    onPageChange: (Double) -> Unit,
     siblingCount: PMPaginationSiblingCount? = null,
+    disabled: Boolean? = null,
+    label: String? = null,
+    messages: PMPaginationMessages? = null,
+    getPageHref: ((Double) -> String)? = null,
 ) {
-    PMPagination.Render(PMPaginationProps(disabled = disabled, getPageHref = getPageHref, label = label, messages = messages, onPageChange = onPageChange, page = page, pageCount = pageCount, siblingCount = siblingCount))
+    PMPagination.Render(PMPaginationProps(page = page, pageCount = pageCount, onPageChange = onPageChange, siblingCount = siblingCount, disabled = disabled, label = label, messages = messages, getPageHref = getPageHref))
 }
 
 /**
@@ -1973,24 +2361,24 @@ fun PMPagination(
  */
 @Composable
 fun PMPasswordInput(
+    toggleLabel: String,
+    value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    placeholder: String? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    autoComplete: PMPasswordInputAutoComplete? = null,
+    name: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    autoComplete: PMPasswordInputAutoComplete? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    name: String? = null,
-    onChange: ((String) -> Unit)? = null,
-    placeholder: String? = null,
-    readOnly: Boolean? = null,
-    size: PMControlSize? = null,
-    toggleLabel: String,
-    value: String? = null,
 ) {
-    PMPasswordInput.Render(PMPasswordInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, autoComplete = autoComplete, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, name = name, onChange = onChange, placeholder = placeholder, readOnly = readOnly, size = size, toggleLabel = toggleLabel, value = value))
+    PMPasswordInput.Render(PMPasswordInputProps(toggleLabel = toggleLabel, value = value, defaultValue = defaultValue, onChange = onChange, placeholder = placeholder, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, autoComplete = autoComplete, name = name, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -1999,35 +2387,35 @@ fun PMPasswordInput(
  */
 @Composable
 fun PMPhoneInput(
+    value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    defaultCountry: String? = null,
+    countries: List<String>? = null,
+    locale: String? = null,
+    messages: PMPhoneInputMessages? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    countries: List<String>? = null,
-    defaultCountry: String? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    locale: String? = null,
-    messages: PMPhoneInputMessages? = null,
-    name: String? = null,
-    onChange: ((String) -> Unit)? = null,
-    readOnly: Boolean? = null,
-    size: PMControlSize? = null,
-    value: String? = null,
 ) {
-    PMPhoneInput.Render(PMPhoneInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, countries = countries, defaultCountry = defaultCountry, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, locale = locale, messages = messages, name = name, onChange = onChange, readOnly = readOnly, size = size, value = value))
+    PMPhoneInput.Render(PMPhoneInputProps(value = value, defaultValue = defaultValue, onChange = onChange, defaultCountry = defaultCountry, countries = countries, locale = locale, messages = messages, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /** Plan, drawn by `PMPlan` from its props given as arguments: the properties of `PMPlanProps`. */
 @Composable
 fun PMPlan(
     label: String,
-    messages: PMPlanMessages? = null,
     steps: List<PMPlanStep>,
+    messages: PMPlanMessages? = null,
 ) {
-    PMPlan.Render(PMPlanProps(label = label, messages = messages, steps = steps))
+    PMPlan.Render(PMPlanProps(label = label, steps = steps, messages = messages))
 }
 
 /**
@@ -2036,17 +2424,17 @@ fun PMPlan(
  */
 @Composable
 fun PMPopover(
-    align: PMPopoverAlign? = null,
-    defaultOpen: Boolean? = null,
-    label: String,
-    onOpenChange: ((Boolean) -> Unit)? = null,
-    open: Boolean? = null,
-    presentation: PMPopoverPresentation? = null,
-    side: PMPopoverSide? = null,
     trigger: PMContent,
+    label: String,
+    side: PMPopoverSide? = null,
+    align: PMPopoverAlign? = null,
+    open: Boolean? = null,
+    defaultOpen: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    presentation: PMPopoverPresentation? = null,
     children: PMContent,
 ) {
-    PMPopover.Render(PMPopoverProps(align = align, defaultOpen = defaultOpen, label = label, onOpenChange = onOpenChange, open = open, presentation = presentation, side = side, trigger = trigger, children = children))
+    PMPopover.Render(PMPopoverProps(trigger = trigger, label = label, side = side, align = align, open = open, defaultOpen = defaultOpen, onOpenChange = onOpenChange, presentation = presentation, children = children))
 }
 
 /**
@@ -2055,13 +2443,13 @@ fun PMPopover(
  */
 @Composable
 fun PMProgress(
+    value: Double,
     label: String,
+    tone: PMProgressTone? = null,
     shape: PMProgressShape? = null,
     size: PMControlSize? = null,
-    tone: PMProgressTone? = null,
-    value: Double,
 ) {
-    PMProgress.Render(PMProgressProps(label = label, shape = shape, size = size, tone = tone, value = value))
+    PMProgress.Render(PMProgressProps(value = value, label = label, tone = tone, shape = shape, size = size))
 }
 
 /**
@@ -2070,34 +2458,34 @@ fun PMProgress(
  */
 @Composable
 fun PMPromptInput(
-    accept: String? = null,
-    attachments: List<PMPromptAttachment>? = null,
-    autoFocus: Boolean? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    hint: String? = null,
-    id: String? = null,
-    label: String,
-    leading: PMContent? = null,
-    maxRows: PMPromptInputMaxRows? = null,
-    maxSize: Double? = null,
-    messages: PMPromptInputMessages? = null,
-    multiple: Boolean? = null,
-    name: String? = null,
-    onAttach: ((List<PMFile>) -> Unit)? = null,
-    onChange: ((String) -> Unit)? = null,
-    onReject: ((List<PMFileRejection>) -> Unit)? = null,
-    onRemoveAttachment: ((String) -> Unit)? = null,
-    onStop: (() -> Unit)? = null,
     onSubmit: (String) -> Unit,
-    placeholder: String? = null,
-    streaming: Boolean? = null,
-    suggestedPrompts: List<String>? = null,
-    trailing: PMContent? = null,
-    triggers: List<PMPromptTrigger>? = null,
+    label: String,
     value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    onStop: (() -> Unit)? = null,
+    streaming: Boolean? = null,
+    disabled: Boolean? = null,
+    placeholder: String? = null,
+    maxRows: PMPromptInputMaxRows? = null,
+    attachments: List<PMPromptAttachment>? = null,
+    onRemoveAttachment: ((String) -> Unit)? = null,
+    triggers: List<PMPromptTrigger>? = null,
+    suggestedPrompts: List<String>? = null,
+    onAttach: ((List<PMFile>) -> Unit)? = null,
+    onReject: ((List<PMFileRejection>) -> Unit)? = null,
+    accept: String? = null,
+    multiple: Boolean? = null,
+    maxSize: Double? = null,
+    leading: PMContent? = null,
+    trailing: PMContent? = null,
+    hint: String? = null,
+    messages: PMPromptInputMessages? = null,
+    autoFocus: Boolean? = null,
+    id: String? = null,
+    name: String? = null,
 ) {
-    PMPromptInput.Render(PMPromptInputProps(accept = accept, attachments = attachments, autoFocus = autoFocus, defaultValue = defaultValue, disabled = disabled, hint = hint, id = id, label = label, leading = leading, maxRows = maxRows, maxSize = maxSize, messages = messages, multiple = multiple, name = name, onAttach = onAttach, onChange = onChange, onReject = onReject, onRemoveAttachment = onRemoveAttachment, onStop = onStop, onSubmit = onSubmit, placeholder = placeholder, streaming = streaming, suggestedPrompts = suggestedPrompts, trailing = trailing, triggers = triggers, value = value))
+    PMPromptInput.Render(PMPromptInputProps(onSubmit = onSubmit, label = label, value = value, defaultValue = defaultValue, onChange = onChange, onStop = onStop, streaming = streaming, disabled = disabled, placeholder = placeholder, maxRows = maxRows, attachments = attachments, onRemoveAttachment = onRemoveAttachment, triggers = triggers, suggestedPrompts = suggestedPrompts, onAttach = onAttach, onReject = onReject, accept = accept, multiple = multiple, maxSize = maxSize, leading = leading, trailing = trailing, hint = hint, messages = messages, autoFocus = autoFocus, id = id, name = name))
 }
 
 /**
@@ -2106,16 +2494,16 @@ fun PMPromptInput(
  */
 @Composable
 fun PMProviderButton(
-    ariaDescribedby: String? = null,
-    disabled: Boolean? = null,
-    label: String,
-    loading: Boolean? = null,
-    onClick: (() -> Unit)? = null,
     provider: PMProviderButtonProvider,
+    label: String,
     size: PMControlSize? = null,
+    loading: Boolean? = null,
+    disabled: Boolean? = null,
     type: PMProviderButtonType? = null,
+    onClick: (() -> Unit)? = null,
+    ariaDescribedby: String? = null,
 ) {
-    PMProviderButton.Render(PMProviderButtonProps(ariaDescribedby = ariaDescribedby, disabled = disabled, label = label, loading = loading, onClick = onClick, provider = provider, size = size, type = type))
+    PMProviderButton.Render(PMProviderButtonProps(provider = provider, label = label, size = size, loading = loading, disabled = disabled, type = type, onClick = onClick, ariaDescribedby = ariaDescribedby))
 }
 
 /**
@@ -2123,12 +2511,12 @@ fun PMProviderButton(
  */
 @Composable
 fun PMQRCode(
-    errorCorrection: PMQRCodeErrorCorrection? = null,
+    value: String,
     label: String,
     size: PMControlSize? = null,
-    value: String,
+    errorCorrection: PMQRCodeErrorCorrection? = null,
 ) {
-    PMQRCode.Render(PMQRCodeProps(errorCorrection = errorCorrection, label = label, size = size, value = value))
+    PMQRCode.Render(PMQRCodeProps(value = value, label = label, size = size, errorCorrection = errorCorrection))
 }
 
 /**
@@ -2139,17 +2527,17 @@ fun PMQRCode(
 fun PMRadarChart(
     axes: List<PMRadarAxis>,
     data: List<Map<String, PMChartValue?>>,
-    format: PMValueFormat? = null,
-    label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onSelect: ((PMRadarSelection) -> Unit)? = null,
     series: List<PMChartSeries>,
+    label: String,
+    format: PMValueFormat? = null,
     size: PMControlSize? = null,
+    locale: String? = null,
     tooltip: PMChartTooltip? = null,
+    onSelect: ((PMRadarSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMRadarChart.Render(PMRadarChartProps(axes = axes, data = data, format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, series = series, size = size, tooltip = tooltip))
+    PMRadarChart.Render(PMRadarChartProps(axes = axes, data = data, series = series, label = label, format = format, size = size, locale = locale, tooltip = tooltip, onSelect = onSelect, loading = loading, messages = messages))
 }
 
 /**
@@ -2158,46 +2546,73 @@ fun PMRadarChart(
  */
 @Composable
 fun PMRadioGroup(
+    options: List<PMRadioOption>,
+    value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    orientation: PMRadioGroupOrientation? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    name: String? = null,
-    onChange: ((String) -> Unit)? = null,
-    options: List<PMRadioOption>,
-    orientation: PMRadioGroupOrientation? = null,
-    value: String? = null,
 ) {
-    PMRadioGroup.Render(PMRadioGroupProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, name = name, onChange = onChange, options = options, orientation = orientation, value = value))
+    PMRadioGroup.Render(PMRadioGroupProps(options = options, value = value, defaultValue = defaultValue, onChange = onChange, orientation = orientation, invalid = invalid, disabled = disabled, name = name, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
  * Rating, drawn by `PMRating` from its props given as arguments: the properties of `PMRatingProps`.
+ * Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
  */
 @Composable
 fun PMRating(
+    label: String,
+    defaultValue: Double? = null,
+    onChange: ((Double?) -> Unit)? = null,
+    max: Double? = null,
+    readOnly: Boolean? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    size: PMControlSize? = null,
+    name: String? = null,
+    locale: String? = null,
+    messages: PMRatingMessages? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: PMSome<Double?>? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    label: String,
-    locale: String? = null,
-    max: Double? = null,
-    messages: PMRatingMessages? = null,
-    name: String? = null,
-    onChange: ((Double?) -> Unit)? = null,
-    readOnly: Boolean? = null,
-    size: PMControlSize? = null,
-    value: PMSome<Double?>? = null,
 ) {
-    PMRating.Render(PMRatingProps(ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, label = label, locale = locale, max = max, messages = messages, name = name, onChange = onChange, readOnly = readOnly, size = size, value = value))
+    PMRating.Render(PMRatingProps(label = label, value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, max = max, readOnly = readOnly, disabled = disabled, invalid = invalid, size = size, name = name, locale = locale, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * Rating, drawn by `PMRating` from its props given as arguments: the properties of `PMRatingProps`.
+ * With `value`: the app holds the value and passes it on every draw, `nil` for no value; the member
+ * reports each change and draws what it is given.
+ */
+@Composable
+fun PMRating(
+    label: String,
+    value: Double?,
+    defaultValue: Double? = null,
+    onChange: ((Double?) -> Unit)? = null,
+    max: Double? = null,
+    readOnly: Boolean? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    size: PMControlSize? = null,
+    name: String? = null,
+    locale: String? = null,
+    messages: PMRatingMessages? = null,
+    id: String? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMRating.Render(PMRatingProps(label = label, value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, max = max, readOnly = readOnly, disabled = disabled, invalid = invalid, size = size, name = name, locale = locale, messages = messages, id = id, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -2206,14 +2621,14 @@ fun PMRating(
  */
 @Composable
 fun PMReasoningDisclosure(
-    defaultOpen: Boolean? = null,
     label: String,
-    onOpenChange: ((Boolean) -> Unit)? = null,
-    open: Boolean? = null,
     streaming: Boolean? = null,
+    defaultOpen: Boolean? = null,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
     children: PMContent,
 ) {
-    PMReasoningDisclosure.Render(PMReasoningDisclosureProps(defaultOpen = defaultOpen, label = label, onOpenChange = onOpenChange, open = open, streaming = streaming, children = children))
+    PMReasoningDisclosure.Render(PMReasoningDisclosureProps(label = label, streaming = streaming, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, children = children))
 }
 
 /**
@@ -2222,18 +2637,18 @@ fun PMReasoningDisclosure(
  */
 @Composable
 fun PMRecordButton(
-    disabled: Boolean? = null,
-    elapsed: Double? = null,
     label: String,
+    stopLabel: String,
+    recording: Boolean? = null,
+    elapsed: Double? = null,
     level: Double? = null,
     locale: String? = null,
     onStart: (() -> Unit)? = null,
     onStop: (() -> Unit)? = null,
-    recording: Boolean? = null,
+    disabled: Boolean? = null,
     size: PMRecordButtonSize? = null,
-    stopLabel: String,
 ) {
-    PMRecordButton.Render(PMRecordButtonProps(disabled = disabled, elapsed = elapsed, label = label, level = level, locale = locale, onStart = onStart, onStop = onStop, recording = recording, size = size, stopLabel = stopLabel))
+    PMRecordButton.Render(PMRecordButtonProps(label = label, stopLabel = stopLabel, recording = recording, elapsed = elapsed, level = level, locale = locale, onStart = onStart, onStop = onStop, disabled = disabled, size = size))
 }
 
 /**
@@ -2242,14 +2657,14 @@ fun PMRecordButton(
  */
 @Composable
 fun PMRelativeTime(
-    format: PMRelativeTimeFormat? = null,
-    locale: String? = null,
-    messages: PMRelativeTimeMessages? = null,
-    mode: PMRelativeTimeMode? = null,
-    numeric: PMRelativeTimeNumeric? = null,
     value: String,
+    locale: String? = null,
+    numeric: PMRelativeTimeNumeric? = null,
+    format: PMRelativeTimeFormat? = null,
+    mode: PMRelativeTimeMode? = null,
+    messages: PMRelativeTimeMessages? = null,
 ) {
-    PMRelativeTime.Render(PMRelativeTimeProps(format = format, locale = locale, messages = messages, mode = mode, numeric = numeric, value = value))
+    PMRelativeTime.Render(PMRelativeTimeProps(value = value, locale = locale, numeric = numeric, format = format, mode = mode, messages = messages))
 }
 
 /**
@@ -2258,18 +2673,18 @@ fun PMRelativeTime(
  */
 @Composable
 fun PMRichTextContent(
-    activeAnnotation: String? = null,
-    annotations: List<String>? = null,
-    entity: (@Composable (PMRichTextEntity) -> Unit)? = null,
-    headingLevel: PMRichTextContentHeadingLevel? = null,
-    messages: PMRichTextContentMessages? = null,
-    onAnnotationSelect: ((String) -> Unit)? = null,
-    onNavigate: ((String) -> Unit)? = null,
-    selectionActions: (@Composable (PMRichTextContentSelection) -> Unit)? = null,
-    size: PMRichTextContentSize? = null,
     value: PMJSONValue,
+    size: PMRichTextContentSize? = null,
+    headingLevel: PMRichTextContentHeadingLevel? = null,
+    entity: (@Composable (PMRichTextEntity) -> Unit)? = null,
+    onNavigate: ((String) -> Unit)? = null,
+    annotations: List<String>? = null,
+    activeAnnotation: String? = null,
+    onAnnotationSelect: ((String) -> Unit)? = null,
+    selectionActions: (@Composable (PMRichTextContentSelection) -> Unit)? = null,
+    messages: PMRichTextContentMessages? = null,
 ) {
-    PMRichTextContent.Render(PMRichTextContentProps(activeAnnotation = activeAnnotation, annotations = annotations, entity = entity, headingLevel = headingLevel, messages = messages, onAnnotationSelect = onAnnotationSelect, onNavigate = onNavigate, selectionActions = selectionActions, size = size, value = value))
+    PMRichTextContent.Render(PMRichTextContentProps(value = value, size = size, headingLevel = headingLevel, entity = entity, onNavigate = onNavigate, annotations = annotations, activeAnnotation = activeAnnotation, onAnnotationSelect = onAnnotationSelect, selectionActions = selectionActions, messages = messages))
 }
 
 /**
@@ -2278,21 +2693,21 @@ fun PMRichTextContent(
  */
 @Composable
 fun PMScatterChart(
-    annotations: List<PMChartAnnotation>? = null,
-    bubble: PMScatterBubble? = null,
     data: List<Map<String, PMChartValue?>>,
-    label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
     series: List<PMChartSeries>,
-    size: PMControlSize? = null,
-    tooltip: PMChartTooltip? = null,
     x: PMChartXAxis,
+    label: String,
     y: PMChartYAxis? = null,
+    bubble: PMScatterBubble? = null,
+    size: PMControlSize? = null,
+    locale: String? = null,
+    tooltip: PMChartTooltip? = null,
+    annotations: List<PMChartAnnotation>? = null,
+    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMScatterChart.Render(PMScatterChartProps(annotations = annotations, bubble = bubble, data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, series = series, size = size, tooltip = tooltip, x = x, y = y))
+    PMScatterChart.Render(PMScatterChartProps(data = data, series = series, x = x, label = label, y = y, bubble = bubble, size = size, locale = locale, tooltip = tooltip, annotations = annotations, onSelect = onSelect, loading = loading, messages = messages))
 }
 
 /**
@@ -2315,21 +2730,21 @@ fun PMScrollArea(
  */
 @Composable
 fun PMSearchInput(
-    ariaDescribedby: String? = null,
-    ariaLabel: String? = null,
-    ariaLabelledby: String? = null,
-    clearLabel: String? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    name: String? = null,
+    value: String? = null,
     onChange: ((String) -> Unit)? = null,
     placeholder: String? = null,
-    shortcut: String? = null,
     size: PMControlSize? = null,
-    value: String? = null,
+    disabled: Boolean? = null,
+    shortcut: String? = null,
+    clearLabel: String? = null,
+    ariaLabel: String? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
+    defaultValue: String? = null,
+    id: String? = null,
+    name: String? = null,
 ) {
-    PMSearchInput.Render(PMSearchInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, clearLabel = clearLabel, defaultValue = defaultValue, disabled = disabled, id = id, name = name, onChange = onChange, placeholder = placeholder, shortcut = shortcut, size = size, value = value))
+    PMSearchInput.Render(PMSearchInputProps(value = value, onChange = onChange, placeholder = placeholder, size = size, disabled = disabled, shortcut = shortcut, clearLabel = clearLabel, ariaLabel = ariaLabel, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, defaultValue = defaultValue, id = id, name = name))
 }
 
 /**
@@ -2340,18 +2755,18 @@ fun PMSearchInput(
 fun PMSearchPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    actions: PMContent? = null,
-    description: String? = null,
-    emptyState: PMEmptyStateProps,
-    filters: PMContent? = null,
-    onSubmit: (() -> Unit)? = null,
+    title: String,
     search: PMContent,
     searchLabel: String,
+    emptyState: PMEmptyStateProps,
+    description: String? = null,
+    actions: PMContent? = null,
+    onSubmit: (() -> Unit)? = null,
+    filters: PMContent? = null,
     stickySearch: Boolean? = null,
-    title: String,
     children: PMContent? = null,
 ) {
-    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, actions = actions, description = description, emptyState = emptyState, filters = filters, onSubmit = onSubmit, search = search, searchLabel = searchLabel, stickySearch = stickySearch, title = title, children = children))
+    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, search = search, searchLabel = searchLabel, emptyState = emptyState, description = description, actions = actions, onSubmit = onSubmit, filters = filters, stickySearch = stickySearch, children = children))
 }
 
 /**
@@ -2360,12 +2775,12 @@ fun PMSearchPage(
  */
 @Composable
 fun PMSectionNav(
-    current: String? = null,
-    items: List<PMSectionNavItem>,
     label: String,
+    items: List<PMSectionNavItem>,
+    current: String? = null,
     onNavigate: ((String) -> Unit)? = null,
 ) {
-    PMSectionNav.Render(PMSectionNavProps(current = current, items = items, label = label, onNavigate = onNavigate))
+    PMSectionNav.Render(PMSectionNavProps(label = label, items = items, current = current, onNavigate = onNavigate))
 }
 
 /**
@@ -2374,41 +2789,69 @@ fun PMSectionNav(
  */
 @Composable
 fun PMSegmentedControl(
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    label: String,
-    onChange: ((String) -> Unit)? = null,
     options: List<PMSegmentedControlOption>,
-    size: PMSegmentedControlSize? = null,
+    label: String,
     value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    size: PMSegmentedControlSize? = null,
+    disabled: Boolean? = null,
 ) {
-    PMSegmentedControl.Render(PMSegmentedControlProps(defaultValue = defaultValue, disabled = disabled, label = label, onChange = onChange, options = options, size = size, value = value))
+    PMSegmentedControl.Render(PMSegmentedControlProps(options = options, label = label, value = value, defaultValue = defaultValue, onChange = onChange, size = size, disabled = disabled))
 }
 
 /**
  * Select, drawn by `PMSelect` from its props given as arguments: the properties of `PMSelectProps`.
+ * Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
  */
 @Composable
 fun PMSelect(
+    options: List<PMSelectOptionEntry>,
+    size: PMControlSize? = null,
+    placeholder: String? = null,
+    emptyOption: String? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    name: String? = null,
+    id: String? = null,
+    presentation: PMSelectPresentation? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
     defaultOpen: Boolean? = null,
-    defaultValue: PMSome<String?>? = null,
-    disabled: Boolean? = null,
-    emptyOption: String? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    name: String? = null,
-    onChange: ((String?) -> Unit)? = null,
-    options: List<PMSelectOptionEntry>,
-    placeholder: String? = null,
-    presentation: PMSelectPresentation? = null,
-    size: PMControlSize? = null,
-    value: PMSome<String?>? = null,
 ) {
-    PMSelect.Render(PMSelectProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, emptyOption = emptyOption, id = id, invalid = invalid, name = name, onChange = onChange, options = options, placeholder = placeholder, presentation = presentation, size = size, value = value))
+    PMSelect.Render(PMSelectProps(options = options, size = size, placeholder = placeholder, emptyOption = emptyOption, invalid = invalid, disabled = disabled, value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, name = name, id = id, presentation = presentation, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
+}
+
+/**
+ * Select, drawn by `PMSelect` from its props given as arguments: the properties of `PMSelectProps`.
+ * With `value`: the app holds the value and passes it on every draw, `nil` for no value; the member
+ * reports each change and draws what it is given.
+ */
+@Composable
+fun PMSelect(
+    options: List<PMSelectOptionEntry>,
+    size: PMControlSize? = null,
+    placeholder: String? = null,
+    emptyOption: String? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    value: String?,
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    name: String? = null,
+    id: String? = null,
+    presentation: PMSelectPresentation? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+    defaultOpen: Boolean? = null,
+) {
+    PMSelect.Render(PMSelectProps(options = options, size = size, placeholder = placeholder, emptyOption = emptyOption, invalid = invalid, disabled = disabled, value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, name = name, id = id, presentation = presentation, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultOpen = defaultOpen))
 }
 
 /**
@@ -2417,10 +2860,10 @@ fun PMSelect(
  */
 @Composable
 fun PMSeparator(
-    label: String? = null,
     orientation: PMSeparatorOrientation? = null,
+    label: String? = null,
 ) {
-    PMSeparator.Render(PMSeparatorProps(label = label, orientation = orientation))
+    PMSeparator.Render(PMSeparatorProps(orientation = orientation, label = label))
 }
 
 /**
@@ -2431,11 +2874,11 @@ fun PMSeparator(
 fun PMSettingsPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    description: String? = null,
     title: String,
+    description: String? = null,
     children: PMContent,
 ) {
-    PMSettingsPage.Render(PMSettingsPageProps(loadStatus = loadStatus, onRetry = onRetry, description = description, title = title, children = children))
+    PMSettingsPage.Render(PMSettingsPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, description = description, children = children))
 }
 
 /**
@@ -2444,11 +2887,11 @@ fun PMSettingsPage(
  */
 @Composable
 fun PMSettingsRow(
+    label: String,
     control: PMContent,
     description: String? = null,
-    label: String,
 ) {
-    PMSettingsRow.Render(PMSettingsRowProps(control = control, description = description, label = label))
+    PMSettingsRow.Render(PMSettingsRowProps(label = label, control = control, description = description))
 }
 
 /**
@@ -2469,39 +2912,114 @@ fun PMSettingsRowGroup(
  */
 @Composable
 fun PMSkeleton(
-    aspectRatio: Double? = null,
-    label: String? = null,
     shape: PMSkeletonShape? = null,
-    size: PMSpaceStep? = null,
     textStep: PMSkeletonTextStep? = null,
     width: PMSkeletonWidth? = null,
+    size: PMSpaceStep? = null,
+    aspectRatio: Double? = null,
+    label: String? = null,
 ) {
-    PMSkeleton.Render(PMSkeletonProps(aspectRatio = aspectRatio, label = label, shape = shape, size = size, textStep = textStep, width = width))
+    PMSkeleton.Render(PMSkeletonProps(shape = shape, textStep = textStep, width = width, size = size, aspectRatio = aspectRatio, label = label))
 }
 
 /**
  * Slider, drawn by `PMSlider` from its props given as arguments: the properties of `PMSliderProps`.
+ * `range` left out, without `value`: the member holds its own value, from `defaultValue`.
  */
 @Composable
 fun PMSlider(
+    defaultValue: Double? = null,
+    onChange: ((Double) -> Unit)? = null,
+    onCommit: ((Double) -> Unit)? = null,
+    min: Double? = null,
+    max: Double? = null,
+    step: Double? = null,
+    showValue: Boolean? = null,
+    formatValue: ((Double) -> String)? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: PMSliderValue? = null,
-    disabled: Boolean? = null,
-    formatValue: ((Double) -> String)? = null,
-    invalid: Boolean? = null,
-    max: Double? = null,
-    min: Double? = null,
-    onChange: ((PMSliderValue) -> Unit)? = null,
-    onCommit: ((PMSliderValue) -> Unit)? = null,
-    range: Boolean? = null,
-    showValue: Boolean? = null,
-    step: Double? = null,
-    value: PMSliderValue? = null,
 ) {
-    PMSlider.Render(PMSliderProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, formatValue = formatValue, invalid = invalid, max = max, min = min, onChange = onChange, onCommit = onCommit, range = range, showValue = showValue, step = step, value = value))
+    PMSlider.Render(PMSliderProps(value = null, defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * Slider, drawn by `PMSlider` from its props given as arguments: the properties of `PMSliderProps`.
+ * `range` left out, with `value`: the app holds the value, a `Double`, and passes it on every draw.
+ */
+@Composable
+fun PMSlider(
+    value: Double,
+    defaultValue: Double? = null,
+    onChange: ((Double) -> Unit)? = null,
+    onCommit: ((Double) -> Unit)? = null,
+    min: Double? = null,
+    max: Double? = null,
+    step: Double? = null,
+    showValue: Boolean? = null,
+    formatValue: ((Double) -> String)? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMSlider.Render(PMSliderProps(value = PMSliderValue.Single(value), defaultValue = defaultValue?.let { PMSliderValue.Single(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Single) report(value.value) } }, range = false, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * Slider, drawn by `PMSlider` from its props given as arguments: the properties of `PMSliderProps`.
+ * `range` set, without `value`: the member holds its own value, from `defaultValue`, which this
+ * case requires.
+ */
+@Composable
+fun PMSlider(
+    defaultValue: Pair<Double, Double>,
+    onChange: ((Pair<Double, Double>) -> Unit)? = null,
+    onCommit: ((Pair<Double, Double>) -> Unit)? = null,
+    min: Double? = null,
+    max: Double? = null,
+    step: Double? = null,
+    showValue: Boolean? = null,
+    formatValue: ((Double) -> String)? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMSlider.Render(PMSliderProps(value = null, defaultValue = PMSliderValue.Range(defaultValue), onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * Slider, drawn by `PMSlider` from its props given as arguments: the properties of `PMSliderProps`.
+ * `range` set, with `value`: the app holds the value, a `Pair<Double, Double>`, and passes it on
+ * every draw.
+ */
+@Composable
+fun PMSlider(
+    value: Pair<Double, Double>,
+    defaultValue: Pair<Double, Double>? = null,
+    onChange: ((Pair<Double, Double>) -> Unit)? = null,
+    onCommit: ((Pair<Double, Double>) -> Unit)? = null,
+    min: Double? = null,
+    max: Double? = null,
+    step: Double? = null,
+    showValue: Boolean? = null,
+    formatValue: ((Double) -> String)? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMSlider.Render(PMSliderProps(value = PMSliderValue.Range(value), defaultValue = defaultValue?.let { PMSliderValue.Range(it) }, onChange = onChange?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, onCommit = onCommit?.let { report -> { value: PMSliderValue -> if (value is PMSliderValue.Range) report(value.value) } }, range = true, min = min, max = max, step = step, showValue = showValue, formatValue = formatValue, disabled = disabled, invalid = invalid, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -2510,10 +3028,10 @@ fun PMSlider(
  */
 @Composable
 fun PMSourceList(
-    label: String,
     sources: List<PMCitationSource>,
+    label: String,
 ) {
-    PMSourceList.Render(PMSourceListProps(label = label, sources = sources))
+    PMSourceList.Render(PMSourceListProps(sources = sources, label = label))
 }
 
 /**
@@ -2535,10 +3053,10 @@ fun PMSparkline(
  */
 @Composable
 fun PMSpinner(
-    label: String? = null,
     size: PMControlSize? = null,
+    label: String? = null,
 ) {
-    PMSpinner.Render(PMSpinnerProps(label = label, size = size))
+    PMSpinner.Render(PMSpinnerProps(size = size, label = label))
 }
 
 /**
@@ -2547,19 +3065,19 @@ fun PMSpinner(
  */
 @Composable
 fun PMSplitButton(
-    defaultOpen: Boolean? = null,
-    disabled: Boolean? = null,
-    entries: List<PMMenuEntry>,
-    icon: PMIconRole? = null,
     label: String,
-    loading: Boolean? = null,
+    entries: List<PMMenuEntry>,
     menuLabel: String,
     onClick: (() -> Unit)? = null,
-    presentation: PMSplitButtonPresentation? = null,
-    size: PMControlSize? = null,
+    icon: PMIconRole? = null,
     appearance: PMSplitButtonAppearance? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    loading: Boolean? = null,
+    presentation: PMSplitButtonPresentation? = null,
+    defaultOpen: Boolean? = null,
 ) {
-    PMSplitButton.Render(PMSplitButtonProps(defaultOpen = defaultOpen, disabled = disabled, entries = entries, icon = icon, label = label, loading = loading, menuLabel = menuLabel, onClick = onClick, presentation = presentation, size = size, appearance = appearance))
+    PMSplitButton.Render(PMSplitButtonProps(label = label, entries = entries, menuLabel = menuLabel, onClick = onClick, icon = icon, appearance = appearance, size = size, disabled = disabled, loading = loading, presentation = presentation, defaultOpen = defaultOpen))
 }
 
 /**
@@ -2568,18 +3086,18 @@ fun PMSplitButton(
  */
 @Composable
 fun PMSplitPane(
-    defaultRatio: Double? = null,
+    start: PMContent,
     end: PMContent,
-    endMin: Double? = null,
     label: String,
-    onCommit: ((Double) -> Unit)? = null,
-    onRatioChange: ((Double) -> Unit)? = null,
     orientation: PMSplitPaneOrientation? = null,
     ratio: Double? = null,
-    start: PMContent,
+    defaultRatio: Double? = null,
+    onRatioChange: ((Double) -> Unit)? = null,
+    onCommit: ((Double) -> Unit)? = null,
     startMin: Double? = null,
+    endMin: Double? = null,
 ) {
-    PMSplitPane.Render(PMSplitPaneProps(defaultRatio = defaultRatio, end = end, endMin = endMin, label = label, onCommit = onCommit, onRatioChange = onRatioChange, orientation = orientation, ratio = ratio, start = start, startMin = startMin))
+    PMSplitPane.Render(PMSplitPaneProps(start = start, end = end, label = label, orientation = orientation, ratio = ratio, defaultRatio = defaultRatio, onRatioChange = onRatioChange, onCommit = onCommit, startMin = startMin, endMin = endMin))
 }
 
 /**
@@ -2588,37 +3106,37 @@ fun PMSplitPane(
  */
 @Composable
 fun PMStack(
-    align: PMStackAlign? = null,
-    `as`: PMStackAs? = null,
     gap: PMSpaceStep? = null,
-    justify: PMStackJustify? = null,
     p: PMSpaceStep? = null,
-    patch: PMLayoutPatch? = null,
     px: PMSpaceStep? = null,
     py: PMSpaceStep? = null,
+    align: PMStackAlign? = null,
+    justify: PMStackJustify? = null,
+    `as`: PMStackAs? = null,
+    patch: PMLayoutPatch? = null,
     children: PMContent? = null,
 ) {
-    PMStack.Render(PMStackProps(align = align, `as` = `as`, gap = gap, justify = justify, p = p, patch = patch, px = px, py = py, children = children))
+    PMStack.Render(PMStackProps(gap = gap, p = p, px = px, py = py, align = align, justify = justify, `as` = `as`, patch = patch, children = children))
 }
 
 /** Stat, drawn by `PMStat` from its props given as arguments: the properties of `PMStatProps`. */
 @Composable
 fun PMStat(
+    label: String,
+    value: String,
+    numeric: Boolean? = null,
+    icon: PMIconRole? = null,
     delta: PMStatDelta? = null,
     deltaLabel: ((PMStatDeltaFacts) -> String)? = null,
-    description: String? = null,
-    footer: PMStatFooter? = null,
-    icon: PMIconRole? = null,
-    label: String,
-    loading: Boolean? = null,
-    loadingLabel: String? = null,
-    numeric: Boolean? = null,
+    trend: PMStatTrend? = null,
     spark: List<Double>? = null,
     sparkLabel: ((String) -> String)? = null,
-    trend: PMStatTrend? = null,
-    value: String,
+    description: String? = null,
+    footer: PMStatFooter? = null,
+    loading: Boolean? = null,
+    loadingLabel: String? = null,
 ) {
-    PMStat.Render(PMStatProps(delta = delta, deltaLabel = deltaLabel, description = description, footer = footer, icon = icon, label = label, loading = loading, loadingLabel = loadingLabel, numeric = numeric, spark = spark, sparkLabel = sparkLabel, trend = trend, value = value))
+    PMStat.Render(PMStatProps(label = label, value = value, numeric = numeric, icon = icon, delta = delta, deltaLabel = deltaLabel, trend = trend, spark = spark, sparkLabel = sparkLabel, description = description, footer = footer, loading = loading, loadingLabel = loadingLabel))
 }
 
 /**
@@ -2627,13 +3145,13 @@ fun PMStat(
  */
 @Composable
 fun PMStepper(
+    steps: List<PMStep>,
     activeIndex: Double,
     onStepSelect: ((Double) -> Unit)? = null,
     orientation: PMStepperOrientation? = null,
     spoken: ((PMStepperSpokenStep) -> String)? = null,
-    steps: List<PMStep>,
 ) {
-    PMStepper.Render(PMStepperProps(activeIndex = activeIndex, onStepSelect = onStepSelect, orientation = orientation, spoken = spoken, steps = steps))
+    PMStepper.Render(PMStepperProps(steps = steps, activeIndex = activeIndex, onStepSelect = onStepSelect, orientation = orientation, spoken = spoken))
 }
 
 /**
@@ -2643,10 +3161,10 @@ fun PMStepper(
 @Composable
 fun PMStreamingText(
     children: String,
-    size: PMStreamingTextSize? = null,
     streaming: Boolean? = null,
+    size: PMStreamingTextSize? = null,
 ) {
-    PMStreamingText.Render(PMStreamingTextProps(children = children, size = size, streaming = streaming))
+    PMStreamingText.Render(PMStreamingTextProps(streaming = streaming, size = size, children = children))
 }
 
 /**
@@ -2654,20 +3172,20 @@ fun PMStreamingText(
  */
 @Composable
 fun PMSwitch(
+    label: String? = null,
+    checked: Boolean? = null,
+    defaultChecked: Boolean? = null,
+    onCheckedChange: ((Boolean) -> Unit)? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    value: String? = null,
+    id: String? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    checked: Boolean? = null,
-    defaultChecked: Boolean? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    label: String? = null,
-    name: String? = null,
-    onCheckedChange: ((Boolean) -> Unit)? = null,
-    value: String? = null,
 ) {
-    PMSwitch.Render(PMSwitchProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, checked = checked, defaultChecked = defaultChecked, disabled = disabled, id = id, label = label, name = name, onCheckedChange = onCheckedChange, value = value))
+    PMSwitch.Render(PMSwitchProps(label = label, checked = checked, defaultChecked = defaultChecked, onCheckedChange = onCheckedChange, disabled = disabled, name = name, value = value, id = id, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -2676,15 +3194,15 @@ fun PMSwitch(
  */
 @Composable
 fun PMTable(
+    stickyHeader: Boolean? = null,
     caption: String? = null,
     captionVisible: Boolean? = null,
     grid: Boolean? = null,
     label: String? = null,
     multiselectable: Boolean? = null,
-    stickyHeader: Boolean? = null,
     children: PMContent? = null,
 ) {
-    PMTable.Render(PMTableProps(caption = caption, captionVisible = captionVisible, grid = grid, label = label, multiselectable = multiselectable, stickyHeader = stickyHeader, children = children))
+    PMTable.Render(PMTableProps(stickyHeader = stickyHeader, caption = caption, captionVisible = captionVisible, grid = grid, label = label, multiselectable = multiselectable, children = children))
 }
 
 /**
@@ -2726,13 +3244,13 @@ fun PMTableFoot(
  */
 @Composable
 fun PMTableHeader(
-    numeric: Boolean? = null,
-    onSort: (() -> Unit)? = null,
     sortable: Boolean? = null,
     sortDirection: PMSortDirection? = null,
+    onSort: (() -> Unit)? = null,
+    numeric: Boolean? = null,
     children: PMContent? = null,
 ) {
-    PMTable.RenderHeader(PMTableHeaderProps(numeric = numeric, onSort = onSort, sortable = sortable, sortDirection = sortDirection, children = children))
+    PMTable.RenderHeader(PMTableHeaderProps(sortable = sortable, sortDirection = sortDirection, onSort = onSort, numeric = numeric, children = children))
 }
 
 /**
@@ -2742,11 +3260,11 @@ fun PMTableHeader(
 @Composable
 fun PMTableRow(
     interactive: Boolean? = null,
-    onClick: (() -> Unit)? = null,
     selected: Boolean? = null,
+    onClick: (() -> Unit)? = null,
     children: PMContent? = null,
 ) {
-    PMTable.RenderRow(PMTableRowProps(interactive = interactive, onClick = onClick, selected = selected, children = children))
+    PMTable.RenderRow(PMTableRowProps(interactive = interactive, selected = selected, onClick = onClick, children = children))
 }
 
 /**
@@ -2767,11 +3285,11 @@ fun PMTableCell(
  */
 @Composable
 fun PMTableOfContents(
-    items: List<PMTableOfContentsItem>,
     label: String,
+    items: List<PMTableOfContentsItem>,
     onCurrentChange: ((String?) -> Unit)? = null,
 ) {
-    PMTableOfContents.Render(PMTableOfContentsProps(items = items, label = label, onCurrentChange = onCurrentChange))
+    PMTableOfContents.Render(PMTableOfContentsProps(label = label, items = items, onCurrentChange = onCurrentChange))
 }
 
 /**
@@ -2780,15 +3298,15 @@ fun PMTableOfContents(
  */
 @Composable
 fun PMTabs(
-    defaultValue: String? = null,
-    keepMounted: Boolean? = null,
-    onChange: ((String) -> Unit)? = null,
-    orientation: PMTabsOrientation? = null,
     tabs: List<PMTabDescriptor>,
     value: String? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    keepMounted: Boolean? = null,
+    orientation: PMTabsOrientation? = null,
     children: PMContent,
 ) {
-    PMTabs.Render(PMTabsProps(defaultValue = defaultValue, keepMounted = keepMounted, onChange = onChange, orientation = orientation, tabs = tabs, value = value, children = children))
+    PMTabs.Render(PMTabsProps(tabs = tabs, value = value, defaultValue = defaultValue, onChange = onChange, keepMounted = keepMounted, orientation = orientation, children = children))
 }
 
 /**
@@ -2809,27 +3327,27 @@ fun PMTabsContent(
  */
 @Composable
 fun PMTagInput(
+    value: List<String>? = null,
+    defaultValue: List<String>? = null,
+    onChange: ((List<String>) -> Unit)? = null,
+    placeholder: String? = null,
+    validate: ((String) -> String?)? = null,
+    max: Double? = null,
+    size: PMControlSize? = null,
+    onBlur: (() -> Unit)? = null,
+    disabled: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    removeLabel: ((String) -> String)? = null,
+    countLabel: ((PMTagInputCountFacts) -> String)? = null,
+    removedLabel: ((String, Double) -> String)? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    countLabel: ((PMTagInputCountFacts) -> String)? = null,
-    defaultValue: List<String>? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    max: Double? = null,
-    name: String? = null,
-    onBlur: (() -> Unit)? = null,
-    onChange: ((List<String>) -> Unit)? = null,
-    placeholder: String? = null,
-    removedLabel: ((String, Double) -> String)? = null,
-    removeLabel: ((String) -> String)? = null,
-    size: PMControlSize? = null,
-    validate: ((String) -> String?)? = null,
-    value: List<String>? = null,
 ) {
-    PMTagInput.Render(PMTagInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, countLabel = countLabel, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, max = max, name = name, onBlur = onBlur, onChange = onChange, placeholder = placeholder, removedLabel = removedLabel, removeLabel = removeLabel, size = size, validate = validate, value = value))
+    PMTagInput.Render(PMTagInputProps(value = value, defaultValue = defaultValue, onChange = onChange, placeholder = placeholder, validate = validate, max = max, size = size, onBlur = onBlur, disabled = disabled, invalid = invalid, name = name, id = id, removeLabel = removeLabel, countLabel = countLabel, removedLabel = removedLabel, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -2838,12 +3356,26 @@ fun PMTagInput(
  */
 @Composable
 fun PMText(
-    lines: Double? = null,
     size: PMTextSize? = null,
     tone: PMTextTone? = null,
+    lines: Double? = null,
     children: PMContent,
 ) {
-    PMText.Render(PMTextProps(lines = lines, size = size, tone = tone, children = children))
+    PMText.Render(PMTextProps(size = size, tone = tone, lines = lines, children = children))
+}
+
+/**
+ * Text, drawn by `PMText` from its props given as arguments: the properties of `PMTextProps`, its
+ * words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMText(
+    text: String,
+    size: PMTextSize? = null,
+    tone: PMTextTone? = null,
+    lines: Double? = null,
+) {
+    PMText.Render(PMTextProps(size = size, tone = tone, lines = lines, children = { Text(text) }))
 }
 
 /**
@@ -2852,59 +3384,87 @@ fun PMText(
  */
 @Composable
 fun PMTextarea(
+    rows: Double? = null,
+    resize: PMTextareaResize? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    value: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    placeholder: String? = null,
+    maxLength: Double? = null,
+    name: String? = null,
+    id: String? = null,
+    onBlur: (() -> Unit)? = null,
+    onFocus: (() -> Unit)? = null,
+    autoFocus: Boolean? = null,
+    controlRef: PMUnsupportedTextareaControlRef? = null,
+    onSelect: PMUnsupportedTextareaOnSelect? = null,
+    onCompositionStart: PMUnsupportedTextareaOnCompositionStart? = null,
+    onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    autoFocus: Boolean? = null,
     autosize: Boolean? = null,
-    controlRef: PMUnsupportedTextareaControlRef? = null,
     defaultValue: String? = null,
-    disabled: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    maxLength: Double? = null,
-    name: String? = null,
-    onBlur: (() -> Unit)? = null,
-    onChange: ((String) -> Unit)? = null,
-    onCompositionEnd: PMUnsupportedTextareaOnCompositionEnd? = null,
-    onCompositionStart: PMUnsupportedTextareaOnCompositionStart? = null,
-    onFocus: (() -> Unit)? = null,
-    onSelect: PMUnsupportedTextareaOnSelect? = null,
-    placeholder: String? = null,
-    readOnly: Boolean? = null,
-    resize: PMTextareaResize? = null,
-    rows: Double? = null,
-    value: String? = null,
 ) {
-    PMTextarea.Render(PMTextareaProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, autoFocus = autoFocus, autosize = autosize, controlRef = controlRef, defaultValue = defaultValue, disabled = disabled, id = id, invalid = invalid, maxLength = maxLength, name = name, onBlur = onBlur, onChange = onChange, onCompositionEnd = onCompositionEnd, onCompositionStart = onCompositionStart, onFocus = onFocus, onSelect = onSelect, placeholder = placeholder, readOnly = readOnly, resize = resize, rows = rows, value = value))
+    PMTextarea.Render(PMTextareaProps(rows = rows, resize = resize, invalid = invalid, disabled = disabled, readOnly = readOnly, value = value, onChange = onChange, placeholder = placeholder, maxLength = maxLength, name = name, id = id, onBlur = onBlur, onFocus = onFocus, autoFocus = autoFocus, controlRef = controlRef, onSelect = onSelect, onCompositionStart = onCompositionStart, onCompositionEnd = onCompositionEnd, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, autosize = autosize, defaultValue = defaultValue))
 }
 
 /**
  * TimeInput, drawn by `PMTimeInput` from its props given as arguments: the properties of
- * `PMTimeInputProps`.
+ * `PMTimeInputProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMTimeInput(
+    defaultValue: PMTime? = null,
+    onChange: ((PMTime?) -> Unit)? = null,
+    granularity: PMTimeInputGranularity? = null,
+    hourCycle: PMTimeInputHourCycle? = null,
+    locale: String? = null,
+    size: PMControlSize? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    messages: PMTimeInputMessages? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultValue: PMSome<PMTime?>? = null,
-    disabled: Boolean? = null,
+) {
+    PMTimeInput.Render(PMTimeInputProps(value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, granularity = granularity, hourCycle = hourCycle, locale = locale, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, id = id, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * TimeInput, drawn by `PMTimeInput` from its props given as arguments: the properties of
+ * `PMTimeInputProps`. With `value`: the app holds the value and passes it on every draw, `nil` for
+ * no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMTimeInput(
+    value: PMTime?,
+    defaultValue: PMTime? = null,
+    onChange: ((PMTime?) -> Unit)? = null,
     granularity: PMTimeInputGranularity? = null,
     hourCycle: PMTimeInputHourCycle? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
     locale: String? = null,
-    messages: PMTimeInputMessages? = null,
-    name: String? = null,
-    onChange: ((PMTime?) -> Unit)? = null,
-    readOnly: Boolean? = null,
     size: PMControlSize? = null,
-    value: PMSome<PMTime?>? = null,
+    disabled: Boolean? = null,
+    readOnly: Boolean? = null,
+    invalid: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    messages: PMTimeInputMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
 ) {
-    PMTimeInput.Render(PMTimeInputProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultValue = defaultValue, disabled = disabled, granularity = granularity, hourCycle = hourCycle, id = id, invalid = invalid, locale = locale, messages = messages, name = name, onChange = onChange, readOnly = readOnly, size = size, value = value))
+    PMTimeInput.Render(PMTimeInputProps(value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, granularity = granularity, hourCycle = hourCycle, locale = locale, size = size, disabled = disabled, readOnly = readOnly, invalid = invalid, name = name, id = id, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -2925,18 +3485,18 @@ fun PMTimeline(
  */
 @Composable
 fun PMToast(
-    action: PMToastAction? = null,
-    content: PMContent? = null,
+    title: String,
     description: String? = null,
-    dismissible: Boolean? = null,
+    tone: PMToastTone? = null,
+    action: PMToastAction? = null,
     durationMs: Double? = null,
+    content: PMContent? = null,
+    dismissible: Boolean? = null,
+    retained: Boolean? = null,
     id: String? = null,
     onDismiss: (() -> Unit)? = null,
-    retained: Boolean? = null,
-    title: String,
-    tone: PMToastTone? = null,
 ) {
-    PMToast.Render(PMToastProps(action = action, content = content, description = description, dismissible = dismissible, durationMs = durationMs, id = id, onDismiss = onDismiss, retained = retained, title = title, tone = tone))
+    PMToast.Render(PMToastProps(title = title, description = description, tone = tone, action = action, durationMs = durationMs, content = content, dismissible = dismissible, retained = retained, id = id, onDismiss = onDismiss))
 }
 
 /**
@@ -2945,11 +3505,11 @@ fun PMToast(
  */
 @Composable
 fun PMToneScope(
-    `as`: PMToneScopeAs? = null,
     value: PMToneScopeValue,
+    `as`: PMToneScopeAs? = null,
     children: PMContent? = null,
 ) {
-    PMToneScope.Render(PMToneScopeProps(`as` = `as`, value = value, children = children))
+    PMToneScope.Render(PMToneScopeProps(value = value, `as` = `as`, children = children))
 }
 
 /**
@@ -2958,90 +3518,152 @@ fun PMToneScope(
  */
 @Composable
 fun PMToolCall(
-    defaultOpen: Boolean? = null,
-    duration: String? = null,
-    icon: PMIconRole? = null,
-    input: PMJSONValue? = null,
-    message: String? = null,
-    messages: PMToolCallMessages? = null,
     name: String,
-    onOpenChange: ((Boolean) -> Unit)? = null,
-    open: Boolean? = null,
-    output: PMContent? = null,
     status: PMToolCallStatus,
     summary: String? = null,
+    input: PMJSONValue? = null,
+    output: PMContent? = null,
+    message: String? = null,
+    icon: PMIconRole? = null,
+    duration: String? = null,
+    defaultOpen: Boolean? = null,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    messages: PMToolCallMessages? = null,
 ) {
-    PMToolCall.Render(PMToolCallProps(defaultOpen = defaultOpen, duration = duration, icon = icon, input = input, message = message, messages = messages, name = name, onOpenChange = onOpenChange, open = open, output = output, status = status, summary = summary))
+    PMToolCall.Render(PMToolCallProps(name = name, status = status, summary = summary, input = input, output = output, message = message, icon = icon, duration = duration, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, messages = messages))
 }
 
 /** Tour, drawn by `PMTour` from its props given as arguments: the properties of `PMTourProps`. */
 @Composable
 fun PMTour(
-    defaultOpen: Boolean? = null,
-    defaultStep: Double? = null,
-    messages: PMTourMessages? = null,
-    onEnd: ((PMTourEnd) -> Unit)? = null,
-    onStepChange: ((Double) -> Unit)? = null,
-    open: Boolean? = null,
-    step: Double? = null,
     steps: List<PMTourStep>,
+    open: Boolean? = null,
+    defaultOpen: Boolean? = null,
+    onEnd: ((PMTourEnd) -> Unit)? = null,
+    step: Double? = null,
+    defaultStep: Double? = null,
+    onStepChange: ((Double) -> Unit)? = null,
+    messages: PMTourMessages? = null,
 ) {
-    PMTour.Render(PMTourProps(defaultOpen = defaultOpen, defaultStep = defaultStep, messages = messages, onEnd = onEnd, onStepChange = onStepChange, open = open, step = step, steps = steps))
+    PMTour.Render(PMTourProps(steps = steps, open = open, defaultOpen = defaultOpen, onEnd = onEnd, step = step, defaultStep = defaultStep, onStepChange = onStepChange, messages = messages))
 }
 
-/** Tree, drawn by `PMTree` from its props given as arguments: the properties of `PMTreeProps`. */
+/**
+ * Tree, drawn by `PMTree` from its props given as arguments: the properties of `PMTreeProps`.
+ * Without `value`: the member holds its own value, from `defaultValue`, and reports each change.
+ */
 @Composable
 fun PMTree(
-    defaultExpanded: Set<String>? = null,
-    defaultValue: String? = null,
-    expanded: Set<String>? = null,
-    hasMore: Boolean? = null,
-    items: List<PMTreeItem>,
     label: String,
-    loading: Boolean? = null,
-    messages: PMTreeMessages? = null,
-    onChange: ((String) -> Unit)? = null,
+    items: List<PMTreeItem>,
+    expanded: Set<String>? = null,
+    defaultExpanded: Set<String>? = null,
     onExpandedChange: ((Set<String>) -> Unit)? = null,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    loading: Boolean? = null,
+    hasMore: Boolean? = null,
     onLoadMore: ((String?) -> Unit)? = null,
-    value: PMSome<String?>? = null,
+    messages: PMTreeMessages? = null,
 ) {
-    PMTree.Render(PMTreeProps(defaultExpanded = defaultExpanded, defaultValue = defaultValue, expanded = expanded, hasMore = hasMore, items = items, label = label, loading = loading, messages = messages, onChange = onChange, onExpandedChange = onExpandedChange, onLoadMore = onLoadMore, value = value))
+    PMTree.Render(PMTreeProps(label = label, items = items, expanded = expanded, defaultExpanded = defaultExpanded, onExpandedChange = onExpandedChange, value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, loading = loading, hasMore = hasMore, onLoadMore = onLoadMore, messages = messages))
+}
+
+/**
+ * Tree, drawn by `PMTree` from its props given as arguments: the properties of `PMTreeProps`. With
+ * `value`: the app holds the value and passes it on every draw, `nil` for no value; the member
+ * reports each change and draws what it is given.
+ */
+@Composable
+fun PMTree(
+    label: String,
+    items: List<PMTreeItem>,
+    expanded: Set<String>? = null,
+    defaultExpanded: Set<String>? = null,
+    onExpandedChange: ((Set<String>) -> Unit)? = null,
+    value: String?,
+    defaultValue: String? = null,
+    onChange: ((String) -> Unit)? = null,
+    loading: Boolean? = null,
+    hasMore: Boolean? = null,
+    onLoadMore: ((String?) -> Unit)? = null,
+    messages: PMTreeMessages? = null,
+) {
+    PMTree.Render(PMTreeProps(label = label, items = items, expanded = expanded, defaultExpanded = defaultExpanded, onExpandedChange = onExpandedChange, value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, loading = loading, hasMore = hasMore, onLoadMore = onLoadMore, messages = messages))
 }
 
 /**
  * TreeSelect, drawn by `PMTreeSelect` from its props given as arguments: the properties of
- * `PMTreeSelectProps`.
+ * `PMTreeSelectProps`. Without `value`: the member holds its own value, from `defaultValue`, and
+ * reports each change.
  */
 @Composable
 fun PMTreeSelect(
+    label: String,
+    items: List<PMTreeItem>,
+    expanded: Set<String>? = null,
+    defaultExpanded: Set<String>? = null,
+    onExpandedChange: ((Set<String>) -> Unit)? = null,
+    loading: Boolean? = null,
+    hasMore: Boolean? = null,
+    onLoadMore: ((String?) -> Unit)? = null,
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    valueLabel: String? = null,
+    emptyOption: String? = null,
+    placeholder: String? = null,
+    size: PMControlSize? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    defaultOpen: Boolean? = null,
+    presentation: PMTreeSelectPresentation? = null,
+    messages: PMTreeMessages? = null,
     ariaDescribedby: String? = null,
     ariaLabel: String? = null,
     ariaLabelledby: String? = null,
     ariaRequired: Boolean? = null,
-    defaultExpanded: Set<String>? = null,
-    defaultOpen: Boolean? = null,
-    defaultValue: String? = null,
-    disabled: Boolean? = null,
-    emptyOption: String? = null,
-    expanded: Set<String>? = null,
-    hasMore: Boolean? = null,
-    id: String? = null,
-    invalid: Boolean? = null,
-    items: List<PMTreeItem>,
-    label: String,
-    loading: Boolean? = null,
-    messages: PMTreeMessages? = null,
-    name: String? = null,
-    onChange: ((String?) -> Unit)? = null,
-    onExpandedChange: ((Set<String>) -> Unit)? = null,
-    onLoadMore: ((String?) -> Unit)? = null,
-    placeholder: String? = null,
-    presentation: PMTreeSelectPresentation? = null,
-    size: PMControlSize? = null,
-    value: PMSome<String?>? = null,
-    valueLabel: String? = null,
 ) {
-    PMTreeSelect.Render(PMTreeSelectProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultExpanded = defaultExpanded, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, emptyOption = emptyOption, expanded = expanded, hasMore = hasMore, id = id, invalid = invalid, items = items, label = label, loading = loading, messages = messages, name = name, onChange = onChange, onExpandedChange = onExpandedChange, onLoadMore = onLoadMore, placeholder = placeholder, presentation = presentation, size = size, value = value, valueLabel = valueLabel))
+    PMTreeSelect.Render(PMTreeSelectProps(label = label, items = items, expanded = expanded, defaultExpanded = defaultExpanded, onExpandedChange = onExpandedChange, loading = loading, hasMore = hasMore, onLoadMore = onLoadMore, value = PMHeld.Member, defaultValue = defaultValue, onChange = onChange, valueLabel = valueLabel, emptyOption = emptyOption, placeholder = placeholder, size = size, invalid = invalid, disabled = disabled, name = name, id = id, defaultOpen = defaultOpen, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
+}
+
+/**
+ * TreeSelect, drawn by `PMTreeSelect` from its props given as arguments: the properties of
+ * `PMTreeSelectProps`. With `value`: the app holds the value and passes it on every draw, `nil` for
+ * no value; the member reports each change and draws what it is given.
+ */
+@Composable
+fun PMTreeSelect(
+    label: String,
+    items: List<PMTreeItem>,
+    expanded: Set<String>? = null,
+    defaultExpanded: Set<String>? = null,
+    onExpandedChange: ((Set<String>) -> Unit)? = null,
+    loading: Boolean? = null,
+    hasMore: Boolean? = null,
+    onLoadMore: ((String?) -> Unit)? = null,
+    value: String?,
+    defaultValue: String? = null,
+    onChange: ((String?) -> Unit)? = null,
+    valueLabel: String? = null,
+    emptyOption: String? = null,
+    placeholder: String? = null,
+    size: PMControlSize? = null,
+    invalid: Boolean? = null,
+    disabled: Boolean? = null,
+    name: String? = null,
+    id: String? = null,
+    defaultOpen: Boolean? = null,
+    presentation: PMTreeSelectPresentation? = null,
+    messages: PMTreeMessages? = null,
+    ariaDescribedby: String? = null,
+    ariaLabel: String? = null,
+    ariaLabelledby: String? = null,
+    ariaRequired: Boolean? = null,
+) {
+    PMTreeSelect.Render(PMTreeSelectProps(label = label, items = items, expanded = expanded, defaultExpanded = defaultExpanded, onExpandedChange = onExpandedChange, loading = loading, hasMore = hasMore, onLoadMore = onLoadMore, value = PMHeld.App(value), defaultValue = defaultValue, onChange = onChange, valueLabel = valueLabel, emptyOption = emptyOption, placeholder = placeholder, size = size, invalid = invalid, disabled = disabled, name = name, id = id, defaultOpen = defaultOpen, presentation = presentation, messages = messages, ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired))
 }
 
 /**
@@ -3050,15 +3672,15 @@ fun PMTreeSelect(
  */
 @Composable
 fun PMTreemap(
-    format: PMValueFormat? = null,
     items: List<PMTreemapItem>,
     label: String,
-    loading: Boolean? = null,
-    locale: String? = null,
-    messages: PMChartMessages? = null,
-    onSelect: ((PMDonutSelection) -> Unit)? = null,
+    format: PMValueFormat? = null,
     size: PMControlSize? = null,
+    locale: String? = null,
     tooltip: PMChartTooltip? = null,
+    onSelect: ((PMDonutSelection) -> Unit)? = null,
+    loading: Boolean? = null,
+    messages: PMChartMessages? = null,
 ) {
-    PMTreemap.Render(PMTreemapProps(format = format, items = items, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip))
+    PMTreemap.Render(PMTreemapProps(items = items, label = label, format = format, size = size, locale = locale, tooltip = tooltip, onSelect = onSelect, loading = loading, messages = messages))
 }

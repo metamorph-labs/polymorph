@@ -44,9 +44,9 @@ public struct PMAttachmentChip: PMAttachmentChipRendering {
         let side = theme.defaultDensity.controlHeight.sm
         PMButton(
           props: PMButtonProps(
-            icon: .close, iconOnly: true,
-            label: props.removeLabel ?? PMStrings.attachmentRemove(name: props.name), onClick: onRemove,
-            size: .sm, appearance: .ghostNeutral)
+            label: props.removeLabel ?? PMStrings.attachmentRemove(name: props.name),
+            appearance: .ghostNeutral, size: .sm, icon: .close, iconOnly: true,
+            onClick: onRemove)
         )
         // Its hit area reaches past the chip; the chip lays it out at its
         // drawn size, so a removable chip is as tall as a sent one.
@@ -77,7 +77,8 @@ public struct PMAttachmentChip: PMAttachmentChipRendering {
     case .uploading:
       PMSpinner(
         props: PMSpinnerProps(
-          label: props.uploadingLabel ?? PMStrings.attachmentUploading(name: props.name), size: .sm)
+          size: .sm,
+          label: props.uploadingLabel ?? PMStrings.attachmentUploading(name: props.name))
       )
       .foregroundStyle(theme.colors.textMuted.color)
     case .error:
@@ -153,7 +154,7 @@ public struct AttachmentChipStates: PMStates {
         "removable — in the composer, with the name and the size", expect: ["status": "done"]
       ) {
         PMAttachmentChip(
-          props: PMAttachmentChipProps(name: "retry-policy.pdf", onRemove: {}, size: 184_320))
+          props: PMAttachmentChipProps(name: "retry-policy.pdf", size: 184_320, onRemove: {}))
       },
       PMStateEntry("sent — in a message, nothing to remove", expect: ["status": "done"]) {
         PMAttachmentChip(props: PMAttachmentChipProps(name: "retry-policy.pdf", size: 184_320))
@@ -161,27 +162,26 @@ public struct AttachmentChipStates: PMStates {
       PMStateEntry("openable — the name is a link to the file", expect: ["status": "done"]) {
         PMAttachmentChip(
           props: PMAttachmentChipProps(
-            href: "https://files.example.org/retry-policy.pdf", name: "retry-policy.pdf",
-            size: 184_320))
+            name: "retry-policy.pdf", size: 184_320,
+            href: "https://files.example.org/retry-policy.pdf"))
       },
       PMStateEntry("uploading — the spinner takes the mark", expect: ["status": "uploading"]) {
         PMAttachmentChip(
-          props: PMAttachmentChipProps(name: "screenshot.png", onRemove: {}, status: .uploading))
+          props: PMAttachmentChipProps(name: "screenshot.png", status: .uploading, onRemove: {}))
       },
       PMStateEntry("error — the app’s words, in the danger ink", expect: ["status": "error"]) {
         PMAttachmentChip(
           props: PMAttachmentChipProps(
-            message: "Too large for this plan", name: "archive.zip", onRemove: {},
-            status: .error))
+            name: "archive.zip", status: .error, message: "Too large for this plan",
+            onRemove: {}))
       },
       PMStateEntry(
         "a long name — shortened, the control still reachable", expect: ["status": "done"]
       ) {
         PMAttachmentChip(
           props: PMAttachmentChipProps(
-            icon: .table,
             name: "quarterly-webhook-delivery-report-with-every-retry-and-its-outcome-2026.csv",
-            onRemove: {}, size: 2_457_600))
+            size: 2_457_600, onRemove: {}, icon: .table))
       },
     ]
   }

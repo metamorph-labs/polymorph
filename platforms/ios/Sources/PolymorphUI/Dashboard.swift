@@ -44,7 +44,7 @@ public struct PMDashboard: PMDashboardRendering {
     PMPage(measure: PMRecipe.dashboardMeasure, member: "Dashboard", status: status) {
       PMPageHeader(
         props: PMPageHeaderProps(
-          actions: props.actions, description: props.description, title: props.title))
+          title: props.title, description: props.description, actions: props.actions))
       switch status {
       case .ready, .empty:
         if !stats.isEmpty {
@@ -120,7 +120,7 @@ extension PMDashboard {
     }
 
     public var body: some View {
-      PMCard(props: PMCardProps(children: props.children, title: props.title))
+      PMCard(props: PMCardProps(title: props.title, children: props.children))
     }
   }
 }
@@ -135,7 +135,7 @@ private struct PMDashboardStatSkeleton: View {
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s2) {
       PMSkeleton(
         props: PMSkeletonProps(
-          label: first ? PMStrings.loading : nil, textStep: .xs, width: .width9))
+          textStep: .xs, width: .width9, label: first ? PMStrings.loading : nil))
       PMSkeleton(props: PMSkeletonProps(textStep: .textStep3xl, width: .width10))
     }
     .frame(maxWidth: .infinity, alignment: .leading)
@@ -163,11 +163,11 @@ public struct DashboardStates: PMStates {
   ]
   private static let stats = [
     PMStatProps(
-      delta: PMStatDelta(value: "8%", direction: .down, positive: true), label: "Open tickets",
-      value: "128"),
-    PMStatProps(icon: .time, label: "First response", value: "14m"),
+      label: "Open tickets", value: "128",
+      delta: PMStatDelta(value: "8%", direction: .down, positive: true)),
+    PMStatProps(label: "First response", value: "14m", icon: .time),
     PMStatProps(
-      delta: PMStatDelta(value: "3pts", direction: .down), label: "Satisfaction", value: "91%"),
+      label: "Satisfaction", value: "91%", delta: PMStatDelta(value: "3pts", direction: .down)),
   ]
 
   private static func text(_ string: String) -> PMContent {
@@ -178,6 +178,7 @@ public struct DashboardStates: PMStates {
     AnyView(
       PMTable(
         props: PMTableProps(
+          label: "Recent tickets",
           children: AnyView(
             Group {
               PMTable.Row(
@@ -186,7 +187,7 @@ public struct DashboardStates: PMStates {
                     Group {
                       PMTable.Header(props: PMTableHeaderProps(children: text("Ticket")))
                       PMTable.Header(
-                        props: PMTableHeaderProps(children: text("Updated"), numeric: true))
+                        props: PMTableHeaderProps(numeric: true, children: text("Updated")))
                     })))
               ForEach(Array(tickets.enumerated()), id: \.offset) { _, ticket in
                 PMTable.Row(
@@ -195,17 +196,16 @@ public struct DashboardStates: PMStates {
                       Group {
                         PMTable.Cell(props: PMTableCellProps(children: text(ticket.0)))
                         PMTable.Cell(
-                          props: PMTableCellProps(children: text(ticket.1), numeric: true))
+                          props: PMTableCellProps(numeric: true, children: text(ticket.1)))
                       })))
               }
-            }),
-          label: "Recent tickets")
+            }))
       )
       .environment(\.pmDataTableLayout, layout))
   }
 
   private static func panel(_ title: String?, _ content: PMContent) -> PMContent {
-    AnyView(PMDashboard.Panel(props: PMDashboardPanelProps(children: content, title: title)))
+    AnyView(PMDashboard.Panel(props: PMDashboardPanelProps(title: title, children: content)))
   }
 
   private static func paragraph(_ string: String) -> PMContent {
@@ -217,14 +217,17 @@ public struct DashboardStates: PMStates {
   ) -> PMDashboard {
     PMDashboard(
       props: PMDashboardProps(
-        loadStatus: status, onRetry: {}, description: description,
+        loadStatus: status,
+        onRetry: {},
+        title: title,
         primary: panel("Recent tickets", table(layout: layout)),
+        description: description,
+        stats: stats,
         secondary: AnyView(
           Group {
             panel("On call", paragraph(onCall))
             panel("Backlog", paragraph(backlog))
-          }),
-        stats: stats, title: title))
+          })))
   }
 
   public var entries: [PMStateEntry] {
@@ -239,9 +242,9 @@ public struct DashboardStates: PMStates {
         PMDashboard(
           props: PMDashboardProps(
             loadStatus: .ready,
+            title: Self.title,
             primary: Self.panel("Recent tickets", Self.table(layout: .list)),
-            stats: Self.stats + [PMStatProps(label: "Escalations", value: "17")],
-            title: Self.title)
+            stats: Self.stats + [PMStatProps(label: "Escalations", value: "17")])
         )
         .pmFixtureScreenTop()
       },
@@ -251,9 +254,9 @@ public struct DashboardStates: PMStates {
       ) {
         PMDashboard(
           props: PMDashboardProps(
-            loadStatus: .ready,
+            loadStatus: .ready, title: Self.title,
             primary: Self.panel("Recent tickets", Self.table(layout: .list)),
-            stats: Array(Self.stats.prefix(2)), title: Self.title)
+            stats: Array(Self.stats.prefix(2)))
         )
         .pmFixtureScreenTop()
       },
@@ -263,8 +266,8 @@ public struct DashboardStates: PMStates {
       ) {
         PMDashboard(
           props: PMDashboardProps(
-            loadStatus: .ready, primary: Self.panel(nil, Self.table(layout: .list)),
-            title: Self.title)
+            loadStatus: .ready, title: Self.title,
+            primary: Self.panel(nil, Self.table(layout: .list)))
         )
         .pmFixtureScreenTop()
       },

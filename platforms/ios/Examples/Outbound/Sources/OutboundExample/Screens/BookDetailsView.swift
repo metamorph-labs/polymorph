@@ -53,129 +53,132 @@ struct BookDetailsView: View {
     PMFormPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Book",
         actions: AnyView(
           Group {
             PMButton(
-              props: .init(label: "Back", onClick: actions.onBack, appearance: .ghostNeutral)
+              props: .init(label: "Back", appearance: .ghostNeutral, onClick: actions.onBack)
             )
             PMConfirmDialog(
               props: .init(
-                cancelLabel: "Not yet",
-                confirmLabel: "Confirm",
-                description: model.confirmBody,
-                onConfirm: actions.onConfirm,
-                onOpenChange: actions.onConfirmingChange,
-                open: model.confirming,
                 title: "Confirm this booking?",
+                confirmLabel: "Confirm",
+                onConfirm: actions.onConfirm,
+                description: model.confirmBody,
+                cancelLabel: "Not yet",
                 trigger: AnyView(
-                  PMButton(props: .init(icon: .confirm, label: "Confirm booking", type: .submit))
-                )
+                  PMButton(props: .init(label: "Confirm booking", icon: .confirm, type: .submit))
+                ),
+                open: model.confirming,
+                onOpenChange: actions.onConfirmingChange
               )
             )
           }
         ),
+        description: model.stay,
+        onSubmit: actions.onSubmit,
         children: AnyView(
           Group {
             PMStepper(
               props: .init(
-                activeIndex: 2,
                 steps: [
                   PMStep(label: "Dates and guests"),
                   PMStep(label: "Room and extras"),
                   PMStep(label: "Your details"),
-                ]
+                ],
+                activeIndex: 2
               )
             )
-            PMErrorSummary(props: .init(errors: model.errors, title: "Check this step"))
+            PMErrorSummary(props: .init(title: "Check this step", errors: model.errors))
             PMCard(
               props: .init(
                 children: AnyView(
                   PMStack(
                     props: .init(
+                      gap: .s5,
                       children: AnyView(
                         Group {
                           PMFormField(
                             props: .init(
+                              label: "Full name",
+                              error: model.nameError,
+                              required: true,
+                              id: "name",
                               children: AnyView(
                                 PMInput(
                                   props: .init(
-                                    autoComplete: "name",
+                                    value: model.name,
                                     onChange: actions.onNameChange,
-                                    value: model.name
+                                    autoComplete: "name"
                                   )
                                 )
-                              ),
-                              error: model.nameError,
-                              id: "name",
-                              label: "Full name",
-                              required: true
+                              )
                             )
                           )
                           PMFormField(
                             props: .init(
+                              label: "Email",
+                              error: model.emailError,
+                              required: true,
+                              id: "email",
                               children: AnyView(
                                 PMInput(
                                   props: .init(
-                                    autoComplete: "email",
+                                    value: model.email,
                                     onChange: actions.onEmailChange,
                                     type: .email,
-                                    value: model.email
+                                    autoComplete: "email"
                                   )
                                 )
-                              ),
-                              error: model.emailError,
-                              id: "email",
-                              label: "Email",
-                              required: true
+                              )
                             )
                           )
                           PMFormField(
                             props: .init(
+                              label: "Phone number",
+                              id: "phone",
                               children: AnyView(
                                 PMPhoneInput(
                                   props: .init(
-                                    defaultCountry: "GB",
+                                    value: model.phone,
                                     onChange: actions.onPhoneChange,
-                                    value: model.phone
+                                    defaultCountry: "GB"
                                   )
                                 )
-                              ),
-                              id: "phone",
-                              label: "Phone number"
+                              )
                             )
                           )
                           PMFormField(
                             props: .init(
+                              label: "Arrival time",
+                              id: "arrival",
                               children: AnyView(
                                 PMTimeInput(
                                   props: .init(
-                                    onChange: actions.onArrivalChange,
-                                    value: .some(model.arrival)
+                                    value: model.arrival,
+                                    onChange: actions.onArrivalChange
                                   )
                                 )
-                              ),
-                              id: "arrival",
-                              label: "Arrival time"
+                              )
                             )
                           )
                           PMFormField(
                             props: .init(
+                              label: "Notes for the host",
+                              id: "notes",
                               children: AnyView(
                                 PMTextarea(
                                   props: .init(
-                                    onChange: actions.onNotesChange,
                                     rows: 3,
-                                    value: model.notes
+                                    value: model.notes,
+                                    onChange: actions.onNotesChange
                                   )
                                 )
-                              ),
-                              id: "notes",
-                              label: "Notes for the host"
+                              )
                             )
                           )
                         }
-                      ),
-                      gap: .s5
+                      )
                     )
                   )
                 )
@@ -183,15 +186,12 @@ struct BookDetailsView: View {
             )
             PMCard(
               props: .init(
-                children: AnyView(PMDescriptionList(props: .init(items: model.summary))),
-                title: "Your booking"
+                title: "Your booking",
+                children: AnyView(PMDescriptionList(props: .init(items: model.summary)))
               )
             )
           }
-        ),
-        description: model.stay,
-        onSubmit: actions.onSubmit,
-        title: "Book"
+        )
       )
     )
   }

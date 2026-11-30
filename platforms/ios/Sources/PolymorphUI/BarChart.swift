@@ -724,39 +724,42 @@ public struct BarChartStates: PMStates {
 
   public var entries: [PMStateEntry] {
     let weekday = PMBarChartProps(
-      data: Self.byWeekday, label: "Opened and resolved by weekday", series: Self.pair, x: Self.day)
+      data: Self.byWeekday, series: Self.pair, x: Self.day,
+      label: "Opened and resolved by weekday")
     var entries = [
       PMStateEntry(
         "single series", expect: ["size": "md", "mode": "grouped", "label": "Tickets by channel"]
       ) {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.byChannel, label: "Tickets by channel", series: Self.tickets,
-            x: PMChartXAxis(key: "channel", label: "Channel")))
+            data: Self.byChannel, series: Self.tickets,
+            x: PMChartXAxis(key: "channel", label: "Channel"), label: "Tickets by channel"))
       },
       PMStateEntry("grouped", expect: ["mode": "grouped"]) { PMBarChart(props: weekday) },
       PMStateEntry("stacked", expect: ["mode": "stacked"]) {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.byPriority, label: "Tickets by priority and weekday", mode: .stacked,
+            data: Self.byPriority,
             series: [
               PMChartSeries(key: "urgent", label: "Urgent"),
               PMChartSeries(key: "high", label: "High"),
               PMChartSeries(key: "normal", label: "Normal"),
-            ], x: Self.day))
+            ],
+            x: Self.day,
+            label: "Tickets by priority and weekday",
+            mode: .stacked))
       },
       PMStateEntry("horizontal", expect: ["orientation": "horizontal"]) {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.byAgent, label: "Tickets by agent", orientation: .horizontal,
-            series: Self.tickets, x: PMChartXAxis(key: "agent", label: "Agent")))
+            data: Self.byAgent, series: Self.tickets, x: PMChartXAxis(key: "agent", label: "Agent"),
+            label: "Tickets by agent", orientation: .horizontal))
       },
       PMStateEntry("signed single") {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.backlogDelta, label: "Backlog change by week",
-            series: [PMChartSeries(key: "delta", label: "Backlog change")],
-            x: PMChartXAxis(key: "week", label: "Week")))
+            data: Self.backlogDelta, series: [PMChartSeries(key: "delta", label: "Backlog change")],
+            x: PMChartXAxis(key: "week", label: "Week"), label: "Backlog change by week"))
       },
       PMStateEntry("status-toned") {
         PMBarChart(
@@ -764,57 +767,59 @@ public struct BarChartStates: PMStates {
             data: Self.byWeekday.map { row in
               ["day": row.pmCell("day"), "breaches": .number((row.pmMeasure("opened") ?? 0) / 8)]
             },
-            label: "SLA breaches by weekday",
             series: [PMChartSeries(key: "breaches", label: "SLA breaches", tone: .danger)],
-            x: Self.day))
+            x: Self.day,
+            label: "SLA breaches by weekday"))
       },
       PMStateEntry("baseline") {
         PMBarChart(
           props: PMBarChartProps(
-            baseline: PMChartBaseline(value: 40, label: "Target"), data: Self.byWeekday,
-            label: "Opened and resolved against target", series: Self.pair, x: Self.day))
+            data: Self.byWeekday, series: Self.pair, x: Self.day,
+            label: "Opened and resolved against target",
+            baseline: PMChartBaseline(value: 40, label: "Target")))
       },
       PMStateEntry("emphasis") {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.fourRows, emphasis: "resolved", label: "Ticket flow, resolved emphasised",
-            series: Self.four, x: Self.day))
+            data: Self.fourRows, series: Self.four, x: Self.day,
+            label: "Ticket flow, resolved emphasised", emphasis: "resolved"))
       },
       PMStateEntry("max series") {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.eightRows, label: "Every channel, one day", series: Self.eight, x: Self.day))
+            data: Self.eightRows, series: Self.eight, x: Self.day,
+            label: "Every channel, one day"))
       },
       PMStateEntry("y format") {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.thousands, label: "Tickets by month", series: Self.tickets,
-            x: PMChartXAxis(key: "month", label: "Month"),
+            data: Self.thousands, series: Self.tickets,
+            x: PMChartXAxis(key: "month", label: "Month"), label: "Tickets by month",
             y: PMChartYAxis(format: PMValueFormat(style: .compact))))
       },
       PMStateEntry("empty", expect: ["state": "empty"]) {
         PMBarChart(
           props: PMBarChartProps(
-            data: [], label: "Tickets by channel", series: Self.tickets,
-            x: PMChartXAxis(key: "channel")))
+            data: [], series: Self.tickets, x: PMChartXAxis(key: "channel"),
+            label: "Tickets by channel"))
       },
       PMStateEntry("loading", expect: ["state": "loading"]) {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.byWeekday, label: "Opened and resolved by weekday", loading: true,
-            series: Self.pair, x: PMChartXAxis(key: "day")))
+            data: Self.byWeekday, series: Self.pair, x: PMChartXAxis(key: "day"),
+            label: "Opened and resolved by weekday", loading: true))
       },
       PMStateEntry("loading, first render", expect: ["state": "loading"]) {
         PMBarChart(
           props: PMBarChartProps(
-            data: [], label: "Opened and resolved by weekday", loading: true, series: Self.pair,
-            x: PMChartXAxis(key: "day")))
+            data: [], series: Self.pair, x: PMChartXAxis(key: "day"),
+            label: "Opened and resolved by weekday", loading: true))
       },
       PMStateEntry("tooltip off") {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.byWeekday, label: "Opened and resolved, print", series: Self.pair,
-            tooltip: .off, x: PMChartXAxis(key: "day")),
+            data: Self.byWeekday, series: Self.pair, x: PMChartXAxis(key: "day"),
+            label: "Opened and resolved, print", tooltip: .off),
           reading: PMChartReading(index: 1))
       },
       PMStateEntry(
@@ -822,23 +827,26 @@ public struct BarChartStates: PMStates {
       ) {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.likert, label: "Survey agreement by question", mode: .diverging,
-            orientation: .horizontal,
+            data: Self.likert,
             series: [
               PMChartSeries(key: "disagree", label: "Disagree"),
               PMChartSeries(key: "strongDisagree", label: "Strongly disagree"),
               PMChartSeries(key: "agree", label: "Agree"),
               PMChartSeries(key: "strongAgree", label: "Strongly agree"),
-            ], x: PMChartXAxis(key: "question", label: "Question")))
+            ],
+            x: PMChartXAxis(key: "question", label: "Question"),
+            label: "Survey agreement by question",
+            orientation: .horizontal,
+            mode: .diverging))
       },
     ]
     entries += [
       PMStateEntry("line") {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.byWeek, label: "Tickets opened by week, with the four-week average",
-            lines: Self.average, series: [PMChartSeries(key: "opened", label: "Opened")],
-            x: Self.week))
+            data: Self.byWeek, series: [PMChartSeries(key: "opened", label: "Opened")],
+            x: Self.week, label: "Tickets opened by week, with the four-week average",
+            lines: Self.average))
       },
       PMStateEntry("stacked with line", expect: ["mode": "stacked"]) {
         PMBarChart(
@@ -848,13 +856,15 @@ public struct BarChartStates: PMStates {
               row["capacity"] = .number(Double(capacity))
               return row
             },
-            label: "Tickets by priority, against capacity",
-            lines: [PMChartSeries(key: "capacity", label: "Capacity")], mode: .stacked,
             series: [
               PMChartSeries(key: "urgent", label: "Urgent"),
               PMChartSeries(key: "high", label: "High"),
               PMChartSeries(key: "normal", label: "Normal"),
-            ], x: Self.day))
+            ],
+            x: Self.day,
+            label: "Tickets by priority, against capacity",
+            lines: [PMChartSeries(key: "capacity", label: "Capacity")],
+            mode: .stacked))
       },
       PMStateEntry("grouped with line") {
         PMBarChart(
@@ -864,9 +874,10 @@ public struct BarChartStates: PMStates {
               row["lastWeek"] = .number(Double(lastWeek))
               return row
             },
+            series: Self.pair,
+            x: Self.day,
             label: "Opened and resolved by weekday, with last week",
-            lines: [PMChartSeries(key: "lastWeek", label: "Opened last week")], series: Self.pair,
-            x: Self.day))
+            lines: [PMChartSeries(key: "lastWeek", label: "Opened last week")]))
       },
       PMStateEntry("line with a gap") {
         PMBarChart(
@@ -876,8 +887,10 @@ public struct BarChartStates: PMStates {
               if row.pmCell("week")?.written == "W45" { row["average"] = .some(nil) }
               return row
             },
-            label: "Tickets opened by week, one average missing", lines: Self.average,
-            series: [PMChartSeries(key: "opened", label: "Opened")], x: Self.week),
+            series: [PMChartSeries(key: "opened", label: "Opened")],
+            x: Self.week,
+            label: "Tickets opened by week, one average missing",
+            lines: Self.average),
           reading: PMChartReading(index: 2, series: 1, onSeries: true))
       },
     ]
@@ -890,10 +903,10 @@ public struct BarChartStates: PMStates {
               row["trend"] = .number(Double(trend))
               return row
             },
-            label: "Backlog change by week, with its trend",
-            lines: [PMChartSeries(key: "trend", label: "Trend")],
             series: [PMChartSeries(key: "delta", label: "Backlog change")],
-            x: PMChartXAxis(key: "week", label: "Week")))
+            x: PMChartXAxis(key: "week", label: "Week"),
+            label: "Backlog change by week, with its trend",
+            lines: [PMChartSeries(key: "trend", label: "Trend")]))
       },
       PMStateEntry("long labels with line") {
         PMBarChart(
@@ -903,15 +916,17 @@ public struct BarChartStates: PMStates {
               row["lastMonth"] = .number(Double(lastMonth))
               return row
             },
+            series: Self.tickets,
+            x: PMChartXAxis(key: "agent", label: "Agent"),
             label: "Tickets by agent, with last month",
-            lines: [PMChartSeries(key: "lastMonth", label: "Last month")], series: Self.tickets,
-            x: PMChartXAxis(key: "agent", label: "Agent")))
+            lines: [PMChartSeries(key: "lastMonth", label: "Last month")]))
       },
       PMStateEntry("selectable") {
         PMBarChart(
           props: PMBarChartProps(
-            data: Self.byChannel, label: "Tickets by channel", onSelect: { _ in },
-            series: Self.tickets, x: PMChartXAxis(key: "channel", label: "Channel")))
+            data: Self.byChannel, series: Self.tickets,
+            x: PMChartXAxis(key: "channel", label: "Channel"), label: "Tickets by channel",
+            onSelect: { _ in }))
       },
     ]
     entries += [

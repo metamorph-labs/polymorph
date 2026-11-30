@@ -156,33 +156,35 @@ struct PMConfirmPhrasePanel: View {
     let danger = (props.tone ?? .danger) == .danger
     let field = PMFormField(
       props: PMFormFieldProps(
+        label: props.confirmWithLabel ?? PMStrings.confirmWithLabel(phrase: phraseText),
+        error: phrase.refuses(typed)
+          ? (props.confirmWithError ?? PMStrings.confirmWithError) : nil,
         children: PMContent(
           PMInput(
             // A plain text field asks for no content type, so no suggestion types
             // the phrase for the person; `exact` keeps the phrase as typed.
             props: PMInputProps(
-              autoFocus: focuses, exact: true, onChange: { typed = $0 }, value: typed))),
-        error: phrase.refuses(typed)
-          ? (props.confirmWithError ?? PMStrings.confirmWithError) : nil,
-        label: props.confirmWithLabel ?? PMStrings.confirmWithLabel(phrase: phraseText)))
+              value: typed, onChange: { typed = $0 }, autoFocus: focuses, exact: true)))))
     let footer = Group {
       PMButton(
         props: PMButtonProps(
-          label: props.cancelLabel ?? PMStrings.cancel, onClick: close,
-          appearance: .outlineNeutral))
+          label: props.cancelLabel ?? PMStrings.cancel, appearance: .outlineNeutral,
+          onClick: close))
       PMButton(
         props: PMButtonProps(
-          disabled: !phrase.holds(typed), label: props.confirmLabel,
+          label: props.confirmLabel,
+          appearance: danger ? .solidDanger : .solidAccent,
+          disabled: !phrase.holds(typed),
           onClick: {
             props.onConfirm()
             close()
-          }, appearance: danger ? .solidDanger : .solidAccent))
+          }))
     }
 
     PMDialogPanel(
       props: PMDialogProps(
-        children: PMContent(field), closeLabel: props.closeLabel, description: props.description,
-        footer: PMContent(footer), presentation: .sheet, size: .sm, title: props.title),
+        title: props.title, description: props.description, size: .sm, footer: PMContent(footer),
+        presentation: .sheet, closeLabel: props.closeLabel, children: PMContent(field)),
       overflow: overflow, framed: framed, close: close)
   }
 }
@@ -205,29 +207,27 @@ public struct ConfirmDialogStates: PMStates {
 
   /// The typed confirmation the open entries share.
   private static let phrase = PMConfirmDialogProps(
-    confirmLabel: "Delete project", confirmWith: "acme-billing",
+    title: "Delete the acme-billing project?", confirmLabel: "Delete project", onConfirm: {},
     description: "Its tickets, members and settings are deleted with it.",
-    onConfirm: {}, title: "Delete the acme-billing project?",
-    trigger: trigger("Delete project"))
+    trigger: trigger("Delete project"), confirmWith: "acme-billing")
 
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("closed — just the trigger", expect: ["state": "closed", "tone": "danger"]) {
         PMConfirmDialog(
           props: PMConfirmDialogProps(
-            confirmLabel: "Discard",
+            title: "Discard this ticket?", confirmLabel: "Discard", onConfirm: {},
             description: "The subject and requester you have typed will be lost.",
-            onConfirm: {}, title: "Discard this ticket?", trigger: Self.trigger("Discard")))
+            trigger: Self.trigger("Discard")))
       },
       PMStateEntry(
         "closed, accent — consequential but safe", expect: ["state": "closed", "tone": "accent"]
       ) {
         PMConfirmDialog(
           props: PMConfirmDialogProps(
-            cancelLabel: "Not yet", confirmLabel: "Publish",
+            title: "Publish this article?", confirmLabel: "Publish", onConfirm: {},
             description: "It becomes visible to everyone with the link, immediately.",
-            onConfirm: {}, title: "Publish this article?", tone: .accent,
-            trigger: Self.trigger("Publish")))
+            tone: .accent, cancelLabel: "Not yet", trigger: Self.trigger("Publish")))
       },
       PMStateEntry(
         "closed, a question with no consequence to state",
@@ -235,18 +235,17 @@ public struct ConfirmDialogStates: PMStates {
       ) {
         PMConfirmDialog(
           props: PMConfirmDialogProps(
-            cancelLabel: "Stay signed in", confirmLabel: "Sign out", onConfirm: {},
-            title: "Sign out?", tone: .accent, trigger: Self.trigger("Sign out")))
+            title: "Sign out?", confirmLabel: "Sign out", onConfirm: {}, tone: .accent,
+            cancelLabel: "Stay signed in", trigger: Self.trigger("Sign out")))
       },
       PMStateEntry(
         "closed, with a phrase to type", expect: ["state": "closed", "tone": "danger"]
       ) {
         PMConfirmDialog(
           props: PMConfirmDialogProps(
-            confirmLabel: "Delete project", confirmWith: "acme-billing",
-            description: "Its tickets, members and settings are deleted with it.",
-            onConfirm: {}, title: "Delete the acme-billing project?",
-            trigger: Self.trigger("Delete project")))
+            title: "Delete the acme-billing project?", confirmLabel: "Delete project",
+            onConfirm: {}, description: "Its tickets, members and settings are deleted with it.",
+            trigger: Self.trigger("Delete project"), confirmWith: "acme-billing"))
       },
       PMStateEntry(
         "open, awaiting the phrase",

@@ -20,45 +20,51 @@ struct StayScreen: View {
 
   var body: some View {
     ScrollView {
-      UI.stack(gap: .s6) {
-        switch app.shown(.ready) {
-        case .loading:
-          PMSkeleton(props: .init(label: stay.name, shape: .rect, size: .s10))
-          PMSkeleton(props: .init(shape: .text, textStep: .textStep2xl))
-          PMSkeleton(props: .init(shape: .text, width: .width10))
-          PMSkeleton(props: .init(shape: .text, width: .width10))
-        case .failed(let message):
-          PMAlert(
-            props: .init(
-              action: AnyView(
-                PMButton(
-                  props: .init(
-                    label: "Try again", onClick: { app.retry() }, size: .sm,
-                    appearance: .ghostNeutral))),
-              title: message, tone: .danger))
-        case .ready, .empty:
-          PMGrid(
-            props: .init(
-              children: AnyView(
-                Group {
-                  UI.stack(gap: .s6) {
-                    lead
-                    PMTabs(
-                      props: .init(
-                        children: AnyView(panels),
-                        tabs: zip(["about", "amenities", "reviews"], words.tabs).map {
-                          PMTabDescriptor(value: $0, label: $1)
-                        }))
-                  }
-                  UI.stack(gap: .s5) {
-                    UI.card { PMDescriptionList(props: .init(items: facts, orientation: .vertical)) }
-                    UI.card(title: words.mapLabel) { StayMap(stay: stay) }
-                  }
-                }),
-              columns: .columns2, gap: .s6))
+      // The page's insets: the screen is composed from the layout members, not a page archetype.
+      PMStack(px: .s6, py: .s5) {
+        PMStack(gap: .s6) {
+          switch app.shown(.ready) {
+          case .loading:
+            PMSkeleton(props: .init(shape: .rect, size: .s10, label: stay.name))
+            PMSkeleton(props: .init(shape: .text, textStep: .textStep2xl))
+            PMSkeleton(props: .init(shape: .text, width: .width10))
+            PMSkeleton(props: .init(shape: .text, width: .width10))
+          case .failed(let message):
+            PMAlert(
+              props: .init(
+                tone: .danger,
+                title: message,
+                action: AnyView(
+                  PMButton(
+                    props: .init(
+                      label: "Try again", appearance: .ghostNeutral, size: .sm,
+                      onClick: { app.retry() })))))
+          case .ready, .empty:
+            PMGrid(
+              props: .init(
+                columns: .columns2,
+                gap: .s6,
+                children: AnyView(
+                  Group {
+                    PMStack(gap: .s6) {
+                      lead
+                      PMTabs(
+                        props: .init(
+                          tabs: zip(["about", "amenities", "reviews"], words.tabs).map {
+                            PMTabDescriptor(value: $0, label: $1)
+                          },
+                          children: AnyView(panels)))
+                    }
+                    PMStack(gap: .s5) {
+                      PMCard {
+                        PMDescriptionList(props: .init(items: facts, orientation: .vertical))
+                      }
+                      PMCard(title: words.mapLabel) { StayMap(stay: stay) }
+                    }
+                  })))
+          }
         }
       }
-      .padded()
     }
   }
 
@@ -66,33 +72,33 @@ struct StayScreen: View {
   @ViewBuilder
   private var lead: some View {
     let pictures = scenes.pictures(of: stay)
-    UI.stack(gap: .s4) {
+    PMStack(gap: .s4) {
       StayPhotos(
         stay: stay, scenes: scenes, press: StayScreen.viewPhotos, onPress: { viewing = true })
       PMLightbox(
         props: .init(
           images: pictures.map { PMLightboxImage(src: $0.src, alt: $0.alt) },
-          label: "\(stay.name) photos", onOpenChange: { viewing = $0 }, open: viewing))
-      PMPageHeader(props: .init(description: stay.where, title: stay.name))
+          label: "\(stay.name) photos", open: viewing, onOpenChange: { viewing = $0 }))
+      PMPageHeader(props: .init(title: stay.name, description: stay.where))
       StayRating(stay: stay)
-      UI.inline(justify: .between) {
+      PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
         // At the accessibility sizes a Stat's value breaks inside the
         // number, so the price is a Heading with its words under it.
         if typeSize.isAccessibilitySize {
-          UI.stack(gap: .s1) {
-            UI.heading(app.money.text(stay.pricePerNightGBP), level: .level2)
-            UI.text(app.words.explore.perNight, tone: .secondary)
+          PMStack(gap: .s1) {
+            PMHeading(app.money.text(stay.pricePerNightGBP), level: .level2)
+            PMText(app.words.explore.perNight, tone: .secondary)
           }
         } else {
           PMStat(
             props: .init(
-              label: app.words.explore.perNight, numeric: true,
-              value: app.money.text(stay.pricePerNightGBP)))
+              label: app.words.explore.perNight, value: app.money.text(stay.pricePerNightGBP),
+              numeric: true))
         }
         PMButton(
           props: .init(
-            icon: .calendar, label: words.book,
-            onClick: { app.router.open(.book(stay.id)) }, size: .lg))
+            label: words.book, size: .lg, icon: .calendar,
+            onClick: { app.router.open(.book(stay.id)) }))
       }
     }
   }
@@ -111,42 +117,42 @@ struct StayScreen: View {
 
   @ViewBuilder
   private var panels: some View {
-    PMTabs.Content(props: .init(children: AnyView(UI.text(stay.about)), value: "about"))
+    PMTabs.Content(props: .init(value: "about", children: AnyView(PMText(stay.about))))
     PMTabs.Content(
       props: .init(
+        value: "amenities",
         children: AnyView(
-          UI.inline(gap: .s2) {
+          PMInline(gap: .s2, align: .center, wrap: true) {
             ForEach(stay.amenities, id: \.self) { amenity in
-              PMBadge(props: .init(children: amenity, tone: .neutral))
+              PMBadge(props: .init(tone: .neutral, children: amenity))
             }
-          }),
-        value: "amenities"))
+          })))
     PMTabs.Content(
       props: .init(
+        value: "reviews",
         children: AnyView(
           PMCommentThread(
             props: .init(
+              label: words.tabs[2],
               children: AnyView(
                 ForEach(stay.reviews, id: \.author) { review in
                   PMCommentThread.Comment(
                     props: .init(
                       author: review.author,
-                      children: AnyView(
-                        UI.stack(gap: .s2, align: .start) {
-                          PMRating(
-                            props: .init(
-                              label: "Rating", readOnly: true, size: .sm,
-                              value: .some(review.rating)))
-                          UI.text(review.text)
-                        }),
                       time: AnyView(
                         PMRelativeTime(
                           props: .init(
-                            format: .long, mode: .relative,
-                            value: app.clock.isoDay(app.clock.day(-review.daysAgo)))))))
-                }),
-              label: words.tabs[2]))),
-        value: "reviews"))
+                            value: app.clock.isoDay(app.clock.day(-review.daysAgo)), format: .long,
+                            mode: .relative))),
+                      children: AnyView(
+                        PMStack(gap: .s2, align: .start) {
+                          PMRating(
+                            props: .init(
+                              label: "Rating", value: review.rating, readOnly: true,
+                              size: .sm))
+                          PMText(review.text)
+                        })))
+                }))))))
   }
 }
 
@@ -160,8 +166,10 @@ struct StayMap: View {
   var body: some View {
     PMBespoke(
       props: .init(
+        reason:
+          "The vocabulary has no map. MapKit's map fetches its tiles, and this app uses no network, so the zone draws a place mark from the theme.",
         children: AnyView(
-          UI.stack(gap: .s3) {
+          PMStack(gap: .s3) {
             ZStack {
               theme.colors.bgSubtle.color
               Canvas { context, size in
@@ -189,12 +197,10 @@ struct StayMap: View {
             .aspectRatio(2, contentMode: .fit)
             .clipShape(.rect(cornerRadius: theme.radius.md))
             .accessibilityHidden(true)
-            UI.text(
-              "\(stay.city), \(stay.country) · \(Self.coordinates(stay.location))",
-              tone: .secondary, size: .sm)
-          }),
-        reason:
-          "The vocabulary has no map. MapKit's map fetches its tiles, and this app uses no network, so the zone draws a place mark from the theme."
+            PMText(
+              "\(stay.city), \(stay.country) · \(Self.coordinates(stay.location))", size: .sm,
+              tone: .secondary)
+          })
       ))
   }
 

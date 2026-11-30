@@ -253,23 +253,24 @@ public struct ScrollAreaStates: PMStates {
   private static func row(_ entry: (String, String)) -> some View {
     PMSettingsRow(
       props: PMSettingsRowProps(
-        control: AnyView(PMSwitch(props: PMSwitchProps(ariaLabel: entry.0, defaultChecked: true))),
-        description: entry.1, label: entry.0))
+        label: entry.0,
+        control: AnyView(PMSwitch(props: PMSwitchProps(defaultChecked: true, ariaLabel: entry.0))),
+        description: entry.1))
   }
 
   private static func rows(_ count: Int = rows.count) -> PMContent {
     AnyView(
       PMStack(
         props: PMStackProps(
+          gap: .s4,
           children: AnyView(
             ForEach(Array(Self.rows.prefix(count).enumerated()), id: \.offset) { _, entry in
               row(entry)
-            }),
-          gap: .s4)))
+            }))))
   }
 
   private static func apiKey() -> PMContent {
-    AnyView(PMText(props: PMTextProps(children: AnyView(Text(Self.unbroken)), size: .sm)))
+    AnyView(PMText(props: PMTextProps(size: .sm, children: AnyView(Text(Self.unbroken)))))
   }
 
   private static func area(
@@ -278,7 +279,7 @@ public struct ScrollAreaStates: PMStates {
   ) -> PMScrollArea {
     PMScrollArea(
       props: PMScrollAreaProps(
-        children: children, label: label, orientation: orientation, type: type))
+        label: label, orientation: orientation, type: type, children: children))
   }
 
   public var entries: [PMStateEntry] {
@@ -305,11 +306,12 @@ public struct ScrollAreaStates: PMStates {
             AnyView(
               PMStack(
                 props: PMStackProps(
+                  gap: .s4,
                   children: AnyView(
                     Group {
                       Self.apiKey()
                       Self.rows()
-                    }), gap: .s4))),
+                    })))),
             orientation: .both)
         }
       },

@@ -12,7 +12,6 @@ import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSettingsPage
 import dev.polymorph.ui.PMSettingsRow
 import dev.polymorph.ui.PMSettingsRowGroup
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSwitch
 
 /** What `SettingsScreen` shows. `loadStatus` says which of the four load states it is in. */
@@ -57,76 +56,77 @@ interface SettingsActions {
 fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
     PMSettingsPage(
         loadStatus = model.loadStatus,
-        description = "Appearance applies to every screen in Relay the moment it changes.",
         title = "Settings",
+        description = "Appearance applies to every screen in Relay the moment it changes.",
     ) {
         PMSettingsRowGroup(title = "Appearance") {
             PMSettingsRow(
+                label = "System",
                 control = {
                     PMSelect(
-                        onChange = actions::onSystemChange,
                         options = model.systemOptions,
-                        value = PMSome(model.system),
+                        value = model.system,
+                        onChange = actions::onSystemChange,
                     )
                 },
                 description = "Type, shape and spacing — how the product is built.",
-                label = "System",
             )
             PMSettingsRow(
+                label = "Palette",
                 control = {
                     PMSelect(
-                        onChange = actions::onPaletteChange,
                         options = model.paletteOptions,
-                        value = PMSome(model.palette),
+                        value = model.palette,
+                        onChange = actions::onPaletteChange,
                     )
                 },
                 description = "The colour it is painted with. Any palette, any system.",
-                label = "Palette",
             )
             PMSettingsRow(
+                label = "Mode",
                 control = {
                     PMSelect(
-                        onChange = actions::onModeChange,
                         options = model.modeOptions,
-                        value = PMSome(model.mode),
+                        value = model.mode,
+                        onChange = actions::onModeChange,
                     )
                 },
                 description = "Follow the operating system, or pin one.",
-                label = "Mode",
             )
             PMSettingsRow(
+                label = "Density",
                 control = {
                     PMSelect(
-                        emptyOption = "theme default",
-                        onChange = actions::onDensityChange,
                         options = model.densityOptions,
-                        value = PMSome(model.density),
+                        emptyOption = "theme default",
+                        value = model.density,
+                        onChange = actions::onDensityChange,
                     )
                 },
                 description = "Space and control sizes. Never the type scale.",
-                label = "Density",
             )
             PMSettingsRow(
+                label = "Motion",
                 control = {
                     PMSelect(
-                        onChange = actions::onMotionChange,
                         options = model.motionOptions,
-                        value = PMSome(model.motion),
+                        value = model.motion,
+                        onChange = actions::onMotionChange,
                     )
                 },
                 description = "How much the interface moves. None is a full stop, not a slower version.",
-                label = "Motion",
             )
         }
         PMSettingsRowGroup(title = "Notifications") {
             PMSettingsRow(
+                label = "Daily digest",
                 control = {
                     PMSwitch(checked = model.digest, onCheckedChange = actions::onDigestChange)
                 },
                 description = "One summary each morning instead of a notification per reply.",
-                label = "Daily digest",
             )
             PMSettingsRow(
+                label = "Append my signature",
                 control = {
                     PMCheckbox(
                         checked = model.signature,
@@ -134,7 +134,6 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
                     )
                 },
                 description = "Added to the end of every reply you send.",
-                label = "Append my signature",
             )
         }
     }

@@ -83,7 +83,7 @@ public struct HighlightStates: PMStates {
     _ text: String, query: PMChoiceValue? = nil, ranges: [(Double, Double)]? = nil,
     locale: String? = nil
   ) -> PMHighlight {
-    PMHighlight(props: PMHighlightProps(locale: locale, query: query, ranges: ranges, text: text))
+    PMHighlight(props: PMHighlightProps(text: text, query: query, ranges: ranges, locale: locale))
   }
 
   public var entries: [PMStateEntry] {

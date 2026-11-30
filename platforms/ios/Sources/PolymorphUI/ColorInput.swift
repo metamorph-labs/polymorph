@@ -84,9 +84,10 @@ public struct PMColorInput: PMColorInputRendering {
         .pmHitTarget(drawn: CGSize(width: height, height: height))
       PMInput(
         props: PMInputProps(
-          ariaLabel: props.ariaLabel ?? field?.label ?? props.pickerLabel, disabled: disabled,
-          invalid: invalid, onBlur: { commitTyped() }, onChange: { typed = $0 }, prefix: "#",
-          size: size, value: typed ?? String(current.dropFirst())))
+          size: size, invalid: invalid, disabled: disabled,
+          value: typed ?? String(current.dropFirst()), onChange: { typed = $0 },
+          onBlur: { commitTyped() }, prefix: "#",
+          ariaLabel: props.ariaLabel ?? field?.label ?? props.pickerLabel))
       .onSubmit(commitTyped)
       // A press of a Button commits the hex being typed before its action (`PMEditing`).
       .pmHoldsCommit(typed != nil) { commitTyped() }
@@ -214,16 +215,16 @@ public struct ColorInputStates: PMStates {
     let sizes = PMControlSize.allCases.map { size in
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
         PMColorInput(
-          props: PMColorInputProps(defaultValue: "8864f0", pickerLabel: Self.label, size: size))
+          props: PMColorInputProps(pickerLabel: Self.label, defaultValue: "8864f0", size: size))
       }
     }
     return [
       PMStateEntry("rest", expect: ["hex": "8864f0"]) {
-        PMColorInput(props: PMColorInputProps(defaultValue: "8864f0", pickerLabel: Self.label))
+        PMColorInput(props: PMColorInputProps(pickerLabel: Self.label, defaultValue: "8864f0"))
       },
       PMStateEntry("alpha — eight digits", expect: ["alpha": "true", "hex": "8864f0cc"]) {
         PMColorInput(
-          props: PMColorInputProps(alpha: true, defaultValue: "8864f0cc", pickerLabel: Self.label))
+          props: PMColorInputProps(pickerLabel: Self.label, defaultValue: "8864f0cc", alpha: true))
       },
       PMStateEntry("the default — no value given", expect: ["hex": "888888"]) {
         PMColorInput(props: PMColorInputProps(pickerLabel: Self.label))
@@ -231,15 +232,15 @@ public struct ColorInputStates: PMStates {
     ] + sizes + [
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMColorInput(
-          props: PMColorInputProps(defaultValue: "8864f0", invalid: true, pickerLabel: Self.label))
+          props: PMColorInputProps(pickerLabel: Self.label, defaultValue: "8864f0", invalid: true))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMColorInput(
-          props: PMColorInputProps(defaultValue: "8864f0", disabled: true, pickerLabel: Self.label))
+          props: PMColorInputProps(pickerLabel: Self.label, defaultValue: "8864f0", disabled: true))
       },
       PMStateEntry("controlled", expect: ["hex": "0089ea"]) {
         PMColorInput(
-          props: PMColorInputProps(onChange: { _ in }, pickerLabel: Self.label, value: "0089ea"))
+          props: PMColorInputProps(pickerLabel: Self.label, value: "0089ea", onChange: { _ in }))
       },
     ]
   }

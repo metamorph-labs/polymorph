@@ -52,151 +52,157 @@ struct NewTicketView: View {
     PMFormPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "New ticket",
         actions: AnyView(
           Group {
             PMConfirmDialog(
               props: .init(
-                confirmLabel: "Discard",
-                description: "The subject and requester you have typed will be lost.",
-                onConfirm: actions.onConfirmDiscard,
-                onOpenChange: actions.onConfirmingChange,
-                open: model.confirming,
                 title: "Discard this ticket?",
+                confirmLabel: "Discard",
+                onConfirm: actions.onConfirmDiscard,
+                description: "The subject and requester you have typed will be lost.",
                 trigger: AnyView(
                   PMButton(
                     props: .init(
                       label: "Discard",
-                      onClick: actions.onDiscard,
-                      appearance: .ghostNeutral
+                      appearance: .ghostNeutral,
+                      onClick: actions.onDiscard
                     )
                   )
-                )
+                ),
+                open: model.confirming,
+                onOpenChange: actions.onConfirmingChange
               )
             )
-            PMButton(props: .init(icon: .confirm, label: "Create ticket", type: .submit))
+            PMButton(props: .init(label: "Create ticket", icon: .confirm, type: .submit))
           }
         ),
+        description: "Raise a conversation on someone's behalf — a phone call, or an email that never reached the queue.",
+        onSubmit: actions.onSubmit,
         children: AnyView(
           Group {
             PMErrorSummary(
-              props: .init(errors: model.errors, title: "The ticket can’t be raised yet")
+              props: .init(title: "The ticket can’t be raised yet", errors: model.errors)
             )
             PMCard(
               props: .init(
                 children: AnyView(
                   PMStack(
                     props: .init(
+                      gap: .s5,
                       children: AnyView(
                         Group {
                           PMFormField(
                             props: .init(
+                              label: "Subject",
+                              description: "One line. It is what the queue is scanned by.",
+                              error: model.subjectError,
+                              required: true,
+                              id: "subject",
                               children: AnyView(
                                 PMInput(
                                   props: .init(
-                                    maxLength: 120,
+                                    value: model.subject,
                                     onChange: actions.onSubjectChange,
                                     placeholder: "Webhook retries stop after the first 5xx",
-                                    value: model.subject
+                                    maxLength: 120
                                   )
                                 )
-                              ),
-                              description: "One line. It is what the queue is scanned by.",
-                              error: model.subjectError,
-                              id: "subject",
-                              label: "Subject",
-                              required: true
+                              )
                             )
                           )
                           PMGrid(
                             props: .init(
+                              columns: .columns2,
+                              gap: .s5,
                               children: AnyView(
                                 Group {
                                   PMFormField(
                                     props: .init(
+                                      label: "Requester",
+                                      description: "Where the confirmation and replies go.",
+                                      error: model.requesterError,
+                                      required: true,
+                                      id: "requester",
                                       children: AnyView(
                                         PMInput(
                                           props: .init(
-                                            autoComplete: "email",
+                                            value: model.requester,
                                             onChange: actions.onRequesterChange,
                                             placeholder: "dana@northwind.example",
                                             type: .email,
-                                            value: model.requester
+                                            autoComplete: "email"
                                           )
                                         )
-                                      ),
-                                      description: "Where the confirmation and replies go.",
-                                      error: model.requesterError,
-                                      id: "requester",
-                                      label: "Requester",
-                                      required: true
+                                      )
                                     )
                                   )
                                   PMFormField(
                                     props: .init(
+                                      label: "Priority",
+                                      description: "Urgent pages the on-call engineer.",
                                       children: AnyView(
                                         PMSelect(
                                           props: .init(
-                                            onChange: actions.onPriorityChange,
                                             options: model.priorityOptions,
-                                            value: .some(model.priority)
+                                            value: model.priority,
+                                            onChange: actions.onPriorityChange
                                           )
                                         )
-                                      ),
-                                      description: "Urgent pages the on-call engineer.",
-                                      label: "Priority"
+                                      )
                                     )
                                   )
                                 }
-                              ),
-                              columns: .columns2,
-                              gap: .s5
+                              )
                             )
                           )
                           PMGrid(
                             props: .init(
+                              columns: .columns2,
+                              gap: .s5,
                               children: AnyView(
                                 Group {
                                   PMFormField(
                                     props: .init(
+                                      label: "Assignee",
+                                      description: "Who picks this up, if anyone.",
                                       children: AnyView(
                                         PMCombobox(
                                           props: .init(
-                                            clearable: true,
-                                            onChange: actions.onAssigneeChange,
                                             options: model.assigneeOptions,
-                                            placeholder: "Search the team…",
-                                            value: .some(model.assignee)
+                                            value: model.assignee,
+                                            onChange: actions.onAssigneeChange,
+                                            clearable: true,
+                                            placeholder: "Search the team…"
                                           )
                                         )
-                                      ),
-                                      description: "Who picks this up, if anyone.",
-                                      label: "Assignee"
+                                      )
                                     )
                                   )
                                   PMFormField(
                                     props: .init(
+                                      label: "Due date",
+                                      description: "The day it has to be answered.",
                                       children: AnyView(
                                         PMDatePicker(
                                           props: .init(
-                                            clearable: true,
-                                            minValue: model.minDue,
+                                            value: model.due,
                                             onChange: actions.onDueChange,
-                                            value: .some(model.due)
+                                            minValue: model.minDue,
+                                            clearable: true
                                           )
                                         )
-                                      ),
-                                      description: "The day it has to be answered.",
-                                      label: "Due date"
+                                      )
                                     )
                                   )
                                 }
-                              ),
-                              columns: .columns2,
-                              gap: .s5
+                              )
                             )
                           )
                           PMFormField(
                             props: .init(
+                              label: "Notify the requester",
+                              description: "Sends a confirmation with the ticket number.",
                               children: AnyView(
                                 PMSwitch(
                                   props: .init(
@@ -204,24 +210,18 @@ struct NewTicketView: View {
                                     onCheckedChange: actions.onNotifyChange
                                   )
                                 )
-                              ),
-                              description: "Sends a confirmation with the ticket number.",
-                              label: "Notify the requester"
+                              )
                             )
                           )
                         }
-                      ),
-                      gap: .s5
+                      )
                     )
                   )
                 )
               )
             )
           }
-        ),
-        description: "Raise a conversation on someone's behalf — a phone call, or an email that never reached the queue.",
-        onSubmit: actions.onSubmit,
-        title: "New ticket"
+        )
       )
     )
   }

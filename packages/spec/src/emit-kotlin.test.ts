@@ -579,13 +579,14 @@ describe('literals, written in the member package’s terms', () => {
     expect(code).toMatch(
       /PMCard \{\n +Text\("Text in a card"\)\n +Text\("42"\)\n +Text\(model\.heading\)\n/,
     )
-    expect(code).toContain('PMBadge(children = "7", tone = PMBadgeTone.Success)')
+    expect(code).toContain('PMBadge(tone = PMBadgeTone.Success, children = "7")')
     expect(code).toContain('PMHeading(children = "One heading")')
     expect(code).toMatch(
-      /PMButton\(\n +label = "Small",\n +size = PMControlSize\.Sm,\n +appearance = PMButtonAppearance\.SolidDanger,\n/,
+      /PMButton\(\n +label = "Small",\n +appearance = PMButtonAppearance\.SolidDanger,\n +size = PMControlSize\.Sm,\n/,
     )
-    expect(code).toContain('defaultValue = PMSome("a"),')
-    expect(code).toContain('value = PMSome(null),')
+    // Select's value given as null: the composable that takes `value`, and nothing chosen.
+    expect(code).toContain('defaultValue = "a",')
+    expect(code).toContain('value = null,')
     expect(code).toContain('PMSelectOptionEntry.Option(PMSelectOption(value = "a", label = "A")),')
     expect(code).toMatch(
       /options = listOf\(\n +PMSelectOption\(value = "b", label = "B", disabled = true\),\n +\),/,
@@ -626,9 +627,67 @@ describe('literals, written in the member package’s terms', () => {
         },
       }),
     )
-    expect(code).toContain('defaultValue = PMSliderValue.Single(40.0)')
-    expect(code).toContain('value = PMChoiceValue.Single("billing")')
-    expect(code).toContain('defaultValue = PMChoiceValue.Multiple(listOf("audit", "export"))')
+    // The value takes its mode's own type, and the mode is the composable's to set.
+    expect(code).toContain('defaultValue = 40.0')
+    expect(code).toContain('value = "billing"')
+    expect(code).toContain('defaultValue = listOf("audit", "export")')
+    expect(code).not.toMatch(/\bmode = /)
+  })
+
+  it('calls the shape a held or moded value takes: with its value, and its mode set', async () => {
+    const code = await emitProbe(
+      probe({
+        inputs: [
+          { name: 'price', type: 'number' },
+          { name: 'onPriceChange', type: '(value: number) => void' },
+          { name: 'guests', type: 'number | null' },
+          { name: 'onGuestsChange', type: '(value: number | null) => void' },
+        ],
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [
+            {
+              component: 'Slider',
+              props: {
+                ariaLabel: 'Price',
+                range: false,
+                value: { $: 'price' },
+                onChange: { $: 'onPriceChange' },
+              },
+            },
+            {
+              component: 'NumberInput',
+              props: {
+                ariaLabel: 'Guests',
+                value: { $: 'guests' },
+                onChange: { $: 'onGuestsChange' },
+              },
+            },
+          ],
+        },
+      }),
+    )
+    // The value is the model's own, and the shape sets `range`, which the call leaves out.
+    expect(code).toContain('value = model.price,')
+    expect(code).toContain('onChange = actions::onPriceChange')
+    expect(code).toContain('value = model.guests,')
+    expect(code).not.toMatch(/\brange = /)
+    // A range with neither value has no shape: a later case gives its value.
+    const result = await emitCheckedScreen(
+      probe({
+        inputs: [],
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [{ component: 'Slider', props: { ariaLabel: 'Price', range: true } }],
+        },
+      }),
+      { native: android },
+    )
+    expect(result.fatal ?? '').toMatch(
+      /`Slider` takes no such set of props on this platform — give it `defaultValue` or `value`/,
+    )
   })
 
   it('writes a structured prop as the class its type names, and a slot as a lambda', async () => {

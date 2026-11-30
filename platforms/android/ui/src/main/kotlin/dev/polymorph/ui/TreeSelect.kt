@@ -92,7 +92,7 @@ object PMTreeSelect : PMTreeSelectRendering {
         // app's is the same. It is null on the way out and back on the way in.
         val emptyId = remember { Random.nextLong().toULong().toString(ID_RADIX) }
         var own by remember { mutableStateOf(props.defaultValue) }
-        val chosen = if (props.value != null) props.value.value else own
+        val chosen = props.value.or(own)
         var open by remember { mutableStateOf(props.defaultOpen == true && !disabled) }
         // The member holds the open branches while the panel is closed, and the
         // panel's Tree is told them, so a reader finds them as they left them.
@@ -188,7 +188,7 @@ object PMTreeSelect : PMTreeSelectRendering {
                         onChange = { picked -> choose(if (picked == emptyId) null else picked) },
                         onExpandedChange = changeExpanded,
                         onLoadMore = props.onLoadMore,
-                        value = PMSome(chosen ?: if (offersEmpty) emptyId else null),
+                        value = PMHeld.App(chosen ?: if (offersEmpty) emptyId else null),
                     ),
                     sheet = sheet,
                     fieldWidth = fieldWidth,
@@ -234,7 +234,7 @@ object PMTreeSelect : PMTreeSelectRendering {
         Column(frame.verticalScroll(rememberScrollState()).padding(inset)) {
             CompositionLocalProvider(
                 LocalPMTreePick provides { close() },
-                LocalPMTreeReveal provides tree.value?.value,
+                LocalPMTreeReveal provides tree.value.or(null),
             ) { PMTree.Render(tree) }
         }
     }
@@ -376,7 +376,7 @@ object TreeSelectStates : PMStates {
                 PMTreeSelect(ariaLabel = parent, defaultValue = "billing", items = units(), label = label, valueLabel = "Billing")
             },
             PMStateEntry("the empty choice, chosen", expect = mapOf("placeholder" to "", "value" to "Top level")) {
-                PMTreeSelect(ariaLabel = parent, emptyOption = "Top level", items = units(), label = label, value = PMSome(null))
+                PMTreeSelect(ariaLabel = parent, emptyOption = "Top level", items = units(), label = label, value = null)
             },
             PMStateEntry("open on the empty choice", expect = mapOf("state" to "open", "presentation" to "sheet")) {
                 PMFixturePhone { PMTreeSelect(ariaLabel = parent, defaultOpen = true, emptyOption = "Top level", items = units(), label = label) }
@@ -410,7 +410,7 @@ object TreeSelectStates : PMStates {
                 ) {
                     Box(Modifier.weight(1f)) {
                         PMFormField(label = "Move under") {
-                            PMTreeSelect(emptyOption = "Top level", items = units(), label = label, value = PMSome(null))
+                            PMTreeSelect(emptyOption = "Top level", items = units(), label = label, value = null)
                         }
                     }
                     PMButton(label = "Move")

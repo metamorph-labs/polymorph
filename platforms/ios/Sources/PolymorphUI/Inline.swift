@@ -222,30 +222,30 @@ public struct InlineStates: PMStates {
       PMStateEntry("control row", expect: ["align": "center", "gap": "3"]) {
         PMInline(
           props: PMInlineProps(
+            gap: .s3,
             children: AnyView(
               Group {
-                PMBadge(props: PMBadgeProps(children: Self.samples[0], tone: .accent))
+                PMBadge(props: PMBadgeProps(tone: .accent, children: Self.samples[0]))
                 PMText(props: PMTextProps(children: AnyView(Text(Self.meta))))
-                PMBadge(props: PMBadgeProps(children: Self.samples[1], variant: .outline))
-              }),
-            gap: .s3))
+                PMBadge(props: PMBadgeProps(variant: .outline, children: Self.samples[1]))
+              })))
       },
       PMStateEntry("baseline text", expect: ["align": "baseline"]) {
         PMInline(
           props: PMInlineProps(
+            gap: .s2,
             align: .baseline,
             children: AnyView(
               Group {
                 PMHeading(props: PMHeadingProps(children: Self.title))
-                PMText(props: PMTextProps(children: AnyView(Text(Self.meta)), size: .sm))
-              }),
-            gap: .s2))
+                PMText(props: PMTextProps(size: .sm, children: AnyView(Text(Self.meta))))
+              })))
       },
       PMStateEntry("wrapping", expect: ["wrap": "true", "gap": "2"]) {
-        PMInline(props: PMInlineProps(children: chips(9), gap: .s2, wrap: true))
+        PMInline(props: PMInlineProps(gap: .s2, wrap: true, children: chips(9)))
       },
       PMStateEntry("justify between", expect: ["justify": "between"]) {
-        PMInline(props: PMInlineProps(children: chips(3), gap: .s2, justify: .between))
+        PMInline(props: PMInlineProps(gap: .s2, justify: .between, children: chips(3)))
       },
     ]
   }

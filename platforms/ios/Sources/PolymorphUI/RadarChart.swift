@@ -408,8 +408,8 @@ public struct RadarChartStates: PMStates {
 
   public var entries: [PMStateEntry] {
     let coaching = PMRadarChartProps(
-      axes: Self.skills, data: Self.coaching, label: "Coaching profile against the team",
-      series: Self.pair)
+      axes: Self.skills, data: Self.coaching, series: Self.pair,
+      label: "Coaching profile against the team")
     var gapped = Self.coaching
     gapped[2]["agent"] = .some(nil)
     return [
@@ -419,25 +419,27 @@ public struct RadarChartStates: PMStates {
       PMStateEntry("three series") {
         PMRadarChart(
           props: PMRadarChartProps(
-            axes: Self.skills, data: Self.teams, label: "Three teams on the rubric",
+            axes: Self.skills,
+            data: Self.teams,
             series: [
               PMChartSeries(key: "triage", label: "Triage"),
               PMChartSeries(key: "escalations", label: "Escalations"),
               PMChartSeries(key: "billing", label: "Billing"),
-            ]))
+            ],
+            label: "Three teams on the rubric"))
       },
       PMStateEntry("six axes") {
         PMRadarChart(
           props: PMRadarChartProps(
             axes: Self.skills + [PMRadarAxis(key: "tooling", label: "Tooling fluency")],
-            data: Self.coaching + [["agent": 4.1, "team": 3.9]],
-            label: "The full rubric — the readable limit", series: Self.pair))
+            data: Self.coaching + [["agent": 4.1, "team": 3.9]], series: Self.pair,
+            label: "The full rubric — the readable limit"))
       },
       PMStateEntry("gap") {
         PMRadarChart(
           props: PMRadarChartProps(
-            axes: Self.skills, data: gapped, label: "Coaching profile with an unmeasured axis",
-            series: Self.pair))
+            axes: Self.skills, data: gapped, series: Self.pair,
+            label: "Coaching profile with an unmeasured axis"))
       },
       PMStateEntry("format") {
         PMRadarChart(
@@ -445,35 +447,38 @@ public struct RadarChartStates: PMStates {
             axes: ["Mon", "Wed", "Fri", "Sat", "Sun"].map {
               PMRadarAxis(key: $0.lowercased(), label: $0)
             },
-            data: Self.ratios, format: PMValueFormat(style: .percent), label: "Coverage by day",
+            data: Self.ratios,
             series: [
               PMChartSeries(key: "weekdays", label: "Day shift"),
               PMChartSeries(key: "weekends", label: "Night shift"),
-            ]))
+            ],
+            label: "Coverage by day",
+            format: PMValueFormat(style: .percent)))
       },
       PMStateEntry("single series") {
         PMRadarChart(
           props: PMRadarChartProps(
-            axes: Self.skills, data: Self.coaching, label: "The team profile",
-            series: [PMChartSeries(key: "team", label: "Team median")]))
+            axes: Self.skills, data: Self.coaching,
+            series: [PMChartSeries(key: "team", label: "Team median")],
+            label: "The team profile"))
       },
       PMStateEntry("empty", expect: ["state": "empty"]) {
         PMRadarChart(
           props: PMRadarChartProps(
-            axes: Self.skills, data: [], label: "Coaching profile against the team",
-            series: Self.pair))
+            axes: Self.skills, data: [], series: Self.pair,
+            label: "Coaching profile against the team"))
       },
       PMStateEntry("loading", expect: ["state": "loading"]) {
         PMRadarChart(
           props: PMRadarChartProps(
-            axes: Self.skills, data: Self.coaching, label: "Coaching profile against the team",
-            loading: true, series: Self.pair))
+            axes: Self.skills, data: Self.coaching, series: Self.pair,
+            label: "Coaching profile against the team", loading: true))
       },
       PMStateEntry("tooltip off") {
         PMRadarChart(
           props: PMRadarChartProps(
-            axes: Self.skills, data: Self.coaching, label: "Coaching profile, print",
-            series: Self.pair, tooltip: .off),
+            axes: Self.skills, data: Self.coaching, series: Self.pair,
+            label: "Coaching profile, print", tooltip: .off),
           reading: PMChartReading(index: 2))
       },
       PMStateEntry("selectable") {

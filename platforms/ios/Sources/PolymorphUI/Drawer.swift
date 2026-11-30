@@ -207,8 +207,8 @@ struct PMDrawerPanel: View {
         if dismissible {
           PMButton(
             props: PMButtonProps(
-              icon: .close, iconOnly: true, label: props.closeLabel ?? PMStrings.close,
-              onClick: close, size: .sm, appearance: .ghostNeutral))
+              label: props.closeLabel ?? PMStrings.close, appearance: .ghostNeutral, size: .sm,
+              icon: .close, iconOnly: true, onClick: close))
         }
       }
       .padding([.top, .horizontal], space.s5)
@@ -316,36 +316,36 @@ public struct DrawerStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("open end", expect: ["state": "open", "side": "end", "label": Self.title]) {
-        DrawerOpen(props: PMDrawerProps(description: Self.about, side: .end, title: Self.title))
+        DrawerOpen(props: PMDrawerProps(title: Self.title, side: .end, description: Self.about))
       },
       PMStateEntry("open start", expect: ["state": "open", "side": "start"]) {
-        DrawerOpen(props: PMDrawerProps(description: Self.about, side: .start, title: Self.title))
+        DrawerOpen(props: PMDrawerProps(title: Self.title, side: .start, description: Self.about))
       },
       PMStateEntry("open bottom", expect: ["state": "open", "side": "bottom"]) {
-        DrawerOpen(props: PMDrawerProps(description: Self.about, side: .bottom, title: Self.title))
+        DrawerOpen(props: PMDrawerProps(title: Self.title, side: .bottom, description: Self.about))
       },
       PMStateEntry("size sm", expect: ["state": "open", "size": "sm"]) {
-        DrawerOpen(props: PMDrawerProps(size: .sm, title: Self.title))
+        DrawerOpen(props: PMDrawerProps(title: Self.title, size: .sm))
       },
       PMStateEntry("size lg", expect: ["state": "open", "size": "lg"]) {
-        DrawerOpen(props: PMDrawerProps(size: .lg, title: Self.title))
+        DrawerOpen(props: PMDrawerProps(title: Self.title, size: .lg))
       },
       PMStateEntry("with footer", expect: ["state": "open"]) {
         DrawerOpen(
           props: PMDrawerProps(
-            description: Self.about, footer: PMContent(DrawerFooter()), title: Self.title))
+            title: Self.title, description: Self.about, footer: PMContent(DrawerFooter())))
       },
       PMStateEntry("forced choice — no close button", expect: ["state": "open"]) {
         DrawerOpen(
           props: PMDrawerProps(
-            dismissible: false, footer: PMContent(DrawerFooter()), title: "Choose a queue"))
+            title: "Choose a queue", footer: PMContent(DrawerFooter()), dismissible: false))
       },
       PMStateEntry("scrolling body — the header and the footer stay", expect: ["state": "open"])
       {
         DrawerOpen(
           props: PMDrawerProps(
-            children: PMContent(DrawerBody(paragraphs: 6)), footer: PMContent(DrawerFooter()),
-            title: Self.title),
+            title: Self.title, footer: PMContent(DrawerFooter()),
+            children: PMContent(DrawerBody(paragraphs: 6))),
           capped: true)
       },
     ]
@@ -362,10 +362,9 @@ private struct DrawerOpen: View {
   var body: some View {
     let side = props.side ?? .end
     let filled = PMDrawerProps(
-      children: props.children ?? PMContent(DrawerBody(paragraphs: 1)),
-      closeLabel: props.closeLabel, description: props.description,
-      dismissible: props.dismissible, footer: props.footer, side: props.side, size: props.size,
-      title: props.title)
+      title: props.title, side: props.side, size: props.size, description: props.description,
+      footer: props.footer, dismissible: props.dismissible, closeLabel: props.closeLabel,
+      children: props.children ?? PMContent(DrawerBody(paragraphs: 1)))
     let panel = PMDrawerPanel(
       props: filled, overflow: capped ? .clips : .grows,
       edge: side == .bottom ? nil : side == .start ? .leading : .trailing,

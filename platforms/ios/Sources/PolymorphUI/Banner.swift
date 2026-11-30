@@ -85,8 +85,8 @@ public struct PMBanner: PMBannerRendering {
       if let onDismiss = props.onDismiss {
         PMButton(
           props: PMButtonProps(
-            icon: .close, iconOnly: true, label: props.dismissLabel ?? PMStrings.dismiss,
-            onClick: onDismiss, size: .sm, appearance: .ghostNeutral))
+            label: props.dismissLabel ?? PMStrings.dismiss, appearance: .ghostNeutral, size: .sm,
+            icon: .close, iconOnly: true, onClick: onDismiss))
       }
     }
     .padding(.vertical, space.s2)
@@ -203,7 +203,7 @@ public struct BannerStates: PMStates {
   }
 
   private func button(_ label: String, _ appearance: PMButtonAppearance) -> PMContent {
-    AnyView(PMButton(props: PMButtonProps(label: label, size: .sm, appearance: appearance)))
+    AnyView(PMButton(props: PMButtonProps(label: label, appearance: appearance, size: .sm)))
   }
 
   public var entries: [PMStateEntry] {
@@ -217,31 +217,31 @@ public struct BannerStates: PMStates {
             action: button(Self.stop, .ghostNeutral), children: copy(Self.session)))
       },
       PMStateEntry("info", expect: ["tone": "info"]) {
-        PMBanner(props: PMBannerProps(children: copy(Self.snapshot), tone: .info))
+        PMBanner(props: PMBannerProps(tone: .info, children: copy(Self.snapshot)))
       },
       PMStateEntry("warning — with an action", expect: ["tone": "warning", "contains": "Button"]) {
         PMBanner(
           props: PMBannerProps(
-            action: button(Self.upgrade, .softAccent), children: copy(Self.trial),
-            tone: .warning))
+            tone: .warning, action: button(Self.upgrade, .softAccent),
+            children: copy(Self.trial)))
       },
       PMStateEntry("danger", expect: ["tone": "danger"]) {
-        PMBanner(props: PMBannerProps(children: copy(Self.outage), tone: .danger))
+        PMBanner(props: PMBannerProps(tone: .danger, children: copy(Self.outage)))
       },
       PMStateEntry(
         "dismissible — a reminder the reader may hide",
         expect: ["tone": "info", "contains": "Button"]
       ) {
         PMBanner(
-          props: PMBannerProps(children: copy(Self.maintenance), onDismiss: {}, tone: .info))
+          props: PMBannerProps(tone: .info, onDismiss: {}, children: copy(Self.maintenance)))
       },
       PMStateEntry(
         "a long message — it wraps, and the action moves under it", expect: ["tone": "warning"]
       ) {
         PMBanner(
           props: PMBannerProps(
-            action: button(Self.status, .ghostNeutral), children: copy(Self.delay),
-            onDismiss: {}, tone: .warning))
+            tone: .warning, action: button(Self.status, .ghostNeutral), onDismiss: {},
+            children: copy(Self.delay)))
       },
     ]
   }

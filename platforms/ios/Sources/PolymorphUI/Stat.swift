@@ -75,7 +75,7 @@ public struct PMStat: PMStatRendering {
               } else {
                 PMBadge(
                   props: PMBadgeProps(
-                    children: trend.label, icon: Self.glyph(trend.direction), variant: .outline))
+                    variant: .outline, icon: Self.glyph(trend.direction), children: trend.label))
               }
             }
           }
@@ -88,8 +88,8 @@ public struct PMStat: PMStatRendering {
           // The value's line box, and the one placeholder VoiceOver reads.
           PMSkeleton(
             props: PMSkeletonProps(
-              label: props.loadingLabel ?? PMStrings.loading, textStep: .textStep3xl,
-              width: .width10))
+              textStep: .textStep3xl, width: .width10,
+              label: props.loadingLabel ?? PMStrings.loading))
         } else {
           // A figure: one line, stepped down the ladder to fit (`stat.md`, The value's fit).
           PMFigure(
@@ -104,7 +104,7 @@ public struct PMStat: PMStatRendering {
           Spacer(minLength: 0)
           if loading {
             // Shorter than the value's line box, so the row keeps its height.
-            PMSkeleton(props: PMSkeletonProps(shape: .rect, size: .s6, width: .width9))
+            PMSkeleton(props: PMSkeletonProps(shape: .rect, width: .width9, size: .s6))
               .alignmentGuide(.firstTextBaseline) { $0[.bottom] }
           } else {
             PMSparkline(
@@ -219,8 +219,8 @@ public struct StatStates: PMStates {
   ) -> PMStat {
     PMStat(
       props: PMStatProps(
-        delta: delta, description: description, footer: footer, icon: icon, label: label,
-        loading: loading, numeric: numeric, spark: spark, trend: trend, value: value))
+        label: label, value: value, numeric: numeric, icon: icon, delta: delta, trend: trend,
+        spark: spark, description: description, footer: footer, loading: loading))
   }
 
   private static let falling: [Double] = [42, 40, 41, 38, 35, 36, 33, 31, 32, 29, 27, 26]

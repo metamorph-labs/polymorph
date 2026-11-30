@@ -29,7 +29,7 @@ final class ExamplesTests: XCTestCase {
     XCTAssertEqual(report.findings.map(describe), [])
     XCTAssertEqual(
       report.declared.map(describe),
-      ["Examples/Relay/Sources/RelayExample/InboxView.swift:63 rung 2 DensityScope compact"])
+      ["Examples/Relay/Sources/RelayExample/InboxView.swift:190 rung 2 DensityScope compact"])
   }
 
   func testOutboundHasThePinnedFindingsAndExceptions() {
@@ -38,8 +38,8 @@ final class ExamplesTests: XCTestCase {
     XCTAssertEqual(
       report.declared.map { describe($0).components(separatedBy: " ").prefix(4).joined(separator: " ") },
       [
-        "Examples/Outbound/Sources/OutboundExample/ExploreScreen.swift:214 rung 3 patch",
-        "Examples/Outbound/Sources/OutboundExample/StayScreen.swift:161 rung 4 Bespoke",
+        "Examples/Outbound/Sources/OutboundExample/ExploreScreen.swift:217 rung 3 patch",
+        "Examples/Outbound/Sources/OutboundExample/StayScreen.swift:167 rung 4 Bespoke",
       ])
   }
 

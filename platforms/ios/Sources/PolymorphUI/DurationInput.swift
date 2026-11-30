@@ -44,7 +44,7 @@ public struct PMDurationInput: PMDurationInputRendering {
 
   public init(props: PMDurationInputProps) {
     self.props = props
-    _own = State(initialValue: props.defaultValue ?? nil)
+    _own = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
@@ -102,7 +102,7 @@ public struct PMDurationInput: PMDurationInputRendering {
   /// The seconds the field holds: the controlled `value` when given (`nil`
   /// inside it is the empty field), otherwise the field's own.
   private var value: Double? {
-    props.value ?? own
+    props.value.or(own)
   }
 
   private var options: PMDurationOptions {
@@ -265,50 +265,50 @@ public struct DurationInputStates: PMStates {
       },
       PMStateEntry("filled", expect: ["size": "md", "seconds": "604800"]) {
         PMDurationInput(
-          props: PMDurationInputProps(ariaLabel: "Inactivity lifetime", defaultValue: Self.week))
+          props: PMDurationInputProps(defaultValue: Self.week, ariaLabel: "Inactivity lifetime"))
       },
       PMStateEntry("days only", expect: ["units": "days", "seconds": "2592000"]) {
         PMDurationInput(
           props: PMDurationInputProps(
-            ariaLabel: "Absolute lifetime", defaultValue: 2_592_000, units: [.days]))
+            defaultValue: 2_592_000, units: [.days], ariaLabel: "Absolute lifetime"))
       },
       PMStateEntry("with seconds", expect: ["units": "minutes,seconds", "seconds": "300"]) {
         PMDurationInput(
           props: PMDurationInputProps(
-            ariaLabel: "Request timeout", defaultValue: 300, units: [.minutes, .seconds]))
+            defaultValue: 300, units: [.minutes, .seconds], ariaLabel: "Request timeout"))
       },
       PMStateEntry("bounded", expect: ["seconds": "900"]) {
         PMDurationInput(
           props: PMDurationInputProps(
-            ariaLabel: "Inactivity lifetime", defaultValue: 900, max: Self.week, min: 900))
+            defaultValue: 900, min: 900, max: Self.week, ariaLabel: "Inactivity lifetime"))
       },
       PMStateEntry("remainder", expect: ["units": "minutes", "seconds": "90"]) {
         PMDurationInput(
-          props: PMDurationInputProps(ariaLabel: "Grace period", defaultValue: 90, units: [.minutes]))
+          props: PMDurationInputProps(defaultValue: 90, units: [.minutes], ariaLabel: "Grace period"))
       },
       PMStateEntry("locale", expect: ["seconds": "5400"]) {
         PMDurationInput(
           props: PMDurationInputProps(
-            ariaLabel: "Inaktivitätsdauer", defaultValue: 5_400, locale: "de-DE"))
+            defaultValue: 5_400, locale: "de-DE", ariaLabel: "Inaktivitätsdauer"))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
         PMDurationInput(
           props: PMDurationInputProps(
-            ariaLabel: "Inactivity lifetime", defaultValue: Self.week, size: .sm))
+            defaultValue: Self.week, size: .sm, ariaLabel: "Inactivity lifetime"))
       },
       PMStateEntry("readOnly", expect: ["readonly": "true"]) {
         PMDurationInput(
           props: PMDurationInputProps(
-            ariaLabel: "Inactivity lifetime", defaultValue: Self.week, readOnly: true))
+            defaultValue: Self.week, readOnly: true, ariaLabel: "Inactivity lifetime"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMDurationInput(
-          props: PMDurationInputProps(ariaLabel: "Inactivity lifetime, required", invalid: true))
+          props: PMDurationInputProps(invalid: true, ariaLabel: "Inactivity lifetime, required"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMDurationInput(
           props: PMDurationInputProps(
-            ariaLabel: "Inactivity lifetime", defaultValue: Self.week, disabled: true))
+            defaultValue: Self.week, disabled: true, ariaLabel: "Inactivity lifetime"))
       },
     ]
   }

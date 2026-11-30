@@ -17,6 +17,7 @@ import dev.polymorph.ui.PM
 import dev.polymorph.ui.PMBespoke
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
+import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextSize
 import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.color
@@ -63,7 +64,7 @@ fun MapPlaceholder(stay: Stay) {
                 drawCircle(pinCentre, radius = lane * 0.5f, center = centre)
             }
         }
-        Paragraph(
+        PMText(
             "${stay.city}, ${stay.country} (${coordinate(stay.location.latitude, "N", "S")}, " +
                 "${coordinate(stay.location.longitude, "E", "W")}). ${AppWords.MAP_NOTE}",
             tone = PMTextTone.Secondary,

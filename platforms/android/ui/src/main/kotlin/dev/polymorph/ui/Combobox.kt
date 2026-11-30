@@ -115,10 +115,10 @@ object PMCombobox : PMComboboxRendering {
         val loading = props.loading ?: false
         val custom = props.allowsCustomValue ?: false
 
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         // The controlled `value` when given (null inside it is no option),
         // otherwise the field's own.
-        val current = if (props.value != null) props.value.value else own
+        val current = props.value.or(own)
         val chosen = props.options.firstOrNull { it.value == current }
         var draft by remember { mutableStateOf(chosen?.label ?: "") }
         // The value whose option's label the text last took.
@@ -464,11 +464,11 @@ object ComboboxStates : PMStates {
                 PMCombobox(ariaLabel = assignee, options = team, placeholder = search)
             },
             PMStateEntry("with value", expect = mapOf("state" to "closed")) {
-                PMCombobox(ariaLabel = assignee, defaultValue = PMSome("ben"), options = team)
+                PMCombobox(ariaLabel = assignee, defaultValue = "ben", options = team)
             },
         ) + listOf(PMControlSize.Sm, PMControlSize.Lg).map { size ->
             PMStateEntry("size ${size.value}", expect = mapOf("size" to size.value)) {
-                PMCombobox(ariaLabel = assignee, defaultValue = PMSome("ana"), options = team, size = size)
+                PMCombobox(ariaLabel = assignee, defaultValue = "ana", options = team, size = size)
             }
         } + listOf(
             PMStateEntry("open filtered — the first match highlighted", expect = mapOf("state" to "open")) {
@@ -478,7 +478,7 @@ object ComboboxStates : PMStates {
             },
             PMStateEntry("open with selection — its check", expect = mapOf("state" to "open")) {
                 PMFixtureRoom(team.size + 1) {
-                    PMCombobox(ariaLabel = assignee, defaultOpen = true, defaultValue = PMSome("chloe"), options = team)
+                    PMCombobox(ariaLabel = assignee, defaultOpen = true, defaultValue = "chloe", options = team)
                 }
             },
             PMStateEntry("loading — skeleton rows", expect = mapOf("state" to "open", "loading" to "true")) {
@@ -497,7 +497,7 @@ object ComboboxStates : PMStates {
                 }
             },
             PMStateEntry("clearable with value", expect = mapOf("state" to "closed")) {
-                PMCombobox(ariaLabel = assignee, clearable = true, defaultValue = PMSome("eli"), options = team)
+                PMCombobox(ariaLabel = assignee, clearable = true, defaultValue = "eli", options = team)
             },
             PMStateEntry("custom value — the typed text stands", expect = mapOf("state" to "closed")) {
                 PMCombobox(allowsCustomValue = true, ariaLabel = "Tag", inputValue = "vip-escalation", options = queues)
@@ -511,7 +511,7 @@ object ComboboxStates : PMStates {
                 PMCombobox(ariaLabel = assignee, invalid = true, options = team, placeholder = search)
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true")) {
-                PMCombobox(ariaLabel = assignee, defaultValue = PMSome("ana"), disabled = true, options = team)
+                PMCombobox(ariaLabel = assignee, defaultValue = "ana", disabled = true, options = team)
             },
         )
 }

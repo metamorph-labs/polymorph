@@ -49,13 +49,13 @@ public struct PMRating: PMRatingRendering {
 
   public init(props: PMRatingProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
     let readOnly = props.readOnly ?? false
     let model = PMRatingModel(
-      value: props.value ?? draft, label: props.label, max: props.max, readOnly: readOnly,
+      value: props.value.or(draft), label: props.label, max: props.max, readOnly: readOnly,
       locale: props.locale.map(Locale.init(identifier:)) ?? environmentLocale,
       messages: props.messages)
     let size = props.size ?? .md
@@ -185,7 +185,7 @@ public struct PMRating: PMRatingRendering {
 
   /// Reports a choice only when it changes what the rating holds.
   private func settle(_ next: Int?) {
-    let holding = (props.value ?? draft).flatMap { value in
+    let holding = props.value.or(draft).flatMap { value in
       PMRatingModel.held(value, max: PMRatingModel.count(props.max), readOnly: false)
     }
     guard next.map(Double.init) != holding else { return }
@@ -246,33 +246,33 @@ public struct RatingStates: PMStates {
         PMRating(props: PMRatingProps(label: "Rate this answer"))
       },
       PMStateEntry("three of five", expect: ["checked": "3"]) {
-        PMRating(props: PMRatingProps(defaultValue: 3, label: "Rate this answer"))
+        PMRating(props: PMRatingProps(label: "Rate this answer", defaultValue: 3))
       },
       PMStateEntry("each value — one to five", expect: ["checked": "1"]) {
         RatingColumn(ratings: (1...5).map { value in
-          PMRatingProps(defaultValue: Double(value), label: "Answer \(value)")
+          PMRatingProps(label: "Answer \(value)", defaultValue: Double(value))
         })
       },
       PMStateEntry(
         "read-only — an average of 4.3",
         expect: ["readonly": "true", "label": "Average rating: 4.3 out of 5"]
       ) {
-        PMRating(props: PMRatingProps(label: "Average rating", readOnly: true, value: 4.3))
+        PMRating(props: PMRatingProps(label: "Average rating", value: 4.3, readOnly: true))
       },
       PMStateEntry("disabled", expect: ["disabled": "true", "checked": "2"]) {
-        PMRating(props: PMRatingProps(defaultValue: 2, disabled: true, label: "Rate this answer"))
+        PMRating(props: PMRatingProps(label: "Rate this answer", defaultValue: 2, disabled: true))
       },
       PMStateEntry("sizes — sm, md and lg", expect: ["size": "sm"]) {
         RatingColumn(ratings: [
-          PMRatingProps(defaultValue: 4, label: "Small", size: .sm),
-          PMRatingProps(defaultValue: 4, label: "Medium", size: .md),
-          PMRatingProps(defaultValue: 4, label: "Large", size: .lg),
+          PMRatingProps(label: "Small", defaultValue: 4, size: .sm),
+          PMRatingProps(label: "Medium", defaultValue: 4, size: .md),
+          PMRatingProps(label: "Large", defaultValue: 4, size: .lg),
         ])
       },
       PMStateEntry("ten marks — the most a rating takes", expect: ["checked": "7"]) {
         PMRating(
           props: PMRatingProps(
-            defaultValue: 7, label: "How likely are you to recommend us?", max: 10))
+            label: "How likely are you to recommend us?", defaultValue: 7, max: 10))
       },
       PMStateEntry(
         "in a FormField, required and in error",
@@ -293,12 +293,14 @@ public struct RatingStates: PMStates {
         expect: ["readonly": "true", "size": "sm", "label": "Rating: 4.6 out of 5"]
       ) {
         // The cell's content: a Table's own root would be the entry's first member.
-        PMRating(props: PMRatingProps(label: "Rating", readOnly: true, size: .sm, value: 4.6))
+        PMRating(props: PMRatingProps(label: "Rating", value: 4.6, readOnly: true, size: .sm))
       },
       PMStateEntry("messages — the words in German", expect: ["checked": "4"]) {
         PMRating(
           props: PMRatingProps(
-            defaultValue: 4, label: "Bewertung", locale: "de",
+            label: "Bewertung",
+            defaultValue: 4,
+            locale: "de",
             messages: PMRatingMessages(
               mark: { value, numeral in "\(numeral) \(value == 1 ? "Stern" : "Sterne")" },
               shown: { label, value, max in "\(label): \(value) von \(max)" })))

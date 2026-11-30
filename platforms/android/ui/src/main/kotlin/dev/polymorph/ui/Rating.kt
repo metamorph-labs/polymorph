@@ -83,10 +83,10 @@ import kotlin.math.roundToInt
 object PMRating : PMRatingRendering {
     @Composable
     override fun Render(props: PMRatingProps) {
-        var own by remember { mutableStateOf(props.defaultValue?.value) }
+        var own by remember { mutableStateOf(props.defaultValue) }
         val readOnly = props.readOnly ?: false
         val model = PMRatingModel(
-            value = props.value?.let { it.value } ?: own,
+            value = props.value.or(own),
             label = props.label,
             max = props.max,
             readOnly = readOnly,
@@ -304,31 +304,31 @@ object RatingStates : PMStates {
                 PMRating(label = "Rate this answer")
             },
             PMStateEntry("three of five", expect = mapOf("checked" to "3", "value" to "3 stars")) {
-                PMRating(defaultValue = PMSome(3.0), label = "Rate this answer")
+                PMRating(defaultValue = 3.0, label = "Rate this answer")
             },
             PMStateEntry("each value — one to five", expect = mapOf("checked" to "1", "value" to "1 star")) {
-                RatingColumn((1..5).map { PMRatingProps(defaultValue = PMSome(it.toDouble()), label = "Answer $it") })
+                RatingColumn((1..5).map { PMRatingProps(defaultValue = it.toDouble(), label = "Answer $it") })
             },
             PMStateEntry(
                 "read-only — an average of 4.3",
                 expect = mapOf("readonly" to "true", "label" to "Average rating: 4.3 out of 5"),
             ) {
-                PMRating(label = "Average rating", readOnly = true, value = PMSome(4.3))
+                PMRating(label = "Average rating", readOnly = true, value = 4.3)
             },
             PMStateEntry("disabled", expect = mapOf("disabled" to "true", "checked" to "2")) {
-                PMRating(defaultValue = PMSome(2.0), disabled = true, label = "Rate this answer")
+                PMRating(defaultValue = 2.0, disabled = true, label = "Rate this answer")
             },
             PMStateEntry("sizes — sm, md and lg", expect = mapOf("size" to "sm")) {
                 RatingColumn(
                     listOf(
-                        PMRatingProps(defaultValue = PMSome(4.0), label = "Small", size = PMControlSize.Sm),
-                        PMRatingProps(defaultValue = PMSome(4.0), label = "Medium", size = PMControlSize.Md),
-                        PMRatingProps(defaultValue = PMSome(4.0), label = "Large", size = PMControlSize.Lg),
+                        PMRatingProps(defaultValue = 4.0, label = "Small", size = PMControlSize.Sm),
+                        PMRatingProps(defaultValue = 4.0, label = "Medium", size = PMControlSize.Md),
+                        PMRatingProps(defaultValue = 4.0, label = "Large", size = PMControlSize.Lg),
                     ),
                 )
             },
             PMStateEntry("ten marks — the most a rating takes", expect = mapOf("checked" to "7", "value" to "7 stars")) {
-                PMRating(defaultValue = PMSome(7.0), label = "How likely are you to recommend us?", max = 10.0)
+                PMRating(defaultValue = 7.0, label = "How likely are you to recommend us?", max = 10.0)
             },
             PMStateEntry(
                 "in a FormField, required and in error",
@@ -349,10 +349,10 @@ object RatingStates : PMStates {
                 expect = mapOf("readonly" to "true", "size" to "sm", "label" to "Rating: 4.6 out of 5"),
             ) {
                 // The cell's content: a Table's own root would be the entry's first member.
-                PMRating(label = "Rating", readOnly = true, size = PMControlSize.Sm, value = PMSome(4.6))
+                PMRating(label = "Rating", readOnly = true, size = PMControlSize.Sm, value = 4.6)
             },
             PMStateEntry("messages — the words in German", expect = mapOf("checked" to "4", "value" to "4 Sterne")) {
-                PMRating(defaultValue = PMSome(4.0), label = "Bewertung", locale = "de", messages = german)
+                PMRating(defaultValue = 4.0, label = "Bewertung", locale = "de", messages = german)
             },
         )
 

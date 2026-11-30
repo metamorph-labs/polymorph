@@ -46,6 +46,8 @@ public struct PMChoiceCard: PMChoiceCardRendering {
 
     PMGrid(
       props: PMGridProps(
+        columns: columns,
+        gap: .s4,
         children: PMContent(
           ForEach(props.options, id: \.value) { option in
             let on = current.contains(option.value)
@@ -59,7 +61,7 @@ public struct PMChoiceCard: PMChoiceCardRendering {
             .accessibilityLabel(Text(option.label))
             .pmAccessibilityHint(option.description)
             .accessibilityAddTraits(on ? .isSelected : [])
-          }), columns: columns, gap: .s4))
+          })))
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.label))
     .pmFieldHint(invalid: invalid, field?.hint)
@@ -253,34 +255,34 @@ public struct ChoiceCardStates: PMStates {
       ) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            columns: .columns3, defaultValue: .single("team"), label: "Plan", mode: .single,
-            options: Self.plans))
+            options: Self.plans, label: "Plan", defaultValue: "team",
+            columns: .columns3))
       },
       PMStateEntry("multiple, two selected", expect: ["mode": "multiple", "checked": "2"]) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            defaultValue: .multiple(["email", "inapp"]), label: "Channels", mode: .multiple,
-            options: Self.channels))
+            options: Self.channels, label: "Channels",
+            defaultValue: ["email", "inapp"]))
       },
       PMStateEntry("descriptions and icons", expect: ["checked": "0"]) {
         PMChoiceCard(
-          props: PMChoiceCardProps(label: "Channels", mode: .multiple, options: Self.channels))
+          props: PMChoiceCardProps(options: Self.channels, label: "Channels", defaultValue: []))
       },
       PMStateEntry("invalid — no choice made", expect: ["invalid": "true", "checked": "0"]) {
         PMChoiceCard(
-          props: PMChoiceCardProps(invalid: true, label: "Plan", mode: .single, options: Self.plans))
+          props: PMChoiceCardProps(options: Self.plans, label: "Plan", invalid: true))
       },
       PMStateEntry("disabled option", expect: ["checked": "1"]) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            defaultValue: .multiple(["email"]), label: "Channels", mode: .multiple,
-            options: webhookOff))
+            options: webhookOff, label: "Channels",
+            defaultValue: ["email"]))
       },
       PMStateEntry("2-column — the ceiling the width resolves", expect: ["columns": "2"]) {
         PMChoiceCard(
           props: PMChoiceCardProps(
-            columns: .columns2, defaultValue: .multiple(["chat"]), label: "Channels",
-            mode: .multiple, options: Self.channels))
+            options: Self.channels, label: "Channels",
+            defaultValue: ["chat"], columns: .columns2))
       },
     ]
   }

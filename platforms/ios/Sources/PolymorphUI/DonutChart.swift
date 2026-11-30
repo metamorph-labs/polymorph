@@ -322,8 +322,8 @@ public struct DonutChartStates: PMStates {
 
   public var entries: [PMStateEntry] {
     let open = PMDonutChartProps(
-      center: PMDonutCenter(value: "369", label: "Open tickets"), label: "Open tickets by channel",
-      segments: Self.channels)
+      segments: Self.channels, label: "Open tickets by channel",
+      center: PMDonutCenter(value: "369", label: "Open tickets"))
     return [
       PMStateEntry("channels", expect: ["size": "md", "label": "Open tickets by channel"]) {
         PMDonutChart(props: open)
@@ -331,62 +331,64 @@ public struct DonutChartStates: PMStates {
       PMStateEntry("six segments") {
         PMDonutChart(
           props: PMDonutChartProps(
-            center: PMDonutCenter(value: "338", label: "Open tickets"), label: "Open tickets by team",
-            segments: Self.teams))
+            segments: Self.teams, label: "Open tickets by team",
+            center: PMDonutCenter(value: "338", label: "Open tickets")))
       },
       PMStateEntry("two segments") {
         PMDonutChart(
           props: PMDonutChartProps(
-            center: PMDonutCenter(value: "1,181", label: "This month"), label: "Resolved against open",
             segments: [
               PMDonutSegment(key: "resolved", label: "Resolved", value: 812),
               PMDonutSegment(key: "open", label: "Open", value: 369),
-            ]))
+            ],
+            label: "Resolved against open",
+            center: PMDonutCenter(value: "1,181", label: "This month")))
       },
       PMStateEntry("dominant share") {
         PMDonutChart(
           props: PMDonutChartProps(
-            center: PMDonutCenter(value: "88%", label: "Self-serve"), label: "Resolution path",
             segments: [
               PMDonutSegment(key: "self", label: "Self-serve", value: 880),
               PMDonutSegment(key: "assisted", label: "Assisted", value: 120),
-            ]))
+            ],
+            label: "Resolution path",
+            center: PMDonutCenter(value: "88%", label: "Self-serve")))
       },
       PMStateEntry("zero segment") {
         PMDonutChart(
           props: PMDonutChartProps(
-            center: PMDonutCenter(value: "351", label: "Open tickets"),
-            label: "Open tickets by channel, with an unused channel",
             segments: Array(Self.channels.prefix(3))
-              + [PMDonutSegment(key: "social", label: "Social", value: 0)]))
+              + [PMDonutSegment(key: "social", label: "Social", value: 0)],
+            label: "Open tickets by channel, with an unused channel",
+            center: PMDonutCenter(value: "351", label: "Open tickets")))
       },
       PMStateEntry("no center") {
-        PMDonutChart(props: PMDonutChartProps(label: "Open tickets by channel", segments: Self.channels))
+        PMDonutChart(props: PMDonutChartProps(segments: Self.channels, label: "Open tickets by channel"))
       },
       PMStateEntry("format") {
         PMDonutChart(
           props: PMDonutChartProps(
-            center: PMDonutCenter(value: "$79,200", label: "Monthly revenue"),
-            format: PMValueFormat(style: .currency, currency: "USD", maximumFractionDigits: 0),
-            label: "Revenue by line",
             segments: [
               PMDonutSegment(key: "plan", label: "Subscriptions", value: 48_200),
               PMDonutSegment(key: "seats", label: "Seats", value: 21_400),
               PMDonutSegment(key: "support", label: "Support", value: 9600),
-            ]))
+            ],
+            label: "Revenue by line",
+            center: PMDonutCenter(value: "$79,200", label: "Monthly revenue"),
+            format: PMValueFormat(style: .currency, currency: "USD", maximumFractionDigits: 0)))
       },
       PMStateEntry("empty", expect: ["state": "empty"]) {
-        PMDonutChart(props: PMDonutChartProps(label: "Open tickets by channel", segments: []))
+        PMDonutChart(props: PMDonutChartProps(segments: [], label: "Open tickets by channel"))
       },
       PMStateEntry("loading", expect: ["state": "loading"]) {
         PMDonutChart(
           props: PMDonutChartProps(
-            label: "Open tickets by channel", loading: true, segments: Self.channels))
+            segments: Self.channels, label: "Open tickets by channel", loading: true))
       },
       PMStateEntry("tooltip off") {
         PMDonutChart(
           props: PMDonutChartProps(
-            label: "Open tickets by channel, print", segments: Self.channels, tooltip: .off),
+            segments: Self.channels, label: "Open tickets by channel, print", tooltip: .off),
           reading: PMChartReading(index: 1))
       },
       PMStateEntry("selectable") {

@@ -32,7 +32,7 @@ public struct PMPagination: PMPaginationRendering {
     let window = Self.window(page: page, count: count, siblings: props.siblingCount?.rawValue ?? 1)
 
     if !window.isEmpty {
-      PMInline(props: PMInlineProps(children: controls(window, page, count), gap: .s1, wrap: true))
+      PMInline(props: PMInlineProps(gap: .s1, wrap: true, children: controls(window, page, count)))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(props.label ?? PMStrings.pagination))
         .pmMember("Pagination", Self.attributes(page: page, count: count, held: held))
@@ -54,11 +54,12 @@ public struct PMPagination: PMPaginationRendering {
   private func controls(_ window: [Int?], _ page: Int, _ count: Int) -> PMContent {
     let messages = props.messages ?? PMStrings.paginationMessages
     let previous = PMButtonProps(
-      disabled: held || page <= 1, icon: .previous, iconOnly: true, label: messages.previous,
-      onClick: { props.onPageChange(Double(page - 1)) }, size: .sm, appearance: .ghostNeutral)
+      label: messages.previous, appearance: .ghostNeutral, size: .sm, icon: .previous,
+      iconOnly: true, disabled: held || page <= 1,
+      onClick: { props.onPageChange(Double(page - 1)) })
     let next = PMButtonProps(
-      disabled: held || page >= count, icon: .next, iconOnly: true, label: messages.next,
-      onClick: { props.onPageChange(Double(page + 1)) }, size: .sm, appearance: .ghostNeutral)
+      label: messages.next, appearance: .ghostNeutral, size: .sm, icon: .next, iconOnly: true,
+      disabled: held || page >= count, onClick: { props.onPageChange(Double(page + 1)) })
     return AnyView(
       Group {
         PMButton(props: previous)
@@ -81,8 +82,8 @@ public struct PMPagination: PMPaginationRendering {
       // looks pressable.
       PMButton(
         props: PMButtonProps(
-          ariaLabel: messages.page(Double(entry)), current: current, disabled: held,
-          label: String(entry), onClick: open, size: .sm, appearance: appearance))
+          label: String(entry), appearance: appearance, size: .sm, disabled: held, onClick: open,
+          current: current, ariaLabel: messages.page(Double(entry))))
     } else {
       Text(verbatim: "…")
         .pmTextStyle(theme.text.sm)
@@ -133,7 +134,7 @@ public struct PaginationStates: PMStates {
   private func pager(_ page: Double, of count: Double, disabled: Bool? = nil) -> PMPagination {
     PMPagination(
       props: PMPaginationProps(
-        disabled: disabled, onPageChange: { _ in }, page: page, pageCount: count))
+        page: page, pageCount: count, onPageChange: { _ in }, disabled: disabled))
   }
 
   public var entries: [PMStateEntry] {

@@ -37,7 +37,7 @@ public struct PMMonthInput: PMMonthInputRendering {
 
   public init(props: PMMonthInputProps) {
     self.props = props
-    _draft = State(initialValue: PMDates.month(props.defaultValue ?? nil))
+    _draft = State(initialValue: PMDates.month(props.defaultValue))
   }
 
   public var body: some View {
@@ -111,7 +111,7 @@ public struct PMMonthInput: PMMonthInputRendering {
   /// The month: the controlled `value` when given (`nil` inside it, or text
   /// that is not a month, is none), otherwise the field's own.
   private var value: PMMonth? {
-    props.value.map { PMDates.month($0) } ?? draft
+    props.value.byApp ? PMDates.month(props.value.or(nil)) : draft
   }
 
   private var locale: Locale {
@@ -282,7 +282,7 @@ public struct MonthInputStates: PMStates {
         PMMonthInput(props: PMMonthInputProps(ariaLabel: "Expires"))
       },
       PMStateEntry("filled", expect: ["size": "md", "month": Self.expiry]) {
-        PMMonthInput(props: PMMonthInputProps(ariaLabel: "Expires", defaultValue: Self.expiry))
+        PMMonthInput(props: PMMonthInputProps(defaultValue: Self.expiry, ariaLabel: "Expires"))
       },
       PMStateEntry("sizes side by side", expect: ["size": "sm"]) {
         MonthInputSizes(expiry: Self.expiry)
@@ -290,32 +290,32 @@ public struct MonthInputStates: PMStates {
       PMStateEntry("out-of-range value", expect: ["invalid": "true", "month": "2026-02"]) {
         PMMonthInput(
           props: PMMonthInputProps(
-            ariaLabel: "Billing month, before the first allowed month", defaultValue: "2026-02",
-            max: "2027-02", min: "2026-03"))
+            defaultValue: "2026-02", min: "2026-03", max: "2027-02",
+            ariaLabel: "Billing month, before the first allowed month"))
       },
       PMStateEntry("locale order — en-US", expect: ["month": Self.expiry]) {
         PMMonthInput(
-          props: PMMonthInputProps(ariaLabel: "Expires", defaultValue: Self.expiry, locale: "en-US"))
+          props: PMMonthInputProps(defaultValue: Self.expiry, locale: "en-US", ariaLabel: "Expires"))
       },
       PMStateEntry("locale order — ja-JP", expect: ["month": Self.expiry]) {
         PMMonthInput(
-          props: PMMonthInputProps(ariaLabel: "有効期限", defaultValue: Self.expiry, locale: "ja-JP"))
+          props: PMMonthInputProps(defaultValue: Self.expiry, locale: "ja-JP", ariaLabel: "有効期限"))
       },
       PMStateEntry("right-to-left locale — he-IL", expect: ["month": Self.expiry]) {
         PMMonthInput(
-          props: PMMonthInputProps(ariaLabel: "תוקף", defaultValue: Self.expiry, locale: "he-IL"))
+          props: PMMonthInputProps(defaultValue: Self.expiry, locale: "he-IL", ariaLabel: "תוקף"))
         .environment(\.layoutDirection, .rightToLeft)
       },
       PMStateEntry("readOnly", expect: ["readonly": "true"]) {
         PMMonthInput(
-          props: PMMonthInputProps(ariaLabel: "Expires", defaultValue: Self.expiry, readOnly: true))
+          props: PMMonthInputProps(defaultValue: Self.expiry, readOnly: true, ariaLabel: "Expires"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
-        PMMonthInput(props: PMMonthInputProps(ariaLabel: "Expires, required", invalid: true))
+        PMMonthInput(props: PMMonthInputProps(invalid: true, ariaLabel: "Expires, required"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMMonthInput(
-          props: PMMonthInputProps(ariaLabel: "Expires", defaultValue: Self.expiry, disabled: true))
+          props: PMMonthInputProps(defaultValue: Self.expiry, disabled: true, ariaLabel: "Expires"))
       },
       // The field a FormField governs, named by its label through the field
       // context, as FormField hands it over. FormField's own root would be the
@@ -339,7 +339,7 @@ private struct MonthInputSizes: View {
       ForEach(PMControlSize.allCases, id: \.self) { size in
         PMMonthInput(
           props: PMMonthInputProps(
-            ariaLabel: "Expires (\(size.rawValue))", defaultValue: expiry, size: size))
+            defaultValue: expiry, size: size, ariaLabel: "Expires (\(size.rawValue))"))
       }
     }
   }

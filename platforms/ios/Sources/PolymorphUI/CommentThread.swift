@@ -205,8 +205,8 @@ public struct CommentThreadStates: PMStates {
   private static func actions() -> PMContent {
     PMContent(
       Group {
-        PMButton(props: PMButtonProps(label: "Reply", size: .sm, appearance: .ghostNeutral))
-        PMButton(props: PMButtonProps(label: "Edit", size: .sm, appearance: .ghostNeutral))
+        PMButton(props: PMButtonProps(label: "Reply", appearance: .ghostNeutral, size: .sm))
+        PMButton(props: PMButtonProps(label: "Edit", appearance: .ghostNeutral, size: .sm))
       })
   }
 
@@ -223,7 +223,7 @@ public struct CommentThreadStates: PMStates {
   }
 
   private static func badge(_ words: String, _ tone: PMBadgeTone) -> PMContent {
-    PMContent(PMBadge(props: PMBadgeProps(children: words, tone: tone)))
+    PMContent(PMBadge(props: PMBadgeProps(tone: tone, children: words)))
   }
 
   private static func comment(
@@ -232,8 +232,8 @@ public struct CommentThreadStates: PMStates {
   ) -> some View {
     PMCommentThread.Comment(
       props: PMCommentThreadCommentProps(
-        actions: actions ? Self.actions() : nil, author: author, avatar: Self.avatar(author),
-        children: body, edited: edited, meta: meta, replies: replies, time: Self.time(time)))
+        author: author, avatar: Self.avatar(author), time: Self.time(time), edited: edited,
+        meta: meta, actions: actions ? Self.actions() : nil, replies: replies, children: body))
   }
 
   public var entries: [PMStateEntry] {
@@ -243,14 +243,17 @@ public struct CommentThreadStates: PMStates {
       ) {
         PMCommentThread(
           props: PMCommentThreadProps(
+            label: Self.label,
             children: PMContent(
               Group {
                 PMCommentThread.Comment(
                   props: PMCommentThreadCommentProps(
-                    actions: Self.actions(), author: "Ada Okafor",
+                    author: "Ada Okafor",
                     avatar: Self.avatar("Ada Okafor"),
-                    children: Self.text(
-                      "The webhook retried twice with the same promo code. Is the retry idempotent?"),
+                    time: PMContent(
+                      PMRelativeTime(
+                        props: PMRelativeTimeProps(value: "2026-11-14T09:40:00Z", mode: .absolute))),
+                    actions: Self.actions(),
                     replies: PMContent(
                       Group {
                         Self.comment(
@@ -261,72 +264,73 @@ public struct CommentThreadStates: PMStates {
                           "Ada Okafor", time: "10:05", actions: true,
                           body: Self.text("So the code was applied twice. I will open a fix."))
                       }),
-                    time: PMContent(
-                      PMRelativeTime(
-                        props: PMRelativeTimeProps(mode: .absolute, value: "2026-11-14T09:40:00Z")))
+                    children: Self.text(
+                      "The webhook retried twice with the same promo code. Is the retry idempotent?")
                   ))
                 Self.comment(
                   "Carmen Ruiz", time: "11:20", actions: true,
                   body: Self.text("The customer confirmed that the second charge was refunded."))
-              }),
-            label: Self.label))
+              })))
       },
       PMStateEntry("an internal note", expect: ["label": "Ticket messages", "contains": "Badge"]) {
         PMCommentThread(
           props: PMCommentThreadProps(
+            label: "Ticket messages",
             children: PMContent(
               Self.comment(
                 "Bao Tran", time: "Yesterday", meta: Self.badge("Internal note", .warning),
                 body: Self.text(
-                  "The customer is on the legacy plan. Do not offer the annual discount."))),
-            label: "Ticket messages"))
+                  "The customer is on the legacy plan. Do not offer the annual discount.")))))
       },
       PMStateEntry("an edited comment", expect: ["label": Self.label]) {
         PMCommentThread(
           props: PMCommentThreadProps(
+            label: Self.label,
             children: PMContent(
               Self.comment(
                 "Carmen Ruiz", time: "2 Nov", edited: true, actions: true,
-                body: Self.text("The export finished. The archive is kept for thirty days."))),
-            label: Self.label))
+                body: Self.text("The export finished. The archive is kept for thirty days.")))))
       },
       PMStateEntry("a resolved thread", expect: ["contains": "Badge"]) {
         PMCommentThread(
           props: PMCommentThreadProps(
+            label: Self.label,
             children: PMContent(
               Self.comment(
                 "Ada Okafor", time: "Monday", meta: Self.badge("Resolved", .success),
                 replies: PMContent(
                   Self.comment(
                     "Bao Tran", time: "Monday", body: Self.text("Renamed in the latest version."))),
-                body: Self.text("This heading should say “Delivery”, not “Shipping”."))),
-            label: Self.label))
+                body: Self.text("This heading should say “Delivery”, not “Shipping”.")))))
       },
       PMStateEntry("attachments and a mention", expect: ["contains": "Link,AttachmentChip"]) {
         PMCommentThread(
           props: PMCommentThreadProps(
+            label: Self.label,
             children: PMContent(
               Self.comment(
                 "Ada Okafor", time: "09:40", actions: true,
                 body: PMContent(
                   Group {
-                    PMLink(props: PMLinkProps(children: "@Bao Tran", href: "#people/bao"))
+                    PMLink(props: PMLinkProps(href: "#people/bao", children: "@Bao Tran"))
                     Self.text("Here is the delivery log and the policy we agreed on.")
                     PMInline(
                       props: PMInlineProps(
+                        gap: .s2,
+                        wrap: true,
                         children: PMContent(
                           Group {
                             PMAttachmentChip(
                               props: PMAttachmentChipProps(name: "delivery.log", size: 48_210))
                             PMAttachmentChip(
                               props: PMAttachmentChipProps(name: "retry-policy.pdf", size: 184_320))
-                          }), gap: .s2, wrap: true))
-                  }))),
-            label: Self.label))
+                          })))
+                  })))))
       },
       PMStateEntry("a reply to a reply — drawn at the second level", expect: ["label": Self.label]) {
         PMCommentThread(
           props: PMCommentThreadProps(
+            label: Self.label,
             children: PMContent(
               Self.comment(
                 "Ada Okafor", time: "09:40",
@@ -338,27 +342,26 @@ public struct CommentThreadStates: PMStates {
                         "Carmen Ruiz", time: "10:01",
                         body: Self.text("Agreed. The policy allows five attempts."))),
                     body: Self.text("We should cap the retries at five."))),
-                body: Self.text("How many times may a delivery be retried?"))),
-            label: Self.label))
+                body: Self.text("How many times may a delivery be retried?")))))
       },
       PMStateEntry("long unbroken text at phone width", expect: ["contains": "Badge,Button"]) {
         PMCommentThread(
           props: PMCommentThreadProps(
+            label: Self.label,
             children: PMContent(
               Self.comment(
                 Self.longAuthor, time: "09:40", meta: Self.badge("Internal note", .warning),
-                actions: true, body: Self.text(Self.longAddress))),
-            label: Self.label))
+                actions: true, body: Self.text(Self.longAddress)))))
       },
       PMStateEntry("followed by a composer", expect: ["label": Self.label]) {
         CommentThreadComposerScene(
           thread: PMCommentThread(
             props: PMCommentThreadProps(
+              label: Self.label,
               children: PMContent(
                 Self.comment(
                   "Ada Okafor", time: "09:40",
-                  body: Self.text("Can someone check the retry schedule?"))),
-              label: Self.label)))
+                  body: Self.text("Can someone check the retry schedule?"))))))
       },
     ]
   }
@@ -376,7 +379,7 @@ private struct CommentThreadComposerScene: View {
       thread
       PMFormField(
         props: PMFormFieldProps(
-          children: PMContent(PMTextarea(props: PMTextareaProps(rows: 3))), label: "Reply"))
+          label: "Reply", children: PMContent(PMTextarea(props: PMTextareaProps(rows: 3)))))
       PMButton(props: PMButtonProps(label: "Comment", appearance: .solidAccent))
     }
   }

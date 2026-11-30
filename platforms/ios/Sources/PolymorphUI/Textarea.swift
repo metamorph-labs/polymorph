@@ -161,30 +161,30 @@ public struct TextareaStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("rest", expect: ["resize": "vertical"]) {
-        PMTextarea(props: PMTextareaProps(ariaLabel: "Notes", placeholder: "What happened?"))
+        PMTextarea(props: PMTextareaProps(placeholder: "What happened?", ariaLabel: "Notes"))
       },
       PMStateEntry("with a value") {
         PMTextarea(props: PMTextareaProps(ariaLabel: "Notes", defaultValue: Self.note))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMTextarea(
-          props: PMTextareaProps(ariaLabel: "Notes", defaultValue: "Too short.", invalid: true))
+          props: PMTextareaProps(invalid: true, ariaLabel: "Notes", defaultValue: "Too short."))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMTextarea(
-          props: PMTextareaProps(ariaLabel: "Notes", defaultValue: Self.note, disabled: true))
+          props: PMTextareaProps(disabled: true, ariaLabel: "Notes", defaultValue: Self.note))
       },
       PMStateEntry("read only", expect: ["readonly": "true"]) {
         PMTextarea(
-          props: PMTextareaProps(ariaLabel: "Notes", defaultValue: Self.note, readOnly: true))
+          props: PMTextareaProps(readOnly: true, ariaLabel: "Notes", defaultValue: Self.note))
       },
       PMStateEntry("taller — the height decision, in line units") {
-        PMTextarea(props: PMTextareaProps(ariaLabel: "Notes", defaultValue: Self.note, rows: 8))
+        PMTextarea(props: PMTextareaProps(rows: 8, ariaLabel: "Notes", defaultValue: Self.note))
       },
       PMStateEntry("not resizable", expect: ["resize": "none"]) {
         PMTextarea(
           props: PMTextareaProps(
-            ariaLabel: "Notes", defaultValue: Self.note, resize: PMTextareaResize.none))
+            resize: PMTextareaResize.none, ariaLabel: "Notes", defaultValue: Self.note))
       },
       PMStateEntry(
         "autosize — the box is as tall as what is in it",

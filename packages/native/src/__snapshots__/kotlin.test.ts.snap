@@ -68,26 +68,23 @@ enum class PMButtonType(val value: String) {
 
 /** Button's props (\`design/components/button.md\`): The action primitive. */
 data class PMButtonProps(
+    /** Required. Visible text, or the accessible name when \`iconOnly\`. */
+    val label: String,
     /**
-     * The id of the region the button shows and hides. Set it only while the region is in the
-     * document, because an id that names nothing is a broken reference.
+     * \`variant\` and \`tone\` on the web, as one lawful cell of the grid, as \`LawfulVariants\` types
+     * them: a pair the grid excludes cannot be written.
      */
-    val ariaControls: String? = null,
-    /** Associates supporting status or help copy with the action. */
-    val ariaDescribedby: String? = null,
-    /** Overrides the visible label as the accessible action name when context must be explicit. */
-    val ariaLabel: String? = null,
-    /**
-     * The id of a label elsewhere that names the button, as when \`SettingsRow\` labels a whole row.
-     * \`label\` is still the visible text. This prop sets the accessible name.
-     */
-    val ariaLabelledby: String? = null,
-    /**
-     * A count on the button's corner, with the name that says it. Above zero, the count shows as a
-     * Badge and \`count.label\` is the accessible name. At zero, neither shows and \`label\` names the
-     * button.
-     */
-    val count: PMButtonCount? = null,
+    val appearance: PMButtonAppearance? = null,
+    val size: PMControlSize? = null,
+    /** Leading icon. It is decorative, because the label names the action. */
+    val icon: PMIconRole? = null,
+    val trailingIcon: PMIconRole? = null,
+    /** Square (width = control height). \`label\` is still required as the accessible name. */
+    val iconOnly: Boolean? = null,
+    val loading: Boolean? = null,
+    val disabled: Boolean? = null,
+    val type: PMButtonType? = null,
+    val onClick: (() -> Unit)? = null,
     /**
      * Marks the button as the current location with \`aria-current="page"\`. It sets one attribute
      * and changes no styling. Pagination uses it, because its current page is a \`soft/accent\`
@@ -95,21 +92,15 @@ data class PMButtonProps(
      * to render its own \`<button>\` and repeat this recipe to add one attribute.
      */
     val current: Boolean? = null,
-    val disabled: Boolean? = null,
     /**
-     * Makes the button a disclosure's trigger. \`aria-expanded\` mirrors it. When it is omitted, the
-     * button discloses nothing and the attribute does not render. It changes no styling: the icon
-     * the caller passes shows the state.
+     * The id of a label elsewhere that names the button, as when \`SettingsRow\` labels a whole row.
+     * \`label\` is still the visible text. This prop sets the accessible name.
      */
-    val expanded: Boolean? = null,
-    /** Leading icon. It is decorative, because the label names the action. */
-    val icon: PMIconRole? = null,
-    /** Square (width = control height). \`label\` is still required as the accessible name. */
-    val iconOnly: Boolean? = null,
-    /** Required. Visible text, or the accessible name when \`iconOnly\`. */
-    val label: String,
-    val loading: Boolean? = null,
-    val onClick: (() -> Unit)? = null,
+    val ariaLabelledby: String? = null,
+    /** Overrides the visible label as the accessible action name when context must be explicit. */
+    val ariaLabel: String? = null,
+    /** Associates supporting status or help copy with the action. */
+    val ariaDescribedby: String? = null,
     /**
      * Makes the button a toggle. \`aria-pressed\` mirrors it and \`data-state="on|off"\` exposes it to
      * CSS. When it is omitted, the button is not a toggle and neither attribute renders. \`loading\`
@@ -117,14 +108,23 @@ data class PMButtonProps(
      * reports the toggle state.
      */
     val pressed: Boolean? = null,
-    val size: PMControlSize? = null,
     /**
-     * \`variant\` and \`tone\` on the web, as one lawful cell of the grid, as \`LawfulVariants\` types
-     * them: a pair the grid excludes cannot be written.
+     * Makes the button a disclosure's trigger. \`aria-expanded\` mirrors it. When it is omitted, the
+     * button discloses nothing and the attribute does not render. It changes no styling: the icon
+     * the caller passes shows the state.
      */
-    val appearance: PMButtonAppearance? = null,
-    val trailingIcon: PMIconRole? = null,
-    val type: PMButtonType? = null,
+    val expanded: Boolean? = null,
+    /**
+     * The id of the region the button shows and hides. Set it only while the region is in the
+     * document, because an id that names nothing is a broken reference.
+     */
+    val ariaControls: String? = null,
+    /**
+     * A count on the button's corner, with the name that says it. Above zero, the count shows as a
+     * Badge and \`count.label\` is the accessible name. At zero, neither shows and \`label\` names the
+     * button.
+     */
+    val count: PMButtonCount? = null,
 )
 
 /**
@@ -145,20 +145,18 @@ exports[`the generated Kotlin contracts (platforms/android/ui/src/generated/kotl
  * over \`Row\`, the web's type parameter.
  */
 data class PMDataTableProps<Row>(
-    /** Shown only while something is selected. */
-    val bulkActions: PMContent? = null,
     val columns: List<PMDataTableColumn<Row>>,
     val data: List<Row>,
-    /**
-     * The rows open at first, while the table holds the set. The set keeps the id of a row that
-     * leaves \`data\`, so a row that comes back with its page is still open.
-     */
-    val defaultExpanded: Set<String>? = null,
+    val getRowId: (Row) -> String,
     /** Required, because a list without a designed empty state has a bug. */
     val emptyState: PMEmptyStateProps,
-    /** The open rows by id. Controlled when given; without it the table holds the set. */
-    val expanded: Set<String>? = null,
-    val getRowId: (Row) -> String,
+    val label: String,
+    /** Controlled; the type allows exactly one sorted column. */
+    val sort: PMDataTableSort? = null,
+    val onSortChange: ((PMDataTableSort) -> Unit)? = null,
+    /** Passing it turns selection on, even as an empty set. */
+    val selection: Set<String>? = null,
+    val onSelectionChange: ((Set<String>) -> Unit)? = null,
     /**
      * The whole name of a row's checkbox ("Select Invoice 12"), so a screen reader does not hear
      * "Select row" on every row. Only the checkbox reads it.
@@ -171,27 +169,10 @@ data class PMDataTableProps<Row>(
      */
     val getRowName: ((Row) -> String)? = null,
     /**
-     * Whether a row has a detail. A row it refuses has an empty cell in the expansion column and
-     * never draws a detail row, whatever \`expanded\` holds. A function that draws cannot report that
-     * it drew nothing, so the table asks this before it draws the disclosure. Without it every row
-     * has one.
-     */
-    val isRowExpandable: ((Row) -> Boolean)? = null,
-    val label: String,
-    val loading: Boolean? = null,
-    /** Omit for the generic English defaults; localized hosts pass their own. */
-    val messages: PMDataTableMessages? = null,
-    /** Called with the next set of open rows, controlled or not. */
-    val onExpandedChange: ((Set<String>) -> Unit)? = null,
-    /**
      * Opens the row. Per the "row \`interactive\` handlers" rule in \`data-table.md\`, a click on the
      * checkbox selects and does *not* open.
      */
     val onRowClick: ((Row) -> Unit)? = null,
-    val onSelectionChange: ((Set<String>) -> Unit)? = null,
-    val onSortChange: ((PMDataTableSort) -> Unit)? = null,
-    /** A \`Pagination\` or a \`CursorPagination\`, rendered below the table. */
-    val pagination: PMContent? = null,
     /**
      * Passing it turns expansion on: each row gets a disclosure, and an open row draws what this
      * returns in a full-width row under itself. It takes one object, so every renderer hands the
@@ -199,11 +180,30 @@ data class PMDataTableProps<Row>(
      * removes the id from \`expanded\` while focus is inside the detail leaves focus on the page.
      */
     val rowDetail: (@Composable (PMDataTableRowDetail<Row>) -> Unit)? = null,
-    /** Passing it turns selection on, even as an empty set. */
-    val selection: Set<String>? = null,
-    /** Controlled; the type allows exactly one sorted column. */
-    val sort: PMDataTableSort? = null,
+    /** The open rows by id. Controlled when given; without it the table holds the set. */
+    val expanded: Set<String>? = null,
+    /**
+     * The rows open at first, while the table holds the set. The set keeps the id of a row that
+     * leaves \`data\`, so a row that comes back with its page is still open.
+     */
+    val defaultExpanded: Set<String>? = null,
+    /**
+     * Whether a row has a detail. A row it refuses has an empty cell in the expansion column and
+     * never draws a detail row, whatever \`expanded\` holds. A function that draws cannot report that
+     * it drew nothing, so the table asks this before it draws the disclosure. Without it every row
+     * has one.
+     */
+    val isRowExpandable: ((Row) -> Boolean)? = null,
+    /** Called with the next set of open rows, controlled or not. */
+    val onExpandedChange: ((Set<String>) -> Unit)? = null,
+    /** Shown only while something is selected. */
+    val bulkActions: PMContent? = null,
+    val loading: Boolean? = null,
+    /** A \`Pagination\` or a \`CursorPagination\`, rendered below the table. */
+    val pagination: PMContent? = null,
     val stickyHeader: Boolean? = null,
+    /** Omit for the generic English defaults; localized hosts pass their own. */
+    val messages: PMDataTableMessages? = null,
 )
 
 /**
@@ -236,26 +236,31 @@ enum class PMDialogPresentation(val value: String) {
  * adapted: a full-screen dialog on phones, centred on tablets.
  */
 data class PMDialogProps(
-    /**
-     * Uses \`alertdialog\` rather than \`dialog\`, for an interruption the reader must answer.
-     * ConfirmDialog sets it for its danger tone.
-     */
-    val alert: Boolean? = null,
-    val children: PMContent? = null,
-    val closeLabel: String? = null,
+    val title: String,
+    val open: Boolean? = null,
     val defaultOpen: Boolean? = null,
+    val onOpenChange: ((Boolean) -> Unit)? = null,
+    /**
+     * A governed control, usually a Button, cloned to receive \`onClick\`, which also tells the panel
+     * where it was opened from.
+     */
+    val trigger: PMContent? = null,
     val description: String? = null,
-    /** \`false\` removes ✕ and ignores Escape and outside clicks, forcing a choice. */
-    val dismissible: Boolean? = null,
+    val size: PMControlSize? = null,
     /** Actions. One primary (\`solid\`), rightmost; dismiss is outline or ghost. */
     val footer: PMContent? = null,
+    /** \`false\` removes ✕ and ignores Escape and outside clicks, forcing a choice. */
+    val dismissible: Boolean? = null,
     /**
      * Which footer control has focus on open; \`dismiss\` suits a panel that asks whether you meant
      * it (see \`initialFocus\`).
      */
     val initialFocus: PMDialogInitialFocus? = null,
-    val onOpenChange: ((Boolean) -> Unit)? = null,
-    val open: Boolean? = null,
+    /**
+     * Uses \`alertdialog\` rather than \`dialog\`, for an interruption the reader must answer.
+     * ConfirmDialog sets it for its danger tone.
+     */
+    val alert: Boolean? = null,
     /**
      * \`'auto'\` is the card, and the whole screen below \`30rem\` (the overlay class's viewport
      * exemption). \`'sheet'\` keeps the card above \`30rem\` and becomes a bottom sheet below it (the
@@ -265,13 +270,8 @@ data class PMDialogProps(
      * be a prop.
      */
     val presentation: PMDialogPresentation? = null,
-    val size: PMControlSize? = null,
-    val title: String,
-    /**
-     * A governed control, usually a Button, cloned to receive \`onClick\`, which also tells the panel
-     * where it was opened from.
-     */
-    val trigger: PMContent? = null,
+    val closeLabel: String? = null,
+    val children: PMContent? = null,
 )
 
 /**

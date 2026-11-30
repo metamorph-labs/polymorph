@@ -47,24 +47,24 @@ interface SignInCodeActions {
 fun SignInCodeScreen(model: SignInCodeModel, actions: SignInCodeActions) {
     PMAuthPage(loadStatus = model.loadStatus, title = model.words.title) {
         PMFormField(
+            label = model.words.codeLabel,
             description = model.words.codeHint,
             error = model.codeError,
-            label = model.words.codeLabel,
             required = true,
         ) {
             PMOTPInput(
                 length = PMOTPInputLength.Length6,
-                onChange = actions::onCodeChange,
                 value = model.code,
+                onChange = actions::onCodeChange,
             )
         }
         PMInline(gap = PMSpaceStep.S3) {
             PMButton(label = model.words.verify, onClick = actions::onVerify)
             PMButton(
-                icon = PMIconRole.Back,
                 label = model.backLabel,
-                onClick = actions::onBack,
                 appearance = PMButtonAppearance.GhostNeutral,
+                icon = PMIconRole.Back,
+                onClick = actions::onBack,
             )
         }
     }

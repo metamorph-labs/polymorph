@@ -408,9 +408,9 @@ public struct SplitPaneStates: PMStates {
   ) -> PMSplitPane {
     PMSplitPane(
       props: PMSplitPaneProps(
-        defaultRatio: defaultRatio, end: pane(end), endMin: floors, label: label,
-        onCommit: { _ in }, onRatioChange: { _ in }, orientation: orientation, ratio: ratio,
-        start: pane(start), startMin: floors))
+        start: pane(start), end: pane(end), label: label, orientation: orientation, ratio: ratio,
+        defaultRatio: defaultRatio, onRatioChange: { _ in }, onCommit: { _ in }, startMin: floors,
+        endMin: floors))
   }
 
   private static func wide(_ view: PMSplitPane) -> some View {

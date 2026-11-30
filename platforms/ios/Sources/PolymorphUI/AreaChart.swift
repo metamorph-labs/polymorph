@@ -172,8 +172,8 @@ public struct AreaChartStates: PMStates {
     baseline: PMChartBaseline? = nil, loading: Bool? = nil, tooltip: PMChartTooltip? = nil
   ) -> PMAreaChartProps {
     PMAreaChartProps(
-      baseline: baseline, data: data, emphasis: emphasis, label: label, loading: loading,
-      series: series, tooltip: tooltip, variant: variant, x: x)
+      data: data, series: series, x: x, label: label, variant: variant, tooltip: tooltip,
+      emphasis: emphasis, baseline: baseline, loading: loading)
   }
 
   public var entries: [PMStateEntry] {
@@ -224,14 +224,15 @@ public struct AreaChartStates: PMStates {
       PMStateEntry("selectable") {
         PMAreaChart(
           props: PMAreaChartProps(
-            data: Self.backlog, label: "Open backlog by priority", onSelect: { _ in },
-            series: Self.priority, x: Self.week))
+            data: Self.backlog, series: Self.priority, x: Self.week,
+            label: "Open backlog by priority", onSelect: { _ in }))
       },
       PMStateEntry("brushable") {
         PMAreaChart(
           props: PMAreaChartProps(
-            data: Self.days, label: "Open backlog by day", onBrushEnd: { _ in },
-            series: Self.priority, x: PMChartXAxis(key: "day", scale: .time, label: "Day")))
+            data: Self.days, series: Self.priority,
+            x: PMChartXAxis(key: "day", scale: .time, label: "Day"), label: "Open backlog by day",
+            onBrushEnd: { _ in }))
       },
       PMStateEntry("reading the percent shares", expect: ["variant": "percent"]) {
         PMAreaChart(

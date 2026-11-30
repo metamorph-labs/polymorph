@@ -124,14 +124,14 @@ public struct ErrorSummaryStates: PMStates {
     [
       PMStateEntry("two errors — every line a door", expect: ["errors": "2"]) {
         PMErrorSummary(
-          props: PMErrorSummaryProps(errors: [Self.subject, Self.priority], title: Self.title))
+          props: PMErrorSummaryProps(title: Self.title, errors: [Self.subject, Self.priority]))
       },
       PMStateEntry("one error — the list kept, the count is content", expect: ["errors": "1"]) {
-        PMErrorSummary(props: PMErrorSummaryProps(errors: [Self.subject], title: Self.title))
+        PMErrorSummary(props: PMErrorSummaryProps(title: Self.title, errors: [Self.subject]))
       },
       PMStateEntry("long labels — the underline survives the wrap", expect: ["errors": "2"]) {
         PMErrorSummary(
-          props: PMErrorSummaryProps(errors: [Self.steps, Self.priority], title: Self.title))
+          props: PMErrorSummaryProps(title: Self.title, errors: [Self.steps, Self.priority]))
       },
     ]
   }

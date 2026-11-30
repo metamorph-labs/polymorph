@@ -37,6 +37,7 @@ import dev.polymorph.ui.PMSegmentedControl
 import dev.polymorph.ui.PMSegmentedControlOption
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
+import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextTone
 import kotlinx.coroutines.launch
 
@@ -117,14 +118,14 @@ private fun TripCard(app: Outbound, trip: Trip, words: TripsWords, aspectRatio: 
             PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Start, gap = PMSpaceStep.S3) {
                 PMStack(gap = PMSpaceStep.S1) {
                     PMHeading(children = trip.title, level = PMHeadingLevel.Level3)
-                    if (stay != null) Paragraph("${stay.name}, ${stay.city}", tone = PMTextTone.Secondary)
+                    if (stay != null) PMText("${stay.name}, ${stay.city}", tone = PMTextTone.Secondary)
                 }
                 PMBadge(children = words.status(trip.status), tone = statusTone(trip.status))
             }
             PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
                 PMStack(gap = PMSpaceStep.S1) {
-                    Paragraph("${trip.start.short()} to ${trip.end.short()}")
-                    Paragraph("${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}", tone = PMTextTone.Secondary)
+                    PMText("${trip.start.short()} to ${trip.end.short()}")
+                    PMText("${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}", tone = PMTextTone.Secondary)
                 }
                 PMRelativeTime(value = trip.start.toString(), format = PMRelativeTimeFormat.Long)
             }

@@ -112,8 +112,8 @@ public struct PMArtifactPane: PMArtifactPaneRendering {
         if streaming {
           PMSpinner(
             props: PMSpinnerProps(
-              label: props.streamingLabel ?? PMStrings.artifactStreaming(title: props.title),
-              size: .sm))
+              size: .sm,
+              label: props.streamingLabel ?? PMStrings.artifactStreaming(title: props.title)))
         } else {
           PMIconView(mark, size: .sm)
         }
@@ -141,9 +141,9 @@ public struct PMArtifactPane: PMArtifactPaneRendering {
       if views.count > 1 {
         PMSegmentedControl(
           props: PMSegmentedControlProps(
-            label: props.viewsLabel ?? PMStrings.artifactViews, onChange: select,
             options: views.map { PMSegmentedControlOption(value: $0.id, label: $0.label) },
-            size: .sm, value: current))
+            label: props.viewsLabel ?? PMStrings.artifactViews, value: current, onChange: select,
+            size: .sm))
       }
 
       if let actions = props.actions {
@@ -153,8 +153,8 @@ public struct PMArtifactPane: PMArtifactPaneRendering {
       if let onClose = props.onClose {
         PMButton(
           props: PMButtonProps(
-            icon: .close, iconOnly: true, label: props.closeLabel ?? PMStrings.close,
-            onClick: onClose, size: .sm, appearance: .ghostNeutral)
+            label: props.closeLabel ?? PMStrings.close, appearance: .ghostNeutral, size: .sm,
+            icon: .close, iconOnly: true, onClick: onClose)
         )
         .layoutValue(key: ArtifactHeaderRole.self, value: .close)
       }
@@ -355,13 +355,13 @@ public struct ArtifactPaneStates: PMStates {
     PMContent(
       PMStack(
         props: PMStackProps(
+          gap: .s3,
           children: PMContent(
             Group {
-              PMHeading(props: PMHeadingProps(children: heading, level: .level3))
+              PMHeading(props: PMHeadingProps(level: .level3, children: heading))
               PMText(props: PMTextProps(children: PMContent(Text(lead))))
-              PMText(props: PMTextProps(children: PMContent(Text(detail)), tone: .secondary))
-            }),
-          gap: .s3)))
+              PMText(props: PMTextProps(tone: .secondary, children: PMContent(Text(detail))))
+            }))))
   }
 
   private static func actions() -> PMContent {
@@ -369,11 +369,11 @@ public struct ArtifactPaneStates: PMStates {
       Group {
         PMButton(
           props: PMButtonProps(
-            icon: .copy, iconOnly: true, label: "Copy", size: .sm, appearance: .ghostNeutral))
+            label: "Copy", appearance: .ghostNeutral, size: .sm, icon: .copy, iconOnly: true))
         PMButton(
           props: PMButtonProps(
-            icon: .download, iconOnly: true, label: "Download", size: .sm,
-            appearance: .ghostNeutral))
+            label: "Download", appearance: .ghostNeutral, size: .sm, icon: .download,
+            iconOnly: true))
       })
   }
 
@@ -391,8 +391,8 @@ public struct ArtifactPaneStates: PMStates {
         ArtifactPaneBox {
           PMArtifactPane(
             props: PMArtifactPaneProps(
-              actions: Self.actions(), children: Self.block(Self.code), kind: .code,
-              meta: "TypeScript · 9 lines", onClose: {}, title: "deliver.ts"))
+              title: "deliver.ts", kind: .code, meta: "TypeScript · 9 lines",
+              actions: Self.actions(), onClose: {}, children: Self.block(Self.code)))
         }
       },
       PMStateEntry(
@@ -402,8 +402,8 @@ public struct ArtifactPaneStates: PMStates {
         ArtifactPaneBox {
           PMArtifactPane(
             props: PMArtifactPaneProps(
-              actions: Self.actions(), kind: .document, meta: "Markdown · 3 sections",
-              onClose: {}, title: "Release notes", views: Self.readings))
+              title: "Release notes", kind: .document, meta: "Markdown · 3 sections",
+              actions: Self.actions(), onClose: {}, views: Self.readings))
         }
       },
       PMStateEntry(
@@ -412,8 +412,8 @@ public struct ArtifactPaneStates: PMStates {
         ArtifactPaneBox {
           PMArtifactPane(
             props: PMArtifactPaneProps(
-              defaultView: "source", kind: .document, meta: "Markdown · 3 sections",
-              title: "Release notes", views: Self.readings))
+              title: "Release notes", kind: .document, meta: "Markdown · 3 sections",
+              views: Self.readings, defaultView: "source"))
         }
       },
       PMStateEntry(
@@ -423,8 +423,8 @@ public struct ArtifactPaneStates: PMStates {
         ArtifactPaneBox {
           PMArtifactPane(
             props: PMArtifactPaneProps(
-              children: Self.block(String(Self.code.prefix(120))), kind: .code, streaming: true,
-              title: "deliver.ts"))
+              title: "deliver.ts", kind: .code, streaming: true,
+              children: Self.block(String(Self.code.prefix(120)))))
         }
       },
       PMStateEntry(
@@ -434,15 +434,18 @@ public struct ArtifactPaneStates: PMStates {
         ArtifactPaneBox {
           PMArtifactPane(
             props: PMArtifactPaneProps(
+              title: "deliver.ts",
+              kind: .code,
+              meta: "TypeScript · 44 lines",
+              onClose: {},
               children: Self.block([Self.code, Self.code, Self.code, Self.code].joined(
-                separator: "\n\n")),
-              kind: .code, meta: "TypeScript · 44 lines", onClose: {}, title: "deliver.ts"))
+                separator: "\n\n"))))
         }
       },
       PMStateEntry("no kind — the tier’s own mark", expect: ["label": "Untitled artifact"]) {
         ArtifactPaneBox {
           PMArtifactPane(
-            props: PMArtifactPaneProps(children: Self.preview(), title: "Untitled artifact"))
+            props: PMArtifactPaneProps(title: "Untitled artifact", children: Self.preview()))
         }
       },
     ]

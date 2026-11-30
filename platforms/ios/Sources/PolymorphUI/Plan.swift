@@ -272,11 +272,11 @@ public struct PlanStates: PMStates {
         PMPlan(
           props: PMPlanProps(
             label: "Plan für diesen Lauf",
+            steps: Self.every,
             messages: PMPlanMessages(status: [
               .pending: "Ausstehend", .running: "Läuft", .done: "Erledigt",
               .error: "Fehlgeschlagen", .skipped: "Übersprungen",
-            ]),
-            steps: Self.every))
+            ])))
       },
       PMStateEntry(
         "empty — the page tells that story, not the list",

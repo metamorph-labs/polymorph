@@ -118,14 +118,14 @@ public struct PopoverStates: PMStates {
   private static let trigger = PMContent(
     PMButton(
       props: PMButtonProps(
-        icon: .filter, label: "Filters", appearance: .outlineNeutral)))
+        label: "Filters", appearance: .outlineNeutral, icon: .filter)))
 
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("closed", expect: ["state": "closed", "side": "bottom"]) {
         PMPopover(
           props: PMPopoverProps(
-            children: PMContent(PopoverForm()), label: "Filters", trigger: Self.trigger))
+            trigger: Self.trigger, label: "Filters", children: PMContent(PopoverForm())))
       },
       PMStateEntry(
         "open — a field and a button", expect: ["state": "open", "side": "bottom", "label": "Filters"]
@@ -173,13 +173,14 @@ private struct PopoverForm: View {
   var body: some View {
     PMStack(
       props: PMStackProps(
+        gap: .s4,
         children: PMContent(
           Group {
             PMFormField(
               props: PMFormFieldProps(
-                children: PMContent(PMInput(props: PMInputProps(placeholder: "Any requester"))),
-                label: "Requester"))
+                label: "Requester",
+                children: PMContent(PMInput(props: PMInputProps(placeholder: "Any requester")))))
             PMButton(props: PMButtonProps(label: "Apply"))
-          }), gap: .s4))
+          })))
   }
 }

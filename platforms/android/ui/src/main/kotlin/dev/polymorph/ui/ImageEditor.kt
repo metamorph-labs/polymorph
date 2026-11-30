@@ -374,12 +374,10 @@ object PMImageEditor : PMImageEditorRendering {
                     formatValue = { "${it.roundToInt()}%" },
                     max = roof * PERCENT,
                     min = PERCENT,
-                    onChange = { value ->
-                        if (value is PMSliderValue.Single) state.zoomTo(value.value / PERCENT)
-                    },
+                    onChange = { percent -> state.zoomTo(percent / PERCENT) },
                     showValue = true,
                     step = PMRecipe.imageEditorZoomStep * PERCENT,
-                    value = PMSliderValue.Single((state.zoom * PERCENT).roundToInt().toDouble()),
+                    value = (state.zoom * PERCENT).roundToInt().toDouble(),
                 )
             }
         }

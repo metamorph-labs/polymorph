@@ -91,9 +91,8 @@ public struct PMCodeBlock: PMCodeBlockRendering {
         if copyable {
           PMButton(
             props: PMButtonProps(
-              icon: copied ? .confirm : .copy, iconOnly: true,
-              label: props.copyLabel ?? PMStrings.copy, onClick: copy, size: .sm,
-              appearance: .ghostNeutral)
+              label: props.copyLabel ?? PMStrings.copy, appearance: .ghostNeutral, size: .sm,
+              icon: copied ? .confirm : .copy, iconOnly: true, onClick: copy)
           )
           .id(copied)
           .transition(.opacity)
@@ -150,14 +149,14 @@ public struct CodeBlockStates: PMStates {
         PMCodeBlock(props: PMCodeBlockProps(children: Self.wide))
       },
       PMStateEntry("copyable — the corner control, named Copy", expect: ["copyable": "true"]) {
-        PMCodeBlock(props: PMCodeBlockProps(children: "pnpm add @polymorph/react-ui", copyable: true))
+        PMCodeBlock(props: PMCodeBlockProps(copyable: true, children: "pnpm add @polymorph/react-ui"))
       },
       PMStateEntry(
         "copyable and wide — the line scrolls clear of the control",
         expect: ["copyable": "true", "overflowing": "true", "label": "Install"]
       ) {
         PMCodeBlock(
-          props: PMCodeBlockProps(children: Self.wide, copyable: true, label: "Install"))
+          props: PMCodeBlockProps(label: "Install", copyable: true, children: Self.wide))
       },
     ]
   }

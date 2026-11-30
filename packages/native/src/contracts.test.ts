@@ -16,6 +16,7 @@ import {
   SHAPES,
   swiftBrandsSource,
   UNIONS,
+  viewsIn,
 } from './contracts'
 import {
   readDeclaredTypes,
@@ -61,7 +62,8 @@ const fixtures = fixturesIn(members)
 const symbols = readIconSymbols(ROOT)
 const reserved = readDeclaredTypes(ROOT)
 const recipes = readRecipes(ROOT)
-const set = generateContracts(registry, fixtures, symbols, reserved, recipes)
+const views = viewsIn(members)
+const set = generateContracts(registry, fixtures, symbols, reserved, recipes, views)
 
 describe(`the generated contracts (${GENERATED})`, () => {
   it('are current: run `pnpm native:contracts` when this fails', () => {
@@ -74,7 +76,7 @@ describe(`the generated contracts (${GENERATED})`, () => {
   // It builds the registry again from the sources, which takes seconds on a busy machine.
   it('are deterministic: the same registry gives the same bytes', { timeout: 60_000 }, () => {
     expect(
-      generateContracts(buildRegistry(ROOT), fixtures, symbols, reserved, recipes).files,
+      generateContracts(buildRegistry(ROOT), fixtures, symbols, reserved, recipes, views).files,
     ).toEqual(set.files)
   })
 
@@ -238,6 +240,29 @@ describe(`the generated contracts (${GENERATED})`, () => {
     )
   })
 
+  it('give every member and part with a view its initialisers, its content as view builders', () => {
+    const file = set.files['Members.swift'] ?? ''
+    // Every view a member file declares for a props struct has an extension, a part's by its owner.
+    for (const view of Object.values(views)) expect(file, view).toContain(`extension ${view} {`)
+    expect(views['PMTabsContentProps']).toBe('PMTabs.Content')
+    expect(views['PMTableBodyProps']).toBe('PMTableBody')
+    // Content is a view builder, `children` the trailing one; an optional slot defaults to none.
+    expect(file).toMatch(/extension PMStack \{[^}]*@ViewBuilder children: \(\) -> Content\n/)
+    expect(file).toContain('@ViewBuilder actions: () -> ActionsContent = { EmptyView() },')
+    expect(file).toContain(
+      'actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),',
+    )
+    // Words lead, unlabelled; a paragraph takes its words as a string too.
+    expect(file).toMatch(/extension PMHeading \{[^}]*public init\(\n {4}_ children: String,\n/)
+    expect(file).toContain('    _ text: String,\n')
+    expect(file).toContain('children: AnyView(Text(verbatim: text))')
+    // A held value's two shapes are two initialisers here too.
+    const select = /extension PMSelect \{([^]*?)\n\}\n/.exec(file)?.[1] ?? ''
+    expect(select.match(/public init\(/g)?.length).toBe(2)
+    // A new member with a view gets them without a list to edit: none is written by hand.
+    expect(file).not.toContain('MARK')
+  })
+
   it("Button's contract", () => {
     expect(set.contracts.Button).toMatchSnapshot()
   })
@@ -314,7 +339,10 @@ describe('the mapping', () => {
       .filter((line) => line.includes(' -> '))
     expect(closures.length).toBeGreaterThan(50)
     expect(closures.filter((line) => !/@MainActor \(/.test(line))).toEqual([])
-    field('Select', 'value: String??')
+    // A controlled value that takes null is held: who holds it, and the app's value.
+    field('Select', 'value: PMHeld<String?>')
+    field('Select', 'defaultValue: String?')
+    field('Diff', 'before: String?')
     field('Select', 'options: [PMSelectOptionEntry]')
     field('Toast', 'action: PMToastAction?')
     field('Menu', 'items: [PMMenuEntry]')
@@ -349,9 +377,14 @@ describe('the mapping', () => {
     field('Slider', 'onCommit: (@MainActor (PMSliderValue) -> Void)?')
     // `CalendarDateTime` is a `CalendarDate` with a time (`SHAPE_ALIASES`), so
     // DatePicker's two branches are one type, and so are its two closures.
-    field('DatePicker', 'value: PMCalendarDate??')
+    field('DatePicker', 'value: PMHeld<PMCalendarDate?>')
     field('DatePicker', 'onChange: (@MainActor (PMCalendarDate?) -> Void)?')
-    field('TimeInput', 'value: PMTime??')
+    field('TimeInput', 'value: PMHeld<PMTime?>')
+    // Each case takes its own type, and sets the mode itself.
+    expect(contracts.Slider).toContain('    value: (Double, Double),\n')
+    expect(contracts.Slider).toContain('    self.range = true\n')
+    expect(contracts.ChoiceCard).toContain('    value: [String],\n')
+    expect(contracts.ChoiceCard).toContain('    self.mode = .multiple\n')
     const file = set.files['Contracts.swift'] ?? ''
     expect(file).toContain('public enum PMSliderValue {\n  case single(Double)\n')
     expect(file).toContain('  case range((Double, Double))\n')

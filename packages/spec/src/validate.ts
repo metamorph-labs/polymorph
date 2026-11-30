@@ -263,6 +263,11 @@ export interface NativePackage {
    * platforms, and a compound part joined on Android (`PMSettingsRowGroup`).
    */
   rendered: readonly string[]
+  /**
+   * On Android, the text of `Members.kt`: the composables a screen calls, which
+   * say where a member has several ways to be called (`ContractStruct.shapes`).
+   */
+  calls?: string
 }
 
 /** The object forms a value takes, each by the key that names it. */

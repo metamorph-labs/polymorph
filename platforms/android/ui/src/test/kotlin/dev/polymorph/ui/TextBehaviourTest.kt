@@ -52,7 +52,7 @@ class TextBehaviourTest {
     fun aCollapsedRunShowsItsLinesWhenPressedAndHidesThemAgain() = runComposeUiTest {
         val words = PMStrings().diffMessages
         setContent {
-            Scene { PMDiff(after = PMSome(after), before = PMSome(before), display = PMDiffDisplay.Lines, label = "Numbers") }
+            Scene { PMDiff(after = after, before = before, display = PMDiffDisplay.Lines, label = "Numbers") }
         }
         val run = onNode(member("Button") and hasContentDescription(words.unchanged(6.0)))
         assertEquals("false", run.fetchSemanticsNode().config[PMMemberKey].attributes["expanded"])
@@ -121,10 +121,10 @@ class TextBehaviourTest {
         setContent {
             Scene {
                 Column {
-                    PMDiff(after = PMSome("Active"), before = PMSome("Draft"))
-                    PMDiff(after = PMSome("Fresh"), before = PMSome(null))
-                    PMDiff(after = PMSome(""), before = PMSome("Gone"))
-                    PMDiff(after = PMSome("Same"), before = PMSome("Same"))
+                    PMDiff(after = "Active", before = "Draft")
+                    PMDiff(after = "Fresh", before = null)
+                    PMDiff(after = "", before = "Gone")
+                    PMDiff(after = "Same", before = "Same")
                 }
             }
         }

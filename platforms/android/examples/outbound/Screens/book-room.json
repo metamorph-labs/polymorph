@@ -4,13 +4,7 @@
   "purpose": "Booking a stay, second step: the room and the extras.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": [
-      "Step",
-      "ErrorSummaryError",
-      "ChoiceCardOption",
-      "ChoiceValue",
-      "DescriptionListItem"
-    ],
+    "@polymorph/react-ui": ["Step", "ErrorSummaryError", "ChoiceCardOption", "DescriptionListItem"],
     "./words": ["BookWords"]
   },
   "inputs": [
@@ -47,7 +41,7 @@
     },
     {
       "name": "room",
-      "type": "ChoiceValue | null"
+      "type": "string"
     },
     {
       "name": "roomError",
@@ -55,7 +49,7 @@
     },
     {
       "name": "onRoomChange",
-      "type": "(value: ChoiceValue) => void"
+      "type": "(value: string) => void"
     },
     {
       "name": "extraOptions",
@@ -63,11 +57,11 @@
     },
     {
       "name": "extras",
-      "type": "ChoiceValue"
+      "type": "string[]"
     },
     {
       "name": "onExtrasChange",
-      "type": "(value: ChoiceValue) => void"
+      "type": "(value: string[]) => void"
     },
     {
       "name": "onNext",

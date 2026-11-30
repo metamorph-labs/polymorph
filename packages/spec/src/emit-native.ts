@@ -82,10 +82,12 @@ export function drawnIn(platform: NativePlatform, source: string): string[] {
 export function readNativePackage(root: string, platform: NativePlatform): NativePackage {
   const files = NATIVE_FILES[platform]
   const read = (path: string) => readFileSync(resolve(root, path), 'utf8')
+  const drawn = read(files.drawn)
   return {
     platform,
     contract: read(files.contract),
-    rendered: drawnIn(platform, read(files.drawn)),
+    rendered: drawnIn(platform, drawn),
+    ...(platform === 'android' ? { calls: drawn } : {}),
   }
 }
 
@@ -690,9 +692,28 @@ export interface ContractParam {
 }
 
 export interface ContractStruct {
+  /** The parameters of its first initialiser or constructor, or of its one. */
   params: ContractParam[]
   /** Its type parameters: `Row` for `PMDataTableProps<Row>`. */
   generics: string[]
+  /**
+   * The ways a call writes it, where there are several: a held value's two,
+   * with `value` and without, and a moded value's two per case (Slider's
+   * `range`). Absent for a struct with one.
+   */
+  shapes?: ContractShape[]
+  /** Each field's stored type, by its label, where the shapes take other types. */
+  fields?: Map<string, string>
+}
+
+/** One way a call writes a struct: its parameters, and the props it sets itself. */
+export interface ContractShape {
+  params: ContractParam[]
+  /**
+   * The props the shape sets to a literal and takes no parameter for, each as
+   * the language writes the literal: a moded value's mode, `range = true`.
+   */
+  fixed: Map<string, string>
 }
 
 export interface ContractCase {
@@ -909,8 +930,6 @@ export interface Shape {
   closure: boolean
   /** It draws: `PMContent`. */
   content: boolean
-  /** On Android, the second level is `PMSome<T?>`, which every given value is wrapped in. */
-  some: boolean
 }
 
 /** The index of the bracket that closes the one at 0, or -1. */
@@ -1223,7 +1242,8 @@ export function element(node: SpecElement, walk: Walk): Code {
     given.set('children', { name: 'children', value: node.children as SpecValue[] })
   }
 
-  const { params, trailing } = dialect.member(node.component, struct)
+  const shaped = shapeOf(node, struct, given, paired, walk)
+  const { params, trailing } = dialect.member(node.component, { ...struct, params: shaped })
   const valueFor = (param: ContractParam): Code | null => {
     const where = `\`${node.component}\`’s \`${param.label}\``
     let value: Code | null = null
@@ -1270,6 +1290,79 @@ export function element(node: SpecElement, walk: Walk): Code {
       ? null
       : `Rung ${node.exception.rung}, declared: ${node.exception.because}`
   return dialect.call(node.component, args, trailed, reason)
+}
+
+/**
+ * The parameters of the shape a node's props call: where a struct has several
+ * (`ContractStruct.shapes`), the one whose mode the spec's literal names, or
+ * the first case's when the spec names none, and which takes `value` when the
+ * spec gives it. The mode prop is the shape's to set, so it leaves `given`.
+ */
+function shapeOf(
+  node: SpecElement,
+  struct: ContractStruct,
+  given: Map<string, { name: string; value: SpecValue }>,
+  paired: boolean,
+  walk: Walk,
+): ContractParam[] {
+  const shapes = struct.shapes
+  if (shapes === undefined || shapes.length < 2) return struct.params
+  const where = `\`${node.component}\``
+  const taken = new Set(shapes.flatMap((shape) => shape.params.map((param) => param.label)))
+  const modes = [...new Set(shapes.flatMap((shape) => [...shape.fixed.keys()]))].filter(
+    (label) => !taken.has(label),
+  )
+  let candidates = shapes
+  for (const mode of modes) {
+    const prop = given.get(mode)
+    given.delete(mode)
+    if (prop === undefined) {
+      const first = (shapes[0] as ContractShape).fixed.get(mode)
+      candidates = candidates.filter((shape) => shape.fixed.get(mode) === first)
+      continue
+    }
+    if (isBinding(prop.value)) {
+      fault(
+        walk,
+        `${where}’s \`${prop.name}\` decides the type of its value, so a screen for this ` +
+          'platform writes it as a literal',
+      )
+    }
+    const code = valueOf(
+      prop.value,
+      struct.fields?.get(mode) ?? walk.dialect.scalars.boolean,
+      struct.generics,
+      `${where}’s \`${prop.name}\``,
+      walk,
+    )
+    const written = code?.kind === 'atom' ? code.text : null
+    // A literal no shape sets is the one the prop is without: `range: false`.
+    const sets = candidates.some((shape) => shape.fixed.get(mode) === written)
+    const first = (shapes[0] as ContractShape).fixed.get(mode)
+    candidates = candidates.filter((shape) => shape.fixed.get(mode) === (sets ? written : first))
+  }
+  const satisfied = (param: ContractParam) =>
+    param.defaulted ||
+    given.has(param.label) ||
+    param.label === 'loadStatus' ||
+    param.label === 'children' ||
+    (paired && param.label === 'appearance')
+  const chosen = candidates.find(
+    (shape) =>
+      [...given.keys()].every((label) => shape.params.some((param) => param.label === label)) &&
+      shape.params.every(satisfied),
+  )
+  if (chosen !== undefined) return chosen.params
+  const needed = candidates.flatMap((shape) =>
+    shape.params.filter((param) => !satisfied(param)).map((param) => `\`${param.label}\``),
+  )
+  return fault(
+    walk,
+    `${where} takes no such set of props on this platform` +
+      (needed.length === 0
+        ? ''
+        : ` — give it ${[...new Set(needed)].join(' or ')}, whose type its mode decides`),
+  )
 }
 
 /** A grid member's `variant` and `tone`, as the one lawful cell of its `Appearance` enum. */

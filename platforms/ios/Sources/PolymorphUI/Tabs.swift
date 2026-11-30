@@ -301,7 +301,7 @@ private struct PMTabsTriggerLabel: View {
       if let count = tab.count {
         PMBadge(
           props: PMBadgeProps(
-            children: Int(count).formatted(), tone: active ? .accent : .neutral, variant: .soft))
+            variant: .soft, tone: active ? .accent : .neutral, children: Int(count).formatted()))
       }
     }
   }
@@ -389,7 +389,7 @@ public struct TabsStates: PMStates {
       ForEach(tabs, id: \.value) { tab in
         PMTabs.Content(
           props: PMTabsContentProps(
-            children: PMContent(TabsPanelCopy(tab: tab.label)), value: tab.value))
+            value: tab.value, children: PMContent(TabsPanelCopy(tab: tab.label))))
       })
   }
 
@@ -400,38 +400,38 @@ public struct TabsStates: PMStates {
     ]
     return [
       PMStateEntry("two tabs, default", expect: ["orientation": "horizontal", "active": "activity"]) {
-        PMTabs(props: PMTabsProps(children: Self.panels(Self.two), tabs: Self.two))
+        PMTabs(props: PMTabsProps(tabs: Self.two, children: Self.panels(Self.two)))
       },
       PMStateEntry("three tabs, icon and count", expect: ["active": "open"]) {
-        PMTabs(props: PMTabsProps(children: Self.panels(Self.three), tabs: Self.three))
+        PMTabs(props: PMTabsProps(tabs: Self.three, children: Self.panels(Self.three)))
       },
       PMStateEntry("second active", expect: ["active": "waiting"]) {
         PMTabs(
           props: PMTabsProps(
-            children: Self.panels(Self.three), defaultValue: "waiting", tabs: Self.three))
+            tabs: Self.three, defaultValue: "waiting", children: Self.panels(Self.three)))
       },
       PMStateEntry("disabled tab", expect: ["active": "activity"]) {
-        PMTabs(props: PMTabsProps(children: Self.panels(disabled), tabs: disabled))
+        PMTabs(props: PMTabsProps(tabs: disabled, children: Self.panels(disabled)))
       },
       PMStateEntry("keepMounted — the inactive panels kept, hidden", expect: ["active": "details"])
       {
         PMTabs(
           props: PMTabsProps(
-            children: Self.panels(Self.two), defaultValue: "details", keepMounted: true,
-            tabs: Self.two))
+            tabs: Self.two, defaultValue: "details", keepMounted: true,
+            children: Self.panels(Self.two)))
       },
       PMStateEntry("vertical", expect: ["orientation": "vertical", "active": "profile"]) {
         PMTabs(
           props: PMTabsProps(
-            children: Self.panels(Self.settings), orientation: .vertical, tabs: Self.settings))
+            tabs: Self.settings, orientation: .vertical, children: Self.panels(Self.settings)))
       },
       PMStateEntry(
         "vertical, second active", expect: ["orientation": "vertical", "active": "notifications"]
       ) {
         PMTabs(
           props: PMTabsProps(
-            children: Self.panels(Self.settings), defaultValue: "notifications",
-            orientation: .vertical, tabs: Self.settings))
+            tabs: Self.settings, defaultValue: "notifications", orientation: .vertical,
+            children: Self.panels(Self.settings)))
       },
       // The row is wider than the canvas, and the active tab is past its end edge.
       PMStateEntry(
@@ -440,7 +440,7 @@ public struct TabsStates: PMStates {
       ) {
         PMTabs(
           props: PMTabsProps(
-            children: Self.panels(Self.many), defaultValue: "integrations", tabs: Self.many))
+            tabs: Self.many, defaultValue: "integrations", children: Self.panels(Self.many)))
       },
     ]
   }

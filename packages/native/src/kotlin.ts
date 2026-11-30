@@ -6,6 +6,7 @@ import {
   capitalise,
   platformMembers,
   resolveContracts,
+  shapesOf,
   Unsupported,
   wrap,
   type AppearanceModel,
@@ -15,16 +16,19 @@ import {
   type IconSymbols,
   type Mapped,
   type MemberModel,
+  type ModeLiteral,
   type NamedModel,
   type NativeMember,
   type OpaqueModel,
+  type Setting,
+  type ShapeParam,
   type StructModel,
   type UnionModel,
   type UnsupportedModel,
 } from './mapping'
 import { BRAND_DRAWINGS, type BrandDrawing } from '../../engine/src/icon/brands'
 import { phoneCodes, phoneTrunkZero, wrapList, type PhoneCode } from './phones'
-import { viewBoxSize } from './contracts'
+import { viewBoxSize, WORDS } from './contracts'
 import { readRecipeNumbers, recipeSources, RECIPES, type RecipeNumber } from './recipes'
 import {
   isRecord,
@@ -271,11 +275,12 @@ const KOTLIN: Dialect = {
     returns.isContent
       ? `@Composable (${params.join(', ')}) -> Unit`
       : `(${params.join(', ')}) -> ${returns.isFunction ? `(${returns.text})` : returns.text}`,
+  // One level: a type that is already nullable stays as it is.
   optional: (mapped) =>
     mapped.isFunction
       ? `(${mapped.text})?`
       : mapped.text.endsWith('?')
-        ? `PMSome<${mapped.text}>?`
+        ? mapped.text
         : `${mapped.text}?`,
   record: (key, value) => `Map<${key}, ${value}>`,
   unknown: 'PMJSONValue',
@@ -306,9 +311,10 @@ function enumSource(model: EnumModel): string[] {
 }
 
 function fieldLines(field: FieldModel, indent: string, defaults: boolean): string[] {
+  const initial = field.held !== undefined ? ' = PMHeld.Member' : field.optional ? ' = null' : ''
   return [
     ...(field.doc ? doc(field.doc, indent) : []),
-    `${indent}val ${identifier(field.name)}: ${field.type}${defaults && field.optional ? ' = null' : ''},`,
+    `${indent}val ${identifier(field.name)}: ${field.type}${defaults ? initial : ''},`,
   ]
 }
 
@@ -473,45 +479,119 @@ function namedSource(model: NamedModel): string {
   }
 }
 
+/** A mode prop's value as Kotlin: `true`, `PMChoiceCardMode.Multiple`. */
+const modeLiteral = (literal: ModeLiteral) =>
+  literal.kind === 'boolean' ? String(literal.value) : `${literal.enum}.${entryName(literal.name)}`
+
+/** What a shape's parameter is stored as: the parameter, or the stored type made from it. */
+function kotlinInto(param: ShapeParam): string {
+  const name = identifier(param.field.name)
+  const { into } = param
+  switch (into.kind) {
+    case 'same':
+      return name
+    case 'held':
+      return `PMHeld.App(${name})`
+    case 'case': {
+      const made = `${into.union}.${entryName(into.name)}`
+      return param.optional ? `${name}?.let { ${made}(it) }` : `${made}(${name})`
+    }
+    case 'callback': {
+      const made = `${into.union}.${entryName(into.name)}`
+      const call = (report: string) =>
+        `{ value: ${into.union} -> if (value is ${made}) ${report}(value.value) }`
+      return param.optional ? `${name}?.let { report -> ${call('report')} }` : call(name)
+    }
+  }
+}
+
+/** What a shape sets a property it takes no parameter for to. */
+function kotlinSetting(setting: Setting): string {
+  switch (setting.kind) {
+    case 'member':
+      return 'PMHeld.Member'
+    case 'mode':
+      return modeLiteral(setting.literal)
+    case 'none':
+      return 'null'
+  }
+}
+
 /**
- * A composable a screen calls: a struct's properties as arguments, the same
- * names, types and defaults, with a `children` slot last so it can trail, and
- * a body that hands them to `draw` as the struct.
+ * The composables a screen calls for a struct, one per shape (`shapesOf`): the
+ * shape's parameters as arguments, the struct's names, a `children` slot last
+ * so it can trail, and a body that hands them to `draw` as the struct.
  */
 function composableSource(
   struct: StructModel,
   name: string,
   draw: string,
   summary: (props: string, trailing: boolean) => string,
+  words = false,
 ): string[] {
-  const fields = [...struct.fields]
-  const slot = fields.findIndex(
-    (field) => field.name === 'children' && /^PMContent\??$/.test(field.type),
-  )
-  if (slot !== -1) fields.push(...fields.splice(slot, 1))
   const generic = struct.parameters.length === 0 ? '' : `<${struct.parameters.join(', ')}> `
   const propsType =
     struct.parameters.length === 0 ? struct.name : `${struct.name}<${struct.parameters.join(', ')}>`
-  const call =
-    fields.length === 0
-      ? `${struct.name}()`
-      : `${struct.name}(${fields.map((field) => `${identifier(field.name)} = ${identifier(field.name)}`).join(', ')})`
-  return [
-    ...doc(summary(propsType, slot !== -1), ''),
-    '@Composable',
-    fields.length === 0 ? `fun ${generic}${name}() {` : `fun ${generic}${name}(`,
-    ...(fields.length === 0
-      ? []
-      : [
-          ...fields.map(
-            (field) =>
-              `${INDENT}${identifier(field.name)}: ${field.type}${field.optional ? ' = null' : ''},`,
-          ),
-          ') {',
-        ]),
-    `${INDENT}${draw}(${call})`,
-    '}',
-  ]
+  return shapesOf(struct, KOTLIN).flatMap((shape, index) => {
+    const params = [...shape.params]
+    const slot = params.findIndex(
+      (param) => param.field.name === 'children' && /^PMContent\??$/.test(param.type),
+    )
+    if (slot !== -1) params.push(...params.splice(slot, 1))
+    // Words lead, as Material's `Text(text)` takes them: `PMHeading("Inbox", level = …)`.
+    const said = params.findIndex(
+      (param) => param.field.name === 'children' && /^String\??$/.test(param.type),
+    )
+    if (said !== -1) params.unshift(...params.splice(said, 1))
+    const args = (text: boolean) =>
+      struct.fields.flatMap((field) => {
+        const param = shape.params.find((each) => each.field === field)
+        const setting = shape.settings.find((each) => each.field === field)
+        if (text && param !== undefined && field.name === 'children') {
+          return [`children = { Text(text) }`]
+        }
+        if (param !== undefined) return [`${identifier(field.name)} = ${kotlinInto(param)}`]
+        if (setting !== undefined)
+          return [`${identifier(field.name)} = ${kotlinSetting(setting.to)}`]
+        return []
+      })
+    const note = shape.doc === null ? '' : ` ${shape.doc}`
+    const declare = (lines: string[], text: boolean): string[] => {
+      const taken = text ? params.filter((param) => param.field.name !== 'children') : params
+      const all = [
+        ...(text ? [`${INDENT}text: String,`] : []),
+        ...taken.map(
+          (param) =>
+            `${INDENT}${identifier(param.field.name)}: ${param.type}${param.optional ? ' = null' : ''},`,
+        ),
+      ]
+      return [
+        ...lines,
+        '@Composable',
+        all.length === 0 ? `fun ${generic}${name}() {` : `fun ${generic}${name}(`,
+        ...(all.length === 0 ? [] : [...all, ') {']),
+        `${INDENT}${draw}(${struct.name}(${args(text).join(', ')}))`,
+        '}',
+      ]
+    }
+    return [
+      ...(index === 0 ? [] : ['']),
+      ...declare(doc(`${summary(propsType, slot !== -1)}${note}`, ''), false),
+      ...(words && slot !== -1
+        ? [
+            '',
+            ...declare(
+              doc(
+                `${summary(propsType, false).replace(/\.$/, '')}, its words as \`text\`, ` +
+                  `drawn as Material's \`Text\`, as the content.${note}`,
+                '',
+              ),
+              true,
+            ),
+          ]
+        : []),
+    ]
+  })
 }
 
 /**
@@ -531,6 +611,7 @@ function memberFunctionSource(model: MemberModel): string[] {
       (props, slot) =>
         `${member.name}, drawn by \`${rendering}\` from its props given as arguments: the ` +
         `properties of \`${props}\`${trailing(slot)}.`,
+      WORDS.has(member.name),
     ),
     ...model.parts.flatMap((part) => {
       const stem = partStem(model, part)
@@ -1098,6 +1179,7 @@ export function generateKotlinContracts(
   const drawnModels = resolution.members.filter((model) => drawn.has(model.member.name))
   const membersFile = [
     header('from the member files present: a composable for every member with a rendering', [
+      'androidx.compose.material3.Text',
       'androidx.compose.runtime.Composable',
     ]),
     '/** Every member with a rendering in `src/main/kotlin`, by name, in the catalogue’s order. */',

@@ -99,7 +99,7 @@
       let words = PMStrings.lightboxMessages
       var reported: [Double] = []
       let panel = PMLightboxPanel(
-        props: PMLightboxProps(images: Self.pictures, index: 2, label: "Photographs"), index: 2,
+        props: PMLightboxProps(images: Self.pictures, label: "Photographs", index: 2), index: 2,
         travel: { reported.append(Double($0)) }, close: {})
       let scene = Scene(panel, size: CGSize(width: 360, height: 640))
       defer { scene.close() }
@@ -115,7 +115,7 @@
         PMCarouselSlide(id: $0, label: $0, content: AnyView(Text($0)))
       }
       let scene = Scene(
-        PMCarousel(props: PMCarouselProps(label: "Photographs", slides: slides)),
+        PMCarousel(props: PMCarouselProps(slides: slides, label: "Photographs")),
         size: CGSize(width: 360, height: 480))
       defer { scene.close() }
       XCTAssertNotNil(scene.element(role: .button, named: PMStrings.carouselPrevious))
@@ -139,8 +139,8 @@
       }
       let scene = Scene(
         VStack {
-          PMImage(props: PMImageProps(alt: "A harbour", src: "harbour"))
-          PMImage(props: PMImageProps(alt: "A ridge", src: "ridge"))
+          PMImage(props: PMImageProps(src: "harbour", alt: "A harbour"))
+          PMImage(props: PMImageProps(src: "ridge", alt: "A ridge"))
         }
         .environment(\.pmImageLoader, loader),
         size: CGSize(width: 360, height: 480))
@@ -167,7 +167,7 @@
         asked.append(src)
         return src == "ada" ? Image(nsImage: held) : nil
       }
-      let avatar = PMAvatar(props: PMAvatarProps(name: "Ada Lovelace", size: .lg, src: "ada"))
+      let avatar = PMAvatar(props: PMAvatarProps(name: "Ada Lovelace", src: "ada", size: .lg))
       let red = { (pixel: [UInt8]) in pixel[0] > 200 && pixel[1] < 60 && pixel[2] < 60 }
       let drawn = try centre(avatar.environment(\.pmImageLoader, loader))
       XCTAssertTrue(red(drawn), "the held picture is not drawn: \(drawn)")
@@ -266,8 +266,8 @@
       let scene = Scene(
         PMAudioPlayer(
           props: PMAudioPlayerProps(
-            label: "Voice message from Ada", onEnded: { ended += 1 }, onPlay: { played += 1 },
-            src: AudioPlayerStates.recording(1))))
+            src: AudioPlayerStates.recording(1), label: "Voice message from Ada",
+            onPlay: { played += 1 }, onEnded: { ended += 1 })))
       defer { scene.close() }
       XCTAssertTrue(wait(scene) { self.state(of: "AudioPlayer", in: scene) == nil })
       press(try XCTUnwrap(scene.element(role: .button, named: words.play)))
@@ -288,9 +288,9 @@
       let scene = Scene(
         VStack {
           PMAudioPlayer(
-            props: PMAudioPlayerProps(label: "Ada", src: AudioPlayerStates.recording(18)))
+            props: PMAudioPlayerProps(src: AudioPlayerStates.recording(18), label: "Ada"))
           PMAudioPlayer(
-            props: PMAudioPlayerProps(label: "Grace", src: AudioPlayerStates.recording(7)))
+            props: PMAudioPlayerProps(src: AudioPlayerStates.recording(7), label: "Grace"))
         })
       defer { scene.close() }
       press(try XCTUnwrap(scene.element(role: .button, named: words.play)))
@@ -314,7 +314,7 @@
       let scene = Scene(
         PMAudioPlayer(
           props: PMAudioPlayerProps(
-            label: "Recorded call", src: AudioPlayerStates.recording(18))))
+            src: AudioPlayerStates.recording(18), label: "Recorded call")))
       defer { scene.close() }
       XCTAssertTrue(
         wait(scene) { scene.element(named: words.scrubber).map(self.enabled) == true },
@@ -329,7 +329,7 @@
       let missing = FileManager.default.temporaryDirectory
         .appendingPathComponent("polymorph-missing-\(UUID().uuidString).wav").absoluteString
       let scene = Scene(
-        PMAudioPlayer(props: PMAudioPlayerProps(duration: 18, label: "Ada", src: missing)))
+        PMAudioPlayer(props: PMAudioPlayerProps(src: missing, label: "Ada", duration: 18)))
       defer { scene.close() }
       XCTAssertTrue(
         wait(scene) { self.state(of: "AudioPlayer", in: scene) == "failed" }, "it did not fail")
@@ -337,7 +337,7 @@
       XCTAssertNil(scene.element(named: words.scrubber))
       XCTAssertTrue(enabled(try XCTUnwrap(scene.element(role: .button, named: words.play))))
 
-      let empty = Scene(PMAudioPlayer(props: PMAudioPlayerProps(label: "Ada", src: "")))
+      let empty = Scene(PMAudioPlayer(props: PMAudioPlayerProps(src: "", label: "Ada")))
       defer { empty.close() }
       XCTAssertEqual(state(of: "AudioPlayer", in: empty), "failed")
       XCTAssertNotNil(empty.element(named: words.failed))
@@ -355,9 +355,8 @@
       let button = { (recording: Bool) in
         PMRecordButton(
           props: PMRecordButtonProps(
-            elapsed: 12, label: "Record a voice message", locale: "en-US",
-            onStart: { started += 1 }, onStop: { stopped += 1 }, recording: recording,
-            stopLabel: "Stop recording"))
+            label: "Record a voice message", stopLabel: "Stop recording", recording: recording,
+            elapsed: 12, locale: "en-US", onStart: { started += 1 }, onStop: { stopped += 1 }))
       }
       let rest = Scene(button(false))
       defer { rest.close() }

@@ -160,8 +160,8 @@ struct PMDialogPanel: View {
       if dismissible {
         PMButton(
           props: PMButtonProps(
-            icon: .close, iconOnly: true, label: props.closeLabel ?? PMStrings.close,
-            onClick: close, size: .sm, appearance: .ghostNeutral)
+            label: props.closeLabel ?? PMStrings.close, appearance: .ghostNeutral, size: .sm,
+            icon: .close, iconOnly: true, onClick: close)
         )
         .padding(closeInset)
       }
@@ -245,66 +245,68 @@ public struct DialogStates: PMStates {
       ) {
         PMDialog(
           props: PMDialogProps(
-            children: Self.body("Body."), description: Self.kept, size: size,
             title: "A \(size.rawValue) dialog",
-            trigger: Self.button("Open \(size.rawValue)", .outlineNeutral)))
+            trigger: Self.button("Open \(size.rawValue)", .outlineNeutral), description: Self.kept,
+            size: size, children: Self.body("Body.")))
       }
     }
     return [
       PMStateEntry("plain — the trigger", expect: ["state": "closed"]) {
         PMDialog(
           props: PMDialogProps(
-            children: Self.body("This is the body."), title: Self.discard,
-            trigger: Self.button("Open")))
+            title: Self.discard, trigger: Self.button("Open"),
+            children: Self.body("This is the body.")))
       },
       PMStateEntry(
         "open md — the panel, with a footer", expect: ["state": "open", "size": "md"]
       ) {
         Self.panel(
           PMDialogProps(
-            children: Self.body("The panel is a sheet on a phone."), description: Self.kept,
-            footer: Self.button("Discard", .solidDanger), title: Self.discard))
+            title: Self.discard, description: Self.kept,
+            footer: Self.button("Discard", .solidDanger),
+            children: Self.body("The panel is a sheet on a phone.")))
       },
       PMStateEntry("described", expect: ["state": "open"]) {
         Self.panel(
           PMDialogProps(
-            children: Self.body("The description sits under the title."),
-            description: Self.kept, title: Self.discard))
+            title: Self.discard, description: Self.kept,
+            children: Self.body("The description sits under the title.")))
       },
       PMStateEntry("with a footer — one primary action, trailing", expect: ["state": "open"]) {
         Self.panel(
           PMDialogProps(
-            children: Self.body("The primary action is the only solid one."),
+            title: Self.discard,
             description: Self.kept,
             footer: PMContent(PMDialogFooter(cancel: "Keep editing", confirm: "Discard")),
-            title: Self.discard))
+            children: Self.body("The primary action is the only solid one.")))
       },
       PMStateEntry("with a form", expect: ["state": "open"]) {
         Self.panel(
           PMDialogProps(
+            title: "New ticket",
+            description: "Focus starts in the first field.",
+            footer: Self.button("Create"),
             children: PMContent(
               PMFormField(
                 props: PMFormFieldProps(
+                  label: "Subject",
+                  description: "One line, as the customer would say it.",
                   children: PMContent(
-                    PMInput(props: PMInputProps(placeholder: "What went wrong?"))),
-                  description: "One line, as the customer would say it.", label: "Subject"))),
-            description: "Focus starts in the first field.", footer: Self.button("Create"),
-            title: "New ticket"))
+                    PMInput(props: PMInputProps(placeholder: "What went wrong?"))))))))
       },
       PMStateEntry("scrolling body — the title and the footer stay", expect: ["state": "open"]) {
         PMDialogCapped(
           props: PMDialogProps(
-            children: Self.body(Self.terms), description: Self.kept,
+            title: "Close this ticket?", description: Self.kept,
             footer: PMContent(PMDialogFooter(cancel: "Keep it open", confirm: "Close ticket")),
-            title: "Close this ticket?"))
+            children: Self.body(Self.terms)))
       },
       PMStateEntry("non-dismissible — no close button", expect: ["state": "open"]) {
         Self.panel(
           PMDialogProps(
-            children: Self.body("A forced choice. Use sparingly."),
-            description: "This one cannot be waved away.", dismissible: false,
+            title: "Choose one", description: "This one cannot be waved away.",
             footer: PMContent(PMDialogFooter(cancel: "Cancel", confirm: "Continue")),
-            title: "Choose one"))
+            dismissible: false, children: Self.body("A forced choice. Use sparingly.")))
       },
     ] + sizes
   }

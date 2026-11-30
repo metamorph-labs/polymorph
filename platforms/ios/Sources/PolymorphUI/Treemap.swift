@@ -431,13 +431,14 @@ public struct TreemapStates: PMStates {
       PMStateEntry("format") {
         PMTreemap(
           props: PMTreemapProps(
-            format: PMValueFormat(style: .currency, currency: "USD", maximumFractionDigits: 0),
             items: [
               PMTreemapItem(key: "compute", label: "Compute", value: 48_200),
               PMTreemapItem(key: "storage", label: "Storage", value: 21_400),
               PMTreemapItem(key: "egress", label: "Egress", value: 9600),
               PMTreemapItem(key: "support", label: "Support", value: 4100),
-            ], label: "Spend by line"))
+            ],
+            label: "Spend by line",
+            format: PMValueFormat(style: .currency, currency: "USD", maximumFractionDigits: 0)))
       },
       PMStateEntry("small", expect: ["size": "sm"]) {
         PMTreemap(

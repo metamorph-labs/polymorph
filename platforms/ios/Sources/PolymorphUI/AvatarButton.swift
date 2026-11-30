@@ -50,7 +50,7 @@ public struct PMAvatarButton: PMAvatarButtonRendering {
     } label: {
       ZStack {
         // The face stays in the layout while loading, so the box keeps its size.
-        PMAvatar(props: PMAvatarProps(name: props.name, size: size, src: props.src))
+        PMAvatar(props: PMAvatarProps(name: props.name, src: props.src, size: size))
           .grayscale(disabled ? 1 : 0)
           .opacity(loading ? 0 : disabled ? PMRecipe.avatarButtonFaceDisabledOpacity : 1)
         if loading {
@@ -116,7 +116,7 @@ public struct AvatarButtonStates: PMStates {
   public var entries: [PMStateEntry] {
     let sizes = [PMControlSize.sm, .lg].map { size in
       PMStateEntry("size \(size.rawValue)", expect: ["size": size.rawValue]) {
-        PMAvatarButton(props: PMAvatarButtonProps(label: Self.account, name: Self.ada, size: size))
+        PMAvatarButton(props: PMAvatarButtonProps(name: Self.ada, label: Self.account, size: size))
       }
     }
     return [
@@ -124,14 +124,14 @@ public struct AvatarButtonStates: PMStates {
         "initials — named by the action, not the person",
         expect: ["variant": "ghost", "tone": "neutral", "size": "md", "label": Self.account]
       ) {
-        PMAvatarButton(props: PMAvatarButtonProps(label: Self.account, name: Self.ada))
+        PMAvatarButton(props: PMAvatarButtonProps(name: Self.ada, label: Self.account))
       },
       PMStateEntry("an image, over the initials it replaces", expect: ["label": Self.account]) {
         PMAvatarButton(
-          props: PMAvatarButtonProps(label: Self.account, name: Self.ada, src: Self.photo))
+          props: PMAvatarButtonProps(name: Self.ada, label: Self.account, src: Self.photo))
       },
       PMStateEntry("no name — the user glyph", expect: ["label": "Sign in"]) {
-        PMAvatarButton(props: PMAvatarButtonProps(label: "Sign in", name: ""))
+        PMAvatarButton(props: PMAvatarButtonProps(name: "", label: "Sign in"))
       },
     ] + sizes + [
       PMStateEntry("three sizes", expect: ["size": "sm"]) {
@@ -139,23 +139,23 @@ public struct AvatarButtonStates: PMStates {
       },
       PMStateEntry("loading", expect: ["state": "loading", "value": "Loading"]) {
         PMAvatarButton(
-          props: PMAvatarButtonProps(label: Self.account, loading: true, name: Self.ada))
+          props: PMAvatarButtonProps(name: Self.ada, label: Self.account, loading: true))
       },
       PMStateEntry("disabled — the face desaturated", expect: ["disabled": "true"]) {
         PMAvatarButton(
-          props: PMAvatarButtonProps(disabled: true, label: Self.account, name: Self.ada))
+          props: PMAvatarButtonProps(name: Self.ada, label: Self.account, disabled: true))
       },
       PMStateEntry("pressed on — the active cell, latched", expect: ["state": "on"]) {
         PMAvatarButton(
-          props: PMAvatarButtonProps(label: Self.tickets, name: Self.ada, pressed: true))
+          props: PMAvatarButtonProps(name: Self.ada, label: Self.tickets, pressed: true))
       },
       PMStateEntry("pressed off — the rest cell", expect: ["state": "off"]) {
         PMAvatarButton(
-          props: PMAvatarButtonProps(label: Self.tickets, name: Self.ada, pressed: false))
+          props: PMAvatarButtonProps(name: Self.ada, label: Self.tickets, pressed: false))
       },
       PMStateEntry("current", expect: ["label": "Your profile"]) {
         PMAvatarButton(
-          props: PMAvatarButtonProps(current: true, label: "Your profile", name: Self.ada))
+          props: PMAvatarButtonProps(name: Self.ada, label: "Your profile", current: true))
       },
     ]
   }
@@ -170,7 +170,7 @@ private struct AvatarButtonSizes: View {
       ForEach(PMControlSize.allCases, id: \.self) { size in
         PMAvatarButton(
           props: PMAvatarButtonProps(
-            label: "Account menu (\(size.rawValue))", name: "Ada Lovelace", size: size))
+            name: "Ada Lovelace", label: "Account menu (\(size.rawValue))", size: size))
       }
     }
   }

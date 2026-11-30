@@ -16,41 +16,42 @@ struct AssistantScreen: View {
   var body: some View {
     PMConversationPage(
       props: .init(
-        loadStatus: app.shown(.ready), onRetry: { app.retry() },
+        loadStatus: app.shown(.ready),
+        onRetry: { app.retry() },
+        title: words.title,
+        thread: AnyView(
+          PMChatThread(
+            props: .init(
+              label: words.title,
+              empty: AnyView(
+                PMEmptyState(
+                  props: .init(
+                    title: words.emptyTitle, icon: .comment, description: words.emptyBody))),
+              streaming: store.streaming,
+              children: store.messages.isEmpty
+                ? nil
+                : AnyView(ForEach(store.messages) { message in turn(message) })))),
         composer: AnyView(
-          UI.stack(gap: .s3) {
+          PMStack(gap: .s3) {
             // The suggestions wrap under an empty thread. After the first
             // turn they are one row that scrolls sideways, so they stay in
             // reach and take one line from the thread. The row scrolls in
             // SwiftUI's own scroll view: with ScrollArea around it, Xcode's
             // accessibility audit of this screen does not finish.
             if store.messages.isEmpty {
-              UI.inline(gap: .s2) { suggestions }
+              PMInline(gap: .s2, align: .center, wrap: true) { suggestions }
             } else {
               ScrollView(.horizontal) {
-                UI.inline(gap: .s2, wrap: false) { suggestions }
+                PMInline(gap: .s2, align: .center, wrap: false) { suggestions }
               }
               .scrollIndicators(.hidden)
             }
             PMPromptInput(
               props: .init(
-                label: words.composerLabel, onChange: { store.draft = $0 },
-                onStop: { store.stop() }, onSubmit: { store.send($0) },
-                placeholder: words.composerPlaceholder, streaming: store.streaming,
-                value: store.draft))
-          }),
-        thread: AnyView(
-          PMChatThread(
-            props: .init(
-              children: store.messages.isEmpty
-                ? nil
-                : AnyView(ForEach(store.messages) { message in turn(message) }),
-              empty: AnyView(
-                PMEmptyState(
-                  props: .init(
-                    description: words.emptyBody, icon: .comment, title: words.emptyTitle))),
-              label: words.title, streaming: store.streaming))),
-        title: words.title))
+                onSubmit: { store.send($0) }, label: words.composerLabel, value: store.draft,
+                onChange: { store.draft = $0 }, onStop: { store.stop() },
+                streaming: store.streaming, placeholder: words.composerPlaceholder))
+          })))
   }
 
   @ViewBuilder
@@ -58,8 +59,8 @@ struct AssistantScreen: View {
     ForEach(store.suggestions) { suggestion in
       PMButton(
         props: .init(
-          disabled: store.streaming, label: suggestion.prompt,
-          onClick: { store.send(suggestion.prompt) }, size: .sm, appearance: .softAccent))
+          label: suggestion.prompt, appearance: .softAccent, size: .sm, disabled: store.streaming,
+          onClick: { store.send(suggestion.prompt) }))
     }
   }
 
@@ -69,12 +70,12 @@ struct AssistantScreen: View {
     case .user:
       PMChatMessage(
         props: .init(
-          author: app.name, children: AnyView(UI.text(message.text)), role: .user))
+          role: .user, author: app.name, children: AnyView(PMText(message.text))))
     case .assistant:
       PMChatMessage(
         props: .init(
-          author: words.title, children: AnyView(reply(message)), role: .assistant,
-          status: status(message.status)))
+          role: .assistant, author: words.title, status: status(message.status),
+          children: AnyView(reply(message))))
     }
   }
 
@@ -96,12 +97,12 @@ struct AssistantScreen: View {
 
   @ViewBuilder
   private func reply(_ message: AssistantMessage) -> some View {
-    UI.stack(gap: .s4) {
+    PMStack(gap: .s4) {
       if let reasoning = message.reasoning {
         PMReasoningDisclosure(
           props: .init(
-            children: AnyView(UI.text(reasoning, tone: .secondary, size: .sm)),
-            label: "Reasoning", streaming: message.reasoningStreaming))
+            label: "Reasoning", streaming: message.reasoningStreaming,
+            children: AnyView(PMText(reasoning, size: .sm, tone: .secondary))))
       }
       if let plan = message.plan {
         PMPlan(
@@ -114,37 +115,37 @@ struct AssistantScreen: View {
       ForEach(Array(message.tools.enumerated()), id: \.offset) { _, tool in
         PMToolCall(
           props: .init(
-            input: .string(tool.input), name: tool.name,
-            output: tool.result.map { AnyView(UI.text($0, size: .sm)) },
-            status: tool.result == nil ? .running : .done, summary: tool.result))
+            name: tool.name, status: tool.result == nil ? .running : .done, summary: tool.result,
+            input: .string(tool.input),
+            output: tool.result.map { AnyView(PMText($0, size: .sm)) }))
       }
       if !message.text.isEmpty {
         PMMarkdown(
           props: .init(
-            children: message.text,
             streaming: message.status == .streaming && message.approval == nil
-              && message.sources.isEmpty))
+              && message.sources.isEmpty,
+            children: message.text))
       }
       if let approval = message.approval {
         // ApprovalCard's two tones are a warning and a danger. Booking a
         // dinner is neither, so the question is a Card with two Buttons, and
         // the decision replaces them, as ApprovalCard's outcome does.
-        UI.card {
-          UI.stack(gap: .s3) {
-            UI.heading(approval.title, level: .level3)
-            UI.text(approval.summary, tone: .secondary, size: .sm)
+        PMCard {
+          PMStack(gap: .s3) {
+            PMHeading(approval.title, level: .level3)
+            PMText(approval.summary, size: .sm, tone: .secondary)
             if let decision = message.decision {
-              UI.inline(gap: .s2, align: .start, wrap: false) {
+              PMInline(gap: .s2, align: .start, wrap: false) {
                 PMIcon(props: .init(name: decision == .approved ? .confirm : .close, size: .sm))
-                UI.text(decision == .approved ? approval.approved : approval.declined, size: .sm)
+                PMText(decision == .approved ? approval.approved : approval.declined, size: .sm)
               }
             } else {
-              UI.inline(gap: .s2) {
+              PMInline(gap: .s2, align: .center, wrap: true) {
                 PMButton(props: .init(label: words.approve, onClick: { store.approve(message.id) }))
                 PMButton(
                   props: .init(
-                    label: words.decline, onClick: { store.decline(message.id) },
-                    appearance: .outlineNeutral))
+                    label: words.decline, appearance: .outlineNeutral,
+                    onClick: { store.decline(message.id) }))
               }
             }
           }
@@ -153,10 +154,10 @@ struct AssistantScreen: View {
       if !message.sources.isEmpty {
         PMSourceList(
           props: .init(
-            label: "Sources",
             sources: message.sources.map {
               PMCitationSource(title: $0.title, href: "https://\($0.site)", domain: $0.site)
-            }))
+            },
+            label: "Sources"))
       }
     }
   }

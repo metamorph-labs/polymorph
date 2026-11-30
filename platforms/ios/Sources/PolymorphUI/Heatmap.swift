@@ -501,7 +501,7 @@ public struct HeatmapStates: PMStates {
     tooltip: PMChartTooltip? = nil
   ) -> PMHeatmapProps {
     PMHeatmapProps(
-      data: data, label: label, loading: loading, tooltip: tooltip, value: value, x: x, y: y)
+      data: data, x: x, y: y, value: value, label: label, tooltip: tooltip, loading: loading)
   }
 
   public var entries: [PMStateEntry] {

@@ -52,28 +52,28 @@ interface SignInActions {
 fun SignInScreen(model: SignInModel, actions: SignInActions) {
     PMAuthPage(
         loadStatus = model.loadStatus,
-        description = { Text(model.tagline) },
         title = model.words.title,
+        description = { Text(model.tagline) },
     ) {
-        PMFormField(error = model.phoneError, label = model.words.phoneLabel, required = true) {
+        PMFormField(label = model.words.phoneLabel, error = model.phoneError, required = true) {
             PMPhoneInput(
-                defaultCountry = "GB",
-                onChange = actions::onPhoneChange,
                 value = model.phone,
+                onChange = actions::onPhoneChange,
+                defaultCountry = "GB",
             )
         }
         PMButton(label = model.words.sendCode, onClick = actions::onSendCode)
         PMSeparator()
         PMStack(gap = PMSpaceStep.S3) {
             PMProviderButton(
+                provider = PMProviderButtonProvider.Google,
                 label = model.googleLabel,
                 onClick = actions::onProvider,
-                provider = PMProviderButtonProvider.Google,
             )
             PMProviderButton(
+                provider = PMProviderButtonProvider.Microsoft,
                 label = model.microsoftLabel,
                 onClick = actions::onProvider,
-                provider = PMProviderButtonProvider.Microsoft,
             )
         }
     }

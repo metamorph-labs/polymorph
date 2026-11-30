@@ -183,7 +183,7 @@ public struct AvatarStates: PMStates {
       PMStateEntry(
         "standalone", expect: ["fallback": "initials", "size": "lg", "label": Self.standalone]
       ) {
-        PMAvatar(props: PMAvatarProps(label: Self.standalone, name: Self.ada, size: .lg))
+        PMAvatar(props: PMAvatarProps(name: Self.ada, size: .lg, label: Self.standalone))
       }
     ]
   }

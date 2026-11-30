@@ -99,7 +99,7 @@ class RightToLeftTest {
             val drawn = draw(pass, Harness.WIDTH, Harness.SHORTEST) {
                 PMTimeInput(
                     ariaLabel = "Opens at",
-                    defaultValue = PMSome(PMTime(hour = 17.0, minute = 45.0, second = 0.0, millisecond = 0.0)),
+                    defaultValue = PMTime(hour = 17.0, minute = 45.0, second = 0.0, millisecond = 0.0),
                     hourCycle = PMTimeInputHourCycle.HourCycle24,
                     locale = "en-US",
                 )

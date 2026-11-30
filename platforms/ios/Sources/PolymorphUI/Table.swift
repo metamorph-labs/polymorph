@@ -388,21 +388,23 @@ public struct TableStates: PMStates {
                   ForEach(Array(Self.headers.enumerated()), id: \.offset) { index, header in
                     PMTable.Header(
                       props: PMTableHeaderProps(
-                        children: text(header), numeric: index == 2, onSort: {},
-                        sortable: sortable && index != 1, sortDirection: index == 2 ? sort : nil))
+                        sortable: sortable && index != 1, sortDirection: index == 2 ? sort : nil,
+                        onSort: {}, numeric: index == 2, children: text(header)))
                   })))
             ForEach(Array(Self.rows.enumerated()), id: \.offset) { index, row in
               PMTable.Row(
                 props: PMTableRowProps(
+                  interactive: interactive,
+                  selected: selected == index,
+                  onClick: {},
                   children: AnyView(
                     Group {
                       PMTable.Cell(props: PMTableCellProps(children: text(row.0)))
                       PMTable.Cell(
                         props: PMTableCellProps(
                           children: AnyView(PMBadge(props: PMBadgeProps(children: row.1)))))
-                      PMTable.Cell(props: PMTableCellProps(children: text(row.2), numeric: true))
-                    }),
-                  interactive: interactive, onClick: {}, selected: selected == index))
+                      PMTable.Cell(props: PMTableCellProps(numeric: true, children: text(row.2)))
+                    })))
             }
           })))
   }

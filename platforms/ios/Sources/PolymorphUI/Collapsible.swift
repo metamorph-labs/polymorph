@@ -77,24 +77,24 @@ public struct CollapsibleStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("closed", expect: ["state": "closed"]) {
-        PMCollapsible(props: PMCollapsibleProps(children: Self.paragraphs(1), label: Self.label))
+        PMCollapsible(props: PMCollapsibleProps(label: Self.label, children: Self.paragraphs(1)))
       },
       PMStateEntry("open", expect: ["state": "open"]) {
         PMCollapsible(
           props: PMCollapsibleProps(
-            children: Self.paragraphs(1), defaultOpen: true, label: Self.label))
+            label: Self.label, defaultOpen: true, children: Self.paragraphs(1)))
       },
       PMStateEntry("controlled — the state follows the prop", expect: ["state": "open"]) {
         PMCollapsible(
           props: PMCollapsibleProps(
-            children: Self.paragraphs(1), label: Self.label, onOpenChange: { _ in }, open: true))
+            label: Self.label, open: true, onOpenChange: { _ in }, children: Self.paragraphs(1)))
       },
       PMStateEntry(
         "long content — the trigger keeps its label's width", expect: ["state": "open"]
       ) {
         PMCollapsible(
           props: PMCollapsibleProps(
-            children: Self.paragraphs(3), defaultOpen: true, label: Self.label))
+            label: Self.label, defaultOpen: true, children: Self.paragraphs(3)))
       },
     ]
   }

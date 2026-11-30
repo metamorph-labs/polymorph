@@ -106,7 +106,7 @@ public struct ReasoningDisclosureStates: PMStates {
     """
 
   private static func markdown() -> PMContent {
-    AnyView(PMMarkdown(props: PMMarkdownProps(children: Self.reasoning, size: .sm)))
+    AnyView(PMMarkdown(props: PMMarkdownProps(size: .sm, children: Self.reasoning)))
   }
 
   public var entries: [PMStateEntry] {
@@ -116,12 +116,12 @@ public struct ReasoningDisclosureStates: PMStates {
       ) {
         PMReasoningDisclosure(
           props: PMReasoningDisclosureProps(
-            children: Self.markdown(), label: "Thought for 12 seconds"))
+            label: "Thought for 12 seconds", children: Self.markdown()))
       },
       PMStateEntry("open", expect: ["state": "open"]) {
         PMReasoningDisclosure(
           props: PMReasoningDisclosureProps(
-            children: Self.markdown(), defaultOpen: true, label: "Thought for 12 seconds"))
+            label: "Thought for 12 seconds", defaultOpen: true, children: Self.markdown()))
       },
       PMStateEntry(
         "thinking — the mark spins, the root is busy",
@@ -129,17 +129,19 @@ public struct ReasoningDisclosureStates: PMStates {
       ) {
         PMReasoningDisclosure(
           props: PMReasoningDisclosureProps(
+            label: "Thinking…",
+            streaming: true,
+            defaultOpen: true,
             children: AnyView(
               PMStreamingText(
                 props: PMStreamingTextProps(
-                  children: String(Self.reasoning.prefix(110)), size: .sm, streaming: true))),
-            defaultOpen: true, label: "Thinking…", streaming: true))
+                  streaming: true, size: .sm, children: String(Self.reasoning.prefix(110)))))))
       },
       PMStateEntry("controlled — state follows the prop", expect: ["state": "open"]) {
         PMReasoningDisclosure(
           props: PMReasoningDisclosureProps(
-            children: Self.markdown(), label: "Thought for 4 seconds", onOpenChange: { _ in },
-            open: true))
+            label: "Thought for 4 seconds", open: true, onOpenChange: { _ in },
+            children: Self.markdown()))
       },
     ]
   }

@@ -43,66 +43,69 @@ struct BookDatesView: View {
     PMFormPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Book",
         actions: AnyView(
           PMButton(props: .init(label: "Continue", trailingIcon: .forward, type: .submit))
         ),
+        description: model.stay,
+        onSubmit: actions.onSubmit,
         children: AnyView(
           Group {
             PMStepper(
               props: .init(
-                activeIndex: 0,
                 steps: [
                   PMStep(label: "Dates and guests"),
                   PMStep(label: "Room and extras"),
                   PMStep(label: "Your details"),
-                ]
+                ],
+                activeIndex: 0
               )
             )
-            PMErrorSummary(props: .init(errors: model.errors, title: "Check this step"))
+            PMErrorSummary(props: .init(title: "Check this step", errors: model.errors))
             PMCard(
               props: .init(
                 children: AnyView(
                   PMStack(
                     props: .init(
+                      gap: .s5,
                       children: AnyView(
                         Group {
                           PMFormField(
                             props: .init(
+                              label: "Dates",
+                              error: model.datesError,
+                              required: true,
+                              id: "dates",
                               children: AnyView(
                                 PMDateRangePicker(
                                   props: .init(
-                                    minValue: model.today,
+                                    value: model.dates,
                                     onChange: actions.onDatesChange,
-                                    value: .some(model.dates)
+                                    minValue: model.today
                                   )
                                 )
-                              ),
-                              error: model.datesError,
-                              id: "dates",
-                              label: "Dates",
-                              required: true
+                              )
                             )
                           )
                           PMFormField(
                             props: .init(
+                              label: "Guests",
+                              id: "guests",
                               children: AnyView(
                                 PMNumberInput(
                                   props: .init(
-                                    max: model.sleeps,
-                                    min: 1,
+                                    value: model.guests,
                                     onChange: actions.onGuestsChange,
-                                    step: 1,
-                                    value: .some(model.guests)
+                                    min: 1,
+                                    max: model.sleeps,
+                                    step: 1
                                   )
                                 )
-                              ),
-                              id: "guests",
-                              label: "Guests"
+                              )
                             )
                           )
                         }
-                      ),
-                      gap: .s5
+                      )
                     )
                   )
                 )
@@ -110,15 +113,12 @@ struct BookDatesView: View {
             )
             PMCard(
               props: .init(
-                children: AnyView(PMDescriptionList(props: .init(items: model.summary))),
-                title: "Your booking"
+                title: "Your booking",
+                children: AnyView(PMDescriptionList(props: .init(items: model.summary)))
               )
             )
           }
-        ),
-        description: model.stay,
-        onSubmit: actions.onSubmit,
-        title: "Book"
+        )
       )
     )
   }

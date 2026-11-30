@@ -291,7 +291,7 @@ public struct ListStates: PMStates {
     "\(longTitle).zip, requested by an administrator and kept for thirty days"
 
   private func list(_ label: String, _ items: some View) -> PMList {
-    PMList(props: PMListProps(children: AnyView(items), label: label))
+    PMList(props: PMListProps(label: label, children: AnyView(items)))
   }
 
   private func avatar(_ name: String) -> PMContent {
@@ -305,7 +305,7 @@ public struct ListStates: PMStates {
           Self.signIns,
           ForEach(Self.people, id: \.0) { person in
             PMList.Item(
-              props: PMListItemProps(description: person.1, meta: person.2, title: person.0))
+              props: PMListItemProps(title: person.0, description: person.1, meta: person.2))
           })
       },
       PMStateEntry(
@@ -316,8 +316,8 @@ public struct ListStates: PMStates {
           ForEach(Self.people, id: \.0) { person in
             PMList.Item(
               props: PMListItemProps(
-                description: person.1, href: person.3, leading: avatar(person.0), meta: person.2,
-                title: person.0))
+                title: person.0, description: person.1, meta: person.2, href: person.3,
+                leading: avatar(person.0)))
           })
       },
       PMStateEntry(
@@ -329,7 +329,7 @@ public struct ListStates: PMStates {
           ForEach(Array(Self.people.enumerated()), id: \.offset) { index, person in
             PMList.Item(
               props: PMListItemProps(
-                current: index == 0, description: person.1, href: person.3, title: person.0))
+                title: person.0, description: person.1, href: person.3, current: index == 0))
           })
       },
       PMStateEntry(
@@ -341,8 +341,8 @@ public struct ListStates: PMStates {
           ForEach(Array(Self.people.enumerated()), id: \.offset) { index, person in
             PMList.Item(
               props: PMListItemProps(
-                current: index == 0, description: person.1, leading: avatar(person.0),
-                onSelect: {}, title: person.0))
+                title: person.0, description: person.1, onSelect: {}, current: index == 0,
+                leading: avatar(person.0)))
           })
       },
       PMStateEntry(
@@ -353,16 +353,20 @@ public struct ListStates: PMStates {
           Group {
             PMList.Item(
               props: PMListItemProps(
-                description: "Invited as an owner", href: "#ada-okafor", title: "Ada Okafor",
+                title: "Ada Okafor",
+                description: "Invited as an owner",
+                href: "#ada-okafor",
                 trailing: AnyView(
                   PMButton(
-                    props: PMButtonProps(label: Self.resend, size: .sm, appearance: .outlineNeutral)
+                    props: PMButtonProps(label: Self.resend, appearance: .outlineNeutral, size: .sm)
                   ))))
             PMList.Item(
               props: PMListItemProps(
-                description: "Invited as a member", href: "#bao-tran", title: "Bao Tran",
+                title: "Bao Tran",
+                description: "Invited as a member",
+                href: "#bao-tran",
                 trailing: AnyView(
-                  PMBadge(props: PMBadgeProps(children: Self.expired, tone: .warning)))))
+                  PMBadge(props: PMBadgeProps(tone: .warning, children: Self.expired)))))
           })
       },
       PMStateEntry(
@@ -373,7 +377,7 @@ public struct ListStates: PMStates {
           Self.exports,
           PMList.Item(
             props: PMListItemProps(
-              description: Self.longDescription, meta: "4.2 GB", title: Self.longTitle)))
+              title: Self.longTitle, description: Self.longDescription, meta: "4.2 GB")))
       },
     ]
   }

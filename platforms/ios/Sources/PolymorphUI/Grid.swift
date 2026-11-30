@@ -138,7 +138,7 @@ public struct GridStates: PMStates {
   private func numbers() -> PMContent {
     AnyView(
       ForEach(1...12, id: \.self) { number in
-        PMBadge(props: PMBadgeProps(children: String(number), variant: .outline))
+        PMBadge(props: PMBadgeProps(variant: .outline, children: String(number)))
       })
   }
 
@@ -146,25 +146,25 @@ public struct GridStates: PMStates {
     let columns: [PMGridColumns] = [.columns2, .columns3, .columns4]
     let ladder = columns.map { count in
       PMStateEntry("\(count.rawValue) columns", expect: ["columns": String(count.rawValue)]) {
-        GridAtWidth { PMGrid(props: PMGridProps(children: cards(6), columns: count, gap: .s3)) }
+        GridAtWidth { PMGrid(props: PMGridProps(columns: count, gap: .s3, children: cards(6))) }
       }
     }
     return ladder + [
       PMStateEntry("gapped", expect: ["gap": "5", "columns": "3"]) {
         GridAtWidth {
-          PMGrid(props: PMGridProps(children: cards(6), columns: .columns3, gap: .s5))
+          PMGrid(props: PMGridProps(columns: .columns3, gap: .s5, children: cards(6)))
         }
       },
       PMStateEntry("patched", expect: ["gap": "2", "patched": "true"]) {
         GridAtWidth {
           PMGrid(
             props: PMGridProps(
-              children: cards(6), columns: .columns3, gap: .s5, patch: PMLayoutPatch(gap: .s2)))
+              columns: .columns3, gap: .s5, patch: PMLayoutPatch(gap: .s2), children: cards(6)))
         }
       },
       PMStateEntry("twelve columns", expect: ["columns": "12"]) {
         GridAtWidth {
-          PMGrid(props: PMGridProps(children: numbers(), columns: .columns12, gap: .s1))
+          PMGrid(props: PMGridProps(columns: .columns12, gap: .s1, children: numbers()))
         }
       },
     ]

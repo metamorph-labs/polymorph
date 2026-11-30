@@ -102,10 +102,10 @@ public struct PMMeter: PMMeterRendering {
       switch tone {
       case .accent: EmptyView()
       case .warning:
-        PMIcon(props: PMIconProps(label: messages.warning, name: .warning, size: .sm))
+        PMIcon(props: PMIconProps(name: .warning, size: .sm, label: messages.warning))
           .foregroundStyle(theme.colors.warningText.color)
       case .danger:
-        PMIcon(props: PMIconProps(label: messages.danger, name: .error, size: .sm))
+        PMIcon(props: PMIconProps(name: .error, size: .sm, label: messages.danger))
           .foregroundStyle(theme.colors.dangerText.color)
       }
       if let valueText = props.valueText {
@@ -132,36 +132,37 @@ public struct MeterStates: PMStates {
       PMStateEntry("below its thresholds", expect: ["tone": "accent"]) {
         PMMeter(
           props: PMMeterProps(
-            danger: 45, label: "Storage used", max: 50, value: 30, valueText: "30 GB of 50 GB",
-            warning: 40))
+            label: "Storage used", value: 30, max: 50, warning: 40, danger: 45,
+            valueText: "30 GB of 50 GB"))
       },
       PMStateEntry(
         "between its thresholds — warning", expect: ["tone": "warning", "contains": "Icon[name=warning]"]
       ) {
         PMMeter(
           props: PMMeterProps(
-            danger: 45, label: "Storage used", max: 50, value: 42, valueText: "42 GB of 50 GB",
-            warning: 40))
+            label: "Storage used", value: 42, max: 50, warning: 40, danger: 45,
+            valueText: "42 GB of 50 GB"))
       },
       PMStateEntry(
         "above its thresholds — danger", expect: ["tone": "danger", "contains": "Icon[name=error]"]
       ) {
         PMMeter(
           props: PMMeterProps(
-            danger: 45, label: "Storage used", max: 50, value: 48, valueText: "48 GB of 50 GB",
-            warning: 40))
+            label: "Storage used", value: 48, max: 50, warning: 40, danger: 45,
+            valueText: "48 GB of 50 GB"))
       },
       PMStateEntry("at min", expect: ["tone": "accent"]) {
-        PMMeter(props: PMMeterProps(label: "Seats taken", max: 20, value: 0, valueText: "0 of 20 seats"))
+        PMMeter(props: PMMeterProps(label: "Seats taken", value: 0, max: 20, valueText: "0 of 20 seats"))
       },
       PMStateEntry("at max — the budget is spent", expect: ["tone": "danger"]) {
         PMMeter(
           props: PMMeterProps(
-            danger: 2000, label: "Budget spent", max: 2000, value: 2000, valueText: "€2,000 of €2,000"))
+            label: "Budget spent", value: 2000, max: 2000, danger: 2000,
+            valueText: "€2,000 of €2,000"))
       },
       PMStateEntry("outside the range is clamped, and its band still holds", expect: ["tone": "danger"]) {
         PMMeter(
-          props: PMMeterProps(danger: 100, label: "Allowance used", value: 130, valueText: "Over by 30 GB"))
+          props: PMMeterProps(label: "Allowance used", value: 130, danger: 100, valueText: "Over by 30 GB"))
       },
       PMStateEntry("without the value text", expect: ["tone": "accent"]) {
         PMMeter(props: PMMeterProps(label: "Cold share", value: 62))
@@ -170,14 +171,14 @@ public struct MeterStates: PMStates {
         "danger without the value text — the glyph alone",
         expect: ["tone": "danger", "contains": "Icon[name=error]"]
       ) {
-        PMMeter(props: PMMeterProps(danger: 85, label: "Queue depth", value: 92))
+        PMMeter(props: PMMeterProps(label: "Queue depth", value: 92, danger: 85))
       },
       PMStateEntry("messages — the glyph named in another language", expect: ["tone": "warning"]) {
         PMMeter(
           props: PMMeterProps(
-            danger: 45, label: "Speicher belegt", max: 50,
-            messages: PMMeterMessages(warning: "Hoch", danger: "Kritisch"), value: 42,
-            valueText: "42 GB von 50 GB", warning: 40))
+            label: "Speicher belegt", value: 42, max: 50, warning: 40, danger: 45,
+            valueText: "42 GB von 50 GB",
+            messages: PMMeterMessages(warning: "Hoch", danger: "Kritisch")))
       },
     ]
   }

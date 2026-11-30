@@ -240,7 +240,7 @@ public struct CardStates: PMStates {
   /// The media's picture: edge to edge at 16:9, cropped to fill.
   private static func photograph(_ alt: String) -> PMContent {
     AnyView(
-      PMImage(props: PMImageProps(alt: alt, aspectRatio: 16.0 / 9.0, fit: .cover, src: picture)))
+      PMImage(props: PMImageProps(src: picture, alt: alt, aspectRatio: 16.0 / 9.0, fit: .cover)))
   }
 
   /// Three photographs in a Carousel, the media of a linked card.
@@ -248,33 +248,34 @@ public struct CardStates: PMStates {
     AnyView(
       PMCarousel(
         props: PMCarouselProps(
-          label: "Photographs", nextLabel: "Next photograph",
-          previousLabel: "Previous photograph",
           slides: [
             ("harbour", "Harbour", "A harbour at dusk"), ("ridge", "Ridge", "A pine ridge at noon"),
             ("cliffs", "Cliffs", "Red cliffs at sunset"),
           ].map { id, label, alt in
             PMCarouselSlide(id: id, label: label, content: photograph(alt))
-          })))
+          },
+          label: "Photographs",
+          previousLabel: "Previous photograph",
+          nextLabel: "Next photograph")))
   }
 
   /// The content without its own heading, for a titled card, which has one.
   private func prose() -> PMContent {
     AnyView(
-      PMText(props: PMTextProps(children: AnyView(Text(Self.body)), size: .sm, tone: .secondary)))
+      PMText(props: PMTextProps(size: .sm, tone: .secondary, children: AnyView(Text(Self.body)))))
   }
 
   private func content() -> PMContent {
     AnyView(
       PMStack(
         props: PMStackProps(
+          gap: .s2,
           children: AnyView(
             Group {
-              PMHeading(props: PMHeadingProps(children: Self.title, level: .level3))
+              PMHeading(props: PMHeadingProps(level: .level3, children: Self.title))
               PMText(
-                props: PMTextProps(children: AnyView(Text(Self.body)), size: .sm, tone: .secondary))
-            }),
-          gap: .s2)))
+                props: PMTextProps(size: .sm, tone: .secondary, children: AnyView(Text(Self.body))))
+            }))))
   }
 
   public var entries: [PMStateEntry] {
@@ -283,29 +284,29 @@ public struct CardStates: PMStates {
         PMCard(props: PMCardProps(children: content()))
       },
       PMStateEntry("patched padding", expect: ["p": "4", "patched": "true"]) {
-        PMCard(props: PMCardProps(children: content(), patch: PMCardPatch(p: .s4)))
+        PMCard(props: PMCardProps(patch: PMCardPatch(p: .s4), children: content()))
       },
       PMStateEntry("patched radius", expect: ["radius": "sm", "patched": "true"]) {
-        PMCard(props: PMCardProps(children: content(), patch: PMCardPatch(radius: .sm)))
+        PMCard(props: PMCardProps(patch: PMCardPatch(radius: .sm), children: content()))
       },
       PMStateEntry("as section", expect: ["as": "section"]) {
         PMCard(props: PMCardProps(as: .section, children: content()))
       },
       PMStateEntry("titled", expect: ["as": "div", "headingLevel": "2"]) {
-        PMCard(props: PMCardProps(children: prose(), title: Self.title))
+        PMCard(props: PMCardProps(title: Self.title, children: prose()))
       },
       PMStateEntry("titled section, level 3", expect: ["as": "section", "headingLevel": "3"]) {
         PMCard(
           props: PMCardProps(
-            as: .section, children: prose(), headingLevel: .headingLevel3, title: Self.title))
+            title: Self.title, headingLevel: .headingLevel3, as: .section, children: prose()))
       },
       PMStateEntry("linked", expect: ["as": "div", "interactive": "true"]) {
-        PMCard(props: PMCardProps(children: content(), href: Self.href, label: Self.label))
+        PMCard(props: PMCardProps(href: Self.href, label: Self.label, children: content()))
       },
       PMStateEntry("with media", expect: ["as": "div", "media": "true"]) {
         PMCard(
           props: PMCardProps(
-            children: prose(), media: Self.photograph("A harbour at dusk"), title: Self.title))
+            title: Self.title, media: Self.photograph("A harbour at dusk"), children: prose()))
       },
       PMStateEntry(
         "a Carousel in a linked card's media",
@@ -313,7 +314,7 @@ public struct CardStates: PMStates {
       ) {
         PMCard(
           props: PMCardProps(
-            children: content(), href: Self.href, label: Self.label, media: Self.photographs()))
+            href: Self.href, label: Self.label, media: Self.photographs(), children: content()))
       },
     ]
   }

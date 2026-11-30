@@ -165,8 +165,8 @@ public struct SplitButtonStates: PMStates {
   ) -> PMSplitButton {
     PMSplitButton(
       props: PMSplitButtonProps(
-        disabled: disabled, entries: resolve, icon: icon, label: "Resolve", loading: loading,
-        menuLabel: more, size: size, appearance: appearance))
+        label: "Resolve", entries: resolve, menuLabel: more, icon: icon, appearance: appearance,
+        size: size, disabled: disabled, loading: loading))
   }
 
   public var entries: [PMStateEntry] {
@@ -221,7 +221,7 @@ private struct SplitButtonOpen: View {
   let entries: [PMMenuEntry]
 
   var body: some View {
-    let props = PMSplitButtonProps(entries: entries, label: "Resolve", menuLabel: "More")
+    let props = PMSplitButtonProps(label: "Resolve", entries: entries, menuLabel: "More")
     VStack(alignment: .trailing, spacing: theme.defaultDensity.space.s1) {
       PMSplitButton(props: props)
       PMMenuPanel(entries: entries, framed: true, close: {})

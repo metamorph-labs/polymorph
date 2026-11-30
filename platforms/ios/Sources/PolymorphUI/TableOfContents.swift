@@ -253,29 +253,29 @@ public struct TableOfContentsStates: PMStates {
         "a page of sections — none marked before the reader goes to one",
         expect: ["label": Self.label, "current": ""]
       ) {
-        PMTableOfContents(props: PMTableOfContentsProps(items: Self.sections, label: Self.label))
+        PMTableOfContents(props: PMTableOfContentsProps(label: Self.label, items: Self.sections))
       },
       PMStateEntry(
         "a section reached through the list — marked", expect: ["current": "configure"]
       ) {
         PMTableOfContents(
-          props: PMTableOfContentsProps(items: Self.sections, label: Self.label),
+          props: PMTableOfContentsProps(label: Self.label, items: Self.sections),
           marked: "configure")
       },
       PMStateEntry(
         "two levels — subsections one step in, under their section", expect: ["current": "pnpm"]
       ) {
         PMTableOfContents(
-          props: PMTableOfContentsProps(items: Self.levels, label: Self.label), marked: "pnpm")
+          props: PMTableOfContentsProps(label: Self.label, items: Self.levels), marked: "pnpm")
       },
       PMStateEntry(
         "a long label — it wraps, so the column does not widen", expect: ["current": "approvals"]
       ) {
         PMTableOfContents(
-          props: PMTableOfContentsProps(items: Self.long, label: Self.label), marked: "approvals")
+          props: PMTableOfContentsProps(label: Self.label, items: Self.long), marked: "approvals")
       },
       PMStateEntry("a missing section — still a link", expect: ["current": ""]) {
-        PMTableOfContents(props: PMTableOfContentsProps(items: Self.missing, label: Self.label))
+        PMTableOfContents(props: PMTableOfContentsProps(label: Self.label, items: Self.missing))
       },
     ]
   }

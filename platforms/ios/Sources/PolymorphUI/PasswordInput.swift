@@ -164,40 +164,40 @@ public struct PasswordInputStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("rest", expect: ["state": "hidden", "size": "md"]) {
-        PMPasswordInput(props: PMPasswordInputProps(ariaLabel: "Password", toggleLabel: Self.toggle))
+        PMPasswordInput(props: PMPasswordInputProps(toggleLabel: Self.toggle, ariaLabel: "Password"))
       },
       PMStateEntry("with value — masked", expect: ["state": "hidden"]) {
         PMPasswordInput(
           props: PMPasswordInputProps(
-            ariaLabel: "Password", defaultValue: "hunter2", toggleLabel: Self.toggle))
+            toggleLabel: Self.toggle, defaultValue: "hunter2", ariaLabel: "Password"))
       },
       PMStateEntry("new password — for sign-up", expect: ["state": "hidden"]) {
         PMPasswordInput(
           props: PMPasswordInputProps(
-            ariaLabel: "New password", autoComplete: .newPassword,
-            placeholder: "At least twelve characters", toggleLabel: Self.toggle))
+            toggleLabel: Self.toggle, placeholder: "At least twelve characters",
+            autoComplete: .newPassword, ariaLabel: "New password"))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
         PMPasswordInput(
-          props: PMPasswordInputProps(ariaLabel: "Password", size: .sm, toggleLabel: Self.toggle))
+          props: PMPasswordInputProps(toggleLabel: Self.toggle, size: .sm, ariaLabel: "Password"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
         PMPasswordInput(
           props: PMPasswordInputProps(
-            ariaLabel: "Password", defaultValue: "hunter2", invalid: true,
-            toggleLabel: Self.toggle))
+            toggleLabel: Self.toggle, defaultValue: "hunter2", invalid: true,
+            ariaLabel: "Password"))
       },
       PMStateEntry("disabled — the toggle with it", expect: ["disabled": "true"]) {
         PMPasswordInput(
           props: PMPasswordInputProps(
-            ariaLabel: "Password", defaultValue: "hunter2", disabled: true,
-            toggleLabel: Self.toggle))
+            toggleLabel: Self.toggle, defaultValue: "hunter2", disabled: true,
+            ariaLabel: "Password"))
       },
       PMStateEntry("readOnly — the toggle kept", expect: ["readonly": "true"]) {
         PMPasswordInput(
           props: PMPasswordInputProps(
-            ariaLabel: "Generated password", defaultValue: "v7-Kp2q-9xTz", readOnly: true,
-            toggleLabel: Self.toggle))
+            toggleLabel: Self.toggle, defaultValue: "v7-Kp2q-9xTz", readOnly: true,
+            ariaLabel: "Generated password"))
       },
     ]
   }

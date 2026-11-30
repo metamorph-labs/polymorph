@@ -7,7 +7,6 @@
     "@polymorph/react-ui": [
       "CheckboxGroupOption",
       "ChoiceCardOption",
-      "ChoiceValue",
       "ErrorSummaryError",
       "DescriptionListItem"
     ]
@@ -35,7 +34,7 @@
     },
     {
       "name": "room",
-      "type": "ChoiceValue"
+      "type": "string"
     },
     {
       "name": "roomOptions",
@@ -43,7 +42,7 @@
     },
     {
       "name": "onRoomChange",
-      "type": "(value: ChoiceValue) => void"
+      "type": "(value: string) => void"
     },
     {
       "name": "roomError",

@@ -140,8 +140,8 @@ public struct PMToast: PMToastRendering {
       if let action = props.action {
         PMButton(
           props: PMButtonProps(
-            label: action.label, onClick: action.onClick, size: .sm,
-            appearance: tone == .danger ? .ghostDanger : .ghostAccent)
+            label: action.label, appearance: tone == .danger ? .ghostDanger : .ghostAccent,
+            size: .sm, onClick: action.onClick)
         )
         .padding(.leading, space.s4)
         .padding(.vertical, actionOverlap)
@@ -157,8 +157,8 @@ public struct PMToast: PMToastRendering {
       if dismissible {
         PMButton(
           props: PMButtonProps(
-            icon: .close, iconOnly: true, label: PMStrings.dismiss, onClick: dismiss,
-            size: .sm, appearance: .ghostNeutral)
+            label: PMStrings.dismiss, appearance: .ghostNeutral, size: .sm, icon: .close,
+            iconOnly: true, onClick: dismiss)
         )
         .padding(closeInset)
       }
@@ -300,40 +300,42 @@ public struct ToastStates: PMStates {
       PMStateEntry("tone \(tone.rawValue)", expect: ["tone": tone.rawValue]) {
         PMToast(
           props: PMToastProps(
-            description: "The tone speaks through the glyph and nothing else.",
-            durationMs: Self.pinned, title: tone.rawValue.capitalized, tone: tone))
+            title: tone.rawValue.capitalized,
+            description: "The tone speaks through the glyph and nothing else.", tone: tone,
+            durationMs: Self.pinned))
       }
     }
     return tones + [
       PMStateEntry("title only", expect: ["tone": "neutral"]) {
-        PMToast(props: PMToastProps(durationMs: Self.pinned, title: "Ticket created"))
+        PMToast(props: PMToastProps(title: "Ticket created", durationMs: Self.pinned))
       },
       PMStateEntry("with an action", expect: ["tone": "success"]) {
         PMToast(
           props: PMToastProps(
-            action: PMToastAction(label: "Undo", onClick: {}), durationMs: Self.pinned,
-            title: "Ticket archived", tone: .success))
+            title: "Ticket archived", tone: .success,
+            action: PMToastAction(label: "Undo", onClick: {}), durationMs: Self.pinned))
       },
       PMStateEntry("danger, with an action", expect: ["tone": "danger"]) {
         PMToast(
           props: PMToastProps(
-            action: PMToastAction(label: "Retry", onClick: {}),
-            description: "The ticket is referenced by another.", durationMs: Self.pinned,
-            title: "Could not delete", tone: .danger))
+            title: "Could not delete", description: "The ticket is referenced by another.",
+            tone: .danger, action: PMToastAction(label: "Retry", onClick: {}),
+            durationMs: Self.pinned))
       },
       PMStateEntry("pinned — it waits to be dismissed", expect: ["pinned": "true"]) {
         PMToast(
           props: PMToastProps(
-            description: "This one has no timer.", durationMs: Self.pinned, title: "Still working"))
+            title: "Still working", description: "This one has no timer.",
+            durationMs: Self.pinned))
       },
       PMStateEntry(
         "owned — no close, no timer, no swipe", expect: ["dismissible": "false", "pinned": "true"]
       ) {
         PMToast(
           props: PMToastProps(
-            action: PMToastAction(label: "Retry", onClick: {}),
-            description: "Retry when the connection is back.", dismissible: false,
-            retained: true, title: "Could not sync", tone: .warning))
+            title: "Could not sync", description: "Retry when the connection is back.",
+            tone: .warning, action: PMToastAction(label: "Retry", onClick: {}), dismissible: false,
+            retained: true))
       },
     ]
   }

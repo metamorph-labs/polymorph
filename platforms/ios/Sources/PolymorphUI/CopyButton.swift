@@ -105,17 +105,17 @@ public struct CopyButtonStates: PMStates {
     [
       PMStateEntry("rest", expect: ["size": "md", "icon-only": "true", "label": Self.label]) {
         PMCopyButton(
-          props: PMCopyButtonProps(copiedLabel: Self.copied, label: Self.label, value: Self.command))
+          props: PMCopyButtonProps(value: Self.command, label: Self.label, copiedLabel: Self.copied))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
         PMCopyButton(
           props: PMCopyButtonProps(
-            copiedLabel: Self.copied, label: Self.label, size: .sm, value: Self.command))
+            value: Self.command, label: Self.label, copiedLabel: Self.copied, size: .sm))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMCopyButton(
           props: PMCopyButtonProps(
-            copiedLabel: Self.copied, disabled: true, label: Self.label, value: Self.command))
+            value: Self.command, label: Self.label, copiedLabel: Self.copied, disabled: true))
       },
     ]
   }

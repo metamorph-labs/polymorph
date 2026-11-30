@@ -48,7 +48,7 @@ public struct PMSearchPage: PMSearchPageRendering {
     PMPage(measure: PMRecipe.searchPageMeasure, member: "SearchPage", status: status) {
       PMPageHeader(
         props: PMPageHeaderProps(
-          actions: props.actions, description: props.description, title: props.title))
+          title: props.title, description: props.description, actions: props.actions))
       search
       VStack(alignment: .leading, spacing: space.s6) {
         switch status {
@@ -81,7 +81,7 @@ public struct PMSearchPage: PMSearchPageRendering {
     VStack(alignment: .leading, spacing: theme.defaultDensity.space.s3) {
       props.search
       if let filters = props.filters {
-        PMInline(props: PMInlineProps(children: filters, gap: .s3, wrap: true))
+        PMInline(props: PMInlineProps(gap: .s3, wrap: true, children: filters))
       }
     }
     .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -132,27 +132,27 @@ public struct SearchPageStates: PMStates {
       Group {
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Kind", emptyOption: "Any kind", options: options("Tickets", "Articles"),
-            size: .sm))
+            options: options("Tickets", "Articles"), size: .sm, emptyOption: "Any kind",
+            ariaLabel: "Kind"))
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Status", emptyOption: "Any status",
-            options: options("Open", "Waiting", "Solved"), size: .sm))
+            options: options("Open", "Waiting", "Solved"), size: .sm, emptyOption: "Any status",
+            ariaLabel: "Status"))
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Assignee", emptyOption: "Anyone",
-            options: options("Me", "My team", "Unassigned"), size: .sm))
+            options: options("Me", "My team", "Unassigned"), size: .sm, emptyOption: "Anyone",
+            ariaLabel: "Assignee"))
         PMSelect(
           props: PMSelectProps(
-            ariaLabel: "Updated", emptyOption: "Any time",
-            options: options("Today", "This week", "This month"), size: .sm))
+            options: options("Today", "This week", "This month"), size: .sm,
+            emptyOption: "Any time", ariaLabel: "Updated"))
       })
   }
 
   private static func searchField(_ value: String? = query) -> PMContent {
     AnyView(
       PMSearchInput(
-        props: PMSearchInputProps(ariaLabel: field, defaultValue: value, placeholder: placeholder)))
+        props: PMSearchInputProps(placeholder: placeholder, ariaLabel: field, defaultValue: value)))
   }
 
   /// A FormField whose Input submits from its trailing Button, `loading`
@@ -161,29 +161,29 @@ public struct SearchPageStates: PMStates {
     AnyView(
       PMFormField(
         props: PMFormFieldProps(
+          label: field,
           children: AnyView(
             PMInput(
               props: PMInputProps(
-                defaultValue: query,
                 trailing: AnyView(
                   PMButton(
                     props: PMButtonProps(
-                      icon: .search, label: "Search", loading: loading, size: .sm,
-                      appearance: .ghostNeutral, type: .submit))),
-                type: .search))),
-          label: field)))
+                      label: "Search", appearance: .ghostNeutral, size: .sm, icon: .search,
+                      loading: loading, type: .submit))),
+                defaultValue: query,
+                type: .search))))))
   }
 
   private static func ticketList() -> some View {
     PMList(
       props: PMListProps(
+        label: "Tickets",
         children: AnyView(
           ForEach(tickets, id: \.0) { ticket in
             PMList.Item(
               props: PMListItemProps(
-                description: ticket.1, meta: ticket.2, onSelect: {}, title: ticket.0))
-          }),
-        label: "Tickets"))
+                title: ticket.0, description: ticket.1, meta: ticket.2, onSelect: {}))
+          })))
   }
 
   /// Two groups of results, each a Heading over a List; the tickets load
@@ -193,40 +193,41 @@ public struct SearchPageStates: PMStates {
       Group {
         PMStack(
           props: PMStackProps(
+            gap: .s3,
             children: AnyView(
               Group {
                 PMHeading(props: PMHeadingProps(children: "Tickets"))
                 ticketList()
                 PMCursorPagination(
                   props: PMCursorPaginationProps(
-                    hasNext: true, hasPrevious: false, label: "Tickets", mode: .append,
-                    onNext: {}))
-              }),
-            gap: .s3))
+                    hasPrevious: false, hasNext: true, onNext: {}, label: "Tickets",
+                    mode: .append))
+              })))
         PMStack(
           props: PMStackProps(
+            gap: .s3,
             children: AnyView(
               Group {
                 PMHeading(props: PMHeadingProps(children: "Articles"))
                 PMList(
                   props: PMListProps(
+                    label: "Articles",
                     children: AnyView(
                       ForEach(articles, id: \.0) { article in
                         PMList.Item(
                           props: PMListItemProps(
-                            description: article.1, onSelect: {}, title: article.0))
-                      }),
-                    label: "Articles"))
-              }),
-            gap: .s3))
+                            title: article.0, description: article.1, onSelect: {}))
+                      })))
+              })))
       })
   }
 
   private static let nothing = PMEmptyStateProps(
-    description: "Check the spelling, or search with fewer filters.", icon: .search,
+    title: "Nothing matches that search",
+    icon: .search,
+    description: "Check the spelling, or search with fewer filters.",
     secondaryAction: AnyView(
-      PMButton(props: PMButtonProps(label: "Clear filters", appearance: .ghostNeutral))),
-    title: "Nothing matches that search")
+      PMButton(props: PMButtonProps(label: "Clear filters", appearance: .ghostNeutral))))
 
   private static func page(
     _ status: PMLoadStatus = .ready, search: PMContent = searchField(),
@@ -235,9 +236,9 @@ public struct SearchPageStates: PMStates {
   ) -> some View {
     PMSearchPage(
       props: PMSearchPageProps(
-        loadStatus: status, onRetry: {}, children: results, description: description,
-        emptyState: nothing, filters: filters, onSubmit: onSubmit, search: search,
-        searchLabel: landmark, title: title)
+        loadStatus: status, onRetry: {}, title: title, search: search, searchLabel: landmark,
+        emptyState: nothing, description: description, onSubmit: onSubmit, filters: filters,
+        children: results)
     )
     .pmFixtureScreenTop()
   }
@@ -266,12 +267,14 @@ public struct SearchPageStates: PMStates {
           filters: AnyView(
             PMFilterBar(
               props: PMFilterBarProps(
+                isFiltered: true,
+                onClear: {},
+                resultCount: PMFilterResultCount(shown: 3),
                 children: AnyView(
                   PMSelect(
                     props: PMSelectProps(
-                      ariaLabel: "Kind", defaultValue: "tickets", emptyOption: "Any kind",
-                      options: Self.options("Tickets", "Articles"), size: .sm))),
-                isFiltered: true, onClear: {}, resultCount: PMFilterResultCount(shown: 3)))),
+                      options: Self.options("Tickets", "Articles"), size: .sm,
+                      emptyOption: "Any kind", defaultValue: "tickets", ariaLabel: "Kind")))))),
           results: AnyView(Self.ticketList()))
       },
       PMStateEntry(

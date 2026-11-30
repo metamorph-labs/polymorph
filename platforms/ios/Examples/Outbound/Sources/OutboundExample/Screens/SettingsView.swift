@@ -52,90 +52,93 @@ struct SettingsView: View {
     PMSettingsPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Settings",
         children: AnyView(
           Group {
             PMSettingsRow.Group(
               props: .init(
+                title: "Profile",
                 children: AnyView(
                   Group {
                     PMSettingsRow(
                       props: .init(
+                        label: "Name",
                         control: AnyView(
                           PMInlineEdit(
                             props: .init(
-                              label: "Name",
+                              value: model.name,
                               onCommit: actions.onNameCommit,
-                              required: true,
-                              value: model.name
+                              label: "Name",
+                              required: true
                             )
                           )
-                        ),
-                        label: "Name"
+                        )
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Currency",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onCurrencyChange,
                               options: model.currencyOptions,
-                              value: .some(model.currency)
+                              value: model.currency,
+                              onChange: actions.onCurrencyChange
                             )
                           )
-                        ),
-                        label: "Currency"
+                        )
                       )
                     )
                   }
-                ),
-                title: "Profile"
+                )
               )
             )
             PMSettingsRow.Group(
               props: .init(
+                title: "Appearance",
                 children: AnyView(
                   Group {
                     PMSettingsRow(
                       props: .init(
+                        label: "Theme",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onPairingChange,
                               options: model.pairingOptions,
-                              value: .some(model.pairing)
+                              value: model.pairing,
+                              onChange: actions.onPairingChange
                             )
                           )
-                        ),
-                        label: "Theme"
+                        )
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Mode",
                         control: AnyView(
                           PMSegmentedControl(
                             props: .init(
-                              label: "Mode",
-                              onChange: actions.onModeChange,
                               options: model.modeOptions,
-                              value: model.mode
+                              label: "Mode",
+                              value: model.mode,
+                              onChange: actions.onModeChange
                             )
                           )
-                        ),
-                        label: "Mode"
+                        )
                       )
                     )
                   }
-                ),
-                title: "Appearance"
+                )
               )
             )
             PMSettingsRow.Group(
               props: .init(
+                title: "Notifications",
                 children: AnyView(
                   Group {
                     PMSettingsRow(
                       props: .init(
+                        label: "Delays and gate changes",
                         control: AnyView(
                           PMSwitch(
                             props: .init(
@@ -143,12 +146,12 @@ struct SettingsView: View {
                               onCheckedChange: actions.onNotifyDelaysChange
                             )
                           )
-                        ),
-                        label: "Delays and gate changes"
+                        )
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Check-in reminders",
                         control: AnyView(
                           PMSwitch(
                             props: .init(
@@ -156,12 +159,12 @@ struct SettingsView: View {
                               onCheckedChange: actions.onNotifyRemindersChange
                             )
                           )
-                        ),
-                        label: "Check-in reminders"
+                        )
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Offers",
                         control: AnyView(
                           PMSwitch(
                             props: .init(
@@ -169,39 +172,36 @@ struct SettingsView: View {
                               onCheckedChange: actions.onNotifyOffersChange
                             )
                           )
-                        ),
-                        label: "Offers"
+                        )
                       )
                     )
                   }
-                ),
-                title: "Notifications"
+                )
               )
             )
             PMConfirmDialog(
               props: .init(
-                cancelLabel: "Stay signed in",
-                confirmLabel: "Sign out",
-                description: "",
-                onConfirm: actions.onConfirmSignOut,
-                onOpenChange: actions.onSigningOutChange,
-                open: model.signingOut,
                 title: "Sign out of Outbound?",
+                confirmLabel: "Sign out",
+                onConfirm: actions.onConfirmSignOut,
+                description: "",
+                cancelLabel: "Stay signed in",
                 trigger: AnyView(
                   PMButton(
                     props: .init(
-                      icon: .signin,
                       label: "Sign out",
-                      onClick: actions.onSignOut,
-                      appearance: .outlineDanger
+                      appearance: .outlineDanger,
+                      icon: .signin,
+                      onClick: actions.onSignOut
                     )
                   )
-                )
+                ),
+                open: model.signingOut,
+                onOpenChange: actions.onSigningOutChange
               )
             )
           }
-        ),
-        title: "Settings"
+        )
       )
     )
   }

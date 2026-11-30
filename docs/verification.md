@@ -266,6 +266,8 @@ project its path falls under in the table above, unless its row names another ga
 | Contract freshness, mapping, shapes | `packages/native/src/contracts.test.ts`, `kotlin.test.ts` | `pnpm test`, both native gates | a committed contract that differs from what `pnpm native:contracts` writes, a shape that drifts from the web's declaration, or growth in the unsupported or opaque counts |
 | Spec strings | `packages/native/src/strings.test.ts` | `pnpm test`, both native gates | a default string that differs from the spec that names it |
 | The native red rules | `packages/native/src/lint.test.ts` | `pnpm test`, both native gates | an icon table in the Swift tool or the Android Lint checks that differs from what `pnpm native:lint` writes from `design/icons.json`, a rule one platform has and the other lacks or names apart from its web twin, or a report that names a member the platform does not draw |
+| The order of a member's props | `packages/native/src/order.test.ts` | `pnpm test`, both native gates | a generated initialiser, constructor or composable whose props are not in the contract order: `loadStatus` and `onRetry`, the required props, the optional ones, each in the order the member's spec names them, `children` last ([native.md](native.md), "The screen contract") |
+| Plain values | `packages/native/src/values.test.ts` | `pnpm test`, both native gates | a generated type with two levels of optionality, a call that takes `PMHeld` or a moded member's union, a held value without its two calls, a moded member without its two calls per case |
 | The SwiftUI laws | `packages/native/src/laws.test.ts` | `pnpm test`, `pnpm gate:ios` | a raw value, a hand-typed measure, a literal string, an import outside containment, a member file that is no member's or does not conform, a shadowed token type, a pending list whose length is not its pinned count, or a contract field no rendering reads, or reads only into its identifier, that `undrawn.ts` does not name ([The iOS gate](#the-ios-gate)) |
 | The Compose laws | `packages/native/src/kotlin-laws.test.ts` | `pnpm test`, `pnpm gate:android` | the same, in Kotlin, with Material outside its bridge ([The Android gate](#the-android-gate)) |
 | The screen emitters | `packages/spec/src/emit-swift.test.ts`, `emit-kotlin.test.ts` | `pnpm test` | an emitted native screen that breaks the screen contract: state, asynchronous work, navigation, a theme or a token in the file |
@@ -2342,7 +2344,7 @@ The mapping is the Swift one's, from the same resolution, written in Kotlin:
 | `unknown` | `PMJSONValue`, any JSON value, declared in the foundation: JsonTree's `data`, ToolCall's `input` |
 | a name in `JSON_TYPES` (RichTextContent's `RichTextDocument`, `RichTextMark`) | `PMJSONValue`, as on iOS: `PMRichTextEntity`'s `marks` is `List<PMJSONValue>?` |
 | `T \| null` | `T?` |
-| an optional prop that also takes `null` | `PMSome<T?>?`: `null` is absent, and `PMSome(null)` is the value `null`, as Swift's `T??` is |
+| an optional prop that also takes `null` | `T?`, one level, as in Swift; a controlled `value` that takes `null` is stored as `PMHeld<T?>` and taken by two composables, with `value` and without (`docs/native.md`, "A controlled value is the app's own state") |
 
 `kotlin.test.ts` holds the files to the registry (the freshness law), to determinism, to snapshots
 of Button's, Dialog's and DataTable's contracts, to the mapping above, and to two counts of its

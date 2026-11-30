@@ -55,7 +55,7 @@ public struct PMHero: PMHeroRendering {
       if let actions = props.actions {
         PMInline(
           props: PMInlineProps(
-            children: actions, gap: .s3, justify: centred ? .center : .start, wrap: true))
+            gap: .s3, justify: centred ? .center : .start, wrap: true, children: actions))
       }
     }
     .multilineTextAlignment(centred ? .center : .leading)
@@ -106,18 +106,18 @@ public struct HeroStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("opening moment", expect: ["align": "start"]) {
-        PMHero(props: PMHeroProps(actions: Self.primary, lede: Self.lede, title: Self.title))
+        PMHero(props: PMHeroProps(title: Self.title, lede: Self.lede, actions: Self.primary))
       },
       PMStateEntry("centered", expect: ["align": "center"]) {
         PMHero(
           props: PMHeroProps(
-            actions: Self.both, align: .center, lede: Self.lede, title: Self.title))
+            title: Self.title, lede: Self.lede, actions: Self.both, align: .center))
       },
       PMStateEntry("title alone", expect: ["align": "start"]) {
         PMHero(props: PMHeroProps(title: Self.title))
       },
       PMStateEntry("a wide Hero — display.lg", expect: ["align": "start"]) {
-        PMHero(props: PMHeroProps(actions: Self.primary, lede: Self.lede, title: Self.title))
+        PMHero(props: PMHeroProps(title: Self.title, lede: Self.lede, actions: Self.primary))
           .pmFixtureWidth(PMFixtureWindow.narrowIPad)
       },
     ]

@@ -45,8 +45,43 @@ struct TicketView: View {
     PMDetailPage(
       props: .init(
         loadStatus: model.loadStatus,
+        backLabel: "Back to inbox",
+        onBack: actions.onBack,
+        title: model.subject,
+        meta: AnyView(
+          Group {
+            switch model.status {
+            case .open:
+              PMBadge(props: .init(variant: .soft, tone: .info, children: "Open"))
+            case .waiting:
+              PMBadge(
+                props: .init(variant: .soft, tone: .warning, children: "Waiting on the customer")
+              )
+            case .solved:
+              PMBadge(props: .init(variant: .soft, tone: .success, children: "Solved"))
+            }
+            if model.isAssigned {
+              PMInline(
+                props: .init(
+                  gap: .s2,
+                  align: .center,
+                  children: AnyView(
+                    Group {
+                      PMAvatar(props: .init(name: model.assignee, size: .sm))
+                      PMText(props: .init(children: AnyView(Text(verbatim: model.assignee))))
+                    }
+                  )
+                )
+              )
+            } else {
+              PMText(
+                props: .init(tone: .secondary, children: AnyView(Text(verbatim: "Unassigned")))
+              )
+            }
+          }
+        ),
         actions: AnyView(
-          PMButton(props: .init(icon: .comment, label: "Reply", onClick: actions.onReply))
+          PMButton(props: .init(label: "Reply", icon: .comment, onClick: actions.onReply))
         ),
         aside: AnyView(
           PMCard(
@@ -57,10 +92,10 @@ struct TicketView: View {
             )
           )
         ),
-        backLabel: "Back to inbox",
         children: AnyView(
           PMStack(
             props: .init(
+              gap: .s4,
               children: AnyView(
                 Group {
                   ForEach(model.replies, id: \.id) { reply in
@@ -69,10 +104,12 @@ struct TicketView: View {
                         children: AnyView(
                           PMStack(
                             props: .init(
+                              gap: .s3,
                               children: AnyView(
                                 Group {
                                   PMInline(
                                     props: .init(
+                                      gap: .s2,
                                       align: .center,
                                       children: AnyView(
                                         Group {
@@ -85,15 +122,14 @@ struct TicketView: View {
                                           if reply.isInternal {
                                             PMBadge(
                                               props: .init(
-                                                children: "Internal note",
+                                                variant: .outline,
                                                 tone: .neutral,
-                                                variant: .outline
+                                                children: "Internal note"
                                               )
                                             )
                                           }
                                         }
-                                      ),
-                                      gap: .s2
+                                      )
                                     )
                                   )
                                   PMText(
@@ -104,19 +140,18 @@ struct TicketView: View {
                                       children: AnyView(
                                         PMButton(
                                           props: .init(
-                                            icon: .quote,
                                             label: "Quote",
-                                            onClick: { actions.onQuote(reply.id) },
+                                            appearance: .ghostNeutral,
                                             size: .sm,
-                                            appearance: .ghostNeutral
+                                            icon: .quote,
+                                            onClick: { actions.onQuote(reply.id) }
                                           )
                                         )
                                       )
                                     )
                                   )
                                 }
-                              ),
-                              gap: .s3
+                              )
                             )
                           )
                         )
@@ -125,45 +160,10 @@ struct TicketView: View {
                   }
                   composer
                 }
-              ),
-              gap: .s4
+              )
             )
           )
-        ),
-        meta: AnyView(
-          Group {
-            switch model.status {
-            case .open:
-              PMBadge(props: .init(children: "Open", tone: .info, variant: .soft))
-            case .waiting:
-              PMBadge(
-                props: .init(children: "Waiting on the customer", tone: .warning, variant: .soft)
-              )
-            case .solved:
-              PMBadge(props: .init(children: "Solved", tone: .success, variant: .soft))
-            }
-            if model.isAssigned {
-              PMInline(
-                props: .init(
-                  align: .center,
-                  children: AnyView(
-                    Group {
-                      PMAvatar(props: .init(name: model.assignee, size: .sm))
-                      PMText(props: .init(children: AnyView(Text(verbatim: model.assignee))))
-                    }
-                  ),
-                  gap: .s2
-                )
-              )
-            } else {
-              PMText(
-                props: .init(children: AnyView(Text(verbatim: "Unassigned")), tone: .secondary)
-              )
-            }
-          }
-        ),
-        onBack: actions.onBack,
-        title: model.subject
+        )
       )
     )
   }

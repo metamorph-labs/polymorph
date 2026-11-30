@@ -41,7 +41,7 @@ public struct BespokeStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("a zone with its reason", expect: ["contains": "Badge"]) {
-        PMBespoke(props: PMBespokeProps(children: PMContent(BespokeSample()), reason: Self.reason))
+        PMBespoke(props: PMBespokeProps(reason: Self.reason, children: PMContent(BespokeSample())))
       }
     ]
   }
@@ -63,7 +63,7 @@ private struct BespokeSample: View {
       }
       .frame(width: side + overlap, alignment: .leading)
       .accessibilityHidden(true)
-      PMBadge(props: PMBadgeProps(children: "New", tone: .accent))
+      PMBadge(props: PMBadgeProps(tone: .accent, children: "New"))
     }
   }
 }

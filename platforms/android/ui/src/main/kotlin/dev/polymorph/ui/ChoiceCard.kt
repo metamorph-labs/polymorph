@@ -263,9 +263,8 @@ object ChoiceCardStates : PMStates {
                 PMFixtureWidth(gridWideWidth) {
                     PMChoiceCard(
                         columns = PMChoiceCardColumns.Columns3,
-                        defaultValue = PMChoiceValue.Single("team"),
+                        defaultValue = "team",
                         label = "Plan",
-                        mode = PMChoiceCardMode.Single,
                         options = plans,
                     )
                 }
@@ -273,9 +272,8 @@ object ChoiceCardStates : PMStates {
             PMStateEntry("single 3-up on a phone — one column", expect = mapOf("columns" to "3", "checked" to "1")) {
                 PMChoiceCard(
                     columns = PMChoiceCardColumns.Columns3,
-                    defaultValue = PMChoiceValue.Single("team"),
+                    defaultValue = "team",
                     label = "Plan",
-                    mode = PMChoiceCardMode.Single,
                     options = plans,
                 )
             },
@@ -284,23 +282,21 @@ object ChoiceCardStates : PMStates {
                 expect = mapOf("mode" to "multiple", "checked" to "2", "label" to "Channels"),
             ) {
                 PMChoiceCard(
-                    defaultValue = PMChoiceValue.Multiple(listOf("inapp", "email")),
+                    defaultValue = listOf("inapp", "email"),
                     label = "Channels",
-                    mode = PMChoiceCardMode.Multiple,
                     options = channels,
                 )
             },
             PMStateEntry("descriptions and icons, none selected", expect = mapOf("checked" to "0")) {
-                PMChoiceCard(label = "Channels", mode = PMChoiceCardMode.Multiple, options = channels)
+                PMChoiceCard(label = "Channels", options = channels, defaultValue = emptyList())
             },
             PMStateEntry("invalid — no choice made", expect = mapOf("invalid" to "true", "checked" to "0")) {
-                PMChoiceCard(invalid = true, label = "Plan", mode = PMChoiceCardMode.Single, options = plans)
+                PMChoiceCard(invalid = true, label = "Plan", options = plans)
             },
             PMStateEntry("disabled option", expect = mapOf("checked" to "1")) {
                 PMChoiceCard(
-                    defaultValue = PMChoiceValue.Multiple(listOf("email")),
+                    defaultValue = listOf("email"),
                     label = "Channels",
-                    mode = PMChoiceCardMode.Multiple,
                     options = webhookLater,
                 )
             },
@@ -309,10 +305,9 @@ object ChoiceCardStates : PMStates {
                 expect = mapOf("disabled" to "true", "checked" to "1"),
             ) {
                 PMChoiceCard(
-                    defaultValue = PMChoiceValue.Single("team"),
+                    defaultValue = "team",
                     disabled = true,
                     label = "Plan",
-                    mode = PMChoiceCardMode.Single,
                     options = plans,
                 )
             },
@@ -320,9 +315,8 @@ object ChoiceCardStates : PMStates {
                 PMFixtureWidth(gridWideWidth) {
                     PMChoiceCard(
                         columns = PMChoiceCardColumns.Columns2,
-                        defaultValue = PMChoiceValue.Multiple(listOf("chat")),
+                        defaultValue = listOf("chat"),
                         label = "Channels",
-                        mode = PMChoiceCardMode.Multiple,
                         options = channels,
                     )
                 }

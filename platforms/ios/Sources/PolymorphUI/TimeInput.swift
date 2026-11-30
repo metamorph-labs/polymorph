@@ -34,7 +34,7 @@ public struct PMTimeInput: PMTimeInputRendering {
 
   public init(props: PMTimeInputProps) {
     self.props = props
-    _draft = State(initialValue: props.defaultValue ?? nil)
+    _draft = State(initialValue: props.defaultValue)
   }
 
   public var body: some View {
@@ -128,7 +128,7 @@ public struct PMTimeInput: PMTimeInputRendering {
   /// The time: the controlled `value` when given (`nil` inside it is none),
   /// otherwise the field's own.
   private var value: PMTime? {
-    props.value ?? draft
+    props.value.or(draft)
   }
 
   /// The locale, with `hourCycle`'s clock when it is set.
@@ -213,36 +213,36 @@ public struct TimeInputStates: PMStates {
         PMTimeInput(props: PMTimeInputProps(ariaLabel: "Opens at"))
       },
       PMStateEntry("filled", expect: ["granularity": "minute"]) {
-        PMTimeInput(props: PMTimeInputProps(ariaLabel: "Opens at", defaultValue: Self.opening))
+        PMTimeInput(props: PMTimeInputProps(defaultValue: Self.opening, ariaLabel: "Opens at"))
       },
       PMStateEntry("hour granularity", expect: ["granularity": "hour"]) {
         PMTimeInput(
-          props: PMTimeInputProps(ariaLabel: "Opens at", defaultValue: Self.opening, granularity: .hour))
+          props: PMTimeInputProps(defaultValue: Self.opening, granularity: .hour, ariaLabel: "Opens at"))
       },
       PMStateEntry("12-hour clock — a day period", expect: ["readonly": "true"]) {
         PMTimeInput(
           props: PMTimeInputProps(
-            ariaLabel: "Opens at", defaultValue: Self.opening, hourCycle: .hourCycle12,
-            readOnly: true))
+            defaultValue: Self.opening, hourCycle: .hourCycle12, readOnly: true,
+            ariaLabel: "Opens at"))
       },
       PMStateEntry("24-hour clock", expect: ["readonly": "true"]) {
         PMTimeInput(
           props: PMTimeInputProps(
-            ariaLabel: "Opens at", defaultValue: PMTime(hour: 17, minute: 45, second: 0, millisecond: 0),
-            hourCycle: .hourCycle24, readOnly: true))
+            defaultValue: PMTime(hour: 17, minute: 45, second: 0, millisecond: 0),
+            hourCycle: .hourCycle24, readOnly: true, ariaLabel: "Opens at"))
       },
       PMStateEntry("empty, locale de-DE", expect: ["placeholder": "true"]) {
-        PMTimeInput(props: PMTimeInputProps(ariaLabel: "Opens at", locale: "de-DE"))
+        PMTimeInput(props: PMTimeInputProps(locale: "de-DE", ariaLabel: "Opens at"))
       },
       PMStateEntry("sm", expect: ["size": "sm"]) {
-        PMTimeInput(props: PMTimeInputProps(ariaLabel: "Opens at", size: .sm))
+        PMTimeInput(props: PMTimeInputProps(size: .sm, ariaLabel: "Opens at"))
       },
       PMStateEntry("invalid", expect: ["invalid": "true"]) {
-        PMTimeInput(props: PMTimeInputProps(ariaLabel: "Opens at", invalid: true))
+        PMTimeInput(props: PMTimeInputProps(invalid: true, ariaLabel: "Opens at"))
       },
       PMStateEntry("disabled", expect: ["disabled": "true"]) {
         PMTimeInput(
-          props: PMTimeInputProps(ariaLabel: "Opens at", defaultValue: Self.opening, disabled: true))
+          props: PMTimeInputProps(defaultValue: Self.opening, disabled: true, ariaLabel: "Opens at"))
       },
     ]
   }

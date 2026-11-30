@@ -69,7 +69,7 @@ public struct MenuStates: PMStates {
   private static let trigger = PMContent(
     PMButton(
       props: PMButtonProps(
-        icon: .overflow, iconOnly: true, label: "Ticket actions", appearance: .ghostNeutral)))
+        label: "Ticket actions", appearance: .ghostNeutral, icon: .overflow, iconOnly: true)))
 
   private static let commands: [PMMenuEntry] = [
     .label(PMMenuLabelEntry(label: "Ticket")),
@@ -109,7 +109,7 @@ public struct MenuStates: PMStates {
   public var entries: [PMStateEntry] {
     [
       PMStateEntry("closed", expect: ["state": "closed", "align": "start"]) {
-        PMMenu(props: PMMenuProps(items: Self.commands, trigger: Self.trigger))
+        PMMenu(props: PMMenuProps(trigger: Self.trigger, items: Self.commands))
       },
       PMStateEntry(
         "open — icons, a hint, danger, disabled, separator and label",

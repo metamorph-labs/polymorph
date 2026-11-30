@@ -34,7 +34,7 @@
       let scene = Scene(
         PMDiff(
           props: PMDiffProps(
-            after: .some(Self.after), before: .some(Self.before), display: .lines,
+            before: Self.before, after: Self.after, display: .lines,
             label: "Numbers")
         )
         // At the top, so the Button stays put if the member keeps it in place.
@@ -76,7 +76,7 @@
         ("Active", "Active", "Active"),
       ]
       for (before, after, spoken) in cases {
-        let scene = Scene(PMDiff(props: PMDiffProps(after: .some(after), before: .some(before))))
+        let scene = Scene(PMDiff(props: PMDiffProps(before: before, after: after)))
         defer { scene.close() }
         XCTAssertNotNil(scene.element(named: spoken), "\(before ?? "nil") → \(after ?? "nil")")
       }

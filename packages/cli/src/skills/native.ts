@@ -505,9 +505,16 @@ project file, so ask the person to take this step rather than editing \`project.
 A file imports PolymorphUI, and also PolymorphTokens where it names a
 ${x(f, 'PMTheme', IOS_TOKENS)}. A member is a view built from one value of its
 props, \`PM<Member>(props: .init(…))\`. The initialiser takes the props as labelled arguments, in
-the order it declares them: the order \`component\` lists the props in, with
-\`appearance\` where \`tone\` would be, and \`loadStatus\` and \`onRetry\` first on a page
-archetype. When the order is wrong, the compiler names the argument that must come first.
+the order it declares them: \`loadStatus\` and \`onRetry\` first on a page archetype, then the
+props the member requires, then the optional ones, each in the order its spec lists them, with
+\`appearance\` where \`variant\` would be, and \`children\` last. When the order is wrong, the
+compiler names the argument that must come first.
+
+Written by hand, a member takes the same props as arguments, as SwiftUI's own views do:
+\`PMStack(gap: .s4) { … }\`, \`PMHeading("Inbox", level: .level3)\`, \`PMText(note, tone:
+.secondary)\`. Words come first and unlabelled, each content slot is a view builder, and
+\`children\` is the trailing one. These initialisers are generated beside the props, in
+\`Generated/Members.swift\`; \`emit\` writes \`props: .init(…)\`, and both draw the same view.
 
 | On the web | In SwiftUI |
 | --- | --- |
@@ -519,10 +526,11 @@ archetype. When the order is wrong, the compiler names the argument that must co
 | A size, an icon role, a spacing step, a sort direction | One enum every member shares: \`size: .sm\` is a ${x(f, 'PMControlSize', IOS_UI)}, \`icon: .add\` a ${both(f, 'PMIconRole')}, \`gap: .s5\` a ${both(f, 'PMSpaceStep')}, \`.desc\` a ${both(f, 'PMSortDirection')} |
 | ${f.m('Grid')}'s \`columns={2}\` | \`columns: .columns2\` |
 | ${f.m('Button')}'s ${f.v('Button', 'variant', 'outline')} with ${f.v('Button', 'tone', 'danger')} | \`appearance: .outlineDanger\`: ${x(f, 'PMButtonAppearance', IOS_UI)} holds only the lawful pairs |
-| A child, or a prop that holds an element (\`control\`, \`trigger\`, \`actions\`) | ${x(f, 'PMContent', IOS_UI)}, SwiftUI's type-erased view: \`AnyView(…)\`, and several as \`AnyView(Group { … })\` |
-| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | SwiftUI's \`AnyView(Text("…"))\`, which takes the member's type step and colour. ${x(f, 'PMText', IOS_UI)} is for words with a size or tone of their own. |
+| A child, or a prop that holds an element (\`control\`, \`trigger\`, \`actions\`) | A view builder: the trailing closure for children, \`actions: { … }\` for a slot. In \`props: .init(…)\` it is ${x(f, 'PMContent', IOS_UI)}, SwiftUI's type-erased view: \`AnyView(…)\`, and several as \`AnyView(Group { … })\` |
+| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | \`PMText("…")\`, or inside a member SwiftUI's \`Text("…")\`, which takes the member's type step and colour. ${x(f, 'PMText', IOS_UI)} is for words with a size or tone of their own. |
 | A callback, \`onClick\` | A \`@MainActor\` closure without the DOM event: \`onClick: actions.onSave\`, \`onChange: { value in … }\` |
-| A value the app controls that may be null, as ${f.m('Select')}'s ${f.p('Select', 'value')} | \`T??\`, written \`.some(model.frequency)\`: given, \`nil\` included. Left out, the member holds the value itself. A value that cannot be null is passed as itself: \`value: model.query\`. |
+| A value the app controls, as ${f.m('Select')}'s ${f.p('Select', 'value')} | Itself, \`value: model.frequency\`, a \`String?\` whose \`nil\` is no choice: the app holds the value. Left out, the member holds its own, from \`defaultValue\`. |
+| A value whose type a mode decides, as ${f.m('Slider')}'s with ${f.p('Slider', 'range')} or ${f.m('ChoiceCard')}'s with ${f.p('ChoiceCard', 'mode')} | The mode's own type, and no mode: \`value: model.price\` is one thumb, \`value: model.span\`, a \`(Double, Double)\`, two; \`value: model.plan\`, one string, is one card, and \`value: model.addOns\`, a list of strings, several. |
 | A data type, such as ${x(f, 'SelectOption', '@polymorph/react-ui')} or ${x(f, 'DateRange', '@polymorph/react-ui')} | \`PM\` and its name: \`.option(PMSelectOption(value: "now", label: "As they happen"))\`, \`PMDateRange(start:end:)\` of two \`PMCalendarDate(year:month:day:)\` |
 | A member's props passed as a value, as ${f.m('ListPage')}'s ${f.p('ListPage', 'emptyState')} | That member's props struct: \`PMEmptyStateProps(icon: .search, title: "No orders match")\` |
 
@@ -576,14 +584,17 @@ struct NotificationsView: View {
     PMSettingsPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: "Notifications",
         children: AnyView(
           Group {
             PMSettingsRow.Group(
               props: .init(
+                title: "Email",
                 children: AnyView(
                   Group {
                     PMSettingsRow(
                       props: .init(
+                        label: "Morning digest",
                         control: AnyView(
                           PMSwitch(
                             props: .init(
@@ -592,53 +603,50 @@ struct NotificationsView: View {
                             )
                           )
                         ),
-                        description: "One email with what changed overnight.",
-                        label: "Morning digest"
+                        description: "One email with what changed overnight."
                       )
                     )
                     PMSettingsRow(
                       props: .init(
+                        label: "Alerts",
                         control: AnyView(
                           PMSelect(
                             props: .init(
-                              onChange: actions.onFrequencyChange,
                               options: model.frequencyOptions,
-                              value: .some(model.frequency)
+                              value: model.frequency,
+                              onChange: actions.onFrequencyChange
                             )
                           )
-                        ),
-                        label: "Alerts"
+                        )
                       )
                     )
                   }
-                ),
-                title: "Email"
+                )
               )
             )
             PMSettingsRow.Group(
               props: .init(
+                title: "Account",
                 children: AnyView(
                   PMSettingsRow(
                     props: .init(
+                      label: "This device",
                       control: AnyView(
                         PMButton(
                           props: .init(
                             label: "Sign out",
-                            onClick: actions.onSignOut,
-                            appearance: .outlineDanger
+                            appearance: .outlineDanger,
+                            onClick: actions.onSignOut
                           )
                         )
-                      ),
-                      label: "This device"
+                      )
                     )
                   )
-                ),
-                title: "Account"
+                )
               )
             )
           }
-        ),
-        title: "Notifications"
+        )
       )
     )
   }
@@ -700,60 +708,60 @@ struct OrdersView: View {
       props: .init(
         loadStatus: model.loadStatus,
         onRetry: actions.onRetry,
-        children: AnyView(
-          PMDataTable(
-            props: .init(
-              columns: model.columns,
-              data: model.orders,
-              emptyState: PMEmptyStateProps(icon: .inbox, title: "No orders yet"),
-              getRowId: actions.getRowId,
-              label: "Orders",
-              onRowClick: actions.onOpenOrder
-            )
-          )
-        ),
+        title: "Orders",
         emptyState: PMEmptyStateProps(
+          title: "No orders match these filters",
           icon: .search,
           secondaryAction: AnyView(
             PMButton(
               props: .init(
                 label: "Clear filters",
-                onClick: actions.onClearFilters,
-                appearance: .ghostNeutral
+                appearance: .ghostNeutral,
+                onClick: actions.onClearFilters
               )
             )
-          ),
-          title: "No orders match these filters"
+          )
         ),
         filters: AnyView(
           PMFilterBar(
             props: .init(
-              children: AnyView(
-                PMDateRangePicker(
-                  props: .init(
-                    ariaLabel: "Placed between",
-                    onChange: actions.onPlacedChange,
-                    size: .sm,
-                    value: .some(model.placed)
-                  )
-                )
-              ),
               isFiltered: model.isFiltered,
               onClear: actions.onClearFilters,
               search: AnyView(
                 PMSearchInput(
                   props: .init(
-                    ariaLabel: "Search orders",
+                    value: model.query,
                     onChange: actions.onQueryChange,
                     size: .sm,
-                    value: model.query
+                    ariaLabel: "Search orders"
+                  )
+                )
+              ),
+              children: AnyView(
+                PMDateRangePicker(
+                  props: .init(
+                    value: model.placed,
+                    onChange: actions.onPlacedChange,
+                    size: .sm,
+                    ariaLabel: "Placed between"
                   )
                 )
               )
             )
           )
         ),
-        title: "Orders"
+        children: AnyView(
+          PMDataTable(
+            props: .init(
+              columns: model.columns,
+              data: model.orders,
+              getRowId: actions.getRowId,
+              emptyState: PMEmptyStateProps(title: "No orders yet", icon: .inbox),
+              label: "Orders",
+              onRowClick: actions.onOpenOrder
+            )
+          )
+        )
       )
     )
   }
@@ -811,8 +819,8 @@ extension OrdersModel {
           AnyView(
             PMBadge(
               props: .init(
-                children: order.status.rawValue.capitalized,
-                tone: order.status == .open ? .accent : .neutral, variant: .soft)))
+                variant: .soft, tone: order.status == .open ? .accent : .neutral,
+                children: order.status.rawValue.capitalized)))
         }),
       PMDataTableColumn(key: "total", header: "Total", value: { $0.total }, numeric: true),
     ]
@@ -942,12 +950,12 @@ struct Flagged: View {
   var body: some View {
     PMBespoke(
       props: .init(
+        reason: "Unread marker: the vocabulary has no dot that is not a Badge.",
         children: AnyView(
           Circle().fill(theme.colors.accentBg.color)
             .frame(width: theme.defaultDensity.space.s6, height: theme.defaultDensity.space.s6)
             .accessibilityHidden(true)
-        ),
-        reason: "Unread marker: the vocabulary has no dot that is not a Badge."
+        )
       )
     )
   }
@@ -1066,14 +1074,14 @@ without a default, such as \`label\` on \`PMButton\`, must be given.
 | ${f.m('Button')}'s ${f.v('Button', 'variant', 'outline')} with ${f.v('Button', 'tone', 'danger')} | \`appearance = PMButtonAppearance.OutlineDanger\`, one of the lawful pairs |
 | A child | The trailing lambda: \`PMCard { … }\` |
 | A prop that holds an element (\`control\`, \`actions\`, \`search\`) | A \`@Composable\` lambda: \`control = { PMSwitch(…) }\` |
-| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | Material's \`Text("…")\`, which takes the style the member provides. ${x(f, 'PMText', KOTLIN_MEMBERS)} is for words with a size or tone of their own. |
+| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | Material's \`Text("…")\`, which takes the style the member provides. ${x(f, 'PMText', KOTLIN_MEMBERS)} is for words with a size or tone of their own: \`PMText("…", tone = PMTextTone.Secondary)\`. A member whose children are words takes them first: \`PMHeading("Inbox")\`. |
 | A callback | A function without the DOM event. A required action binds as a reference, \`onClick = actions::onSignOut\`, and an optional one as itself, \`onRetry = actions.onRetry\` |
-| A value the app controls that may be null, as ${f.m('Select')}'s ${f.p('Select', 'value')} | \`value = PMSome(model.frequency)\`: given, \`null\` included. Left out, the member holds the value itself. A value that cannot be null is passed as itself: \`value = model.query\`. |
+| A value the app controls, as ${f.m('Select')}'s ${f.p('Select', 'value')} | Itself, \`value = model.frequency\`, a \`String?\` whose \`null\` is no choice: the app holds the value. Left out, the member holds its own, from \`defaultValue\`. |
+| A value whose type a mode decides, as ${f.m('Slider')}'s with ${f.p('Slider', 'range')} or ${f.m('ChoiceCard')}'s with ${f.p('ChoiceCard', 'mode')} | The mode's own type, and no mode: \`value = model.price\` is one thumb, \`value = model.span\`, a \`Pair<Double, Double>\`, two; one string is one card, and a list of strings several. |
 | A data type, such as ${x(f, 'SelectOption', '@polymorph/react-ui')} or ${x(f, 'DateRange', '@polymorph/react-ui')} | \`PM\` and its name: \`PMSelectOptionEntry.Option(PMSelectOption(value = "now", label = "As they happen"))\`, \`PMDateRange(start, end)\` of two \`PMCalendarDate(year = 2026.0, month = 3.0, day = 18.0)\` |
 | A member's props passed as a value, as ${f.m('ListPage')}'s ${f.p('ListPage', 'emptyState')} | That member's props class: \`PMEmptyStateProps(title = "No orders match")\` |
 
-${x(f, 'PMSome', KOTLIN_UI)} tells a value that is given as null from a value left out. A prop
-named \`as\` is written between backticks in Kotlin, because \`as\` is a keyword there.
+A prop named \`as\` is written between backticks in Kotlin, because \`as\` is a keyword there.
 
 ## Where the declarations are
 
@@ -1081,7 +1089,7 @@ named \`as\` is written between backticks in Kotlin, because \`as\` is a keyword
 \`Contracts.kt\` every props class, enum and data type, both in
 \`platforms/android/ui/src/generated/kotlin/dev/polymorph/ui/\`. \`PolymorphUI.kt\` in
 \`platforms/android/ui/src/main/kotlin/dev/polymorph/ui/\` declares ${local('PMLoadStatus')},
-${local('PMSome')}, ${local('PMControlSize')} and ${local('PMContent')}, and the
+${local('PMControlSize')} and ${local('PMContent')}, and the
 \`PolymorphUI*.kt\` files beside it the composition locals. An app on JitPack has the compiled
 modules only: an IDE opens a declaration, or the files are in the repository at the release tag,
 under \`${REPOSITORY}/tree/${tag}/platforms/android/ui/src\`. With a checkout beside the app, print
@@ -1110,7 +1118,6 @@ import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSettingsPage
 import dev.polymorph.ui.PMSettingsRow
 import dev.polymorph.ui.PMSettingsRowGroup
-import dev.polymorph.ui.PMSome
 import dev.polymorph.ui.PMSwitch
 
 /** What \`NotificationsScreen\` shows. \`loadStatus\` says which of the four load states it is in. */
@@ -1137,33 +1144,33 @@ fun NotificationsScreen(model: NotificationsModel, actions: NotificationsActions
     PMSettingsPage(loadStatus = model.loadStatus, title = "Notifications") {
         PMSettingsRowGroup(title = "Email") {
             PMSettingsRow(
+                label = "Morning digest",
                 control = {
                     PMSwitch(checked = model.digest, onCheckedChange = actions::onDigestChange)
                 },
                 description = "One email with what changed overnight.",
-                label = "Morning digest",
             )
             PMSettingsRow(
+                label = "Alerts",
                 control = {
                     PMSelect(
-                        onChange = actions::onFrequencyChange,
                         options = model.frequencyOptions,
-                        value = PMSome(model.frequency),
+                        value = model.frequency,
+                        onChange = actions::onFrequencyChange,
                     )
                 },
-                label = "Alerts",
             )
         }
         PMSettingsRowGroup(title = "Account") {
             PMSettingsRow(
+                label = "This device",
                 control = {
                     PMButton(
                         label = "Sign out",
-                        onClick = actions::onSignOut,
                         appearance = PMButtonAppearance.OutlineDanger,
+                        onClick = actions::onSignOut,
                     )
                 },
-                label = "This device",
             )
         }
     }
@@ -1204,7 +1211,6 @@ import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMListPage
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMSearchInput
-import dev.polymorph.ui.PMSome
 
 /** What \`OrdersScreen\` shows. \`loadStatus\` says which of the four load states it is in. */
 data class OrdersModel(
@@ -1235,13 +1241,14 @@ fun OrdersScreen(model: OrdersModel, actions: OrdersActions) {
     PMListPage(
         loadStatus = model.loadStatus,
         onRetry = actions::onRetry,
+        title = "Orders",
         emptyState = PMEmptyStateProps(
             icon = PMIconRole.Search,
             secondaryAction = {
                 PMButton(
                     label = "Clear filters",
-                    onClick = actions::onClearFilters,
                     appearance = PMButtonAppearance.GhostNeutral,
+                    onClick = actions::onClearFilters,
                 )
             },
             title = "No orders match these filters",
@@ -1252,28 +1259,27 @@ fun OrdersScreen(model: OrdersModel, actions: OrdersActions) {
                 onClear = actions::onClearFilters,
                 search = {
                     PMSearchInput(
-                        ariaLabel = "Search orders",
+                        value = model.query,
                         onChange = actions::onQueryChange,
                         size = PMControlSize.Sm,
-                        value = model.query,
+                        ariaLabel = "Search orders",
                     )
                 },
             ) {
                 PMDateRangePicker(
-                    ariaLabel = "Placed between",
+                    value = model.placed,
                     onChange = actions::onPlacedChange,
                     size = PMControlSize.Sm,
-                    value = PMSome(model.placed),
+                    ariaLabel = "Placed between",
                 )
             }
         },
-        title = "Orders",
     ) {
         PMDataTable(
             columns = model.columns,
             data = model.orders,
-            emptyState = PMEmptyStateProps(icon = PMIconRole.Inbox, title = "No orders yet"),
             getRowId = actions::getRowId,
+            emptyState = PMEmptyStateProps(icon = PMIconRole.Inbox, title = "No orders yet"),
             label = "Orders",
             onRowClick = actions::onOpenOrder,
         )
@@ -1346,9 +1352,9 @@ val orderColumns: List<PMDataTableColumn<Order>> = listOf(
         value = { it.status.label },
         cell = { order ->
             PMBadge(
-                children = order.status.label,
-                tone = if (order.status == Order.Status.Open) PMBadgeTone.Accent else PMBadgeTone.Neutral,
                 variant = PMBadgeVariant.Soft,
+                tone = if (order.status == Order.Status.Open) PMBadgeTone.Accent else PMBadgeTone.Neutral,
+                children = order.status.label,
             )
         },
     ),

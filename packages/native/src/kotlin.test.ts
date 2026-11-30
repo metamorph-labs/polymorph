@@ -257,8 +257,16 @@ describe('the Kotlin mapping', () => {
     field('Input', 'onChange: ((String) -> Unit)? = null')
     field('Input', 'onBlur: (() -> Unit)? = null')
     field('Pagination', 'onPageChange: (Double) -> Unit')
-    // Null is a value and omission another: an optional prop that takes null has two levels.
-    field('Select', 'value: PMSome<String?>? = null')
+    // A controlled value that takes null is held: who holds it, and the app's value.
+    field('Select', 'value: PMHeld<String?> = PMHeld.Member')
+    field('Select', 'defaultValue: String? = null')
+    field('Diff', 'before: String? = null')
+    expect(set.files['Members.kt']).toContain('    value: String?,\n')
+    expect(set.files['Members.kt']).toContain('value = PMHeld.App(value)')
+    // Words lead, as Material's `Text(text)` takes them, and a paragraph takes words as `text`.
+    expect(set.files['Members.kt']).toMatch(/fun PMHeading\(\n {4}children: String,\n/)
+    expect(set.files['Members.kt']).toMatch(/fun PMText\(\n {4}text: String,\n/)
+    expect(set.files['Members.kt']).toContain('children = { Text(text) }')
     field('Select', 'onChange: ((String?) -> Unit)? = null')
     field('Select', 'options: List<PMSelectOptionEntry>')
     field('Toast', 'action: PMToastAction? = null')
@@ -395,7 +403,7 @@ describe('the Kotlin mapping', () => {
     // content result is a composable slot too.
     expect(probe).toContain('    val aside: (@Composable (String) -> Unit)? = null,\n')
     expect(contract.files['Members.kt']).toContain(
-      '    PMProbe.Render(PMProbeProps(onKey = onKey, `in` = `in`, range = range, note = note, label = label, aside = aside))\n',
+      '    PMProbe.Render(PMProbeProps(`in` = `in`, label = label, onKey = onKey, aside = aside, note = note, range = range))\n',
     )
   })
 

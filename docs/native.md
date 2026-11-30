@@ -281,18 +281,116 @@ the tables a native screen is held to, is
 The members a screen composes have contracts of their own, generated from the registry:
 `PM<Member>Props` in `Contracts.swift` (`packages/native/src/contracts.ts`) and in `Contracts.kt`
 (`packages/native/src/kotlin.ts`), and a part's `PM<Member><Part>Props`. Both write a member's
-props in one order. A page archetype other than `AppShell` starts with `loadStatus` and then
-`onRetry`. The web's props follow in the order the registry lists them, which is by name, with
-`variant` and `tone` as one `appearance` where the first of the two falls. The Swift struct's
-fields and its initialiser's parameters, the Kotlin class's constructor parameters and the
-parameters of the composable `Members.kt` declares for the member are all in that order, except
-that the composable takes `children` last, so it can trail. A new prop takes its place by its
-name, so it moves every prop after it one place. Props are passed by name on both platforms:
-Swift's initialiser has a label for every parameter, which a call writes in that order, and the
-screen emitter names every argument of a Kotlin call, which Kotlin matches by name in any order.
-A new optional prop therefore leaves each such call as it was. Kotlin also accepts arguments by
-position, and a call that passed props that way would bind each to whatever prop is now in its
-place.
+props in one order, the contract order:
+
+1. a page archetype other than `AppShell` starts with `loadStatus` and then `onRetry`;
+2. then the props the web's type requires, in the order the member's spec names them in its API
+   section;
+3. then the optional props, in the same order;
+4. the props the spec does not name (the conventions' `aria-*`) come after those it names, in
+   each group, by name;
+5. `children` comes last, so a view builder or a composable lambda can trail.
+
+A part's props are in the order of the part's own table or section. A row that names several
+props (`value` / `defaultValue` / `onChange(value)`) names them in that order, and `variant` and
+`tone` are one `appearance`, where the first of the two falls. The spec's order is its author's:
+a table lists what a reader needs first, first, and keeps a value beside its default and its
+event. The required props lead because every call writes them, and Button's `label` would
+otherwise come seventh. The Swift struct's fields and every initialiser's parameters, the Kotlin
+class's constructor parameters and the parameters of the composables `Members.kt` declares for
+the member are all in that order, except that a member whose `children` are words takes them
+first in its composables and its SwiftUI view initialisers ("A member written by hand", below). `packages/native/src/order.test.ts` holds both platforms'
+contracts to the rule, reading the order from the spec's own text, and the registry publishes it
+as each member's `specOrder`.
+
+Swift's initialiser has a label for every parameter, and a call writes the labels in the
+parameters' order, so the order is API: moving a row in a spec's table moves that argument in
+every Swift call that writes it. A new optional prop takes the place its row gives it and leaves
+each call as it was, because a call that omits it is still in order. The screen emitter names
+every argument of a Kotlin call, which Kotlin matches by name in any order. Kotlin also accepts
+arguments by position, and a call that passed props that way would bind each to whatever prop is
+in its place.
+
+### A controlled value is the app's own state
+
+A call passes a member its value as the app holds it: `value: store.guests`, where `guests` is a
+`Double?`, in Swift, and `value = state.guests` in Kotlin. No value is wrapped, and no generated
+type has two levels of optionality. The rule has three parts, the same on both platforms:
+
+- **Absent and `null` are one value.** A prop the web types `T | null` and may leave out is one
+  optional, `T?`, wherever leaving it out and passing `null` mean the same: `defaultValue`,
+  Diff's `before` and `after`.
+- **A controlled value that takes `null` is held.** Select's, Combobox's and Tree's `value`, the
+  date and time fields', NumberInput's, DurationInput's and Rating's: the web tells the member
+  holding its own value (`undefined`) from the app's empty value (`null`). A call tells them apart
+  by whether it passes `value` at all. Each such member has two initialisers in Swift and two
+  composables in Kotlin: one without `value`, where the member holds its own from
+  `defaultValue`, and one with `value: T?`, required, where the app holds it and `nil` or `null`
+  is no value. The props store which in `PMHeld` (`.member`, `.app(value)`), declared in each
+  foundation, which a member reads as `props.value.or(own)` and an app never writes. SwiftUI's
+  `Picker(selection:)` and Material's controls take the app's state the same way: the value given
+  is the one drawn.
+- **A value whose type another prop decides takes its case's own type.** Slider's value is a
+  number, or a `(low, high)` pair with `range`; Accordion's and ChoiceCard's is one string, or a
+  list in `multiple`. Each case has its own two initialisers or composables, with and without
+  `value`, whose value, default and callbacks take the case's type and which set the deciding
+  prop themselves: `PMSlider(props: .init(value: store.price, onChange: { store.price = $0 }))`,
+  and `.init(value: store.span)` for a `(Double, Double)` is the range. The first case is the
+  one a call that gives neither value takes, so a later case's call without `value` gives its
+  `defaultValue` (`defaultValue: []` for an empty `multiple`). The props store the union
+  (`PMSliderValue`, `PMChoiceValue`), which the member switches on. This is the shape of
+  SwiftUI's `List(selection:)`, whose selection's type says single or multiple, and of Material's
+  `Slider` beside `RangeSlider`, here as one member.
+
+A `MultiSelect`'s value stays a list, `[String]` and `List<String>`, in the options' order, which
+a set would not keep. `packages/native/src/values.test.ts` holds both platforms' contracts to the
+rule: no type with two optional levels, no initialiser or composable that takes `PMHeld` or a
+moded member's union, and the two calls of each held value and each moded case.
+
+### A member written by hand
+
+A hand-written SwiftUI screen writes a member as SwiftUI writes its own views. `Members.swift`
+(`Generated/`, by `pnpm native:contracts`) gives every member and part with a view an initialiser
+for each way its props are written, which takes them as arguments:
+
+- a member whose words are its `children` (Heading, Badge, Link, Code, Kbd) takes them first and
+  unlabelled: `PMHeading("Inbox", level: .level3)`;
+- each content slot is a view builder, and `children` is the trailing one:
+  `PMStack(gap: .s4) { PMText("Two replies") }`, `PMSettingsRow(label: "Digest") { PMSwitch(…) }`;
+- a slot the props hold as optional defaults to an empty builder, which hands the member `nil`,
+  and a member whose `children` are optional has a second initialiser without them;
+- Text, Alert, Banner and Collapsible, whose content the web draws in their own text recipe when it
+  is bare words, also take their words as a string: `PMText("Drafts are kept", tone: .secondary)`,
+  drawn as `Text(verbatim:)`.
+
+Each initialiser calls the generated `props:` one, which stays: the screen emitter writes it, and
+a member's own rendering builds the props it hands on. A new member gets its initialisers from its
+contract. On Android the composables in `Members.kt` already take content as Compose does, a
+`children` slot as the trailing lambda and every other slot as a `@Composable` lambda; their words
+lead in the same way (`PMHeading("Inbox", level = …)`), and the same members have a second
+composable that takes their words as `text` (`PMText("Drafts are kept", tone = …)`), drawn as
+Material's `Text`. The list of them is `WORDS` in `packages/native/src/contracts.ts`.
+
+### Moving a native app to this API
+
+An app written against the earlier contracts, whose props were in name order and whose values had
+two levels of optionality, moves in four steps. The compiler finds each place.
+
+1. **Swift argument order.** Write each `props: .init(…)` call's labels in the contract order. The
+   compiler names the argument that must come first ("argument 'gap' must precede argument
+   'children'"). Kotlin's named arguments need no change.
+2. **Held values.** Pass the app's state as it is: `value: .some(store.date)` is
+   `value: store.date`, and `value = PMSome(state.date)` is `value = state.date`. A call that
+   passed `value: nil` or `PMSome(null)` for no value passes `value: nil`; one that left `value`
+   out still leaves it out. `defaultValue: .some(x)` is `defaultValue: x`.
+3. **Moded values.** Pass Slider's, Accordion's and ChoiceCard's value as its mode's own type and
+   drop the mode: `value: .single(store.price)` with `range` absent is `value: store.price`,
+   `defaultValue: .range((20, 80)), range: true` is `defaultValue: (20, 80)`, and
+   `mode: .multiple, value: .multiple(ids)` is `value: ids`. A callback takes the plain value:
+   `onChange: { store.price = $0 }`. A screen spec's input typed `ChoiceValue` is typed `string`
+   or `string[]`.
+4. **Wrapping helpers.** A helper that built `PM<Member>(props: .init(…, children: AnyView(…)))`
+   from a builder is the generated initialiser: `PMStack(gap: .s4) { … }`, `PMText("…")`.
 
 A spec for `ios` or `android` is emitted to this contract (below). The two emitters share the
 type table, the walk over the tree and the faults (`packages/spec/src/emit-native.ts`); each
@@ -342,9 +440,11 @@ literals onto
 them: `"sm"` is `.sm`, `"variant": "ghost", "tone": "neutral"` is `appearance: .ghostNeutral`, a
 structured object is the struct its prop holds (`PMEmptyStateProps(…)`), an element is
 `AnyView(PM<Member>(props: .init(…)))`, and several elements are one `AnyView(Group { … })`. A
-binding in an event prop reads `actions`, any other binding `model`, and a model value bound to a
-prop that is both nullable and optional is passed as `.some(…)`. A value the contract has no
-place for is refused with a `SwiftContractError` (a `NativeContractError`) and nothing is
+binding in an event prop reads `actions`, any other binding `model`, and a value is passed as it
+is. Where the contract has several initialisers for a member, the emitter writes the one the
+spec's props take: the one with `value` when the spec gives it, and a moded member's case by the
+literal of its deciding prop (`"range": true`), which it then leaves out. A value the contract has
+no place for is refused with a `SwiftContractError` (a `NativeContractError`) and nothing is
 written: a `columns` of 5 where `PMGridColumns` has no such case, a prop the contract declares as
 `PMUnsupported…` because the table cannot express it, a binding whose input's type is not the
 prop's (`Text(verbatim:)` given a `Double`, an optional action where a closure is required), or a
@@ -860,9 +960,9 @@ literal is written in the package's terms: `"sm"` is `PMControlSize.Sm`, `"varia
 class its prop holds, a list is `listOf(…)`, a number is a `Double` (`1.0`), and text drawn where a
 view goes is Material's `Text("…")`, which takes the style and colour the member around it
 provides. A required action is bound as a reference, `actions::onNewTicket`, and an optional one,
-an input typed `(() => void) | null`, as itself: `onRetry = actions.onRetry`. Any value given to a
-prop that is both nullable and optional is wrapped in `PMSome`. What the contract has no place for
-is refused with a
+an input typed `(() => void) | null`, as itself: `onRetry = actions.onRetry`. A value is passed
+as it is, and where `Members.kt` declares several composables for a member, the emitter calls the
+one the spec's props take, as on iOS. What the contract has no place for is refused with a
 `KotlinContractError`, as on iOS, and validation holds the spec to the same faults. The file is
 laid out at 100 columns with Kotlin's four-space indent and trailing commas, and the same spec and
 path give the same bytes.
