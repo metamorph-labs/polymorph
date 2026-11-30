@@ -96,9 +96,12 @@ export default describeMember({
     // Engines disagree on what a picture with no size of its own says as its `naturalWidth`
     // (Firefox 0, Chromium and WebKit the default object size), and an unsized frame draws it at
     // no width, so one drawn at no width while the frame's container has room is one. The
-    // container is the nearest element above the frame that draws a box, past a host element.
+    // container is the nearest element above the frame that draws a box, past a host element. A
+    // frame already drawn as wide as its container holds a picture found to have none, measured
+    // now at the container's width: a picture the page already holds is heard twice, settled and
+    // then loaded, and the second hearing keeps the first's answer.
     sizelessIn:
-      '(element: HTMLImageElement): boolean => { if (element.naturalWidth === 0) return true; if (element.getBoundingClientRect().width > 0) return false; let container = element.parentElement?.parentElement ?? null; while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display)) container = container.parentElement; return (container?.clientWidth ?? 0) > 0 }',
+      "(element: HTMLImageElement): boolean => { if (element.naturalWidth === 0) return true; if (element.parentElement?.hasAttribute('data-sizeless') === true) return true; if (element.getBoundingClientRect().width > 0) return false; let container = element.parentElement?.parentElement ?? null; while (container !== null && /^(?:contents|inline)$/.test(getComputedStyle(container).display)) container = container.parentElement; return (container?.clientWidth ?? 0) > 0 }",
     onLoaded:
       "(event: Event): void => { loaded = request; sizeless = sizelessIn(event.target as HTMLImageElement) ? request : '' }",
     // A picture can settle before its listeners exist: the browser kept it, or the markup came

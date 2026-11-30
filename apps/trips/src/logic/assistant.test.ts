@@ -121,15 +121,24 @@ describe('a scripted turn', () => {
 })
 
 describe('stopping', () => {
-  it('keeps what arrived, drops a tool call that had not finished and skips the open steps', () => {
+  it('keeps what arrived, stops the tool call and the step that were running, and skips the rest', () => {
     const frames = scriptFrames(sintra, PACE)
     const running = frames.findIndex((_, index) =>
       after(sintra, index + 1).tools.some((tool) => tool.status === 'running'),
     )
-    const stopped = stopReply(after(sintra, running + 1))
+    const before = after(sintra, running + 1)
+    const stopped = stopReply(before)
     expect(stopped.status).toBe('stopped')
-    expect(stopped.tools).toEqual([])
-    expect(stopped.plan?.steps.every((step) => step.status === 'skipped')).toBe(true)
+    expect(stopped.tools.map((tool) => [tool.name, tool.status])).toEqual(
+      before.tools.map((tool) => [tool.name, tool.status === 'running' ? 'stopped' : tool.status]),
+    )
+    expect(stopped.tools.some((tool) => tool.status === 'stopped')).toBe(true)
+    expect(stopped.plan?.steps.map((step) => step.status)).toEqual(
+      before.plan?.steps.map((step) =>
+        step.status === 'done' ? 'done' : step.status === 'running' ? 'stopped' : 'skipped',
+      ),
+    )
+    expect(stopped.plan?.steps.some((step) => step.status === 'stopped')).toBe(true)
     expect(stopped.reasoning?.streaming).toBe(false)
     expect(stopped.asking).toBe(false)
   })

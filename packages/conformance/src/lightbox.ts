@@ -347,6 +347,13 @@ export function lightboxLaw({ shell, mount }: LightboxLaw): void {
         Math.max(box.width / window.innerWidth, box.height / window.innerHeight),
       ).toBeGreaterThan(0.85)
       expect(Math.abs(box.left + box.width / 2 - window.innerWidth / 2)).toBeLessThan(2)
+
+      // A picture the page already holds is settled when the lightbox opens and then heard to
+      // load as well. Heard again, it keeps the window's width.
+      image.dispatchEvent(new Event('load'))
+      await settled()
+      expect(image.closest('[data-sizeless]'), 'the frame still knows').not.toBeNull()
+      expect(image.getBoundingClientRect().width).toBeCloseTo(box.width, 0)
     })
 
     it('draws Image’s fallback, named by the picture’s alt, for a picture that fails', async () => {

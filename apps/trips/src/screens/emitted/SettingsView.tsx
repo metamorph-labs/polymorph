@@ -86,7 +86,14 @@ export function SettingsView({
         />
         <SettingsRow
           label={words.modeLabel}
-          control={<ModeSwitch size="sm" label={words.modeLabel} messages={modeMessages} />}
+          control={
+            <ModeSwitch
+              size="sm"
+              label={words.modeLabel}
+              messages={modeMessages}
+              order={['system', 'light', 'dark']}
+            />
+          }
         />
       </SettingsRow.Group>
       <SettingsRow.Group title={words.notifications}>
@@ -114,7 +121,13 @@ export function SettingsView({
         <SettingsRow
           label={words.signOut}
           control={
-            <Button variant="outline" tone="danger" label={words.signOut} onClick={onAskSignOut} />
+            <Button
+              variant="outline"
+              tone="danger"
+              label={words.signOut}
+              onClick={onAskSignOut}
+              icon="signout"
+            />
           }
         />
       </SettingsRow.Group>

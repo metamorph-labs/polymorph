@@ -106,6 +106,10 @@ export interface ImageProps {
  */
 function sizelessIn(element: HTMLImageElement): boolean {
   if (element.naturalWidth === 0) return true
+  // A frame already drawn as wide as its container holds a picture found to have no size of its
+  // own, and measured now that picture has the container's width. A picture the page already
+  // holds is heard twice, settled and then loaded, so the second hearing keeps the first's answer.
+  if (element.parentElement?.hasAttribute('data-sizeless') === true) return true
   if (element.getBoundingClientRect().width > 0) return false
   // The frame's container: the nearest element above the frame that draws a
   // box, past a framework's host element, which draws none.

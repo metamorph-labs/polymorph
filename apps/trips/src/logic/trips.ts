@@ -24,15 +24,6 @@ export function departure(trip: Trip): string {
   return first === undefined ? `${trip.start}T00:00:00` : `${first.date}T${first.time}:00`
 }
 
-/**
- * The whole days and hours from `now` to a moment, while more than a day is left. In the last day
- * it is `null`, and the screen counts hours, minutes and seconds instead.
- */
-export function daysAndHours(until: string, now: number): { days: number; hours: number } | null {
-  const hours = Math.floor((new Date(until).getTime() - now) / 3_600_000)
-  return hours < 24 ? null : { days: Math.floor(hours / 24), hours: hours % 24 }
-}
-
 export interface TripDay {
   day: number
   date: string

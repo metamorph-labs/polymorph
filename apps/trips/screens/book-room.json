@@ -14,7 +14,7 @@
     {
       "name": "roomId",
       "type": "string",
-      "doc": "The room heading's id, which the error summary links to."
+      "doc": "The room field's id, which the error summary links to."
     },
     {
       "name": "roomLabel",
@@ -35,7 +35,7 @@
     {
       "name": "roomError",
       "type": "string | undefined",
-      "doc": "Set after a refused continue. An Alert with no title draws nothing."
+      "doc": "Set after a refused continue."
     },
     {
       "name": "extrasLabel",
@@ -73,34 +73,20 @@
         },
         "children": [
           {
-            "component": "Stack",
+            "component": "FormField",
             "props": {
-              "gap": 3
+              "id": {
+                "$": "roomId"
+              },
+              "label": {
+                "$": "roomLabel"
+              },
+              "error": {
+                "$": "roomError"
+              },
+              "required": true
             },
             "children": [
-              {
-                "component": "Heading",
-                "props": {
-                  "level": 3,
-                  "id": {
-                    "$": "roomId"
-                  }
-                },
-                "children": [
-                  {
-                    "$": "roomLabel"
-                  }
-                ]
-              },
-              {
-                "component": "Alert",
-                "props": {
-                  "tone": "danger",
-                  "title": {
-                    "$": "roomError"
-                  }
-                }
-              },
               {
                 "component": "ChoiceCard",
                 "props": {
@@ -123,34 +109,16 @@
             ]
           },
           {
-            "component": "Stack",
+            "component": "FormField",
             "props": {
-              "gap": 3
+              "label": {
+                "$": "extrasLabel"
+              },
+              "description": {
+                "$": "extrasHelp"
+              }
             },
             "children": [
-              {
-                "component": "Heading",
-                "props": {
-                  "level": 3
-                },
-                "children": [
-                  {
-                    "$": "extrasLabel"
-                  }
-                ]
-              },
-              {
-                "component": "Text",
-                "props": {
-                  "tone": "secondary",
-                  "size": "sm"
-                },
-                "children": [
-                  {
-                    "$": "extrasHelp"
-                  }
-                ]
-              },
               {
                 "component": "ChoiceCard",
                 "props": {

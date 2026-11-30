@@ -1,10 +1,10 @@
 {
   "spec": "polymorph-screen/1",
   "name": "TripsView",
-  "purpose": "The trips, upcoming or past. The container hands in the list, which is skeletons while it loads.",
+  "purpose": "The trips, upcoming or past, each a card that opens its itinerary, and placeholders of the same shape while the list loads.",
   "types": {
-    "@polymorph/react-ui": ["SegmentedControlOption", "EmptyStateProps"],
-    "react": ["ReactNode"]
+    "../TripsPage": ["TripCard"],
+    "@polymorph/react-ui": ["SegmentedControlOption", "EmptyStateProps"]
   },
   "inputs": [
     {
@@ -36,10 +36,6 @@
       "type": "string"
     },
     {
-      "name": "refreshing",
-      "type": "boolean"
-    },
-    {
       "name": "onRefresh",
       "type": "() => void"
     },
@@ -52,9 +48,19 @@
       "type": "EmptyStateProps"
     },
     {
-      "name": "list",
-      "type": "ReactNode",
-      "doc": "The Grid of trip Cards, or its skeletons: a spec has no loop and no condition. The body is bare, so the Cards sit on the page."
+      "name": "loading",
+      "type": "boolean",
+      "doc": "Whether the list is loading. The refresh Button shows it too."
+    },
+    {
+      "name": "loadingLabel",
+      "type": "string",
+      "doc": "What the placeholders stand for, said once for the three."
+    },
+    {
+      "name": "trips",
+      "type": "TripCard[]",
+      "doc": "The trips the filter keeps, in its order."
     }
   ],
   "root": {
@@ -76,7 +82,7 @@
             "$": "refreshLabel"
           },
           "loading": {
-            "$": "refreshing"
+            "$": "loading"
           },
           "onClick": {
             "$": "onRefresh"
@@ -111,7 +117,304 @@
     },
     "children": [
       {
-        "$": "list"
+        "$when": "loading",
+        "cases": {
+          "true": {
+            "component": "Grid",
+            "props": {
+              "columns": 3,
+              "gap": 5
+            },
+            "children": [
+              {
+                "component": "Card",
+                "props": {
+                  "media": {
+                    "component": "Skeleton",
+                    "props": {
+                      "shape": "rect",
+                      "aspectRatio": 1.5,
+                      "label": {
+                        "$": "loadingLabel"
+                      }
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "md",
+                          "width": "half"
+                        }
+                      },
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "sm",
+                          "width": "full"
+                        }
+                      },
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "sm",
+                          "width": "twoThirds"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Card",
+                "props": {
+                  "media": {
+                    "component": "Skeleton",
+                    "props": {
+                      "shape": "rect",
+                      "aspectRatio": 1.5
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "md",
+                          "width": "half"
+                        }
+                      },
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "sm",
+                          "width": "full"
+                        }
+                      },
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "sm",
+                          "width": "twoThirds"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "component": "Card",
+                "props": {
+                  "media": {
+                    "component": "Skeleton",
+                    "props": {
+                      "shape": "rect",
+                      "aspectRatio": 1.5
+                    }
+                  }
+                },
+                "children": [
+                  {
+                    "component": "Stack",
+                    "props": {
+                      "gap": 3
+                    },
+                    "children": [
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "md",
+                          "width": "half"
+                        }
+                      },
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "sm",
+                          "width": "full"
+                        }
+                      },
+                      {
+                        "component": "Skeleton",
+                        "props": {
+                          "textStep": "sm",
+                          "width": "twoThirds"
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "false": {
+            "component": "Grid",
+            "props": {
+              "columns": 3,
+              "gap": 5
+            },
+            "children": [
+              {
+                "$each": "trips",
+                "as": "trip",
+                "key": "id",
+                "element": {
+                  "component": "Card",
+                  "props": {
+                    "as": "article",
+                    "href": {
+                      "$": "trip.href"
+                    },
+                    "label": {
+                      "$": "trip.title"
+                    },
+                    "media": {
+                      "$when": "trip.pictured",
+                      "cases": {
+                        "true": {
+                          "component": "Image",
+                          "props": {
+                            "src": {
+                              "$": "trip.pictureSrc"
+                            },
+                            "alt": {
+                              "$": "trip.pictureAlt"
+                            },
+                            "aspectRatio": 1.5
+                          }
+                        }
+                      }
+                    }
+                  },
+                  "children": [
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "gap": 3
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": 2
+                          },
+                          "children": [
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 2
+                              },
+                              "children": [
+                                {
+                                  "$": "trip.title"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Inline",
+                              "children": [
+                                {
+                                  "component": "Badge",
+                                  "props": {
+                                    "tone": {
+                                      "$": "trip.statusTone"
+                                    }
+                                  },
+                                  "children": [
+                                    {
+                                      "$": "trip.status"
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": 1
+                          },
+                          "children": [
+                            {
+                              "$when": "trip.showsStay",
+                              "cases": {
+                                "true": {
+                                  "component": "Text",
+                                  "children": [
+                                    {
+                                      "$": "trip.stayLine"
+                                    }
+                                  ]
+                                }
+                              }
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "size": "sm",
+                                "tone": "secondary"
+                              },
+                              "children": [
+                                {
+                                  "$": "trip.dates"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "size": "sm",
+                                "tone": "secondary"
+                              },
+                              "children": [
+                                {
+                                  "$": "trip.nightsAndGuests"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "size": "sm",
+                                "tone": "secondary"
+                              },
+                              "children": [
+                                {
+                                  "component": "RelativeTime",
+                                  "props": {
+                                    "value": {
+                                      "$": "trip.start"
+                                    },
+                                    "mode": "relative",
+                                    "format": "long"
+                                  }
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        }
       }
     ]
   }

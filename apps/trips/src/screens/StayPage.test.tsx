@@ -30,9 +30,13 @@ describe('A stay', () => {
     expect(await screen.findByText('Air conditioning')).toBeTruthy()
   })
 
-  it('opens the picture on show in a lightbox', async () => {
+  it('opens the picture on show in a lightbox when it is pressed', async () => {
     open('/stays/lisbon-tile-house')
-    await userEvent.click(screen.getByRole('button', { name: 'View photos' }))
+    await userEvent.click(
+      screen.getByRole('button', {
+        name: 'A tiled courtyard at dusk with three arches and an orange tree in a pot',
+      }),
+    )
     const dialog = await screen.findByRole('dialog', { name: 'Photos of The Tile House' })
     expect(dialog.querySelector('img')?.getAttribute('alt')).toBe(
       'A tiled courtyard at dusk with three arches and an orange tree in a pot',

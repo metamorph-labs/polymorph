@@ -55,6 +55,14 @@
   min-inline-size: calc(var(--pm-space-9) * 2);
 }
 
+/* A date field's segments keep their width (`data-segment` is the date fields' own attribute), so
+   the field cannot shrink past them. A filter that holds one keeps its own width: at the compact
+   width a range of two dates overflows its box and is drawn over the next filter. */
+.filters > :has([data-segment]) {
+  flex-basis: auto;
+  min-inline-size: auto;
+}
+
 /* The fold control's seat in the row: an inline box, so the Popover's trigger
    anchor sits on the row's line like any other cluster. */
 .fold {

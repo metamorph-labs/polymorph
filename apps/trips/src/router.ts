@@ -1,12 +1,12 @@
-import { useCallback, useSyncExternalStore } from 'react'
+import { useSyncExternalStore } from 'react'
 
 import { BOOK_STEPS, type BookStep } from './logic/booking'
 
 /**
  * Outbound's router. The vocabulary has none, and the app has ten routes, so this is the History
- * API and one function from a path to a route, with no dependency. Every member link takes
- * `navigate` as its `onNavigate`, so a plain click routes here and a click with a modifier key
- * opens the address in a new tab.
+ * API and one function from a path to a route, with no dependency. The app gives `navigate` to
+ * `PageTransitions` once, so a plain click on any member link routes here and a click with a
+ * modifier key opens the address in a new tab.
  */
 
 export type Route =
@@ -89,9 +89,4 @@ function subscribe(onChange: () => void): () => void {
 /** The current path, kept current. */
 export function usePathname(): string {
   return useSyncExternalStore(subscribe, () => window.location.pathname)
-}
-
-/** `navigate` as every member link takes it. */
-export function useNavigate(): (href: string) => void {
-  return useCallback((href: string) => navigate(href), [])
 }

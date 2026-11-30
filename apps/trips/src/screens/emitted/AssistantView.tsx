@@ -7,8 +7,10 @@
  */
 
 import {
+  Button,
   ChatThread,
   ConversationPage,
+  EmptyState,
   PromptInput,
   Stack,
   type PromptInputMessages,
@@ -21,12 +23,12 @@ export interface AssistantViewProps {
   words: Words['assistant']
   threadLabel: string
   streaming: boolean
-  /** The empty state with the suggested prompts as Buttons: a spec has no loop. */
-  empty: ReactNode
-  /** The ChatMessages: a spec has no loop. */
+  /** The suggested prompts, as Buttons in the empty conversation. A press sends the prompt. */
+  suggestions: string[]
+  /** The ChatMessages. A reply is the app's own composition of the parts that have arrived. */
   turns: ReactNode
-  /** The suggested prompts as one row that scrolls sideways, once the conversation has a turn; nothing before that, when the empty state holds them. */
-  suggestionRow: ReactNode
+  /** The suggested prompts above the composer once the conversation has a turn; none before that, when the empty state holds them. */
+  suggestedPrompts: string[] | undefined
   draft: string
   onDraftChange: (value: string) => void
   onSend: (value: string) => void
@@ -38,9 +40,9 @@ export function AssistantView({
   words,
   threadLabel,
   streaming,
-  empty,
+  suggestions,
   turns,
-  suggestionRow,
+  suggestedPrompts,
   draft,
   onDraftChange,
   onSend,
@@ -51,24 +53,44 @@ export function AssistantView({
     <ConversationPage
       title={words.title}
       thread={
-        <ChatThread label={threadLabel} streaming={streaming} empty={empty}>
+        <ChatThread
+          label={threadLabel}
+          streaming={streaming}
+          empty={
+            <EmptyState
+              icon="comment"
+              title={words.emptyTitle}
+              description={words.emptyBody}
+              action={
+                <Stack gap={2}>
+                  {suggestions.map((prompt) => (
+                    <Button
+                      key={prompt}
+                      variant="soft"
+                      label={prompt}
+                      onClick={() => onSend(prompt)}
+                    />
+                  ))}
+                </Stack>
+              }
+            />
+          }
+        >
           {turns}
         </ChatThread>
       }
       composer={
-        <Stack gap={3}>
-          {suggestionRow}
-          <PromptInput
-            label={words.composerLabel}
-            placeholder={words.composerPlaceholder}
-            value={draft}
-            onChange={onDraftChange}
-            onSubmit={onSend}
-            onStop={onStop}
-            streaming={streaming}
-            messages={stopMessages}
-          />
-        </Stack>
+        <PromptInput
+          label={words.composerLabel}
+          placeholder={words.composerPlaceholder}
+          value={draft}
+          onChange={onDraftChange}
+          onSubmit={onSend}
+          onStop={onStop}
+          streaming={streaming}
+          messages={stopMessages}
+          suggestedPrompts={suggestedPrompts}
+        />
       }
     />
   )

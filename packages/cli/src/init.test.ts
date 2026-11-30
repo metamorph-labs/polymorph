@@ -26,6 +26,7 @@ import {
   refuseDirectory,
   TOOLS_NAME,
 } from './init'
+import { TEMPLATE_TOOLING } from './init-template'
 import { DEFAULT_DIR } from './plan'
 
 /**
@@ -176,6 +177,57 @@ describe('the plan', () => {
  * tools as a dev dependency, so `npx` runs the installed copy. They install
  * from npmjs.com, where the packages are public, unless `--registry github`.
  */
+describe('the app template', () => {
+  const plan = planInit(registry, { dir: '/x/app', programs, template: 'app' })
+  const paths = plan.steps.map((step) => step.path)
+
+  it('writes the frame, the router, two pages and the layout test in place of the welcome screen', () => {
+    expect(paths).toEqual(
+      expect.arrayContaining([
+        'src/router.ts',
+        'src/pages/Items.tsx',
+        'src/pages/Settings.tsx',
+        'src/App.tsx',
+        'src/App.test.tsx',
+        'vitest.config.ts',
+      ]),
+    )
+    expect(paths).not.toContain('src/screens/welcome.json')
+    expect(plan.steps.some((step) => step.kind === 'emit')).toBe(false)
+  })
+
+  it('writes everything else as the welcome app does', () => {
+    const welcome = planInit(registry, { dir: '/x/app', programs }).steps
+    const shared = welcome.filter((step) => !step.path.startsWith('src/screens/'))
+    for (const step of shared.filter((entry) => entry.path !== 'src/App.tsx')) {
+      if (step.path === 'package.json') continue
+      expect(plan.steps, step.path).toContainEqual(step)
+    }
+  })
+
+  it('adds the test runner and nothing the app runs with', () => {
+    const welcome = manifestOf(planInit(registry, { dir: '/x/app', programs }))
+    const manifest = manifestOf(plan)
+    expect(manifest.dependencies).toEqual(welcome.dependencies)
+    expect(manifest.devDependencies).toEqual({ ...welcome.devDependencies, ...TEMPLATE_TOOLING })
+    expect(manifest.scripts['test']).toBe('vitest run')
+  })
+
+  it('names the app in its frame', () => {
+    const app = plan.steps.find((step) => step.path === 'src/App.tsx')
+    if (app?.kind !== 'write') throw new Error('the template writes no App.tsx')
+    expect(app.contents).toContain('            app\n')
+    expect(app.contents).toContain('<PageTransitions onNavigate={navigate}>')
+    expect(app.contents).toContain('compactNavigation="bar"')
+  })
+
+  it('is written in React, and refuses another framework', () => {
+    expect(() =>
+      planInit(registry, { dir: '/x/app', programs, template: 'app', framework: 'vue' }),
+    ).toThrow(/written in React/)
+  })
+})
+
 describe('the plan from the published tools', () => {
   const published = {
     mcp: { command: 'npx', args: ['-y', `${TOOLS_NAME}@^${registry.version}`, 'mcp'] },
@@ -376,7 +428,7 @@ describe('the tool ranges', () => {
   it('are the ranges this repository builds and lints with', () => {
     // A new app starts on the tools the vocabulary and the rules are tested
     // against. A bump at the root fails here until it is made in `init.ts`.
-    for (const [name, range] of Object.entries(APP_TOOLING)) {
+    for (const [name, range] of Object.entries({ ...APP_TOOLING, ...TEMPLATE_TOOLING })) {
       expect(range, name).toBe(root.devDependencies[name])
     }
   })
@@ -485,6 +537,25 @@ describe('the command', () => {
     expect(lines.join('\n')).toContain('the emitter refused src/screens/welcome.json')
     expect(lines.join('\n')).toContain('not lawful')
     expect(existsSync(resolve(scratch, 'refused/src/screens/Welcome.tsx'))).toBe(false)
+  })
+
+  it('refuses a template it does not have, and a template in another framework', () => {
+    const unknown = cli(['init', 'unknown', '--template', 'shop'])
+    expect(unknown.code).toBe(1)
+    expect(unknown.output).toContain('no template called "shop"')
+    const vue = cli(['init', 'vue-app', '--template', 'app', '--framework', 'vue'])
+    expect(vue.code).toBe(1)
+    expect(vue.output).toContain('written in React')
+    expect(existsSync(resolve(scratch, 'unknown'))).toBe(false)
+    expect(existsSync(resolve(scratch, 'vue-app'))).toBe(false)
+  })
+
+  it('lists the template’s files on a dry run', () => {
+    const { code, output } = cli(['init', 'starter', '--template', 'app', '--dry-run'])
+    expect(code).toBe(0)
+    expect(output).toContain('src/pages/Settings.tsx')
+    expect(output).toContain('src/App.test.tsx')
+    expect(output).not.toContain('src/screens/welcome.json')
   })
 
   it('needs exactly one directory', () => {

@@ -40,7 +40,6 @@ export const EXTRA = {
     back: 'Explore',
     notFoundTitle: 'No stay at this address',
     notFoundBody: 'It may have been removed from Outbound.',
-    viewPhotos: 'View photos',
     amenitiesLabel: 'What the stay has',
     reviewsLabel: 'What guests wrote',
     facts: 'Facts',
@@ -89,8 +88,6 @@ export const EXTRA = {
     back: 'Trips',
     listLabel: 'Bookings',
     day: (day: number) => `Day ${day + 1}`,
-    left: (days: number, hours: number) =>
-      `${days === 1 ? '1 day' : `${days} days`} ${hours === 1 ? '1 hour' : `${hours} hours`}`,
     emptyTitle: 'Choose a booking',
     emptyBody: 'Its details, ticket and options show here.',
     noBookingsTitle: 'Nothing booked for this trip',
@@ -129,7 +126,6 @@ export const EXTRA = {
   assistant: {
     name: 'Outbound',
     threadLabel: 'Conversation',
-    suggestions: 'Suggested prompts',
     thinking: 'Thinking',
     thought: 'How it got there',
     sources: 'Sources',

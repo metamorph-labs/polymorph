@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { focusAfter } from '@polymorph/engine/testing'
+
 import { open } from '../test/open'
 
 const signedOut = { initial: { signedIn: false } }
@@ -25,9 +27,11 @@ describe('Sign in', () => {
   it('takes a number, then any six digits, and opens Explore', async () => {
     open('/sign-in', signedOut)
     await userEvent.type(screen.getByRole('textbox'), '2079460958')
-    await userEvent.click(screen.getByRole('button', { name: 'Send code' }))
-    expect(await screen.findByText(/Any six digits work/)).toBeTruthy()
-    // The code field takes focus as the step opens, so the digits need no click first.
+    // Enter in the field sends the code, and the new step's title takes focus.
+    const focused = await focusAfter(() => userEvent.keyboard('{Enter}'))
+    expect(screen.getByText(/Any six digits work/)).toBeTruthy()
+    expect(focused).toBe(screen.getByRole('heading', { name: 'Sign in to Outbound' }))
+    await userEvent.tab()
     await userEvent.keyboard('123456')
     expect(await screen.findByRole('heading', { name: 'Explore' })).toBeTruthy()
     expect(window.location.pathname).toBe('/explore')

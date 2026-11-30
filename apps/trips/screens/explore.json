@@ -1,9 +1,10 @@
 {
   "spec": "polymorph-screen/1",
   "name": "ExploreView",
-  "purpose": "Search over the stays: the field, the dates and guests, the three filters, and the results the container hands in.",
+  "purpose": "Search over the stays: the field, the filters that fold behind one control on a narrow page, and a card for each stay.",
   "types": {
     "../../data/types": ["Words"],
+    "../ExplorePage": ["StayResult"],
     "@polymorph/react-ui": [
       "DateRange",
       "EmptyStateProps",
@@ -11,8 +12,7 @@
       "SelectOption",
       "MultiSelectOption"
     ],
-    "@internationalized/date": ["CalendarDate"],
-    "react": ["ReactNode"]
+    "@internationalized/date": ["CalendarDate"]
   },
   "inputs": [
     {
@@ -133,14 +133,22 @@
       "type": "EmptyStateProps"
     },
     {
-      "name": "results",
-      "type": "ReactNode",
-      "doc": "The result cards: a spec has no loop."
-    },
-    {
       "name": "filtersLabel",
       "type": "string",
-      "doc": "The filters control's words, with the count of filters in use when there is one."
+      "doc": "The fold control's words, with the count of filters in use when there is one."
+    },
+    {
+      "name": "stays",
+      "type": "StayResult[]",
+      "doc": "The stays the search keeps, in the order the data file lists them."
+    },
+    {
+      "name": "previousPhoto",
+      "type": "string"
+    },
+    {
+      "name": "nextPhoto",
+      "type": "string"
     }
   ],
   "root": {
@@ -155,6 +163,7 @@
       "searchLabel": {
         "$": "words.searchLabel"
       },
+      "stickySearch": true,
       "search": {
         "component": "SearchInput",
         "props": {
@@ -183,178 +192,152 @@
           },
           "resultCount": {
             "$": "resultCount"
+          },
+          "fold": "narrow",
+          "messages": {
+            "$object": {
+              "filters": {
+                "$": "filtersLabel"
+              }
+            }
           }
         },
         "children": [
           {
-            "component": "Popover",
+            "component": "FormField",
             "props": {
               "label": {
-                "$": "filtersLabel"
-              },
-              "align": "start",
-              "trigger": {
-                "component": "Button",
-                "props": {
-                  "variant": "outline",
-                  "tone": "neutral",
-                  "icon": "filter",
-                  "label": {
-                    "$": "filtersLabel"
-                  }
-                }
+                "$": "words.datesLabel"
               }
             },
             "children": [
               {
-                "component": "Stack",
+                "component": "DateRangePicker",
                 "props": {
-                  "gap": 4,
-                  "p": 4
-                },
-                "children": [
-                  {
-                    "component": "FormField",
-                    "props": {
-                      "label": {
-                        "$": "words.datesLabel"
-                      }
-                    },
-                    "children": [
-                      {
-                        "component": "DateRangePicker",
-                        "props": {
-                          "value": {
-                            "$": "dates"
-                          },
-                          "onChange": {
-                            "$": "onDatesChange"
-                          },
-                          "minValue": {
-                            "$": "firstDay"
-                          },
-                          "clearable": true
-                        }
-                      }
-                    ]
+                  "value": {
+                    "$": "dates"
                   },
-                  {
-                    "component": "FormField",
-                    "props": {
-                      "label": {
-                        "$": "words.filters.price"
-                      }
-                    },
-                    "children": [
-                      {
-                        "component": "Slider",
-                        "props": {
-                          "range": true,
-                          "min": {
-                            "$": "priceMin"
-                          },
-                          "max": {
-                            "$": "priceMax"
-                          },
-                          "step": {
-                            "$": "priceStep"
-                          },
-                          "value": {
-                            "$": "price"
-                          },
-                          "onChange": {
-                            "$": "onPriceChange"
-                          },
-                          "formatValue": {
-                            "$": "formatPrice"
-                          },
-                          "showValue": true
-                        }
-                      }
-                    ]
+                  "onChange": {
+                    "$": "onDatesChange"
                   },
-                  {
-                    "component": "FormField",
-                    "props": {
-                      "label": {
-                        "$": "words.guestsLabel"
-                      }
-                    },
-                    "children": [
-                      {
-                        "component": "NumberInput",
-                        "props": {
-                          "aria-label": {
-                            "$": "words.guestsLabel"
-                          },
-                          "value": {
-                            "$": "guests"
-                          },
-                          "onChange": {
-                            "$": "onGuestsChange"
-                          },
-                          "min": 1,
-                          "max": 8,
-                          "step": 1
-                        }
-                      }
-                    ]
+                  "minValue": {
+                    "$": "firstDay"
                   },
-                  {
-                    "component": "FormField",
-                    "props": {
-                      "label": {
-                        "$": "words.filters.rating"
-                      }
-                    },
-                    "children": [
-                      {
-                        "component": "Select",
-                        "props": {
-                          "options": {
-                            "$": "ratingOptions"
-                          },
-                          "emptyOption": {
-                            "$": "anyRating"
-                          },
-                          "value": {
-                            "$": "rating"
-                          },
-                          "onChange": {
-                            "$": "onRatingChange"
-                          }
-                        }
-                      }
-                    ]
+                  "clearable": true
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.filters.price"
+              }
+            },
+            "children": [
+              {
+                "component": "Slider",
+                "props": {
+                  "range": true,
+                  "min": {
+                    "$": "priceMin"
                   },
-                  {
-                    "component": "FormField",
-                    "props": {
-                      "label": {
-                        "$": "words.filters.amenities"
-                      }
-                    },
-                    "children": [
-                      {
-                        "component": "MultiSelect",
-                        "props": {
-                          "options": {
-                            "$": "amenityOptions"
-                          },
-                          "placeholder": {
-                            "$": "anyAmenity"
-                          },
-                          "value": {
-                            "$": "amenities"
-                          },
-                          "onChange": {
-                            "$": "onAmenitiesChange"
-                          }
-                        }
-                      }
-                    ]
+                  "max": {
+                    "$": "priceMax"
+                  },
+                  "step": {
+                    "$": "priceStep"
+                  },
+                  "value": {
+                    "$": "price"
+                  },
+                  "onChange": {
+                    "$": "onPriceChange"
+                  },
+                  "formatValue": {
+                    "$": "formatPrice"
+                  },
+                  "showValue": true
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.guestsLabel"
+              }
+            },
+            "children": [
+              {
+                "component": "NumberInput",
+                "props": {
+                  "value": {
+                    "$": "guests"
+                  },
+                  "onChange": {
+                    "$": "onGuestsChange"
+                  },
+                  "min": 1,
+                  "max": 8,
+                  "step": 1
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.filters.rating"
+              }
+            },
+            "children": [
+              {
+                "component": "Select",
+                "props": {
+                  "options": {
+                    "$": "ratingOptions"
+                  },
+                  "emptyOption": {
+                    "$": "anyRating"
+                  },
+                  "value": {
+                    "$": "rating"
+                  },
+                  "onChange": {
+                    "$": "onRatingChange"
                   }
-                ]
+                }
+              }
+            ]
+          },
+          {
+            "component": "FormField",
+            "props": {
+              "label": {
+                "$": "words.filters.amenities"
+              }
+            },
+            "children": [
+              {
+                "component": "MultiSelect",
+                "props": {
+                  "options": {
+                    "$": "amenityOptions"
+                  },
+                  "placeholder": {
+                    "$": "anyAmenity"
+                  },
+                  "value": {
+                    "$": "amenities"
+                  },
+                  "onChange": {
+                    "$": "onAmenitiesChange"
+                  }
+                }
               }
             ]
           }
@@ -369,7 +352,131 @@
     },
     "children": [
       {
-        "$": "results"
+        "component": "Grid",
+        "props": {
+          "columns": 3,
+          "gap": 5
+        },
+        "children": [
+          {
+            "$each": "stays",
+            "as": "stay",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": {
+                "as": "article",
+                "href": {
+                  "$": "stay.href"
+                },
+                "label": {
+                  "$": "stay.name"
+                },
+                "media": {
+                  "component": "Carousel",
+                  "props": {
+                    "label": {
+                      "$": "stay.photosLabel"
+                    },
+                    "previousLabel": {
+                      "$": "previousPhoto"
+                    },
+                    "nextLabel": {
+                      "$": "nextPhoto"
+                    },
+                    "slides": {
+                      "$": "stay.slides"
+                    }
+                  }
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "Stack",
+                      "props": {
+                        "gap": 1
+                      },
+                      "children": [
+                        {
+                          "component": "Heading",
+                          "props": {
+                            "level": 2
+                          },
+                          "children": [
+                            {
+                              "$": "stay.name"
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "tone": "secondary",
+                            "size": "sm"
+                          },
+                          "children": [
+                            {
+                              "$": "stay.place"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "gap": 2,
+                        "align": "center",
+                        "wrap": true
+                      },
+                      "children": [
+                        {
+                          "component": "Rating",
+                          "props": {
+                            "label": {
+                              "$": "stay.ratingLabel"
+                            },
+                            "value": {
+                              "$": "stay.rating"
+                            },
+                            "readOnly": true,
+                            "size": "sm"
+                          }
+                        },
+                        {
+                          "component": "Text",
+                          "props": {
+                            "size": "sm",
+                            "tone": "secondary"
+                          },
+                          "children": [
+                            {
+                              "$": "stay.ratingText"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Text",
+                      "children": [
+                        {
+                          "$": "stay.price"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
       }
     ]
   }

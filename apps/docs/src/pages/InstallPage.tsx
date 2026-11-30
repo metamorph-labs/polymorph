@@ -20,6 +20,7 @@ import {
   MCP_CONFIG,
   OWN_THE_CODE,
   QUICK_START,
+  STARTER,
   RELEASE,
   TARGETS,
   THEME_STEPS,
@@ -136,6 +137,16 @@ export function InstallPage() {
             <Text size="sm" tone="secondary">
               {`You’ll need Node 24 or later. The new app installs its packages from npm with the package manager you ran the command with, and needs no token. Rather install from ${REGISTRY_ACCESS.host}? Add --registry github, and have a token that can read the packages ready.`}
             </Text>
+            <Heading level={3}>Or start from a frame</Heading>
+            <Text>
+              Add --template app and you get an app shell with two pages already wired: a list of
+              items and a settings page with a light and dark switch. Navigation runs through a
+              small router of your own, and a test checks each page’s layout on a phone and on a
+              desktop.
+            </Text>
+            <CodeBlock copyable label="Start from a frame">
+              {STARTER}
+            </CodeBlock>
           </Stack>
           <Stack gap={3}>
             <Heading level={3}>What you get</Heading>

@@ -56,7 +56,9 @@ A new page is mounted by the app's router, or by the root in an app without one.
 placeholder screen, Welcome, from `src/screens/welcome.json`, and its root component
 (`src/App.tsx`, `src/App.vue`, `src/App.svelte` or `src/app.ts`) renders it. Replace what
 the root component renders with the app's routes, one page per route, and delete the Welcome spec
-and the file emitted from it once nothing renders them.
+and the file emitted from it once nothing renders them. An app `init --template app` wrote has the
+routes already: `src/App.tsx` lists its pages, `src/router.ts` is the router, and a new page is
+one more entry in `App.tsx`'s list and a file in `src/pages/`.
 
 - **Mode.** `ModeSwitch` with a `label` and no
   `value` shows the reader's choice of light, dark or system and applies it.

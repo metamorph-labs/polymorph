@@ -1,10 +1,11 @@
-import { useEffect, useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 
 import {
   AppShell,
   Badge,
   Breadcrumbs,
   type BreadcrumbItem,
+  PageTransitions,
   Toaster,
   TooltipProvider,
   type IconRole,
@@ -12,7 +13,7 @@ import {
 
 import type { Data } from './data/types'
 import type { Pace } from './logic/assistant'
-import { matchRoute, navigate, paths, useNavigate, usePathname, type Route } from './router'
+import { matchRoute, navigate, paths, usePathname, type Route } from './router'
 import { AssistantPage } from './screens/AssistantPage'
 import { BookPage } from './screens/BookPage'
 import { BudgetPage } from './screens/BudgetPage'
@@ -101,19 +102,13 @@ function useCrumbs(route: Route): BreadcrumbItem[] {
 }
 
 /**
- * The signed-in app: the shell around the screen the address names.
+ * The signed-in app: the shell around the screen the address names. On a phone the four
+ * destinations are a bar along the foot. The account is the Settings destination, so the rail has
+ * no foot, which a bar has no place for.
  */
 function Shell({ route }: ScreenProps) {
-  const { data, state } = useApp()
-  const goTo = useNavigate()
+  const { data } = useApp()
   const crumbs = useCrumbs(route)
-  const screen = screenKey(route)
-
-  // The shell keeps its content region's scroll across a change of screen, so a new screen would
-  // open as far down as the last one was left. Each screen starts at its top.
-  useLayoutEffect(() => {
-    document.querySelector('main')?.scrollTo({ top: 0 })
-  }, [screen])
 
   return (
     <AppShell
@@ -122,13 +117,14 @@ function Shell({ route }: ScreenProps) {
           {data.product.name}
         </Badge>
       }
-      transitionKey={screen}
+      compactNavigation="bar"
+      transitionKey={screenKey(route)}
       topbar={{
         // Only a screen below a destination has a way up to show. A destination's own name is
         // its page heading, and the bar does not say it a second time.
         leading:
           crumbs.length === 0 ? undefined : (
-            <Breadcrumbs label={EXTRA.shell.location} items={crumbs} onNavigate={goTo} />
+            <Breadcrumbs label={EXTRA.shell.location} items={crumbs} />
           ),
       }}
       sidebar={
@@ -139,13 +135,11 @@ function Shell({ route }: ScreenProps) {
               icon={tab.icon}
               label={data.words.tabs[index] ?? ''}
               href={tab.href}
-              onNavigate={goTo}
               current={tab.holds.includes(route.name)}
             />
           ))}
         </>
       }
-      sidebarFooter={<AppShell.UserCard name={state.name} detail={data.person.email} />}
     >
       <Screen route={route} />
     </AppShell>
@@ -181,14 +175,19 @@ export interface AppProps {
   pace?: Pace
 }
 
-/** Outbound. One tooltip provider and one toast viewport serve every screen. */
+/**
+ * Outbound. The router is given once, to `PageTransitions`, so every member link routes through
+ * it. One tooltip provider and one toast viewport serve every screen.
+ */
 export function App({ data, initial, pace }: AppProps) {
   return (
     <AppProvider data={data} initial={initial} pace={pace}>
-      <TooltipProvider>
-        <Routes />
-        <Toaster />
-      </TooltipProvider>
+      <PageTransitions onNavigate={navigate}>
+        <TooltipProvider>
+          <Routes />
+          <Toaster />
+        </TooltipProvider>
+      </PageTransitions>
     </AppProvider>
   )
 }

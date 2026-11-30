@@ -7,6 +7,7 @@ import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { PAGER_ADDRESSES, pagerHoldLaw } from '@polymorph/conformance/pager-hold'
 import { Button } from '../controls/Button'
+import { DateRangePicker } from '../controls/DateRangePicker'
 import { FormField } from '../controls/FormField'
 import { SearchInput, type SearchInputProps } from '../controls/SearchInput'
 import { Select } from '../controls/Select'
@@ -826,6 +827,33 @@ describe('FilterBar: the folded form', () => {
     const widths = fields.map((field) => Math.round(field.getBoundingClientRect().width))
     expect(new Set(widths).size, `the fields are ${widths.join(', ')} wide`).toBe(1)
     expect(widths[0]).toBeGreaterThanOrEqual(128)
+    host.remove()
+  })
+
+  it('keeps a date range at its own width, so it is not drawn over the next filter', () => {
+    const host = fixedWidthHost(1100)
+    render(
+      <FilterBar isFiltered={false} onClear={() => {}} fold="narrow">
+        <FormField label="Dates">
+          <DateRangePicker />
+        </FormField>
+        <FormField label="Price">
+          <Slider defaultValue={40} />
+        </FormField>
+      </FilterBar>,
+      { container: host },
+    )
+    const bar = host.firstElementChild as HTMLElement
+    const [dates, price] = [
+      ...(bar.firstElementChild?.firstElementChild?.children ?? []),
+    ] as HTMLElement[]
+    const field = dates?.querySelector('[role="group"]') as HTMLElement
+    expect(field.scrollWidth, 'the dates overflow their field').toBeLessThanOrEqual(
+      field.clientWidth,
+    )
+    expect(field.getBoundingClientRect().right).toBeLessThanOrEqual(
+      (price as HTMLElement).getBoundingClientRect().left,
+    )
     host.remove()
   })
 

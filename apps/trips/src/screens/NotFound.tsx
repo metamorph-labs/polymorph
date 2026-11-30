@@ -1,6 +1,6 @@
 import { Link, PageHeader, Stack } from '@polymorph/react-ui'
 
-import { paths, useNavigate } from '../router'
+import { paths } from '../router'
 import { EXTRA } from '../words'
 
 export interface NotFoundProps {
@@ -16,14 +16,13 @@ export function NotFound({
   title = EXTRA.shell.notFoundTitle,
   body = EXTRA.shell.notFoundBody,
 }: NotFoundProps) {
-  const navigate = useNavigate()
   return (
     <Stack p={6}>
       <PageHeader
         title={title}
         description={body}
         actions={
-          <Link href={paths.explore} variant="button" buttonVariant="soft" onNavigate={navigate}>
+          <Link href={paths.explore} variant="button" buttonVariant="soft">
             {EXTRA.shell.notFoundAction}
           </Link>
         }

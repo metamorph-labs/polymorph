@@ -22,19 +22,19 @@
       "type": "boolean"
     },
     {
-      "name": "empty",
-      "type": "ReactNode",
-      "doc": "The empty state with the suggested prompts as Buttons: a spec has no loop."
+      "name": "suggestions",
+      "type": "string[]",
+      "doc": "The suggested prompts, as Buttons in the empty conversation. A press sends the prompt."
     },
     {
       "name": "turns",
       "type": "ReactNode",
-      "doc": "The ChatMessages: a spec has no loop."
+      "doc": "The ChatMessages. A reply is the app's own composition of the parts that have arrived."
     },
     {
-      "name": "suggestionRow",
-      "type": "ReactNode",
-      "doc": "The suggested prompts as one row that scrolls sideways, once the conversation has a turn; nothing before that, when the empty state holds them."
+      "name": "suggestedPrompts",
+      "type": "string[] | undefined",
+      "doc": "The suggested prompts above the composer once the conversation has a turn; none before that, when the empty state holds them."
     },
     {
       "name": "draft",
@@ -73,7 +73,41 @@
             "$": "streaming"
           },
           "empty": {
-            "$": "empty"
+            "component": "EmptyState",
+            "props": {
+              "icon": "comment",
+              "title": {
+                "$": "words.emptyTitle"
+              },
+              "description": {
+                "$": "words.emptyBody"
+              },
+              "action": {
+                "component": "Stack",
+                "props": {
+                  "gap": 2
+                },
+                "children": [
+                  {
+                    "$each": "suggestions",
+                    "as": "prompt",
+                    "element": {
+                      "component": "Button",
+                      "props": {
+                        "variant": "soft",
+                        "label": {
+                          "$": "prompt"
+                        },
+                        "onClick": {
+                          "$": "onSend",
+                          "with": ["prompt"]
+                        }
+                      }
+                    }
+                  }
+                ]
+              }
+            }
           }
         },
         "children": [
@@ -83,44 +117,36 @@
         ]
       },
       "composer": {
-        "component": "Stack",
+        "component": "PromptInput",
         "props": {
-          "gap": 3
-        },
-        "children": [
-          {
-            "$": "suggestionRow"
+          "label": {
+            "$": "words.composerLabel"
           },
-          {
-            "component": "PromptInput",
-            "props": {
-              "label": {
-                "$": "words.composerLabel"
-              },
-              "placeholder": {
-                "$": "words.composerPlaceholder"
-              },
-              "value": {
-                "$": "draft"
-              },
-              "onChange": {
-                "$": "onDraftChange"
-              },
-              "onSubmit": {
-                "$": "onSend"
-              },
-              "onStop": {
-                "$": "onStop"
-              },
-              "streaming": {
-                "$": "streaming"
-              },
-              "messages": {
-                "$": "stopMessages"
-              }
-            }
+          "placeholder": {
+            "$": "words.composerPlaceholder"
+          },
+          "value": {
+            "$": "draft"
+          },
+          "onChange": {
+            "$": "onDraftChange"
+          },
+          "onSubmit": {
+            "$": "onSend"
+          },
+          "onStop": {
+            "$": "onStop"
+          },
+          "streaming": {
+            "$": "streaming"
+          },
+          "messages": {
+            "$": "stopMessages"
+          },
+          "suggestedPrompts": {
+            "$": "suggestedPrompts"
           }
-        ]
+        }
       }
     }
   }

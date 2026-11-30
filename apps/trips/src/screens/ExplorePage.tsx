@@ -1,15 +1,4 @@
-import {
-  Button,
-  Card,
-  Carousel,
-  Grid,
-  Image,
-  Inline,
-  Link,
-  Rating,
-  Stack,
-  Text,
-} from '@polymorph/react-ui'
+import { Button, Image, type CarouselSlide } from '@polymorph/react-ui'
 
 import type { Stay } from '../data/types'
 import { fromRange, ratingText, toDay, toRange } from '../format'
@@ -23,7 +12,7 @@ import {
   PRICE_STEP,
   type SearchFilters,
 } from '../logic/search'
-import { paths, useNavigate } from '../router'
+import { paths } from '../router'
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
 import { ExploreView } from './emitted/ExploreView'
@@ -31,46 +20,38 @@ import { ExploreView } from './emitted/ExploreView'
 /** The ratings the filter offers, lowest first. */
 const RATINGS = [4.5, 4.8]
 
-interface StayCardProps {
-  stay: Stay
+/** One result as its card draws it: the stay's pictures, its name, where it is, its rating and price. */
+export interface StayResult {
+  id: string
+  href: string
+  name: string
+  place: string
+  photosLabel: string
+  slides: CarouselSlide[]
+  ratingLabel: string
+  rating: number
+  ratingText: string
+  price: string
 }
 
-/** One result: the stay's pictures, its name as the way in, where it is, its rating and price. */
-function StayCard({ stay }: StayCardProps) {
-  const { data, money } = useApp()
-  const navigate = useNavigate()
+function resultOf(stay: Stay, money: (amountGBP: number) => string, perNight: string): StayResult {
   const words = EXTRA.explore
-  return (
-    <Card as="article">
-      <Stack gap={3}>
-        <Carousel
-          label={words.photosOf(stay.name)}
-          previousLabel={words.previousPhoto}
-          nextLabel={words.nextPhoto}
-          slides={picturesOf(stay.id).map((picture) => ({
-            id: picture.subject,
-            label: picture.subject,
-            content: <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} />,
-          }))}
-        />
-        <Stack gap={1}>
-          <Link href={paths.stay(stay.id)} variant="standalone" onNavigate={navigate}>
-            {stay.name}
-          </Link>
-          <Text tone="secondary" size="sm">
-            {words.place(stay.kind, stay.city, stay.country)}
-          </Text>
-        </Stack>
-        <Inline gap={2} align="center" wrap>
-          <Rating label={words.ratingOf(stay.name)} value={stay.rating} readOnly size="sm" />
-          <Text size="sm" tone="secondary">
-            {words.ratingCount(ratingText(stay.rating), stay.reviewCount)}
-          </Text>
-        </Inline>
-        <Text>{`${money(stay.pricePerNightGBP)} ${data.words.explore.perNight}`}</Text>
-      </Stack>
-    </Card>
-  )
+  return {
+    id: stay.id,
+    href: paths.stay(stay.id),
+    name: stay.name,
+    place: words.place(stay.kind, stay.city, stay.country),
+    photosLabel: words.photosOf(stay.name),
+    slides: picturesOf(stay.id).map((picture) => ({
+      id: picture.subject,
+      label: picture.subject,
+      content: <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} />,
+    })),
+    ratingLabel: words.ratingOf(stay.name),
+    rating: stay.rating,
+    ratingText: words.ratingCount(ratingText(stay.rating), stay.reviewCount),
+    price: `${money(stay.pricePerNightGBP)} ${perNight}`,
+  }
 }
 
 /** Explore: the search over the stays. The search is kept in the app's state, so it is still there on the way back from a stay. */
@@ -116,6 +97,9 @@ export function ExplorePage() {
       filtered={isFiltered(filters)}
       onClear={clear}
       resultCount={{ shown: stays.length, total: data.stays.length }}
+      stays={stays.map((stay) => resultOf(stay, money, words.perNight))}
+      previousPhoto={EXTRA.explore.previousPhoto}
+      nextPhoto={EXTRA.explore.nextPhoto}
       empty={stays.length === 0}
       emptyState={{
         icon: 'search',
@@ -123,13 +107,6 @@ export function ExplorePage() {
         description: words.emptyBody,
         action: <Button variant="soft" label={words.clearFilters} onClick={clear} />,
       }}
-      results={
-        <Grid columns={3} gap={5}>
-          {stays.map((stay) => (
-            <StayCard key={stay.id} stay={stay} />
-          ))}
-        </Grid>
-      }
     />
   )
 }

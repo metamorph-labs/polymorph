@@ -187,7 +187,8 @@
                   },
                   "messages": {
                     "$": "modeMessages"
-                  }
+                  },
+                  "order": ["system", "light", "dark"]
                 }
               }
             }
@@ -310,7 +311,8 @@
                   },
                   "onClick": {
                     "$": "onAskSignOut"
-                  }
+                  },
+                  "icon": "signout"
                 }
               }
             }

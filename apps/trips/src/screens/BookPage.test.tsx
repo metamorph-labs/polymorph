@@ -2,6 +2,8 @@ import { screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
+import { focusAfter } from '@polymorph/engine/testing'
+
 import type { BookingDraft } from '../logic/booking'
 import { open } from '../test/open'
 
@@ -30,7 +32,10 @@ describe('Book', () => {
 
   it('refuses to continue without dates, and names the error where the field is and in the summary', async () => {
     open('/stays/lisbon-tile-house/book/dates')
-    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    const focused = await focusAfter(() =>
+      userEvent.click(screen.getByRole('button', { name: 'Continue' })),
+    )
+    expect(document.getElementById('book-dates')?.contains(focused)).toBe(true)
     expect(await screen.findByText('Fix these before you continue')).toBeTruthy()
     expect(screen.getByRole('link', { name: 'Choose your dates' }).getAttribute('href')).toBe(
       '#book-dates',
@@ -41,13 +46,17 @@ describe('Book', () => {
   it('moves focus into the dates from the summary', async () => {
     open('/stays/lisbon-tile-house/book/dates')
     await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
-    await userEvent.click(await screen.findByRole('link', { name: 'Choose your dates' }))
-    expect(document.getElementById('book-dates')?.contains(document.activeElement)).toBe(true)
+    const link = await screen.findByRole('link', { name: 'Choose your dates' })
+    const focused = await focusAfter(() => userEvent.click(link))
+    expect(document.getElementById('book-dates')?.contains(focused)).toBe(true)
   })
 
-  it('refuses to continue without a room', async () => {
+  it('refuses to continue without a room, and puts focus on the first room', async () => {
     open('/stays/lisbon-tile-house/book/room', withDraft({ ...READY, roomId: null }))
-    await userEvent.click(screen.getByRole('button', { name: 'Continue' }))
+    const focused = await focusAfter(() =>
+      userEvent.click(screen.getByRole('button', { name: 'Continue' })),
+    )
+    expect(focused).toBe(screen.getAllByRole('radio')[0])
     expect((await screen.findAllByText('Choose a room')).length).toBeGreaterThan(1)
     expect(window.location.pathname).toBe('/stays/lisbon-tile-house/book/room')
   })

@@ -33,7 +33,6 @@ export interface BudgetViewProps {
   description: string
   tripHref: string
   tripLabel: string
-  onNavigate: (href: string) => void
   /** Spent, remaining and per day, already formatted. */
   stats: StatProps[]
   byDay: Record<string, string | number | null>[]
@@ -55,7 +54,6 @@ export function BudgetView({
   description,
   tripHref,
   tripLabel,
-  onNavigate,
   stats,
   byDay,
   daySeries,
@@ -74,13 +72,7 @@ export function BudgetView({
       title={title}
       description={description}
       actions={
-        <Link
-          href={tripHref}
-          variant="button"
-          buttonVariant="outline"
-          tone="neutral"
-          onNavigate={onNavigate}
-        >
+        <Link href={tripHref} variant="button" buttonVariant="outline" tone="neutral">
           {tripLabel}
         </Link>
       }
