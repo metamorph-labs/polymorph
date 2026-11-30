@@ -392,6 +392,35 @@ enum PMRecipe {
   /// `packages/engine/src/charts/treemap.ts`.
   static let chartLineEstimate: CGFloat = 1.5
 
+  /// A month's length in days when a time axis's stated granularity sets its tick count, the
+  /// engine's `GRANULARITY_MS`. 30.44, from `packages/engine/src/charts/cartesian.ts`.
+  static let chartMonthDays: CGFloat = 30.44
+
+  /// A quarter's length in days when a time axis's stated granularity sets its tick count, the
+  /// engine's `GRANULARITY_MS`. 91.31, from `packages/engine/src/charts/cartesian.ts`.
+  static let chartQuarterDays: CGFloat = 91.31
+
+  /// A year's length in days when a time axis's stated granularity sets its tick count, the
+  /// engine's `GRANULARITY_MS`. 365.25, from `packages/engine/src/charts/cartesian.ts`.
+  static let chartYearDays: CGFloat = 365.25
+
+  /// The least room between two axis labels when the engine thins them, `LABEL_GAP_PX`. 12px, a
+  /// point each, from `packages/engine/src/charts/cartesian.ts`.
+  static let chartLabelGap: CGFloat = 12
+
+  /// How near two of a line chart's end labels may come, between their baselines, as a multiple of
+  /// `chartTextEstimate`: nearer, every end label is dropped (`endLabelsFor`). 1.4, from
+  /// `packages/engine/src/charts/cartesian.ts`.
+  static let chartLabelLine: CGFloat = 1.4
+
+  /// The gap between a reference line, a baseline or a band's edge, and its label, the engine's
+  /// `RULE_LABEL_GAP`. 4px, a point each, from `packages/engine/src/charts/annotations.ts`.
+  static let chartRuleLabelGap: CGFloat = 4
+
+  /// The gap between a line's endpoint marker and its end label, the engine's `END_LABEL_GAP`. 2px,
+  /// a point each, from `packages/engine/src/charts/cartesian.ts`.
+  static let chartEndLabelGap: CGFloat = 2
+
   /// The thinnest FunnelChart bar that still reads as a bar, the engine's `MIN_BAR_PX`. 4px, a
   /// point each, from `packages/engine/src/charts/funnel-chart.ts`.
   static let funnelMinBar: CGFloat = 4
@@ -428,6 +457,11 @@ enum PMRecipe {
   /// A Treemap label plate's padding above and below its two lines. 2px, a point each, from
   /// `charts/treemap.module.css`.
   static let treemapPlatePadding: CGFloat = 2
+
+  /// The padding across a Treemap label plate that the engine's fit test allows for on each side,
+  /// `PLATE_PAD_X`: a plate is drawn only where its words and this much either side fit. 4px, a
+  /// point each, from `packages/engine/src/charts/treemap.ts`.
+  static let treemapPlateFitPadding: CGFloat = 4
 
   /// How close to the plot's top and bottom a Treemap's readout is centred, the engine's
   /// `READOUT_MARGIN_PX`. 24px, a point each, from `packages/engine/src/charts/treemap.ts`.

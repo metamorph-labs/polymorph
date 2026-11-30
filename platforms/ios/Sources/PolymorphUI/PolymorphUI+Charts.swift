@@ -73,6 +73,10 @@ enum PMChartMetrics {
   /// A marker's radius, `MARKER_RADIUS`: an 8px dot.
   static let marker = PMRecipe.chartMarker
   static var markerDiameter: CGFloat { marker * 2 }
+  /// The gap between a line's endpoint marker and its end label, `END_LABEL_GAP`.
+  static let endLabelGap = PMRecipe.chartEndLabelGap
+  /// The gap between a reference line and its label, `RULE_LABEL_GAP`.
+  static let ruleLabelGap = PMRecipe.chartRuleLabelGap
   /// Sparkline's end dot's radius (`sparkline.md`): a 6-point dot on the current value.
   static let endDot = PMRecipe.chartEndDot
   /// The surface ring around a marker, and its width while it is read.
@@ -327,8 +331,16 @@ struct PMChartText {
     case .month: date.formatted(.dateTime.month(.abbreviated).locale(locale))
     case .year: date.formatted(.dateTime.year().locale(locale))
     case .quarter:
-      messages.quarter(Double(Calendar(identifier: .gregorian).component(.month, from: date) - 1) / 3 + 1)
+      messages.quarter(Double(Self.quarter(of: date)))
     }
+  }
+
+  /// The quarter a date falls in, 1 to 4: the whole number the catalog's
+  /// `quarter` is handed, as the engine's `formatDate` hands it.
+  nonisolated static func quarter(of date: Date, calendar: Calendar = Calendar(identifier: .gregorian))
+    -> Int
+  {
+    (calendar.component(.month, from: date) - 1) / 3 + 1
   }
 
   /// The summary the plot speaks at rest: the catalog's sentence, then the
@@ -353,7 +365,27 @@ enum PMChartTime {
     }
     let precise = ISO8601DateFormatter()
     precise.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-    return precise.date(from: text) ?? ISO8601DateFormatter().date(from: text)
+    return precise.date(from: text) ?? ISO8601DateFormatter().date(from: text) ?? local(text)
+  }
+
+  /// A date and a time with no offset, `2026-07-01T09:30`, read in local time,
+  /// as the engine's `parseIso` reads it (through JavaScript's `Date`).
+  private static func local(_ text: String) -> Date? {
+    let halves = text.split(separator: "T", omittingEmptySubsequences: false)
+    guard halves.count == 2, halves[0].count == 10 else { return nil }
+    let day = halves[0].split(separator: "-").compactMap { Int($0) }
+    let time = halves[1].split(separator: ":")
+    guard day.count == 3, (2...3).contains(time.count), let hour = Int(time[0]),
+      let minute = Int(time[1])
+    else { return nil }
+    let seconds = time.count == 3 ? Double(time[2]) : 0
+    guard let seconds, (0..<61).contains(seconds), (0..<24).contains(hour), (0..<60).contains(minute)
+    else { return nil }
+    let whole = Int(seconds.rounded(.down))
+    return Calendar(identifier: .gregorian).date(
+      from: DateComponents(
+        year: day[0], month: day[1], day: day[2], hour: hour, minute: minute, second: whole,
+        nanosecond: Int(((seconds - Double(whole)) * 1e9).rounded())))
   }
 
   /// The granularity a tick step implies (`granularityFor`): each threshold
@@ -423,20 +455,26 @@ enum PMChartScale {
     return start < stop ? values : values.reversed()
   }
 
-  /// The domain widened to clean ends, as a linear scale's `nice()`.
+  /// The domain widened to clean ends, as a linear scale's `nice()`: at most
+  /// ten passes, kept only once the step stops changing, else the domain as
+  /// given, as d3 keeps it.
   static func nice(_ start: Double, _ stop: Double, _ count: Double) -> (Double, Double) {
-    var start = start
-    var stop = stop
+    let reversed = stop < start
+    var low = reversed ? stop : start
+    var high = reversed ? start : stop
     var previous: Double?
-    for _ in 0..<16 {
-      let step = increment(start, stop, count)
-      if step == previous || step == 0 || !step.isFinite { break }
-      if step > 0 {
-        start = (start / step).rounded(.down) * step
-        stop = (stop / step).rounded(.up) * step
+    for _ in 0..<10 {
+      let step = increment(low, high, count)
+      if step == previous {
+        return reversed ? (high, low) : (low, high)
+      } else if step > 0 {
+        low = (low / step).rounded(.down) * step
+        high = (high / step).rounded(.up) * step
+      } else if step < 0 {
+        low = (low * step).rounded(.up) / step
+        high = (high * step).rounded(.down) / step
       } else {
-        start = (start * step).rounded(.up) / step
-        stop = (stop * step).rounded(.down) / step
+        break
       }
       previous = step
     }
@@ -446,22 +484,29 @@ enum PMChartScale {
   /// A value axis's domain and ticks (the engine's `valueDomain` with
   /// `continuousScale`): the values' extent, anchored at zero when `zero`,
   /// nice'd to about `count` ticks. A flat or empty extent widens so a single
-  /// value still has a position.
+  /// value still has a position: with `zero` only the top moves, to 1 for a
+  /// zero; otherwise both ends move by the value's size, or by 1 for a zero,
+  /// so the value sits in the middle.
   static func value(_ values: [Double], zero: Bool, count: Double) -> PMChartDomain {
-    var low = values.min() ?? 0
-    var high = values.max() ?? 1
+    let (low, high) = extent(values, zero: zero)
+    let (start, stop) = nice(low, high, count)
+    return PMChartDomain(lower: start, upper: stop, ticks: ticks(start, stop, count))
+  }
+
+  /// The engine's `valueDomain`: the extent of the finite values before `nice`.
+  static func extent(_ values: [Double], zero: Bool) -> (Double, Double) {
+    let finite = values.filter(\.isFinite)
+    guard var low = finite.min(), var high = finite.max() else { return (0, 1) }
     if zero {
       low = min(0, low)
       high = max(0, high)
     }
-    if low == high {
-      if low == 0 { high = 1 } else if zero { low = min(0, low); high = max(0, high) } else {
-        low -= abs(low) / 2
-        high += abs(high) / 2
-      }
+    guard low == high else { return (low, high) }
+    if !zero {
+      let pad = low == 0 ? 1 : abs(low)
+      return (low - pad, high + pad)
     }
-    let (start, stop) = nice(low, high, count)
-    return PMChartDomain(lower: start, upper: stop, ticks: ticks(start, stop, count))
+    return high == 0 ? (0, 1) : (min(0, low), max(0, high))
   }
 
   /// The engine's `binSample` (`d3-array`'s `bin`): Sturges' count (⌈log₂ n⌉ + 1)
@@ -497,6 +542,20 @@ enum PMChartScale {
     return counts.indices.map { (edges[$0], edges[$0 + 1], counts[$0]) }
   }
 
+  /// The bubble's radius (`sqrtRadiusScale`, d3's `scaleSqrt`): it runs with
+  /// the square root of the value across the extent, a negative value's root
+  /// taken with its sign, from the range's least radius to its largest; a flat
+  /// extent puts every value at the largest.
+  static func sqrtRadius(
+    _ value: Double, extent: (Double, Double), range: (CGFloat, CGFloat)
+  ) -> CGFloat {
+    let (low, high) = extent
+    guard high > low else { return range.1 }
+    let root = { (value: Double) in value < 0 ? -(-value).squareRoot() : value.squareRoot() }
+    let t = (root(value) - root(low)) / (root(high) - root(low))
+    return range.0 + CGFloat(t) * (range.1 - range.0)
+  }
+
   /// The heatmap's sequential step (`binOf`): equal-width bins over the extent,
   /// 0 to `count - 1`; a flat extent puts every value in the top bin.
   static func bin(_ value: Double, _ low: Double, _ high: Double, count: Int) -> Int {
@@ -512,6 +571,257 @@ enum PMChartScale {
     let share = min(1, abs(value) / amplitude)
     let step = min(arms, Int((share * Double(arms)).rounded(.down)) + 1)
     return value > 0 ? step : -step
+  }
+}
+
+/// d3's time scale (`d3-scale`'s `scaleTime` over `d3-time`'s local
+/// intervals), which the engine's time axis is built on (`continuousScale`):
+/// the interval a span's ticks fall on, the domain widened to it (`nice`) and
+/// the ticks, each on a boundary of the local calendar (a day's midnight, a
+/// Sunday, the first of a month or a quarter, a year). Swift Charts picks
+/// dates of its own, so the domain and the ticks are computed here and handed
+/// to it, and a time axis shows the web's dates. Times are epoch milliseconds,
+/// as the engine counts them.
+enum PMChartTimeScale {
+  enum Unit { case millisecond, second, minute, hour, day, week, month, year }
+
+  /// Every `step` of a unit: `day` × 2 is every other day of the month.
+  struct Interval: Equatable {
+    let unit: Unit
+    let step: Int
+  }
+
+  /// `d3-time`'s durations, in whole milliseconds; its month and year are
+  /// 30 and 365 days.
+  private static let second = 1000
+  private static let minute = 60 * second
+  private static let hour = 60 * minute
+  private static let day = 24 * hour
+
+  /// `d3-time`'s tick intervals and their lengths, shortest first.
+  private static let intervals: [(Unit, Int, Double)] = {
+    let table: [(Unit, Int, Int)] = [
+      (.second, 1, second), (.second, 5, 5 * second), (.second, 15, 15 * second),
+      (.second, 30, 30 * second), (.minute, 1, minute), (.minute, 5, 5 * minute),
+      (.minute, 15, 15 * minute), (.minute, 30, 30 * minute), (.hour, 1, hour),
+      (.hour, 3, 3 * hour), (.hour, 6, 6 * hour), (.hour, 12, 12 * hour), (.day, 1, day),
+      (.day, 2, 2 * day), (.week, 1, 7 * day), (.month, 1, 30 * day), (.month, 3, 90 * day),
+      (.year, 1, 365 * day),
+    ]
+    return table.map { ($0.0, $0.1, Double($0.2)) }
+  }()
+
+  /// `d3-array`'s `tickStep`: the distance between about `count` clean values.
+  private static func tickStep(_ start: Double, _ stop: Double, _ count: Double) -> Double {
+    let reversed = stop < start
+    let increment =
+      reversed ? PMChartScale.increment(stop, start, count) : PMChartScale.increment(start, stop, count)
+    return (reversed ? -1 : 1) * (increment < 0 ? 1 / -increment : increment)
+  }
+
+  /// The interval about `count` ticks from `start` to `stop` fall on (`tickInterval`).
+  static func interval(_ start: Double, _ stop: Double, _ count: Double) -> Interval? {
+    let target = abs(stop - start) / count
+    let index = intervals.firstIndex { $0.2 > target } ?? intervals.count
+    if index == intervals.count {
+      let year = Double(365 * day)
+      let step = tickStep(start / year, stop / year, count).rounded(.down)
+      return step.isFinite && step > 0 ? Interval(unit: .year, step: Int(step)) : nil
+    }
+    if index == 0 {
+      let step = max(tickStep(start, stop, count), 1).rounded(.down)
+      return step.isFinite && step > 0 ? Interval(unit: .millisecond, step: Int(step)) : nil
+    }
+    let (before, after) = (intervals[index - 1], intervals[index])
+    let chosen = target / before.2 < after.2 / target ? before : after
+    return Interval(unit: chosen.0, step: chosen.1)
+  }
+
+  /// The domain widened to the interval's boundaries (`scale.nice(count)`).
+  static func nice(_ start: Double, _ stop: Double, _ count: Double, _ calendar: Calendar)
+    -> (Double, Double)
+  {
+    let (low, high) = start <= stop ? (start, stop) : (stop, start)
+    guard let interval = interval(low, high, count) else { return (start, stop) }
+    let (floored, ceiled) = (floor(low, interval, calendar), ceil(high, interval, calendar))
+    return start <= stop ? (floored, ceiled) : (ceiled, floored)
+  }
+
+  /// About `count` ticks from `start` to `stop`, both ends included (`timeTicks`).
+  static func ticks(_ start: Double, _ stop: Double, _ count: Double, _ calendar: Calendar)
+    -> [Double]
+  {
+    let reversed = stop < start
+    let (low, high) = reversed ? (stop, start) : (start, stop)
+    guard let interval = interval(low, high, count) else { return [] }
+    let values = range(low, high + 1, interval, calendar)
+    return reversed ? values.reversed() : values
+  }
+
+  /// Every boundary of `interval` from `start` up to, not including, `stop` (`interval.range`).
+  static func range(_ start: Double, _ stop: Double, _ interval: Interval, _ calendar: Calendar)
+    -> [Double]
+  {
+    var at = ceil(start, interval, calendar)
+    guard at < stop else { return [] }
+    var values: [Double] = []
+    var previous: Double
+    repeat {
+      values.append(at)
+      previous = at
+      at = floor(offset(at, interval, by: 1, calendar), interval, calendar)
+    } while previous < at && at < stop
+    return values
+  }
+
+  /// The boundary at or before `time` (`interval.floor`).
+  static func floor(_ time: Double, _ interval: Interval, _ calendar: Calendar) -> Double {
+    switch (interval.unit, interval.step) {
+    case (.millisecond, let k): return k > 1 ? (time / Double(k)).rounded(.down) * Double(k) : time
+    case (.year, let k) where k > 1:
+      let date = Date(timeIntervalSince1970: time / 1000)
+      let year = calendar.component(.year, from: date)
+      let start = Int((Double(year) / Double(k)).rounded(.down)) * k
+      return milliseconds(calendar.date(from: DateComponents(year: start, month: 1, day: 1)), time)
+    case (let unit, let k):
+      var at = unitFloor(time, unit, calendar)
+      if k > 1 {
+        while let field = field(at, unit, calendar), field % k != 0 {
+          at = unitFloor(at - 1, unit, calendar)
+        }
+      }
+      return at
+    }
+  }
+
+  /// The boundary at or after `time` (`interval.ceil`).
+  static func ceil(_ time: Double, _ interval: Interval, _ calendar: Calendar) -> Double {
+    floor(offset(floor(time - 1, interval, calendar), interval, by: 1, calendar), interval, calendar)
+  }
+
+  /// `time` moved by `count` of the interval (`interval.offset`).
+  static func offset(_ time: Double, _ interval: Interval, by count: Int, _ calendar: Calendar)
+    -> Double
+  {
+    switch (interval.unit, interval.step) {
+    case (.millisecond, let k): return time + Double(count * k)
+    case (.year, let k) where k > 1: return unitOffset(time, .year, count * k, calendar)
+    case (let unit, let k) where k > 1:
+      var at = time
+      for _ in 0..<abs(count) {
+        repeat {
+          at = unitOffset(at, unit, count < 0 ? -1 : 1, calendar)
+        } while (field(at, unit, calendar) ?? 0) % k != 0
+      }
+      return at
+    case (let unit, _): return unitOffset(time, unit, count, calendar)
+    }
+  }
+
+  /// The start of the unit `time` falls in, in the calendar's time zone.
+  private static func unitFloor(_ time: Double, _ unit: Unit, _ calendar: Calendar) -> Double {
+    let date = Date(timeIntervalSince1970: time / 1000)
+    switch unit {
+    case .millisecond: return time
+    case .second: return (time / Double(second)).rounded(.down) * Double(second)
+    case .minute: return milliseconds(calendar.dateInterval(of: .minute, for: date)?.start, time)
+    case .hour: return milliseconds(calendar.dateInterval(of: .hour, for: date)?.start, time)
+    case .day: return milliseconds(calendar.startOfDay(for: date), time)
+    case .week:
+      // The Sunday on or before the day, at its midnight (`timeSunday`).
+      let weekday = calendar.component(.weekday, from: date) - 1
+      return milliseconds(
+        calendar.date(byAdding: .day, value: -weekday, to: calendar.startOfDay(for: date)), time)
+    case .month:
+      let parts = calendar.dateComponents([.year, .month], from: date)
+      return milliseconds(calendar.date(from: DateComponents(year: parts.year, month: parts.month, day: 1)), time)
+    case .year:
+      let year = calendar.component(.year, from: date)
+      return milliseconds(calendar.date(from: DateComponents(year: year, month: 1, day: 1)), time)
+    }
+  }
+
+  /// `time` moved by `count` units, the time of day kept for a day or longer.
+  private static func unitOffset(_ time: Double, _ unit: Unit, _ count: Int, _ calendar: Calendar)
+    -> Double
+  {
+    let date = Date(timeIntervalSince1970: time / 1000)
+    switch unit {
+    case .millisecond: return time + Double(count)
+    case .second: return time + Double(count * second)
+    case .minute: return time + Double(count * minute)
+    case .hour: return time + Double(count * hour)
+    case .day: return milliseconds(calendar.date(byAdding: .day, value: count, to: date), time)
+    case .week: return milliseconds(calendar.date(byAdding: .day, value: 7 * count, to: date), time)
+    case .month: return milliseconds(calendar.date(byAdding: .month, value: count, to: date), time)
+    case .year: return milliseconds(calendar.date(byAdding: .year, value: count, to: date), time)
+    }
+  }
+
+  /// The number a stepped interval counts by (`d3-time`'s `field`): the second
+  /// of the minute, the minute of the hour, the hour, the day of the month less
+  /// one, the month less one; `nil` for a week, which is only ever every one.
+  private static func field(_ time: Double, _ unit: Unit, _ calendar: Calendar) -> Int? {
+    let date = Date(timeIntervalSince1970: time / 1000)
+    switch unit {
+    case .second: return calendar.component(.second, from: date)
+    case .minute: return calendar.component(.minute, from: date)
+    case .hour: return calendar.component(.hour, from: date)
+    case .day: return calendar.component(.day, from: date) - 1
+    case .month: return calendar.component(.month, from: date) - 1
+    case .year: return calendar.component(.year, from: date)
+    case .millisecond, .week: return nil
+    }
+  }
+
+  private static func milliseconds(_ date: Date?, _ fallback: Double) -> Double {
+    date.map { ($0.timeIntervalSince1970 * 1000).rounded() } ?? fallback
+  }
+}
+
+/// A time axis: its nice'd domain and its ticks, as dates (`continuousScale('time', …)`).
+struct PMChartTimeAxis {
+  let lower: Date
+  let upper: Date
+  let ticks: [Date]
+  /// The distance between ticks, in seconds, or the domain's span when there
+  /// is one tick: the step the labels' granularity is read from.
+  let step: TimeInterval
+
+  var range: ClosedRange<Date> { lower...max(upper, lower) }
+
+  /// The axis over a time extent in epoch milliseconds, with about `count` ticks.
+  init(extent: (Double, Double), count: Double, calendar: Calendar = Calendar(identifier: .gregorian)) {
+    let (low, high) = PMChartTimeScale.nice(extent.0, extent.1, count, calendar)
+    let ticks = PMChartTimeScale.ticks(low, high, count, calendar)
+    lower = Date(timeIntervalSince1970: low / 1000)
+    upper = Date(timeIntervalSince1970: high / 1000)
+    self.ticks = ticks.map { Date(timeIntervalSince1970: $0 / 1000) }
+    step = (ticks.count > 1 ? ticks[1] - ticks[0] : high - low) / 1000
+  }
+
+  /// The engine's `timeDomain`: the extent of the dates, in epoch milliseconds,
+  /// one millisecond wide for a single date and `0…1` for none.
+  static func extent(_ dates: [Date]) -> (Double, Double) {
+    let times = dates.map { ($0.timeIntervalSince1970 * 1000).rounded() }
+    guard let low = times.min(), let high = times.max() else { return (0, 1) }
+    return low == high ? (low, low + 1) : (low, high)
+  }
+
+  /// The ticks a stated granularity asks for when the axis sets no count: the
+  /// span in that unit, at least two, so five ticks across a month are not
+  /// five labels of the same month (the engine's `GRANULARITY_MS`).
+  static func count(extent: (Double, Double), x: PMChartXAxis) -> Double {
+    guard x.ticks == nil, let granularity = x.format?.granularity else { return x.ticks ?? 5 }
+    let days: Double =
+      switch granularity {
+      case .day: 1
+      case .week: 7
+      case .month: Double(PMRecipe.chartMonthDays)
+      case .quarter: Double(PMRecipe.chartQuarterDays)
+      case .year: Double(PMRecipe.chartYearDays)
+      }
+    return max(2, ((extent.1 - extent.0) / (days * 86_400_000)).rounded())
   }
 }
 
@@ -554,7 +864,8 @@ enum PMChartStack {
       for (index, key) in keys.enumerated() {
         let present = row.pmMeasure(key) != nil
         var value = values[index]
-        if mode == .percent { value = total == 0 ? 0 : value / total }
+        // A row that sums to zero is left as it is, as d3's `stackOffsetExpand` leaves it.
+        if mode == .percent && total != 0 { value /= total }
         let segment: PMChartSegment
         switch mode {
         case .stacked, .percent:
@@ -646,10 +957,19 @@ struct PMChartXValues {
   /// Seconds since 1970 on a time axis, the value on a linear one, the row's
   /// index on a band.
   let domainValues: [Double?]
-  /// The date granularity of the labels on a time axis.
+  /// The date granularity of the labels on a time axis: the format's, or the
+  /// one the axis's tick step implies (`granularityFor`), for the ticks and
+  /// every row's label alike.
   let granularity: PMDateGranularity
+  /// A time axis's nice'd domain and ticks; `nil` on a band or linear axis.
+  let time: PMChartTimeAxis?
 
-  init(rows: [PMChartRow], x: PMChartXAxis, kind: PMChartAxisKind, text: PMChartText) {
+  /// `countsGranularity`: whether a stated granularity sets the tick count
+  /// when the axis sets none, as LineChart's and AreaChart's do.
+  init(
+    rows: [PMChartRow], x: PMChartXAxis, kind: PMChartAxisKind, text: PMChartText,
+    countsGranularity: Bool = false
+  ) {
     let cells = rows.map { $0.pmCell(x.key) }
     self.kind = kind
     bands = cells.map { $0?.written ?? "" }
@@ -658,10 +978,17 @@ struct PMChartXValues {
       return nil
     }
     numbers = cells.map { $0?.measure }
-    let found = dates.compactMap { $0 }
-    let span = (found.max() ?? .distantPast).timeIntervalSince(found.min() ?? .distantPast)
-    let step = found.count > 1 ? span / Double(found.count - 1) : 86_400
-    granularity = x.format?.granularity ?? PMChartTime.granularity(step: step)
+    if kind == .time {
+      let extent = PMChartTimeAxis.extent(dates.compactMap { $0 })
+      let time = PMChartTimeAxis(
+        extent: extent,
+        count: countsGranularity ? PMChartTimeAxis.count(extent: extent, x: x) : x.ticks ?? 5)
+      self.time = time
+      granularity = x.format?.granularity ?? PMChartTime.granularity(step: time.step)
+    } else {
+      time = nil
+      granularity = x.format?.granularity ?? .day
+    }
     switch kind {
     case .band:
       labels = cells.map { text.value($0, x.format) }
@@ -689,6 +1016,9 @@ struct PMChartXValues {
   /// reports them (`brushValues`): the rows' own ISO strings on a time axis,
   /// their numbers on a linear one.
   func range(_ anchor: Int, _ edge: Int, rows: [PMChartRow], key: String) -> PMChartBrushRange? {
+    guard rows.indices.contains(anchor), rows.indices.contains(edge),
+      domainValues.indices.contains(anchor), domainValues.indices.contains(edge)
+    else { return nil }
     let sorted = [anchor, edge].sorted { (domainValues[$0] ?? 0) < (domainValues[$1] ?? 0) }
     let (low, high) = (sorted[0], sorted[1])
     switch kind {
@@ -703,25 +1033,78 @@ struct PMChartXValues {
 }
 
 /// The registry `syncId` links sibling charts through (`sync.ts`): no
-/// provider, one reading per group, which is the x-domain value, never a row
-/// index, so a daily and a weekly chart share a reading. Each chart maps it to
-/// its own nearest row; Escape clears the whole group.
+/// provider; a chart that reads sends its x-domain value, never a row index,
+/// to the other charts in its group, so a daily and a weekly chart share a
+/// reading, and each moves its own reading to its nearest row. `nil` clears
+/// the group's readings. The registry holds a group only while a chart in it
+/// is on screen, so a chart that appears later starts with no reading.
 @MainActor
 @Observable
 final class PMChartSync {
   static let shared = PMChartSync()
-  private var values: [String: Double] = [:]
 
-  func value(_ group: String) -> Double? { values[group] }
+  /// One reading sent to a group: who sent it, its value, and its place in
+  /// the order of everything sent, so the same value sent twice is two messages.
+  struct Message: Equatable {
+    let sender: UUID
+    let value: Double?
+    let serial: Int
+  }
 
-  func publish(_ group: String, _ value: Double?) { values[group] = value }
+  private var messages: [String: Message] = [:]
+  @ObservationIgnored private var members: [String: Int] = [:]
+  @ObservationIgnored private var serial = 0
+
+  func message(_ group: String) -> Message? { messages[group] }
+
+  func publish(_ group: String, from sender: UUID, _ value: Double?) {
+    serial += 1
+    messages[group] = Message(sender: sender, value: value, serial: serial)
+  }
+
+  func join(_ group: String) { members[group, default: 0] += 1 }
+
+  func leave(_ group: String) {
+    let left = (members[group] ?? 1) - 1
+    members[group] = left > 0 ? left : nil
+    if left <= 0 { messages[group] = nil }
+  }
 }
 
-/// The brush (`brush.ts`): the row it started from and the row it reaches
-/// while Shift and an arrow extend it.
+/// A chart in a `syncId` group: it joins while on screen and hears what the
+/// other charts in the group send (`createSyncMember`), never its own.
+struct PMChartSyncMember: ViewModifier {
+  let group: String?
+  let id: UUID
+  let receive: (Double?) -> Void
+
+  func body(content: Content) -> some View {
+    content
+      .onAppear { if let group { PMChartSync.shared.join(group) } }
+      .onDisappear { if let group { PMChartSync.shared.leave(group) } }
+      .onChange(of: group) { previous, now in
+        if let previous { PMChartSync.shared.leave(previous) }
+        if let now { PMChartSync.shared.join(now) }
+      }
+      .onChange(of: group.flatMap { PMChartSync.shared.message($0) }) { _, message in
+        guard let message, message.sender != id else { return }
+        receive(message.value)
+      }
+  }
+}
+
+/// The brush (`brush.ts`): the row it started from, the row it reaches while
+/// Shift and an arrow extend it, whether it is committed, and the row count it
+/// was built on. A committed range stays on the plot until Escape or the next
+/// range; a range built on other rows is no range.
 struct PMChartBrush: Equatable {
   var anchor: Int
   var edge: Int
+  var committed = false
+  var rows = 0
+
+  /// The brush, when it was built on `count` rows.
+  func live(_ count: Int) -> PMChartBrush? { rows == count ? self : nil }
 }
 
 // MARK: - Reading
@@ -737,28 +1120,42 @@ struct PMChartReading: Equatable {
 
 /// A key a reader presses on the plot, or the adjustment VoiceOver makes.
 enum PMChartKey {
+  /// Right and Left, Down and Up.
   case next, previous, up, down
+  /// Home and End.
+  case first, last
   /// Shift with an arrow: extend the brush.
   case extendNext, extendPrevious
-  case activate, escape
+  /// Return, which commits a brush before it activates.
+  case enter
+  /// Space, and VoiceOver's activation.
+  case activate
+  case escape
+  /// VoiceOver's swipe up and down on the plot, which walk every position in
+  /// reading order: a one-dimensional walk, where the arrows have two.
+  case increment, decrement
 }
 
 /// The plot as one focus stop (`docs/charts.md`, reading position): one
 /// element named by the chart's label, whose value is the reading where the
-/// reader is, and the summary sentence when they are nowhere. Arrow keys and
-/// VoiceOver's adjustments walk it, Return or Space and VoiceOver's activation
-/// call `onSelect` at it, Escape clears it. Each member decides what a key does
-/// (`handle`); a plot without positions takes no keys.
+/// reader is, and the summary sentence when they are nowhere. Arrow keys,
+/// Home and End and VoiceOver's adjustments walk it, Return or Space and
+/// VoiceOver's activation call `onSelect` at it, Escape clears it. Each member
+/// decides what a key does and says whether the key was the chart's
+/// (`handle`, the engine's `reading.key`): a key that is not, such as Escape
+/// with nothing read or Space without `onSelect`, is left to the page. A plot
+/// without positions takes no keys.
 struct PMChartPlotSurface: ViewModifier {
   let label: String
   let spoken: String
   let selectable: Bool
   let interactive: Bool
   let descriptor: PMChartDescriptor?
-  let handle: (PMChartKey) -> Void
+  var blurred: (() -> Void)?
+  let handle: (PMChartKey) -> Bool
 
   func body(content: Content) -> some View {
-    PMChartPlotFocus(interactive: interactive, handle: handle) {
+    PMChartPlotFocus(interactive: interactive, handle: handle, blurred: blurred) {
       content.modifier(PMChartAudioGraph(descriptor: descriptor))
     }
     .accessibilityElement(children: .ignore)
@@ -775,7 +1172,9 @@ private struct PMChartPlotFocus<Plot: View>: View {
   @Environment(\.pmTheme) private var theme
   @FocusState private var focused: Bool
   let interactive: Bool
-  let handle: (PMChartKey) -> Void
+  let handle: (PMChartKey) -> Bool
+  /// Called when keyboard focus leaves the plot: the web's blur.
+  var blurred: (() -> Void)?
   @ViewBuilder let plot: () -> Plot
 
   var body: some View {
@@ -785,21 +1184,33 @@ private struct PMChartPlotFocus<Plot: View>: View {
       .focusEffectDisabled()
       .pmFocusRing(focused, cornerRadius: theme.radius.md)
       .onKeyPress(phases: .down) { press in
-        guard interactive, let key = key(press) else { return .ignored }
-        handle(key)
-        return .handled
+        guard interactive, let key = PMChartKey(press) else { return .ignored }
+        return handle(key) ? .handled : .ignored
+      }
+      .onChange(of: focused) { _, now in
+        if !now { blurred?() }
       }
   }
+}
 
-  private func key(_ press: KeyPress) -> PMChartKey? {
-    let shift = press.modifiers.contains(.shift)
-    switch press.key {
-    case .rightArrow: return shift ? .extendNext : .next
-    case .leftArrow: return shift ? .extendPrevious : .previous
-    case .upArrow: return .up
-    case .downArrow: return .down
-    case .escape: return .escape
-    case .return, .space: return .activate
+extension PMChartKey {
+  /// The key a press is, as the web's `reading.key` names them; `nil` for a
+  /// key the plot never takes.
+  init?(_ press: KeyPress) {
+    self.init(key: press.key, shift: press.modifiers.contains(.shift))
+  }
+
+  init?(key: KeyEquivalent, shift: Bool) {
+    switch key {
+    case .rightArrow: self = shift ? .extendNext : .next
+    case .leftArrow: self = shift ? .extendPrevious : .previous
+    case .upArrow: self = .up
+    case .downArrow: self = .down
+    case .home: self = .first
+    case .end: self = .last
+    case .escape: self = .escape
+    case .return: self = .enter
+    case .space: self = .activate
     default: return nil
     }
   }
@@ -811,19 +1222,19 @@ private struct PMChartPlotFocus<Plot: View>: View {
 private struct PMChartAdjustable: ViewModifier {
   let interactive: Bool
   let selectable: Bool
-  let handle: (PMChartKey) -> Void
+  let handle: (PMChartKey) -> Bool
 
   func body(content: Content) -> some View {
     if interactive {
       content
         .accessibilityAdjustableAction { direction in
           switch direction {
-          case .increment: handle(.next)
-          case .decrement: handle(.previous)
+          case .increment: _ = handle(.increment)
+          case .decrement: _ = handle(.decrement)
           @unknown default: break
           }
         }
-        .accessibilityAction(.escape) { handle(.escape) }
+        .accessibilityAction(.escape) { _ = handle(.escape) }
         .modifier(PMChartActivation(selectable: selectable, handle: handle))
     } else {
       content
@@ -846,11 +1257,11 @@ private struct PMChartAudioGraph: ViewModifier {
 
 private struct PMChartActivation: ViewModifier {
   let selectable: Bool
-  let handle: (PMChartKey) -> Void
+  let handle: (PMChartKey) -> Bool
 
   func body(content: Content) -> some View {
     if selectable {
-      content.accessibilityAction { handle(.activate) }
+      content.accessibilityAction { _ = handle(.activate) }
     } else {
       content
     }
@@ -859,14 +1270,16 @@ private struct PMChartActivation: ViewModifier {
 
 extension View {
   /// Makes the view the chart's plot: one focus stop the reader walks.
+  /// `blurred` runs when keyboard focus leaves it.
   func pmChartPlot(
     label: String, spoken: String, selectable: Bool, interactive: Bool,
-    descriptor: PMChartDescriptor? = nil, handle: @escaping (PMChartKey) -> Void
+    descriptor: PMChartDescriptor? = nil, blurred: (() -> Void)? = nil,
+    handle: @escaping (PMChartKey) -> Bool
   ) -> some View {
     modifier(
       PMChartPlotSurface(
         label: label, spoken: spoken, selectable: selectable, interactive: interactive,
-        descriptor: descriptor, handle: handle))
+        descriptor: descriptor, blurred: blurred, handle: handle))
   }
 }
 
@@ -877,9 +1290,9 @@ extension View {
   /// focus stop `pmChartPlot` gives, which the arrows walk.
   func pmChartMarks(
     label: String, interactive: Bool, descriptor: PMChartDescriptor? = nil,
-    handle: @escaping (PMChartKey) -> Void
+    blurred: (() -> Void)? = nil, handle: @escaping (PMChartKey) -> Bool
   ) -> some View {
-    PMChartPlotFocus(interactive: interactive, handle: handle) {
+    PMChartPlotFocus(interactive: interactive, handle: handle, blurred: blurred) {
       modifier(PMChartAudioGraph(descriptor: descriptor))
     }
     .accessibilityElement(children: .contain)
@@ -888,21 +1301,45 @@ extension View {
 }
 
 extension PMChartReading {
-  /// The walk along one axis of `count` positions, wrapping at neither end:
-  /// the first press lands on the first position.
-  static func step(_ reading: PMChartReading?, by delta: Int, count: Int) -> PMChartReading? {
+  /// The walk along one axis of `count` positions (the engine's `reading.key`):
+  /// the first press lands on an end, the first position going forward and the
+  /// last going back, and the walk stops at both ends unless it `wraps`, as a
+  /// radar's spokes do. The walked series stays walked.
+  static func step(_ reading: PMChartReading?, by delta: Int, count: Int, wraps: Bool = false)
+    -> PMChartReading?
+  {
     guard count > 0 else { return nil }
-    guard let reading else { return PMChartReading(index: delta < 0 ? count - 1 : 0) }
-    return PMChartReading(
-      index: min(count - 1, max(0, reading.index + delta)), series: reading.series)
+    guard var reading else { return PMChartReading(index: delta < 0 ? count - 1 : 0) }
+    reading.index =
+      wraps
+      ? ((reading.index + delta) % count + count) % count
+      : min(count - 1, max(0, reading.index + delta))
+    return reading
   }
 
-  /// The walk across `count` series at the same position.
-  static func walkSeries(_ reading: PMChartReading?, by delta: Int, count: Int) -> PMChartReading? {
-    guard count > 1, let reading else { return reading }
-    return PMChartReading(
-      index: reading.index, series: min(count - 1, max(0, reading.series + delta)),
-      onSeries: true)
+  /// Home and End: the first or the last position, the walked series kept.
+  static func end(_ reading: PMChartReading?, last: Bool, count: Int) -> PMChartReading? {
+    guard count > 0 else { return nil }
+    var moved = reading ?? PMChartReading(index: 0)
+    moved.index = last ? count - 1 : 0
+    return moved
+  }
+
+  /// The walk across `count` series at the same position, which Up and Down
+  /// make once something is read. A reading of a whole band (`onSeries`
+  /// false) starts from no series when `wholeFirst`, as BarChart's does, so the
+  /// first Down lands on the first series and the first Up on the last; the
+  /// other members' readings always hold a series, the first to begin with.
+  /// `nil` when the walk is not the chart's: nothing read, or one series.
+  static func walkSeries(
+    _ reading: PMChartReading?, by delta: Int, count: Int, wholeFirst: Bool = false
+  ) -> PMChartReading? {
+    guard count > 1, let reading else { return nil }
+    let series =
+      wholeFirst && !reading.onSeries
+      ? (delta > 0 ? 0 : count - 1)
+      : min(count - 1, max(0, reading.series + delta))
+    return PMChartReading(index: reading.index, series: series, onSeries: true)
   }
 }
 
@@ -983,10 +1420,14 @@ struct PMChartFrame<Plot: View, Legend: View>: View {
   let attributes: [String: String]
   /// The sentence an empty plot shows.
   let empty: String
+  /// The chart's summary sentence, which an empty plot says before its own
+  /// sentence, as the web's visually hidden summary stays beside it.
+  var summary = ""
   let twin: PMChartTwinModel
   let messages: PMChartMessages
   @ViewBuilder let plot: () -> Plot
   @ViewBuilder let legend: () -> Legend
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     let space = theme.defaultDensity.space
@@ -999,13 +1440,18 @@ struct PMChartFrame<Plot: View, Legend: View>: View {
             .foregroundStyle(theme.colors.textMuted.color)
             .multilineTextAlignment(.center)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .accessibilityHidden(true)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(label))
+            .accessibilityValue(Text(summary.isEmpty ? empty : "\(summary) \(empty)"))
         case .loading, .ready:
           plot()
             .opacity(state == .loading ? PMChartMetrics.refetch : 1)
+            // Reduced motion shows the state at once (`docs/charts.md`, motion).
             .animation(
-              theme.defaultMotion.easing.enter.animation(
-                duration: theme.defaultMotion.duration.surface),
+              reduceMotion
+                ? nil
+                : theme.defaultMotion.easing.enter.animation(
+                  duration: theme.defaultMotion.duration.surface),
               value: state)
         }
       }
@@ -1153,7 +1599,8 @@ struct PMChartTooltipStyle {
 /// The readout at the reading position (`chart-tooltip.module.css`): inside
 /// the plot, not an overlay, and hidden from assistive technology, because the
 /// plot's value says the same. The header names the position; each row leads
-/// with the value in `text.primary`, then the series in `text.secondary`.
+/// with the value in `text.primary`, then the series in `text.secondary`. A
+/// position with no row to show, as when every series is hidden, shows none.
 struct PMChartReadout: View {
   @Environment(\.pmTheme) private var theme
   let header: String?
@@ -1161,6 +1608,10 @@ struct PMChartReadout: View {
   let style: PMChartTooltipStyle
 
   var body: some View {
+    if !rows.isEmpty { card }
+  }
+
+  @ViewBuilder private var card: some View {
     let space = theme.defaultDensity.space
     let shape = RoundedRectangle(cornerRadius: theme.radius.md)
     VStack(alignment: .leading, spacing: space.s2) {
@@ -1337,7 +1788,8 @@ extension PMChartTwinModel {
     var previous: Character?
     for character in key {
       if character == "_" || character == "-" {
-        spaced.append(" ")
+        // A run of separators is one space.
+        if previous != "_" && previous != "-" { spaced.append(" ") }
       } else {
         if character.isUppercase, let previous, previous.isLowercase || previous.isNumber {
           spaced.append(" ")
@@ -1384,10 +1836,17 @@ enum PMChartAxes {
     AxisMarks(position: vertical ? .leading : .bottom, values: domain.ticks) { value in
       AxisGridLine(stroke: StrokeStyle(lineWidth: PMChartMetrics.hairline))
         .foregroundStyle(grid.color)
-      AxisValueLabel {
+      AxisValueLabel(anchor: vertical ? nil : edge(value)) {
         if let number = value.as(Double.self) { PMChartTick(label(number)) }
       }
     }
+  }
+
+  /// The anchor of a label along the bottom of a continuous axis (`anchorAtEnds`):
+  /// the ticks at its two ends are the plot's ends, so their labels start and
+  /// end there rather than centre past the edge; the rest centre under their tick.
+  static func edge(_ value: AxisValue) -> UnitPoint {
+    value.index == 0 ? .topLeading : value.index == value.count - 1 ? .topTrailing : .top
   }
 
   /// A band axis: each band's label, centred on it, never rotated; labels
@@ -1399,47 +1858,165 @@ enum PMChartAxes {
   /// long, which keeps a long name whole on a phone's width.
   static func band(
     _ bands: [String], vertical: Bool = true, gutter: Bool = false,
-    label: @escaping (String) -> String
+    anchors: [String: UnitPoint] = [:], label: @escaping (String) -> String
   ) -> some AxisContent {
     AxisMarks(
       preset: gutter ? .aligned : .automatic, position: vertical ? .bottom : .leading, values: bands
     ) { value in
-      AxisValueLabel(collisionResolution: .greedy, orientation: .horizontal) {
+      AxisValueLabel(
+        anchor: value.as(String.self).flatMap { anchors[$0] }, collisionResolution: .greedy,
+        orientation: .horizontal
+      ) {
         if let band = value.as(String.self) { PMChartTick(label(band)) }
       }
     }
   }
 
+  /// The anchors of band labels along the bottom of a plot `length` long
+  /// (`anchorAtEnds`): a label wider than the room beside its band at either
+  /// end starts on the first band's centre or ends on the last's, where
+  /// centred it would lie past the plot's edge; the rest centre on their band.
+  static func bandAnchors(
+    _ bands: [String], kept: [String], length: CGFloat?, label: (String) -> String
+  ) -> [String: UnitPoint] {
+    var seen = Set<String>()
+    let distinct = bands.filter { seen.insert($0).inserted }
+    guard let length, length > 0, !distinct.isEmpty else { return [:] }
+    let step = length / CGFloat(distinct.count)
+    var anchors: [String: UnitPoint] = [:]
+    for band in kept {
+      guard let index = distinct.firstIndex(of: band) else { continue }
+      let centre = (CGFloat(index) + 0.5) * step
+      let half = PMChartMetrics.estimate(label(band), size: PMRecipe.chartTextEstimate) / 2
+      if centre - half < 0 {
+        anchors[band] = .topLeading
+      } else if centre + half > length {
+        anchors[band] = .topTrailing
+      }
+    }
+    return anchors
+  }
+
   /// A continuous x axis, by its own ticks and no gridlines: x is not a value
-  /// axis. Each label is centred under its tick, as the web's are.
-  static func continuous(_ ticks: [Double], label: @escaping (Double) -> String) -> some AxisContent {
-    AxisMarks(values: ticks) { value in
-      AxisValueLabel(anchor: .top, collisionResolution: .greedy, orientation: .horizontal) {
-        if let number = value.as(Double.self) { PMChartTick(label(number)) }
+  /// axis. Each label is centred under its tick, as the web's are, and a tick
+  /// whose label repeats the one before it is dropped.
+  static func continuous(
+    _ ticks: [Double], span: ClosedRange<Double>? = nil, length: CGFloat? = nil,
+    label: @escaping (Double) -> String
+  ) -> some AxisContent {
+    let kept = distinct(ticks, label: label)
+    let quiet = crowded(kept, span: span, length: length, label: label)
+    return AxisMarks(values: kept) { value in
+      if !quiet.contains(value.index) {
+        AxisValueLabel(anchor: edge(value), collisionResolution: .greedy, orientation: .horizontal) {
+          if let number = value.as(Double.self) { PMChartTick(label(number)) }
+        }
       }
     }
   }
 
-  /// A time axis: about `count` dates, each at the granularity its step implies.
-  static func time(_ count: Int, label: @escaping (Date) -> String) -> some AxisContent {
-    AxisMarks(values: .automatic(desiredCount: count)) { value in
-      AxisValueLabel(anchor: .top, collisionResolution: .greedy, orientation: .horizontal) {
-        if let date = value.as(Date.self) { PMChartTick(label(date)) }
+  /// The labels beside an anchored end that give way to it (`anchorAtEnds`):
+  /// a label at an end of the plot starts or ends there, up to half its width
+  /// nearer its neighbour, and the neighbour's label is not drawn when the two
+  /// would come nearer than the gap the engine thins labels by, where they
+  /// would read as one. Positions are on a plot `length` long over `span`, the
+  /// widths the engine's estimates; nothing gives way before the plot is measured.
+  static func crowded(
+    _ ticks: [Double], span: ClosedRange<Double>?, length: CGFloat?, label: (Double) -> String
+  ) -> Set<Int> {
+    guard let span, let length, length > 0, ticks.count >= 3, span.upperBound > span.lowerBound
+    else { return [] }
+    func place(_ index: Int) -> (start: CGFloat, end: CGFloat, anchored: Bool) {
+      let at = CGFloat((ticks[index] - span.lowerBound) / (span.upperBound - span.lowerBound)) * length
+      let width = PMChartMetrics.estimate(label(ticks[index]), size: PMRecipe.chartTextEstimate)
+      if at - width / 2 < 0 { return (at, at + width, true) }
+      if at + width / 2 > length { return (at - width, at, true) }
+      return (at - width / 2, at + width / 2, false)
+    }
+    var quiet = Set<Int>()
+    let last = ticks.count - 1
+    if place(0).anchored, place(1).start - place(0).end < PMRecipe.chartLabelGap { quiet.insert(1) }
+    if place(last).anchored, place(last).start - place(last - 1).end < PMRecipe.chartLabelGap {
+      quiet.insert(last - 1)
+    }
+    return quiet
+  }
+
+  /// A time axis: the scale's own ticks, each labelled at the axis's
+  /// granularity, a tick whose label repeats the one before it dropped
+  /// (`dropRepeats`), as the web's are. `grid` draws a gridline at each, as a
+  /// scatter's x, which is a value axis, does.
+  static func time(
+    _ axis: PMChartTimeAxis, grid: PMDynamicColor? = nil, length: CGFloat? = nil,
+    label: @escaping (Date) -> String
+  ) -> some AxisContent {
+    let kept = distinct(axis.ticks, label: label)
+    let quiet = crowded(
+      kept.map(\.timeIntervalSince1970),
+      span: axis.lower.timeIntervalSince1970...axis.range.upperBound.timeIntervalSince1970,
+      length: length
+    ) { label(Date(timeIntervalSince1970: $0)) }
+    return AxisMarks(values: kept) { value in
+      if let grid {
+        AxisGridLine(stroke: StrokeStyle(lineWidth: PMChartMetrics.hairline))
+          .foregroundStyle(grid.color)
+      }
+      if !quiet.contains(value.index) {
+        AxisValueLabel(anchor: edge(value), collisionResolution: .greedy, orientation: .horizontal) {
+          if let date = value.as(Date.self) { PMChartTick(label(date)) }
+        }
       }
     }
+  }
+
+  /// The values whose label differs from the label before it.
+  static func distinct<Value>(_ values: [Value], label: (Value) -> String) -> [Value] {
+    var kept: [Value] = []
+    var last: String?
+    for value in values {
+      let text = label(value)
+      if text != last { kept.append(value) }
+      last = text
+    }
+    return kept
+  }
+
+  /// The bands whose labels are drawn along a band axis `length` long
+  /// (`cartesianGeometry`'s `thinLabels` over `labelCapacity`): labels side by
+  /// side across the plot fit by the widest label's estimated width, labels
+  /// stacked down it by a line box each, and whole labels drop at an even
+  /// stride with the first and the last kept. Every band before the plot is
+  /// measured.
+  static func thinned(
+    _ bands: [String], length: CGFloat?, across: Bool, label: (String) -> String
+  ) -> [String] {
+    var seen = Set<String>()
+    let distinct = bands.filter { seen.insert($0).inserted }
+    guard let length else { return distinct }
+    let each =
+      across
+      ? distinct.map { PMChartMetrics.estimate(label($0), size: PMRecipe.chartTextEstimate) }.max() ?? 0
+      : PMRecipe.chartTextEstimate * PMRecipe.chartLineEstimate
+    let capacity = PMChartThinning.capacity(length, each: each, gap: PMRecipe.chartLabelGap)
+    return PMChartThinning.kept(distinct.count, capacity: capacity).map { distinct[$0] }
   }
 
   /// The value gridlines on both axes of a scatter, whose two axes are both value axes.
   static func both(
-    _ ticks: [Double], _ grid: PMDynamicColor, vertical: Bool, label: @escaping (Double) -> String
+    _ ticks: [Double], _ grid: PMDynamicColor, vertical: Bool, span: ClosedRange<Double>? = nil,
+    length: CGFloat? = nil, label: @escaping (Double) -> String
   ) -> some AxisContent {
-    AxisMarks(position: vertical ? .leading : .bottom, values: ticks) { value in
+    let quiet = vertical ? [] : crowded(ticks, span: span, length: length, label: label)
+    return AxisMarks(position: vertical ? .leading : .bottom, values: ticks) { value in
       AxisGridLine(stroke: StrokeStyle(lineWidth: PMChartMetrics.hairline))
         .foregroundStyle(grid.color)
-      AxisValueLabel(
-        anchor: vertical ? nil : .top, collisionResolution: .greedy, orientation: .horizontal
-      ) {
-        if let number = value.as(Double.self) { PMChartTick(label(number)) }
+      if !quiet.contains(value.index) {
+        AxisValueLabel(
+          anchor: vertical ? nil : edge(value), collisionResolution: .greedy,
+          orientation: .horizontal
+        ) {
+          if let number = value.as(Double.self) { PMChartTick(label(number)) }
+        }
       }
     }
   }
@@ -1476,6 +2053,72 @@ struct PMChartAnnotationLayer {
   let theme: PMTheme
   /// The axis the values are on: `y` for a vertical value axis, `x` for a horizontal one.
   var horizontalValues = false
+  /// The measured plot and the value axis's domain, which place a line's or a
+  /// band's label as the engine does (`annotationLayers`): above its rule, or
+  /// below it where the plot has no room above, and dropped where it would
+  /// collide with another; before the plot is measured every label sits above.
+  var plot: CGSize? = nil
+  var domain: PMChartDomain? = nil
+
+  /// Where each line's and band's label sits, by the annotation's position:
+  /// `true` below its rule, `false` above; a label absent here is not drawn.
+  func placements() -> [Int: Bool] {
+    var boxes: [(index: Int, box: CGRect, below: Bool)] = []
+    for (index, annotation) in annotations.enumerated() {
+      let labelled: (Double, String)?
+      switch annotation {
+      case .line(let line): labelled = line.label.map { (line.value, $0) }
+      case .band(let band):
+        labelled = band.label.map {
+          (horizontalValues ? min(band.from, band.to) : max(band.from, band.to), $0)
+        }
+      case .point: labelled = nil
+      }
+      guard let labelled else { continue }
+      let (value, text) = labelled
+      guard let plot, let domain, domain.upper > domain.lower else {
+        boxes.append((index, CGRect.null, false))
+        continue
+      }
+      let span = CGFloat(domain.upper - domain.lower)
+      let width = PMChartMetrics.estimate(text, size: PMRecipe.chartTextEstimate)
+      let line = PMRecipe.chartTextEstimate * PMRecipe.chartLabelLine
+      if horizontalValues {
+        // At the rule's top, ending on it.
+        let at = CGFloat(value - domain.lower) / span * plot.width
+        let baseline = PMRecipe.chartTextEstimate
+        boxes.append(
+          (index, CGRect(x: at - width, y: baseline - line, width: width, height: line), false))
+      } else {
+        let at = CGFloat(domain.upper - value) / span * plot.height
+        let gap = PMChartMetrics.ruleLabelGap
+        let fits = at - gap - PMRecipe.chartTextEstimate >= 0
+        let baseline = fits ? at - gap : at + gap + PMRecipe.chartTextEstimate
+        boxes.append(
+          (index, CGRect(x: plot.width - width, y: baseline - line, width: width, height: line), !fits))
+      }
+    }
+    // Only the labels that collide drop; the annotation itself always draws.
+    var dropped = Set<Int>()
+    for a in boxes.indices {
+      for b in boxes.indices where b > a {
+        let (left, right) = (boxes[a].box, boxes[b].box)
+        guard !left.isNull, !right.isNull else { continue }
+        let apart =
+          left.maxX <= right.minX || right.maxX <= left.minX || left.maxY <= right.minY
+          || right.maxY <= left.minY
+        if !apart {
+          dropped.insert(a)
+          dropped.insert(b)
+        }
+      }
+    }
+    var placed: [Int: Bool] = [:]
+    for (at, entry) in boxes.enumerated() where !dropped.contains(at) {
+      placed[entry.index] = entry.below
+    }
+    return placed
+  }
 
   @ChartContentBuilder
   func wash() -> some ChartContent {
@@ -1494,35 +2137,51 @@ struct PMChartAnnotationLayer {
 
   @ChartContentBuilder
   func ink() -> some ChartContent {
-    ForEach(Array(annotations.enumerated()), id: \.offset) { _, annotation in
+    let placed = placements()
+    ForEach(Array(annotations.enumerated()), id: \.offset) { index, annotation in
       if case .line(let line) = annotation {
-        rule(line.value, label: line.label, dashed: true)
+        rule(
+          line.value, label: placed[index] != nil ? line.label : nil,
+          below: placed[index] ?? false, dashed: true)
       } else if case .band(let band) = annotation {
-        rule(band.from, label: nil, dashed: false)
-        rule(band.to, label: band.label, dashed: false)
+        // The label sits on the edge nearer the plot's top, or its leading
+        // edge when the values run across (`annotationLayers`).
+        let labelled = horizontalValues ? min(band.from, band.to) : max(band.from, band.to)
+        let other = labelled == band.to ? band.from : band.to
+        rule(other, label: nil, below: false, dashed: false)
+        rule(
+          labelled, label: placed[index] != nil ? band.label : nil,
+          below: placed[index] ?? false, dashed: false)
       }
     }
   }
 
   /// The point annotations, each at its place: `x` maps the annotation's x
-  /// through the member's own axis, and a point it cannot place is not drawn.
+  /// through the member's own axis (the band axis, which runs down a
+  /// horizontal BarChart), and a point it cannot place is not drawn.
   @ChartContentBuilder
   func points<X: Plottable>(_ x: @escaping (PMChartValue) -> X?) -> some ChartContent {
     ForEach(Array(annotations.enumerated()), id: \.offset) { _, annotation in
       if case .point(let point) = annotation, let at = x(point.x) {
-        PointMark(x: .value(point.label, at), y: .value(point.label, point.y))
-          .symbol {
-            PMChartMarker(paint: theme.chart.axis)
-          }
-          .annotation(position: .top, alignment: .center) {
-            PMChartAnnotationLabel(text: point.label)
-          }
+        if horizontalValues {
+          PointMark(x: .value(point.label, point.y), y: .value(point.label, at))
+            .symbol { PMChartMarker(paint: theme.chart.axis) }
+            .annotation(position: .top, alignment: .center) {
+              PMChartAnnotationLabel(text: point.label)
+            }
+        } else {
+          PointMark(x: .value(point.label, at), y: .value(point.label, point.y))
+            .symbol { PMChartMarker(paint: theme.chart.axis) }
+            .annotation(position: .top, alignment: .center) {
+              PMChartAnnotationLabel(text: point.label)
+            }
+        }
       }
     }
   }
 
   @ChartContentBuilder
-  private func rule(_ value: Double, label: String?, dashed: Bool) -> some ChartContent {
+  private func rule(_ value: Double, label: String?, below: Bool, dashed: Bool) -> some ChartContent {
     let style = StrokeStyle(
       lineWidth: PMChartMetrics.hairline, dash: dashed ? PMChartMetrics.dash : [])
     if horizontalValues {
@@ -1536,14 +2195,18 @@ struct PMChartAnnotationLayer {
       RuleMark(y: .value(label ?? "", value))
         .lineStyle(style)
         .foregroundStyle(theme.chart.axis.color)
-        .annotation(position: .top, alignment: .trailing) {
+        .annotation(
+          position: below ? .bottom : .top, alignment: .trailing,
+          spacing: PMChartMetrics.ruleLabelGap
+        ) {
           if let label { PMChartAnnotationLabel(text: label) }
         }
     }
   }
 }
 
-/// An annotation's or a baseline's label: `text.xs`, `text.muted`.
+/// An annotation's or a baseline's label: `text.xs`, `text.muted`, tabular
+/// figures (`chart-annotations.module.css`).
 struct PMChartAnnotationLabel: View {
   @Environment(\.pmTheme) private var theme
   let text: String
@@ -1552,6 +2215,23 @@ struct PMChartAnnotationLabel: View {
     Text(text)
       .pmTextStyle(theme.text.xs)
       .foregroundStyle(theme.colors.textMuted.color)
+      .pmTabularFigures(theme.numeric.tabular)
+      .lineLimit(1)
+      .fixedSize()
+  }
+}
+
+/// A line's end label (`line-chart.module.css`): `text.xs`, `text.secondary`,
+/// tabular figures, so it reads as the series' value rather than a tick.
+struct PMChartEndLabel: View {
+  @Environment(\.pmTheme) private var theme
+  let text: String
+
+  var body: some View {
+    Text(text)
+      .pmTextStyle(theme.text.xs)
+      .foregroundStyle(theme.colors.textSecondary.color)
+      .pmTabularFigures(theme.numeric.tabular)
       .lineLimit(1)
       .fixedSize()
   }
