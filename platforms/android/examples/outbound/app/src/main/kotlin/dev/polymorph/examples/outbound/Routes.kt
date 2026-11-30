@@ -1,7 +1,7 @@
 // The routes of the emitted screens. Each reads its store, builds the model
 // its screen's spec declares, and implements the screen's actions against the
 // stores and the router. The screens themselves (`*Screen.kt`, written by
-// `emit-screens.sh` from `Screens/*.json`) hold none of this.
+// `pnpm emit:examples` from `Screens/*.json`) hold none of this.
 
 package dev.polymorph.examples.outbound
 

@@ -1451,8 +1451,9 @@ one that differs from what the emitter writes. The examples and their files are 
 convention, with no list to keep:
 
 - An example is a directory `platforms/<platform>/Examples/<name>/`,
-  `platforms/<platform>/examples/<name>/` or `apps/<name>/` that keeps its specs in a `Screens/` or
-  `screens/` directory of its own.
+  `platforms/<platform>/examples/<name>/`, a platform's starter app (`platforms/<platform>/starter/`
+  or `Starter/`) or `apps/<name>/` that keeps its specs in a `Screens/` or `screens/` directory of
+  its own.
 - A spec's emitted file is the one file in the example that carries the emitter's marker and
   declares the spec's screen: `struct <Stem>Model` in Swift, `data class <Stem>Model(` in Kotlin,
   `interface <Name>Props` on the web. Its extension and imports say which web framework it is

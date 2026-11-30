@@ -1,6 +1,6 @@
 // The app's frame: the pairing and mode the person chose around everything,
 // sign-in before the frame, AppShell with the four tabs as its bar on a phone,
-// the screens opened over a tab, the system's Back, and the toast.
+// the screens opened over a tab, the system's Back, and the toast above the bar.
 
 package dev.polymorph.examples.outbound
 
@@ -74,16 +74,21 @@ fun OutboundRoot(app: Outbound, onDark: (Boolean) -> Unit = {}) {
                         .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)),
                 ) { SignInRoute(app) }
             }
-            val notice by app.notice.collectAsState()
-            notice?.let {
-                PMToast(
-                    id = it.id.toString(),
-                    title = it.title,
-                    tone = if (it.success) PMToastTone.Success else PMToastTone.Info,
-                    onDismiss = app::clearNotice,
-                )
-            }
         }
+    }
+}
+
+/** The notice the app shows once, over the page and above the frame's bar. */
+@Composable
+private fun Notice(app: Outbound) {
+    val notice by app.notice.collectAsState()
+    notice?.let {
+        PMToast(
+            id = it.id.toString(),
+            title = it.title,
+            tone = if (it.success) PMToastTone.Success else PMToastTone.Info,
+            onDismiss = app::clearNotice,
+        )
     }
 }
 
@@ -114,17 +119,21 @@ private fun Frame(app: Outbound) {
         },
         transitionKey = "${place.tab}/${place.stack.size}/$top",
     ) {
-        when (top) {
-            null -> when (place.tab) {
-                Tab.Explore -> ExploreRoute(app)
-                Tab.Trips -> TripsRoute(app)
-                Tab.Assistant -> AssistantRoute(app)
-                Tab.Settings -> SettingsRoute(app)
+        // The toast is the content's, beside the page, so it sits above the bar.
+        Box(Modifier.fillMaxSize()) {
+            when (top) {
+                null -> when (place.tab) {
+                    Tab.Explore -> ExploreRoute(app)
+                    Tab.Trips -> TripsRoute(app)
+                    Tab.Assistant -> AssistantRoute(app)
+                    Tab.Settings -> SettingsRoute(app)
+                }
+                is Destination.StayDetail -> StayRoute(app, top.stayId)
+                is Destination.Book -> BookRoute(app, top.stayId)
+                is Destination.Itinerary -> ItineraryRoute(app, top.tripId)
+                is Destination.TripBudget -> BudgetRoute(app, top.tripId)
             }
-            is Destination.StayDetail -> StayRoute(app, top.stayId)
-            is Destination.Book -> BookRoute(app, top.stayId)
-            is Destination.Itinerary -> ItineraryRoute(app, top.tripId)
-            is Destination.TripBudget -> BudgetRoute(app, top.tripId)
+            Notice(app)
         }
     }
 }
