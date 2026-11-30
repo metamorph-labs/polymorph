@@ -41,7 +41,7 @@ if (args.some((arg) => arg !== '--check')) {
 
 const jiti = createJiti(import.meta.url)
 const { buildRegistry } = await jiti.import(resolve(ROOT, 'packages/registry/src/build.ts'))
-const { fixturesIn, generateContracts, GENERATED } = await jiti.import(
+const { fixturesIn, generateContracts, GENERATED, viewsIn } = await jiti.import(
   resolve(ROOT, 'packages/native/src/contracts.ts'),
 )
 const { generateKotlinContracts, KOTLIN_GENERATED } = await jiti.import(
@@ -69,6 +69,7 @@ const targets = [
       readIconSymbols(ROOT),
       readDeclaredTypes(ROOT),
       readRecipes(ROOT),
+      viewsIn(readMemberSources(ROOT)),
     ),
   },
   {

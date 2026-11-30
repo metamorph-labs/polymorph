@@ -48,7 +48,7 @@ struct ExploreScreen: View {
                 })))),
         filters: AnyView(filters(shown: status == .loading ? nil : results.count)),
         children: AnyView(
-          UI.stack(gap: .s6) {
+          PMStack(gap: .s6) {
             // SearchPage keeps its children while it loads, so the first load's
             // placeholders are the app's: three results' worth of Skeleton.
             if status == .loading {
@@ -88,7 +88,7 @@ struct ExploreScreen: View {
                     icon: .filter,
                     count: PMButtonCount(
                       value: Double(store.active), label: ExploreScreen.filtersTitle)))),
-              children: AnyView(UI.stack(gap: .s4) { controls }))))))
+              children: AnyView(PMStack(gap: .s4) { controls }))))))
   }
 
   /// The rating filter's choice that filters nothing. Not in the product's words.
@@ -99,13 +99,13 @@ struct ExploreScreen: View {
 
   @ViewBuilder
   private var controls: some View {
-    UI.field(words.datesLabel) {
+    PMFormField(label: words.datesLabel) {
       PMDateRangePicker(
         props: .init(
           value: store.dates, onChange: { store.dates = $0 },
           minValue: app.clock.calendarDate(inDays: 0), clearable: true))
     }
-    UI.field(words.guestsLabel) {
+    PMFormField(label: words.guestsLabel) {
       PMNumberInput(
         props: .init(value: store.guests, onChange: { store.guests = $0 }, min: 1, max: 8, step: 1))
     }
@@ -152,7 +152,7 @@ struct StayCard: View {
 
   var body: some View {
     let open = { app.router.open(.stay(stay.id)) }
-    UI.stack(gap: .s3) {
+    PMStack(gap: .s3) {
       StayPhotos(stay: stay, scenes: scenes, press: stay.name, onPress: open)
       PMCard(
         props: .init(
@@ -160,12 +160,12 @@ struct StayCard: View {
           label: stay.name,
           onNavigate: { _ in open() },
           children: AnyView(
-            UI.stack(gap: .s1) {
-              UI.heading(stay.name, level: .level3)
-              UI.text(stay.where, tone: .secondary, size: .sm)
-              UI.inline(justify: .between) {
+            PMStack(gap: .s1) {
+              PMHeading(stay.name, level: .level3)
+              PMText(stay.where, size: .sm, tone: .secondary)
+              PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
                 StayRating(stay: stay)
-                UI.text("\(app.money.text(stay.pricePerNightGBP)) \(app.words.explore.perNight)")
+                PMText("\(app.money.text(stay.pricePerNightGBP)) \(app.words.explore.perNight)")
               }
             })))
     }
@@ -182,12 +182,12 @@ extension Stay {
 /// a space step or the full width, so the name's line fills the card.
 struct StayPlaceholder: View {
   var body: some View {
-    UI.stack(gap: .s3) {
+    PMStack(gap: .s3) {
       PMSkeleton(props: .init(shape: .rect, size: .s10))
       PMCard(
         props: .init(
           children: AnyView(
-            UI.stack(gap: .s2) {
+            PMStack(gap: .s2) {
               PMSkeleton(props: .init(shape: .text, textStep: .lg))
               PMSkeleton(props: .init(shape: .text, textStep: .sm, width: .width10))
               PMSkeleton(props: .init(shape: .text, textStep: .sm, width: .width9))
@@ -234,9 +234,9 @@ struct StayRating: View {
   let stay: Stay
 
   var body: some View {
-    UI.inline(gap: .s2) {
+    PMInline(gap: .s2, align: .center, wrap: true) {
       PMRating(props: .init(label: "Rating", value: stay.rating, readOnly: true, size: .sm))
-      UI.text("\(stay.rating.formatted()) (\(stay.reviewCount))", tone: .secondary, size: .sm)
+      PMText("\(stay.rating.formatted()) (\(stay.reviewCount))", size: .sm, tone: .secondary)
     }
   }
 }

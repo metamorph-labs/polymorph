@@ -65,7 +65,7 @@ fun StayRoute(app: Outbound, stayId: String) {
             PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Center, wrap = true) {
                 PMBadge(children = stay.kind)
                 StayRating(stay)
-                Paragraph("${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
+                PMText("${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
             }
         },
         actions = {
@@ -110,7 +110,7 @@ fun StayRoute(app: Outbound, stayId: String) {
                 )
                 PMInline(gap = PMSpaceStep.S2, align = PMInlineAlign.Baseline) {
                     PMHeading(children = Money.format(stay.pricePerNightGBP, currency), level = PMHeadingLevel.Level2)
-                    Paragraph(app.data.words.explore.perNight, tone = PMTextTone.Secondary)
+                    PMText(app.data.words.explore.perNight, tone = PMTextTone.Secondary)
                 }
                 StayTabs(stay, words, tab) { tab = it }
             }
@@ -124,7 +124,7 @@ fun StayRoute(app: Outbound, stayId: String) {
                         words.sleeps to stay.sleeps.toString(),
                         words.host to stay.host,
                         words.cancellation to stay.cancellation,
-                    ).map { (term, detail) -> PMDescriptionListItem(term = term, detail = { Paragraph(detail) }) },
+                    ).map { (term, detail) -> PMDescriptionListItem(term = term, detail = { PMText(detail) }) },
                 )
                 PMHeading(children = words.mapLabel, level = PMHeadingLevel.Level3)
                 MapPlaceholder(stay)
@@ -142,7 +142,7 @@ private fun StayTabs(stay: Stay, words: StayWords, tab: String, onTab: (String) 
     ) {
         PMTabsContent(value = tabValues[0]) {
             PMStack(gap = PMSpaceStep.S5) {
-                Paragraph(stay.about)
+                PMText(stay.about)
             }
         }
         PMTabsContent(value = tabValues[1]) {
@@ -168,7 +168,7 @@ private fun StayTabs(stay: Stay, words: StayWords, tab: String, onTab: (String) 
                                 PMRelativeTime(value = review.date.toString(), format = PMRelativeTimeFormat.Long)
                             }
                         }
-                        Paragraph(review.text)
+                        PMText(review.text)
                     }
                 }
             }

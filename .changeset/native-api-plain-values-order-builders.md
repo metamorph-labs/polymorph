@@ -63,3 +63,31 @@ A ChoiceCard in `multiple` mode, or an Accordion of `type` `multiple`, that star
 chosen passes `defaultValue: []`; a range Slider passes its pair as `value` or `defaultValue`. A
 member's own rendering reads a held value with `props.value.or(own)` (`PMHeld`). A screen spec
 that typed an input `ChoiceValue` types it `string` or `string[]`, as its mode takes.
+
+**SwiftUI reads like SwiftUI.** Every member and part with a view has initialisers generated from
+its contract (`Generated/Members.swift`) that take its props as arguments: words first and
+unlabelled, each content slot a view builder, and `children` the trailing one. Text, Alert,
+Banner and Collapsible also take their words as a string. The `props:` initialiser stays, and the
+screen emitter writes it. In Compose, a member's words now lead its composable, and the same four
+members have a composable that takes their words as `text`. This is additive in use, though the
+Compose parameter order changes with the rest.
+
+```swift
+// Before
+PMStack(props: .init(children: AnyView(Group {
+  PMHeading(props: .init(children: "Inbox", level: .level2))
+  PMText(props: .init(children: AnyView(Text(verbatim: summary)), tone: .secondary))
+}), gap: .s4))
+// After
+PMStack(gap: .s4) {
+  PMHeading("Inbox", level: .level2)
+  PMText(summary, tone: .secondary)
+}
+```
+
+```kotlin
+// Before
+PMText(tone = PMTextTone.Secondary) { Text(summary) }
+// After
+PMText(summary, tone = PMTextTone.Secondary)
+```

@@ -37,6 +37,7 @@ import dev.polymorph.ui.PMScrollArea
 import dev.polymorph.ui.PMScrollAreaOrientation
 import dev.polymorph.ui.PMSourceList
 import dev.polymorph.ui.PMSpaceStep
+import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStackAlign
@@ -76,7 +77,7 @@ fun AssistantRoute(app: Outbound) {
                     {
                         state.messages.forEach { message ->
                             if (message.fromPerson) {
-                                PMChatMessage(author = session.name, role = PMChatMessageRole.User) { Paragraph(message.text) }
+                                PMChatMessage(author = session.name, role = PMChatMessageRole.User) { PMText(message.text) }
                             } else {
                                 AssistantTurn(app, message)
                             }
@@ -126,7 +127,7 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
         PMStack(gap = PMSpaceStep.S3) {
             message.reasoning?.let { reasoning ->
                 PMReasoningDisclosure(label = AppWords.REASONING, streaming = message.reasoningStreaming) {
-                    Paragraph(reasoning)
+                    PMText(reasoning)
                 }
             }
             message.plan?.let { plan ->
@@ -156,7 +157,7 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
                     summary = tool.call.input,
                     input = PMJSONValue.Text(tool.call.input),
                     output = if (tool.done) {
-                        { Paragraph(tool.call.result) }
+                        { PMText(tool.call.result) }
                     } else {
                         null
                     },
@@ -171,10 +172,10 @@ private fun AssistantTurn(app: Outbound, message: AssistantMessage) {
                 PMCard {
                     PMStack(gap = PMSpaceStep.S3) {
                         PMHeading(children = approval.title, level = PMHeadingLevel.Level4)
-                        Paragraph(approval.summary, tone = PMTextTone.Secondary)
+                        PMText(approval.summary, tone = PMTextTone.Secondary)
                         when (message.decision) {
-                            ApprovalDecision.Approved -> Paragraph(approval.approved)
-                            ApprovalDecision.Declined -> Paragraph(approval.declined)
+                            ApprovalDecision.Approved -> PMText(approval.approved)
+                            ApprovalDecision.Declined -> PMText(approval.declined)
                             null -> PMInline(gap = PMSpaceStep.S2, wrap = true) {
                                 PMButton(label = words.approve, onClick = { app.assistant.approve(message.id) })
                                 PMButton(

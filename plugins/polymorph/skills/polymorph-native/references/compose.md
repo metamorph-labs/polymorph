@@ -46,7 +46,7 @@ without a default, such as `label` on `PMButton`, must be given.
 | `Button`'s `variant="outline"` with `tone="danger"` | `appearance = PMButtonAppearance.OutlineDanger`, one of the lawful pairs |
 | A child | The trailing lambda: `PMCard { … }` |
 | A prop that holds an element (`control`, `actions`, `search`) | A `@Composable` lambda: `control = { PMSwitch(…) }` |
-| Words where an element goes, as `Text`'s children or a table cell's | Material's `Text("…")`, which takes the style the member provides. `PMText` is for words with a size or tone of their own. |
+| Words where an element goes, as `Text`'s children or a table cell's | Material's `Text("…")`, which takes the style the member provides. `PMText` is for words with a size or tone of their own: `PMText("…", tone = PMTextTone.Secondary)`. A member whose children are words takes them first: `PMHeading("Inbox")`. |
 | A callback | A function without the DOM event. A required action binds as a reference, `onClick = actions::onSignOut`, and an optional one as itself, `onRetry = actions.onRetry` |
 | A value the app controls, as `Select`'s `value` | Itself, `value = model.frequency`, a `String?` whose `null` is no choice: the app holds the value. Left out, the member holds its own, from `defaultValue`. |
 | A value whose type a mode decides, as `Slider`'s with `range` or `ChoiceCard`'s with `mode` | The mode's own type, and no mode: `value = model.price` is one thumb, `value = model.span`, a `Pair<Double, Double>`, two; one string is one card, and a list of strings several. |

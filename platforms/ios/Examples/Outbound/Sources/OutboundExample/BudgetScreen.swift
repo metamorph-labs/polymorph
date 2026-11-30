@@ -64,15 +64,15 @@ struct BudgetScreen: View {
         primary: AnyView(
           Group {
             if tight(status) {
-              UI.stack(gap: .s4) {
+              PMStack(gap: .s4) {
                 // At the accessibility sizes a Stat's value is wider than a
                 // phone and breaks inside the number, so the spending is a
                 // row too.
                 if !typeSize.isAccessibilitySize {
-                  UI.card { PMStat(props: stats[0]) }
+                  PMCard { PMStat(props: stats[0]) }
                 }
-                UI.card {
-                  UI.stack(gap: .s4) {
+                PMCard {
+                  PMStack(gap: .s4) {
                     if typeSize.isAccessibilitySize {
                       figure(stats[0])
                       PMSeparator(props: .init())
@@ -84,7 +84,7 @@ struct BudgetScreen: View {
                 }
               }
             }
-            UI.card(title: words.byCategory) {
+            PMCard(title: words.byCategory) {
               PMDonutChart(
                 props: .init(
                   segments: figures.categories.map {
@@ -96,7 +96,7 @@ struct BudgetScreen: View {
                     ? nil : PMDonutCenter(value: money.text(figures.spent), label: words.spent),
                   format: format))
             }
-            UI.card(title: words.byDay) {
+            PMCard(title: words.byDay) {
               PMBarChart(
                 props: .init(
                   data: figures.days.map {
@@ -114,7 +114,7 @@ struct BudgetScreen: View {
         description: trip.title,
         stats: tight(status) ? nil : stats,
         secondary: AnyView(
-          UI.card(title: words.rows) {
+          PMCard(title: words.rows) {
             PMDataTable(
               props: .init(
                 columns: columns, data: expenses, getRowId: { String($0.id) },
@@ -130,14 +130,14 @@ struct BudgetScreen: View {
   /// row's end. The row wraps, so a value that does not fit beside its label
   /// goes under it whole: a number is one word and is never broken.
   private func figure(_ stat: PMStatProps) -> some View {
-    UI.inline(justify: .between) {
-      UI.stack(gap: .s1) {
-        UI.text(stat.label)
+    PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+      PMStack(gap: .s1) {
+        PMText(stat.label)
         if let description = stat.description {
-          UI.text(description, tone: .secondary, size: .sm)
+          PMText(description, size: .sm, tone: .secondary)
         }
       }
-      UI.heading(stat.value, level: .level3)
+      PMHeading(stat.value, level: .level3)
     }
   }
 

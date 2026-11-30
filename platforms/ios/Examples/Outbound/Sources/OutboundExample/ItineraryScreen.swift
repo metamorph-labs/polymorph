@@ -64,7 +64,7 @@ struct ItineraryScreen: View {
           "\($0.name), \($0.city) · \(app.clock.range(from: app.clock.day(trip.startInDays), nights: trip.nights))"
         },
         actions: AnyView(
-          UI.inline {
+          PMInline(gap: .s3, align: .center, wrap: true) {
             PMBadge(
               props: .init(
                 tone: TripsStore.tone(trip.status),
@@ -80,21 +80,21 @@ struct ItineraryScreen: View {
   @ViewBuilder
   private func list(_ days: [ItineraryDay], shown: ItineraryDay?) -> some View {
     let departure = app.clock.departure(of: trip)
-    UI.stack(gap: .s4) {
+    PMStack(gap: .s4) {
       if let delay = trip.items.compactMap(\.delay).first {
         PMBanner(
           props: .init(tone: .warning, children: AnyView(Text(verbatim: delay.message))))
       }
       if departure > Date() {
-        UI.card {
-          UI.inline(justify: .between) {
-            UI.text(words.countdownLabel, tone: .secondary)
+        PMCard {
+          PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+            PMText(words.countdownLabel, tone: .secondary)
             // Countdown's largest unit is the hour, so it shows in the last
             // day. Until then the days and hours are the app's words, drawn
             // again each minute.
             TimelineView(.everyMinute) { context in
               if let left = app.clock.daysAndHours(until: departure, from: context.date) {
-                UI.text(left)
+                PMText(left)
               } else {
                 PMCountdown(props: .init(until: Clock.iso(departure), label: words.countdownLabel))
               }
@@ -132,17 +132,17 @@ struct DayCard: View {
         label: "\(label): \(day.items.map(\.title).joined(separator: ", "))",
         onNavigate: { _ in onPick() },
         children: AnyView(
-          UI.stack(gap: .s3) {
-            UI.inline(justify: .between) {
-              UI.heading(label, level: .level3)
+          PMStack(gap: .s3) {
+            PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+              PMHeading(label, level: .level3)
               PMBadge(props: .init(tone: .neutral, children: "Day \(day.day + 1)"))
             }
-            UI.stack(gap: .s2) {
+            PMStack(gap: .s2) {
               ForEach(day.items) { item in
-                UI.inline(gap: .s3, wrap: false) {
+                PMInline(gap: .s3, align: .center, wrap: false) {
                   PMIcon(props: .init(name: DayDetail.icon(item.kind), size: .sm))
-                  UI.text(item.time, tone: .secondary, size: .sm)
-                  UI.text(item.title, size: .sm, lines: 1)
+                  PMText(item.time, size: .sm, tone: .secondary)
+                  PMText(item.title, size: .sm, lines: 1)
                   if item.delay != nil {
                     PMIcon(props: .init(name: .warning, size: .sm))
                   }
@@ -172,9 +172,9 @@ struct DayDetail: View {
   }
 
   var body: some View {
-    UI.stack(gap: .s5) {
-      UI.inline(gap: .s3) {
-        UI.heading(app.clock.dayLabel(day.date))
+    PMStack(gap: .s5) {
+      PMInline(gap: .s3, align: .center, wrap: true) {
+        PMHeading(app.clock.dayLabel(day.date))
         PMBadge(props: .init(tone: .neutral, children: "Day \(day.day + 1)"))
       }
       PMTimeline(
@@ -187,11 +187,11 @@ struct DayDetail: View {
           },
           label: app.clock.dayLabel(day.date)))
       ForEach(day.items.filter { $0.ticket != nil }) { item in
-        UI.card {
-          UI.stack(gap: .s3) {
-            UI.heading(item.title, level: .level3)
-            UI.text("\(item.time) · \(item.detail)", tone: .secondary, size: .sm)
-            UI.inline {
+        PMCard {
+          PMStack(gap: .s3) {
+            PMHeading(item.title, level: .level3)
+            PMText("\(item.time) · \(item.detail)", size: .sm, tone: .secondary)
+            PMInline(gap: .s3, align: .center, wrap: true) {
               PMDialog(
                 props: .init(
                   title: words.ticket,
@@ -201,7 +201,7 @@ struct DayDetail: View {
                         label: words.showTicket, appearance: .outlineNeutral, icon: .visible))),
                   description: item.title,
                   children: AnyView(
-                    UI.stack(gap: .s4, align: .center) {
+                    PMStack(gap: .s4, align: .center) {
                       PMQRCode(
                         props: .init(
                           value: item.ticket ?? "", label: "\(words.ticket): \(item.title)",

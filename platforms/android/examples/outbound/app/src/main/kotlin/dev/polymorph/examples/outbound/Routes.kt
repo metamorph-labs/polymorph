@@ -33,6 +33,7 @@ import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSortDirection
 import dev.polymorph.ui.PMStatProps
 import dev.polymorph.ui.PMStep
+import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTime
 import java.time.LocalDate
 
@@ -332,7 +333,7 @@ fun BookRoute(app: Outbound, stayId: String) {
         words.extrasLabel to
             (app.data.extras.filter { it.id in current.extras }.joinToString { it.name }.ifEmpty { AppWords.NONE }),
         AppWords.SUMMARY_TOTAL to total,
-    ).map { (term, detail) -> PMDescriptionListItem(term = term, detail = { Paragraph(detail) }) }
+    ).map { (term, detail) -> PMDescriptionListItem(term = term, detail = { PMText(detail) }) }
     val leave = {
         app.booking.close()
         app.router.back()

@@ -28,7 +28,7 @@ import {
 } from './mapping'
 import { BRAND_DRAWINGS, type BrandDrawing } from '../../engine/src/icon/brands'
 import { phoneCodes, phoneTrunkZero, wrapList, type PhoneCode } from './phones'
-import { viewBoxSize } from './contracts'
+import { viewBoxSize, WORDS } from './contracts'
 import { readRecipeNumbers, recipeSources, RECIPES, type RecipeNumber } from './recipes'
 import {
   isRecord,
@@ -527,6 +527,7 @@ function composableSource(
   name: string,
   draw: string,
   summary: (props: string, trailing: boolean) => string,
+  words = false,
 ): string[] {
   const generic = struct.parameters.length === 0 ? '' : `<${struct.parameters.join(', ')}> `
   const propsType =
@@ -537,31 +538,58 @@ function composableSource(
       (param) => param.field.name === 'children' && /^PMContent\??$/.test(param.type),
     )
     if (slot !== -1) params.push(...params.splice(slot, 1))
-    const args = struct.fields.flatMap((field) => {
-      const param = shape.params.find((each) => each.field === field)
-      const setting = shape.settings.find((each) => each.field === field)
-      if (param !== undefined) return [`${identifier(field.name)} = ${kotlinInto(param)}`]
-      if (setting !== undefined) return [`${identifier(field.name)} = ${kotlinSetting(setting.to)}`]
-      return []
-    })
-    const call = `${struct.name}(${args.join(', ')})`
+    // Words lead, as Material's `Text(text)` takes them: `PMHeading("Inbox", level = …)`.
+    const said = params.findIndex(
+      (param) => param.field.name === 'children' && /^String\??$/.test(param.type),
+    )
+    if (said !== -1) params.unshift(...params.splice(said, 1))
+    const args = (text: boolean) =>
+      struct.fields.flatMap((field) => {
+        const param = shape.params.find((each) => each.field === field)
+        const setting = shape.settings.find((each) => each.field === field)
+        if (text && param !== undefined && field.name === 'children') {
+          return [`children = { Text(text) }`]
+        }
+        if (param !== undefined) return [`${identifier(field.name)} = ${kotlinInto(param)}`]
+        if (setting !== undefined)
+          return [`${identifier(field.name)} = ${kotlinSetting(setting.to)}`]
+        return []
+      })
     const note = shape.doc === null ? '' : ` ${shape.doc}`
+    const declare = (lines: string[], text: boolean): string[] => {
+      const taken = text ? params.filter((param) => param.field.name !== 'children') : params
+      const all = [
+        ...(text ? [`${INDENT}text: String,`] : []),
+        ...taken.map(
+          (param) =>
+            `${INDENT}${identifier(param.field.name)}: ${param.type}${param.optional ? ' = null' : ''},`,
+        ),
+      ]
+      return [
+        ...lines,
+        '@Composable',
+        all.length === 0 ? `fun ${generic}${name}() {` : `fun ${generic}${name}(`,
+        ...(all.length === 0 ? [] : [...all, ') {']),
+        `${INDENT}${draw}(${struct.name}(${args(text).join(', ')}))`,
+        '}',
+      ]
+    }
     return [
       ...(index === 0 ? [] : ['']),
-      ...doc(`${summary(propsType, slot !== -1)}${note}`, ''),
-      '@Composable',
-      params.length === 0 ? `fun ${generic}${name}() {` : `fun ${generic}${name}(`,
-      ...(params.length === 0
-        ? []
-        : [
-            ...params.map(
-              (param) =>
-                `${INDENT}${identifier(param.field.name)}: ${param.type}${param.optional ? ' = null' : ''},`,
+      ...declare(doc(`${summary(propsType, slot !== -1)}${note}`, ''), false),
+      ...(words && slot !== -1
+        ? [
+            '',
+            ...declare(
+              doc(
+                `${summary(propsType, false).replace(/\.$/, '')}, its words as \`text\`, ` +
+                  `drawn as Material's \`Text\`, as the content.${note}`,
+                '',
+              ),
+              true,
             ),
-            ') {',
-          ]),
-      `${INDENT}${draw}(${call})`,
-      '}',
+          ]
+        : []),
     ]
   })
 }
@@ -583,6 +611,7 @@ function memberFunctionSource(model: MemberModel): string[] {
       (props, slot) =>
         `${member.name}, drawn by \`${rendering}\` from its props given as arguments: the ` +
         `properties of \`${props}\`${trailing(slot)}.`,
+      WORDS.has(member.name),
     ),
     ...model.parts.flatMap((part) => {
       const stem = partStem(model, part)
@@ -1150,6 +1179,7 @@ export function generateKotlinContracts(
   const drawnModels = resolution.members.filter((model) => drawn.has(model.member.name))
   const membersFile = [
     header('from the member files present: a composable for every member with a rendering', [
+      'androidx.compose.material3.Text',
       'androidx.compose.runtime.Composable',
     ]),
     '/** Every member with a rendering in `src/main/kotlin`, by name, in the catalogue’s order. */',

@@ -48,6 +48,12 @@ props the member requires, then the optional ones, each in the order its spec li
 `appearance` where `variant` would be, and `children` last. When the order is wrong, the
 compiler names the argument that must come first.
 
+Written by hand, a member takes the same props as arguments, as SwiftUI's own views do:
+`PMStack(gap: .s4) { … }`, `PMHeading("Inbox", level: .level3)`, `PMText(note, tone:
+.secondary)`. Words come first and unlabelled, each content slot is a view builder, and
+`children` is the trailing one. These initialisers are generated beside the props, in
+`Generated/Members.swift`; `emit` writes `props: .init(…)`, and both draw the same view.
+
 | On the web | In SwiftUI |
 | --- | --- |
 | A member, `Button` | `PMButton(props: .init(label: "Save"))`, whose props are `PMButtonProps` |
@@ -58,8 +64,8 @@ compiler names the argument that must come first.
 | A size, an icon role, a spacing step, a sort direction | One enum every member shares: `size: .sm` is a `PMControlSize`, `icon: .add` a `PMIconRole`, `gap: .s5` a `PMSpaceStep`, `.desc` a `PMSortDirection` |
 | `Grid`'s `columns={2}` | `columns: .columns2` |
 | `Button`'s `variant="outline"` with `tone="danger"` | `appearance: .outlineDanger`: `PMButtonAppearance` holds only the lawful pairs |
-| A child, or a prop that holds an element (`control`, `trigger`, `actions`) | `PMContent`, SwiftUI's type-erased view: `AnyView(…)`, and several as `AnyView(Group { … })` |
-| Words where an element goes, as `Text`'s children or a table cell's | SwiftUI's `AnyView(Text("…"))`, which takes the member's type step and colour. `PMText` is for words with a size or tone of their own. |
+| A child, or a prop that holds an element (`control`, `trigger`, `actions`) | A view builder: the trailing closure for children, `actions: { … }` for a slot. In `props: .init(…)` it is `PMContent`, SwiftUI's type-erased view: `AnyView(…)`, and several as `AnyView(Group { … })` |
+| Words where an element goes, as `Text`'s children or a table cell's | `PMText("…")`, or inside a member SwiftUI's `Text("…")`, which takes the member's type step and colour. `PMText` is for words with a size or tone of their own. |
 | A callback, `onClick` | A `@MainActor` closure without the DOM event: `onClick: actions.onSave`, `onChange: { value in … }` |
 | A value the app controls, as `Select`'s `value` | Itself, `value: model.frequency`, a `String?` whose `nil` is no choice: the app holds the value. Left out, the member holds its own, from `defaultValue`. |
 | A value whose type a mode decides, as `Slider`'s with `range` or `ChoiceCard`'s with `mode` | The mode's own type, and no mode: `value: model.price` is one thumb, `value: model.span`, a `(Double, Double)`, two; `value: model.plan`, one string, is one card, and `value: model.addOns`, a list of strings, several. |

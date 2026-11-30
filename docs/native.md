@@ -346,6 +346,51 @@ a set would not keep. `packages/native/src/values.test.ts` holds both platforms'
 rule: no type with two optional levels, no initialiser or composable that takes `PMHeld` or a
 moded member's union, and the two calls of each held value and each moded case.
 
+### A member written by hand
+
+A hand-written SwiftUI screen writes a member as SwiftUI writes its own views. `Members.swift`
+(`Generated/`, by `pnpm native:contracts`) gives every member and part with a view an initialiser
+for each way its props are written, which takes them as arguments:
+
+- a member whose words are its `children` (Heading, Badge, Link, Code, Kbd) takes them first and
+  unlabelled: `PMHeading("Inbox", level: .level3)`;
+- each content slot is a view builder, and `children` is the trailing one:
+  `PMStack(gap: .s4) { PMText("Two replies") }`, `PMSettingsRow(label: "Digest") { PMSwitch(…) }`;
+- a slot the props hold as optional defaults to an empty builder, which hands the member `nil`,
+  and a member whose `children` are optional has a second initialiser without them;
+- Text, Alert, Banner and Collapsible, whose content the web draws in their own text recipe when it
+  is bare words, also take their words as a string: `PMText("Drafts are kept", tone: .secondary)`,
+  drawn as `Text(verbatim:)`.
+
+Each initialiser calls the generated `props:` one, which stays: the screen emitter writes it, and
+a member's own rendering builds the props it hands on. A new member gets its initialisers from its
+contract. On Android the composables in `Members.kt` already take content as Compose does, a
+`children` slot as the trailing lambda and every other slot as a `@Composable` lambda; their words
+lead in the same way (`PMHeading("Inbox", level = …)`), and the same four members have a second
+composable that takes their words as `text` (`PMText("Drafts are kept", tone = …)`), drawn as
+Material's `Text`. The list of the four is `WORDS` in `packages/native/src/contracts.ts`.
+
+### Moving a native app to this API
+
+An app written against the earlier contracts, whose props were in name order and whose values had
+two levels of optionality, moves in four steps. The compiler finds each place.
+
+1. **Swift argument order.** Write each `props: .init(…)` call's labels in the contract order. The
+   compiler names the argument that must come first ("argument 'gap' must precede argument
+   'children'"). Kotlin's named arguments need no change.
+2. **Held values.** Pass the app's state as it is: `value: .some(store.date)` is
+   `value: store.date`, and `value = PMSome(state.date)` is `value = state.date`. A call that
+   passed `value: nil` or `PMSome(null)` for no value passes `value: nil`; one that left `value`
+   out still leaves it out. `defaultValue: .some(x)` is `defaultValue: x`.
+3. **Moded values.** Pass Slider's, Accordion's and ChoiceCard's value as its mode's own type and
+   drop the mode: `value: .single(store.price)` with `range` absent is `value: store.price`,
+   `defaultValue: .range((20, 80)), range: true` is `defaultValue: (20, 80)`, and
+   `mode: .multiple, value: .multiple(ids)` is `value: ids`. A callback takes the plain value:
+   `onChange: { store.price = $0 }`. A screen spec's input typed `ChoiceValue` is typed `string`
+   or `string[]`.
+4. **Wrapping helpers.** A helper that built `PM<Member>(props: .init(…, children: AnyView(…)))`
+   from a builder is the generated initialiser: `PMStack(gap: .s4) { … }`, `PMText("…")`.
+
 A spec for `ios` or `android` is emitted to this contract (below). The two emitters share the
 type table, the walk over the tree and the faults (`packages/spec/src/emit-native.ts`); each
 spells the result in its own language.

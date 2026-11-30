@@ -32,17 +32,17 @@ struct AssistantScreen: View {
                 ? nil
                 : AnyView(ForEach(store.messages) { message in turn(message) })))),
         composer: AnyView(
-          UI.stack(gap: .s3) {
+          PMStack(gap: .s3) {
             // The suggestions wrap under an empty thread. After the first
             // turn they are one row that scrolls sideways, so they stay in
             // reach and take one line from the thread. The row scrolls in
             // SwiftUI's own scroll view: with ScrollArea around it, Xcode's
             // accessibility audit of this screen does not finish.
             if store.messages.isEmpty {
-              UI.inline(gap: .s2) { suggestions }
+              PMInline(gap: .s2, align: .center, wrap: true) { suggestions }
             } else {
               ScrollView(.horizontal) {
-                UI.inline(gap: .s2, wrap: false) { suggestions }
+                PMInline(gap: .s2, align: .center, wrap: false) { suggestions }
               }
               .scrollIndicators(.hidden)
             }
@@ -70,7 +70,7 @@ struct AssistantScreen: View {
     case .user:
       PMChatMessage(
         props: .init(
-          role: .user, author: app.name, children: AnyView(UI.text(message.text))))
+          role: .user, author: app.name, children: AnyView(PMText(message.text))))
     case .assistant:
       PMChatMessage(
         props: .init(
@@ -97,12 +97,12 @@ struct AssistantScreen: View {
 
   @ViewBuilder
   private func reply(_ message: AssistantMessage) -> some View {
-    UI.stack(gap: .s4) {
+    PMStack(gap: .s4) {
       if let reasoning = message.reasoning {
         PMReasoningDisclosure(
           props: .init(
             label: "Reasoning", streaming: message.reasoningStreaming,
-            children: AnyView(UI.text(reasoning, tone: .secondary, size: .sm))))
+            children: AnyView(PMText(reasoning, size: .sm, tone: .secondary))))
       }
       if let plan = message.plan {
         PMPlan(
@@ -117,7 +117,7 @@ struct AssistantScreen: View {
           props: .init(
             name: tool.name, status: tool.result == nil ? .running : .done, summary: tool.result,
             input: .string(tool.input),
-            output: tool.result.map { AnyView(UI.text($0, size: .sm)) }))
+            output: tool.result.map { AnyView(PMText($0, size: .sm)) }))
       }
       if !message.text.isEmpty {
         PMMarkdown(
@@ -130,17 +130,17 @@ struct AssistantScreen: View {
         // ApprovalCard's two tones are a warning and a danger. Booking a
         // dinner is neither, so the question is a Card with two Buttons, and
         // the decision replaces them, as ApprovalCard's outcome does.
-        UI.card {
-          UI.stack(gap: .s3) {
-            UI.heading(approval.title, level: .level3)
-            UI.text(approval.summary, tone: .secondary, size: .sm)
+        PMCard {
+          PMStack(gap: .s3) {
+            PMHeading(approval.title, level: .level3)
+            PMText(approval.summary, size: .sm, tone: .secondary)
             if let decision = message.decision {
-              UI.inline(gap: .s2, align: .start, wrap: false) {
+              PMInline(gap: .s2, align: .start, wrap: false) {
                 PMIcon(props: .init(name: decision == .approved ? .confirm : .close, size: .sm))
-                UI.text(decision == .approved ? approval.approved : approval.declined, size: .sm)
+                PMText(decision == .approved ? approval.approved : approval.declined, size: .sm)
               }
             } else {
-              UI.inline(gap: .s2) {
+              PMInline(gap: .s2, align: .center, wrap: true) {
                 PMButton(props: .init(label: words.approve, onClick: { store.approve(message.id) }))
                 PMButton(
                   props: .init(

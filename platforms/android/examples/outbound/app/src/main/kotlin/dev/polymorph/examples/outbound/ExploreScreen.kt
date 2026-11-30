@@ -48,6 +48,7 @@ import dev.polymorph.ui.PMSkeletonTextStep
 import dev.polymorph.ui.PMSkeletonWidth
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
+import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextTone
 import kotlin.math.ceil
 import kotlin.math.floor
@@ -239,7 +240,7 @@ fun StayRating(stay: Stay, count: String = "(${stay.reviewCount} ${AppWords.REVI
             readOnly = true,
             value = stay.rating,
         )
-        Paragraph("${stay.rating} $count", tone = PMTextTone.Secondary)
+        PMText("${stay.rating} $count", tone = PMTextTone.Secondary)
     }
 }
 
@@ -269,10 +270,10 @@ private fun StayCard(stay: Stay, aspectRatio: Double, price: String, onOpen: () 
         PMCard(href = "stay:${stay.id}", label = stay.name, onNavigate = { onOpen() }) {
             PMStack(gap = PMSpaceStep.S2) {
                 PMHeading(children = stay.name, level = PMHeadingLevel.Level3)
-                Paragraph("${stay.kind} in ${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
+                PMText("${stay.kind} in ${stay.city}, ${stay.country}", tone = PMTextTone.Secondary)
                 PMInline(justify = PMInlineJustify.Between, align = PMInlineAlign.Center, gap = PMSpaceStep.S3, wrap = true) {
                     StayRating(stay, count = "(${stay.reviewCount})")
-                    Paragraph(price)
+                    PMText(price)
                 }
             }
         }

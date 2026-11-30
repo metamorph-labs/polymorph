@@ -35,7 +35,7 @@ struct TripsScreen: View {
         // Each trip is a Card, and cards do not nest, so the body draws no panel around them.
         body: .bare,
         children: AnyView(
-          UI.stack(gap: .s6) {
+          PMStack(gap: .s6) {
             ForEach(store.rows, id: \.id) { row in TripCard(row: row, store: store, scenes: scenes) }
           })))
     .refreshable { await store.refresh() }
@@ -58,23 +58,23 @@ struct TripCard: View {
         label: row.title,
         onNavigate: { _ in store.open(row) },
         children: AnyView(
-          UI.stack(gap: .s3) {
+          PMStack(gap: .s3) {
             if let stay, let picture = scenes.pictures(of: stay).first {
               PMImage(
                 props: .init(
                   src: picture.src, alt: picture.alt, aspectRatio: 2.4, fit: .cover))
             }
-            UI.inline(justify: .between) {
-              UI.heading(row.title, level: .level3)
+            PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+              PMHeading(row.title, level: .level3)
               PMBadge(props: .init(tone: TripsStore.tone(row.status), children: row.statusLabel))
             }
-            UI.stack(gap: .s1) {
-              UI.text(row.place, tone: .secondary, size: .sm)
-              UI.text(row.dates, size: .sm)
+            PMStack(gap: .s1) {
+              PMText(row.place, size: .sm, tone: .secondary)
+              PMText(row.dates, size: .sm)
             }
-            UI.inline(justify: .between) {
-              UI.text(row.length, tone: .secondary, size: .sm)
-              UI.text(size: .sm) { PMRelativeTime(props: .init(value: row.starts, format: .long)) }
+            PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
+              PMText(row.length, size: .sm, tone: .secondary)
+              PMText(size: .sm) { PMRelativeTime(props: .init(value: row.starts, format: .long)) }
             }
           })))
   }

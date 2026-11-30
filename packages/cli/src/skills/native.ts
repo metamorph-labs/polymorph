@@ -510,6 +510,12 @@ props the member requires, then the optional ones, each in the order its spec li
 \`appearance\` where \`variant\` would be, and \`children\` last. When the order is wrong, the
 compiler names the argument that must come first.
 
+Written by hand, a member takes the same props as arguments, as SwiftUI's own views do:
+\`PMStack(gap: .s4) { … }\`, \`PMHeading("Inbox", level: .level3)\`, \`PMText(note, tone:
+.secondary)\`. Words come first and unlabelled, each content slot is a view builder, and
+\`children\` is the trailing one. These initialisers are generated beside the props, in
+\`Generated/Members.swift\`; \`emit\` writes \`props: .init(…)\`, and both draw the same view.
+
 | On the web | In SwiftUI |
 | --- | --- |
 | A member, ${f.m('Button')} | \`PMButton(props: .init(label: "Save"))\`, whose props are ${x(f, 'PMButtonProps', IOS_CONTRACTS)} |
@@ -520,8 +526,8 @@ compiler names the argument that must come first.
 | A size, an icon role, a spacing step, a sort direction | One enum every member shares: \`size: .sm\` is a ${x(f, 'PMControlSize', IOS_UI)}, \`icon: .add\` a ${both(f, 'PMIconRole')}, \`gap: .s5\` a ${both(f, 'PMSpaceStep')}, \`.desc\` a ${both(f, 'PMSortDirection')} |
 | ${f.m('Grid')}'s \`columns={2}\` | \`columns: .columns2\` |
 | ${f.m('Button')}'s ${f.v('Button', 'variant', 'outline')} with ${f.v('Button', 'tone', 'danger')} | \`appearance: .outlineDanger\`: ${x(f, 'PMButtonAppearance', IOS_UI)} holds only the lawful pairs |
-| A child, or a prop that holds an element (\`control\`, \`trigger\`, \`actions\`) | ${x(f, 'PMContent', IOS_UI)}, SwiftUI's type-erased view: \`AnyView(…)\`, and several as \`AnyView(Group { … })\` |
-| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | SwiftUI's \`AnyView(Text("…"))\`, which takes the member's type step and colour. ${x(f, 'PMText', IOS_UI)} is for words with a size or tone of their own. |
+| A child, or a prop that holds an element (\`control\`, \`trigger\`, \`actions\`) | A view builder: the trailing closure for children, \`actions: { … }\` for a slot. In \`props: .init(…)\` it is ${x(f, 'PMContent', IOS_UI)}, SwiftUI's type-erased view: \`AnyView(…)\`, and several as \`AnyView(Group { … })\` |
+| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | \`PMText("…")\`, or inside a member SwiftUI's \`Text("…")\`, which takes the member's type step and colour. ${x(f, 'PMText', IOS_UI)} is for words with a size or tone of their own. |
 | A callback, \`onClick\` | A \`@MainActor\` closure without the DOM event: \`onClick: actions.onSave\`, \`onChange: { value in … }\` |
 | A value the app controls, as ${f.m('Select')}'s ${f.p('Select', 'value')} | Itself, \`value: model.frequency\`, a \`String?\` whose \`nil\` is no choice: the app holds the value. Left out, the member holds its own, from \`defaultValue\`. |
 | A value whose type a mode decides, as ${f.m('Slider')}'s with ${f.p('Slider', 'range')} or ${f.m('ChoiceCard')}'s with ${f.p('ChoiceCard', 'mode')} | The mode's own type, and no mode: \`value: model.price\` is one thumb, \`value: model.span\`, a \`(Double, Double)\`, two; \`value: model.plan\`, one string, is one card, and \`value: model.addOns\`, a list of strings, several. |
@@ -1068,7 +1074,7 @@ without a default, such as \`label\` on \`PMButton\`, must be given.
 | ${f.m('Button')}'s ${f.v('Button', 'variant', 'outline')} with ${f.v('Button', 'tone', 'danger')} | \`appearance = PMButtonAppearance.OutlineDanger\`, one of the lawful pairs |
 | A child | The trailing lambda: \`PMCard { … }\` |
 | A prop that holds an element (\`control\`, \`actions\`, \`search\`) | A \`@Composable\` lambda: \`control = { PMSwitch(…) }\` |
-| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | Material's \`Text("…")\`, which takes the style the member provides. ${x(f, 'PMText', KOTLIN_MEMBERS)} is for words with a size or tone of their own. |
+| Words where an element goes, as ${f.m('Text')}'s children or a table cell's | Material's \`Text("…")\`, which takes the style the member provides. ${x(f, 'PMText', KOTLIN_MEMBERS)} is for words with a size or tone of their own: \`PMText("…", tone = PMTextTone.Secondary)\`. A member whose children are words takes them first: \`PMHeading("Inbox")\`. |
 | A callback | A function without the DOM event. A required action binds as a reference, \`onClick = actions::onSignOut\`, and an optional one as itself, \`onRetry = actions.onRetry\` |
 | A value the app controls, as ${f.m('Select')}'s ${f.p('Select', 'value')} | Itself, \`value = model.frequency\`, a \`String?\` whose \`null\` is no choice: the app holds the value. Left out, the member holds its own, from \`defaultValue\`. |
 | A value whose type a mode decides, as ${f.m('Slider')}'s with ${f.p('Slider', 'range')} or ${f.m('ChoiceCard')}'s with ${f.p('ChoiceCard', 'mode')} | The mode's own type, and no mode: \`value = model.price\` is one thumb, \`value = model.span\`, a \`Pair<Double, Double>\`, two; one string is one card, and a list of strings several. |

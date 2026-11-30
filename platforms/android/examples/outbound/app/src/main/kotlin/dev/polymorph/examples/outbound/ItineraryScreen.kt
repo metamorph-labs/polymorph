@@ -37,6 +37,7 @@ import dev.polymorph.ui.PMQRCode
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
 import dev.polymorph.ui.PMStackAlign
+import dev.polymorph.ui.PMText
 import dev.polymorph.ui.PMTextTone
 import dev.polymorph.ui.PMTimeline
 import dev.polymorph.ui.PMTimelineEvent
@@ -113,12 +114,12 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                     PMBadge(children = app.data.words.trips.status(trip.status), tone = statusTone(trip.status))
                     val left = departure?.let { Duration.between(now, it.toInstant()).seconds } ?: 0
                     if (departure != null && left > 0) {
-                        Paragraph(words.countdownLabel, tone = PMTextTone.Secondary)
+                        PMText(words.countdownLabel, tone = PMTextTone.Secondary)
                         // Countdown reads in hours at any length, so the app writes the days
                         // and hours itself until the last day.
                         val words = AppWords.daysAndHours(left)
                         if (words != null) {
-                            Paragraph(words)
+                            PMText(words)
                         } else {
                             PMCountdown(label = app.data.words.itinerary.countdownLabel, until = departure.toInstant().toString())
                         }
@@ -128,7 +129,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                     PMBanner(tone = PMBannerTone.Warning) { Text(delay.message) }
                 }
                 if (days.isEmpty()) {
-                    Paragraph(AppWords.NOTHING_BOOKED, tone = PMTextTone.Secondary)
+                    PMText(AppWords.NOTHING_BOOKED, tone = PMTextTone.Secondary)
                 } else {
                     PMList(label = AppWords.DAYS) {
                         days.forEach { (number, items) ->
@@ -149,7 +150,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                 PMStack(gap = PMSpaceStep.S5) {
                     PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Baseline, wrap = true) {
                         PMHeading(children = trip.dateOf(number).short(), level = PMHeadingLevel.Level2)
-                        Paragraph(AppWords.dayNumber(number), tone = PMTextTone.Secondary)
+                        PMText(AppWords.dayNumber(number), tone = PMTextTone.Secondary)
                     }
                     PMTimeline(
                         label = trip.dateOf(number).short(),
@@ -166,8 +167,8 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
                     items.forEach { item ->
                         PMCard(title = "${item.time} ${item.title}") {
                             PMStack(gap = PMSpaceStep.S3) {
-                                Paragraph(item.detail)
-                                item.delay?.let { Paragraph(it.message, tone = PMTextTone.Secondary) }
+                                PMText(item.detail)
+                                item.delay?.let { PMText(it.message, tone = PMTextTone.Secondary) }
                                 PMInline(gap = PMSpaceStep.S3, wrap = true) {
                                     if (item.ticket != null) {
                                         PMButton(
@@ -205,7 +206,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
         shown?.ticket?.let { code ->
             PMStack(gap = PMSpaceStep.S4, align = PMStackAlign.Center) {
                 PMQRCode(label = "${words.ticket}: ${shown.title}", value = code, size = PMControlSize.Lg)
-                Paragraph(code)
+                PMText(code)
             }
         }
     }

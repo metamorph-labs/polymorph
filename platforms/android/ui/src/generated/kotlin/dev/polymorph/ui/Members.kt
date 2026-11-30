@@ -5,6 +5,7 @@
 
 package dev.polymorph.ui
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 
 /** Every member with a rendering in `src/main/kotlin`, by name, in the catalogue’s order. */
@@ -241,6 +242,24 @@ fun PMAlert(
 }
 
 /**
+ * Alert, drawn by `PMAlert` from its props given as arguments: the properties of `PMAlertProps`,
+ * its words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMAlert(
+    text: String,
+    tone: PMAlertTone? = null,
+    title: String? = null,
+    action: PMContent? = null,
+    secondaryAction: PMContent? = null,
+    onDismiss: (() -> Unit)? = null,
+    dismissLabel: String? = null,
+    icon: PMUnsupportedAlertIcon? = null,
+) {
+    PMAlert.Render(PMAlertProps(tone = tone, title = title, action = action, secondaryAction = secondaryAction, onDismiss = onDismiss, dismissLabel = dismissLabel, icon = icon, children = { Text(text) }))
+}
+
+/**
  * AppShell, drawn by `PMAppShell` from its props given as arguments: the properties of
  * `PMAppShellProps`, with `children` last.
  */
@@ -451,13 +470,13 @@ fun PMAvatarButton(
  */
 @Composable
 fun PMBadge(
+    children: String? = null,
     variant: PMBadgeVariant? = null,
     tone: PMBadgeTone? = null,
     icon: PMIconRole? = null,
     count: Double? = null,
     max: Double? = null,
     dot: Boolean? = null,
-    children: String? = null,
 ) {
     PMBadge.Render(PMBadgeProps(variant = variant, tone = tone, icon = icon, count = count, max = max, dot = dot, children = children))
 }
@@ -475,6 +494,21 @@ fun PMBanner(
     children: PMContent,
 ) {
     PMBanner.Render(PMBannerProps(tone = tone, action = action, onDismiss = onDismiss, dismissLabel = dismissLabel, children = children))
+}
+
+/**
+ * Banner, drawn by `PMBanner` from its props given as arguments: the properties of `PMBannerProps`,
+ * its words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMBanner(
+    text: String,
+    tone: PMBannerTone? = null,
+    action: PMContent? = null,
+    onDismiss: (() -> Unit)? = null,
+    dismissLabel: String? = null,
+) {
+    PMBanner.Render(PMBannerProps(tone = tone, action = action, onDismiss = onDismiss, dismissLabel = dismissLabel, children = { Text(text) }))
 }
 
 /**
@@ -841,11 +875,11 @@ fun PMCode(
  */
 @Composable
 fun PMCodeBlock(
+    children: String,
     label: String? = null,
     copyable: Boolean? = null,
     copyLabel: String? = null,
     copiedLabel: String? = null,
-    children: String,
 ) {
     PMCodeBlock.Render(PMCodeBlockProps(label = label, copyable = copyable, copyLabel = copyLabel, copiedLabel = copiedLabel, children = children))
 }
@@ -864,6 +898,22 @@ fun PMCollapsible(
     children: PMContent,
 ) {
     PMCollapsible.Render(PMCollapsibleProps(label = label, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, keepMounted = keepMounted, children = children))
+}
+
+/**
+ * Collapsible, drawn by `PMCollapsible` from its props given as arguments: the properties of
+ * `PMCollapsibleProps`, its words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMCollapsible(
+    text: String,
+    label: String,
+    defaultOpen: Boolean? = null,
+    open: Boolean? = null,
+    onOpenChange: ((Boolean) -> Unit)? = null,
+    keepMounted: Boolean? = null,
+) {
+    PMCollapsible.Render(PMCollapsibleProps(label = label, defaultOpen = defaultOpen, open = open, onOpenChange = onOpenChange, keepMounted = keepMounted, children = { Text(text) }))
 }
 
 /**
@@ -1637,9 +1687,9 @@ fun PMGrid(
  */
 @Composable
 fun PMHeading(
+    children: String,
     level: PMHeadingLevel? = null,
     id: String? = null,
-    children: String,
 ) {
     PMHeading.Render(PMHeadingProps(level = level, id = id, children = children))
 }
@@ -1929,6 +1979,7 @@ fun PMLineChart(
 /** Link, drawn by `PMLink` from its props given as arguments: the properties of `PMLinkProps`. */
 @Composable
 fun PMLink(
+    children: String,
     href: String,
     onNavigate: ((String) -> Unit)? = null,
     variant: PMLinkVariant? = null,
@@ -1936,7 +1987,6 @@ fun PMLink(
     buttonVariant: PMLinkButtonVariant? = null,
     tone: PMLinkTone? = null,
     size: PMControlSize? = null,
-    children: String,
 ) {
     PMLink.Render(PMLinkProps(href = href, onNavigate = onNavigate, variant = variant, external = external, buttonVariant = buttonVariant, tone = tone, size = size, children = children))
 }
@@ -2013,10 +2063,10 @@ fun PMLogView(
  */
 @Composable
 fun PMMarkdown(
+    children: String,
     streaming: Boolean? = null,
     size: PMMarkdownSize? = null,
     sources: List<PMCitationSource>? = null,
-    children: String,
 ) {
     PMMarkdown.Render(PMMarkdownProps(streaming = streaming, size = size, sources = sources, children = children))
 }
@@ -3110,9 +3160,9 @@ fun PMStepper(
  */
 @Composable
 fun PMStreamingText(
+    children: String,
     streaming: Boolean? = null,
     size: PMStreamingTextSize? = null,
-    children: String,
 ) {
     PMStreamingText.Render(PMStreamingTextProps(streaming = streaming, size = size, children = children))
 }
@@ -3312,6 +3362,20 @@ fun PMText(
     children: PMContent,
 ) {
     PMText.Render(PMTextProps(size = size, tone = tone, lines = lines, children = children))
+}
+
+/**
+ * Text, drawn by `PMText` from its props given as arguments: the properties of `PMTextProps`, its
+ * words as `text`, drawn as Material's `Text`, as the content.
+ */
+@Composable
+fun PMText(
+    text: String,
+    size: PMTextSize? = null,
+    tone: PMTextTone? = null,
+    lines: Double? = null,
+) {
+    PMText.Render(PMTextProps(size = size, tone = tone, lines = lines, children = { Text(text) }))
 }
 
 /**

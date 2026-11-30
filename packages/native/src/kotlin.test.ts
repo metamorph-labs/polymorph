@@ -263,6 +263,10 @@ describe('the Kotlin mapping', () => {
     field('Diff', 'before: String? = null')
     expect(set.files['Members.kt']).toContain('    value: String?,\n')
     expect(set.files['Members.kt']).toContain('value = PMHeld.App(value)')
+    // Words lead, as Material's `Text(text)` takes them, and a paragraph takes words as `text`.
+    expect(set.files['Members.kt']).toMatch(/fun PMHeading\(\n {4}children: String,\n/)
+    expect(set.files['Members.kt']).toMatch(/fun PMText\(\n {4}text: String,\n/)
+    expect(set.files['Members.kt']).toContain('children = { Text(text) }')
     field('Select', 'onChange: ((String?) -> Unit)? = null')
     field('Select', 'options: List<PMSelectOptionEntry>')
     field('Toast', 'action: PMToastAction? = null')

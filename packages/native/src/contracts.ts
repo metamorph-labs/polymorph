@@ -1,6 +1,7 @@
 import type { Registry } from '@polymorph/registry'
 
 import {
+  capitalise,
   platformMembers,
   renderedMembers,
   resolveContracts,
@@ -974,6 +975,219 @@ export function swiftPhonesSource(
   ].join('\n')
 }
 
+/* -------------------------------------------------------------------------- */
+/* The view initialisers                                                      */
+/* -------------------------------------------------------------------------- */
+
+/** A struct's content slot: a field of type `PMContent`, optional or not. */
+const isContentSlot = (type: string) => /^PMContent\??$/.test(type)
+
+/** Words where a member draws a string: a `String` `children`, which a call writes first. */
+const isWords = (param: ShapeParam) =>
+  param.field.name === 'children' && /^String\??$/.test(param.type)
+
+/**
+ * One view initialiser for a shape: the shape's parameters, a `String`
+ * `children` first and unlabelled, every content slot a view builder, and
+ * `children` the trailing one. A slot the props hold as optional defaults to
+ * an empty builder, which hands the props `nil`. `words` gives a content
+ * `children` as a string instead, drawn as `Text(verbatim:)`, and `bare`
+ * leaves an optional content `children` out.
+ */
+function viewInitSource(
+  struct: StructModel,
+  shape: StructShape,
+  form: 'builder' | 'words' | 'bare',
+): string[] {
+  const generics: string[] = []
+  const params: string[] = []
+  const args: string[] = []
+  // The arguments of the props' initialiser are in its order, whatever order the view's take.
+  const leading: string[] = []
+  for (const param of shape.params) {
+    const name = identifier(param.field.name)
+    const label = param.field.name
+    if (isWords(param)) {
+      leading.push(`_ ${name}: ${param.type}${param.optional ? ' = nil' : ''}`)
+      args.push(`${label}: ${name}`)
+      continue
+    }
+    if (isContentSlot(param.type)) {
+      if (param.field.name === 'children' && form === 'words') {
+        leading.push(`_ text: String`)
+        args.push(`${label}: AnyView(Text(verbatim: text))`)
+        continue
+      }
+      if (param.field.name === 'children' && form === 'bare') continue
+      const generic =
+        param.field.name === 'children' ? 'Content' : `${capitalise(param.field.name)}Content`
+      generics.push(`${generic}: View`)
+      const optional = param.optional && param.field.name !== 'children'
+      params.push(`@ViewBuilder ${name}: () -> ${generic}${optional ? ' = { EmptyView() }' : ''}`)
+      args.push(
+        optional
+          ? `${label}: ${generic}.self == EmptyView.self ? nil : AnyView(${name}())`
+          : `${label}: AnyView(${name}())`,
+      )
+      continue
+    }
+    const type = param.isFunction ? `@escaping ${param.type}` : param.type
+    params.push(`${name}: ${type}${param.optional ? ' = nil' : ''}`)
+    args.push(`${label}: ${name}`)
+  }
+  params.unshift(...leading)
+  const call = `self.init(props: ${struct.name}(${args.join(', ')}))`
+  const opening = `  public init${generics.length === 0 ? '' : `<${generics.join(', ')}>`}(`
+  return [
+    ...(params.length === 0
+      ? ['  public init() {']
+      : [
+          opening,
+          ...params.map((param, index) => `    ${param}${index < params.length - 1 ? ',' : ''}`),
+          '  ) {',
+        ]),
+    ...wrapCall(call, '    '),
+    '  }',
+  ]
+}
+
+/** A call on one line at `indent`, or its arguments one to a line when it is too long. */
+function wrapCall(call: string, indent: string): string[] {
+  if (indent.length + call.length <= 100) return [`${indent}${call}`]
+  const open = call.indexOf('(', call.indexOf('(') + 1)
+  const head = call.slice(0, open + 1)
+  const inner = call.slice(open + 1, -2)
+  const args: string[] = []
+  let depth = 0
+  let start = 0
+  for (let at = 0; at < inner.length; at += 1) {
+    const char = inner[at] as string
+    if ('([{'.includes(char)) depth += 1
+    else if (')]}'.includes(char)) depth -= 1
+    else if (char === ',' && depth === 0) {
+      args.push(inner.slice(start, at).trim())
+      start = at + 1
+    }
+  }
+  args.push(inner.slice(start).trim())
+  return [
+    `${indent}${head}`,
+    ...args.map((arg, index) => `${indent}  ${arg}${index < args.length - 1 ? ',' : ''}`),
+    `${indent}))`,
+  ]
+}
+
+/**
+ * The members whose content the web draws in their own text recipe when it is
+ * bare words: a paragraph, and the members whose specs say a bare string takes
+ * their recipe. Each also takes its words as a string, as SwiftUI's `Text` does
+ * and Material's: `PMText("Drafts are kept", tone: .secondary)`.
+ */
+export const WORDS = new Set(['Alert', 'Banner', 'Collapsible', 'Text'])
+
+/**
+ * `Members.swift`: for every member and part with a view (`viewsIn`), an
+ * initialiser per shape of its props (`shapesOf`) that takes the props as
+ * arguments and its content as view builders, `children` trailing:
+ * `PMStack(gap: .s4) { … }`, `PMHeading("Inbox")`. The `props:` initialiser
+ * stays, and the screen emitter writes it.
+ */
+export function swiftViewsSource(
+  models: readonly MemberModel[],
+  views: Readonly<Record<string, string>>,
+): string {
+  const blocks: string[][] = []
+  for (const model of models) {
+    for (const struct of [model.props, ...model.parts]) {
+      const view = views[struct.name]
+      if (view === undefined) continue
+      const what = struct === model.props ? model.member.name : view.replace(/^PM/, '')
+      const inits: string[][] = []
+      for (const shape of shapesOf(struct, SWIFT)) {
+        const children = shape.params.find((param) => param.field.name === 'children')
+        const content = children !== undefined && isContentSlot(children.type)
+        const note = shape.doc === null ? '' : ` ${shape.doc}`
+        const forms: ('builder' | 'words' | 'bare')[] = content
+          ? [
+              'builder',
+              ...(children.optional ? (['bare'] as const) : []),
+              ...(WORDS.has(model.member.name) && struct === model.props
+                ? (['words'] as const)
+                : []),
+            ]
+          : ['builder']
+        for (const form of forms) {
+          const said =
+            form === 'words'
+              ? 'its words as `text`'
+              : form === 'bare'
+                ? 'and no content'
+                : content
+                  ? 'its content as a view builder, last'
+                  : children !== undefined
+                    ? 'its words first'
+                    : 'as arguments'
+          inits.push([
+            ...doc(
+              `${what} from its props, ${said}: the fields of \`${struct.name}\`.${note}`,
+              '  ',
+            ),
+            ...viewInitSource(struct, shape, form),
+          ])
+        }
+      }
+      blocks.push([
+        `extension ${view} {`,
+        ...inits.flatMap((lines, index) => [...(index === 0 ? [] : ['']), ...lines]),
+        '}',
+      ])
+    }
+  }
+  return [
+    header(
+      'from the member files present: a view initialiser for every member and part with a view',
+    ),
+    'import SwiftUI',
+    '',
+    ...blocks.flatMap((lines) => [...lines, '']),
+  ]
+    .join('\n')
+    .replace(/\n+$/, '\n')
+}
+
+/**
+ * The view each props struct is drawn by, in the member files: the struct
+ * that declares `init(props: <Props>)`, a part by its owner's name
+ * (`PMTabs.Content`), by props name. Comments and strings are read as blank.
+ */
+export function viewsIn(sources: Record<string, string>): Record<string, string> {
+  const views: Record<string, string> = {}
+  for (const source of Object.values(sources)) {
+    const { code } = lex(source)
+    let owner: string | null = null
+    let current: string | null = null
+    for (const line of code.split('\n')) {
+      const extension = /^extension (PM\w+)\b/.exec(line)
+      if (extension !== null) owner = extension[1] as string
+      const struct = /^( *)(public )?(?:\w+ )?struct (\w+)/.exec(line)
+      if (struct !== null) {
+        const nested = (struct[1] as string).length > 0
+        const name = struct[3] as string
+        if (!nested) owner = name
+        current =
+          struct[2] === undefined ? null : nested && owner !== null ? `${owner}.${name}` : name
+      }
+      const init = /\binit\(props: (PM\w+Props)(?:<[^>]*>)?\)/.exec(line)
+      if (init !== null && current !== null) views[init[1] as string] = current
+      if (/^\}/.test(line) && extension === null) {
+        owner = null
+        current = null
+      }
+    }
+  }
+  return views
+}
+
 /**
  * Every generated file, from the registry, the names of the states fixtures
  * the member files declare (`fixturesIn`), each icon role's SF Symbol
@@ -988,10 +1202,14 @@ export function generateContracts(
   reserved: readonly string[] = [],
   /** The recipes `RECIPE_NUMBERS` reads (`readRecipes`); without them `Recipes.swift` is not written. */
   recipes?: Readonly<Record<string, string>>,
+  /** The view each props struct is drawn by (`viewsIn`); without them `Members.swift` is not written. */
+  views?: Readonly<Record<string, string>>,
 ): ContractSet {
   const contracts: Record<string, string> = {}
+  const models: MemberModel[] = []
   const resolution = resolveContracts(registry, PLATFORM, SWIFT, reserved, (model) => {
     contracts[model.member.name] = memberSource(model)
+    models.push(model)
   })
   const members = resolution.members.map((model) => model.member)
   const named = resolution.named.map((model) => `${namedSource(model)}\n`)
@@ -1109,6 +1327,7 @@ export function generateContracts(
       'Contracts.swift': contractsFile,
       'Fixtures.swift': fixturesFile,
       'Phones.swift': swiftPhonesSource(),
+      ...(views === undefined ? {} : { 'Members.swift': swiftViewsSource(models, views) }),
       ...(recipes === undefined ? {} : { 'Recipes.swift': swiftRecipesSource(recipes) }),
       'Strings.swift': swiftStringsSource(),
       'Unsupported.swift': unsupportedFile,
