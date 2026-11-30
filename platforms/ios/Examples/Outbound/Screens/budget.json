@@ -1,0 +1,94 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BudgetView",
+  "purpose": "One trip's budget: what is spent, left and spent a day, the spending by category and by day, and every expense.",
+  "platform": "ios",
+  "types": {
+    "./budget": ["Expense"],
+    "@polymorph/react-ui": [
+      "DataTableColumn",
+      "DonutCenter",
+      "DonutSegment",
+      "StatProps",
+      "ValueFormat"
+    ]
+  },
+  "inputs": [
+    { "name": "trip", "type": "string", "doc": "The trip's title." },
+    { "name": "stats", "type": "StatProps[]", "doc": "Spent, remaining and per day." },
+    { "name": "categories", "type": "DonutSegment[]", "doc": "The spending in each category." },
+    { "name": "spent", "type": "DonutCenter", "doc": "The total, in the donut's hole." },
+    {
+      "name": "days",
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "The spending on each day: `day`, its short date, and `amount`."
+    },
+    { "name": "format", "type": "ValueFormat", "doc": "How a price is written." },
+    { "name": "columns", "type": "DataTableColumn<Expense>[]" },
+    { "name": "expenses", "type": "Expense[]", "doc": "Every expense, in the order it was spent." },
+    { "name": "getRowId", "type": "(row: Expense) => string" },
+    { "name": "getRowName", "type": "(row: Expense) => string" },
+    { "name": "onRetry", "type": "() => void" }
+  ],
+  "root": {
+    "component": "Dashboard",
+    "props": {
+      "title": "Budget",
+      "description": { "$": "trip" },
+      "onRetry": { "$": "onRetry" },
+      "stats": { "$": "stats" },
+      "primary": [
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": "Spending by category" },
+          "children": [
+            {
+              "component": "DonutChart",
+              "props": {
+                "label": "Spending by category",
+                "segments": { "$": "categories" },
+                "center": { "$": "spent" },
+                "format": { "$": "format" },
+                "locale": "en-GB"
+              }
+            }
+          ]
+        },
+        {
+          "component": "Dashboard.Panel",
+          "props": { "title": "Spending by day" },
+          "children": [
+            {
+              "component": "BarChart",
+              "props": {
+                "label": "Spending by day",
+                "data": { "$": "days" },
+                "series": [{ "$object": { "key": "amount", "label": "Amount" } }],
+                "x": { "$object": { "key": "day", "scale": "band", "label": "Day" } },
+                "y": { "$object": { "label": "Amount", "format": { "$": "format" } } },
+                "locale": "en-GB"
+              }
+            }
+          ]
+        }
+      ],
+      "secondary": {
+        "component": "Dashboard.Panel",
+        "props": { "title": "Every expense" },
+        "children": [
+          {
+            "component": "DataTable",
+            "props": {
+              "label": "Every expense",
+              "columns": { "$": "columns" },
+              "data": { "$": "expenses" },
+              "getRowId": { "$": "getRowId" },
+              "getRowName": { "$": "getRowName" },
+              "emptyState": { "$object": { "title": "Every expense", "icon": "ledger" } }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

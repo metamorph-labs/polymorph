@@ -1,5 +1,6 @@
 import Foundation
 import PolymorphUI
+import SwiftUI
 import XCTest
 
 @testable import OutboundExample
@@ -41,34 +42,36 @@ final class StoreTests: XCTestCase {
     let store = booking(app)
     store.submit()
     XCTAssertEqual(store.step, .dates)
-    XCTAssertEqual(store.datesModel.errors.map(\.label), ["Choose your dates"])
-    XCTAssertEqual(store.datesModel.errors.map(\.fieldId), ["dates"])
-    XCTAssertEqual(store.datesModel.datesError, "Choose your dates")
+    XCTAssertEqual(store.model.stepIndex, 0)
+    XCTAssertEqual(store.model.errors.map(\.label), ["Choose your dates"])
+    XCTAssertEqual(store.model.errors.map(\.fieldId), ["dates"])
+    XCTAssertEqual(store.model.datesError, "Choose your dates")
 
-    store.datesActions.onDatesChange(PMDateRange(start: Fixture.date(10), end: Fixture.date(13)))
-    XCTAssertTrue(store.datesModel.errors.isEmpty)
+    store.actions.onDatesChange(PMDateRange(start: Fixture.date(10), end: Fixture.date(13)))
+    XCTAssertTrue(store.model.errors.isEmpty)
     store.submit()
     XCTAssertEqual(store.step, .room)
 
     store.submit()
     XCTAssertEqual(store.step, .room)
-    XCTAssertEqual(store.roomModel.roomError, "Choose a room")
-    store.roomActions.onRoomChange("terrace")
-    store.submit()
+    XCTAssertEqual(store.model.roomError, "Choose a room")
+    store.actions.onRoomChange("terrace")
+    store.actions.onSubmit()
     XCTAssertEqual(store.step, .details)
+    XCTAssertEqual(store.model.stepIndex, 2)
 
     store.name = "  "
     store.email = "mira@example"
     store.submit()
-    XCTAssertFalse(store.detailsModel.confirming)
+    XCTAssertFalse(store.model.confirming)
     XCTAssertEqual(
-      store.detailsModel.errors.map(\.label),
+      store.model.errors.map(\.label),
       ["Enter your full name", "Enter an email address like name@example.com"])
-    store.detailsActions.onNameChange("Mira Okafor")
-    store.detailsActions.onEmailChange("mira@example.com")
-    XCTAssertTrue(store.detailsModel.errors.isEmpty)
+    store.actions.onNameChange("Mira Okafor")
+    store.actions.onEmailChange("mira@example.com")
+    XCTAssertTrue(store.model.errors.isEmpty)
     store.submit()
-    XCTAssertTrue(store.detailsModel.confirming)
+    XCTAssertTrue(store.model.confirming)
   }
 
   func testAStayWithOneRoomHasItChosen() {
@@ -103,7 +106,7 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(store.cost, 450 + 35 + 27)
     XCTAssertEqual(
       store.summary.map(\.term), ["Stay", "Dates", "Nights", "Guests", "Room", "Extras", "Total"])
-    XCTAssertTrue(store.detailsModel.confirmBody.hasPrefix("Total "))
+    XCTAssertTrue(store.model.confirmBody.hasPrefix("Total "))
     store.submit()
     store.submit()
     store.submit()
@@ -126,7 +129,20 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(app.notice?.title, "Booked. It is in your trips.")
     XCTAssertEqual(app.router.tab, .trips)
     XCTAssertTrue(app.router.explore.isEmpty)
-    XCTAssertFalse(store.detailsModel.confirming)
+    XCTAssertFalse(store.model.confirming)
+  }
+
+  func testTheSystemsBackPopsThePageAndWhatIsAboveIt() {
+    let router = Fixture.app().router
+    router.open(.stay("kyoto-machiya"))
+    router.open(.book("kyoto-machiya"))
+    XCTAssertEqual(router.depth(of: .explore), 2)
+    XCTAssertEqual(router.pushed(1, on: .explore).wrappedValue, .book("kyoto-machiya"))
+    XCTAssertNil(router.pushed(2, on: .explore).wrappedValue)
+    router.pushed(0, on: .explore).wrappedValue = nil
+    XCTAssertTrue(router.explore.isEmpty)
+    router.pushed(0, on: .trips).wrappedValue = .itinerary("trip-lisbon")
+    XCTAssertEqual(router.trips, [.itinerary("trip-lisbon")])
   }
 
   func testBackWalksTheStepsThenLeaves() {
@@ -155,10 +171,13 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(store.rows.map(\.id), ["trip-lisbon", "trip-kyoto"])
     XCTAssertEqual(store.rows[0].statusLabel, "Delayed")
     XCTAssertEqual(store.rows[0].place, "The Tile House, Lisbon")
-    store.choose(.past)
-    XCTAssertEqual(store.rows.map(\.id), ["trip-reykjavik", "trip-oaxaca"])
+    XCTAssertEqual(store.rows[0].tone, .warning)
+    store.actions.onFilterChange("past")
+    XCTAssertEqual(store.model.filter, "past")
+    XCTAssertEqual(store.model.trips.map(\.id), ["trip-reykjavik", "trip-oaxaca"])
     XCTAssertEqual(store.emptyState.title, "No past trips")
-    store.open(store.rows[0])
+    let first = store.model.trips[0]
+    store.actions.onOpen(first.id, first.href)
     XCTAssertEqual(app.router.trips, [.itinerary("trip-reykjavik")])
   }
 
@@ -225,23 +244,23 @@ final class StoreTests: XCTestCase {
     let store = SignInStore(app: app)
     store.sendCode()
     XCTAssertEqual(store.step, .phone)
-    XCTAssertNotNil(store.phoneModel.phoneError)
-    store.phoneActions.onPhoneChange("+442079460958")
-    XCTAssertNil(store.phoneModel.phoneError)
-    store.sendCode()
-    XCTAssertEqual(store.step, .code)
-    store.codeActions.onCodeChange("12345")
+    XCTAssertNotNil(store.model.phoneError)
+    store.actions.onPhoneChange("+442079460958")
+    XCTAssertNil(store.model.phoneError)
+    store.actions.onSubmit()
+    XCTAssertEqual(store.model.step, .code)
+    store.actions.onCodeChange("12345")
     store.verify()
     XCTAssertFalse(app.signedIn)
-    XCTAssertNotNil(store.codeModel.codeError)
-    store.codeActions.onCodeChange("123456")
-    store.codeActions.onCodeComplete("123456")
+    XCTAssertNotNil(store.model.codeError)
+    store.actions.onCodeChange("123456")
+    store.actions.onCodeComplete("123456")
     XCTAssertTrue(app.signedIn)
   }
 
   func testAProviderSignsInAtOnce() {
     let app = Fixture.app()
-    SignInStore(app: app).phoneActions.onGoogle()
+    SignInStore(app: app).actions.onGoogle()
     XCTAssertTrue(app.signedIn)
   }
 }

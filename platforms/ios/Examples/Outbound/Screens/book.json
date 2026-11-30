@@ -1,0 +1,582 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "BookView",
+  "purpose": "Outbound's booking, in three steps: the dates and guests, the room and extras, then the person's details and the confirmation. Every step ends with the booking so far.",
+  "platform": "ios",
+  "types": {
+    "@polymorph/react-ui": [
+      "CheckboxGroupOption",
+      "ChoiceCardOption",
+      "DateRange",
+      "DescriptionListItem",
+      "ErrorSummaryError",
+      "Time"
+    ],
+    "@internationalized/date": ["CalendarDate"]
+  },
+  "inputs": [
+    {
+      "name": "step",
+      "type": "'dates' | 'room' | 'details'",
+      "doc": "The step shown."
+    },
+    {
+      "name": "stepIndex",
+      "type": "number",
+      "doc": "The step shown, counted from 0, for the Stepper."
+    },
+    {
+      "name": "stay",
+      "type": "string",
+      "doc": "The stay's name and city."
+    },
+    {
+      "name": "summary",
+      "type": "DescriptionListItem[]",
+      "doc": "The stay, the dates, the nights, the room, the extras and the total, as far as they are chosen."
+    },
+    {
+      "name": "errors",
+      "type": "ErrorSummaryError[]",
+      "doc": "What the last press refused; empty while nothing is refused."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Return in a field and the submit Button call it."
+    },
+    {
+      "name": "dates",
+      "type": "DateRange | null"
+    },
+    {
+      "name": "onDatesChange",
+      "type": "(value: DateRange | null) => void"
+    },
+    {
+      "name": "datesError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "today",
+      "type": "CalendarDate",
+      "doc": "A stay cannot start in the past."
+    },
+    {
+      "name": "guests",
+      "type": "number | null"
+    },
+    {
+      "name": "onGuestsChange",
+      "type": "(value: number | null) => void"
+    },
+    {
+      "name": "sleeps",
+      "type": "number",
+      "doc": "The most guests the stay takes."
+    },
+    {
+      "name": "room",
+      "type": "string"
+    },
+    {
+      "name": "roomOptions",
+      "type": "ChoiceCardOption[]"
+    },
+    {
+      "name": "onRoomChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "roomError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "extras",
+      "type": "string[]"
+    },
+    {
+      "name": "extraOptions",
+      "type": "CheckboxGroupOption[]"
+    },
+    {
+      "name": "onExtrasChange",
+      "type": "(values: string[]) => void"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    },
+    {
+      "name": "confirmBody",
+      "type": "string",
+      "doc": "The total, then that nothing is charged."
+    },
+    {
+      "name": "name",
+      "type": "string"
+    },
+    {
+      "name": "onNameChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "nameError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "email",
+      "type": "string"
+    },
+    {
+      "name": "onEmailChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emailError",
+      "type": "string | undefined"
+    },
+    {
+      "name": "phone",
+      "type": "string"
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "arrival",
+      "type": "Time | null"
+    },
+    {
+      "name": "onArrivalChange",
+      "type": "(value: Time | null) => void"
+    },
+    {
+      "name": "notes",
+      "type": "string"
+    },
+    {
+      "name": "onNotesChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "confirming",
+      "type": "boolean",
+      "doc": "Whether the confirmation is open."
+    },
+    {
+      "name": "onConfirmingChange",
+      "type": "(open: boolean) => void"
+    },
+    {
+      "name": "onConfirm",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "FormPage",
+    "props": {
+      "title": "Book",
+      "description": {
+        "$": "stay"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "actions": [
+        {
+          "$when": "step",
+          "cases": {
+            "dates": [
+              {
+                "component": "Button",
+                "props": {
+                  "type": "submit",
+                  "label": "Continue",
+                  "trailingIcon": "forward"
+                }
+              }
+            ],
+            "room": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "label": "Back",
+                  "onClick": {
+                    "$": "onBack"
+                  }
+                }
+              },
+              {
+                "component": "Button",
+                "props": {
+                  "type": "submit",
+                  "label": "Continue",
+                  "trailingIcon": "forward"
+                }
+              }
+            ],
+            "details": [
+              {
+                "component": "Button",
+                "props": {
+                  "variant": "ghost",
+                  "tone": "neutral",
+                  "label": "Back",
+                  "onClick": {
+                    "$": "onBack"
+                  }
+                }
+              },
+              {
+                "component": "ConfirmDialog",
+                "props": {
+                  "open": {
+                    "$": "confirming"
+                  },
+                  "onOpenChange": {
+                    "$": "onConfirmingChange"
+                  },
+                  "title": "Confirm this booking?",
+                  "description": {
+                    "$": "confirmBody"
+                  },
+                  "confirmLabel": "Confirm",
+                  "cancelLabel": "Not yet",
+                  "onConfirm": {
+                    "$": "onConfirm"
+                  },
+                  "trigger": {
+                    "component": "Button",
+                    "props": {
+                      "type": "submit",
+                      "icon": "confirm",
+                      "label": "Confirm booking"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "children": [
+      {
+        "component": "Stepper",
+        "props": {
+          "activeIndex": {
+            "$": "stepIndex"
+          },
+          "steps": [
+            {
+              "$object": {
+                "label": "Dates and guests"
+              }
+            },
+            {
+              "$object": {
+                "label": "Room and extras"
+              }
+            },
+            {
+              "$object": {
+                "label": "Your details"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "component": "ErrorSummary",
+        "props": {
+          "title": "Check this step",
+          "errors": {
+            "$": "errors"
+          }
+        }
+      },
+      {
+        "$when": "step",
+        "cases": {
+          "dates": {
+            "component": "Card",
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 5
+                },
+                "children": [
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Dates",
+                      "id": "dates",
+                      "required": true,
+                      "error": {
+                        "$": "datesError"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "DateRangePicker",
+                        "props": {
+                          "value": {
+                            "$": "dates"
+                          },
+                          "onChange": {
+                            "$": "onDatesChange"
+                          },
+                          "minValue": {
+                            "$": "today"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Guests",
+                      "id": "guests"
+                    },
+                    "children": [
+                      {
+                        "component": "NumberInput",
+                        "props": {
+                          "value": {
+                            "$": "guests"
+                          },
+                          "onChange": {
+                            "$": "onGuestsChange"
+                          },
+                          "min": 1,
+                          "max": {
+                            "$": "sleeps"
+                          },
+                          "step": 1
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "room": {
+            "component": "Card",
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 5
+                },
+                "children": [
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Room",
+                      "id": "room",
+                      "required": true,
+                      "error": {
+                        "$": "roomError"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "ChoiceCard",
+                        "props": {
+                          "label": "Room",
+                          "mode": "single",
+                          "columns": 1,
+                          "options": {
+                            "$": "roomOptions"
+                          },
+                          "value": {
+                            "$": "room"
+                          },
+                          "onChange": {
+                            "$": "onRoomChange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Extras",
+                      "id": "extras"
+                    },
+                    "children": [
+                      {
+                        "component": "CheckboxGroup",
+                        "props": {
+                          "options": {
+                            "$": "extraOptions"
+                          },
+                          "value": {
+                            "$": "extras"
+                          },
+                          "onChange": {
+                            "$": "onExtrasChange"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "details": {
+            "component": "Card",
+            "children": [
+              {
+                "component": "Stack",
+                "props": {
+                  "gap": 5
+                },
+                "children": [
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Full name",
+                      "id": "name",
+                      "required": true,
+                      "error": {
+                        "$": "nameError"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Input",
+                        "props": {
+                          "autoComplete": "name",
+                          "value": {
+                            "$": "name"
+                          },
+                          "onChange": {
+                            "$": "onNameChange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Email",
+                      "id": "email",
+                      "required": true,
+                      "error": {
+                        "$": "emailError"
+                      }
+                    },
+                    "children": [
+                      {
+                        "component": "Input",
+                        "props": {
+                          "type": "email",
+                          "autoComplete": "email",
+                          "value": {
+                            "$": "email"
+                          },
+                          "onChange": {
+                            "$": "onEmailChange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Phone number",
+                      "id": "phone"
+                    },
+                    "children": [
+                      {
+                        "component": "PhoneInput",
+                        "props": {
+                          "value": {
+                            "$": "phone"
+                          },
+                          "onChange": {
+                            "$": "onPhoneChange"
+                          },
+                          "defaultCountry": "GB"
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Arrival time",
+                      "id": "arrival"
+                    },
+                    "children": [
+                      {
+                        "component": "TimeInput",
+                        "props": {
+                          "value": {
+                            "$": "arrival"
+                          },
+                          "onChange": {
+                            "$": "onArrivalChange"
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "component": "FormField",
+                    "props": {
+                      "label": "Notes for the host",
+                      "id": "notes"
+                    },
+                    "children": [
+                      {
+                        "component": "Textarea",
+                        "props": {
+                          "rows": 3,
+                          "value": {
+                            "$": "notes"
+                          },
+                          "onChange": {
+                            "$": "onNotesChange"
+                          }
+                        }
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "component": "Card",
+        "props": {
+          "title": "Your booking"
+        },
+        "children": [
+          {
+            "component": "DescriptionList",
+            "props": {
+              "items": {
+                "$": "summary"
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

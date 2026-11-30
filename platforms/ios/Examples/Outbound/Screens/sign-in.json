@@ -1,0 +1,149 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Outbound's sign-in: a phone number or one of three providers, then the six-digit code sent to the phone.",
+  "platform": "ios",
+  "types": {},
+  "inputs": [
+    { "name": "step", "type": "'phone' | 'code'", "doc": "The step shown." },
+    { "name": "onSubmit", "type": "() => void", "doc": "Sends the code, or checks it." },
+    {
+      "name": "picture",
+      "type": "string",
+      "doc": "The picture that opens the card, by its name in the asset catalog. It is decoration."
+    },
+    { "name": "phone", "type": "string", "doc": "The number as E.164 text." },
+    { "name": "onPhoneChange", "type": "(value: string) => void" },
+    { "name": "phoneError", "type": "string | undefined" },
+    { "name": "onGoogle", "type": "() => void" },
+    { "name": "onMicrosoft", "type": "() => void" },
+    { "name": "code", "type": "string" },
+    { "name": "onCodeChange", "type": "(value: string) => void" },
+    { "name": "onCodeComplete", "type": "(code: string) => void" },
+    { "name": "codeError", "type": "string | undefined" },
+    { "name": "onBack", "type": "() => void" }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": "Sign in to Outbound",
+      "description": {
+        "$when": "step",
+        "cases": { "phone": "Plan the trip. Keep the plan." }
+      },
+      "backAction": {
+        "$when": "step",
+        "cases": {
+          "code": {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "neutral",
+              "size": "sm",
+              "icon": "back",
+              "iconOnly": true,
+              "label": "Back",
+              "onClick": { "$": "onBack" }
+            }
+          }
+        }
+      },
+      "onSubmit": { "$": "onSubmit" }
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 5 },
+        "children": [
+          {
+            "$when": "step",
+            "cases": {
+              "phone": [
+                {
+                  "component": "Image",
+                  "props": {
+                    "src": { "$": "picture" },
+                    "alt": "",
+                    "aspectRatio": 2,
+                    "fit": "cover"
+                  }
+                },
+                {
+                  "component": "FormField",
+                  "props": {
+                    "label": "Phone number",
+                    "id": "phone",
+                    "required": true,
+                    "error": { "$": "phoneError" }
+                  },
+                  "children": [
+                    {
+                      "component": "PhoneInput",
+                      "props": {
+                        "value": { "$": "phone" },
+                        "onChange": { "$": "onPhoneChange" },
+                        "defaultCountry": "GB"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": { "type": "submit", "label": "Send code" }
+                },
+                { "component": "Separator" },
+                {
+                  "component": "ProviderButton",
+                  "props": { "provider": "apple", "label": "Continue with Apple" }
+                },
+                {
+                  "component": "ProviderButton",
+                  "props": {
+                    "provider": "google",
+                    "label": "Continue with Google",
+                    "onClick": { "$": "onGoogle" }
+                  }
+                },
+                {
+                  "component": "ProviderButton",
+                  "props": {
+                    "provider": "microsoft",
+                    "label": "Continue with Microsoft",
+                    "onClick": { "$": "onMicrosoft" }
+                  }
+                }
+              ],
+              "code": [
+                {
+                  "component": "FormField",
+                  "props": {
+                    "label": "Six-digit code",
+                    "id": "code",
+                    "required": true,
+                    "error": { "$": "codeError" },
+                    "description": "We sent a code to your phone. Any six digits work in this demo."
+                  },
+                  "children": [
+                    {
+                      "component": "OTPInput",
+                      "props": {
+                        "length": 6,
+                        "value": { "$": "code" },
+                        "onChange": { "$": "onCodeChange" },
+                        "onComplete": { "$": "onCodeComplete" }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "component": "Button",
+                  "props": { "type": "submit", "label": "Verify" }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

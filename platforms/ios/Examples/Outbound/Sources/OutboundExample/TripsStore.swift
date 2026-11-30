@@ -1,7 +1,8 @@
-// Trips: the emitted list's model and actions. The trips are the app's; the
-// store keeps the filter and the load, which waits a moment, as a request
-// would, so the list shows its Skeletons. The status is `.empty` while the
-// filter holds no trip, the state that offers to find a stay.
+// Trips: the emitted list's model and actions (`Screens/trips.json`). The
+// trips are the app's; the store keeps the filter and the load, which waits a
+// moment, as a request would, so the list shows its Skeletons. The status is
+// `.empty` while the filter holds no trip, the state that offers to find a
+// stay.
 
 import Foundation
 import Observation
@@ -12,11 +13,17 @@ import SwiftUI
 struct TripRow: Hashable, Sendable {
   var id: String
   var title: String
+  /// The address its card opens, which the router reads by the trip's id.
+  var href: String
   var stayId: String
+  /// The stay's first picture, by its name in the asset catalog, and its words.
+  var picture: String
+  var pictureAlt: String
   /// The stay and its city.
   var place: String
   var status: Trip.Status
   var statusLabel: String
+  var tone: PMBadgeTone
   /// The first day as a calendar date, in ISO 8601.
   var starts: String
   /// The first and the last day, as text.
@@ -32,6 +39,7 @@ final class TripsStore {
   }
 
   private let app: AppModel
+  private let scenes: SceneLibrary
   /// The wait a load takes. The app sleeps; a test returns at once.
   private let wait: @Sendable () async -> Void
   private(set) var filter: Filter = .upcoming
@@ -39,9 +47,11 @@ final class TripsStore {
 
   init(
     app: AppModel,
+    scenes: SceneLibrary = SceneLibrary(index: Data()) { _ in false },
     wait: @escaping @Sendable () async -> Void = { try? await Task.sleep(for: .milliseconds(900)) }
   ) {
     self.app = app
+    self.scenes = scenes
     self.wait = wait
   }
 
@@ -73,11 +83,14 @@ final class TripsStore {
 
   private func row(_ trip: Trip) -> TripRow {
     let stay = app.stay(trip.stayId)
+    let picture = stay.flatMap { scenes.pictures(of: $0).first }
     return TripRow(
-      id: trip.id, title: trip.title, stayId: trip.stayId,
+      id: trip.id, title: trip.title, href: "trip/\(trip.id)", stayId: trip.stayId,
+      picture: picture?.src ?? "", pictureAlt: picture?.alt ?? "",
       place: stay.map { "\($0.name), \($0.city)" } ?? "",
       status: trip.status,
       statusLabel: app.words.trips.statuses[trip.status.rawValue] ?? trip.status.rawValue,
+      tone: Self.tone(trip.status),
       starts: app.clock.isoDay(app.clock.day(trip.startInDays)),
       dates: app.clock.range(from: app.clock.day(trip.startInDays), nights: trip.nights),
       length: "\(trip.nights) nights, \(trip.guests) \(trip.guests == 1 ? "guest" : "guests")")
@@ -115,7 +128,34 @@ final class TripsStore {
         : nil)
   }
 
-  func open(_ row: TripRow) {
-    app.router.open(.itinerary(row.id))
+  var model: TripsModel {
+    TripsModel(
+      loadStatus: app.shown(status), filter: filter.rawValue,
+      filterOptions: zip(Filter.allCases, app.words.trips.filters).map {
+        PMSegmentedControlOption(value: $0.rawValue, label: $1)
+      },
+      emptyState: emptyState, trips: rows)
+  }
+
+  var actions: TripsActions {
+    TripsActions(
+      onFilterChange: { self.choose(Filter(rawValue: $0) ?? .upcoming) },
+      onOpen: { id, _ in self.app.router.open(.itinerary(id)) },
+      onRetry: {
+        self.app.retry()
+        Task { await self.load() }
+      })
+  }
+}
+
+/// Trips, rendered from its store: the first load when it appears, and a pull
+/// loads it again under what is shown.
+struct TripsRoute: View {
+  let store: TripsStore
+
+  var body: some View {
+    TripsView(model: store.model, actions: store.actions)
+      .refreshable { await store.refresh() }
+      .task { if !store.loaded { await store.load() } }
   }
 }

@@ -1,6 +1,6 @@
 // Outbound, the trip planning demo: the app's entry. It reads the bundled
-// `data.json`, resolves its day offsets against today, finds the stays'
-// bundled pictures, and shows the root. Everything else is in
+// `data.json`, resolves its day offsets against today, lists the stays'
+// pictures in the asset catalog, and shows the root. Everything else is in
 // `Sources/OutboundExample`, which the iOS package also builds and tests.
 
 import SwiftUI

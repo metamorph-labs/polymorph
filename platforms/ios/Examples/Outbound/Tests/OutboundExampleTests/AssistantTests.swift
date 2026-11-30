@@ -81,7 +81,8 @@ final class AssistantTests: XCTestCase {
     let reply = store.messages[1]
     XCTAssertEqual(reply.status, .stopped)
     XCTAssertFalse(store.streaming)
-    XCTAssertEqual(reply.tools.count, 1)
+    // The call that was running stays, with no answer, and is drawn stopped.
+    XCTAssertEqual(reply.tools.map { $0.result == nil }, [false, true])
     XCTAssertTrue(reply.text.isEmpty)
     XCTAssertNil(reply.approval)
     XCTAssertTrue(reply.sources.isEmpty)

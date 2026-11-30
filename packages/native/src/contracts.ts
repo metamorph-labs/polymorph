@@ -1107,10 +1107,17 @@ export function swiftViewsSource(
         const children = shape.params.find((param) => param.field.name === 'children')
         const content = children !== undefined && isContentSlot(children.type)
         const note = shape.doc === null ? '' : ` ${shape.doc}`
+        // Swift can hand a trailing closure to the last view builder of an initialiser
+        // that has no `children`, past the parameters after it, so `PMCard { … }` would
+        // draw its content as the card's `media`: a member with another slot has none.
+        const slots = shape.params.filter(
+          (param) => param.field.name !== 'children' && isContentSlot(param.type),
+        )
+        const bare = children?.optional === true && slots.length === 0
         const forms: ('builder' | 'words' | 'bare')[] = content
           ? [
               'builder',
-              ...(children.optional ? (['bare'] as const) : []),
+              ...(bare ? (['bare'] as const) : []),
               ...(WORDS.has(model.member.name) && struct === model.props
                 ? (['words'] as const)
                 : []),

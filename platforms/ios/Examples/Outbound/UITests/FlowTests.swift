@@ -85,7 +85,8 @@ final class FlowTests: XCTestCase {
     Audit.check(app, "explore-filters", in: self)
     app.buttons["Rating"].firstMatch.tap()
     app.buttons["4.8 or more"].firstMatch.waited().tap()
-    app.buttons["Close"].firstMatch.waited().tap()
+    // The sheet closes on a tap above it.
+    app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap()
     app.staticTexts["2 of 6"].waited()
     Output.shoot("flow-explore-filtered")
   }
@@ -106,14 +107,21 @@ final class FlowTests: XCTestCase {
     dump(app, "stay-reviews")
     Audit.check(app, "stay-reviews", in: self)
 
-    // A press on the picture opens the Lightbox.
-    app.descendants(matching: .any).matching(NSPredicate(format: "label == 'View photos'"))
-      .firstMatch.tap()
+    // A press on the picture in view opens it in the Lightbox.
+    app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'member:Image'"))
+      .allElementsBoundByIndex.first { $0.isHittable }?.tap()
     sleep(1)
     dump(app, "stay-lightbox")
     Audit.check(app, "stay-lightbox", in: self)
     Output.shoot("flow-stay-lightbox")
-    app.buttons["Close"].firstMatch.waited().tap()
+    // Its controls are inside the safe area: under the status bar, above the home indicator.
+    let close = app.buttons["Close"].firstMatch.waited()
+    let screen = app.windows.firstMatch.frame
+    XCTAssertGreaterThan(close.frame.minY, screen.minY + 44, "the close Button is under the status bar")
+    let position = app.staticTexts.matching(NSPredicate(format: "label ENDSWITH ' of 3'")).firstMatch
+      .waited()
+    XCTAssertLessThan(position.frame.maxY, screen.maxY - 21, "the position is on the home indicator")
+    close.tap()
 
     // The bar's way back returns to Explore.
     app.navigationBars.buttons.firstMatch.tap()
@@ -291,7 +299,9 @@ final class FlowTests: XCTestCase {
   @MainActor
   func testTheAssistantStreamsAndStops() {
     let app = XCUIApplication.outbound(.assistant)
+    // A suggested prompt fills the field, and the person sends it.
     app.buttons["Plan a day trip to Sintra"].waited().tap()
+    app.buttons["Send"].waited().tap()
     app.buttons["Stop"].waited(3)
     Output.shoot("flow-assistant-streaming")
     dump(app, "assistant-streaming")
@@ -341,8 +351,8 @@ final class FlowTests: XCTestCase {
     sleep(1)
     Output.shoot("flow-settings-dark")
 
-    // Another pairing redraws the app at once.
-    app.buttons["Plain, neutral"].firstMatch.tap()
+    // Another pairing redraws the app at once. A row's control is one stop, named by the row.
+    app.buttons["Theme"].firstMatch.tap()
     dump(app, "settings-theme-open")
     Audit.check(app, "settings-theme-open", in: self)
     app.buttons["Terminal, petrol"].firstMatch.waited().tap()
@@ -351,7 +361,7 @@ final class FlowTests: XCTestCase {
     app.buttons["Light"].tap()
 
     // The currency changes every price.
-    app.buttons["GBP, British pound"].firstMatch.tap()
+    app.buttons["Currency"].firstMatch.tap()
     app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'EUR'")).firstMatch.waited().tap()
     app.tabBars.buttons["Explore"].tap()
     app.staticTexts.matching(NSPredicate(format: "label CONTAINS '€'")).firstMatch.waited()

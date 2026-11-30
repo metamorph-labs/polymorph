@@ -174,44 +174,47 @@ struct PMLightboxPanel: View {
     let space = theme.defaultDensity.space
     let messages = props.messages ?? PMStrings.lightboxMessages
 
-    // The pictures and the controls inside the safe area, `space.4` from its
-    // edges, as the web's panel pads each safe-area inset. The scrim is the
-    // background, so it reaches the screen's edges without the stack growing
-    // past the safe area with it.
-    ZStack {
-      if props.images.indices.contains(index) {
-        stage(space)
+    // The controls inside the safe area, `space.4` from its edges, as the
+    // web's panel pads each safe-area inset. The pictures are behind them, in
+    // the same frame: a paging scroll view reaches past the safe area, and as
+    // a sibling it took the controls with it, under the status bar and onto
+    // the home indicator. The scrim is behind both and reaches the screen's
+    // edges.
+    controls(messages, space)
+      .padding(space.s4)
+      .frame(maxWidth: .infinity, maxHeight: .infinity)
+      .background {
+        if props.images.indices.contains(index) {
+          stage(space)
+        }
       }
-      controls(messages, space)
-        .padding(space.s4)
-    }
-    .background {
-      // A tap beside the picture lands on the scrim and closes.
-      theme.colors.bgScrim.color
-        .ignoresSafeArea()
-        .contentShape(.rect)
-        .onTapGesture(perform: close)
-        .accessibilityHidden(true)
-    }
-    .environment(\.pmImageFitsHeight, true)
-    .focusable()
-    .focused($keys)
-    .focusEffectDisabled()
-    .onKeyPress(phases: .down) { press in keyed(press) }
-    .onAppear {
-      scrolled = index
-      keys = true
-    }
-    .onChange(of: index) { _, now in moved(to: now, messages) }
-    .onChange(of: scrolled) { _, page in
-      // A swipe settled on a picture: the position follows it and is reported.
-      if let page, page != index { travel(page) }
-    }
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text(props.label))
-    .accessibilityAddTraits(.isModal)
-    .accessibilityAction(.escape) { close() }
-    .pmMember("Lightbox", ["state": "open"])
+      .background {
+        // A tap beside the picture lands on the scrim and closes.
+        theme.colors.bgScrim.color
+          .ignoresSafeArea()
+          .contentShape(.rect)
+          .onTapGesture(perform: close)
+          .accessibilityHidden(true)
+      }
+      .environment(\.pmImageFitsHeight, true)
+      .focusable()
+      .focused($keys)
+      .focusEffectDisabled()
+      .onKeyPress(phases: .down) { press in keyed(press) }
+      .onAppear {
+        scrolled = index
+        keys = true
+      }
+      .onChange(of: index) { _, now in moved(to: now, messages) }
+      .onChange(of: scrolled) { _, page in
+        // A swipe settled on a picture: the position follows it and is reported.
+        if let page, page != index { travel(page) }
+      }
+      .accessibilityElement(children: .contain)
+      .accessibilityLabel(Text(props.label))
+      .accessibilityAddTraits(.isModal)
+      .accessibilityAction(.escape) { close() }
+      .pmMember("Lightbox", ["state": "open"])
   }
 
   private var several: Bool { props.images.count > 1 }

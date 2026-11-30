@@ -3,8 +3,9 @@
 // fallback. A turn is played as a list of frames, one small change each (a
 // few words of reasoning, a plan, a tool call starting, its result, a few
 // words of the reply), a short delay apart, so the text streams as a model's
-// would. Stopping ends the turn where it is: what has arrived stays, and what
-// had not (the rest of the reply, the approval, the sources) never does.
+// would. Stopping ends the turn where it is: what has arrived stays, a call
+// that had not answered is drawn stopped, and what had not arrived (the rest
+// of the reply, the approval, the sources) never does.
 
 import Foundation
 import Observation
@@ -188,8 +189,6 @@ final class AssistantStore {
     guard streaming, let last = messages.indices.last else { return }
     messages[last].status = .stopped
     messages[last].reasoningStreaming = false
-    // A call that had not answered never will.
-    messages[last].tools.removeAll { $0.result == nil }
   }
 
   /// Books what an approval card offers, into the trip its turn names.

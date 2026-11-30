@@ -10,8 +10,7 @@ emit() {
   pnpm -s emit "$here/Screens/$1.json" "$here/Sources/OutboundExample/Screens/$2.swift"
 }
 emit settings SettingsView
-emit sign-in-phone SignInPhoneView
-emit sign-in-code SignInCodeView
-emit book-dates BookDatesView
-emit book-room BookRoomView
-emit book-details BookDetailsView
+emit sign-in SignInView
+emit book BookView
+emit trips TripsView
+emit budget BudgetView

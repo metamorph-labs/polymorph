@@ -11,6 +11,16 @@ import SwiftUI
 /// The four tabs, in the order `data.json` names them.
 enum Tab: Int, CaseIterable, Hashable, Sendable {
   case explore, trips, assistant, settings
+
+  /// The tab's glyph in the bar.
+  var icon: PMIconRole {
+    switch self {
+    case .explore: .search
+    case .trips: .calendar
+    case .assistant: .comment
+    case .settings: .settings
+    }
+  }
 }
 
 /// A screen pushed over a tab's first one.
@@ -21,12 +31,46 @@ enum Destination: Hashable, Sendable {
   case budget(String)
 }
 
-/// Where the app is: the tab shown, and the path each tab's stack reads.
+/// Where the app is: the tab shown, and the screens pushed on each tab's stack.
 @MainActor @Observable
 final class Router {
   var tab: Tab = .explore
   var explore: [Destination] = []
   var trips: [Destination] = []
+
+  /// The screen pushed `depth` screens above `tab`'s first one, as the
+  /// binding a page's `navigationDestination(item:)` reads. The system's Back
+  /// and edge swipe set it to `nil`, which pops it and every screen above it.
+  func pushed(_ depth: Int, on tab: Tab) -> Binding<Destination?> {
+    Binding(
+      get: { self.stack(tab).indices.contains(depth) ? self.stack(tab)[depth] : nil },
+      set: { next in
+        var stack = Array(self.stack(tab).prefix(depth))
+        if let next { stack.append(next) }
+        self.setStack(stack, of: tab)
+      })
+  }
+
+  /// How many screens are pushed on `tab`'s stack.
+  func depth(of tab: Tab) -> Int {
+    stack(tab).count
+  }
+
+  private func stack(_ tab: Tab) -> [Destination] {
+    switch tab {
+    case .explore: explore
+    case .trips: trips
+    case .assistant, .settings: []
+    }
+  }
+
+  private func setStack(_ stack: [Destination], of tab: Tab) {
+    switch tab {
+    case .explore: explore = stack
+    case .trips: trips = stack
+    case .assistant, .settings: break
+    }
+  }
 
   /// Pushes a screen on the stack of the tab it belongs to.
   func open(_ destination: Destination) {
@@ -106,7 +150,8 @@ final class AppModel {
 
   static func key(_ theme: PMTheme) -> String { "\(theme.system)_\(theme.palette)" }
 
-  /// The pairing the app wears.
+  /// The pairing the app wears. `.pmTheme` at the root installs it and sets the
+  /// system controls' tint from it.
   var theme: PMTheme {
     PMTheme.catalogue.first { Self.key($0) == pairing } ?? .default
   }

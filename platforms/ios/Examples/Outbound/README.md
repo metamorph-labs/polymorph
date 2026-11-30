@@ -12,14 +12,16 @@ It needs Xcode with an iOS simulator runtime. From the repository root:
 ```sh
 xcodebuild build -project platforms/ios/Examples/Outbound/Outbound.xcodeproj -scheme Outbound \
   -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath /tmp/outbound-build \
-  CODE_SIGNING_ALLOWED=NO
+  -skipPackagePluginValidation CODE_SIGNING_ALLOWED=NO
 xcrun simctl boot 'iPhone 17'
 xcrun simctl install booted /tmp/outbound-build/Build/Products/Debug-iphonesimulator/Outbound.app
 xcrun simctl launch booted dev.polymorph.examples.outbound
 ```
 
 Or open `Outbound.xcodeproj` in Xcode and run the `Outbound` scheme. The project depends on the
-package in `platforms/ios` by path, so a change to a member is in the next build.
+package in `platforms/ios` by path, so a change to a member is in the next build, and on
+`platforms/ios/Lint` for the `PolymorphLint` plugin, which checks the app's Swift on every build.
+Xcode asks once to trust the plugin; `-skipPackagePluginValidation` trusts it for `xcodebuild`.
 
 A launch can open one screen directly, signed in, under a pairing and a mode
 (`Sources/OutboundExample/LaunchOptions.swift`):
@@ -38,10 +40,11 @@ xcrun simctl launch booted dev.polymorph.examples.outbound \
 | Path | |
 | --- | --- |
 | `Resources/data.json` | The product's data and words, with every value unchanged and the layout Prettier gives a JSON file. Its days are offsets from today, which `Clock` resolves at launch. |
-| `Resources/art/` | One illustration for each scene of a stay, as `<stayId>-<index>.webp`, and `pictures.json` with each one's alt text. The set is shared with the Android and web apps. |
-| `Screens/` | The screen specs the emitter reads: Settings, the two steps of Sign in and the three steps of Book. |
+| `Resources/Pictures.xcassets` | One illustration for each scene of a stay, the image set `<stayId>-<index>`, an SVG kept as a vector. The set is shared with the Android and web apps. Image draws a picture by its name through `PMImageLoader.assets()`, which the root installs. |
+| `Resources/pictures.json` | Each picture's stay, place and alt text. |
+| `Screens/` | The screen specs the emitter reads: Sign in, Book, Trips, the budget and Settings. |
 | `Sources/OutboundExample/Screens/` | The views emitted from those specs by `emit.sh`. Never edited by hand. |
-| `Sources/OutboundExample/` | The app's own code: the data's types, the clock, money, the stores, the router, the pictures' list, the screens written by hand (Explore, a stay, Trips, the itinerary, the budget, the assistant) and the root. `platforms/ios/Package.swift` builds it as the target `OutboundExample`, which no product exports. |
+| `Sources/OutboundExample/` | The app's own code: the data's types, the clock, money, the stores, the router, the pictures' list, the screens written by hand (Explore, a stay, the itinerary, the assistant) and the root. `platforms/ios/Package.swift` builds it as the target `OutboundExample`, which no product exports. |
 | `App/OutboundApp.swift` | The app's entry. The Xcode project compiles it with `Sources/` into the app. |
 | `Tests/OutboundExampleTests/` | The logic's tests, which `swift test --package-path platforms/ios` runs on macOS: the data and its day offsets, currency, Explore's filters, the booking steps and their summary, the pictures, the trips list, the assistant's script player and the budget's figures. |
 | `UITests/` | UI tests for the simulator: Xcode's accessibility audit over every screen, and a walk through each flow. |
@@ -49,20 +52,25 @@ xcrun simctl launch booted dev.polymorph.examples.outbound \
 
 ## Emitted and hand-written screens
 
-A screen spec is one tree of members with bindings. It has no way to repeat an element over a
-list and no condition. So a screen whose body is a list of the app's records is written by hand:
-Explore's results, a stay's amenities and reviews, the trips, the itinerary's days and bookings,
-and the assistant's turns. The budget is written by hand because a spec cannot hand `BarChart` its rows.
-Sign in and Book are a spec for each step, and a store shows the step it is on.
+Sign in and Book are one spec each, whose steps are the cases of a `$when` on the step the store
+is on. Trips repeats a card for each trip with `$each`. The budget hands its charts their rows and
+lays its panels out with `Dashboard.Panel`. Settings is one tree of rows.
 
-`sh platforms/ios/Examples/Outbound/emit.sh` writes the emitted views again after a spec changes.
+Explore, a stay, the itinerary and the assistant are written by hand. Explore's results each hold a
+Carousel whose slides are data, which a spec cannot build. A stay is composed from the layout
+members ("What the app adds", below). The itinerary groups and orders its days itself, and the
+assistant draws each turn from what it holds.
+
+`sh platforms/ios/Examples/Outbound/emit.sh` writes the emitted views again after a spec changes,
+and `pnpm emit:examples --check` fails when one differs from its spec.
 
 ## Checks
 
 ```sh
 swift test --package-path platforms/ios --filter OutboundExampleTests
 xcodebuild test -project platforms/ios/Examples/Outbound/Outbound.xcodeproj -scheme Outbound \
-  -destination 'platform=iOS Simulator,name=iPhone 17' CODE_SIGNING_ALLOWED=NO
+  -destination 'platform=iOS Simulator,name=iPhone 17' -skipPackagePluginValidation \
+  CODE_SIGNING_ALLOWED=NO
 ```
 
 The first runs the logic's tests on macOS. The second runs the UI tests on a simulator:
@@ -84,26 +92,15 @@ does not build the Xcode project or run the UI tests.
 
 ## What the app adds to the members
 
-- The tab bar and the navigation stacks are SwiftUI's own, because AppShell has no form with a
-  tab bar. Every pushed page (a stay, Book, the itinerary, the budget) is shown under the system's
-  navigation bar, which gives the way back and the edge swipe. The bar carries no title, because
-  each page draws its own.
-- Explore's five filters open from one Button in a sheet (Dialog), because FilterBar puts its
-  controls in a column on a phone, which pushes the first stay off the screen.
-- Explore waits a moment before its first results and shows placeholders, so the loading state is
-  seen in a run with no network.
-- A stay's pictures are files in the app's bundle, handed to Image and Lightbox as file addresses.
-- A picture that can be pressed is a Card that is a link around an Image, because Image takes no
-  press. On Explore the press opens the stay, and on a stay it opens the Lightbox.
-- A stay's screen is composed from the layout members and not from DetailPage, which draws the
-  name before anything it is handed: the product opens a stay with its picture.
-- The budget's three Stats are laid out by the app on a phone, the first across the width and two
-  side by side, because Dashboard gives a phone one Stat a line.
-- "Until departure" is the app's words ("5 days 14 hours") until the last day, when Countdown
-  shows the seconds. Countdown's largest unit is the hour.
-- The assistant's approval is a Card with two Buttons, because ApprovalCard is a warning or a
-  danger and booking a dinner is neither.
+- A stay's screen is composed from the layout members and not from DetailPage. DetailPage takes
+  the picture above its title (`media`), and it also draws a back Button of its own, so under the
+  system's navigation bar, which gives the way back and the edge swipe, there would be two.
 - The map on a stay's page is a drawing in the vocabulary's Bespoke zone. MapKit loads its tiles
-  from the network, which this app does not use.
-- A form's submit ends editing before it reads the fields (`Editing.swift`), because PhoneInput
-  and NumberInput report a typed value when their field loses focus.
+  from the network, which this app does not use, and the vocabulary has no map.
+- Explore waits a moment before its first results and shows placeholders shaped like a result, so
+  the loading state is seen in a run with no network.
+- The itinerary's flights, trains, meals and stays take the nearest icon roles (`send`,
+  `delivery`, `time`, `home`), because no role means any of them.
+- A notice gives a success haptic as well as a Toast, which no member offers.
+- Mode is a SegmentedControl in Settings, because ModeSwitch has no SwiftUI rendering.
+- Every data screen's load state comes from the app's own stores and `-outbound.state`.

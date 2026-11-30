@@ -1,8 +1,7 @@
-// The booking flow's state: three steps over one draft. Each step is a screen
-// emitted from its own spec (`Screens/book-*.json`), because a spec has no
-// condition; the store holds the step, hands each screen its model and
-// actions, and refuses a step whose required fields do not hold. The last
-// step opens a confirmation, and confirming adds the trip.
+// The booking flow's state: three steps over one draft, drawn by one screen
+// emitted from `Screens/book.json`. The store holds the step, hands the
+// screen its model and actions, and refuses a step whose required fields do
+// not hold. The last step opens a confirmation, and confirming adds the trip.
 
 import Foundation
 import Observation
@@ -11,9 +10,7 @@ import SwiftUI
 
 @MainActor @Observable
 final class BookingStore {
-  enum Step: Int, Sendable {
-    case dates, room, details
-  }
+  typealias Step = BookModel.Step
 
   let stay: Stay
   private let app: AppModel
@@ -187,29 +184,14 @@ final class BookingStore {
     app.router.show(.trips)
   }
 
-  // MARK: What each emitted screen is handed
+  // MARK: What the emitted screen is handed
 
-  var datesModel: BookDatesModel {
-    BookDatesModel(
-      loadStatus: .ready, stay: subject, summary: summary, errors: refusals(["dates"]), dates: dates,
+  var model: BookModel {
+    BookModel(
+      loadStatus: .ready, step: step, stepIndex: Double(Self.steps.firstIndex(of: step) ?? 0),
+      stay: subject, summary: summary, errors: refusals(Self.fields[step] ?? []), dates: dates,
       datesError: refused["dates"], today: app.clock.calendarDate(inDays: 0), guests: guests,
-      sleeps: Double(stay.sleeps))
-  }
-
-  var datesActions: BookDatesActions {
-    BookDatesActions(
-      onSubmit: { Editing.end { self.submit() } },
-      onDatesChange: {
-        self.dates = $0
-        self.clear("dates")
-      },
-      onGuestsChange: { self.guests = $0 })
-  }
-
-  var roomModel: BookRoomModel {
-    BookRoomModel(
-      loadStatus: .ready, stay: subject, summary: summary, errors: refusals(["room"]),
-      room: room ?? "",
+      sleeps: Double(stay.sleeps), room: room ?? "",
       roomOptions: stay.rooms.map { room in
         PMChoiceCardOption(
           value: room.id, label: room.name,
@@ -224,32 +206,32 @@ final class BookingStore {
           description: extra.pricePerNightGBP.map {
             "\(app.money.text($0)) \(app.words.explore.perNight)"
           } ?? app.money.text(extra.priceGBP ?? 0))
-      })
+      },
+      confirmBody: "\(BookingStore.summaryWords.total) \(totalText). \(words.confirmBody)",
+      name: name, nameError: refused["name"], email: email, emailError: refused["email"],
+      phone: phone, arrival: arrival, notes: notes, confirming: confirming)
   }
 
-  var roomActions: BookRoomActions {
-    BookRoomActions(
-      onSubmit: { Editing.end { self.submit() } },
+  /// The steps in order, and the fields each one checks, in the order its summary lists them.
+  private static let steps: [Step] = [.dates, .room, .details]
+  private static let fields: [Step: [String]] = [
+    .dates: ["dates"], .room: ["room"], .details: ["name", "email"],
+  ]
+
+  var actions: BookActions {
+    BookActions(
+      onSubmit: { self.submit() },
+      onDatesChange: {
+        self.dates = $0
+        self.clear("dates")
+      },
+      onGuestsChange: { self.guests = $0 },
       onRoomChange: {
         self.room = $0
         self.clear("room")
       },
       onExtrasChange: { self.extras = $0 },
-      onBack: { self.back() })
-  }
-
-  var detailsModel: BookDetailsModel {
-    BookDetailsModel(
-      loadStatus: .ready, stay: subject, summary: summary,
-      confirmBody: "\(BookingStore.summaryWords.total) \(totalText). \(words.confirmBody)",
-      errors: refusals(["name", "email"]), name: name,
-      nameError: refused["name"], email: email, emailError: refused["email"], phone: phone,
-      arrival: arrival, notes: notes, confirming: confirming)
-  }
-
-  var detailsActions: BookDetailsActions {
-    BookDetailsActions(
-      onSubmit: { Editing.end { self.submit() } },
+      onBack: { self.back() },
       onNameChange: {
         self.name = $0
         self.clear("name")
@@ -262,7 +244,6 @@ final class BookingStore {
       onArrivalChange: { self.arrival = $0 },
       onNotesChange: { self.notes = $0 },
       onConfirmingChange: { self.confirming = $0 },
-      onConfirm: { self.confirm() },
-      onBack: { self.back() })
+      onConfirm: { self.confirm() })
   }
 }
