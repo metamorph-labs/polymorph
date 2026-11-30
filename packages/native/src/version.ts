@@ -13,6 +13,10 @@ export const NATIVE_MANIFESTS = [
   { path: 'platforms/android/tokens/build.gradle.kts', line: /^version = "([^"]*)"$/m },
   { path: 'platforms/android/ui/build.gradle.kts', line: /^version = "([^"]*)"$/m },
   { path: 'platforms/android/lint/build.gradle.kts', line: /^version = "([^"]*)"$/m },
+  {
+    path: 'platforms/android/starter/app/build.gradle.kts',
+    line: /^    val polymorph = "v([^"]*)"$/m,
+  },
   { path: 'platforms/dart/pubspec.yaml', line: /^version: (\S+)$/m },
 ] as const
 
