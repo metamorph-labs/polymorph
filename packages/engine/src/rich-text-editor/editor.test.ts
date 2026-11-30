@@ -36,6 +36,14 @@ import type {
  * carries a `DataTransfer`, because a test cannot write the system clipboard.
  */
 
+/*
+ * Every key is a round trip to the runner's process, which serves every other project's modules
+ * while the whole suite runs. A mark-key test that takes 50 ms by itself took 20 seconds there,
+ * past the limit a browser test has, with the right document drawn. The file's tests have a
+ * minute.
+ */
+vi.setConfig({ testTimeout: 60_000 })
+
 /** The platform's command key, which ProseMirror's `Mod` names. */
 const MOD = /Mac|iP(hone|[oa]d)/.test(navigator.platform) ? 'Meta' : 'Control'
 const mod = (keys: string) => `{${MOD}>}${keys}{/${MOD}}`
