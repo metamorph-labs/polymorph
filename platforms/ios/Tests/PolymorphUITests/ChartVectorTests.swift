@@ -188,7 +188,9 @@ final class ChartVectorTests: XCTestCase {
           maximumFractionDigits: format["maximumFractionDigits"].map { number($0) })
       }
       XCTAssertEqual(
-        PMChartText.number(number(vector["value"]), format, Locale(identifier: "en_US")),
+        PMChartText.number(
+          number(vector["value"]), format,
+          Locale(identifier: (vector["locale"] as? String) ?? "en-US")),
         vector["text"] as? String, "\(vector)")
     }
   }
