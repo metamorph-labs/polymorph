@@ -13,6 +13,7 @@ import {
   Ref,
   agentMember,
   agentPress,
+  appNavigation,
   derived,
   elementRef,
   mountEffect,
@@ -172,6 +173,7 @@ export class Breadcrumbs {
             else if (item.href !== undefined) {
               if (this.$.listening(this.onNavigate, 'onNavigate'))
                 this.$.emit(this.onNavigate, 'onNavigate', item.href)
+              else if (appNavigation() !== undefined) appNavigation()?.(item.href)
               else window.location.assign(item.href)
             }
           },
@@ -189,14 +191,15 @@ export class Breadcrumbs {
         !event.altKey,
   )
   protected readonly route = derived(() => (event: MouseEvent, href: string | undefined): void => {
-    if (
-      href === undefined ||
-      !this.$.listening(this.onNavigate, 'onNavigate') ||
-      !this.navigatesHere.value(event)
-    )
+    if (href === undefined || !this.navigatesHere.value(event)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      event.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', href)
       return
+    }
+    if (appNavigation() === undefined) return
     event.preventDefault()
-    this.$.emit(this.onNavigate, 'onNavigate', href)
+    appNavigation()?.(href)
   })
   private release1: (() => void) | undefined
 

@@ -117,7 +117,7 @@ onBeforeUnmount(() => release1?.())
         <!-- label -->
         <label
           :class="styles.label"
-          :id="(slotted($slots.default).kind ?? 'field') === 'group' ? labelId : undefined"
+          :id="labelId"
           :for="(slotted($slots.default).kind ?? 'field') !== 'group' ? controlId : undefined"
         >
           {{ label }}
@@ -144,7 +144,13 @@ onBeforeUnmount(() => release1?.())
               'aria-describedby': describedBy,
               'aria-required': required ? true : undefined,
               'aria-labelledby':
-                (slotted($slots.default).kind ?? 'field') === 'group' ? labelId : undefined,
+                (slotted($slots.default).kind ?? 'field') === 'group' ||
+                ((slotted($slots.default).kind ?? 'field') === 'field' &&
+                  !['aria-label', 'ariaLabel', 'aria-labelledby', 'ariaLabelledby'].some(
+                    (prop) => slotted($slots.default).props[prop] !== undefined,
+                  ))
+                  ? labelId
+                  : undefined,
               invalid: invalid ? true : undefined,
               label:
                 (slotted($slots.default).kind ?? 'field') === 'row-labelled' ? label : undefined,

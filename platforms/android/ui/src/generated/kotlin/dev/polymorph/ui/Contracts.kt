@@ -4833,8 +4833,9 @@ data class PMPromptInputProps(
     /** Whether a reply is arriving, which turns send into stop and makes Enter do nothing. */
     val streaming: Boolean? = null,
     /**
-     * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-     * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+     * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+     * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+     * and focuses it, and sends nothing.
      */
     val suggestedPrompts: List<String>? = null,
     /** The toolbar's end, before the send control. */
@@ -6726,6 +6727,11 @@ data class PMTimelineProps(
     val events: List<PMTimelineEvent>,
     /** The list's accessible name, such as "Ticket history" rather than "Timeline". */
     val label: String,
+    /**
+     * The app's router, for every event with an `href`, as on Link (`link.md` §Routing): a click
+     * that would navigate this tab calls it in place of the browser.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
 )
 
 /**
@@ -8656,6 +8662,17 @@ data class PMTimelineEvent(
     /** The mark’s icon; a plain dot when absent. */
     val icon: PMIconRole? = null,
     val tone: PMTimelineTone? = null,
+    /**
+     * The event opens its detail: the event is a link, and a router takes it through `onNavigate`.
+     */
+    val href: String? = null,
+    /**
+     * The event is picked: without `href` the event is a button; with one it runs before the link
+     * opens.
+     */
+    val onSelect: (() -> Unit)? = null,
+    /** The event whose detail is open, at most one; no effect on an event that is only read. */
+    val current: Boolean? = null,
 )
 
 /** The web's `TimelineTone`: "neutral", "accent", "info", "success", "warning", "danger". */

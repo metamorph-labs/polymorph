@@ -11,6 +11,7 @@ import {
   Icon,
   agentMember,
   agentPress,
+  appNavigation,
   claimSlot,
   createDerived,
   elementRef,
@@ -80,8 +81,14 @@ export default function Link(given: LinkProps): JSX.Element {
     )
     const route = createDerived(() => (event: MouseEvent): void => {
       if (props.external || !navigatesHere.value(event)) return
+      if (props.onNavigate !== undefined) {
+        event.preventDefault()
+        props.onNavigate?.(props.href)
+        return
+      }
+      if (appNavigation() === undefined) return
       event.preventDefault()
-      props.onNavigate?.(props.href)
+      appNavigation()?.(props.href)
     })
     let release1: (() => void) | undefined
     const effect1 = () => {
@@ -120,7 +127,7 @@ export default function Link(given: LinkProps): JSX.Element {
             target={props.external ? '_blank' : undefined}
             rel={props.external ? 'noreferrer' : undefined}
             data-member="link"
-            onclick={($event: MouseEvent) => props.onNavigate !== undefined && route.value($event)}
+            onclick={($event: MouseEvent) => route.value($event)}
             ref={control.attach}
           >
             {/* label */}
@@ -140,7 +147,7 @@ export default function Link(given: LinkProps): JSX.Element {
             target={props.external ? '_blank' : undefined}
             rel={props.external ? 'noreferrer' : undefined}
             data-member="link"
-            onclick={($event: MouseEvent) => props.onNavigate !== undefined && route.value($event)}
+            onclick={($event: MouseEvent) => route.value($event)}
             ref={control.attach}
           >
             {props.children}

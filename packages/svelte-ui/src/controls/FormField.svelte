@@ -108,7 +108,14 @@ const childrenScope: SlotScope = new SlotScope({
     id: controlId,
     'aria-describedby': describedBy,
     'aria-required': required ? true : undefined,
-    'aria-labelledby': (childrenScope.read().kind ?? 'field') === 'group' ? labelId : undefined,
+    'aria-labelledby':
+      (childrenScope.read().kind ?? 'field') === 'group' ||
+      ((childrenScope.read().kind ?? 'field') === 'field' &&
+        !['aria-label', 'ariaLabel', 'aria-labelledby', 'ariaLabelledby'].some(
+          (prop) => childrenScope.read().props[prop] !== undefined,
+        ))
+        ? labelId
+        : undefined,
     invalid: invalid ? true : undefined,
     label: (childrenScope.read().kind ?? 'field') === 'row-labelled' ? label : undefined,
   }),
@@ -149,7 +156,7 @@ childrenScope.probe(() => children)
       }<div class={styles.labelRow}
         ><label
           class={styles.label}
-          id={((childrenScope.read().kind ?? 'field') === 'group') ? labelId : undefined}
+          id={labelId}
           for={((childrenScope.read().kind ?? 'field') !== 'group') ? controlId : undefined}
           >{label
           }{#if required}<span class={styles.required} aria-hidden="true">{' *'}</span>{/if

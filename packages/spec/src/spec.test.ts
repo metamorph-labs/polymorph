@@ -935,6 +935,43 @@ describe('the platform a screen is for', () => {
     expect(validateSpec(registry, { ...spec, inputs: [] })).toEqual({ ok: true, faults: [] })
   })
 
+  it('takes a value only where a platform adds it, and elsewhere says why and what instead', () => {
+    // Apple's provider is drawn only on iOS (`design/platforms/ios.json`, `adds`).
+    const apple = (platform?: ScreenSpec['platform']): ScreenSpec => ({
+      ...base(),
+      ...(platform === undefined ? {} : { platform }),
+      root: {
+        component: 'ProviderButton',
+        props: { provider: 'apple', label: 'Continue with Apple' },
+      },
+    })
+    const entries = registry.components.find(
+      (member) => member.name === 'ProviderButton',
+    )?.platforms
+    const faults = (platform?: ScreenSpec['platform']) =>
+      validateSpec(registry, apple(platform)).faults.filter(
+        (fault) => fault.path === '$.root.props.provider',
+      )
+    for (const platform of ['web', 'android'] as const) {
+      const lacked = entries?.[platform].lacks?.['provider']?.['apple']
+      expect(lacked, platform).toContain('Apple')
+      expect(faults(platform)).toEqual([
+        {
+          path: '$.root.props.provider',
+          message: `\`ProviderButton\` prop \`provider\` cannot be "apple" on ${platform} — ${lacked ?? ''}`,
+        },
+      ])
+    }
+    expect(faults()).toEqual(faults('web'))
+    expect(faults('ios')).toEqual([])
+    // Another value is still a value no platform draws.
+    const google = apple('ios')
+    google.root.props = { provider: 'gitlab', label: 'Continue with GitLab' }
+    expect(validateSpec(registry, google).faults.map((fault) => fault.message)).toContain(
+      '`ProviderButton` prop `provider` wants `"google" | "microsoft" | "github" | "apple"`, got "gitlab"',
+    )
+  })
+
   it('refuses a platform the registry does not map', () => {
     const faults = validateSpec(registry, { ...hinted(), platform: 'watchos' }).faults
     expect(faults[0]?.path).toBe('$.platform')

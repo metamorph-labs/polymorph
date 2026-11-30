@@ -50,7 +50,7 @@ not version them itself. They ship at the release's tag. An iOS app adds the Swi
 this repository's URL, and SwiftPM reads the version from the tag. An Android app moves to a
 release by checking out that tag, and a Dart app by pinning its path or git dependency to it.
 `pnpm version-packages` runs `changeset version`, then `pnpm native:version`, which writes the
-release's version into `platforms/android/{tokens,ui}/build.gradle.kts` and
+release's version into `platforms/android/{tokens,ui,lint}/build.gradle.kts` and
 `platforms/dart/pubspec.yaml`, so what an app builds from the tag names the same number as the
 npm packages. A law refuses a native manifest at another version
 (`packages/native/src/version.test.ts`). The Swift package declares no version, because SwiftPM

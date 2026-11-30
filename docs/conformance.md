@@ -64,9 +64,11 @@ language, and only a run of the same character at least as long closes it. So a 
 block that shows a contract fence, like the one above, is skipped whole.
 
 Every member with keyboard, focus, dismissal or announcement behaviour has a contract: every overlay
-(Tabs and Command among them), every control, and Accordion, Alert, AudioPlayer, Carousel, ChatThread,
-Collapsible, DataTable, ErrorSummary, JsonTree, LogView, Pagination, Plan, SearchPage, Spinner, Stepper, PromptInput,
-SplitPane, Stat, which is busy while it loads, Tree and Table, whose rows take a click. `packages/registry/src/registry.test.ts` fails when one of them
+(Tabs and Command among them), every control, and Accordion, Alert, AppShell, whose landmarks and
+skip link a reader moves by, AudioPlayer, Carousel, ChatThread, Collapsible, DataTable,
+ErrorSummary, JsonTree, LogView, Pagination, Plan, SearchPage, Skeleton, a status region when it is
+named, Spinner, Stepper, PromptInput, SplitPane, Stat, which is busy while it loads, Tree and Table,
+whose rows take a click. `packages/registry/src/registry.test.ts` fails when one of them
 has none. A structure or layout member with no behaviour has no fence. The chart tier takes keys and
 announces too, and has no fence: a chart's keys move a reading position whose words and marks depend
 on the data, and the tier's laws hold them (What it does not check, below).
@@ -534,9 +536,10 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   follows what a reader types and the options the app loads for it: where a trigger opens, the
   filter, a pick's text and the query the app hears are held by `promptTriggersLaw`
   (`packages/conformance/src/prompt-triggers.ts`), which every shell's `prompt-input.test`
-  calls with a mount of its own. Its suggested prompts are held at two widths: a press sends a
-  prompt and keeps the field's text, the row is a group with its name at both, and it scrolls
-  sideways inside itself at a phone's width with each label whole (`suggestedPromptsLaw`,
+  calls with a mount of its own. Its suggested prompts are held at two widths: a press writes a
+  prompt into the empty field as one change, focuses it with the caret at the end and sends
+  nothing, the row is offered only while the field is empty, it is a group with its name at both
+  widths, and it scrolls sideways inside itself at a phone's width with each label whole (`suggestedPromptsLaw`,
   `packages/conformance/src/prompt-suggestions.ts`), called the same way. RichTextInput's editor holds a document that real input
   changes: what the field draws and reports, a format from a key and from its control with the
   words that announce it, the link form, the text style Menu, a pick from the suggestion list,

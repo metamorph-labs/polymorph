@@ -3,7 +3,7 @@ import type { Registry } from '@polymorph/registry'
 import { format, type Options } from 'prettier'
 
 import { restParameters } from './action-type'
-import { bindingReader, jsString } from './emit-vue'
+import { bindingReader, jsString, nodeInputs, withNodeType } from './emit-vue'
 import {
   isBinding,
   isDrawnFrom,
@@ -54,6 +54,10 @@ import {
  * else is a string literal in braces, with every character the markup reads
  * specially escaped (`jsString`).
  *
+ * **An input that is a node** (`ReactNode` from `react` in the spec) is a
+ * `Snippet` here (`withNodeType`): it is drawn with `{@render results()}` where
+ * the spec binds it, and passed as it is to a member's node-typed prop.
+ *
  * Prettier formats the two scripts with the target's config. It has no Svelte
  * parser here, so the markup is laid out by this file, to the config's
  * `printWidth`.
@@ -98,15 +102,18 @@ interface Walk {
   items: string[]
   /** Each input's written type, by name: an action's parameters are read from it. */
   types: ReadonlyMap<string, string>
+  /** The inputs that are a node, each a snippet the markup renders. */
+  nodes: ReadonlySet<string>
 }
 
 /** The component, formatted. `header` is the doc comment the React emitter writes. */
 export async function svelteScreen(
-  spec: ScreenSpec,
+  written: ScreenSpec,
   registry: Registry,
   header: string,
   local: Options | null,
 ): Promise<string> {
+  const spec = withNodeType(written, 'svelte')
   const inputs = new Set(spec.inputs.map((input) => input.name))
   const walk: Walk = {
     used: new Set(),
@@ -118,6 +125,7 @@ export async function svelteScreen(
     width: local?.printWidth ?? 80,
     items: [],
     types: new Map(spec.inputs.map((input) => [input.name, input.type])),
+    nodes: nodeInputs(spec, 'svelte'),
   }
   const root = elementMarkup(spec.root, walk, 0)
   const markup = topLevel([...walk.hoisted, root], walk)
@@ -226,9 +234,13 @@ function elementMarkup(node: SpecElement, walk: Walk, indent: number): Markup {
       content = nodesOf(value)
     } else if (reading.kind === 'slot' || reading.kind === 'scoped-slot') {
       if (drawsNothing(value)) continue
-      // A structured value is an expression; a render function handed in as an
-      // input is the snippet itself.
-      if (isObjectValue(value) || (reading.kind === 'scoped-slot' && isBinding(value))) {
+      // A structured value is an expression; a render function or a node handed
+      // in as an input is the snippet itself.
+      if (
+        isObjectValue(value) ||
+        (reading.kind === 'scoped-slot' && isBinding(value)) ||
+        (isBinding(value) && walk.nodes.has(value.$))
+      ) {
         attributes.push({ name, value })
       } else if (walk.inputs.has(name)) {
         attributes.push({ name, value: { $: hoist(node, name, nodesOf(value), walk) } })
@@ -374,6 +386,7 @@ function children(nodes: SpecValue[], walk: Walk, depth: number): Markup[] {
       afterText = false
       if (isElement(item)) return elementMarkup(item, walk, 0).flat
       if (isEach(item) || isWhen(item)) return drawnFrom(item, walk, 0).flat
+      if (isBinding(item) && walk.nodes.has(item.$)) return `{@render ${item.$}()}`
       if (isBinding(item)) return `{${item.$}}`
       return `{${JSON.stringify(item)}}`
     })

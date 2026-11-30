@@ -25,7 +25,7 @@ const named = (name: string | undefined) =>
 /** PromptInput's suggested prompts in the Solid shell, as the law states them for every web shell. */
 suggestedPromptsLaw({
   shell: 'Solid',
-  async mount({ props, onSubmit }) {
+  async mount({ props, onChange, onSubmit }) {
     const [held, setHeld] = createSignal(props)
     await mount(() => (
       <PromptInput
@@ -34,6 +34,8 @@ suggestedPromptsLaw({
         streaming={held().streaming}
         disabled={held().disabled}
         messages={named(held().name)}
+        value={held().value}
+        onChange={onChange}
         onSubmit={onSubmit}
       />
     ))

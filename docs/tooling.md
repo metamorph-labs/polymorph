@@ -199,7 +199,7 @@ Its sections:
   fence, which names the actions an agent may run and, after `|`, the states it reads
   (`agent: check, uncheck | checked, disabled`; [agents.md](agents.md)).
 - **Platforms** — one line per platform: how many members are native, adapted and absent there,
-  and each absent member with its substitute.
+  each absent member with its substitute, and each value of a prop only that platform draws.
 - **Icon roles** — the closed set of meanings.
 - **Theme** — the axes, every system with its axis values and default palette, every palette.
 - **Token families** — colour roles, scales (with the space ladder's pixel values), control
@@ -1323,7 +1323,8 @@ member that framework's vocabulary does not ship, with the framework map's reaso
 2. **Meaning** — does every component exist, and render on the screen's `platform` (an absent
    one is reported once, at the member rather than at each of its parts, with the entry's
    substitute and reason; an adapted one is lawful); does every prop exist on it, with a value of
-   the right kind; are required props present; is the variant × tone cell lawful; is every icon role
+   the right kind (a value only another platform draws, such as ProviderButton's `apple` off iOS,
+   is refused with the map's reason and what to use instead); are required props present; is the variant × tone cell lawful; is every icon role
    in the closed set; is every binding a path of names whose head is a declared input; is every
    exception at the rung its component actually is, with a reason; and does no node declare an
    exception it does not take.

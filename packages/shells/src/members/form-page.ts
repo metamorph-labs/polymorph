@@ -69,9 +69,11 @@ export default describeMember({
   derived: {
     // The archetype's own behaviour: on a failed submit, focus the first invalid field. It
     // reads the DOM, where FormField already sets `aria-invalid`, so no second copy of the
-    // fact can disagree.
+    // fact can disagree. A submit the handler refused by marking fields invalid is a failed
+    // submit too: once the page is drawn with the errors, the first invalid field takes focus,
+    // unless the handler moved focus itself.
     submit:
-      "(event: Event) => { event.preventDefault(); const invalid = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (invalid) { invalid.focus(); return } emit('submit') }",
+      "(event: Event) => { event.preventDefault(); const invalid = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (invalid) { invalid.focus(); return } const from = document.activeElement; emit('submit'); requestAnimationFrame(() => { const refused = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (refused && (document.activeElement === from || document.activeElement === document.body)) refused.focus() }) }",
   },
   template: el('div', { class: ['page'], attrs: { ...identity('FormPage') } }, [
     member('PageHeader', { title: 'title', description: 'description' }),

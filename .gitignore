@@ -40,10 +40,14 @@ packages/*/.dist-lock.break
 # `pnpm proof` writes its evidence here; it is regenerated, not versioned.
 /proof/shots/
 
-# SwiftPM's build products and Xcode's package state, for `platforms/ios` and
-# for the root `Package.swift` that apps add by URL.
+# SwiftPM's build products and Xcode's package state, for `platforms/ios`, for
+# the red rules' own package in `platforms/ios/Lint`, and for the root
+# `Package.swift` that apps add by URL. Listed here, because Prettier reads only
+# this file.
 platforms/*/.build/
 platforms/*/.swiftpm/
+platforms/ios/Lint/.build/
+platforms/ios/Lint/.swiftpm/
 /.build/
 /.swiftpm/
 

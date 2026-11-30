@@ -46,5 +46,50 @@ export const states: ComponentStates = {
       subject: 'poly-timeline',
       rendersNothing: true,
     },
+    {
+      name: 'events that open their detail — a read event between them',
+      html: `<poly-timeline events='[{"title":"Ticket opened","time":"3 days ago","icon":"add","tone":"info","href":"#event-1"},{"title":"Assigned to Ada Okonkwo","time":"2 days ago","detail":"Moved out of the Platform queue.","icon":"user"},{"title":"Escalated to urgent","time":"4 hours ago","detail":"Second customer reported the same failure.","icon":"warning","tone":"danger","href":"#event-3"},{"title":"Replied to the customer","time":"20 minutes ago","icon":"comment","tone":"accent","href":"#event-4"}]' label="Ticket history"></poly-timeline>`,
+      subject: 'poly-timeline',
+    },
+    {
+      name: 'the event whose detail is open is current',
+      html: `<poly-timeline events='[{"title":"Ticket opened","time":"3 days ago","icon":"add","tone":"info","href":"#event-1","current":true},{"title":"Assigned to Ada Okonkwo","time":"2 days ago","detail":"Moved out of the Platform queue.","icon":"user","href":"#event-2","current":false},{"title":"Escalated to urgent","time":"4 hours ago","detail":"Second customer reported the same failure.","icon":"warning","tone":"danger","href":"#event-3","current":false}]' label="Ticket history"></poly-timeline>`,
+      subject: 'poly-timeline',
+    },
+    {
+      name: 'events that are picked — the first is current',
+      html: `<poly-timeline label="Ticket history"></poly-timeline>`,
+      subject: 'poly-timeline',
+      setup: (find) => {
+        const e0 = find('poly-timeline', 0)
+        e0.events = [
+          {
+            title: 'Ticket opened',
+            time: '3 days ago',
+            icon: 'add',
+            tone: 'info',
+            onSelect: () => {},
+            current: true,
+          },
+          {
+            title: 'Assigned to Ada Okonkwo',
+            time: '2 days ago',
+            detail: 'Moved out of the Platform queue.',
+            icon: 'user',
+            onSelect: () => {},
+            current: false,
+          },
+          {
+            title: 'Escalated to urgent',
+            time: '4 hours ago',
+            detail: 'Second customer reported the same failure.',
+            icon: 'warning',
+            tone: 'danger',
+            onSelect: () => {},
+            current: false,
+          },
+        ]
+      },
+    },
   ],
 }

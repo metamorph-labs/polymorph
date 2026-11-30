@@ -59,15 +59,19 @@ object PMPageHeader : PMPageHeaderRendering {
                 .fillMaxWidth()
                 .padding(bottom = space.s6),
         ) { measurables, constraints ->
-            val width = constraints.maxWidth
+            // Offered no width to fill (a parent asking for an intrinsic width, a horizontal
+            // scroll), the header is as wide as its text and its actions side by side.
+            val bounded = constraints.hasBoundedWidth
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             if (measurables.size == 1) {
                 val text = measurables[0].measure(loose)
+                val width = if (bounded) constraints.maxWidth else max(constraints.minWidth, text.width)
                 return@Layout layout(width, text.height) { text.placeRelative(0, 0) }
             }
             val gap = beside.roundToPx()
             val actionsWidth = measurables[1].maxIntrinsicWidth(Constraints.Infinity)
             val textWidth = measurables[0].maxIntrinsicWidth(Constraints.Infinity)
+            val width = if (bounded) constraints.maxWidth else max(constraints.minWidth, textWidth + gap + actionsWidth)
             if (textWidth + gap + actionsWidth <= width) {
                 val text = measurables[0].measure(loose.copy(maxWidth = width - gap - actionsWidth))
                 val row = measurables[1].measure(Constraints.fixedWidth(actionsWidth))

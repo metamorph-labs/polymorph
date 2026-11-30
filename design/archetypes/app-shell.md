@@ -500,7 +500,7 @@ gains a `menu` button to open it; a new `transitionKey` closes it, §Routing).
 ## A11y
 
 Landmarks: `<nav aria-label="Primary">`, `<header>`, `<main id="content">`. Skip link
-first in DOM. The skip link moves focus into `<main>` and not only the scroll position: the
+first in DOM, a link named by its text (`messages.skipToContent`). The skip link moves focus into `<main>` and not only the scroll position: the
 region takes `tabindex="-1"` for the move and gives it back when focus leaves it
 (`focusFromScript` in the engine), so it is never a tab stop, and a click on the page's empty space
 leaves focus on the document, where a page's own keys expect it. Collapse toggle is a real button with a state-dependent label. NavItem
@@ -533,6 +533,15 @@ frame, so the page is drawn and a drawer that closed for it has made the page re
 first page is not an arrival, and a page counts as arrived only once its arrival has run, so a
 page that starts loading in the frame after it changed still arrives when it is drawn
 (`arriveAtPage` in the engine).
+
+```contract
+role skip link
+name skip from children
+role sidebar navigation
+role topbar banner
+role content main
+announces live:polite when default
+```
 
 ## Agent
 

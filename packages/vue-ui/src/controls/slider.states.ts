@@ -8,6 +8,7 @@ import { h } from 'vue'
 
 import type { ComponentStates } from '@polymorph/vue'
 
+import FormField from './FormField.vue'
 import Slider from './Slider.vue'
 import Stack from '../layout/Stack.vue'
 
@@ -75,6 +76,15 @@ export const states: ComponentStates = {
           'aria-label': 'Price range',
           ...overrides,
         }),
+    },
+    {
+      name: 'in a FormField — the label names it and the field is as wide as the slider asks',
+      render: (overrides = {}) =>
+        h(
+          FormField,
+          { label: 'Price' },
+          { default: () => [h(Slider, { defaultValue: 40, ...overrides })] },
+        ),
     },
     {
       name: 'invalid',

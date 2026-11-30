@@ -130,6 +130,19 @@ export const states: ComponentStates = {
           onSubmit={noop}
         />
       ),
+      expect: { 'data-empty': '' },
+    },
+    {
+      name: 'words typed — the suggested prompts are not offered',
+      render: () => (
+        <PromptInput
+          label="Message"
+          defaultValue="Compare the two retry policies"
+          suggestedPrompts={PROMPTS}
+          onSubmit={noop}
+        />
+      ),
+      expect: { 'data-empty': null },
     },
     {
       name: 'streaming — send has become stop',

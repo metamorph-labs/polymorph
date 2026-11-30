@@ -67,7 +67,7 @@ Border `1px solid`.
 
 | State | Tokens |
 | --- | --- |
-| rest | bg `--pm-bg-surface` · border `--pm-border-default` · seat `var(--pm-shadow-control)` *(a field the same colour as its surface, outlined by one hairline only, looks like a wireframe. The seat is the same token Button's fill uses. Flat systems resolve it to `none`, and the border alone separates the field)* · text `--pm-text-primary` · placeholder `--pm-text-muted` · leading icon `--pm-text-muted` |
+| rest | bg `--pm-bg-surface` · border `--pm-border-field` *(a control's edge, held to 3:1 on every surface a field sits on)* · seat `var(--pm-shadow-control)` *(a field the same colour as its surface, outlined by one hairline only, looks like a wireframe. The seat is the same token Button's fill uses. Flat systems resolve it to `none`, and the border alone separates the field)* · text `--pm-text-primary` · placeholder `--pm-text-muted` · leading icon `--pm-text-muted` |
 | hover | border `--pm-border-strong` |
 | focus | ring per conventions §4, inside the field's edge over the border, so the border reads as taking the focus colour and thickening inward |
 | affix (`prefix`/`suffix`) | the size's own text step (§2) · `--pm-text-muted`, adornment strength like the leading icon, so it does not compete with the value · gap to the value same as the leading icon's (`--pm-space-3`, `--pm-space-2` at `sm`) · disabled: `--pm-text-disabled`, like the icon |

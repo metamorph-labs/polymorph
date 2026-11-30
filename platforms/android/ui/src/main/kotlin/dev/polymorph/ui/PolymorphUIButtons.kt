@@ -68,7 +68,9 @@ enum class PMButtonCorners { All, Start, End, Round }
  * halves meet at their seam; Compose extends a narrow part's touch bounds
  * across its neighbours without moving them. `modifier` is applied first, so a member's
  * identity (`pmMember`) sits on the same node. Loading keeps the rest colours,
- * answers neither the pointer nor the press, and detaches `onClick`.
+ * answers neither the pointer nor the press, and detaches `onClick`. A press
+ * first commits the field being edited (`PMEditing`), so Button, ProviderButton,
+ * SplitButton, CopyButton, AvatarButton and Link's button form all do.
  * `content` draws the glyphs and the label in the cell's text colour, in a
  * row with the size's padding and gap (none across when `iconOnly`).
  */
@@ -144,8 +146,12 @@ fun PMButtonFrame(
             // action and its disabled state.
             .clickable(interactionSource = interaction, indication = null, enabled = !disabled) {
                 // Detached while loading, so a second press never fires a
-                // command already in flight.
-                if (!loading) onClick()
+                // command already in flight. The field being edited commits
+                // first, as the web's press blurs it (`PMEditing`).
+                if (!loading) {
+                    PMEditing.commit()
+                    onClick()
+                }
             }
             .clearAndSetSemantics {
                 contentDescription = name

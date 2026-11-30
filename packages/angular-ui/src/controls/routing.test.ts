@@ -3,6 +3,7 @@ import { getByRole } from '@testing-library/dom'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { provideAppNavigation } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { AppShell } from '../archetypes/AppShell'
@@ -10,6 +11,9 @@ import { AppShellNavItem } from '../archetypes/AppShellNavItem'
 import { mountComponent } from '../mount'
 import { Breadcrumbs } from '../structure/Breadcrumbs'
 import { Card } from '../structure/Card'
+import { List } from '../structure/List'
+import { ListItem } from '../structure/ListItem'
+import { SectionNav } from '../structure/SectionNav'
 import { Link } from './Link'
 
 /**
@@ -120,6 +124,22 @@ class Cards {
 }
 
 @Component({
+  selector: 'test-unrouted',
+  imports: [Link, Card, List, ListItem, SectionNav, Breadcrumbs],
+  template: `<pm-link href="#tickets">Tickets</pm-link>
+    <pm-link href="#archive" (navigate)="routed($event)">Archive</pm-link>
+    <pm-card href="#ticket" label="Open ticket 4182">Refund</pm-card>
+    <pm-list label="Members"><li pmListItem title="Ada Okafor" href="#ada"></li></pm-list>
+    <pm-section-nav label="Settings" [items]="sections" />
+    <pm-breadcrumbs [items]="items" />`,
+})
+class Unrouted {
+  readonly sections = [{ label: 'Profile', href: '#profile' }]
+  readonly items = SIX.slice(0, 3)
+  readonly routed = vi.fn<(href: string) => void>()
+}
+
+@Component({
   selector: 'test-shell',
   imports: [AppShell],
   template: `<pm-app-shell [transitionKey]="key()"
@@ -201,6 +221,37 @@ describe('Card', () => {
   it('lets the browser follow every click when the caller does not bind navigate', async () => {
     const { host } = await mountComponent(Cards)
     expect(taken(getByRole(host, 'link', { name: 'Open the plain card' }))).toBe(false)
+  })
+})
+
+/**
+ * The application's navigation (`design/conventions/page-transitions.md`), which the application
+ * provider gives through the engine (`provideAppNavigation`): a member with no `(navigate)`
+ * binding of its own routes through it, and its own binding wins.
+ */
+describe('the application’s navigation', () => {
+  it('routes every member that takes an href, and a member’s own binding wins', async () => {
+    const app = vi.fn()
+    const takeBack = provideAppNavigation(app)
+    try {
+      const { host, ref } = await mountComponent(Unrouted)
+      const unrouted = ref.instance as Unrouted
+      const routed: [string, string][] = [
+        ['Tickets', '#tickets'],
+        ['Open ticket 4182', '#ticket'],
+        ['Ada Okafor', '#ada'],
+        ['Profile', '#profile'],
+        ['Home', '#home'],
+      ]
+      for (const [name] of routed) expect(taken(getByRole(host, 'link', { name })), name).toBe(true)
+      expect(app.mock.calls.map(([href]) => href)).toEqual(routed.map(([, href]) => href))
+      expect(taken(getByRole(host, 'link', { name: 'Archive' }))).toBe(true)
+      expect(unrouted.routed).toHaveBeenCalledExactlyOnceWith('#archive')
+      expect(taken(getByRole(host, 'link', { name: 'Tickets' }), { metaKey: true })).toBe(false)
+      expect(app).toHaveBeenCalledTimes(routed.length)
+    } finally {
+      takeBack()
+    }
   })
 })
 

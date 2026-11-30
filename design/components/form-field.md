@@ -104,7 +104,10 @@ remains the default.
 Error text is associated via `aria-describedby`. There is no `role="alert"` per field, because
 form-level announcements belong to the screen and per-field alerts would stack unusably. The
 label is a real `<label>`, except for Select, where it binds via `htmlFor` to the Radix trigger
-id.
+id. The label carries the id `<id>-label` for every kind of control. A group is named by it
+through `aria-labelledby`, and so is a control the label targets, unless the control was given
+`aria-label` or `aria-labelledby` of its own: React Aria's fields do not see a `<label for>`, and
+NumberInput's steppers take the field's name from `aria-labelledby` ("Increase Seats").
 
 ```contract
 name control from label when plain

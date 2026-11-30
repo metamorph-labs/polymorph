@@ -5,9 +5,24 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { type JSX } from 'solid-js'
+import { onCleanup, onMount, type JSX } from 'solid-js'
 
-import { Each, Icon, claimSlot, scope, type IconRole } from '@polymorph/solid'
+import {
+  Each,
+  Icon,
+  agentMember,
+  appNavigation,
+  chooseListItem,
+  claimSlot,
+  classes,
+  createDerived,
+  currentListItem,
+  elementRef,
+  itemOf,
+  listItems,
+  scope,
+  type IconRole,
+} from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/timeline.module.css'
 
 export type TimelineTone = 'neutral' | 'accent' | 'info' | 'success' | 'warning' | 'danger'
@@ -18,6 +33,9 @@ export interface TimelineEvent {
   detail?: string
   icon?: IconRole
   tone?: TimelineTone
+  href?: string
+  onSelect?: () => void
+  current?: boolean
 }
 
 export interface TimelineProps {
@@ -29,39 +47,120 @@ export interface TimelineProps {
    * The list's accessible name, such as "Ticket history" rather than "Timeline".
    */
   label: string
+  /**
+   * The app's router, for every event with an `href`, as on Link (`link.md` §Routing): a click
+   * that would navigate this tab calls it in place of the browser.
+   */
+  onNavigate?: (href: string) => void
 }
 
 /** A vertical sequence of dated events. */
 export default function Timeline(given: TimelineProps): JSX.Element {
   const props = claimSlot(given)
   return scope(() => {
+    const list = elementRef<HTMLElement>()
+    const opens = createDerived(
+      () =>
+        (entry: TimelineEvent): boolean =>
+          entry.href !== undefined || entry.onSelect !== undefined,
+    )
+    const navigatesHere = createDerived(
+      () =>
+        (event: MouseEvent): boolean =>
+          !event.defaultPrevented &&
+          event.button === 0 &&
+          !event.metaKey &&
+          !event.ctrlKey &&
+          !event.shiftKey &&
+          !event.altKey,
+    )
+    const route = createDerived(() => (click: MouseEvent, href: string | undefined): void => {
+      if (href === undefined || !navigatesHere.value(click)) return
+      if (props.onNavigate !== undefined) {
+        click.preventDefault()
+        props.onNavigate?.(href)
+        return
+      }
+      if (appNavigation() === undefined) return
+      click.preventDefault()
+      appNavigation()?.(href)
+    })
+    let release1: (() => void) | undefined
+    const effect1 = () => {
+      release1?.()
+      const ran = agentMember({
+        member: 'Timeline',
+        element: () => (props.events.some(opens.value) ? list.value : null),
+        state: () => ({
+          items: listItems(list.value, styles.primary),
+          current: currentListItem(list.value, styles.primary),
+        }),
+        actions: {
+          choose: {
+            argument: 'id',
+            run: (value) => chooseListItem(list.value, styles.primary, value),
+          },
+        },
+      })
+      release1 = () => {
+        ran()
+      }
+    }
+    onMount(effect1)
+    onCleanup(() => release1?.())
     return (
       <>
         {props.events.length > 0 ? (
-          <ol class={styles.root} aria-label={props.label} data-member="timeline">
-            <Each of={props.events} by={(_event, at) => at} renew>
-              {(event) => (
+          <ol class={styles.root} aria-label={props.label} data-member="timeline" ref={list.attach}>
+            <Each of={props.events} by={(_entry, at) => at} renew>
+              {(entry) => (
                 <li
                   class={styles.event}
                   data-tone={
-                    event.tone === undefined || event.tone === 'neutral' ? undefined : event.tone
+                    entry.tone === undefined || entry.tone === 'neutral' ? undefined : entry.tone
+                  }
+                  data-interactive={opens.value(itemOf(entry)) ? '' : undefined}
+                  data-current={
+                    entry.current === true && opens.value(itemOf(entry)) ? '' : undefined
                   }
                 >
                   {/* marker */}
                   <span class={styles.marker} aria-hidden="true">
                     {/* mark */}
-                    <span class={styles.mark} data-mark={event.icon === undefined ? 'dot' : 'icon'}>
-                      {event.icon !== undefined ? <Icon name={event.icon} size="sm" /> : null}
+                    <span class={styles.mark} data-mark={entry.icon === undefined ? 'dot' : 'icon'}>
+                      {entry.icon !== undefined ? <Icon name={entry.icon} size="sm" /> : null}
                     </span>
                   </span>
                   {/* copy */}
                   <span class={styles.copy}>
-                    {/* title */}
-                    <span class={styles.title}>{event.title}</span>
+                    {entry.href !== undefined ? (
+                      <a
+                        class={classes(styles.title, styles.primary)}
+                        href={entry.href}
+                        aria-current={entry.current === true ? 'page' : undefined}
+                        onclick={($event: MouseEvent) => (
+                          entry.onSelect?.(),
+                          route.value($event, entry.href)
+                        )}
+                      >
+                        {entry.title}
+                      </a>
+                    ) : entry.onSelect !== undefined ? (
+                      <button
+                        class={classes(styles.title, styles.primary)}
+                        type="button"
+                        aria-current={entry.current === true ? 'true' : undefined}
+                        onclick={() => entry.onSelect?.()}
+                      >
+                        {entry.title}
+                      </button>
+                    ) : (
+                      <span class={styles.title}>{entry.title}</span>
+                    )}
                     {/* time */}
-                    <span class={styles.time}>{event.time}</span>
-                    {event.detail !== undefined ? (
-                      <span class={styles.detail}>{event.detail}</span>
+                    <span class={styles.time}>{entry.time}</span>
+                    {entry.detail !== undefined ? (
+                      <span class={styles.detail}>{entry.detail}</span>
                     ) : null}
                   </span>
                 </li>

@@ -12,6 +12,7 @@ import {
   Ref,
   agentMember,
   agentPress,
+  appNavigation,
   derived,
   elementRef,
   mountEffect,
@@ -137,9 +138,15 @@ export class SectionNav {
         !event.altKey,
   )
   protected readonly route = derived(() => (event: MouseEvent, href: string): void => {
-    if (!this.$.listening(this.onNavigate, 'onNavigate') || !this.navigatesHere.value(event)) return
+    if (!this.navigatesHere.value(event)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      event.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', href)
+      return
+    }
+    if (appNavigation() === undefined) return
     event.preventDefault()
-    this.$.emit(this.onNavigate, 'onNavigate', href)
+    appNavigation()?.(href)
   })
   private release1: (() => void) | undefined
 

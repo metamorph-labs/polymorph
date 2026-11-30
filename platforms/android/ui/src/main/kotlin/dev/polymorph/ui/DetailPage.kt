@@ -119,15 +119,19 @@ object PMDetailPage : PMDetailPageRendering {
             },
             modifier = Modifier.fillMaxWidth(),
         ) { measurables, constraints ->
-            val width = constraints.maxWidth
+            // Offered no width to fill (a parent asking for an intrinsic width, a horizontal
+            // scroll), the header is as wide as its identity and its actions side by side.
+            val bounded = constraints.hasBoundedWidth
             val loose = constraints.copy(minWidth = 0, minHeight = 0)
             if (measurables.size == 1) {
                 val identity = measurables[0].measure(loose)
+                val width = if (bounded) constraints.maxWidth else max(constraints.minWidth, identity.width)
                 return@Layout layout(width, identity.height) { identity.placeRelative(0, 0) }
             }
             val gap = space.s6.roundToPx()
             val actionsWidth = measurables[1].maxIntrinsicWidth(Constraints.Infinity)
             val identityWidth = measurables[0].maxIntrinsicWidth(Constraints.Infinity)
+            val width = if (bounded) constraints.maxWidth else max(constraints.minWidth, identityWidth + gap + actionsWidth)
             if (identityWidth + gap + actionsWidth <= width) {
                 val identity = measurables[0].measure(loose.copy(maxWidth = width - gap - actionsWidth))
                 val row = measurables[1].measure(Constraints.fixedWidth(actionsWidth))

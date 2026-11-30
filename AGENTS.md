@@ -57,6 +57,7 @@ pnpm shells                  # regenerate the Vue, Svelte, Solid and Angular mem
 pnpm agents                  # regenerate the plugin for coding agents, its marketplaces and server.json (--check; --icons)
 pnpm native:contracts        # regenerate the Swift and Kotlin contracts (--check: fail if stale)
 pnpm native:version          # write the release's version into the Gradle and Dart manifests (--check); version-packages runs it
+pnpm native:lint             # regenerate the native red rules' icon tables from design/icons.json (--check: fail if stale)
 pnpm emit:native             # regenerate the native token sources (--check: fail if stale)
 pnpm emit:examples           # regenerate every example app's emitted screens from their specs (--check)
 pnpm emit <spec.json> [out]  # emit a screen for a web framework, SwiftUI or Compose
@@ -158,6 +159,8 @@ uploads a tagged release to npmjs.com. Browser tests need
     index, galleries, `definitions.ts` and `poly-icon`: `pnpm shells`.
   - The native contracts, `platforms/ios/Sources/PolymorphUI/Generated/` and
     `platforms/android/ui/src/generated/`: `pnpm native:contracts`.
+  - The native red rules' icon tables, `platforms/ios/Lint/Sources/PolymorphLintRules/Generated/`
+    and `platforms/android/lint/src/generated/kotlin/`: `pnpm native:lint`.
   - The native token sources, `platforms/ios/Sources/PolymorphTokens/Generated/`,
     `platforms/android/tokens/src/generated/` and `platforms/dart/lib/src/generated/`:
     `pnpm emit:native`.

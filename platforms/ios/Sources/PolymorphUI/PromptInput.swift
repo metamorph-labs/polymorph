@@ -46,8 +46,12 @@
 //
 // `suggestedPrompts` draws a row above the frame, `space-2` from it: one Button
 // `outline/neutral/sm` per prompt, labelled with its words and never cut, `space-2`
-// apart. A press sends the prompt through `onSubmit` and leaves the field's text;
-// while `streaming` or disabled the Buttons are disabled. A row wider than the
+// apart, offered while the field is empty, so a press never writes over the
+// reader's words. A press writes the prompt into the field as one change
+// (`onChange` once, with the whole prompt), focuses the field, whose caret goes
+// after the last word, and sends nothing; the row then leaves. VoiceOver's
+// cursor moves to the field too, because the Button it was on leaves with the
+// row. While `streaming` or disabled the Buttons are disabled. A row wider than the
 // composer scrolls sideways in a scroll view of the composer's width with its
 // indicator hidden, as Tabs' strip does, and a row that fits draws no scroll
 // view. The row is a container named by `messages.suggestedPrompts` ("Suggested
@@ -82,6 +86,8 @@ public struct PMPromptInput: PMPromptInputRendering {
   @Environment(\.isEnabled) private var enabled
   @Environment(\.pmPageScrolls) private var scrolls
   @FocusState private var focused: Bool
+  /// VoiceOver's cursor, moved to the field after a suggested prompt fills it.
+  @AccessibilityFocusState private var spoken: Bool
   @State private var draft: String
   @State private var hovering = false
   @State private var dragover = false
@@ -99,7 +105,8 @@ public struct PMPromptInput: PMPromptInputRendering {
     let attachable = props.onAttach != nil && !disabled
 
     VStack(alignment: .leading, spacing: space.s2) {
-      if let prompts = props.suggestedPrompts, !prompts.isEmpty {
+      // Offered while the field holds no words, so a press never writes over the reader's own.
+      if let prompts = props.suggestedPrompts, !prompts.isEmpty, blank {
         suggestedPrompts(prompts, disabled: disabled)
       }
       frame(disabled: disabled, attachable: attachable)
@@ -158,12 +165,18 @@ public struct PMPromptInput: PMPromptInputRendering {
     .pmMember("PromptInput", ["part": "prompts"])
   }
 
-  /// A suggested prompt is sent as written, and the field's own text stays.
+  /// A suggested prompt is written into the field as one change, and focus
+  /// moves there; nothing is sent.
   private func suggest(_ prompt: String) {
-    guard !disabled, props.streaming != true,
-      !prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-    else { return }
-    props.onSubmit(prompt)
+    guard !disabled, props.streaming != true, blank else { return }
+    text.wrappedValue = prompt
+    focused = true
+    spoken = true
+  }
+
+  /// The field holds no words: whitespace is empty.
+  private var blank: Bool {
+    text.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
   }
 
   // MARK: The frame
@@ -245,6 +258,7 @@ public struct PMPromptInput: PMPromptInputRendering {
       .foregroundStyle((disabled ? colors.textDisabled : colors.textPrimary).color)
       .tint(colors.accentText.color)
       .focused($focused)
+      .accessibilityFocused($spoken)
       .disabled(disabled)
       .pmEntryName(props.label)
       .onKeyPress(.return, phases: .down) { press in
@@ -490,11 +504,19 @@ public struct PromptInputStates: PMStates {
       },
       PMStateEntry(
         "prompting — three suggested prompts above the frame",
-        expect: ["contains": "PromptInput[part=prompts],Button"]
+        expect: ["contains": "PromptInput[part=prompts],Button", "empty": "true"]
       ) {
         PMPromptInput(
           props: PMPromptInputProps(
             label: Self.label, onSubmit: { _ in }, placeholder: Self.ask,
+            suggestedPrompts: Self.prompts))
+      },
+      PMStateEntry(
+        "words typed — the suggested prompts are not offered", expect: ["empty": ""]
+      ) {
+        PMPromptInput(
+          props: PMPromptInputProps(
+            defaultValue: Self.prompt, label: Self.label, onSubmit: { _ in },
             suggestedPrompts: Self.prompts))
       },
       PMStateEntry("streaming — send has become stop", expect: ["state": "streaming"]) {

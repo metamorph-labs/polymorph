@@ -907,7 +907,8 @@ enum PMHexColor {
 /// one colour, so it takes the text colour. A mark fills the box of an icon at
 /// `size`, inside the same clear margin, and is decorative beside the label
 /// that names the provider. Disabled, it is desaturated and half transparent
-/// as a whole, never repainted in a theme colour.
+/// as a whole, never repainted in a theme colour. A provider the system's own
+/// button draws (`apple`) has no mark here, and draws nothing.
 struct PMBrandMark: View {
   @Environment(\.pmTheme) private var theme
   let provider: PMProviderButtonProvider
@@ -915,9 +916,14 @@ struct PMBrandMark: View {
   var disabled = false
 
   var body: some View {
+    if let drawing = Self.drawing(provider) {
+      mark(drawing)
+    }
+  }
+
+  private func mark(_ drawing: PMBrandDrawing) -> some View {
     let box = theme.icon.size[size]
-    let drawing = Self.drawing(provider)
-    ZStack {
+    return ZStack {
       ForEach(Array(drawing.paths.enumerated()), id: \.offset) { _, path in
         let shape = PMSVGShape(d: path.d, viewBox: drawing.viewBox)
         if let fill = path.fill.flatMap(PMHexColor.color) {
@@ -1108,10 +1114,10 @@ struct PMSVGShape: Shape {
 
 // MARK: - Pictures the app holds
 
-/// How an app hands Image, and the Lightbox that draws through it, a picture
-/// it holds itself: a picture in its asset catalog, one it drew or one it
-/// cached. The loader returns a SwiftUI `Image` for a `src` it holds and `nil`
-/// for one it does not, which Image then fetches as a URL. Set it once around
+/// How an app hands Image, the Lightbox that draws through it, and Avatar a
+/// picture it holds itself: a picture in its asset catalog, one it drew or one
+/// it cached. The loader returns a SwiftUI `Image` for a `src` it holds and
+/// `nil` for one it does not, which the member then fetches as a URL. Set it once around
 /// the app's root with `.environment(\.pmImageLoader, …)`.
 public struct PMImageLoader {
   private let load: @MainActor (String) -> Image?
@@ -1262,6 +1268,19 @@ struct PMFieldContext {
   let invalid: Bool
   /// The field's `id`, which an ErrorSummary link names (`PMFieldFocusRequest`).
   var id: String? = nil
+  /// The field itself, which a FormPage's request for its first invalid field
+  /// names (`PMFieldFocusRequest`), whether or not the field has an `id`.
+  var place: Namespace.ID? = nil
+}
+
+/// The invalid fields under a view, in the order they are drawn, each by its
+/// place: what a FormPage reads to focus the first after a refused submit.
+struct PMInvalidFieldsKey: PreferenceKey {
+  static let defaultValue: [Namespace.ID] = []
+
+  static func reduce(value: inout [Namespace.ID], nextValue: () -> [Namespace.ID]) {
+    value.append(contentsOf: nextValue())
+  }
 }
 
 private struct PMFieldKey: EnvironmentKey {
@@ -1278,10 +1297,13 @@ extension EnvironmentValues {
 
 /// A request to move focus to the control of the field whose `id` it names:
 /// what FormPage makes of an ErrorSummary link to `#<id>`, as the web's
-/// fragment link focuses the control with that id. Each request is a new
-/// value, so a second link to the same field moves focus again.
+/// fragment link focuses the control with that id. A request may name the
+/// field by its place instead, as FormPage names the first invalid field after
+/// a refused submit. Each request is a new value, so a second link to the same
+/// field moves focus again.
 struct PMFieldFocusRequest: Equatable {
-  let id: String
+  var id: String? = nil
+  var place: Namespace.ID? = nil
   let serial: Int
 
   /// The field id a link names: `#subject` names `subject`; a link with a
@@ -1337,10 +1359,11 @@ private struct PMNamedFocus: ViewModifier {
     }
   }
 
-  /// Whether `request` names this control's field.
+  /// Whether `request` names this control's field, by its `id` or its place.
   private func names(_ request: PMFieldFocusRequest?) -> Bool {
-    guard let request, let id = field?.id else { return false }
-    return request.id == id
+    guard let request, let field else { return false }
+    if let id = request.id { return id == field.id }
+    return request.place != nil && request.place == field.place
   }
 }
 
@@ -1361,15 +1384,33 @@ extension View {
 struct PMFieldControl: Equatable {
   var rowLabelled = false
   var disabled = false
+  /// Whether a field control reported at all: a view with none reports the
+  /// default, which says no. A SettingsRow hands a field control its label
+  /// through the field context, so the control names itself.
+  var reported = true
 }
 
 struct PMFieldControlKey: PreferenceKey {
-  static let defaultValue = PMFieldControl()
+  static let defaultValue = PMFieldControl(reported: false)
 
   static func reduce(value: inout PMFieldControl, nextValue: () -> PMFieldControl) {
     let next = nextValue()
     value.rowLabelled = value.rowLabelled || next.rowLabelled
     value.disabled = value.disabled || next.disabled
+    value.reported = value.reported || next.reported
+  }
+}
+
+/// The name a control that draws its own label is spoken by, which a
+/// SettingsRow keeps as the row's name instead of its own label: a person who
+/// speaks the words they see names the control by them (WCAG 2.5.3). A
+/// Button that shows its label reports it; an icon-only one shows no words and
+/// reports nothing.
+struct PMOwnNameKey: PreferenceKey {
+  static let defaultValue: String? = nil
+
+  static func reduce(value: inout String?, nextValue: () -> String?) {
+    value = value ?? nextValue()
   }
 }
 
@@ -1456,6 +1497,11 @@ enum PMGeometry {
   /// Android's `PMGeometry.compactWidth`: a DataTable narrower than it is a
   /// list, whatever the window's width class.
   static let compactWidth: CGFloat = 600
+
+  /// The least width and height of Apple's Sign in with Apple button, which
+  /// Apple's Human Interface Guidelines set: 140 by 30 points.
+  static let appleButtonMinimumWidth: CGFloat = 140
+  static let appleButtonMinimumHeight: CGFloat = 30
 }
 
 // MARK: - Rules

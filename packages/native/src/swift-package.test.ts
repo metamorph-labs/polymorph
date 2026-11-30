@@ -80,9 +80,8 @@ function shape(path: string) {
     const kind = target.slice(0, target.indexOf('('))
     const fields = labelled(inside(target, kind.length))
     const name = JSON.parse(fields.name ?? '""') as string
-    const sources = fields.path
-      ? (JSON.parse(fields.path) as string)
-      : `${kind === '.testTarget' ? 'Tests' : 'Sources'}/${name}`
+    const folder = kind === '.testTarget' ? 'Tests' : kind === '.plugin' ? 'Plugins' : 'Sources'
+    const sources = fields.path ? (JSON.parse(fields.path) as string) : `${folder}/${name}`
     delete fields.path
     return {
       kind,
@@ -91,21 +90,35 @@ function shape(path: string) {
       sources: resolve(ROOT, dirname(path), sources),
     }
   })
-  const libraries = products.map((product) => {
+  const targetOf = (product: string) => {
     const name = /name: "(\w+)"/.exec(product)?.[1]
     const target = declared.find((each) => each.name === name)
-    if (!target) throw new Error(`${path} declares no target for the library ${name}`)
+    if (!target) throw new Error(`${path} declares no target for the product ${name}`)
     return target
-  })
+  }
+  const libraryProducts = products.filter((product) => product.startsWith('.library('))
+  const pluginProducts = products.filter((product) => product.startsWith('.plugin('))
   return {
     tools,
     platforms: package_.platforms,
     dependencies: package_.dependencies,
     products,
-    libraries,
+    libraryProducts,
+    libraries: libraryProducts.map(targetOf),
+    pluginProducts,
+    plugins: pluginProducts.map(targetOf),
+    declared,
     targets: declared.map(({ kind, name }) => `${kind} ${name}`),
   }
 }
+
+/** The red rules' targets: the rules, the tool and the two plugins, without the tests. */
+const LINT_TARGETS = [
+  '.target PolymorphLintRules',
+  '.executableTarget PolymorphLintTool',
+  '.plugin PolymorphLint',
+  '.plugin PolymorphLintCommand',
+]
 
 describe('the Swift package an app adds by URL', () => {
   // SwiftPM reads a package added by URL from the repository's root, so the
@@ -115,12 +128,14 @@ describe('the Swift package an app adds by URL', () => {
   const root = shape('Package.swift')
   const ios = shape('platforms/ios/Package.swift')
 
+  const lint = shape('platforms/ios/Lint/Package.swift')
+
   it('offers the libraries `platforms/ios` offers, over the same sources', () => {
-    expect(root.products).toEqual([
+    expect(root.libraryProducts).toEqual([
       '.library(name: "PolymorphTokens", targets: ["PolymorphTokens"])',
       '.library(name: "PolymorphUI", targets: ["PolymorphUI"])',
     ])
-    expect(root.products).toEqual(ios.products)
+    expect(root.libraryProducts).toEqual(ios.products)
     expect(root.libraries).toEqual(ios.libraries)
     for (const { name, sources } of root.libraries)
       expect(sources).toBe(resolve(ROOT, 'platforms/ios/Sources', name))
@@ -133,7 +148,27 @@ describe('the Swift package an app adds by URL', () => {
     expect(root.dependencies).toBe(ios.dependencies)
   })
 
-  it('declares no target beyond the libraries', () => {
-    expect(root.targets).toEqual(['.target PolymorphTokens', '.target PolymorphUI'])
+  // The red rules ship beside the libraries, and an app builds them only when it applies a
+  // plugin. `platforms/ios/Lint/Package.swift` holds them with their tests, so the root must
+  // declare what it declares, over the same sources.
+  it('offers the red rules `platforms/ios/Lint` offers, over the same sources', () => {
+    expect(root.pluginProducts).toEqual([
+      '.plugin(name: "PolymorphLint", targets: ["PolymorphLint"])',
+      '.plugin(name: "PolymorphLintCommand", targets: ["PolymorphLintCommand"])',
+    ])
+    expect(root.pluginProducts).toEqual(lint.products)
+    const lintTargets = (from: ReturnType<typeof shape>) =>
+      from.declared.filter(({ kind, name }) => LINT_TARGETS.includes(`${kind} ${name}`))
+    expect(lintTargets(root)).toEqual(lintTargets(lint))
+    expect(lint.targets).toEqual([...LINT_TARGETS, '.testTarget PolymorphLintTests'])
+    expect(lint.dependencies).toBeUndefined()
+  })
+
+  it('declares no target beyond the libraries and the red rules', () => {
+    expect(root.targets).toEqual([
+      '.target PolymorphTokens',
+      '.target PolymorphUI',
+      ...LINT_TARGETS,
+    ])
   })
 })

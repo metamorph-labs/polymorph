@@ -8,7 +8,7 @@
  */
 import { type Snippet } from 'svelte'
 
-import { joinSlot } from '@polymorph/svelte'
+import { appNavigation, joinSlot } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/list.module.css'
 
 export interface ListItemProps {
@@ -95,9 +95,15 @@ const navigatesHere = $derived(
     !event.altKey,
 )
 const route = $derived((event: MouseEvent): void => {
-  if (href === undefined || !listening.navigate || !navigatesHere(event)) return
+  if (href === undefined || !navigatesHere(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    onNavigate?.(href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  onNavigate?.(href)
+  appNavigation()?.(href)
 })
 </script>
 

@@ -8,6 +8,7 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
+import { FormField } from './FormField'
 import { Slider, type SliderProps } from './Slider'
 import { Stack, type StackProps } from '../layout/Stack'
 
@@ -15,7 +16,7 @@ import { Stack, type StackProps } from '../layout/Stack'
 @Component({
   selector: 'pm-slider-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Slider, Stack, Overrides],
+  imports: [FormField, Slider, Stack, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-slider
@@ -66,15 +67,21 @@ aria-label="Price range"
 aria-label="Price range"
 [pmOverrides]="overrides()"
 ></pm-slider>}
-@case (7) {<pm-slider
+@case (7) {<pm-form-field
+label="Price"
+><pm-slider
 [defaultValue]="e17()"
-[invalid]="e18()"
+[pmOverrides]="overrides()"
+></pm-slider></pm-form-field>}
+@case (8) {<pm-slider
+[defaultValue]="e18()"
+[invalid]="e19()"
 aria-label="Budget"
 [pmOverrides]="overrides()"
 ></pm-slider>}
-@case (8) {<pm-slider
-[defaultValue]="e19()"
-[disabled]="e20()"
+@case (9) {<pm-slider
+[defaultValue]="e20()"
+[disabled]="e21()"
 aria-label="Locked"
 [pmOverrides]="overrides()"
 ></pm-slider>}
@@ -149,18 +156,22 @@ export class SliderStates {
   }
 
   protected e17(): SliderProps['defaultValue'] {
-    return 90
-  }
-
-  protected e18(): SliderProps['invalid'] {
-    return true
-  }
-
-  protected e19(): SliderProps['defaultValue'] {
     return 40
   }
 
-  protected e20(): SliderProps['disabled'] {
+  protected e18(): SliderProps['defaultValue'] {
+    return 90
+  }
+
+  protected e19(): SliderProps['invalid'] {
+    return true
+  }
+
+  protected e20(): SliderProps['defaultValue'] {
+    return 40
+  }
+
+  protected e21(): SliderProps['disabled'] {
     return true
   }
 }
@@ -176,6 +187,7 @@ export const states: ComponentStates = {
     { name: 'formatted — one formatter writes the readout and the spoken value' },
     { name: 'range — two thumbs, the fill between them' },
     { name: 'range with readout — both values, an en dash between' },
+    { name: 'in a FormField — the label names it and the field is as wide as the slider asks' },
     { name: 'invalid', expect: { 'data-invalid': '' } },
     { name: 'disabled', expect: { 'data-disabled': '' } },
   ],

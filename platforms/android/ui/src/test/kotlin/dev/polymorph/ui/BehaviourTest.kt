@@ -1,5 +1,6 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -344,6 +345,64 @@ class BehaviourTest {
         onNode(button("Resend")).performClick()
         waitForIdle()
         assertEquals(listOf("picked Bao", "resent"), did)
+    }
+
+    /**
+     * Timeline (`timeline.md`): a press on an event with an `href` runs
+     * `onSelect` and then follows the `href`, to `onNavigate` or through the
+     * URI handler; an event with `onSelect` alone is a Button, selected while
+     * it is current; an event with neither is text and takes no press. Each
+     * interactive event is at least the hit target tall and carries its part,
+     * and the read event stays one node of text, as it was.
+     */
+    @Test
+    fun aTimelineEventOpensItsDetailOrIsPickedAndAReadEventIsNoControl() = runComposeUiTest {
+        val did = mutableListOf<String>()
+        val handler = object : UriHandler {
+            override fun openUri(uri: String) {
+                did += "opened $uri"
+            }
+        }
+        var routed by mutableStateOf(true)
+        val route: (String) -> Unit = { did += "routed $it" }
+        setContent {
+            Scene {
+                CompositionLocalProvider(LocalUriHandler provides handler) {
+                    PMTimeline(
+                        events = listOf(
+                            PMTimelineEvent("Order placed", "Monday", href = "/orders/7/placed", onSelect = { did += "selected placed" }),
+                            PMTimelineEvent("Packed", "Tuesday"),
+                            PMTimelineEvent("Shipped", "Wednesday", onSelect = { did += "picked shipped" }, current = true),
+                        ),
+                        label = "Order history",
+                        onNavigate = if (routed) route else null,
+                    )
+                }
+            }
+        }
+        onNode(hasText("Order placed") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        val shipped = onNode(hasText("Shipped") and hasClickAction())
+        shipped.assertIsSelected()
+        assertEquals(Role.Button, shipped.fetchSemanticsNode().config.getOrNull(SemanticsProperties.Role))
+        shipped.performClick()
+        waitForIdle()
+        assertEquals(listOf("selected placed", "routed /orders/7/placed", "picked shipped"), did)
+
+        onAllNodes(hasText("Packed") and hasClickAction()).assertCountEquals(0)
+        onNode(hasText("Packed")).assert(hasText("Tuesday"))
+        onAllNodes(member("Timeline", "part" to "event", "interactive" to "true")).assertCountEquals(2)
+        onNode(member("Timeline", "part" to "event", "current" to "true")).assert(hasText("Shipped"))
+        val least = PMThemes.default.defaultDensity.hitTarget
+        for (title in listOf("Order placed", "Shipped")) {
+            val bounds = onNode(hasText(title) and hasClickAction()).fetchSemanticsNode().boundsInRoot
+            assertTrue(bounds.height >= least * density.density - 0.5f, "$title is ${bounds.height}px tall")
+        }
+
+        routed = false
+        waitForIdle()
+        onNode(hasText("Order placed") and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(listOf("selected placed", "routed /orders/7/placed", "picked shipped", "selected placed", "opened /orders/7/placed"), did)
     }
 
     /**
@@ -1146,6 +1205,113 @@ class BehaviourTest {
     }
 
     /**
+     * Every member's press commits the field being edited before its own
+     * action, as Button's does (`docs/native.md`, "A press commits the field
+     * being edited"). CopyButton's press is left out: it writes the clipboard.
+     */
+    @Test
+    fun everyPressCommitsTheFieldBeingEdited() {
+        val presses: List<Pair<String, @Composable () -> Unit>> = listOf(
+            "Run" to { PMSplitButton(entries = emptyList(), label = "Run", menuLabel = "More runs", onClick = {}) },
+            "Ada Lovelace" to { PMAvatarButton(label = "Ada Lovelace", name = "Ada Lovelace", onClick = {}) },
+            "Billing" to { PMLink(children = "Billing", href = "/billing", onNavigate = {}, variant = PMLinkVariant.Button) },
+        )
+        for ((name, pressable) in presses) {
+            runComposeUiTest {
+                val reported = mutableListOf<String>()
+                // A link's press opens nothing here.
+                val opens = object : UriHandler {
+                    override fun openUri(uri: String) {}
+                }
+                setContent {
+                    Scene {
+                        CompositionLocalProvider(LocalUriHandler provides opens) {
+                            Column {
+                                PMPhoneInput(ariaLabel = "Phone", defaultCountry = "GB", locale = "en-GB", onChange = { reported += it })
+                                pressable()
+                            }
+                        }
+                    }
+                }
+                val number = onNode(member("Input") and hasSetTextAction())
+                number.performSemanticsAction(SemanticsActions.RequestFocus)
+                number.performTextInput("02079460958")
+                onNode(hasContentDescription(name) and hasClickAction()).performSemanticsAction(SemanticsActions.OnClick)
+                waitForIdle()
+                assertEquals(listOf("+442079460958"), reported, "a press of $name commits the number")
+            }
+        }
+    }
+
+    /** DurationInput's counts and ColorInput's hex commit on a press, as on blur. */
+    @Test
+    fun aPressCommitsTypedCountsAndATypedHex() {
+        runComposeUiTest {
+            val reported = mutableListOf<Double?>()
+            setContent {
+                Scene {
+                    Column {
+                        PMDurationInput(ariaLabel = "Wait", onChange = { reported += it })
+                        PMButton(label = "Save")
+                    }
+                }
+            }
+            val count = onAllNodes(hasSetTextAction())[0]
+            count.performSemanticsAction(SemanticsActions.RequestFocus)
+            count.performTextInput("5")
+            waitForIdle()
+            assertEquals(emptyList(), reported, "typing reports no draft")
+            onNode(button("Save")).performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            assertEquals(1, reported.size, "the press commits the counts")
+        }
+        runComposeUiTest {
+            val reported = mutableListOf<String>()
+            setContent {
+                Scene {
+                    Column {
+                        PMColorInput(ariaLabel = "Brand colour", onChange = { reported += it }, pickerLabel = "Pick the brand colour")
+                        PMButton(label = "Save")
+                    }
+                }
+            }
+            val hex = onNode(member("Input") and hasSetTextAction())
+            hex.performSemanticsAction(SemanticsActions.RequestFocus)
+            hex.performTextReplacement("336699")
+            waitForIdle()
+            onNode(button("Save")).performSemanticsAction(SemanticsActions.OnClick)
+            waitForIdle()
+            assertEquals(listOf("#336699"), reported, "the press commits the hex")
+        }
+    }
+
+    /**
+     * FormPage (`form-page.md`, A11y): a submit the handler refuses by marking a field invalid
+     * moves focus into the first invalid field once the page is drawn with the error, here the
+     * second of two.
+     */
+    @Test
+    fun aRefusedSubmitFocusesTheFirstInvalidField() = runComposeUiTest {
+        var error by mutableStateOf<String?>(null)
+        setContent {
+            Scene {
+                PMFormPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    actions = { PMButton(label = "Save", type = PMButtonType.Submit) },
+                    onSubmit = { error = "A subject is required." },
+                    title = "New ticket",
+                ) {
+                    PMFormField(label = "Name") { PMInput() }
+                    PMFormField(error = error, label = "Subject") { PMInput() }
+                }
+            }
+        }
+        onNode(button("Save")).performClick()
+        waitForIdle()
+        onAllNodes(hasSetTextAction())[1].assertIsFocused()
+    }
+
+    /**
      * A Button fills the column of a Stack that stretches its children, as the
      * web's flex column stretches it, and is its label's width in a Stack
      * aligned to the start and in an Inline (`button.md`, Width). An icon-only
@@ -1908,8 +2074,9 @@ class BehaviourTest {
     }
 
     /**
-     * A Slider whose parent asks for its intrinsic width, as FilterBar's row does of each filter:
-     * the track is measured with no width to fill, and takes none.
+     * A Slider whose parent asks for its intrinsic width, as a row sized to its content does of
+     * each item: the track is measured with no width to fill, and the slider takes the
+     * `space-10 × 2` it asks for (`slider.md`, Recipes), in a FormField too, not the label's width.
      */
     @Test
     fun aSliderIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
@@ -1918,12 +2085,44 @@ class BehaviourTest {
                 androidx.compose.foundation.layout.Row(
                     Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
                 ) {
-                    PMSlider(ariaLabel = "Price", defaultValue = PMSliderValue.Single(40.0))
+                    PMFormField(label = "Price") {
+                        PMSlider(defaultValue = PMSliderValue.Single(40.0))
+                    }
                 }
             }
         }
         waitForIdle()
         assertEquals("40", attribute("Slider", "valuenow"))
+        val asked = with(density) { (Harness.passes.first().theme.defaultDensity.spacing.s10 * PMRecipe.sliderTrackWidth).toPx() }
+        val width = onNode(member("Slider")).fetchSemanticsNode().boundsInRoot.width
+        assertTrue(width >= asked - 1f, "the slider is $width wide, under the $asked it asks for")
+    }
+
+    /**
+     * A PhoneInput offered no width to fill, by a horizontal scroll or by a row that asks for its
+     * intrinsic width: the row of the country and the number asks for the country at its width
+     * and the number at its least (`phone-input.module.css`), and keeps the typed value.
+     */
+    @Test
+    fun aPhoneInputIsMeasuredWithoutAWidthToFill() {
+        for (scrolls in listOf(true, false)) {
+            runComposeUiTest {
+                setContent {
+                    Scene {
+                        androidx.compose.foundation.layout.Row(
+                            if (scrolls) Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState())
+                            else Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                        ) {
+                            PMPhoneInput(ariaLabel = "Phone", defaultValue = "+442079460958", locale = "en-GB")
+                        }
+                    }
+                }
+                waitForIdle()
+                assertEquals("+442079460958", attribute("PhoneInput", "number"), "scrolls: $scrolls")
+                val width = onNode(member("PhoneInput")).fetchSemanticsNode().boundsInRoot.width
+                assertTrue(width > 0f && width < 10_000f, "the row is $width wide (scrolls: $scrolls)")
+            }
+        }
     }
 
     /**
@@ -2313,6 +2512,29 @@ class BehaviourTest {
         val drawn = (0 until pixels.height).count { y -> (0 until pixels.width).any { x -> pixels[x, y] != fill } }
         assertEquals(recipe, drawn.toFloat(), "the removable chip's surface is not drawn at the recipe's height")
         assertEquals(PM_HIT_TARGET, chip.fetchSemanticsNode().size.height.toFloat(), "the chip keeps no room for its touch areas")
+    }
+
+    /**
+     * A Switch that is off draws its track's edge in `border.field` at rest (`switch.md`), as
+     * Checkbox's box and Radio's circle draw theirs and as the web and SwiftUI draw the track: the
+     * control edge the contrast law holds at 3:1. `border.strong` is the edge under a press.
+     */
+    @Test
+    fun anOffSwitchDrawsItsTrackEdgeInTheFieldRole() = runDesktopComposeUiTest(PHONE_WIDTH, PHONE_HEIGHT) {
+        var field = Color.Unspecified
+        var strong = Color.Unspecified
+        setContent {
+            Scene {
+                field = PM.theme.colors.borderField.color
+                strong = PM.theme.colors.borderStrong.color
+                PMSwitch(ariaLabel = "Notifications")
+            }
+        }
+        waitForIdle()
+        val pixels = captureToImage(onNode(member("Switch")).fetchSemanticsNode()).toPixelMap()
+        val drawn = (0 until pixels.width).flatMap { x -> (0 until pixels.height).map { y -> pixels[x, y] } }
+        assertTrue(drawn.any { it == field }, "no pixel of the track's edge is border.field ($field)")
+        assertTrue(drawn.none { it == strong }, "the track's edge at rest is border.strong ($strong)")
     }
 
     /**

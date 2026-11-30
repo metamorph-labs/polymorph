@@ -1,7 +1,13 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,7 +34,8 @@ import kotlin.test.assertTrue
 /**
  * What the page archetypes do when a person moves through them, on the JVM
  * target: MasterDetailPage's way back and where it moves focus
- * (`master-detail-page.md`, "Behaviour").
+ * (`master-detail-page.md`, "Behaviour"), and the pages' parts measured with
+ * no width to fill.
  */
 @OptIn(ExperimentalTestApi::class)
 class PageBehaviourTest {
@@ -121,5 +128,66 @@ class PageBehaviourTest {
         onNode(hasText("Refund for a duplicate charge")).assertExists()
         onNode(item("Refund")).assertIsFocused()
         onNode(item("Login loop")).assertIsNotFocused()
+    }
+
+    /**
+     * The two parents that offer no width to fill: a row that asks each child for its intrinsic
+     * width, and a horizontal scroll, which measures its content with no bound.
+     */
+    @Composable
+    private fun Unbounded(scrolls: Boolean, content: @Composable () -> Unit) {
+        Harness.Scene(Harness.passes.first()) {
+            if (scrolls) Row(Modifier.horizontalScroll(rememberScrollState())) { content() }
+            else Row(Modifier.width(IntrinsicSize.Max)) { content() }
+        }
+    }
+
+    /**
+     * A PageHeader offered no width to fill is as wide as its title and its actions side by side,
+     * with a title alone and with actions, under either parent.
+     */
+    @Test
+    fun aPageHeaderIsMeasuredWithoutAWidthToFill() {
+        for (scrolls in listOf(false, true)) {
+            runComposeUiTest {
+                setContent {
+                    Unbounded(scrolls) {
+                        androidx.compose.foundation.layout.Column {
+                            PMPageHeader(title = "Tickets")
+                            PMPageHeader(actions = { PMButton(label = "New ticket") }, title = "Customers")
+                        }
+                    }
+                }
+                waitForIdle()
+                onNode(hasText("Tickets")).assertExists()
+                onNode(hasText("Customers")).assertExists()
+                onNode(hasText("New ticket")).assertExists()
+            }
+        }
+    }
+
+    /**
+     * A DetailPage whose parent asks for its intrinsic width: its header (the title and the
+     * actions) and its regions (the body and the aside) are measured with no width to fill.
+     */
+    @Test
+    fun aDetailPageIsMeasuredWithoutAWidthToFill() = runComposeUiTest {
+        setContent {
+            Unbounded(scrolls = false) {
+                PMDetailPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    actions = { PMButton(label = "Reply") },
+                    aside = { Text("Assigned to Ada") },
+                    backLabel = "Tickets",
+                    onBack = {},
+                    title = "Refund for a duplicate charge",
+                ) { Text("Charged twice in March.") }
+            }
+        }
+        waitForIdle()
+        onNode(member("DetailPage", "status" to "ready")).assertExists()
+        onNode(hasText("Refund for a duplicate charge")).assertExists()
+        onNode(hasText("Reply")).assertExists()
+        onNode(hasText("Assigned to Ada")).assertExists()
     }
 }

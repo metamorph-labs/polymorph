@@ -6,6 +6,7 @@
  */
 import type { ComponentStates } from '@polymorph/solid'
 
+import FormField from './FormField'
 import Slider from './Slider'
 import Stack from '../layout/Stack'
 
@@ -66,6 +67,14 @@ export const states: ComponentStates = {
           aria-label="Price range"
           {...overrides}
         />
+      ),
+    },
+    {
+      name: 'in a FormField — the label names it and the field is as wide as the slider asks',
+      render: (overrides = {}) => (
+        <FormField label="Price">
+          <Slider defaultValue={40} {...overrides} />
+        </FormField>
       ),
     },
     {

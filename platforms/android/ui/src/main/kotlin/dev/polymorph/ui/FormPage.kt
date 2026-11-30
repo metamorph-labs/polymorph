@@ -19,7 +19,9 @@
 // form, so the page hands `onSubmit` to the fields and buttons under it
 // (`LocalPMSubmitAction`). An overlay opened from the page (a dialog, a
 // sheet, a popover) is outside the form, as the web portals it out of the
-// `<form>` (`PMOverlayContent`).
+// `<form>` (`PMOverlayContent`). A handler that refuses the submit marks
+// fields invalid, and once the page is drawn with the errors focus moves into
+// the first invalid field's control.
 
 package dev.polymorph.ui
 
@@ -32,6 +34,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -48,12 +56,25 @@ object PMFormPage : PMFormPageRendering {
         val status = props.loadStatus
         val loading = status == PMLoadStatus.Loading
         val failure = (status as? PMLoadStatus.Failed)?.message
+        val invalidFields = remember { PMInvalidFields() }
+        // A submit the handler refused by marking fields invalid moves focus into the first
+        // invalid field once the page is drawn with the errors.
+        var submits by remember { mutableIntStateOf(0) }
+        LaunchedEffect(submits) {
+            if (submits == 0) return@LaunchedEffect
+            withFrameNanos {}
+            invalidFields.first()?.requestFocus()
+        }
+        val submit = props.onSubmit?.let { onSubmit -> { onSubmit(); submits += 1 } }
 
         PMPage(PMRecipe.formPageMeasure, "FormPage", status) {
             PMPageHeader(description = props.description, title = props.title)
             // Above the cards, which keep what the person typed.
             failure?.let { PMPageFailure(it, props.onRetry) }
-            CompositionLocalProvider(LocalPMSubmitAction provides props.onSubmit) {
+            CompositionLocalProvider(
+                LocalPMSubmitAction provides submit,
+                LocalPMInvalidFields provides invalidFields,
+            ) {
                 Box {
                     Column(
                         modifier = Modifier

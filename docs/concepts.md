@@ -210,7 +210,9 @@ rendering, or is listed in that platform's pending list (`packages/native/src/pe
 The platform law (`packages/registry/src/platforms.test.ts`) holds every file to that: an entry for
 every member and none for anything else, an `as` on every adapted entry, a reason and an existing
 substitute on every absent one, no absent member on the web, and no native member that uses a
-member absent on that platform unless its entry says why. `pnpm registry` refuses to build a map
+member absent on that platform unless its entry says why. A platform may draw a value of a prop's
+closed set that the web's type does not hold (`adds`); every other platform then says why it lacks
+the value and what to use instead (`lacks`), and the web adds none. `pnpm registry` refuses to build a map
 that fails it. `pnpm new:member` writes a web entry and, for each phone platform, a `DECIDE`
 placeholder the law refuses, so the author decides from the spec.
 

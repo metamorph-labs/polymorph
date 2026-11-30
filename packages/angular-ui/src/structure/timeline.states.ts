@@ -47,6 +47,21 @@ label="Ticket history"
 label="Ticket history"
 [pmOverrides]="overrides()"
 ></pm-timeline>}
+@case (6) {<pm-timeline
+[events]="e7()"
+label="Ticket history"
+[pmOverrides]="overrides()"
+></pm-timeline>}
+@case (7) {<pm-timeline
+[events]="e8()"
+label="Ticket history"
+[pmOverrides]="overrides()"
+></pm-timeline>}
+@case (8) {<pm-timeline
+[events]="e9()"
+label="Ticket history"
+[pmOverrides]="overrides()"
+></pm-timeline>}
 }`,
 })
 export class TimelineStates {
@@ -118,6 +133,93 @@ export class TimelineStates {
   protected e6(): TimelineProps['events'] {
     return []
   }
+
+  protected e7(): TimelineProps['events'] {
+    return [
+      { title: 'Ticket opened', time: '3 days ago', icon: 'add', tone: 'info', href: '#event-1' },
+      {
+        title: 'Assigned to Ada Okonkwo',
+        time: '2 days ago',
+        detail: 'Moved out of the Platform queue.',
+        icon: 'user',
+      },
+      {
+        title: 'Escalated to urgent',
+        time: '4 hours ago',
+        detail: 'Second customer reported the same failure.',
+        icon: 'warning',
+        tone: 'danger',
+        href: '#event-3',
+      },
+      {
+        title: 'Replied to the customer',
+        time: '20 minutes ago',
+        icon: 'comment',
+        tone: 'accent',
+        href: '#event-4',
+      },
+    ]
+  }
+
+  protected e8(): TimelineProps['events'] {
+    return [
+      {
+        title: 'Ticket opened',
+        time: '3 days ago',
+        icon: 'add',
+        tone: 'info',
+        href: '#event-1',
+        current: true,
+      },
+      {
+        title: 'Assigned to Ada Okonkwo',
+        time: '2 days ago',
+        detail: 'Moved out of the Platform queue.',
+        icon: 'user',
+        href: '#event-2',
+        current: false,
+      },
+      {
+        title: 'Escalated to urgent',
+        time: '4 hours ago',
+        detail: 'Second customer reported the same failure.',
+        icon: 'warning',
+        tone: 'danger',
+        href: '#event-3',
+        current: false,
+      },
+    ]
+  }
+
+  protected e9(): TimelineProps['events'] {
+    return [
+      {
+        title: 'Ticket opened',
+        time: '3 days ago',
+        icon: 'add',
+        tone: 'info',
+        onSelect: () => {},
+        current: true,
+      },
+      {
+        title: 'Assigned to Ada Okonkwo',
+        time: '2 days ago',
+        detail: 'Moved out of the Platform queue.',
+        icon: 'user',
+        onSelect: () => {},
+        current: false,
+      },
+      {
+        title: 'Escalated to urgent',
+        time: '4 hours ago',
+        detail: 'Second customer reported the same failure.',
+        icon: 'warning',
+        tone: 'danger',
+        onSelect: () => {},
+        current: false,
+      },
+    ]
+  }
 }
 
 export const states: ComponentStates = {
@@ -130,5 +232,8 @@ export const states: ComponentStates = {
     { name: 'detail — with and without' },
     { name: 'one event — nothing to join it to' },
     { name: 'empty — the page tells that story, not the list', rendersNothing: true },
+    { name: 'events that open their detail — a read event between them' },
+    { name: 'the event whose detail is open is current' },
+    { name: 'events that are picked — the first is current' },
   ],
 }

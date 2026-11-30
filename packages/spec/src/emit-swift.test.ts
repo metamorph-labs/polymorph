@@ -762,6 +762,38 @@ describe('literals, written in the member package’s terms', () => {
     )
   })
 
+  it('writes a part named `Body` beside its owner, where SwiftUI leaves the name free', async () => {
+    const row = (part: string, text: string) => ({
+      component: 'Table.Row',
+      children: [{ component: part, children: [text] }],
+    })
+    const code = await emitProbe(
+      probe({
+        root: {
+          component: 'SettingsPage',
+          props: { title: 'Probe' },
+          children: [
+            {
+              component: 'Table',
+              props: { caption: 'Probe' },
+              children: [
+                { component: 'Table.Head', children: [row('Table.Header', 'Name')] },
+                { component: 'Table.Body', children: [row('Table.Cell', 'One')] },
+                { component: 'Table.Foot', children: [row('Table.Cell', 'Total')] },
+              ],
+            },
+          ],
+        },
+      }),
+    )
+    expect(code).toContain('PMTableBody(')
+    expect(code).not.toContain('PMTable.Body(')
+    // Head and Foot stay nested in the table, as the member package declares them.
+    expect(code).toContain('PMTable.Head(')
+    expect(code).toContain('PMTable.Foot(')
+    expect(code).toContain('PMTable.Row(')
+  })
+
   it('reports what the contract has no place for instead of guessing', async () => {
     const refused = async (spec: ScreenSpec, native = ios) => {
       const result = await emitCheckedScreen(spec, { native })

@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 
-import { Icon, agentMember, agentPress, useListening } from '@polymorph/vue'
+import { Icon, agentMember, agentPress, appNavigation, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/breadcrumbs.module.css'
 import Button from '../controls/Button.vue'
 import Menu from '../overlays/Menu.vue'
@@ -68,6 +68,7 @@ const hidden = computed(() =>
           if (item.onSelect) item.onSelect()
           else if (item.href !== undefined) {
             if (listening.navigate) emit('navigate', item.href)
+            else if (appNavigation() !== undefined) appNavigation()?.(item.href)
             else window.location.assign(item.href)
           }
         },
@@ -85,9 +86,15 @@ const navigatesHere = computed(
       !event.altKey,
 )
 const route = computed(() => (event: MouseEvent, href: string | undefined): void => {
-  if (href === undefined || !listening.navigate || !navigatesHere.value(event)) return
+  if (href === undefined || !navigatesHere.value(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    emit('navigate', href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  emit('navigate', href)
+  appNavigation()?.(href)
 })
 let release1: (() => void) | undefined
 const effect1 = () => {

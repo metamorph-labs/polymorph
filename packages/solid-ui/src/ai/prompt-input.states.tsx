@@ -140,6 +140,24 @@ export const states: ComponentStates = {
           {...overrides}
         />
       ),
+      expect: { 'data-empty': '' },
+    },
+    {
+      name: 'words typed — the suggested prompts are not offered',
+      render: (overrides = {}) => (
+        <PromptInput
+          label="Message"
+          defaultValue="Compare the two retry policies"
+          suggestedPrompts={[
+            'Summarize this conversation',
+            'Draft a reply to the last message',
+            'List the open questions',
+          ]}
+          onSubmit={() => {}}
+          {...overrides}
+        />
+      ),
+      expect: { 'data-empty': null },
     },
     {
       name: 'streaming — send has become stop',

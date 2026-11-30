@@ -8,7 +8,7 @@ import { kotlinPackageOf, kotlinScreen } from './emit-kotlin'
 import { MissingContractError } from './emit-native'
 import { svelteScreen } from './emit-svelte'
 import { swiftScreen } from './emit-swift'
-import { MissingRegistryError, vueScreen } from './emit-vue'
+import { MissingRegistryError, vueScreen, withNodeType } from './emit-vue'
 import {
   isBinding,
   isDrawnFrom,
@@ -191,8 +191,12 @@ export async function emitScreen(spec: ScreenSpec, options: EmitOptions = {}): P
     return angularScreen(spec, options.registry, header(spec), local)
   }
 
-  const dialect = options.framework === 'solid' ? SOLID_DIALECT : REACT_DIALECT
-  return format(tsxScreen(spec, dialect), { ...local, parser: 'typescript' })
+  // A Solid screen takes a node as Solid's `JSX.Element`.
+  const code =
+    options.framework === 'solid'
+      ? tsxScreen(withNodeType(spec, 'solid'), SOLID_DIALECT)
+      : tsxScreen(spec, REACT_DIALECT)
+  return format(code, { ...local, parser: 'typescript' })
 }
 
 /** The TSX file, unformatted. */
@@ -209,7 +213,6 @@ function tsxScreen(spec: ScreenSpec, dialect: TsxDialect): string {
   return [
     header(spec),
     '',
-    ...(walk.iterates ? ["import { For } from 'solid-js'"] : []),
     ...imports(spec, walk),
     '',
     propsInterface(spec),
@@ -267,7 +270,8 @@ function header(spec: ScreenSpec): string {
  * module gets one import, with the type names marked inline, as this
  * repository's own files write it. For Solid, a type the spec imports from
  * `@polymorph/react-ui` is imported from `@polymorph/solid-ui`, which exports
- * it under the same name.
+ * it under the same name. `For`, which a Solid screen draws a list with, shares
+ * one import with a type from `solid-js`.
  */
 function imports(spec: ScreenSpec, walk: TsxWalk): string[] {
   const source = walk.dialect.source
@@ -281,11 +285,18 @@ function imports(spec: ScreenSpec, walk: TsxWalk): string[] {
     .sort()
 
   const members = [...[...walk.used].sort(), ...inline.map((name) => `type ${name}`)]
+  const solidTypes = [...new Set(declared.find(([module]) => module === 'solid-js')?.[1] ?? [])]
+  const forList = walk.iterates
+    ? [
+        `import { ${['For', ...solidTypes.sort().map((name) => `type ${name}`)].join(', ')} } from 'solid-js'`,
+      ]
+    : []
 
   return [
+    ...forList,
     `import { ${members.join(', ')} } from '${source}'`,
     ...declared
-      .filter(([module]) => module !== source)
+      .filter(([module]) => module !== source && !(walk.iterates && module === 'solid-js'))
       .map(
         ([module, names]) =>
           `import type { ${[...new Set(names)].sort().join(', ')} } from '${module}'`,

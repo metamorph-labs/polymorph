@@ -32,7 +32,9 @@
 //
 // `onChange` reports every change and `onCommit` the value when a drag ends
 // or a key has stepped it. The row is the hit target tall, the track centred
-// in it. The `showValue` readout above the row's end shows `formatValue`'s
+// in it. It asks for `space-10 × 2`, as the web track does, so a parent that
+// measures its intrinsic width, such as a FormField in a row sized to its
+// content, gives it that width; a narrower parent narrows it. The `showValue` readout above the row's end shows `formatValue`'s
 // text (by default the number, without a fraction when it is whole) in
 // `text.sm` `text.secondary` with tabular figures, both values joined by an en
 // dash under `range`, and is not spoken.
@@ -62,6 +64,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
@@ -172,7 +175,12 @@ object PMSlider : PMSliderRendering {
         }
 
         Column(
-            modifier = Modifier.pmMember("Slider", attributes).fillMaxWidth(),
+            // The width the track asks for, which a parent that measures the row's intrinsic
+            // width gets, and which never outgrows a narrower parent.
+            modifier = Modifier
+                .pmMember("Slider", attributes)
+                .defaultMinSize(minWidth = theme.defaultDensity.spacing.s10 * PMRecipe.sliderTrackWidth)
+                .fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s2),
             horizontalAlignment = Alignment.End,
         ) {

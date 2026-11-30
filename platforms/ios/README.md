@@ -67,8 +67,8 @@ system `design/defaults.json` names, with its default palette.
 
 An app adds the package by the repository's URL, at a release tag. SwiftPM reads a URL
 dependency from the repository's root, so the root `Package.swift` declares the same two libraries
-over the sources in this directory, and nothing else. SwiftPM names a URL dependency after the
-repository, so the package is `polymorph`.
+over the sources in this directory, and the red rules' two plugins over `Lint`. SwiftPM names a URL
+dependency after the repository, so the package is `polymorph`.
 
 ```swift
 // Package.swift
@@ -90,6 +90,13 @@ version rule. The tags before `v1.0.18` have no `Package.swift` at the root.
 An app that holds a checkout of the repository, or a git submodule of it, can depend on this
 directory by path instead: `.package(path: "../polymorph/platforms/ios")`, or **Add Local…** in
 Xcode. SwiftPM names a path dependency after its directory, so that package is `ios`.
+
+The red rules for the app's own Swift are a build tool plugin: add
+`plugins: [.plugin(name: "PolymorphLint", package: "polymorph")]` to the app's target, or the
+plugin under the target's **Run Build Tool Plug-ins** in Xcode, and each build reports what the
+code decides that the vocabulary owns. `swift package polymorph-lint --inventory` lists the
+declared exceptions. `Lint/` holds the tool, the plugins and their tests, in a `Package.swift` of
+their own ([docs/native.md](../../docs/native.md#the-red-rules-on-ios-and-android)).
 
 This directory's `Package.swift` also holds the tests and the Relay example, which
 `pnpm gate:ios` builds. A law (`packages/native/src/swift-package.test.ts`) holds the two
@@ -192,19 +199,20 @@ and its states fixture, remove it from the pending list if it is listed there, r
 - `pmShadow` draws outer layers with SwiftUI's `shadow`, which has no spread and no inset; those
   values are in each `PMShadowLayer` for a view that draws them itself.
 - A 44-point hit region for a control UIKit hosts that takes its own taps: the compact date
-  picker, a menu picker's button and a colour well. UIKit sizes each as it does in every SwiftUI
-  app and delivers its taps over the area it hit-tests to it, which no member's area widens. The
-  simulator audit records each one whose area is under 44 points on an axis, and `ios.system` in
-  `scripts/native-audits/thresholds.json` holds the count. They stay as they are by decision: a
-  picker that behaved otherwise would differ from the same control in every other SwiftUI app.
-  The number falls only when UIKit takes such a control's taps over 44 points. It rises only for
-  a new fixture state that hosts such a control, named here. The run records them in these
-  states: DatePicker's "filled", "open — the month grid, the value chosen", "clearable", "out of
-  range — past maxValue, invalid", "a refused date — invalid", "hour — the hour on its own beside
-  the date" (the date picker and the hour's menu button) and "datetime — the time beside the
-  date" and "disabled", and TimeInput's "filled", "hour granularity" (the hour's menu button) and
-  "disabled", each at the default text size, where UIKit takes the control's taps over less than
-  44 points of height. A disabled control takes no taps, so it is measured by its bounds.
+  picker, a menu picker's button, a colour well and Apple's Sign in with Apple button. UIKit sizes
+  each as it does in every SwiftUI app and delivers its taps over the area it hit-tests to it,
+  which no member's area widens. The simulator audit records each one whose area is under 44
+  points on an axis, and `ios.system` in `scripts/native-audits/thresholds.json` holds the count.
+  They stay as they are by decision: a picker that behaved otherwise would differ from the same
+  control in every other SwiftUI app. The number falls only when UIKit takes such a control's taps
+  over 44 points. It rises only for a new fixture state that hosts such a control, named here. The
+  run records them in these states: DatePicker's "filled", "open — the month grid, the value
+  chosen", "clearable", "out of range — past maxValue, invalid", "a refused date — invalid", "hour
+  — the hour on its own beside the date" (the date picker and the hour's menu button) and
+  "datetime — the time beside the date" and "disabled", TimeInput's "filled", "hour granularity"
+  (the hour's menu button) and "disabled", and ProviderButton's "apple — Apple's own button, on
+  iOS only", each at the default text size, where UIKit takes the control's taps over less than 44
+  points of height. A disabled control takes no taps, so it is measured by its bounds.
 
 A text field's VoiceOver element is its editable line (`UITextField`, the multi-line text view),
 as in any SwiftUI app, while the member's box takes the tap. The simulator audit holds the box,

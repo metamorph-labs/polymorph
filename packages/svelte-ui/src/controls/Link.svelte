@@ -8,7 +8,14 @@
  */
 import { onDestroy, type Snippet } from 'svelte'
 
-import { Icon, agentMember, agentPress, joinSlot, watchEffect } from '@polymorph/svelte'
+import {
+  Icon,
+  agentMember,
+  agentPress,
+  appNavigation,
+  joinSlot,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/link.module.css'
 
 export type LinkVariant = NonNullable<LinkProps['variant']>
@@ -76,8 +83,14 @@ const navigatesHere = $derived(
 )
 const route = $derived((event: MouseEvent): void => {
   if (external || !navigatesHere(event)) return
+  if (listening.navigate) {
+    event.preventDefault()
+    onNavigate?.(href)
+    return
+  }
+  if (appNavigation() === undefined) return
   event.preventDefault()
-  onNavigate?.(href)
+  appNavigation()?.(href)
 })
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -117,7 +130,7 @@ onDestroy(() => release1?.())
       target={(external) ? '_blank' : undefined}
       rel={(external) ? 'noreferrer' : undefined}
       data-member="link"
-      onclick={(event) => { if (listening.navigate) route(event) }}
+      onclick={(event) => { route(event) }}
       ><span class={styles.costumeLabel}>{@render children?.()}</span
       >{#if external
         }<span class={styles.costumeGlyph}><Icon name="open-external" {size} /></span
@@ -133,7 +146,7 @@ onDestroy(() => release1?.())
       target={(external) ? '_blank' : undefined}
       rel={(external) ? 'noreferrer' : undefined}
       data-member="link"
-      onclick={(event) => { if (listening.navigate) route(event) }}
+      onclick={(event) => { route(event) }}
       >{@render children?.()
       }{#if external}<Icon name="open-external" size="sm" />{/if
     }</a

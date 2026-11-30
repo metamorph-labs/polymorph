@@ -77,40 +77,47 @@ placeholder="Ask anything…"
 ></pm-prompt-input>}
 @case (7) {<pm-prompt-input
 label="Message"
-[streaming]="e19()"
-(stop)="e20()($event)"
-(submit)="e21()($event)"
+defaultValue="Compare the two retry policies"
+[suggestedPrompts]="e19()"
+(submit)="e20()($event)"
 [pmOverrides]="overrides()"
 ></pm-prompt-input>}
 @case (8) {<pm-prompt-input
 label="Message"
-[disabled]="e22()"
-defaultValue="A prompt nobody can send"
+[streaming]="e21()"
+(stop)="e22()($event)"
 (submit)="e23()($event)"
 [pmOverrides]="overrides()"
 ></pm-prompt-input>}
 @case (9) {<pm-prompt-input
 label="Message"
+[disabled]="e24()"
+defaultValue="A prompt nobody can send"
+(submit)="e25()($event)"
+[pmOverrides]="overrides()"
+></pm-prompt-input>}
+@case (10) {<pm-prompt-input
+label="Message"
 placeholder="Ask anything…"
-(submit)="e24()($event)"
+(submit)="e26()($event)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=trailing]"><pm-record-button
 size="sm"
 label="Record a voice message"
 stopLabel="Stop recording"
 ></pm-record-button></ng-container></pm-prompt-input>}
-@case (10) {<pm-prompt-input
+@case (11) {<pm-prompt-input
 label="Message"
 placeholder="Ask anything…"
-(submit)="e25()($event)"
+(submit)="e27()($event)"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=trailing]"><pm-record-button
 size="sm"
 label="Record a voice message"
 stopLabel="Stop recording"
-[recording]="e26()"
-[elapsed]="e27()"
-[level]="e28()"
+[recording]="e28()"
+[elapsed]="e29()"
+[level]="e30()"
 ></pm-record-button></ng-container></pm-prompt-input>}
 }`,
 })
@@ -219,43 +226,55 @@ export class PromptInputStates {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e19(): PromptInputProps['streaming'] {
-    return true
+  protected e19(): PromptInputProps['suggestedPrompts'] {
+    return [
+      'Summarize this conversation',
+      'Draft a reply to the last message',
+      'List the open questions',
+    ]
   }
 
   protected e20() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e21() {
-    return (() => {}) as (...args: unknown[]) => unknown
+  protected e21(): PromptInputProps['streaming'] {
+    return true
   }
 
-  protected e22(): PromptInputProps['disabled'] {
-    return true
+  protected e22() {
+    return (() => {}) as (...args: unknown[]) => unknown
   }
 
   protected e23() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e24() {
-    return (() => {}) as (...args: unknown[]) => unknown
+  protected e24(): PromptInputProps['disabled'] {
+    return true
   }
 
   protected e25() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e26(): RecordButtonProps['recording'] {
+  protected e26() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e27() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e28(): RecordButtonProps['recording'] {
     return true
   }
 
-  protected e27(): RecordButtonProps['elapsed'] {
+  protected e29(): RecordButtonProps['elapsed'] {
     return 9
   }
 
-  protected e28(): RecordButtonProps['level'] {
+  protected e30(): RecordButtonProps['level'] {
     return 0.4
   }
 }
@@ -273,7 +292,8 @@ export const states: ComponentStates = {
     { name: 'attachable — the attach control, and two chips in the frame' },
     { name: 'the app’s slots — a model picker leading, a hint beneath' },
     { name: 'suggesting — the people an @ lists, above the composer' },
-    { name: 'prompting — three suggested prompts above the frame' },
+    { name: 'prompting — three suggested prompts above the frame', expect: { 'data-empty': '' } },
+    { name: 'words typed — the suggested prompts are not offered', expect: { 'data-empty': null } },
     { name: 'streaming — send has become stop', expect: { 'data-state': 'streaming' } },
     { name: 'disabled', expect: { 'data-disabled': '' } },
     { name: 'voice input — a RecordButton in the trailing slot' },

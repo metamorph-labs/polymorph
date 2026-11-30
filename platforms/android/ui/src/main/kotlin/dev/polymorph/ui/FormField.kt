@@ -28,7 +28,8 @@
 // toast viewport; Android has no viewport for a field to report to, so the
 // app raises it as a `PMToast`. `required` has no accessibility semantics on
 // Android: the marker is drawn and the control is not told. `id` names nothing
-// in Compose.
+// in Compose. An invalid field says so to the FormPage around it, which moves
+// focus into the first one after a submit its handler refused.
 
 package dev.polymorph.ui
 
@@ -36,7 +37,9 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -45,12 +48,18 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
@@ -85,9 +94,21 @@ object PMFormField : PMFormFieldRendering {
             if (required) put("required", "true")
         }
         val offset = with(LocalDensity.current) { space.s2.roundToPx() }
+        // A FormPage focuses the first invalid field after a submit its handler refused: the
+        // field marks itself with its place, and a request moves focus into its control.
+        val invalidFields = LocalPMInvalidFields.current
+        val focus = remember { FocusRequester() }
+        var place by remember { mutableStateOf(Offset.Zero) }
+        DisposableEffect(invalidFields, invalid, place) {
+            if (invalid) invalidFields?.mark(focus, place)
+            onDispose { invalidFields?.clear(focus) }
+        }
 
         Column(
-            modifier = Modifier.pmMember("FormField", attributes).fillMaxWidth(),
+            modifier = Modifier
+                .pmMember("FormField", attributes)
+                .fillMaxWidth()
+                .onGloballyPositioned { place = it.positionInRoot() },
             verticalArrangement = Arrangement.spacedBy(space.s2),
         ) {
             if (!control.rowLabelled) {
@@ -98,7 +119,7 @@ object PMFormField : PMFormFieldRendering {
                 LocalPMField provides context,
                 LocalPMFieldReport provides { reported -> if (reported != control) control = reported },
             ) {
-                props.children()
+                Box(Modifier.focusRequester(focus).focusGroup()) { props.children() }
             }
             if (control.rowLabelled) description?.let { Message(it, control.disabled) }
             AnimatedVisibility(

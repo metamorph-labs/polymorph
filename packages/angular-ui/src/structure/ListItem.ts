@@ -11,6 +11,7 @@ import {
   MEMBER_PROVIDERS,
   SlotOutlet,
   SlotTemplate,
+  appNavigation,
   classes,
   derived,
   useMember,
@@ -145,14 +146,15 @@ export class ListItem {
         !event.altKey,
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
-    if (
-      this.$p.href === undefined ||
-      !this.$.listening(this.onNavigate, 'onNavigate') ||
-      !this.navigatesHere.value(event)
-    )
+    if (this.$p.href === undefined || !this.navigatesHere.value(event)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      event.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
       return
+    }
+    if (appNavigation() === undefined) return
     event.preventDefault()
-    this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
+    appNavigation()?.(this.$p.href)
   })
 
   protected e1() {

@@ -194,6 +194,55 @@
       XCTAssertLessThanOrEqual(stacked.maxX, 320.5)
     }
 
+    /// A Button that shows its label keeps it as the row's name, and the
+    /// row's label goes into the hint (WCAG 2.5.3); an icon-only Button takes
+    /// the row's label.
+    func testASettingsRowKeepsAButtonsOwnWordsAsItsName() throws {
+      let scene = Scene(
+        VStack(spacing: 0) {
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(PMButton(props: PMButtonProps(label: "Sign out"))),
+              label: "Signed in as Ada Lovelace"))
+          PMSettingsRow(
+            props: PMSettingsRowProps(
+              control: AnyView(
+                PMButton(props: PMButtonProps(icon: .edit, iconOnly: true, label: "Edit"))),
+              label: "Display name"))
+        })
+      defer { scene.close() }
+      XCTAssertNotNil(scene.element(named: "Sign out"), "the Button keeps its own words")
+      XCTAssertNil(
+        scene.element(named: "Signed in as Ada Lovelace"),
+        "the row's label does not replace the Button's words")
+      XCTAssertNotNil(scene.element(named: "Display name"), "an icon-only Button takes the row's label")
+    }
+
+    /// A Select in a row is one element, named by the row's label, with the
+    /// chosen option as its value, as a FormField's Select is.
+    func testASelectInASettingsRowIsOneElementNamedByTheRow() throws {
+      let scene = Scene(
+        PMSettingsRow(
+          props: PMSettingsRowProps(
+            control: AnyView(
+              PMSelect(
+                props: PMSelectProps(
+                  defaultValue: .some("gbp"),
+                  options: [
+                    .option(PMSelectOption(value: "gbp", label: "GBP, British pound")),
+                    .option(PMSelectOption(value: "eur", label: "EUR, Euro")),
+                  ]))),
+            label: "Currency")))
+      defer { scene.close() }
+      let named = Scene.elements(in: scene.host).filter { element in
+        ["accessibilityLabel", "accessibilityTitle"].contains { key in
+          attribute(element, key) == "GBP, British pound"
+        }
+      }
+      XCTAssertEqual(named.count, 0, "no element is named by the chosen option")
+      XCTAssertNotNil(scene.element(named: "Currency"))
+    }
+
     func testSegmentsMirrorRightToLeft() throws {
       let scene = Scene(
         PMSegmentedControl(
@@ -457,6 +506,63 @@
       XCTAssertGreaterThan(number, country, "the number is \(number) wide, the country \(country)")
     }
 
+    /// Apple's provider (`provider-button.md`, "Apple, on iOS only") is the
+    /// system's own button, never a mark of the vocabulary's, and it is
+    /// disabled until `pmAppleSignIn` takes Apple's flow, because a press
+    /// would run that flow and drop its answer.
+    func testAppleIsTheSystemsOwnButtonAndWaitsForTheAppsHandlers() throws {
+      let scene = Scene(
+        VStack {
+          PMProviderButton(
+            props: PMProviderButtonProps(label: "Continue with Google", provider: .google))
+          PMProviderButton(
+            props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple)
+          )
+          .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
+          PMProviderButton(
+            props: PMProviderButtonProps(label: "Continue with Apple", provider: .apple))
+        })
+      defer { scene.close() }
+      func views(_ view: NSView) -> [NSView] { [view] + view.subviews.flatMap(views) }
+      let system = views(scene.host).filter {
+        String(describing: type(of: $0)).contains("ASAuthorizationAppleIDButton")
+      }
+      XCTAssertEqual(system.count, 2, "each Apple provider is the system's button, Google's is not")
+      let apple = Scene.elements(in: scene.host).compactMap {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")
+      }.filter { $0.name == "ProviderButton" && $0.attributes["provider"] == "apple" }
+      XCTAssertEqual(
+        apple.map { $0.attributes["disabled"] }, [nil, "true"],
+        "the button with Apple's handlers takes presses, the one without is disabled")
+    }
+
+    /// Apple's button is as tall as a ProviderButton with the same label, at
+    /// every text size, and never narrower than Apple's 140 points.
+    func testAppleIsAsLargeAsTheProviderButtonBesideIt() {
+      func size(_ view: some View, _ type: DynamicTypeSize, width: CGFloat? = nil) -> CGSize {
+        let renderer = ImageRenderer(
+          content: view.frame(width: width).fixedSize(horizontal: width == nil, vertical: true)
+            .pmTheme(PMTheme.default).dynamicTypeSize(type))
+        return renderer.cgImage.map {
+          CGSize(width: CGFloat($0.width) / renderer.scale, height: CGFloat($0.height) / renderer.scale)
+        } ?? .zero
+      }
+      let label = "Continue with the workspace your whole team shares"
+      let apple = PMProviderButton(props: PMProviderButtonProps(label: label, provider: .apple))
+        .pmAppleSignIn(onRequest: { _ in }, onCompletion: { _ in })
+      let github = PMProviderButton(props: PMProviderButtonProps(label: label, provider: .github))
+      for type in [DynamicTypeSize.large, .accessibility3] {
+        let beside = size(github, type, width: 200).height
+        XCTAssertGreaterThanOrEqual(
+          size(apple, type, width: 200).height, beside - 0.5, "Apple's button is not shorter at \(type)")
+      }
+      let short = PMProviderButton(props: PMProviderButtonProps(label: "Go", provider: .apple))
+      XCTAssertGreaterThanOrEqual(
+        size(short, .large).width, PMGeometry.appleButtonMinimumWidth - 0.5)
+      XCTAssertGreaterThanOrEqual(
+        size(short, .large).height, PMGeometry.appleButtonMinimumHeight - 0.5)
+    }
+
     /// At the accessibility text sizes a Button's and a ProviderButton's label
     /// wraps, so a long label makes the control taller than a short one, where
     /// below them it keeps to one line.
@@ -602,6 +708,52 @@
         press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
         XCTAssertEqual(reported, [1234.5], "\(text) in \(locale)")
       }
+    }
+
+    /// Every member's press commits the field being edited before its own
+    /// action, as Button's does (`docs/native.md`, "A press commits the field
+    /// being edited"). CopyButton's press is left out: it writes the clipboard.
+    func testEveryPressCommitsTheFieldBeingEdited() throws {
+      let presses: [(name: String, view: AnyView)] = [
+        ("Run", AnyView(PMSplitButton(props: PMSplitButtonProps(
+          entries: [], label: "Run", menuLabel: "More runs", onClick: {})))),
+        ("Ada Lovelace", AnyView(PMAvatarButton(props: PMAvatarButtonProps(
+          label: "Ada Lovelace", name: "Ada Lovelace", onClick: {})))),
+        ("Billing", AnyView(PMLink(props: PMLinkProps(
+          children: "Billing", href: "/billing", onNavigate: { _ in }, variant: .button)))),
+      ]
+      for pressable in presses {
+        var reported: [String] = []
+        let scene = Scene(
+          VStack {
+            PMPhoneInput(
+              props: PMPhoneInputProps(
+                ariaLabel: "Phone", defaultCountry: "GB", locale: "en-GB",
+                onChange: { reported.append($0) }))
+            pressable.view
+          })
+        defer { scene.close() }
+        scene.type("02079460958", into: try XCTUnwrap(scene.textField()))
+        press(try XCTUnwrap(scene.element(named: pressable.name)))
+        XCTAssertEqual(reported, ["+442079460958"], "a press of \(pressable.name) commits the number")
+      }
+    }
+
+    /// ColorInput's hex entry commits on a press, as the web's commits on blur.
+    func testAPressCommitsTheTypedHex() throws {
+      var reported: [String] = []
+      let scene = Scene(
+        VStack {
+          PMColorInput(
+            props: PMColorInputProps(
+              ariaLabel: "Brand colour", onChange: { reported.append($0) },
+              pickerLabel: "Pick the brand colour"))
+          PMButton(props: PMButtonProps(label: "Save"))
+        })
+      defer { scene.close() }
+      scene.type("336699", into: try XCTUnwrap(scene.textField()))
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      XCTAssertEqual(reported, ["#336699"])
     }
 
     func testTheRevealToggleRevealsWithoutFocusingTheField() throws {
@@ -753,6 +905,28 @@
 
     // MARK: Pages
 
+    /// FormPage (`form-page.md`, A11y): a submit the handler refuses by
+    /// marking a field invalid moves focus to the first invalid field once the
+    /// page is drawn with the error, here the second of two.
+    func testARefusedSubmitFocusesTheFirstInvalidField() throws {
+      let scene = Scene(RefusingForm(), size: CGSize(width: 390, height: 640))
+      defer { scene.close() }
+      func fields(_ view: NSView) -> [NSTextField] {
+        ((view as? NSTextField).map { $0.isEditable ? [$0] : [] } ?? [])
+          + view.subviews.flatMap(fields)
+      }
+      // AppKit's window coordinates grow upwards, so the first field is the highest.
+      let ordered = fields(scene.host).sorted {
+        $0.convert($0.bounds, to: nil).maxY > $1.convert($1.bounds, to: nil).maxY
+      }
+      XCTAssertEqual(ordered.count, 2, "the form has two fields")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+      scene.settle()
+      XCTAssertTrue(
+        (scene.window.firstResponder as? NSTextView)?.delegate as? NSTextField === ordered.last,
+        "the invalid field, the second, takes focus")
+    }
+
     /// A page too short for the thread scrolls as a whole, and the composer
     /// keeps its draft and its focus across the change: the page keeps one
     /// structure, and the composer stays pinned inside the window.
@@ -795,6 +969,29 @@
       defer { scene.close() }
       let adjustable = try XCTUnwrap(scene.element(named: "Volume"))
       XCTAssertEqual(adjustable.value(forKey: "accessibilityEnabled") as? Bool, false)
+    }
+
+    /// Slider (`slider.md`, Recipes): the row asks for `space-10 × 2`, so a
+    /// FormField holding it in a wrapping filter row, which lays each item out
+    /// at its ideal width, is that wide and not its label's width.
+    func testASliderInAFieldInAWrappingRowKeepsTheWidthItAsksFor() throws {
+      let scene = Scene(
+        PMFilterBar(
+          props: PMFilterBarProps(
+            children: AnyView(
+              PMFormField(
+                props: PMFormFieldProps(
+                  children: AnyView(PMSlider(props: PMSliderProps(defaultValue: .single(40)))),
+                  label: "Price"))),
+            isFiltered: false, onClear: {})),
+        size: CGSize(width: 800, height: 240))
+      defer { scene.close() }
+      let slider = try XCTUnwrap(
+        Scene.elements(in: scene.host).first {
+          PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")?.name == "Slider"
+        })
+      let asked = PMTheme.default.defaultDensity.space.s10 * PMRecipe.sliderTrackWidth
+      XCTAssertGreaterThanOrEqual(frame(slider).width, asked - 0.5)
     }
 
     // MARK: Tabs
@@ -1646,6 +1843,80 @@
         attribute($0, "accessibilityRole") == NSAccessibility.Role.button.rawValue
       }
       XCTAssertEqual(buttons.count, 3, "the two rows and Resend, and nothing for a trailing box")
+    }
+
+    /// Timeline (`timeline.md`): an event with an `href` is a link that runs
+    /// `onSelect` and then goes to `onNavigate` in place of the environment's
+    /// `openURL`, or opens through it without one; an event with `onSelect`
+    /// alone is a button, selected while it is current; an event with neither
+    /// is text and no control. Each interactive event is at least the hit
+    /// target tall and carries its part.
+    func testATimelineEventOpensItsDetailOrIsPickedAndAReadEventIsNoControl() throws {
+      var did: [String] = []
+      var opened: [String] = []
+      func timeline(routed: Bool) -> some View {
+        PMTimeline(
+          props: PMTimelineProps(
+            events: [
+              PMTimelineEvent(
+                title: "Order placed", time: "Monday", href: "/orders/7/placed",
+                onSelect: { did.append("selected placed") }),
+              PMTimelineEvent(title: "Packed", time: "Tuesday"),
+              PMTimelineEvent(
+                title: "Shipped", time: "Wednesday", onSelect: { did.append("picked shipped") },
+                current: true),
+            ], label: "Order history",
+            onNavigate: routed ? { href in did.append("routed \(href)") } : nil)
+        )
+        .environment(
+          \.openURL,
+          OpenURLAction { url in
+            opened.append(url.absoluteString)
+            return .handled
+          })
+      }
+      /// The first element, with `role` when one is given, whose label, title
+      /// or value begins with `title`: the event's element reads its title,
+      /// then its time.
+      func event(_ scene: Scene, _ role: NSAccessibility.Role?, _ title: String) -> NSObject? {
+        Scene.elements(in: scene.host).first { element in
+          let words = ["accessibilityLabel", "accessibilityTitle", "accessibilityValue"].compactMap {
+            attribute(element, $0)
+          }
+          return (role.map { attribute(element, "accessibilityRole") == $0.rawValue } ?? true)
+            && words.contains { $0.hasPrefix(title) }
+        }
+      }
+
+      let scene = Scene(timeline(routed: true))
+      defer { scene.close() }
+      let placed = try XCTUnwrap(event(scene, .link, "Order placed"))
+      press(placed)
+      XCTAssertEqual(did, ["selected placed", "routed /orders/7/placed"])
+      let shipped = try XCTUnwrap(event(scene, .button, "Shipped"))
+      XCTAssertEqual(attribute(shipped, "isAccessibilitySelected"), "1", "the current event is selected")
+      press(shipped)
+      XCTAssertEqual(did, ["selected placed", "routed /orders/7/placed", "picked shipped"])
+      XCTAssertNil(event(scene, .link, "Packed"))
+      XCTAssertNil(event(scene, .button, "Packed"))
+      XCTAssertNotNil(event(scene, nil, "Packed"), "the read event is still read")
+      for element in [placed, shipped] {
+        XCTAssertGreaterThanOrEqual(
+          frame(element).height, PMTheme.default.defaultDensity.hitTarget - 0.5,
+          "an interactive event is at least the hit target tall")
+      }
+      let parts = Scene.elements(in: scene.host).compactMap {
+        PMMember.parse(attribute($0, "accessibilityIdentifier") ?? "")
+      }.filter { $0.name == "Timeline" && $0.attributes["part"] == "event" }
+      XCTAssertEqual(parts.map(\.attributes), [
+        ["part": "event", "interactive": "true"],
+        ["part": "event", "interactive": "true", "current": "true"],
+      ])
+
+      let unrouted = Scene(timeline(routed: false))
+      defer { unrouted.close() }
+      press(try XCTUnwrap(event(unrouted, .link, "Order placed")))
+      XCTAssertEqual(opened, ["/orders/7/placed"], "without a router, the link opens its href")
     }
 
     /// Tree (`tree.md`): opening and selecting are separate acts. A branch's
@@ -2523,6 +2794,27 @@
 
     private func frame(_ element: NSObject) -> CGRect {
       (element.value(forKey: "accessibilityFrame") as? NSValue)?.rectValue ?? .zero
+    }
+  }
+
+  /// A form whose handler refuses every submit by marking its second field invalid.
+  private struct RefusingForm: View {
+    @State private var error: String?
+
+    var body: some View {
+      PMFormPage(
+        props: PMFormPageProps(
+          loadStatus: .ready,
+          actions: AnyView(PMButton(props: PMButtonProps(label: "Save", type: .submit))),
+          children: AnyView(
+            VStack {
+              PMFormField(
+                props: PMFormFieldProps(children: AnyView(PMInput(props: PMInputProps())), label: "Name"))
+              PMFormField(
+                props: PMFormFieldProps(
+                  children: AnyView(PMInput(props: PMInputProps())), error: error, label: "Subject"))
+            }),
+          onSubmit: { error = "A subject is required." }, title: "New ticket"))
     }
   }
 

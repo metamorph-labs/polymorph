@@ -99,6 +99,8 @@ public struct PMButton: PMButtonRendering {
     .accessibilityLabel(Text(props.ariaLabel ?? count?.label ?? props.label))
     .modifier(PMButtonValue(busy: loading, expanded: props.expanded))
     .accessibilityAddTraits(traits)
+    // A Button that shows its label keeps it as its name in a SettingsRow.
+    .preference(key: PMOwnNameKey.self, value: iconOnly ? nil : props.ariaLabel ?? count?.label ?? props.label)
     .pmMember("Button", attributes(appearance, size, state: state, disabled, iconOnly))
   }
 

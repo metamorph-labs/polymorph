@@ -27,7 +27,9 @@
 // raises it as a `PMToast`. `required` has no accessibility trait on iOS: the
 // marker is drawn and the control is not told. `id` is the name an
 // ErrorSummary link gives the field: inside a FormPage, a link to `#<id>`
-// moves focus to the field's control (`PMFieldFocusRequest`).
+// moves focus to the field's control (`PMFieldFocusRequest`). An invalid field
+// says so to the FormPage around it, which focuses the first one after a
+// submit its handler refused.
 
 import PolymorphTokens
 import SwiftUI
@@ -36,6 +38,7 @@ public struct PMFormField: PMFormFieldRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var control = PMFieldControl()
+  @Namespace private var place
   private let props: PMFormFieldProps
 
   public init(props: PMFormFieldProps) {
@@ -52,7 +55,7 @@ public struct PMFormField: PMFormFieldRendering {
     let required = props.required ?? false
     let context = PMFieldContext(
       label: props.label, hint: invalid ? (inline ? error : nil) : description,
-      required: required, invalid: invalid, id: props.id)
+      required: required, invalid: invalid, id: props.id, place: place)
 
     VStack(alignment: .leading, spacing: space.s2) {
       if !control.rowLabelled {
@@ -73,6 +76,8 @@ public struct PMFormField: PMFormFieldRendering {
     .onPreferenceChange(PMFieldControlKey.self) { control = $0 }
     // What the control reported is this field's; a container around the field reads nothing.
     .transformPreference(PMFieldControlKey.self) { $0 = PMFieldControl() }
+    // A FormPage focuses the first invalid field after a refused submit.
+    .preference(key: PMInvalidFieldsKey.self, value: invalid ? [place] : [])
     .accessibilityElement(children: .contain)
     .pmMember("FormField", attributes(invalid: invalid, required: required))
   }

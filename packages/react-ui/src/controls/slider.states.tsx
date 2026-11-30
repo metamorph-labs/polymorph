@@ -1,5 +1,6 @@
 import { type ComponentStates } from '@polymorph/react'
 import { Stack } from '../layout/Stack'
+import { FormField } from './FormField'
 import { Slider } from './Slider'
 
 /** States fixture, from `design/components/slider.md`'s States table. */
@@ -43,6 +44,14 @@ export const states: ComponentStates = {
     {
       name: 'range with readout — both values, an en dash between',
       render: () => <Slider range defaultValue={[20, 60]} showValue aria-label="Price range" />,
+    },
+    {
+      name: 'in a FormField — the label names it and the field is as wide as the slider asks',
+      render: () => (
+        <FormField label="Price">
+          <Slider defaultValue={40} />
+        </FormField>
+      ),
     },
     {
       name: 'invalid',

@@ -153,6 +153,45 @@
       XCTAssertTrue(asked.contains("ridge"), "a src the loader does not hold is asked of it first")
     }
 
+    /// Avatar asks the app's loader first, as Image does: a picture the app
+    /// holds is drawn over the initials at once, and with no loader the same
+    /// `src` is a URL that has not arrived, so the initials show.
+    func testAvatarDrawsAPictureTheAppsLoaderHolds() throws {
+      let held = NSImage(size: NSSize(width: 64, height: 64), flipped: false) { rect in
+        NSColor(srgbRed: 1, green: 0, blue: 0, alpha: 1).setFill()
+        rect.fill()
+        return true
+      }
+      var asked: [String] = []
+      let loader = PMImageLoader { src in
+        asked.append(src)
+        return src == "ada" ? Image(nsImage: held) : nil
+      }
+      let avatar = PMAvatar(props: PMAvatarProps(name: "Ada Lovelace", size: .lg, src: "ada"))
+      let red = { (pixel: [UInt8]) in pixel[0] > 200 && pixel[1] < 60 && pixel[2] < 60 }
+      let drawn = try centre(avatar.environment(\.pmImageLoader, loader))
+      XCTAssertTrue(red(drawn), "the held picture is not drawn: \(drawn)")
+      XCTAssertTrue(asked.contains("ada"))
+      let waiting = try centre(avatar)
+      XCTAssertFalse(red(waiting), "with no loader the picture cannot be there yet: \(waiting)")
+    }
+
+    /// The colour at the centre of a view, drawn once with the default theme.
+    private func centre(_ view: some View) throws -> [UInt8] {
+      let renderer = ImageRenderer(content: view.pmTheme(PMTheme.default))
+      renderer.scale = 1
+      let image = try XCTUnwrap(renderer.cgImage)
+      var bytes = [UInt8](repeating: 0, count: 4)
+      let context = try XCTUnwrap(
+        CGContext(
+          data: &bytes, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+          space: CGColorSpace(name: CGColorSpace.sRGB)!,
+          bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+      let (width, height) = (CGFloat(image.width), CGFloat(image.height))
+      context.draw(image, in: CGRect(x: -width / 2, y: -height / 2, width: width, height: height))
+      return bytes
+    }
+
     /// The close Button closes; a press on the picture does not.
     func testTheCloseButtonCloses() throws {
       var closed = 0

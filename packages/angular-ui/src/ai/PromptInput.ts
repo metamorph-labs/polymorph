@@ -130,8 +130,9 @@ export interface PromptInputProps {
    */
   streaming?: boolean
   /**
-   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+   * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+   * and focuses it, and sends nothing.
    */
   suggestedPrompts?: string[]
   /**
@@ -431,8 +432,9 @@ export class PromptInput {
     transform: (value: PromptInputProps['streaming']) => (value === undefined ? false : value),
   })
   /**
-   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+   * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+   * and focuses it, and sends nothing.
    */
   readonly suggestedPrompts = input<
     Exclude<PromptInputProps['suggestedPrompts'], undefined>,
@@ -535,13 +537,16 @@ export class PromptInput {
       (this.$.emit(this.onSubmit, 'onSubmit', this.text.value),
       this.$p.value === undefined && (this.uncontrolled.value = '')),
   )
-  protected readonly suggest = derived(
-    () => (prompt: string) =>
-      !this.$p.disabled &&
-      !this.$p.streaming &&
-      prompt.trim() !== '' &&
-      this.$.emit(this.onSubmit, 'onSubmit', prompt),
+  protected readonly offering = derived(
+    () => this.$p.suggestedPrompts.length > 0 && this.text.value.trim() === '',
   )
+  protected readonly suggest = derived(() => (prompt: string) => {
+    if (this.$p.disabled || this.$p.streaming || this.text.value.trim() !== '') return
+    this.setText.value(prompt)
+    const element = this.field.value as HTMLTextAreaElement | null
+    element?.focus()
+    this.$.afterRender(() => element?.setSelectionRange(prompt.length, prompt.length))
+  })
   protected readonly add = derived(
     () => (list: FileList | File[] | null | undefined) =>
       this.attachable.value &&
@@ -767,21 +772,21 @@ export class PromptInput {
   }
 
   protected e6() {
-    return this.$p.suggestedPrompts.length > 0
+    return this.offering.value
   }
 
   protected e7() {
-    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    if (!this.offering.value) return undefined as never
     return styles.prompts
   }
 
   protected e8() {
-    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    if (!this.offering.value) return undefined as never
     return this.say.value.suggestedPrompts
   }
 
   e9() {
-    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    if (!this.offering.value) return undefined as never
     return this.$p.suggestedPrompts
   }
 
@@ -790,17 +795,17 @@ export class PromptInput {
   }
 
   protected e11(prompt: Each<ReturnType<PromptInput['e9']>>): ButtonProps['label'] {
-    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    if (!this.offering.value) return undefined as never
     return prompt
   }
 
   protected e12(): ButtonProps['disabled'] {
-    if (!(this.$p.suggestedPrompts.length > 0)) return undefined as never
+    if (!this.offering.value) return undefined as never
     return this.$p.disabled || this.$p.streaming
   }
 
   protected h1(prompt: Each<ReturnType<PromptInput['e9']>>): void {
-    if (!(this.$p.suggestedPrompts.length > 0)) return
+    if (!this.offering.value) return
     this.suggest.value(prompt)
   }
 

@@ -14,7 +14,8 @@
 // into a count and move on once no further digit could fit; a count below the
 // largest stays under the next unit shown, so 90 is refused in the minutes
 // under hours, and the largest takes as many digits as `max` allows. Typed and
-// erased digits are a draft, committed when focus leaves the field or on
+// erased digits are a draft, committed when focus leaves the field, when a
+// Button or another of the members' presses runs (`PMEditing`), or on
 // Enter (the keyboard's Done); up and down step a count, carrying into the
 // next unit, and commit at once. A commit holds the seconds inside `min` and
 // `max`, moved inwards to whole counts of the smallest unit, redraws the
@@ -112,6 +113,9 @@ object PMDurationInput : PMDurationInputRendering {
 
         val focus = remember(units) { units.map { FocusRequester() } }
         var focusedParts by remember { mutableStateOf(0) }
+        // A press of a Button commits the counts being typed before its action, as focus
+        // leaving the field does, because a tap moves no focus (`PMEditing`).
+        PMHoldsCommit(focusedParts != 0 && !readOnly) { commit(draft()) }
         val rightToLeft = LocalLayoutDirection.current == LayoutDirection.Rtl
         val attributes = buildMap {
             put("size", size.value)

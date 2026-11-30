@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 
+import { provideAppNavigation } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import AppShell from '../archetypes/AppShell.vue'
@@ -10,6 +11,9 @@ import AppShellNavItem from '../archetypes/AppShellNavItem.vue'
 import { mount } from '../mount'
 import Breadcrumbs from '../structure/Breadcrumbs.vue'
 import Card from '../structure/Card.vue'
+import List from '../structure/List.vue'
+import ListItem from '../structure/ListItem.vue'
+import SectionNav from '../structure/SectionNav.vue'
 import Link from './Link.vue'
 
 /**
@@ -143,6 +147,62 @@ describe('Card', () => {
       h(Card, { href: '#ticket', label: 'Open ticket 4182' }, () => 'Refund'),
     )
     expect(taken(getByRole(host, 'link', { name: 'Open ticket 4182' }))).toBe(false)
+  })
+})
+
+/**
+ * The application's navigation (`design/conventions/page-transitions.md`), which the application
+ * provider gives through the engine (`provideAppNavigation`): a member with no `navigate`
+ * listener of its own routes through it, and its own listener wins.
+ */
+describe('the application’s navigation', () => {
+  it('routes every member that takes an href, and a member’s own listener wins', async () => {
+    const app = vi.fn()
+    const own = vi.fn()
+    const takeBack = provideAppNavigation(app)
+    try {
+      const { host } = await mount(() =>
+        h('div', [
+          h(Link, { href: '#tickets' }, { default: () => 'Tickets' }),
+          h(Link, { href: '#archive', onNavigate: own }, { default: () => 'Archive' }),
+          h(Card, { href: '#ticket', label: 'Open ticket 4182' }, () => 'Refund'),
+          h(List, { label: 'Members' }, () => [h(ListItem, { title: 'Ada Okafor', href: '#ada' })]),
+          h(SectionNav, { label: 'Settings', items: [{ label: 'Profile', href: '#profile' }] }),
+          h(Breadcrumbs, { items: SIX.slice(0, 3) }),
+        ]),
+      )
+      const routed: [string, string][] = [
+        ['Tickets', '#tickets'],
+        ['Open ticket 4182', '#ticket'],
+        ['Ada Okafor', '#ada'],
+        ['Profile', '#profile'],
+        ['Home', '#home'],
+      ]
+      for (const [name] of routed) expect(taken(getByRole(host, 'link', { name })), name).toBe(true)
+      expect(app.mock.calls.map(([href]) => href)).toEqual(routed.map(([, href]) => href))
+      expect(taken(getByRole(host, 'link', { name: 'Archive' }))).toBe(true)
+      expect(own).toHaveBeenCalledExactlyOnceWith('#archive')
+      expect(taken(getByRole(host, 'link', { name: 'Tickets' }), { metaKey: true })).toBe(false)
+      expect(app).toHaveBeenCalledTimes(routed.length)
+    } finally {
+      takeBack()
+    }
+  })
+
+  it('routes a crumb chosen from the overflow, and does not also open it', async () => {
+    const app = vi.fn()
+    const before = window.location.hash
+    const takeBack = provideAppNavigation(app)
+    try {
+      await mount(() => h(Breadcrumbs, { items: SIX, defaultOpen: true }))
+      await userEvent.click(
+        await vi.waitFor(() => getByRole(document.body, 'menuitem', { name: 'Northwind' })),
+      )
+      await vi.waitFor(() => expect(app).toHaveBeenCalledExactlyOnceWith('#northwind'))
+      expect(window.location.hash).toBe(before)
+    } finally {
+      takeBack()
+    }
   })
 })
 

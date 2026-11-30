@@ -51,6 +51,13 @@ export const UNDECIDED = 'DECIDE'
  */
 export type MemberDependencies = Readonly<Record<string, readonly string[]>>
 
+/**
+ * Values of a prop's closed set that not every platform draws: prop → value → a sentence. On the
+ * platform that draws a value (`adds`), the sentence says how; on every other one (`lacks`), why
+ * it is not drawn there and what to use instead, which the screen validator's fault quotes.
+ */
+export type PlatformValues = Readonly<Record<string, Readonly<Record<string, string>>>>
+
 export interface PlatformEntry {
   status: PlatformStatus
   /** How the platform renders the member. Required when `adapted`. */
@@ -59,6 +66,10 @@ export interface PlatformEntry {
   reason?: string
   /** For an `absent` member: the member to use instead, or `none`. */
   substitute?: string
+  /** Values this platform draws that the member's web type does not hold, with how. */
+  adds?: PlatformValues
+  /** Values another platform adds that this one does not draw, with why and what instead. */
+  lacks?: PlatformValues
 }
 
 export type MemberPlatforms = Record<Platform, PlatformEntry>
@@ -87,8 +98,18 @@ export const PLATFORM_ENTRY: Shape = obj(
         'For an `absent` member: the member to use instead, or `none`. Never itself absent on ' +
         'the same platform.',
     }),
+    adds: rec(rec(str()), {
+      description:
+        'Prop -> value -> how this platform draws it: a value of a closed set the member’s web ' +
+        'type does not hold. Every other platform lacks it.',
+    }),
+    lacks: rec(rec(str()), {
+      description:
+        'Prop -> value -> why this platform does not draw a value another platform adds, and ' +
+        'what to use instead.',
+    }),
   },
-  { optional: ['as', 'reason', 'substitute'] },
+  { optional: ['as', 'reason', 'substitute', 'adds', 'lacks'] },
 )
 
 export const PLATFORM_DOCUMENT: Shape = obj({
@@ -123,7 +144,10 @@ const listed = (names: readonly string[]): string =>
  * no other entry names one; and a `native` entry for a member that composes one
  * absent there says why native still holds, since the member cannot render as
  * it does on the web. The web file has no `absent` entry, because the React
- * vocabulary is the web rendering.
+ * vocabulary is the web rendering. Across the files: a value one platform adds
+ * to a prop (`adds`) is lacked, with why and what instead, by every other
+ * platform where the member renders (`lacks`), a platform lacks only a value
+ * another adds, and the web adds none (`valueFaults`).
  */
 export function platformFaults(
   members: readonly string[],
@@ -220,7 +244,131 @@ export function platformFaults(
     }
   }
 
+  faults.push(...valueFaults(documents))
   return faults
+}
+
+/** `provider: "apple"`. */
+const valueName = (prop: string, value: string) => `\`${prop}: ${JSON.stringify(value)}\``
+
+/**
+ * The law of a value one platform adds: the web adds none, because the React vocabulary is the
+ * web rendering and its types hold every value the web draws; an absent member adds and lacks
+ * nothing; every other platform where the member renders lacks the value, saying why and what to
+ * use instead; and a platform lacks only a value another platform adds. Read only from documents
+ * of a lawful shape.
+ */
+function valueFaults(documents: Partial<Record<Platform, unknown>>): string[] {
+  const faults: string[] = []
+  const maps = PLATFORMS.flatMap((platform) => {
+    const document = documents[platform]
+    return document === undefined || validate(PLATFORM_DOCUMENT, document, '').length > 0
+      ? []
+      : [[platform, document as PlatformDocument] as const]
+  })
+  const entryOf = (platform: Platform, name: string) =>
+    maps.find(([candidate]) => candidate === platform)?.[1].members[name]
+
+  for (const [platform, map] of maps) {
+    const say = (message: string) => faults.push(`${platformFile(platform)}: ${message}`)
+    for (const [name, entry] of Object.entries(map.members)) {
+      const adds = Object.entries(entry.adds ?? {})
+      const lacks = Object.entries(entry.lacks ?? {})
+      if (entry.status === 'absent' && adds.length + lacks.length > 0) {
+        say(`${name} is absent, so it adds and lacks no value`)
+        continue
+      }
+      if (platform === 'web' && adds.length > 0) {
+        say(
+          `${name} adds a value on web — the vocabulary is the web rendering, so its type ` +
+            'holds every value the web draws',
+        )
+      }
+      for (const [prop, values] of adds) {
+        for (const value of Object.keys(values)) {
+          if (entry.lacks?.[prop]?.[value] !== undefined) {
+            say(`${name} both adds and lacks ${valueName(prop, value)}`)
+          }
+          for (const [other] of maps) {
+            if (other === platform) continue
+            const there = entryOf(other, name)
+            if (there === undefined || there.status === 'absent') continue
+            if (there.lacks?.[prop]?.[value] === undefined) {
+              faults.push(
+                `${platformFile(other)}: ${name} does not say why it lacks ` +
+                  `${valueName(prop, value)}, which ${platform} adds — say why and what to use ` +
+                  'instead (`lacks`)',
+              )
+            }
+          }
+        }
+      }
+      for (const [prop, values] of lacks) {
+        for (const value of Object.keys(values)) {
+          const added = maps.some(
+            ([other]) => other !== platform && entryOf(other, name)?.adds?.[prop]?.[value],
+          )
+          if (!added) {
+            say(`${name} lacks ${valueName(prop, value)}, which no platform adds — remove it`)
+          }
+        }
+      }
+    }
+  }
+  return faults
+}
+
+/**
+ * The law of a value a platform adds, against the member's props, which only the vocabulary read
+ * knows: the prop is the member's, its web type is a union of string literals, and the value is
+ * not already one of them.
+ */
+export function platformValueFaults(
+  members: readonly { name: string; props: readonly { name: string; type: string }[] }[],
+  documents: Partial<Record<Platform, unknown>>,
+): string[] {
+  const faults: string[] = []
+  for (const platform of PLATFORMS) {
+    const document = documents[platform]
+    if (document === undefined || validate(PLATFORM_DOCUMENT, document, '').length > 0) continue
+    const map = document as PlatformDocument
+    for (const [name, entry] of Object.entries(map.members)) {
+      for (const [prop, values] of Object.entries(entry.adds ?? {})) {
+        const say = (message: string) =>
+          faults.push(`${platformFile(platform)}: ${name} adds to \`${prop}\`, ${message}`)
+        const type = members
+          .find((member) => member.name === name)
+          ?.props.find((candidate) => candidate.name === prop)?.type
+        if (type === undefined) {
+          say('which is not one of its props')
+          continue
+        }
+        const literals = stringLiterals(type)
+        if (literals === null) {
+          say(`whose type \`${type}\` is not a union of string literals`)
+          continue
+        }
+        for (const value of Object.keys(values)) {
+          if (literals.includes(value)) {
+            say(`and ${JSON.stringify(value)} is already one of its values on every platform`)
+          }
+        }
+      }
+    }
+  }
+  return faults
+}
+
+/** The values of a printed union of string literals, or `null` for any other type. */
+export function stringLiterals(type: string): string[] | null {
+  const parts = type
+    .split('|')
+    .map((part) => part.trim())
+    .filter((part) => part !== '' && part !== 'undefined')
+  const values = parts.map((part) => /^(["'])(.*)\1$/.exec(part)?.[2])
+  return parts.length > 0 && values.every((value) => value !== undefined)
+    ? (values as string[])
+    : null
 }
 
 /**

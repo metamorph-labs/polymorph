@@ -10,6 +10,7 @@ import {
   dataFlag,
   Icon,
   memberAttr,
+  readsAsFigure,
   useAgentMember,
   type ValueFormat,
 } from '@polymorph/react'
@@ -216,7 +217,24 @@ export function NumberInput({
     'aria-describedby': describedBy,
   }
 
-  const state = useNumberFieldState({ ...shared, locale })
+  const parsing = useNumberFieldState({ ...shared, locale })
+  /*
+   * A figure written another locale's way is refused, not read as another number: React Aria
+   * reads `1.234,50` in American English as 1.2345. Text that does not read as one whole figure
+   * in the field's locale goes back to the committed number, as text that does not parse does;
+   * React Aria restores it for a commit whose text cannot parse, which a lone sign is.
+   */
+  const state = {
+    ...parsing,
+    commit: (text?: string) =>
+      parsing.commit(
+        text === undefined &&
+          parsing.inputValue.trim() !== '' &&
+          !readsAsFigure(parsing.inputValue, locale, formatOptions)
+          ? '-'
+          : text,
+      ),
+  }
   const { groupProps, inputProps, incrementButtonProps, decrementButtonProps } = useNumberField(
     shared,
     state,

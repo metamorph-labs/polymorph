@@ -59,6 +59,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.draw.innerShadow
+import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -1100,6 +1101,30 @@ val LocalPMTriggerAction = compositionLocalOf<(() -> Unit)?> { null }
  * `type` is `submit`.
  */
 val LocalPMSubmitAction = compositionLocalOf<(() -> Unit)?> { null }
+
+/**
+ * The invalid fields under a FormPage, each by the focus requester on its
+ * control and its place in the page: what the page focuses the first of, the
+ * highest, after a submit its handler refused (`form-page.md`, A11y).
+ */
+internal class PMInvalidFields {
+    private val places = mutableMapOf<FocusRequester, Offset>()
+
+    fun mark(field: FocusRequester, place: Offset) {
+        places[field] = place
+    }
+
+    fun clear(field: FocusRequester) {
+        places.remove(field)
+    }
+
+    /** The invalid field drawn first: the highest, then the one at the start. */
+    fun first(): FocusRequester? =
+        places.entries.minWithOrNull(compareBy({ it.value.y }, { it.value.x }))?.key
+}
+
+/** The FormPage's invalid fields, or `null` outside a FormPage. */
+internal val LocalPMInvalidFields = staticCompositionLocalOf<PMInvalidFields?> { null }
 
 /**
  * The commits the fields being edited hold back (`docs/native.md`, "A press

@@ -329,7 +329,12 @@
       "status": "native"
     },
     "ProviderButton": {
-      "status": "native"
+      "status": "native",
+      "adds": {
+        "provider": {
+          "apple": "AuthenticationServices' own SignInWithAppleButton draws it and runs Apple's flow, in which the app fills Apple's request and takes its answer (`pmAppleSignIn`). No Polymorph package contains Apple's mark, which Apple licenses only to Apple Developer Program members, for their own apps."
+        }
+      }
     },
     "QRCode": {
       "status": "native"

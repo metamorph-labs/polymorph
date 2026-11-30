@@ -12,7 +12,7 @@ import {
   text,
   type FixtureChild,
 } from '../dsl'
-import { NAVIGATES_HERE } from './link'
+import { NAVIGATES_HERE, routeTo } from './link'
 
 /** The React fixture's `Content`: two badges and a line of prose, composed in a Stack. */
 const content: readonly FixtureChild[] = [
@@ -84,7 +84,7 @@ const cover = cond('href !== undefined', [
     ref: 'cover',
     class: ['cover'],
     attrs: { href: 'href', 'aria-label': 'label' },
-    on: { click: run('route($event)', 'listening.navigate') },
+    on: { click: run('route($event)') },
   }),
 ])
 
@@ -100,8 +100,8 @@ const padding = (where: string) => ({
  * `title` is its one heading, in the section-heading recipe Dashboard.Panel draws, at the
  * element `headingLevel` names; a titled section or article is named by it.
  * A caller that listens for `navigate` gets the cover's clicks that would
- * navigate this tab, with the browser's navigation stopped, as Link's caller
- * does (`link.md` §Routing).
+ * navigate this tab, with the browser's navigation stopped, and without one the
+ * application's navigation does, as for Link (`link.md` §Routing).
  *
  * `media` is a picture at the top, edge to edge: the padding moves to a body
  * under it. In a linked card a media part that holds a control keeps it
@@ -127,8 +127,7 @@ export default describeMember({
     titleId: '`${uid}-title`',
     navigatesHere: NAVIGATES_HERE,
     // The cover's click that would navigate this tab is the app's router's.
-    route:
-      "(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href) }",
+    route: `(event: MouseEvent): void => { if (href === undefined || !navigatesHere(event)) return; ${routeTo('href')} }`,
     // A press on the media that lands on none of its controls is the cover's.
     pressMedia:
       '(event: MouseEvent): void => { const link = cover; if (href === undefined || !link || event.defaultPrevented) return; const control = (event.target as Element).closest(\'a[href], button, input, select, textarea, label, summary, [role="button"], [role="link"]\'); if (control !== null && (event.currentTarget as Element).contains(control)) return; link.dispatchEvent(new MouseEvent(\'click\', { bubbles: true, cancelable: true, button: event.button, ctrlKey: event.ctrlKey, metaKey: event.metaKey, shiftKey: event.shiftKey, altKey: event.altKey })) }',

@@ -17,15 +17,27 @@ const external = {
 export const NAVIGATES_HERE =
   '(event: MouseEvent): boolean => !event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey'
 
-/** The routing seam's click: the browser's navigation stopped, and the app's router called. */
-const ROUTE = { click: run('route($event)', 'listening.navigate') }
+/**
+ * The routing seam's decision for a click `navigatesHere` passed (`link.md` §Routing), with
+ * `href` the JavaScript that names the address: the caller's `navigate` routes the click;
+ * without one, the application's navigation, given once to the application provider
+ * (`appNavigation`), read when the click comes; with neither, the browser follows the link.
+ * AppShell's rows, Card's cover, List's items, SectionNav's items and Breadcrumbs' crumbs end
+ * their clicks with it, as every React member ends its click with `routeClick`.
+ */
+export const routeTo = (href: string): string =>
+  `if (listening.navigate) { event.preventDefault(); emit('navigate', ${href}); return } if (appNavigation() === undefined) return; event.preventDefault(); appNavigation()?.(${href})`
+
+/** The routing seam's click: the browser's navigation stopped, and a router called. */
+const ROUTE = { click: run('route($event)') }
 
 /**
  * Link (`design/components/link.md`): navigation as text, or in Button's
  * costume. The costume sets Button's attributes and composes its class, so
  * Button's recipe styles it; the element stays an `<a>`. A caller that
  * listens for `navigate` gets the clicks that would navigate this tab, with
- * the browser's navigation stopped, and the browser keeps the rest.
+ * the browser's navigation stopped; without one, the application's navigation
+ * does (`routeTo`); and the browser keeps the rest.
  */
 export default describeMember({
   member: 'Link',
@@ -47,8 +59,7 @@ export default describeMember({
   derived: {
     navigatesHere: NAVIGATES_HERE,
     // An external link opens a new tab, so it is never the router's.
-    route:
-      "(event: MouseEvent): void => { if (external || !navigatesHere(event)) return; event.preventDefault(); emit('navigate', href) }",
+    route: `(event: MouseEvent): void => { if (external || !navigatesHere(event)) return; ${routeTo('href')} }`,
   },
   // The spec's `agent` fence. A press is the link's own click (`agentPress`), so the router gets
   // it through `navigate` as it gets a person's, and without a router the browser follows the

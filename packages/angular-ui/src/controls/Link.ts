@@ -15,6 +15,7 @@ import {
   SlotTemplate,
   agentMember,
   agentPress,
+  appNavigation,
   derived,
   elementRef,
   mountEffect,
@@ -161,8 +162,14 @@ export class Link {
   )
   protected readonly route = derived(() => (event: MouseEvent): void => {
     if (this.$p.external || !this.navigatesHere.value(event)) return
+    if (this.$.listening(this.onNavigate, 'onNavigate')) {
+      event.preventDefault()
+      this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
+      return
+    }
+    if (appNavigation() === undefined) return
     event.preventDefault()
-    this.$.emit(this.onNavigate, 'onNavigate', this.$p.href)
+    appNavigation()?.(this.$p.href)
   })
   private release1: (() => void) | undefined
 
@@ -217,9 +224,7 @@ export class Link {
 
   protected h1($event: MouseEvent): void {
     if (!(this.$p.variant === 'button')) return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected e10() {
@@ -276,9 +281,7 @@ export class Link {
 
   protected h2($event: MouseEvent): void {
     if (this.$p.variant === 'button') return
-    if (this.$.listening(this.onNavigate, 'onNavigate')) {
-      this.route.value($event)
-    }
+    this.route.value($event)
   }
 
   protected e20() {

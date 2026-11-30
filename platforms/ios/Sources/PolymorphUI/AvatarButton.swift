@@ -43,6 +43,8 @@ public struct PMAvatarButton: PMAvatarButtonRendering {
       // Detached while loading, so a second press never runs a command
       // already in flight.
       guard !loading else { return }
+      // The field being edited commits first, as Button's press does (`PMEditing`).
+      PMEditing.commit()
       props.onClick?()
       triggerAction?()
     } label: {

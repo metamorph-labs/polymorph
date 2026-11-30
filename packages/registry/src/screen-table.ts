@@ -39,11 +39,17 @@ export interface TableProp {
   readonly optional: boolean
 }
 
-/** A member's entry on one platform. Only an absent one says why and names a substitute. */
+/**
+ * A member's entry on one platform. Only an absent one says why and names a substitute. The
+ * values a platform adds to a prop, and those it lacks with why, are kept, so a value only another
+ * platform draws faults as the registry's validation does.
+ */
 export interface TablePlatformEntry {
   readonly status: PlatformStatus
   readonly reason?: string
   readonly substitute?: string
+  readonly adds?: Readonly<Record<string, Readonly<Record<string, string>>>>
+  readonly lacks?: Readonly<Record<string, Readonly<Record<string, string>>>>
 }
 
 /**
@@ -140,7 +146,10 @@ export interface ScreenTable {
  */
 export type CompactProp = readonly [name: string, type: number, optional: 0 | 1]
 
-/** The platforms on which a member is not native. A platform left out is `{ status: 'native' }`. */
+/**
+ * The platforms on which a member is not native or adds or lacks a value. A platform left out is
+ * `{ status: 'native' }`.
+ */
 export type CompactPlatforms = Readonly<Partial<Record<Platform, TablePlatformEntry>>>
 
 /** The frameworks whose entry is not a bare `native`. A framework left out is `{ status: 'native' }`. */
@@ -286,7 +295,11 @@ export function compactTable(registry: TableSource): CompactTable {
     const kept: Partial<Record<Platform, TablePlatformEntry>> = {}
     for (const platform of PLATFORMS) {
       const entry = entries[platform]
-      if (entry.status === 'native') continue
+      const values = {
+        ...(entry.adds === undefined ? {} : { adds: entry.adds }),
+        ...(entry.lacks === undefined ? {} : { lacks: entry.lacks }),
+      }
+      if (entry.status === 'native' && Object.keys(values).length === 0) continue
       // Only an absent entry's reason and substitute reach a fault.
       kept[platform] =
         entry.status === 'absent'
@@ -295,7 +308,7 @@ export function compactTable(registry: TableSource): CompactTable {
               ...(entry.reason === undefined ? {} : { reason: entry.reason }),
               ...(entry.substitute === undefined ? {} : { substitute: entry.substitute }),
             }
-          : { status: entry.status }
+          : { status: entry.status, ...values }
     }
     return Object.keys(kept).length === 0 ? undefined : kept
   }

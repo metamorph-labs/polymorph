@@ -185,8 +185,9 @@ export type PromptInputProps = AttachmentProps & {
   /** The characters that open a list of suggestions: `@` for people, `/` for commands. */
   triggers?: PromptTrigger[]
   /**
-   * Prompts the reader sends with one press: a row of Buttons above the frame, one line that
-   * scrolls sideways when it does not fit. A press calls `onSubmit` with the prompt.
+   * Prompts a press writes into the field: a row of Buttons above the frame, offered while the
+   * field is empty, one line that scrolls sideways when it does not fit. A press fills the field
+   * and focuses it, and sends nothing.
    */
   suggestedPrompts?: string[]
   /** The toolbar's start slot for `sm` vocabulary controls, such as a model Select or a tools Menu. */
@@ -477,10 +478,21 @@ export function PromptInput(props: PromptInputProps) {
     if (value === undefined) setUncontrolled('')
   }
 
-  /** A suggested prompt is sent as written, and the field's own text stays. */
+  /**
+   * The suggested prompts are offered while the field holds no words, so a press never writes
+   * over the reader's own.
+   */
+  const offering = suggestedPrompts.length > 0 && text.trim() === ''
+
+  /**
+   * A press writes the prompt into the field as one change and moves focus there, the caret after
+   * the last word, before the row leaves with the Button that had focus. Nothing is sent.
+   */
   function suggest(prompt: string) {
-    if (disabled || streaming || prompt.trim() === '') return
-    onSubmit(prompt)
+    if (disabled || streaming || text.trim() !== '') return
+    setText(prompt)
+    placeCaret.current = prompt.length
+    field.current?.focus()
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
@@ -596,7 +608,7 @@ export function PromptInput(props: PromptInputProps) {
     >
       {/* The suggested prompts: one row above the frame, named at every width, which scrolls
           sideways inside itself when its Buttons do not fit. */}
-      {suggestedPrompts.length === 0 ? null : (
+      {!offering ? null : (
         <div
           ref={prompts}
           role="group"

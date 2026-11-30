@@ -195,8 +195,14 @@ object PMPhoneInput : PMPhoneInputRendering {
     @Composable
     private fun PhoneRow(gap: Dp, country: Dp, number: Dp, modifier: Modifier, content: @Composable () -> Unit) {
         Layout(content = content, modifier = modifier) { measurables, constraints ->
-            val width = constraints.maxWidth
             val spacing = gap.roundToPx()
+            // Offered no width to fill (a parent asking for an intrinsic width, a horizontal
+            // scroll), the row asks for the country at its width and the number at its least.
+            val width = if (constraints.hasBoundedWidth) {
+                constraints.maxWidth
+            } else {
+                maxOf(constraints.minWidth, country.roundToPx() + spacing + number.roundToPx())
+            }
             val shown = (width - spacing - number.roundToPx()).coerceIn(0, country.roundToPx())
             val widths = listOf(shown, (width - spacing - shown).coerceAtLeast(0))
             val tallest = measurables.zip(widths).maxOfOrNull { (it, w) -> it.maxIntrinsicHeight(w) } ?: 0
