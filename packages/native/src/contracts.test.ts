@@ -261,6 +261,16 @@ describe(`the generated contracts (${GENERATED})`, () => {
     expect(select.match(/public init\(/g)?.length).toBe(2)
     // A new member with a view gets them without a list to edit: none is written by hand.
     expect(file).not.toContain('MARK')
+    // An initialiser without `children` takes no view builder, which a trailing closure could
+    // fall into: `PMCard { … }` is the card's content, never its media.
+    const bare = [...file.matchAll(/and no content[^\n]*\n {2}public init[^]*?\n {2}\) \{/g)]
+    expect(bare.length).toBeGreaterThan(0)
+    for (const init of bare) expect(init[0]).not.toContain('@ViewBuilder')
+    for (const member of ['PMCard', 'PMDetailPage', 'PMDialog']) {
+      expect(new RegExp(`extension ${member} \\{([^]*?)\\n\\}\\n`).exec(file)?.[1]).not.toContain(
+        'and no content',
+      )
+    }
   })
 
   it("Button's contract", () => {

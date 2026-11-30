@@ -116,27 +116,6 @@ extension PMAlert {
     ))
   }
 
-  /// Alert from its props, and no content: the fields of `PMAlertProps`.
-  public init<ActionContent: View, SecondaryActionContent: View>(
-    tone: PMAlertTone? = nil,
-    title: String? = nil,
-    @ViewBuilder action: () -> ActionContent = { EmptyView() },
-    @ViewBuilder secondaryAction: () -> SecondaryActionContent = { EmptyView() },
-    onDismiss: (@MainActor () -> Void)? = nil,
-    dismissLabel: String? = nil,
-    icon: PMUnsupportedAlertIcon? = nil
-  ) {
-    self.init(props: PMAlertProps(
-      tone: tone,
-      title: title,
-      action: ActionContent.self == EmptyView.self ? nil : AnyView(action()),
-      secondaryAction: SecondaryActionContent.self == EmptyView.self ? nil : AnyView(secondaryAction()),
-      onDismiss: onDismiss,
-      dismissLabel: dismissLabel,
-      icon: icon
-    ))
-  }
-
   /// Alert from its props, its words as `text`: the fields of `PMAlertProps`.
   public init<ActionContent: View, SecondaryActionContent: View>(
     _ text: String,
@@ -363,39 +342,6 @@ extension PMArtifactPane {
       children: AnyView(children())
     ))
   }
-
-  /// ArtifactPane from its props, and no content: the fields of `PMArtifactPaneProps`.
-  public init<ActionsContent: View>(
-    title: String,
-    kind: PMArtifactPaneKind? = nil,
-    meta: String? = nil,
-    streaming: Bool? = nil,
-    streamingLabel: String? = nil,
-    @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
-    onClose: (@MainActor () -> Void)? = nil,
-    closeLabel: String? = nil,
-    views: [PMArtifactView]? = nil,
-    viewsLabel: String? = nil,
-    view: String? = nil,
-    defaultView: String? = nil,
-    onViewChange: (@MainActor (String) -> Void)? = nil
-  ) {
-    self.init(props: PMArtifactPaneProps(
-      title: title,
-      kind: kind,
-      meta: meta,
-      streaming: streaming,
-      streamingLabel: streamingLabel,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      onClose: onClose,
-      closeLabel: closeLabel,
-      views: views,
-      viewsLabel: viewsLabel,
-      view: view,
-      defaultView: defaultView,
-      onViewChange: onViewChange
-    ))
-  }
 }
 
 extension PMAttachmentChip {
@@ -479,37 +425,6 @@ extension PMAuthPage {
       layout: layout,
       illustration: IllustrationContent.self == EmptyView.self ? nil : AnyView(illustration()),
       children: AnyView(children())
-    ))
-  }
-
-  /// AuthPage from its props, and no content: the fields of `PMAuthPageProps`.
-  public init<BrandContent: View, BackActionContent: View, CardFooterContent: View, FooterContent: View, DescriptionContent: View, IllustrationContent: View>(
-    loadStatus: PMLoadStatus,
-    onRetry: (@MainActor () -> Void)? = nil,
-    title: String,
-    @ViewBuilder brand: () -> BrandContent = { EmptyView() },
-    @ViewBuilder backAction: () -> BackActionContent = { EmptyView() },
-    onSubmit: (@MainActor () -> Void)? = nil,
-    @ViewBuilder cardFooter: () -> CardFooterContent = { EmptyView() },
-    @ViewBuilder footer: () -> FooterContent = { EmptyView() },
-    @ViewBuilder description: () -> DescriptionContent = { EmptyView() },
-    transitionKey: String? = nil,
-    layout: PMAuthPageLayout? = nil,
-    @ViewBuilder illustration: () -> IllustrationContent = { EmptyView() }
-  ) {
-    self.init(props: PMAuthPageProps(
-      loadStatus: loadStatus,
-      onRetry: onRetry,
-      title: title,
-      brand: BrandContent.self == EmptyView.self ? nil : AnyView(brand()),
-      backAction: BackActionContent.self == EmptyView.self ? nil : AnyView(backAction()),
-      onSubmit: onSubmit,
-      cardFooter: CardFooterContent.self == EmptyView.self ? nil : AnyView(cardFooter()),
-      footer: FooterContent.self == EmptyView.self ? nil : AnyView(footer()),
-      description: DescriptionContent.self == EmptyView.self ? nil : AnyView(description()),
-      transitionKey: transitionKey,
-      layout: layout,
-      illustration: IllustrationContent.self == EmptyView.self ? nil : AnyView(illustration())
     ))
   }
 }
@@ -836,29 +751,6 @@ extension PMCard {
       children: AnyView(children())
     ))
   }
-
-  /// Card from its props, and no content: the fields of `PMCardProps`.
-  public init<MediaContent: View>(
-    title: String? = nil,
-    headingLevel: PMCardHeadingLevel? = nil,
-    patch: PMCardPatch? = nil,
-    `as`: PMCardAs? = nil,
-    href: String? = nil,
-    label: String? = nil,
-    onNavigate: (@MainActor (String) -> Void)? = nil,
-    @ViewBuilder media: () -> MediaContent = { EmptyView() }
-  ) {
-    self.init(props: PMCardProps(
-      title: title,
-      headingLevel: headingLevel,
-      patch: patch,
-      as: `as`,
-      href: href,
-      label: label,
-      onNavigate: onNavigate,
-      media: MediaContent.self == EmptyView.self ? nil : AnyView(media())
-    ))
-  }
 }
 
 extension PMCarousel {
@@ -930,21 +822,6 @@ extension PMChatThread {
       streaming: streaming,
       messages: messages,
       children: AnyView(children())
-    ))
-  }
-
-  /// ChatThread from its props, and no content: the fields of `PMChatThreadProps`.
-  public init<EmptyContent: View>(
-    label: String,
-    @ViewBuilder empty: () -> EmptyContent = { EmptyView() },
-    streaming: Bool? = nil,
-    messages: PMChatThreadMessages? = nil
-  ) {
-    self.init(props: PMChatThreadProps(
-      label: label,
-      empty: EmptyContent.self == EmptyView.self ? nil : AnyView(empty()),
-      streaming: streaming,
-      messages: messages
     ))
   }
 }
@@ -1433,28 +1310,6 @@ extension PMCommentThread.Comment {
       actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
       replies: RepliesContent.self == EmptyView.self ? nil : AnyView(replies()),
       children: AnyView(children())
-    ))
-  }
-
-  /// CommentThread.Comment from its props, and no content: the fields of
-  /// `PMCommentThreadCommentProps`.
-  public init<AvatarContent: View, TimeContent: View, MetaContent: View, ActionsContent: View, RepliesContent: View>(
-    author: String,
-    @ViewBuilder avatar: () -> AvatarContent = { EmptyView() },
-    @ViewBuilder time: () -> TimeContent = { EmptyView() },
-    edited: Bool? = nil,
-    @ViewBuilder meta: () -> MetaContent = { EmptyView() },
-    @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
-    @ViewBuilder replies: () -> RepliesContent = { EmptyView() }
-  ) {
-    self.init(props: PMCommentThreadCommentProps(
-      author: author,
-      avatar: AvatarContent.self == EmptyView.self ? nil : AnyView(avatar()),
-      time: TimeContent.self == EmptyView.self ? nil : AnyView(time()),
-      edited: edited,
-      meta: MetaContent.self == EmptyView.self ? nil : AnyView(meta()),
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      replies: RepliesContent.self == EmptyView.self ? nil : AnyView(replies())
     ))
   }
 }
@@ -1981,37 +1836,6 @@ extension PMDetailPage {
       children: AnyView(children())
     ))
   }
-
-  /// DetailPage from its props, and no content: the fields of `PMDetailPageProps`.
-  public init<MediaContent: View, TitleEditContent: View, MetaContent: View, ActionsContent: View, TabsContent: View, AsideContent: View>(
-    loadStatus: PMLoadStatus,
-    onRetry: (@MainActor () -> Void)? = nil,
-    backLabel: String,
-    onBack: @escaping @MainActor () -> Void,
-    title: String,
-    @ViewBuilder media: () -> MediaContent = { EmptyView() },
-    @ViewBuilder titleEdit: () -> TitleEditContent = { EmptyView() },
-    @ViewBuilder meta: () -> MetaContent = { EmptyView() },
-    @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
-    @ViewBuilder tabs: () -> TabsContent = { EmptyView() },
-    @ViewBuilder aside: () -> AsideContent = { EmptyView() },
-    stickyAside: Bool? = nil
-  ) {
-    self.init(props: PMDetailPageProps(
-      loadStatus: loadStatus,
-      onRetry: onRetry,
-      backLabel: backLabel,
-      onBack: onBack,
-      title: title,
-      media: MediaContent.self == EmptyView.self ? nil : AnyView(media()),
-      titleEdit: TitleEditContent.self == EmptyView.self ? nil : AnyView(titleEdit()),
-      meta: MetaContent.self == EmptyView.self ? nil : AnyView(meta()),
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      tabs: TabsContent.self == EmptyView.self ? nil : AnyView(tabs()),
-      aside: AsideContent.self == EmptyView.self ? nil : AnyView(aside()),
-      stickyAside: stickyAside
-    ))
-  }
 }
 
 extension PMDialog {
@@ -2047,39 +1871,6 @@ extension PMDialog {
       presentation: presentation,
       closeLabel: closeLabel,
       children: AnyView(children())
-    ))
-  }
-
-  /// Dialog from its props, and no content: the fields of `PMDialogProps`.
-  public init<TriggerContent: View, FooterContent: View>(
-    title: String,
-    open: Bool? = nil,
-    defaultOpen: Bool? = nil,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    @ViewBuilder trigger: () -> TriggerContent = { EmptyView() },
-    description: String? = nil,
-    size: PMControlSize? = nil,
-    @ViewBuilder footer: () -> FooterContent = { EmptyView() },
-    dismissible: Bool? = nil,
-    initialFocus: PMDialogInitialFocus? = nil,
-    alert: Bool? = nil,
-    presentation: PMDialogPresentation? = nil,
-    closeLabel: String? = nil
-  ) {
-    self.init(props: PMDialogProps(
-      title: title,
-      open: open,
-      defaultOpen: defaultOpen,
-      onOpenChange: onOpenChange,
-      trigger: TriggerContent.self == EmptyView.self ? nil : AnyView(trigger()),
-      description: description,
-      size: size,
-      footer: FooterContent.self == EmptyView.self ? nil : AnyView(footer()),
-      dismissible: dismissible,
-      initialFocus: initialFocus,
-      alert: alert,
-      presentation: presentation,
-      closeLabel: closeLabel
     ))
   }
 }
@@ -2163,35 +1954,6 @@ extension PMDrawer {
       initialFocus: initialFocus,
       closeLabel: closeLabel,
       children: AnyView(children())
-    ))
-  }
-
-  /// Drawer from its props, and no content: the fields of `PMDrawerProps`.
-  public init<FooterContent: View>(
-    title: String,
-    side: PMDrawerSide? = nil,
-    size: PMControlSize? = nil,
-    open: Bool? = nil,
-    defaultOpen: Bool? = nil,
-    onOpenChange: (@MainActor (Bool) -> Void)? = nil,
-    description: String? = nil,
-    @ViewBuilder footer: () -> FooterContent = { EmptyView() },
-    dismissible: Bool? = nil,
-    initialFocus: PMDrawerInitialFocus? = nil,
-    closeLabel: String? = nil
-  ) {
-    self.init(props: PMDrawerProps(
-      title: title,
-      side: side,
-      size: size,
-      open: open,
-      defaultOpen: defaultOpen,
-      onOpenChange: onOpenChange,
-      description: description,
-      footer: FooterContent.self == EmptyView.self ? nil : AnyView(footer()),
-      dismissible: dismissible,
-      initialFocus: initialFocus,
-      closeLabel: closeLabel
     ))
   }
 }
@@ -2381,25 +2143,6 @@ extension PMFilterBar {
       fold: fold,
       messages: messages,
       children: AnyView(children())
-    ))
-  }
-
-  /// FilterBar from its props, and no content: the fields of `PMFilterBarProps`.
-  public init<SearchContent: View>(
-    isFiltered: Bool,
-    onClear: @escaping @MainActor () -> Void,
-    @ViewBuilder search: () -> SearchContent = { EmptyView() },
-    resultCount: PMFilterResultCount? = nil,
-    fold: PMFilterBarFold? = nil,
-    messages: PMFilterBarMessages? = nil
-  ) {
-    self.init(props: PMFilterBarProps(
-      isFiltered: isFiltered,
-      onClear: onClear,
-      search: SearchContent.self == EmptyView.self ? nil : AnyView(search()),
-      resultCount: resultCount,
-      fold: fold,
-      messages: messages
     ))
   }
 }
@@ -4144,35 +3887,6 @@ extension PMSearchPage {
       filters: FiltersContent.self == EmptyView.self ? nil : AnyView(filters()),
       stickySearch: stickySearch,
       children: AnyView(children())
-    ))
-  }
-
-  /// SearchPage from its props, and no content: the fields of `PMSearchPageProps`.
-  public init<SearchContent: View, ActionsContent: View, FiltersContent: View>(
-    loadStatus: PMLoadStatus,
-    onRetry: (@MainActor () -> Void)? = nil,
-    title: String,
-    @ViewBuilder search: () -> SearchContent,
-    searchLabel: String,
-    emptyState: PMEmptyStateProps,
-    description: String? = nil,
-    @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
-    onSubmit: (@MainActor () -> Void)? = nil,
-    @ViewBuilder filters: () -> FiltersContent = { EmptyView() },
-    stickySearch: Bool? = nil
-  ) {
-    self.init(props: PMSearchPageProps(
-      loadStatus: loadStatus,
-      onRetry: onRetry,
-      title: title,
-      search: AnyView(search()),
-      searchLabel: searchLabel,
-      emptyState: emptyState,
-      description: description,
-      actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      onSubmit: onSubmit,
-      filters: FiltersContent.self == EmptyView.self ? nil : AnyView(filters()),
-      stickySearch: stickySearch
     ))
   }
 }
