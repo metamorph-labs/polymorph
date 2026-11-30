@@ -12,7 +12,7 @@ export const definition: ElementDefinition = {
   tag: 'poly-detail-page',
   member: 'DetailPage',
   props: { backLabel: 'string', stickyAside: 'boolean', title: 'string' },
-  events: { onBack: { type: 'poly-back' } },
+  events: { onBack: { type: 'poly-back', listened: true } },
   slots: ['actions', 'aside', 'children', 'media', 'meta', 'tabs', 'titleEdit'],
 }
 

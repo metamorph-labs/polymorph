@@ -3579,10 +3579,12 @@ public struct PMDetailPageProps {
   /// Added by the native contract, not from the spec: loading again after it failed. Set, the
   /// failed state’s Alert offers it as its action; absent, the Alert has none.
   public var onRetry: (@MainActor () -> Void)?
-  public var backLabel: String
-  public var onBack: @MainActor () -> Void
   /// The entity's name, rendered as the page's `<h1>`.
   public var title: String
+  /// The back Button's name, drawn with `onBack`; without both, the page draws no back control.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
   /// The entity's picture, drawn above the header at the width of the page's content box: an Image,
   /// or a Carousel of them. Its height is the picture's ratio.
   public var media: PMContent?
@@ -3611,9 +3613,9 @@ public struct PMDetailPageProps {
   public init(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    backLabel: String,
-    onBack: @escaping @MainActor () -> Void,
     title: String,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     media: PMContent? = nil,
     titleEdit: PMContent? = nil,
     meta: PMContent? = nil,
@@ -3625,9 +3627,9 @@ public struct PMDetailPageProps {
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
+    self.title = title
     self.backLabel = backLabel
     self.onBack = onBack
-    self.title = title
     self.media = media
     self.titleEdit = titleEdit
     self.meta = meta

@@ -84,6 +84,34 @@
       XCTAssertNil(wide.element(role: .button, named: "All tickets"), "the split draws a way back")
     }
 
+    /// DetailPage draws its back Button only with `backLabel` and `onBack`; a
+    /// page pushed onto a navigation stack takes neither, because the bar
+    /// draws the system's Back, and then the page draws no second one
+    /// (`detail-page.md`, The way back).
+    func testADetailPageDrawsItsWayBackOnlyWithItsNameAndItsAction() throws {
+      var backs = 0
+      let given = Scene(
+        PMDetailPage(
+          props: PMDetailPageProps(
+            loadStatus: .ready, title: "Northwind Traders", backLabel: "Back to customers",
+            onBack: { backs += 1 }, children: AnyView(Text(verbatim: "The account.")))))
+      defer { given.close() }
+      press(try XCTUnwrap(given.element(role: .button, named: "Back to customers")))
+      XCTAssertEqual(backs, 1)
+
+      let pushed = Scene(
+        PMDetailPage(
+          props: PMDetailPageProps(
+            loadStatus: .ready, title: "Northwind Traders",
+            children: AnyView(Text(verbatim: "The account.")))))
+      defer { pushed.close() }
+      XCTAssertNotNil(pushed.element(named: "Northwind Traders"), "the title is not drawn")
+      XCTAssertEqual(
+        Scene.elements(in: pushed.host).filter {
+          attribute($0, "accessibilityRole") == NSAccessibility.Role.button.rawValue
+        }.count, 0, "a page with no way back draws a button")
+    }
+
     // MARK: Helpers
 
     private func press(_ element: NSObject) {

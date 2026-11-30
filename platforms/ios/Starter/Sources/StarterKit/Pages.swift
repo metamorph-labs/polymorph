@@ -4,16 +4,14 @@ import PolymorphTokens
 import PolymorphUI
 import SwiftUI
 
-/// One item's page. The system's bar above it draws Back too, because
-/// DetailPage always draws its own.
+/// One item's page. The system's bar above it draws Back, so the page draws none.
 struct ItemPage: View {
   let store: Store
   let item: Item
 
   var body: some View {
     PMDetailPage(
-      loadStatus: store.status(empty: false), onRetry: store.retry, backLabel: "Home",
-      onBack: { store.item = nil }, title: item.title
+      loadStatus: store.status(empty: false), onRetry: store.retry, title: item.title
     ) {
       PMText(item.detail)
     }

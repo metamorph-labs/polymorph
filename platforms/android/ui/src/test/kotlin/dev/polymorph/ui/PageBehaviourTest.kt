@@ -167,6 +167,34 @@ class PageBehaviourTest {
     }
 
     /**
+     * DetailPage draws its back Button only with `backLabel` and `onBack`; a page under a top
+     * app bar that draws the up arrow takes neither, and then draws no second way back
+     * (`detail-page.md`, "The way back").
+     */
+    @Test
+    fun aDetailPageDrawsItsWayBackOnlyWithItsNameAndItsAction() = runComposeUiTest {
+        var given by mutableStateOf(true)
+        var backs = 0
+        setContent {
+            Harness.Scene(Harness.passes.first()) {
+                PMDetailPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    backLabel = if (given) "Customers" else null,
+                    onBack = if (given) ({ backs += 1 }) else null,
+                    title = "Northwind Traders",
+                ) { Text("The account.") }
+            }
+        }
+        onNode(member("Button") and hasContentDescription("Customers")).performSemanticsAction(SemanticsActions.OnClick)
+        waitForIdle()
+        assertEquals(1, backs, "the way back calls onBack once")
+        given = false
+        waitForIdle()
+        onNode(hasText("Northwind Traders")).assertExists()
+        assertTrue(onAllNodes(member("Button")).fetchSemanticsNodes().isEmpty(), "a page with no way back draws a Button")
+    }
+
+    /**
      * A DetailPage whose parent asks for its intrinsic width: its header (the title and the
      * actions) and its regions (the body and the aside) are measured with no width to fill.
      */

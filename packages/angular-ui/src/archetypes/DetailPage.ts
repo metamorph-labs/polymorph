@@ -13,7 +13,10 @@ import { Button, type ButtonProps } from '../controls/Button'
 
 /** The full view of one entity: the inputs it takes, by the React member's prop names. */
 export interface DetailPageProps {
-  backLabel: string
+  /**
+   * The back Button's name, drawn with `onBack`; without both, the page draws no back control.
+   */
+  backLabel?: string
   /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
@@ -44,67 +47,70 @@ export interface DetailPageProps {
 <div
 [attr.class]="e1()"
 data-member="detail-page"
-><!-- back -->
+>@if (e2()) {<!-- back -->
 <div
-[attr.class]="e2()"
+[attr.class]="e3()"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
 icon="back"
-[label]="e3()"
+[label]="e4()"
 (click)="h1()"
-></pm-button></div>
-@if (e4()) {<!-- media -->
+></pm-button></div>}
+@if (e5()) {<!-- media -->
 <div
-[attr.class]="e5()"
+[attr.class]="e6()"
 data-detail-page-part="media"
 ><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>}
 <!-- header -->
 <div
-[attr.class]="e6()"
+[attr.class]="e7()"
 ><!-- identity -->
 <div
-[attr.class]="e7()"
->@if (e8()) {<!-- titleRow -->
+[attr.class]="e8()"
+>@if (e9()) {<!-- titleRow -->
 <div
-[attr.class]="e9()"
+[attr.class]="e10()"
 ><!-- title -->
 <h1
-[attr.class]="e10()"
->{{ e11() }}</h1>
+[attr.class]="e11()"
+>{{ e12() }}</h1>
 <!-- titleEdit -->
 <div
-[attr.class]="e12()"
+[attr.class]="e13()"
 ><ng-container [pmSlotOutlet]="'titleEdit'" [pmSlotOf]="$" /></div></div>} @else {<!-- title -->
 <h1
-[attr.class]="e13()"
->{{ e14() }}</h1>}
-@if (e15()) {<!-- meta -->
+[attr.class]="e14()"
+>{{ e15() }}</h1>}
+@if (e16()) {<!-- meta -->
 <div
-[attr.class]="e16()"
+[attr.class]="e17()"
 ><ng-container [pmSlotOutlet]="'meta'" [pmSlotOf]="$" /></div>}</div>
-@if (e17()) {<!-- actions -->
+@if (e18()) {<!-- actions -->
 <div
-[attr.class]="e18()"
+[attr.class]="e19()"
 ><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" /></div>}</div>
 <ng-container [pmSlotOutlet]="'tabs'" [pmSlotOf]="$" />
-@if (e19()) {<!-- body -->
+@if (e20()) {<!-- body -->
 <div
-[attr.class]="e20()"
-[attr.data-aside]="e21()"
-[attr.data-sticky-aside]="e22()"
+[attr.class]="e21()"
+[attr.data-aside]="e22()"
+[attr.data-sticky-aside]="e23()"
 ><!-- main -->
 <div
-[attr.class]="e23()"
+[attr.class]="e24()"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
-@if (e24()) {<!-- aside -->
+@if (e25()) {<!-- aside -->
 <div
-[attr.class]="e25()"
+[attr.class]="e26()"
 ><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" /></div>}</div>}</div>`,
 })
 export class DetailPage {
-  readonly backLabel = input.required<DetailPageProps['backLabel']>()
+  /**
+   * The back Button's name, drawn with `onBack`; without both, the page draws no back control.
+   */
+  readonly backLabel = input<DetailPageProps['backLabel']>(undefined)
   /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
@@ -120,6 +126,9 @@ export class DetailPage {
    * The entity's name, rendered as the page's `<h1>`.
    */
   readonly title = input.required<DetailPageProps['title']>()
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
   readonly onBack = output<void>({ alias: 'back' })
   protected readonly $ = useMember({
     events: ['back'],
@@ -140,116 +149,125 @@ export class DetailPage {
   }
 
   protected e2() {
+    return this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack')
+  }
+
+  protected e3() {
+    if (!(this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack')))
+      return undefined as never
     return styles.back
   }
 
-  protected e3(): ButtonProps['label'] {
+  protected e4(): ButtonProps['label'] {
+    if (!(this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack')))
+      return undefined as never
     return this.$p.backLabel
   }
 
   protected h1(): void {
+    if (!(this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack'))) return
     this.$.emit(this.onBack, 'onBack')
   }
 
-  protected e4() {
+  protected e5() {
     return this.$.filled('media')
   }
 
-  protected e5() {
+  protected e6() {
     if (!this.$.filled('media')) return undefined as never
     return styles.media
   }
 
-  protected e6() {
+  protected e7() {
     return styles.header
   }
 
-  protected e7() {
+  protected e8() {
     return styles.identity
   }
 
-  protected e8() {
-    return this.$.filled('titleEdit')
-  }
-
   protected e9() {
-    if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.titleRow
+    return this.$.filled('titleEdit')
   }
 
   protected e10() {
     if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.title
+    return styles.titleRow
   }
 
   protected e11() {
     if (!this.$.filled('titleEdit')) return undefined as never
-    return this.$p.title
+    return styles.title
   }
 
   protected e12() {
     if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.titleEdit
+    return this.$p.title
   }
 
   protected e13() {
-    if (this.$.filled('titleEdit')) return undefined as never
-    return styles.title
+    if (!this.$.filled('titleEdit')) return undefined as never
+    return styles.titleEdit
   }
 
   protected e14() {
     if (this.$.filled('titleEdit')) return undefined as never
-    return this.$p.title
+    return styles.title
   }
 
   protected e15() {
-    return this.$.filled('meta')
+    if (this.$.filled('titleEdit')) return undefined as never
+    return this.$p.title
   }
 
   protected e16() {
+    return this.$.filled('meta')
+  }
+
+  protected e17() {
     if (!this.$.filled('meta')) return undefined as never
     return styles.meta
   }
 
-  protected e17() {
+  protected e18() {
     return this.$.filled('actions')
   }
 
-  protected e18() {
+  protected e19() {
     if (!this.$.filled('actions')) return undefined as never
     return styles.actions
   }
 
-  protected e19() {
-    return this.$.filled('default') || this.$.filled('aside')
-  }
-
   protected e20() {
-    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return styles.body
+    return this.$.filled('default') || this.$.filled('aside')
   }
 
   protected e21() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside') ? '' : undefined
+    return styles.body
   }
 
   protected e22() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside') && this.$p.stickyAside ? '' : undefined
+    return this.$.filled('aside') ? '' : undefined
   }
 
   protected e23() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return styles.main
+    return this.$.filled('aside') && this.$p.stickyAside ? '' : undefined
   }
 
   protected e24() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside')
+    return styles.main
   }
 
   protected e25() {
+    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
+    return this.$.filled('aside')
+  }
+
+  protected e26() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
     if (!this.$.filled('aside')) return undefined as never
     return styles.aside

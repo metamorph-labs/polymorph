@@ -21,7 +21,10 @@ export interface DetailPageProps {
    * Stat and meta Cards, and when omitted the body is one column.
    */
   aside?: JSX.Element
-  backLabel: string
+  /**
+   * The back Button's name, drawn with `onBack`; without both, the page draws no back control.
+   */
+  backLabel?: string
   /**
    * The plain body, omitted when `tabs` provides it.
    */
@@ -35,7 +38,10 @@ export interface DetailPageProps {
    * The identity row, such as Badges, an Avatar and timestamps.
    */
   meta?: JSX.Element
-  onBack: () => void
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
@@ -79,17 +85,18 @@ export default function DetailPage(given: DetailPageProps): JSX.Element {
     )
     return (
       <div class={styles.page} data-member="detail-page">
-        {/* back */}
-        <div class={styles.back}>
-          <Button
-            variant="ghost"
-            tone="neutral"
-            size="sm"
-            icon="back"
-            label={props.backLabel}
-            onClick={() => props.onBack?.()}
-          />
-        </div>
+        {props.backLabel !== undefined && props.onBack !== undefined ? (
+          <div class={styles.back}>
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              icon="back"
+              label={props.backLabel}
+              onClick={() => props.onBack?.()}
+            />
+          </div>
+        ) : null}
         {mediaSlot.filled() ? (
           <div class={styles.media} data-detail-page-part="media">
             {mediaSlot()}

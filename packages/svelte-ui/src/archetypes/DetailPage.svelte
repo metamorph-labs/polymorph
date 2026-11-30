@@ -22,7 +22,10 @@ export interface DetailPageProps {
    * Stat and meta Cards, and when omitted the body is one column.
    */
   aside?: Snippet
-  backLabel: string
+  /**
+   * The back Button's name, drawn with `onBack`; without both, the page draws no back control.
+   */
+  backLabel?: string
   /**
    * The plain body, omitted when `tabs` provides it.
    */
@@ -36,6 +39,9 @@ export interface DetailPageProps {
    * The identity row, such as Badges, an Avatar and timestamps.
    */
   meta?: Snippet
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
   onBack?: () => void
   /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
@@ -78,6 +84,11 @@ let {
   titleEdit,
 }: DetailPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+}
 const slots = {
   get actions() {
     return actions
@@ -109,16 +120,18 @@ const titleEditScope: SlotScope = new SlotScope({
 {@render joined.start?.()
 }{#if joined.shown
   }<div class={styles.page} data-member="detail-page"
-    ><div class={styles.back}
-      ><Button
-        variant="ghost"
-        tone="neutral"
-        size="sm"
-        icon="back"
-        label={backLabel}
-        onClick={() => { onBack?.() }}
-    /></div
-    >{#if slots.media
+    >{#if backLabel !== undefined && listening.back
+      }<div class={styles.back}
+        ><Button
+          variant="ghost"
+          tone="neutral"
+          size="sm"
+          icon="back"
+          label={backLabel}
+          onClick={() => { onBack?.() }}
+      /></div
+    >{/if
+    }{#if slots.media
       }<div class={styles.media} data-detail-page-part="media">{@render media?.()}</div
     >{/if
     }<div class={styles.header}

@@ -240,12 +240,18 @@ describe('DetailPage', () => {
     return container.firstElementChild as HTMLElement
   }
 
-  it('cannot be written without a back action', () => {
-    // A detail page is always reached from somewhere, and an optional back
-    // control would be forgotten.
-    // @ts-expect-error — `onBack` is required.
-    const bad: DetailPageProps = { backLabel: 'Back', title: 'x', children: null }
-    expect(bad.title).toBe('x')
+  it('draws its way back only with its name and its action, so a frame that draws one gets no second', () => {
+    // `detail-page.md`, The way back: a page pushed under a navigation bar takes neither prop.
+    const pushed: DetailPageProps = { title: 'T-2041', children: null }
+    const { container, rerender } = render(<DetailPage {...pushed} />)
+    expect(screen.queryByRole('button')).toBeNull()
+    const root = container.querySelector('[data-member="detail-page"]')
+    expect(root?.firstElementChild?.contains(screen.getByRole('heading', { level: 1 }))).toBe(true)
+    // One without the other draws nothing: the Button needs its name and its action.
+    rerender(<DetailPage {...pushed} backLabel="Back" />)
+    expect(screen.queryByRole('button')).toBeNull()
+    rerender(<DetailPage {...pushed} onBack={() => {}} />)
+    expect(screen.queryByRole('button')).toBeNull()
   })
 
   it('puts the back button before the title, in the DOM as well as on screen', () => {

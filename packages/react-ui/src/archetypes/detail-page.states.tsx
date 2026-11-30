@@ -218,6 +218,26 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'no way back — the frame draws it, so the picture is first',
+      render: () => (
+        <DetailPage
+          title="Harbour print, large"
+          media={
+            <Image
+              src={PICTURE}
+              alt="A print of a harbour at dusk"
+              aspectRatio={16 / 9}
+              fit="cover"
+            />
+          }
+        >
+          <Card>
+            <p>The description.</p>
+          </Card>
+        </DetailPage>
+      ),
+    },
+    {
       name: 'an aside that stays in view — a table of contents beside a long body',
       render: () => (
         <DetailPage

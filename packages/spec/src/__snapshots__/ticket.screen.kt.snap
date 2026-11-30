@@ -72,9 +72,9 @@ interface TicketActions {
 fun TicketScreen(model: TicketModel, actions: TicketActions, composer: PMContent) {
     PMDetailPage(
         loadStatus = model.loadStatus,
+        title = model.subject,
         backLabel = "Back to inbox",
         onBack = actions::onBack,
-        title = model.subject,
         meta = {
             when (model.status) {
                 TicketModel.Status.Open -> {

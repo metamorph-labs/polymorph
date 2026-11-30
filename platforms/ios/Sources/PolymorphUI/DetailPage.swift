@@ -5,7 +5,10 @@
 //
 // The back Button is Button's ghost/neutral/sm with the `back` glyph, first
 // in reading order, before the title, as the web puts it first in the DOM; it
-// sits `space.2` above the title because it belongs to it. The entity's
+// sits `space.2` above the title because it belongs to it. It is drawn only
+// with `backLabel` and `onBack`: a page pushed onto a `NavigationStack` takes
+// neither, because the navigation bar draws the system's Back, and then the
+// picture or the title is the page's first line. The entity's
 // picture (`media`), when there is one, is between them: `space.2` under the
 // back Button, the page column's width, its height the picture's ratio, and
 // the page's gutter above the header. It is drawn in every load state, as the
@@ -43,10 +46,12 @@ public struct PMDetailPage: PMDetailPageRendering {
 
     PMPage(measure: PMRecipe.detailPageMeasure, member: "DetailPage", status: status) {
       VStack(alignment: .leading, spacing: space.s2) {
-        PMButton(
-          props: PMButtonProps(
-            label: props.backLabel, appearance: .ghostNeutral, size: .sm, icon: .back,
-            onClick: props.onBack))
+        if let backLabel = props.backLabel, let onBack = props.onBack {
+          PMButton(
+            props: PMButtonProps(
+              label: backLabel, appearance: .ghostNeutral, size: .sm, icon: .back,
+              onClick: onBack))
+        }
         if let media = props.media {
           media.frame(maxWidth: .infinity, alignment: .leading)
         } else {
@@ -214,7 +219,7 @@ public struct DetailPageStates: PMStates {
   private static func everything(_ status: PMLoadStatus) -> some View {
     PMDetailPage(
       props: PMDetailPageProps(
-        loadStatus: status, onRetry: {}, backLabel: inbox, onBack: {}, title: title, meta: meta(),
+        loadStatus: status, onRetry: {}, title: title, backLabel: inbox, onBack: {}, meta: meta(),
         actions: actions(), tabs: tabs(), aside: aside())
     )
     .pmFixtureScreenTop()
@@ -234,9 +239,9 @@ public struct DetailPageStates: PMStates {
         PMDetailPage(
           props: PMDetailPageProps(
             loadStatus: .ready,
+            title: "Harbour print, large",
             backLabel: "Back to the catalogue",
             onBack: {},
-            title: "Harbour print, large",
             media: AnyView(
               PMImage(
                 props: PMImageProps(
@@ -247,11 +252,28 @@ public struct DetailPageStates: PMStates {
         )
         .pmFixtureScreenTop()
       },
+      PMStateEntry(
+        "no way back — the navigation bar draws it",
+        expect: ["status": "ready", "contains": "Image,Card"]
+      ) {
+        PMDetailPage(
+          props: PMDetailPageProps(
+            loadStatus: .ready,
+            title: "Harbour print, large",
+            media: AnyView(
+              PMImage(
+                props: PMImageProps(
+                  src: "", alt: "A print of a harbour at dusk", aspectRatio: 16.0 / 9.0,
+                  fit: .cover))),
+            children: Self.card("The description."))
+        )
+        .pmFixtureScreenTop()
+      },
       PMStateEntry("no tabs — one body", expect: ["status": "ready", "contains": "Card,Stat"]) {
         PMDetailPage(
           props: PMDetailPageProps(
-            loadStatus: .ready, backLabel: "Back to customers", onBack: {},
-            title: "Northwind Traders", meta: Self.meta(), aside: Self.aside(),
+            loadStatus: .ready, title: "Northwind Traders", backLabel: "Back to customers",
+            onBack: {}, meta: Self.meta(), aside: Self.aside(),
             children: Self.card("The account."))
         )
         .pmFixtureScreenTop()
@@ -261,8 +283,8 @@ public struct DetailPageStates: PMStates {
       ) {
         PMDetailPage(
           props: PMDetailPageProps(
-            loadStatus: .ready, backLabel: Self.inbox, onBack: {},
-            title: "SSO login loops back to the sign-in page", meta: Self.meta(),
+            loadStatus: .ready, title: "SSO login loops back to the sign-in page",
+            backLabel: Self.inbox, onBack: {}, meta: Self.meta(),
             actions: AnyView(PMButton(props: PMButtonProps(label: "Reply"))),
             children: Self.card("The conversation."))
         )
@@ -273,7 +295,7 @@ public struct DetailPageStates: PMStates {
       ) {
         PMDetailPage(
           props: PMDetailPageProps(
-            loadStatus: .ready, backLabel: "Back", onBack: {}, title: "T-2041",
+            loadStatus: .ready, title: "T-2041", backLabel: "Back", onBack: {},
             children: Self.card("The conversation."))
         )
         .pmFixtureScreenTop()
