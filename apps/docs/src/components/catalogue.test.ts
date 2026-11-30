@@ -89,7 +89,12 @@ describe('where a member runs', () => {
 
   it('names where a member runs when it is missing somewhere', () => {
     expect(reachNote(member('Tooltip'))).toBe('Web only')
-    expect(reachNote(member('BarChart'))).toBe('Web and iOS only')
+    // No member runs on the web and iOS alone, so Tooltip is given iOS.
+    const tooltip = member('Tooltip')
+    const ios = { ...tooltip.platforms.ios, status: 'native' as const }
+    expect(reachNote({ ...tooltip, platforms: { ...tooltip.platforms, ios } })).toBe(
+      'Web and iOS only',
+    )
     expect(reachNote(member('ModeSwitch'))).toBe('Web and Android only')
     expect(reachNote(member('ImageEditor'))).toBe('React, iOS and Android only')
   })

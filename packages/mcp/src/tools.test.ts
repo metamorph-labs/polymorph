@@ -273,7 +273,8 @@ describe('get_system_card and get_theme_axes', () => {
     const android = getSystemCard(context, { platform: 'android' })
     expect(android).toBe(renderSystemCard(registry, { platform: 'android' }))
     expect(android).toContain('Rendered for **android**')
-    expect(android).not.toContain('- **BarChart**')
+    // A member absent on the platform has no line of its own.
+    expect(android).not.toContain('- **Tooltip**')
     expect(android).toContain('- **Dialog** (adapted:')
   })
 

@@ -107,7 +107,7 @@ An input's `type` is one TypeScript type, which a web screen declares as it is w
 | `readonly string[]` | model data | `[String]` | `List<String>` |
 | `Set<string>` | model data | `Set<String>` | `Set<String>` |
 | `Record<string, number>` | model data | `[String: Double]` | `Map<String, Double>` |
-| `readonly Readonly<Record<string, string \| number \| null>>[]` | model data | `[[String: PMChartValue?]]` | refused: the member package names no such type |
+| `readonly Readonly<Record<string, string \| number \| null>>[]` | model data | `[[String: PMChartValue?]]` | `List<Map<String, PMChartValue?>>` |
 | `unknown` | model data | `PMJSONValue` | `PMJSONValue` |
 | `File` | model data | `PMFile` | `PMFile` |
 | `DataTableSort` | model data | `PMDataTableSort` | `PMDataTableSort` |
