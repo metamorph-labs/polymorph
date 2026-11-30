@@ -1808,9 +1808,9 @@ extension PMDetailPage {
   public init<MediaContent: View, TitleEditContent: View, MetaContent: View, ActionsContent: View, TabsContent: View, AsideContent: View, Content: View>(
     loadStatus: PMLoadStatus,
     onRetry: (@MainActor () -> Void)? = nil,
-    backLabel: String,
-    onBack: @escaping @MainActor () -> Void,
     title: String,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     @ViewBuilder media: () -> MediaContent = { EmptyView() },
     @ViewBuilder titleEdit: () -> TitleEditContent = { EmptyView() },
     @ViewBuilder meta: () -> MetaContent = { EmptyView() },
@@ -1823,9 +1823,9 @@ extension PMDetailPage {
     self.init(props: PMDetailPageProps(
       loadStatus: loadStatus,
       onRetry: onRetry,
+      title: title,
       backLabel: backLabel,
       onBack: onBack,
-      title: title,
       media: MediaContent.self == EmptyView.self ? nil : AnyView(media()),
       titleEdit: TitleEditContent.self == EmptyView.self ? nil : AnyView(titleEdit()),
       meta: MetaContent.self == EmptyView.self ? nil : AnyView(meta()),

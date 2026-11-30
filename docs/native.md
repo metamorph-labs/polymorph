@@ -226,8 +226,9 @@ navigation bar is inline and untitled, and a page pushed onto the stack is under
 navigation bar, which draws Back and no title. A frame bar that would hold nothing is not drawn:
 AppShell's topbar on the web and on Android, and the navigation bar of the iOS tab bar's root page,
 when the app passes no topbar slot and there is no drawer to open. DetailPage draws a back action
-of its own (`backLabel`, `onBack`), so a DetailPage pushed onto the iOS stack shows the system's
-Back beside its own.
+of its own only when the app passes `backLabel` and `onBack`. A DetailPage pushed onto the iOS
+stack passes neither, because the system's navigation bar draws Back and a second one would lead
+to the same place.
 
 **Who pads for the system bars.** On iOS the system's containers keep the content inside the safe
 area, and a member pads for nothing. On Android the app draws edge to edge, which is the default

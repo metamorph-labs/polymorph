@@ -41,6 +41,7 @@ internal class PMRadarChartModel(
     text: PMChartFormat,
     messages: PMChartMessages,
     box: PMChartBox?,
+    estimate: Double = PMChartGeometry.ESTIMATED_TEXT,
 ) {
     class Profile(val key: String, val series: Int, val paint: PMChartPaint, val path: PMChartPath, val points: List<Pair<Double, Double>?>)
 
@@ -74,8 +75,8 @@ internal class PMRadarChartModel(
     init {
         plot = if (box == null || box.width <= 0 || box.height <= 0 || axes.isEmpty() || rows.isEmpty()) null else {
             val center = box.width / 2 to box.height / 2
-            val radius = min(box.width, box.height) / 2
             val angles = axes.indices.map { PMChartPolar.angle(it, axes.size) }
+            val radius = outerRadius(box, angles, axes.map { it.label }, estimate)
             val keys = (visible.ifEmpty { painted }).map { it.key }
             var top = 0.0
             for (index in axes.indices) {
@@ -162,6 +163,29 @@ internal class PMRadarChartModel(
     companion object {
         /** The rings the scale aims for (`RING_COUNT`). */
         const val RING_COUNT = 4.0
+
+        /**
+         * The outer radius in `box` (`radarRadius`): the largest that keeps every axis name inside
+         * the plot, and at most half its shorter side. Beside a sideways spoke a name runs outward
+         * its estimated width; above or below a vertical one it is centred on it, a line tall. A
+         * name too wide for the plot at any radius sets no bound.
+         */
+        fun outerRadius(box: PMChartBox, angles: List<Double>, names: List<String>, estimate: Double): Double {
+            val halfWidth = box.width / 2
+            val halfHeight = box.height / 2
+            val line = estimate * PMRecipe.chartLineEstimate
+            var radius = min(halfWidth, halfHeight)
+            fun bound(room: Double, share: Double) {
+                if (share < 1e-9 || room <= 0) return
+                radius = min(radius, room / share - LABEL_OFFSET)
+            }
+            angles.forEachIndexed { index, angle ->
+                val width = PMChartGeometry.textWidth(names.getOrElse(index) { "" }, estimate)
+                bound(halfWidth - if (abs(sin(angle)) > LABEL_TILT) width else width / 2, abs(sin(angle)))
+                bound(halfHeight - if (abs(cos(angle)) > LABEL_TILT) line else line / 2, abs(cos(angle)))
+            }
+            return max(0.0, radius)
+        }
 
         /** How far past a spoke's end its name sits (`LABEL_OFFSET_PX`). */
         const val LABEL_OFFSET = 8.0
@@ -256,8 +280,8 @@ object PMRadarChart : PMRadarChartRendering {
                 } else {
                     null
                 },
-            ) { box, _ ->
-                val measured = PMRadarChartModel(props, hiddenSeries, text, messages, box)
+            ) { box, estimate ->
+                val measured = PMRadarChartModel(props, hiddenSeries, text, messages, box, estimate)
                 measured.plot?.let { Geometry(measured, it, view, lift, entrance, theme, names) }
             }
         }

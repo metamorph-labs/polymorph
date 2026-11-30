@@ -177,6 +177,27 @@ final class ChartVectorTests: XCTestCase {
     }
   }
 
+  /// A RadarChart's outer radius is the engine's: the largest that keeps every axis name inside
+  /// the plot (`radar-chart.md`, Recipe).
+  func testARadarsRadiusLeavesItsAxisNamesRoomAsTheEngineDoes() throws {
+    guard let data = try? Data(contentsOf: Self.file) else {
+      throw XCTSkip("no chart vectors at \(Self.file.path)")
+    }
+    let root = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+    let models = try XCTUnwrap(root["models"] as? [String: Any], "no model vectors")
+    let radars = try XCTUnwrap(models["radar"] as? [[String: Any]], "no radar vectors")
+    XCTAssertFalse(radars.isEmpty)
+    for vector in radars {
+      let input = try XCTUnwrap(vector["input"] as? [String: Any])
+      let box = try XCTUnwrap(input["box"] as? [String: Any])
+      let names = (input["axes"] as? [[String: Any]] ?? []).compactMap { $0["label"] as? String }
+      let plot = try XCTUnwrap(vector["plot"] as? [String: Any])
+      let radius = PMRadarRadius.of(
+        CGSize(width: number(box["width"]), height: number(box["height"])), names: names)
+      XCTAssertEqual(Double(radius), number(plot["radius"]), accuracy: 1e-9, "\(names)")
+    }
+  }
+
   func testAFigureIsWrittenAsTheWebWritesIt() throws {
     for vector in try vectors("numbers") {
       let format = (vector["format"] as? [String: Any]).map { format in

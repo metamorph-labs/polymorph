@@ -79,8 +79,10 @@ describe('the census', () => {
      *    express.
      *  - FunnelChart (`stages`) and Treemap (`items`) are code-wired, as every chart is. Their
      *    data is a payload a document cannot express.
-     *  - MasterDetailPage is code-wired, as DetailPage is. `onBack` is a required callback, and
-     *    on a phone a detail without it has no way back to the list.
+     *  - MasterDetailPage is code-wired. `onBack` is a required callback, and on a phone a
+     *    detail without it has no way back to the list.
+     *  - DetailPage (`title`) is insertable. Its required prop is a string; its way back is
+     *    optional, because a frame that draws one passes neither `backLabel` nor `onBack`.
      *  - SearchPage (`emptyState`) is code-wired, as ListPage is. Its empty state is a props
      *    object a document cannot express.
      *  - The conversation tier splits nine and five. ChatThread, ChatMessage, StreamingText,
@@ -95,8 +97,8 @@ describe('the census', () => {
      *  - RichTextInput is insertable. Every prop is optional: a field starts with no document, and
      *    its handlers and slots are optional.
      */
-    expect(INSERTABLE.length).toBe(86)
-    expect(CODE_WIRED.length).toBe(56)
+    expect(INSERTABLE.length).toBe(87)
+    expect(CODE_WIRED.length).toBe(55)
     expect(new Set(INSERTABLE.map((entry) => entry.component.name)).size).toBe(INSERTABLE.length)
   })
 

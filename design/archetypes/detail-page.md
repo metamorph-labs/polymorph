@@ -1,15 +1,15 @@
 # DetailPage (archetype)
 
-One entity in full: a ticket, a customer, a deployment, a product, a listing. Back control, the
-entity's picture when it has one, identity header, optional tabbed sections, and a main column
-with an aside. A detail read beside the list it was
+One entity in full: a ticket, a customer, a deployment, a product, a listing. A back control
+when the frame around the page draws none, the entity's picture when it has one, identity header,
+optional tabbed sections, and a main column with an aside. A detail read beside the list it was
 picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 
 ## Anatomy & API
 
 ```
 [root — inside AppShell content]
-  [back — ghost/neutral/sm Button icon="back" label from prop]
+  [back? — ghost/neutral/sm Button icon="back" label from prop, with `backLabel` and `onBack`]
   [media? — the entity's picture: an Image, or a Carousel of them]
   [header row: [title + meta] ......... [actions]]
     title: the <h1>, or with `titleEdit` a title row: [<h1>] [the app's InlineEdit]
@@ -20,7 +20,7 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `backLabel` / `onBack` | `string` / `() => void` | required, because a detail page is always reached from somewhere. Renders the back Button |
+| `backLabel` / `onBack` | `string` / `() => void` | given together, they render the back Button (§The way back). Neither: no back control is drawn, because the frame around the page already draws one |
 | `title` | `string` required | the entity's name, rendered as `<h1>` |
 | `media` | `ReactNode` | the entity's picture, above the header at the width of the page's content box: an Image, or a Carousel of Images (§The page's picture) |
 | `titleEdit` | `ReactNode` | an InlineEdit of the entity's name, drawn beside the `<h1>`, so the reader renames the entity in its title (§The name edited in place) |
@@ -59,6 +59,22 @@ Container-first responsiveness (`docs/layout.md`): the root declares
 down below a `40rem` region. The rule and its reasoning are stated once in
 `list-page.md` §In a narrow region.
 
+## The way back
+
+A detail page is always reached from somewhere, and the reader needs one way back to it. The page
+draws that way back when its frame does not. With `backLabel` and `onBack` it draws the back
+Button first, before the picture and the title. With neither, it draws no back control.
+
+- **When the frame draws it.** A page pushed onto a navigation stack whose bar draws the system's
+  own Back (a SwiftUI `NavigationStack`, a Compose top app bar with an up arrow) passes neither
+  prop. A second back control under the system's would be two ways to the same place.
+- **Nothing else moves.** Without the back Button the picture, or the header when there is no
+  picture, is the page's first line, at the page's top padding. The back control is never drawn
+  over the picture, because a control laid on a photograph has no surface of its own to read
+  against.
+- **Both or neither.** The Button needs its name and its action, so the page draws it only when
+  both are given. One without the other draws nothing.
+
 ## The page's picture
 
 A page for one thing opens with its picture when it has one: a product's photographs, a listing's,
@@ -75,15 +91,15 @@ the header, so the reader sees the picture and then its name.
 - **On a phone**, below the page's `40rem` step, the content box is the window less the narrow
   padding, and the picture keeps its ratio, so it is the most of the first screen a wide ratio
   gives.
-- **Around it.** The back control sits `--pm-space-2` above it, as it sits above the header
-  without one, and the page's gutter separates it from the header. The tabs and the body follow
+- **Around it.** The back control, when the page draws one, sits `--pm-space-2` above it, as it
+  sits above the header without one, and the page's gutter separates it from the header. The tabs and the body follow
   the header as they do without it. The slot draws no border, radius or fill of its own: Image and
   Carousel draw their own, and a picture that needs a surface sits in a Card.
-- **The back control stays first.** It is the first stop after the skip target, before the
-  picture's controls, as the page's way back belongs to the page's top.
+- **The back control stays first.** When the page draws it, it is the first stop after the skip
+  target, before the picture's controls, as the page's way back belongs to the page's top.
 
-The native renderings draw the same order inside the page's column: the back Button, the
-picture, the header. The picture is drawn in every load state, as the header is, because the app
+The native renderings draw the same order inside the page's column: the back Button when it is
+given, the picture, the header. The picture is drawn in every load state, as the header is, because the app
 passes it once it has the picture, and Image draws its own loading and failed states.
 
 ## The aside that stays in view
@@ -138,13 +154,13 @@ an action.
 
 Entries: full (back+meta+actions+tabs+aside), no tabs, no aside, minimal
 (back+title+children), a picture above the title (`media`, an Image at 16:9, with meta and an
-aside), an aside that stays in view (`stickyAside`, a TableOfContents and a
-Card beside a runbook whose sections are Headings with ids), a name edited in place
-(`titleEdit` with meta and actions). `requiredSelectors`: —.
+aside), no way back (the frame draws it: the picture first, then the title and a body), an
+aside that stays in view (`stickyAside`, a TableOfContents and a Card beside a runbook whose
+sections are Headings with ids), a name edited in place (`titleEdit` with meta and actions). `requiredSelectors`: —.
 
 ## Motion — Tabs' own; nothing archetype-level. Icons — `back`, plus composed.
-A11y — back is a real button before the `<h1>` in DOM (first tab stop after the
-skip target), and before the picture's controls; tabs own the section outline below the h1.
+A11y — back, when drawn, is a real button before the `<h1>` in DOM (first tab stop after
+the skip target), and before the picture's controls; tabs own the section outline below the h1.
 Where the picture is drawn is held by `detailPageMediaLaw`
 (`packages/conformance/src/detail-page-media.ts`), which every web shell's DetailPage test calls
 with its adapter.

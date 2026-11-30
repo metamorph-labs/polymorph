@@ -155,6 +155,55 @@
       XCTAssertNil(scene.element(role: .button, named: "Status"))
     }
 
+    /// A bar that folds keeps its filters, while wide, as compact fields of
+    /// one width that share the row, each at the top of its line, so the
+    /// labels of fields of different heights line up: a Slider that shows its
+    /// value is taller than a Select by the value's line (`filter-bar.md`,
+    /// Recipe).
+    func testAWideBarKeepsItsFiltersCompactWithTheirLabelsOnOneLine() throws {
+      let filters = AnyView(
+        Group {
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Rating",
+              children: AnyView(
+                PMSelect(
+                  props: PMSelectProps(
+                    options: [.option(PMSelectOption(value: "4", label: "4 or more"))], size: .sm,
+                    emptyOption: "Any rating")))))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Price per night",
+              children: AnyView(
+                PMSlider(props: PMSliderProps(defaultValue: 120, max: 300, showValue: true)))))
+          PMFormField(
+            props: PMFormFieldProps(
+              label: "Guests",
+              children: AnyView(PMNumberInput(props: PMNumberInputProps(defaultValue: 2, size: .sm)))))
+        })
+      // A bar offered no width is the 36rem line wide; this one is given a page's width.
+      let scene = Scene(
+        PMFilterBar(
+          props: PMFilterBarProps(isFiltered: false, onClear: {}, fold: .narrow, children: filters)
+        )
+        .frame(width: 1000),
+        size: CGSize(width: 1100, height: 300))
+      defer { scene.close() }
+      let compact = PMTheme.default.defaultDensity.space.s10 * PMRecipe.filterBarFilterWidth
+      let fields = Scene.elements(in: scene.host).filter {
+        ($0.value(forKey: "accessibilityIdentifier") as? String)?.hasPrefix("member:FormField") ?? false
+      }
+      XCTAssertEqual(fields.count, 3)
+      let frames = fields.map { ($0 as AnyObject).accessibilityFrame() as CGRect }
+      for frame in frames {
+        XCTAssertEqual(frame.width, compact, accuracy: 1, "a filter is \(frame.width) wide, not \(compact)")
+      }
+      // Each field's label is its first line, so fields whose tops are level have their labels on
+      // one line. AppKit's screen coordinates grow upwards: a field's top is its frame's maxY.
+      let tops = frames.map(\.maxY)
+      XCTAssertTrue(tops.allSatisfy { abs($0 - tops[0]) < 1 }, "the fields' tops are at \(tops)")
+    }
+
     /// A key the app gives replaces its default, and a key it leaves out keeps it.
     func testTheBarTakesItsWordsOneAtATime() throws {
       let scene = Scene(
@@ -660,6 +709,44 @@
       second.type("111 222", into: try XCTUnwrap(second.textField()))
       XCTAssertEqual(full, ["111222"], "the pasted code replaces the full one")
       XCTAssertEqual(again, [], "a full code replaced by another does not complete again")
+    }
+
+    /// OTPInput's field lies under its cells and draws nothing: its name is the
+    /// field's accessible name and never its prompt, which would show in the
+    /// gaps between the cells (`otp-input.md`, A11y).
+    func testTheCodesFieldDrawsNoPromptBetweenTheCells() throws {
+      let scene = Scene(PMOTPInput(props: PMOTPInputProps(ariaLabel: "Six-digit code")))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      XCTAssertEqual(field.placeholderString ?? "", "", "the field's name is drawn as its prompt")
+      XCTAssertEqual(field.placeholderAttributedString?.string ?? "", "")
+      XCTAssertNotNil(scene.element(named: "Six-digit code"), "the field lost its name")
+    }
+
+    /// PhoneInput's row holds the country's floor, a calling code of four
+    /// characters, and the number's, fourteen digits, on one line, the country
+    /// taking the room first up to its width; a row too narrow for both wraps,
+    /// the number under the country, each as wide as the row
+    /// (`phone-input.md`, Recipes).
+    func testAPhoneRowTooNarrowForBothFloorsWrapsTheNumberUnderTheCountry() throws {
+      let row = PMPhoneRow(gap: 4, country: 288, code: 104, number: 176)
+      let wide = row.split(600)
+      XCTAssertEqual([wide.country, wide.number], [288, 308])
+      XCTAssertFalse(wide.wraps)
+      let phone = row.split(300)
+      XCTAssertEqual([phone.country, phone.number], [120, 176])
+      XCTAssertFalse(phone.wraps)
+      let narrow = row.split(240)
+      XCTAssertEqual([narrow.country, narrow.number], [240, 240])
+      XCTAssertTrue(narrow.wraps)
+
+      // In a 240pt field the number is on its own line, as wide as the field less its padding.
+      let scene = Scene(
+        PMPhoneInput(props: PMPhoneInputProps(defaultCountry: "UZ", locale: "en-GB", ariaLabel: "Phone"))
+          .frame(width: 240))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      XCTAssertGreaterThan(field.frame.width, 180, "the number shares a line it cannot fit beside the country")
     }
 
     /// A number written with its calling code that arrives whole sets the

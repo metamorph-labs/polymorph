@@ -107,6 +107,12 @@ own code, from the artwork Apple licenses to the app's developer.
   emitted screen takes it from the app around it. `type: 'submit'` submits no form, because
   Apple's answer arrives after the person signs in. Without `pmAppleSignIn` the button is
   disabled, because a press would run Apple's flow and drop its answer.
+- **The capability is the app's.** The member cannot tell whether the app has the Sign in with
+  Apple capability: iOS gives an app no public way to read its own entitlements while it runs
+  (Security's `SecTaskCopyValueForEntitlement` is a macOS function), and the provisioning
+  profile an App Store build is signed with is not in the app. So the button is live whenever
+  `pmAppleSignIn` is set. Without the capability a press shows no sheet: Apple's flow fails at
+  once.
 - **What the app still does.** It adds the Sign in with Apple capability to its target (the
   `com.apple.developer.applesignin` entitlement) and turns Sign in with Apple on for its App ID;
   sends the credential's identity token and authorization code to its server, which verifies the

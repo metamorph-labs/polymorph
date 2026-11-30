@@ -1383,9 +1383,9 @@ fun PMDescriptionList(
 fun PMDetailPage(
     loadStatus: PMLoadStatus,
     onRetry: (() -> Unit)? = null,
-    backLabel: String,
-    onBack: () -> Unit,
     title: String,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
     media: PMContent? = null,
     titleEdit: PMContent? = null,
     meta: PMContent? = null,
@@ -1395,7 +1395,7 @@ fun PMDetailPage(
     stickyAside: Boolean? = null,
     children: PMContent? = null,
 ) {
-    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, backLabel = backLabel, onBack = onBack, title = title, media = media, titleEdit = titleEdit, meta = meta, actions = actions, tabs = tabs, aside = aside, stickyAside = stickyAside, children = children))
+    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, backLabel = backLabel, onBack = onBack, media = media, titleEdit = titleEdit, meta = meta, actions = actions, tabs = tabs, aside = aside, stickyAside = stickyAside, children = children))
 }
 
 /**

@@ -106,8 +106,8 @@ const RUNBOOK: { id: string; label: string; text: [string, string] }[] = [
 
 /**
  * DetailPage (`design/archetypes/detail-page.md`): the full view of one
- * entity. The way back is required and comes before the `<h1>`, so it is the
- * first thing after the skip target. The aside is a column that scrolls with
+ * entity. The way back, when the frame draws none, comes before the `<h1>`,
+ * so it is the first thing after the skip target. The aside is a column that scrolls with
  * the page, or stays in view beside the main column with `stickyAside`; the
  * body is skipped when the tabs are the body and there is no aside, because
  * an empty grid row still adds a gutter.
@@ -118,18 +118,21 @@ export default describeMember({
   recipe: 'archetypes/detail-page',
   defaults: { stickyAside: 'false' },
   template: el('div', { class: ['page'], attrs: { ...identity('DetailPage') } }, [
-    el('div', { part: 'back', class: ['back'] }, [
-      member(
-        'Button',
-        {
-          variant: lit('ghost'),
-          tone: lit('neutral'),
-          size: lit('sm'),
-          icon: lit('back'),
-          label: 'backLabel',
-        },
-        { on: { click: { emit: 'back' } } },
-      ),
+    // The way back, drawn only with its name and its action: a frame that draws its own takes neither.
+    cond('backLabel !== undefined && listening.back', [
+      el('div', { part: 'back', class: ['back'] }, [
+        member(
+          'Button',
+          {
+            variant: lit('ghost'),
+            tone: lit('neutral'),
+            size: lit('sm'),
+            icon: lit('back'),
+            label: 'backLabel',
+          },
+          { on: { click: { emit: 'back' } } },
+        ),
+      ]),
     ]),
     cond('slots.media', [
       el(
@@ -254,6 +257,21 @@ export default describeMember({
         ],
         meta: [fx('Badge', { tone: 'success' }, { default: ['In stock'] })],
         aside: ASIDE,
+        default: body('The description.'),
+      },
+    },
+    {
+      name: 'no way back — the frame draws it, so the picture is first',
+      props: { title: 'Harbour print, large' },
+      slots: {
+        media: [
+          fx('Image', {
+            src: PICTURE,
+            alt: 'A print of a harbour at dusk',
+            aspectRatio: 16 / 9,
+            fit: 'cover',
+          }),
+        ],
         default: body('The description.'),
       },
     },

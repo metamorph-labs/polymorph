@@ -12,10 +12,13 @@ import type { MountAdapter } from './run'
  * box or an order (`docs/conformance.md`), so the law reads where the picture
  * is drawn from the states fixture entry with `media`: after the way back and
  * before the title in the document, at the width of the page's content box, at
- * its own ratio, and the page's gutter above the header.
+ * its own ratio, and the page's gutter above the header. Without a way back
+ * (`detail-page.md`, The way back) the page draws no back control, and the
+ * picture is first, at the page's top padding.
  */
 
 const PICTURE = 'a picture above the title — the page opens with it'
+const NO_WAY_BACK = 'no way back — the frame draws it, so the picture is first'
 
 export interface DetailPageMediaLaw {
   /** The shell's name as the law's titles say it: `Vue`. */
@@ -79,5 +82,20 @@ export function detailPageMediaLaw({ shell, adapter }: DetailPageMediaLaw): void
         ).toBeLessThan(1)
       })
     }
+
+    it('draws no back control without a way back, and the picture at the top of the content box', async () => {
+      const mounted = await adapter.mount('DetailPage', { state: NO_WAY_BACK })
+      unmount = mounted.unmount
+      const detail = mounted.root.querySelector<HTMLElement>('[data-member="detail-page"]')
+      expect(detail, 'the entry draws a DetailPage').not.toBeNull()
+      const root = detail as HTMLElement
+      expect(root.querySelector('button'), 'a back control').toBeNull()
+      const picture = root.querySelector<HTMLElement>('[data-detail-page-part="media"]')
+      expect(picture, 'the picture').not.toBeNull()
+      // The picture is the page's first child, at the page's top padding: nothing above it moved.
+      expect(root.firstElementChild).toBe(picture)
+      const top = box(root).top + Number.parseFloat(getComputedStyle(root).paddingTop)
+      expect(Math.abs(box(picture as HTMLElement).top - top)).toBeLessThan(1)
+    })
   })
 }

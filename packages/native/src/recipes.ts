@@ -268,6 +268,15 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The width below which each of a FilterBar's clusters takes a line of its own.",
   },
   {
+    name: 'filterBarFilterWidth',
+    recipes: ['structure/filter-bar.module.css'],
+    pattern: new RegExp(String.raw`\.filters > \* \{[^}]*?flex: 0 1 ${spaceTen}`),
+    unit: 'space10',
+    doc:
+      'The width each filter of a FilterBar that folds takes in its row while it is wide, ' +
+      'unless the filter needs more, as a range of two dates does.',
+  },
+  {
     name: 'chatThreadMeasure',
     recipes: ['ai/chat-thread.module.css'],
     pattern: new RegExp(String.raw`\.list \{[^}]*?max-inline-size: ${spaceTen}`),
@@ -489,14 +498,26 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   {
     name: 'phoneCountryWidth',
     recipes: ['controls/phone-input.module.css'],
-    pattern: new RegExp(String.raw`\.country \{[^}]*?flex: 0 1 ${spaceTen}`),
+    pattern: new RegExp(String.raw`\.country \{[^}]*?max-inline-size: ${spaceTen}`),
     unit: 'space10',
-    doc: "The width PhoneInput's country starts at, before it gives up the row's shortfall.",
+    doc: "The widest PhoneInput's country is drawn: it takes the row's room up to this width before the number does.",
+  },
+  {
+    name: 'phoneCodeEms',
+    recipes: ['controls/phone-input.module.css'],
+    pattern: /\.country \{[^}]*?flex: 1000 1\s+calc\(\s*var\(--pm-text-entry-size\) \* (\d+) \+/,
+    unit: 'multiple',
+    of: 'text-entry-size',
+    doc:
+      "The narrowest PhoneInput's country is, its frame's padding, gap and chevron aside: room " +
+      'for a calling code of four characters with its plus sign. A row that cannot hold it and ' +
+      "the number's floor wraps, the number under the country. The web multiplies its text-entry " +
+      'size; a native field multiplies its own type size.',
   },
   {
     name: 'phoneNumberEms',
     recipes: ['controls/phone-input.module.css'],
-    pattern: /\.number \{[^}]*?flex: 1 0 calc\(var\(--pm-text-entry-size\) \* (\d+) \+/,
+    pattern: /\.number \{[^}]*?flex: 1 1 calc\(var\(--pm-text-entry-size\) \* (\d+) \+/,
     unit: 'multiple',
     of: 'text-entry-size',
     doc:
@@ -802,12 +823,30 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
     doc: "The type size the engine estimates a chart's words at, `ESTIMATED_AXIS_TEXT_PX`.",
   },
   {
+    name: 'radarLabelOffset',
+    root: 'packages/engine/src',
+    recipes: ['charts/radar-chart.ts'],
+    pattern: /const LABEL_OFFSET_PX = (\d+)/,
+    unit: 'px',
+    doc: "How far past a RadarChart spoke's end its axis name sits, the engine's `LABEL_OFFSET_PX`.",
+  },
+  {
+    name: 'radarLabelTilt',
+    root: 'packages/engine/src',
+    recipes: ['charts/radar-chart.ts'],
+    pattern: /const LABEL_TILT = (\d*\.\d+)/,
+    unit: 'fraction',
+    doc:
+      'The sine past which a RadarChart axis name sits beside its spoke, and the cosine past ' +
+      "which above or below it, the engine's `LABEL_TILT`.",
+  },
+  {
     name: 'chartLineEstimate',
     root: 'packages/engine/src',
-    recipes: ['charts/funnel-chart.ts', 'charts/treemap.ts'],
+    recipes: ['charts/funnel-chart.ts', 'charts/treemap.ts', 'charts/radar-chart.ts'],
     pattern: /const LINE_PX = ESTIMATED_AXIS_TEXT_PX \* (\d*\.?\d+)/,
     unit: 'fraction',
-    doc: "The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`: FunnelChart's and Treemap's `LINE_PX`.",
+    doc: "The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`: FunnelChart's, Treemap's and RadarChart's `LINE_PX`.",
   },
   {
     name: 'chartMonthDays',

@@ -2074,6 +2074,42 @@ class BehaviourTest {
     }
 
     /**
+     * A FilterBar that folds keeps its filters, while wide, as compact fields of one width that
+     * share the row, each at the top of its line, so the labels of fields of different heights
+     * line up: a Slider that shows its value is taller than a Select by the value's line
+     * (`filter-bar.md`, Recipe).
+     */
+    @Test
+    fun aWideFilterBarKeepsItsFiltersCompactWithTheirLabelsOnOneLine() {
+        runDesktopComposeUiTest(1100, PHONE_HEIGHT) {
+            setContent {
+                Scene {
+                    PMFilterBar(fold = PMFilterBarFold.Narrow, isFiltered = false, onClear = {}) {
+                        PMFormField(label = "Rating") {
+                            PMSelect(
+                                emptyOption = "Any rating",
+                                options = listOf(PMSelectOptionEntry.Option(PMSelectOption(value = "4", label = "4 or more"))),
+                                size = PMControlSize.Sm,
+                            )
+                        }
+                        PMFormField(label = "Price per night") { PMSlider(defaultValue = 120.0, max = 300.0, showValue = true) }
+                        PMFormField(label = "Guests") { PMNumberInput(defaultValue = 2.0, size = PMControlSize.Sm) }
+                    }
+                }
+            }
+            waitForIdle()
+            val compact = with(density) {
+                (Harness.passes.first().theme.defaultDensity.spacing.s10 * PMRecipe.filterBarFilterWidth).toPx()
+            }
+            val fields = onAllNodes(member("FormField")).fetchSemanticsNodes().map { it.boundsInRoot }
+            assertEquals(3, fields.size)
+            for (field in fields) assertEquals(compact, field.width, 1f, "a filter is ${field.width} wide, not $compact")
+            val tops = listOf("Rating", "Price per night", "Guests").map { onNode(hasText(it)).fetchSemanticsNode().boundsInRoot.top }
+            assertTrue(tops.all { kotlin.math.abs(it - tops[0]) < 1f }, "the labels are at $tops")
+        }
+    }
+
+    /**
      * A Slider whose parent asks for its intrinsic width, as a row sized to its content does of
      * each item: the track is measured with no width to fill, and the slider takes the
      * `space-10 × 2` it asks for (`slider.md`, Recipes), in a FormField too, not the label's width.

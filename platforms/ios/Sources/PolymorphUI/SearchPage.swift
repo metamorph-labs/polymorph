@@ -26,6 +26,16 @@
 // container of their own, as on the web they are no named region, so each
 // group is found by its Heading and its List.
 //
+// With `stickySearch` the search block stays in view while the results scroll
+// under it: the header and the block are a lazy stack whose section header is
+// the block, which SwiftUI pins at the top of the page's scroll view once the
+// page scrolls past it. The block then draws the page's background and
+// `space.3` of it above and below the field, as the web's does, and the
+// stack's spacing gives that room back, so at rest the page is drawn as it is
+// without the prop. The block lies over the results, and the reading order is
+// unchanged. The platform's own search that stays in view, `searchable` in the
+// navigation bar, is the app's frame and not the page's.
+//
 // iOS has no busy state for a view, so the results are not marked busy while
 // a search runs; the page's identifier carries `status=loading`
 // (`PLATFORM_GAPS` in `packages/native/src/pending.ts`).
@@ -46,33 +56,57 @@ public struct PMSearchPage: PMSearchPageRendering {
     let status = props.loadStatus
 
     PMPage(measure: PMRecipe.searchPageMeasure, member: "SearchPage", status: status) {
-      PMPageHeader(
-        props: PMPageHeaderProps(
-          title: props.title, description: props.description, actions: props.actions))
-      search
-      VStack(alignment: .leading, spacing: space.s6) {
-        switch status {
-        case .ready:
-          props.children
-        case .loading:
-          // The last results stay while a search runs; with none, the rows
-          // every archetype draws while it loads.
-          if let children = props.children {
-            children
-          } else {
-            PMPageSkeletonRows()
+      if props.stickySearch == true {
+        // The block's own `space.3` above and below, which the stack's spacing gives back.
+        LazyVStack(alignment: .leading, spacing: space.s6 - space.s3, pinnedViews: .sectionHeaders) {
+          header
+          Section {
+            results(status)
+          } header: {
+            search
+              .padding(.vertical, space.s3)
+              .background(theme.colors.bgApp.color)
           }
-        case .empty:
-          PMEmptyState(props: props.emptyState)
-        case .failed(let message):
-          PMPageFailure(message: message, onRetry: props.onRetry)
         }
+      } else {
+        header
+        search
+        results(status)
       }
-      .frame(maxWidth: .infinity, alignment: .topLeading)
-      // Instant: a page that searches as the reader types changes its results
-      // on every keystroke, and the page column fades a change of status.
-      .animation(nil, value: status.kind)
     }
+  }
+
+  private var header: some View {
+    PMPageHeader(
+      props: PMPageHeaderProps(
+        title: props.title, description: props.description, actions: props.actions))
+  }
+
+  /// The region the load status replaces: the results, the empty state, the
+  /// rows while a first search runs, or the failure.
+  private func results(_ status: PMLoadStatus) -> some View {
+    VStack(alignment: .leading, spacing: theme.defaultDensity.space.s6) {
+      switch status {
+      case .ready:
+        props.children
+      case .loading:
+        // The last results stay while a search runs; with none, the rows
+        // every archetype draws while it loads.
+        if let children = props.children {
+          children
+        } else {
+          PMPageSkeletonRows()
+        }
+      case .empty:
+        PMEmptyState(props: props.emptyState)
+      case .failed(let message):
+        PMPageFailure(message: message, onRetry: props.onRetry)
+      }
+    }
+    .frame(maxWidth: .infinity, alignment: .topLeading)
+    // Instant: a page that searches as the reader types changes its results
+    // on every keystroke, and the page column fades a change of status.
+    .animation(nil, value: status.kind)
   }
 
   /// The field over the filter row, one block named by `searchLabel`. Return
@@ -232,13 +266,13 @@ public struct SearchPageStates: PMStates {
   private static func page(
     _ status: PMLoadStatus = .ready, search: PMContent = searchField(),
     filters: PMContent? = nil, onSubmit: (@MainActor () -> Void)? = nil,
-    description: String? = nil, results: PMContent? = groups()
+    description: String? = nil, sticky: Bool? = nil, results: PMContent? = groups()
   ) -> some View {
     PMSearchPage(
       props: PMSearchPageProps(
         loadStatus: status, onRetry: {}, title: title, search: search, searchLabel: landmark,
         emptyState: nothing, description: description, onSubmit: onSubmit, filters: filters,
-        children: results)
+        stickySearch: sticky, children: results)
     )
     .pmFixtureScreenTop()
   }
@@ -305,6 +339,12 @@ public struct SearchPageStates: PMStates {
         expect: ["status": "ready", "contains": "FormField,Input,Button,List"]
       ) {
         Self.page(search: Self.submitted(), onSubmit: {})
+      },
+      PMStateEntry(
+        "a search that stays in view — the block pinned over the results",
+        expect: ["status": "ready", "contains": "SearchInput,Select,Heading,List"]
+      ) {
+        Self.page(filters: Self.selects(), sticky: true)
       },
       PMStateEntry(
         "failed — the Alert in place of the results, the field keeps the query",

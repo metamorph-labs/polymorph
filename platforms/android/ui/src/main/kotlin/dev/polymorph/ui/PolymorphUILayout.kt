@@ -333,7 +333,7 @@ fun gridColumns(ceiling: Int, width: Dp, floor: Int = 1): Int = when {
  * `SubcomposeLayout` (a pager, a lazy list, `BoxWithConstraints`) throws
  * `IllegalStateException` when asked, before it measures anything.
  */
-private inline fun intrinsicOrNull(ask: () -> Int): Int? =
+internal inline fun intrinsicOrNull(ask: () -> Int): Int? =
     try {
         ask()
     } catch (_: IllegalStateException) {

@@ -7,6 +7,7 @@ import { phoneInputLaw, type PhoneInputLawProps } from '@polymorph/conformance/p
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { assertGoverned } from '@polymorph/react'
+import { AuthPage } from '../archetypes/AuthPage'
 import { FormField } from './FormField'
 import { PhoneInput, type PhoneInputProps } from './PhoneInput'
 
@@ -175,40 +176,95 @@ describe('PhoneInput — the form and the page', () => {
     )
   })
 
-  /**
-   * On a phone the number holds the longest national number E.164 allows, fourteen digits, and
-   * the country gives up its name first: a sign-in card on a phone gives the field about 311px.
-   */
-  it.each([280, 311])('gives the number fourteen digits in a %ipx row on a phone', async (row) => {
-    await page.viewport(375, 800)
-    const view = render(
-      <div style={{ inlineSize: `${row}px` }}>
-        <PhoneInput defaultValue="+442079460958" locale="en-GB" aria-label="Phone" />
-      </div>,
-    )
-    const root = document.querySelector<HTMLElement>('[data-member="phone-input"]') as HTMLElement
-    const [country, number] = [...root.children] as HTMLElement[]
-    const input = number?.querySelector('input') as HTMLInputElement
+  /** The width `text` takes in an input's font. */
+  function textWidth(input: HTMLInputElement, text: string): number {
     const style = getComputedStyle(input)
     const probe = document.createElement('span')
     probe.style.font = style.font
     probe.style.fontVariantNumeric = style.fontVariantNumeric
     probe.style.position = 'absolute'
-    probe.textContent = '00000000000000'
+    probe.style.whiteSpace = 'pre'
+    probe.textContent = text
     document.body.append(probe)
-    const digits = probe.getBoundingClientRect().width
+    const width = probe.getBoundingClientRect().width
     probe.remove()
-    const content =
+    return width
+  }
+
+  /** The width an input shows its text in: its box less its padding. */
+  function shown(input: HTMLInputElement): number {
+    const style = getComputedStyle(input)
+    return (
       input.getBoundingClientRect().width -
       parseFloat(style.paddingLeft) -
       parseFloat(style.paddingRight)
-    expect(content).toBeGreaterThanOrEqual(digits - 0.5)
-    expect(number?.getBoundingClientRect().width).toBeGreaterThan(
-      country?.getBoundingClientRect().width ?? Infinity,
     )
-    view.unmount()
-    await page.viewport(1280, 800)
-  })
+  }
+
+  /**
+   * On a phone the country shows a calling code of four characters with its plus sign, the
+   * longest there is, and the number holds the longest national number E.164 allows, fourteen
+   * digits. A row that holds both floors keeps them on one line, the country taking the room
+   * first; a narrower row wraps, the number under the country, each as wide as the row. A
+   * sign-in card on a phone gives the field about 280 to 311px, and on a 320px page about 240px.
+   */
+  it.each([
+    [240, 320, true],
+    [280, 375, true],
+    [311, 375, false],
+  ])(
+    'keeps a four-character calling code and fourteen digits whole in a %ipx row',
+    async (row, viewport, wraps) => {
+      await page.viewport(viewport, 800)
+      const view = render(
+        <div style={{ inlineSize: `${row}px` }}>
+          <PhoneInput defaultValue="+998901234567" locale="en-GB" aria-label="Phone" />
+        </div>,
+      )
+      const root = document.querySelector<HTMLElement>('[data-member="phone-input"]') as HTMLElement
+      const [country, number] = [...root.children] as HTMLElement[]
+      const code = country?.querySelector('input') as HTMLInputElement
+      const input = number?.querySelector('input') as HTMLInputElement
+      expect(code.value).toContain('+998')
+      expect(shown(code)).toBeGreaterThanOrEqual(textWidth(code, '+998') - 0.5)
+      expect(shown(input)).toBeGreaterThanOrEqual(textWidth(input, '00000000000000') - 0.5)
+      const [above, below] = [country, number].map((part) =>
+        (part as HTMLElement).getBoundingClientRect(),
+      )
+      expect((below?.top ?? 0) >= (above?.bottom ?? 0), 'the number is under the country').toBe(
+        wraps,
+      )
+      if (wraps) {
+        expect(above?.width).toBeCloseTo(row, 0)
+        expect(below?.width).toBeCloseTo(row, 0)
+      } else {
+        expect(below?.width).toBeGreaterThan(above?.width ?? Infinity)
+      }
+      // Nothing reaches past the row.
+      expect(root.scrollWidth).toBeLessThanOrEqual(row)
+      view.unmount()
+      await page.viewport(1280, 800)
+    },
+  )
+
+  it.each([320, 375])(
+    'fits a sign-in card on a %ipx page with no sideways scroll, its calling code whole',
+    async (viewport) => {
+      await page.viewport(viewport, 800)
+      const view = render(
+        <AuthPage title="Sign in" onSubmit={() => {}}>
+          <FormField label="Phone number">
+            <PhoneInput defaultValue="+998901234567" locale="en-GB" />
+          </FormField>
+        </AuthPage>,
+      )
+      const code = screen.getByRole('combobox') as HTMLInputElement
+      expect(shown(code)).toBeGreaterThanOrEqual(textWidth(code, '+998') - 0.5)
+      expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(viewport)
+      view.unmount()
+      await page.viewport(1280, 800)
+    },
+  )
 
   it('shows the country as read-only text when the field is read-only', () => {
     render(<PhoneInput readOnly defaultValue="+442079460958" locale="en-GB" aria-label="Phone" />)

@@ -81,7 +81,7 @@ export function SignInView({
             label={backLabel}
             onClick={onBack}
           />
-        ) : null
+        ) : undefined
       }
     >
       {step === 'phone' ? (

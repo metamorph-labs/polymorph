@@ -1,7 +1,7 @@
 import type { ChartReadout, ChartTooltipRow, ChartTwinColumn } from './anatomy'
-import { MARKER_RADIUS } from './cartesian'
+import { ESTIMATED_AXIS_TEXT_PX, MARKER_RADIUS } from './cartesian'
 import { formatValue } from './format'
-import { rulePath, type PlanePoint } from './geometry'
+import { estimateTextWidth, rulePath, type PlanePoint } from './geometry'
 import type { MeasuredBox } from './measured-box'
 import { DEFAULT_CHART_MESSAGES, spokenSummary } from './messages'
 import type { MaybePoint } from './paths'
@@ -110,7 +110,7 @@ export interface RadarPlot {
   center: PlanePoint
   /** The translation that puts the drawing's origin at the centre. */
   transform: string
-  /** The outer radius: half the plot's shorter side, as in DonutChart. */
+  /** The outer radius: the largest that keeps every axis name inside the plot (`radarRadius`). */
   radius: number
   /** Each spoke's bearing, clockwise from 12 o'clock, in the axes' order. */
   angles: number[]
@@ -154,6 +154,43 @@ const RING_COUNT = 4
 
 /** The gap between a spoke's end and its axis label, and between a vertex and its readout. */
 const LABEL_OFFSET_PX = 8
+
+/** The line an axis name takes, estimated as FunnelChart and Treemap estimate theirs. */
+const LINE_PX = ESTIMATED_AXIS_TEXT_PX * 1.5
+
+/** The sine past which a name sits beside its spoke, and the cosine past which above or below it. */
+const LABEL_TILT = 0.35
+
+/**
+ * The outer radius that keeps every axis name inside the plot. A name sits `LABEL_OFFSET_PX`
+ * past its spoke's end: beside a sideways spoke, starting there and running outward its
+ * estimated width (`estimateTextWidth`); above or below a vertical one, centred on it, a line
+ * tall. Each name's reach along both axes grows with the radius, so each gives the largest
+ * radius at which it stays inside the plot's half width and half height, and the plot takes the
+ * smallest of them, and never more than half its shorter side. A name too wide for the plot at
+ * any radius sets no bound, because the chart would draw nothing at all for it; the name is then
+ * cut where the plot ends.
+ */
+export function radarRadius(
+  box: MeasuredBox,
+  angles: readonly number[],
+  names: readonly string[],
+): number {
+  const half = { x: box.width / 2, y: box.height / 2 }
+  let radius = Math.min(half.x, half.y)
+  const bound = (room: number, share: number) => {
+    if (share < 1e-9 || room <= 0) return
+    radius = Math.min(radius, room / share - LABEL_OFFSET_PX)
+  }
+  angles.forEach((angle, index) => {
+    const width = estimateTextWidth(names[index] ?? '', ESTIMATED_AXIS_TEXT_PX)
+    const sideways = Math.abs(Math.sin(angle)) > LABEL_TILT
+    const vertical = Math.abs(Math.cos(angle)) > LABEL_TILT
+    bound(half.x - (sideways ? width : width / 2), Math.abs(Math.sin(angle)))
+    bound(half.y - (vertical ? LINE_PX : LINE_PX / 2), Math.abs(Math.cos(angle)))
+  })
+  return Math.max(0, radius)
+}
 
 /** The closest the readout's centre may come to the plot's block edges, as in DonutChart. */
 const READOUT_MARGIN_PX = 24
@@ -211,8 +248,12 @@ export function radarChartModel(input: RadarChartInput): RadarChartModel {
   let positions: (PlanePoint | null)[] = []
   if (box !== null && box.width > 0 && box.height > 0 && axes.length > 0 && data.length > 0) {
     const center = { x: box.width / 2, y: box.height / 2 }
-    const radius = Math.min(box.width, box.height) / 2
     const angles = polarAngles(axes.length)
+    const radius = radarRadius(
+      box,
+      angles,
+      axes.map((axis) => axis.label),
+    )
 
     /*
      * The shared zero-based scale refits to the visible series, because
@@ -268,17 +309,18 @@ export function radarChartModel(input: RadarChartInput): RadarChartModel {
     )
 
     /*
-     * Axis labels sit outside the plot at each spoke's end. They extend past
-     * the plot edge into the panel's padding.
+     * Axis labels sit past each spoke's end, inside the plot: the radius leaves
+     * them room (`radarRadius`), so a chart outside a padded panel draws
+     * nothing over what is above or beside it.
      */
     const labels = angles.flatMap((angle, index): RadarLabel[] => {
       const axis = axes[index]
       if (axis === undefined) return []
       const end = polarPoint(angle, radius + LABEL_OFFSET_PX)
-      const sideways = Math.abs(Math.sin(angle)) > 0.35
+      const sideways = Math.abs(Math.sin(angle)) > LABEL_TILT
       const anchor = !sideways ? 'middle' : Math.sin(angle) > 0 ? 'start' : 'end'
-      const below = Math.cos(angle) < -0.35
-      const above = Math.cos(angle) > 0.35
+      const below = Math.cos(angle) < -LABEL_TILT
+      const above = Math.cos(angle) > LABEL_TILT
       return [
         {
           key: axis.key,

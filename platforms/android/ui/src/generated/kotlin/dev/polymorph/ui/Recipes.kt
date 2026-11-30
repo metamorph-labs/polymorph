@@ -160,6 +160,13 @@ object PMRecipe {
     val filterBarNarrowBelow: Dp get() = PMGeometry.rem * 36
 
     /**
+     * The width each filter of a FilterBar that folds takes in its row while it is wide, unless the
+     * filter needs more, as a range of two dates does. In multiples of `space.10`: 2, from
+     * `structure/filter-bar.module.css`.
+     */
+    const val filterBarFilterWidth: Int = 2
+
+    /**
      * The measure of ChatThread's column of turns. In multiples of `space.10`: 8, from
      * `ai/chat-thread.module.css`.
      */
@@ -336,10 +343,19 @@ object PMRecipe {
     const val colorPickerWidth: Int = 3
 
     /**
-     * The width PhoneInput's country starts at, before it gives up the row's shortfall. In
-     * multiples of `space.10`: 3, from `controls/phone-input.module.css`.
+     * The widest PhoneInput's country is drawn: it takes the row's room up to this width before the
+     * number does. In multiples of `space.10`: 3, from `controls/phone-input.module.css`.
      */
     const val phoneCountryWidth: Int = 3
+
+    /**
+     * The narrowest PhoneInput's country is, its frame's padding, gap and chevron aside: room for a
+     * calling code of four characters with its plus sign. A row that cannot hold it and the
+     * number's floor wraps, the number under the country. The web multiplies its text-entry size; a
+     * native field multiplies its own type size. In multiples of `text-entry-size`: 3, from
+     * `controls/phone-input.module.css`.
+     */
+    const val phoneCodeEms: Int = 3
 
     /**
      * The narrowest PhoneInput's number is, its frame's padding aside: room for a national number's
@@ -577,9 +593,23 @@ object PMRecipe {
     val chartTextEstimate: Dp get() = 12.dp
 
     /**
+     * How far past a RadarChart spoke's end its axis name sits, the engine's `LABEL_OFFSET_PX`.
+     * 8px, a dp each, from `packages/engine/src/charts/radar-chart.ts`.
+     */
+    val radarLabelOffset: Dp get() = 8.dp
+
+    /**
+     * The sine past which a RadarChart axis name sits beside its spoke, and the cosine past which
+     * above or below it, the engine's `LABEL_TILT`. 0.35, from
+     * `packages/engine/src/charts/radar-chart.ts`.
+     */
+    const val radarLabelTilt: Float = 0.35f
+
+    /**
      * The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`:
-     * FunnelChart's and Treemap's `LINE_PX`. 1.5, from
-     * `packages/engine/src/charts/funnel-chart.ts`, `packages/engine/src/charts/treemap.ts`.
+     * FunnelChart's, Treemap's and RadarChart's `LINE_PX`. 1.5, from
+     * `packages/engine/src/charts/funnel-chart.ts`, `packages/engine/src/charts/treemap.ts`,
+     * `packages/engine/src/charts/radar-chart.ts`.
      */
     const val chartLineEstimate: Float = 1.5f
 

@@ -6,7 +6,10 @@
 //
 // The back Button is Button's ghost/neutral/sm with the `back` glyph, first in
 // reading order, before the title, as the web puts it first; it sits `space.2`
-// above the title because it belongs to it. The entity's picture (`media`),
+// above the title because it belongs to it. It is drawn only with `backLabel`
+// and `onBack`: a page under a top app bar that draws the up arrow takes
+// neither, and then the picture or the title is the page's first line. The
+// entity's picture (`media`),
 // when there is one, is between them: `space.2` under the back Button, the
 // page column's width, its height the picture's ratio, and the page's gutter
 // above the header. It is drawn in every load state, as the header is. The title is `text.2xl`, the
@@ -55,14 +58,18 @@ object PMDetailPage : PMDetailPageRendering {
         val status = props.loadStatus
         PMPage(PMRecipe.detailPageMeasure, "DetailPage", status) {
             Column(verticalArrangement = Arrangement.spacedBy(space.s2)) {
-                Row {
-                    PMButton(
-                        icon = PMIconRole.Back,
-                        label = props.backLabel,
-                        onClick = props.onBack,
-                        size = PMControlSize.Sm,
-                        appearance = PMButtonAppearance.GhostNeutral,
-                    )
+                val backLabel = props.backLabel
+                val onBack = props.onBack
+                if (backLabel != null && onBack != null) {
+                    Row {
+                        PMButton(
+                            icon = PMIconRole.Back,
+                            label = backLabel,
+                            onClick = onBack,
+                            size = PMControlSize.Sm,
+                            appearance = PMButtonAppearance.GhostNeutral,
+                        )
+                    }
                 }
                 // The entity's picture, between the way back and the header, in every load state.
                 val media = props.media
@@ -236,6 +243,13 @@ object DetailPageStates : PMStates {
                     backLabel = back,
                     media = { PMImage(alt = "A print of a harbour at dusk", aspectRatio = 16.0 / 9.0, fit = PMImageFit.Cover, src = "") },
                     onBack = {},
+                    title = title,
+                ) { PMText { Text(body) } }
+            },
+            PMStateEntry("no way back — the top app bar draws it", expect = mapOf("status" to "ready", "contains" to "Image,Text")) {
+                PMDetailPage(
+                    loadStatus = PMLoadStatus.Ready,
+                    media = { PMImage(alt = "A print of a harbour at dusk", aspectRatio = 16.0 / 9.0, fit = PMImageFit.Cover, src = "") },
                     title = title,
                 ) { PMText { Text(body) } }
             },

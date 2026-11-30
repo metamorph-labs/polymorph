@@ -109,6 +109,11 @@ enum PMRecipe {
   /// `structure/filter-bar.module.css`.
   static let filterBarNarrowBelow: CGFloat = 36 * PMGeometry.rem
 
+  /// The width each filter of a FilterBar that folds takes in its row while it is wide, unless the
+  /// filter needs more, as a range of two dates does. In multiples of `space.10`: 2, from
+  /// `structure/filter-bar.module.css`.
+  static let filterBarFilterWidth: CGFloat = 2
+
   /// The measure of ChatThread's column of turns. In multiples of `space.10`: 8, from
   /// `ai/chat-thread.module.css`.
   static let chatThreadMeasure: CGFloat = 8
@@ -227,9 +232,16 @@ enum PMRecipe {
   /// `controls/color-input.module.css`.
   static let colorPickerWidth: CGFloat = 3
 
-  /// The width PhoneInput's country starts at, before it gives up the row's shortfall. In multiples
-  /// of `space.10`: 3, from `controls/phone-input.module.css`.
+  /// The widest PhoneInput's country is drawn: it takes the row's room up to this width before the
+  /// number does. In multiples of `space.10`: 3, from `controls/phone-input.module.css`.
   static let phoneCountryWidth: CGFloat = 3
+
+  /// The narrowest PhoneInput's country is, its frame's padding, gap and chevron aside: room for a
+  /// calling code of four characters with its plus sign. A row that cannot hold it and the number's
+  /// floor wraps, the number under the country. The web multiplies its text-entry size; a native
+  /// field multiplies its own type size. In multiples of `text-entry-size`: 3, from
+  /// `controls/phone-input.module.css`.
+  static let phoneCodeEms: CGFloat = 3
 
   /// The narrowest PhoneInput's number is, its frame's padding aside: room for a national number's
   /// digits. The web multiplies its text-entry size; a native field, which has no zoom floor,
@@ -391,9 +403,19 @@ enum PMRecipe {
   /// each, from `packages/engine/src/charts/cartesian.ts`.
   static let chartTextEstimate: CGFloat = 12
 
+  /// How far past a RadarChart spoke's end its axis name sits, the engine's `LABEL_OFFSET_PX`. 8px,
+  /// a point each, from `packages/engine/src/charts/radar-chart.ts`.
+  static let radarLabelOffset: CGFloat = 8
+
+  /// The sine past which a RadarChart axis name sits beside its spoke, and the cosine past which
+  /// above or below it, the engine's `LABEL_TILT`. 0.35, from
+  /// `packages/engine/src/charts/radar-chart.ts`.
+  static let radarLabelTilt: CGFloat = 0.35
+
   /// The line the engine estimates a chart's words take, as a multiple of `chartTextEstimate`:
-  /// FunnelChart's and Treemap's `LINE_PX`. 1.5, from `packages/engine/src/charts/funnel-chart.ts`,
-  /// `packages/engine/src/charts/treemap.ts`.
+  /// FunnelChart's, Treemap's and RadarChart's `LINE_PX`. 1.5, from
+  /// `packages/engine/src/charts/funnel-chart.ts`, `packages/engine/src/charts/treemap.ts`,
+  /// `packages/engine/src/charts/radar-chart.ts`.
   static let chartLineEstimate: CGFloat = 1.5
 
   /// A month's length in days when a time axis's stated granularity sets its tick count, the

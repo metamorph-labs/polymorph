@@ -2438,10 +2438,14 @@ data class PMDetailPageProps(
      * failed state’s Alert offers it as its action; absent, the Alert has none.
      */
     val onRetry: (() -> Unit)? = null,
-    val backLabel: String,
-    val onBack: () -> Unit,
     /** The entity's name, rendered as the page's `<h1>`. */
     val title: String,
+    /**
+     * The back Button's name, drawn with `onBack`; without both, the page draws no back control.
+     */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
     /**
      * The entity's picture, drawn above the header at the width of the page's content box: an
      * Image, or a Carousel of them. Its height is the picture's ratio.

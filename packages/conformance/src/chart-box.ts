@@ -31,6 +31,13 @@ export interface ChartBoxLaw {
   readonly entries: readonly { readonly name: string }[]
   /** The shell's mount adapter. */
   readonly adapter: MountAdapter
+  /**
+   * Whether the law also holds every text the chart draws in its svg inside that svg's box, on
+   * both axes, as the text is laid out and not as the svg clips it: RadarChart's axis names,
+   * which the plot's radius leaves room for (`radar-chart.md`, Recipe). A name past the plot's
+   * top would be drawn over what is above the chart.
+   */
+  readonly textInPlot?: boolean
 }
 
 /** A wide panel, and a 375px phone less its 16px gutters. */
@@ -109,6 +116,28 @@ function crossings(entry: string, chart: Element): string[] {
   return found
 }
 
+/** Every text drawn in `chart`'s svgs that lies past its svg's box, as one line each. */
+function outsidePlot(entry: string, chart: Element): string[] {
+  const found: string[] = []
+  for (const text of chart.querySelectorAll('svg text')) {
+    const plot = text.closest('svg')?.getBoundingClientRect()
+    const box = text.getBoundingClientRect()
+    if (plot === undefined || (box.width === 0 && box.height === 0)) continue
+    const past = [
+      ['top', plot.top - box.top],
+      ['bottom', box.bottom - plot.bottom],
+      ['left', plot.left - box.left],
+      ['right', box.right - plot.right],
+    ] as const
+    for (const [edge, amount] of past) {
+      if (amount > TOLERANCE_PX) {
+        found.push(`${entry}: ${named(text)} ${amount.toFixed(1)}px past the plot's ${edge} edge`)
+      }
+    }
+  }
+  return found
+}
+
 /** A motion that ends. A motion that repeats for ever has no end to wait for. */
 const ends = (motion: Animation) => motion.effect?.getTiming().iterations !== Infinity
 
@@ -150,7 +179,13 @@ async function drawn(charts: readonly Element[]): Promise<void> {
   await new Promise<void>((settle) => requestAnimationFrame(() => settle()))
 }
 
-export function chartBoxLaw({ shell, member, entries, adapter }: ChartBoxLaw): void {
+export function chartBoxLaw({
+  shell,
+  member,
+  entries,
+  adapter,
+  textInPlot = false,
+}: ChartBoxLaw): void {
   const slug = slugOf(member)
 
   describe(`${member} in the ${shell} shell — its box`, () => {
@@ -187,6 +222,9 @@ export function chartBoxLaw({ shell, member, entries, adapter }: ChartBoxLaw): v
             expect(Math.round(chart.getBoundingClientRect().width), name).toBe(width)
           }
           expect(drawnEntries.flatMap(({ name, chart }) => crossings(name, chart))).toEqual([])
+          if (textInPlot) {
+            expect(drawnEntries.flatMap(({ name, chart }) => outsidePlot(name, chart))).toEqual([])
+          }
         })
       }
     }

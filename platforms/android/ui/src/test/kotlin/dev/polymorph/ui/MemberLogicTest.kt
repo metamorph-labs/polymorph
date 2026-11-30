@@ -31,6 +31,21 @@ class MemberLogicTest {
         assertEquals(1, gridColumns(1, phone, floor = 2))
     }
 
+    /**
+     * PhoneInput's row holds the country's floor, a calling code of four characters, and the
+     * number's, fourteen digits, on one line, the country taking the room first up to its width;
+     * a row too narrow for both wraps, the number under the country, each as wide as the row
+     * (`phone-input.md`, Recipes).
+     */
+    @Test
+    fun aPhoneRowTooNarrowForBothFloorsWrapsTheNumberUnderTheCountry() {
+        val split = { width: Int -> PMPhoneRowSplit.of(width, gap = 4, country = 288, code = 104, number = 176) }
+        assertEquals(PMPhoneRowSplit(288, 308, wraps = false), split(600))
+        assertEquals(PMPhoneRowSplit(120, 176, wraps = false), split(300))
+        assertEquals(PMPhoneRowSplit(104, 176, wraps = false), split(284))
+        assertEquals(PMPhoneRowSplit(240, 240, wraps = true), split(240))
+    }
+
     /** JsonTree prints a number as JavaScript's `String(n)` does. */
     @Test
     fun aJsonNumberReadsAsJavaScriptPrintsIt() {

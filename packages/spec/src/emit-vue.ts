@@ -8,12 +8,15 @@ import type {
 
 import { restParameters } from './action-type'
 import {
+  drawsNothingAt,
   isBinding,
   isDrawnFrom,
   isEach,
   isElement,
   isObjectValue,
   isWhen,
+  onlyWhen,
+  whenAnswers,
   whenForm,
   type Binding,
   type ScreenSpec,
@@ -348,7 +351,9 @@ function elementTag(
       defaultSlot = slotBody(value, walk, depth + 1)
     } else if (binding.kind === 'slot') {
       if (value === null || typeof value === 'boolean') continue // React draws nothing.
+      const only = onlyWhen(value)
       if (isObjectValue(value)) attributes.push(`:${name}="${expression(value, walk)}"`)
+      else if (only !== null) slots.push(...choiceSlots(binding.name, only, walk, depth + 1))
       else slots.push(namedSlot(binding.name, null, slotBody(value, walk, depth + 2), depth + 1))
     } else if (binding.kind === 'scoped-slot' && isBinding(value)) {
       // A render prop handed in as an input: the slot calls it with its props.
@@ -390,10 +395,43 @@ function elementTag(
   return [...head, `${pad(depth)}${open}>\n${rest}`].join('\n')
 }
 
-function namedSlot(name: string, scope: string | null, body: Body, depth: number): string {
-  const directive = scope === null ? `#${name}` : `#${name}="${scope}"`
+function namedSlot(
+  name: string,
+  scope: string | null,
+  body: Body,
+  depth: number,
+  condition = '',
+): string {
+  const directive = `${condition}${scope === null ? `#${name}` : `#${name}="${scope}"`}`
   if (body.inline) return `${pad(depth)}<template ${directive}>${body.text}</template>`
   return [`${pad(depth)}<template ${directive}>`, body.text, `${pad(depth)}</template>`].join('\n')
+}
+
+/** The test for one answer of a `$when`: the input, its negation, or a comparison with a literal. */
+function answerTest(subject: string, test: boolean | string): string {
+  if (typeof test === 'string') return `${subject} === ${jsString(test)}`
+  return test ? subject : `!${subject}`
+}
+
+/**
+ * A named slot whose one value is a `$when`: a `<template>` for each answer that draws, under
+ * `v-if` and then `v-else-if`. While no answer draws, the slot is not passed, so the member's
+ * `$slots` lacks it, as it lacks a slot the spec leaves out. A `<template>` that is always passed
+ * would be a slot given with nothing in it.
+ */
+function choiceSlots(name: string, when: SpecWhen, walk: Walk, depth: number): string[] {
+  const subject = binding(when.$when, walk)
+  return whenAnswers(when)
+    .filter(({ value }) => !drawsNothingAt(value))
+    .map(({ test, value }, index) =>
+      namedSlot(
+        name,
+        null,
+        slotBody(value, walk, depth + 1),
+        depth,
+        `${index === 0 ? 'v-if' : 'v-else-if'}="${answerTest(subject, test)}" `,
+      ),
+    )
 }
 
 /** A prop's value written into a slot: the same as children. */
@@ -580,6 +618,21 @@ function expression(value: SpecValue, walk: Walk): string {
 }
 
 /**
+ * A render call's slot whose one value is a `$when`: a slot function while an answer draws, and
+ * `undefined` otherwise, which Vue leaves out of the member's `$slots`.
+ */
+function choiceSlot(when: SpecWhen, walk: Walk): string {
+  const subject = binding(when.$when, walk)
+  return whenAnswers(when)
+    .filter((answer) => !drawsNothingAt(answer.value))
+    .reduceRight(
+      (rest, answer) =>
+        `${answerTest(subject, answer.test)} ? () => ${nodes(answer.value, walk)} : ${rest}`,
+      'undefined',
+    )
+}
+
+/**
  * An element where a value goes: `h(Member, props, slots)`. Props keep their
  * React names here, because a render call's listener for `click` is `onClick`.
  * Slots are functions, as a render call takes them.
@@ -596,7 +649,12 @@ function renderCall(node: SpecElement, walk: Walk, key?: string): string {
     const drawnHere = binding.kind === 'slot' || binding.kind === 'scoped-slot'
     if (drawnHere && !isObjectValue(value) && !isBinding(value) && value !== null) {
       if (typeof value === 'boolean') continue
-      slots.push(`${quoteKey(binding.name)}: () => ${nodes(value, walk)}`)
+      const only = binding.kind === 'slot' ? onlyWhen(value) : null
+      if (only === null) {
+        slots.push(`${quoteKey(binding.name)}: () => ${nodes(value, walk)}`)
+        continue
+      }
+      slots.push(`${quoteKey(binding.name)}: ${choiceSlot(only, walk)}`)
     } else if (drawnHere && isBinding(value) && binding.kind === 'slot') {
       slots.push(`${quoteKey(binding.name)}: () => ${nodes(value, walk)}`)
     } else if (drawnHere && isBinding(value)) {

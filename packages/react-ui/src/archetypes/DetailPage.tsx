@@ -9,9 +9,10 @@ import styles from '@polymorph/recipes/archetypes/detail-page.module.css'
 /**
  * The full view of one entity (`design/archetypes/detail-page.md`).
  *
- * `onBack` is required, and that is the archetype's one opinion. A detail page
- * is always reached from somewhere, usually a list the reader wants to return
- * to. An optional back control would be forgotten.
+ * A detail page is always reached from somewhere, so the page draws a way
+ * back when its frame draws none: `backLabel` and `onBack`, given together,
+ * draw the back Button. A frame that draws its own, such as a navigation
+ * stack's bar, takes neither, and the page draws no second one.
  *
  * The back button comes before the `<h1>` in the DOM as well as above it on
  * screen, so it is the first thing after the skip target instead of something
@@ -19,8 +20,10 @@ import styles from '@polymorph/recipes/archetypes/detail-page.module.css'
  */
 
 export interface DetailPageProps {
-  backLabel: string
-  onBack: () => void
+  /** The back Button's name, drawn with `onBack`; without both, the page draws no back control. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   /** The entity's name, rendered as the page's `<h1>`. */
   title: string
   /**
@@ -77,16 +80,18 @@ export function DetailPage({
   const heading = <h1 className={styles.title}>{title}</h1>
   return (
     <div className={styles.page} {...memberAttr('DetailPage')}>
-      <div className={styles.back}>
-        <Button
-          variant="ghost"
-          tone="neutral"
-          size="sm"
-          icon="back"
-          label={backLabel}
-          onClick={onBack}
-        />
-      </div>
+      {backLabel === undefined || onBack === undefined ? null : (
+        <div className={styles.back}>
+          <Button
+            variant="ghost"
+            tone="neutral"
+            size="sm"
+            icon="back"
+            label={backLabel}
+            onClick={onBack}
+          />
+        </div>
+      )}
 
       {media === undefined ? null : (
         <div className={styles.media} data-detail-page-part="media">

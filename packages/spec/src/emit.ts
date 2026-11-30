@@ -10,12 +10,14 @@ import { svelteScreen } from './emit-svelte'
 import { swiftScreen } from './emit-swift'
 import { MissingRegistryError, vueScreen, withNodeType } from './emit-vue'
 import {
+  drawsNothingAt,
   isBinding,
   isDrawnFrom,
   isEach,
   isElement,
   isObjectValue,
   isWhen,
+  onlyWhen,
   whenForm,
   type Binding,
   type ScreenSpec,
@@ -415,17 +417,18 @@ function eachOf(each: SpecEach, walk: TsxWalk, depth: number): string {
  * two sides of a conditional; a union of string literals compares the input
  * with each case in turn. A value no case names draws nothing.
  */
-function whenOf(when: SpecWhen, walk: TsxWalk, depth: number): string {
+function whenOf(when: SpecWhen, walk: TsxWalk, depth: number, nothing = 'null'): string {
   const subject = read(when.$when, walk)
   const form = whenForm(when)
+  const branch = (value: SpecValue | undefined) =>
+    value === undefined || drawsNothingAt(value) ? nothing : `(${expressionOf(value, walk, depth)})`
   if (form.kind === 'boolean') {
     const test = form.negated ? `!${subject}` : subject
-    return `${test} ? (${expressionOf(form.then, walk, depth)}) : (${expressionOf(form.otherwise, walk, depth)})`
+    return `${test} ? ${branch(form.then)} : ${branch(form.otherwise)}`
   }
   return form.cases.reduceRight(
-    (rest, [literal, branch]) =>
-      `${subject} === ${quote(literal)} ? (${expressionOf(branch, walk, depth)}) : ${rest}`,
-    'null',
+    (rest, [literal, value]) => `${subject} === ${quote(literal)} ? ${branch(value)} : ${rest}`,
+    nothing,
   )
 }
 
@@ -531,6 +534,11 @@ function attribute(name: string, raw: SpecValue, walk: TsxWalk, depth: number): 
  * element is data, and is written as an array: `value={['a', 'b']}`.
  */
 function value(raw: SpecValue, walk: TsxWalk, depth: number, asChild: boolean): string {
+  // A prop whose one value is a `$when` is `undefined` while no answer draws, so the member
+  // reads the prop as not given, as it reads one the spec leaves out. `null` would be a value.
+  const only = asChild ? null : onlyWhen(raw)
+  if (only !== null) return whenOf(only, walk, depth, 'undefined')
+
   if (Array.isArray(raw)) {
     if (asChild) return drawn(raw, walk, depth + 2)
 

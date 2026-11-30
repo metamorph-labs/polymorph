@@ -4,8 +4,15 @@
 // list a bottom sheet on a phone and a dropdown above, which filters the
 // regions by name or by calling code as the person types, and Input for the
 // number, a text field with the phone keyboard and the national phone number
-// autofill type. The country is the recipe's width
-// (`PMRecipe.phoneCountryWidth` × `space.10`) and the number takes the rest.
+// autofill type. The country takes the row's room first, up to the recipe's
+// width (`PMRecipe.phoneCountryWidth` × `space.10`), and the number the rest.
+// Each part has a floor: the country's holds a calling code of four characters
+// with its plus sign (`PMRecipe.phoneCodeEms` of the type size, beside the
+// frame's padding, its gap and the chevron), the number's fourteen digits
+// (`PMRecipe.phoneNumberEms`), both in `sp`, so they grow with the font scale.
+// A row that cannot hold both floors wraps: the number goes under the country,
+// `space.2` below it, and each takes the row's width, so neither the code nor
+// the number is cut.
 // Each option is the calling code, a left-to-right isolate, then the region's
 // name in `locale`, the platform's (`PMPhones.options`): `+44 United
 // Kingdom`. Without `countries` every region is offered, sorted by name in the
@@ -53,6 +60,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 object PMPhoneInput : PMPhoneInputRendering {
     @Composable
@@ -132,11 +140,17 @@ object PMPhoneInput : PMPhoneInputRendering {
         }
 
         val metrics = PMControlMetrics(size, theme)
-        val floor = with(LocalDensity.current) { metrics.text.textStyle.fontSize.toDp() } * PMRecipe.phoneNumberEms + metrics.padding + metrics.padding
+        val typeSize = with(LocalDensity.current) { metrics.text.textStyle.fontSize.toDp() }
+        val icon = when (size) {
+            PMControlSize.Sm -> theme.icon.sm.size
+            PMControlSize.Md -> theme.icon.md.size
+            PMControlSize.Lg -> theme.icon.lg.size
+        }.dp
         PhoneRow(
             gap = space.s2,
             country = space.s10 * PMRecipe.phoneCountryWidth,
-            number = floor,
+            code = typeSize * PMRecipe.phoneCodeEms + metrics.padding * 2 + metrics.gap + icon,
+            number = typeSize * PMRecipe.phoneNumberEms + metrics.padding * 2,
             modifier = Modifier.fillMaxWidth().pmMember("PhoneInput", attributes),
         ) {
             Box {
@@ -186,14 +200,15 @@ object PMPhoneInput : PMPhoneInputRendering {
     }
 
     /**
-     * The row of the country and the number (`phone-input.module.css`): the
-     * country at `country` wide unless the row is short of room, when it gives
-     * up the shortfall down to nothing, and the number the rest, never less
-     * than `number`. Both are as tall as the taller, and the row is laid out
-     * from the layout's start edge.
+     * The row of the country and the number (`phone-input.module.css`): on one
+     * line while it holds both floors, `code` for the country and `number` for
+     * the number, the country taking the room first up to `country` wide and
+     * the number the rest, both as tall as the taller; on two lines otherwise,
+     * the number `gap` under the country, each as wide as the row. It is laid
+     * out from the layout's start edge.
      */
     @Composable
-    private fun PhoneRow(gap: Dp, country: Dp, number: Dp, modifier: Modifier, content: @Composable () -> Unit) {
+    private fun PhoneRow(gap: Dp, country: Dp, code: Dp, number: Dp, modifier: Modifier, content: @Composable () -> Unit) {
         Layout(content = content, modifier = modifier) { measurables, constraints ->
             val spacing = gap.roundToPx()
             // Offered no width to fill (a parent asking for an intrinsic width, a horizontal
@@ -203,8 +218,20 @@ object PMPhoneInput : PMPhoneInputRendering {
             } else {
                 maxOf(constraints.minWidth, country.roundToPx() + spacing + number.roundToPx())
             }
-            val shown = (width - spacing - number.roundToPx()).coerceIn(0, country.roundToPx())
-            val widths = listOf(shown, (width - spacing - shown).coerceAtLeast(0))
+            val split = PMPhoneRowSplit.of(width, spacing, country.roundToPx(), code.roundToPx(), number.roundToPx())
+            val widths = listOf(split.country, split.number)
+            if (split.wraps) {
+                val placeables = measurables.zip(widths).map { (it, w) -> it.measure(Constraints(minWidth = w, maxWidth = w)) }
+                val height = (placeables.sumOf { it.height } + spacing * (placeables.size - 1).coerceAtLeast(0))
+                    .coerceIn(constraints.minHeight, constraints.maxHeight)
+                return@Layout layout(width, height) {
+                    var y = 0
+                    placeables.forEach {
+                        it.placeRelative(0, y)
+                        y += it.height + spacing
+                    }
+                }
+            }
             val tallest = measurables.zip(widths).maxOfOrNull { (it, w) -> it.maxIntrinsicHeight(w) } ?: 0
             val height = tallest.coerceIn(constraints.minHeight, constraints.maxHeight)
             val placeables = measurables.zip(widths).map { (it, w) -> it.measure(Constraints.fixed(w, height)) }
@@ -286,4 +313,19 @@ object PhoneInputStates : PMStates {
                 PMPhoneInput(ariaLabel = phone, defaultValue = london, locale = "en-GB", name = "phone")
             },
         )
+}
+
+/**
+ * PhoneInput's row in pixels (`phone-input.module.css`): each part's width, and
+ * whether the number is on a line of its own because the row cannot hold the
+ * country's floor, `code`, and the number's, `number`, side by side.
+ */
+internal data class PMPhoneRowSplit(val country: Int, val number: Int, val wraps: Boolean) {
+    companion object {
+        fun of(width: Int, gap: Int, country: Int, code: Int, number: Int): PMPhoneRowSplit {
+            if (width < code + gap + number) return PMPhoneRowSplit(minOf(country, width), width, true)
+            val shown = minOf(country, width - gap - number)
+            return PMPhoneRowSplit(shown, width - gap - shown, false)
+        }
+    }
 }

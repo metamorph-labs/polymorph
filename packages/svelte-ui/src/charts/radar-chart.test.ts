@@ -3,12 +3,15 @@ import { tick } from 'svelte'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { radarChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import type { ResolvedTheme } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { render } from '../mount'
 import RadarChart from './RadarChart.svelte'
+import { svelteAdapter } from '../conformance/svelte'
+import { states } from './radar-chart.states.svelte'
 
 /**
  * RadarChart in the Svelte shell (`design/components/radar-chart.md`): the rings,
@@ -195,4 +198,16 @@ radarChartReadingLaw({
     await tick()
     return mounted
   },
+})
+
+/*
+ * No part of a state is drawn past the chart's inline edges, and every axis name is inside the
+ * plot on both axes (`@polymorph/conformance/chart-box`).
+ */
+chartBoxLaw({
+  shell: 'Svelte',
+  member: 'RadarChart',
+  entries: states.entries,
+  adapter: svelteAdapter,
+  textInPlot: true,
 })

@@ -9,6 +9,8 @@ import {
   isElement,
   isObjectValue,
   isWhen,
+  onlyWhen,
+  whenAnswers,
   whenForm,
   type Binding,
   type ScreenInput,
@@ -17,6 +19,7 @@ import {
   type SpecElement,
   type SpecValue,
   type SpecWhen,
+  type WhenForm,
 } from './schema'
 import {
   EVENT_HANDLER_ALIAS,
@@ -773,8 +776,12 @@ export type Code =
    */
   | { kind: 'flow'; lines: FlowLine[] }
 
-/** One line of a statement: text, or code laid out at `depth` levels below the statement. */
-export type FlowLine = { text: string; depth: number } | { code: Code; depth: number }
+/**
+ * One line of a statement or an expression laid out on many lines: text, or code laid out at
+ * `depth` levels below it, after `lead` (`? `).
+ */
+export type FlowLine =
+  { text: string; depth: number } | { code: Code; depth: number; lead?: string }
 
 export interface Arg {
   label: string | null
@@ -871,12 +878,14 @@ export function layout(code: Code, indent: number, style: Style, lead = '', tail
     case 'atom':
       return [`${pad}${lead}${code.text}${tail}`]
     case 'flow':
+      // The first line takes the lead and the last the tail, so a flow can be an argument.
       return code.lines.flatMap((line, index) => {
         const at = indent + line.depth * style.indent
+        const end = index === code.lines.length - 1 ? tail : ''
         if ('text' in line) {
-          return [`${' '.repeat(at)}${index === 0 ? lead : ''}${line.text}`]
+          return [`${' '.repeat(at)}${index === 0 ? lead : ''}${line.text}${end}`]
         }
-        return layout(line.code, at, style)
+        return layout(line.code, at, style, line.lead ?? '', end)
       })
     case 'block':
       return [
@@ -1043,6 +1052,14 @@ export interface Dialect {
   text: (value: Code) => Code
   /** What a content slot draws, or `null` when it draws nothing and may be left out. */
   content: (drawn: Code[], optional: boolean) => Code | null
+  /**
+   * An optional content slot that holds the views of the first branch whose test holds, and
+   * nothing while none does: `test ? AnyView(…) : nil` in Swift, `if (test) { { … } } else null`
+   * in Kotlin.
+   */
+  choice: (branches: { test: string; drawn: Code[] }[]) => Code
+  /** The test that an enum input is one case: `model.step == .code`. */
+  isCase: (subject: string, owner: string, enumName: string, caseName: string) => string
   /** The code a binding to an input reads; an item of an enclosing `$each` is read by its name. */
   binding: (path: string, role: InputRole) => string
   /** One view for each item of a list, told apart by `key` into the item, or by the item. */
@@ -1275,7 +1292,13 @@ export function element(node: SpecElement, walk: Walk): Code {
     const value = valueFor(param)
     if (value !== null) args.push({ label: param.label, value })
   }
-  const trailed = trailing === null ? null : valueFor(trailing)
+  let trailed = trailing === null ? null : valueFor(trailing)
+  // A trailing lambda is a block. Children that are a choice between views and none
+  // (`choiceOf`) are an expression, passed by their label, last.
+  if (trailing !== null && trailed !== null && trailed.kind !== 'block') {
+    args.push({ label: trailing.label, value: trailed })
+    trailed = null
+  }
   for (const [label, prop] of given) {
     fault(
       walk,
@@ -1659,7 +1682,87 @@ function passing(binding: Binding, eventType: string, where: string, walk: Walk)
 
 /** What one content slot draws: each element's call, each text as text, each list and choice. */
 function content(items: SpecValue[], optional: boolean, where: string, walk: Walk): Code | null {
+  const only = optional ? onlyWhen(items) : null
+  if (only !== null) return choiceOf(only, where, walk)
   return walk.dialect.content(drawnCodes(items, where, walk), optional)
+}
+
+/**
+ * An optional slot whose one value is a `$when`: the view of the answer that holds, and none
+ * while no answer draws, so the member reads the slot as not given, as it reads one the spec
+ * leaves out. A view that is always given and draws nothing would run the member's "slot given"
+ * branch: a gap, a row or a frame around nothing.
+ */
+function choiceOf(when: SpecWhen, where: string, walk: Walk): Code {
+  const { dialect } = walk
+  const decision = decided(when, where, walk)
+  const { subject } = decision
+  const branches = whenAnswers(when).flatMap(({ test, value }) => {
+    const drawn = drawnCodes([value], where, walk)
+    if (drawn.length === 0) return []
+    if (decision.kind === 'boolean')
+      return [{ test: test === true ? subject : `!${subject}`, drawn }]
+    const { name } = caseOf(decision.enumeration, String(test), where, when, walk)
+    return [{ test: dialect.isCase(subject, walk.model, decision.enumeration.name, name), drawn }]
+  })
+  return dialect.choice(branches)
+}
+
+/** What a `$when` decides by: a boolean, or a union whose enum the model declares. */
+type Decision =
+  | { kind: 'boolean'; subject: string; form: Extract<WhenForm, { kind: 'boolean' }> }
+  | {
+      kind: 'cases'
+      subject: string
+      form: Extract<WhenForm, { kind: 'cases' }>
+      enumeration: NativeEnum
+    }
+
+/**
+ * What a `$when` decides by: the input as the language reads it, its form, and the enum a union
+ * is one of. A fault when the input is an action, or not of a type it can decide by.
+ */
+function decided(when: SpecWhen, where: string, walk: Walk): Decision {
+  const { dialect } = walk
+  const [head = when.$when] = when.$when.split('.')
+  const { role, printed } = inputOf(when.$when, walk)
+  if (role === 'action' || role === 'optionalAction') {
+    return fault(walk, `${where} decides by \`${when.$when}\`, and \`${head}\` is an action`)
+  }
+  const subject = dialect.binding(when.$when, role)
+  const form = whenForm(when)
+  if (form.kind === 'boolean') {
+    if (printed !== undefined && printed !== dialect.scalars.boolean) {
+      return fault(
+        walk,
+        `${where} decides by \`${when.$when}\`, which is \`${printed}\`, not a boolean`,
+      )
+    }
+    return { kind: 'boolean', subject, form }
+  }
+  const enumeration = role === 'data' ? walk.inputs.get(head)?.enumeration : null
+  if (enumeration === null || enumeration === undefined || when.$when !== head) {
+    return fault(
+      walk,
+      `${where} chooses by the cases of \`${when.$when}\`, which the model does not declare as an enum`,
+    )
+  }
+  return { kind: 'cases', subject, form, enumeration }
+}
+
+/** The enum's case a literal names, or a fault naming the literal the input never is. */
+function caseOf(
+  enumeration: NativeEnum,
+  literal: string,
+  where: string,
+  when: SpecWhen,
+  walk: Walk,
+): NativeEnum['cases'][number] {
+  const found = enumeration.cases.find((entry) => entry.value === literal)
+  if (found === undefined) {
+    return fault(walk, `${where} has a case \`${literal}\`, which \`${when.$when}\` never is`)
+  }
+  return found
 }
 
 /** The views a list of values draws, in order. */
@@ -1720,41 +1823,22 @@ function eachCode(each: SpecEach, where: string, walk: Walk): Code {
 /** `$when`: a condition read from the model or an item, and what each answer draws. */
 function whenCode(when: SpecWhen, where: string, walk: Walk): Code {
   const { dialect } = walk
-  const [head = when.$when] = when.$when.split('.')
-  const { role, printed } = inputOf(when.$when, walk)
-  if (role === 'action' || role === 'optionalAction') {
-    return fault(walk, `${where} decides by \`${when.$when}\`, and \`${head}\` is an action`)
-  }
-  const subject = dialect.binding(when.$when, role)
+  const decision = decided(when, where, walk)
+  const { subject } = decision
   const drawnOf = (value: SpecValue) => drawnCodes([value], where, walk)
-  const form = whenForm(when)
-  if (form.kind === 'boolean') {
-    if (printed !== undefined && printed !== dialect.scalars.boolean) {
-      return fault(
-        walk,
-        `${where} decides by \`${when.$when}\`, which is \`${printed}\`, not a boolean`,
-      )
-    }
+  if (decision.kind === 'boolean') {
+    const { form } = decision
     return dialect.ifElse(
       form.negated ? `!${subject}` : subject,
       drawnOf(form.then),
       form.otherwise === undefined ? null : drawnOf(form.otherwise),
     )
   }
-  const enumeration = role === 'data' ? walk.inputs.get(head)?.enumeration : null
-  if (enumeration === null || enumeration === undefined || when.$when !== head) {
-    return fault(
-      walk,
-      `${where} chooses by the cases of \`${when.$when}\`, which the model does not declare as an enum`,
-    )
-  }
-  const cases = form.cases.map(([literal, value]) => {
-    const found = enumeration.cases.find((entry) => entry.value === literal)
-    if (found === undefined) {
-      return fault(walk, `${where} has a case \`${literal}\`, which \`${head}\` never is`)
-    }
-    return { name: found.name, body: drawnOf(value) }
-  })
+  const { form, enumeration } = decision
+  const cases = form.cases.map(([literal, value]) => ({
+    name: caseOf(enumeration, literal, where, when, walk).name,
+    body: drawnOf(value),
+  }))
   // A literal no case names draws nothing. When every literal has a case, there is no other
   // branch, which both languages would report as unreachable.
   const exhaustive = enumeration.cases.every((entry) => entry.value in when.cases)

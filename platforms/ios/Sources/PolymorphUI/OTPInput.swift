@@ -60,9 +60,11 @@ public struct PMOTPInput: PMOTPInputRendering {
     // The field lies under the cells, which paint its digits; a tap on them focuses it.
     // It draws nothing, so it keeps the default text size: at a larger one its
     // line would stand taller than the cells, past the field's box, and take
-    // the taps of what lies above and below it.
+    // the taps of what lies above and below it. Its prompt is empty, because a
+    // field given no prompt draws its name as one, and the name would show in
+    // the gaps between the cells.
     .background {
-      TextField(name ?? "", text: text)
+      TextField(name ?? "", text: text, prompt: Text(verbatim: ""))
         .textFieldStyle(.plain)
         .foregroundStyle(.clear)
         .tint(.clear)

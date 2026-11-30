@@ -23,7 +23,11 @@
 // than); `Always` folds at every width. The search, the clear button and the
 // count stay in the row; folded and narrow, the search takes its own line and
 // the rest share the next. The panel's open state belongs to the folded
-// arrangement, so a bar that widens past the line closes it.
+// arrangement, so a bar that widens past the line closes it. While a bar that
+// folds is wide, each filter in its row is a compact field of one width
+// (`PMRecipe.filterBarFilterWidth` × `space.10`), or the width it needs when it
+// cannot be that narrow, at the top of its line, so the labels of fields of
+// different heights share a line.
 
 package dev.polymorph.ui
 
@@ -62,6 +66,9 @@ object PMFilterBar : PMFilterBarRendering {
     /** The layout id of the search, which keeps a line of its own while the bar is folded and narrow. */
     private object Search
 
+    /** The layout id of the clear button, which is not a filter. */
+    private object Clear
+
     @Composable
     override fun Render(props: PMFilterBarProps) {
         val theme = PM.theme
@@ -86,6 +93,7 @@ object PMFilterBar : PMFilterBarRendering {
             null -> false
         }
         val gap = theme.defaultDensity.spacing.s3
+        val filterWidth = theme.defaultDensity.spacing.s10 * PMRecipe.filterBarFilterWidth
 
         Layout(
             content = {
@@ -115,6 +123,7 @@ object PMFilterBar : PMFilterBarRendering {
                 }
                 AnimatedVisibility(
                     visible = props.isFiltered,
+                    modifier = Modifier.layoutId(Clear),
                     enter = fadeIn(motion.easing.enter.tween(motion.duration.control)),
                     exit = ExitTransition.None,
                 ) {
@@ -160,10 +169,22 @@ object PMFilterBar : PMFilterBarRendering {
             val between = gap.roundToPx()
             // Folded and narrow, only the search takes a line of its own.
             val ownLine = measurables.map { stacked && (!folded || it.layoutId == Search) }
+            // A bar that folds keeps its filters, while they are in its row, as compact fields of
+            // one width, each at the top of its line, so their labels share a line: a field that
+            // fills what it is given would otherwise take the whole line. A filter that cannot be
+            // that narrow, as a range of two dates cannot, keeps the width it needs.
+            val compact = if (props.fold != null && !folded && !stacked) filterWidth.roundToPx() else null
+            val isFilter = measurables.map { it.layoutId != Search && it.layoutId != Clear && it.layoutId != Count }
             val placeables = measurables.mapIndexed { index, it ->
+                val fixed = compact?.takeIf { isFilter[index] }?.let { least ->
+                    max(least, intrinsicOrNull { it.minIntrinsicWidth(constraints.maxHeight) } ?: 0).coerceAtMost(width)
+                }
                 it.measure(
-                    if (ownLine[index]) Constraints.fixedWidth(width).copy(minHeight = 0, maxHeight = constraints.maxHeight)
-                    else Constraints(maxWidth = width, maxHeight = constraints.maxHeight),
+                    when {
+                        ownLine[index] -> Constraints.fixedWidth(width).copy(minHeight = 0, maxHeight = constraints.maxHeight)
+                        fixed != null -> Constraints.fixedWidth(fixed).copy(minHeight = 0, maxHeight = constraints.maxHeight)
+                        else -> Constraints(maxWidth = width, maxHeight = constraints.maxHeight)
+                    },
                 )
             }
             // The lines: one child each when stacked, otherwise as many as fit.
@@ -189,7 +210,8 @@ object PMFilterBar : PMFilterBarRendering {
                     for (index in line) {
                         val placeable = placeables[index]
                         if (measurables[index].layoutId == Count && (folded || !stacked)) x = width - placeable.width
-                        placeable.placeRelative(x, y + (heights[row] - placeable.height) / 2)
+                        val top = if (compact != null && isFilter[index]) 0 else (heights[row] - placeable.height) / 2
+                        placeable.placeRelative(x, y + top)
                         x += placeable.width + between
                     }
                     y += heights[row] + between

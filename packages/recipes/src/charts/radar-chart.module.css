@@ -18,12 +18,10 @@
   composes: legend from './frame/chart-legend.module.css';
 }
 
+/* The axis names sit inside the plot: the engine's radius leaves them room
+   (`radarRadius`), so the marks clip at the plot's edge as every chart's do. */
 .marks {
   display: block;
-
-  /* Axis labels sit outside the plot at each spoke's end and extend past the
-     plot edge into the panel's padding. A label is never clipped. */
-  overflow: visible;
 
   --pm-chart-mark: var(--pm-chart-other);
 }

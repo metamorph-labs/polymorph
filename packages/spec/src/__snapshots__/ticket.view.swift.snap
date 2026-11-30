@@ -45,9 +45,9 @@ struct TicketView: View {
     PMDetailPage(
       props: .init(
         loadStatus: model.loadStatus,
+        title: model.subject,
         backLabel: "Back to inbox",
         onBack: actions.onBack,
-        title: model.subject,
         meta: AnyView(
           Group {
             switch model.status {

@@ -170,10 +170,20 @@ value="6"
 ></pm-stat></pm-card></ng-container>
 <pm-card><p>The description.</p></pm-card></pm-detail-page>}
 @case (5) {<pm-detail-page
+title="Harbour print, large"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=media]"><pm-image
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+alt="A print of a harbour at dusk"
+[aspectRatio]="e11()"
+fit="cover"
+></pm-image></ng-container>
+<pm-card><p>The description.</p></pm-card></pm-detail-page>}
+@case (6) {<pm-detail-page
 backLabel="Back to runbooks"
-(back)="e11()($event)"
+(back)="e12()($event)"
 title="Rotate the signing keys"
-[stickyAside]="e12()"
+[stickyAside]="e13()"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=aside]"><pm-card><pm-stat
 label="Last rotated"
@@ -181,64 +191,64 @@ value="41 days"
 ></pm-stat></pm-card>
 <pm-table-of-contents
 label="On this page"
-[items]="e13()"
+[items]="e14()"
 ></pm-table-of-contents></ng-container>
 <pm-stack
-[gap]="e14()"
-><pm-stack
 [gap]="e15()"
+><pm-stack
+[gap]="e16()"
 ><pm-heading
 id="detail-before"
 >Before you start</pm-heading>
 <pm-text>Rotating the signing keys signs every new token with the new key. Tokens signed with the old key stay valid until they expire, which takes at most one hour.</pm-text>
 <pm-text>Book a quiet hour and tell the support team, because a client that caches keys for longer than an hour fails its first request after the rotation.</pm-text></pm-stack>
 <pm-stack
-[gap]="e16()"
+[gap]="e17()"
 ><pm-heading
 id="detail-generate"
 >Generate the new key</pm-heading>
 <pm-text>Generate the key on the release machine, never on a laptop. The command writes the private half to the vault and prints the public half and its key id.</pm-text>
 <pm-text>Check that the printed key id is new. A key id that is already listed means the vault returned an old key, and the rotation stops there.</pm-text></pm-stack>
 <pm-stack
-[gap]="e17()"
+[gap]="e18()"
 ><pm-heading
 id="detail-publish"
 >Publish the public key</pm-heading>
 <pm-text>Add the public half to the published key set beside the old one. Both keys stay in the set until the old one has signed its last token.</pm-text>
 <pm-text>Wait until every region serves the new set. A region that serves the old set rejects tokens signed with the new key.</pm-text></pm-stack>
 <pm-stack
-[gap]="e18()"
+[gap]="e19()"
 ><pm-heading
 id="detail-switch"
 >Switch the signer</pm-heading>
 <pm-text>Point the signer at the new key id and restart it in one region first. Watch that region for ten minutes before the others.</pm-text>
 <pm-text>A rise in rejected tokens means a client reads a cached key set. Point the signer back at the old key id and the rejections stop.</pm-text></pm-stack>
 <pm-stack
-[gap]="e19()"
+[gap]="e20()"
 ><pm-heading
 id="detail-retire"
 >Retire the old key</pm-heading>
 <pm-text>After an hour no valid token carries the old key id. Remove the old public half from the key set, then delete its private half from the vault.</pm-text>
 <pm-text>Record the rotation in the audit log with both key ids and the time of each step.</pm-text></pm-stack>
 <pm-stack
-[gap]="e20()"
+[gap]="e21()"
 ><pm-heading
 id="detail-undo"
 >Undo a rotation</pm-heading>
 <pm-text>Until the old private half is deleted, a rotation is undone by pointing the signer back at the old key id. After that, a new rotation is the only way back.</pm-text>
 <pm-text>Tokens signed with the new key stay valid until they expire, so an undo needs no second outage.</pm-text></pm-stack></pm-stack></pm-detail-page>}
-@case (6) {<pm-detail-page
+@case (7) {<pm-detail-page
 backLabel="Back to applications"
-(back)="e21()($event)"
+(back)="e22()($event)"
 title="Billing service"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=titleEdit]"><pm-inline-edit
 label="Application name"
 value="Billing service"
 size="lg"
-[required]="e22()"
-[maxLength]="e23()"
-(commit)="e24()($event)"
+[required]="e23()"
+[maxLength]="e24()"
+(commit)="e25()($event)"
 ></pm-inline-edit></ng-container>
 <ng-container ngProjectAs="[slot=meta]"><pm-badge
 tone="info"
@@ -308,15 +318,19 @@ export class DetailPageStates {
     return { value: '3m', direction: 'down', positive: true }
   }
 
-  protected e11() {
+  protected e11(): ImageProps['aspectRatio'] {
+    return 1.7777777777777777
+  }
+
+  protected e12() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e12(): DetailPageProps['stickyAside'] {
+  protected e13(): DetailPageProps['stickyAside'] {
     return true
   }
 
-  protected e13(): TableOfContentsProps['items'] {
+  protected e14(): TableOfContentsProps['items'] {
     return [
       { id: 'detail-before', label: 'Before you start' },
       { id: 'detail-generate', label: 'Generate the new key' },
@@ -327,12 +341,8 @@ export class DetailPageStates {
     ]
   }
 
-  protected e14(): StackProps['gap'] {
-    return 6
-  }
-
   protected e15(): StackProps['gap'] {
-    return 3
+    return 6
   }
 
   protected e16(): StackProps['gap'] {
@@ -355,19 +365,23 @@ export class DetailPageStates {
     return 3
   }
 
-  protected e21() {
+  protected e21(): StackProps['gap'] {
+    return 3
+  }
+
+  protected e22() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 
-  protected e22(): InlineEditProps['required'] {
+  protected e23(): InlineEditProps['required'] {
     return true
   }
 
-  protected e23(): InlineEditProps['maxLength'] {
+  protected e24(): InlineEditProps['maxLength'] {
     return 80
   }
 
-  protected e24() {
+  protected e25() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 }
@@ -381,6 +395,7 @@ export const states: ComponentStates = {
     { name: 'no aside — the body takes the width' },
     { name: 'minimal — a way back, a name and a body' },
     { name: 'a picture above the title — the page opens with it' },
+    { name: 'no way back — the frame draws it, so the picture is first' },
     { name: 'an aside that stays in view — a table of contents beside a long body' },
     { name: 'a name edited in place — the edit control beside the h1, the meta under it' },
   ],

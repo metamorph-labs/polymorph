@@ -84,6 +84,70 @@
       XCTAssertNil(wide.element(role: .button, named: "All tickets"), "the split draws a way back")
     }
 
+    /// DetailPage draws its back Button only with `backLabel` and `onBack`; a
+    /// page pushed onto a navigation stack takes neither, because the bar
+    /// draws the system's Back, and then the page draws no second one
+    /// (`detail-page.md`, The way back).
+    func testADetailPageDrawsItsWayBackOnlyWithItsNameAndItsAction() throws {
+      var backs = 0
+      let given = Scene(
+        PMDetailPage(
+          props: PMDetailPageProps(
+            loadStatus: .ready, title: "Northwind Traders", backLabel: "Back to customers",
+            onBack: { backs += 1 }, children: AnyView(Text(verbatim: "The account.")))))
+      defer { given.close() }
+      press(try XCTUnwrap(given.element(role: .button, named: "Back to customers")))
+      XCTAssertEqual(backs, 1)
+
+      let pushed = Scene(
+        PMDetailPage(
+          props: PMDetailPageProps(
+            loadStatus: .ready, title: "Northwind Traders",
+            children: AnyView(Text(verbatim: "The account.")))))
+      defer { pushed.close() }
+      XCTAssertNotNil(pushed.element(named: "Northwind Traders"), "the title is not drawn")
+      XCTAssertEqual(
+        Scene.elements(in: pushed.host).filter {
+          attribute($0, "accessibilityRole") == NSAccessibility.Role.button.rawValue
+        }.count, 0, "a page with no way back draws a button")
+    }
+
+    /// SearchPage with `stickySearch` keeps its search block in view while the
+    /// results scroll under it; without it the block scrolls away with the page
+    /// (`search-page.md`, The search that stays in view).
+    func testASearchThatStaysInViewIsPinnedWhileTheResultsScroll() throws {
+      func page(sticky: Bool) -> some View {
+        PMSearchPage(
+          props: PMSearchPageProps(
+            loadStatus: .ready, title: "Search",
+            search: AnyView(PMSearchInput(props: PMSearchInputProps(ariaLabel: "Search the workspace"))),
+            searchLabel: "Workspace", emptyState: PMEmptyStateProps(title: "Nothing found"),
+            stickySearch: sticky,
+            children: AnyView(
+              VStack(alignment: .leading, spacing: 0) {
+                ForEach(0..<60, id: \.self) { Text(verbatim: "Result \($0)").frame(height: 40) }
+              })))
+      }
+      func scrollViews(in view: NSView) -> [NSScrollView] {
+        (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
+      }
+      for sticky in [true, false] {
+        let scene = Scene(page(sticky: sticky), size: CGSize(width: 360, height: 480))
+        defer { scene.close() }
+        let scroll = try XCTUnwrap(scrollViews(in: scene.host).first, "the page draws no scroll view")
+        scroll.contentView.scroll(to: NSPoint(x: 0, y: 1200))
+        scroll.reflectScrolledClipView(scroll.contentView)
+        scene.settle()
+        let field = try XCTUnwrap(scene.textField())
+        let shown = scroll.documentVisibleRect
+        let drawn = field.convert(field.bounds, to: scroll.documentView)
+        XCTAssertGreaterThan(shown.minY, 600, "the page did not scroll")
+        XCTAssertEqual(
+          shown.intersects(drawn), sticky,
+          sticky ? "the search block scrolled away" : "the search block stayed without the prop")
+      }
+    }
+
     // MARK: Helpers
 
     private func press(_ element: NSObject) {

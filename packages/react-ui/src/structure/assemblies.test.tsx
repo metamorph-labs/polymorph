@@ -33,12 +33,23 @@ beforeAll(installTestTheme)
  * Measured from each box's vertical *centre*, not its top: these rows centre
  * their items, so a short count beside a tall field shares a centre, not a top.
  */
+/**
+ * How many lines the items are laid out on: items whose boxes overlap from top to bottom share
+ * a line, whether the line centres them or puts them at its top.
+ */
 function lines(items: HTMLElement[]): number {
-  const centres = items.map((item) => {
-    const box = item.getBoundingClientRect()
-    return Math.round(box.top + box.height / 2)
-  })
-  return new Set(centres).size
+  const boxes = items.map((item) => item.getBoundingClientRect()).sort((a, b) => a.top - b.top)
+  let count = 0
+  let bottom = -Infinity
+  for (const box of boxes) {
+    if (box.top >= bottom - 0.5) {
+      count += 1
+      bottom = box.bottom
+    } else {
+      bottom = Math.max(bottom, box.bottom)
+    }
+  }
+  return count
 }
 
 describe('the closed surfaces', () => {
@@ -827,6 +838,34 @@ describe('FilterBar: the folded form', () => {
     const widths = fields.map((field) => Math.round(field.getBoundingClientRect().width))
     expect(new Set(widths).size, `the fields are ${widths.join(', ')} wide`).toBe(1)
     expect(widths[0]).toBeGreaterThanOrEqual(128)
+    host.remove()
+  })
+
+  it('lines up the labels of its filters while wide, whatever each field holds under its label', () => {
+    // A Slider that shows its value is taller than a Select by the value's line.
+    const host = fixedWidthHost(1100)
+    render(
+      <FilterBar isFiltered={false} onClear={() => {}} fold="narrow">
+        <FormField label="Rating">
+          <Select
+            size="sm"
+            emptyOption="Any rating"
+            options={[{ value: '4', label: '4 or more' }]}
+          />
+        </FormField>
+        <FormField label="Price per night">
+          <Slider range defaultValue={[50, 250]} min={0} max={300} showValue />
+        </FormField>
+        <FormField label="Guests">
+          <Select size="sm" emptyOption="Any" options={[{ value: '2', label: '2' }]} />
+        </FormField>
+      </FilterBar>,
+      { container: host },
+    )
+    const tops = ['Rating', 'Price per night', 'Guests'].map((label) =>
+      Math.round(screen.getByText(label).getBoundingClientRect().top),
+    )
+    expect(new Set(tops).size, `the labels are at ${tops.join(', ')}`).toBe(1)
     host.remove()
   })
 

@@ -97,8 +97,13 @@ is unchanged.
 - **On a phone.** The block stays at the top, and the keyboard opens at the bottom of the window
   while the field has focus, so the field stays in view above it.
 
-The native renderings take the prop and draw nothing for it (`packages/native/src/undrawn.ts`):
-the field and the filters scroll with the page on iOS and Android.
+On iOS the search block stays in view as it does on the web: SearchPage draws the header and the
+block as a lazy stack whose section header is the block, which SwiftUI pins at the top of the
+page's scroll view, with the page's background and `--pm-space-3` of it above and below, and at
+rest the page is drawn as it is without the prop. The platform's own search that stays in view,
+`searchable` in the navigation bar, is the app's frame and not the page's. The Compose rendering
+takes the prop and draws nothing for it (`packages/native/src/undrawn.ts`): the field and the
+filters scroll with the page on Android.
 
 ## Recipe (exact tokens)
 
