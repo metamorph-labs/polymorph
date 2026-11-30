@@ -3,9 +3,13 @@
  * The member is a Combobox and an Input in one row, and each draws itself in every state with its
  * own recipe. This file lays out the row and styles no state. */
 
-/* The row is as wide as it is given. ColorInput's gap separates a field's two parts. */
+/* The row is as wide as it is given. ColorInput's gap separates a field's two parts, across the
+   row and, when the row wraps, between its two lines. The row wraps when it cannot hold both
+   floors, the calling code's and the number's: the number moves under the country, and each takes
+   the line's width. */
 .root {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--pm-space-2);
   align-items: center;
   max-inline-size: 100%;
@@ -19,18 +23,42 @@
   min-inline-size: 0;
 }
 
-/* The country starts at the width ColorInput's picker takes and gives up the row's shortfall, so
-   a narrow field cuts the region's name, after the calling code, and never the number. */
+/* The country is at most the width ColorInput's picker takes, and never less than its floor:
+   three text-entry ems, room for a calling code of four characters with its plus sign, at the
+   phone floor's size, the largest the field's text takes, beside the frame's padding, the gap and
+   the chevron. A cut calling code loses a part of the number, and a cut name loses nothing the
+   code does not say. It takes the row's room before the number does (its grow factor far above
+   the number's), so on a row that holds both floors the country shows its code and as much of
+   its name as fits, and the number keeps its floor until the country reaches its width. */
 .country {
-  flex: 0 1 calc(var(--pm-space-10) * 3);
+  flex: 1000 1
+    calc(
+      var(--pm-text-entry-size) * 3 + var(--pm-space-5) * 2 + var(--pm-space-3) +
+        var(--pm-icon-size-md)
+    );
+  max-inline-size: calc(var(--pm-space-10) * 3);
+}
+
+.root[data-size='sm'] .country {
+  flex-basis: calc(
+    var(--pm-text-entry-size) * 3 + var(--pm-space-4) * 2 + var(--pm-space-2) +
+      var(--pm-icon-size-sm)
+  );
+}
+
+.root[data-size='lg'] .country {
+  flex-basis: calc(
+    var(--pm-text-entry-size) * 3 + var(--pm-space-6) * 2 + var(--pm-space-3) +
+      var(--pm-icon-size-lg)
+  );
 }
 
 /* The number takes the rest of the row, and never less than nine text-entry ems and its frame's
    padding: room for fourteen digits, the longest national number E.164 allows, at the phone
-   floor's size, the largest size the field's text takes. On a phone the country gives up the
-   row's shortfall first, so it shows its calling code and the start of its name. */
+   floor's size. A line narrower than the floor, which only a field narrower than the floor has,
+   gives the number the line, so the field never scrolls sideways. */
 .number {
-  flex: 1 0 calc(var(--pm-text-entry-size) * 9 + var(--pm-space-5) * 2);
+  flex: 1 1 calc(var(--pm-text-entry-size) * 9 + var(--pm-space-5) * 2);
 }
 
 .root[data-size='sm'] .number {

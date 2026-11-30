@@ -489,14 +489,26 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   {
     name: 'phoneCountryWidth',
     recipes: ['controls/phone-input.module.css'],
-    pattern: new RegExp(String.raw`\.country \{[^}]*?flex: 0 1 ${spaceTen}`),
+    pattern: new RegExp(String.raw`\.country \{[^}]*?max-inline-size: ${spaceTen}`),
     unit: 'space10',
-    doc: "The width PhoneInput's country starts at, before it gives up the row's shortfall.",
+    doc: "The widest PhoneInput's country is drawn: it takes the row's room up to this width before the number does.",
+  },
+  {
+    name: 'phoneCodeEms',
+    recipes: ['controls/phone-input.module.css'],
+    pattern: /\.country \{[^}]*?flex: 1000 1\s+calc\(\s*var\(--pm-text-entry-size\) \* (\d+) \+/,
+    unit: 'multiple',
+    of: 'text-entry-size',
+    doc:
+      "The narrowest PhoneInput's country is, its frame's padding, gap and chevron aside: room " +
+      'for a calling code of four characters with its plus sign. A row that cannot hold it and ' +
+      "the number's floor wraps, the number under the country. The web multiplies its text-entry " +
+      'size; a native field multiplies its own type size.',
   },
   {
     name: 'phoneNumberEms',
     recipes: ['controls/phone-input.module.css'],
-    pattern: /\.number \{[^}]*?flex: 1 0 calc\(var\(--pm-text-entry-size\) \* (\d+) \+/,
+    pattern: /\.number \{[^}]*?flex: 1 1 calc\(var\(--pm-text-entry-size\) \* (\d+) \+/,
     unit: 'multiple',
     of: 'text-entry-size',
     doc:

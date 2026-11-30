@@ -4,9 +4,15 @@
 // sheet or popover of the regions whose search field filters them by name or
 // by calling code, and Input for the number, a text field with the phone
 // keyboard and the telephone number content type, so the system offers the
-// person's number. The country starts at the recipe's width
-// (`PMRecipe.phoneCountryWidth` × `space.10`) and gives up the row's
-// shortfall, and the number takes the rest. Each option is the calling code,
+// person's number. The country takes the row's room first, up to the
+// recipe's width (`PMRecipe.phoneCountryWidth` × `space.10`), and the number
+// the rest. Each part has a floor: the country's holds a calling code of four
+// characters with its plus sign (`PMRecipe.phoneCodeEms` of the type size,
+// beside the frame's padding, its gap and the chevron), the number's fourteen
+// digits (`PMRecipe.phoneNumberEms`). Both grow with Dynamic Type. A row that
+// cannot hold both floors wraps: the number goes under the country, `space.2`
+// below it, and each takes the row's width, so neither the code nor the
+// number is cut. Each option is the calling code,
 // a left-to-right isolate, then the region's name in `locale` from
 // Foundation (`+44 United Kingdom`); without `countries` every region is
 // offered, sorted by name in the locale, and a value whose country the list
@@ -43,6 +49,8 @@ public struct PMPhoneInput: PMPhoneInputRendering {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmField) private var field
   @Environment(\.locale) private var environmentLocale
+  /// How much Dynamic Type grows body text, which the floors' text grows with: 1 at the default size.
+  @ScaledMetric(relativeTo: .body) private var textScale: CGFloat = 1
   /// The committed value while the app does not hold it.
   @State private var kept: String
   /// The country the reader last chose: the empty value's country, and the
@@ -76,9 +84,12 @@ public struct PMPhoneInput: PMPhoneInputRendering {
     let space = theme.defaultDensity.space
     let metrics = PMControlMetrics(size, theme)
 
+    let typeSize = metrics.text.size * textScale
     PMPhoneRow(
       gap: space.s2, country: space.s10 * PMRecipe.phoneCountryWidth,
-      number: metrics.text.size * PMRecipe.phoneNumberEms + metrics.padding + metrics.padding
+      code: typeSize * PMRecipe.phoneCodeEms + metrics.padding * 2 + metrics.gap
+        + theme.icon.size[size],
+      number: typeSize * PMRecipe.phoneNumberEms + metrics.padding * 2
     ) {
       countryControl(
         country: country, national: national, options: options, size: size, disabled: disabled,
@@ -200,42 +211,53 @@ public struct PMPhoneInput: PMPhoneInputRendering {
   }
 }
 
-/// The row of the country and the number (`phone-input.module.css`): the
-/// country at its width unless the row is short of room, when it gives up the
-/// shortfall down to nothing, and the number the rest, never less than its
-/// floor. Both are as tall as the taller.
-private struct PMPhoneRow: Layout {
+/// The row of the country and the number (`phone-input.module.css`): on one
+/// line while it holds both floors, the country taking the room first up to
+/// its width and the number the rest, both as tall as the taller; on two lines
+/// otherwise, the number `gap` under the country, each as wide as the row.
+struct PMPhoneRow: Layout {
   let gap: CGFloat
-  /// The width the country starts at.
+  /// The widest the country is.
   let country: CGFloat
+  /// The narrowest the country is: room for a calling code of four characters.
+  let code: CGFloat
   /// The narrowest the number is.
   let number: CGFloat
 
+  /// Each part's width, and whether the number is on a line of its own.
+  func split(_ width: CGFloat) -> (country: CGFloat, number: CGFloat, wraps: Bool) {
+    if width < code + gap + number { return (min(country, width), width, true) }
+    let shown = min(country, width - gap - number)
+    return (shown, width - gap - shown, false)
+  }
+
   func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
     let width = proposal.width ?? (country + gap + number)
-    let widths = split(width)
-    let height: CGFloat = zip(subviews, [widths.country, widths.number]).map {
-      $0.sizeThatFits(ProposedViewSize(width: $1, height: proposal.height)).height
-    }.max() ?? 0
+    let parts = split(width)
+    let heights = zip(subviews, [parts.country, parts.number]).map {
+      $0.sizeThatFits(ProposedViewSize(width: $1, height: nil)).height
+    }
+    let height =
+      parts.wraps
+      ? heights.reduce(0, +) + gap * CGFloat(max(0, heights.count - 1)) : heights.max() ?? 0
     return CGSize(width: width, height: height)
   }
 
   func placeSubviews(
     in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
   ) {
-    let widths = split(bounds.width)
+    let parts = split(bounds.width)
     var x = bounds.minX
-    for (subview, width) in zip(subviews, [widths.country, widths.number]) {
+    var y = bounds.minY
+    for (subview, width) in zip(subviews, [parts.country, parts.number]) {
+      let height =
+        parts.wraps
+        ? subview.sizeThatFits(ProposedViewSize(width: width, height: nil)).height : bounds.height
       subview.place(
-        at: CGPoint(x: x, y: bounds.minY), anchor: .topLeading,
-        proposal: ProposedViewSize(width: width, height: bounds.height))
-      x += width + gap
+        at: CGPoint(x: x, y: y), anchor: .topLeading,
+        proposal: ProposedViewSize(width: width, height: height))
+      if parts.wraps { y += height + gap } else { x += width + gap }
     }
-  }
-
-  private func split(_ width: CGFloat) -> (country: CGFloat, number: CGFloat) {
-    let shown = max(0, min(country, width - gap - number))
-    return (shown, max(0, width - gap - shown))
   }
 }
 

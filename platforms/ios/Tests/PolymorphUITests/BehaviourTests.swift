@@ -674,6 +674,32 @@
       XCTAssertNotNil(scene.element(named: "Six-digit code"), "the field lost its name")
     }
 
+    /// PhoneInput's row holds the country's floor, a calling code of four
+    /// characters, and the number's, fourteen digits, on one line, the country
+    /// taking the room first up to its width; a row too narrow for both wraps,
+    /// the number under the country, each as wide as the row
+    /// (`phone-input.md`, Recipes).
+    func testAPhoneRowTooNarrowForBothFloorsWrapsTheNumberUnderTheCountry() throws {
+      let row = PMPhoneRow(gap: 4, country: 288, code: 104, number: 176)
+      let wide = row.split(600)
+      XCTAssertEqual([wide.country, wide.number], [288, 308])
+      XCTAssertFalse(wide.wraps)
+      let phone = row.split(300)
+      XCTAssertEqual([phone.country, phone.number], [120, 176])
+      XCTAssertFalse(phone.wraps)
+      let narrow = row.split(240)
+      XCTAssertEqual([narrow.country, narrow.number], [240, 240])
+      XCTAssertTrue(narrow.wraps)
+
+      // In a 240pt field the number is on its own line, as wide as the field less its padding.
+      let scene = Scene(
+        PMPhoneInput(props: PMPhoneInputProps(defaultCountry: "UZ", locale: "en-GB", ariaLabel: "Phone"))
+          .frame(width: 240))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      XCTAssertGreaterThan(field.frame.width, 180, "the number shares a line it cannot fit beside the country")
+    }
+
     /// A number written with its calling code that arrives whole sets the
     /// country and replaces the digits the field held, and a national number
     /// with spaces keeps its digits, under the country shown.

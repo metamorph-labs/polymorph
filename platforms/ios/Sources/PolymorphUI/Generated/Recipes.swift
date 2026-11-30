@@ -227,9 +227,16 @@ enum PMRecipe {
   /// `controls/color-input.module.css`.
   static let colorPickerWidth: CGFloat = 3
 
-  /// The width PhoneInput's country starts at, before it gives up the row's shortfall. In multiples
-  /// of `space.10`: 3, from `controls/phone-input.module.css`.
+  /// The widest PhoneInput's country is drawn: it takes the row's room up to this width before the
+  /// number does. In multiples of `space.10`: 3, from `controls/phone-input.module.css`.
   static let phoneCountryWidth: CGFloat = 3
+
+  /// The narrowest PhoneInput's country is, its frame's padding, gap and chevron aside: room for a
+  /// calling code of four characters with its plus sign. A row that cannot hold it and the number's
+  /// floor wraps, the number under the country. The web multiplies its text-entry size; a native
+  /// field multiplies its own type size. In multiples of `text-entry-size`: 3, from
+  /// `controls/phone-input.module.css`.
+  static let phoneCodeEms: CGFloat = 3
 
   /// The narrowest PhoneInput's number is, its frame's padding aside: room for a national number's
   /// digits. The web multiplies its text-entry size; a native field, which has no zoom floor,
