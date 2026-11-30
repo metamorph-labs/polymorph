@@ -4,20 +4,31 @@ import android.graphics.Rect
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_DOWN
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_LEFT
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_RIGHT
+import android.view.accessibility.AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_UP
 import android.view.accessibility.AccessibilityNodeProvider
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicText
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.ViewRootForTest
@@ -29,6 +40,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMTheme
@@ -64,7 +76,9 @@ import kotlin.math.roundToInt
  *    node, which is what TalkBack reads. A node visible to the user that a
  *    person can act on (it offers a click or a long click) must be at least
  *    48dp in each direction (`PMTheme.floor.hitTarget`, the touch target
- *    check). It must say something: its own text or description, or that of
+ *    check), measured where it is drawn, or, at the edge of a container that
+ *    scrolls toward that edge, at the size a scroll brings into view (`reach`).
+ *    It must say something: its own text or description, or that of
  *    a child visible to the user that is not a control of its own (speakable
  *    text). It must not share its bounds with another such node (duplicate
  *    clickable bounds). A node a person types into must not carry a content
@@ -155,6 +169,55 @@ class AccessibilityAuditTest {
     }
 
     /**
+     * The audit measures a control cut by the edge of a row that scrolls
+     * toward it at the size a scroll brings into view, and a control cut by an
+     * edge that does not scroll where it is drawn. A control too small at its
+     * whole size is too small in a row that scrolls. Each row runs past the
+     * window's end, whose edge cuts the last control: Android publishes a
+     * node less what lies outside its window.
+     */
+    @Test
+    fun theAuditMeasuresWhatAScrollBringsIntoView() {
+        val theme = start()
+        val scrolling = PMStateEntry("cut by the edge of a row that scrolls") {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                Probe("Whole", 340.dp)
+                Probe("Cut", 80.dp)
+            }
+        }
+        val clipped = PMStateEntry("cut by an edge that does not scroll") {
+            Row(Modifier.wrapContentWidth(Alignment.Start, unbounded = true)) {
+                Probe("Whole", 340.dp)
+                Probe("Cut", 80.dp)
+            }
+        }
+        val small = PMStateEntry("too small in a row that scrolls") {
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+                Probe("Whole", 350.dp)
+                Probe("Small", 40.dp)
+            }
+        }
+        show(scrolling)
+        assertEquals(emptyList<String>(), android(publishedNodes(), theme.floor.hitTarget))
+        show(clipped)
+        assertEquals(
+            listOf("\"Cut\" takes touches over 20×48dp, under the 48dp touch target (laid out at 80×48dp)"),
+            android(publishedNodes(), theme.floor.hitTarget),
+        )
+        show(small)
+        assertEquals(
+            listOf("\"Small\" takes touches over 40×48dp, under the 48dp touch target (laid out at 40×48dp)"),
+            android(publishedNodes(), theme.floor.hitTarget),
+        )
+    }
+
+    /** A control `width` wide and the hit target tall, named `name`. */
+    @Composable
+    private fun Probe(name: String, width: Dp) {
+        Box(Modifier.size(width, 48.dp).clickable {}.semantics { contentDescription = name })
+    }
+
+    /**
      * Composes whatever `current` holds in the activity, under the default
      * pairing in light mode, with the test clock stopped and Android's
      * accessibility manager reporting a service on, as TalkBack turns it on,
@@ -195,7 +258,20 @@ class AccessibilityAuditTest {
         val scale: Float,
         val laidOut: IntSize,
     ) {
+        /** The node this one is listed under; null for a window's own node. */
+        var parent: Published? = null
+            private set
+
+        init {
+            children.forEach { it.parent = this }
+        }
+
         val bounds: Rect = Rect().also { info?.getBoundsInScreen(it) }
+
+        /** Whether Android offers `action` on the node: a scroll toward one edge, for one. */
+        fun offers(action: AccessibilityNodeInfo.AccessibilityAction): Boolean =
+            info?.actionList?.any { it.id == action.id } == true
+
         val acts: Boolean
             get() = info != null && info.isVisibleToUser && (info.isClickable || info.isLongClickable)
         /** What TalkBack reads on the node itself: its description, else its text, else a field's hint. */
@@ -214,8 +290,7 @@ class AccessibilityAuditTest {
         val all = nodes.flatMap { flatten(it) }
         for (node in all) {
             if (node.acts) {
-                val width = node.bounds.width() / node.scale
-                val height = node.bounds.height() / node.scale
+                val (width, height) = reach(node)
                 // A scaled node's bounds are whole pixels of the scaled drawing,
                 // so its size is known to one of them.
                 val slack = if (node.scale < 1f) 1f / node.scale else 0f
@@ -236,6 +311,34 @@ class AccessibilityAuditTest {
             if (alike.size > 1) failures += "${alike.joinToString(" and ") { it.name }} share the bounds $bounds"
         }
         return failures
+    }
+
+    /**
+     * The size `node` takes touches over on each axis, in the pixels it is laid
+     * out in. It is the size drawn, except on an axis where the node lies at
+     * the edge of a container Android publishes as scrolling toward that edge
+     * (its scroll left, right, up or down action): there it is the size a
+     * scroll brings into view, the size the node is laid out at, up to the
+     * container's. The framework's touch target check does not judge such a
+     * node (`isAgainstScrollableEdge`), and the iOS audit measures an element a
+     * scroll view holds by its frame; a node cut by an edge that does not
+     * scroll is measured where it is drawn.
+     */
+    private fun reach(node: Published): Pair<Float, Float> {
+        var width = node.bounds.width() / node.scale
+        var height = node.bounds.height() / node.scale
+        var container = node.parent
+        while (container != null) {
+            val edge = container.bounds
+            val along = (node.bounds.left <= edge.left && container.offers(ACTION_SCROLL_LEFT)) ||
+                (node.bounds.right >= edge.right && container.offers(ACTION_SCROLL_RIGHT))
+            val across = (node.bounds.top <= edge.top && container.offers(ACTION_SCROLL_UP)) ||
+                (node.bounds.bottom >= edge.bottom && container.offers(ACTION_SCROLL_DOWN))
+            if (along) width = maxOf(width, minOf(node.laidOut.width.toFloat(), edge.width() / container.scale))
+            if (across) height = maxOf(height, minOf(node.laidOut.height.toFloat(), edge.height() / container.scale))
+            container = container.parent
+        }
+        return width to height
     }
 
     /**

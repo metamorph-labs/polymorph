@@ -2450,6 +2450,15 @@ and a bottom sheet are windows of their own. Each entry must hold:
   to these readings on three controls drawn for it. Reading the child ids needs Robolectric's real
   `AccessibilityNodeInfo`, which the test task turns on (`robolectric.useRealAni`).
 
+A node is measured where it is drawn, except at the edge of a container Android publishes as
+scrolling toward that edge (its scroll left, right, up or down action): on that axis it is measured
+at the size it is laid out at, up to the container's, which is the size a person scrolls into view.
+A suggested prompt cut by the edge of PromptInput's row is one. The framework's own touch target
+check does not judge such a node (`isAgainstScrollableEdge`), and the iOS audit measures an
+element a scroll view holds by its frame. A node cut by an edge that does not scroll is measured
+where it is drawn, and a node too small at its whole size is too small in a row that scrolls;
+`theAuditMeasuresWhatAScrollBringsIntoView` holds the audit to the three on rows drawn for it.
+
 A fixture that lays out a tablet's form and draws it scaled down into the canvas (`PMFixtureWidth`)
 is measured at the size it is laid out at. Each touch-target failure names the area that takes
 touches and the size the node is laid out at. The framework itself does not run: Compose's bridge
