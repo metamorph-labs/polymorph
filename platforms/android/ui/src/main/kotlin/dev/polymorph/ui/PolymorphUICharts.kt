@@ -490,14 +490,18 @@ private fun PMChartTwinView(label: String, twin: PMChartTwin, messages: PMChartM
         if (open) {
             Box(Modifier.fillMaxWidth()) {
                 PMTable(caption = messages.tableLabel(label), label = messages.tableLabel(label)) {
-                    PMTableRow {
-                        for (column in twin.columns) PMTableHeader(numeric = column.numeric) { Text(column.label) }
-                    }
-                    for (row in twin.rows) {
+                    PMTableHead {
                         PMTableRow {
-                            row.forEachIndexed { at, cell ->
-                                PMTableCell(numeric = twin.columns.getOrNull(at)?.numeric == true) {
-                                    Text(cell.ifEmpty { EM_DASH })
+                            for (column in twin.columns) PMTableHeader(numeric = column.numeric) { Text(column.label) }
+                        }
+                    }
+                    PMTableBody {
+                        for (row in twin.rows) {
+                            PMTableRow {
+                                row.forEachIndexed { at, cell ->
+                                    PMTableCell(numeric = twin.columns.getOrNull(at)?.numeric == true) {
+                                        Text(cell.ifEmpty { EM_DASH })
+                                    }
                                 }
                             }
                         }
@@ -516,6 +520,9 @@ private const val EM_DASH = "—"
 /** A rectangle in a plot's dp. */
 internal data class PMChartRect(val x: Double, val y: Double, val width: Double, val height: Double)
 
+/** A box of text laid out over a plot: `width` wide and centred on `x`, `y`, in the plot's dp. */
+internal data class PMChartOverlayBox(val x: Double, val y: Double, val width: Double)
+
 /**
  * What a cartesian member's plot is at one measured box: its axes' ticks,
  * each reading position's hit area, where the readout sits, which position a
@@ -533,6 +540,9 @@ internal interface PMChartPlotGeometry {
 
     /** Where the readout sits at `index`, or null for none. */
     fun anchor(index: Int): PMChartAnchor?
+
+    /** Where the plot's overlay is laid out, or null for none. */
+    val overlay: PMChartOverlayBox? get() = null
 
     /** Draws the marks in the plot's dp: a gridline, a mark, a rule, an annotation. */
     fun DrawScope.marks(ink: PMChartInk)
@@ -580,7 +590,9 @@ private class PMChartPlotHolder {
  * A cartesian member's plot region (`ChartFrame`'s `region`): the y gutter,
  * the plot and the x axis, the reading's nodes over the plot, and the
  * readout. `geometry` is the member's model at a box in dp, with the engine's
- * estimate of a word's type size, which follows the font scale.
+ * estimate of a word's type size, which follows the font scale. `overlay` is
+ * text laid out over the marks and under the readout, in the geometry's
+ * `overlay` box (DonutChart's centre).
  */
 @Composable
 internal fun PMChartPlot(
@@ -595,6 +607,7 @@ internal fun PMChartPlot(
     onActivate: () -> Unit,
     readout: (@Composable () -> Unit)?,
     brush: PMChartBrushGesture? = null,
+    overlay: (@Composable () -> Unit)? = null,
     geometry: (PMChartBox, Double) -> PMChartPlotGeometry?,
 ) {
     val theme = PM.theme
@@ -632,7 +645,7 @@ internal fun PMChartPlot(
                 holder.plotHeight = plotHeight
                 holder.originX = if (rtl) 0f else gutter + gap
                 holder.gutterX = if (rtl) plotWidth + gap else 0f
-                val nodes = measurables.size - (if (tipped) 1 else 0)
+                val nodes = measurables.size - (if (tipped) 1 else 0) - (if (overlay != null) 1 else 0)
                 val placed = (0 until nodes).map { index ->
                     val hit = found?.hits?.getOrNull(index)
                     if (hit == null) {
@@ -643,6 +656,18 @@ internal fun PMChartPlot(
                         measurables[index].measure(Constraints.fixed(w, h)) to
                             IntOffset((holder.originX + hit.x * density).roundToInt(), (hit.y * density).roundToInt())
                     }
+                }
+                // The overlay at its box's width, centred on its point; nothing where the geometry has no box.
+                val over = if (overlay == null) {
+                    null
+                } else {
+                    val box = found?.overlay
+                    val side = box?.let { max(0, (it.width * density).roundToInt()) } ?: 0
+                    val placeable = measurables[nodes].measure(Constraints(minWidth = side, maxWidth = side, maxHeight = max(0, height)))
+                    placeable to IntOffset(
+                        ((box?.let { holder.originX + it.x.toFloat() * density } ?: 0f) - placeable.width / 2f).roundToInt(),
+                        ((box?.let { it.y.toFloat() * density } ?: 0f) - placeable.height / 2f).roundToInt(),
+                    )
                 }
                 val tip = if (tipped) {
                     val anchor = found?.anchor(current)
@@ -663,6 +688,7 @@ internal fun PMChartPlot(
                 }
                 return layout(width, height) {
                     for ((placeable, at) in placed) placeable.place(at.x, at.y)
+                    over?.let { (placeable, at) -> placeable.place(at.x, at.y) }
                     tip?.let { (placeable, at) -> placeable.place(at.x, at.y) }
                 }
             }
@@ -679,6 +705,7 @@ internal fun PMChartPlot(
             announcements.forEach { said ->
                 Box(Modifier.semantics { contentDescription = said })
             }
+            if (overlay != null) Box { overlay() }
             if (readout != null && tipped) Box { readout() }
         },
         modifier = Modifier

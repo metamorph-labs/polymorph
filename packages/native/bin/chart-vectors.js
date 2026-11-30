@@ -36,7 +36,9 @@ try {
 }
 if (check) {
   if (current !== text) {
-    console.error(`chart-vectors: ${CHART_VECTORS_PATH} differs from what the engine gives — run node packages/native/bin/chart-vectors.js`)
+    console.error(
+      `chart-vectors: ${CHART_VECTORS_PATH} differs from what the engine gives — run node packages/native/bin/chart-vectors.js`,
+    )
     process.exit(1)
   }
   console.log(`chart-vectors: ${CHART_VECTORS_PATH} is current`)

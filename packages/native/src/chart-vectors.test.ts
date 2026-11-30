@@ -33,7 +33,20 @@ describe('the chart vectors', () => {
 
   it('cover each part of the arithmetic the port holds, with more than one case each', () => {
     const vectors = chartVectors()
-    for (const part of ['ticks', 'linear', 'time', 'valueDomain', 'band', 'thin', 'stack', 'bins', 'paths', 'arcs', 'numbers', 'dates']) {
+    for (const part of [
+      'ticks',
+      'linear',
+      'time',
+      'valueDomain',
+      'band',
+      'thin',
+      'stack',
+      'bins',
+      'paths',
+      'arcs',
+      'numbers',
+      'dates',
+    ]) {
       expect((vectors[part] as unknown[]).length, part).toBeGreaterThan(1)
     }
   })

@@ -159,7 +159,13 @@ class ChartModelTest {
             val center = plot["center"] as Map<*, *>?
             assertEquals(center?.get("value"), drawn.center?.value, "$label centre")
             assertEquals(center?.get("label"), drawn.center?.label, "$label centre label")
-            center?.let { near(listOf(it["x"].d(), it["y"].d(), it["labelY"].d()), listOf(drawn.center!!.x, drawn.center.y, drawn.center.labelY), "$label centre place") }
+            center?.let {
+                near(
+                    listOf(it["x"].d(), it["y"].d(), it["labelY"].d(), it["width"].d()),
+                    listOf(drawn.center!!.x, drawn.center.y, drawn.center.labelY, drawn.center.width),
+                    "$label centre place",
+                )
+            }
             (case["readouts"] as List<*>).forEachIndexed { index, entry ->
                 val readout = entry as Map<*, *>
                 val row = model.row(index, props.format, text)

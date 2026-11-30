@@ -781,9 +781,15 @@ Compose's; a consumer adds no dependency for the charts.
   decimals, percents and currencies in the locale, rounding a half away from zero as `Intl` does;
   a day or a week as the locale's medium date without its year; a month as its short standalone
   name; a quarter in the catalog's notation. In `en-US` every number and date prints as the web
-  prints it, which the vectors hold. Android's class library has no compact notation, so `compact`
-  is the short scale's `K`, `M`, `B` and `T` after the locale's figures in every locale. The
-  English catalog is `PMSpecDefault.chartMessages`, with `chartRangeMessages` and
+  prints it, which the vectors hold, and `ChartTextTest` holds the formatter to the table the
+  engine and SwiftUI are held to. A currency takes `currencyDisplay`: the locale's symbol, the
+  ISO code, or the narrow symbol, which the class library does not have, so it is the symbol
+  English writes in the currency's own country with a region prefix taken off a lone sign ("¥",
+  "$", "R$"). The class library has no plural currency names either, so `name` writes the ISO
+  code where the web writes "12.00 US dollars". Android's class library has no compact notation,
+  so `compact` is the short scale's `K`, `M`, `B` and `T` after the locale's figures in every
+  locale. An app formats a figure as its charts do with `PMValueFormat.string(value, locale)`.
+  The English catalog is `PMSpecDefault.chartMessages`, with `chartRangeMessages` and
   `chartGridMessages` for the members whose empty sentence differs.
 - **The frame** is the web's: the plot region at the size's height, its y gutter as wide as its
   widest tick label, `space.2` from the plot, its x axis one line of `text.xs` and a `space.1`
@@ -791,7 +797,9 @@ Compose's; a consumer adds no dependency for the charts.
   right and the marks keep their physical places, as the web lays them out. The estimate of a
   word's width the engine thins labels by follows the font scale, so a larger font keeps fewer
   labels rather than letting them collide. The plot answers an intrinsic query with no width, so
-  a row that asks its children's intrinsic widths measures it without throwing.
+  a row that asks its children's intrinsic widths measures it without throwing. DonutChart's
+  centre is text laid out over the plot (`PMFigure` for its value), in a box as wide as the square
+  inscribed in the hole.
 - **The reading.** The plot is one focus stop, named by the chart's label, its state description
   the reading or, with nothing read, the summary sentence. A hardware keyboard walks it as the
   web's keys do. A touch reads the position under the finger, as a pointer's hover does on the

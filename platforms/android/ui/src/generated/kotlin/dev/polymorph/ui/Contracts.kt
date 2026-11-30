@@ -2592,8 +2592,8 @@ fun interface PMDiffRendering {
 // DonutChart
 
 /**
- * DonutChart's props (`design/components/donut-chart.md`): A donut chart showing part-to-whole
- * shares at a glance.
+ * DonutChart's props (`design/components/donut-chart.md`): The centre figure's steps, largest first
+ * (`donut-chart.md`, Recipe).
  */
 data class PMDonutChartProps(
     val center: PMDonutCenter? = null,
@@ -8801,12 +8801,25 @@ enum class PMValueFormatStyle(val value: String) {
     Date("date"),
 }
 
+/** `ValueFormat.currencyDisplay`. */
+enum class PMValueFormatCurrencyDisplay(val value: String) {
+    Symbol("symbol"),
+    NarrowSymbol("narrowSymbol"),
+    Code("code"),
+    Name("name"),
+}
+
 /** The web's `ValueFormat`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMValueFormat(
     /** `decimal` by default. `percent` takes ratios; `date` formats ISO values. */
     val style: PMValueFormatStyle? = null,
     /** ISO 4217, for `currency`. */
     val currency: String? = null,
+    /**
+     * How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the
+     * code or the name.
+     */
+    val currencyDisplay: PMValueFormatCurrencyDisplay? = null,
     val maximumFractionDigits: Double? = null,
     /** The date granularity, for `date` only. */
     val granularity: PMDateGranularity? = null,

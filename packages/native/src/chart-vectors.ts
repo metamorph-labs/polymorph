@@ -146,30 +146,31 @@ const THIN: [number, number][] = [
 
 const rows = (...entries: Record<string, string | number | null>[]): ChartDatum[] => entries
 
-const STACKS: { rows: ChartDatum[]; keys: string[]; mode: 'stacked' | 'percent' | 'diverging' }[] = [
-  {
-    rows: rows(
-      { day: 'Mon', urgent: 4, high: 11, normal: 17 },
-      { day: 'Tue', urgent: 6, high: null, normal: 21 },
-    ),
-    keys: ['urgent', 'high', 'normal'],
-    mode: 'stacked',
-  },
-  {
-    rows: rows({ a: 30, b: 50, c: 20 }, { a: 0, b: 0, c: 0 }, { a: 5, b: -5, c: null }),
-    keys: ['a', 'b', 'c'],
-    mode: 'percent',
-  },
-  {
-    rows: rows(
-      { q: 'Speed', sd: -9, d: -16, a: 31, sa: 14 },
-      { q: 'Ease', sd: -4, d: 0, a: 38, sa: null },
-    ),
-    keys: ['d', 'sd', 'a', 'sa'],
-    mode: 'diverging',
-  },
-  { rows: rows({ a: 3, b: -2 }, { a: -1, b: 4 }), keys: ['a', 'b'], mode: 'stacked' },
-]
+const STACKS: { rows: ChartDatum[]; keys: string[]; mode: 'stacked' | 'percent' | 'diverging' }[] =
+  [
+    {
+      rows: rows(
+        { day: 'Mon', urgent: 4, high: 11, normal: 17 },
+        { day: 'Tue', urgent: 6, high: null, normal: 21 },
+      ),
+      keys: ['urgent', 'high', 'normal'],
+      mode: 'stacked',
+    },
+    {
+      rows: rows({ a: 30, b: 50, c: 20 }, { a: 0, b: 0, c: 0 }, { a: 5, b: -5, c: null }),
+      keys: ['a', 'b', 'c'],
+      mode: 'percent',
+    },
+    {
+      rows: rows(
+        { q: 'Speed', sd: -9, d: -16, a: 31, sa: 14 },
+        { q: 'Ease', sd: -4, d: 0, a: 38, sa: null },
+      ),
+      keys: ['d', 'sd', 'a', 'sa'],
+      mode: 'diverging',
+    },
+    { rows: rows({ a: 3, b: -2 }, { a: -1, b: 4 }), keys: ['a', 'b'], mode: 'stacked' },
+  ]
 
 const SAMPLES: { sample: number[]; bins?: number }[] = [
   { sample: [1, 2, 2, 3, 3, 3, 4, 4, 5, 9] },
@@ -292,7 +293,8 @@ const ANCHORS: {
   },
 ]
 
-const NUMBERS: [number, ValueFormat | undefined][] = [
+/** A value, its format and the locale it is written in, `LOCALE` when none is named. */
+const NUMBERS: [number, ValueFormat | undefined, string?][] = [
   [214, undefined],
   [1234.5678, undefined],
   [-0.0005, undefined],
@@ -320,6 +322,17 @@ const NUMBERS: [number, ValueFormat | undefined][] = [
   [0.56, { style: 'compact' }],
   [123456, { style: 'compact', maximumFractionDigits: 0 }],
   [Number.NaN, undefined],
+  // The currency's mark as `currencyDisplay` picks it, before and after the digits.
+  [-1234.5, { style: 'currency', currency: 'CHF' }],
+  [-1234.5, { style: 'currency', currency: 'EUR' }, 'de-DE'],
+  [-1234.5, { style: 'currency', currency: 'EUR', currencyDisplay: 'code' }, 'de-DE'],
+  [-1234.5, { style: 'currency', currency: 'USD', currencyDisplay: 'narrowSymbol' }, 'fr-FR'],
+  [1234.5, { style: 'currency', currency: 'USD', currencyDisplay: 'code' }, 'ja-JP'],
+  [1234.5, { style: 'currency', currency: 'CNY', currencyDisplay: 'narrowSymbol' }, 'en-GB'],
+  [1234.5, { style: 'currency', currency: 'AUD', currencyDisplay: 'narrowSymbol' }, 'en-GB'],
+  [1234.5, { style: 'currency', currency: 'TWD', currencyDisplay: 'narrowSymbol' }],
+  [1234.5, { style: 'currency', currency: 'BRL', currencyDisplay: 'narrowSymbol' }],
+  [208.5, { style: 'currency', currency: 'GBP', maximumFractionDigits: 0 }, 'en-GB'],
 ]
 
 const DATES: [string, 'day' | 'week' | 'month' | 'quarter' | 'year'][] = [
@@ -447,10 +460,7 @@ const BARS: (Omit<BarChartInput, 'hidden'> & { hidden?: string[] })[] = [
     box: { width: 310, height: 210 },
   },
   {
-    data: rows(
-      { month: 'May', a: 18400, b: -200 },
-      { month: 'Jun', a: 21900, b: 300 },
-    ),
+    data: rows({ month: 'May', a: 18400, b: -200 }, { month: 'Jun', a: 21900, b: 300 }),
     series: [
       { key: 'a', label: 'A' },
       { key: 'b', label: 'B' },
@@ -522,7 +532,11 @@ const DONUTS: DonutChartInput[] = [
     box: { width: 312, height: 224 },
   },
   {
-    segments: [...CHANNELS.slice(0, 3), { key: 'social', label: 'Social', value: 0 }, { key: 'fax', label: 'Fax', value: -3, slot: 7 }],
+    segments: [
+      ...CHANNELS.slice(0, 3),
+      { key: 'social', label: 'Social', value: 0 },
+      { key: 'fax', label: 'Fax', value: -3, slot: 7 },
+    ],
     format: { style: 'currency', currency: 'USD', maximumFractionDigits: 0 },
     label: 'With a zero and a negative segment',
     box: { width: 200, height: 300 },
@@ -560,11 +574,18 @@ function donutVector(input: DonutChartInput) {
             center: model.plot.center,
           },
     readouts: input.segments.map((_, index) => {
-      const readout = donutChartReadout({ ...input, locale: LOCALE }, model, { index, series: null, active: true })
+      const readout = donutChartReadout({ ...input, locale: LOCALE }, model, {
+        index,
+        series: null,
+        active: true,
+      })
       return {
         rows: readout.rows.map((row) => [row.key, row.label, row.value, role(row.paint)]),
         announcement: readout.announcement,
-        tooltip: readout.tooltip === null ? null : { x: readout.tooltip.x, y: readout.tooltip.y, side: readout.tooltip.side },
+        tooltip:
+          readout.tooltip === null
+            ? null
+            : { x: readout.tooltip.x, y: readout.tooltip.y, side: readout.tooltip.side },
       }
     }),
   }
@@ -679,7 +700,10 @@ function lineVector(input: (typeof LINES)[number]) {
       const readout = lineChartReadout(full, model, { index, series: null, active: true })
       return {
         announcement: readout.announcement,
-        tooltip: readout.tooltip === null ? null : { x: readout.tooltip.x, y: readout.tooltip.y, side: readout.tooltip.side },
+        tooltip:
+          readout.tooltip === null
+            ? null
+            : { x: readout.tooltip.x, y: readout.tooltip.y, side: readout.tooltip.side },
         crosshair: readout.crosshair,
       }
     }),
@@ -752,7 +776,12 @@ function areaVector(input: (typeof AREAS)[number]) {
         ? null
         : {
             grid: plot.grid.map((line) => line.d),
-            bands: plot.bands.map((band) => ({ key: band.key, paint: role(band.paint), fill: band.fill, edge: band.edge })),
+            bands: plot.bands.map((band) => ({
+              key: band.key,
+              paint: role(band.paint),
+              fill: band.fill,
+              edge: band.edge,
+            })),
             wash: plot.wash,
             ink: plot.ink,
           },
@@ -768,35 +797,76 @@ function areaVector(input: (typeof AREAS)[number]) {
 }
 
 /** A readout as the vectors hold it: its rows, its announcement and where its tooltip sits. */
-function readoutOf(readout: { rows: { key: string; label: string; value: string; paint: string }[]; announcement: string; tooltip: { header?: string; x: number; y: number; side: string } | null }) {
+function readoutOf(readout: {
+  rows: { key: string; label: string; value: string; paint: string }[]
+  announcement: string
+  tooltip: { header?: string; x: number; y: number; side: string } | null
+}) {
   return {
     rows: readout.rows.map((row) => [row.key, row.label, row.value, role(row.paint)]),
     announcement: readout.announcement,
-    tooltip: readout.tooltip === null ? null : { header: readout.tooltip.header ?? null, x: readout.tooltip.x, y: readout.tooltip.y, side: readout.tooltip.side },
+    tooltip:
+      readout.tooltip === null
+        ? null
+        : {
+            header: readout.tooltip.header ?? null,
+            x: readout.tooltip.x,
+            y: readout.tooltip.y,
+            side: readout.tooltip.side,
+          },
   }
 }
 
 const HISTOGRAMS: HistogramInput[] = [
-  { data: [1, 2, 2, 3, 3, 3, 4, 4, 5, 9, 12, 12.5], x: { label: 'Minutes' }, label: 'Minutes to reply', selectable: true, box: { width: 300, height: 200 } },
-  { data: [12, 18, 22, 25, 31, 33, 35, 41, 47, 52, 58, 64, 71, 88], bins: 5, x: { format: { style: 'currency', currency: 'USD' } }, y: { label: 'Orders' }, label: 'Order values', box: { width: 240, height: 160 } },
+  {
+    data: [1, 2, 2, 3, 3, 3, 4, 4, 5, 9, 12, 12.5],
+    x: { label: 'Minutes' },
+    label: 'Minutes to reply',
+    selectable: true,
+    box: { width: 300, height: 200 },
+  },
+  {
+    data: [12, 18, 22, 25, 31, 33, 35, 41, 47, 52, 58, 64, 71, 88],
+    bins: 5,
+    x: { format: { style: 'currency', currency: 'USD' } },
+    y: { label: 'Orders' },
+    label: 'Order values',
+    box: { width: 240, height: 160 },
+  },
   { data: [40, 40, 40], label: 'Flat', box: { width: 200, height: 150 } },
 ]
 
 const SCATTERS: (Omit<ScatterChartInput, 'hidden'> & { hidden?: string[] })[] = [
   {
-    data: rows({ m: 2.4, csat: 4.6, t: 88 }, { m: 5.1, csat: 4.1, t: 40 }, { m: 7.9, csat: 3.5, t: 120 }, { m: 3.3, csat: null, t: 60 }, { m: 9.2, csat: 3.1, t: 20 }),
+    data: rows(
+      { m: 2.4, csat: 4.6, t: 88 },
+      { m: 5.1, csat: 4.1, t: 40 },
+      { m: 7.9, csat: 3.5, t: 120 },
+      { m: 3.3, csat: null, t: 60 },
+      { m: 9.2, csat: 3.1, t: 20 },
+    ),
     series: [{ key: 'csat', label: 'CSAT' }],
     x: { key: 'm', label: 'Minutes' },
     y: { label: 'Satisfaction' },
     bubble: { key: 't', label: 'Tickets' },
-    annotations: [{ kind: 'line', value: 4, label: 'Floor' }, { kind: 'point', x: 5.1, y: 4.1, label: 'Median' }],
+    annotations: [
+      { kind: 'line', value: 4, label: 'Floor' },
+      { kind: 'point', x: 5.1, y: 4.1, label: 'Median' },
+    ],
     label: 'Handle time against satisfaction',
     selectable: true,
     box: { width: 300, height: 200 },
   },
   {
-    data: rows({ d: '2026-07-01', a: 12, b: -3 }, { d: '2026-07-09', a: 18, b: 5 }, { d: '2026-07-20', a: 7, b: 9 }),
-    series: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }],
+    data: rows(
+      { d: '2026-07-01', a: 12, b: -3 },
+      { d: '2026-07-09', a: 18, b: 5 },
+      { d: '2026-07-20', a: 7, b: 9 },
+    ),
+    series: [
+      { key: 'a', label: 'A' },
+      { key: 'b', label: 'B' },
+    ],
     x: { key: 'd', scale: 'time' },
     hidden: ['a'],
     label: 'Over time',
@@ -831,7 +901,13 @@ const FUNNELS: FunnelChartInput[] = [
 
 const HEATMAPS: HeatmapInput[] = [
   {
-    data: ['Mon', 'Tue', 'Wed'].flatMap((day, row) => ['00–04', '04–08', '08–12', '12–16'].map((band, at) => ({ band, day, tickets: row === 1 && at === 2 ? null : (row + 1) * (at + 2) * 3 }))),
+    data: ['Mon', 'Tue', 'Wed'].flatMap((day, row) =>
+      ['00–04', '04–08', '08–12', '12–16'].map((band, at) => ({
+        band,
+        day,
+        tickets: row === 1 && at === 2 ? null : (row + 1) * (at + 2) * 3,
+      })),
+    ),
     x: { key: 'band', label: 'Hour' },
     y: { key: 'day', label: 'Day' },
     value: { key: 'tickets' },
@@ -840,7 +916,13 @@ const HEATMAPS: HeatmapInput[] = [
     box: { width: 280, height: 150 },
   },
   {
-    data: ['Mon', 'Tue'].flatMap((day, row) => ['Morning', 'Evening', 'Night'].map((shift, at) => ({ shift, day, delta: [-6, 0, 3, -1, 8, 2][row * 3 + at] ?? 0 }))),
+    data: ['Mon', 'Tue'].flatMap((day, row) =>
+      ['Morning', 'Evening', 'Night'].map((shift, at) => ({
+        shift,
+        day,
+        delta: [-6, 0, 3, -1, 8, 2][row * 3 + at] ?? 0,
+      })),
+    ),
     x: { key: 'shift' },
     y: { key: 'day' },
     value: { key: 'delta', format: { style: 'compact' } },
@@ -858,16 +940,32 @@ const RADARS: (Omit<RadarChartInput, 'hidden'> & { hidden?: string[] })[] = [
       { key: 'd', label: 'Escalation' },
       { key: 'e', label: 'Coverage' },
     ],
-    data: rows({ agent: 4.5, team: 3.8 }, { agent: 3.2, team: 3.6 }, { agent: null, team: 4.1 }, { agent: 2.9, team: 3.4 }, { agent: 3.9, team: 3.7 }),
-    series: [{ key: 'agent', label: 'Priya R.' }, { key: 'team', label: 'Team median' }],
+    data: rows(
+      { agent: 4.5, team: 3.8 },
+      { agent: 3.2, team: 3.6 },
+      { agent: null, team: 4.1 },
+      { agent: 2.9, team: 3.4 },
+      { agent: 3.9, team: 3.7 },
+    ),
+    series: [
+      { key: 'agent', label: 'Priya R.' },
+      { key: 'team', label: 'Team median' },
+    ],
     label: 'Coaching profile',
     selectable: true,
     box: { width: 300, height: 220 },
   },
   {
-    axes: [{ key: 'mon', label: 'Mon' }, { key: 'wed', label: 'Wed' }, { key: 'fri', label: 'Fri' }],
+    axes: [
+      { key: 'mon', label: 'Mon' },
+      { key: 'wed', label: 'Wed' },
+      { key: 'fri', label: 'Fri' },
+    ],
     data: rows({ day: 0.92, night: 0.54 }, { day: 0.81, night: 0.4 }, { day: 0.88, night: 0.61 }),
-    series: [{ key: 'day', label: 'Day' }, { key: 'night', label: 'Night' }],
+    series: [
+      { key: 'day', label: 'Day' },
+      { key: 'night', label: 'Night' },
+    ],
     format: { style: 'percent' },
     hidden: ['day'],
     label: 'Coverage',
@@ -891,8 +989,30 @@ const TREEMAPS: TreemapInput[] = [
   },
   {
     items: [
-      { key: 'support', label: 'Support', value: 340, children: [{ key: 'e', label: 'Email', value: 180 }, { key: 'c', label: 'Chat', value: 120 }, { key: 'p', label: 'Phone', value: 40 }] },
-      { key: 'billing', label: 'Billing', value: 100, children: [{ key: 'e', label: 'Email', value: 90 }, { key: 'c', label: 'Chat', value: 30, children: [{ key: 'x', label: 'Deep', value: 30 }] }] },
+      {
+        key: 'support',
+        label: 'Support',
+        value: 340,
+        children: [
+          { key: 'e', label: 'Email', value: 180 },
+          { key: 'c', label: 'Chat', value: 120 },
+          { key: 'p', label: 'Phone', value: 40 },
+        ],
+      },
+      {
+        key: 'billing',
+        label: 'Billing',
+        value: 100,
+        children: [
+          { key: 'e', label: 'Email', value: 90 },
+          {
+            key: 'c',
+            label: 'Chat',
+            value: 30,
+            children: [{ key: 'x', label: 'Deep', value: 30 }],
+          },
+        ],
+      },
       { key: 'partners', label: 'Partners', value: 35 },
     ],
     format: { style: 'compact' },
@@ -912,8 +1032,18 @@ function histogramVector(input: HistogramInput) {
     twin: model.twin,
     axes: model.axes,
     positions: model.positions,
-    plot: model.plot === null ? null : { zero: model.plot.zero, grid: model.plot.grid.map((line) => line.d), bars: model.plot.bars.map((bar) => [bar.index, bar.hit, bar.d]), zeroRule: model.plot.zeroRule },
-    readouts: model.bins.map((_, index) => readoutOf(histogramReadout(full, model, { index, series: null, active: true }))),
+    plot:
+      model.plot === null
+        ? null
+        : {
+            zero: model.plot.zero,
+            grid: model.plot.grid.map((line) => line.d),
+            bars: model.plot.bars.map((bar) => [bar.index, bar.hit, bar.d]),
+            zeroRule: model.plot.zeroRule,
+          },
+    readouts: model.bins.map((_, index) =>
+      readoutOf(histogramReadout(full, model, { index, series: null, active: true })),
+    ),
   }
 }
 
@@ -928,8 +1058,26 @@ function scatterVector(input: (typeof SCATTERS)[number]) {
     twin: model.twin,
     axes: model.axes,
     points: model.points,
-    plot: model.plot === null ? null : { grid: model.plot.grid.map((line) => line.d), zero: model.plot.zero.map((line) => line.d), groups: model.plot.groups.map((group) => ({ key: group.key, series: group.series, paint: role(group.paint), dots: group.dots.map((dot) => [dot.index, dot.cx, dot.cy, dot.r]) })), wash: model.plot.wash, ink: model.plot.ink },
-    readouts: model.visible.flatMap((_, series) => input.data.map((__, index) => readoutOf(scatterChartReadout(full, model, { index, series, active: true })))),
+    plot:
+      model.plot === null
+        ? null
+        : {
+            grid: model.plot.grid.map((line) => line.d),
+            zero: model.plot.zero.map((line) => line.d),
+            groups: model.plot.groups.map((group) => ({
+              key: group.key,
+              series: group.series,
+              paint: role(group.paint),
+              dots: group.dots.map((dot) => [dot.index, dot.cx, dot.cy, dot.r]),
+            })),
+            wash: model.plot.wash,
+            ink: model.plot.ink,
+          },
+    readouts: model.visible.flatMap((_, series) =>
+      input.data.map((__, index) =>
+        readoutOf(scatterChartReadout(full, model, { index, series, active: true })),
+      ),
+    ),
   }
 }
 
@@ -945,8 +1093,20 @@ function funnelVector(input: FunnelChartInput) {
     rates: model.rates,
     positions: model.positions,
     ends: model.ends,
-    plot: model.plot === null ? null : { start: model.plot.start, labelWidth: model.plot.labelWidth, bars: model.plot.bars.map((bar) => [bar.index, bar.d, bar.hit]), labels: model.plot.labels, values: model.plot.values, steps: model.plot.steps },
-    readouts: input.stages.map((_, index) => readoutOf(funnelChartReadout(full, model, { index, series: null, active: true }))),
+    plot:
+      model.plot === null
+        ? null
+        : {
+            start: model.plot.start,
+            labelWidth: model.plot.labelWidth,
+            bars: model.plot.bars.map((bar) => [bar.index, bar.d, bar.hit]),
+            labels: model.plot.labels,
+            values: model.plot.values,
+            steps: model.plot.steps,
+          },
+    readouts: input.stages.map((_, index) =>
+      readoutOf(funnelChartReadout(full, model, { index, series: null, active: true })),
+    ),
   }
 }
 
@@ -962,8 +1122,26 @@ function heatmapVector(input: HeatmapInput) {
     scale: model.scale,
     twin: model.twin,
     axes: model.axes,
-    plot: model.plot === null ? null : { cells: model.plot.cells.map((cell) => [cell.column, cell.row, cell.x, cell.y, cell.width, cell.height, role(cell.paint)]), hits: model.plot.hits.map((hit) => [hit.x, hit.y, hit.width, hit.height]) },
-    readouts: model.rows.flatMap((_, row) => model.columns.map((__, index) => readoutOf(heatmapReadout(full, model, { index, series: row, active: true })))),
+    plot:
+      model.plot === null
+        ? null
+        : {
+            cells: model.plot.cells.map((cell) => [
+              cell.column,
+              cell.row,
+              cell.x,
+              cell.y,
+              cell.width,
+              cell.height,
+              role(cell.paint),
+            ]),
+            hits: model.plot.hits.map((hit) => [hit.x, hit.y, hit.width, hit.height]),
+          },
+    readouts: model.rows.flatMap((_, row) =>
+      model.columns.map((__, index) =>
+        readoutOf(heatmapReadout(full, model, { index, series: row, active: true })),
+      ),
+    ),
   }
 }
 
@@ -977,8 +1155,27 @@ function radarVector(input: (typeof RADARS)[number]) {
     summary: model.summary,
     twin: model.twin,
     positions: model.positions,
-    plot: plot === null ? null : { radius: plot.radius, top: plot.top, angles: plot.angles, grid: plot.grid.map((line) => line.d), profiles: plot.profiles.map((profile) => ({ key: profile.key, series: profile.series, paint: role(profile.paint), d: profile.d })), labels: plot.labels },
-    readouts: model.visible.flatMap((_, series) => input.axes.map((__, index) => readoutOf(radarChartReadout(full, model, { index, series, active: true })))),
+    plot:
+      plot === null
+        ? null
+        : {
+            radius: plot.radius,
+            top: plot.top,
+            angles: plot.angles,
+            grid: plot.grid.map((line) => line.d),
+            profiles: plot.profiles.map((profile) => ({
+              key: profile.key,
+              series: profile.series,
+              paint: role(profile.paint),
+              d: profile.d,
+            })),
+            labels: plot.labels,
+          },
+    readouts: model.visible.flatMap((_, series) =>
+      input.axes.map((__, index) =>
+        readoutOf(radarChartReadout(full, model, { index, series, active: true })),
+      ),
+    ),
   }
 }
 
@@ -992,9 +1189,29 @@ function treemapVector(input: TreemapInput) {
     summary: model.summary,
     twin: model.twin,
     total: model.total,
-    leaves: model.leaves.map((leaf) => [leaf.key, leaf.label, leaf.value, leaf.group ?? null, role(leaf.fill)]),
-    plot: model.plot === null ? null : { tiles: model.plot.tiles.map((tile) => ({ index: tile.index, rect: tile.rect, paint: tile.paint, hit: tile.hit, fill: role(tile.fill), plate: tile.plate })) },
-    readouts: model.leaves.map((_, index) => readoutOf(treemapReadout(full, model, { index, series: null, active: true }))),
+    leaves: model.leaves.map((leaf) => [
+      leaf.key,
+      leaf.label,
+      leaf.value,
+      leaf.group ?? null,
+      role(leaf.fill),
+    ]),
+    plot:
+      model.plot === null
+        ? null
+        : {
+            tiles: model.plot.tiles.map((tile) => ({
+              index: tile.index,
+              rect: tile.rect,
+              paint: tile.paint,
+              hit: tile.hit,
+              fill: role(tile.fill),
+              plate: tile.plate,
+            })),
+          },
+    readouts: model.leaves.map((_, index) =>
+      readoutOf(treemapReadout(full, model, { index, series: null, active: true })),
+    ),
   }
 }
 
@@ -1005,7 +1222,8 @@ export function chartVectors(): Record<string, unknown> {
   try {
     return {
       format: 'polymorph-chart-vectors/1',
-      written: 'node packages/native/bin/chart-vectors.js; held by packages/native/src/chart-vectors.test.ts',
+      written:
+        'node packages/native/bin/chart-vectors.js; held by packages/native/src/chart-vectors.test.ts',
       ticks: TICKS.map(([start, stop, count]) => {
         const scale = continuousScale('linear', [start, stop], [0, 1], count)
         return { start, stop, count, ticks: scale.ticks, nice: scale.domain }
@@ -1021,7 +1239,10 @@ export function chartVectors(): Record<string, unknown> {
           ticks: scale.ticks,
           step: scale.step,
           at: samples.map((value) => [value, scale.at(value)]),
-          invert: [range[0], range[1], (range[0] + range[1]) / 3].map((px) => [px, scale.invert(px)]),
+          invert: [range[0], range[1], (range[0] + range[1]) / 3].map((px) => [
+            px,
+            scale.invert(px),
+          ]),
         }
       }),
       time: TIMES.map(({ from, to, width, count }) => {
@@ -1049,7 +1270,10 @@ export function chartVectors(): Record<string, unknown> {
           width,
           bandwidth: scale.bandwidth,
           starts: domain.map((value) => scale.start(value) ?? null),
-          at: [-5, 0, width / 3, width / 2, width, width + 10].map((px) => [px, scale.at(px) ?? null]),
+          at: [-5, 0, width / 3, width / 2, width, width + 10].map((px) => [
+            px,
+            scale.at(px) ?? null,
+          ]),
         }
       }),
       thin: THIN.map(([count, max]) => ({
@@ -1064,8 +1288,8 @@ export function chartVectors(): Record<string, unknown> {
         rows,
         keys,
         mode,
-        layers: stackSegments(rows, keys, mode).map(
-          (layer) => layer.map((segment) => [segment.from, segment.to, segment.present]),
+        layers: stackSegments(rows, keys, mode).map((layer) =>
+          layer.map((segment) => [segment.from, segment.to, segment.present]),
         ),
       })),
       bins: SAMPLES.map(({ sample, bins }) => ({
@@ -1073,7 +1297,12 @@ export function chartVectors(): Record<string, unknown> {
         bins: bins ?? null,
         result: binSample(sample, bins).map((entry) => [entry.from, entry.to, entry.count]),
       })),
-      binOf: BIN_OF.map(([value, extent, count]) => ({ value, extent, count, bin: binOf(value, extent, count) })),
+      binOf: BIN_OF.map(([value, extent, count]) => ({
+        value,
+        extent,
+        count,
+        bin: binOf(value, extent, count),
+      })),
       signedBinOf: SIGNED.map(([value, amplitude]) => ({
         value,
         amplitude,
@@ -1113,10 +1342,11 @@ export function chartVectors(): Record<string, unknown> {
           align: tick.align ?? null,
         })),
       })),
-      numbers: NUMBERS.map(([value, format]) => ({
+      numbers: NUMBERS.map(([value, format, locale]) => ({
         value: Number.isFinite(value) ? value : String(value),
         format: format ?? null,
-        text: formatValue(value, format, LOCALE),
+        locale: locale ?? LOCALE,
+        text: formatValue(value, format, locale ?? LOCALE),
       })),
       dates: DATES.map(([iso, granularity]) => ({
         iso,

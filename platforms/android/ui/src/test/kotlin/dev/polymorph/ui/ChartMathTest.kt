@@ -17,7 +17,7 @@ import kotlin.test.fail
  * `packages/native/src/chart-vectors.test.ts` holds to it. A scale's domain
  * and ticks, a band's places, a stack's layers, a sample's bins, a heatmap's
  * steps, a line's and an area's path, a ring's arcs, an axis's anchored
- * labels, and the words `en-US` prints for a number and a date.
+ * labels, and the words a locale prints for a number and `en-US` for a date.
  */
 class ChartMathTest {
     private val vectors: Map<String, Any?> = run {
@@ -249,17 +249,22 @@ class ChartMathTest {
     }
 
     @Test
-    fun numbersAndDatesPrintAsIntlPrintsThemInEnUs() {
+    fun numbersAndDatesPrintAsIntlPrintsThem() {
         for (case in cases("numbers")) {
             @Suppress("UNCHECKED_CAST")
             val format = (case["format"] as Map<String, Any?>?)?.let { spec ->
                 PMValueFormat(
                     style = (spec["style"] as String?)?.let { style -> PMValueFormatStyle.entries.first { it.value == style } },
                     currency = spec["currency"] as String?,
+                    currencyDisplay = (spec["currencyDisplay"] as String?)?.let { display ->
+                        PMValueFormatCurrencyDisplay.entries.first { it.value == display }
+                    },
                     maximumFractionDigits = spec["maximumFractionDigits"]?.d(),
                 )
             }
-            assertEquals(case["text"], text.number(case["value"].d(), format), "number ${case["value"]} as ${case["format"]}")
+            val locale = case["locale"] as String
+            val written = PMChartText(locale, PMSpecDefault.chartMessages).number(case["value"].d(), format)
+            assertEquals(case["text"], written, "number ${case["value"]} as ${case["format"]} in $locale")
         }
         for (case in cases("dates")) {
             val granularity = PMDateGranularity.entries.first { it.value == case["granularity"] }

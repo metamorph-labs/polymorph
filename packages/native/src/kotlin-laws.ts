@@ -548,9 +548,9 @@ const DIRECT_GLYPHS =
  * is `java.text.Collator`. The charts' formatter (`PolymorphUIChartText`)
  * prints numbers and dates in a locale, as `Intl.NumberFormat` and
  * `Intl.DateTimeFormat` print the web's, which Compose's common code cannot:
- * the class library's number and date formats, the currency they print, the
- * exact decimal a double holds and the rounding they take, the date they format
- * and the zone they print it in.
+ * the class library's number and date formats and the affixes a currency is
+ * written in, the currency they print, the exact decimal a double holds and the
+ * rounding they take, the date they format and the zone they print it in.
  */
 export const KOTLIN_MEMBER_IMPORTS: Readonly<Record<string, readonly string[]>> = {
   PolymorphUIPhones: ['java.text.Collator'],
@@ -558,6 +558,7 @@ export const KOTLIN_MEMBER_IMPORTS: Readonly<Record<string, readonly string[]>> 
     'java.math.BigDecimal',
     'java.math.RoundingMode',
     'java.text.DateFormat',
+    'java.text.DecimalFormat',
     'java.text.NumberFormat',
     'java.text.SimpleDateFormat',
     'java.util.Currency',

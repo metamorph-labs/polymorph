@@ -6,8 +6,13 @@
 // edges of every segment (a pad angle from the gap at the mid-radius) and
 // 4dp rounded corners, d3-shape's arc ported. A zero segment draws nothing and
 // a negative one is not drawn; both stay in the legend and the twin. The
-// centre is the app's pre-formatted figure in `text.2xl`, `text.primary`,
-// tabular, with its label under it in `text.xs`, `text.muted`.
+// centre is text laid out over the ring, in a box as wide as the square
+// inscribed in the hole, so a block that fits it is inside the hole: the
+// app's pre-formatted value as a figure (`PMFigure`), one line in `text.2xl`,
+// `text.xl` or `text.lg`, the first that fits, `text.primary`, tabular; and
+// under it, `space.1` apart, its label in `text.xs`, `text.muted`, wrapping
+// between words. It is hidden from TalkBack, as the ring is: the summary and
+// the twin carry the numbers.
 //
 // The segments fade in a stagger step apart; with a reading, the others ease
 // to the lift. The reading walks the segments clockwise; a touch on a segment
@@ -17,23 +22,32 @@
 
 package dev.polymorph.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.drawText
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import kotlin.math.PI
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.floor
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** What DonutChart draws from its props: the engine's `donutChartModel`. */
 internal class PMDonutChartModel(
@@ -43,7 +57,12 @@ internal class PMDonutChartModel(
     box: PMChartBox?,
 ) {
     class Arc(val key: String, val index: Int, val path: PMChartPath, val hit: PMChartPath, val paint: PMChartPaint)
-    class Center(val value: String, val label: String?, val x: Double, val y: Double, val labelY: Double)
+    /**
+     * The centre (`DonutCenterDrawing`): its words, its middle, the label's
+     * baseline the engine still writes, and `width`, the side of the square
+     * inscribed in the hole in whole dp, which the text is laid out in.
+     */
+    class Center(val value: String, val label: String?, val x: Double, val y: Double, val labelY: Double, val width: Double)
     class Plot(val width: Double, val height: Double, val arcs: List<Arc>, val center: Center?)
 
     val segments: List<PMDonutSegment> = props.segments
@@ -87,7 +106,14 @@ internal class PMDonutChartModel(
                 Arc(arc.key, index, path, arc.hit ?: path, painted.getOrNull(index)?.paint ?: PMChartPaint.Other)
             },
             props.center?.let { center ->
-                Center(center.value, center.label, middle.first, middle.second, middle.second + CENTER_LABEL_OFFSET)
+                Center(
+                    center.value,
+                    center.label,
+                    middle.first,
+                    middle.second,
+                    middle.second + CENTER_LABEL_OFFSET,
+                    max(0.0, floor((radius - RING_THICKNESS) * 2 / sqrt(2.0))),
+                )
             },
         )
     }
@@ -205,8 +231,7 @@ object PMDonutChart : PMDonutChartRendering {
         val active = PMChartWalk.active(view, count)
         val style = PMChartTooltipStyle.of(props.tooltip)
         val announcement = if (active) model.announcement(view.index ?: 0, props.format, text) else ""
-        val value = theme.text.text2xl.textStyle.tabular(theme).copy(color = theme.colors.textPrimary.color)
-        val caption = theme.text.xs.textStyle.copy(color = theme.colors.textMuted.color)
+        val caption = theme.text.xs.textStyle.copy(color = theme.colors.textMuted.color, textAlign = TextAlign.Center)
 
         fun activate() {
             val onSelect = props.onSelect ?: return
@@ -254,9 +279,26 @@ object PMDonutChart : PMDonutChartRendering {
                 } else {
                     null
                 },
+                overlay = props.center?.let { center ->
+                    {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().semantics { hideFromAccessibility() },
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(theme.defaultDensity.spacing.s1),
+                        ) {
+                            PMFigure(
+                                text = center.value,
+                                ladder = listOf(theme.text.text2xl, theme.text.xl, theme.text.lg),
+                                color = theme.colors.textPrimary.color,
+                                tabular = true,
+                            )
+                            center.label?.let { BasicText(it, style = caption) }
+                        }
+                    }
+                },
             ) { box, _ ->
                 val measured = PMDonutChartModel(props, text, messages, box)
-                measured.plot?.let { Geometry(measured, it, view, lift, entrance, theme, value, caption) }
+                measured.plot?.let { Geometry(measured, it, view, lift, entrance, theme) }
             }
         }
     }
@@ -268,8 +310,6 @@ object PMDonutChart : PMDonutChartRendering {
         val lift: Float,
         val entrance: () -> Float,
         val theme: dev.polymorph.tokens.PMTheme,
-        val value: TextStyle,
-        val caption: TextStyle,
     ) : PMChartPlotGeometry {
         override val yTicks: List<PMChartAxisTick> = emptyList()
         override val xTicks: List<PMChartAxisTick> = emptyList()
@@ -279,6 +319,8 @@ object PMDonutChart : PMDonutChartRendering {
 
         override fun anchor(index: Int): PMChartAnchor? = model.anchor(index)
 
+        override val overlay: PMChartOverlayBox? = plot.center?.let { PMChartOverlayBox(it.x, it.y, it.width) }
+
         override fun DrawScope.marks(ink: PMChartInk) {
             val elapsed = entrance()
             val center = Offset(px(plot.width / 2), px(plot.height / 2))
@@ -287,14 +329,6 @@ object PMDonutChart : PMDonutChartRendering {
                     val faded = theme.staggered(elapsed, arc.index, SEGMENT_STAGGER)
                     val alpha = if (reading.index == null || reading.index == arc.index) faded else faded * lift
                     drawPath(arc.path.toPath(this), ink.color(arc.paint), alpha = alpha)
-                }
-            }
-            plot.center?.let { drawn ->
-                val figure = ink.measurer.measure(drawn.value, value)
-                drawText(figure, topLeft = Offset(px(drawn.x) - figure.size.width / 2f, px(drawn.y) - figure.size.height / 2f))
-                drawn.label?.let { label ->
-                    val line = ink.measurer.measure(label, caption)
-                    drawText(line, topLeft = Offset(px(drawn.x) - line.size.width / 2f, px(drawn.labelY) - line.size.height / 2f))
                 }
             }
         }

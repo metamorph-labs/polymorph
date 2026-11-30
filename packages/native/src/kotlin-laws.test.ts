@@ -23,7 +23,14 @@ import {
   type KotlinFile,
 } from './kotlin-laws'
 import { KOTLIN_PENDING } from './kotlin-pending'
-import { LITERAL_ALIASES, NAMED_ONLY, renderedMembers, SHAPE_ALIASES, SHAPES, UNIONS } from './mapping'
+import {
+  LITERAL_ALIASES,
+  NAMED_ONLY,
+  renderedMembers,
+  SHAPE_ALIASES,
+  SHAPES,
+  UNIONS,
+} from './mapping'
 import { branches, isKeyword, parseType, type TsMember, type TsType } from './typescript-type'
 import { UNDRAWN, type UndrawnProps } from './undrawn'
 

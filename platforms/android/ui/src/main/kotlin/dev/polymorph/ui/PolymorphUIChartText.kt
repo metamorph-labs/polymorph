@@ -9,7 +9,17 @@
 //
 // - `decimal` to three fraction digits, `percent` (of a ratio) to none and
 //   `currency` the currency's own, unless `maximumFractionDigits` says
-//   otherwise, rounding a half away from zero as `Intl` does;
+//   otherwise, rounding a half away from zero as `Intl` does: £208.50 to no
+//   digits is £209;
+// - `currency` writes its currency as `currencyDisplay` says. `symbol` is the
+//   locale's symbol ("JP¥" in British English). `code` is the ISO code. The
+//   class library has no narrow symbols, so `narrowSymbol` is the symbol
+//   English writes in the currency's own country, with a region prefix of two
+//   or more letters taken off a lone currency sign: "¥" for the yen, "$" for
+//   the Taiwan dollar, "R$" for the real. The class library has no plural
+//   currency names either, so `name` writes the ISO code, where the web writes
+//   "12.00 US dollars". A code or a symbol that ends in a letter is kept from
+//   the digits by a no-break space, as `Intl` keeps "CHF 12.00";
 // - `compact` to one fraction digit, in the short scale's thousands,
 //   millions, billions and trillions, the mantissa in the locale's figures.
 //   The class library has no compact notation on Android, so the four letters
@@ -19,6 +29,9 @@
 //   standalone name; a year as its number; a quarter in the catalog's
 //   notation (`ChartMessages.quarter`), which no formatter writes. A date is
 //   printed in the civil calendar, as `PolymorphUIChartMath.kt` reads it.
+//
+// `ChartTextTest` holds this file to the table the engine's and SwiftUI's
+// formatters are held to.
 
 package dev.polymorph.ui
 
@@ -26,6 +39,7 @@ import androidx.compose.ui.text.intl.Locale
 import java.math.BigDecimal
 import java.math.RoundingMode
 import java.text.DateFormat
+import java.text.DecimalFormat
 import java.text.NumberFormat
 import java.text.SimpleDateFormat
 import java.util.Currency
@@ -70,6 +84,7 @@ internal class PMChartText(locale: String?, val messages: PMChartMessages) : PMC
                 val own = max(0, code.defaultFractionDigits)
                 maximumFractionDigits = digits ?: own
                 minimumFractionDigits = min(own, digits ?: own)
+                (this as? DecimalFormat)?.let { mark(it, code, format.currencyDisplay) }
             }
             else -> NumberFormat.getNumberInstance(platform).apply {
                 minimumFractionDigits = 0
@@ -78,6 +93,56 @@ internal class PMChartText(locale: String?, val messages: PMChartMessages) : PMC
         }
         formatter.roundingMode = RoundingMode.HALF_UP
         return formatter
+    }
+
+    /**
+     * Writes `code` in `formatter` as `display` says, in place of the locale's
+     * symbol, and keeps a mark that ends or starts in a letter from the digits
+     * by a no-break space, as `Intl` does.
+     */
+    private fun mark(formatter: DecimalFormat, code: Currency, display: PMValueFormatCurrencyDisplay?) {
+        val symbol = code.getSymbol(platform)
+        val mark = when (display) {
+            PMValueFormatCurrencyDisplay.Code, PMValueFormatCurrencyDisplay.Name -> code.currencyCode
+            PMValueFormatCurrencyDisplay.NarrowSymbol -> narrow(code)
+            PMValueFormatCurrencyDisplay.Symbol, null -> symbol
+        }
+        formatter.positivePrefix = prefix(formatter.positivePrefix, symbol, mark)
+        formatter.negativePrefix = prefix(formatter.negativePrefix, symbol, mark)
+        formatter.positiveSuffix = suffix(formatter.positiveSuffix, symbol, mark)
+        formatter.negativeSuffix = suffix(formatter.negativeSuffix, symbol, mark)
+    }
+
+    /** A prefix with the symbol in it replaced by `mark`, spaced from the digits when the mark ends in a letter. */
+    private fun prefix(affix: String, symbol: String, mark: String): String {
+        if (!affix.endsWith(symbol)) return affix
+        val written = affix.dropLast(symbol.length) + mark
+        return if (mark.lastOrNull()?.isLetter() == true) written + NO_BREAK_SPACE else written
+    }
+
+    /** A suffix with the symbol in it replaced by `mark`, spaced from the digits when the mark starts with a letter. */
+    private fun suffix(affix: String, symbol: String, mark: String): String {
+        if (!affix.startsWith(symbol)) {
+            // The locale's own space before the symbol ("1.234,50 €") stays as it is.
+            val at = affix.indexOf(symbol)
+            return if (at < 0) affix else affix.take(at) + mark + affix.drop(at + symbol.length)
+        }
+        val written = mark + affix.drop(symbol.length)
+        return if (mark.firstOrNull()?.isLetter() == true) NO_BREAK_SPACE + written else written
+    }
+
+    /**
+     * The currency's narrow symbol: the symbol English writes in the country
+     * the code's first two letters name ("en-JP" for JPY), and, when that is a
+     * region prefix of two or more letters before a lone currency sign ("CN¥",
+     * "NT$"), the sign alone.
+     */
+    private fun narrow(code: Currency): String {
+        val local = code.getSymbol(Locale(NARROW_LANGUAGE + code.currencyCode.take(2)).platformLocale)
+        val region = local.takeWhile { it in 'A'..'Z' }
+        val sign = local.drop(region.length)
+        val lone = sign.length == 1 && sign[0].category == CharCategory.CURRENCY_SYMBOL
+        return if (region.length >= 2 && lone) sign else local
     }
 
     /**
@@ -138,5 +203,20 @@ internal class PMChartText(locale: String?, val messages: PMChartMessages) : PMC
         private const val YEAR_PATTERN = "y"
         private const val FALLBACK_MONTH_DAY = "MMM d"
         private const val UTC = "UTC"
+        private const val NO_BREAK_SPACE = " "
+
+        /** The language tag's start a narrow symbol is read in, before the country's two letters. */
+        private const val NARROW_LANGUAGE = "en-"
     }
 }
+
+/**
+ * `value` as a chart with this format writes it in `locale` (a BCP 47 tag, or
+ * the app's locale when null): the text the web's `ValueFormat` writes for the
+ * same locale, a half rounded away from zero as `Intl` rounds it. An app that
+ * writes a figure beside a chart (a Stat's value, a total) formats it here, so
+ * the two agree. The `date` style writes no number: a chart formats a date
+ * from its ISO string.
+ */
+fun PMValueFormat.string(value: Double, locale: String? = null): String =
+    PMChartText(locale, PMSpecDefault.chartMessages).number(value, this)

@@ -1,5 +1,6 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -30,10 +31,15 @@ import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -275,6 +281,47 @@ class ChartBehaviourTest {
         plot.performKeyInput { pressKey(Key.Escape) }
         plot.performKeyInput { pressKey(Key.DirectionLeft) }
         assertEquals("Social: 18, 4.9%", spoken("Open tickets"))
+    }
+
+    /**
+     * DonutChart's centre (`donut-chart.md`, Recipe), as the web's centre law
+     * holds it: in a narrow panel a long value stays on one line inside the
+     * square inscribed in the hole, stepped down to fit, and its label is laid
+     * out under it. Both are hidden from TalkBack, as the ring is.
+     */
+    @Test
+    fun aDonutChartCentreKeepsALongValueOnOneLineInsideTheHole() = runComposeUiTest {
+        val segments = listOf(
+            PMDonutSegment(key = "rooms", label = "Rooms", value = 90_000.0),
+            PMDonutSegment(key = "food", label = "Food", value = 40_000.0),
+            PMDonutSegment(key = "travel", label = "Travel", value = 28_460.0),
+        )
+        var wide = 0
+        setContent {
+            Scene {
+                // The value's width at text.2xl, the ladder's first step.
+                wide = rememberTextMeasurer().measure("JP¥158,460", PM.theme.text.text2xl.textStyle).size.width
+                Box(Modifier.width(352.dp)) {
+                    PMDonutChart(center = PMDonutCenter(value = "JP¥158,460", label = "Spent"), label = "Spending by category", segments = segments)
+                }
+            }
+        }
+        waitForIdle()
+        val value = onNode(hasText("JP¥158,460"), useUnmergedTree = true).fetchSemanticsNode()
+        val label = onNode(hasText("Spent"), useUnmergedTree = true).fetchSemanticsNode()
+        val plot = onNode(plot("Spending by category")).fetchSemanticsNode()
+        val box = value.parent!!
+        val density = plot.layoutInfo.density.density
+        val hole = (minOf(plot.size.width, plot.size.height) - 2 * PMDonutChartModel.RING_THICKNESS.toFloat() * density) / sqrt(2f)
+        assertTrue(box.size.width <= hole + 1, "the centre's box ${box.size.width} fits the hole's square $hole")
+        assertTrue(value.boundsInRoot.width <= box.size.width + 1, "the value ${value.boundsInRoot.width} fits its box ${box.size.width}")
+        assertTrue(wide > box.size.width, "at text.2xl the value, $wide wide, does not fit the box ${box.size.width}")
+        val layouts = mutableListOf<TextLayoutResult>()
+        value.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layouts)
+        assertEquals(1, layouts.single().lineCount)
+        assertFalse(layouts.single().didOverflowWidth, "the value is drawn a step smaller, inside its box")
+        assertTrue(label.boundsInRoot.top >= value.boundsInRoot.bottom - 1, "the label is under the value")
+        assertTrue(box.config.contains(SemanticsProperties.HideFromAccessibility), "the centre is hidden from TalkBack")
     }
 
     /** Sparkline: fewer than two values draw nothing at all; two or more are one image named by its label. */

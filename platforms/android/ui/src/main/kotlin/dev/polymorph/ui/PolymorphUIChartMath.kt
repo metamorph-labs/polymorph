@@ -141,20 +141,18 @@ internal object PMChartMath {
     private fun quoted(text: String): String = buildString {
         append('"')
         for (c in text) {
+            val short = JSON_ESCAPES[c]
             when {
-                c == '"' -> append("\\\"")
-                c == '\\' -> append("\\\\")
-                c == '\n' -> append("\\n")
-                c == '\r' -> append("\\r")
-                c == '\t' -> append("\\t")
-                c == '\b' -> append("\\b")
-                c == '\u000C' -> append("\\f")
-                c < ' ' -> append("\\u").append(c.code.toString(16).padStart(4, '0'))
+                short != null -> append('\\').append(short)
+                c < ' ' -> append('\\').append('u').append(c.code.toString(16).padStart(4, '0'))
                 else -> append(c)
             }
         }
         append('"')
     }
+
+    /** The characters JSON writes as a backslash and one character, by that character. */
+    private val JSON_ESCAPES = mapOf('"' to '"', '\\' to '\\', '\n' to 'n', '\r' to 'r', '\t' to 't', '\b' to 'b', '\u000C' to 'f')
 
     private data class Spec(val i1: Double, val i2: Double, val increment: Double)
 

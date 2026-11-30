@@ -6,6 +6,8 @@ pnpm-lock.yaml
 *.md
 apps/*/src/fonts.gen.ts
 packages/screen/src/vocabulary.gen.ts
+# The chart vectors are the engine's output, compared byte for byte with what it writes now.
+platforms/android/ui/src/test/fixtures/chart-vectors.json
 # An example app's bundled files are the product's own, kept byte for byte as the app reads them.
 platforms/ios/Examples/*/Resources
 platforms/android/examples/*/**/src/main/resources
