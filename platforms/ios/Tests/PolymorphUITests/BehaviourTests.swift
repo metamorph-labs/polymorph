@@ -662,6 +662,18 @@
       XCTAssertEqual(again, [], "a full code replaced by another does not complete again")
     }
 
+    /// OTPInput's field lies under its cells and draws nothing: its name is the
+    /// field's accessible name and never its prompt, which would show in the
+    /// gaps between the cells (`otp-input.md`, A11y).
+    func testTheCodesFieldDrawsNoPromptBetweenTheCells() throws {
+      let scene = Scene(PMOTPInput(props: PMOTPInputProps(ariaLabel: "Six-digit code")))
+      defer { scene.close() }
+      let field = try XCTUnwrap(scene.textField())
+      XCTAssertEqual(field.placeholderString ?? "", "", "the field's name is drawn as its prompt")
+      XCTAssertEqual(field.placeholderAttributedString?.string ?? "", "")
+      XCTAssertNotNil(scene.element(named: "Six-digit code"), "the field lost its name")
+    }
+
     /// A number written with its calling code that arrives whole sets the
     /// country and replaces the digits the field held, and a national number
     /// with spaces keeps its digits, under the country shown.
