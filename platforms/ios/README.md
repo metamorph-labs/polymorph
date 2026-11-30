@@ -103,6 +103,13 @@ code decides that the vocabulary owns. `swift package polymorph-lint --inventory
 declared exceptions. `Lint/` holds the tool, the plugins and their tests, in a `Package.swift` of
 their own ([docs/native.md](../../docs/native.md#the-red-rules-on-ios-and-android)).
 
+An app that offers Sign in with Apple (ProviderButton's `apple`, wired with `pmAppleSignIn`) adds
+the Sign in with Apple capability to its target and turns it on for its App ID. The member cannot
+check that the capability is there, because iOS gives an app no public way to read its own
+entitlements while it runs, so the button is live whenever `pmAppleSignIn` is set, and without the
+capability a press shows no sheet and Apple's flow fails at once
+([provider-button.md](../../design/components/provider-button.md#apple-on-ios-only)).
+
 This directory's `Package.swift` also holds the tests and the Relay example, which
 `pnpm gate:ios` builds. A law (`packages/native/src/swift-package.test.ts`) holds the two
 manifests' platforms, libraries and library targets to each other.
