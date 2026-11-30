@@ -1,9 +1,14 @@
 package dev.polymorph.ui
 
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
@@ -29,6 +34,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.requestFocus
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.test.withKeyDown
 import androidx.compose.ui.text.TextLayoutResult
@@ -119,6 +125,29 @@ class ChartBehaviourTest {
         assertEquals(0.0, chosen[0].index)
         assertEquals("tickets", chosen[0].key)
         assertEquals(PMChartValue.Text("Email"), chosen[0].datum["channel"])
+    }
+
+    /**
+     * A touch that a scrolling page takes is the page's: a swipe that starts on
+     * the plot scrolls the page and leaves the chart reading what it read
+     * before the touch, as a pressed control lets go when the page scrolls.
+     */
+    @Test
+    fun aSwipeThatScrollsThePageLeavesNoReading() = runComposeUiTest {
+        val scroll = ScrollState(0)
+        setContent {
+            Scene {
+                Column(Modifier.height(240.dp).verticalScroll(scroll)) {
+                    PMBarChart(data = channels, label = "Tickets by channel", series = listOf(PMChartSeries(key = "tickets", label = "Tickets")), x = PMChartXAxis(key = "channel"))
+                    Spacer(Modifier.height(600.dp))
+                }
+            }
+        }
+        val summary = spoken("Tickets by channel")
+        onNode(plot("Tickets by channel")).performTouchInput { swipeUp(startY = centerY, endY = top) }
+        waitForIdle()
+        assertTrue(scroll.value > 0, "the swipe scrolls the page")
+        assertEquals(summary, spoken("Tickets by channel"))
     }
 
     /**

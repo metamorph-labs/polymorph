@@ -30,7 +30,10 @@
 // with nothing read. A hardware keyboard's arrows walk it, Home and End jump,
 // Up and Down walk the series, Enter and Space call `onSelect`, Escape clears
 // it; a touch reads the position under the finger, as a pointer's hover does
-// on the web, and a tap on the position already read calls `onSelect`. With
+// on the web, and a tap on the position already read calls `onSelect`. A touch
+// that a scrolling parent takes is the page's scroll, not a reading: the
+// reading returns to what it was before the touch, as a pressed control lets
+// go of its press when the page scrolls under it. With
 // `onSelect`, TalkBack's double tap activates the reading. Each reading
 // position is a node of its own inside the plot, over its hit area, named by
 // what the reading says there, so TalkBack reaches every datum by swiping or
@@ -94,6 +97,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
@@ -755,6 +759,8 @@ internal fun PMChartPlot(
                     var down: Offset? = null
                     var pressedAt = 0L
                     var dragging = false
+                    // The touch a scrolling parent took: it reads nothing until it lifts.
+                    var scrolled = false
                     while (true) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull() ?: continue
@@ -769,6 +775,7 @@ internal fun PMChartPlot(
                                 pressedIndex = at
                                 moved = false
                                 dragging = false
+                                scrolled = false
                                 down = change.position
                                 pressedAt = change.uptimeMillis
                                 read(at)
@@ -785,14 +792,19 @@ internal fun PMChartPlot(
                                 if (dragging) {
                                     change.consume()
                                     at?.let { brushing?.extend(it) }
-                                } else if (change.pressed || change.type == PointerType.Mouse) {
+                                } else if (!scrolled && (change.pressed || change.type == PointerType.Mouse)) {
                                     read(at)
+                                    // The parents have this move after the plot: one that scrolls takes it.
+                                    if (change.pressed && awaitPointerEvent(PointerEventPass.Final).changes.any { it.isConsumed }) {
+                                        scrolled = true
+                                        read(before)
+                                    }
                                 }
                             }
                             PointerEventType.Release -> {
                                 if (dragging) {
                                     brushing?.end()
-                                } else if (!moved && selectable && at != null && before == at) {
+                                } else if (!moved && !scrolled && selectable && at != null && before == at) {
                                     activate()
                                 }
                                 dragging = false
