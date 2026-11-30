@@ -354,13 +354,6 @@ class RouterTest {
     }
 
     @Test
-    fun theTimeLeftReadsInDaysAndHoursUntilTheLastDay() {
-        assertEquals("5 days 16 hours", AppWords.daysAndHours(5 * 86_400L + 16 * 3_600 + 59))
-        assertEquals("1 day 1 hour", AppWords.daysAndHours(86_400L + 3_600))
-        assertNull(AppWords.daysAndHours(86_399))
-    }
-
-    @Test
     fun everyPictureHasItsWords() {
         val data = OutboundDataReader.bundled(LocalDate.of(2026, 11, 29))
         data.stays.forEach { stay -> stay.scenes.forEach { assertTrue(it.alt.length > it.subject.length) } }

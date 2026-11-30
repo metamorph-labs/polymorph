@@ -7,13 +7,14 @@ package dev.polymorph.examples.outbound
 
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import dev.polymorph.ui.PMAuthPage
 import dev.polymorph.ui.PMButton
+import dev.polymorph.ui.PMButtonType
 import dev.polymorph.ui.PMFormField
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMPhoneInput
 import dev.polymorph.ui.PMProviderButton
-import dev.polymorph.ui.PMProviderButtonProvider
 import dev.polymorph.ui.PMSeparator
 import dev.polymorph.ui.PMSpaceStep
 import dev.polymorph.ui.PMStack
@@ -26,9 +27,8 @@ data class SignInModel(
     val tagline: String,
     /** The number typed so far, as E.164. */
     val phone: String,
-    /** The first provider's words. A binding takes no index, so each provider is an input. */
-    val microsoftLabel: String,
-    val googleLabel: String,
+    /** The providers that sign in at once, in the order the product lists them. */
+    val providers: List<SignInProvider>,
     /** What a refused step lacks, or null. */
     val phoneError: String?,
 ) {
@@ -42,8 +42,9 @@ data class SignInModel(
 /** The code the app supplies to `SignInScreen`, one function per action. */
 interface SignInActions {
     fun onPhoneChange(value: String)
+    /** Sends the code: the Button, and the keyboard's action key in the number. */
     fun onSendCode()
-    /** Either provider signs in at once. */
+    /** Any provider signs in at once. */
     fun onProvider()
 }
 
@@ -53,6 +54,7 @@ fun SignInScreen(model: SignInModel, actions: SignInActions) {
     PMAuthPage(
         loadStatus = model.loadStatus,
         title = model.words.title,
+        onSubmit = actions::onSendCode,
         description = { Text(model.tagline) },
     ) {
         PMFormField(label = model.words.phoneLabel, error = model.phoneError, required = true) {
@@ -62,19 +64,18 @@ fun SignInScreen(model: SignInModel, actions: SignInActions) {
                 defaultCountry = "GB",
             )
         }
-        PMButton(label = model.words.sendCode, onClick = actions::onSendCode)
+        PMButton(label = model.words.sendCode, type = PMButtonType.Submit)
         PMSeparator()
         PMStack(gap = PMSpaceStep.S3) {
-            PMProviderButton(
-                provider = PMProviderButtonProvider.Google,
-                label = model.googleLabel,
-                onClick = actions::onProvider,
-            )
-            PMProviderButton(
-                provider = PMProviderButtonProvider.Microsoft,
-                label = model.microsoftLabel,
-                onClick = actions::onProvider,
-            )
+            model.providers.forEach { provider ->
+                key(provider.label) {
+                    PMProviderButton(
+                        provider = provider.provider,
+                        label = provider.label,
+                        onClick = actions::onProvider,
+                    )
+                }
+            }
         }
     }
 }

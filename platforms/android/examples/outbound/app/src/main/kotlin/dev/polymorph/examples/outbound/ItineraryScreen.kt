@@ -4,7 +4,6 @@
 
 package dev.polymorph.examples.outbound
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,6 +21,7 @@ import dev.polymorph.ui.PMConfirmDialog
 import dev.polymorph.ui.PMConfirmDialogTone
 import dev.polymorph.ui.PMControlSize
 import dev.polymorph.ui.PMCountdown
+import dev.polymorph.ui.PMCountdownLargestUnit
 import dev.polymorph.ui.PMDialog
 import dev.polymorph.ui.PMEmptyStateProps
 import dev.polymorph.ui.PMHeading
@@ -73,7 +73,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
         trip.dateOf(it.day).atTime(LocalTime.parse(it.time)).atZone(ZoneId.systemDefault()).toOffsetDateTime()
     }
 
-    // The time left is written to the minute's hour, so a look once a minute is enough.
+    // Whether the departure is still ahead: a look once a minute is enough, and Countdown ticks itself.
     val now by produceState(Instant.now()) {
         while (true) {
             delay(60_000)
@@ -111,22 +111,19 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
         list = {
             PMStack(gap = PMSpaceStep.S4) {
                 PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Center, wrap = true) {
-                    PMBadge(children = app.data.words.trips.status(trip.status), tone = statusTone(trip.status))
+                    PMBadge(app.data.words.trips.status(trip.status), tone = statusTone(trip.status))
                     val left = departure?.let { Duration.between(now, it.toInstant()).seconds } ?: 0
                     if (departure != null && left > 0) {
                         PMText(words.countdownLabel, tone = PMTextTone.Secondary)
-                        // Countdown reads in hours at any length, so the app writes the days
-                        // and hours itself until the last day.
-                        val words = AppWords.daysAndHours(left)
-                        if (words != null) {
-                            PMText(words)
-                        } else {
-                            PMCountdown(label = app.data.words.itinerary.countdownLabel, until = departure.toInstant().toString())
-                        }
+                        PMCountdown(
+                            until = departure.toInstant().toString(),
+                            label = words.countdownLabel,
+                            largestUnit = PMCountdownLargestUnit.Day,
+                        )
                     }
                 }
                 delayed?.delay?.let { delay ->
-                    PMBanner(tone = PMBannerTone.Warning) { Text(delay.message) }
+                    PMBanner(delay.message, tone = PMBannerTone.Warning)
                 }
                 if (days.isEmpty()) {
                     PMText(AppWords.NOTHING_BOOKED, tone = PMTextTone.Secondary)
@@ -149,7 +146,7 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
             {
                 PMStack(gap = PMSpaceStep.S5) {
                     PMInline(gap = PMSpaceStep.S3, align = PMInlineAlign.Baseline, wrap = true) {
-                        PMHeading(children = trip.dateOf(number).short(), level = PMHeadingLevel.Level2)
+                        PMHeading(trip.dateOf(number).short(), level = PMHeadingLevel.Level2)
                         PMText(AppWords.dayNumber(number), tone = PMTextTone.Secondary)
                     }
                     PMTimeline(

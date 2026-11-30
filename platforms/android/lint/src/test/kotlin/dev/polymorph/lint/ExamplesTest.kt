@@ -16,8 +16,7 @@ class ExamplesTest : PolymorphTest() {
 
     private val declared = listOf(
         "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/MapPlaceholder.kt rung 4: Bespoke",
-        "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/OutboundRoot.kt rung 4: Bespoke",
-        "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/TripsScreen.kt rung 4: Bespoke",
+        "examples/outbound/app/src/main/kotlin/dev/polymorph/examples/outbound/Routes.kt rung 4: Bespoke",
         "examples/relay/src/main/kotlin/dev/polymorph/examples/relay/InboxScreen.kt rung 2: DensityScope",
     )
 

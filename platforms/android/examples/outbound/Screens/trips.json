@@ -1,0 +1,237 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "TripsScreen",
+  "purpose": "The person's trips, upcoming or past, each a card that opens its itinerary.",
+  "platform": "android",
+  "types": {
+    "@polymorph/react-ui": ["SegmentedControlOption", "EmptyStateProps"],
+    "./trips": ["TripCard"]
+  },
+  "inputs": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "onRetry",
+      "type": "() => void",
+      "doc": "Loads the trips again after a failure."
+    },
+    {
+      "name": "filterLabel",
+      "type": "string"
+    },
+    {
+      "name": "filters",
+      "type": "SegmentedControlOption[]"
+    },
+    {
+      "name": "filter",
+      "type": "string"
+    },
+    {
+      "name": "onFilterChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "emptyState",
+      "type": "EmptyStateProps"
+    },
+    {
+      "name": "trips",
+      "type": "TripCard[]",
+      "doc": "The trips the filter keeps, each already written in words."
+    },
+    {
+      "name": "onOpen",
+      "type": "(tripId: string, href: string) => void",
+      "doc": "Opens a trip's itinerary."
+    }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": {
+        "$": "title"
+      },
+      "onRetry": {
+        "$": "onRetry"
+      },
+      "filters": {
+        "component": "SegmentedControl",
+        "props": {
+          "label": {
+            "$": "filterLabel"
+          },
+          "options": {
+            "$": "filters"
+          },
+          "value": {
+            "$": "filter"
+          },
+          "onChange": {
+            "$": "onFilterChange"
+          }
+        }
+      },
+      "emptyState": {
+        "$": "emptyState"
+      },
+      "body": "bare"
+    },
+    "children": [
+      {
+        "component": "Grid",
+        "props": {
+          "columns": 2,
+          "gap": 5
+        },
+        "children": [
+          {
+            "$each": "trips",
+            "as": "trip",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": {
+                "href": {
+                  "$": "trip.href"
+                },
+                "label": {
+                  "$": "trip.title"
+                },
+                "onNavigate": {
+                  "$": "onOpen",
+                  "with": ["trip.id"]
+                },
+                "media": {
+                  "component": "Image",
+                  "props": {
+                    "src": {
+                      "$": "trip.picture"
+                    },
+                    "alt": {
+                      "$": "trip.pictureAlt"
+                    },
+                    "aspectRatio": 2.4,
+                    "fit": "cover"
+                  }
+                }
+              },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": {
+                    "gap": 3
+                  },
+                  "children": [
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "justify": "between",
+                        "align": "start",
+                        "gap": 3
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": 1
+                          },
+                          "children": [
+                            {
+                              "component": "Heading",
+                              "props": {
+                                "level": 3
+                              },
+                              "children": [
+                                {
+                                  "$": "trip.title"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "tone": "secondary"
+                              },
+                              "children": [
+                                {
+                                  "$": "trip.place"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "Badge",
+                          "props": {
+                            "tone": {
+                              "$": "trip.statusTone"
+                            }
+                          },
+                          "children": [
+                            {
+                              "$": "trip.status"
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "component": "Inline",
+                      "props": {
+                        "justify": "between",
+                        "align": "center",
+                        "gap": 3,
+                        "wrap": true
+                      },
+                      "children": [
+                        {
+                          "component": "Stack",
+                          "props": {
+                            "gap": 1
+                          },
+                          "children": [
+                            {
+                              "component": "Text",
+                              "children": [
+                                {
+                                  "$": "trip.dates"
+                                }
+                              ]
+                            },
+                            {
+                              "component": "Text",
+                              "props": {
+                                "tone": "secondary"
+                              },
+                              "children": [
+                                {
+                                  "$": "trip.party"
+                                }
+                              ]
+                            }
+                          ]
+                        },
+                        {
+                          "component": "RelativeTime",
+                          "props": {
+                            "value": {
+                              "$": "trip.start"
+                            },
+                            "format": "long"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

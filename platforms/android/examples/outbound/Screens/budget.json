@@ -4,9 +4,20 @@
   "purpose": "A trip's budget: three numbers, the spending by category and by day, and every expense.",
   "platform": "android",
   "types": {
-    "@polymorph/react-ui": ["StatProps", "DataTableColumn", "DataTableSort", "EmptyStateProps"],
+    "@polymorph/react-ui": [
+      "StatProps",
+      "DonutSegment",
+      "DonutCenter",
+      "ValueFormat",
+      "ChartSeries",
+      "ChartXAxis",
+      "ChartYAxis",
+      "DataTableColumn",
+      "DataTableSort",
+      "EmptyStateProps"
+    ],
     "./words": ["BudgetWords"],
-    "./budget": ["BudgetTotal", "BudgetRow"]
+    "./budget": ["BudgetRow"]
   },
   "inputs": [
     {
@@ -41,26 +52,36 @@
       "doc": "Spent, remaining and per day, in the person's currency."
     },
     {
-      "name": "categoryColumns",
-      "type": "DataTableColumn<BudgetTotal>[]"
-    },
-    {
       "name": "categories",
-      "type": "BudgetTotal[]",
-      "doc": "Each category's total: the table that stands where the web draws a chart."
+      "type": "DonutSegment[]",
+      "doc": "Each category's spending, in the person's currency."
     },
     {
-      "name": "dayColumns",
-      "type": "DataTableColumn<BudgetTotal>[]"
+      "name": "spent",
+      "type": "DonutCenter",
+      "doc": "Everything spent, in the donut's centre."
+    },
+    {
+      "name": "money",
+      "type": "ValueFormat",
+      "doc": "The person's currency in whole units, as the app writes money."
     },
     {
       "name": "days",
-      "type": "BudgetTotal[]",
-      "doc": "Each day's total."
+      "type": "readonly Readonly<Record<string, string | number | null>>[]",
+      "doc": "Each day's spending: the day's words and the amount."
     },
     {
-      "name": "getTotalId",
-      "type": "(total: BudgetTotal) => string"
+      "name": "daySeries",
+      "type": "ChartSeries[]"
+    },
+    {
+      "name": "dayAxis",
+      "type": "ChartXAxis"
+    },
+    {
+      "name": "moneyAxis",
+      "type": "ChartYAxis"
     },
     {
       "name": "rowColumns",
@@ -119,7 +140,7 @@
       },
       "primary": [
         {
-          "component": "Card",
+          "component": "Dashboard.Panel",
           "props": {
             "title": {
               "$": "words.byCategory"
@@ -127,29 +148,26 @@
           },
           "children": [
             {
-              "component": "DataTable",
+              "component": "DonutChart",
               "props": {
                 "label": {
                   "$": "words.byCategory"
                 },
-                "columns": {
-                  "$": "categoryColumns"
-                },
-                "data": {
+                "segments": {
                   "$": "categories"
                 },
-                "getRowId": {
-                  "$": "getTotalId"
+                "center": {
+                  "$": "spent"
                 },
-                "emptyState": {
-                  "$": "emptyState"
+                "format": {
+                  "$": "money"
                 }
               }
             }
           ]
         },
         {
-          "component": "Card",
+          "component": "Dashboard.Panel",
           "props": {
             "title": {
               "$": "words.byDay"
@@ -157,29 +175,29 @@
           },
           "children": [
             {
-              "component": "DataTable",
+              "component": "BarChart",
               "props": {
                 "label": {
                   "$": "words.byDay"
                 },
-                "columns": {
-                  "$": "dayColumns"
-                },
                 "data": {
                   "$": "days"
                 },
-                "getRowId": {
-                  "$": "getTotalId"
+                "series": {
+                  "$": "daySeries"
                 },
-                "emptyState": {
-                  "$": "emptyState"
+                "x": {
+                  "$": "dayAxis"
+                },
+                "y": {
+                  "$": "moneyAxis"
                 }
               }
             }
           ]
         },
         {
-          "component": "Card",
+          "component": "Dashboard.Panel",
           "props": {
             "title": {
               "$": "words.rows"

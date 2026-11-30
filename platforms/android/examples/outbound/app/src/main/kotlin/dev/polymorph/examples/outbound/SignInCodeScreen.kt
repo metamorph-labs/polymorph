@@ -9,13 +9,12 @@ import androidx.compose.runtime.Composable
 import dev.polymorph.ui.PMAuthPage
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMButtonAppearance
+import dev.polymorph.ui.PMButtonType
 import dev.polymorph.ui.PMFormField
 import dev.polymorph.ui.PMIconRole
-import dev.polymorph.ui.PMInline
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMOTPInput
 import dev.polymorph.ui.PMOTPInputLength
-import dev.polymorph.ui.PMSpaceStep
 
 /** What `SignInCodeScreen` shows. `loadStatus` says which of the four load states it is in. */
 data class SignInCodeModel(
@@ -45,7 +44,19 @@ interface SignInCodeActions {
 /** Outbound's sign-in, second step: the six-digit code sent to the phone. */
 @Composable
 fun SignInCodeScreen(model: SignInCodeModel, actions: SignInCodeActions) {
-    PMAuthPage(loadStatus = model.loadStatus, title = model.words.title) {
+    PMAuthPage(
+        loadStatus = model.loadStatus,
+        title = model.words.title,
+        backAction = {
+            PMButton(
+                label = model.backLabel,
+                appearance = PMButtonAppearance.GhostNeutral,
+                icon = PMIconRole.Back,
+                onClick = actions::onBack,
+            )
+        },
+        onSubmit = actions::onVerify,
+    ) {
         PMFormField(
             label = model.words.codeLabel,
             description = model.words.codeHint,
@@ -58,15 +69,7 @@ fun SignInCodeScreen(model: SignInCodeModel, actions: SignInCodeActions) {
                 onChange = actions::onCodeChange,
             )
         }
-        PMInline(gap = PMSpaceStep.S3) {
-            PMButton(label = model.words.verify, onClick = actions::onVerify)
-            PMButton(
-                label = model.backLabel,
-                appearance = PMButtonAppearance.GhostNeutral,
-                icon = PMIconRole.Back,
-                onClick = actions::onBack,
-            )
-        }
+        PMButton(label = model.words.verify, type = PMButtonType.Submit)
     }
 }
 

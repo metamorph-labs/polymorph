@@ -44,6 +44,23 @@
     "props": {
       "title": {
         "$": "words.title"
+      },
+      "backAction": {
+        "component": "Button",
+        "props": {
+          "variant": "ghost",
+          "tone": "neutral",
+          "icon": "back",
+          "label": {
+            "$": "backLabel"
+          },
+          "onClick": {
+            "$": "onBack"
+          }
+        }
+      },
+      "onSubmit": {
+        "$": "onVerify"
       }
     },
     "children": [
@@ -77,37 +94,13 @@
         ]
       },
       {
-        "component": "Inline",
+        "component": "Button",
         "props": {
-          "gap": 3
-        },
-        "children": [
-          {
-            "component": "Button",
-            "props": {
-              "label": {
-                "$": "words.verify"
-              },
-              "onClick": {
-                "$": "onVerify"
-              }
-            }
+          "label": {
+            "$": "words.verify"
           },
-          {
-            "component": "Button",
-            "props": {
-              "variant": "ghost",
-              "tone": "neutral",
-              "icon": "back",
-              "label": {
-                "$": "backLabel"
-              },
-              "onClick": {
-                "$": "onBack"
-              }
-            }
-          }
-        ]
+          "type": "submit"
+        }
       }
     ]
   }

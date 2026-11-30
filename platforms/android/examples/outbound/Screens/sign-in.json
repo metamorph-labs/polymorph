@@ -4,7 +4,7 @@
   "purpose": "Outbound's sign-in, first step: a phone number, or a provider that signs in at once.",
   "platform": "android",
   "types": {
-    "./words": ["SignInWords"]
+    "./words": ["SignInWords", "SignInProvider"]
   },
   "inputs": [
     {
@@ -27,21 +27,18 @@
     },
     {
       "name": "onSendCode",
-      "type": "() => void"
+      "type": "() => void",
+      "doc": "Sends the code: the Button, and the keyboard's action key in the number."
     },
     {
-      "name": "microsoftLabel",
-      "type": "string",
-      "doc": "The first provider's words. A binding takes no index, so each provider is an input."
-    },
-    {
-      "name": "googleLabel",
-      "type": "string"
+      "name": "providers",
+      "type": "SignInProvider[]",
+      "doc": "The providers that sign in at once, in the order the product lists them."
     },
     {
       "name": "onProvider",
       "type": "() => void",
-      "doc": "Either provider signs in at once."
+      "doc": "Any provider signs in at once."
     },
     {
       "name": "phoneError",
@@ -57,6 +54,9 @@
       },
       "description": {
         "$": "tagline"
+      },
+      "onSubmit": {
+        "$": "onSendCode"
       }
     },
     "children": [
@@ -92,9 +92,7 @@
           "label": {
             "$": "words.sendCode"
           },
-          "onClick": {
-            "$": "onSendCode"
-          }
+          "type": "submit"
         }
       },
       {
@@ -107,26 +105,21 @@
         },
         "children": [
           {
-            "component": "ProviderButton",
-            "props": {
-              "provider": "google",
-              "label": {
-                "$": "googleLabel"
-              },
-              "onClick": {
-                "$": "onProvider"
-              }
-            }
-          },
-          {
-            "component": "ProviderButton",
-            "props": {
-              "provider": "microsoft",
-              "label": {
-                "$": "microsoftLabel"
-              },
-              "onClick": {
-                "$": "onProvider"
+            "$each": "providers",
+            "as": "provider",
+            "key": "label",
+            "element": {
+              "component": "ProviderButton",
+              "props": {
+                "provider": {
+                  "$": "provider.provider"
+                },
+                "label": {
+                  "$": "provider.label"
+                },
+                "onClick": {
+                  "$": "onProvider"
+                }
               }
             }
           }

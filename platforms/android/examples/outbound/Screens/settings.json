@@ -96,11 +96,6 @@
       "type": "string"
     },
     {
-      "name": "signOutBody",
-      "type": "string",
-      "doc": "The confirm dialog's sentence. The bundled data has a title for it and no body."
-    },
-    {
       "name": "signOutOpen",
       "type": "boolean"
     },
@@ -236,8 +231,7 @@
                   },
                   "onChange": {
                     "$": "onModeChange"
-                  },
-                  "size": "sm"
+                  }
                 }
               }
             }
@@ -344,9 +338,6 @@
                   },
                   "onClick": {
                     "$": "onSignOutAsk"
-                  },
-                  "aria-label": {
-                    "$": "words.signOut"
                   }
                 }
               }
@@ -365,9 +356,6 @@
           },
           "title": {
             "$": "words.signOutTitle"
-          },
-          "description": {
-            "$": "signOutBody"
           },
           "confirmLabel": {
             "$": "words.signOutAction"

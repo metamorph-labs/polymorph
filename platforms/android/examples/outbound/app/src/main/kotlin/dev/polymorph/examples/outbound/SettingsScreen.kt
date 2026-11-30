@@ -15,7 +15,6 @@ import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMModePreference
 import dev.polymorph.ui.PMModeSwitch
 import dev.polymorph.ui.PMModeSwitchMessages
-import dev.polymorph.ui.PMModeSwitchSize
 import dev.polymorph.ui.PMSelect
 import dev.polymorph.ui.PMSelectOptionEntry
 import dev.polymorph.ui.PMSettingsPage
@@ -41,8 +40,6 @@ data class SettingsModel(
     val currency: String?,
     val currencyOptions: List<PMSelectOptionEntry>,
     val accountTitle: String,
-    /** The confirm dialog's sentence. The bundled data has a title for it and no body. */
-    val signOutBody: String,
     val signOutOpen: Boolean,
 ) {
     /**
@@ -117,7 +114,6 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
                         value = model.mode,
                         onChange = actions::onModeChange,
                         messages = model.modeMessages,
-                        size = PMModeSwitchSize.Sm,
                     )
                 },
             )
@@ -162,7 +158,6 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
                         label = model.words.signOut,
                         appearance = PMButtonAppearance.OutlineDanger,
                         onClick = actions::onSignOutAsk,
-                        ariaLabel = model.words.signOut,
                     )
                 },
             )
@@ -171,7 +166,6 @@ fun SettingsScreen(model: SettingsModel, actions: SettingsActions) {
             title = model.words.signOutTitle,
             confirmLabel = model.words.signOutAction,
             onConfirm = actions::onSignOut,
-            description = model.signOutBody,
             tone = PMConfirmDialogTone.Danger,
             cancelLabel = model.words.stayAction,
             open = model.signOutOpen,
