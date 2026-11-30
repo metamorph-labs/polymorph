@@ -131,6 +131,10 @@ public struct PMProviderButton: PMProviderButtonRendering {
       .disabled(disabled || loading)
       .opacity(disabled ? PMRecipe.brandMarkDisabledOpacity : 1)
       .modifier(PMProviderBusy(busy: loading))
+      // Apple's button is a UIKit control SwiftUI hosts, which UIKit
+      // publishes itself and SwiftUI's identifier does not reach, so the
+      // member's identity is on the group that contains it, as TimeInput's is.
+      .accessibilityElement(children: .contain)
       .pmMember("ProviderButton", attributes(size, loading: loading, disabled: disabled))
   }
 

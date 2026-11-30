@@ -2221,7 +2221,12 @@ How the audit hosts and reads an entry decides what those rules measure:
     and `scripts/ios-audit.mjs` counts it against `ios.system`, not as a defect. A disabled
     control takes no taps, so UIKit hit-tests nothing to it, and the audit measures it by its
     bounds, the least area it takes its taps in once enabled. An enabled control whose centre
-    hit-tests to another view takes no tap at all, which is a defect.
+    hit-tests to another view takes no tap at all, which is a defect, unless that view is its
+    twin: the same control drawn again over it, a control of the same class over the same frame,
+    to the pixel, with the same name, which the audit holds to the hit region in its place. iOS 26
+    draws each of the system tab bar's buttons twice: once in the bar's platter, which takes every
+    tap on the button, and once beneath it in the look the bar's selection lens shows, which takes
+    none.
 - **Scroll views.** The same runtime publishes a scroll view's elements, so the audit reads each
   entry with its scroll views drawn at rest (`Harness.scene` with `scrolls` off), where SwiftUI
   publishes every element, and hosts it again with its scroll views drawn, as a device lays it out.

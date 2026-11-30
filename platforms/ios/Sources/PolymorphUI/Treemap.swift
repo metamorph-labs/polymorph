@@ -18,16 +18,19 @@
 // value takes no area; the twin lists it and the summary counts it. Nothing is
 // grouped as "Other". The engine's dev warnings are not printed.
 //
-// Each tile is an accessibility element of its own, named by its group and
-// its label, its value the item's value and share, in reading order, as Swift
-// Charts exposes each mark; the web's plot is one image the keys walk. The
-// plot's container carries the audio graph. The keyboard has the plot as one
-// focus stop: the arrows walk the tiles, Return and Space call `onSelect`,
-// Escape clears the reading. A tap reads the tile whose target is under it,
-// the later tile's where targets overlap, and a tap on the tile already read
-// calls `onSelect`; with `onSelect`, VoiceOver's activation of a tile calls
-// it. The read tile keeps full ink and the others ease to 0.8; the readout
-// opens over it with the group as its header.
+// The plot is one accessibility element and one focus stop, as every other
+// chart's is (`pmChartPlot`): named by `label`, its value the tile read, as
+// the web's live region says it (the group, the item, its value and its
+// share), and the summary with nothing read. VoiceOver's swipe up and down and
+// the Left and Right arrows walk the tiles in reading order, Home and End go to
+// the ends, VoiceOver's double tap, Return and Space call `onSelect` at the
+// tile read, and Escape clears the reading. The audio graph plays one value
+// per tile. A tile is a data mark, not a control of its own: a small item's
+// tile is smaller than a hit target, and its area is its value. A tap reads
+// the tile whose target is under it, the later tile's where targets overlap,
+// and a tap on the tile already read calls `onSelect`. The read tile keeps
+// full ink and the others ease to 0.8; the readout opens over it with the
+// group as its header.
 
 import PolymorphTokens
 import SwiftUI
@@ -90,16 +93,6 @@ public struct PMTreemap: PMTreemapRendering {
         ForEach(tiles.filter { $0.plate != nil }, id: \.index) { tile in
           if let plate = tile.plate { self.plate(plate) }
         }
-        // The summary first, as the web's visually hidden sentence comes
-        // before the plot, then the tiles in reading order.
-        Color.clear
-          .frame(maxWidth: .infinity, maxHeight: .infinity)
-          .accessibilityElement()
-          .accessibilityLabel(Text(model.text.spoken(model.summary, selectable: props.onSelect != nil)))
-          .accessibilitySortPriority(Double(tiles.count + 1))
-        ForEach(tiles, id: \.index) { tile in
-          element(tile, model: model, count: tiles.count)
-        }
         if let reading, model.tooltip.visible, tiles.indices.contains(reading.index) {
           let rect = tiles[reading.index].rect
           let margin = PMRecipe.treemapReadoutMargin
@@ -123,8 +116,9 @@ public struct PMTreemap: PMTreemapRendering {
           }
         })
     }
-    .pmChartMarks(
-      label: props.label, interactive: !model.tiling.leaves.isEmpty, descriptor: model.descriptor,
+    .pmChartPlot(
+      label: props.label, spoken: spoken(model), selectable: props.onSelect != nil,
+      interactive: !model.tiling.leaves.isEmpty, descriptor: model.descriptor,
       blurred: { reading = nil }
     ) { key in handle(key, model: model) }
   }
@@ -153,26 +147,16 @@ public struct PMTreemap: PMTreemapRendering {
     .accessibilityHidden(true)
   }
 
-  /// A tile as VoiceOver finds it: its target's frame, named by its group and
-  /// label, its value the item's value and share, in reading order.
-  private func element(_ tile: PMTreemapTiling.Tile, model: TreemapModel, count: Int)
-    -> some View
-  {
-    let leaf = model.tiling.leaves[tile.index]
-    let name = leaf.group.map { "\($0), \(leaf.label)" } ?? leaf.label
-    return Rectangle()
-      .fill(.clear)
-      .frame(width: tile.hit.width, height: tile.hit.height)
-      .accessibilityElement()
-      .accessibilityLabel(Text(name))
-      .accessibilityValue(Text(model.tiling.spoken(tile.index)))
-      .accessibilitySortPriority(Double(count - tile.index))
-      .modifier(TreemapActivation(selectable: props.onSelect != nil) { select(tile.index, model) })
-      .padding(.leading, tile.hit.minX)
-      .padding(.top, tile.hit.minY)
-  }
-
   // MARK: Reading
+
+  /// The plot's value: the tile read, as the web's live region says it, or
+  /// the summary with nothing read.
+  private func spoken(_ model: TreemapModel) -> String {
+    guard let reading, model.tiling.leaves.indices.contains(reading.index) else {
+      return model.text.spoken(model.summary, selectable: props.onSelect != nil)
+    }
+    return model.tiling.announcement(reading.index)
+  }
 
   private func tapped(_ index: Int, model: TreemapModel) {
     if reading?.index == index, props.onSelect != nil {
@@ -207,20 +191,6 @@ public struct PMTreemap: PMTreemapRendering {
       return
     }
     onSelect(selection)
-  }
-}
-
-/// A tile's activation, with `onSelect`: VoiceOver's double tap calls it.
-private struct TreemapActivation: ViewModifier {
-  let selectable: Bool
-  let activate: () -> Void
-
-  func body(content: Content) -> some View {
-    if selectable {
-      content.accessibilityAction { activate() }
-    } else {
-      content
-    }
   }
 }
 

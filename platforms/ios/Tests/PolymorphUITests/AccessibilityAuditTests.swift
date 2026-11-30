@@ -54,7 +54,11 @@
   ///   rather than as a defect. A disabled control takes no taps, so UIKit
   ///   hit-tests nothing to it: it is measured by its bounds, the least area
   ///   it takes its taps in once enabled. An enabled control whose centre
-  ///   hit-tests to another view takes no tap at all, which is a defect.
+  ///   hit-tests to another view takes no tap at all, which is a defect,
+  ///   unless that view is its twin: the same control drawn again over it, of
+  ///   the same class, over the same frame and with the same name, which the
+  ///   audit holds in its place. iOS 26 draws each of a tab bar's buttons
+  ///   twice, the one beneath in the look the selection lens shows.
   ///   A text entry view is not probed, because a tap beside its line goes to
   ///   the member's gesture, which `hitTest` returns as the hosting view.
   /// - Every other element is measured by the frame SwiftUI publishes.
@@ -152,6 +156,10 @@
       }
 
       let scale = window.screen.scale
+      let controls = elements.compactMap { element -> UIView? in
+        if case .system(let view) = element.control { return view }
+        return nil
+      }
       for element in elements {
         let name = element.label ?? ""
         // A hosted control's label is held by `IdentityTests` (above).
@@ -165,7 +173,7 @@
           case .entry:
             holdToBox(frame, of: shown, in: boxes, label, scale: scale)
           case .system(let control):
-            record(control, of: shown, in: window, label, scale: scale)
+            record(control, of: shown, in: window, among: controls, label, scale: scale)
           case .element:
             XCTAssertGreaterThanOrEqual(
               pixels(frame.width, scale), hitRegion * scale, "\(label): \(shown) is too narrow to hit")
@@ -215,11 +223,18 @@
     /// an axis. It takes its own taps at the size UIKit gives it, so no
     /// member's area can widen it, and the audit neither passes it nor counts
     /// it as a defect: the wording tells `scripts/ios-audit.mjs` to count it
-    /// against `ios.system`.
+    /// against `ios.system`. A control whose centre its twin covers (`twin`)
+    /// is drawing, and the twin, one of `controls`, is held in its place.
     private func record(
-      _ control: UIView, of shown: String, in window: UIWindow, _ label: String, scale: CGFloat
+      _ control: UIView, of shown: String, in window: UIWindow, among controls: [UIView],
+      _ label: String, scale: CGFloat
     ) {
       guard let area = hitArea(of: control, in: window, scale: scale) else {
+        if let twin = twin(of: control, in: window, scale: scale),
+          controls.contains(where: { $0 === twin })
+        {
+          return
+        }
         XCTFail("\(label): \(shown) takes no tap, because another view covers its centre")
         return
       }
@@ -262,6 +277,23 @@
       let width = 1 + reach(-1, 0) + reach(1, 0)
       let height = 1 + reach(0, -1) + reach(0, 1)
       return CGSize(width: CGFloat(width) / scale, height: CGFloat(height) / scale)
+    }
+
+    /// The control that takes the taps at `control`'s centre when it is the
+    /// same control drawn again over it: a control of the same class, over the
+    /// same frame to the pixel, with the same name. iOS 26 draws each of a tab
+    /// bar's buttons twice: in the bar's platter, which takes every tap on the
+    /// button, and beneath it in the look the selection lens shows, which takes
+    /// none. `nil` when the view over the centre is anything else.
+    private func twin(of control: UIView, in window: UIWindow, scale: CGFloat) -> UIView? {
+      let frame = control.convert(control.bounds, to: nil)
+      var view = window.hitTest(CGPoint(x: frame.midX, y: frame.midY), with: nil)
+      while let found = view, !(found is UIControl) { view = found.superview }
+      guard let found = view, found !== control, type(of: found) == type(of: control),
+        pixelFrame(found.convert(found.bounds, to: nil), scale) == pixelFrame(frame, scale),
+        found.accessibilityLabel == control.accessibilityLabel
+      else { return nil }
+      return found
     }
 
     /// Whether a control takes no touch because it is disabled: the control

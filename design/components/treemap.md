@@ -129,10 +129,11 @@ plates are hidden from the tree, because the live region and the twin say them. 
 the only channel: the legend, the tooltip's header, the announcement and the twin name every
 group.
 
-On iOS, each tile is an accessibility element VoiceOver finds in reading order, named by its group
-and its label with its value and share as its value, as Swift Charts exposes each mark; the plot
-stays one focus stop for the keyboard, which the arrows walk. The summary sentence is the first
-element VoiceOver finds in the plot.
+On iOS, the plot is one accessibility element, as every chart's is there: named by `label`, its
+value the announcement at the reading position and the summary with nothing read. VoiceOver's
+swipe up and down walk the tiles in reading order, and with `onSelect` its double tap activates at
+the reading position. A tile is a data mark and not a control of its own, because a small item's
+tile is smaller than a hit target and its area is its value.
 
 ## Agent
 
