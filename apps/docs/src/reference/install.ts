@@ -392,10 +392,14 @@ import { Button } from '@polymorph/vue-ui'
   },
   {
     value: 'ios',
-    addTitle: 'Set it up',
     label: 'iOS',
     intro:
       'The components drawn in SwiftUI, for iOS 17 and macOS 14 or later. A few web-only ones, like Tooltip, have a native stand-in instead.',
+    create: {
+      title: 'Start a new app',
+      help: 'This writes a small app you can open in Xcode and run right away: a tab bar, a list, a settings page and a test for each. Give it your own bundle identifier with --id, and another name with --name.',
+      code: `${TOOLS} init my-app --platform ios --id com.yourcompany.myapp`,
+    },
     add: [
       {
         title: 'Add the Swift package',
@@ -426,10 +430,14 @@ RootView().pmTheme(.terminal_petrol)`,
   },
   {
     value: 'android',
-    addTitle: 'Set it up',
     label: 'Android',
     intro:
       'The components drawn in Jetpack Compose. The charts and a few web-only components have a stand-in instead.',
+    create: {
+      title: 'Start a new app',
+      help: 'This writes a small app you can open in Android Studio or build with ./gradlew: a navigation bar, a list, a settings page and tests. Give it your own application id with --id, and a Kotlin package with --package if it differs.',
+      code: `${TOOLS} init my-app --platform android --id com.yourcompany.myapp`,
+    },
     add: [
       {
         title: 'Add JitPack to your repositories',

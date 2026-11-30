@@ -109,7 +109,15 @@ manifests' platforms, libraries and library targets to each other.
 
 ## Starting an app
 
-`Starter/` is the smallest app built from the members, made to be copied and renamed. AppShell is
+`Starter/` is the smallest app built from the members, and the one a new app starts from:
+
+```sh
+npx -y @metamorph-labs/polymorph@latest init my-app --platform ios --id com.yourcompany.myapp
+```
+
+writes it into `my-app` as `MyApp` (`--name` names it otherwise), with the bundle identifier, and
+Polymorph named by URL at the release of the command line, whose starter it is
+([docs/tooling.md](../../docs/tooling.md#init)). AppShell is
 its frame, with two destinations on the system's tab bar: Home, a ListPage whose rows each push a
 DetailPage onto the shell's navigation stack, and Settings, a SettingsPage that changes the pairing
 and the mode. Home is emitted from `Screens/home.json` by `emit.sh`; the other two pages are
@@ -126,9 +134,10 @@ It is a package and a project:
 
 An app bundle and a UI test target need a project, because SwiftPM builds neither. The rest is a
 package because its tests then run without a simulator. Polymorph is named in one line of
-`Package.swift`, by its path in this repository. A copy outside the repository replaces that line
-with the one under it, which names the release by URL; renames `Starter`, `StarterKit` and
-`StarterApp`; and sets its own bundle identifier in place of `dev.polymorph.starter`.
+`Package.swift`, by its path in this repository. The app `init` writes names the release by URL
+in that line instead, and carries its own name in place of `Starter` (in `StarterKit`,
+`StarterApp`, `StarterRoot`, the project, its targets and scheme) and its own bundle identifier in
+place of `dev.polymorph.starter`.
 
 A launch can open a screen under a pairing, with every page held in one load state, so each state
 can be seen in an app that has nothing to fail:
@@ -141,8 +150,10 @@ xcrun simctl launch booted dev.polymorph.starter -screen settings -pairing termi
 catalogue pairing as `system/palette`; `-state` is `loading`, `empty` or `failed`. The UI test
 launches each screen this way and keeps a screenshot of it in its results.
 
-`pnpm gate:ios` builds the starter's package and runs its unit test on macOS, and
-`scripts/ios-starter.mjs` builds the app and runs its UI test on an iPhone simulator.
+`pnpm gate:ios` builds the starter's package and runs its unit test on macOS,
+`scripts/ios-starter.mjs` builds the app and runs its UI test on an iPhone simulator, and
+`packages/cli/starter-ios.test.ts` builds the app `init` writes from it, renamed, and reads its
+project with `xcodebuild -list`.
 `pnpm emit:examples --check` holds `HomeView.swift` to its spec, and the red rules' tests
 (`ExamplesTests`) hold the starter's Swift to no finding and no declared exception.
 

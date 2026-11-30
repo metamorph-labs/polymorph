@@ -267,7 +267,9 @@ a command, can do all an agent with the server can. `mcp` starts the server itse
 The CLI writes apps and vendors members for the web frameworks (`--framework`, below). The SwiftUI
 and Compose renderers are not npm packages. An iOS app adds the Swift package by this
 repository's URL, an Android app depends on the Compose build JitPack builds from a release tag
-or includes it from a checkout, and [native.md](native.md) describes them.
+or includes it from a checkout, and [native.md](native.md) describes them. `init --platform ios`
+and `--platform android` write a native app from the platform's starter, which names the release
+that way (below).
 
 ### Running it
 
@@ -346,6 +348,8 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 | `--out <dir>` | `render` | Where the pictures are written. Default `<spec>.render/` beside the spec |
 | `--system <name>` | `init` | The catalogue system the app wears. Default `plain`; an unknown name lists the catalogue |
 | `--registry <name>` | `init` | Where the app installs the packages from: `npmjs` (no `.npmrc`, no token) or `github` (GitHub Packages, with a token). Default `npmjs` from the published package and `github` from a checkout |
+| `--platform <name>` | `init` | `web` (default), `ios` or `android`: a native app written from the platform's starter, which names Polymorph at the CLI's release and installs nothing ([`init`](#init)) |
+| `--name <name>`, `--id <id>`, `--package <name>` | `init --platform ios\|android` | The app's name (default the directory's name as `MyApp`), its bundle identifier or application id (default `com.example.<name>`), and on Android its Kotlin package (default the application id) |
 | `--system <name>` | `render` | The shipped system the screen is drawn in. Required |
 | `--palette <name>`, `--mode <mode>` | `render` | A shipped palette, and `light` or `dark`. Default the system's own |
 | `--data <file>`, `--empty <file>` | `render` | A JSON file of input values: the populated screen, and a second drawing laid over it |
@@ -377,6 +381,7 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 
 ```sh
 npx -y @metamorph-labs/polymorph@latest init my-app [--system pastel] [--template app] [--no-install]
+npx -y @metamorph-labs/polymorph@latest init my-app --platform ios [--name MyApp] [--id com.example.myapp]
 node ../polymorph/packages/cli/bin/polymorph.js init my-app   # from a checkout
 ```
 
@@ -506,6 +511,47 @@ refused with that command, before anything is written. The published package shi
 `init` copies them from there.
 [frameworks.md](frameworks.md#a-page-with-no-build-polymorph-init---framework-elements) lists the
 files.
+
+`--platform ios` and `--platform android` write a native app from the platform's starter
+(`packages/cli/src/init-native.ts`): every file of `platforms/ios/Starter` or
+`platforms/android/starter` that the starter's `.gitignore` keeps, with a fixed list of rewrites
+and nothing else. `--platform web` is the default, the app above. The rewrites are:
+
+| Rewrite | iOS | Android |
+| --- | --- | --- |
+| The app's name (`--name`; the directory's name as `MyApp` without it) in place of `Starter` | the project, its targets, scheme and products, the library (`<Name>Kit`), the types and the files and directories named after them | the Gradle project, the label and the window theme |
+| The identifier (`--id`; `com.example.<name>`, a placeholder no store takes, without it) in place of `dev.polymorph.starter` | the bundle identifier, in the project and the launch command in the README | the application id, and the activity a launch names |
+| The Kotlin package (`--package`; the application id without it) in place of `dev.polymorph.starter` | | the `package` lines, the namespace, the source directories and the screen `emit.sh` writes |
+| Polymorph at the release this command line is, the registry's version | `Package.swift` names it by URL, `from:` the release, in place of the path to this repository | `val polymorph` in `app/build.gradle.kts` names the release, and the `includeBuild` block of `settings.gradle.kts` is left out, so Gradle takes the release from JitPack |
+| The README's last section, on the starter in this repository | left out | left out |
+
+An Android app also carries the Gradle wrapper of `platforms/android` (`gradlew`, `gradlew.bat`,
+`gradle/wrapper/`), and `gradlew` and each `emit.sh` keep their executable bit. Each name is held
+to what the platform takes: an app's name is a capital letter, then letters and digits; a bundle
+identifier is reverse-DNS with letters, digits and hyphens; an application id and a Kotlin package
+are two parts or more, each a letter, then letters, digits and underscores, and a package takes no
+word Java or Kotlin reserves and no part of `java`, `kotlin`, `android`, `androidx` or
+`dev.polymorph`. On iOS the name is also the app target's Swift module, and with `Kit` after it the
+library's, so a name that makes a module the Mac's iOS or macOS SDK ships, or one of Polymorph's,
+is refused (`Home` would make `HomeKit`, and one would hide the other). Each rewrite says how
+often the starter holds what it changes, and a starter that holds it otherwise is refused before
+anything is written. The native app installs nothing and writes no agent files; the framework,
+template, system, registry and static-directory flags are refused with `--platform ios|android`,
+and `--name`, `--id` and `--package` without it.
+
+The release named is the CLI's own, so a starter and the members it is written against always
+come from the same release: the published tools at version X write the starter of X and name X.
+From a checkout between releases, the starter is the checkout's and the release named is the last
+one, which may lack what the starter uses; `init` says so. In a checkout, the starter is read from
+its directory. The published tools carry no `platforms/`: their build writes both starters into
+one bundle, `starters.json`, with each file's bytes and whether it is executable, because npm
+leaves every `.gitignore` out of a package. `packages/cli/src/init-native.test.ts` maps each written app back onto its starter
+and requires the starter again, file for file, and no name of the starter's in what was written;
+`packages/tools/packaging.test.ts` holds the bundle to the tree;
+`packages/cli/starter-ios.test.ts` builds the renamed package with `swift build` and reads the
+renamed project with `xcodebuild -list`, and `packages/cli/starter-android.test.ts` compiles the
+renamed app and its tests with its own wrapper, each against this checkout and where the toolchain
+is installed.
 
 ### What `add` accepts
 

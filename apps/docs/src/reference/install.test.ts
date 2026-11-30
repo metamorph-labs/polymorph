@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 
 import { publishedTools } from '../../../../packages/cli/src/init'
 import { mcpConfig } from '../../../../packages/cli/src/init-app'
+import { NATIVE_PLATFORMS } from '../../../../packages/cli/src/init-native'
 import { TEMPLATES } from '../../../../packages/cli/src/init-template'
 import { DEFAULT_SYSTEM } from '../../../../packages/cli/src/plan'
 import { REGISTRY } from '../registry'
@@ -40,6 +41,13 @@ describe('the install page', () => {
   it('offers the starter by the template name the CLI takes', () => {
     const [, template] = /--template (\S+)/.exec(STARTER) ?? []
     expect(TEMPLATES).toContain(template)
+  })
+
+  it('starts each native app with the platform the CLI takes', () => {
+    for (const platform of NATIVE_PLATFORMS) {
+      const create = TARGETS.find((target) => target.value === platform)?.create?.code ?? ''
+      expect(create, platform).toMatch(new RegExp(` init \\S+ --platform ${platform}( |$)`))
+    }
   })
 
   it('shows the MCP config the published tools write into .mcp.json', () => {

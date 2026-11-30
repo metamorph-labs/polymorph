@@ -20,7 +20,7 @@ name: the unscoped \`polymorph\` package on npm is someone else's.
 
 | You find | The route |
 | --- | --- |
-| No app yet | A new app: \`init\` |
+| No app yet | A new app: \`init\`, with \`--platform ios\` or \`android\` for a native one |
 | \`@polymorph/*\` packages in \`package.json\`, often as npm aliases of \`@metamorph-labs/polymorph-*\` | Packages: the app installs the vocabulary |
 | \`polymorph.json\` with \`files\`, and member source under its \`dir\` (\`src/polymorph/\`) | Vendoring: the members are copied into the repository as source the team owns |
 | \`polymorph.json\` with \`"framework": "elements"\` | A page with no build: the elements are copied into a static directory |
@@ -36,7 +36,7 @@ An existing app takes one of two routes:
 
 ## A new app
 
-${commands(run, 'init my-app', 'init my-app --template app', 'init my-app --framework vue', `init my-app --system ${DEFAULT_SYSTEM} --no-install`, 'init my-site --framework elements')}
+${commands(run, 'init my-app', 'init my-app --template app', 'init my-app --framework vue', `init my-app --system ${DEFAULT_SYSTEM} --no-install`, 'init my-site --framework elements', 'init my-app --platform ios --id com.example.myapp', 'init my-app --platform android --id com.example.myapp')}
 
 \`init\` writes a new Vite app into an empty directory: the packages, a theme from a catalogue system
 (${systems}), the red rules wired into ESLint and Stylelint, a first screen written as a spec and
@@ -47,6 +47,14 @@ installs nothing. \`--template app\`, for React, writes a starter in place of th
 AppShell with a ListPage and a SettingsPage, the app's own router given once to \`PageTransitions\`,
 and a test that measures each page with \`measureLayout\`. Start there when the app has more than
 one page.
+
+\`--platform ios\` or \`--platform android\` writes a native app instead, from the platform's
+starter: an Xcode project and a Swift package, or a Gradle build with its wrapper, with AppShell,
+a list page, a settings page and tests. \`--name\` names the app (by default the directory's name
+as MyApp), \`--id\` is its bundle identifier or application id (by default
+\`com.example.<name>\`, which no store accepts, so ask the person for theirs), and \`--package\` is
+the Kotlin package on Android. Polymorph is named at this release, by URL in \`Package.swift\` or by
+its JitPack coordinates. It installs nothing; the \`polymorph-native\` skill takes over from there.
 
 ## An existing app: vendoring
 
