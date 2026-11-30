@@ -179,7 +179,7 @@ internal class PMBarChartModel(
                         at > 0
                     }
                     val gap = if (layered && inner) PMChartGeometry.MARK_GAP else 0.0
-                    val start = min(near, far) + (if (positive) 0.0 else gap)
+                    val start = min(near, far) + (if (positive == vertical) 0.0 else gap)
                     val length = max(0.0, abs(far - near) - gap)
                     val offset = if (layered) 0.0 else at * (slot + PMChartGeometry.MARK_GAP)
                     val bandPos = groupStart + offset
