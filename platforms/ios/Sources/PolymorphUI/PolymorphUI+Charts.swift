@@ -1283,23 +1283,6 @@ extension View {
   }
 }
 
-extension View {
-  /// Makes the view a chart's plot whose marks are accessibility elements of
-  /// their own, as Swift Charts exposes each mark: VoiceOver finds them one by
-  /// one, and the audio graph is the container's. The keyboard has the one
-  /// focus stop `pmChartPlot` gives, which the arrows walk.
-  func pmChartMarks(
-    label: String, interactive: Bool, descriptor: PMChartDescriptor? = nil,
-    blurred: (() -> Void)? = nil, handle: @escaping (PMChartKey) -> Bool
-  ) -> some View {
-    PMChartPlotFocus(interactive: interactive, handle: handle, blurred: blurred) {
-      modifier(PMChartAudioGraph(descriptor: descriptor))
-    }
-    .accessibilityElement(children: .contain)
-    .accessibilityLabel(Text(label))
-  }
-}
-
 extension PMChartReading {
   /// The walk along one axis of `count` positions (the engine's `reading.key`):
   /// the first press lands on an end, the first position going forward and the
