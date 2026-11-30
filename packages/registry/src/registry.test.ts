@@ -290,8 +290,12 @@ describe('the prop surfaces are the real ones', () => {
       }
     }
     // A part outside the list is in `parts` only.
-    expect(byName.get('Dashboard')?.parts.some((part) => part.name === 'Panel')).toBe(true)
-    expect(byName.get('Dashboard')?.props.some((prop) => prop.name.includes('.'))).toBe(false)
+    expect(byName.get('Avatar')?.parts.some((part) => part.name === 'Group')).toBe(true)
+    expect(byName.get('Avatar')?.props.some((prop) => prop.name.includes('.'))).toBe(false)
+    expect(byName.get('AppShell')?.parts.some((part) => part.name === 'NavGroup')).toBe(true)
+    expect(byName.get('AppShell')?.props.some((prop) => prop.name.startsWith('NavGroup.'))).toBe(
+      false,
+    )
   })
 
   it('reads every compound part from the member’s export, with the part’s props', () => {

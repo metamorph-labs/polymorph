@@ -111,13 +111,14 @@ describe('the parts the system card lists are the parts a spec may compose', () 
   })
 
   it('refuses a part on a platform that does not carry it, and lists the ones it does', () => {
-    const [first] = faultsOf('Table.Head', 'ios', 'react')
+    // `AppShell.NavItem` is in the native contracts and `AppShell.NavGroup` is not; `Avatar.Group`
+    // is a part on the web only.
+    const [first] = faultsOf('AppShell.NavGroup', 'ios', 'react')
     expect(first).toBe(
-      '`Table.Head` is not a part on ios — `Table`’s parts are `Table.Row`, `Table.Header`, ' +
-        '`Table.Cell` there',
+      '`AppShell.NavGroup` is not a part on ios — `AppShell`’s parts are `AppShell.NavItem` there',
     )
-    expect(faultsOf('Dashboard.Panel', 'android', 'react')[0]).toBe(
-      '`Dashboard.Panel` is not a part on android — `Dashboard` has no parts there',
+    expect(faultsOf('Avatar.Group', 'android', 'react')[0]).toBe(
+      '`Avatar.Group` is not a part on android — `Avatar` has no parts there',
     )
   })
 
