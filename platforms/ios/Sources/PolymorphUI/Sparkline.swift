@@ -114,18 +114,18 @@ public struct SparklineStates: PMStates {
       ) {
         PMSparkline(props: PMSparklineProps(data: Self.downGood, label: "First response, trending down"))
       },
-      PMStateEntry("up", expect: ["label": "Weekly tickets, trending up"]) {
-        PMSparkline(props: PMSparklineProps(data: Self.up, label: "Weekly tickets, trending up"))
+      PMStateEntry("up", expect: ["label": "Ticket volume, trending up"]) {
+        PMSparkline(props: PMSparklineProps(data: Self.up, label: "Ticket volume, trending up"))
       },
       PMStateEntry("flat with noise") {
         PMSparkline(props: PMSparklineProps(data: Self.flat, label: "CSAT, holding steady"))
       },
       PMStateEntry("two points") {
-        PMSparkline(props: PMSparklineProps(data: [12, 19], label: "Escalations, up"))
+        PMSparkline(props: PMSparklineProps(data: [12, 19], label: "Escalations, up week on week"))
       },
       PMStateEntry("md", expect: ["size": "md"]) {
         PMSparkline(
-          props: PMSparklineProps(data: Self.up, label: "Weekly tickets, trending up", size: .md))
+          props: PMSparklineProps(data: Self.up, label: "Ticket volume, trending up", size: .md))
       },
       PMStateEntry("a gap") {
         PMSparkline(
@@ -133,10 +133,10 @@ public struct SparklineStates: PMStates {
             data: [42, 40, .nan, 38, 35, 36], label: "First response, with a missing week"))
       },
       PMStateEntry("empty", expect: ["hidden": "true", "renders": "nothing"]) {
-        PMSparkline(props: PMSparklineProps(data: [], label: "No trend yet"))
+        PMSparkline(props: PMSparklineProps(data: [], label: "No history yet"))
       },
       PMStateEntry("single point", expect: ["hidden": "true", "renders": "nothing"]) {
-        PMSparkline(props: PMSparklineProps(data: [7], label: "No trend yet"))
+        PMSparkline(props: PMSparklineProps(data: [7], label: "One week only"))
       },
     ]
   }
