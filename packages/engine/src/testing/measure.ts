@@ -349,9 +349,28 @@ function targetOf(node: Element): Target | null {
     y - reach >= 0 &&
     x + reach <= doc.clientWidth &&
     y + reach <= doc.clientHeight
+  // A region that scrolls shows only what is inside its own box, so a control at its edge is cut
+  // there while its centre is still in the window. It is asked once the region shows all of it.
+  const inRegions = ({ x, y }: { x: number; y: number }) => {
+    for (let parent = node.parentElement; parent !== null; parent = parent.parentElement) {
+      const style = getComputedStyle(parent)
+      if (style.overflowX === 'visible' && style.overflowY === 'visible') continue
+      const clip = clipBox(parent)
+      if (
+        x - reach < clip.left ||
+        x + reach > clip.right ||
+        y - reach < clip.top ||
+        y + reach > clip.bottom
+      ) {
+        return false
+      }
+    }
+    return true
+  }
+  const inView = (point: { x: number; y: number }) => inWindow(point) && inRegions(point)
 
   const scrolled: [Element, number, number][] = []
-  if (!inWindow(centre())) {
+  if (!inView(centre())) {
     for (let parent = node.parentElement; parent !== null; parent = parent.parentElement) {
       scrolled.push([parent, parent.scrollLeft, parent.scrollTop])
     }

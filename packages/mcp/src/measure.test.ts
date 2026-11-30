@@ -384,6 +384,23 @@ describe('small-target', () => {
     expect(measured.faults).toEqual([])
   })
 
+  it('asks a control a scrolling region cuts at its edge once the region shows all of it', async () => {
+    // The row is half under the region's lower edge. The dot's centre is in view and the lower
+    // end of its hit area is not, and the button beside it is inside its reach.
+    const measured = await measure(
+      '<style>.dot { position: relative; width: 16px; height: 16px; padding: 0; border: 0 }' +
+        '.dot::after { content: ""; position: absolute; inset: -4px }</style>' +
+        '<div style="height: 100px; padding: 0 40px; overflow-y: auto" tabindex="0" aria-label="Rows">' +
+        '<div style="height: 70px"></div>' +
+        '<div style="display: flex; align-items: center; gap: 2px; height: 44px">' +
+        '<button class="dot" aria-label="Pin"></button>' +
+        '<button style="width: 100px; height: 44px">Remove</button></div>' +
+        '<div style="height: 60px"></div></div>',
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
   it('asks a control under the first window by scrolling to it, and puts the page back', async () => {
     const measured = await measure(
       '<div style="height: 2000px"></div>' +
