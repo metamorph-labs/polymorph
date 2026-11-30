@@ -5,7 +5,8 @@ import { provideAppNavigation } from '@polymorph/engine'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 
-import type { MountAdapter, Mounted, Override } from './run'
+import { harness } from './harness'
+import { restPointer, type MountAdapter, type Mounted, type Override } from './run'
 
 /**
  * The law for a Timeline event that opens its detail or is picked
@@ -264,7 +265,11 @@ export function timelineLaw({ shell, adapter }: TimelineLaw): void {
     })
 
     it('fills the current event with the selected surface, and its text keeps its colours', async () => {
+      // An earlier test's press leaves the pointer where this entry draws an event, and an
+      // engine that matches `:hover` once the event is laid out under it washes that event.
+      await restPointer(harness)
       const root = await draw(OPEN)
+      expect(root.querySelector(':hover')).toBeNull()
       const links = [...root.querySelectorAll('a')]
       expect(links.map((link) => link.getAttribute('aria-current'))).toEqual(['page', null, null])
       const [current, other] = eventsOf(root) as [HTMLElement, HTMLElement]
