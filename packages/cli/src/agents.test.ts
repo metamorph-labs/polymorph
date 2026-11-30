@@ -539,7 +539,12 @@ function moduleSource(specifier: string): string | null {
       exports?: Record<string, unknown>
     }
     if (json.name !== `${scope}/${name}`) continue
-    const target = json.exports?.[subpath]
+    // An entry with conditions (`@polymorph/engine/vite`) declares its names in its `types` file.
+    const entry = json.exports?.[subpath]
+    const target =
+      typeof entry === 'object' && entry !== null
+        ? (entry as Record<string, unknown>)['types']
+        : entry
     return typeof target === 'string' ? resolve(ROOT, 'packages', dir, target) : null
   }
   return null
