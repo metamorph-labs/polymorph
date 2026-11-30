@@ -1,0 +1,95 @@
+{
+  "note": "One picture per scene of data.json, with the words that describe it. Each is the image set `<stayId>-<index>` in Pictures.xcassets, an SVG kept as a vector.",
+  "pictures": [
+    {
+      "stayId": "lisbon-tile-house",
+      "index": 0,
+      "subject": "courtyard",
+      "alt": "A tiled courtyard at dusk with three arches and an orange tree in a pot"
+    },
+    {
+      "stayId": "lisbon-tile-house",
+      "index": 1,
+      "subject": "room",
+      "alt": "A bedroom with a made bed, a bedside lamp and a tall window over rooftops"
+    },
+    {
+      "stayId": "lisbon-tile-house",
+      "index": 2,
+      "subject": "rooftop",
+      "alt": "A rooftop terrace with two chairs above a hillside city and river at sunset"
+    },
+    {
+      "stayId": "kyoto-machiya",
+      "index": 0,
+      "subject": "garden",
+      "alt": "A Japanese garden with a stone lantern, a pond and a red maple"
+    },
+    {
+      "stayId": "kyoto-machiya",
+      "index": 1,
+      "subject": "tatami room",
+      "alt": "A tatami room with a low tea table and shoji screens open to a garden"
+    },
+    {
+      "stayId": "kyoto-machiya",
+      "index": 2,
+      "subject": "street at dusk",
+      "alt": "A narrow street of wooden houses at dusk, lit by paper lanterns, with a pagoda beyond"
+    },
+    {
+      "stayId": "oaxaca-patio",
+      "index": 0,
+      "subject": "patio",
+      "alt": "A sunny patio with potted cacti in front of a coral arcade and a balcony"
+    },
+    {
+      "stayId": "oaxaca-patio",
+      "index": 1,
+      "subject": "kitchen",
+      "alt": "A kitchen with a window over the counter, open shelves of bowls and a kettle on the hob"
+    },
+    {
+      "stayId": "reykjavik-harbour",
+      "index": 0,
+      "subject": "harbour",
+      "alt": "A fishing boat moored in a calm harbour below a snow-streaked mountain across the bay"
+    },
+    {
+      "stayId": "reykjavik-harbour",
+      "index": 1,
+      "subject": "loft",
+      "alt": "A loft under a pitched roof with a sofa and a gable window over the harbour"
+    },
+    {
+      "stayId": "reykjavik-harbour",
+      "index": 2,
+      "subject": "northern lights",
+      "alt": "Green northern lights over dark mountains, still water and a small cabin on the shore"
+    },
+    {
+      "stayId": "marrakech-riad",
+      "index": 0,
+      "subject": "pool courtyard",
+      "alt": "A riad courtyard with a plunge pool, horseshoe arches, palms and lanterns"
+    },
+    {
+      "stayId": "marrakech-riad",
+      "index": 1,
+      "subject": "roof terrace",
+      "alt": "A roof terrace with cushions, a tea table and lanterns, facing a minaret at sunset"
+    },
+    {
+      "stayId": "queenstown-lake",
+      "index": 0,
+      "subject": "lake and mountains",
+      "alt": "A wooden jetty and a rowing boat on a still lake under snow-capped mountains"
+    },
+    {
+      "stayId": "queenstown-lake",
+      "index": 1,
+      "subject": "cabin",
+      "alt": "A timber cabin with a lit window and a smoking chimney in a clearing among tall firs"
+    }
+  ]
+}

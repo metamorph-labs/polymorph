@@ -2,8 +2,8 @@
 // rating and place, what a night costs and the way to book, then its three
 // tabs, its facts and where it is. Written by hand, because its amenities and
 // its reviews are lists. It is composed from the layout members and not from
-// DetailPage, whose header draws the name before anything the app hands it:
-// the product puts the picture first. The system's bar gives the way back.
+// DetailPage, which draws a back Button of its own: under the system's bar,
+// which gives the way back and the edge swipe, that would be two.
 
 import PolymorphTokens
 import PolymorphUI
@@ -14,7 +14,7 @@ struct StayScreen: View {
   let stay: Stay
   let scenes: SceneLibrary
   @State private var viewing = false
-  @Environment(\.dynamicTypeSize) private var typeSize
+  @State private var picture = 0
 
   private var words: Words.StayWords { app.words.stay }
 
@@ -25,20 +25,18 @@ struct StayScreen: View {
         PMStack(gap: .s6) {
           switch app.shown(.ready) {
           case .loading:
-            PMSkeleton(props: .init(shape: .rect, size: .s10, label: stay.name))
-            PMSkeleton(props: .init(shape: .text, textStep: .textStep2xl))
-            PMSkeleton(props: .init(shape: .text, width: .width10))
-            PMSkeleton(props: .init(shape: .text, width: .width10))
+            PMSkeleton(shape: .rect, aspectRatio: StayPhotos.ratio, label: stay.name)
+            PMSkeleton(shape: .text, textStep: .textStep2xl, width: .twoThirds)
+            PMSkeleton(shape: .text, width: .full)
+            PMSkeleton(shape: .text, width: .threeQuarters)
           case .failed(let message):
+            // As a page archetype draws its failed state.
             PMAlert(
-              props: .init(
-                tone: .danger,
-                title: message,
-                action: AnyView(
-                  PMButton(
-                    props: .init(
-                      label: "Try again", appearance: .ghostNeutral, size: .sm,
-                      onClick: { app.retry() })))))
+              message, tone: .danger,
+              action: {
+                PMButton(
+                  label: "Try again", appearance: .softDanger, size: .sm, onClick: { app.retry() })
+              })
           case .ready, .empty:
             PMGrid(
               props: .init(
@@ -73,38 +71,29 @@ struct StayScreen: View {
   private var lead: some View {
     let pictures = scenes.pictures(of: stay)
     PMStack(gap: .s4) {
+      // A press on a picture opens it in the Lightbox.
       StayPhotos(
-        stay: stay, scenes: scenes, press: StayScreen.viewPhotos, onPress: { viewing = true })
+        stay: stay, scenes: scenes,
+        onPress: { index in
+          picture = index
+          viewing = true
+        })
       PMLightbox(
-        props: .init(
-          images: pictures.map { PMLightboxImage(src: $0.src, alt: $0.alt) },
-          label: "\(stay.name) photos", open: viewing, onOpenChange: { viewing = $0 }))
-      PMPageHeader(props: .init(title: stay.name, description: stay.where))
+        images: pictures.map { PMLightboxImage(src: $0.src, alt: $0.alt) },
+        label: "\(stay.name) photos", index: Double(picture),
+        onIndexChange: { picture = Int($0) }, open: viewing, onOpenChange: { viewing = $0 })
+      PMPageHeader(title: stay.name, description: stay.where)
       StayRating(stay: stay)
       PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
-        // At the accessibility sizes a Stat's value breaks inside the
-        // number, so the price is a Heading with its words under it.
-        if typeSize.isAccessibilitySize {
-          PMStack(gap: .s1) {
-            PMHeading(app.money.text(stay.pricePerNightGBP), level: .level2)
-            PMText(app.words.explore.perNight, tone: .secondary)
-          }
-        } else {
-          PMStat(
-            props: .init(
-              label: app.words.explore.perNight, value: app.money.text(stay.pricePerNightGBP),
-              numeric: true))
-        }
+        PMStat(
+          label: app.words.explore.perNight, value: app.money.text(stay.pricePerNightGBP),
+          numeric: true)
         PMButton(
-          props: .init(
-            label: words.book, size: .lg, icon: .calendar,
-            onClick: { app.router.open(.book(stay.id)) }))
+          label: words.book, size: .lg, icon: .calendar,
+          onClick: { app.router.open(.book(stay.id)) })
       }
     }
   }
-
-  /// What a press on a picture does, for assistive technology. Not in the product's words.
-  static let viewPhotos = "View photos"
 
   private var facts: [PMDescriptionListItem] {
     let facts = words.facts

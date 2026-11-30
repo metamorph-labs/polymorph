@@ -184,14 +184,13 @@ struct SettingsView: View {
                 title: "Sign out of Outbound?",
                 confirmLabel: "Sign out",
                 onConfirm: actions.onConfirmSignOut,
-                description: "",
                 cancelLabel: "Stay signed in",
                 trigger: AnyView(
                   PMButton(
                     props: .init(
                       label: "Sign out",
                       appearance: .outlineDanger,
-                      icon: .signin,
+                      icon: .signout,
                       onClick: actions.onSignOut
                     )
                   )

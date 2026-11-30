@@ -12,3 +12,5 @@ platforms/android/ui/src/test/fixtures/chart-vectors.json
 platforms/ios/Examples/*/Resources
 platforms/android/examples/*/**/src/main/resources
 platforms/android/examples/*/**/src/main/assets
+# An asset catalog's files are Xcode's, which writes them in its own layout.
+**/*.xcassets

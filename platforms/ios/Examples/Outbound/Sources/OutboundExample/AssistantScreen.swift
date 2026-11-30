@@ -31,37 +31,14 @@ struct AssistantScreen: View {
               children: store.messages.isEmpty
                 ? nil
                 : AnyView(ForEach(store.messages) { message in turn(message) })))),
+        // The suggestions are a row over the field while it is empty: a
+        // press writes one into the field, and the person sends it.
         composer: AnyView(
-          PMStack(gap: .s3) {
-            // The suggestions wrap under an empty thread. After the first
-            // turn they are one row that scrolls sideways, so they stay in
-            // reach and take one line from the thread. The row scrolls in
-            // SwiftUI's own scroll view: with ScrollArea around it, Xcode's
-            // accessibility audit of this screen does not finish.
-            if store.messages.isEmpty {
-              PMInline(gap: .s2, align: .center, wrap: true) { suggestions }
-            } else {
-              ScrollView(.horizontal) {
-                PMInline(gap: .s2, align: .center, wrap: false) { suggestions }
-              }
-              .scrollIndicators(.hidden)
-            }
-            PMPromptInput(
-              props: .init(
-                onSubmit: { store.send($0) }, label: words.composerLabel, value: store.draft,
-                onChange: { store.draft = $0 }, onStop: { store.stop() },
-                streaming: store.streaming, placeholder: words.composerPlaceholder))
-          })))
-  }
-
-  @ViewBuilder
-  private var suggestions: some View {
-    ForEach(store.suggestions) { suggestion in
-      PMButton(
-        props: .init(
-          label: suggestion.prompt, appearance: .softAccent, size: .sm, disabled: store.streaming,
-          onClick: { store.send(suggestion.prompt) }))
-    }
+          PMPromptInput(
+            onSubmit: { store.send($0) }, label: words.composerLabel, value: store.draft,
+            onChange: { store.draft = $0 }, onStop: { store.stop() },
+            streaming: store.streaming, placeholder: words.composerPlaceholder,
+            suggestedPrompts: store.suggestions.map(\.prompt)))))
   }
 
   @ViewBuilder
@@ -87,12 +64,18 @@ struct AssistantScreen: View {
     }
   }
 
-  private func planStatus(_ status: String) -> PMPlanStatus {
+  /// A step that was running when the turn was stopped is stopped.
+  private func planStatus(_ status: String, stopped: Bool) -> PMPlanStatus {
     switch status {
     case "done": .done
-    case "active": .running
+    case "active": stopped ? .stopped : .running
     default: .pending
     }
+  }
+
+  /// A call that had not answered when the turn was stopped is stopped.
+  private func toolStatus(_ tool: AssistantMessage.Tool, stopped: Bool) -> PMToolCallStatus {
+    tool.result != nil ? .done : stopped ? .stopped : .running
   }
 
   @ViewBuilder
@@ -109,13 +92,16 @@ struct AssistantScreen: View {
           props: .init(
             label: plan.title,
             steps: plan.steps.enumerated().map { index, step in
-              PMPlanStep(id: String(index), title: step.title, status: planStatus(step.status))
+              PMPlanStep(
+                id: String(index), title: step.title,
+                status: planStatus(step.status, stopped: message.status == .stopped))
             }))
       }
       ForEach(Array(message.tools.enumerated()), id: \.offset) { _, tool in
         PMToolCall(
           props: .init(
-            name: tool.name, status: tool.result == nil ? .running : .done, summary: tool.result,
+            name: tool.name, status: toolStatus(tool, stopped: message.status == .stopped),
+            summary: tool.result,
             input: .string(tool.input),
             output: tool.result.map { AnyView(PMText($0, size: .sm)) }))
       }
@@ -127,29 +113,16 @@ struct AssistantScreen: View {
             children: message.text))
       }
       if let approval = message.approval {
-        // ApprovalCard's two tones are a warning and a danger. Booking a
-        // dinner is neither, so the question is a Card with two Buttons, and
-        // the decision replaces them, as ApprovalCard's outcome does.
-        PMCard {
-          PMStack(gap: .s3) {
-            PMHeading(approval.title, level: .level3)
-            PMText(approval.summary, size: .sm, tone: .secondary)
-            if let decision = message.decision {
-              PMInline(gap: .s2, align: .start, wrap: false) {
-                PMIcon(props: .init(name: decision == .approved ? .confirm : .close, size: .sm))
-                PMText(decision == .approved ? approval.approved : approval.declined, size: .sm)
-              }
-            } else {
-              PMInline(gap: .s2, align: .center, wrap: true) {
-                PMButton(props: .init(label: words.approve, onClick: { store.approve(message.id) }))
-                PMButton(
-                  props: .init(
-                    label: words.decline, appearance: .outlineNeutral,
-                    onClick: { store.decline(message.id) }))
-              }
-            }
-          }
-        }
+        PMApprovalCard(
+          title: approval.title,
+          onApprove: { store.approve(message.id) },
+          onDeny: { store.decline(message.id) },
+          description: approval.summary,
+          tone: .neutral,
+          decision: message.decision.map { $0 == .approved ? .approved : .denied },
+          approveLabel: words.approve,
+          denyLabel: words.decline,
+          messages: PMApprovalCardMessages(approved: approval.approved, denied: approval.declined))
       }
       if !message.sources.isEmpty {
         PMSourceList(

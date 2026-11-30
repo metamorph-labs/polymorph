@@ -1,7 +1,9 @@
 // One trip's itinerary, as a MasterDetailPage: the trip's days are the list,
-// each a card of what is on it, and the day picked is the detail, its events as a Timeline and a card for
-// each booking that has a ticket. On a phone the page shows the list, then
-// the day. Written by hand, because the days and the bookings are lists.
+// each a card of what is on it, and the day picked is the detail: its events
+// as a Timeline, where an event with a ticket is picked to show its booking
+// in a card under the Timeline. On a phone the page shows the list, then the
+// day. Written by hand, because the days and their events are lists the
+// screen groups and orders itself.
 
 import PolymorphTokens
 import PolymorphUI
@@ -89,15 +91,9 @@ struct ItineraryScreen: View {
         PMCard {
           PMInline(gap: .s3, align: .center, justify: .between, wrap: true) {
             PMText(words.countdownLabel, tone: .secondary)
-            // Countdown's largest unit is the hour, so it shows in the last
-            // day. Until then the days and hours are the app's words, drawn
-            // again each minute.
-            TimelineView(.everyMinute) { context in
-              if let left = app.clock.daysAndHours(until: departure, from: context.date) {
-                PMText(left)
-              } else {
-                PMCountdown(props: .init(until: Clock.iso(departure), label: words.countdownLabel))
-              }
+            PMText {
+              PMCountdown(
+                until: Clock.iso(departure), label: words.countdownLabel, largestUnit: .day)
             }
           }
         }
@@ -153,11 +149,14 @@ struct DayCard: View {
   }
 }
 
-/// One day: what happens on it, in order, then its bookings with their tickets.
+/// One day: what happens on it, in order. An event with a ticket is picked
+/// to show its booking, its ticket and the way to cancel it, under the
+/// Timeline; the day opens on its first such event.
 struct DayDetail: View {
   @Environment(AppModel.self) private var app
   let trip: Trip
   let day: ItineraryDay
+  @State private var picked: String?
 
   private var words: Words.Itinerary { app.words.itinerary }
 
@@ -172,58 +171,68 @@ struct DayDetail: View {
   }
 
   var body: some View {
+    let booked = day.items.filter { $0.ticket != nil }
+    let shown = booked.first { $0.id == picked } ?? booked.first
     PMStack(gap: .s5) {
       PMInline(gap: .s3, align: .center, wrap: true) {
         PMHeading(app.clock.dayLabel(day.date))
-        PMBadge(props: .init(tone: .neutral, children: "Day \(day.day + 1)"))
+        PMBadge("Day \(day.day + 1)", tone: .neutral)
       }
       PMTimeline(
-        props: .init(
-          events: day.items.map { item in
-            PMTimelineEvent(
-              title: item.title, time: item.time,
-              detail: item.delay.map { "\(item.detail). \($0.message)" } ?? item.detail,
-              icon: Self.icon(item.kind), tone: item.delay == nil ? .neutral : .warning)
-          },
-          label: app.clock.dayLabel(day.date)))
-      ForEach(day.items.filter { $0.ticket != nil }) { item in
-        PMCard {
-          PMStack(gap: .s3) {
-            PMHeading(item.title, level: .level3)
-            PMText("\(item.time) · \(item.detail)", size: .sm, tone: .secondary)
-            PMInline(gap: .s3, align: .center, wrap: true) {
-              PMDialog(
-                props: .init(
-                  title: words.ticket,
-                  trigger: AnyView(
-                    PMButton(
-                      props: .init(
-                        label: words.showTicket, appearance: .outlineNeutral, icon: .visible))),
-                  description: item.title,
-                  children: AnyView(
-                    PMStack(gap: .s4, align: .center) {
-                      PMQRCode(
-                        props: .init(
-                          value: item.ticket ?? "", label: "\(words.ticket): \(item.title)",
-                          size: .lg))
-                      PMCode(props: .init(children: item.ticket ?? ""))
-                    })))
-              PMConfirmDialog(
-                props: .init(
-                  title: words.cancelTitle,
-                  confirmLabel: words.cancelAction,
-                  onConfirm: {
-                    app.cancelBooking(item.id, in: trip.id)
-                    app.announce(words.cancelled)
-                  },
-                  description: words.cancelBody,
-                  tone: .danger,
-                  cancelLabel: words.keepAction,
-                  trigger: AnyView(
-                    PMButton(
-                      props: .init(label: words.cancelBooking, appearance: .outlineDanger)))))
+        events: day.items.map { event($0, shown: shown?.id) },
+        label: app.clock.dayLabel(day.date))
+      if let item = shown {
+        booking(item)
+      }
+    }
+  }
+
+  /// An item as the Timeline draws it. One with a ticket is picked, and is
+  /// current while its booking shows.
+  private func event(_ item: Trip.Item, shown: String?) -> PMTimelineEvent {
+    let detail = item.delay.map { "\(item.detail). \($0.message)" } ?? item.detail
+    let tone: PMTimelineTone = item.delay == nil ? .neutral : .warning
+    guard item.ticket != nil else {
+      return PMTimelineEvent(
+        title: item.title, time: item.time, detail: detail, icon: Self.icon(item.kind), tone: tone)
+    }
+    let pick: @MainActor () -> Void = { picked = item.id }
+    return PMTimelineEvent(
+      title: item.title, time: item.time, detail: detail, icon: Self.icon(item.kind), tone: tone,
+      onSelect: pick, current: item.id == shown)
+  }
+
+  /// The picked event's booking: its ticket and the way to cancel it.
+  private func booking(_ item: Trip.Item) -> some View {
+    PMCard {
+      PMStack(gap: .s3) {
+        PMHeading(item.title, level: .level3)
+        PMText("\(item.time) · \(item.detail)", size: .sm, tone: .secondary)
+        PMInline(gap: .s3, align: .center, wrap: true) {
+          PMDialog(
+            title: words.ticket,
+            trigger: {
+              PMButton(label: words.showTicket, appearance: .outlineNeutral, icon: .visible)
+            },
+            description: item.title
+          ) {
+            PMStack(gap: .s4, align: .center) {
+              PMQRCode(
+                value: item.ticket ?? "", label: "\(words.ticket): \(item.title)", size: .lg)
+              PMCode(item.ticket ?? "")
             }
           }
+          PMConfirmDialog(
+            title: words.cancelTitle,
+            confirmLabel: words.cancelAction,
+            onConfirm: {
+              app.cancelBooking(item.id, in: trip.id)
+              app.announce(words.cancelled)
+            },
+            description: words.cancelBody,
+            tone: .danger,
+            cancelLabel: words.keepAction,
+            trigger: { PMButton(label: words.cancelBooking, appearance: .outlineDanger) })
         }
       }
     }

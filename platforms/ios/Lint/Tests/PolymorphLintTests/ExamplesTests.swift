@@ -37,10 +37,7 @@ final class ExamplesTests: XCTestCase {
     XCTAssertEqual(report.findings.map(describe), [])
     XCTAssertEqual(
       report.declared.map { describe($0).components(separatedBy: " ").prefix(4).joined(separator: " ") },
-      [
-        "Examples/Outbound/Sources/OutboundExample/ExploreScreen.swift:217 rung 3 patch",
-        "Examples/Outbound/Sources/OutboundExample/StayScreen.swift:167 rung 4 Bespoke",
-      ])
+      ["Examples/Outbound/Sources/OutboundExample/StayScreen.swift:156 rung 4 Bespoke"])
   }
 
   func describe(_ finding: Located<Finding>) -> String {

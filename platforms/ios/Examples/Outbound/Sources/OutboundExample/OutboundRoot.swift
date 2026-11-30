@@ -1,11 +1,12 @@
-// The app's root: the sign-in screens until someone signs in, then the four
-// tabs, each a navigation stack over its first screen. It owns the stores,
-// installs the pairing and the mode the person chose in Settings, and shows
-// the app's one Toast over the screen in front, above the tab bar.
+// The app's root: the sign-in screens until someone signs in, then AppShell,
+// whose four NavItems are the system's tab bar on a phone. It owns the
+// stores, installs the pairing and the mode the person chose in Settings and
+// the loader for the bundled pictures, and shows the app's one Toast on the
+// page in front.
 //
-// The tab bar and the navigation stacks are SwiftUI's own. AppShell, the
-// vocabulary's frame, draws a navigation stack with a menu on an iPhone and
-// has no form with a tab bar, which this product asks for.
+// The router holds the tab and the screens pushed on each tab's stack. Each
+// page pushes the next with `navigationDestination(item:)`, bound to the
+// router, so the system draws Back and takes the edge swipe.
 
 import PolymorphTokens
 import PolymorphUI
@@ -24,25 +25,24 @@ struct OutboundRoot: View {
     _app = State(initialValue: app)
     _signIn = State(initialValue: SignInStore(app: app, picture: scenes.lead(of: app.data.stays)))
     _explore = State(initialValue: ExploreStore(stays: app.data.stays))
-    _trips = State(initialValue: TripsStore(app: app))
+    _trips = State(initialValue: TripsStore(app: app, scenes: scenes))
     _assistant = State(initialValue: AssistantStore(app: app))
     _settings = State(initialValue: SettingsStore(app: app))
     self.scenes = scenes
   }
 
   var body: some View {
-    let theme = app.theme
     Group {
       if app.signedIn {
-        tabs
+        shell
       } else {
         SignInRoute(store: signIn).noticed(by: app)
       }
     }
     // A notice is felt as well as shown, as the system's own confirmations are.
     .sensoryFeedback(.success, trigger: app.notice?.id)
-    .tint(theme.colors.accentText.color)
-    .pmTheme(theme)
+    .pmTheme(app.theme)
+    .environment(\.pmImageLoader, .assets())
     .preferredColorScheme(app.colorScheme)
     .environment(app)
     // The sources the assistant cites are addresses that do not exist, and the app uses no network.
@@ -52,103 +52,103 @@ struct OutboundRoot: View {
     }
   }
 
-  private var tabs: some View {
-    @Bindable var router = app.router
-    let words = app.words.tabs
-    return TabView(selection: $router.tab) {
-      NavigationStack(path: $router.explore) {
-        ExploreScreen(store: explore, scenes: scenes)
-          .page()
-          .navigationDestination(for: Destination.self) { destination(for: $0) }
-      }
-      .noticed(by: app, shown: router.tab == .explore)
-      .tabItem { Label(words[0], systemImage: PMIconRole.search.systemName) }
-      .tag(Tab.explore)
-
-      NavigationStack(path: $router.trips) {
-        TripsScreen(store: trips, scenes: scenes)
-          .page()
-          .navigationDestination(for: Destination.self) { destination(for: $0) }
-      }
-      .noticed(by: app, shown: router.tab == .trips)
-      .tabItem { Label(words[1], systemImage: PMIconRole.calendar.systemName) }
-      .tag(Tab.trips)
-
-      NavigationStack {
-        AssistantScreen(store: assistant).page()
-      }
-      .noticed(by: app, shown: router.tab == .assistant)
-      .tabItem { Label(words[2], systemImage: PMIconRole.comment.systemName) }
-      .tag(Tab.assistant)
-
-      NavigationStack {
-        SettingsView(model: settings.model, actions: settings.actions).page()
-      }
-      .noticed(by: app, shown: router.tab == .settings)
-      .tabItem { Label(words[3], systemImage: PMIconRole.settings.systemName) }
-      .tag(Tab.settings)
+  private var shell: some View {
+    let router = app.router
+    return PMAppShell(
+      sidebar: {
+        ForEach(Tab.allCases, id: \.self) { tab in
+          PMAppShell.NavItem(
+            label: app.words.tabs[tab.rawValue], icon: tab.icon, current: router.tab == tab,
+            onSelect: { router.tab = tab })
+        }
+      },
+      compactNavigation: .bar,
+      transitionKey: "\(router.tab)"
+    ) {
+      first(router.tab)
+        .pushing(0, on: router.tab, app: app) { destination(for: $0, at: 1) }
     }
   }
 
-  /// The screen a destination names. A record that no longer exists shows nothing.
+  /// A tab's first screen.
   @ViewBuilder
-  private func destination(for destination: Destination) -> some View {
+  private func first(_ tab: Tab) -> some View {
+    switch tab {
+    case .explore: ExploreScreen(store: explore, scenes: scenes)
+    case .trips: TripsRoute(store: trips)
+    case .assistant: AssistantScreen(store: assistant)
+    case .settings: SettingsView(model: settings.model, actions: settings.actions)
+    }
+  }
+
+  /// The screen a destination names, `depth` screens above its tab's first
+  /// one, under the system's navigation bar. A record that no longer exists
+  /// shows nothing.
+  private func destination(for destination: Destination, at depth: Int) -> AnyView {
+    let tab = app.router.tab
+    let next = { (pushed: Destination) in self.destination(for: pushed, at: depth + 1) }
     switch destination {
     case .stay(let id):
-      if let stay = app.stay(id) {
-        StayScreen(stay: stay, scenes: scenes).page(bar: true)
-      }
+      guard let stay = app.stay(id) else { return AnyView(EmptyView()) }
+      return AnyView(
+        StayScreen(stay: stay, scenes: scenes).pushed(depth, on: tab, app: app, then: next))
     case .book(let id):
-      if let stay = app.stay(id) {
+      guard let stay = app.stay(id) else { return AnyView(EmptyView()) }
+      return AnyView(
         BookRoute(
           store: BookingStore(stay: stay, app: app, dates: explore.dates, guests: explore.guests)
         )
-        .page(bar: true)
-      }
+        .pushed(depth, on: tab, app: app, then: next))
     case .itinerary(let id):
-      if let trip = app.trip(id) {
-        ItineraryScreen(trip: trip).page(bar: true)
-      }
+      guard let trip = app.trip(id) else { return AnyView(EmptyView()) }
+      return AnyView(ItineraryScreen(trip: trip).pushed(depth, on: tab, app: app, then: next))
     case .budget(let id):
-      if let trip = app.trip(id) {
-        BudgetScreen(trip: trip).page(bar: true)
-      }
+      guard let trip = app.trip(id) else { return AnyView(EmptyView()) }
+      return AnyView(BudgetRoute(trip: trip).pushed(depth, on: tab, app: app, then: next))
     }
   }
 }
 
 extension View {
-  /// The app's notice as a Toast over this view. It is put on each tab's
-  /// stack, not on the root, so the Toast sits above the tab bar.
-  /// Only the tab in front shows it, so one Toast times the notice out.
+  /// The app's notice as a Toast over this view, when `shown`.
   func noticed(by app: AppModel, shown: Bool = true) -> some View {
     overlay {
       if shown, let notice = app.notice {
         PMToast(
-          props: .init(
-            title: notice.title, tone: .success, id: String(notice.id),
-            onDismiss: { app.dismissNotice() }))
+          title: notice.title, tone: .success, id: String(notice.id),
+          onDismiss: { app.dismissNotice() })
       }
     }
   }
 
-  /// A page archetype as a screen of a navigation stack: on the app's
-  /// background, under no navigation bar unless the page has no way back of
-  /// its own. Every archetype draws its own title, so the bar never has one.
-  func page(bar: Bool = false) -> some View {
-    modifier(PageChrome(bar: bar))
+  /// A page `depth` screens up `tab`'s stack: it pushes the screen the router
+  /// holds above it, and shows the Toast while it is the page in front, so
+  /// the Toast sits above the tab bar and one Toast times the notice out.
+  func pushing(
+    _ depth: Int, on tab: Tab, app: AppModel, then next: @escaping (Destination) -> AnyView
+  ) -> some View {
+    navigationDestination(item: app.router.pushed(depth, on: tab), destination: next)
+      .noticed(by: app, shown: app.router.tab == tab && app.router.depth(of: tab) == depth)
+  }
+
+  /// A pushed page: on the app's background, under the system's navigation
+  /// bar, which draws Back and no title, because every archetype draws its own.
+  func pushed(
+    _ depth: Int, on tab: Tab, app: AppModel, then next: @escaping (Destination) -> AnyView
+  ) -> some View {
+    modifier(PushedChrome())
+      .pushing(depth, on: tab, app: app, then: next)
   }
 }
 
-private struct PageChrome: ViewModifier {
+private struct PushedChrome: ViewModifier {
   @Environment(\.pmTheme) private var theme
-  let bar: Bool
 
   func body(content: Content) -> some View {
     content
       .background(theme.colors.bgApp.color)
       #if os(iOS)
-        .toolbar(bar ? .visible : .hidden, for: .navigationBar)
+        .toolbar(.visible, for: .navigationBar)
         .navigationBarTitleDisplayMode(.inline)
       #endif
   }
@@ -160,10 +160,13 @@ struct SignInRoute: View {
   let store: SignInStore
 
   var body: some View {
-    switch store.step {
-    case .phone: SignInPhoneView(model: store.phoneModel, actions: store.phoneActions)
-    case .code: SignInCodeView(model: store.codeModel, actions: store.codeActions)
-    }
+    SignInView(model: store.model, actions: store.actions)
+      // Each step is a page of its own, which starts at its top.
+      .id(store.step)
+      // The demo asks Apple for no name or address.
+      .pmAppleSignIn(
+        onRequest: { _ in },
+        onCompletion: { store.appleAnswered(signedIn: (try? $0.get()) != nil) })
   }
 }
 
@@ -171,10 +174,7 @@ struct BookRoute: View {
   @State var store: BookingStore
 
   var body: some View {
-    switch store.step {
-    case .dates: BookDatesView(model: store.datesModel, actions: store.datesActions)
-    case .room: BookRoomView(model: store.roomModel, actions: store.roomActions)
-    case .details: BookDetailsView(model: store.detailsModel, actions: store.detailsActions)
-    }
+    BookView(model: store.model, actions: store.actions)
+      .id(store.step)
   }
 }

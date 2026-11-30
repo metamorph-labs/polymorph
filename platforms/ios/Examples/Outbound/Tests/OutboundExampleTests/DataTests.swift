@@ -16,14 +16,15 @@ final class DataTests: XCTestCase {
   }
 
   func testEverySceneHasABundledPicture() throws {
-    let art = URL(fileURLWithPath: #filePath)
+    let resources = URL(fileURLWithPath: #filePath)
       .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-      .appendingPathComponent("Resources/art")
+      .appendingPathComponent("Resources")
+    let catalog = resources.appendingPathComponent("Pictures.xcassets")
     let library = SceneLibrary(
-      index: try Data(contentsOf: art.appendingPathComponent("pictures.json"))
+      index: try Data(contentsOf: resources.appendingPathComponent("pictures.json"))
     ) { name in
-      let file = art.appendingPathComponent(name)
-      return FileManager.default.fileExists(atPath: file.path) ? file : nil
+      let set = catalog.appendingPathComponent("\(name).imageset/\(name).svg")
+      return FileManager.default.fileExists(atPath: set.path)
     }
     for stay in Fixture.data.stays {
       let pictures = library.pictures(of: stay)
@@ -84,18 +85,6 @@ final class DataTests: XCTestCase {
     XCTAssertEqual(pounds.text(208.5, locale: locale), "£209")
     XCTAssertEqual(pounds.text(209.5, locale: locale), "£210")
     XCTAssertEqual(pounds.text(208.49, locale: locale), "£208")
-  }
-
-  func testWhatIsLeftReadsInDaysAndHoursUntilTheLastDay() {
-    let clock = Fixture.clock
-    let now = clock.moment(inDays: 0, time: "14:00")
-    XCTAssertEqual(
-      clock.daysAndHours(until: clock.moment(inDays: 6, time: "06:00"), from: now),
-      "5 days 16 hours")
-    XCTAssertEqual(
-      clock.daysAndHours(until: clock.moment(inDays: 1, time: "14:00"), from: now), "1 day")
-    XCTAssertNil(clock.daysAndHours(until: clock.moment(inDays: 1, time: "13:59"), from: now))
-    XCTAssertNil(clock.daysAndHours(until: clock.moment(inDays: -1, time: "13:59"), from: now))
   }
 
   func testATripsDaysAsWords() {

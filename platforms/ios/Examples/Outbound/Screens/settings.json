@@ -166,7 +166,6 @@
           "open": { "$": "signingOut" },
           "onOpenChange": { "$": "onSigningOutChange" },
           "title": "Sign out of Outbound?",
-          "description": "",
           "confirmLabel": "Sign out",
           "cancelLabel": "Stay signed in",
           "onConfirm": { "$": "onConfirmSignOut" },
@@ -175,7 +174,7 @@
             "props": {
               "variant": "outline",
               "tone": "danger",
-              "icon": "signin",
+              "icon": "signout",
               "label": "Sign out",
               "onClick": { "$": "onSignOut" }
             }

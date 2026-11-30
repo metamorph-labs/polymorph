@@ -46,15 +46,12 @@ struct Clock: Sendable {
 
   /// A calendar date as the start of its day.
   func date(_ value: PMCalendarDate) -> Date {
-    let parts = DateComponents(year: Int(value.year), month: Int(value.month), day: Int(value.day))
-    return calendar.date(from: parts) ?? today
+    value.date(in: calendar) ?? today
   }
 
   /// The calendar date `days` from today.
   func calendarDate(inDays days: Int) -> PMCalendarDate {
-    let parts = calendar.dateComponents([.year, .month, .day], from: day(days))
-    return PMCalendarDate(
-      year: Double(parts.year ?? 1), month: Double(parts.month ?? 1), day: Double(parts.day ?? 1))
+    PMCalendarDate(day(days), calendar: calendar)
   }
 
   /// The nights between a range's two dates.
@@ -85,16 +82,6 @@ struct Clock: Sendable {
   private func plainDay(_ date: Date) -> String {
     let day = style.weekday(.abbreviated)
     return "\(date.formatted(day)) \(shortDayLabel(date))"
-  }
-
-  /// What is left until `moment` while more than a day is left: "5 days 16
-  /// hours". Nil in the last day and after it, when a Countdown shows the
-  /// seconds.
-  func daysAndHours(until moment: Date, from now: Date = Date()) -> String? {
-    let left = calendar.dateComponents([.day, .hour], from: now, to: moment)
-    guard let days = left.day, let hours = left.hour, days >= 1 else { return nil }
-    let dayWords = "\(days) \(days == 1 ? "day" : "days")"
-    return hours == 0 ? dayWords : "\(dayWords) \(hours) \(hours == 1 ? "hour" : "hours")"
   }
 
   /// A day as text: "Sat, 5 Dec".
