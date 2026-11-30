@@ -85,7 +85,7 @@ describe(`the generated Kotlin contracts (${KOTLIN_GENERATED})`, () => {
       )
       expect(contracts).toMatch(new RegExp(`(?:fun )?interface PM${name}Rendering \\{`))
     }
-    for (const absent of ['BarChart', 'Command', 'Tooltip']) {
+    for (const absent of ['HoverCard', 'Command', 'Tooltip']) {
       expect(contracts).not.toContain(`PM${absent}Props`)
       expect(set.files['Catalogue.kt']).toContain(
         `PMCatalogueEntry(name = "${absent}", status = PMPlatformStatus.Absent`,

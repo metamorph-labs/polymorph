@@ -764,6 +764,65 @@ its mark as a link, without the hover preview, which touch cannot open. Carousel
 target apart, and a rail with more dots than fit between its buttons shows whole dots and snaps to
 them when a drag ends.
 
+### Charts on Android
+
+The chart members draw with Compose's own layout and canvas (`Layout`, `drawBehind`, `Path`, and
+`drawText` with a `TextMeasurer`). Android has no charting framework of its own, where iOS has
+Swift Charts. A charting library was not taken, because its axes, ticks and labels are its own
+numbers, its styling is a theme object of its own, and its release line moves apart from
+Compose's; a consumer adds no dependency for the charts.
+
+- **The engine's numbers.** `PolymorphUIChartMath.kt` holds the chart engine's arithmetic and the
+  d3 arithmetic under it, ported once: d3-array's `ticks`, `nice` and `bin`, d3-scale's linear,
+  band, sqrt and time scales, d3-time's intervals, d3-shape's stack offsets, its linear,
+  monotone-x and step-after curves and its arc with corners and pad, and the engine's `scales.ts`,
+  `series.ts`, `geometry.ts`, `cartesian.ts`, `annotations.ts`, `readout.ts`, `reading.ts`,
+  `paths.ts` and `polar.ts`. Each member file ports its own model (`PMBarChartModel` from
+  `bar-chart.ts`). The geometry is in dp where the engine's is in CSS pixels.
+- **Held to the web's.** `node packages/native/bin/chart-vectors.js` writes what the engine gives
+  for a set of inputs, and each member's model at measured boxes, to
+  `platforms/android/ui/src/test/fixtures/chart-vectors.json`. `packages/native/src/chart-vectors.test.ts`
+  holds the file to the engine, and `ChartMathTest` and `ChartModelTest` hold the port to the
+  file, so a change to the engine's arithmetic fails one side until both agree.
+- **Times** are read in the civil calendar with no time zone, as Material's date pickers read a
+  date: a date-only string is that date's midnight, and a timestamp with an offset is read at its
+  instant. The engine reads both in the device's zone, so a time axis agrees with the web's
+  wherever the zone is UTC, and elsewhere differs only for a timestamp near midnight.
+- **Words** go through `PMChartText` (`PolymorphUIChartText.kt`), which formats with the Java class
+  library both targets run on (`java.text`, which `KOTLIN_MEMBER_IMPORTS` admits in that file):
+  decimals, percents and currencies in the locale, rounding a half away from zero as `Intl` does;
+  a day or a week as the locale's medium date without its year; a month as its short standalone
+  name; a quarter in the catalog's notation. In `en-US` every number and date prints as the web
+  prints it, which the vectors hold, and `ChartTextTest` holds the formatter to the table the
+  engine and SwiftUI are held to. A currency takes `currencyDisplay`: the locale's symbol, the
+  ISO code, or the narrow symbol, which the class library does not have, so it is the symbol
+  English writes in the currency's own country with a region prefix taken off a lone sign ("¥",
+  "$", "R$"). The class library has no plural currency names either, so `name` writes the ISO
+  code where the web writes "12.00 US dollars". Android's class library has no compact notation,
+  so `compact` is the short scale's `K`, `M`, `B` and `T` after the locale's figures in every
+  locale. An app formats a figure as its charts do with `PMValueFormat.string(value, locale)`.
+  The English catalog is `PMSpecDefault.chartMessages`, with `chartRangeMessages` and
+  `chartGridMessages` for the members whose empty sentence differs.
+- **The frame** is the web's: the plot region at the size's height, its y gutter as wide as its
+  widest tick label, `space.2` from the plot, its x axis one line of `text.xs` and a `space.1`
+  under it, then the legend and the twin's toggle. In a right-to-left layout the gutter is at the
+  right and the marks keep their physical places, as the web lays them out. The estimate of a
+  word's width the engine thins labels by follows the font scale, so a larger font keeps fewer
+  labels rather than letting them collide. The plot answers an intrinsic query with no width, so
+  a row that asks its children's intrinsic widths measures it without throwing. DonutChart's
+  centre is text laid out over the plot (`PMFigure` for its value), in a box as wide as the square
+  inscribed in the hole.
+- **The reading.** The plot is one focus stop, named by the chart's label, its state description
+  the reading or, with nothing read, the summary sentence. A hardware keyboard walks it as the
+  web's keys do. A touch reads the position under the finger, as a pointer's hover does on the
+  web, and a tap on the position already read calls `onSelect`; with `onSelect`, TalkBack's double
+  tap activates the reading. Each reading position is a node of its own over its hit area, named
+  by what the reading says there, so TalkBack reaches every datum by swiping or by touch, and the
+  table twin holds them all. The reading is announced in a polite live region as it moves. A
+  legend key that hides its series is a checkbox, checked while the series shows, as a filter
+  chip is, where the web's is a toggle button. A brush, on a member with `onBrushEnd`, is a long
+  press and a drag.
+
 ## Emitting a screen to Compose
 
 A screen spec whose `platform` is `android` emits one Kotlin file, written to the contract by
@@ -1009,5 +1068,6 @@ it.
 Not here: a SwiftUI view for the members `pending.ts` lists, and a Compose view for the members
 `kotlin-pending.ts` lists. A screen for a platform that uses a member the platform does not draw
 is a fault until it is drawn. The charts draw through Swift Charts, except RadarChart and Treemap, which Swift
-Charts cannot draw and SwiftUI shapes draw instead. A native app can also draw with the tokens directly: every
+Charts cannot draw and SwiftUI shapes draw instead, and on Compose's canvas on Android ("Charts on
+Android", above). A native app can also draw with the tokens directly: every
 colour, length, type step and motion value the web uses is in the token package as a value.

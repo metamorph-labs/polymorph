@@ -14,6 +14,7 @@ val PMRenderings.names: List<String>
         "Alert",
         "AppShell",
         "ApprovalCard",
+        "AreaChart",
         "ArtifactPane",
         "AttachmentChip",
         "AudioPlayer",
@@ -22,6 +23,7 @@ val PMRenderings.names: List<String>
         "AvatarButton",
         "Badge",
         "Banner",
+        "BarChart",
         "Bespoke",
         "Breadcrumbs",
         "Button",
@@ -55,6 +57,7 @@ val PMRenderings.names: List<String>
         "DetailPage",
         "Dialog",
         "Diff",
+        "DonutChart",
         "Drawer",
         "DurationInput",
         "EmptyState",
@@ -63,10 +66,13 @@ val PMRenderings.names: List<String>
         "FilterBar",
         "FormField",
         "FormPage",
+        "FunnelChart",
         "Grid",
         "Heading",
+        "Heatmap",
         "Hero",
         "Highlight",
+        "Histogram",
         "Icon",
         "Image",
         "ImageEditor",
@@ -76,6 +82,7 @@ val PMRenderings.names: List<String>
         "JsonTree",
         "Kbd",
         "Lightbox",
+        "LineChart",
         "Link",
         "List",
         "ListPage",
@@ -99,12 +106,14 @@ val PMRenderings.names: List<String>
         "PromptInput",
         "ProviderButton",
         "QRCode",
+        "RadarChart",
         "RadioGroup",
         "Rating",
         "ReasoningDisclosure",
         "RecordButton",
         "RelativeTime",
         "RichTextContent",
+        "ScatterChart",
         "ScrollArea",
         "SearchInput",
         "SearchPage",
@@ -117,6 +126,7 @@ val PMRenderings.names: List<String>
         "Skeleton",
         "Slider",
         "SourceList",
+        "Sparkline",
         "Spinner",
         "SplitButton",
         "SplitPane",
@@ -139,6 +149,7 @@ val PMRenderings.names: List<String>
         "Tour",
         "Tree",
         "TreeSelect",
+        "Treemap",
     )
 
 /**
@@ -239,6 +250,33 @@ fun PMApprovalCard(
     children: PMContent? = null,
 ) {
     PMApprovalCard.Render(PMApprovalCardProps(approveLabel = approveLabel, decision = decision, denyLabel = denyLabel, description = description, messages = messages, onApprove = onApprove, onDeny = onDeny, pending = pending, title = title, tone = tone, children = children))
+}
+
+/**
+ * AreaChart, drawn by `PMAreaChart` from its props given as arguments: the properties of
+ * `PMAreaChartProps`.
+ */
+@Composable
+fun PMAreaChart(
+    annotations: List<PMChartAnnotation>? = null,
+    baseline: PMChartBaseline? = null,
+    data: List<Map<String, PMChartValue?>>,
+    emphasis: String? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    syncId: String? = null,
+    tooltip: PMChartTooltip? = null,
+    variant: PMAreaChartVariant? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMAreaChart.Render(PMAreaChartProps(annotations = annotations, baseline = baseline, data = data, emphasis = emphasis, label = label, loading = loading, locale = locale, messages = messages, onBrushEnd = onBrushEnd, onSelect = onSelect, series = series, size = size, syncId = syncId, tooltip = tooltip, variant = variant, x = x, y = y))
 }
 
 /**
@@ -385,6 +423,33 @@ fun PMBanner(
     children: PMContent,
 ) {
     PMBanner.Render(PMBannerProps(action = action, dismissLabel = dismissLabel, onDismiss = onDismiss, tone = tone, children = children))
+}
+
+/**
+ * BarChart, drawn by `PMBarChart` from its props given as arguments: the properties of
+ * `PMBarChartProps`.
+ */
+@Composable
+fun PMBarChart(
+    annotations: List<PMChartAnnotation>? = null,
+    baseline: PMChartBaseline? = null,
+    data: List<Map<String, PMChartValue?>>,
+    emphasis: String? = null,
+    label: String,
+    lines: List<PMChartSeries>? = null,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    mode: PMBarChartMode? = null,
+    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    orientation: PMBarChartOrientation? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMBarChart.Render(PMBarChartProps(annotations = annotations, baseline = baseline, data = data, emphasis = emphasis, label = label, lines = lines, loading = loading, locale = locale, messages = messages, mode = mode, onSelect = onSelect, orientation = orientation, series = series, size = size, tooltip = tooltip, x = x, y = y))
 }
 
 /**
@@ -1074,6 +1139,26 @@ fun PMDiff(
 }
 
 /**
+ * DonutChart, drawn by `PMDonutChart` from its props given as arguments: the properties of
+ * `PMDonutChartProps`.
+ */
+@Composable
+fun PMDonutChart(
+    center: PMDonutCenter? = null,
+    format: PMValueFormat? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMDonutSelection) -> Unit)? = null,
+    segments: List<PMDonutSegment>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMDonutChart.Render(PMDonutChartProps(center = center, format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, segments = segments, size = size, tooltip = tooltip))
+}
+
+/**
  * Drawer, drawn by `PMDrawer` from its props given as arguments: the properties of `PMDrawerProps`,
  * with `children` last.
  */
@@ -1233,6 +1318,25 @@ fun PMFormPage(
 }
 
 /**
+ * FunnelChart, drawn by `PMFunnelChart` from its props given as arguments: the properties of
+ * `PMFunnelChartProps`.
+ */
+@Composable
+fun PMFunnelChart(
+    format: PMValueFormat? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMFunnelSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    stages: List<PMFunnelStage>,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMFunnelChart.Render(PMFunnelChartProps(format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, stages = stages, tooltip = tooltip))
+}
+
+/**
  * Grid, drawn by `PMGrid` from its props given as arguments: the properties of `PMGridProps`, with
  * `children` last.
  */
@@ -1264,6 +1368,27 @@ fun PMHeading(
     PMHeading.Render(PMHeadingProps(children = children, id = id, level = level))
 }
 
+/**
+ * Heatmap, drawn by `PMHeatmap` from its props given as arguments: the properties of
+ * `PMHeatmapProps`.
+ */
+@Composable
+fun PMHeatmap(
+    data: List<Map<String, PMChartValue?>>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMHeatmapSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    value: PMHeatmapValue,
+    x: PMChartXAxis,
+    y: PMHeatmapYAxis,
+) {
+    PMHeatmap.Render(PMHeatmapProps(data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip, value = value, x = x, y = y))
+}
+
 /** Hero, drawn by `PMHero` from its props given as arguments: the properties of `PMHeroProps`. */
 @Composable
 fun PMHero(
@@ -1287,6 +1412,27 @@ fun PMHighlight(
     text: String,
 ) {
     PMHighlight.Render(PMHighlightProps(locale = locale, query = query, ranges = ranges, text = text))
+}
+
+/**
+ * Histogram, drawn by `PMHistogram` from its props given as arguments: the properties of
+ * `PMHistogramProps`.
+ */
+@Composable
+fun PMHistogram(
+    bins: Double? = null,
+    data: List<Double>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMHistogramSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    x: PMHistogramXAxis? = null,
+    y: PMChartYAxis? = null,
+) {
+    PMHistogram.Render(PMHistogramProps(bins = bins, data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip, x = x, y = y))
 }
 
 /** Icon, drawn by `PMIcon` from its props given as arguments: the properties of `PMIconProps`. */
@@ -1473,6 +1619,35 @@ fun PMLightbox(
     trigger: PMContent? = null,
 ) {
     PMLightbox.Render(PMLightboxProps(defaultIndex = defaultIndex, defaultOpen = defaultOpen, images = images, index = index, label = label, messages = messages, onIndexChange = onIndexChange, onOpenChange = onOpenChange, open = open, trigger = trigger))
+}
+
+/**
+ * LineChart, drawn by `PMLineChart` from its props given as arguments: the properties of
+ * `PMLineChartProps`.
+ */
+@Composable
+fun PMLineChart(
+    annotations: List<PMChartAnnotation>? = null,
+    baseline: PMChartBaseline? = null,
+    curve: PMLineChartCurve? = null,
+    data: List<Map<String, PMChartValue?>>,
+    emphasis: String? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    markers: Boolean? = null,
+    messages: PMChartMessages? = null,
+    onBrushEnd: ((PMChartBrushRange) -> Unit)? = null,
+    onSelect: ((PMChartRowSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    syncId: String? = null,
+    tooltip: PMChartTooltip? = null,
+    variant: PMLineChartVariant? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMLineChart.Render(PMLineChartProps(annotations = annotations, baseline = baseline, curve = curve, data = data, emphasis = emphasis, label = label, loading = loading, locale = locale, markers = markers, messages = messages, onBrushEnd = onBrushEnd, onSelect = onSelect, series = series, size = size, syncId = syncId, tooltip = tooltip, variant = variant, x = x, y = y))
 }
 
 /** Link, drawn by `PMLink` from its props given as arguments: the properties of `PMLinkProps`. */
@@ -1957,6 +2132,27 @@ fun PMQRCode(
 }
 
 /**
+ * RadarChart, drawn by `PMRadarChart` from its props given as arguments: the properties of
+ * `PMRadarChartProps`.
+ */
+@Composable
+fun PMRadarChart(
+    axes: List<PMRadarAxis>,
+    data: List<Map<String, PMChartValue?>>,
+    format: PMValueFormat? = null,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMRadarSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMRadarChart.Render(PMRadarChartProps(axes = axes, data = data, format = format, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, series = series, size = size, tooltip = tooltip))
+}
+
+/**
  * RadioGroup, drawn by `PMRadioGroup` from its props given as arguments: the properties of
  * `PMRadioGroupProps`.
  */
@@ -2074,6 +2270,29 @@ fun PMRichTextContent(
     value: PMJSONValue,
 ) {
     PMRichTextContent.Render(PMRichTextContentProps(activeAnnotation = activeAnnotation, annotations = annotations, entity = entity, headingLevel = headingLevel, messages = messages, onAnnotationSelect = onAnnotationSelect, onNavigate = onNavigate, selectionActions = selectionActions, size = size, value = value))
+}
+
+/**
+ * ScatterChart, drawn by `PMScatterChart` from its props given as arguments: the properties of
+ * `PMScatterChartProps`.
+ */
+@Composable
+fun PMScatterChart(
+    annotations: List<PMChartAnnotation>? = null,
+    bubble: PMScatterBubble? = null,
+    data: List<Map<String, PMChartValue?>>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMChartSeriesSelection) -> Unit)? = null,
+    series: List<PMChartSeries>,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+    x: PMChartXAxis,
+    y: PMChartYAxis? = null,
+) {
+    PMScatterChart.Render(PMScatterChartProps(annotations = annotations, bubble = bubble, data = data, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, series = series, size = size, tooltip = tooltip, x = x, y = y))
 }
 
 /**
@@ -2295,6 +2514,19 @@ fun PMSourceList(
     sources: List<PMCitationSource>,
 ) {
     PMSourceList.Render(PMSourceListProps(label = label, sources = sources))
+}
+
+/**
+ * Sparkline, drawn by `PMSparkline` from its props given as arguments: the properties of
+ * `PMSparklineProps`.
+ */
+@Composable
+fun PMSparkline(
+    data: List<Double>,
+    label: String,
+    size: PMSparklineSize? = null,
+) {
+    PMSparkline.Render(PMSparklineProps(data = data, label = label, size = size))
 }
 
 /**
@@ -2810,4 +3042,23 @@ fun PMTreeSelect(
     valueLabel: String? = null,
 ) {
     PMTreeSelect.Render(PMTreeSelectProps(ariaDescribedby = ariaDescribedby, ariaLabel = ariaLabel, ariaLabelledby = ariaLabelledby, ariaRequired = ariaRequired, defaultExpanded = defaultExpanded, defaultOpen = defaultOpen, defaultValue = defaultValue, disabled = disabled, emptyOption = emptyOption, expanded = expanded, hasMore = hasMore, id = id, invalid = invalid, items = items, label = label, loading = loading, messages = messages, name = name, onChange = onChange, onExpandedChange = onExpandedChange, onLoadMore = onLoadMore, placeholder = placeholder, presentation = presentation, size = size, value = value, valueLabel = valueLabel))
+}
+
+/**
+ * Treemap, drawn by `PMTreemap` from its props given as arguments: the properties of
+ * `PMTreemapProps`.
+ */
+@Composable
+fun PMTreemap(
+    format: PMValueFormat? = null,
+    items: List<PMTreemapItem>,
+    label: String,
+    loading: Boolean? = null,
+    locale: String? = null,
+    messages: PMChartMessages? = null,
+    onSelect: ((PMDonutSelection) -> Unit)? = null,
+    size: PMControlSize? = null,
+    tooltip: PMChartTooltip? = null,
+) {
+    PMTreemap.Render(PMTreemapProps(format = format, items = items, label = label, loading = loading, locale = locale, messages = messages, onSelect = onSelect, size = size, tooltip = tooltip))
 }

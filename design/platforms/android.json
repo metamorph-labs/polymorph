@@ -15,9 +15,7 @@
       "reason": "Its tooltip names a collapsed rail’s glyphs for pointer users only. On a phone the rail is a drawer that never collapses, so every item keeps its visible label."
     },
     "AreaChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "ArtifactPane": {
       "status": "native"
@@ -44,9 +42,7 @@
       "status": "native"
     },
     "BarChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "Bespoke": {
       "status": "native"
@@ -166,9 +162,7 @@
       "status": "native"
     },
     "DonutChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "Drawer": {
       "status": "adapted",
@@ -196,9 +190,7 @@
       "status": "native"
     },
     "FunnelChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "Grid": {
       "status": "native"
@@ -207,9 +199,7 @@
       "status": "native"
     },
     "Heatmap": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "Hero": {
       "status": "native"
@@ -218,9 +208,7 @@
       "status": "native"
     },
     "Histogram": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "HoverCard": {
       "status": "absent",
@@ -255,9 +243,7 @@
       "status": "native"
     },
     "LineChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "Link": {
       "status": "native"
@@ -345,9 +331,7 @@
       "status": "native"
     },
     "RadarChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "RadioGroup": {
       "status": "native"
@@ -376,9 +360,7 @@
       "substitute": "Textarea"
     },
     "ScatterChart": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "ScrollArea": {
       "status": "native"
@@ -418,9 +400,7 @@
       "status": "native"
     },
     "Sparkline": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. Stat’s trend chip says which way the number moved.",
-      "substitute": "Stat"
+      "status": "native"
     },
     "Spinner": {
       "status": "native"
@@ -503,9 +483,7 @@
       "reason": "Compose has no tree of its own, so it is a column whose rows are indented by level."
     },
     "Treemap": {
-      "status": "absent",
-      "reason": "Android has no first-party charting framework, where iOS has Swift Charts. The chart’s table twin carries the same data.",
-      "substitute": "Table"
+      "status": "native"
     },
     "TreeSelect": {
       "status": "native",

@@ -23,8 +23,15 @@ import {
   type KotlinFile,
 } from './kotlin-laws'
 import { KOTLIN_PENDING } from './kotlin-pending'
-import { LITERAL_ALIASES, NAMED_ONLY, renderedMembers, SHAPE_ALIASES, UNIONS } from './mapping'
-import { branches, isKeyword, parseType, type TsType } from './typescript-type'
+import {
+  LITERAL_ALIASES,
+  NAMED_ONLY,
+  renderedMembers,
+  SHAPE_ALIASES,
+  SHAPES,
+  UNIONS,
+} from './mapping'
+import { branches, isKeyword, parseType, type TsMember, type TsType } from './typescript-type'
 import { UNDRAWN, type UndrawnProps } from './undrawn'
 
 /**
@@ -939,9 +946,42 @@ function byKotlinTable(
       if (result === 'PMContent') return `@Composable (${params.join(', ')}) -> Unit`
       return `(${params.join(', ')}) -> ${result.includes('->') ? `(${result})` : result}`
     }
+    case 'object': {
+      const shape = inlineShapeOf(type.members)
+      return shape === undefined ? null : `PM${shape}`
+    }
     default:
       return null
   }
+}
+
+/**
+ * The shape in `SHAPES` that names an object the web writes inline, as the
+ * Swift law reads it (`laws.test.ts`): one with a `native` reason whose fields
+ * are the object's members, each with the same name, optionality and type,
+ * the union's discriminant aside. A chart's `onSelect` payload is one.
+ */
+function inlineShapeOf(members: readonly TsMember[]): string | undefined {
+  const solid = (type: TsType) =>
+    JSON.stringify(branches(type).filter((part) => !isKeyword(part, 'undefined')))
+  return Object.entries(SHAPES).find(([, shape]) => {
+    if (shape.native === undefined) return false
+    const own = members.filter(
+      (member) => member.name !== shape.discriminant || member.type.kind !== 'literal',
+    )
+    if (shape.discriminant !== undefined && own.length === members.length) return false
+    return (
+      own.length === shape.fields.length &&
+      shape.fields.every((field, index) => {
+        const member = own[index] as TsMember
+        return (
+          member.name === field.name &&
+          member.optional === (field.optional ?? false) &&
+          solid(member.type) === solid(parseType(field.type))
+        )
+      })
+    )
+  })?.[0]
 }
 
 /**
@@ -1134,7 +1174,7 @@ describe('events keep their web names and payloads, in Kotlin', () => {
     expect(contract).toContain('    val onClick: (() -> Unit)? = null,\n')
   })
 
-  it('refuses an event whose property is missing or of another type', () => {
+  it('refuses an event whose property is missing or of another type, an inline payload by the shape that names it', () => {
     const probe = {
       components: [
         {
@@ -1143,6 +1183,16 @@ describe('events keep their web names and payloads, in Kotlin', () => {
           props: [
             { name: 'onPick', type: '((value: string) => void) | undefined', optional: true },
             { name: 'onGone', type: '() => void', optional: false },
+            {
+              name: 'onRead',
+              type: '((selection: { index: number; datum: Readonly<Record<string, string | number | null>>; }) => void) | undefined',
+              optional: true,
+            },
+            {
+              name: 'onMiss',
+              type: '((selection: { index: number; datum: Readonly<Record<string, string | number | null>>; }) => void) | undefined',
+              optional: true,
+            },
           ],
         },
       ],
@@ -1151,12 +1201,13 @@ describe('events keep their web names and payloads, in Kotlin', () => {
     expect(
       kotlinEventViolations(
         probe,
-        'data class PMProbeProps(\n    val onPick: ((Double) -> Unit)? = null,\n)',
+        'data class PMProbeProps(\n    val onPick: ((Double) -> Unit)? = null,\n    val onRead: ((PMChartRowSelection) -> Unit)? = null,\n    val onMiss: ((PMChartSeriesSelection) -> Unit)? = null,\n)',
         [],
       ),
     ).toEqual([
       'Probe.onPick: `((Double) -> Unit)?` in the contract, and the table gives `((String) -> Unit)?`',
       'Probe.onGone: `PMProbeProps` has no property `onGone`',
+      'Probe.onMiss: `((PMChartSeriesSelection) -> Unit)?` in the contract, and the table gives `((PMChartRowSelection) -> Unit)?`',
     ])
   })
 })
