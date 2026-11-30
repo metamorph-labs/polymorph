@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
@@ -33,6 +33,10 @@ import { installNodeModules, read, ROOT, runIn, write } from './consumer-app'
  * `scratch.test.ts` covers the vendored path. This covers the installed one:
  * `@polymorph/react-ui` from its build, the theme compiled by the engine's Vite
  * plugin, and the red rules loaded from `@polymorph/rules` as a dev dependency.
+ *
+ * It writes a second app with `--template app`, the starter, and holds it the
+ * same way: it typechecks, lints clean, builds, and its own layout test passes
+ * in Chromium, so the starter cannot rot.
  */
 
 const BIN = resolve(ROOT, 'packages/cli/bin/polymorph.js')
@@ -40,8 +44,10 @@ const MCP_BIN = resolve(ROOT, 'packages/mcp/bin/polymorph-mcp.js')
 
 let parent: string
 let app: string
+let starter: string
 let registry: Registry
 let output: string
+let starterOutput: string
 
 /**
  * `init` runs first and reads no `dist`, so it runs before the locks. The four
@@ -59,6 +65,12 @@ beforeAll(async () => {
     cwd: parent,
     stdio: 'pipe',
   }).toString()
+  starter = resolve(parent, 'starter-app')
+  starterOutput = execFileSync(
+    process.execPath,
+    [BIN, 'init', 'starter-app', '--template', 'app', '--no-install'],
+    { cwd: parent, stdio: 'pipe' },
+  ).toString()
 
   const releases: (() => void)[] = []
   try {
@@ -72,6 +84,7 @@ beforeAll(async () => {
     buildReactUi()
 
     installNodeModules(app, 'declared')
+    installNodeModules(starter, 'declared')
   } finally {
     for (const release of releases.reverse()) release()
   }
@@ -263,4 +276,60 @@ describe('the app works', () => {
     expect(result.output).toContain('It is space step 4 (`--pm-space-4`)')
     expect(result.output).toContain('`<Stack p={4}>`')
   }, 120_000)
+})
+
+describe('the starter `--template app` writes', () => {
+  const inStarter = (command: string, args: string[]) => runIn(starter, command, args)
+
+  it('writes the frame, two pages, the router and the layout test, and no welcome screen', () => {
+    for (const file of [
+      'src/App.tsx',
+      'src/router.ts',
+      'src/pages/Items.tsx',
+      'src/pages/Settings.tsx',
+      'src/App.test.tsx',
+      'vitest.config.ts',
+      'eslint.config.js',
+      'polymorph.eslint.js',
+    ]) {
+      expect(existsSync(resolve(starter, file)), file).toBe(true)
+      expect(starterOutput, file).toContain(` ${file}`)
+    }
+    expect(existsSync(resolve(starter, 'src/screens'))).toBe(false)
+  })
+
+  it('typechecks', () => {
+    const result = inStarter('npx', ['tsc', '--noEmit'])
+    expect(result.output).toBe('')
+    expect(result.code).toBe(0)
+  }, 120_000)
+
+  it('lints clean under the red rules', () => {
+    const result = inStarter('npx', ['eslint', 'src'])
+    expect(result.output).toBe('')
+    expect(result.code).toBe(0)
+  }, 120_000)
+
+  it('builds', () => {
+    const result = inStarter('npx', ['vite', 'build', '--logLevel', 'warn'])
+    expect(result.code, result.output).toBe(0)
+    expect(read(starter, 'dist/index.html')).toContain('data-system="plain"')
+  }, 180_000)
+
+  it('passes its own layout test in Chromium', () => {
+    // The test runner this file runs in sets variables a second run would read as its own.
+    const env = Object.fromEntries(
+      Object.entries(process.env).filter(([name]) => !/^(VITEST|TEST$|NODE_ENV$)/.test(name)),
+    )
+    // The app's own Vitest, by its path: a directory of links has no `.bin` for it.
+    const vitest = resolve(starter, 'node_modules/vitest/vitest.mjs')
+    const result = spawnSync(process.execPath, [vitest, 'run'], {
+      cwd: starter,
+      env,
+      encoding: 'utf8',
+    })
+    const printed = `${result.stdout}${result.stderr}`
+    expect(result.status, printed).toBe(0)
+    expect(printed).toMatch(/Tests {2}4 passed/)
+  }, 300_000)
 })

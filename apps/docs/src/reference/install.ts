@@ -29,6 +29,11 @@ export const TOOLS = `npx -y ${TOOLS_NAME}@${RELEASE}`
 /** The one block that takes a reader from nothing to a running app. */
 export const QUICK_START = [`${TOOLS} init my-app`, 'cd my-app && npm run dev'].join('\n')
 
+/** The same, with the starter `--template app` writes (`packages/cli/src/init-template.ts`). */
+export const STARTER = [`${TOOLS} init my-app --template app`, 'cd my-app && npm run dev'].join(
+  '\n',
+)
+
 /** What `polymorph init` writes for React, from the table in `docs/consuming.md`. */
 export const INIT_WRITES: readonly { title: string; description: string; file: string }[] = [
   {

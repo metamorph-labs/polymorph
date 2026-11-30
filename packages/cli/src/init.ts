@@ -51,6 +51,13 @@ import {
   type Program,
 } from './init-app'
 import { SOLID_INIT } from './init-solid'
+import {
+  appTemplate,
+  TEMPLATE_SCRIPTS,
+  TEMPLATE_TOOLING,
+  TEMPLATES,
+  type Template,
+} from './init-template'
 import { SVELTE_INIT } from './init-svelte'
 import { VUE_INIT } from './init-vue'
 import { ESLINT_FRAGMENT, STYLELINT_FRAGMENT } from './patch'
@@ -88,6 +95,10 @@ import { frameworkRanges, isMapped, KNOWN_FRAMEWORKS } from './vue'
  * the files a page loads the elements from, copied into the app's static
  * directory, a theme sheet, an example page, the card and the MCP config, and
  * `polymorph.json`, which records the copies. It installs no package.
+ *
+ * `--template app` writes a starter in place of the welcome screen, for React
+ * (`init-template.ts`): an AppShell frame with two pages, the app's own router
+ * given once to `PageTransitions`, and a layout test.
  */
 
 /** A framework whose app is a Vite app with an emitted welcome screen: every one but the elements. */
@@ -528,9 +539,12 @@ export function planInit(
     packageRegistry?: PackageRegistry
     /** The package manager the app is installed with, which its agent notes name. The origin's when omitted. */
     manager?: PackageManager
+    /** A starter to write in place of the welcome screen. */
+    template?: Template
   },
 ): InitPlan {
   const framework = options.framework ?? 'react'
+  const template = options.template
   const origin = options.origin ?? 'checkout'
   const packageRegistry = options.packageRegistry ?? DEFAULT_REGISTRY[origin]
   // From the published tools, the app lists them, so `npx` in `.mcp.json` runs the
@@ -543,6 +557,12 @@ export function planInit(
     )
   }
   const app = appOf(framework)
+  if (template !== undefined && app !== null) {
+    throw new InitError(
+      `polymorph init: the ${template} template is written in React, and ${app.name} has none ` +
+        'yet — leave out --template for the welcome screen',
+    )
+  }
   const { system, palette } = pairingOf(registry, options.system)
 
   const welcome = app === null ? welcomeSpec() : frameworkWelcomeSpec()
@@ -602,6 +622,7 @@ export function planInit(
           // usually matches nothing, which Stylelint otherwise reports as an error.
           lint: 'eslint src && stylelint "src/**/*.css" --allow-empty-input',
           typecheck: 'tsc --noEmit',
+          ...(template === undefined ? {} : TEMPLATE_SCRIPTS),
         },
         dependencies: sorted({
           react: REACT_RANGE,
@@ -612,6 +633,7 @@ export function planInit(
         devDependencies: sorted({
           [RULES_PACKAGE]: alias(registry, RULES_PACKAGE),
           ...APP_TOOLING,
+          ...(template === undefined ? {} : TEMPLATE_TOOLING),
           ...tools,
         }),
       }
@@ -750,6 +772,21 @@ export default defineConfig({
         },
       }),
     ),
+    ...(template === undefined
+      ? welcomeSteps(app, framework, welcome)
+      : appTemplate(name).map((file): InitStep => ({ kind: 'write', ...file }))),
+  ]
+
+  return { name, framework, system, palette: palette.name, steps }
+}
+
+/** The welcome screen: its spec, the screen emitted from it, and the container that renders it. */
+function welcomeSteps(
+  app: FrameworkApp | null,
+  framework: Framework,
+  welcome: unknown,
+): InitStep[] {
+  return [
     { kind: 'write', path: WELCOME_SPEC, contents: json(welcome) },
     // The emitter reads the framework from the extension, and from the step for Solid.
     {
@@ -790,8 +827,6 @@ export function App() {
 `,
         },
   ]
-
-  return { name, framework, system, palette: palette.name, steps }
 }
 
 /**
@@ -1078,6 +1113,8 @@ const row = (label: string, value: string) => `  ${label.padEnd(11)}${value}`
 
 export interface InitFlags {
   system?: string
+  /** `app`: a starter in place of the welcome screen. */
+  template?: string
   /** `react` (the default), `vue`, `svelte`, `solid`, `angular` or `elements`. */
   framework?: string
   /** For `elements`, the app's static directory, relative to the app (default `public`). */
@@ -1128,6 +1165,20 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     return { code: 1 }
   }
 
+  if (flags.template !== undefined && !(TEMPLATES as readonly string[]).includes(flags.template)) {
+    cli.out(
+      `polymorph init: there is no template called "${flags.template}" — ${TEMPLATES.join(', ')}`,
+    )
+    return { code: 1 }
+  }
+  if (flags.template !== undefined && framework !== 'react') {
+    cli.out(
+      `polymorph init: the ${flags.template} template is written in React — leave out ` +
+        '--framework, or leave out --template for the welcome screen',
+    )
+    return { code: 1 }
+  }
+
   const dir = resolve(cli.root, given)
   const refusal = refuseDirectory(dir, cli.source, cli.registry)
   if (refusal !== null) {
@@ -1151,6 +1202,7 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     packageRegistry: setup.packageRegistry,
     manager: setup.manager,
     ...(flags.system === undefined ? {} : { system: flags.system }),
+    ...(flags.template === undefined ? {} : { template: flags.template as Template }),
   })
   const fonts = plan.system.fonts.map((font) => font.family).join(', ')
 

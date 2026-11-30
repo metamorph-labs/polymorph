@@ -376,7 +376,7 @@ the same job. `polymorph <verb> --help` prints one verb's usage and flags.
 ### `init`
 
 ```sh
-npx -y @metamorph-labs/polymorph@latest init my-app [--system pastel] [--no-install]
+npx -y @metamorph-labs/polymorph@latest init my-app [--system pastel] [--template app] [--no-install]
 node ../polymorph/packages/cli/bin/polymorph.js init my-app   # from a checkout
 ```
 
@@ -454,6 +454,15 @@ from their builds, and checks that the app typechecks, builds and lints clean, a
 `packages/cli/src/vue.test.ts`, `frameworks.test.ts` (Svelte and Solid) and `angular.test.ts` plan
 the app in each other framework and check that its container and welcome screen compile and lint
 clean under its ESLint fragment.
+
+`--template app` writes a starter in place of the welcome screen (`packages/cli/src/init-template.ts`):
+an AppShell frame with a ListPage and a SettingsPage, the app's own router given once to
+`PageTransitions`, and a layout test that runs `measureLayout` over each page at two widths in
+Vitest's browser mode. It adds Vitest, its Playwright provider and Playwright as dev dependencies,
+at the ranges `init.test.ts` holds to the root `package.json`, and a `test` script.
+[consuming.md](consuming.md#a-starter-app) lists the files. The starter is written in React, so
+`init` refuses `--template` with another `--framework`. `packages/cli/init.test.ts` writes it beside
+the welcome app and holds it the same way, and also runs its test.
 
 `planInit` (the files, as data), `writeInit` and `installApp` are exported separately, so another
 front can create the same app from a registry and a source tree.

@@ -150,8 +150,8 @@ export const VERBS: readonly Verb[] = [
     group: 'start',
     summary: 'Write a new app: packages, theme, rules, agent tools and a first screen.',
     usage:
-      'polymorph init <dir> [--framework <name>] [--system <name>] [--registry <name>] ' +
-      '[--dir <path>] [--no-install] [--dry-run]',
+      'polymorph init <dir> [--framework <name>] [--system <name>] [--template <name>] ' +
+      '[--registry <name>] [--dir <path>] [--no-install] [--dry-run]',
     flags: [
       {
         name: 'framework',
@@ -162,6 +162,13 @@ export const VERBS: readonly Verb[] = [
         name: 'system',
         value: 'name',
         summary: `the catalogue system the app wears (default \`${DEFAULT_SYSTEM}\`)`,
+      },
+      {
+        name: 'template',
+        value: 'name',
+        summary:
+          '`app`, for React: an AppShell with two pages, its own router and a layout test, in ' +
+          'place of the welcome screen',
       },
       {
         name: 'registry',

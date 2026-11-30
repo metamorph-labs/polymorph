@@ -161,8 +161,9 @@ on any violation and writes nothing.
 
 \`polymorph init\` writes a new app into an empty directory: the packages as
 npm aliases, the Vite theme plugin with a catalogue system, the red rules, an
-MCP config, a system card and a first screen. Then it installs them with the
-package manager that ran it. From npmjs.com that needs nothing more; from
+MCP config, a system card and a first screen (\`--template app\`: a starter with
+an AppShell, two pages, a router and a layout test). Then it installs them with
+the package manager that ran it. From npmjs.com that needs nothing more; from
 GitHub Packages (\`--registry github\`) it writes an \`.npmrc\` and installs
 with a token from NODE_AUTH_TOKEN or \`gh auth token\`.
 With \`--framework elements\` it writes a page with no build instead: the
@@ -278,6 +279,7 @@ interface Flags {
   dir?: string
   out?: string
   system?: string
+  template?: string
   framework?: string
   registry?: string
   harness?: string
@@ -304,6 +306,9 @@ function parse(argv: string[]): { flags: Flags; rest: string[] } {
     } else if (argument === '--system') {
       index += 1
       flags.system = argv[index]
+    } else if (argument === '--template') {
+      index += 1
+      flags.template = argv[index]
     } else if (argument === '--registry') {
       index += 1
       flags.registry = argv[index]

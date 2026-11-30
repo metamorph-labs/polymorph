@@ -88,6 +88,30 @@ CONTRIBUTING.md.
 `--no-install` writes the app and skips the install. `--dry-run` lists the files and writes
 nothing.
 
+### A starter app
+
+`--template app` writes a starter in place of the welcome screen, for React. It is the frame most
+apps begin with, small enough to read before editing it:
+
+```sh
+npx -y @metamorph-labs/polymorph@latest init my-app --template app
+cd my-app && npx playwright install chromium && npm test
+```
+
+| File | What it is |
+| --- | --- |
+| `src/App.tsx` | an AppShell with two destinations, the rail at frame widths and a bar along the foot on a phone (`compactNavigation="bar"`). The router is given once to `PageTransitions` ([Routing](#routing)), so no link takes `onNavigate` of its own |
+| `src/router.ts` | the router: the path, kept current with the History API, and `navigate`. A router library takes its place by handing its navigate function to `PageTransitions` |
+| `src/pages/Items.tsx` | a ListPage with four rows in a DataTable, to replace with the app's records |
+| `src/pages/Settings.tsx` | a SettingsPage with the ModeSwitch, which keeps the reader's light, dark or system mode |
+| `src/App.test.tsx`, `vitest.config.ts` | each page at 375px and at 1280px, measured with `measureLayout` ([Layout faults](#layout-faults)) in Chromium through Vitest's browser mode |
+
+Every other file is the one the welcome app has. The manifest adds a `test` script and three dev
+dependencies for it, `vitest`, `@vitest/browser-playwright` and `playwright`, and nothing the app
+runs with. The template is written in React; `--framework` with another framework and
+`--template` is refused. `packages/cli/init.test.ts` writes the starter, typechecks it, lints it
+with the red rules, builds it and runs its test, so it changes with the members it uses.
+
 The sections below are the same setup done by hand, for React. Follow them to add polymorph to an
 app that already exists. Each framework's own section lists what its `init` writes instead. In an
 app that exists, `polymorph agents` writes the agent files `init` writes, for Claude Code, Codex,

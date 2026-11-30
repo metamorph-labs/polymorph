@@ -36,14 +36,17 @@ An existing app takes one of two routes:
 
 ## A new app
 
-${commands(run, 'init my-app', 'init my-app --framework vue', `init my-app --system ${DEFAULT_SYSTEM} --no-install`, 'init my-site --framework elements')}
+${commands(run, 'init my-app', 'init my-app --template app', 'init my-app --framework vue', `init my-app --system ${DEFAULT_SYSTEM} --no-install`, 'init my-site --framework elements')}
 
 \`init\` writes a new Vite app into an empty directory: the packages, a theme from a catalogue system
 (${systems}), the red rules wired into ESLint and Stylelint, a first screen written as a spec and
 emitted, the agent files (\`AGENTS.md\`, the skills, the MCP entries) and the system card. Then it
 installs the packages with the package manager that ran it. \`--framework\` takes
 ${frameworks}. \`--framework elements\` writes a page with no build that loads the elements from copied files, and
-installs nothing.
+installs nothing. \`--template app\`, for React, writes a starter in place of the first screen: an
+AppShell with a ListPage and a SettingsPage, the app's own router given once to \`PageTransitions\`,
+and a test that measures each page with \`measureLayout\`. Start there when the app has more than
+one page.
 
 ## An existing app: vendoring
 
