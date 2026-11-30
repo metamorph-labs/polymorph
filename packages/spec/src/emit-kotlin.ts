@@ -33,6 +33,7 @@ import {
   type ContractShape,
   type ContractStruct,
   type Dialect,
+  type FlowLine,
   type Forbidden,
   type MappedInput,
   type NativeType,
@@ -529,6 +530,21 @@ export const KOTLIN: Dialect = {
     call(`${enumName}.${caseName}`, [{ label: null, value: payload }]),
   text: (value) => call('Text', [{ label: null, value }]),
   content: (drawn, optional) => (drawn.length === 0 && optional ? null : block('', drawn)),
+  // `if (test) { { … } } else if (test) { { … } } else { null }`: the lambda of the branch that
+  // holds, or no lambda.
+  choice: (branches) =>
+    branches.length === 0
+      ? atom('null')
+      : flow([
+          ...branches.flatMap(({ test, drawn }, index): FlowLine[] => [
+            { text: `${index === 0 ? '' : '} else '}if (${test}) {`, depth: 0 },
+            { code: block('', drawn), depth: 1 },
+          ]),
+          { text: '} else {', depth: 0 },
+          { text: 'null', depth: 1 },
+          { text: '}', depth: 0 },
+        ]),
+  isCase: (subject, owner, enumName, caseName) => `${subject} == ${owner}.${enumName}.${caseName}`,
   binding: (path, role) =>
     role === 'item'
       ? path

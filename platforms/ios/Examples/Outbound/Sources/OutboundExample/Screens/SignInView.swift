@@ -48,44 +48,31 @@ struct SignInView: View {
       props: .init(
         loadStatus: model.loadStatus,
         title: "Sign in to Outbound",
-        backAction: AnyView(
-          Group {
-            switch model.step {
-            case .code:
-              PMButton(
-                props: .init(
-                  label: "Back",
-                  appearance: .ghostNeutral,
-                  size: .sm,
-                  icon: .back,
-                  iconOnly: true,
-                  onClick: actions.onBack
-                )
+        backAction: model.step == .code
+          ? AnyView(
+            PMButton(
+              props: .init(
+                label: "Back",
+                appearance: .ghostNeutral,
+                size: .sm,
+                icon: .back,
+                iconOnly: true,
+                onClick: actions.onBack
               )
-            default:
-              EmptyView()
-            }
-          }
-        ),
+            )
+          )
+          : nil,
         onSubmit: actions.onSubmit,
-        description: AnyView(
-          Group {
-            switch model.step {
-            case .phone:
-              Text(verbatim: "Plan the trip. Keep the plan.")
-            default:
-              EmptyView()
-            }
-          }
-        ),
+        description: model.step == .phone
+          ? AnyView(Text(verbatim: "Plan the trip. Keep the plan."))
+          : nil,
         children: AnyView(
           PMStack(
             props: .init(
               gap: .s5,
-              children: AnyView(
-                Group {
-                  switch model.step {
-                  case .phone:
+              children: model.step == .phone
+                ? AnyView(
+                  Group {
                     PMImage(props: .init(src: model.picture, alt: "", aspectRatio: 2, fit: .cover))
                     PMFormField(
                       props: .init(
@@ -121,7 +108,11 @@ struct SignInView: View {
                         onClick: actions.onMicrosoft
                       )
                     )
-                  case .code:
+                  }
+                )
+                : model.step == .code
+                ? AnyView(
+                  Group {
                     PMFormField(
                       props: .init(
                         label: "Six-digit code",
@@ -143,8 +134,8 @@ struct SignInView: View {
                     )
                     PMButton(props: .init(label: "Verify", type: .submit))
                   }
-                }
-              )
+                )
+                : nil
             )
           )
         )

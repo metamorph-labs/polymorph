@@ -345,12 +345,20 @@ export const SWIFT: Dialect = {
     if (drawn.length === 0) {
       return optional ? null : call('AnyView', [{ label: null, value: atom('EmptyView()') }])
     }
-    // An `if` or a `switch` is a statement a view builder reads, so it sits in a `Group`.
-    const [only] = drawn
-    const view =
-      drawn.length === 1 && !isFlow(only as Code) ? (only as Code) : block('Group ', drawn)
-    return call('AnyView', [{ label: null, value: view }])
+    return anyView(drawn)
   },
+  // `test ? AnyView(…) : test ? AnyView(…) : nil`, one part to a line.
+  choice: (branches) =>
+    branches.length === 0
+      ? atom('nil')
+      : flow([
+          ...branches.flatMap(({ test, drawn }, index): FlowLine[] => [
+            { text: index === 0 ? test : `: ${test}`, depth: index === 0 ? 0 : 1 },
+            { code: anyView(drawn), depth: 1, lead: '? ' },
+          ]),
+          { text: ': nil', depth: 1 },
+        ]),
+  isCase: (subject, _owner, _enumName, caseName) => `${subject} == .${declared(caseName)}`,
   binding: (path, role) =>
     role === 'item' ? path : `${role === 'data' ? 'model' : 'actions'}.${path}`,
   each: (list, item, key, body) =>
@@ -387,6 +395,14 @@ export const SWIFT: Dialect = {
   nothing: atom('EmptyView()'),
   // `PMContent` is `AnyView`, a view a builder or another `AnyView` holds as it is.
   slot: (name) => atom(name),
+}
+
+/** Views as one `AnyView`: a view alone, or several, or an `if` or a `switch`, in a `Group`. */
+function anyView(drawn: Code[]): Code {
+  // An `if` or a `switch` is a statement a view builder reads, so it sits in a `Group`.
+  const [only] = drawn
+  const view = drawn.length === 1 && !isFlow(only as Code) ? (only as Code) : block('Group ', drawn)
+  return call('AnyView', [{ label: null, value: view }])
 }
 
 /** The views of a branch, one level in; a branch that draws nothing draws an `EmptyView`. */

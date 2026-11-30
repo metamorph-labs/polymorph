@@ -121,7 +121,7 @@ export function TripsView({
               media={
                 trip.pictured ? (
                   <Image src={trip.pictureSrc} alt={trip.pictureAlt} aspectRatio={1.5} />
-                ) : null
+                ) : undefined
               }
             >
               <Stack gap={3}>

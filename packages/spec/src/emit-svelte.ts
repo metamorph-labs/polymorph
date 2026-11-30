@@ -5,6 +5,7 @@ import { format, type Options } from 'prettier'
 import { restParameters } from './action-type'
 import { bindingReader, jsString, nodeInputs, withNodeType } from './emit-vue'
 import {
+  drawsNothingAt,
   isBinding,
   isDrawnFrom,
   isEach,
@@ -12,6 +13,8 @@ import {
   isObjectValue,
   isWhen,
   itemNames,
+  onlyWhen,
+  whenAnswers,
   whenForm,
   type ScreenSpec,
   type SpecEach,
@@ -104,6 +107,11 @@ interface Walk {
   types: ReadonlyMap<string, string>
   /** The inputs that are a node, each a snippet the markup renders. */
   nodes: ReadonlySet<string>
+  /**
+   * The snippets declared inside each `$each` around what is being written, innermost last:
+   * a snippet that reads an item is declared in its list's block, where the item is in scope.
+   */
+  local: { indent: number; snippets: Markup[] }[]
 }
 
 /** The component, formatted. `header` is the doc comment the React emitter writes. */
@@ -126,6 +134,7 @@ export async function svelteScreen(
     items: [],
     types: new Map(spec.inputs.map((input) => [input.name, input.type])),
     nodes: nodeInputs(spec, 'svelte'),
+    local: [],
   }
   const root = elementMarkup(spec.root, walk, 0)
   const markup = topLevel([...walk.hoisted, root], walk)
@@ -232,6 +241,8 @@ function elementMarkup(node: SpecElement, walk: Walk, indent: number): Markup {
     const reading = walk.read(node.component, name)
     if (reading.kind === 'slot' && reading.name === 'default') {
       content = nodesOf(value)
+    } else if (reading.kind === 'slot' && onlyWhen(value) !== null) {
+      attributes.push({ name, value: { $: choice(name, onlyWhen(value) as SpecWhen, walk) } })
     } else if (reading.kind === 'slot' || reading.kind === 'scoped-slot') {
       if (drawsNothing(value)) continue
       // A structured value is an expression; a render function or a node handed
@@ -405,9 +416,12 @@ function drawnFrom(form: SpecEach | SpecWhen, walk: Walk, indent: number): Marku
   if (isEach(form)) {
     walk.taken.add(form.as)
     walk.items.push(form.as)
+    walk.local.push({ indent: indent + 2, snippets: [] })
     try {
       const key = form.key === undefined ? form.as : `${form.as}.${form.key}`
-      const inner = [elementMarkup(form.element, walk, indent + 2)]
+      const element = elementMarkup(form.element, walk, indent + 2)
+      // The snippets the element's slots choose between, declared before it in the block.
+      const inner = [...(walk.local.at(-1)?.snippets ?? []), element]
       return block(
         `{#each ${form.$each} as ${form.as} (${key})`,
         '}',
@@ -419,6 +433,7 @@ function drawnFrom(form: SpecEach | SpecWhen, walk: Walk, indent: number): Marku
       )
     } finally {
       walk.items.pop()
+      walk.local.pop()
     }
   }
   const chosen = whenForm(form)
@@ -575,6 +590,58 @@ function hoist(holder: SpecElement, key: string, nodes: SpecValue[], walk: Walk)
     '}',
     children(nodes, walk, 2),
     0,
+    walk,
+  )
+  return name
+}
+
+/**
+ * A slot whose one value is a `$when`, as the expression its attribute holds: the snippet of
+ * the answer that holds, and `undefined` while no answer draws, so the member reads the slot as
+ * not given, as it reads one the spec leaves out. A snippet declared inside the member's tags
+ * would always be given. Each answer's snippet is declared at the top of the markup, or, inside
+ * a `$each`, in the list's block before the element, where the item is in scope; a snippet in a
+ * block is not a prop of the member around the block.
+ */
+function choice(name: string, when: SpecWhen, walk: Walk): string {
+  // Declared in the order of the answers, before the expression names them.
+  const answers = whenAnswers(when)
+    .filter(({ value }) => !drawsNothingAt(value))
+    .map(({ test, value }) => ({
+      condition:
+        typeof test === 'string'
+          ? `${when.$when} === ${jsString(test)}`
+          : test
+            ? when.$when
+            : `!${when.$when}`,
+      snippet: declare(name, nodesOf(value), walk),
+    }))
+  return answers.reduceRight(
+    (rest, { condition, snippet }) => `${condition} ? ${snippet} : ${rest}`,
+    'undefined',
+  )
+}
+
+/** A snippet of `nodes`, declared where `choice` says, and its name. */
+function declare(key: string, nodes: SpecValue[], walk: Walk): string {
+  const base = `${key.replace(/[^A-Za-z0-9_$]/g, '')}Snippet`
+  let name = base
+  for (let count = 2; walk.taken.has(name); count += 1) name = `${base}${count}`
+  walk.taken.add(name)
+  const scope = walk.local.at(-1)
+  const into = scope?.snippets ?? walk.hoisted
+  const indent = scope?.indent ?? 0
+  // Its place is claimed before its content is laid out, so a snippet the content declares
+  // comes after it.
+  const at = into.length
+  into.push({ lines: [], tail: '', flat: '' })
+  into[at] = block(
+    `{#snippet ${name}()`,
+    '}',
+    '{/snippet',
+    '}',
+    children(nodes, walk, indent + 2),
+    indent,
     walk,
   )
   return name

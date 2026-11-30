@@ -472,6 +472,41 @@ export function whenForm(when: SpecWhen): WhenForm {
     : { kind: 'boolean', negated: false, then: yes, otherwise: no }
 }
 
+/**
+ * A `$when` as a chain of answers, each with a test of its own: a boolean's
+ * `true` and `false`, a union's literals. An emitter writes a slot whose one
+ * value is a `$when` as a choice between the answers and nothing, so a slot
+ * is absent while no answer draws, and a member's "slot given" branch does
+ * not run for a slot that holds nothing.
+ */
+export type WhenAnswer = { test: boolean | string; value: SpecValue }
+
+export function whenAnswers(when: SpecWhen): WhenAnswer[] {
+  const boolean = decidesByBoolean(when)
+  return Object.entries(when.cases).map(([literal, value]) => ({
+    test: boolean ? literal === 'true' : literal,
+    value,
+  }))
+}
+
+/**
+ * The `$when` a slot's value is, when it is one: the value itself, or a list
+ * that holds it and nothing else that draws. `null` for anything else.
+ */
+export function onlyWhen(value: SpecValue): SpecWhen | null {
+  const items = (
+    Array.isArray(value) ? (value.flat(Infinity as 1) as SpecValue[]) : [value]
+  ).filter((item) => item !== null && typeof item !== 'boolean')
+  const [only] = items
+  return items.length === 1 && only !== undefined && isWhen(only) ? only : null
+}
+
+/** Whether a value draws nothing: `null`, a boolean, or a list of those. */
+export const drawsNothingAt = (value: SpecValue): boolean =>
+  Array.isArray(value)
+    ? (value.flat(Infinity as 1) as SpecValue[]).every(drawsNothingAt)
+    : value === null || typeof value === 'boolean'
+
 /** Whether a `$when` decides by a boolean: every case it names is `true` or `false`. */
 export const decidesByBoolean = (when: SpecWhen): boolean =>
   Object.keys(when.cases).length > 0 &&
