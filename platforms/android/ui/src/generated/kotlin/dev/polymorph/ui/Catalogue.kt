@@ -134,7 +134,7 @@ private val catalogueMembers: List<PMCatalogueEntry> = listOf(
     PMCatalogueEntry(name = "SplitButton", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "SplitPane", status = PMPlatformStatus.Adapted, rendersAs = "tablet only, side by side on tablets; one pane at a time on phones"),
     PMCatalogueEntry(name = "Stack", status = PMPlatformStatus.Native),
-    PMCatalogueEntry(name = "Stat", status = PMPlatformStatus.Adapted, rendersAs = "without the spark; the trend chip carries the direction"),
+    PMCatalogueEntry(name = "Stat", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Stepper", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "StreamingText", status = PMPlatformStatus.Native),
     PMCatalogueEntry(name = "Switch", status = PMPlatformStatus.Native),

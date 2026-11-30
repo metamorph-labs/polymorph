@@ -7,12 +7,10 @@
 // The stat row takes data, not composables: each `PMStatProps` is a Stat in a
 // Card, in equal tracks, all of them from 44rem and two below it, because a
 // stat's figure steps down to fit a half-width card, with the page gutter
-// between them rather than a space step. Stat draws without
-// its spark on Android, and its trend chip carries the direction, as the
-// platform map says. The body is the primary region and the secondary one at 2
-// to 1 from a 44rem body, stacked below it with the secondary second
-// (`PMPageRegions`); with no secondary the primary takes the width. Each
-// region is a column of the app's panels at the page gutter.
+// between them rather than a space step. The body is the primary region and
+// the secondary one at 2 to 1 from a 44rem body, stacked below it with the
+// secondary second (`PMPageRegions`); with no secondary the primary takes the
+// width. Each region is a column of the app's panels at the page gutter.
 //
 // The load status (`design/native/screen-contract.md`): the header renders in
 // every state. `loading` draws Skeleton stats, as many as the row holds (two,

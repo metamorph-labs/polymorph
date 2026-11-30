@@ -387,13 +387,6 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['ConfirmDialog'],
   },
   {
-    props: ['spark', 'sparkLabel'],
-    reason:
-      'The Android platform map adapts Stat to draw without its spark, because Sparkline is ' +
-      'absent there. The trend chip carries the direction.',
-    android: ['Stat'],
-  },
-  {
     props: [
       'DatePickerMessages.previousMonth',
       'DatePickerMessages.nextMonth',

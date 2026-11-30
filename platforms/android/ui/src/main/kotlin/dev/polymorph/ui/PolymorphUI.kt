@@ -651,7 +651,9 @@ fun PMAnnouncement(text: String?, modifier: Modifier = Modifier) {
  *   under it is read.
  * - `contains` lists members, comma-separated (`"Alert,Input"`), each of which
  *   must be the member of some node inside the root: a page archetype's state
- *   draws the affordance the screen contract names.
+ *   draws the affordance the screen contract names. A member may name
+ *   attributes its node must carry too, `Timeline[part=event current=true]`,
+ *   and one it must not carry with an empty value (`disabled=`).
  */
 class PMStateEntry(
     val name: String,
@@ -1069,6 +1071,9 @@ object PMSpecDefault {
 
     /** Heatmap's: an empty grid means no activity over the span the axes cover. */
     val chartGridMessages = chartMessages.copy(empty = "No activity in this range")
+
+    /** Stat's `sparkLabel` (`stat.md`): the sparkline's name, from the stat's label. */
+    fun sparkLabel(label: String): String = "$label, recent trend"
 
     /** The summaries' last sentence: the table twin exists. */
     private const val CHART_TWIN = "The same data is available as a table."

@@ -80,7 +80,7 @@ kinds:
 - a choice the platform has already made: `presentation` where the platform gives the member one
   form, `defaultOpen` on a system menu or picker, `initialFocus` and `alert` on an overlay,
   Textarea's `resize`, a sticky header in a scroll container the member does not own;
-- what a platform map adapts a member without: Citation's hover preview, Stat's spark on Android;
+- what a platform map adapts a member without: Citation's hover preview;
 - a name, a level or a state for something the platform's own control does not have: a month
   button in Material's range picker, a range's two ends in Compose's date field, which is one
   button, a heading's level on Android, a busy region on Android, the value an unfilled date

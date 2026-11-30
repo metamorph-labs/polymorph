@@ -6130,10 +6130,7 @@ fun interface PMStackRendering {
 
 // Stat
 
-/**
- * Stat's props (`design/components/stat.md`): A key number and how it moved. On Android it is
- * adapted: without the spark; the trend chip carries the direction.
- */
+/** Stat's props (`design/components/stat.md`): A key number and how it moved. */
 data class PMStatProps(
     val delta: PMStatDelta? = null,
     /**

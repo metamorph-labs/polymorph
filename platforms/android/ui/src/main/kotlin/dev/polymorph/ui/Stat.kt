@@ -15,22 +15,24 @@
 // arrow nor the colour is read aloud. `deltaLabel` gives the sentence in the
 // app's words, and `PMStrings`' "up 12% — positive" stands in for it.
 //
+// `spark` draws a small Sparkline at the value row's end, the path beside the
+// number, its foot on the value's baseline. The spark keeps its size and the
+// number takes the rest of the row, so the number steps down its ladder before
+// the spark would squash. `sparkLabel` names it from the stat's label,
+// "Revenue, recent trend" by default, and it reads as part of the one
+// statement.
+//
 // The value is a figure (`PMFigure`): one line that never breaks inside
 // itself, at the first of `text.3xl`, `text.2xl`, `text.xl` and `text.lg` at
 // which it fits, and at `text.lg` scaled down when even that does not.
 //
 // `loading` says the number has not arrived. The label row stays, and the value
 // and each part the caller passes that states the number (the trend chip, the
-// delta or the description, the footer) is a Skeleton of that part's size, so
-// the stat keeps its height when the number arrives. The value's Skeleton is
-// named by `loadingLabel`, "Loading" by default, and the rest are hidden, so
-// the stat reads as its label and "Loading": no value, delta or chip label is
-// drawn or read for a number that has not arrived.
-//
-// Adapted on Android, as the platform map says: without the spark. Android has
-// no first-party chart framework and Sparkline is absent there, so `spark` and
-// `sparkLabel` are not drawn, loading or not; the trend chip carries the
-// direction.
+// spark, the delta or the description, the footer) is a Skeleton of that part's
+// size, so the stat keeps its height when the number arrives. The value's
+// Skeleton is named by `loadingLabel`, "Loading" by default, and the rest are
+// hidden, so the stat reads as its label and "Loading": no value, delta, chip
+// label or spark name is drawn or read for a number that has not arrived.
 
 package dev.polymorph.ui
 
@@ -67,6 +69,7 @@ object PMStat : PMStatRendering {
             positive?.let { put("positive", it.toString()) }
             props.trend?.let { put("trend", it.direction.value) }
             if (props.footer != null) put("footer", "true")
+            if (props.spark != null) put("spark", "true")
         }
 
         Column(
@@ -101,21 +104,47 @@ object PMStat : PMStatRendering {
                     }
                 }
             }
-            if (loading) {
-                // The value's line box, and the one placeholder TalkBack reads.
-                PMSkeleton(
-                    label = props.loadingLabel ?: strings.loading,
-                    textStep = PMSkeletonTextStep.TextStep3xl,
-                    width = PMSkeletonWidth.Width10,
-                )
+            val value: @Composable (Modifier) -> Unit = { modifier ->
+                if (loading) {
+                    // The value's line box, and the one placeholder TalkBack reads.
+                    Box(modifier) {
+                        PMSkeleton(
+                            label = props.loadingLabel ?: strings.loading,
+                            textStep = PMSkeletonTextStep.TextStep3xl,
+                            width = PMSkeletonWidth.Width10,
+                        )
+                    }
+                } else {
+                    // A figure: one line, stepped down the ladder to fit (`stat.md`, The value's fit).
+                    PMFigure(
+                        text = props.value,
+                        ladder = listOf(theme.text.text3xl, theme.text.text2xl, theme.text.xl, theme.text.lg),
+                        color = colors.textPrimary.color,
+                        tabular = numeric,
+                        modifier = modifier,
+                    )
+                }
+            }
+            val spark = props.spark
+            if (spark == null) {
+                value(Modifier)
             } else {
-                // A figure: one line, stepped down the ladder to fit (`stat.md`, The value's fit).
-                PMFigure(
-                    text = props.value,
-                    ladder = listOf(theme.text.text3xl, theme.text.text2xl, theme.text.xl, theme.text.lg),
-                    color = colors.textPrimary.color,
-                    tabular = numeric,
-                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(space.s3)) {
+                    // The figure sits on its baseline; a placeholder has none, so its foot stands in.
+                    val line = if (loading) Modifier.alignBy { it.measuredHeight } else Modifier.alignByBaseline()
+                    value(Modifier.weight(1f).then(line))
+                    Box(Modifier.alignBy { it.measuredHeight }) {
+                        if (loading) {
+                            // Shorter than the value's line box, so the row keeps its height.
+                            PMSkeleton(shape = PMSkeletonShape.Rect, size = PMSpaceStep.S6, width = PMSkeletonWidth.Width9)
+                        } else {
+                            PMSparkline(
+                                data = spark,
+                                label = props.sparkLabel?.invoke(props.label) ?: PMSpecDefault.sparkLabel(props.label),
+                            )
+                        }
+                    }
+                }
             }
             if (loading && delta != null) {
                 // No direction, value or sentiment for a number that has not arrived.
@@ -183,6 +212,9 @@ object StatStates : PMStates {
     private const val plan = "Plan"
     private const val revenue = "Revenue"
 
+    private val falling = listOf(42.0, 40.0, 41.0, 38.0, 35.0, 36.0, 33.0, 31.0, 32.0, 29.0, 27.0, 26.0)
+    private val rising = listOf(180.0, 195.0, 190.0, 210.0, 220.0, 216.0, 240.0, 251.0, 248.0, 262.0, 270.0, 284.0)
+
     private val footer = PMStatFooter(primary = "Trending up this month", secondary = "Visitors for the last six months")
     private val fewer = PMStatFooter(primary = "Fewer escalations", secondary = "Compared with last quarter")
 
@@ -216,6 +248,23 @@ object StatStates : PMStates {
             PMStateEntry("trend without a footer", expect = mapOf("trend" to "up")) {
                 PMStat(label = response, trend = PMStatTrend(PMDeltaDirection.Up, "4 fewer"), value = "2h 14m")
             },
+            PMStateEntry(
+                "spark down beside a down-positive delta",
+                expect = mapOf("direction" to "down", "positive" to "true", "spark" to "true"),
+            ) {
+                PMStat(
+                    delta = PMStatDelta("16m", PMDeltaDirection.Down, positive = true),
+                    label = response,
+                    spark = falling,
+                    value = "26m",
+                )
+            },
+            PMStateEntry("spark with the trend chip", expect = mapOf("trend" to "up", "spark" to "true")) {
+                PMStat(label = revenue, spark = rising, trend = PMStatTrend(PMDeltaDirection.Up, "+12.5%"), value = "$48,200")
+            },
+            PMStateEntry("spark alone", expect = mapOf("spark" to "true")) {
+                PMStat(label = open, spark = rising, value = "128")
+            },
             PMStateEntry("loading", expect = mapOf("loading" to "true")) {
                 PMStat(icon = PMIconRole.Time, label = response, loading = true, value = "")
             },
@@ -223,13 +272,14 @@ object StatStates : PMStates {
                 PMStat(delta = PMStatDelta("12%", PMDeltaDirection.Up), label = revenue, loading = true, value = "$48,200")
             },
             PMStateEntry(
-                "loading with a trend and a footer",
-                expect = mapOf("loading" to "true", "trend" to "up", "footer" to "true"),
+                "loading with a trend, a spark and a footer",
+                expect = mapOf("loading" to "true", "trend" to "up", "footer" to "true", "spark" to "true"),
             ) {
                 PMStat(
                     footer = footer,
                     label = revenue,
                     loading = true,
+                    spark = rising,
                     trend = PMStatTrend(PMDeltaDirection.Up, "+12.5%"),
                     value = "$48,200",
                 )

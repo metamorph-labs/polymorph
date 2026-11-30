@@ -130,8 +130,7 @@
       "status": "native"
     },
     "Dashboard": {
-      "status": "native",
-      "reason": "Its stats render as Stat does on Android, without the spark, and the trend chip carries the direction."
+      "status": "native"
     },
     "DataTable": {
       "status": "adapted",
@@ -417,8 +416,7 @@
       "status": "native"
     },
     "Stat": {
-      "status": "adapted",
-      "as": "without the spark; the trend chip carries the direction"
+      "status": "native"
     },
     "Stepper": {
       "status": "native"
