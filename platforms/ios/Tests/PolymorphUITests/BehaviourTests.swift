@@ -1855,7 +1855,12 @@
       var did: [String] = []
       var opened: [String] = []
       func timeline(routed: Bool) -> some View {
-        PMTimeline(
+        // Set in a statement: in a conditional with `nil`, the closure's `append` is ambiguous.
+        var route: (@MainActor (String) -> Void)? = nil
+        if routed {
+          route = { href in did.append("routed \(href)") }
+        }
+        return PMTimeline(
           props: PMTimelineProps(
             events: [
               PMTimelineEvent(
@@ -1866,7 +1871,7 @@
                 title: "Shipped", time: "Wednesday", onSelect: { did.append("picked shipped") },
                 current: true),
             ], label: "Order history",
-            onNavigate: routed ? { href in did.append("routed \(href)") } : nil)
+            onNavigate: route)
         )
         .environment(
           \.openURL,
