@@ -62,9 +62,11 @@ describe('every row is a named field', () => {
     // `Inline`, the `Inline` would drop every prop that is not a layout prop. The label's
     // `htmlFor` would point at an id no element has, and no row in the panel would have an
     // accessible name.
+    // A NumberInput's steppers are named with the field's label too ("Increase value"), so the
+    // number field is found by its role.
     inspect({ component: 'Progress', props: { label: 'Import', value: 40 } })
     expect(screen.getByLabelText('label')).toBeTruthy()
-    expect(screen.getByLabelText('value')).toBeTruthy()
+    expect(screen.getByRole('textbox', { name: 'value' })).toBeTruthy()
   })
 
   it('shows Reset only where there is a default to return to', () => {
@@ -105,7 +107,7 @@ describe('what a control writes when it is emptied', () => {
     // `Progress prop value wants \`number\`, got null`, a fault with no Reset next to it because a
     // required prop has none.
     const read = inspect({ component: 'Progress', props: { label: 'Import', value: 40 } })
-    const field = screen.getByLabelText('value')
+    const field = screen.getByRole('textbox', { name: 'value' })
     fireEvent.change(field, { target: { value: '' } })
     fireEvent.blur(field)
 

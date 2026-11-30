@@ -36,8 +36,9 @@ describe('the tokens page', () => {
   })
 
   it('names the components that read a role', () => {
+    // SearchPage's sticky search is drawn on the app's background, which the results scroll under.
     expect(readersOf('bg.app')).toContain('AppShell')
-    expect(usageOf('bg.app')).toBe('Used by AppShell.')
+    expect(usageOf('bg.app')).toBe('Used by AppShell and SearchPage.')
   })
 
   it('states sizes and fonts from the registry', () => {
