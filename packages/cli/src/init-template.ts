@@ -229,12 +229,6 @@ for (const path of ['/', '/settings']) {
       window.history.replaceState(null, '', path)
       const root = createRoot(document.body.appendChild(document.createElement('div')))
       flushSync(() => root.render(<App />))
-      // A page fades in as it arrives. It is measured once that has ended; a loop never ends.
-      const arriving = document
-        .getAnimations()
-        .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
-      await Promise.all(arriving.map((animation) => animation.finished.catch(() => undefined)))
-
       const { faults } = await measureLayout()
       root.unmount()
       expect(faults).toEqual([])
