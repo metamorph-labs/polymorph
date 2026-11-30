@@ -1,7 +1,7 @@
 import { dayText, shareText, shortDayText } from '../format'
 import { convert, currencyFor } from '../logic/currency'
 import { budgetSummary } from '../logic/trips'
-import { paths, useNavigate } from '../router'
+import { paths } from '../router'
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
 import { BudgetView } from './emitted/BudgetView'
@@ -14,7 +14,6 @@ export interface BudgetPageProps {
 /** One trip's budget, in the person's currency. Every amount is held in pounds and converted here. */
 export function BudgetPage({ tripId }: BudgetPageProps) {
   const { data, state, money } = useApp()
-  const navigate = useNavigate()
   const trip = state.trips.find((candidate) => candidate.id === tripId)
   if (trip === undefined) {
     return <NotFound title={EXTRA.itinerary.notFoundTitle} body={EXTRA.itinerary.notFoundBody} />
@@ -26,9 +25,12 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
   const summary = budgetSummary(trip)
   const over = summary.remainingGBP < 0
   const share = trip.budgetGBP === 0 ? 0 : Math.abs(summary.remainingGBP) / trip.budgetGBP
+  // A chart writes money as the rest of the app does: whole units and the currency's short
+  // symbol ("¥", not "JP¥").
   const moneyFormat = {
     style: 'currency',
     currency: currency.code,
+    currencyDisplay: 'narrowSymbol',
     maximumFractionDigits: 0,
   } as const
 
@@ -39,7 +41,6 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
       description={extra.budgetOf(money(trip.budgetGBP))}
       tripHref={paths.itinerary(trip.id)}
       tripLabel={trip.title}
-      onNavigate={navigate}
       stats={[
         {
           label: words.spent,
@@ -68,19 +69,13 @@ export function BudgetPage({ tripId }: BudgetPageProps) {
       }))}
       daySeries={[{ key: 'amount', label: extra.amountSeries }]}
       dayAxis={{ key: 'day', label: words.columns.day }}
-      // The axis names the currency once, so its ticks are plain numbers. A chart writes a
-      // currency with the long symbol ("JP¥140,000"), which takes a third of a phone's width.
-      moneyAxis={{
-        label: `${extra.amountSeries} (${currency.code})`,
-        format: { maximumFractionDigits: 0 },
-      }}
+      moneyAxis={{ label: extra.amountSeries, format: moneyFormat }}
       segments={summary.byCategory.map((entry) => ({
         key: entry.category,
         label: entry.category,
         value: Math.round(convert(entry.amountGBP, currency)),
       }))}
-      // The value alone: the chart draws a centre label over the lower part of the value.
-      centre={{ value: money(summary.spentGBP) }}
+      centre={{ value: money(summary.spentGBP), label: words.spent }}
       moneyFormat={moneyFormat}
       columns={[
         { key: 'date', header: words.columns.day, cell: (row) => dayText(row.date) },

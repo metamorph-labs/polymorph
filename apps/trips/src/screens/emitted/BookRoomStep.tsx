@@ -6,26 +6,18 @@
  * container that renders it owns all three.
  */
 
-import {
-  Alert,
-  Card,
-  ChoiceCard,
-  Heading,
-  Stack,
-  Text,
-  type ChoiceCardOption,
-} from '@polymorph/react-ui'
+import { Card, ChoiceCard, FormField, Stack, type ChoiceCardOption } from '@polymorph/react-ui'
 
 export interface BookRoomStepProps {
   /** The step's name. */
   title: string
-  /** The room heading's id, which the error summary links to. */
+  /** The room field's id, which the error summary links to. */
   roomId: string
   roomLabel: string
   rooms: ChoiceCardOption[]
   room: string | undefined
   onRoomChange: (value: string) => void
-  /** Set after a refused continue. An Alert with no title draws nothing. */
+  /** Set after a refused continue. */
   roomError: string | undefined
   extrasLabel: string
   extrasHelp: string
@@ -51,11 +43,7 @@ export function BookRoomStep({
   return (
     <Card title={title}>
       <Stack gap={6}>
-        <Stack gap={3}>
-          <Heading level={3} id={roomId}>
-            {roomLabel}
-          </Heading>
-          <Alert tone="danger" title={roomError} />
+        <FormField id={roomId} label={roomLabel} error={roomError} required>
           <ChoiceCard
             mode="single"
             label={roomLabel}
@@ -64,12 +52,8 @@ export function BookRoomStep({
             value={room}
             onChange={onRoomChange}
           />
-        </Stack>
-        <Stack gap={3}>
-          <Heading level={3}>{extrasLabel}</Heading>
-          <Text tone="secondary" size="sm">
-            {extrasHelp}
-          </Text>
+        </FormField>
+        <FormField label={extrasLabel} description={extrasHelp}>
           <ChoiceCard
             mode="multiple"
             label={extrasLabel}
@@ -78,7 +62,7 @@ export function BookRoomStep({
             value={extras}
             onChange={onExtrasChange}
           />
-        </Stack>
+        </FormField>
       </Stack>
     </Card>
   )

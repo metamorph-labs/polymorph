@@ -5,19 +5,24 @@
  *   node apps/trips/scripts/walk.mjs <base-url> <out-dir>
  *
  * For every screen it loads the address, at 375 and 1280 pixels wide, in light and dark, in two
- * themes. It saves a screenshot of each, runs axe on each, and records every console message and
- * page error. It then walks the flows a person does: the sign-in, a search, a booking from start
- * to finish, cancelling a booking, a scripted assistant turn with its approval, a stopped reply
- * and a change of currency. `report.json` in the out directory holds the result, and the exit
- * code is 1 when a flow failed, the console was not clean, a screen scrolls sideways, or axe found
- * a violation the app can answer for. A colour-contrast violation is a pairing's colours, which
- * the app does not choose, so the report holds those apart and they do not fail the walk.
+ * themes. It saves a screenshot of each, runs axe on each, measures its layout with
+ * `measureLayout` from `@polymorph/engine/testing`, and records every console message and page
+ * error. It then walks the flows a person does: the sign-in, a search, a booking from start to
+ * finish, cancelling a booking, a scripted assistant turn with its approval, a stopped reply and
+ * a change of currency, and measures every screen again in the longest currency. `report.json` in
+ * the out directory holds the result, and the exit code is 1 when a flow failed, the console was
+ * not clean, the measure found a layout fault, or axe found a violation the app can answer for. A
+ * colour-contrast violation is a pairing's colours, which the app does not choose, so the report
+ * holds those apart and they do not fail the walk.
+ *
+ * The base URL is the app's Vite dev server, which serves the measure's source to the page.
  */
 /* global window, document -- the functions handed to the page run there. */
 import { createRequire } from 'node:module'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
+import { fileURLToPath } from 'node:url'
 
 import { chromium } from 'playwright'
 
@@ -25,6 +30,8 @@ const require = createRequire(import.meta.url)
 const [base = 'http://localhost:5274', out = 'walk'] = process.argv.slice(2)
 mkdirSync(out, { recursive: true })
 const axeSource = readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8')
+/** The layout measure's source, as the dev server serves a file of the workspace. */
+const MEASURE = `/@fs${resolve(dirname(fileURLToPath(import.meta.url)), '../../../packages/engine/src/testing/measure.ts')}`
 
 const SCREENS = [
   ['sign-in', '/sign-in', false],
@@ -56,7 +63,7 @@ const COMPARE = [
   ['terminal', 'petrol', 'dark'],
 ]
 
-const report = { base, screens: [], flows: [], console: [], axe: [], contrast: [], figures: [] }
+const report = { base, screens: [], flows: [], console: [], axe: [], contrast: [], layout: [] }
 const file = (violation, label) =>
   (violation.id === 'color-contrast' ? report.contrast : report.axe).push({ label, ...violation })
 const browser = await chromium.launch()
@@ -100,9 +107,14 @@ async function axe(page) {
   }))
 }
 
-/** Whether the document scrolls sideways: something is wider than the window. */
-const overflows = (page) =>
-  page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)
+/** The page's layout faults, as `measureLayout` names them. */
+async function measure(page) {
+  const { faults } = await page.evaluate(
+    async (path) => (await import(/* @vite-ignore */ path)).measureLayout(),
+    MEASURE,
+  )
+  return faults
+}
 
 /**
  * Each wearing of the app a screen is opened in. The review set is two pairings in both modes.
@@ -147,15 +159,16 @@ for (const { system, palette, mode, label: labelOf } of WEARINGS) {
         ])
         await page.screenshot({ path: join(out, `${label}.png`), fullPage: false })
         const violations = await axe(page)
-        const sideways = await overflows(page)
+        const faults = await measure(page)
         report.screens.push({
           label,
           path,
           worn,
-          sideways,
+          faults: faults.length,
           violations: violations.length,
           console: messages.length,
         })
+        for (const fault of faults) report.layout.push({ label, ...fault })
         for (const violation of violations) file(violation, label)
         for (const message of messages) report.console.push({ label, message })
         await context.close()
@@ -193,44 +206,6 @@ async function flow(name, width, signedIn, run, theme = {}) {
   await context.close()
 }
 
-/**
- * The figures on the page that break across lines or run past a clipping ancestor: each as its
- * text and what is wrong with it.
- */
-function figures(page) {
-  return page.evaluate(() => {
-    const found = []
-    const walker = document.createTreeWalker(document.body, window.NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
-      const text = node.nodeValue ?? ''
-      for (const match of text.matchAll(/[¥£€$]\s?\d[\d,.]*/g)) {
-        const range = document.createRange()
-        range.setStart(node, match.index)
-        range.setEnd(node, match.index + match[0].length)
-        const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
-        if (rects.length === 0) continue
-        const tops = new Set(rects.map((rect) => Math.round(rect.top)))
-        if (tops.size > 1) found.push(`${match[0]} breaks`)
-        const right = Math.max(...rects.map((rect) => rect.right))
-        for (let box = node.parentElement; box !== null; box = box.parentElement) {
-          const style = window.getComputedStyle(box)
-          if (style.overflowX === 'visible') continue
-          // A box that scrolls shows the figure when the person scrolls it; a box that clips
-          // does not.
-          const scrolls = style.overflowX === 'auto' || style.overflowX === 'scroll'
-          // Text for a screen reader sits in a box one pixel wide and is not drawn.
-          if (box.getBoundingClientRect().width <= 2) break
-          if (!scrolls && right > box.getBoundingClientRect().right + 1) {
-            found.push(`${match[0]} is cut off`)
-          }
-          break
-        }
-      }
-    }
-    return found
-  })
-}
-
 /** Picks an option of a Select, which is a button that opens a list. */
 async function choose(page, field, option) {
   await page.getByRole('combobox', { name: field }).click()
@@ -245,10 +220,11 @@ for (const [width] of WIDTHS) {
     await heading(page, 'Sign in to Outbound')
     await page.getByRole('textbox').focus()
     await page.keyboard.type('2079460958')
-    await page.keyboard.press('Tab')
+    // Enter in the field sends the code. The new step's title takes focus, and the code is next.
     await page.keyboard.press('Enter')
     await page.getByText('Any six digits work', { exact: false }).waitFor()
     await shot('code')
+    await page.keyboard.press('Tab')
     await page.keyboard.type('246810')
     // The address that was asked for loads once the person is in.
     await heading(page, 'Kyoto with the family')
@@ -256,10 +232,16 @@ for (const [width] of WIDTHS) {
 
   await flow('search', width, true, async (page, shot) => {
     await page.goto(`${base}/explore`)
-    await page.getByRole('button', { name: 'Filters' }).click()
-    await page.getByText('Price per night').waitFor()
-    await shot('filters')
-    await page.keyboard.press('Escape')
+    // On a phone the filters fold behind one control; on a wide page they are in the row.
+    if (width < 600) {
+      await page.getByRole('button', { name: 'Filters' }).click()
+      await page.getByText('Price per night').waitFor()
+      await shot('filters')
+      await page.keyboard.press('Escape')
+    } else {
+      await page.getByText('Price per night').waitFor()
+      await shot('filters')
+    }
     await page.getByRole('searchbox').fill('zzz')
     await page.getByText('No stays match').waitFor()
     await shot('empty')
@@ -269,7 +251,8 @@ for (const [width] of WIDTHS) {
     await page.getByText('1 of 6 results').waitFor()
     await page.getByRole('link', { name: 'Riad Zitoun' }).click()
     await heading(page, 'Riad Zitoun')
-    await page.getByRole('button', { name: 'View photos' }).click()
+    // The picture on show opens the lightbox.
+    await page.locator('[data-detail-page-part="media"] [data-pressable]').first().click()
     await page.getByRole('dialog', { name: 'Photos of Riad Zitoun' }).waitFor()
     await shot('lightbox')
     await page.keyboard.press('Escape')
@@ -334,9 +317,10 @@ for (const [width] of WIDTHS) {
     await page.getByRole('button', { name: 'Book it' }).click({ timeout: 30_000 })
     await page.getByText('Booked. Pena Palace is on day 3', { exact: false }).waitFor()
     await shot('approved')
-    // A second prompt, stopped while it streams.
-    // It is asked from the row of suggestions above the composer.
+    // A second prompt, stopped while it streams. A press on the row of suggestions above the
+    // composer writes it into the field, and Enter sends it.
     await page.getByRole('button', { name: 'Find dinner near the stay in Kyoto' }).click()
+    await page.keyboard.press('Enter')
     await page.getByRole('button', { name: 'Stop' }).click()
     await page.getByText('Stopped before it finished.').waitFor()
     await shot('stopped')
@@ -365,7 +349,7 @@ for (const [width] of WIDTHS) {
     await heading(page, 'Sign in to Outbound')
   })
 
-  // Every figure in the longest currency: none breaks across lines and none is cut off.
+  // Every screen in the longest currency, measured: no figure breaks across lines or is cut off.
   for (const system of ['plain', 'pop', 'terminal']) {
     await flow(
       `yen-${system}`,
@@ -387,11 +371,12 @@ for (const [width] of WIDTHS) {
             path: join(out, `yen-${system}-${width}-${name}.png`),
             fullPage: true,
           })
-          broken.push(...(await figures(page)).map((figure) => `${name}: ${figure}`))
+          for (const fault of await measure(page)) {
+            report.layout.push({ label: `yen-${system}-${width}-${name}`, ...fault })
+            broken.push(`${name}: ${fault.kind} ${fault.element}`)
+          }
         }
-        report.figures.push(...broken.map((figure) => `${system} ${width} ${figure}`))
-        if (broken.length > 0)
-          throw new Error(`figures that break or are cut off: ${broken.join('; ')}`)
+        if (broken.length > 0) throw new Error(`layout faults in yen: ${broken.join('; ')}`)
         await shot('last')
       },
       { system },
@@ -403,7 +388,9 @@ await browser.close()
 writeFileSync(join(out, 'report.json'), `${JSON.stringify(report, null, 2)}\n`)
 
 const failed = report.flows.filter((entry) => !entry.passed)
-const sideways = report.screens.filter((entry) => entry.sideways)
+const kinds = Object.entries(Object.groupBy(report.layout, (fault) => fault.kind)).map(
+  ([kind, faults]) => `  ${kind}: ${faults.length}`,
+)
 const lines = [
   `${report.screens.length} screens, ${report.flows.length} flows`,
   `flows failed: ${failed.length}`,
@@ -411,8 +398,9 @@ const lines = [
   `console messages: ${report.console.length}`,
   `axe violations: ${report.axe.length}`,
   `colour contrast, by pairing: ${report.contrast.length}`,
-  `screens that scroll sideways: ${sideways.length}`,
+  `layout faults: ${report.layout.length}`,
+  ...kinds,
 ]
 process.stdout.write(`${lines.join('\n')}\n`)
 process.exitCode =
-  failed.length + report.console.length + report.axe.length + sideways.length > 0 ? 1 : 0
+  failed.length + report.console.length + report.axe.length + report.layout.length > 0 ? 1 : 0

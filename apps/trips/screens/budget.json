@@ -26,7 +26,6 @@
     { "name": "description", "type": "string", "doc": "The budget itself, already formatted." },
     { "name": "tripHref", "type": "string" },
     { "name": "tripLabel", "type": "string" },
-    { "name": "onNavigate", "type": "(href: string) => void" },
     {
       "name": "stats",
       "type": "StatProps[]",
@@ -55,8 +54,7 @@
           "href": { "$": "tripHref" },
           "variant": "button",
           "buttonVariant": "outline",
-          "tone": "neutral",
-          "onNavigate": { "$": "onNavigate" }
+          "tone": "neutral"
         },
         "children": [{ "$": "tripLabel" }]
       },

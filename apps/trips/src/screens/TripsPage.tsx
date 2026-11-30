@@ -1,30 +1,16 @@
 import { useEffect, useState } from 'react'
 
-import {
-  Badge,
-  Card,
-  Heading,
-  Grid,
-  Image,
-  Inline,
-  Link,
-  RelativeTime,
-  Skeleton,
-  Stack,
-  Text,
-  type BadgeProps,
-} from '@polymorph/react-ui'
+import { Link, type BadgeProps } from '@polymorph/react-ui'
 
-import type { TripStatus } from '../data/types'
+import type { Stay, Trip, TripStatus } from '../data/types'
 import { dayText } from '../format'
 import { picturesOf } from '../art/pictures'
 import { tripsFor, type TripFilter } from '../logic/trips'
-import { paths, useNavigate } from '../router'
+import { paths } from '../router'
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
 import { TripsView } from './emitted/TripsView'
 
-/** The tone each status wears. The word carries the meaning, and the tone repeats it. */
 export const STATUS_TONE: Record<TripStatus, NonNullable<BadgeProps['tone']>> = {
   confirmed: 'success',
   pending: 'info',
@@ -34,6 +20,45 @@ export const STATUS_TONE: Record<TripStatus, NonNullable<BadgeProps['tone']>> = 
 }
 
 const FILTERS: readonly TripFilter[] = ['upcoming', 'past']
+
+/** One trip as its card draws it. The whole card opens the trip: Card's own link covers it. */
+export interface TripCard {
+  id: string
+  href: string
+  title: string
+  pictured: boolean
+  pictureSrc: string
+  pictureAlt: string
+  statusTone: NonNullable<BadgeProps['tone']>
+  status: string
+  /** False for a trip made by a booking, which is titled with the stay line's words already. */
+  showsStay: boolean
+  stayLine: string
+  dates: string
+  nightsAndGuests: string
+  start: string
+}
+
+function cardOf(trip: Trip, stay: Stay | undefined, status: string): TripCard {
+  const extra = EXTRA.trips
+  const picture = stay === undefined ? undefined : picturesOf(stay.id)[0]
+  const stayLine = stay === undefined ? '' : extra.stayIn(stay.name, stay.city)
+  return {
+    id: trip.id,
+    href: paths.itinerary(trip.id),
+    title: trip.title,
+    pictured: picture !== undefined,
+    pictureSrc: picture?.src ?? '',
+    pictureAlt: picture?.alt ?? '',
+    statusTone: STATUS_TONE[trip.status],
+    status,
+    showsStay: stayLine !== '' && stayLine !== trip.title,
+    stayLine,
+    dates: EXTRA.itinerary.dates(dayText(trip.start), dayText(trip.end)),
+    nightsAndGuests: `${extra.nights(trip.nights)}, ${extra.guests(trip.guests)}`,
+    start: trip.start,
+  }
+}
 
 export interface TripsPageProps {
   /** How long the list pretends to load, in milliseconds. A test passes 0. */
@@ -46,7 +71,6 @@ export interface TripsPageProps {
  */
 export function TripsPage({ loadMs = 700 }: TripsPageProps) {
   const { data, state } = useApp()
-  const navigate = useNavigate()
   const words = data.words.trips
   const extra = EXTRA.trips
   const [filter, setFilter] = useState<TripFilter>('upcoming')
@@ -72,7 +96,6 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
       filter={filter}
       onFilterChange={(value) => setFilter(value as TripFilter)}
       refreshLabel={extra.refresh}
-      refreshing={loading}
       onRefresh={() => setLoad((count) => count + 1)}
       empty={!loading && trips.length === 0}
       emptyState={
@@ -82,78 +105,22 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
               title: words.emptyUpcomingTitle,
               description: words.emptyUpcomingBody,
               action: (
-                <Link
-                  href={paths.explore}
-                  variant="button"
-                  buttonVariant="soft"
-                  onNavigate={navigate}
-                >
+                <Link href={paths.explore} variant="button" buttonVariant="soft">
                   {words.findStay}
                 </Link>
               ),
             }
           : { icon: 'calendar', title: words.emptyPastTitle, description: words.emptyPastBody }
       }
-      list={
-        // The list page's body is bare, so the cards sit on the page with no panel around them,
-        // and the Grid's edges are the page's content box.
-        loading ? (
-          <Grid columns={3} gap={5}>
-            {[0, 1, 2].map((tile) => (
-              <Stack key={tile} gap={3}>
-                <Skeleton label={tile === 0 ? extra.loading : undefined} shape="rect" size={10} />
-                <Skeleton textStep="md" width={8} />
-                <Skeleton textStep="sm" width="full" />
-              </Stack>
-            ))}
-          </Grid>
-        ) : (
-          <Grid columns={3} gap={5}>
-            {trips.map((trip) => {
-              const stay = data.stays.find((candidate) => candidate.id === trip.stayId)
-              const picture = stay === undefined ? undefined : picturesOf(stay.id)[0]
-              return (
-                // The whole card opens the trip: Card's own link covers it and carries the name.
-                <Card
-                  key={trip.id}
-                  as="article"
-                  href={paths.itinerary(trip.id)}
-                  label={trip.title}
-                  onNavigate={navigate}
-                >
-                  <Stack gap={3}>
-                    {picture === undefined ? null : (
-                      <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} />
-                    )}
-                    <Stack gap={2}>
-                      <Heading level={2}>{trip.title}</Heading>
-                      <Inline>
-                        <Badge tone={STATUS_TONE[trip.status]}>{words.statuses[trip.status]}</Badge>
-                      </Inline>
-                    </Stack>
-                    <Stack gap={1}>
-                      {/* A trip made by a booking is titled with these words already. */}
-                      {stay === undefined ||
-                      extra.stayIn(stay.name, stay.city) === trip.title ? null : (
-                        <Text>{extra.stayIn(stay.name, stay.city)}</Text>
-                      )}
-                      <Text size="sm" tone="secondary">
-                        {EXTRA.itinerary.dates(dayText(trip.start), dayText(trip.end))}
-                      </Text>
-                      <Text size="sm" tone="secondary">
-                        {`${extra.nights(trip.nights)}, ${extra.guests(trip.guests)}`}
-                      </Text>
-                      <Text size="sm" tone="secondary">
-                        <RelativeTime value={trip.start} mode="relative" format="long" />
-                      </Text>
-                    </Stack>
-                  </Stack>
-                </Card>
-              )
-            })}
-          </Grid>
-        )
-      }
+      loading={loading}
+      loadingLabel={extra.loading}
+      trips={trips.map((trip) =>
+        cardOf(
+          trip,
+          data.stays.find((candidate) => candidate.id === trip.stayId),
+          words.statuses[trip.status],
+        ),
+      )}
     />
   )
 }

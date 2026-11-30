@@ -5,11 +5,12 @@ import { userEvent } from 'vitest/browser'
 import { NO_FILTERS } from '../logic/search'
 import { open } from '../test/open'
 
+/** Each result card's link, by its name: a card's link covers it and is named by the card's label. */
 const stayLinks = () =>
   screen
-    .getAllByRole('link')
+    .queryAllByRole('link')
     .filter((link) => link.getAttribute('href')?.startsWith('/stays/'))
-    .map((link) => link.textContent)
+    .map((link) => link.getAttribute('aria-label'))
 
 describe('Explore', () => {
   it('lists every stay with its place and its price a night', () => {

@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useThemeValues } from '@polymorph/react'
 import {
   Badge,
-  Button,
   Card,
   DescriptionList,
   DetailPage,
@@ -25,7 +24,7 @@ import { ratingText } from '../format'
 import { LOCALE } from '../logic/currency'
 import { picturesOf } from '../art/pictures'
 import { dataUrl, mapSvg } from '../logic/map'
-import { paths, useNavigate } from '../router'
+import { navigate, paths } from '../router'
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
 import { NotFound } from './NotFound'
@@ -69,10 +68,12 @@ export interface StayPageProps {
   stayId: string
 }
 
-/** One stay: its pictures, what it is, what it has, what guests wrote, its facts and where it is. */
+/**
+ * One stay: its pictures, what it is, what it has, what guests wrote, its facts and where it is.
+ * A press on a picture opens it large, at the same place in the set.
+ */
 export function StayPage({ stayId }: StayPageProps) {
   const { data, money } = useApp()
-  const navigate = useNavigate()
   const [photo, setPhoto] = useState(0)
   const [lightbox, setLightbox] = useState(false)
   const stay = data.stays.find((candidate) => candidate.id === stayId)
@@ -90,6 +91,28 @@ export function StayPage({ stayId }: StayPageProps) {
       title={stay.name}
       backLabel={extra.back}
       onBack={() => navigate(paths.explore)}
+      media={
+        <Carousel
+          label={EXTRA.explore.photosOf(stay.name)}
+          previousLabel={EXTRA.explore.previousPhoto}
+          nextLabel={EXTRA.explore.nextPhoto}
+          index={photo}
+          onIndexChange={setPhoto}
+          slides={pictures.map((picture) => ({
+            id: picture.subject,
+            label: picture.subject,
+            content: (
+              <Image
+                src={picture.src}
+                alt={picture.alt}
+                aspectRatio={3 / 2}
+                loading="eager"
+                onClick={() => setLightbox(true)}
+              />
+            ),
+          }))}
+        />
+      }
       meta={
         <Inline gap={3} align="center" wrap>
           <Rating
@@ -107,12 +130,7 @@ export function StayPage({ stayId }: StayPageProps) {
         </Inline>
       }
       actions={
-        <Link
-          href={paths.book(stay.id)}
-          variant="button"
-          buttonVariant="solid"
-          onNavigate={navigate}
-        >
+        <Link href={paths.book(stay.id)} variant="button" buttonVariant="solid">
           {words.book}
         </Link>
       }
@@ -138,37 +156,12 @@ export function StayPage({ stayId }: StayPageProps) {
       }
     >
       <Stack gap={6}>
-        {/* The price is in the main column, so it is above the picture on a phone too. */}
+        {/* The price is the main column's first fact, so it is above the aside on a phone too. */}
         <Stat
           label={data.words.explore.filters.price}
           value={money(stay.pricePerNightGBP)}
           numeric
         />
-        <Stack gap={3}>
-          <Carousel
-            label={EXTRA.explore.photosOf(stay.name)}
-            previousLabel={EXTRA.explore.previousPhoto}
-            nextLabel={EXTRA.explore.nextPhoto}
-            index={photo}
-            onIndexChange={setPhoto}
-            slides={pictures.map((picture) => ({
-              id: picture.subject,
-              label: picture.subject,
-              content: (
-                <Image src={picture.src} alt={picture.alt} aspectRatio={3 / 2} loading="eager" />
-              ),
-            }))}
-          />
-          <Inline justify="end">
-            <Button
-              variant="outline"
-              tone="neutral"
-              size="sm"
-              label={extra.viewPhotos}
-              onClick={() => setLightbox(true)}
-            />
-          </Inline>
-        </Stack>
         <Lightbox
           label={EXTRA.explore.photosOf(stay.name)}
           images={pictures}

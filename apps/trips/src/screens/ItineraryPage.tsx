@@ -11,7 +11,6 @@ import {
   Heading,
   Inline,
   Link,
-  List,
   MasterDetailPage,
   QRCode,
   Stack,
@@ -23,9 +22,8 @@ import {
 
 import type { ItemKind, Trip, TripItem } from '../data/types'
 import { dayText } from '../format'
-import { daysAndHours, departure, isPast, itemsByDay } from '../logic/trips'
-import { useNow } from '../now'
-import { navigate as go, paths, useNavigate } from '../router'
+import { departure, isPast, itemsByDay } from '../logic/trips'
+import { navigate, paths } from '../router'
 import { useApp } from '../state/store'
 import { EXTRA } from '../words'
 import { NotFound } from './NotFound'
@@ -111,7 +109,7 @@ function Booking({ trip, item }: BookingProps) {
         onConfirm={() => {
           dispatch({ type: 'cancelBooking', tripId: trip.id, itemId: item.id })
           toast.success(words.cancelled)
-          go(paths.itinerary(trip.id), { replace: true })
+          navigate(paths.itinerary(trip.id), { replace: true })
         }}
       />
       <Stack gap={3}>
@@ -146,8 +144,6 @@ export interface ItineraryPageProps {
  */
 export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
   const { data, state } = useApp()
-  const navigate = useNavigate()
-  const now = useNow()
   const trip = state.trips.find((candidate) => candidate.id === tripId)
   if (trip === undefined) {
     return <NotFound title={EXTRA.itinerary.notFoundTitle} body={EXTRA.itinerary.notFoundBody} />
@@ -158,9 +154,6 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
   const days = itemsByDay(trip)
   const open = trip.items.find((item) => item.id === itemId)
   const left = departure(trip).slice(0, 10) < data.today || isPast(trip, data.today)
-  // Days and hours while more than a day is left; the Countdown member counts the last day, since
-  // it writes hours, minutes and seconds only.
-  const far = daysAndHours(departure(trip), now)
   // The delay shows on this trip's itinerary and nowhere else. The open booking says it itself.
   const delayed = state.notifications.delays
     ? trip.items.find((item) => item.delay !== undefined && item.date >= data.today)
@@ -175,13 +168,7 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
       onBack={() => navigate(paths.itinerary(trip.id))}
       emptyState={{ icon: 'calendar', title: extra.emptyTitle, description: extra.emptyBody }}
       actions={
-        <Link
-          href={paths.budget(trip.id)}
-          variant="button"
-          buttonVariant="outline"
-          tone="neutral"
-          onNavigate={navigate}
-        >
+        <Link href={paths.budget(trip.id)} variant="button" buttonVariant="outline" tone="neutral">
           {words.budget}
         </Link>
       }
@@ -192,9 +179,7 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
               tone="warning"
               title={delayed.title}
               action={
-                <Link href={paths.booking(trip.id, delayed.id)} onNavigate={navigate}>
-                  {EXTRA.shell.delayAction}
-                </Link>
+                <Link href={paths.booking(trip.id, delayed.id)}>{EXTRA.shell.delayAction}</Link>
               }
             >
               {delayed.delay?.message}
@@ -211,11 +196,7 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
                 <Text size="sm" tone="secondary">
                   {words.countdownLabel}
                 </Text>
-                {far === null ? (
-                  <Countdown label={words.countdownLabel} until={departure(trip)} />
-                ) : (
-                  <Text>{extra.left(far.days, far.hours)}</Text>
-                )}
+                <Countdown label={words.countdownLabel} until={departure(trip)} largestUnit="day" />
               </Inline>
             )}
           </Inline>
@@ -230,28 +211,26 @@ export function ItineraryPage({ tripId, itemId }: ItineraryPageProps) {
               return (
                 <Stack key={day.day} gap={2}>
                   {/* A label, not a heading: a heading here would be level 2, which draws larger than
-                      the open booking's title. The list below carries the same words as its name. */}
+                      the open booking's title. The day's timeline carries the same words as its name. */}
                   <Text size="sm" tone="secondary">
                     {heading}
                   </Text>
-                  <List label={heading}>
-                    {day.items.map((item) => (
-                      <List.Item
-                        key={item.id}
-                        title={item.title}
-                        description={item.detail}
-                        meta={item.time}
-                        current={item.id === open?.id}
-                        href={paths.booking(trip.id, item.id)}
-                        onNavigate={navigate}
-                        trailing={
-                          item.delay === undefined ? undefined : (
-                            <Badge tone="warning">{data.words.trips.statuses.delayed}</Badge>
-                          )
-                        }
-                      />
-                    ))}
-                  </List>
+                  <Timeline
+                    label={heading}
+                    events={day.items.map((item) => ({
+                      title: item.title,
+                      time: item.time,
+                      // The word is the delay's: a tone only adds emphasis to what the text says.
+                      detail:
+                        item.delay === undefined
+                          ? item.detail
+                          : `${item.detail} · ${data.words.trips.statuses.delayed}`,
+                      icon: KIND_ICON[item.kind],
+                      tone: item.delay === undefined ? undefined : 'warning',
+                      href: paths.booking(trip.id, item.id),
+                      current: item.id === open?.id,
+                    }))}
+                  />
                 </Stack>
               )
             })

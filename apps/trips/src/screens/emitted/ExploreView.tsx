@@ -1,5 +1,5 @@
 /**
- * Search over the stays: the field, the dates and guests, the three filters, and the results the container hands in.
+ * Search over the stays: the field, the filters that fold behind one control on a narrow page, and a card for each stay.
  *
  * Emitted from a screen spec (`polymorph-screen/1`). Composition and bindings only:
  * this file holds no state, computes nothing, and expresses no style — the
@@ -7,18 +7,23 @@
  */
 
 import {
-  Button,
+  Card,
+  Carousel,
   DateRangePicker,
   FilterBar,
   FormField,
+  Grid,
+  Heading,
+  Inline,
   MultiSelect,
   NumberInput,
-  Popover,
+  Rating,
   SearchInput,
   SearchPage,
   Select,
   Slider,
   Stack,
+  Text,
   type DateRange,
   type EmptyStateProps,
   type FilterResultCount,
@@ -26,8 +31,8 @@ import {
   type SelectOption,
 } from '@polymorph/react-ui'
 import type { Words } from '../../data/types'
+import type { StayResult } from '../ExplorePage'
 import type { CalendarDate } from '@internationalized/date'
-import type { ReactNode } from 'react'
 
 export interface ExploreViewProps {
   /** The screen's words, from the data file. */
@@ -60,10 +65,12 @@ export interface ExploreViewProps {
   resultCount: FilterResultCount
   empty: boolean
   emptyState: EmptyStateProps
-  /** The result cards: a spec has no loop. */
-  results: ReactNode
-  /** The filters control's words, with the count of filters in use when there is one. */
+  /** The fold control's words, with the count of filters in use when there is one. */
   filtersLabel: string
+  /** The stays the search keeps, in the order the data file lists them. */
+  stays: StayResult[]
+  previousPhoto: string
+  nextPhoto: string
 }
 
 export function ExploreView({
@@ -96,14 +103,17 @@ export function ExploreView({
   resultCount,
   empty,
   emptyState,
-  results,
   filtersLabel,
+  stays,
+  previousPhoto,
+  nextPhoto,
 }: ExploreViewProps) {
   return (
     <SearchPage
       title={title}
       description={description}
       searchLabel={words.searchLabel}
+      stickySearch
       search={
         <SearchInput
           aria-label={words.searchLabel}
@@ -113,67 +123,88 @@ export function ExploreView({
         />
       }
       filters={
-        <FilterBar isFiltered={filtered} onClear={onClear} resultCount={resultCount}>
-          <Popover
-            label={filtersLabel}
-            align="start"
-            trigger={<Button variant="outline" tone="neutral" icon="filter" label={filtersLabel} />}
-          >
-            <Stack gap={4} p={4}>
-              <FormField label={words.datesLabel}>
-                <DateRangePicker
-                  value={dates}
-                  onChange={onDatesChange}
-                  minValue={firstDay}
-                  clearable
-                />
-              </FormField>
-              <FormField label={words.filters.price}>
-                <Slider
-                  range
-                  min={priceMin}
-                  max={priceMax}
-                  step={priceStep}
-                  value={price}
-                  onChange={onPriceChange}
-                  formatValue={formatPrice}
-                  showValue
-                />
-              </FormField>
-              <FormField label={words.guestsLabel}>
-                <NumberInput
-                  aria-label={words.guestsLabel}
-                  value={guests}
-                  onChange={onGuestsChange}
-                  min={1}
-                  max={8}
-                  step={1}
-                />
-              </FormField>
-              <FormField label={words.filters.rating}>
-                <Select
-                  options={ratingOptions}
-                  emptyOption={anyRating}
-                  value={rating}
-                  onChange={onRatingChange}
-                />
-              </FormField>
-              <FormField label={words.filters.amenities}>
-                <MultiSelect
-                  options={amenityOptions}
-                  placeholder={anyAmenity}
-                  value={amenities}
-                  onChange={onAmenitiesChange}
-                />
-              </FormField>
-            </Stack>
-          </Popover>
+        <FilterBar
+          isFiltered={filtered}
+          onClear={onClear}
+          resultCount={resultCount}
+          fold="narrow"
+          messages={{
+            filters: filtersLabel,
+          }}
+        >
+          <FormField label={words.datesLabel}>
+            <DateRangePicker value={dates} onChange={onDatesChange} minValue={firstDay} clearable />
+          </FormField>
+          <FormField label={words.filters.price}>
+            <Slider
+              range
+              min={priceMin}
+              max={priceMax}
+              step={priceStep}
+              value={price}
+              onChange={onPriceChange}
+              formatValue={formatPrice}
+              showValue
+            />
+          </FormField>
+          <FormField label={words.guestsLabel}>
+            <NumberInput value={guests} onChange={onGuestsChange} min={1} max={8} step={1} />
+          </FormField>
+          <FormField label={words.filters.rating}>
+            <Select
+              options={ratingOptions}
+              emptyOption={anyRating}
+              value={rating}
+              onChange={onRatingChange}
+            />
+          </FormField>
+          <FormField label={words.filters.amenities}>
+            <MultiSelect
+              options={amenityOptions}
+              placeholder={anyAmenity}
+              value={amenities}
+              onChange={onAmenitiesChange}
+            />
+          </FormField>
         </FilterBar>
       }
       empty={empty}
       emptyState={emptyState}
     >
-      {results}
+      <Grid columns={3} gap={5}>
+        {stays.map((stay) => (
+          <Card
+            key={stay.id}
+            as="article"
+            href={stay.href}
+            label={stay.name}
+            media={
+              <Carousel
+                label={stay.photosLabel}
+                previousLabel={previousPhoto}
+                nextLabel={nextPhoto}
+                slides={stay.slides}
+              />
+            }
+          >
+            <Stack gap={3}>
+              <Stack gap={1}>
+                <Heading level={2}>{stay.name}</Heading>
+                <Text tone="secondary" size="sm">
+                  {stay.place}
+                </Text>
+              </Stack>
+              <Inline gap={2} align="center" wrap>
+                <Rating label={stay.ratingLabel} value={stay.rating} readOnly size="sm" />
+                <Text size="sm" tone="secondary">
+                  {stay.ratingText}
+                </Text>
+              </Inline>
+              <Text>{stay.price}</Text>
+            </Stack>
+          </Card>
+        ))}
+      </Grid>
     </SearchPage>
   )
 }

@@ -1,15 +1,11 @@
 import { useState } from 'react'
 
 import {
-  Button,
-  Card,
+  ApprovalCard,
   ChatMessage,
-  EmptyState,
-  Inline,
   Markdown,
   Plan,
   ReasoningDisclosure,
-  ScrollArea,
   SourceList,
   Stack,
   Text,
@@ -63,38 +59,23 @@ function Answer({ messageId, reply }: AnswerProps) {
         <Markdown streaming={reply.status === 'streaming'}>{reply.text}</Markdown>
       )}
       {reply.asking && approval !== undefined ? (
-        // A plain card, not ApprovalCard: that member is a warning or a danger, and booking a
-        // ticket is neither.
-        <Card as="section">
-          <Stack gap={4}>
-            <Stack gap={1}>
-              <Text>{approval.title}</Text>
-              <Text tone="secondary">{approval.summary}</Text>
-            </Stack>
-            {reply.decision === null || reply.decision === undefined ? (
-              <Inline gap={2} wrap>
-                <Button label={words.approve} onClick={() => decide('approved')} />
-                <Button
-                  variant="outline"
-                  tone="neutral"
-                  label={words.decline}
-                  onClick={() => decide('denied')}
-                />
-              </Inline>
-            ) : (
-              <Text>{reply.decision === 'approved' ? approval.approved : approval.declined}</Text>
-            )}
-          </Stack>
-        </Card>
+        <ApprovalCard
+          tone="neutral"
+          title={approval.title}
+          description={approval.summary}
+          approveLabel={words.approve}
+          denyLabel={words.decline}
+          decision={reply.decision ?? undefined}
+          messages={{ approved: approval.approved, denied: approval.declined }}
+          onApprove={() => decide('approved')}
+          onDeny={() => decide('denied')}
+        />
       ) : null}
       {reply.cited && turn.sources !== undefined ? (
+        // A scripted source has no address, so it is named and not linked.
         <SourceList
           label={extra.sources}
-          sources={turn.sources.map((source) => ({
-            title: source.title,
-            domain: source.site,
-            href: `https://${source.site}/`,
-          }))}
+          sources={turn.sources.map((source) => ({ title: source.title, domain: source.site }))}
         />
       ) : null}
     </Stack>
@@ -121,43 +102,11 @@ export function AssistantPage() {
       words={words}
       threadLabel={extra.threadLabel}
       streaming={streaming}
-      suggestionRow={
-        state.thread.length === 0 ? null : (
-          <ScrollArea orientation="horizontal" type="hover" label={extra.suggestions}>
-            <Inline gap={2} wrap={false}>
-              {data.assistant.suggestions.map((suggestion) => (
-                <Button
-                  key={suggestion.id}
-                  variant="outline"
-                  tone="neutral"
-                  size="sm"
-                  label={suggestion.prompt}
-                  disabled={streaming}
-                  onClick={() => send(suggestion.prompt)}
-                />
-              ))}
-            </Inline>
-          </ScrollArea>
-        )
-      }
-      empty={
-        <EmptyState
-          icon="comment"
-          title={words.emptyTitle}
-          description={words.emptyBody}
-          action={
-            <Stack gap={2}>
-              {data.assistant.suggestions.map((suggestion) => (
-                <Button
-                  key={suggestion.id}
-                  variant="soft"
-                  label={suggestion.prompt}
-                  onClick={() => send(suggestion.prompt)}
-                />
-              ))}
-            </Stack>
-          }
-        />
+      suggestions={data.assistant.suggestions.map((suggestion) => suggestion.prompt)}
+      suggestedPrompts={
+        state.thread.length === 0
+          ? undefined
+          : data.assistant.suggestions.map((suggestion) => suggestion.prompt)
       }
       turns={state.thread.map((message) =>
         message.role === 'user' ? (

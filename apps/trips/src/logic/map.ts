@@ -3,10 +3,7 @@
  * the Image member takes as its `src`. The stays' pictures are files (`src/art`).
  */
 
-/*
- * The drawing's own size is written on the document as well as its view box. A picture with a
- * view box alone has no size of its own.
- */
+/** The drawing's view box. */
 const WIDTH = 800
 const HEIGHT = 500
 
@@ -37,7 +34,7 @@ export function mapSvg(latitude: number, longitude: number, colours: MapColours)
     streets.push(`<rect x="0" y="${y}" width="${WIDTH}" height="8" fill="${colours.street}"/>`)
   }
   return [
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH * 2}" height="${HEIGHT * 2}" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice">`,
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${WIDTH} ${HEIGHT}" preserveAspectRatio="xMidYMid slice">`,
     `<rect width="${WIDTH}" height="${HEIGHT}" fill="${colours.land}"/>`,
     ...streets,
     `<path d="M0 ${HEIGHT - 90} Q ${WIDTH / 3} ${HEIGHT - 150} ${WIDTH / 2} ${HEIGHT - 80} T ${WIDTH} ${HEIGHT - 110} V ${HEIGHT} H 0 Z" fill="${colours.water}"/>`,

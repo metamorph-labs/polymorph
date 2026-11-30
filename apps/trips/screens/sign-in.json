@@ -1,0 +1,245 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "SignInView",
+  "purpose": "Sign in in two steps on one AuthPage: the phone number with the two providers that sign in at once, then the six-digit code. Any six digits sign in.",
+  "types": {
+    "../../data/types": ["Words"]
+  },
+  "inputs": [
+    {
+      "name": "words",
+      "type": "Words['signIn']",
+      "doc": "The screen's words, from the data file."
+    },
+    {
+      "name": "step",
+      "type": "'phone' | 'code'",
+      "doc": "The step on show. A new step moves focus to its title."
+    },
+    {
+      "name": "description",
+      "type": "string",
+      "doc": "The line under the title: the tagline, then where the code went."
+    },
+    {
+      "name": "onSubmit",
+      "type": "() => void",
+      "doc": "Called when the step is submitted: its Button, or Enter in its field."
+    },
+    {
+      "name": "phone",
+      "type": "string",
+      "doc": "An E.164 number, or the empty string."
+    },
+    {
+      "name": "onPhoneChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "phoneError",
+      "type": "string | undefined",
+      "doc": "Set after a refused send."
+    },
+    {
+      "name": "googleLabel",
+      "type": "string"
+    },
+    {
+      "name": "onGoogle",
+      "type": "() => void"
+    },
+    {
+      "name": "microsoftLabel",
+      "type": "string"
+    },
+    {
+      "name": "onMicrosoft",
+      "type": "() => void"
+    },
+    {
+      "name": "code",
+      "type": "string"
+    },
+    {
+      "name": "onCodeChange",
+      "type": "(value: string) => void"
+    },
+    {
+      "name": "onCodeComplete",
+      "type": "(code: string) => void",
+      "doc": "Called when the sixth digit arrives."
+    },
+    {
+      "name": "codeError",
+      "type": "string | undefined",
+      "doc": "Set after a refused verify."
+    },
+    {
+      "name": "backLabel",
+      "type": "string"
+    },
+    {
+      "name": "onBack",
+      "type": "() => void"
+    }
+  ],
+  "root": {
+    "component": "AuthPage",
+    "props": {
+      "title": {
+        "$": "words.title"
+      },
+      "description": {
+        "$": "description"
+      },
+      "transitionKey": {
+        "$": "step"
+      },
+      "onSubmit": {
+        "$": "onSubmit"
+      },
+      "backAction": {
+        "$when": "step",
+        "cases": {
+          "code": {
+            "component": "Button",
+            "props": {
+              "variant": "ghost",
+              "tone": "neutral",
+              "size": "sm",
+              "icon": "back",
+              "label": {
+                "$": "backLabel"
+              },
+              "onClick": {
+                "$": "onBack"
+              }
+            }
+          }
+        }
+      }
+    },
+    "children": [
+      {
+        "$when": "step",
+        "cases": {
+          "phone": [
+            {
+              "component": "FormField",
+              "props": {
+                "label": {
+                  "$": "words.phoneLabel"
+                },
+                "error": {
+                  "$": "phoneError"
+                },
+                "required": true
+              },
+              "children": [
+                {
+                  "component": "PhoneInput",
+                  "props": {
+                    "value": {
+                      "$": "phone"
+                    },
+                    "onChange": {
+                      "$": "onPhoneChange"
+                    },
+                    "defaultCountry": "GB"
+                  }
+                }
+              ]
+            },
+            {
+              "component": "Button",
+              "props": {
+                "label": {
+                  "$": "words.sendCode"
+                },
+                "type": "submit"
+              }
+            },
+            {
+              "component": "Separator"
+            },
+            {
+              "component": "Stack",
+              "props": {
+                "gap": 3
+              },
+              "children": [
+                {
+                  "component": "ProviderButton",
+                  "props": {
+                    "provider": "google",
+                    "label": {
+                      "$": "googleLabel"
+                    },
+                    "onClick": {
+                      "$": "onGoogle"
+                    }
+                  }
+                },
+                {
+                  "component": "ProviderButton",
+                  "props": {
+                    "provider": "microsoft",
+                    "label": {
+                      "$": "microsoftLabel"
+                    },
+                    "onClick": {
+                      "$": "onMicrosoft"
+                    }
+                  }
+                }
+              ]
+            }
+          ],
+          "code": [
+            {
+              "component": "FormField",
+              "props": {
+                "label": {
+                  "$": "words.codeLabel"
+                },
+                "description": {
+                  "$": "words.codeHint"
+                },
+                "error": {
+                  "$": "codeError"
+                },
+                "required": true
+              },
+              "children": [
+                {
+                  "component": "OTPInput",
+                  "props": {
+                    "length": 6,
+                    "value": {
+                      "$": "code"
+                    },
+                    "onChange": {
+                      "$": "onCodeChange"
+                    },
+                    "onComplete": {
+                      "$": "onCodeComplete"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "component": "Button",
+              "props": {
+                "label": {
+                  "$": "words.verify"
+                },
+                "type": "submit"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

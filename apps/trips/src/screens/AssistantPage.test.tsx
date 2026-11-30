@@ -32,7 +32,7 @@ describe('Assistant', () => {
     expect(screen.getByText('Check the train already booked')).toBeTruthy()
     expect(screen.getByText('read_itinerary')).toBeTruthy()
     expect(screen.getByText('search_tickets')).toBeTruthy()
-    expect(screen.getByRole('link', { name: /Pena Palace: opening times/ })).toBeTruthy()
+    expect(screen.getByText(/Pena Palace: opening times/)).toBeTruthy()
   })
 
   it('adds the booking to the trip when the person approves', async () => {
@@ -73,6 +73,6 @@ describe('Assistant', () => {
     // Nothing more arrives after the stop.
     await new Promise((resolve) => setTimeout(resolve, 600))
     expect(screen.queryByText(/Nothing else moves/)).toBeNull()
-    expect(screen.queryByRole('link', { name: /OB 214 live status/ })).toBeNull()
+    expect(screen.queryByText(/OB 214 live status/)).toBeNull()
   })
 })

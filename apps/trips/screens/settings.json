@@ -181,13 +181,13 @@
               "control": {
                 "component": "ModeSwitch",
                 "props": {
-                  "size": "sm",
                   "label": {
                     "$": "words.modeLabel"
                   },
                   "messages": {
                     "$": "modeMessages"
-                  }
+                  },
+                  "order": ["system", "light", "dark"]
                 }
               }
             }
@@ -310,7 +310,8 @@
                   },
                   "onClick": {
                     "$": "onAskSignOut"
-                  }
+                  },
+                  "icon": "signout"
                 }
               }
             }

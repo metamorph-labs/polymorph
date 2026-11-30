@@ -1,7 +1,7 @@
 import type { AssistantToolCall, AssistantTurn } from '../data/types'
 
 /** A plan step's status as the reply draws it. */
-export type StepStatus = 'pending' | 'running' | 'done' | 'skipped'
+export type StepStatus = 'pending' | 'running' | 'done' | 'skipped' | 'stopped'
 export type ReplyStatus = 'streaming' | 'complete' | 'stopped'
 export type Decision = 'approved' | 'denied'
 
@@ -12,7 +12,7 @@ export interface Reply {
   status: ReplyStatus
   reasoning: { text: string; streaming: boolean } | null
   plan: { title: string; steps: { id: string; title: string; status: StepStatus }[] } | null
-  tools: (AssistantToolCall & { status: 'running' | 'done' })[]
+  tools: (AssistantToolCall & { status: 'running' | 'done' | 'stopped' })[]
   text: string
   /** The approval card is drawn once the text has arrived. */
   asking: boolean
@@ -151,8 +151,8 @@ export function scriptFrames(turn: AssistantTurn, pace: Pace = PACE): Frame[] {
 }
 
 /**
- * The reply as it is left when the person stops it. A tool call that had not finished never ran,
- * so it goes. A plan step that had not finished is skipped. No approval is asked and no source is
+ * The reply as it is left when the person stops it. A tool call or a plan step that was running
+ * is stopped, and a step that had not started is skipped. No approval is asked and no source is
  * cited, because the reply did not reach them.
  */
 export function stopReply(reply: Reply): Reply {
@@ -167,10 +167,14 @@ export function stopReply(reply: Reply): Reply {
         : {
             ...reply.plan,
             steps: reply.plan.steps.map((step) =>
-              step.status === 'done' ? step : { ...step, status: 'skipped' },
+              step.status === 'done'
+                ? step
+                : { ...step, status: step.status === 'running' ? 'stopped' : 'skipped' },
             ),
           },
-    tools: reply.tools.filter((tool) => tool.status === 'done'),
+    tools: reply.tools.map((tool) =>
+      tool.status === 'running' ? { ...tool, status: 'stopped' } : tool,
+    ),
   }
 }
 
