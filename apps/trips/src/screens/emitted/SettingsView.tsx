@@ -88,6 +88,7 @@ export function SettingsView({
           label={words.modeLabel}
           control={
             <ModeSwitch
+              size="sm"
               label={words.modeLabel}
               messages={modeMessages}
               order={['system', 'light', 'dark']}

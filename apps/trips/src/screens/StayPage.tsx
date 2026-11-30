@@ -102,10 +102,13 @@ export function StayPage({ stayId }: StayPageProps) {
             id: picture.subject,
             label: picture.subject,
             content: (
+              // Wider than the picture, cropped top and bottom, so the name and Book stay on a
+              // wide window's first screen. The lightbox shows the whole picture.
               <Image
                 src={picture.src}
                 alt={picture.alt}
-                aspectRatio={3 / 2}
+                aspectRatio={16 / 9}
+                fit="cover"
                 loading="eager"
                 onClick={() => setLightbox(true)}
               />
