@@ -634,6 +634,31 @@ describe('unseen-focus', () => {
     `<style>button { height: 32px; border: 0; background: transparent } ${rule}</style>` +
     `<div style="padding: 40px">${body}</div>`
 
+  it('measures a page that is fading in once the fade has ended, and waits for no loop', async () => {
+    // The page is transparent until its fade ends, as a page that arrives is at its start, and
+    // a spinner on it turns for ever.
+    const measured = await measure(
+      styled(
+        `button:focus-visible { outline: 2px solid ${BLUE} }`,
+        '<div id="arriving"><button>Save</button></div><span id="spinner">Loading</span>',
+      ),
+      {},
+      async () => {
+        await page.evaluate(() => {
+          document
+            .getElementById('arriving')
+            ?.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 800, easing: 'steps(1, end)' })
+          document.getElementById('spinner')?.animate([{ rotate: '0deg' }, { rotate: '360deg' }], {
+            duration: 400,
+            iterations: Infinity,
+          })
+        })
+      },
+    )
+
+    expect(measured.faults).toEqual([])
+  })
+
   it('reports a control that shows no mark when it has keyboard focus', async () => {
     const measured = await measure(
       styled('button:focus-visible { outline: none }', '<button>Save</button>'),

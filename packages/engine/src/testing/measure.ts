@@ -1256,18 +1256,51 @@ async function unseenFocus(describe: (node: Element) => string): Promise<LayoutF
   return faults
 }
 
+/** The longest the measure waits for the page's motion to end before it reads the page. */
+const MOTION_CEILING_MS = 3000
+
+/**
+ * Resolves once every motion on the page that ends has ended, or after `MOTION_CEILING_MS`. A
+ * page that is still fading in as it arrives draws its controls at a fraction of their opacity,
+ * and one at the start of the fade is not visible at all, so a measure taken then would report
+ * every focus mark as unseen. A motion that repeats for ever, a spinner, has no end to wait
+ * for, and a motion that starts as another ends is waited for too. A document without
+ * `getAnimations` has nothing to wait for.
+ */
+async function motionEnded(): Promise<void> {
+  if (typeof document.getAnimations !== 'function') return
+  const ceiling = performance.now() + MOTION_CEILING_MS
+  for (;;) {
+    const running = document
+      .getAnimations()
+      .filter(
+        (motion) =>
+          motion.playState === 'running' && motion.effect?.getComputedTiming().endTime !== Infinity,
+      )
+    const left = ceiling - performance.now()
+    if (running.length === 0 || left <= 0) return
+    await Promise.race([
+      Promise.all(running.map((motion) => motion.finished.catch(() => undefined))),
+      new Promise<void>((done) => setTimeout(done, left)),
+    ])
+  }
+}
+
 /**
  * The page's layout faults and truncated text, at the window's current size.
  *
  * `memberNames` maps the slug a member writes into `data-member` to the member's name, so a
  * fault names the member a screen's author wrote.
  *
- * Every fault but `unseen-focus` is read from the page as it is drawn. Then focus is moved
- * through the controls, which is why the measure resolves later.
+ * The measure first waits for the page's motion to end (`motionEnded`), so a page that is still
+ * arriving is measured as it will stay. Every fault but `unseen-focus` is read from the page as
+ * it is drawn. Then focus is moved through the controls, which is why the measure resolves
+ * later.
  */
 export async function measureLayout(
   memberNames: Readonly<Record<string, string>> = {},
 ): Promise<Measurement> {
+  await motionEnded()
   const doc = document.documentElement
   const scroller = document.scrollingElement ?? doc
   const width = doc.clientWidth
