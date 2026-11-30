@@ -1,6 +1,6 @@
 import { execFile, spawnSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { resolve } from 'node:path'
 import { promisify } from 'node:util'
@@ -28,7 +28,7 @@ import { SWIFT_PACKAGE_URL } from './src/init-native'
  *   target, the UI test target and the scheme under the app's name.
  *
  * The Swift build keeps its directory between runs, keyed by this checkout,
- * so Polymorph's own modules build once; the app's are written anew each run.
+ * so Polymorph's own modules build once.
  * `pnpm gate:ios` runs this file.
  */
 
@@ -42,13 +42,17 @@ const title = (text: string, available: boolean, tool: string) =>
   available ? text : `${text} (skipped: no \`${tool}\` here)`
 const TIMEOUT = 15 * 60_000
 
-const scratch = mkdtempSync(resolve(tmpdir(), 'polymorph-starter-ios-'))
-const app = resolve(scratch, 'zephyr')
-/** SwiftPM's build directory, kept between runs of this checkout. */
-const BUILD = resolve(
+/**
+ * Where the app is written, and SwiftPM's build directory beside it, at the same paths on every
+ * run of this checkout, so the build is incremental. The app is written anew each run.
+ */
+const HOME = resolve(
   tmpdir(),
   `polymorph-starter-ios-${createHash('sha256').update(ROOT).digest('hex').slice(0, 12)}`,
 )
+const scratch = resolve(HOME, 'app')
+const app = resolve(scratch, 'zephyr')
+const BUILD = resolve(HOME, 'build')
 
 afterAll(() => {
   rmSync(scratch, { recursive: true, force: true })
@@ -69,6 +73,8 @@ describe('the iOS app init writes', () => {
   let version = ''
 
   beforeAll(() => {
+    rmSync(scratch, { recursive: true, force: true })
+    mkdirSync(scratch, { recursive: true })
     const registry = buildRegistry(ROOT)
     version = registry.version
     const lines: string[] = []
