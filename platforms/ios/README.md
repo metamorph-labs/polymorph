@@ -107,6 +107,45 @@ This directory's `Package.swift` also holds the tests and the Relay example, whi
 `pnpm gate:ios` builds. A law (`packages/native/src/swift-package.test.ts`) holds the two
 manifests' platforms, libraries and library targets to each other.
 
+## Starting an app
+
+`Starter/` is the smallest app built from the members, made to be copied and renamed. AppShell is
+its frame, with two destinations on the system's tab bar: Home, a ListPage whose rows each push a
+DetailPage onto the shell's navigation stack, and Settings, a SettingsPage that changes the pairing
+and the mode. Home is emitted from `Screens/home.json` by `emit.sh`; the other two pages are
+written by hand. It has one unit test and one UI test, and nothing else: no network, no stored
+data and no assets but a placeholder icon.
+
+It is a package and a project:
+
+- `Package.swift` holds the app's code as the library `StarterKit` and its test, and applies
+  `PolymorphLint` to the library. `swift test` in the directory runs the test on a Mac.
+- `Starter.xcodeproj` holds the app target, whose one source is the `@main` entry in `App/`, and
+  the UI test target. Its one package is the starter's own, so the app reaches Polymorph through
+  `StarterKit`.
+
+An app bundle and a UI test target need a project, because SwiftPM builds neither. The rest is a
+package because its tests then run without a simulator. Polymorph is named in one line of
+`Package.swift`, by its path in this repository. A copy outside the repository replaces that line
+with the one under it, which names the release by URL; renames `Starter`, `StarterKit` and
+`StarterApp`; and sets its own bundle identifier in place of `dev.polymorph.starter`.
+
+A launch can open a screen under a pairing, with every page held in one load state, so each state
+can be seen in an app that has nothing to fail:
+
+```sh
+xcrun simctl launch booted dev.polymorph.starter -screen settings -pairing terminal/petrol -state failed
+```
+
+`-screen` is `home`, `item` (Home with its first row's page pushed) or `settings`; `-pairing` is a
+catalogue pairing as `system/palette`; `-state` is `loading`, `empty` or `failed`. The UI test
+launches each screen this way and keeps a screenshot of it in its results.
+
+`pnpm gate:ios` builds the starter's package and runs its unit test on macOS, and
+`scripts/ios-starter.mjs` builds the app and runs its UI test on an iPhone simulator.
+`pnpm emit:examples --check` holds `HomeView.swift` to its spec, and the red rules' tests
+(`ExamplesTests`) hold the starter's Swift to no finding and no declared exception.
+
 ## What is in it
 
 ### `PolymorphTokens`
@@ -240,7 +279,8 @@ From the repository root:
 - `pnpm gate:ios` checks `PolymorphUI` end to end: the contracts and the emitted examples are
   current, the laws hold, both libraries and the Relay example (`Examples/Relay`, described in
   [docs/native.md](../../docs/native.md)) build and test on macOS, and the package type-checks for
-  the iOS Simulator, with the accessibility audit when a simulator runtime is installed. It needs
+  the iOS Simulator, with the accessibility audit when a simulator runtime is installed. It builds
+  and tests the starter too ("Starting an app", above). It needs
   Xcode; the audit needs an iOS simulator runtime (`xcodebuild -downloadPlatform iOS`, 8.5 GB for
   iOS 26.5), runs on an iPhone simulator of the device type and runtime the thresholds were
   measured on (the newest runtime when that one is not installed, which it says), and fails when

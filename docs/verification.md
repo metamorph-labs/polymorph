@@ -37,7 +37,7 @@ Terms used on this page:
 | `pnpm size` | what a consumer ships stays under its budget | yes |
 | `pnpm gate:no-build` | a page with no build, served as plain files, loads the elements' no-build files and works: before and after the tags are defined, from markup, in a form, through an overlay, through htmx-style and morphing swaps and page snapshots, drawing a run-time screen, and in the mode its system opens in ([The static-page check](#the-static-page-check)) | yes, on Chromium, on the builds `pnpm build:packages` made; `pnpm gate:engines` runs it on Firefox and WebKit |
 | `pnpm gate:next` | a Next.js App Router application built from the published builds, on Turbopack, on webpack and on the development server: the members' stylesheets reach each page, the pages hydrate, the theme installs, and the red rules run ([The Next.js gate](#the-nextjs-gate)) | yes, last, on the builds `pnpm build:packages` made |
-| `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, and the accessibility audit on an iPhone simulator ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
+| `pnpm gate:ios` | the SwiftUI members: contracts, example screens, native laws, `swift build`, the package added by URL, `swift test`, the red rules for app code, the simulator type check, the accessibility audit on an iPhone simulator, and the starter app built and tested there ([The iOS gate](#the-ios-gate)) | no: its own gate, which needs Xcode, and an iOS simulator runtime for the audit |
 | `pnpm gate:android` | the Compose members: contracts, example screens, Kotlin laws, the JVM build and harness, the red rules for app code, the Android library, and the accessibility audit under Robolectric ([The Android gate](#the-android-gate)) | no: its own gate, which needs a JDK, and an Android SDK for the Android library and the audit |
 | `pnpm gate:engines` | the browser projects again, on Firefox and on WebKit ([The engines gate](#the-engines-gate)) | no: its own gate, which needs Playwright's builds of Firefox and WebKit |
 | `pnpm proof` | the ten guarantees, run and captured as screenshots | no, run by hand |
@@ -1883,13 +1883,15 @@ accessibility. It is separate from `pnpm gate` because it needs Xcode.
 | --- | --- |
 | `pnpm native:contracts --check` | the generated contracts in `Sources/PolymorphUI/Generated/` are what the registry gives |
 | `pnpm native:lint --check` | the red rules' icon tables, in the Swift tool and the Android Lint checks, are what `design/icons.json` gives |
-| `pnpm emit:examples --check` | each platform's example holds the screen the emitter writes from its spec (`platforms/ios/Examples/Relay`, `platforms/android/examples/relay`) |
+| `pnpm emit:examples --check` | each platform's examples and starter hold the screens the emitter writes from their specs (`platforms/ios/Examples/Relay`, `platforms/ios/Starter`, `platforms/android/examples/relay`) |
 | `vitest run --project logic packages/native` | the contracts' tests, the laws over the Swift sources, the law that holds the root `Package.swift` to `platforms/ios/Package.swift` (`swift-package.test.ts`) and the native manifests' version law (`version.test.ts`) |
 | `swift build` (in `platforms/ios`) | the libraries and the Relay example compile on macOS |
 | `node scripts/ios-by-url.mjs` | an app that adds the package by a git URL at the release's tag resolves the root `Package.swift` and builds both libraries with the `PolymorphLint` plugin applied, and a colour it then writes out fails its build at the line; the check copies the working tree into a repository of its own and tags it, so it runs before a commit |
 | `swift test` (in `platforms/ios`) | the rendering harness, the example's renders and focus test, and every other Swift test pass |
-| `swift test` (in `platforms/ios/Lint`) | the red rules for SwiftUI application code report what each refuses and nothing lawful, and the example apps (`Examples/Relay`, `Examples/Outbound`) have exactly the findings `ExamplesTests` pins ([rules.md](rules.md#the-red-rules-on-ios-and-android)) |
+| `swift test` (in `platforms/ios/Lint`) | the red rules for SwiftUI application code report what each refuses and nothing lawful, and the example apps (`Examples/Relay`, `Examples/Outbound`) and the starter have exactly the findings `ExamplesTests` pins ([rules.md](rules.md#the-red-rules-on-ios-and-android)) |
+| `swift build` and `swift test` (in `platforms/ios/Starter`) | the starter's library builds with the `PolymorphLint` plugin applied, against Polymorph by its path, and its unit test passes |
 | `node scripts/ios-audit.mjs` | every target `xcodebuild test` builds type-checks for the iOS Simulator; where a simulator runtime is installed, `PolymorphUITests` runs on an iPhone simulator and the accessibility audit finds no more defects, and records no more system controls, than `scripts/native-audits/thresholds.json` allows |
+| `node scripts/ios-starter.mjs` | where a simulator runtime is installed, the starter's app builds from `Starter.xcodeproj` and its UI test, which launches each screen, passes on an iPhone simulator it creates for the run |
 
 ### The contracts
 

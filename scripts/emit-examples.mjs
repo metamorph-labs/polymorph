@@ -17,9 +17,9 @@ import { createJiti } from 'jiti'
  * edit:
  *
  * - An example is a directory `platforms/<platform>/Examples/<name>/`,
- *   `platforms/<platform>/examples/<name>/` or `apps/<name>/` that keeps its
- *   specs in a `Screens/` or `screens/` directory of its own, one `.json` file
- *   each.
+ *   `platforms/<platform>/examples/<name>/`, `platforms/<platform>/<name>/`
+ *   (a platform's starter app) or `apps/<name>/` that keeps its specs in a
+ *   `Screens/` or `screens/` directory of its own, one `.json` file each.
  * - A spec's emitted file is the one file in the example that carries the
  *   emitter's marker (`EMITTED_MARKER`) and declares the spec's screen:
  *   `struct <Stem>Model` in Swift, `data class <Stem>Model(` in Kotlin, and
@@ -66,11 +66,12 @@ function examples() {
       : []
   const found = [
     // `Examples` on iOS, `examples` on Android: the directory's own spelling, read from the disk.
-    ...children(join(ROOT, 'platforms')).flatMap((platform) =>
-      children(platform)
+    ...children(join(ROOT, 'platforms')).flatMap((platform) => [
+      ...children(platform),
+      ...children(platform)
         .filter((holder) => holder.split('/').at(-1)?.toLowerCase() === 'examples')
         .flatMap(children),
-    ),
+    ]),
     ...children(join(ROOT, 'apps')),
   ]
   return found.flatMap((example) => {

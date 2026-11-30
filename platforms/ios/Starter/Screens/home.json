@@ -1,0 +1,43 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "HomeView",
+  "purpose": "The first destination: the app's items as a list, each opening its own page.",
+  "platform": "ios",
+  "types": {
+    "./items": ["Item"]
+  },
+  "inputs": [
+    { "name": "items", "type": "Item[]" },
+    { "name": "onOpen", "type": "(id: string) => void", "doc": "Opens the item with this id." },
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the items again after a failure." }
+  ],
+  "root": {
+    "component": "ListPage",
+    "props": {
+      "title": "Home",
+      "onRetry": { "$": "onRetry" },
+      "emptyState": { "$object": { "title": "Nothing here yet", "icon": "inbox" } }
+    },
+    "children": [
+      {
+        "component": "List",
+        "props": { "label": "Items" },
+        "children": [
+          {
+            "$each": "items",
+            "as": "item",
+            "key": "id",
+            "element": {
+              "component": "List.Item",
+              "props": {
+                "title": { "$": "item.title" },
+                "description": { "$": "item.detail" },
+                "onSelect": { "$": "onOpen", "with": ["item.id"] }
+              }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
