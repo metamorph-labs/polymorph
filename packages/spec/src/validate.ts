@@ -551,7 +551,11 @@ export function validateSpec(
   const walkElement = (element: SpecElement, path: string, scope: Scope): void => {
     const props = element.props ?? {}
     const known = withPlatformValues(
-      withNativeProps(surfaceOf(element.component, components, primitives), element.component, platform),
+      withNativeProps(
+        surfaceOf(element.component, components, primitives),
+        element.component,
+        platform,
+      ),
       platform,
     )
     // Same as the emitter: a compound part adds its owner, whether or not the

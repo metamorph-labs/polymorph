@@ -66,7 +66,7 @@ public struct PMProviderButton: PMProviderButtonRendering {
     let loading = props.loading ?? false
     let disabled = props.disabled ?? false
 
-    Button {
+    return Button {
       guard !loading else { return }
       PMEditing.commit()
       props.onClick?()
@@ -105,8 +105,8 @@ public struct PMProviderButton: PMProviderButtonRendering {
     // The label is never drawn: it sizes the row as it sizes a ProviderButton
     // beside this one, so Apple's button is never the shorter.
     return Text(props.label)
-      .pmTextStyle(metrics.text)
       .pmButtonLine(wraps: typeSize.isAccessibilitySize)
+      .pmTextStyle(metrics.text)
       .padding(.horizontal, metrics.padding)
       .frame(
         minWidth: PMGeometry.appleButtonMinimumWidth, maxWidth: .infinity,

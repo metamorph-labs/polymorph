@@ -271,7 +271,6 @@
   padding-inline: var(--pm-space-6);
 }
 
-
 .illustrated [data-auth-enter] {
   animation: auth-enter-a var(--pm-page-enter-duration) var(--pm-motion-easing-enter) backwards;
   animation-delay: calc(var(--pm-page-enter-order) * var(--pm-page-enter-step));
