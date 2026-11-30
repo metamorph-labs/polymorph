@@ -17,9 +17,11 @@ import type { Registry } from '@polymorph/registry'
  * `dist/packages/tools/src/shipped.js`, three directories below that root.
  *
  * Beside the slice are the entry points (`polymorph.js`, `polymorph-mcp.js`,
- * `emit.js`) and the two things a checkout builds and the package ships
+ * `emit.js`) and the three things a checkout builds and the package ships
  * built: the registry (`registry/registry.json`, where `pnpm registry` writes
- * it) and the page `render_screen` draws in (`screen/`).
+ * it), the page `render_screen` draws in (`screen/`), and the native starters
+ * `init --platform` writes an app from (`starters.json`), which the CLI finds
+ * at the source root by itself.
  */
 export const SOURCE = resolve(import.meta.dirname, '../../..')
 

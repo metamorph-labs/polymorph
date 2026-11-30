@@ -12,7 +12,7 @@ import { build } from 'vite'
  *
  * `dist/` is a slice of this repository at the repository's paths, so it is the
  * source root the published CLI and server read, as a checkout is in a
- * checkout. It is written in four steps:
+ * checkout. It is written in five steps:
  *
  *  1. **The modules**, by `vite.build.config.ts`: the two bins and the screen
  *     emitter at the top, and every module they run at its source path.
@@ -31,6 +31,13 @@ import { build } from 'vite'
  *     workbench's own builder (`apps/workbench/screen.build.mjs`) builds it, as
  *     it does for a checkout's server, and this step writes the files it sends.
  *     The published server reads them and builds nothing.
+ *  5. **The native starters** `polymorph init --platform ios|android` writes an
+ *     app from, at `starters.json`: every file of `platforms/ios/Starter` and
+ *     `platforms/android/starter` that the starter's `.gitignore` keeps, with
+ *     the Gradle wrapper an Android app carries, as the CLI reads them from a
+ *     checkout (`packages/cli/src/init-native.ts`). They are one bundle and not
+ *     files at their own paths, because npm leaves every `.gitignore` out of a
+ *     package.
  *
  * A copied file never replaces a module of step 1: the build fails on one that
  * would, because the two would be the same path read for two things.
@@ -126,7 +133,16 @@ for (const { name, body } of page) {
   writeFileSync(target, typeof body === 'string' ? body : Buffer.from(body))
 }
 
+// 5. The native starters.
+const { renderStarterBundle, STARTER_BUNDLE, starterBundle } = await jiti.import(
+  resolve(ROOT, 'packages/cli/src/init-native.ts'),
+)
+if (modules.has(STARTER_BUNDLE) || shipped.includes(STARTER_BUNDLE)) {
+  fail(`${STARTER_BUNDLE} is also a built module or a source file`)
+}
+writeFileSync(resolve(DIST, STARTER_BUNDLE), renderStarterBundle(starterBundle(ROOT)))
+
 console.log(
-  `tools build: ${modules.size} modules, the registry, ${shipped.length} source files ` +
-    `and ${page.length} page files in ${DIST}`,
+  `tools build: ${modules.size} modules, the registry, ${shipped.length} source files, ` +
+    `${page.length} page files and the native starters in ${DIST}`,
 )
