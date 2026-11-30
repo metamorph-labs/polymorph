@@ -77,9 +77,11 @@ object SemanticsAudit {
                     if (shown != value) failures += "presentation is \"$shown\", not \"$value\""
                 }
                 "contains" -> {
-                    val found = walk(root).drop(1).mapNotNull { it.config.getOrNull(PMMemberKey)?.name }.toSet()
-                    val missing = entry.contains.filter { it !in found }
-                    if (missing.isNotEmpty()) failures += "contains none of $missing; found ${found.sorted()}"
+                    val found = walk(root).drop(1).mapNotNull { it.config.getOrNull(PMMemberKey) }
+                    val missing = entry.contains.filter { wanted -> found.none { matches(it, wanted) } }
+                    if (missing.isNotEmpty()) {
+                        failures += "contains none of $missing; found ${found.map { it.name }.toSet().sorted()}"
+                    }
                 }
                 "label" -> if (spoken(root) != value) failures += "label is \"${spoken(root)}\", not \"$value\""
                 "value" -> {
@@ -93,6 +95,22 @@ object SemanticsAudit {
             }
         }
         return failures
+    }
+
+    /**
+     * Whether [member] is the one a `contains` item names: `Menu` by its name alone, and
+     * `Timeline[part=event current=true]` by its name and each attribute, where an empty value
+     * (`disabled=`) names an attribute the member must not carry. The iOS harness reads the same
+     * form.
+     */
+    fun matches(member: PMMember, wanted: String): Boolean {
+        val open = wanted.indexOf('[')
+        if (open < 0 || !wanted.endsWith("]")) return member.name == wanted
+        if (member.name != wanted.substring(0, open)) return false
+        return wanted.substring(open + 1, wanted.length - 1).split(" ").filter { it.isNotEmpty() }.all { pair ->
+            val parts = pair.split("=", limit = 2)
+            parts.size == 2 && (member.attributes[parts[0]] ?: "") == parts[1]
+        }
     }
 
     /** Every node at and under `node`, in tree order. */

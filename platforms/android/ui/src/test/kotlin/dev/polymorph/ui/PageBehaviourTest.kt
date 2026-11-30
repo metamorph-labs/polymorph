@@ -161,7 +161,7 @@ class PageBehaviourTest {
                 waitForIdle()
                 onNode(hasText("Tickets")).assertExists()
                 onNode(hasText("Customers")).assertExists()
-                onNode(hasText("New ticket")).assertExists()
+                onNode(member("Button") and hasContentDescription("New ticket")).assertExists()
             }
         }
     }
@@ -187,7 +187,7 @@ class PageBehaviourTest {
         waitForIdle()
         onNode(member("DetailPage", "status" to "ready")).assertExists()
         onNode(hasText("Refund for a duplicate charge")).assertExists()
-        onNode(hasText("Reply")).assertExists()
+        onNode(member("Button") and hasContentDescription("Reply")).assertExists()
         onNode(hasText("Assigned to Ada")).assertExists()
     }
 }
