@@ -32,8 +32,14 @@ function controls(root: HTMLElement, role: string): Read[] {
   const names = new Map<Element, string>()
   const descriptions = new Map<Element, string>()
   const found = queryAllByRole(root, role, {
-    name: (name, element) => (names.set(element, name), true),
-    description: (description, element) => (descriptions.set(element, description), true),
+    name: (name, element) => {
+      names.set(element, name)
+      return true
+    },
+    description: (description, element) => {
+      descriptions.set(element, description)
+      return true
+    },
   })
   return found.map((element) => ({
     name: names.get(element) ?? '',

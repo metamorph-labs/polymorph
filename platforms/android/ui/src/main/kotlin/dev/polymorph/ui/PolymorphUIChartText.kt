@@ -200,7 +200,7 @@ internal class PMChartText(locale: String?, val messages: PMChartMessages) : PMC
          * library does not know is its own mark.
          */
         fun narrowSymbol(code: String): String =
-            runCatching { Currency.getInstance(code.uppercase()) }.getOrNull()?.let(::narrow) ?: code.uppercase()
+            runCatching { Currency.getInstance(code.uppercase()) }.getOrNull()?.let { narrow(it) } ?: code.uppercase()
 
         /**
          * The currency's narrow symbol: the symbol English writes in the country
