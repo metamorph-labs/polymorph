@@ -197,3 +197,9 @@ kilobyte, and the tools' definitions with the code that registers them, about tw
 of it the three tools' descriptions. The bridge is not among them. `polymorph.js` holds the code
 that reads the setting on every page, under half a kilobyte, which imports nothing until a page
 states a setting the browser can use.
+
+`elements-agent`'s JavaScript ceiling is 48 kB. The page's way back and its refresh give PageHeader
+and eight page archetypes their props and events (`backLabel`, `onBack`, `onRefresh`,
+`refreshing`, `refreshLabel`), and `polymorph.js` carries every element's definition, about
+0.06 kB more gzipped. That took the page from just under its 47 kB ceiling to 47.0 kB.
+`elements-button`, the same page without the setting, measures 44.8 kB against its 45 kB.
