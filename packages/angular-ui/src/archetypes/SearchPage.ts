@@ -22,12 +22,17 @@ import {
   watchEffect,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
+import { Button, type ButtonProps } from '../controls/Button'
 import { EmptyState, type EmptyStateProps } from '../structure/EmptyState'
 import { Inline, type InlineProps } from '../layout/Inline'
 import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
 
 /** The page for a query and its results: the inputs it takes, by the React member's prop names. */
 export interface SearchPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   /**
    * The query found nothing: the results region holds the empty state.
@@ -41,6 +46,14 @@ export interface SearchPageProps {
    * A search is running: the results region is busy, and the last results stay in it.
    */
   pending?: boolean
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * The search landmark's name. A shell often has a search of its own, and two landmarks of one
    * kind are told apart only by their names.
@@ -60,7 +73,7 @@ export interface SearchPageProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Ref, Render, SlotOutlet, SlotTemplate, EmptyState, Inline, PageHeader],
+  imports: [Ref, Render, SlotOutlet, SlotTemplate, Button, EmptyState, Inline, PageHeader],
   // prettier-ignore
   template: `<ng-template pmSlot="actions" [pmSlotOf]="$"><ng-content select="[slot=actions]" /></ng-template>
 <ng-template pmSlot="filters" [pmSlotOf]="$"><ng-content select="[slot=filters]" /></ng-template>
@@ -76,45 +89,60 @@ data-member="search-page"
 ><pm-page-header
 [title]="e6()"
 [description]="e7()"
->@if (e8()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
-@if (e9()) {<!-- search -->
+[backLabel]="e8()"
+(back)="h1()"
+>@if (e13()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" />
+@if (e9()) {<pm-button
+variant="ghost"
+tone="neutral"
+[iconOnly]="e10()"
+icon="refresh"
+[label]="e11()"
+[loading]="e12()"
+(click)="h2()"
+></pm-button>}</ng-container>}</pm-page-header>
+@if (e14()) {<!-- search -->
 <form
-[attr.class]="e10()"
+[attr.class]="e15()"
 role="search"
-[attr.aria-label]="e11()"
+[attr.aria-label]="e16()"
 data-search-page-part="search"
-[attr.novalidate]="e12()"
-(submit)="h1($event)"
-[pmRef]="landmark"
-><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" />
-@if (e13()) {<pm-inline
-[gap]="e14()"
-[wrap]="e15()"
-><ng-container [pmSlotOutlet]="'filters'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</form>} @else {<!-- search -->
-<div
-[attr.class]="e16()"
-role="search"
-[attr.aria-label]="e17()"
-data-search-page-part="search"
+[attr.novalidate]="e17()"
+(submit)="h3($event)"
 [pmRef]="landmark"
 ><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" />
 @if (e18()) {<pm-inline
 [gap]="e19()"
 [wrap]="e20()"
+><ng-container [pmSlotOutlet]="'filters'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</form>} @else {<!-- search -->
+<div
+[attr.class]="e21()"
+role="search"
+[attr.aria-label]="e22()"
+data-search-page-part="search"
+[pmRef]="landmark"
+><ng-container [pmSlotOutlet]="'search'" [pmSlotOf]="$" />
+@if (e23()) {<pm-inline
+[gap]="e24()"
+[wrap]="e25()"
 ><ng-container [pmSlotOutlet]="'filters'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</div>}
 <!-- results -->
 <div
-[attr.class]="e21()"
-[attr.aria-busy]="e22()"
+[attr.class]="e26()"
+[attr.aria-busy]="e27()"
 data-search-page-part="results"
->@if (e23()) {<pm-empty-state
-[icon]="e24()"
-[title]="e25()"
-[description]="e26()"
->@if (e28()) {<ng-container ngProjectAs="[slot=action]">@if (template(e27())) {<ng-container [pmRender]="e27()" />} @else {{{ e27() }}}</ng-container>}
-@if (e30()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e29())) {<ng-container [pmRender]="e29()" />} @else {{{ e29() }}}</ng-container>}</pm-empty-state>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</div></div>`,
+>@if (e28()) {<pm-empty-state
+[icon]="e29()"
+[title]="e30()"
+[description]="e31()"
+>@if (e33()) {<ng-container ngProjectAs="[slot=action]">@if (template(e32())) {<ng-container [pmRender]="e32()" />} @else {{{ e32() }}}</ng-container>}
+@if (e35()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e34())) {<ng-container [pmRender]="e34()" />} @else {{{ e34() }}}</ng-container>}</pm-empty-state>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</div></div>`,
 })
 export class SearchPage {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  readonly backLabel = input<SearchPageProps['backLabel']>(undefined)
   readonly description = input<SearchPageProps['description']>(undefined)
   /**
    * The query found nothing: the results region holds the empty state.
@@ -137,6 +165,25 @@ export class SearchPage {
     transform: (value: SearchPageProps['pending']) => (value === undefined ? false : value),
   })
   /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  readonly refreshing = input<
+    Exclude<SearchPageProps['refreshing'], undefined>,
+    SearchPageProps['refreshing']
+  >(false, {
+    transform: (value: SearchPageProps['refreshing']) => (value === undefined ? false : value),
+  })
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  readonly refreshLabel = input<
+    Exclude<SearchPageProps['refreshLabel'], undefined>,
+    SearchPageProps['refreshLabel']
+  >('Refresh', {
+    transform: (value: SearchPageProps['refreshLabel']) =>
+      value === undefined ? 'Refresh' : value,
+  })
+  /**
    * The search landmark's name. A shell often has a search of its own, and two landmarks of one
    * kind are told apart only by their names.
    */
@@ -153,17 +200,29 @@ export class SearchPage {
   })
   readonly title = input.required<SearchPageProps['title']>()
   /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  readonly onBack = output<void>({ alias: 'back' })
+  /**
+   * Loads the results, running the query again again (`design/archetypes/list-page.md`,
+   * Refreshing). With it the page draws its Refresh control at the end of the header's actions.
+   */
+  readonly onRefresh = output<void>({ alias: 'refresh' })
+  /**
    * Makes the landmark a real `<form>`, so Enter in the field submits. Without it the
    * application searches as the reader types.
    */
   readonly onSubmit = output<void>({ alias: 'submit' })
   protected readonly $ = useMember({
-    events: ['submit'],
+    events: ['back', 'refresh', 'submit'],
     props: {
+      backLabel: () => this.backLabel(),
       description: () => this.description(),
       empty: () => this.empty(),
       emptyState: () => this.emptyState(),
       pending: () => this.pending(),
+      refreshing: () => this.refreshing(),
+      refreshLabel: () => this.refreshLabel(),
       searchLabel: () => this.searchLabel(),
       stickySearch: () => this.stickySearch(),
       title: () => this.title(),
@@ -216,121 +275,153 @@ export class SearchPage {
     return this.$p.description
   }
 
-  protected e8() {
-    return this.$.filled('actions')
+  protected e8(): PageHeaderProps['backLabel'] {
+    return this.$.listening(this.onBack, 'onBack') ? this.$p.backLabel : undefined
+  }
+
+  protected h1(): void {
+    this.$.emit(this.onBack, 'onBack')
   }
 
   protected e9() {
+    return this.$.listening(this.onRefresh, 'onRefresh')
+  }
+
+  protected e10(): ButtonProps['iconOnly'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return true
+  }
+
+  protected e11(): ButtonProps['label'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshLabel
+  }
+
+  protected e12(): ButtonProps['loading'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshing
+  }
+
+  protected h2(): void {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return
+    this.$.emit(this.onRefresh, 'onRefresh')
+  }
+
+  protected e13() {
+    return this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')
+  }
+
+  protected e14() {
     return this.$.listening(this.onSubmit, 'onSubmit')
   }
 
-  protected e10() {
+  protected e15() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return styles.search
   }
 
-  protected e11() {
+  protected e16() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return this.$p.searchLabel
   }
 
-  protected e12() {
+  protected e17() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return presence(true)
   }
 
-  protected h1($event: SubmitEvent): void {
+  protected h3($event: SubmitEvent): void {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return
     this.submit.value($event)
   }
 
-  protected e13() {
-    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return this.$.filled('filters')
-  }
-
-  protected e14(): InlineProps['gap'] {
-    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    if (!this.$.filled('filters')) return undefined as never
-    return 3
-  }
-
-  protected e15(): InlineProps['wrap'] {
-    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    if (!this.$.filled('filters')) return undefined as never
-    return true
-  }
-
-  protected e16() {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return styles.search
-  }
-
-  protected e17() {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return this.$p.searchLabel
-  }
-
   protected e18() {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     return this.$.filled('filters')
   }
 
   protected e19(): InlineProps['gap'] {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('filters')) return undefined as never
     return 3
   }
 
   protected e20(): InlineProps['wrap'] {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('filters')) return undefined as never
     return true
   }
 
   protected e21() {
-    return styles.results
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return styles.search
   }
 
   protected e22() {
-    return this.$p.pending ? true : undefined
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return this.$p.searchLabel
   }
 
   protected e23() {
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    return this.$.filled('filters')
+  }
+
+  protected e24(): InlineProps['gap'] {
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    if (!this.$.filled('filters')) return undefined as never
+    return 3
+  }
+
+  protected e25(): InlineProps['wrap'] {
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    if (!this.$.filled('filters')) return undefined as never
+    return true
+  }
+
+  protected e26() {
+    return styles.results
+  }
+
+  protected e27() {
+    return this.$p.pending ? true : undefined
+  }
+
+  protected e28() {
     return this.$p.empty
   }
 
-  protected e24(): EmptyStateProps['icon'] {
+  protected e29(): EmptyStateProps['icon'] {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.icon
   }
 
-  protected e25(): EmptyStateProps['title'] {
+  protected e30(): EmptyStateProps['title'] {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.title
   }
 
-  protected e26(): EmptyStateProps['description'] {
+  protected e31(): EmptyStateProps['description'] {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.description
   }
 
-  protected e27() {
+  protected e32() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.action
   }
 
-  protected e28() {
+  protected e33() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.action !== undefined
   }
 
-  protected e29() {
+  protected e34() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.secondaryAction
   }
 
-  protected e30() {
+  protected e35() {
     if (!this.$p.empty) return undefined as never
     return this.$p.emptyState.secondaryAction !== undefined
   }

@@ -14,6 +14,10 @@ import Inline from '../layout/Inline.vue'
 import PageHeader from '../structure/PageHeader.vue'
 
 export interface FormPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -21,7 +25,7 @@ export interface FormPageProps {
 defineOptions({ name: 'FormPage', inheritAttrs: false })
 
 defineProps<FormPageProps>()
-const emit = defineEmits<{ submit: [] }>()
+const emit = defineEmits<{ back: []; submit: [] }>()
 defineSlots<{
   actions: (props: Record<string, never>) => unknown
   default: (props: Record<string, never>) => unknown
@@ -48,7 +52,12 @@ const submit = computed(() => (event: Event) => {
 
 <template>
   <div :class="styles.page" data-member="form-page">
-    <PageHeader :title="title" :description="description" />
+    <PageHeader
+      :title="title"
+      :description="description"
+      :backLabel="listening.back ? backLabel : undefined"
+      @back="emit('back')"
+    />
     <!-- form -->
     <form
       v-if="listening.submit"

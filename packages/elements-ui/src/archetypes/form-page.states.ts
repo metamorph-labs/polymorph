@@ -103,5 +103,22 @@ export const states: ComponentStates = {
 </poly-form-page>`,
       subject: 'poly-form-page',
     },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      html: `<poly-form-page title="Edit ticket" back-label="Back to T-2041">
+  <poly-button slot="actions" variant="ghost" tone="neutral" label="Cancel"></poly-button>
+  <poly-button slot="actions" icon="confirm" label="Create ticket" type="submit"></poly-button>
+  <poly-card>
+    <poly-form-field label="Subject" required>
+      <poly-input default-value="Webhook retries stop after the first 5xx"></poly-input>
+    </poly-form-field>
+  </poly-card>
+</poly-form-page>`,
+      subject: 'poly-form-page',
+      setup: (find) => {
+        const e0 = find('poly-form-page', 0)
+        listen(e0, 'poly-back', () => {})
+      },
+    },
   ],
 }

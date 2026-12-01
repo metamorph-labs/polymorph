@@ -265,6 +265,89 @@ title="Ticket volume"
 [x]="e29()"
 label="Tickets opened and resolved by day"
 ></pm-line-chart></pm-dashboard-panel></ng-container></pm-dashboard>}
+@case (6) {<pm-dashboard
+title="Atlas"
+backLabel="Back to projects"
+(back)="e30()($event)"
+[stats]="e31()"
+(refresh)="e32()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=primary]"><pm-dashboard-panel
+title="Recent tickets"
+><pm-table
+label="Recent tickets"
+><thead
+pmTableHead
+><tr
+pmTableRow
+><th
+pmTableHeader
+>Ticket</th>
+<th
+pmTableHeader
+[numeric]="e33()"
+>Updated</th></tr></thead>
+<tbody
+pmTableBody
+><tr
+pmTableRow
+><td
+pmTableCell
+>Webhook retries stop after the first 5xx</td>
+<td
+pmTableCell
+[numeric]="e34()"
+>4m ago</td></tr>
+<tr
+pmTableRow
+><td
+pmTableCell
+>SSO login loops back to the sign-in page</td>
+<td
+pmTableCell
+[numeric]="e35()"
+>26m ago</td></tr></tbody></pm-table></pm-dashboard-panel></ng-container></pm-dashboard>}
+@case (7) {<pm-dashboard
+title="Overview"
+[stats]="e36()"
+(refresh)="e37()($event)"
+[refreshing]="e38()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=primary]"><pm-dashboard-panel
+title="Recent tickets"
+><pm-table
+label="Recent tickets"
+><thead
+pmTableHead
+><tr
+pmTableRow
+><th
+pmTableHeader
+>Ticket</th>
+<th
+pmTableHeader
+[numeric]="e39()"
+>Updated</th></tr></thead>
+<tbody
+pmTableBody
+><tr
+pmTableRow
+><td
+pmTableCell
+>Webhook retries stop after the first 5xx</td>
+<td
+pmTableCell
+[numeric]="e40()"
+>4m ago</td></tr>
+<tr
+pmTableRow
+><td
+pmTableCell
+>SSO login loops back to the sign-in page</td>
+<td
+pmTableCell
+[numeric]="e41()"
+>26m ago</td></tr></tbody></pm-table></pm-dashboard-panel></ng-container></pm-dashboard>}
 }`,
 })
 export class DashboardStates {
@@ -457,6 +540,72 @@ export class DashboardStates {
   protected e29(): LineChartProps['x'] {
     return { key: 'day', scale: 'time', label: 'Day' }
   }
+
+  protected e30() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e31(): DashboardProps['stats'] {
+    return [
+      {
+        label: 'Open tickets',
+        value: '128',
+        delta: { value: '8%', direction: 'down', positive: true },
+        spark: [141, 138, 144, 136, 132, 135, 129, 131, 126, 128],
+      },
+      { label: 'First response', value: '14m', icon: 'time' },
+      { label: 'Satisfaction', value: '91%', delta: { value: '3pts', direction: 'down' } },
+    ]
+  }
+
+  protected e32() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e33(): TableHeaderProps['numeric'] {
+    return true
+  }
+
+  protected e34(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e35(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e36(): DashboardProps['stats'] {
+    return [
+      {
+        label: 'Open tickets',
+        value: '128',
+        delta: { value: '8%', direction: 'down', positive: true },
+        spark: [141, 138, 144, 136, 132, 135, 129, 131, 126, 128],
+      },
+      { label: 'First response', value: '14m', icon: 'time' },
+      { label: 'Satisfaction', value: '91%', delta: { value: '3pts', direction: 'down' } },
+    ]
+  }
+
+  protected e37() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e38(): DashboardProps['refreshing'] {
+    return true
+  }
+
+  protected e39(): TableHeaderProps['numeric'] {
+    return true
+  }
+
+  protected e40(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e41(): TableCellProps['numeric'] {
+    return true
+  }
 }
 
 export const states: ComponentStates = {
@@ -469,5 +618,7 @@ export const states: ComponentStates = {
     { name: 'a panel with no title, and no stats at all' },
     { name: 'a title edited in place — the overview of one environment the reader names' },
     { name: 'the numbers loading — each card keeps its label and its height' },
+    { name: 'a way back and a refresh — back above the title, Refresh after the actions' },
+    { name: 'refreshing — the numbers stay while the Refresh control is busy' },
   ],
 }

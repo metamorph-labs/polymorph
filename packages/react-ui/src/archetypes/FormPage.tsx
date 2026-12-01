@@ -22,6 +22,10 @@ import styles from '@polymorph/recipes/archetypes/form-page.module.css'
 export interface FormPageProps {
   title: string
   description?: string
+  /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   /** Cards of FormFields. */
   children: ReactNode
   /** The submit row, with exactly one `solid` Button and quieter variants for the rest. */
@@ -37,6 +41,8 @@ export interface FormPageProps {
 export function FormPage({
   title,
   description,
+  backLabel,
+  onBack,
   children,
   actions,
   leadingAction,
@@ -110,7 +116,7 @@ export function FormPage({
 
   return (
     <div className={styles.page} {...memberAttr('FormPage')}>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} backLabel={backLabel} onBack={onBack} description={description} />
 
       {onSubmit === undefined ? (
         body

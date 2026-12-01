@@ -2,6 +2,7 @@ import { cloneElement, type ReactElement, type ReactNode } from 'react'
 
 import { Inline } from '../layout/Inline'
 import { memberAttr } from '@polymorph/react'
+import { PageBack } from './page-header-parts'
 import styles from '@polymorph/recipes/structure/page-header.module.css'
 
 /**
@@ -19,10 +20,20 @@ import styles from '@polymorph/recipes/structure/page-header.module.css'
  * title while the field is open, visually hidden, so the page's title is still
  * found among its headings. PageHeader adds no handler: the save is carried by
  * the InlineEdit's own events in every framework.
+ *
+ * `backLabel` and `onBack`, given together, draw the way back on a row of its
+ * own above the title. It comes before the `<h1>` in the document, so it is the
+ * page's first tab stop after the skip target. A frame that draws its own, such
+ * as a navigation stack's bar, takes neither, and the header draws nothing for
+ * them.
  */
 
 export interface PageHeaderProps {
   title: string
+  /** The way back's name, drawn with `onBack`; without both, the header draws no back control. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   /**
    * An InlineEdit of the title, drawn beside the `<h1>`, with `title` as its `value` and `size="lg"`.
    * PageHeader hands it `valueHidden`, because the `<h1>` draws the value. The app gives it its
@@ -34,10 +45,22 @@ export interface PageHeaderProps {
   actions?: ReactNode
 }
 
-export function PageHeader({ title, titleEdit, description, actions }: PageHeaderProps) {
+export function PageHeader({
+  title,
+  backLabel,
+  onBack,
+  titleEdit,
+  description,
+  actions,
+}: PageHeaderProps) {
   const heading = <h1 className={styles.title}>{title}</h1>
   return (
     <header className={styles.header} {...memberAttr('PageHeader')}>
+      {backLabel === undefined || onBack === undefined ? null : (
+        <div className={styles.back} data-page-header-part="back">
+          <PageBack label={backLabel} onBack={onBack} />
+        </div>
+      )}
       <div className={styles.text}>
         {titleEdit === undefined ? (
           heading

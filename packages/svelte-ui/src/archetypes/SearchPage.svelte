@@ -10,6 +10,7 @@ import { onDestroy, type Snippet } from 'svelte'
 
 import { Render, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
+import Button from '../controls/Button.svelte'
 import EmptyState from '../structure/EmptyState.svelte'
 import Inline from '../layout/Inline.svelte'
 import PageHeader from '../structure/PageHeader.svelte'
@@ -20,6 +21,10 @@ export interface SearchPageProps {
    * Vocabulary controls, including the page's one primary action.
    */
   actions?: Snippet
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   /**
    * Groups of results, each a Heading, a List and a CursorPagination. None before a query.
    */
@@ -38,6 +43,15 @@ export interface SearchPageProps {
    */
   filters?: Snippet
   /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
+  /**
+   * Loads the results, running the query again again (`design/archetypes/list-page.md`,
+   * Refreshing). With it the page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /**
    * Makes the landmark a real `<form>`, so Enter in the field submits. Without it the
    * application searches as the reader types.
    */
@@ -46,6 +60,14 @@ export interface SearchPageProps {
    * A search is running: the results region is busy, and the last results stay in it.
    */
   pending?: boolean
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * The query field: a SearchInput, or a FormField with an Input whose `trailing` is a submit
    * Button.
@@ -68,13 +90,18 @@ export interface SearchPageProps {
 <script lang="ts">
 let {
   actions,
+  backLabel,
   children,
   description,
   empty = false,
   emptyState,
   filters,
+  onBack,
+  onRefresh,
   onSubmit,
   pending = false,
+  refreshing = false,
+  refreshLabel = 'Refresh',
   search,
   searchLabel,
   stickySearch = false,
@@ -82,6 +109,12 @@ let {
 }: SearchPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+  get refresh() {
+    return onRefresh !== undefined
+  },
   get submit() {
     return onSubmit !== undefined
   },
@@ -132,8 +165,25 @@ onDestroy(() => release1?.())
     data-pending={(pending) ? '' : undefined}
     data-sticky-search={(stickySearch) ? '' : undefined}
     data-member="search-page"
-    >{#snippet actionsOfPageHeader1()}{@render actions?.()}{/snippet
-    }<PageHeader {title} {description} actions={slots.actions ? actionsOfPageHeader1 : undefined}
+    >{#snippet actionsOfPageHeader1()
+      }{@render actions?.()
+      }{#if listening.refresh
+        }<Button
+          variant="ghost"
+          tone="neutral"
+          iconOnly={true}
+          icon="refresh"
+          label={refreshLabel}
+          loading={refreshing}
+          onClick={() => { onRefresh?.() }}
+      />{/if
+    }{/snippet
+    }<PageHeader
+      {title}
+      {description}
+      backLabel={listening.back ? backLabel : undefined}
+      onBack={() => { onBack?.() }}
+      actions={slots.actions || listening.refresh ? actionsOfPageHeader1 : undefined}
     />{#if listening.submit
       }<form
         bind:this={landmark}

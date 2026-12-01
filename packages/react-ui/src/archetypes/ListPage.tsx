@@ -7,6 +7,7 @@ import { memberAttr } from '@polymorph/react'
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import { EmptyState, type EmptyStateProps } from '../structure/EmptyState'
 import { PageHeader } from '../structure/PageHeader'
+import { withRefresh } from '../structure/page-header-parts'
 import styles from '@polymorph/recipes/archetypes/list-page.module.css'
 
 /**
@@ -21,6 +22,10 @@ import styles from '@polymorph/recipes/archetypes/list-page.module.css'
  * Empty states are often skipped, and here skipping one is a type error.
  *
  * It owns the `--pm-page-*` scope, declared on its root (red rule 6).
+ *
+ * The way back is the PageHeader's, and the Refresh control, with
+ * `onRefresh`, ends the header's actions. Neither is the application's to
+ * draw, so neither is a slot.
  */
 
 /** The body region: a panel, or nothing drawn around the records. */
@@ -31,6 +36,10 @@ export interface ListPageProps {
   description?: string
   /** Vocabulary controls, including the page's one primary action. */
   actions?: ReactNode
+  /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   /**
    * The band above the filters (the dashboard block's section cards), with the
    * page's key numbers. By convention it is a `Grid` of Stats in Cards.
@@ -55,18 +64,32 @@ export interface ListPageProps {
   body?: ListPageBody
   /** A Table composition, or a `Grid` of Cards when `body` is `'bare'`. */
   children: ReactNode
+  /**
+   * Loads the page's data again (`design/archetypes/list-page.md`, Refreshing).
+   * With it the page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+  refreshing?: boolean
+  /** The Refresh control's name. Default `'Refresh'`. */
+  refreshLabel?: string
 }
 
 export function ListPage({
   title,
   description,
   actions,
+  backLabel,
+  onBack,
   summary,
   filters,
   empty = false,
   emptyState,
   body = 'panel',
   children,
+  onRefresh,
+  refreshing = false,
+  refreshLabel = 'Refresh',
 }: ListPageProps) {
   return (
     <div
@@ -75,7 +98,13 @@ export function ListPage({
       data-body={body === 'bare' ? 'bare' : undefined}
       {...memberAttr('ListPage')}
     >
-      <PageHeader title={title} description={description} actions={actions} />
+      <PageHeader
+        title={title}
+        backLabel={backLabel}
+        onBack={onBack}
+        description={description}
+        actions={withRefresh(actions, onRefresh, refreshing, refreshLabel)}
+      />
 
       {/* No wrapper of its own. The page's row-gap sets the spacing, and a
           wrapper with its own gap would set page spacing from inside a slot. */}

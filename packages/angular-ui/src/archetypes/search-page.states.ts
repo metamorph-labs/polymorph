@@ -646,6 +646,141 @@ pmListItem
 [description]="'T-1119 · Northwind · open'"
 [href]="'#t-1119'"
 ></li></pm-list></pm-search-page>}
+@case (7) {<ng-template #t8><pm-button
+variant="ghost"
+tone="neutral"
+label="Clear filters"
+></pm-button></ng-template>
+<pm-search-page
+title="Search"
+backLabel="Back to the workspace"
+(back)="e59()($event)"
+searchLabel="Workspace"
+[emptyState]="e60(t8)"
+(refresh)="e61()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=search]"><pm-search-input
+aria-label="Search the workspace"
+placeholder="Search tickets and articles…"
+defaultValue="webhook"
+></pm-search-input></ng-container>
+<pm-stack
+[gap]="e62()"
+><pm-heading>Tickets</pm-heading>
+<pm-list
+label="Tickets"
+><li
+pmListItem
+[title]="'Webhook retries stop after the first 5xx'"
+[description]="'T-1019 · Northwind · open'"
+[meta]="'2h'"
+[href]="'#t-1019'"
+></li>
+<li
+pmListItem
+[title]="'Webhook signature fails after rotating the secret'"
+[description]="'T-0987 · Contoso · waiting on the customer'"
+[meta]="'3d'"
+[href]="'#t-0987'"
+></li>
+<li
+pmListItem
+[title]="'Duplicate webhook deliveries during the outage'"
+[description]="'T-0952 · Fabrikam · solved'"
+[meta]="'2w'"
+[href]="'#t-0952'"
+></li></pm-list>
+<pm-cursor-pagination
+mode="append"
+label="Tickets"
+[hasPrevious]="e63()"
+[hasNext]="e64()"
+(next)="e65()($event)"
+></pm-cursor-pagination></pm-stack>
+<pm-stack
+[gap]="e66()"
+><pm-heading>Articles</pm-heading>
+<pm-list
+label="Articles"
+><li
+pmListItem
+[title]="'Retrying failed webhook deliveries'"
+[description]="'Help centre · updated last month'"
+[href]="'#a-retries'"
+></li>
+<li
+pmListItem
+[title]="'Verifying webhook signatures'"
+[description]="'Help centre · updated in March'"
+[href]="'#a-signatures'"
+></li></pm-list></pm-stack></pm-search-page>}
+@case (8) {<ng-template #t9><pm-button
+variant="ghost"
+tone="neutral"
+label="Clear filters"
+></pm-button></ng-template>
+<pm-search-page
+title="Search"
+searchLabel="Workspace"
+[emptyState]="e67(t9)"
+(refresh)="e68()($event)"
+[refreshing]="e69()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=search]"><pm-search-input
+aria-label="Search the workspace"
+placeholder="Search tickets and articles…"
+defaultValue="webhook"
+></pm-search-input></ng-container>
+<pm-stack
+[gap]="e70()"
+><pm-heading>Tickets</pm-heading>
+<pm-list
+label="Tickets"
+><li
+pmListItem
+[title]="'Webhook retries stop after the first 5xx'"
+[description]="'T-1019 · Northwind · open'"
+[meta]="'2h'"
+[href]="'#t-1019'"
+></li>
+<li
+pmListItem
+[title]="'Webhook signature fails after rotating the secret'"
+[description]="'T-0987 · Contoso · waiting on the customer'"
+[meta]="'3d'"
+[href]="'#t-0987'"
+></li>
+<li
+pmListItem
+[title]="'Duplicate webhook deliveries during the outage'"
+[description]="'T-0952 · Fabrikam · solved'"
+[meta]="'2w'"
+[href]="'#t-0952'"
+></li></pm-list>
+<pm-cursor-pagination
+mode="append"
+label="Tickets"
+[hasPrevious]="e71()"
+[hasNext]="e72()"
+(next)="e73()($event)"
+></pm-cursor-pagination></pm-stack>
+<pm-stack
+[gap]="e74()"
+><pm-heading>Articles</pm-heading>
+<pm-list
+label="Articles"
+><li
+pmListItem
+[title]="'Retrying failed webhook deliveries'"
+[description]="'Help centre · updated last month'"
+[href]="'#a-retries'"
+></li>
+<li
+pmListItem
+[title]="'Verifying webhook signatures'"
+[description]="'Help centre · updated in March'"
+[href]="'#a-signatures'"
+></li></pm-list></pm-stack></pm-search-page>}
 }`,
 })
 export class SearchPageStates {
@@ -996,6 +1131,80 @@ export class SearchPageStates {
       { value: 'this month', label: 'This month' },
     ]
   }
+
+  protected e59() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e60(t8: TemplateRef<unknown>): SearchPageProps['emptyState'] {
+    return {
+      icon: 'search',
+      title: 'Nothing matches that search',
+      description: 'Check the spelling, or search with fewer filters.',
+      secondaryAction: t8 as TemplateRef<never>,
+    }
+  }
+
+  protected e61() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e62(): StackProps['gap'] {
+    return 3
+  }
+
+  protected e63(): CursorPaginationProps['hasPrevious'] {
+    return false
+  }
+
+  protected e64(): CursorPaginationProps['hasNext'] {
+    return true
+  }
+
+  protected e65() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e66(): StackProps['gap'] {
+    return 3
+  }
+
+  protected e67(t9: TemplateRef<unknown>): SearchPageProps['emptyState'] {
+    return {
+      icon: 'search',
+      title: 'Nothing matches that search',
+      description: 'Check the spelling, or search with fewer filters.',
+      secondaryAction: t9 as TemplateRef<never>,
+    }
+  }
+
+  protected e68() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e69(): SearchPageProps['refreshing'] {
+    return true
+  }
+
+  protected e70(): StackProps['gap'] {
+    return 3
+  }
+
+  protected e71(): CursorPaginationProps['hasPrevious'] {
+    return false
+  }
+
+  protected e72(): CursorPaginationProps['hasNext'] {
+    return true
+  }
+
+  protected e73() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e74(): StackProps['gap'] {
+    return 3
+  }
 }
 
 export const states: ComponentStates = {
@@ -1012,5 +1221,7 @@ export const states: ComponentStates = {
       name: 'a search that stays in view — the results scroll under it',
       expect: { 'data-sticky-search': '' },
     },
+    { name: 'a way back and a refresh — back above the title, Refresh after the actions' },
+    { name: 'refreshing — the results stay while the Refresh control is busy' },
   ],
 }

@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { memberAttr } from '@polymorph/react'
 import { Card } from '../structure/Card'
 import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
+import { withRefresh } from '../structure/page-header-parts'
 import { Stat, type StatProps } from '../structure/Stat'
 import styles from '@polymorph/recipes/archetypes/dashboard.module.css'
 
@@ -26,6 +27,10 @@ export interface DashboardProps {
    * as an environment.
    */
   titleEdit?: PageHeaderProps['titleEdit']
+  /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   description?: string
   /** Header actions, which most dashboards do not have because they only display data. */
   actions?: ReactNode
@@ -35,6 +40,15 @@ export interface DashboardProps {
   primary: ReactNode
   /** The narrow column. Omit and `primary` spans the full width. */
   secondary?: ReactNode
+  /**
+   * Loads the numbers and the panels again (`design/archetypes/list-page.md`, Refreshing). With it the
+   * page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+  refreshing?: boolean
+  /** The Refresh control's name. Default `'Refresh'`. */
+  refreshLabel?: string
 }
 
 export interface DashboardPanelProps {
@@ -55,15 +69,27 @@ function Panel({ title, children }: DashboardPanelProps) {
 function DashboardRoot({
   title,
   titleEdit,
+  backLabel,
+  onBack,
   description,
   actions,
   stats,
   primary,
   secondary,
+  onRefresh,
+  refreshing = false,
+  refreshLabel = 'Refresh',
 }: DashboardProps) {
   return (
     <div className={styles.page} {...memberAttr('Dashboard')}>
-      <PageHeader title={title} titleEdit={titleEdit} description={description} actions={actions} />
+      <PageHeader
+        title={title}
+        backLabel={backLabel}
+        onBack={onBack}
+        titleEdit={titleEdit}
+        description={description}
+        actions={withRefresh(actions, onRefresh, refreshing, refreshLabel)}
+      />
 
       {stats === undefined || stats.length === 0 ? null : (
         // The count sets the columns, so two stats do not sit in a four-column

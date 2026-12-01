@@ -11,6 +11,7 @@ import {
   type FixtureChild,
   type Node,
 } from '../dsl'
+import { pageHeader } from '../page'
 
 const PRIORITIES = [
   { value: 'urgent', label: 'Urgent' },
@@ -76,7 +77,8 @@ export default describeMember({
       "(event: Event) => { event.preventDefault(); const invalid = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (invalid) { invalid.focus(); return } const from = document.activeElement; emit('submit'); requestAnimationFrame(() => { const refused = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (refused && (document.activeElement === from || document.activeElement === document.body)) refused.focus() }) }",
   },
   template: el('div', { class: ['page'], attrs: { ...identity('FormPage') } }, [
-    member('PageHeader', { title: 'title', description: 'description' }),
+    // The way back when the caller handles `back`.
+    pageHeader({ actions: false }),
     cond(
       'listening.submit',
       [
@@ -213,6 +215,22 @@ export default describeMember({
             },
           ),
         ],
+      },
+    },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      props: { title: 'Edit ticket', backLabel: 'Back to T-2041', onBack: { js: '() => {}' } },
+      slots: {
+        actions: ACTIONS,
+        default: card(
+          fx(
+            'FormField',
+            { label: 'Subject', required: true },
+            {
+              default: [fx('Input', { defaultValue: 'Webhook retries stop after the first 5xx' })],
+            },
+          ),
+        ),
       },
     },
   ],

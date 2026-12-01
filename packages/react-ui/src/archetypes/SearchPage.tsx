@@ -13,6 +13,7 @@ import { memberAttr } from '@polymorph/react'
 import { Inline } from '../layout/Inline'
 import { EmptyState, type EmptyStateProps } from '../structure/EmptyState'
 import { PageHeader } from '../structure/PageHeader'
+import { withRefresh } from '../structure/page-header-parts'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
 
 /**
@@ -35,6 +36,10 @@ export interface SearchPageProps {
   description?: string
   /** Vocabulary controls, including the page's one primary action. */
   actions?: ReactNode
+  /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   /** The query field: a SearchInput, or a FormField with an Input whose `trailing` is a submit Button. */
   search: ReactNode
   /**
@@ -62,12 +67,23 @@ export interface SearchPageProps {
    * under it. Default `false`: the landmark scrolls with the page.
    */
   stickySearch?: boolean
+  /**
+   * Loads the results, running the query again again (`design/archetypes/list-page.md`, Refreshing). With it the
+   * page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+  refreshing?: boolean
+  /** The Refresh control's name. Default `'Refresh'`. */
+  refreshLabel?: string
 }
 
 export function SearchPage({
   title,
   description,
   actions,
+  backLabel,
+  onBack,
   search,
   searchLabel,
   onSubmit,
@@ -77,6 +93,9 @@ export function SearchPage({
   pending = false,
   children,
   stickySearch = false,
+  onRefresh,
+  refreshing = false,
+  refreshLabel = 'Refresh',
 }: SearchPageProps) {
   // The block's height, which the results' scroll margin reads, so a result
   // focused from above is scrolled into view below the block that stays in
@@ -126,7 +145,13 @@ export function SearchPage({
       }
       {...memberAttr('SearchPage')}
     >
-      <PageHeader title={title} description={description} actions={actions} />
+      <PageHeader
+        title={title}
+        backLabel={backLabel}
+        onBack={onBack}
+        description={description}
+        actions={withRefresh(actions, onRefresh, refreshing, refreshLabel)}
+      />
 
       {/* The same landmark either way. Only a page that submits is a form,
           because a form without a submit would still navigate on Enter. */}

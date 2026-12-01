@@ -110,6 +110,22 @@ label="Export"
 icon="add"
 label="New ticket"
 ></pm-button></ng-container></pm-page-header>}
+@case (7) {<pm-page-header
+backLabel="Back to projects"
+(back)="e4()($event)"
+title="Tickets"
+description="Everything customers have asked for, oldest first."
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+icon="download"
+label="Export"
+></pm-button>
+<pm-button
+icon="add"
+label="New ticket"
+></pm-button></ng-container></pm-page-header>}
 }`,
 })
 export class PageHeaderStates {
@@ -127,6 +143,10 @@ export class PageHeaderStates {
   protected e3(): InlineEditProps['defaultEditing'] {
     return true
   }
+
+  protected e4() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
 }
 
 export const states: ComponentStates = {
@@ -140,5 +160,6 @@ export const states: ComponentStates = {
     { name: 'a long title, with the actions holding their ground' },
     { name: 'a title edited in place — the edit control beside the h1, outside it' },
     { name: 'renaming — the field in the title’s place, the h1 kept for assistive technology' },
+    { name: 'with a way back — the back above the title, before the h1' },
   ],
 }

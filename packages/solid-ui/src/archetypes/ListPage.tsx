@@ -17,6 +17,7 @@ import {
 } from '@polymorph/solid'
 import { usePresence } from '@polymorph/solid/motion'
 import styles from '@polymorph/recipes/archetypes/list-page.module.css'
+import Button from '../controls/Button'
 import EmptyState, { type EmptyStateProps } from '../structure/EmptyState'
 import Inline from '../layout/Inline'
 import PageHeader from '../structure/PageHeader'
@@ -28,6 +29,10 @@ export interface ListPageProps {
    * Vocabulary controls, including the page's one primary action.
    */
   actions?: JSX.Element
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   /**
    * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
    * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
@@ -49,6 +54,23 @@ export interface ListPageProps {
    */
   filters?: JSX.Element
   /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
+  /**
+   * Loads the page's data again (`design/archetypes/list-page.md`, Refreshing). With it the page
+   * draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
+  /**
    * The band above the filters (the dashboard block's section cards), with the page's key
    * numbers. By convention it is a `Grid` of Stats in Cards. It is a slot, not part of
    * `children`, because of a law. The body is a panel with Card's surface recipe, and cards do
@@ -63,7 +85,10 @@ export interface ListPageProps {
 /** The records screen. */
 export default function ListPage(given: ListPageProps): JSX.Element {
   const props = mergeProps(
-    { empty: false, body: 'panel' } as Defaults<ListPageProps, 'empty' | 'body'>,
+    { empty: false, body: 'panel', refreshing: false, refreshLabel: 'Refresh' } as Defaults<
+      ListPageProps,
+      'empty' | 'body' | 'refreshing' | 'refreshLabel'
+    >,
     claimSlot(given),
   )
   return scope(() => {
@@ -92,7 +117,26 @@ export default function ListPage(given: ListPageProps): JSX.Element {
         <PageHeader
           title={props.title}
           description={props.description}
-          actions={actionsSlot.filled() ? actionsSlot() : undefined}
+          backLabel={props.onBack !== undefined ? props.backLabel : undefined}
+          onBack={() => props.onBack?.()}
+          actions={
+            actionsSlot.filled() || props.onRefresh !== undefined ? (
+              <>
+                {actionsSlot()}
+                {props.onRefresh !== undefined ? (
+                  <Button
+                    variant="ghost"
+                    tone="neutral"
+                    iconOnly={true}
+                    icon="refresh"
+                    label={props.refreshLabel}
+                    loading={props.refreshing}
+                    onClick={() => props.onRefresh?.()}
+                  />
+                ) : null}
+              </>
+            ) : undefined
+          }
         />
         {props.summary}
         {filtersSlot.filled() ? (

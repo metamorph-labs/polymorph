@@ -8,7 +8,7 @@ canvas builder (a non-goal; see `docs/concepts.md`), not an archetype.
 
 ```
 [root — inside AppShell content]
-  [PageHeader]
+  [PageHeader — with `onRefresh`, the Refresh control ends its actions]
   [stats region — Grid of Stat-in-Cards]
   [body grid: [primary region (2fr)] [secondary region (1fr)]]
 ```
@@ -17,6 +17,10 @@ canvas builder (a non-goal; see `docs/concepts.md`), not an archetype.
 | --- | --- | --- |
 | `title` / `description` / `actions` | as PageHeader | the actions law applies (at most one solid, and usually none, because dashboards are for observing) |
 | `titleEdit` | `ReactNode` | PageHeader's: an InlineEdit of the title, for an overview of one thing the reader names, such as an environment. Passed to the PageHeader only when given |
+| `backLabel` / `onBack` | as PageHeader | handed to the PageHeader, which draws the way back above the title when both are given (`page-header.md`, The way back): an overview reached from another page, such as one project's |
+| `onRefresh` | `() => void` | loads the page's numbers and panels again (`list-page.md`, Refreshing). With it the page draws its Refresh control |
+| `refreshing` | `boolean` | default `false`. A refresh is running: the Refresh control is `loading`, and the page keeps drawing what it holds |
+| `refreshLabel` | `string` | default `'Refresh'`. The Refresh control's name (the localization seam) |
 | `stats` | `StatProps[]` (2–4) | each rendered in a Card. More than 4 is a table in tile form. A stat whose number has not arrived takes Stat's `loading` (`stat.md`), so the row keeps its cards, their labels and their height while the numbers load |
 | `primary` | `ReactNode` required | the main Cards/Table column |
 | `secondary` | `ReactNode` | the narrow column; omit ⇒ primary spans full |
@@ -67,7 +71,9 @@ box (`table.md`'s bare-table rule applies inside the padding, not against it).
 
 Entries: 3 stats + primary table Panel + secondary Panels; 4 stats; no secondary;
 Panel without title; a title edited in place (`titleEdit`); the numbers loading (each stat's
-`loading`, and the chart's in its Panel). `requiredSelectors`: —.
+`loading`, and the chart's in its Panel); a way back and a refresh (`backLabel`, `onBack`,
+`onRefresh`); refreshing (`refreshing`: the stats and the panels stay, the control busy).
+`requiredSelectors`: —.
 
 The native renderings take `titleEdit` and draw nothing for it (`packages/native/src/undrawn.ts`),
 for PageHeader's reason (`page-header.md`).
@@ -78,6 +84,16 @@ the stat row comes before the panels in DOM order, matching the visual scan.
 Each Stat whose `loading` is set is busy, as `stat.md` states, so a page loading its numbers
 says so in every card.
 
+The way back is PageHeader's, before the `<h1>`. The Refresh control is a real Button named
+`refreshLabel`, busy while `refreshing`.
+
 ```contract
 announces busy when the numbers loading
+role back button when a way back and a refresh
+name back from backLabel when a way back and a refresh
+click activates on back when a way back and a refresh
+role refresh button when a way back and a refresh
+name refresh from refreshLabel when a way back and a refresh
+click activates on refresh when a way back and a refresh
+attr refresh aria-busy="true" when refreshing
 ```

@@ -1177,5 +1177,375 @@ export const states: ComponentStates = {
           ),
         ]),
     },
+    {
+      name: 'a way back and a refresh — the page’s way back above the title, Refresh after the actions',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(
+            MasterDetailPage,
+            {
+              title: 'Support',
+              description: 'Every ticket customers have opened, newest first.',
+              listLabel: 'Tickets',
+              emptyState: {
+                icon: 'inbox',
+                title: 'No ticket selected',
+                description: 'Pick a ticket in the list to read it here.',
+              },
+              backLabel: 'All tickets',
+              onBack: () => {},
+              pageBackLabel: 'Back to projects',
+              onPageBack: () => {},
+              onRefresh: () => {},
+              ...overrides,
+            },
+            {
+              actions: () => [h(Button, { icon: 'add', label: 'New ticket', onClick: () => {} })],
+              list: () => [
+                h(
+                  List,
+                  { label: 'Tickets' },
+                  {
+                    default: () => [
+                      h(
+                        ListItem,
+                        {
+                          title: 'Login loop after password reset',
+                          description: 'Ada Okafor',
+                          meta: '2m',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Invoice shows the wrong currency',
+                          description: 'Bao Tran',
+                          meta: '1h',
+                          current: true,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Export finishes but the file is empty',
+                          description: 'Carmen Ruiz',
+                          meta: '3h',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Cannot invite a teammate',
+                          description: 'Dev Patel',
+                          meta: '1d',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'neutral' }, { default: () => ['Closed'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Webhook retries stop after one failure',
+                          description: 'Ewa Nowak',
+                          meta: '2d',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Two-factor codes arrive late',
+                          description: 'Femi Adeyemi',
+                          meta: '4d',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                          ],
+                        },
+                      ),
+                    ],
+                  },
+                ),
+              ],
+              detail: () => [
+                h(
+                  Stack,
+                  { gap: 4 },
+                  {
+                    default: () => [
+                      h(
+                        Heading,
+                        { level: 2 },
+                        { default: () => ['Invoice shows the wrong currency'] },
+                      ),
+                      h(
+                        Inline,
+                        { gap: 2, align: 'center' },
+                        {
+                          default: () => [
+                            h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                            h(
+                              Text,
+                              { size: 'sm', tone: 'secondary' },
+                              { default: () => ['Bao Tran · opened an hour ago'] },
+                            ),
+                          ],
+                        },
+                      ),
+                      h(
+                        Text,
+                        {},
+                        {
+                          default: () => [
+                            'The March invoice for the Lisbon workspace is in US dollars. The workspace bills in euros, and the previous invoices were right.',
+                          ],
+                        },
+                      ),
+                      h(
+                        Inline,
+                        { gap: 3 },
+                        {
+                          default: () => [
+                            h(Button, {
+                              variant: 'soft',
+                              icon: 'mail',
+                              label: 'Reply',
+                              onClick: () => {},
+                            }),
+                            h(Button, {
+                              variant: 'ghost',
+                              tone: 'neutral',
+                              label: 'Close ticket',
+                              onClick: () => {},
+                            }),
+                          ],
+                        },
+                      ),
+                    ],
+                  },
+                ),
+              ],
+            },
+          ),
+        ]),
+    },
+    {
+      name: 'refreshing — both panes stay while the Refresh control is busy',
+      render: (overrides = {}) =>
+        h('div', { class: styles.harness }, [
+          h(
+            MasterDetailPage,
+            {
+              title: 'Support',
+              description: 'Every ticket customers have opened, newest first.',
+              listLabel: 'Tickets',
+              emptyState: {
+                icon: 'inbox',
+                title: 'No ticket selected',
+                description: 'Pick a ticket in the list to read it here.',
+              },
+              backLabel: 'All tickets',
+              onBack: () => {},
+              onRefresh: () => {},
+              refreshing: true,
+              ...overrides,
+            },
+            {
+              list: () => [
+                h(
+                  List,
+                  { label: 'Tickets' },
+                  {
+                    default: () => [
+                      h(
+                        ListItem,
+                        {
+                          title: 'Login loop after password reset',
+                          description: 'Ada Okafor',
+                          meta: '2m',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Invoice shows the wrong currency',
+                          description: 'Bao Tran',
+                          meta: '1h',
+                          current: true,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Export finishes but the file is empty',
+                          description: 'Carmen Ruiz',
+                          meta: '3h',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Cannot invite a teammate',
+                          description: 'Dev Patel',
+                          meta: '1d',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'neutral' }, { default: () => ['Closed'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Webhook retries stop after one failure',
+                          description: 'Ewa Nowak',
+                          meta: '2d',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          ],
+                        },
+                      ),
+                      h(
+                        ListItem,
+                        {
+                          title: 'Two-factor codes arrive late',
+                          description: 'Femi Adeyemi',
+                          meta: '4d',
+                          current: false,
+                          onSelect: () => {},
+                        },
+                        {
+                          trailing: () => [
+                            h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                          ],
+                        },
+                      ),
+                    ],
+                  },
+                ),
+              ],
+              detail: () => [
+                h(
+                  Stack,
+                  { gap: 4 },
+                  {
+                    default: () => [
+                      h(
+                        Heading,
+                        { level: 2 },
+                        { default: () => ['Invoice shows the wrong currency'] },
+                      ),
+                      h(
+                        Inline,
+                        { gap: 2, align: 'center' },
+                        {
+                          default: () => [
+                            h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                            h(
+                              Text,
+                              { size: 'sm', tone: 'secondary' },
+                              { default: () => ['Bao Tran · opened an hour ago'] },
+                            ),
+                          ],
+                        },
+                      ),
+                      h(
+                        Text,
+                        {},
+                        {
+                          default: () => [
+                            'The March invoice for the Lisbon workspace is in US dollars. The workspace bills in euros, and the previous invoices were right.',
+                          ],
+                        },
+                      ),
+                      h(
+                        Inline,
+                        { gap: 3 },
+                        {
+                          default: () => [
+                            h(Button, {
+                              variant: 'soft',
+                              icon: 'mail',
+                              label: 'Reply',
+                              onClick: () => {},
+                            }),
+                            h(Button, {
+                              variant: 'ghost',
+                              tone: 'neutral',
+                              label: 'Close ticket',
+                              onClick: () => {},
+                            }),
+                          ],
+                        },
+                      ),
+                    ],
+                  },
+                ),
+              ],
+            },
+          ),
+        ]),
+    },
   ],
 }

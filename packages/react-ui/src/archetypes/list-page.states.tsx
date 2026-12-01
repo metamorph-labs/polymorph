@@ -22,6 +22,8 @@ const TICKETS = [
 
 const TONE = { Open: 'accent', Waiting: 'warning', Closed: 'neutral' } as const
 
+const noop = () => {}
+
 const ACTIONS = (
   <>
     <Button variant="ghost" tone="neutral" icon="download" label="Export" />
@@ -275,6 +277,40 @@ export const states: ComponentStates = {
         </ListPage>
       ),
       expect: { 'data-body': 'bare', 'data-empty': '' },
+    },
+    {
+      // A page reached from another: the header draws the way back above the
+      // title, and the page draws its Refresh control after the actions.
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: () => (
+        <ListPage
+          title="Tickets"
+          backLabel="Back to projects"
+          onBack={noop}
+          actions={ACTIONS}
+          filters={FILTERS}
+          emptyState={EMPTY}
+          onRefresh={noop}
+        >
+          <Tickets />
+        </ListPage>
+      ),
+    },
+    {
+      // A refresh is not the first load: the rows stay, and only the control is busy.
+      name: 'refreshing — the rows stay while the Refresh control is busy',
+      render: () => (
+        <ListPage
+          title="Tickets"
+          actions={ACTIONS}
+          filters={FILTERS}
+          emptyState={EMPTY}
+          onRefresh={noop}
+          refreshing
+        >
+          <Tickets />
+        </ListPage>
+      ),
     },
   ],
 

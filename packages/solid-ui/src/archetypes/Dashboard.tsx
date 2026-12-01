@@ -5,10 +5,11 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { type JSX } from 'solid-js'
+import { mergeProps, type JSX } from 'solid-js'
 
-import { Each, claimSlot, resolveSlot, scope } from '@polymorph/solid'
+import { Each, claimSlot, resolveSlot, scope, type Defaults } from '@polymorph/solid'
 import styles from '@polymorph/recipes/archetypes/dashboard.module.css'
+import Button from '../controls/Button'
 import Card from '../structure/Card'
 import PageHeader from '../structure/PageHeader'
 import Stat, { type StatProps } from '../structure/Stat'
@@ -18,11 +19,32 @@ export interface DashboardProps {
    * Header actions, which most dashboards do not have because they only display data.
    */
   actions?: JSX.Element
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
+  /**
+   * Loads the numbers and the panels again (`design/archetypes/list-page.md`, Refreshing). With
+   * it the page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
   /**
    * The main column.
    */
   primary: JSX.Element
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * The narrow column. Omit and `primary` spans the full width.
    */
@@ -41,7 +63,13 @@ export interface DashboardProps {
 
 /** The overview screen. */
 export default function Dashboard(given: DashboardProps): JSX.Element {
-  const props = claimSlot(given)
+  const props = mergeProps(
+    { refreshing: false, refreshLabel: 'Refresh' } as Defaults<
+      DashboardProps,
+      'refreshing' | 'refreshLabel'
+    >,
+    claimSlot(given),
+  )
   return scope(() => {
     const actionsSlot = resolveSlot(() => props.actions)
     const secondarySlot = resolveSlot(() => props.secondary)
@@ -54,8 +82,27 @@ export default function Dashboard(given: DashboardProps): JSX.Element {
         <PageHeader
           title={props.title}
           description={props.description}
+          backLabel={props.onBack !== undefined ? props.backLabel : undefined}
+          onBack={() => props.onBack?.()}
+          actions={
+            actionsSlot.filled() || props.onRefresh !== undefined ? (
+              <>
+                {actionsSlot()}
+                {props.onRefresh !== undefined ? (
+                  <Button
+                    variant="ghost"
+                    tone="neutral"
+                    iconOnly={true}
+                    icon="refresh"
+                    label={props.refreshLabel}
+                    loading={props.refreshing}
+                    onClick={() => props.onRefresh?.()}
+                  />
+                ) : null}
+              </>
+            ) : undefined
+          }
           titleEdit={titleEditSlot.filled() ? titleEditSlot() : undefined}
-          actions={actionsSlot.filled() ? actionsSlot() : undefined}
         />
         {props.stats !== undefined && props.stats.length > 0 ? (
           <div class={styles.stats} data-count={String(props.stats.length)}>

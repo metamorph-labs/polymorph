@@ -14,23 +14,40 @@ import PageHeader from '../structure/PageHeader.svelte'
 
 export interface SettingsPageProps {
   /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
+  /**
    * `SettingsRow.Group`s.
    */
   children: Snippet
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   title: string
 }
 </script>
 
 <script lang="ts">
-let { children, description, title }: SettingsPageProps = $props()
+let { backLabel, children, description, onBack, title }: SettingsPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+}
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
   }<div class={styles.page} data-member="settings-page"
-    ><PageHeader {title} {description}
+    ><PageHeader
+      {title}
+      {description}
+      backLabel={listening.back ? backLabel : undefined}
+      onBack={() => { onBack?.() }}
     />{@render children?.()
   }</div
 >{/if

@@ -8,7 +8,13 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { afterRender, masterDetailFocus, masterDetailHolds, useTrackedSlots } from '@polymorph/vue'
+import {
+  afterRender,
+  masterDetailFocus,
+  masterDetailHolds,
+  useListening,
+  useTrackedSlots,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/master-detail-page.module.css'
 import Button from '../controls/Button.vue'
 import EmptyState, { type EmptyStateProps } from '../structure/EmptyState.vue'
@@ -30,19 +36,33 @@ export interface MasterDetailPageProps {
    * Names the list pane's region and the split's separator.
    */
   listLabel: string
+  /**
+   * The page's own way back, to the page it was reached from: the PageHeader's `backLabel`,
+   * drawn above the title with `onPageBack`.
+   */
+  pageBackLabel?: string
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   title: string
 }
 
 defineOptions({ name: 'MasterDetailPage', inheritAttrs: false })
 
-defineProps<MasterDetailPageProps>()
-const emit = defineEmits<{ back: [] }>()
+withDefaults(defineProps<MasterDetailPageProps>(), { refreshing: false, refreshLabel: 'Refresh' })
+const emit = defineEmits<{ back: []; pageBack: []; refresh: [] }>()
 const callerSlots = defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   detail?: (props: Record<string, never>) => unknown
   list: (props: Record<string, never>) => unknown
 }>()
 const slots = useTrackedSlots(callerSlots)
+const listening = useListening()
 const narrow = ref(false)
 const held = ref(false)
 const selected = ref(Boolean(slots.detail))
@@ -103,9 +123,24 @@ watch(
     :data-pane="narrow ? (selected ? 'detail' : 'list') : undefined"
     data-member="master-detail-page"
   >
-    <PageHeader :title="title" :description="description">
-      <template v-if="$slots.actions" #actions>
+    <PageHeader
+      :title="title"
+      :description="description"
+      :backLabel="listening.pageBack ? pageBackLabel : undefined"
+      @back="emit('pageBack')"
+    >
+      <template v-if="$slots.actions || listening.refresh" #actions>
         <slot name="actions" />
+        <Button
+          v-if="listening.refresh"
+          variant="ghost"
+          tone="neutral"
+          :iconOnly="true"
+          icon="refresh"
+          :label="refreshLabel"
+          :loading="refreshing"
+          @click="emit('refresh')"
+        />
       </template>
     </PageHeader>
     <!-- body -->

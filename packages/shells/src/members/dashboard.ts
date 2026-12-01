@@ -12,6 +12,7 @@ import {
   type FixtureChild,
   type Node,
 } from '../dsl'
+import { REFRESH_DEFAULTS, pageHeader } from '../page'
 
 const STATS = [
   {
@@ -114,22 +115,10 @@ const panel = (title: string | undefined, content: FixtureChild[]): FixtureChild
   fx('DashboardPanel', title === undefined ? {} : { title }, { default: content })
 
 /**
- * The page header, with each slot passed only when the caller filled it. The InlineEdit of the
- * title takes `valueHidden` here as well as in PageHeader: Solid makes a member in the slot it
- * is read from, and Dashboard reads its own to ask whether it is filled, so the InlineEdit is
- * made in Dashboard's slot and takes that slot's props.
+ * The page header, with each slot passed only when the caller filled it, the way back when the
+ * caller handles `back`, and the Refresh control after the actions when it handles `refresh`.
  */
-const header: Node = member(
-  'PageHeader',
-  { title: 'title', description: 'description' },
-  {
-    slots: {
-      titleEdit: [slot('titleEdit', { pass: { valueHidden: 'true' } })],
-      actions: [slot('actions')],
-    },
-    slotWhen: { titleEdit: 'slots.titleEdit', actions: 'slots.actions' },
-  },
-)
+const header: Node = pageHeader({ titleEdit: true, refresh: true })
 
 /**
  * Dashboard (`design/archetypes/dashboard.md`): the overview screen, with
@@ -142,6 +131,7 @@ export default describeMember({
   dir: 'archetypes',
   recipe: 'archetypes/dashboard',
   uses: ['StatProps'],
+  defaults: REFRESH_DEFAULTS,
   template: el('div', { part: 'page', class: ['page'], attrs: identity('Dashboard') }, [
     header,
     // The count sets the columns, so two stats do not sit in a four-column grid.
@@ -254,6 +244,22 @@ export default describeMember({
       name: 'the numbers loading — each card keeps its label and its height',
       props: { title: 'Overview', stats: STATS.map((stat) => ({ ...stat, loading: true })) },
       slots: { primary: [panel('Ticket volume', [VOLUME_LOADING])] },
+    },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      props: {
+        title: 'Atlas',
+        backLabel: 'Back to projects',
+        onBack: js('() => {}'),
+        stats: STATS,
+        onRefresh: js('() => {}'),
+      },
+      slots: { primary: [panel('Recent tickets', TICKETS)] },
+    },
+    {
+      name: 'refreshing — the numbers stay while the Refresh control is busy',
+      props: { title: 'Overview', stats: STATS, onRefresh: js('() => {}'), refreshing: true },
+      slots: { primary: [panel('Recent tickets', TICKETS)] },
     },
   ],
 })

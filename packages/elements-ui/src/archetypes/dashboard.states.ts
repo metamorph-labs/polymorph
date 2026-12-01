@@ -175,5 +175,66 @@ export const states: ComponentStates = {
 </poly-dashboard>`,
       subject: 'poly-dashboard',
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      html: `<poly-dashboard title="Atlas" back-label="Back to projects" stats='[{"label":"Open tickets","value":"128","delta":{"value":"8%","direction":"down","positive":true},"spark":[141,138,144,136,132,135,129,131,126,128]},{"label":"First response","value":"14m","icon":"time"},{"label":"Satisfaction","value":"91%","delta":{"value":"3pts","direction":"down"}}]'>
+  <poly-dashboard-panel slot="primary" title="Recent tickets">
+    <poly-table label="Recent tickets">
+      <poly-table-head>
+        <poly-table-row>
+          <poly-table-header>Ticket</poly-table-header>
+          <poly-table-header numeric>Updated</poly-table-header>
+        </poly-table-row>
+      </poly-table-head>
+      <poly-table-body>
+        <poly-table-row>
+          <poly-table-cell>Webhook retries stop after the first 5xx</poly-table-cell>
+          <poly-table-cell numeric>4m ago</poly-table-cell>
+        </poly-table-row>
+        <poly-table-row>
+          <poly-table-cell>SSO login loops back to the sign-in page</poly-table-cell>
+          <poly-table-cell numeric>26m ago</poly-table-cell>
+        </poly-table-row>
+      </poly-table-body>
+    </poly-table>
+  </poly-dashboard-panel>
+</poly-dashboard>`,
+      subject: 'poly-dashboard',
+      setup: (find) => {
+        const e0 = find('poly-dashboard', 0)
+        listen(e0, 'poly-back', () => {})
+        listen(e0, 'poly-refresh', () => {})
+      },
+    },
+    {
+      name: 'refreshing — the numbers stay while the Refresh control is busy',
+      html: `<poly-dashboard title="Overview" stats='[{"label":"Open tickets","value":"128","delta":{"value":"8%","direction":"down","positive":true},"spark":[141,138,144,136,132,135,129,131,126,128]},{"label":"First response","value":"14m","icon":"time"},{"label":"Satisfaction","value":"91%","delta":{"value":"3pts","direction":"down"}}]' refreshing>
+  <poly-dashboard-panel slot="primary" title="Recent tickets">
+    <poly-table label="Recent tickets">
+      <poly-table-head>
+        <poly-table-row>
+          <poly-table-header>Ticket</poly-table-header>
+          <poly-table-header numeric>Updated</poly-table-header>
+        </poly-table-row>
+      </poly-table-head>
+      <poly-table-body>
+        <poly-table-row>
+          <poly-table-cell>Webhook retries stop after the first 5xx</poly-table-cell>
+          <poly-table-cell numeric>4m ago</poly-table-cell>
+        </poly-table-row>
+        <poly-table-row>
+          <poly-table-cell>SSO login loops back to the sign-in page</poly-table-cell>
+          <poly-table-cell numeric>26m ago</poly-table-cell>
+        </poly-table-row>
+      </poly-table-body>
+    </poly-table>
+  </poly-dashboard-panel>
+</poly-dashboard>`,
+      subject: 'poly-dashboard',
+      setup: (find) => {
+        const e0 = find('poly-dashboard', 0)
+        listen(e0, 'poly-refresh', () => {})
+      },
+    },
   ],
 }

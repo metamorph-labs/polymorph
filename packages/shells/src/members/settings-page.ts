@@ -1,4 +1,5 @@
-import { describeMember, el, fx, identity, member, slot } from '../dsl'
+import { describeMember, el, fx, identity, js, slot } from '../dsl'
+import { pageHeader } from '../page'
 
 const THEMES = [
   { value: 'pastel', label: 'pastel' },
@@ -15,7 +16,8 @@ export default describeMember({
   dir: 'archetypes',
   recipe: 'archetypes/settings-page',
   template: el('div', { class: ['page'], attrs: { ...identity('SettingsPage') } }, [
-    member('PageHeader', { title: 'title', description: 'description' }),
+    // The way back when the caller handles `back`.
+    pageHeader({ actions: false }),
     slot(),
   ]),
   states: [
@@ -92,6 +94,27 @@ export default describeMember({
                     description: 'Required for everyone on your plan.',
                   },
                   { control: [fx('Switch', { defaultChecked: true, disabled: true })] },
+                ),
+              ],
+            },
+          ),
+        ],
+      },
+    },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      props: { title: 'Notifications', backLabel: 'Back to settings', onBack: js('() => {}') },
+      slots: {
+        default: [
+          fx(
+            'SettingsRowGroup',
+            { title: 'Email' },
+            {
+              default: [
+                fx(
+                  'SettingsRow',
+                  { label: 'Daily digest' },
+                  { control: [fx('Switch', { defaultChecked: true })] },
                 ),
               ],
             },

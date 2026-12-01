@@ -1905,6 +1905,10 @@ data class PMConversationPageProps(
     val aside: PMContent? = null,
     /** The aside's name, used for the separator, the drawer's title and the toggle's label. */
     val asideLabel: String? = null,
+    /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
 )
 
 /**
@@ -2110,6 +2114,19 @@ data class PMDashboardProps(
      * as an environment.
      */
     val titleEdit: PMContent? = null,
+    /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
+    /**
+     * Loads the numbers and the panels again (`design/archetypes/list-page.md`, Refreshing). With
+     * it the page draws its Refresh control at the end of the header's actions.
+     */
+    val onRefresh: (() -> Unit)? = null,
+    /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+    val refreshing: Boolean? = null,
+    /** The Refresh control's name. Default `'Refresh'`. */
+    val refreshLabel: String? = null,
     /** Two to four stats, because more than four belong in a table. */
     val stats: List<PMStatProps>? = null,
     /** The narrow column. Omit and `primary` spans the full width. */
@@ -2479,6 +2496,12 @@ data class PMDetailPageProps(
      * longer. Default `false`: the aside scrolls with the page.
      */
     val stickyAside: Boolean? = null,
+    /** Loads the entity again. With it the page draws its Refresh control after the actions. */
+    val onRefresh: (() -> Unit)? = null,
+    /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+    val refreshing: Boolean? = null,
+    /** The Refresh control's name. Default `'Refresh'`. */
+    val refreshLabel: String? = null,
     /** The plain body, omitted when `tabs` provides it. */
     val children: PMContent? = null,
 )
@@ -2966,6 +2989,10 @@ data class PMFormPageProps(
     /** The submit row, with exactly one `solid` Button and quieter variants for the rest. */
     val actions: PMContent,
     val description: String? = null,
+    /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
     /**
      * One action at the start of the actions row, apart from `actions`, which stay at its end: a
      * destructive tertiary action such as "Delete…", routed through ConfirmDialog.
@@ -3964,6 +3991,19 @@ data class PMListPageProps(
     val description: String? = null,
     /** Vocabulary controls, including the page's one primary action. */
     val actions: PMContent? = null,
+    /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
+    /**
+     * Loads the page's data again (`design/archetypes/list-page.md`, Refreshing). With it the page
+     * draws its Refresh control at the end of the header's actions.
+     */
+    val onRefresh: (() -> Unit)? = null,
+    /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+    val refreshing: Boolean? = null,
+    /** The Refresh control's name. Default `'Refresh'`. */
+    val refreshLabel: String? = null,
     /**
      * The band above the filters (the dashboard block's section cards), with the page's key
      * numbers. By convention it is a `Grid` of Stats in Cards. It is a slot, not part of
@@ -4103,6 +4143,22 @@ data class PMMasterDetailPageProps(
     val actions: PMContent? = null,
     /** The selected item's detail. Absent means that nothing is selected. */
     val detail: PMContent? = null,
+    /**
+     * The page's own way back, to the page it was reached from: the PageHeader's `backLabel`, drawn
+     * above the title with `onPageBack`.
+     */
+    val pageBackLabel: String? = null,
+    /** Called by the page's own way back, drawn with `pageBackLabel`. */
+    val onPageBack: (() -> Unit)? = null,
+    /**
+     * Loads the list again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+     * its Refresh control at the end of the header's actions.
+     */
+    val onRefresh: (() -> Unit)? = null,
+    /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+    val refreshing: Boolean? = null,
+    /** The Refresh control's name. Default `'Refresh'`. */
+    val refreshLabel: String? = null,
 )
 
 /**
@@ -4514,6 +4570,10 @@ fun interface PMOTPInputRendering {
  */
 data class PMPageHeaderProps(
     val title: String,
+    /** The way back's name, drawn with `onBack`; without both, the header draws no back control. */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
     /**
      * An InlineEdit of the title, drawn beside the `<h1>`, with `title` as its `value` and
      * `size="lg"`. PageHeader hands it `valueHidden`, because the `<h1>` draws the value. The app
@@ -5514,6 +5574,19 @@ data class PMSearchPageProps(
     val description: String? = null,
     /** Vocabulary controls, including the page's one primary action. */
     val actions: PMContent? = null,
+    /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
+    /**
+     * Loads the results, running the query again again (`design/archetypes/list-page.md`,
+     * Refreshing). With it the page draws its Refresh control at the end of the header's actions.
+     */
+    val onRefresh: (() -> Unit)? = null,
+    /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+    val refreshing: Boolean? = null,
+    /** The Refresh control's name. Default `'Refresh'`. */
+    val refreshLabel: String? = null,
     /**
      * Makes the landmark a real `<form>`, so Enter in the field submits. Without it the application
      * searches as the reader types.
@@ -5716,6 +5789,10 @@ data class PMSettingsPageProps(
     val onRetry: (() -> Unit)? = null,
     val title: String,
     val description: String? = null,
+    /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+    val backLabel: String? = null,
+    /** Returns to where the page was reached from, drawn with `backLabel`. */
+    val onBack: (() -> Unit)? = null,
     /** `SettingsRow.Group`s. */
     val children: PMContent,
 )

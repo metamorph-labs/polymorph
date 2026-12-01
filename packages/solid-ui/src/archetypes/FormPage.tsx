@@ -18,6 +18,10 @@ export interface FormPageProps {
    */
   actions: JSX.Element
   /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
+  /**
    * Cards of FormFields.
    */
   children: JSX.Element
@@ -27,6 +31,10 @@ export interface FormPageProps {
    * destructive tertiary action such as "Delete…", routed through ConfirmDialog.
    */
   leadingAction?: JSX.Element
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   onSubmit?: () => void
   title: string
 }
@@ -57,7 +65,12 @@ export default function FormPage(given: FormPageProps): JSX.Element {
     })
     return (
       <div class={styles.page} data-member="form-page">
-        <PageHeader title={props.title} description={props.description} />
+        <PageHeader
+          title={props.title}
+          description={props.description}
+          backLabel={props.onBack !== undefined ? props.backLabel : undefined}
+          onBack={() => props.onBack?.()}
+        />
         {props.onSubmit !== undefined ? (
           <form
             class={styles.form}

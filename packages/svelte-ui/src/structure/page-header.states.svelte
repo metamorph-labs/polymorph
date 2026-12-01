@@ -27,6 +27,7 @@ export const states: ComponentStates = {
       name: 'renaming — the field in the title’s place, the h1 kept for assistive technology',
       render: entry7,
     },
+    { name: 'with a way back — the back above the title, before the h1', render: entry8 },
   ],
 }
 </script>
@@ -38,3 +39,4 @@ export const states: ComponentStates = {
 {#snippet entry5(overrides: Overrides)}<PageHeader title="Tickets, escalations and everything else the support queue has collected this quarter" description="The title wraps; the actions do not shrink." {...overrides}>{#snippet actions()}<Button variant="ghost" tone="neutral" icon="download" label="Export" /><Button icon="add" label="New ticket" />{/snippet}</PageHeader>{/snippet}
 {#snippet entry6(overrides: Overrides)}<PageHeader title="Tickets" description="Everything customers have asked for, oldest first." {...overrides}>{#snippet titleEdit()}<InlineEdit label="Queue name" value="Tickets" size="lg" onCommit={() => {}} />{/snippet}{#snippet actions()}<Button variant="ghost" tone="neutral" icon="download" label="Export" /><Button icon="add" label="New ticket" />{/snippet}</PageHeader>{/snippet}
 {#snippet entry7(overrides: Overrides)}<PageHeader title="Tickets" description="Everything customers have asked for, oldest first." {...overrides}>{#snippet titleEdit()}<InlineEdit label="Queue name" value="Tickets" size="lg" onCommit={() => {}} defaultEditing={true} />{/snippet}{#snippet actions()}<Button variant="ghost" tone="neutral" icon="download" label="Export" /><Button icon="add" label="New ticket" />{/snippet}</PageHeader>{/snippet}
+{#snippet entry8(overrides: Overrides)}<PageHeader backLabel="Back to projects" onBack={() => {}} title="Tickets" description="Everything customers have asked for, oldest first." {...overrides}>{#snippet actions()}<Button variant="ghost" tone="neutral" icon="download" label="Export" /><Button icon="add" label="New ticket" />{/snippet}</PageHeader>{/snippet}

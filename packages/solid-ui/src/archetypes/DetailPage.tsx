@@ -43,6 +43,18 @@ export interface DetailPageProps {
    */
   onBack?: () => void
   /**
+   * Loads the entity again. With it the page draws its Refresh control after the actions.
+   */
+  onRefresh?: () => void
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
+  /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
    * longer. Default `false`: the aside scrolls with the page.
@@ -70,7 +82,10 @@ export interface DetailPageProps {
 /** The full view of one entity. */
 export default function DetailPage(given: DetailPageProps): JSX.Element {
   const props = mergeProps(
-    { stickyAside: false } as Defaults<DetailPageProps, 'stickyAside'>,
+    { stickyAside: false, refreshing: false, refreshLabel: 'Refresh' } as Defaults<
+      DetailPageProps,
+      'stickyAside' | 'refreshing' | 'refreshLabel'
+    >,
     claimSlot(given),
   )
   return scope(() => {
@@ -86,7 +101,7 @@ export default function DetailPage(given: DetailPageProps): JSX.Element {
     return (
       <div class={styles.page} data-member="detail-page">
         {props.backLabel !== undefined && props.onBack !== undefined ? (
-          <div class={styles.back}>
+          <div class={styles.back} data-detail-page-part="back">
             <Button
               variant="ghost"
               tone="neutral"
@@ -118,7 +133,22 @@ export default function DetailPage(given: DetailPageProps): JSX.Element {
             )}
             {metaSlot.filled() ? <div class={styles.meta}>{metaSlot()}</div> : null}
           </div>
-          {actionsSlot.filled() ? <div class={styles.actions}>{actionsSlot()}</div> : null}
+          {actionsSlot.filled() || props.onRefresh !== undefined ? (
+            <div class={styles.actions}>
+              {actionsSlot()}
+              {props.onRefresh !== undefined ? (
+                <Button
+                  variant="ghost"
+                  tone="neutral"
+                  iconOnly={true}
+                  icon="refresh"
+                  label={props.refreshLabel}
+                  loading={props.refreshing}
+                  onClick={() => props.onRefresh?.()}
+                />
+              ) : null}
+            </div>
+          ) : null}
         </div>
         {props.tabs}
         {childrenSlot.filled() || asideSlot.filled() ? (

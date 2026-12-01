@@ -16,7 +16,7 @@ CursorPagination under it for each group of results.
 
 ```
 [root — the page inside AppShell's content region; it flows]
-  [PageHeader — from props]
+  [PageHeader — from props; with `onRefresh`, the Refresh control ends its actions]
   [search — the search landmark, named `searchLabel`; a <form> when `onSubmit` is given
      [query   — the `search` slot]
      [filters — the `filters` slot?, an Inline row]]
@@ -30,6 +30,10 @@ CursorPagination under it for each group of results.
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` / `description` / `actions` | as PageHeader | `title` required | passed through. SearchPage owns the only PageHeader |
+| `backLabel` / `onBack` | as PageHeader | — | handed to the PageHeader, which draws the way back above the title when both are given (`page-header.md`, The way back) |
+| `onRefresh` | `() => void` | — | runs the query again (`list-page.md`, Refreshing): results go stale while the reader reads them. With it the page draws its Refresh control |
+| `refreshing` | `boolean` | `false` | a refresh is running: the Refresh control is `loading`, and the results stay. `pending` stays the application's for a search the reader started |
+| `refreshLabel` | `string` | `'Refresh'` | the Refresh control's name (the localization seam) |
 | `search` | `ReactNode` | required | the query field: a SearchInput, or a FormField with an Input whose `trailing` is a submit Button |
 | `searchLabel` | `string` | required | names the search landmark. A shell often has a search of its own, and two landmarks of one kind are told apart only by their names |
 | `onSubmit` | `() => void` | — | the landmark is a real `<form>`, so Enter in the field submits, as FormPage's does. Without it the application searches as the reader types, and the landmark is not a form |
@@ -139,6 +143,8 @@ empty state's way out is a `ghost`/`neutral` secondary, such as "Clear filters".
 | searching | `pending` over the last results, the submit Button `loading` | `data-pending` |
 | submitted with a button | `onSubmit`, a FormField with an Input whose `trailing` is a submit Button | — |
 | a search that stays in view | `stickySearch`, a FilterBar and a long list of results | `data-sticky-search` |
+| a way back and a refresh | `backLabel`, `onBack`, `onRefresh` and the results in groups | the back above the `<h1>`; the Refresh control last in the actions |
+| refreshing | `onRefresh` + `refreshing` over the results | the results stay; the Refresh control busy |
 
 `requiredSelectors`: none. Every state comes from a prop.
 
@@ -176,6 +182,13 @@ name search from searchLabel
 key Enter activates on field when submitted with a button
 click activates on submit when submitted with a button
 attr results aria-busy="true" when searching
+role back button when a way back and a refresh
+name back from backLabel when a way back and a refresh
+click activates on back when a way back and a refresh
+role refresh button when a way back and a refresh
+name refresh from refreshLabel when a way back and a refresh
+click activates on refresh when a way back and a refresh
+attr refresh aria-busy="true" when refreshing
 ```
 
 What the grammar cannot state is held by `searchPageLaw` (`packages/conformance/src/search-page.ts`):

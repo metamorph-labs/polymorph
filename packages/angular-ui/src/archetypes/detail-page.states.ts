@@ -269,6 +269,71 @@ tone="neutral"
 label="Open definition"
 ></pm-button></ng-container>
 <pm-card><p>The environments.</p></pm-card></pm-detail-page>}
+@case (8) {<pm-detail-page
+backLabel="Back to customers"
+(back)="e26()($event)"
+title="Northwind Traders"
+(refresh)="e27()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=meta]"><pm-badge
+tone="info"
+>Open</pm-badge>
+<pm-badge
+variant="outline"
+tone="danger"
+>Urgent</pm-badge>
+<pm-avatar
+name="Ada Lovelace"
+size="sm"
+></pm-avatar>
+<span>Ada Lovelace</span>
+<span>opened 4 minutes ago</span></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-button
+label="Reply"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=aside]"><pm-card><pm-stat
+label="First response"
+value="14m"
+[delta]="e28()"
+></pm-stat></pm-card>
+<pm-card><pm-stat
+label="Replies"
+value="6"
+></pm-stat></pm-card></ng-container>
+<pm-card><p>The account.</p></pm-card></pm-detail-page>}
+@case (9) {<pm-detail-page
+backLabel="Back to customers"
+(back)="e29()($event)"
+title="Northwind Traders"
+(refresh)="e30()($event)"
+[refreshing]="e31()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=meta]"><pm-badge
+tone="info"
+>Open</pm-badge>
+<pm-badge
+variant="outline"
+tone="danger"
+>Urgent</pm-badge>
+<pm-avatar
+name="Ada Lovelace"
+size="sm"
+></pm-avatar>
+<span>Ada Lovelace</span>
+<span>opened 4 minutes ago</span></ng-container>
+<ng-container ngProjectAs="[slot=actions]"><pm-button
+label="Reply"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=aside]"><pm-card><pm-stat
+label="First response"
+value="14m"
+[delta]="e32()"
+></pm-stat></pm-card>
+<pm-card><pm-stat
+label="Replies"
+value="6"
+></pm-stat></pm-card></ng-container>
+<pm-card><p>The account.</p></pm-card></pm-detail-page>}
 }`,
 })
 export class DetailPageStates {
@@ -384,6 +449,34 @@ export class DetailPageStates {
   protected e25() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
+
+  protected e26() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e27() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e28(): StatProps['delta'] {
+    return { value: '3m', direction: 'down', positive: true }
+  }
+
+  protected e29() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e30() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e31(): DetailPageProps['refreshing'] {
+    return true
+  }
+
+  protected e32(): StatProps['delta'] {
+    return { value: '3m', direction: 'down', positive: true }
+  }
 }
 
 export const states: ComponentStates = {
@@ -398,5 +491,7 @@ export const states: ComponentStates = {
     { name: 'no way back — the frame draws it, so the picture is first' },
     { name: 'an aside that stays in view — a table of contents beside a long body' },
     { name: 'a name edited in place — the edit control beside the h1, the meta under it' },
+    { name: 'a refresh — the Refresh control after the actions' },
+    { name: 'refreshing — the body and the aside stay while the Refresh control is busy' },
   ],
 }

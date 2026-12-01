@@ -19,14 +19,24 @@ import styles from '@polymorph/recipes/archetypes/settings-page.module.css'
 export interface SettingsPageProps {
   title: string
   description?: string
+  /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   /** `SettingsRow.Group`s. */
   children: ReactNode
 }
 
-export function SettingsPage({ title, description, children }: SettingsPageProps) {
+export function SettingsPage({
+  title,
+  description,
+  backLabel,
+  onBack,
+  children,
+}: SettingsPageProps) {
   return (
     <div className={styles.page} {...memberAttr('SettingsPage')}>
-      <PageHeader title={title} description={description} />
+      <PageHeader title={title} backLabel={backLabel} onBack={onBack} description={description} />
       {children}
     </div>
   )

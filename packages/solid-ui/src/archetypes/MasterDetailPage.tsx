@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createMemo, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import {
   afterRender,
@@ -19,6 +19,7 @@ import {
   resolveSlot,
   scope,
   watchEffect,
+  type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/archetypes/master-detail-page.module.css'
 import Button from '../controls/Button'
@@ -58,12 +59,40 @@ export interface MasterDetailPageProps {
    * Called by the way back. The application clears its selection here.
    */
   onBack: () => void
+  /**
+   * Called by the page's own way back, drawn with `pageBackLabel`.
+   */
+  onPageBack?: () => void
+  /**
+   * Loads the list again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+   * its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /**
+   * The page's own way back, to the page it was reached from: the PageHeader's `backLabel`,
+   * drawn above the title with `onPageBack`.
+   */
+  pageBackLabel?: string
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   title: string
 }
 
 /** A list beside the selected item's detail. */
 export default function MasterDetailPage(given: MasterDetailPageProps): JSX.Element {
-  const props = claimSlot(given)
+  const props = mergeProps(
+    { refreshing: false, refreshLabel: 'Refresh' } as Defaults<
+      MasterDetailPageProps,
+      'refreshing' | 'refreshLabel'
+    >,
+    claimSlot(given),
+  )
   return scope(() => {
     const emptyStateKept = createKept(() => props.emptyState)
     const body = elementRef<HTMLElement>()
@@ -139,7 +168,26 @@ export default function MasterDetailPage(given: MasterDetailPageProps): JSX.Elem
         <PageHeader
           title={props.title}
           description={props.description}
-          actions={actionsSlot.filled() ? actionsSlot() : undefined}
+          backLabel={props.onPageBack !== undefined ? props.pageBackLabel : undefined}
+          onBack={() => props.onPageBack?.()}
+          actions={
+            actionsSlot.filled() || props.onRefresh !== undefined ? (
+              <>
+                {actionsSlot()}
+                {props.onRefresh !== undefined ? (
+                  <Button
+                    variant="ghost"
+                    tone="neutral"
+                    iconOnly={true}
+                    icon="refresh"
+                    label={props.refreshLabel}
+                    loading={props.refreshing}
+                    onClick={() => props.onRefresh?.()}
+                  />
+                ) : null}
+              </>
+            ) : undefined
+          }
         />
         {/* body */}
         <div class={styles.body} ref={body.attach}>

@@ -250,14 +250,14 @@ The **header** renders in every state; the **body** is what the state replaces.
 
 | Archetype | Header, in every state | Body | Its own state props on the web |
 | --- | --- | --- | --- |
-| `ListPage` | `title`, `description`, `actions`, `summary`, `filters` | the panel, or the page itself when `body` is `bare`: `children` | `empty`, `emptyState` |
+| `ListPage` | `backLabel` and `onBack`, `title`, `description`, `actions`, `summary`, `filters` | the panel, or the page itself when `body` is `bare`: `children` | `empty`, `emptyState` |
 | `DetailPage` | `backLabel` and `onBack`, `title`, `meta`, `actions` | `tabs` or `children`, and `aside` | none |
-| `FormPage` | `title`, `description`, `actions` | `children`, the cards of fields | none |
-| `Dashboard` | `title`, `description`, `actions` | `stats`, `primary`, `secondary` | none |
-| `SettingsPage` | `title`, `description` | `children`, the groups | none |
-| `SearchPage` | `title`, `description`, `actions`, `search`, `filters` | `children`, the groups of results | `empty`, `emptyState`, `pending` |
-| `ConversationPage` | `title`, `description`, `actions` | `thread`, `composer`, `aside` | none; its `ChatThread` has `empty` |
-| `MasterDetailPage` | `title`, `description`, `actions` | `list`, and `detail` or `emptyState`, and the way back | none; `emptyState` is the detail pane before a pick |
+| `FormPage` | `backLabel` and `onBack`, `title`, `description`, `actions` | `children`, the cards of fields | none |
+| `Dashboard` | `backLabel` and `onBack`, `title`, `description`, `actions` | `stats`, `primary`, `secondary` | none |
+| `SettingsPage` | `backLabel` and `onBack`, `title`, `description` | `children`, the groups | none |
+| `SearchPage` | `backLabel` and `onBack`, `title`, `description`, `actions`, `search`, `filters` | `children`, the groups of results | `empty`, `emptyState`, `pending` |
+| `ConversationPage` | `backLabel` and `onBack`, `title`, `description`, `actions` | `thread`, `composer`, `aside` | none; its `ChatThread` has `empty` |
+| `MasterDetailPage` | `pageBackLabel` and `onPageBack`, `title`, `description`, `actions` | `list`, and `detail` or `emptyState`, and the way back | none; `emptyState` is the detail pane before a pick |
 | `AuthPage` | `brand`, `title`, `description`, `backAction`, `footer` | `children`, the fields and actions | `pending` |
 
 What each state draws in the body:
@@ -287,6 +287,12 @@ What each state draws in the body:
   binds either is a fault: the status owns them.
 - An archetype whose `empty` is "as `ready`" has no empty form of its own on the web either; the
   members inside it draw theirs.
+- `ListPage`, `DetailPage`, `Dashboard`, `SearchPage` and `MasterDetailPage` also take `onRefresh`
+  and `refreshing`: the platform's pull to refresh on the page's scroll, its indicator shown while
+  `refreshing` (`design/archetypes/list-page.md`, "Refreshing"). `refreshing` never replaces the
+  body, which is what `loadStatus` draws. While `loadStatus` is `loading` the page offers no
+  refresh and shows no indicator, whatever `refreshing` says: its Skeletons already say that it
+  is loading.
 
 ## Members' events
 

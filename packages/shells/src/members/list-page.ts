@@ -5,6 +5,7 @@ import {
   flag,
   fx,
   identity,
+  js,
   lit,
   member,
   node,
@@ -12,6 +13,9 @@ import {
   slot,
   type FixtureChild,
 } from '../dsl'
+import { REFRESH_DEFAULTS, pageHeader } from '../page'
+
+const noop = js('() => {}')
 
 const TICKETS = [
   { id: 'T-1041', subject: 'Login loop after password reset', status: 'Open', replies: 4 },
@@ -223,7 +227,7 @@ export default describeMember({
   recipe: 'archetypes/list-page',
   uses: ['EmptyStateProps'],
   types: { ListPageBody: "NonNullable<ListPageProps['body']>" },
-  defaults: { empty: 'false', body: lit('panel') },
+  defaults: { empty: 'false', body: lit('panel'), ...REFRESH_DEFAULTS },
   presence: {
     recordsPresent: { open: '!empty', ref: 'records', binding: 'listpage.bodyswap' },
     emptyPresent: { open: 'empty', ref: 'nothing', binding: 'listpage.bodyswap' },
@@ -239,11 +243,8 @@ export default describeMember({
       },
     },
     [
-      member(
-        'PageHeader',
-        { title: 'title', description: 'description' },
-        { slots: { actions: [slot('actions')] }, slotWhen: { actions: 'slots.actions' } },
-      ),
+      // The way back when the caller handles `back`, and the Refresh control after the actions.
+      pageHeader({ refresh: true }),
       // No wrapper: the page's row gap spaces it.
       slot('summary'),
       cond('slots.filters', [
@@ -325,6 +326,22 @@ export default describeMember({
       props: { empty: true, body: 'bare', title: 'Projects', emptyState: EMPTY },
       slots: { actions: ACTIONS, filters: FILTERS, default: [PROJECT_CARDS] },
       expect: { 'data-body': 'bare', 'data-empty': '' },
+    },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      props: {
+        title: 'Tickets',
+        backLabel: 'Back to projects',
+        onBack: noop,
+        emptyState: EMPTY,
+        onRefresh: noop,
+      },
+      slots: { actions: ACTIONS, filters: FILTERS, default: [TICKETS_TABLE] },
+    },
+    {
+      name: 'refreshing — the rows stay while the Refresh control is busy',
+      props: { title: 'Tickets', emptyState: EMPTY, onRefresh: noop, refreshing: true },
+      slots: { actions: ACTIONS, filters: FILTERS, default: [TICKETS_TABLE] },
     },
   ],
 })

@@ -278,6 +278,112 @@ label="Message"
 placeholder="Ask Pilot anything…"
 (submit)="e44()($event)"
 ></pm-prompt-input></ng-container></pm-conversation-page></div>}
+@case (3) {<div
+[attr.class]="e66()"
+><pm-conversation-page
+title="Webhook retries"
+backLabel="Back to conversations"
+(back)="e46()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=thread]"><pm-chat-thread
+label="Conversation"
+><pm-chat-message
+role="user"
+author="You"
+time="09:40"
+>Why did the webhook retry twice with the same promo code?</pm-chat-message>
+<pm-chat-message
+role="assistant"
+author="Pilot"
+time="09:41"
+><pm-markdown>{{ e47() }}</pm-markdown>
+<ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e48()"
+icon="copy"
+label="Copy"
+(click)="e49()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e50()"
+icon="refresh"
+label="Regenerate"
+(click)="e51()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e52()"
+icon="helpful"
+label="Helpful"
+(click)="e53()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e54()"
+icon="unhelpful"
+label="Not helpful"
+(click)="e55()($event)"
+></pm-button></ng-container></pm-chat-message>
+<pm-chat-message
+role="user"
+author="You"
+time="09:43"
+>What changed in the last release?</pm-chat-message>
+<pm-chat-message
+role="assistant"
+author="Pilot"
+time="09:43"
+><pm-markdown>{{ e56() }}</pm-markdown>
+<ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e57()"
+icon="copy"
+label="Copy"
+(click)="e58()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e59()"
+icon="refresh"
+label="Regenerate"
+(click)="e60()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e61()"
+icon="helpful"
+label="Helpful"
+(click)="e62()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e63()"
+icon="unhelpful"
+label="Not helpful"
+(click)="e64()($event)"
+></pm-button></ng-container></pm-chat-message></pm-chat-thread></ng-container>
+<ng-container ngProjectAs="[slot=composer]"><pm-prompt-input
+label="Message"
+placeholder="Ask Pilot anything…"
+(submit)="e65()($event)"
+></pm-prompt-input></ng-container></pm-conversation-page></div>}
 }`,
 })
 export class ConversationPageStates {
@@ -463,6 +569,90 @@ export class ConversationPageStates {
   protected e45() {
     return styles.harness
   }
+
+  protected e46() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e47() {
+    return 'The retry schedule is **exponential** with a cap at five attempts. The first retry fires after two seconds and each one after that *doubles* the wait, so the fifth lands about a minute after the first.\n\nEvery attempt carries the original `Idempotency-Key` header — see [the delivery guide](https://docs.example.org/webhooks/retries) for the exact timings.'
+  }
+
+  protected e48(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e49() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e50(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e51() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e52(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e53() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e54(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e55() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e56() {
+    return '## What changed\n\n1. Retries now carry the original idempotency key.\n2. The backoff cap moved from three attempts to five.\n   - The first retry still fires after two seconds.\n   - Each later one doubles the wait.\n3. A `429` from the receiver is retried; a `410` is not.\n\n### Why it matters\n\nA duplicate delivery is refused rather than applied twice, which is what the ~~old~~ previous behaviour could not promise.'
+  }
+
+  protected e57(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e58() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e59(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e60() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e61(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e62() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e63(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e64() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e65() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e66() {
+    return styles.harness
+  }
 }
 
 export const states: ComponentStates = {
@@ -472,5 +662,6 @@ export const states: ComponentStates = {
     { name: 'a conversation — the thread over the composer' },
     { name: 'with an aside — the artifact beside the thread' },
     { name: 'empty — the app’s first words in the thread’s room' },
+    { name: 'a way back — the back above the title, before the h1' },
   ],
 }

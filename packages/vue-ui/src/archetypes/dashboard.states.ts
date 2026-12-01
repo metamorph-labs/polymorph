@@ -686,5 +686,240 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: (overrides = {}) =>
+        h(
+          Dashboard,
+          {
+            title: 'Atlas',
+            backLabel: 'Back to projects',
+            onBack: () => {},
+            stats: [
+              {
+                label: 'Open tickets',
+                value: '128',
+                delta: { value: '8%', direction: 'down', positive: true },
+                spark: [141, 138, 144, 136, 132, 135, 129, 131, 126, 128],
+              },
+              { label: 'First response', value: '14m', icon: 'time' },
+              { label: 'Satisfaction', value: '91%', delta: { value: '3pts', direction: 'down' } },
+            ],
+            onRefresh: () => {},
+            ...overrides,
+          },
+          {
+            primary: () => [
+              h(
+                DashboardPanel,
+                { title: 'Recent tickets' },
+                {
+                  default: () => [
+                    h(
+                      Table,
+                      { label: 'Recent tickets' },
+                      {
+                        default: () => [
+                          h(
+                            TableHead,
+                            {},
+                            {
+                              default: () => [
+                                h(
+                                  TableRow,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(TableHeader, {}, { default: () => ['Ticket'] }),
+                                      h(
+                                        TableHeader,
+                                        { numeric: true },
+                                        { default: () => ['Updated'] },
+                                      ),
+                                    ],
+                                  },
+                                ),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableBody,
+                            {},
+                            {
+                              default: () => [
+                                h(
+                                  TableRow,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(
+                                        TableCell,
+                                        {},
+                                        {
+                                          default: () => [
+                                            'Webhook retries stop after the first 5xx',
+                                          ],
+                                        },
+                                      ),
+                                      h(
+                                        TableCell,
+                                        { numeric: true },
+                                        { default: () => ['4m ago'] },
+                                      ),
+                                    ],
+                                  },
+                                ),
+                                h(
+                                  TableRow,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(
+                                        TableCell,
+                                        {},
+                                        {
+                                          default: () => [
+                                            'SSO login loops back to the sign-in page',
+                                          ],
+                                        },
+                                      ),
+                                      h(
+                                        TableCell,
+                                        { numeric: true },
+                                        { default: () => ['26m ago'] },
+                                      ),
+                                    ],
+                                  },
+                                ),
+                              ],
+                            },
+                          ),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'refreshing — the numbers stay while the Refresh control is busy',
+      render: (overrides = {}) =>
+        h(
+          Dashboard,
+          {
+            title: 'Overview',
+            stats: [
+              {
+                label: 'Open tickets',
+                value: '128',
+                delta: { value: '8%', direction: 'down', positive: true },
+                spark: [141, 138, 144, 136, 132, 135, 129, 131, 126, 128],
+              },
+              { label: 'First response', value: '14m', icon: 'time' },
+              { label: 'Satisfaction', value: '91%', delta: { value: '3pts', direction: 'down' } },
+            ],
+            onRefresh: () => {},
+            refreshing: true,
+            ...overrides,
+          },
+          {
+            primary: () => [
+              h(
+                DashboardPanel,
+                { title: 'Recent tickets' },
+                {
+                  default: () => [
+                    h(
+                      Table,
+                      { label: 'Recent tickets' },
+                      {
+                        default: () => [
+                          h(
+                            TableHead,
+                            {},
+                            {
+                              default: () => [
+                                h(
+                                  TableRow,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(TableHeader, {}, { default: () => ['Ticket'] }),
+                                      h(
+                                        TableHeader,
+                                        { numeric: true },
+                                        { default: () => ['Updated'] },
+                                      ),
+                                    ],
+                                  },
+                                ),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableBody,
+                            {},
+                            {
+                              default: () => [
+                                h(
+                                  TableRow,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(
+                                        TableCell,
+                                        {},
+                                        {
+                                          default: () => [
+                                            'Webhook retries stop after the first 5xx',
+                                          ],
+                                        },
+                                      ),
+                                      h(
+                                        TableCell,
+                                        { numeric: true },
+                                        { default: () => ['4m ago'] },
+                                      ),
+                                    ],
+                                  },
+                                ),
+                                h(
+                                  TableRow,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(
+                                        TableCell,
+                                        {},
+                                        {
+                                          default: () => [
+                                            'SSO login loops back to the sign-in page',
+                                          ],
+                                        },
+                                      ),
+                                      h(
+                                        TableCell,
+                                        { numeric: true },
+                                        { default: () => ['26m ago'] },
+                                      ),
+                                    ],
+                                  },
+                                ),
+                              ],
+                            },
+                          ),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
   ],
 }

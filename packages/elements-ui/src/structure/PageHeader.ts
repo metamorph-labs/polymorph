@@ -11,13 +11,16 @@ import PageHeader, { type PageHeaderProps } from '@polymorph/solid-ui/structure/
 export const definition: ElementDefinition = {
   tag: 'poly-page-header',
   member: 'PageHeader',
-  props: { description: 'string', title: 'string' },
-  events: {},
+  props: { backLabel: 'string', description: 'string', title: 'string' },
+  events: { onBack: { type: 'poly-back', listened: true } },
   slots: ['actions', 'titleEdit'],
 }
 
 /** The `<poly-page-header>` element. */
-export type PolyPageHeaderElement = MemberElement<PageHeaderProps, 'description' | 'title'>
+export type PolyPageHeaderElement = MemberElement<
+  PageHeaderProps,
+  'backLabel' | 'description' | 'title'
+>
 
 export const PolyPageHeader = define(definition, PageHeader)
 

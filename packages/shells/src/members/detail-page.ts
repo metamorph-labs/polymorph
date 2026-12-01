@@ -1,4 +1,5 @@
-import { cond, describeMember, el, flag, fx, identity, js, lit, member, slot, text } from '../dsl'
+import { cond, describeMember, el, flag, fx, identity, js, lit, slot, text } from '../dsl'
+import { REFRESH_DEFAULTS, pageBackRow, pageRefresh } from '../page'
 
 const noop = js('() => {}')
 
@@ -111,29 +112,19 @@ const RUNBOOK: { id: string; label: string; text: [string, string] }[] = [
  * the page, or stays in view beside the main column with `stickyAside`; the
  * body is skipped when the tabs are the body and there is no aside, because
  * an empty grid row still adds a gutter.
+ *
+ * The way back is PageHeader's part (`../page`), drawn here because the page
+ * draws its own header. With `onRefresh` the Refresh control ends the header
+ * row's actions.
  */
 export default describeMember({
   member: 'DetailPage',
   dir: 'archetypes',
   recipe: 'archetypes/detail-page',
-  defaults: { stickyAside: 'false' },
+  defaults: { stickyAside: 'false', ...REFRESH_DEFAULTS },
   template: el('div', { class: ['page'], attrs: { ...identity('DetailPage') } }, [
     // The way back, drawn only with its name and its action: a frame that draws its own takes neither.
-    cond('backLabel !== undefined && listening.back', [
-      el('div', { part: 'back', class: ['back'] }, [
-        member(
-          'Button',
-          {
-            variant: lit('ghost'),
-            tone: lit('neutral'),
-            size: lit('sm'),
-            icon: lit('back'),
-            label: 'backLabel',
-          },
-          { on: { click: { emit: 'back' } } },
-        ),
-      ]),
-    ]),
+    pageBackRow('data-detail-page-part'),
     cond('slots.media', [
       el(
         'div',
@@ -159,8 +150,8 @@ export default describeMember({
         ),
         cond('slots.meta', [el('div', { part: 'meta', class: ['meta'] }, [slot('meta')])]),
       ]),
-      cond('slots.actions', [
-        el('div', { part: 'actions', class: ['actions'] }, [slot('actions')]),
+      cond('slots.actions || listening.refresh', [
+        el('div', { part: 'actions', class: ['actions'] }, [slot('actions'), pageRefresh]),
       ]),
     ]),
     slot('tabs'),
@@ -330,6 +321,37 @@ export default describeMember({
         meta: META,
         actions: [fx('Button', { variant: 'outline', tone: 'neutral', label: 'Open definition' })],
         default: body('The environments.'),
+      },
+    },
+    {
+      name: 'a refresh — the Refresh control after the actions',
+      props: {
+        backLabel: 'Back to customers',
+        onBack: noop,
+        title: 'Northwind Traders',
+        onRefresh: noop,
+      },
+      slots: {
+        meta: META,
+        actions: [fx('Button', { label: 'Reply' })],
+        aside: ASIDE,
+        default: body('The account.'),
+      },
+    },
+    {
+      name: 'refreshing — the body and the aside stay while the Refresh control is busy',
+      props: {
+        backLabel: 'Back to customers',
+        onBack: noop,
+        title: 'Northwind Traders',
+        onRefresh: noop,
+        refreshing: true,
+      },
+      slots: {
+        meta: META,
+        actions: [fx('Button', { label: 'Reply' })],
+        aside: ASIDE,
+        default: body('The account.'),
       },
     },
   ],

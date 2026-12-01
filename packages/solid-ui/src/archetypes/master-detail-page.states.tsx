@@ -630,5 +630,193 @@ export const states: ComponentStates = {
         </div>
       ),
     },
+    {
+      name: 'a way back and a refresh — the page’s way back above the title, Refresh after the actions',
+      render: (overrides = {}) => (
+        <div class={styles.harness}>
+          <MasterDetailPage
+            title="Support"
+            description="Every ticket customers have opened, newest first."
+            listLabel="Tickets"
+            emptyState={{
+              icon: 'inbox',
+              title: 'No ticket selected',
+              description: 'Pick a ticket in the list to read it here.',
+            }}
+            backLabel="All tickets"
+            onBack={() => {}}
+            pageBackLabel="Back to projects"
+            onPageBack={() => {}}
+            onRefresh={() => {}}
+            actions={<Button icon="add" label="New ticket" onClick={() => {}} />}
+            list={
+              <List label="Tickets">
+                <ListItem
+                  title="Login loop after password reset"
+                  description="Ada Okafor"
+                  meta="2m"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="accent">Open</Badge>}
+                />
+                <ListItem
+                  title="Invoice shows the wrong currency"
+                  description="Bao Tran"
+                  meta="1h"
+                  current={true}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="warning">Waiting</Badge>}
+                />
+                <ListItem
+                  title="Export finishes but the file is empty"
+                  description="Carmen Ruiz"
+                  meta="3h"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="accent">Open</Badge>}
+                />
+                <ListItem
+                  title="Cannot invite a teammate"
+                  description="Dev Patel"
+                  meta="1d"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="neutral">Closed</Badge>}
+                />
+                <ListItem
+                  title="Webhook retries stop after one failure"
+                  description="Ewa Nowak"
+                  meta="2d"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="accent">Open</Badge>}
+                />
+                <ListItem
+                  title="Two-factor codes arrive late"
+                  description="Femi Adeyemi"
+                  meta="4d"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="warning">Waiting</Badge>}
+                />
+              </List>
+            }
+            detail={
+              <Stack gap={4}>
+                <Heading level={2}>Invoice shows the wrong currency</Heading>
+                <Inline gap={2} align="center">
+                  <Badge tone="warning">Waiting</Badge>
+                  <Text size="sm" tone="secondary">
+                    Bao Tran · opened an hour ago
+                  </Text>
+                </Inline>
+                <Text>
+                  The March invoice for the Lisbon workspace is in US dollars. The workspace bills
+                  in euros, and the previous invoices were right.
+                </Text>
+                <Inline gap={3}>
+                  <Button variant="soft" icon="mail" label="Reply" onClick={() => {}} />
+                  <Button variant="ghost" tone="neutral" label="Close ticket" onClick={() => {}} />
+                </Inline>
+              </Stack>
+            }
+            {...overrides}
+          />
+        </div>
+      ),
+    },
+    {
+      name: 'refreshing — both panes stay while the Refresh control is busy',
+      render: (overrides = {}) => (
+        <div class={styles.harness}>
+          <MasterDetailPage
+            title="Support"
+            description="Every ticket customers have opened, newest first."
+            listLabel="Tickets"
+            emptyState={{
+              icon: 'inbox',
+              title: 'No ticket selected',
+              description: 'Pick a ticket in the list to read it here.',
+            }}
+            backLabel="All tickets"
+            onBack={() => {}}
+            onRefresh={() => {}}
+            refreshing={true}
+            list={
+              <List label="Tickets">
+                <ListItem
+                  title="Login loop after password reset"
+                  description="Ada Okafor"
+                  meta="2m"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="accent">Open</Badge>}
+                />
+                <ListItem
+                  title="Invoice shows the wrong currency"
+                  description="Bao Tran"
+                  meta="1h"
+                  current={true}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="warning">Waiting</Badge>}
+                />
+                <ListItem
+                  title="Export finishes but the file is empty"
+                  description="Carmen Ruiz"
+                  meta="3h"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="accent">Open</Badge>}
+                />
+                <ListItem
+                  title="Cannot invite a teammate"
+                  description="Dev Patel"
+                  meta="1d"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="neutral">Closed</Badge>}
+                />
+                <ListItem
+                  title="Webhook retries stop after one failure"
+                  description="Ewa Nowak"
+                  meta="2d"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="accent">Open</Badge>}
+                />
+                <ListItem
+                  title="Two-factor codes arrive late"
+                  description="Femi Adeyemi"
+                  meta="4d"
+                  current={false}
+                  onSelect={() => {}}
+                  trailing={<Badge tone="warning">Waiting</Badge>}
+                />
+              </List>
+            }
+            detail={
+              <Stack gap={4}>
+                <Heading level={2}>Invoice shows the wrong currency</Heading>
+                <Inline gap={2} align="center">
+                  <Badge tone="warning">Waiting</Badge>
+                  <Text size="sm" tone="secondary">
+                    Bao Tran · opened an hour ago
+                  </Text>
+                </Inline>
+                <Text>
+                  The March invoice for the Lisbon workspace is in US dollars. The workspace bills
+                  in euros, and the previous invoices were right.
+                </Text>
+                <Inline gap={3}>
+                  <Button variant="soft" icon="mail" label="Reply" onClick={() => {}} />
+                  <Button variant="ghost" tone="neutral" label="Close ticket" onClick={() => {}} />
+                </Inline>
+              </Stack>
+            }
+            {...overrides}
+          />
+        </div>
+      ),
+    },
   ],
 }

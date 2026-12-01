@@ -13,10 +13,18 @@ import PageHeader from '../structure/PageHeader'
 
 export interface SettingsPageProps {
   /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
+  /**
    * `SettingsRow.Group`s.
    */
   children: JSX.Element
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   title: string
 }
 
@@ -26,7 +34,12 @@ export default function SettingsPage(given: SettingsPageProps): JSX.Element {
   return scope(() => {
     return (
       <div class={styles.page} data-member="settings-page">
-        <PageHeader title={props.title} description={props.description} />
+        <PageHeader
+          title={props.title}
+          description={props.description}
+          backLabel={props.onBack !== undefined ? props.backLabel : undefined}
+          onBack={() => props.onBack?.()}
+        />
         {props.children}
       </div>
     )

@@ -75,5 +75,17 @@ export const states: ComponentStates = {
         listen(e0, 'poly-commit', () => {})
       },
     },
+    {
+      name: 'with a way back — the back above the title, before the h1',
+      html: `<poly-page-header back-label="Back to projects" title="Tickets" description="Everything customers have asked for, oldest first.">
+  <poly-button slot="actions" variant="ghost" tone="neutral" icon="download" label="Export"></poly-button>
+  <poly-button slot="actions" icon="add" label="New ticket"></poly-button>
+</poly-page-header>`,
+      subject: 'poly-page-header',
+      setup: (find) => {
+        const e0 = find('poly-page-header', 0)
+        listen(e0, 'poly-back', () => {})
+      },
+    },
   ],
 }

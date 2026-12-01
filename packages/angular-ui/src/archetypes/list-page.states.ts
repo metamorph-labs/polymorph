@@ -1059,6 +1059,299 @@ title="Cinder"
 href="#cinder"
 label="Open Cinder"
 ><pm-text>Mobile sign-in, 7 open tickets</pm-text></pm-card></pm-grid></pm-list-page>}
+@case (8) {<ng-template #t9><pm-button
+variant="soft"
+icon="add"
+label="New ticket"
+></pm-button></ng-template>
+<pm-list-page
+title="Tickets"
+backLabel="Back to projects"
+(back)="e116()($event)"
+[emptyState]="e117(t9)"
+(refresh)="e118()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+icon="download"
+label="Export"
+></pm-button>
+<pm-button
+icon="add"
+label="New ticket"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=filters]"><pm-input
+size="sm"
+icon="search"
+placeholder="Search tickets…"
+aria-label="Search tickets"
+></pm-input>
+<pm-select
+size="sm"
+aria-label="Status"
+placeholder="Any status"
+[options]="e119()"
+></pm-select></ng-container>
+<pm-table
+label="Tickets"
+><thead
+pmTableHead
+><tr
+pmTableRow
+><th
+pmTableHeader
+>Ticket</th>
+<th
+pmTableHeader
+>Subject</th>
+<th
+pmTableHeader
+>Status</th>
+<th
+pmTableHeader
+[numeric]="e120()"
+[sortable]="e121()"
+[sortDirection]="'desc'"
+>Replies</th></tr></thead>
+<tbody
+pmTableBody
+><tr
+pmTableRow
+[interactive]="e122()"
+><td
+pmTableCell
+>T-1041</td>
+<td
+pmTableCell
+>Login loop after password reset</td>
+<td
+pmTableCell
+><pm-badge
+tone="accent"
+>Open</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e123()"
+>4</td></tr>
+<tr
+pmTableRow
+[interactive]="e124()"
+><td
+pmTableCell
+>T-1039</td>
+<td
+pmTableCell
+>Invoice shows the wrong currency</td>
+<td
+pmTableCell
+><pm-badge
+tone="warning"
+>Waiting</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e125()"
+>12</td></tr>
+<tr
+pmTableRow
+[interactive]="e126()"
+><td
+pmTableCell
+>T-1032</td>
+<td
+pmTableCell
+>Export finishes but the file is empty</td>
+<td
+pmTableCell
+><pm-badge
+tone="accent"
+>Open</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e127()"
+>2</td></tr>
+<tr
+pmTableRow
+[interactive]="e128()"
+><td
+pmTableCell
+>T-1027</td>
+<td
+pmTableCell
+>Cannot invite a teammate</td>
+<td
+pmTableCell
+><pm-badge
+tone="neutral"
+>Closed</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e129()"
+>7</td></tr>
+<tr
+pmTableRow
+[interactive]="e130()"
+><td
+pmTableCell
+>T-1019</td>
+<td
+pmTableCell
+>Webhook retries stop after one failure</td>
+<td
+pmTableCell
+><pm-badge
+tone="accent"
+>Open</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e131()"
+>1</td></tr></tbody></pm-table></pm-list-page>}
+@case (9) {<ng-template #t10><pm-button
+variant="soft"
+icon="add"
+label="New ticket"
+></pm-button></ng-template>
+<pm-list-page
+title="Tickets"
+[emptyState]="e132(t10)"
+(refresh)="e133()($event)"
+[refreshing]="e134()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+icon="download"
+label="Export"
+></pm-button>
+<pm-button
+icon="add"
+label="New ticket"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=filters]"><pm-input
+size="sm"
+icon="search"
+placeholder="Search tickets…"
+aria-label="Search tickets"
+></pm-input>
+<pm-select
+size="sm"
+aria-label="Status"
+placeholder="Any status"
+[options]="e135()"
+></pm-select></ng-container>
+<pm-table
+label="Tickets"
+><thead
+pmTableHead
+><tr
+pmTableRow
+><th
+pmTableHeader
+>Ticket</th>
+<th
+pmTableHeader
+>Subject</th>
+<th
+pmTableHeader
+>Status</th>
+<th
+pmTableHeader
+[numeric]="e136()"
+[sortable]="e137()"
+[sortDirection]="'desc'"
+>Replies</th></tr></thead>
+<tbody
+pmTableBody
+><tr
+pmTableRow
+[interactive]="e138()"
+><td
+pmTableCell
+>T-1041</td>
+<td
+pmTableCell
+>Login loop after password reset</td>
+<td
+pmTableCell
+><pm-badge
+tone="accent"
+>Open</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e139()"
+>4</td></tr>
+<tr
+pmTableRow
+[interactive]="e140()"
+><td
+pmTableCell
+>T-1039</td>
+<td
+pmTableCell
+>Invoice shows the wrong currency</td>
+<td
+pmTableCell
+><pm-badge
+tone="warning"
+>Waiting</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e141()"
+>12</td></tr>
+<tr
+pmTableRow
+[interactive]="e142()"
+><td
+pmTableCell
+>T-1032</td>
+<td
+pmTableCell
+>Export finishes but the file is empty</td>
+<td
+pmTableCell
+><pm-badge
+tone="accent"
+>Open</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e143()"
+>2</td></tr>
+<tr
+pmTableRow
+[interactive]="e144()"
+><td
+pmTableCell
+>T-1027</td>
+<td
+pmTableCell
+>Cannot invite a teammate</td>
+<td
+pmTableCell
+><pm-badge
+tone="neutral"
+>Closed</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e145()"
+>7</td></tr>
+<tr
+pmTableRow
+[interactive]="e146()"
+><td
+pmTableCell
+>T-1019</td>
+<td
+pmTableCell
+>Webhook retries stop after one failure</td>
+<td
+pmTableCell
+><pm-badge
+tone="accent"
+>Open</pm-badge></td>
+<td
+pmTableCell
+[numeric]="e147()"
+>1</td></tr></tbody></pm-table></pm-list-page>}
 }`,
 })
 export class ListPageStates {
@@ -1586,6 +1879,150 @@ export class ListPageStates {
   protected e115(): GridProps['gap'] {
     return 6
   }
+
+  protected e116() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e117(t9: TemplateRef<unknown>): ListPageProps['emptyState'] {
+    return {
+      title: 'No tickets yet',
+      description: 'When a customer writes in, their ticket will show up here.',
+      action: t9 as TemplateRef<never>,
+    }
+  }
+
+  protected e118() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e119(): SelectProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'waiting', label: 'Waiting' },
+      { value: 'closed', label: 'Closed' },
+    ]
+  }
+
+  protected e120(): TableHeaderProps['numeric'] {
+    return true
+  }
+
+  protected e121(): TableHeaderProps['sortable'] {
+    return true
+  }
+
+  protected e122(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e123(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e124(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e125(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e126(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e127(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e128(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e129(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e130(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e131(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e132(t10: TemplateRef<unknown>): ListPageProps['emptyState'] {
+    return {
+      title: 'No tickets yet',
+      description: 'When a customer writes in, their ticket will show up here.',
+      action: t10 as TemplateRef<never>,
+    }
+  }
+
+  protected e133() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e134(): ListPageProps['refreshing'] {
+    return true
+  }
+
+  protected e135(): SelectProps['options'] {
+    return [
+      { value: 'open', label: 'Open' },
+      { value: 'waiting', label: 'Waiting' },
+      { value: 'closed', label: 'Closed' },
+    ]
+  }
+
+  protected e136(): TableHeaderProps['numeric'] {
+    return true
+  }
+
+  protected e137(): TableHeaderProps['sortable'] {
+    return true
+  }
+
+  protected e138(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e139(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e140(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e141(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e142(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e143(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e144(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e145(): TableCellProps['numeric'] {
+    return true
+  }
+
+  protected e146(): TableRowProps['interactive'] {
+    return true
+  }
+
+  protected e147(): TableCellProps['numeric'] {
+    return true
+  }
 }
 
 export const states: ComponentStates = {
@@ -1609,5 +2046,7 @@ export const states: ComponentStates = {
       name: 'a collection of cards, empty — the empty state is on the page too',
       expect: { 'data-body': 'bare', 'data-empty': '' },
     },
+    { name: 'a way back and a refresh — back above the title, Refresh after the actions' },
+    { name: 'refreshing — the rows stay while the Refresh control is busy' },
   ],
 }

@@ -17,7 +17,7 @@ split is SplitPane's, and the drawer is Drawer's.
 
 ```
 [root — the page inside AppShell's content region; fills it]
-  [PageHeader — from props; the aside's toggle joins `actions` below the breakpoint]
+  [PageHeader — from props; the way back above the title with `backLabel` and `onBack`; the aside's toggle joins `actions` below the breakpoint]
   [body:
      SplitPane(start = conversation, end = aside)   — with an aside, above 48rem
      conversation                                   — otherwise
@@ -36,8 +36,13 @@ interface ConversationPageProps {
   composer: ReactNode // a PromptInput
   aside?: ReactNode // an ArtifactPane — beside the thread at width, behind a Drawer below it
   asideLabel?: string // the aside's name: the separator's, the drawer's title, the toggle's label. Required with aside, paired at the type level
+  backLabel?: string // handed to the PageHeader: the way back above the title, drawn with onBack (page-header.md, The way back)
+  onBack?: () => void // called by the way back, drawn with backLabel
 }
 ```
+
+ConversationPage takes no `onRefresh` (`list-page.md`, Refreshing): the thread arrives as it is
+written, and loading it again would replace the turn being streamed.
 
 Attributes on root: `data-aside="split|drawer"` while an aside is given, naming
 which arrangement it is in, and absent without one.
@@ -89,6 +94,7 @@ content.
 | a conversation | four turns, a composer, a header action | — |
 | with an aside | an ArtifactPane, `asideLabel="Artifact"` | split or drawer by width |
 | empty | an empty ChatThread with an EmptyState | — |
+| a way back | `backLabel` and `onBack` over a conversation | the back above the `<h1>` |
 
 Every entry renders inside the spec's harness, a box of fixed height, because
 the page fills a region. The root attributes are asserted in the browser test,
@@ -111,4 +117,11 @@ PageHeader's `<h1>` is the page's only one. Everything below it belongs to the
 members: the thread's `log`, the composer's named field, the pane's `region` and
 `<h2>`. The split's separator is named `asideLabel`, and so is the drawer, which
 is Drawer's modal dialog with Drawer's focus policy. The toggle is a real Button
-with the same name, present only in the arrangement that needs it.
+with the same name, present only in the arrangement that needs it. The way back is
+PageHeader's, before the `<h1>`.
+
+```contract
+role back button when a way back
+name back from backLabel when a way back
+click activates on back when a way back
+```

@@ -296,6 +296,45 @@ export const states: ComponentStates = {
         </DetailPage>
       ),
     },
+    {
+      // The page draws its Refresh control after the application's actions.
+      name: 'a refresh — the Refresh control after the actions',
+      render: () => (
+        <DetailPage
+          backLabel="Back to customers"
+          onBack={noop}
+          title="Northwind Traders"
+          meta={META}
+          actions={<Button label="Reply" />}
+          aside={ASIDE}
+          onRefresh={noop}
+        >
+          <Card>
+            <p>The account.</p>
+          </Card>
+        </DetailPage>
+      ),
+    },
+    {
+      // A refresh is not the first load: the body and the aside stay.
+      name: 'refreshing — the body and the aside stay while the Refresh control is busy',
+      render: () => (
+        <DetailPage
+          backLabel="Back to customers"
+          onBack={noop}
+          title="Northwind Traders"
+          meta={META}
+          actions={<Button label="Reply" />}
+          aside={ASIDE}
+          onRefresh={noop}
+          refreshing
+        >
+          <Card>
+            <p>The account.</p>
+          </Card>
+        </DetailPage>
+      ),
+    },
   ],
 
   requiredSelectors: [],

@@ -352,5 +352,90 @@ export const states: ComponentStates = {
         </DetailPage>
       ),
     },
+    {
+      name: 'a refresh — the Refresh control after the actions',
+      render: (overrides = {}) => (
+        <DetailPage
+          backLabel="Back to customers"
+          onBack={() => {}}
+          title="Northwind Traders"
+          onRefresh={() => {}}
+          meta={
+            <>
+              <Badge tone="info">Open</Badge>
+              <Badge variant="outline" tone="danger">
+                Urgent
+              </Badge>
+              <Avatar name="Ada Lovelace" size="sm" />
+              <span>Ada Lovelace</span>
+              <span>opened 4 minutes ago</span>
+            </>
+          }
+          actions={<Button label="Reply" />}
+          aside={
+            <>
+              <Card>
+                <Stat
+                  label="First response"
+                  value="14m"
+                  delta={{ value: '3m', direction: 'down', positive: true }}
+                />
+              </Card>
+              <Card>
+                <Stat label="Replies" value="6" />
+              </Card>
+            </>
+          }
+          {...overrides}
+        >
+          <Card>
+            <p>The account.</p>
+          </Card>
+        </DetailPage>
+      ),
+    },
+    {
+      name: 'refreshing — the body and the aside stay while the Refresh control is busy',
+      render: (overrides = {}) => (
+        <DetailPage
+          backLabel="Back to customers"
+          onBack={() => {}}
+          title="Northwind Traders"
+          onRefresh={() => {}}
+          refreshing={true}
+          meta={
+            <>
+              <Badge tone="info">Open</Badge>
+              <Badge variant="outline" tone="danger">
+                Urgent
+              </Badge>
+              <Avatar name="Ada Lovelace" size="sm" />
+              <span>Ada Lovelace</span>
+              <span>opened 4 minutes ago</span>
+            </>
+          }
+          actions={<Button label="Reply" />}
+          aside={
+            <>
+              <Card>
+                <Stat
+                  label="First response"
+                  value="14m"
+                  delta={{ value: '3m', direction: 'down', positive: true }}
+                />
+              </Card>
+              <Card>
+                <Stat label="Replies" value="6" />
+              </Card>
+            </>
+          }
+          {...overrides}
+        >
+          <Card>
+            <p>The account.</p>
+          </Card>
+        </DetailPage>
+      ),
+    },
   ],
 }

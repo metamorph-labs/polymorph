@@ -11,15 +11,24 @@ import DetailPage, { type DetailPageProps } from '@polymorph/solid-ui/archetypes
 export const definition: ElementDefinition = {
   tag: 'poly-detail-page',
   member: 'DetailPage',
-  props: { backLabel: 'string', stickyAside: 'boolean', title: 'string' },
-  events: { onBack: { type: 'poly-back', listened: true } },
+  props: {
+    backLabel: 'string',
+    refreshing: 'boolean',
+    refreshLabel: 'string',
+    stickyAside: 'boolean',
+    title: 'string',
+  },
+  events: {
+    onBack: { type: 'poly-back', listened: true },
+    onRefresh: { type: 'poly-refresh', listened: true },
+  },
   slots: ['actions', 'aside', 'children', 'media', 'meta', 'tabs', 'titleEdit'],
 }
 
 /** The `<poly-detail-page>` element. */
 export type PolyDetailPageElement = MemberElement<
   DetailPageProps,
-  'backLabel' | 'stickyAside' | 'title'
+  'backLabel' | 'refreshing' | 'refreshLabel' | 'stickyAside' | 'title'
 >
 
 export const PolyDetailPage = define(definition, DetailPage)

@@ -15,6 +15,7 @@ import {
   type FixtureChild,
   type Node,
 } from '../dsl'
+import { REFRESH_DEFAULTS, pageHeader } from '../page'
 
 const noop = js('() => {}')
 
@@ -201,7 +202,7 @@ export default describeMember({
   dir: 'archetypes',
   recipe: 'archetypes/search-page',
   uses: ['EmptyStateProps'],
-  defaults: { empty: 'false', pending: 'false', stickySearch: 'false' },
+  defaults: { empty: 'false', pending: 'false', stickySearch: 'false', ...REFRESH_DEFAULTS },
   // The search block's height while it stays in view, which the results' scroll margin reads.
   state: { block: '0' },
   effects: [
@@ -229,11 +230,8 @@ export default describeMember({
       geometry: { '--pm-page-search-block': 'stickySearch ? `${block}px` : undefined' },
     },
     [
-      member(
-        'PageHeader',
-        { title: 'title', description: 'description' },
-        { slots: { actions: [slot('actions')] }, slotWhen: { actions: 'slots.actions' } },
-      ),
+      // The way back when the caller handles `back`, and the Refresh control after the actions.
+      pageHeader({ refresh: true }),
       cond(
         'listening.submit',
         [
@@ -361,6 +359,29 @@ export default describeMember({
       props: { title: 'Search', searchLabel: 'Workspace', stickySearch: true, emptyState: NOTHING },
       slots: { search: FIELD, filters: SELECTS, default: [MANY] },
       expect: { 'data-sticky-search': '' },
+    },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      props: {
+        title: 'Search',
+        backLabel: 'Back to the workspace',
+        onBack: noop,
+        searchLabel: 'Workspace',
+        emptyState: NOTHING,
+        onRefresh: noop,
+      },
+      slots: { search: FIELD, default: GROUPS },
+    },
+    {
+      name: 'refreshing — the results stay while the Refresh control is busy',
+      props: {
+        title: 'Search',
+        searchLabel: 'Workspace',
+        emptyState: NOTHING,
+        onRefresh: noop,
+        refreshing: true,
+      },
+      slots: { search: FIELD, default: GROUPS },
     },
   ],
 })

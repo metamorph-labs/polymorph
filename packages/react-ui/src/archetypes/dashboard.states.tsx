@@ -175,6 +175,33 @@ export const states: ComponentStates = {
         />
       ),
     },
+    {
+      // One project's overview, reached from the list of projects.
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: () => (
+        <Dashboard
+          title="Atlas"
+          backLabel="Back to projects"
+          onBack={noop}
+          stats={STATS}
+          primary={<Dashboard.Panel title="Recent tickets">{TICKETS}</Dashboard.Panel>}
+          onRefresh={noop}
+        />
+      ),
+    },
+    {
+      // A refresh is not the first load: the numbers and the panels stay.
+      name: 'refreshing — the numbers stay while the Refresh control is busy',
+      render: () => (
+        <Dashboard
+          title="Overview"
+          stats={STATS}
+          primary={<Dashboard.Panel title="Recent tickets">{TICKETS}</Dashboard.Panel>}
+          onRefresh={noop}
+          refreshing
+        />
+      ),
+    },
   ],
 
   requiredSelectors: [],

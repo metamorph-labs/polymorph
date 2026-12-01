@@ -123,5 +123,30 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      render: (overrides = {}) =>
+        h(
+          SettingsPage,
+          { title: 'Notifications', backLabel: 'Back to settings', onBack: () => {}, ...overrides },
+          {
+            default: () => [
+              h(
+                SettingsRowGroup,
+                { title: 'Email' },
+                {
+                  default: () => [
+                    h(
+                      SettingsRow,
+                      { label: 'Daily digest' },
+                      { control: () => [h(Switch, { defaultChecked: true })] },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
   ],
 }

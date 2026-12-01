@@ -3,7 +3,7 @@
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
 
 import { memberAttr, useSupplied } from '@polymorph/react'
-import { Button } from '../controls/Button'
+import { PageBack, PageRefresh } from '../structure/page-header-parts'
 import styles from '@polymorph/recipes/archetypes/detail-page.module.css'
 
 /**
@@ -12,11 +12,18 @@ import styles from '@polymorph/recipes/archetypes/detail-page.module.css'
  * A detail page is always reached from somewhere, so the page draws a way
  * back when its frame draws none: `backLabel` and `onBack`, given together,
  * draw the back Button. A frame that draws its own, such as a navigation
- * stack's bar, takes neither, and the page draws no second one.
+ * stack's bar, takes neither, and the page draws no second one. The Button is
+ * PageHeader's way back (`page-header.md`), the same part drawn by the same
+ * rule; the page draws it itself because it draws its own header.
  *
  * The back button comes before the `<h1>` in the DOM as well as above it on
  * screen, so it is the first thing after the skip target instead of something
  * found by tabbing past the title.
+ *
+ * `onRefresh` draws the Refresh control after the actions
+ * (`design/archetypes/list-page.md`, Refreshing). While `refreshing` the
+ * control is busy and the page draws what it holds, because a refresh is not
+ * the first load.
  */
 
 export interface DetailPageProps {
@@ -58,6 +65,12 @@ export interface DetailPageProps {
    * scrolls with the page.
    */
   stickyAside?: boolean
+  /** Loads the entity again. With it the page draws its Refresh control after the actions. */
+  onRefresh?: () => void
+  /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+  refreshing?: boolean
+  /** The Refresh control's name. Default `'Refresh'`. */
+  refreshLabel?: string
   /** The plain body, omitted when `tabs` provides it. */
   children?: ReactNode
 }
@@ -73,6 +86,9 @@ export function DetailPage({
   tabs,
   aside,
   stickyAside = false,
+  onRefresh,
+  refreshing = false,
+  refreshLabel = 'Refresh',
   children,
 }: DetailPageProps) {
   // A server component may have passed the InlineEdit, and it is cloned below.
@@ -81,15 +97,8 @@ export function DetailPage({
   return (
     <div className={styles.page} {...memberAttr('DetailPage')}>
       {backLabel === undefined || onBack === undefined ? null : (
-        <div className={styles.back}>
-          <Button
-            variant="ghost"
-            tone="neutral"
-            size="sm"
-            icon="back"
-            label={backLabel}
-            onClick={onBack}
-          />
+        <div className={styles.back} data-detail-page-part="back">
+          <PageBack label={backLabel} onBack={onBack} />
         </div>
       )}
 
@@ -113,7 +122,14 @@ export function DetailPage({
           )}
           {meta === undefined ? null : <div className={styles.meta}>{meta}</div>}
         </div>
-        {actions === undefined ? null : <div className={styles.actions}>{actions}</div>}
+        {actions === undefined && onRefresh === undefined ? null : (
+          <div className={styles.actions}>
+            {actions}
+            {onRefresh === undefined ? null : (
+              <PageRefresh label={refreshLabel} refreshing={refreshing} onRefresh={onRefresh} />
+            )}
+          </div>
+        )}
       </div>
 
       {tabs}

@@ -8,8 +8,10 @@
  */
 import { useTemplateRef } from 'vue'
 
+import { useListening } from '@polymorph/vue'
 import { usePresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/archetypes/list-page.module.css'
+import Button from '../controls/Button.vue'
 import EmptyState, { type EmptyStateProps } from '../structure/EmptyState.vue'
 import Inline from '../layout/Inline.vue'
 import PageHeader from '../structure/PageHeader.vue'
@@ -17,6 +19,10 @@ import PageHeader from '../structure/PageHeader.vue'
 export type ListPageBody = NonNullable<ListPageProps['body']>
 
 export interface ListPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   /**
    * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
    * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
@@ -29,18 +35,33 @@ export interface ListPageProps {
    * The empty state, required so the page always defines what it shows with no records.
    */
   emptyState: EmptyStateProps
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   title: string
 }
 
 defineOptions({ name: 'ListPage', inheritAttrs: false })
 
-const props = withDefaults(defineProps<ListPageProps>(), { body: 'panel', empty: false })
+const props = withDefaults(defineProps<ListPageProps>(), {
+  body: 'panel',
+  empty: false,
+  refreshing: false,
+  refreshLabel: 'Refresh',
+})
+const emit = defineEmits<{ back: []; refresh: [] }>()
 defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   default: (props: Record<string, never>) => unknown
   filters?: (props: Record<string, never>) => unknown
   summary?: (props: Record<string, never>) => unknown
 }>()
+const listening = useListening()
 const nothing = useTemplateRef<HTMLElement>('nothing')
 const records = useTemplateRef<HTMLElement>('records')
 const recordsPresent = usePresence(() => !props.empty, records, 'listpage.bodyswap')
@@ -54,9 +75,24 @@ const emptyPresent = usePresence(() => props.empty, nothing, 'listpage.bodyswap'
     :data-body="body === 'bare' ? 'bare' : undefined"
     data-member="list-page"
   >
-    <PageHeader :title="title" :description="description">
-      <template v-if="$slots.actions" #actions>
+    <PageHeader
+      :title="title"
+      :description="description"
+      :backLabel="listening.back ? backLabel : undefined"
+      @back="emit('back')"
+    >
+      <template v-if="$slots.actions || listening.refresh" #actions>
         <slot name="actions" />
+        <Button
+          v-if="listening.refresh"
+          variant="ghost"
+          tone="neutral"
+          :iconOnly="true"
+          icon="refresh"
+          :label="refreshLabel"
+          :loading="refreshing"
+          @click="emit('refresh')"
+        />
       </template>
     </PageHeader>
     <slot name="summary" />

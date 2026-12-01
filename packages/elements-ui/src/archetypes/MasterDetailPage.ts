@@ -18,9 +18,16 @@ export const definition: ElementDefinition = {
     description: 'string',
     emptyState: 'json',
     listLabel: 'string',
+    pageBackLabel: 'string',
+    refreshing: 'boolean',
+    refreshLabel: 'string',
     title: 'string',
   },
-  events: { onBack: { type: 'poly-back' } },
+  events: {
+    onBack: { type: 'poly-back' },
+    onPageBack: { type: 'poly-page-back', listened: true },
+    onRefresh: { type: 'poly-refresh', listened: true },
+  },
   slots: ['actions', 'detail', 'list'],
   fields: { emptyState: ['action', 'secondaryAction'] },
 }
@@ -28,7 +35,14 @@ export const definition: ElementDefinition = {
 /** The `<poly-master-detail-page>` element. */
 export type PolyMasterDetailPageElement = MemberElement<
   MasterDetailPageProps,
-  'backLabel' | 'description' | 'emptyState' | 'listLabel' | 'title'
+  | 'backLabel'
+  | 'description'
+  | 'emptyState'
+  | 'listLabel'
+  | 'pageBackLabel'
+  | 'refreshing'
+  | 'refreshLabel'
+  | 'title'
 >
 
 export const PolyMasterDetailPage = define(definition, MasterDetailPage)

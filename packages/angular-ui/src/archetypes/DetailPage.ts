@@ -18,6 +18,14 @@ export interface DetailPageProps {
    */
   backLabel?: string
   /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
+  /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
    * longer. Default `false`: the aside scrolls with the page.
@@ -50,6 +58,7 @@ data-member="detail-page"
 >@if (e2()) {<!-- back -->
 <div
 [attr.class]="e3()"
+data-detail-page-part="back"
 ><pm-button
 variant="ghost"
 tone="neutral"
@@ -90,20 +99,29 @@ data-detail-page-part="media"
 @if (e18()) {<!-- actions -->
 <div
 [attr.class]="e19()"
-><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" /></div>}</div>
+><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" />
+@if (e20()) {<pm-button
+variant="ghost"
+tone="neutral"
+[iconOnly]="e21()"
+icon="refresh"
+[label]="e22()"
+[loading]="e23()"
+(click)="h2()"
+></pm-button>}</div>}</div>
 <ng-container [pmSlotOutlet]="'tabs'" [pmSlotOf]="$" />
-@if (e20()) {<!-- body -->
+@if (e24()) {<!-- body -->
 <div
-[attr.class]="e21()"
-[attr.data-aside]="e22()"
-[attr.data-sticky-aside]="e23()"
+[attr.class]="e25()"
+[attr.data-aside]="e26()"
+[attr.data-sticky-aside]="e27()"
 ><!-- main -->
 <div
-[attr.class]="e24()"
+[attr.class]="e28()"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
-@if (e25()) {<!-- aside -->
+@if (e29()) {<!-- aside -->
 <div
-[attr.class]="e26()"
+[attr.class]="e30()"
 ><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" /></div>}</div>}</div>`,
 })
 export class DetailPage {
@@ -111,6 +129,25 @@ export class DetailPage {
    * The back Button's name, drawn with `onBack`; without both, the page draws no back control.
    */
   readonly backLabel = input<DetailPageProps['backLabel']>(undefined)
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  readonly refreshing = input<
+    Exclude<DetailPageProps['refreshing'], undefined>,
+    DetailPageProps['refreshing']
+  >(false, {
+    transform: (value: DetailPageProps['refreshing']) => (value === undefined ? false : value),
+  })
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  readonly refreshLabel = input<
+    Exclude<DetailPageProps['refreshLabel'], undefined>,
+    DetailPageProps['refreshLabel']
+  >('Refresh', {
+    transform: (value: DetailPageProps['refreshLabel']) =>
+      value === undefined ? 'Refresh' : value,
+  })
   /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
@@ -130,10 +167,16 @@ export class DetailPage {
    * Returns to where the page was reached from, drawn with `backLabel`.
    */
   readonly onBack = output<void>({ alias: 'back' })
+  /**
+   * Loads the entity again. With it the page draws its Refresh control after the actions.
+   */
+  readonly onRefresh = output<void>({ alias: 'refresh' })
   protected readonly $ = useMember({
-    events: ['back'],
+    events: ['back', 'refresh'],
     props: {
       backLabel: () => this.backLabel(),
+      refreshing: () => this.refreshing(),
+      refreshLabel: () => this.refreshLabel(),
       stickyAside: () => this.stickyAside(),
       title: () => this.title(),
     },
@@ -230,44 +273,78 @@ export class DetailPage {
   }
 
   protected e18() {
-    return this.$.filled('actions')
+    return this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')
   }
 
   protected e19() {
-    if (!this.$.filled('actions')) return undefined as never
+    if (!(this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')))
+      return undefined as never
     return styles.actions
   }
 
   protected e20() {
-    return this.$.filled('default') || this.$.filled('aside')
+    if (!(this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')))
+      return undefined as never
+    return this.$.listening(this.onRefresh, 'onRefresh')
   }
 
-  protected e21() {
-    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return styles.body
+  protected e21(): ButtonProps['iconOnly'] {
+    if (!(this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')))
+      return undefined as never
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return true
   }
 
-  protected e22() {
-    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside') ? '' : undefined
+  protected e22(): ButtonProps['label'] {
+    if (!(this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')))
+      return undefined as never
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshLabel
   }
 
-  protected e23() {
-    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside') && this.$p.stickyAside ? '' : undefined
+  protected e23(): ButtonProps['loading'] {
+    if (!(this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')))
+      return undefined as never
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshing
+  }
+
+  protected h2(): void {
+    if (!(this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh'))) return
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return
+    this.$.emit(this.onRefresh, 'onRefresh')
   }
 
   protected e24() {
-    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return styles.main
+    return this.$.filled('default') || this.$.filled('aside')
   }
 
   protected e25() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
-    return this.$.filled('aside')
+    return styles.body
   }
 
   protected e26() {
+    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
+    return this.$.filled('aside') ? '' : undefined
+  }
+
+  protected e27() {
+    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
+    return this.$.filled('aside') && this.$p.stickyAside ? '' : undefined
+  }
+
+  protected e28() {
+    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
+    return styles.main
+  }
+
+  protected e29() {
+    if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
+    return this.$.filled('aside')
+  }
+
+  protected e30() {
     if (!(this.$.filled('default') || this.$.filled('aside'))) return undefined as never
     if (!this.$.filled('aside')) return undefined as never
     return styles.aside

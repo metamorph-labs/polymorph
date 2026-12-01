@@ -487,5 +487,88 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'a refresh — the Refresh control after the actions',
+      render: (overrides = {}) =>
+        h(
+          DetailPage,
+          {
+            backLabel: 'Back to customers',
+            onBack: () => {},
+            title: 'Northwind Traders',
+            onRefresh: () => {},
+            ...overrides,
+          },
+          {
+            meta: () => [
+              h(Badge, { tone: 'info' }, { default: () => ['Open'] }),
+              h(Badge, { variant: 'outline', tone: 'danger' }, { default: () => ['Urgent'] }),
+              h(Avatar, { name: 'Ada Lovelace', size: 'sm' }),
+              h('span', {}, ['Ada Lovelace']),
+              h('span', {}, ['opened 4 minutes ago']),
+            ],
+            actions: () => [h(Button, { label: 'Reply' })],
+            aside: () => [
+              h(
+                Card,
+                {},
+                {
+                  default: () => [
+                    h(Stat, {
+                      label: 'First response',
+                      value: '14m',
+                      delta: { value: '3m', direction: 'down', positive: true },
+                    }),
+                  ],
+                },
+              ),
+              h(Card, {}, { default: () => [h(Stat, { label: 'Replies', value: '6' })] }),
+            ],
+            default: () => [h(Card, {}, { default: () => [h('p', {}, ['The account.'])] })],
+          },
+        ),
+    },
+    {
+      name: 'refreshing — the body and the aside stay while the Refresh control is busy',
+      render: (overrides = {}) =>
+        h(
+          DetailPage,
+          {
+            backLabel: 'Back to customers',
+            onBack: () => {},
+            title: 'Northwind Traders',
+            onRefresh: () => {},
+            refreshing: true,
+            ...overrides,
+          },
+          {
+            meta: () => [
+              h(Badge, { tone: 'info' }, { default: () => ['Open'] }),
+              h(Badge, { variant: 'outline', tone: 'danger' }, { default: () => ['Urgent'] }),
+              h(Avatar, { name: 'Ada Lovelace', size: 'sm' }),
+              h('span', {}, ['Ada Lovelace']),
+              h('span', {}, ['opened 4 minutes ago']),
+            ],
+            actions: () => [h(Button, { label: 'Reply' })],
+            aside: () => [
+              h(
+                Card,
+                {},
+                {
+                  default: () => [
+                    h(Stat, {
+                      label: 'First response',
+                      value: '14m',
+                      delta: { value: '3m', direction: 'down', positive: true },
+                    }),
+                  ],
+                },
+              ),
+              h(Card, {}, { default: () => [h(Stat, { label: 'Replies', value: '6' })] }),
+            ],
+            default: () => [h(Card, {}, { default: () => [h('p', {}, ['The account.'])] })],
+          },
+        ),
+    },
   ],
 }

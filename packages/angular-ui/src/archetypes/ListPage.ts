@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
 import {
   MEMBER_PROVIDERS,
@@ -20,6 +20,7 @@ import {
 } from '@polymorph/angular'
 import { usePresence } from '@polymorph/angular/motion'
 import styles from '@polymorph/recipes/archetypes/list-page.module.css'
+import { Button, type ButtonProps } from '../controls/Button'
 import { EmptyState, type EmptyStateProps } from '../structure/EmptyState'
 import { Inline, type InlineProps } from '../layout/Inline'
 import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
@@ -28,6 +29,10 @@ export type ListPageBody = NonNullable<ListPageProps['body']>
 
 /** The records screen: the inputs it takes, by the React member's prop names. */
 export interface ListPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   /**
    * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
    * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
@@ -40,6 +45,14 @@ export interface ListPageProps {
    * The empty state, required so the page always defines what it shows with no records.
    */
   emptyState: EmptyStateProps
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   title: string
 }
 
@@ -49,7 +62,7 @@ export interface ListPageProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [Ref, Render, SlotOutlet, SlotTemplate, EmptyState, Inline, PageHeader],
+  imports: [Ref, Render, SlotOutlet, SlotTemplate, Button, EmptyState, Inline, PageHeader],
   // prettier-ignore
   template: `<ng-template pmSlot="actions" [pmSlotOf]="$"><ng-content select="[slot=actions]" /></ng-template>
 <ng-template pmSlot="filters" [pmSlotOf]="$"><ng-content select="[slot=filters]" /></ng-template>
@@ -63,30 +76,45 @@ data-member="list-page"
 ><pm-page-header
 [title]="e4()"
 [description]="e5()"
->@if (e6()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
+[backLabel]="e6()"
+(back)="h1()"
+>@if (e11()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" />
+@if (e7()) {<pm-button
+variant="ghost"
+tone="neutral"
+[iconOnly]="e8()"
+icon="refresh"
+[label]="e9()"
+[loading]="e10()"
+(click)="h2()"
+></pm-button>}</ng-container>}</pm-page-header>
 <ng-container [pmSlotOutlet]="'summary'" [pmSlotOf]="$" />
-@if (e7()) {<pm-inline
-[gap]="e8()"
-[wrap]="e9()"
+@if (e12()) {<pm-inline
+[gap]="e13()"
+[wrap]="e14()"
 ><ng-container [pmSlotOutlet]="'filters'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}
 <div
-[attr.class]="e10()"
+[attr.class]="e15()"
 data-list-page-part="body"
->@if (e11()) {<div
-[attr.class]="e12()"
+>@if (e16()) {<div
+[attr.class]="e17()"
 [pmRef]="records"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>}
-@if (e13()) {<div
-[attr.class]="e14()"
+@if (e18()) {<div
+[attr.class]="e19()"
 [pmRef]="nothing"
 ><pm-empty-state
-[icon]="e15()"
-[title]="e16()"
-[description]="e17()"
->@if (e19()) {<ng-container ngProjectAs="[slot=action]">@if (template(e18())) {<ng-container [pmRender]="e18()" />} @else {{{ e18() }}}</ng-container>}
-@if (e21()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e20())) {<ng-container [pmRender]="e20()" />} @else {{{ e20() }}}</ng-container>}</pm-empty-state></div>}</div></div>`,
+[icon]="e20()"
+[title]="e21()"
+[description]="e22()"
+>@if (e24()) {<ng-container ngProjectAs="[slot=action]">@if (template(e23())) {<ng-container [pmRender]="e23()" />} @else {{{ e23() }}}</ng-container>}
+@if (e26()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e25())) {<ng-container [pmRender]="e25()" />} @else {{{ e25() }}}</ng-container>}</pm-empty-state></div>}</div></div>`,
 })
 export class ListPage {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  readonly backLabel = input<ListPageProps['backLabel']>(undefined)
   /**
    * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
    * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
@@ -104,14 +132,44 @@ export class ListPage {
    * The empty state, required so the page always defines what it shows with no records.
    */
   readonly emptyState = input.required<ListPageProps['emptyState']>()
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  readonly refreshing = input<
+    Exclude<ListPageProps['refreshing'], undefined>,
+    ListPageProps['refreshing']
+  >(false, {
+    transform: (value: ListPageProps['refreshing']) => (value === undefined ? false : value),
+  })
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  readonly refreshLabel = input<
+    Exclude<ListPageProps['refreshLabel'], undefined>,
+    ListPageProps['refreshLabel']
+  >('Refresh', {
+    transform: (value: ListPageProps['refreshLabel']) => (value === undefined ? 'Refresh' : value),
+  })
   readonly title = input.required<ListPageProps['title']>()
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  readonly onBack = output<void>({ alias: 'back' })
+  /**
+   * Loads the page's data again (`design/archetypes/list-page.md`, Refreshing). With it the page
+   * draws its Refresh control at the end of the header's actions.
+   */
+  readonly onRefresh = output<void>({ alias: 'refresh' })
   protected readonly $ = useMember({
-    events: [],
+    events: ['back', 'refresh'],
     props: {
+      backLabel: () => this.backLabel(),
       body: () => this.body(),
       description: () => this.description(),
       empty: () => this.empty(),
       emptyState: () => this.emptyState(),
+      refreshing: () => this.refreshing(),
+      refreshLabel: () => this.refreshLabel(),
       title: () => this.title(),
     },
   })
@@ -154,77 +212,109 @@ export class ListPage {
     return this.$p.description
   }
 
-  protected e6() {
-    return this.$.filled('actions')
+  protected e6(): PageHeaderProps['backLabel'] {
+    return this.$.listening(this.onBack, 'onBack') ? this.$p.backLabel : undefined
+  }
+
+  protected h1(): void {
+    this.$.emit(this.onBack, 'onBack')
   }
 
   protected e7() {
+    return this.$.listening(this.onRefresh, 'onRefresh')
+  }
+
+  protected e8(): ButtonProps['iconOnly'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return true
+  }
+
+  protected e9(): ButtonProps['label'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshLabel
+  }
+
+  protected e10(): ButtonProps['loading'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshing
+  }
+
+  protected h2(): void {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return
+    this.$.emit(this.onRefresh, 'onRefresh')
+  }
+
+  protected e11() {
+    return this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')
+  }
+
+  protected e12() {
     return this.$.filled('filters')
   }
 
-  protected e8(): InlineProps['gap'] {
+  protected e13(): InlineProps['gap'] {
     if (!this.$.filled('filters')) return undefined as never
     return 3
   }
 
-  protected e9(): InlineProps['wrap'] {
+  protected e14(): InlineProps['wrap'] {
     if (!this.$.filled('filters')) return undefined as never
     return true
   }
 
-  protected e10() {
+  protected e15() {
     return styles.bodySlot
   }
 
-  protected e11() {
+  protected e16() {
     return this.recordsPresent.value()
   }
 
-  protected e12() {
+  protected e17() {
     if (!this.recordsPresent.value()) return undefined as never
     return styles.body
   }
 
-  protected e13() {
-    return this.emptyPresent.value()
-  }
-
-  protected e14() {
-    if (!this.emptyPresent.value()) return undefined as never
-    return styles.body
-  }
-
-  protected e15(): EmptyStateProps['icon'] {
-    if (!this.emptyPresent.value()) return undefined as never
-    return this.$p.emptyState.icon
-  }
-
-  protected e16(): EmptyStateProps['title'] {
-    if (!this.emptyPresent.value()) return undefined as never
-    return this.$p.emptyState.title
-  }
-
-  protected e17(): EmptyStateProps['description'] {
-    if (!this.emptyPresent.value()) return undefined as never
-    return this.$p.emptyState.description
-  }
-
   protected e18() {
-    if (!this.emptyPresent.value()) return undefined as never
-    return this.$p.emptyState.action
+    return this.emptyPresent.value()
   }
 
   protected e19() {
     if (!this.emptyPresent.value()) return undefined as never
+    return styles.body
+  }
+
+  protected e20(): EmptyStateProps['icon'] {
+    if (!this.emptyPresent.value()) return undefined as never
+    return this.$p.emptyState.icon
+  }
+
+  protected e21(): EmptyStateProps['title'] {
+    if (!this.emptyPresent.value()) return undefined as never
+    return this.$p.emptyState.title
+  }
+
+  protected e22(): EmptyStateProps['description'] {
+    if (!this.emptyPresent.value()) return undefined as never
+    return this.$p.emptyState.description
+  }
+
+  protected e23() {
+    if (!this.emptyPresent.value()) return undefined as never
+    return this.$p.emptyState.action
+  }
+
+  protected e24() {
+    if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.action !== undefined
   }
 
-  protected e20() {
+  protected e25() {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.secondaryAction
   }
 
-  protected e21() {
+  protected e26() {
     if (!this.emptyPresent.value()) return undefined as never
     return this.$p.emptyState.secondaryAction !== undefined
   }

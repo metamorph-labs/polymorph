@@ -8,14 +8,27 @@
  */
 import { cloneVNode } from 'vue'
 
-import { definedProps, slottedElements } from '@polymorph/vue'
+import { definedProps, slottedElements, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/dashboard.module.css'
+import Button from '../controls/Button.vue'
 import Card from '../structure/Card.vue'
 import PageHeader from '../structure/PageHeader.vue'
 import Stat, { type StatProps } from '../structure/Stat.vue'
 
 export interface DashboardProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * Two to four stats, because more than four belong in a table.
    */
@@ -25,25 +38,42 @@ export interface DashboardProps {
 
 defineOptions({ name: 'Dashboard', inheritAttrs: false })
 
-defineProps<DashboardProps>()
+withDefaults(defineProps<DashboardProps>(), { refreshing: false, refreshLabel: 'Refresh' })
+const emit = defineEmits<{ back: []; refresh: [] }>()
 defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   primary: (props: Record<string, never>) => unknown
   secondary?: (props: Record<string, never>) => unknown
   titleEdit?: (props: Record<string, never>) => unknown
 }>()
+const listening = useListening()
 </script>
 
 <template>
   <div :class="styles.page" data-member="dashboard">
-    <PageHeader :title="title" :description="description">
+    <PageHeader
+      :title="title"
+      :description="description"
+      :backLabel="listening.back ? backLabel : undefined"
+      @back="emit('back')"
+    >
+      <template v-if="$slots.actions || listening.refresh" #actions>
+        <slot name="actions" />
+        <Button
+          v-if="listening.refresh"
+          variant="ghost"
+          tone="neutral"
+          :iconOnly="true"
+          icon="refresh"
+          :label="refreshLabel"
+          :loading="refreshing"
+          @click="emit('refresh')"
+        />
+      </template>
       <template v-if="$slots.titleEdit" #titleEdit>
         <template v-for="(node, at) in slottedElements($slots.titleEdit)" :key="at">
           <component :is="cloneVNode(node, definedProps({ valueHidden: true }))" />
         </template>
-      </template>
-      <template v-if="$slots.actions" #actions>
-        <slot name="actions" />
       </template>
     </PageHeader>
     <!-- stats -->

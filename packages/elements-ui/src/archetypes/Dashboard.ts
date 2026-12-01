@@ -11,13 +11,26 @@ import Dashboard, { type DashboardProps } from '@polymorph/solid-ui/archetypes/D
 export const definition: ElementDefinition = {
   tag: 'poly-dashboard',
   member: 'Dashboard',
-  props: { description: 'string', stats: 'json', title: 'string' },
-  events: {},
+  props: {
+    backLabel: 'string',
+    description: 'string',
+    refreshing: 'boolean',
+    refreshLabel: 'string',
+    stats: 'json',
+    title: 'string',
+  },
+  events: {
+    onBack: { type: 'poly-back', listened: true },
+    onRefresh: { type: 'poly-refresh', listened: true },
+  },
   slots: ['actions', 'primary', 'secondary', 'titleEdit'],
 }
 
 /** The `<poly-dashboard>` element. */
-export type PolyDashboardElement = MemberElement<DashboardProps, 'description' | 'stats' | 'title'>
+export type PolyDashboardElement = MemberElement<
+  DashboardProps,
+  'backLabel' | 'description' | 'refreshing' | 'refreshLabel' | 'stats' | 'title'
+>
 
 export const PolyDashboard = define(definition, Dashboard)
 

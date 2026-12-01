@@ -230,6 +230,14 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['SearchPage'],
   },
   {
+    props: ['refreshLabel'],
+    reason:
+      'It names the Refresh control on the web and the accessibility action that refreshes the ' +
+      'page on Android. SwiftUI’s pull to refresh draws the system’s own control, which ' +
+      'VoiceOver reaches by its own gesture, and takes no name.',
+    ios: ['Dashboard', 'DetailPage', 'ListPage', 'MasterDetailPage', 'SearchPage'],
+  },
+  {
     props: ['titleEdit'],
     reason:
       'It holds an InlineEdit of the page’s title. Beside the heading, the heading would have to ' +

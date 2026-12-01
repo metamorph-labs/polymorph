@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
 import {
   MEMBER_PROVIDERS,
@@ -15,13 +15,26 @@ import {
   type Each,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/dashboard.module.css'
+import { Button, type ButtonProps } from '../controls/Button'
 import { Card } from '../structure/Card'
 import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
 import { Stat, type StatProps } from '../structure/Stat'
 
 /** The overview screen: the inputs it takes, by the React member's prop names. */
 export interface DashboardProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * Two to four stats, because more than four belong in a table.
    */
@@ -35,7 +48,7 @@ export interface DashboardProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [SlotOutlet, SlotTemplate, Card, PageHeader, Stat],
+  imports: [SlotOutlet, SlotTemplate, Button, Card, PageHeader, Stat],
   // prettier-ignore
   template: `<ng-template pmSlot="actions" [pmSlotOf]="$"><ng-content select="[slot=actions]" /></ng-template>
 <ng-template pmSlot="primary" [pmSlotOf]="$"><ng-content select="[slot=primary]" /></ng-template>
@@ -48,51 +61,96 @@ data-member="dashboard"
 ><pm-page-header
 [title]="e2()"
 [description]="e3()"
->@if (e4()) {<ng-container ngProjectAs="[slot=titleEdit]"><ng-container [pmSlotOutlet]="'titleEdit'" [pmSlotOf]="$" pmSlotInto="titleEdit" /></ng-container>}
-@if (e5()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
-@if (e6()) {<!-- stats -->
+[backLabel]="e4()"
+(back)="h1()"
+>@if (e9()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" />
+@if (e5()) {<pm-button
+variant="ghost"
+tone="neutral"
+[iconOnly]="e6()"
+icon="refresh"
+[label]="e7()"
+[loading]="e8()"
+(click)="h2()"
+></pm-button>}</ng-container>}
+@if (e10()) {<ng-container ngProjectAs="[slot=titleEdit]"><ng-container [pmSlotOutlet]="'titleEdit'" [pmSlotOf]="$" pmSlotInto="titleEdit" /></ng-container>}</pm-page-header>
+@if (e11()) {<!-- stats -->
 <div
-[attr.class]="e7()"
-[attr.data-count]="e8()"
->@for (stat of e9(); track e10(stat, $index); let at = $index) {<pm-card><pm-stat
-[label]="e11(stat)"
-[value]="e12(stat)"
-[numeric]="e13(stat)"
-[icon]="e14(stat)"
-[delta]="e15(stat)"
-[deltaLabel]="e16(stat)"
-[trend]="e17(stat)"
-[spark]="e18(stat)"
-[sparkLabel]="e19(stat)"
-[description]="e20(stat)"
-[footer]="e21(stat)"
-[loading]="e22(stat)"
-[loadingLabel]="e23(stat)"
+[attr.class]="e12()"
+[attr.data-count]="e13()"
+>@for (stat of e14(); track e15(stat, $index); let at = $index) {<pm-card><pm-stat
+[label]="e16(stat)"
+[value]="e17(stat)"
+[numeric]="e18(stat)"
+[icon]="e19(stat)"
+[delta]="e20(stat)"
+[deltaLabel]="e21(stat)"
+[trend]="e22(stat)"
+[spark]="e23(stat)"
+[sparkLabel]="e24(stat)"
+[description]="e25(stat)"
+[footer]="e26(stat)"
+[loading]="e27(stat)"
+[loadingLabel]="e28(stat)"
 ></pm-stat></pm-card>}</div>}
 <!-- body -->
 <div
-[attr.class]="e24()"
-[attr.data-secondary]="e25()"
+[attr.class]="e29()"
+[attr.data-secondary]="e30()"
 ><!-- primary -->
 <div
-[attr.class]="e26()"
+[attr.class]="e31()"
 ><ng-container [pmSlotOutlet]="'primary'" [pmSlotOf]="$" /></div>
-@if (e27()) {<!-- secondary -->
+@if (e32()) {<!-- secondary -->
 <div
-[attr.class]="e28()"
+[attr.class]="e33()"
 ><ng-container [pmSlotOutlet]="'secondary'" [pmSlotOf]="$" /></div>}</div></div>`,
 })
 export class Dashboard {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  readonly backLabel = input<DashboardProps['backLabel']>(undefined)
   readonly description = input<DashboardProps['description']>(undefined)
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  readonly refreshing = input<
+    Exclude<DashboardProps['refreshing'], undefined>,
+    DashboardProps['refreshing']
+  >(false, {
+    transform: (value: DashboardProps['refreshing']) => (value === undefined ? false : value),
+  })
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  readonly refreshLabel = input<
+    Exclude<DashboardProps['refreshLabel'], undefined>,
+    DashboardProps['refreshLabel']
+  >('Refresh', {
+    transform: (value: DashboardProps['refreshLabel']) => (value === undefined ? 'Refresh' : value),
+  })
   /**
    * Two to four stats, because more than four belong in a table.
    */
   readonly stats = input<DashboardProps['stats']>(undefined)
   readonly title = input.required<DashboardProps['title']>()
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  readonly onBack = output<void>({ alias: 'back' })
+  /**
+   * Loads the numbers and the panels again (`design/archetypes/list-page.md`, Refreshing). With
+   * it the page draws its Refresh control at the end of the header's actions.
+   */
+  readonly onRefresh = output<void>({ alias: 'refresh' })
   protected readonly $ = useMember({
-    events: [],
+    events: ['back', 'refresh'],
     props: {
+      backLabel: () => this.backLabel(),
       description: () => this.description(),
+      refreshing: () => this.refreshing(),
+      refreshLabel: () => this.refreshLabel(),
       stats: () => this.stats(),
       title: () => this.title(),
     },
@@ -115,119 +173,151 @@ export class Dashboard {
     return this.$p.description
   }
 
-  protected e4() {
-    return this.$.filled('titleEdit')
+  protected e4(): PageHeaderProps['backLabel'] {
+    return this.$.listening(this.onBack, 'onBack') ? this.$p.backLabel : undefined
+  }
+
+  protected h1(): void {
+    this.$.emit(this.onBack, 'onBack')
   }
 
   protected e5() {
-    return this.$.filled('actions')
+    return this.$.listening(this.onRefresh, 'onRefresh')
   }
 
-  protected e6() {
+  protected e6(): ButtonProps['iconOnly'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return true
+  }
+
+  protected e7(): ButtonProps['label'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshLabel
+  }
+
+  protected e8(): ButtonProps['loading'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshing
+  }
+
+  protected h2(): void {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return
+    this.$.emit(this.onRefresh, 'onRefresh')
+  }
+
+  protected e9() {
+    return this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')
+  }
+
+  protected e10() {
+    return this.$.filled('titleEdit')
+  }
+
+  protected e11() {
     return this.$p.stats !== undefined && this.$p.stats.length > 0
   }
 
-  protected e7() {
+  protected e12() {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return styles.stats
   }
 
-  protected e8() {
+  protected e13() {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return String(this.$p.stats.length)
   }
 
-  e9() {
+  e14() {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return this.$p.stats
   }
 
-  protected e10(stat: Each<ReturnType<Dashboard['e9']>>, at: number) {
+  protected e15(stat: Each<ReturnType<Dashboard['e14']>>, at: number) {
     return `${at}-${stat.label}`
   }
 
-  protected e11(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['label'] {
+  protected e16(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['label'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.label
   }
 
-  protected e12(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['value'] {
+  protected e17(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['value'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.value
   }
 
-  protected e13(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['numeric'] {
+  protected e18(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['numeric'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.numeric
   }
 
-  protected e14(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['icon'] {
+  protected e19(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['icon'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.icon
   }
 
-  protected e15(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['delta'] {
+  protected e20(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['delta'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.delta
   }
 
-  protected e16(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['deltaLabel'] {
+  protected e21(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['deltaLabel'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.deltaLabel
   }
 
-  protected e17(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['trend'] {
+  protected e22(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['trend'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.trend
   }
 
-  protected e18(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['spark'] {
+  protected e23(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['spark'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.spark
   }
 
-  protected e19(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['sparkLabel'] {
+  protected e24(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['sparkLabel'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.sparkLabel
   }
 
-  protected e20(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['description'] {
+  protected e25(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['description'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.description
   }
 
-  protected e21(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['footer'] {
+  protected e26(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['footer'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.footer
   }
 
-  protected e22(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['loading'] {
+  protected e27(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['loading'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.loading
   }
 
-  protected e23(stat: Each<ReturnType<Dashboard['e9']>>): StatProps['loadingLabel'] {
+  protected e28(stat: Each<ReturnType<Dashboard['e14']>>): StatProps['loadingLabel'] {
     if (!(this.$p.stats !== undefined && this.$p.stats.length > 0)) return undefined as never
     return stat.loadingLabel
   }
 
-  protected e24() {
+  protected e29() {
     return styles.body
   }
 
-  protected e25() {
+  protected e30() {
     return this.$.filled('secondary') ? '' : undefined
   }
 
-  protected e26() {
+  protected e31() {
     return styles.primary
   }
 
-  protected e27() {
+  protected e32() {
     return this.$.filled('secondary')
   }
 
-  protected e28() {
+  protected e33() {
     if (!this.$.filled('secondary')) return undefined as never
     return styles.secondary
   }

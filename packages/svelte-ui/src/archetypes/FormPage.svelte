@@ -19,6 +19,10 @@ export interface FormPageProps {
    */
   actions: Snippet
   /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
+  /**
    * Cards of FormFields.
    */
   children: Snippet
@@ -28,15 +32,31 @@ export interface FormPageProps {
    * destructive tertiary action such as "Delete…", routed through ConfirmDialog.
    */
   leadingAction?: Snippet
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   onSubmit?: () => void
   title: string
 }
 </script>
 
 <script lang="ts">
-let { actions, children, description, leadingAction, onSubmit, title }: FormPageProps = $props()
+let {
+  actions,
+  backLabel,
+  children,
+  description,
+  leadingAction,
+  onBack,
+  onSubmit,
+  title,
+}: FormPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 const listening = {
+  get back() {
+    return onBack !== undefined
+  },
   get submit() {
     return onSubmit !== undefined
   },
@@ -73,7 +93,11 @@ const submit = $derived((event: Event) => {
 {@render joined.start?.()
 }{#if joined.shown
   }<div class={styles.page} data-member="form-page"
-    ><PageHeader {title} {description}
+    ><PageHeader
+      {title}
+      {description}
+      backLabel={listening.back ? backLabel : undefined}
+      onBack={() => { onBack?.() }}
     />{#if listening.submit
       }<form
         bind:this={form}

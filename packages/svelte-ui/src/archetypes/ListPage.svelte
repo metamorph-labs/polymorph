@@ -11,6 +11,7 @@ import { type Snippet } from 'svelte'
 import { Render, joinSlot } from '@polymorph/svelte'
 import { usePresence } from '@polymorph/svelte/motion'
 import styles from '@polymorph/recipes/archetypes/list-page.module.css'
+import Button from '../controls/Button.svelte'
 import EmptyState from '../structure/EmptyState.svelte'
 import Inline from '../layout/Inline.svelte'
 import PageHeader from '../structure/PageHeader.svelte'
@@ -23,6 +24,10 @@ export interface ListPageProps {
    * Vocabulary controls, including the page's one primary action.
    */
   actions?: Snippet
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   /**
    * What the body region is. `'panel'`, the default, is the panel a table sits in. `'bare'`
    * draws no surface, so the records sit on the page: use it for a `Grid` of Cards, because
@@ -44,6 +49,23 @@ export interface ListPageProps {
    */
   filters?: Snippet
   /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
+  /**
+   * Loads the page's data again (`design/archetypes/list-page.md`, Refreshing). With it the page
+   * draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
+  /**
    * The band above the filters (the dashboard block's section cards), with the page's key
    * numbers. By convention it is a `Grid` of Stats in Cards. It is a slot, not part of
    * `children`, because of a law. The body is a panel with Card's surface recipe, and cards do
@@ -59,16 +81,29 @@ export interface ListPageProps {
 <script lang="ts">
 let {
   actions,
+  backLabel,
   body = 'panel',
   children,
   description,
   empty = false,
   emptyState,
   filters,
+  onBack,
+  onRefresh,
+  refreshing = false,
+  refreshLabel = 'Refresh',
   summary,
   title,
 }: ListPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+  get refresh() {
+    return onRefresh !== undefined
+  },
+}
 const slots = {
   get actions() {
     return actions
@@ -104,8 +139,25 @@ const emptyPresent = usePresence(
     data-empty={(empty) ? '' : undefined}
     data-body={body === 'bare' ? 'bare' : undefined}
     data-member="list-page"
-    >{#snippet actionsOfPageHeader1()}{@render actions?.()}{/snippet
-    }<PageHeader {title} {description} actions={slots.actions ? actionsOfPageHeader1 : undefined}
+    >{#snippet actionsOfPageHeader1()
+      }{@render actions?.()
+      }{#if listening.refresh
+        }<Button
+          variant="ghost"
+          tone="neutral"
+          iconOnly={true}
+          icon="refresh"
+          label={refreshLabel}
+          loading={refreshing}
+          onClick={() => { onRefresh?.() }}
+      />{/if
+    }{/snippet
+    }<PageHeader
+      {title}
+      {description}
+      backLabel={listening.back ? backLabel : undefined}
+      onBack={() => { onBack?.() }}
+      actions={slots.actions || listening.refresh ? actionsOfPageHeader1 : undefined}
     />{@render summary?.()
     }{#if slots.filters}<Inline gap={3} wrap={true}>{@render filters?.()}</Inline>{/if
     }<div class={styles.bodySlot} data-list-page-part="body"

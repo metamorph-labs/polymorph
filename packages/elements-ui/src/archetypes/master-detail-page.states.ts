@@ -403,5 +403,127 @@ export const states: ComponentStates = {
         listen(e6, 'poly-select', () => {})
       },
     },
+    {
+      name: 'a way back and a refresh — the page’s way back above the title, Refresh after the actions',
+      html: `<div class="${styles.harness}"><poly-master-detail-page title="Support" description="Every ticket customers have opened, newest first." list-label="Tickets" empty-state='{"icon":"inbox","title":"No ticket selected","description":"Pick a ticket in the list to read it here."}' back-label="All tickets" page-back-label="Back to projects">
+    <poly-button slot="actions" icon="add" label="New ticket"></poly-button>
+    <poly-list slot="list" label="Tickets">
+      <poly-list-item title="Login loop after password reset" description="Ada Okafor" meta="2m" current="false">
+        <poly-badge slot="trailing" tone="accent">Open</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Invoice shows the wrong currency" description="Bao Tran" meta="1h" current>
+        <poly-badge slot="trailing" tone="warning">Waiting</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Export finishes but the file is empty" description="Carmen Ruiz" meta="3h" current="false">
+        <poly-badge slot="trailing" tone="accent">Open</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Cannot invite a teammate" description="Dev Patel" meta="1d" current="false">
+        <poly-badge slot="trailing" tone="neutral">Closed</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Webhook retries stop after one failure" description="Ewa Nowak" meta="2d" current="false">
+        <poly-badge slot="trailing" tone="accent">Open</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Two-factor codes arrive late" description="Femi Adeyemi" meta="4d" current="false">
+        <poly-badge slot="trailing" tone="warning">Waiting</poly-badge>
+      </poly-list-item>
+    </poly-list>
+    <poly-stack slot="detail" gap="4">
+      <poly-heading level="2">Invoice shows the wrong currency</poly-heading>
+      <poly-inline gap="2" align="center">
+        <poly-badge tone="warning">Waiting</poly-badge>
+        <poly-text size="sm" tone="secondary">Bao Tran · opened an hour ago</poly-text>
+      </poly-inline>
+      <poly-text>The March invoice for the Lisbon workspace is in US dollars. The workspace bills in euros, and the previous invoices were right.</poly-text>
+      <poly-inline gap="3">
+        <poly-button variant="soft" icon="mail" label="Reply"></poly-button>
+        <poly-button variant="ghost" tone="neutral" label="Close ticket"></poly-button>
+      </poly-inline>
+    </poly-stack>
+  </poly-master-detail-page></div>`,
+      subject: 'poly-master-detail-page',
+      setup: (find) => {
+        const e0 = find('poly-master-detail-page', 0)
+        listen(e0, 'poly-back', () => {})
+        listen(e0, 'poly-page-back', () => {})
+        listen(e0, 'poly-refresh', () => {})
+        const e1 = find('poly-button', 0)
+        listen(e1, 'poly-click', () => {})
+        const e2 = find('poly-list-item', 0)
+        listen(e2, 'poly-select', () => {})
+        const e3 = find('poly-list-item', 1)
+        listen(e3, 'poly-select', () => {})
+        const e4 = find('poly-list-item', 2)
+        listen(e4, 'poly-select', () => {})
+        const e5 = find('poly-list-item', 3)
+        listen(e5, 'poly-select', () => {})
+        const e6 = find('poly-list-item', 4)
+        listen(e6, 'poly-select', () => {})
+        const e7 = find('poly-list-item', 5)
+        listen(e7, 'poly-select', () => {})
+        const e8 = find('poly-button', 1)
+        listen(e8, 'poly-click', () => {})
+        const e9 = find('poly-button', 2)
+        listen(e9, 'poly-click', () => {})
+      },
+    },
+    {
+      name: 'refreshing — both panes stay while the Refresh control is busy',
+      html: `<div class="${styles.harness}"><poly-master-detail-page title="Support" description="Every ticket customers have opened, newest first." list-label="Tickets" empty-state='{"icon":"inbox","title":"No ticket selected","description":"Pick a ticket in the list to read it here."}' back-label="All tickets" refreshing>
+    <poly-list slot="list" label="Tickets">
+      <poly-list-item title="Login loop after password reset" description="Ada Okafor" meta="2m" current="false">
+        <poly-badge slot="trailing" tone="accent">Open</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Invoice shows the wrong currency" description="Bao Tran" meta="1h" current>
+        <poly-badge slot="trailing" tone="warning">Waiting</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Export finishes but the file is empty" description="Carmen Ruiz" meta="3h" current="false">
+        <poly-badge slot="trailing" tone="accent">Open</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Cannot invite a teammate" description="Dev Patel" meta="1d" current="false">
+        <poly-badge slot="trailing" tone="neutral">Closed</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Webhook retries stop after one failure" description="Ewa Nowak" meta="2d" current="false">
+        <poly-badge slot="trailing" tone="accent">Open</poly-badge>
+      </poly-list-item>
+      <poly-list-item title="Two-factor codes arrive late" description="Femi Adeyemi" meta="4d" current="false">
+        <poly-badge slot="trailing" tone="warning">Waiting</poly-badge>
+      </poly-list-item>
+    </poly-list>
+    <poly-stack slot="detail" gap="4">
+      <poly-heading level="2">Invoice shows the wrong currency</poly-heading>
+      <poly-inline gap="2" align="center">
+        <poly-badge tone="warning">Waiting</poly-badge>
+        <poly-text size="sm" tone="secondary">Bao Tran · opened an hour ago</poly-text>
+      </poly-inline>
+      <poly-text>The March invoice for the Lisbon workspace is in US dollars. The workspace bills in euros, and the previous invoices were right.</poly-text>
+      <poly-inline gap="3">
+        <poly-button variant="soft" icon="mail" label="Reply"></poly-button>
+        <poly-button variant="ghost" tone="neutral" label="Close ticket"></poly-button>
+      </poly-inline>
+    </poly-stack>
+  </poly-master-detail-page></div>`,
+      subject: 'poly-master-detail-page',
+      setup: (find) => {
+        const e0 = find('poly-master-detail-page', 0)
+        listen(e0, 'poly-back', () => {})
+        listen(e0, 'poly-refresh', () => {})
+        const e1 = find('poly-list-item', 0)
+        listen(e1, 'poly-select', () => {})
+        const e2 = find('poly-list-item', 1)
+        listen(e2, 'poly-select', () => {})
+        const e3 = find('poly-list-item', 2)
+        listen(e3, 'poly-select', () => {})
+        const e4 = find('poly-list-item', 3)
+        listen(e4, 'poly-select', () => {})
+        const e5 = find('poly-list-item', 4)
+        listen(e5, 'poly-select', () => {})
+        const e6 = find('poly-list-item', 5)
+        listen(e6, 'poly-select', () => {})
+        const e7 = find('poly-button', 0)
+        listen(e7, 'poly-click', () => {})
+        const e8 = find('poly-button', 1)
+        listen(e8, 'poly-click', () => {})
+      },
+    },
   ],
 }

@@ -11,13 +11,16 @@ import SettingsPage, { type SettingsPageProps } from '@polymorph/solid-ui/archet
 export const definition: ElementDefinition = {
   tag: 'poly-settings-page',
   member: 'SettingsPage',
-  props: { description: 'string', title: 'string' },
-  events: {},
+  props: { backLabel: 'string', description: 'string', title: 'string' },
+  events: { onBack: { type: 'poly-back', listened: true } },
   slots: ['children'],
 }
 
 /** The `<poly-settings-page>` element. */
-export type PolySettingsPageElement = MemberElement<SettingsPageProps, 'description' | 'title'>
+export type PolySettingsPageElement = MemberElement<
+  SettingsPageProps,
+  'backLabel' | 'description' | 'title'
+>
 
 export const PolySettingsPage = define(definition, SettingsPage)
 

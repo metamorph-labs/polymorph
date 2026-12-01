@@ -7,13 +7,14 @@ Relay's Settings screen (in the workbench's demo product) is built on it.
 
 ```
 [root — inside AppShell content]
-  [PageHeader — title/description from props]
+  [PageHeader — title/description from props; the way back above the title with `backLabel` and `onBack`]
   [children — SettingsRow.Group stack]
 ```
 
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `title` / `description` | as PageHeader | `title` required |
+| `backLabel` / `onBack` | as PageHeader | handed to the PageHeader, which draws the way back above the title when both are given (`page-header.md`, The way back): a section of settings reached from a list of sections |
 | `children` | SettingsRow.Groups | |
 
 No actions slot, because settings apply instantly (SettingsRow's law). That includes a
@@ -76,9 +77,19 @@ page outline: h1 = PageHeader, h2 = groups).
 
 ## States
 
-Entries: two groups; header with description; single group minimal.
-`requiredSelectors`: —.
+Entries: two groups; header with description; single group minimal; a way back (`backLabel`
+and `onBack`, above the title). `requiredSelectors`: —.
 
-## Motion / Icons / A11y — none of its own; composition carries everything. The
-archetype is a rhythm declaration, and that is why it exists: changing the pattern means
-editing these four lines, and no screen needs to change.
+SettingsPage takes no `onRefresh` (`list-page.md`, Refreshing): each setting applies when it
+changes and the server's answer brings the stored value back (§Revisioned saves), so the page
+holds nothing a reader would load again.
+
+## Motion / Icons / A11y — none of its own; composition carries everything, and the way back
+is PageHeader's. The archetype is a rhythm declaration, and that is why it exists: changing the
+pattern means editing these four lines, and no screen needs to change.
+
+```contract
+role back button when a way back
+name back from backLabel when a way back
+click activates on back when a way back
+```

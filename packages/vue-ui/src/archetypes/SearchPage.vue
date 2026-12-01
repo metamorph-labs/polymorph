@@ -10,11 +10,16 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 
 import { useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
+import Button from '../controls/Button.vue'
 import EmptyState, { type EmptyStateProps } from '../structure/EmptyState.vue'
 import Inline from '../layout/Inline.vue'
 import PageHeader from '../structure/PageHeader.vue'
 
 export interface SearchPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   /**
    * The query found nothing: the results region holds the empty state.
@@ -28,6 +33,14 @@ export interface SearchPageProps {
    * A search is running: the results region is busy, and the last results stay in it.
    */
   pending?: boolean
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * The search landmark's name. A shell often has a search of its own, and two landmarks of one
    * kind are told apart only by their names.
@@ -46,9 +59,11 @@ defineOptions({ name: 'SearchPage', inheritAttrs: false })
 const props = withDefaults(defineProps<SearchPageProps>(), {
   empty: false,
   pending: false,
+  refreshing: false,
+  refreshLabel: 'Refresh',
   stickySearch: false,
 })
-const emit = defineEmits<{ submit: [] }>()
+const emit = defineEmits<{ back: []; refresh: []; submit: [] }>()
 defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   default?: (props: Record<string, never>) => unknown
@@ -90,9 +105,24 @@ onBeforeUnmount(() => release1?.())
     :data-sticky-search="stickySearch ? '' : undefined"
     data-member="search-page"
   >
-    <PageHeader :title="title" :description="description">
-      <template v-if="$slots.actions" #actions>
+    <PageHeader
+      :title="title"
+      :description="description"
+      :backLabel="listening.back ? backLabel : undefined"
+      @back="emit('back')"
+    >
+      <template v-if="$slots.actions || listening.refresh" #actions>
         <slot name="actions" />
+        <Button
+          v-if="listening.refresh"
+          variant="ghost"
+          tone="neutral"
+          :iconOnly="true"
+          icon="refresh"
+          :label="refreshLabel"
+          :loading="refreshing"
+          @click="emit('refresh')"
+        />
       </template>
     </PageHeader>
     <!-- search -->

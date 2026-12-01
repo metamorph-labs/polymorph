@@ -30,10 +30,18 @@ export interface ConversationPageProps {
    */
   asideLabel?: string
   /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
+  /**
    * A PromptInput.
    */
   composer: Snippet
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   /**
    * A ChatThread.
    */
@@ -43,9 +51,23 @@ export interface ConversationPageProps {
 </script>
 
 <script lang="ts">
-let { actions, aside, asideLabel, composer, description, thread, title }: ConversationPageProps =
-  $props()
+let {
+  actions,
+  aside,
+  asideLabel,
+  backLabel,
+  composer,
+  description,
+  onBack,
+  thread,
+  title,
+}: ConversationPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+}
 const slots = {
   get actions() {
     return actions
@@ -116,6 +138,8 @@ watchEffect(effect2)
     }<PageHeader
       {title}
       {description}
+      backLabel={listening.back ? backLabel : undefined}
+      onBack={() => { onBack?.() }}
       actions={slots.actions || (slots.aside && narrow) ? actionsOfPageHeader1 : undefined}
     /><div class={styles.body}
       >{#if slots.aside && !narrow

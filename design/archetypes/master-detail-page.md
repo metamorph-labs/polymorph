@@ -17,7 +17,7 @@ application's.
 
 ```
 [root — the page inside AppShell's content region; fills it]
-  [PageHeader — title, description, actions]
+  [PageHeader — the page's way back?, title, description, actions; with `onRefresh`, the Refresh control ends the actions]
   [body:
      at or above 48rem: SplitPane(start = list pane, end = detail pane), label = listLabel
      below 48rem:       the list pane alone while `detail` is absent,
@@ -40,6 +40,11 @@ interface MasterDetailPageProps {
   emptyState: EmptyStateProps // the detail pane while nothing is selected, in the split
   backLabel: string // the way back to the list in the one-pane arrangement
   onBack: () => void // called by the way back; the application clears its selection in it
+  pageBackLabel?: string // the page's own way back, above the title: PageHeader's backLabel
+  onPageBack?: () => void // called by the page's own way back: PageHeader's onBack
+  onRefresh?: () => void // loads the list again; the page draws its Refresh control (list-page.md, Refreshing)
+  refreshing?: boolean // default false: a refresh is running, the Refresh control is loading and both panes stay
+  refreshLabel?: string // default 'Refresh': the Refresh control's name (the localization seam)
 }
 ```
 
@@ -47,6 +52,16 @@ interface MasterDetailPageProps {
 the detail pane says before anything is picked. `backLabel` and `onBack` are required because
 the page cannot know its width when it is written, and on a phone the way back is the only
 way to the list.
+
+**Two ways back.** `backLabel` and `onBack` lead from the detail to the list, inside the page.
+The page's own way back, to the page it was reached from, is PageHeader's (`page-header.md`,
+The way back): `pageBackLabel` and `onPageBack`, handed to the header as its `backLabel` and
+`onBack`, drawn above the title when both are given, in either arrangement. Its names differ
+from every other archetype's because this page's `backLabel` and `onBack` already name the way
+to the list. In the one-pane arrangement with the detail drawn alone both are drawn: the page's
+above the title, the list's above the detail, each named for where it leads. A page pushed onto
+a navigation stack whose bar draws the system's Back passes neither of the page's two, as every
+page does.
 
 There is no `detailLabel`. The list pane is a landmark, a region named `listLabel`, because a
 reader jumps to it to pick another item. The detail pane is a plain box: the detail opens with
@@ -120,6 +135,8 @@ Card or a heading over a DescriptionList, and a pane with a surface would nest t
 | a long list | thirty tickets; the list pane scrolls and the detail stays | the split |
 | narrow, an item selected | the detail alone under the way back | the single arrangement |
 | narrow, nothing selected | the list alone | the single arrangement |
+| a way back and a refresh | `pageBackLabel`, `onPageBack` and `onRefresh` over the list beside its detail | the page's way back above the `<h1>`; the Refresh control last in the actions |
+| refreshing | `onRefresh` + `refreshing` | both panes stay; the Refresh control busy |
 
 Every entry renders inside the spec's harness, a box of fixed height, because the page fills a
 region. The narrow entries render in a second harness of a phone's width, so the completeness
@@ -170,6 +187,10 @@ focus from a script (`tabindex="-1"`) and is never a tab stop. The way back is a
 before the detail in the document, so it is the first thing in the pane. The hidden list is
 out of the accessibility tree while the detail is drawn alone.
 
+The page's own way back is PageHeader's, before the `<h1>`, named `pageBackLabel`. The Refresh
+control is a real Button named `refreshLabel`, busy while `refreshing` (`list-page.md`,
+Refreshing).
+
 ```contract
 role list region
 name list from listLabel
@@ -177,13 +198,22 @@ name divider from listLabel when an item selected
 role back button when narrow, an item selected
 name back from backLabel when narrow, an item selected
 click activates on back when narrow, an item selected
+role page-back button when a way back and a refresh
+name page-back from pageBackLabel when a way back and a refresh
+click activates on page-back when a way back and a refresh
+role refresh button when a way back and a refresh
+name refresh from refreshLabel when a way back and a refresh
+click activates on refresh when a way back and a refresh
+attr refresh aria-busy="true" when refreshing
 ```
 
 ## Platforms
 
 Both native contracts take `loadStatus` and `onRetry`: Skeleton rows in the list pane while
 loading, and an Alert in place of the list when loading failed
-(`design/native/screen-contract.md`).
+(`design/native/screen-contract.md`). With `onRefresh`, each pane's scroll takes the platform's
+pull to refresh, the list pane's and the detail's, and both call `onRefresh` (`list-page.md`,
+Refreshing).
 
 On both platforms the page measures itself and switches at 48rem, as on the web: SplitPane's
 split at or above it, and one pane below it, with the way back as a Button. iOS does not use the

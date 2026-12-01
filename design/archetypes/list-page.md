@@ -11,7 +11,7 @@ under the table.
 
 ```
 [root — the page inside AppShell's content region]
-  [PageHeader — from props]
+  [PageHeader — from props; with `onRefresh`, the Refresh control ends its actions]
   [summary slot? — a Grid of Stats in Cards]
   [filters slot? — an Inline row]
   [body — a panel, or the page itself when `body` is `bare`:
@@ -25,6 +25,10 @@ under the table.
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` / `description` / `actions` | as PageHeader | `title` required | passed through. ListPage owns the only PageHeader |
+| `backLabel` / `onBack` | as PageHeader | — | handed to the PageHeader, which draws the way back above the title when both are given (`page-header.md`, The way back) |
+| `onRefresh` | `() => void` | — | loads the page's data again (§Refreshing). With it the page draws its Refresh control; without it, nothing |
+| `refreshing` | `boolean` | `false` | a refresh is running: the Refresh control is `loading`, and the page keeps drawing what it holds |
+| `refreshLabel` | `string` | `'Refresh'` | the Refresh control's name (the localization seam). Localized apps pass their catalog value |
 | `summary` | `ReactNode` | — | the band above the filters (the section cards of a common dashboard composition): the page's headline numbers, shown before any row. A `Grid` of Stats in Cards, by convention |
 | `filters` | `ReactNode` | — | sm-size controls by convention (Input `search`, Selects) |
 | `empty` | `boolean` | `false` | switches body to the empty state |
@@ -117,6 +121,40 @@ Filters use `sm` controls and never contain a solid Button. The empty state's ac
 Dangerous bulk actions belong to DataTable's bulk bar, under its own restrictions
 (`data-table.md`: `soft/danger`, routed through ConfirmDialog).
 
+## Refreshing
+
+A page whose body is data the application fetches can load it again while the reader looks at
+it. This is the canonical statement, and every page archetype that takes `onRefresh` refers to
+it: ListPage, DetailPage, Dashboard, SearchPage and MasterDetailPage. FormPage, SettingsPage,
+AuthPage and ConversationPage do not take it (each spec says why).
+
+- **What the page draws on the web.** With `onRefresh`, a Refresh control at the end of the
+  header's actions, after the application's own: an icon-only `ghost`/`neutral` Button with the
+  `refresh` icon, named `refreshLabel`, calling `onRefresh`. A region of a browser page has no
+  pull gesture of its own, and the browser's pull at the top of the document reloads the whole
+  document, which the page leaves alone. The page places the control, so no application writes
+  it into `actions`. It is never solid: the page's one solid Button stays the application's.
+- **While `refreshing`.** The control is `loading`: busy, its spinner in place of the icon and
+  its press detached, so a second press sends no second request. The page keeps drawing what it
+  holds, its records, its empty state, its panels, because a refresh is not the first load: the
+  application keeps passing what it has until the new data arrives, and the reader keeps reading
+  it. Skeletons are for a page that has nothing to show yet.
+- **On iOS** the page's scroll view takes the platform's pull to refresh. The system's spinner
+  shows at its top from the pull until `refreshing` is false again, and VoiceOver refreshes by
+  its own gesture. `refreshLabel` is not drawn there.
+- **On Android** the page's scroll container takes Material 3's pull to refresh, its indicator
+  shown while `refreshing`. TalkBack reaches the refresh without the gesture, through an action
+  on the scroll container named `refreshLabel`.
+- **With the load status** (`design/native/screen-contract.md`). `refreshing` never replaces the
+  body: the body is what `loadStatus` draws. While `loadStatus` is `loading` the page offers no
+  refresh and shows no indicator, whatever `refreshing` says, because its Skeletons already say
+  that it is loading. From `failed` and `empty` a pull loads again, as from `ready`.
+- **Without `onRefresh`** nothing is drawn on any platform, no gesture is taken, and nothing
+  moves.
+
+The page announces nothing of its own. The control's busy state is the Button's, and the data
+that arrives is read where it changes.
+
 ## States
 
 | Entry | Render | Expect |
@@ -129,6 +167,8 @@ Dangerous bulk actions belong to DataTable's bulk bar, under its own restriction
 | dense data | `<DensityScope value="compact">` around body (a contextual density scope) | rung-2 exception renders |
 | a collection of cards | `body="bare"` + a 3-up Grid of linked Cards | `data-body="bare"`, no surface around the cards |
 | a collection of cards, empty | `body="bare"` + `empty` | `data-body="bare"`, `data-empty`, the EmptyState on the page |
+| a way back and a refresh | `backLabel` + `onBack` + `onRefresh` + actions + table | the back above the `<h1>`; the Refresh control last in the actions |
+| refreshing | `onRefresh` + `refreshing` + table | the table stays; the Refresh control busy |
 
 `requiredSelectors`: `[data-empty]`, `[data-body='bare']`.
 
@@ -145,4 +185,17 @@ None of its own (slotted content brings theirs).
 
 The page is a plain region inside `<main>` (AppShell owns the landmark). Filter controls
 associate labels via FormField or `aria-label` (search inputs). The empty ⇄ table swap moves
-no focus, because the user's context is the page, not the body.
+no focus, because the user's context is the page, not the body. The way back is PageHeader's,
+before the `<h1>`; the Refresh control is a real Button named `refreshLabel`, busy while
+`refreshing`.
+
+```contract
+role back button when a way back and a refresh
+name back from backLabel when a way back and a refresh
+click activates on back when a way back and a refresh
+role refresh button when a way back and a refresh
+name refresh from refreshLabel when a way back and a refresh
+click activates on refresh when a way back and a refresh
+key Enter activates on refresh when a way back and a refresh
+attr refresh aria-busy="true" when refreshing
+```

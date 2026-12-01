@@ -149,5 +149,28 @@ export const states: ComponentStates = {
         </FormPage>
       ),
     },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      render: (overrides = {}) => (
+        <FormPage
+          title="Edit ticket"
+          backLabel="Back to T-2041"
+          onBack={() => {}}
+          actions={
+            <>
+              <Button variant="ghost" tone="neutral" label="Cancel" />
+              <Button icon="confirm" label="Create ticket" type="submit" />
+            </>
+          }
+          {...overrides}
+        >
+          <Card>
+            <FormField label="Subject" required={true}>
+              <Input defaultValue="Webhook retries stop after the first 5xx" />
+            </FormField>
+          </Card>
+        </FormPage>
+      ),
+    },
   ],
 }

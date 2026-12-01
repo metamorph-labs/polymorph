@@ -65,6 +65,18 @@ description="Required for everyone on your plan."
 [defaultChecked]="e3()"
 [disabled]="e4()"
 ></pm-switch></ng-container></pm-settings-row></pm-settings-row-group></pm-settings-page>}
+@case (3) {<pm-settings-page
+title="Notifications"
+backLabel="Back to settings"
+(back)="e5()($event)"
+[pmOverrides]="overrides()"
+><pm-settings-row-group
+title="Email"
+><pm-settings-row
+label="Daily digest"
+><ng-container ngProjectAs="[slot=control]"><pm-switch
+[defaultChecked]="e6()"
+></pm-switch></ng-container></pm-settings-row></pm-settings-row-group></pm-settings-page>}
 }`,
 })
 export class SettingsPageStates {
@@ -89,6 +101,14 @@ export class SettingsPageStates {
   protected e4(): SwitchProps['disabled'] {
     return true
   }
+
+  protected e5() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e6(): SwitchProps['defaultChecked'] {
+    return true
+  }
 }
 
 export const states: ComponentStates = {
@@ -98,5 +118,6 @@ export const states: ComponentStates = {
     { name: 'two groups, which is what a settings screen looks like' },
     { name: 'a header with no description' },
     { name: 'one group, the least a settings screen can be' },
+    { name: 'a way back — the back above the title, before the h1' },
   ],
 }

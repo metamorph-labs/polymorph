@@ -12,15 +12,22 @@ export const definition: ElementDefinition = {
   tag: 'poly-search-page',
   member: 'SearchPage',
   props: {
+    backLabel: 'string',
     description: 'string',
     empty: 'boolean',
     emptyState: 'json',
     pending: 'boolean',
+    refreshing: 'boolean',
+    refreshLabel: 'string',
     searchLabel: 'string',
     stickySearch: 'boolean',
     title: 'string',
   },
-  events: { onSubmit: { type: 'poly-submit', listened: true } },
+  events: {
+    onBack: { type: 'poly-back', listened: true },
+    onRefresh: { type: 'poly-refresh', listened: true },
+    onSubmit: { type: 'poly-submit', listened: true },
+  },
   slots: ['actions', 'children', 'filters', 'search'],
   fields: { emptyState: ['action', 'secondaryAction'] },
 }
@@ -28,7 +35,16 @@ export const definition: ElementDefinition = {
 /** The `<poly-search-page>` element. */
 export type PolySearchPageElement = MemberElement<
   SearchPageProps,
-  'description' | 'empty' | 'emptyState' | 'pending' | 'searchLabel' | 'stickySearch' | 'title'
+  | 'backLabel'
+  | 'description'
+  | 'empty'
+  | 'emptyState'
+  | 'pending'
+  | 'refreshing'
+  | 'refreshLabel'
+  | 'searchLabel'
+  | 'stickySearch'
+  | 'title'
 >
 
 export const PolySearchPage = define(definition, SearchPage)

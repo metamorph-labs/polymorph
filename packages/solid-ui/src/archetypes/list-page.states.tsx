@@ -783,5 +783,200 @@ export const states: ComponentStates = {
       ),
       expect: { 'data-body': 'bare', 'data-empty': '' },
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: (overrides = {}) => (
+        <ListPage
+          title="Tickets"
+          backLabel="Back to projects"
+          onBack={() => {}}
+          emptyState={{
+            title: 'No tickets yet',
+            description: 'When a customer writes in, their ticket will show up here.',
+            action: <Button variant="soft" icon="add" label="New ticket" />,
+          }}
+          onRefresh={() => {}}
+          actions={
+            <>
+              <Button variant="ghost" tone="neutral" icon="download" label="Export" />
+              <Button icon="add" label="New ticket" />
+            </>
+          }
+          filters={
+            <>
+              <Input
+                size="sm"
+                icon="search"
+                placeholder="Search tickets…"
+                aria-label="Search tickets"
+              />
+              <Select
+                size="sm"
+                aria-label="Status"
+                placeholder="Any status"
+                options={[
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ]}
+              />
+            </>
+          }
+          {...overrides}
+        >
+          <Table label="Tickets">
+            <TableHead>
+              <TableRow>
+                <TableHeader>Ticket</TableHeader>
+                <TableHeader>Subject</TableHeader>
+                <TableHeader>Status</TableHeader>
+                <TableHeader numeric={true} sortable={true} sortDirection="desc">
+                  Replies
+                </TableHeader>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow interactive={true}>
+                <TableCell>T-1041</TableCell>
+                <TableCell>Login loop after password reset</TableCell>
+                <TableCell>
+                  <Badge tone="accent">Open</Badge>
+                </TableCell>
+                <TableCell numeric={true}>4</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1039</TableCell>
+                <TableCell>Invoice shows the wrong currency</TableCell>
+                <TableCell>
+                  <Badge tone="warning">Waiting</Badge>
+                </TableCell>
+                <TableCell numeric={true}>12</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1032</TableCell>
+                <TableCell>Export finishes but the file is empty</TableCell>
+                <TableCell>
+                  <Badge tone="accent">Open</Badge>
+                </TableCell>
+                <TableCell numeric={true}>2</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1027</TableCell>
+                <TableCell>Cannot invite a teammate</TableCell>
+                <TableCell>
+                  <Badge tone="neutral">Closed</Badge>
+                </TableCell>
+                <TableCell numeric={true}>7</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1019</TableCell>
+                <TableCell>Webhook retries stop after one failure</TableCell>
+                <TableCell>
+                  <Badge tone="accent">Open</Badge>
+                </TableCell>
+                <TableCell numeric={true}>1</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </ListPage>
+      ),
+    },
+    {
+      name: 'refreshing — the rows stay while the Refresh control is busy',
+      render: (overrides = {}) => (
+        <ListPage
+          title="Tickets"
+          emptyState={{
+            title: 'No tickets yet',
+            description: 'When a customer writes in, their ticket will show up here.',
+            action: <Button variant="soft" icon="add" label="New ticket" />,
+          }}
+          onRefresh={() => {}}
+          refreshing={true}
+          actions={
+            <>
+              <Button variant="ghost" tone="neutral" icon="download" label="Export" />
+              <Button icon="add" label="New ticket" />
+            </>
+          }
+          filters={
+            <>
+              <Input
+                size="sm"
+                icon="search"
+                placeholder="Search tickets…"
+                aria-label="Search tickets"
+              />
+              <Select
+                size="sm"
+                aria-label="Status"
+                placeholder="Any status"
+                options={[
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ]}
+              />
+            </>
+          }
+          {...overrides}
+        >
+          <Table label="Tickets">
+            <TableHead>
+              <TableRow>
+                <TableHeader>Ticket</TableHeader>
+                <TableHeader>Subject</TableHeader>
+                <TableHeader>Status</TableHeader>
+                <TableHeader numeric={true} sortable={true} sortDirection="desc">
+                  Replies
+                </TableHeader>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              <TableRow interactive={true}>
+                <TableCell>T-1041</TableCell>
+                <TableCell>Login loop after password reset</TableCell>
+                <TableCell>
+                  <Badge tone="accent">Open</Badge>
+                </TableCell>
+                <TableCell numeric={true}>4</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1039</TableCell>
+                <TableCell>Invoice shows the wrong currency</TableCell>
+                <TableCell>
+                  <Badge tone="warning">Waiting</Badge>
+                </TableCell>
+                <TableCell numeric={true}>12</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1032</TableCell>
+                <TableCell>Export finishes but the file is empty</TableCell>
+                <TableCell>
+                  <Badge tone="accent">Open</Badge>
+                </TableCell>
+                <TableCell numeric={true}>2</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1027</TableCell>
+                <TableCell>Cannot invite a teammate</TableCell>
+                <TableCell>
+                  <Badge tone="neutral">Closed</Badge>
+                </TableCell>
+                <TableCell numeric={true}>7</TableCell>
+              </TableRow>
+              <TableRow interactive={true}>
+                <TableCell>T-1019</TableCell>
+                <TableCell>Webhook retries stop after one failure</TableCell>
+                <TableCell>
+                  <Badge tone="accent">Open</Badge>
+                </TableCell>
+                <TableCell numeric={true}>1</TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </ListPage>
+      ),
+    },
   ],
 }
