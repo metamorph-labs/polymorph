@@ -48,6 +48,17 @@ How it differs from its neighbours:
  *   the multiplier is dropped, so a compact field destroys the value it just
  *   showed. A display-only surface may compact; an editable one may not.
  *
+ * `currencyDisplay` stays, with all four values. Measured on the web: the text
+ * each writes ("CA$1,234.50", "$1,234.50", "CAD 1,234.50", "1,234.50 Canadian
+ * dollars") reads back to the number it showed through React Aria's parser,
+ * Zag's and `readsAsFigure`, for 2,240 figures (10 locales, one of them with
+ * Devanagari digits and one Arabic, 8 currencies, 7 values) in Chromium,
+ * Firefox and WebKit, with no loss. Foundation's currency parse reads back the
+ * symbol, the code and the name; it reads the narrow symbol only where it is
+ * the locale's symbol (77 of 490 figures were lost: "$" in British English,
+ * "￥" in Japanese), so the SwiftUI member takes the currency's marks out
+ * before it reads. Android's member writes the ISO code for `name`.
+ *
  * `granularity` ('date'-only) leaves with 'date'.
  */
 interface NumberFormat extends Omit<ValueFormat, 'style' | 'granularity'> {
@@ -96,7 +107,13 @@ their size does not change.
 **The text.** Typed or pasted text commits only when it reads as one whole figure in the field's
 locale: digits, the locale's group separator only between digits and never after the decimal
 point, one decimal point at most, and the sign and symbols the format writes around them
-(`readsAsFigure`, `packages/engine/src/conventions/number-text.ts`). Any other text restores the
+(`readsAsFigure`, `packages/engine/src/conventions/number-text.ts`). A currency field writes its
+currency as `currencyDisplay` says, the locale's symbol by default, and reads a figure written
+with any of the currency's marks in its locale: its symbol, its narrow symbol, its ISO code and
+its name, so a figure copied from a chart that writes "¥" reads in a field that writes "JPY". The
+marks the field's own format does not write are taken out before the figure is read
+(`withoutOtherCurrency`, in the same file); a mark of another currency is not, and the text is
+refused. Any other text restores the
 committed number and reports nothing, so a figure written another locale's way is never read as
 another number: in American English `1.234,50` is refused, where a lenient reader takes 1.2345.
 The locale is React Aria's on React (an `I18nProvider`, else the browser's language), and the
@@ -109,10 +126,16 @@ every web renderer.
 typed number commits when the field loses focus and when a Button or a ProviderButton is pressed,
 before the press's own action runs (`docs/native.md`, "A press commits the field being edited").
 On Android the keyboard's action key commits it too. The steppers start from the typed number when
-it reads as one. iOS reads typed or pasted text with the locale's number format. Android, whose
+it reads as one. iOS reads typed or pasted text with the locale's number format, after it takes
+the currency's marks out. Android, whose
 common code has no locale-aware number reader, reads either way of writing a figure: the last `.`
 or `,` is the decimal point when the text has both, a lone `,` is one unless exactly three digits
-follow it, and a separator written twice groups, so `1,234.50` and `1.234,50` both read as 1234.5.
+follow it, and a separator written twice groups, so `1,234.50` and `1.234,50` both read as 1234.5;
+it takes the currency's marks out first. Android writes a currency in English: the symbol of the
+dollar, euro, pound, yen, rupee and won and the code of any other for `symbol`, the narrow symbol
+the charts write for `narrowSymbol`, and the ISO code for `code` and for `name`, because the
+platform's class library has no plural currency names (the charts write the code for `name`
+too, `docs/native.md`).
 
 **On Android**: §2's floor is the 48dp touch target, and a stepper's touch area must be its own,
 so each stepper takes a slot 48dp wide. The buttons keep their drawn width and touch where the
@@ -132,6 +155,7 @@ Same as Input: the label targets the input, description and error go through
 | with value   | `defaultValue={5}` `min={1}` `step={1}`                                    | formatted "5"                                      |
 | at the rail  | `defaultValue={1}` `min={1}`                                               | step-down disabled, step-up live                   |
 | currency     | `defaultValue={29}` `format={{ style: 'currency', currency: 'USD' }}` — the per-seat price | "$29.00" per locale                 |
+| a currency written as its code | `defaultValue={29}` `format={{ style: 'currency', currency: 'USD', currencyDisplay: 'code' }}` — the same price where the product writes codes | "USD 29.00" per locale |
 | percent      | `defaultValue={0.9}` `format={{ style: 'percent' }}` — the CSAT target     | "90%"; steps by 0.01                               |
 | affixed      | `suffix="hrs"` `defaultValue={4}` — the SLA first-response target          | suffix present, muted                              |
 | sm           | `size="sm"`                                                                | `data-size="sm"`                                   |

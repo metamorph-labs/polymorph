@@ -32,7 +32,8 @@ export interface SwitchProps {
   'aria-label'?: string
   /**
    * Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row
-   * label, which is one label for a whole row rather than one per control.
+   * label, which is one label for a whole row rather than one per control. A switch that
+   * draws its `label` keeps it as its name, and the ids describe it.
    */
   'aria-labelledby'?: string
   'aria-describedby'?: string
@@ -86,8 +87,14 @@ export function Switch({
       name={name}
       value={value}
       aria-label={ariaLabel}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
+      // A switch that draws its label keeps it as its name, so a person who speaks the words they
+      // see names it (WCAG 2.5.3). An outside label, as a SettingsRow's, then describes it. Only a
+      // switch with no label of its own takes its name from an outside label.
+      aria-labelledby={label === undefined ? labelledBy : undefined}
+      aria-describedby={
+        [label === undefined ? undefined : labelledBy, describedBy].filter(Boolean).join(' ') ||
+        undefined
+      }
       aria-required={required}
       // Mirrored so the row label can render the marker. A row-labelled field has no
       // field-level label row, so FormField has nowhere to put the ` *`. Without this,

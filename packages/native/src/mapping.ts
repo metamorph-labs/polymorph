@@ -1269,6 +1269,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         optional: true,
         doc: 'ISO 4217; required when style is `currency`.',
       },
+      {
+        name: 'currencyDisplay',
+        type: "'symbol' | 'narrowSymbol' | 'code' | 'name'",
+        optional: true,
+        doc: "How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the code or the name.",
+      },
       { name: 'maximumFractionDigits', type: 'number', optional: true },
       {
         name: 'style',

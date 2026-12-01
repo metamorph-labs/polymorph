@@ -246,28 +246,43 @@
       XCTAssertLessThanOrEqual(stacked.maxX, 320.5)
     }
 
-    /// A Button that shows its label keeps it as the row's name, and the
-    /// row's label goes into the hint (WCAG 2.5.3); an icon-only Button takes
-    /// the row's label.
-    func testASettingsRowKeepsAButtonsOwnWordsAsItsName() throws {
+    /// A control that shows its own words keeps them as the row's name, and
+    /// the row's label goes first in the hint (WCAG 2.5.3): a Button's label, a
+    /// Link's text, the label a Checkbox or a Switch draws. An icon-only Button
+    /// and a Switch with no label of its own take the row's label as their name.
+    func testASettingsRowKeepsAControlsOwnWordsAsItsName() throws {
+      let row = { (label: String, description: String?, control: AnyView) in
+        PMSettingsRow(props: PMSettingsRowProps(label: label, control: control, description: description))
+      }
       let scene = Scene(
         VStack(spacing: 0) {
-          PMSettingsRow(
-            props: PMSettingsRowProps(
-              label: "Signed in as Ada Lovelace",
-              control: AnyView(PMButton(props: PMButtonProps(label: "Sign out")))))
-          PMSettingsRow(
-            props: PMSettingsRowProps(
-              label: "Display name",
-              control: AnyView(
-                PMButton(props: PMButtonProps(label: "Edit", icon: .edit, iconOnly: true)))))
-        })
+          row("Signed in as Ada Lovelace", nil, AnyView(PMButton(props: PMButtonProps(label: "Sign out"))))
+          row(
+            "Billing", "Invoices and the card on file.",
+            AnyView(
+              PMLink(
+                props: PMLinkProps(
+                  href: "https://example.com/billing", variant: .button, children: "Manage billing"))))
+          row("Weekly summary", nil, AnyView(PMCheckbox(props: PMCheckboxProps(label: "Email it to me"))))
+          row("Desktop alerts", nil, AnyView(PMSwitch(props: PMSwitchProps(label: "While I am away"))))
+          row(
+            "Display name", nil,
+            AnyView(PMButton(props: PMButtonProps(label: "Edit", icon: .edit, iconOnly: true))))
+          row("Mobile push", nil, AnyView(PMSwitch(props: PMSwitchProps())))
+        }, size: CGSize(width: 360, height: 640))
       defer { scene.close() }
-      XCTAssertNotNil(scene.element(named: "Sign out"), "the Button keeps its own words")
-      XCTAssertNil(
-        scene.element(named: "Signed in as Ada Lovelace"),
-        "the row's label does not replace the Button's words")
+      for (name, hint) in [
+        ("Sign out", "Signed in as Ada Lovelace"), ("Manage billing", "Billing, Invoices and the card on file."),
+        ("Email it to me", "Weekly summary"), ("While I am away", "Desktop alerts"),
+      ] {
+        let element = try XCTUnwrap(scene.element(named: name), "\(name) keeps its own words")
+        XCTAssertEqual(attribute(element, "accessibilityHelp"), hint, "the row's label describes \(name)")
+      }
+      for label in ["Signed in as Ada Lovelace", "Billing", "Weekly summary", "Desktop alerts"] {
+        XCTAssertNil(scene.element(named: label), "the row's label \(label) does not replace the words")
+      }
       XCTAssertNotNil(scene.element(named: "Display name"), "an icon-only Button takes the row's label")
+      XCTAssertNotNil(scene.element(named: "Mobile push"), "a Switch with no label takes the row's label")
     }
 
     /// A Select in a row is one element, named by the row's label, with the
@@ -824,6 +839,80 @@
         press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
         XCTAssertEqual(reported, [1234.5], "\(text) in \(locale)")
       }
+    }
+
+    /// A currency field writes its currency as `currencyDisplay` says, commits
+    /// typed digits as the number, and reads a figure written with any of the
+    /// currency's marks (`number-input.md`, The text). In American English the
+    /// Canadian dollar's four marks differ: "CA$", "$", "CAD" and its name.
+    func testACurrencyFieldWritesItsDisplayAndReadsEveryMark() throws {
+      let shown: [PMNumberFormatCurrencyDisplay: String] = [
+        .symbol: "CA$29.00", .narrowSymbol: "$29.00", .code: "CAD 29.00",
+        .name: "29.00 Canadian dollars",
+      ]
+      let written: [(text: String, value: Double)] = [
+        ("1234", 1234), ("CA$1,001.50", 1001.5), ("$1,002.50", 1002.5), ("CAD 1,003.50", 1003.5),
+        ("1,004.50 Canadian dollars", 1004.5),
+      ]
+      for display in PMNumberFormatCurrencyDisplay.allCases {
+        for figure in written {
+          var reported: [Double?] = []
+          let scene = Scene(
+            VStack {
+              PMNumberInput(
+                props: PMNumberInputProps(
+                  defaultValue: 29, onChange: { reported.append($0) },
+                  format: PMNumberFormat(currency: "CAD", currencyDisplay: display, style: .currency),
+                  ariaLabel: "Price per seat"))
+              PMButton(props: PMButtonProps(label: "Save"))
+            }
+            .environment(\.locale, Locale(identifier: "en_US")))
+          defer { scene.close() }
+          let field = try XCTUnwrap(scene.textField())
+          XCTAssertEqual(spaced(field.stringValue), shown[display], "the field writes its \(display)")
+          scene.type(figure.text, into: field)
+          press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+          XCTAssertEqual(
+            reported, [figure.value], "\(figure.text) where the field writes its \(display)")
+          if figure.text == "1234" {
+            XCTAssertEqual(
+              spaced(field.stringValue), shown[display]?.replacingOccurrences(of: "29", with: "1,234"),
+              "the committed number is drawn with the field's \(display)")
+          }
+        }
+      }
+    }
+
+    /// A field reads back the narrow symbol it writes where Foundation's
+    /// currency parse does not: where the narrow symbol is not the locale's
+    /// symbol ("$" for the US dollar in British English, "￥" in Japanese).
+    func testANarrowSymbolFieldReadsBackWhatItWrites() throws {
+      for (locale, currency) in [("en_GB", "USD"), ("en_GB", "JPY"), ("ja_JP", "JPY")] {
+        var reported: [Double?] = []
+        let format = PMNumberFormat(currency: currency, currencyDisplay: .narrowSymbol, style: .currency)
+        let scene = Scene(
+          VStack {
+            PMNumberInput(
+              props: PMNumberInputProps(
+                onChange: { reported.append($0) }, format: format, ariaLabel: "Price"))
+            PMButton(props: PMButtonProps(label: "Save"))
+          }
+          .environment(\.locale, Locale(identifier: locale)))
+        defer { scene.close() }
+        let text = 1234.0.formatted(
+          FloatingPointFormatStyle<Double>.Currency(code: currency, locale: Locale(identifier: locale))
+            .presentation(.narrow))
+        scene.type(text, into: try XCTUnwrap(scene.textField()))
+        press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+        XCTAssertEqual(reported, [1234], "\(text) in \(locale)")
+      }
+    }
+
+    /// Text with each no-break space as a plain one: Foundation writes one
+    /// after a code.
+    private func spaced(_ text: String) -> String {
+      text.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(
+        of: "\u{202F}", with: " ")
     }
 
     /// Every member's press commits the field being edited before its own

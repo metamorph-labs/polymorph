@@ -37,6 +37,8 @@ export interface CheckboxProps {
   'aria-label'?: string
   /**
    * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * It names a box that draws no `label`; a box that draws its `label` keeps it as its name, and
+   * the ids describe it.
    */
   'aria-labelledby'?: string
   'aria-required'?: boolean
@@ -148,6 +150,8 @@ export class Checkbox {
   readonly ariaLabel = input<CheckboxProps['aria-label']>(undefined, { alias: 'aria-label' })
   /**
    * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * It names a box that draws no `label`; a box that draws its `label` keeps it as its name, and
+   * the ids describe it.
    */
   readonly ariaLabelledby = input<CheckboxProps['aria-labelledby']>(undefined, {
     alias: 'aria-labelledby',
@@ -269,12 +273,19 @@ export class Checkbox {
 
   protected e7() {
     if (!(this.$p.label === undefined)) return undefined as never
-    return this.$p['aria-labelledby']
+    return this.$p.label === undefined ? this.$p['aria-labelledby'] : undefined
   }
 
   protected e8() {
     if (!(this.$p.label === undefined)) return undefined as never
-    return this.$p['aria-describedby']
+    return (
+      [
+        this.$p.label === undefined ? undefined : this.$p['aria-labelledby'],
+        this.$p['aria-describedby'],
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined
+    )
   }
 
   protected e9() {
@@ -394,12 +405,19 @@ export class Checkbox {
 
   protected e29() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p['aria-labelledby']
+    return this.$p.label === undefined ? this.$p['aria-labelledby'] : undefined
   }
 
   protected e30() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p['aria-describedby']
+    return (
+      [
+        this.$p.label === undefined ? undefined : this.$p['aria-labelledby'],
+        this.$p['aria-describedby'],
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined
+    )
   }
 
   protected e31() {

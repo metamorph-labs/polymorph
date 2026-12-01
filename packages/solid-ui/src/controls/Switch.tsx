@@ -26,7 +26,8 @@ export interface SwitchProps {
   'aria-label'?: string
   /**
    * Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row label,
-   * which is one label for a whole row rather than one per control.
+   * which is one label for a whole row rather than one per control. A switch that draws its
+   * `label` keeps it as its name, and the ids describe it.
    */
   'aria-labelledby'?: string
   'aria-required'?: boolean
@@ -101,8 +102,15 @@ export default function Switch(given: SwitchProps): JSX.Element {
           aria-checked={api.value.checked}
           disabled={props.disabled}
           aria-label={props['aria-label']}
-          aria-labelledby={props['aria-labelledby']}
-          aria-describedby={props['aria-describedby']}
+          aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
+          aria-describedby={
+            [
+              props.label === undefined ? undefined : props['aria-labelledby'],
+              props['aria-describedby'],
+            ]
+              .filter(Boolean)
+              .join(' ') || undefined
+          }
           aria-required={props['aria-required']}
           data-state={dataState.value}
           data-disabled={props.disabled ? '' : undefined}
@@ -131,8 +139,15 @@ export default function Switch(given: SwitchProps): JSX.Element {
             aria-checked={api.value.checked}
             disabled={props.disabled}
             aria-label={props['aria-label']}
-            aria-labelledby={props['aria-labelledby']}
-            aria-describedby={props['aria-describedby']}
+            aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
+            aria-describedby={
+              [
+                props.label === undefined ? undefined : props['aria-labelledby'],
+                props['aria-describedby'],
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
             aria-required={props['aria-required']}
             data-state={dataState.value}
             data-disabled={props.disabled ? '' : undefined}

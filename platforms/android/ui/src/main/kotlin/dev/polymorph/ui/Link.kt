@@ -45,6 +45,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +74,11 @@ object PMLink : PMLinkRendering {
     override fun Render(props: PMLinkProps) {
         val variant = props.variant ?: PMLinkVariant.Inline
         val external = props.external ?: false
+        // A link draws its words, so in a settings row it keeps them as its name and says so, and
+        // the row reads its own label as a node of its own (`PMFieldContext.nameOnly`).
+        val row = LocalPMField.current?.takeIf { it.nameOnly }
+        val report = LocalPMFieldReport.current
+        if (row != null) SideEffect { report?.invoke(PMFieldControl(ownName = true)) }
         // An external link leaves the app, as it opens a new tab on the web.
         PMRoutes(if (external) null else props.onNavigate) {
             if (variant == PMLinkVariant.Button) {

@@ -102,7 +102,10 @@ Button does, because colour transitions and press feedback come with the borrowe
 
 ## Icons — `open-external`. A11y — real `<a href>` semantics; never `onClick`-only.
 AppShell.NavItem swaps its root on `href`: given an `href`, NavItem renders an `<a>` styled by
-its own recipe. It has Link's semantics and NavItem's styling.
+its own recipe. It has Link's semantics and NavItem's styling. A link shows its words, so they are
+always its name, and a person who speaks the words they see names it (WCAG 2.5.3). An outside
+label, as a SettingsRow's `aria-labelledby`, describes the link (`aria-describedby`) with the
+`aria-describedby` the caller gives.
 
 ```contract
 role root link

@@ -11,12 +11,19 @@ import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch
 import * as zag from '@zag-js/number-input'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, readsAsFigure, useDirection } from '@polymorph/vue'
+import {
+  Icon,
+  agentMember,
+  readsAsFigure,
+  useDirection,
+  withoutOtherCurrency,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/controls/number-input.module.css'
 
 export interface NumberFormat {
   style?: 'decimal' | 'percent' | 'currency'
   currency?: string
+  currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name'
   maximumFractionDigits?: number
 }
 
@@ -101,6 +108,21 @@ const say = computed(() => ({
 }))
 const language = computed(() => browserLanguage.value ?? 'en-US')
 const formatting = computed(() => props.format ?? {})
+const takeFigure = computed(() => (event: Event): void => {
+  const field = event.target
+  if (!(field instanceof HTMLInputElement) || !(event instanceof InputEvent) || event.data === null)
+    return
+  const figure = withoutOtherCurrency(event.data, language.value, formatting.value)
+  if (figure === event.data) return
+  event.preventDefault()
+  field.setRangeText(
+    figure,
+    field.selectionStart ?? field.value.length,
+    field.selectionEnd ?? field.value.length,
+    'end',
+  )
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+})
 const documentDirection = useDirection(() => control.value)
 const service = useMachine(
   zag.machine,
@@ -127,7 +149,12 @@ const service = useMachine(
     translations: { incrementLabel: say.value.increment, decrementLabel: say.value.decrement },
     onValueChange: (details) => {
       service.event.current().type === 'INPUT.CHANGE'
-        ? (draft.value = details.value)
+        ? ((figure) =>
+            figure === details.value
+              ? (draft.value = details.value)
+              : service.send({ type: 'INPUT.CHANGE', value: figure, hint: 'set' }))(
+            withoutOtherCurrency(details.value, language.value, formatting.value),
+          )
         : ['INPUT.BLUR', 'INPUT.ENTER', 'VALUE.SET', 'VALUE.CLEAR'].includes(
             service.event.current().type,
           ) ||
@@ -247,6 +274,7 @@ onBeforeUnmount(() => release3?.())
       :aria-labelledby="ariaLabelledby"
       :aria-describedby="ariaDescribedby"
       :aria-required="ariaRequired"
+      @beforeinput="takeFigure($event)"
       @blur="emit('blur', $event)"
       @focus="emit('focus', $event)"
     />

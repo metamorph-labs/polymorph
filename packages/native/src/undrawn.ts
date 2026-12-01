@@ -73,6 +73,7 @@ const RELATED_BY_ID = [
   'FileUpload',
   'InlineEdit',
   'Input',
+  'Link',
   'MonthInput',
   'MultiSelect',
   'NumberInput',

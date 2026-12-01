@@ -346,7 +346,7 @@ export type {
   PhonePreference,
 } from './conventions/phone'
 
-export { readsAsFigure } from './conventions/number-text'
+export { readsAsFigure, withoutOtherCurrency } from './conventions/number-text'
 
 export {
   RATING_DEFAULT_MAX,

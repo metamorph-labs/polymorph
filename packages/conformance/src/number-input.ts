@@ -13,9 +13,29 @@ import type { MountAdapter, Mounted } from './run'
  * commits. The page is in the test browser's American English, except where the law sets the
  * browser's language once the field is drawn. `conformanceLaw` calls it for every generated shell, and the React shell's
  * law calls it beside its contract statements.
+ *
+ * A currency field writes its currency as its format's `currencyDisplay` says, and reads a
+ * figure written with any of the currency's marks in its locale: its symbol, its narrow symbol,
+ * its code and its name. The law takes the Canadian dollar, whose four marks differ in American
+ * English ("CA$", "$", "CAD", "Canadian dollars"), so each is told from the others.
  */
 
 const REST = 'rest md'
+const CURRENCY = 'currency'
+
+/** The values of `currencyDisplay`, each of which a field reads back (`number-input.md`). */
+const DISPLAYS = ['symbol', 'narrowSymbol', 'code', 'name'] as const
+type Display = (typeof DISPLAYS)[number]
+
+const dollars = (currencyDisplay: Display) =>
+  ({ style: 'currency', currency: 'CAD', currencyDisplay }) as const
+
+/** `value` as a field with `display` writes it in American English. */
+const written = (value: number, display: Display) =>
+  new Intl.NumberFormat('en-US', dollars(display)).format(value)
+
+/** Text with each space as a plain one: `Intl` writes a no-break space after a code. */
+const spaced = (text: string) => text.replace(/\s/gu, ' ')
 
 /** Resolves after `count` animation frames. */
 async function frames(count: number): Promise<void> {
@@ -44,6 +64,8 @@ export function numberPasteLaw(shell: string, adapter: MountAdapter): void {
     /** Inserts `text` whole, lets the field take it, then presses Enter, which commits. */
     async function insert(input: HTMLInputElement, text: string) {
       input.focus()
+      // The text takes the place of the field's own, as a paste over a selected field does.
+      input.select()
       document.execCommand('insertText', false, text)
       // The field takes the text in its own update; a commit in the same task would read what
       // the field held before.
@@ -80,6 +102,41 @@ export function numberPasteLaw(shell: string, adapter: MountAdapter): void {
         window.dispatchEvent(new Event('languagechange'))
       }
     })
+
+    for (const display of DISPLAYS) {
+      /** The currency entry with a spy in `onChange`, written as `display` says. */
+      async function currency() {
+        const onChange = vi.fn()
+        mounted = await adapter.mount('NumberInput', {
+          state: CURRENCY,
+          overrides: { onChange, format: dollars(display) },
+        })
+        const input = mounted.root.querySelector('input:not([type="hidden"])') as HTMLInputElement
+        await vi.waitFor(() => expect(spaced(input.value)).toBe(spaced(written(29, display))))
+        return { onChange, input }
+      }
+
+      it(`writes a currency’s ${display}, and commits a typed figure as the number`, async () => {
+        const { onChange, input } = await currency()
+        const shown = await insert(input, '1234')
+        await vi.waitFor(() =>
+          expect(onChange, `the field showed "${shown}"`).toHaveBeenLastCalledWith(1234),
+        )
+        await vi.waitFor(() => expect(spaced(input.value)).toBe(spaced(written(1234, display))))
+      })
+
+      it(`reads a figure written with any of the currency’s marks, where the field writes its ${display}`, async () => {
+        const { onChange, input } = await currency()
+        for (const [index, other] of DISPLAYS.entries()) {
+          const value = 1001.5 + index
+          const shown = await insert(input, written(value, other))
+          await vi.waitFor(() =>
+            expect(onChange, `the field showed "${shown}"`).toHaveBeenLastCalledWith(value),
+          )
+          await vi.waitFor(() => expect(spaced(input.value)).toBe(spaced(written(value, display))))
+        }
+      })
+    }
 
     it('never reports a figure written another way as another number', async () => {
       const { onChange, input } = await field()

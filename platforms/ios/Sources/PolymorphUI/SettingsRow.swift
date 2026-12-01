@@ -11,9 +11,10 @@
 // the field context, as a FormField's is, so a control UIKit hosts is
 // published once. Any other control is combined into one element with the
 // row: named by the row's label, with the description as its hint and the
-// control's own value and actions; a Button that shows its label keeps it as
-// the name, and the row's label goes first in the hint, so a person who speaks
-// the words they see names it (WCAG 2.5.3). The control never grows; the text column takes the room. When the room beside
+// control's own value and actions; a control that shows its own words (a
+// Button's label, a Link's text, the label a Switch or Checkbox draws) keeps
+// them as the name, and the row's label goes first in the hint, so a person
+// who speaks the words they see names it (WCAG 2.5.3). The control never grows; the text column takes the room. When the room beside
 // the control is less than the text column's basis, twice `space-9`, the
 // control moves under the text, at its start, `space-3` below, and is at most
 // the row's width, as the web's row wraps: a large text size or a wide

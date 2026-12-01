@@ -35,6 +35,15 @@ export interface LinkButtonGrid {
 
 /** Navigation as text, with an optional Button-styled variant: the inputs it takes, by the React member's prop names. */
 export interface LinkProps {
+  /**
+   * Associates supporting text with the link.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * A link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+   */
+  'aria-labelledby'?: string
   buttonVariant?: 'solid' | 'soft' | 'outline' | 'ghost'
   /**
    * Adds the glyph, the new tab, and the `rel` that makes it safe.
@@ -70,36 +79,51 @@ export interface LinkProps {
 [attr.data-external]="e7()"
 [attr.target]="e8()"
 [attr.rel]="e9()"
+[attr.aria-describedby]="e10()"
 data-member="link"
 (click)="h1($event)"
 [pmRef]="control"
 ><!-- label -->
 <span
-[attr.class]="e10()"
+[attr.class]="e11()"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></span>
-@if (e11()) {<!-- glyph -->
+@if (e12()) {<!-- glyph -->
 <span
-[attr.class]="e12()"
+[attr.class]="e13()"
 ><pm-icon
 name="open-external"
-[size]="e13()"
+[size]="e14()"
 ></pm-icon></span>}</a>} @else {<a
-[attr.class]="e14()"
-[attr.href]="e15()"
-[attr.data-variant]="e16()"
-[attr.data-external]="e17()"
-[attr.target]="e18()"
-[attr.rel]="e19()"
+[attr.class]="e15()"
+[attr.href]="e16()"
+[attr.data-variant]="e17()"
+[attr.data-external]="e18()"
+[attr.target]="e19()"
+[attr.rel]="e20()"
+[attr.aria-describedby]="e21()"
 data-member="link"
 (click)="h2($event)"
 [pmRef]="control"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
-@if (e20()) {<pm-icon
+@if (e22()) {<pm-icon
 name="open-external"
 size="sm"
 ></pm-icon>}</a>}`,
 })
 export class Link {
+  /**
+   * Associates supporting text with the link.
+   */
+  readonly ariaDescribedby = input<LinkProps['aria-describedby']>(undefined, {
+    alias: 'aria-describedby',
+  })
+  /**
+   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * A link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+   */
+  readonly ariaLabelledby = input<LinkProps['aria-labelledby']>(undefined, {
+    alias: 'aria-labelledby',
+  })
   readonly buttonVariant = input<
     Exclude<LinkProps['buttonVariant'], undefined>,
     LinkProps['buttonVariant']
@@ -140,6 +164,8 @@ export class Link {
   protected readonly $ = useMember({
     events: ['navigate'],
     props: {
+      'aria-describedby': () => this.ariaDescribedby(),
+      'aria-labelledby': () => this.ariaLabelledby(),
       buttonVariant: () => this.buttonVariant(),
       external: () => this.external(),
       href: () => this.href(),
@@ -150,6 +176,11 @@ export class Link {
   })
   protected readonly $p = this.$.props
   protected readonly control = elementRef<HTMLElement>()
+  protected readonly description = derived(
+    () =>
+      [this.$p['aria-labelledby'], this.$p['aria-describedby']].filter(Boolean).join(' ') ||
+      undefined,
+  )
   protected readonly navigatesHere = derived(
     () =>
       (event: MouseEvent): boolean =>
@@ -222,61 +253,71 @@ export class Link {
     return this.$p.external ? 'noreferrer' : undefined
   }
 
+  protected e10() {
+    if (!(this.$p.variant === 'button')) return undefined as never
+    return this.description.value
+  }
+
   protected h1($event: MouseEvent): void {
     if (!(this.$p.variant === 'button')) return
     this.route.value($event)
   }
 
-  protected e10() {
+  protected e11() {
     if (!(this.$p.variant === 'button')) return undefined as never
     return styles.costumeLabel
   }
 
-  protected e11() {
+  protected e12() {
     if (!(this.$p.variant === 'button')) return undefined as never
     return this.$p.external
   }
 
-  protected e12() {
+  protected e13() {
     if (!(this.$p.variant === 'button')) return undefined as never
     if (!this.$p.external) return undefined as never
     return styles.costumeGlyph
   }
 
-  protected e13(): IconProps['size'] {
+  protected e14(): IconProps['size'] {
     if (!(this.$p.variant === 'button')) return undefined as never
     if (!this.$p.external) return undefined as never
     return this.$p.size
   }
 
-  protected e14() {
+  protected e15() {
     if (this.$p.variant === 'button') return undefined as never
     return styles.link
   }
 
-  protected e15() {
+  protected e16() {
     if (this.$p.variant === 'button') return undefined as never
     return this.$p.href
   }
 
-  protected e16() {
+  protected e17() {
     if (this.$p.variant === 'button') return undefined as never
     return this.$p.variant
   }
 
-  protected e17() {
+  protected e18() {
     if (this.$p.variant === 'button') return undefined as never
     return this.$p.external ? '' : undefined
   }
 
-  protected e18() {
+  protected e19() {
     if (this.$p.variant === 'button') return undefined as never
     return this.$p.external ? '_blank' : undefined
   }
 
-  protected e19() {
+  protected e20() {
     if (this.$p.variant === 'button') return undefined as never
     return this.$p.external ? 'noreferrer' : undefined
+  }
+
+  protected e21() {
+    if (this.$p.variant === 'button') return undefined as never
+    return this.description.value
   }
 
   protected h2($event: MouseEvent): void {
@@ -284,7 +325,7 @@ export class Link {
     this.route.value($event)
   }
 
-  protected e20() {
+  protected e22() {
     if (this.$p.variant === 'button') return undefined as never
     return this.$p.external
   }

@@ -28,16 +28,21 @@
 //
 // `format` formats the shown text: `decimal` (up to three fraction digits),
 // `percent` (the ratio multiplied by 100, whole by default) or `currency` in
-// its ISO 4217 code (the symbol for the dollar, euro, pound, yen, rupee and
-// won, else the code; two fraction digits, none for the yen and the won), and
-// `maximumFractionDigits` caps the fraction. Compose's common code has no
+// its ISO 4217 code (two fraction digits, none for the yen and the won),
+// written as `currencyDisplay` says: for `symbol` the symbol of the dollar,
+// euro, pound, yen, rupee and won, else the code; for `narrowSymbol` the
+// narrow symbol the charts write; for `code` the code; and for `name` the code
+// too, because the class library has no plural currency names, as the charts
+// write it. `maximumFractionDigits` caps the fraction. Compose's common code has no
 // locale-aware number formatter, so the text follows the English conventions,
 // `,` between thousands and `.` before the fraction, in every locale: the
 // locale's own separators are not honoured. Reading typed or pasted text takes
 // the last `.` or `,` as the decimal point when the text has both, and a lone
 // `,` as one unless three digits follow it, so `1,234.50` and `1.234,50` both
 // read as 1234.5; every other separator and character but the digits and the
-// sign is dropped.
+// sign is dropped. A currency's marks are taken out first (its symbol, narrow
+// symbol and code), so a mark written with a `.`, such as "kr.", is not read
+// as a separator.
 //
 // `readOnly` shows the formatted value, selectable, with no steppers, because
 // a value that cannot be edited cannot be stepped; a disabled field keeps its
@@ -300,6 +305,20 @@ private class NumberRules(
     private val format: PMNumberFormat?,
 ) {
     private val style = format?.style ?: PMNumberFormatStyle.Decimal
+    private val code = format?.currency?.uppercase().orEmpty()
+
+    /** How the field writes its currency, spaced from the digits when it ends in a letter. */
+    private val mark: String = when (format?.currencyDisplay) {
+        PMNumberFormatCurrencyDisplay.NarrowSymbol -> PMChartText.narrowSymbol(code)
+        PMNumberFormatCurrencyDisplay.Code, PMNumberFormatCurrencyDisplay.Name -> code
+        PMNumberFormatCurrencyDisplay.Symbol, null -> SYMBOLS[code] ?: code
+    }.let { if (it.lastOrNull()?.isLetter() == true) it + NO_BREAK else it }
+
+    /** Every way the field writes its currency, the longest first, which a typed figure may carry. */
+    private val marks: List<String> = listOfNotNull(SYMBOLS[code], PMChartText.narrowSymbol(code), code)
+        .filter { it.isNotEmpty() }
+        .distinct()
+        .sortedByDescending { it.length }
 
     /** The step: as given, else 0.01 for a percent, which is a ratio, else 1. */
     val step: Double = step?.takeIf { it > 0 } ?: if (style == PMNumberFormatStyle.Percent) PERCENT_STEP else 1.0
@@ -344,7 +363,6 @@ private class NumberRules(
 
     /** `number` as the field shows it. */
     fun format(number: Double): String {
-        val code = format?.currency?.uppercase().orEmpty()
         val most = format?.maximumFractionDigits?.toInt()
         val (least, cap) = when (style) {
             PMNumberFormatStyle.Decimal -> 0 to (most ?: DECIMAL_FRACTION_DIGITS)
@@ -361,7 +379,7 @@ private class NumberRules(
         return when (style) {
             PMNumberFormatStyle.Decimal -> sign + body
             PMNumberFormatStyle.Percent -> sign + body + PERCENT_SIGN
-            PMNumberFormatStyle.Currency -> sign + (SYMBOLS[code] ?: "$code$NO_BREAK") + body
+            PMNumberFormatStyle.Currency -> sign + mark + body
         }
     }
 
@@ -373,8 +391,9 @@ private class NumberRules(
      * `.` and `,` groups digits and is dropped, with every character but the
      * digits and the sign.
      */
-    fun read(text: String): NumberRead {
-        if (text.isBlank()) return NumberRead.Empty
+    fun read(typed: String): NumberRead {
+        if (typed.isBlank()) return NumberRead.Empty
+        val text = if (style == PMNumberFormatStyle.Currency) marks.fold(typed) { text, mark -> text.replace(mark, "") } else typed
         val last = maxOf(text.lastIndexOf('.'), text.lastIndexOf(','))
         val point = when {
             last < 0 -> -1
@@ -453,6 +472,17 @@ object NumberInputStates : PMStates {
                     ariaLabel = "Price per seat",
                     defaultValue = 29.0,
                     format = PMNumberFormat(currency = "USD", style = PMNumberFormatStyle.Currency),
+                )
+            },
+            PMStateEntry("a currency written as its code — the same price where the product writes codes") {
+                PMNumberInput(
+                    ariaLabel = "Price per seat",
+                    defaultValue = 29.0,
+                    format = PMNumberFormat(
+                        currency = "USD",
+                        currencyDisplay = PMNumberFormatCurrencyDisplay.Code,
+                        style = PMNumberFormatStyle.Currency,
+                    ),
                 )
             },
             PMStateEntry("percent — the CSAT target, stepping by 0.01") {

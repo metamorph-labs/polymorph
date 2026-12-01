@@ -56,6 +56,16 @@ export const states: ComponentStates = {
         }),
     },
     {
+      name: 'a currency written as its code',
+      render: (overrides = {}) =>
+        h(NumberInput, {
+          defaultValue: 29,
+          format: { style: 'currency', currency: 'USD', currencyDisplay: 'code' },
+          'aria-label': 'Price per seat',
+          ...overrides,
+        }),
+    },
+    {
       name: 'percent',
       render: (overrides = {}) =>
         h(NumberInput, {

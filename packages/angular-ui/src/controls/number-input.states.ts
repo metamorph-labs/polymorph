@@ -46,34 +46,40 @@ aria-label="Price per seat"
 @case (4) {<pm-number-input
 [defaultValue]="e8()"
 [format]="e9()"
-aria-label="CSAT target"
+aria-label="Price per seat"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
 @case (5) {<pm-number-input
-suffix="hrs"
 [defaultValue]="e10()"
-aria-label="First response within"
+[format]="e11()"
+aria-label="CSAT target"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
 @case (6) {<pm-number-input
+suffix="hrs"
+[defaultValue]="e12()"
+aria-label="First response within"
+[pmOverrides]="overrides()"
+></pm-number-input>}
+@case (7) {<pm-number-input
 size="sm"
 aria-label="Agents on this plan"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
-@case (7) {<pm-number-input
-[invalid]="e11()"
-aria-label="Agents on this plan"
-[pmOverrides]="overrides()"
-></pm-number-input>}
 @case (8) {<pm-number-input
-[disabled]="e12()"
-[defaultValue]="e13()"
+[invalid]="e13()"
 aria-label="Agents on this plan"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
 @case (9) {<pm-number-input
-[readOnly]="e14()"
+[disabled]="e14()"
 [defaultValue]="e15()"
+aria-label="Agents on this plan"
+[pmOverrides]="overrides()"
+></pm-number-input>}
+@case (10) {<pm-number-input
+[readOnly]="e16()"
+[defaultValue]="e17()"
 aria-label="Agents on this plan"
 [pmOverrides]="overrides()"
 ></pm-number-input>}
@@ -112,34 +118,42 @@ export class NumberInputStates {
   }
 
   protected e8(): NumberInputProps['defaultValue'] {
-    return 0.9
+    return 29
   }
 
   protected e9(): NumberInputProps['format'] {
-    return { style: 'percent' }
+    return { style: 'currency', currency: 'USD', currencyDisplay: 'code' }
   }
 
   protected e10(): NumberInputProps['defaultValue'] {
+    return 0.9
+  }
+
+  protected e11(): NumberInputProps['format'] {
+    return { style: 'percent' }
+  }
+
+  protected e12(): NumberInputProps['defaultValue'] {
     return 4
   }
 
-  protected e11(): NumberInputProps['invalid'] {
+  protected e13(): NumberInputProps['invalid'] {
     return true
   }
 
-  protected e12(): NumberInputProps['disabled'] {
-    return true
-  }
-
-  protected e13(): NumberInputProps['defaultValue'] {
-    return 5
-  }
-
-  protected e14(): NumberInputProps['readOnly'] {
+  protected e14(): NumberInputProps['disabled'] {
     return true
   }
 
   protected e15(): NumberInputProps['defaultValue'] {
+    return 5
+  }
+
+  protected e16(): NumberInputProps['readOnly'] {
+    return true
+  }
+
+  protected e17(): NumberInputProps['defaultValue'] {
     return 5
   }
 }
@@ -152,6 +166,7 @@ export const states: ComponentStates = {
     { name: 'with value', expect: { 'data-size': 'md' } },
     { name: 'at the rail' },
     { name: 'currency' },
+    { name: 'a currency written as its code' },
     { name: 'percent' },
     { name: 'affixed' },
     { name: 'sm', expect: { 'data-size': 'sm' } },

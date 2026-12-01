@@ -91,6 +91,48 @@ export default describeMember({
       },
     },
     {
+      // A control that shows its own words keeps them as its name, and the row's label describes
+      // it; an icon-only Button shows none, so the row's label names it.
+      name: 'controls that show their own words, and an icon-only Button',
+      many: {
+        within: { member: 'SettingsRowGroup', props: { title: 'Account' } },
+        each: [
+          row(
+            'Signed in as Ada Lovelace',
+            fx('Button', { variant: 'outline', tone: 'neutral', size: 'sm', label: 'Sign out' }),
+          ),
+          row(
+            'Billing',
+            fx(
+              'Link',
+              {
+                variant: 'button',
+                buttonVariant: 'outline',
+                tone: 'neutral',
+                size: 'sm',
+                href: '#billing',
+              },
+              { default: ['Manage billing'] },
+            ),
+            'Invoices and the card on file.',
+          ),
+          row('Weekly summary', fx('Checkbox', { label: 'Email it to me' })),
+          row('Desktop alerts', fx('Switch', { label: 'While I am away' })),
+          row(
+            'Display name',
+            fx('Button', {
+              variant: 'ghost',
+              tone: 'neutral',
+              size: 'sm',
+              iconOnly: true,
+              icon: 'edit',
+              label: 'Edit',
+            }),
+          ),
+        ],
+      },
+    },
+    {
       name: 'a row that needs no explanation',
       many: {
         within: { member: 'SettingsRowGroup', props: { title: 'Appearance' } },

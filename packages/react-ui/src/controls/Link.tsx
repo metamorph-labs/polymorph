@@ -59,6 +59,13 @@ export type LinkProps = {
   /** Adds the glyph, the new tab, and the `rel` that makes it safe. */
   external?: boolean
   children: string
+  /**
+   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row. A
+   * link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+   */
+  'aria-labelledby'?: string
+  /** Associates supporting text with the link. */
+  'aria-describedby'?: string
 } & (
   | {
       /** `inline` sits inside a sentence and `standalone` is a row or a title. */
@@ -84,10 +91,15 @@ export function Link({
   variant = 'inline',
   external = false,
   children,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   ...costume
 }: LinkProps) {
   const target = external ? '_blank' : undefined
   const rel = external ? 'noreferrer' : undefined
+  // A link shows its words, so they are its name, and a person who speaks the words they see names
+  // it (WCAG 2.5.3). An outside label, as a SettingsRow's, describes it.
+  const description = [labelledBy, describedBy].filter(Boolean).join(' ') || undefined
   const onClick = routeClick(href, onNavigate)
 
   // An agent's press is the link's own click (`agentPress`), so the router gets it through
@@ -124,6 +136,7 @@ export function Link({
         data-external={external ? '' : undefined}
         target={target}
         rel={rel}
+        aria-describedby={description}
         onClick={onClick}
         {...memberAttr('Link')}
       >
@@ -148,6 +161,7 @@ export function Link({
       data-external={external ? '' : undefined}
       target={target}
       rel={rel}
+      aria-describedby={description}
       onClick={onClick}
       {...memberAttr('Link')}
     >

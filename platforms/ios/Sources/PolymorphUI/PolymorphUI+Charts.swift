@@ -297,8 +297,8 @@ struct PMChartText {
   }
 
   /// `currencyDisplay` as Foundation's presentation: the locale's symbol by
-  /// default, as `Intl`'s `symbol` is.
-  private nonisolated static func presentation(_ display: PMValueFormatCurrencyDisplay?)
+  /// default, as `Intl`'s `symbol` is. NumberInput writes its currency by it too.
+  nonisolated static func presentation(_ display: PMValueFormatCurrencyDisplay?)
     -> CurrencyFormatStyleConfiguration.Presentation
   {
     switch display {

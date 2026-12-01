@@ -33,7 +33,8 @@ export interface SwitchProps {
   'aria-label'?: string
   /**
    * Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row label,
-   * which is one label for a whole row rather than one per control.
+   * which is one label for a whole row rather than one per control. A switch that draws its
+   * `label` keeps it as its name, and the ids describe it.
    */
   'aria-labelledby'?: string
   'aria-required'?: boolean
@@ -128,7 +129,8 @@ export class Switch {
   readonly ariaLabel = input<SwitchProps['aria-label']>(undefined, { alias: 'aria-label' })
   /**
    * Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row label,
-   * which is one label for a whole row rather than one per control.
+   * which is one label for a whole row rather than one per control. A switch that draws its
+   * `label` keeps it as its name, and the ids describe it.
    */
   readonly ariaLabelledby = input<SwitchProps['aria-labelledby']>(undefined, {
     alias: 'aria-labelledby',
@@ -231,12 +233,19 @@ export class Switch {
 
   protected e7() {
     if (!(this.$p.label === undefined)) return undefined as never
-    return this.$p['aria-labelledby']
+    return this.$p.label === undefined ? this.$p['aria-labelledby'] : undefined
   }
 
   protected e8() {
     if (!(this.$p.label === undefined)) return undefined as never
-    return this.$p['aria-describedby']
+    return (
+      [
+        this.$p.label === undefined ? undefined : this.$p['aria-labelledby'],
+        this.$p['aria-describedby'],
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined
+    )
   }
 
   protected e9() {
@@ -316,12 +325,19 @@ export class Switch {
 
   protected e23() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p['aria-labelledby']
+    return this.$p.label === undefined ? this.$p['aria-labelledby'] : undefined
   }
 
   protected e24() {
     if (this.$p.label === undefined) return undefined as never
-    return this.$p['aria-describedby']
+    return (
+      [
+        this.$p.label === undefined ? undefined : this.$p['aria-labelledby'],
+        this.$p['aria-describedby'],
+      ]
+        .filter(Boolean)
+        .join(' ') || undefined
+    )
   }
 
   protected e25() {

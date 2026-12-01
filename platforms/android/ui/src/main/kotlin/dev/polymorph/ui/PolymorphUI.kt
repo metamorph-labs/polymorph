@@ -1228,7 +1228,10 @@ val LocalPMTertiary = compositionLocalOf { false }
  * `nameOnly` is SettingsRow's wiring, the web's `aria-labelledby` on its
  * control: the label names the control and the control draws nothing of it,
  * because the row draws it beside the control. A Switch or Checkbox then draws
- * no row label, and a Button is named by the label rather than its own text.
+ * no row label, and an icon-only Button is named by the label. A control that
+ * draws its own words (a Button's label, a Link's text, a Switch's or
+ * Checkbox's own `label`) keeps them as its name and reports `ownName`, and the
+ * row then reads its label as a node of its own.
  */
 @Immutable
 data class PMFieldContext(
@@ -1248,10 +1251,12 @@ val LocalPMField = compositionLocalOf<PMFieldContext?> { null }
  * label in its own row (Checkbox, Switch), so the field draws no label above
  * it, and whether it is disabled, so the field dims its label and messages.
  * The web reads both from the child element; a composable cannot read into a
- * child, so the child reports them through `LocalPMFieldReport`.
+ * child, so the child reports them through `LocalPMFieldReport`. In a
+ * SettingsRow, `ownName` says the control is named by words it draws itself,
+ * so the row's label describes it rather than naming it.
  */
 @Immutable
-data class PMFieldControl(val rowLabelled: Boolean = false, val disabled: Boolean = false)
+data class PMFieldControl(val rowLabelled: Boolean = false, val disabled: Boolean = false, val ownName: Boolean = false)
 
 /** Where a governed control reports itself, or null outside a FormField. */
 val LocalPMFieldReport = compositionLocalOf<((PMFieldControl) -> Unit)?> { null }

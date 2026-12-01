@@ -75,6 +75,7 @@ import dev.polymorph.tokens.PMThemes
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
@@ -1185,23 +1186,48 @@ class BehaviourTest {
     }
 
     /**
-     * In a SettingsRow a Button that draws its own words keeps them as its
-     * name, so a person who speaks the words they see names it (WCAG 2.5.3); an
-     * icon-only Button, which shows none, takes the row's label.
+     * In a SettingsRow a control that draws its own words keeps them as its
+     * name, so a person who speaks the words they see names it (WCAG 2.5.3),
+     * and the row's label is read as a node of its own, the web's description:
+     * a Button's label, a Link's text, the label a Checkbox or a Switch draws.
+     * An icon-only Button and a Switch with no label, which show no words of
+     * their own, take the row's label, which is not read again.
      */
     @Test
-    fun aSettingsRowNamesOnlyAnIconOnlyButton() = runComposeUiTest {
+    fun aSettingsRowKeepsAControlsOwnWordsAsItsName() = runComposeUiTest {
         setContent {
             Scene {
                 Column {
                     PMSettingsRow(label = "Signed in as Ada Lovelace", control = { PMButton(label = "Sign out") })
+                    PMSettingsRow(
+                        label = "Billing",
+                        control = { PMLink(children = "Manage billing", href = "/billing", variant = PMLinkVariant.Button) },
+                    )
+                    PMSettingsRow(label = "Weekly summary", control = { PMCheckbox(label = "Email it to me") })
+                    PMSettingsRow(label = "Desktop alerts", control = { PMSwitch(label = "While I am away") })
                     PMSettingsRow(label = "Display name", control = { PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit") })
+                    PMSettingsRow(label = "Mobile push", control = { PMSwitch() })
                 }
             }
         }
+        waitForIdle()
+        // Whether TalkBack reads the text as a node of its own.
+        val read = { text: String ->
+            !onNode(hasText(text)).fetchSemanticsNode().config.contains(SemanticsProperties.HideFromAccessibility)
+        }
         onNode(button("Sign out")).assertExists()
-        onAllNodes(button("Signed in as Ada Lovelace")).assertCountEquals(0)
+        onNode(button("Manage billing")).assertExists()
+        onNode(member("Checkbox") and hasContentDescription("Email it to me")).assertExists()
+        onNode(member("Switch") and hasContentDescription("While I am away")).assertExists()
+        for (label in listOf("Signed in as Ada Lovelace", "Billing", "Weekly summary", "Desktop alerts")) {
+            onAllNodes(hasContentDescription(label)).assertCountEquals(0)
+            assertTrue(read(label), "the row's label \"$label\" describes the control")
+        }
         onNode(button("Display name")).assertExists()
+        onNode(member("Switch") and hasContentDescription("Mobile push")).assertExists()
+        for (label in listOf("Display name", "Mobile push")) {
+            assertFalse(read(label), "the row's label \"$label\" names the control and is not read again")
+        }
     }
 
     /**
@@ -1464,6 +1490,46 @@ class BehaviourTest {
                 field.performImeAction()
                 waitForIdle()
                 assertEquals(number, reported, "\"$text\"")
+            }
+        }
+    }
+
+    /**
+     * A currency field writes its currency as `currencyDisplay` says, commits
+     * typed digits as the number, and reads a figure written with any of the
+     * currency's marks (`number-input.md`, The text). The Canadian dollar is
+     * not among the symbols the field writes, so `symbol` writes its code, as
+     * `name` does on Android; `narrowSymbol` writes the charts' "$".
+     */
+    @Test
+    fun aCurrencyFieldWritesItsDisplayAndReadsEveryMark() {
+        val shown = mapOf(
+            PMNumberFormatCurrencyDisplay.Symbol to "CAD 29.00",
+            PMNumberFormatCurrencyDisplay.NarrowSymbol to "$29.00",
+            PMNumberFormatCurrencyDisplay.Code to "CAD 29.00",
+            PMNumberFormatCurrencyDisplay.Name to "CAD 29.00",
+        )
+        val written = listOf(
+            "1234" to 1234.0, "CA$1,001.50" to 1001.5, "$1,002.50" to 1002.5, "CAD 1,003.50" to 1003.5,
+            "1,004.50 Canadian dollars" to 1004.5,
+        )
+        val spaced = { text: String -> text.replace('\u00A0', ' ') }
+        for ((display, drawn) in shown) {
+            for ((text, value) in written) {
+                runComposeUiTest {
+                    var reported: Double? = null
+                    val format = PMNumberFormat(currency = "CAD", currencyDisplay = display, style = PMNumberFormatStyle.Currency)
+                    setContent { Scene { PMNumberInput(ariaLabel = "Price per seat", defaultValue = 29.0, format = format, onChange = { reported = it }) } }
+                    val field = onNode(member("NumberInput"))
+                    val shows = { field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text }
+                    assertEquals(drawn, spaced(shows()), "the field writes its $display")
+                    field.performSemanticsAction(SemanticsActions.RequestFocus)
+                    field.performTextReplacement(text)
+                    field.performImeAction()
+                    waitForIdle()
+                    assertEquals(value, reported, "\"$text\" where the field writes its $display")
+                    if (text == "1234") assertEquals(drawn.replace("29", "1,234"), spaced(shows()), "the committed number is drawn")
+                }
             }
         }
     }

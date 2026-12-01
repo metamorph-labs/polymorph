@@ -36,7 +36,9 @@ export interface CheckboxProps {
   id?: string
   'aria-label'?: string
   /**
-   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row. It
+   * names a box that draws no `label`; a box that draws its `label` keeps it as its name, and the
+   * ids describe it.
    */
   'aria-labelledby'?: string
   'aria-describedby'?: string
@@ -96,8 +98,14 @@ export function Checkbox({
       name={name}
       value={value}
       aria-label={ariaLabel}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
+      // A box that draws its label keeps it as its name, so a person who speaks the words they see
+      // names it (WCAG 2.5.3). An outside label, as a SettingsRow's, then describes it. Only a box
+      // with no label of its own takes its name from an outside label.
+      aria-labelledby={label === undefined ? labelledBy : undefined}
+      aria-describedby={
+        [label === undefined ? undefined : labelledBy, describedBy].filter(Boolean).join(' ') ||
+        undefined
+      }
       aria-required={required}
       // Mirrored so the row label can render the required marker. A row-labelled field has no
       // field-level label row, so FormField has nowhere to put the ` *`. Without this, only

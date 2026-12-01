@@ -248,6 +248,96 @@ describe('NumberInput — the commit boundary', () => {
   })
 })
 
+/**
+ * Dispatches a real `paste` event with real clipboard data, as a person's paste does. An engine
+ * may give a script's paste event a clipboard of its own that reads empty, so the event carries
+ * the test's wherever it does not read the text back (the OTPInput law does the same).
+ */
+function paste(target: HTMLElement, text: string): void {
+  const data = new DataTransfer()
+  data.setData('text/plain', text)
+  const event = new ClipboardEvent('paste', {
+    bubbles: true,
+    cancelable: true,
+    clipboardData: data,
+  })
+  if (event.clipboardData?.getData('text/plain') !== text) {
+    Object.defineProperty(event, 'clipboardData', { value: data })
+  }
+  target.dispatchEvent(event)
+}
+
+/**
+ * A currency field writes its currency as `currencyDisplay` says and reads a figure written with
+ * any of the currency's marks in its locale. In American English the Canadian dollar's symbol is
+ * "CA$", its narrow symbol "$", its code "CAD" and its name "Canadian dollars".
+ */
+describe('NumberInput — a currency written its own way', () => {
+  const DISPLAYS = [
+    ['symbol', 'CA$1,234.00'],
+    ['narrowSymbol', '$1,234.00'],
+    ['code', 'CAD 1,234.00'],
+    ['name', '1,234.00 Canadian dollars'],
+  ] as const
+
+  for (const [display, shown] of DISPLAYS) {
+    it(`writes the ${display} and commits a typed figure as the number`, async () => {
+      const onChange = vi.fn()
+      const field = mount(
+        <NumberInput
+          defaultValue={29}
+          format={{ style: 'currency', currency: 'CAD', currencyDisplay: display }}
+          onChange={onChange}
+          aria-label="Price per seat"
+        />,
+      )
+      const inner = input(field)
+      // `Intl` writes a no-break space after a code.
+      expect(inner.value.replace(/\s/g, ' ')).toBe(shown.replace('1,234', '29'))
+
+      await userEvent.tripleClick(inner)
+      await userEvent.keyboard('1234{Enter}')
+      await vi.waitFor(() => expect(onChange.mock.calls).toEqual([[1234]]))
+      expect(inner.value.replace(/\s/g, ' ')).toBe(shown)
+    })
+  }
+
+  it('reads a pasted figure written with the symbol, the narrow symbol, the code or the name', async () => {
+    const onChange = vi.fn()
+    const field = mount(
+      <NumberInput
+        defaultValue={29}
+        format={{ style: 'currency', currency: 'CAD', currencyDisplay: 'code' }}
+        onChange={onChange}
+        aria-label="Price per seat"
+      />,
+    )
+    const inner = input(field)
+    const written = ['CA$1,001.50', '$1,002.50', 'CAD 1,003.50', '1,004.50 Canadian dollars']
+    for (const text of written) {
+      inner.focus()
+      inner.select()
+      paste(inner, text)
+      await vi.waitFor(() =>
+        expect(onChange).toHaveBeenLastCalledWith(Number(text.replace(/[^\d.]/g, ''))),
+      )
+    }
+    expect(inner.value.replace(/\s/g, ' ')).toBe('CAD 1,004.50')
+  })
+
+  it('refuses a pasted figure written another locale’s way, as a typed one', async () => {
+    const onChange = vi.fn()
+    const field = mount(<NumberInput defaultValue={5} onChange={onChange} aria-label="Agents" />)
+    const inner = input(field)
+    inner.focus()
+    inner.select()
+    // React Aria reads `1.234,50` in American English as 1.2345.
+    paste(inner, '1.234,50')
+    await vi.waitFor(() => expect(inner.value).toBe('5'))
+    expect(onChange).not.toHaveBeenCalled()
+  })
+})
+
 describe('NumberInput — stepping', () => {
   it('steps from the keyboard and commits as it goes', async () => {
     const onChange = vi.fn()

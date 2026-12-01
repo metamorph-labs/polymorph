@@ -1184,6 +1184,8 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-link',
     member: 'Link',
     props: {
+      'aria-describedby': 'string',
+      'aria-labelledby': 'string',
       buttonVariant: 'string',
       external: 'boolean',
       href: 'string',

@@ -57,6 +57,9 @@ export default describeMember({
     size: lit('md'),
   },
   derived: {
+    // A link shows its words, so they are its name (WCAG 2.5.3); an outside label, as a
+    // SettingsRow's, describes it.
+    description: "[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
     navigatesHere: NAVIGATES_HERE,
     // An external link opens a new tab, so it is never the router's.
     route: `(event: MouseEvent): void => { if (external || !navigatesHere(event)) return; ${routeTo('href')} }`,
@@ -89,6 +92,7 @@ export default describeMember({
             'data-tone': 'tone',
             'data-size': 'size',
             ...external,
+            'aria-describedby': 'description',
             ...identity('Link'),
           },
           on: ROUTE,
@@ -110,7 +114,13 @@ export default describeMember({
         {
           class: ['link'],
           ref: 'control',
-          attrs: { href: 'href', 'data-variant': 'variant', ...external, ...identity('Link') },
+          attrs: {
+            href: 'href',
+            'data-variant': 'variant',
+            ...external,
+            'aria-describedby': 'description',
+            ...identity('Link'),
+          },
           on: ROUTE,
         },
         [

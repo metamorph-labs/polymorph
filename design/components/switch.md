@@ -100,7 +100,9 @@ state.
 ## A11y
 
 Radix switch semantics (`role="switch"`, `aria-checked`, Space/Enter). A real `<label>`
-associates the row. The state must be readable without colour: the thumb position
+associates the row. A switch that draws its `label` keeps it as its name, and a person who speaks
+the words they see names it (WCAG 2.5.3): an outside label, as a SettingsRow's `aria-labelledby`,
+then describes the switch. Only a switch with no label of its own is named by an outside label. The state must be readable without colour: the thumb position
 (left/right) is the main signal, and colour is secondary.
 
 ```contract

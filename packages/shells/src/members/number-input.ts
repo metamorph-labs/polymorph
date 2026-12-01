@@ -39,7 +39,14 @@ const affix = (prop: string) =>
  *
  * `change` reports committed numbers, never drafts: typed text commits on blur
  * and Enter, a step commits as it fires, and text that does not read as one
- * whole figure in the field's locale restores the last committed number. The
+ * whole figure in the field's locale restores the last committed number. A
+ * currency field takes text that writes its currency another way (its code
+ * where the field writes its symbol): the machine reads only its own format's
+ * marks, refuses an insertion that holds another and cannot read one that
+ * reached the field without asking (an insertion the browser makes with no
+ * `beforeinput`), so the member takes those marks out of the text
+ * (`withoutOtherCurrency`): out of an insertion before the machine sees it,
+ * and out of any text the machine took, which it gives the machine again. The
  * locale is the browser's, after mount, as React Aria's is. The machine holds the text uncontrolled, because a
  * draft such as `1.` or a lone `-` is not a number a parent could hold; the
  * member keeps the committed number and moves the machine to a controlled
@@ -51,7 +58,7 @@ export default describeMember({
   recipe: 'controls/number-input',
   types: {
     NumberFormat:
-      "{ style?: 'decimal' | 'percent' | 'currency'; currency?: string; maximumFractionDigits?: number }",
+      "{ style?: 'decimal' | 'percent' | 'currency'; currency?: string; currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name'; maximumFractionDigits?: number }",
     NumberInputMessages: '{ increment?: string; decrement?: string }',
   },
   defaults: { size: lit('md'), disabled: 'false', readOnly: 'false', invalid: 'false' },
@@ -64,6 +71,10 @@ export default describeMember({
     // it reads with `parseFloat`, which takes `1,234.50` as 1, and writes the bare number. An
     // empty format is the locale's plain number, as React Aria's default is.
     formatting: 'format ?? {}',
+    // Text inserted with a mark of the field's currency that its format does not write: the
+    // member inserts it with those marks taken out, where the machine would refuse it whole.
+    takeFigure:
+      "(event: Event): void => { const field = event.target; if (!(field instanceof HTMLInputElement) || !(event instanceof InputEvent) || event.data === null) return; const figure = withoutOtherCurrency(event.data, language, formatting); if (figure === event.data) return; event.preventDefault(); field.setRangeText(figure, field.selectionStart ?? field.value.length, field.selectionEnd ?? field.value.length, 'end'); field.dispatchEvent(new Event('input', { bubbles: true })) }",
   },
   state: {
     ...BROWSER_LANGUAGE,
@@ -95,8 +106,10 @@ export default describeMember({
     events: {
       // Typing is a draft. A blur or Enter commits through `onValueCommit`, and the
       // member's own move to a controlled value reports nothing. Anything else is a step.
+      // Text that reached the field with a mark of its currency that its format does not write
+      // (an insertion with no `beforeinput`) goes back to the machine without that mark.
       onValueChange: {
-        run: `${CAUSE} === 'INPUT.CHANGE' ? (draft = details.value) : ['INPUT.BLUR', 'INPUT.ENTER', 'VALUE.SET', 'VALUE.CLEAR'].includes(${CAUSE}) || ${report('details.valueAsNumber')}`,
+        run: `${CAUSE} === 'INPUT.CHANGE' ? ((figure) => figure === details.value ? (draft = details.value) : service.send({ type: 'INPUT.CHANGE', value: figure, hint: 'set' }))(withoutOtherCurrency(details.value, language, formatting)) : ['INPUT.BLUR', 'INPUT.ENTER', 'VALUE.SET', 'VALUE.CLEAR'].includes(${CAUSE}) || ${report('details.valueAsNumber')}`,
       },
       // An empty field commits `null`. Text that does not read as one whole figure in the
       // field's locale restores the last committed number: in American English the machine
@@ -183,6 +196,7 @@ export default describeMember({
           'aria-required': 'ariaRequired',
         },
         on: {
+          beforeinput: run('takeFigure($event)'),
           blur: { emit: 'blur', args: ['$event'] },
           focus: { emit: 'focus', args: ['$event'] },
         },
@@ -238,6 +252,14 @@ export default describeMember({
       props: {
         defaultValue: 29,
         format: { style: 'currency', currency: 'USD' },
+        'aria-label': 'Price per seat',
+      },
+    },
+    {
+      name: 'a currency written as its code',
+      props: {
+        defaultValue: 29,
+        format: { style: 'currency', currency: 'USD', currencyDisplay: 'code' },
         'aria-label': 'Price per seat',
       },
     },

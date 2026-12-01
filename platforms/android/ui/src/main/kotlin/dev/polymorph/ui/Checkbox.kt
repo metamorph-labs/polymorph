@@ -71,7 +71,7 @@ object PMCheckbox : PMCheckboxRendering {
         val label = props.label ?: field?.takeUnless { it.nameOnly }?.label
         val name = props.ariaLabel ?: label ?: field?.label
         val report = LocalPMFieldReport.current
-        SideEffect { report?.invoke(PMFieldControl(rowLabelled = true, disabled = disabled)) }
+        SideEffect { report?.invoke(PMFieldControl(rowLabelled = true, disabled = disabled, ownName = props.label != null)) }
 
         val interaction = remember { MutableInteractionSource() }
         val hovered by interaction.collectIsHoveredAsState()

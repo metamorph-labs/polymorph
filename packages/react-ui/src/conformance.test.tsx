@@ -15,6 +15,7 @@ import { errorSummaryLaw } from '@polymorph/conformance/error-summary'
 import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal'
 import { otpPasteLaw } from '@polymorph/conformance/otp-input'
 import { numberPasteLaw } from '@polymorph/conformance/number-input'
+import { settingsRowNamesLaw } from '@polymorph/conformance/settings-row'
 import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
 import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
@@ -418,6 +419,12 @@ otpPasteLaw('React', reactAdapter)
  * The generated shells run the same law through `conformanceLaw`.
  */
 numberPasteLaw('React', reactAdapter)
+
+/**
+ * How SettingsRow names its control (`@polymorph/conformance/settings-row`). The generated shells
+ * run the same law through `conformanceLaw`.
+ */
+settingsRowNamesLaw('React', reactAdapter)
 
 /**
  * Where focus goes after a submit FormPage's handler refused

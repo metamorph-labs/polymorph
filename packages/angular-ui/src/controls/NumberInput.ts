@@ -30,6 +30,7 @@ import {
   useMachine,
   useMember,
   watchEffect,
+  withoutOtherCurrency,
   type IconProps,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/controls/number-input.module.css'
@@ -37,6 +38,7 @@ import styles from '@polymorph/recipes/controls/number-input.module.css'
 export interface NumberFormat {
   style?: 'decimal' | 'percent' | 'currency'
   currency?: string
+  currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name'
   maximumFractionDigits?: number
 }
 
@@ -266,6 +268,25 @@ export class NumberInput {
   }))
   protected readonly language = derived(() => this.browserLanguage.value ?? 'en-US')
   protected readonly formatting = derived(() => this.$p.format ?? {})
+  protected readonly takeFigure = derived(() => (event: Event): void => {
+    const field = event.target
+    if (
+      !(field instanceof HTMLInputElement) ||
+      !(event instanceof InputEvent) ||
+      event.data === null
+    )
+      return
+    const figure = withoutOtherCurrency(event.data, this.language.value, this.formatting.value)
+    if (figure === event.data) return
+    event.preventDefault()
+    field.setRangeText(
+      figure,
+      field.selectionStart ?? field.value.length,
+      field.selectionEnd ?? field.value.length,
+      'end',
+    )
+    field.dispatchEvent(new Event('input', { bubbles: true }))
+  })
   protected readonly documentDirection = useDirection(() => this.control.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -297,7 +318,16 @@ export class NumberInput {
           },
           onValueChange: (details) => {
             void (this.service.value.event.current().type === 'INPUT.CHANGE'
-              ? (this.draft.value = details.value)
+              ? ((figure) =>
+                  figure === details.value
+                    ? (this.draft.value = details.value)
+                    : this.service.value.send({
+                        type: 'INPUT.CHANGE',
+                        value: figure,
+                        hint: 'set',
+                      }))(
+                  withoutOtherCurrency(details.value, this.language.value, this.formatting.value),
+                )
               : ['INPUT.BLUR', 'INPUT.ENTER', 'VALUE.SET', 'VALUE.CLEAR'].includes(
                   this.service.value.event.current().type,
                 ) ||
@@ -381,11 +411,15 @@ export class NumberInput {
     return this.$p.prefix
   }
 
-  protected h2($event: FocusEvent): void {
-    this.$.emit(this.onBlur, 'onBlur', $event)
+  protected h2($event: InputEvent): void {
+    this.takeFigure.value($event)
   }
 
   protected h3($event: FocusEvent): void {
+    this.$.emit(this.onBlur, 'onBlur', $event)
+  }
+
+  protected h4($event: FocusEvent): void {
     this.$.emit(this.onFocus, 'onFocus', $event)
   }
 
@@ -404,8 +438,9 @@ export class NumberInput {
       'aria-labelledby': this.$p['aria-labelledby'],
       'aria-describedby': this.$p['aria-describedby'],
       'aria-required': this.$p['aria-required'],
-      onBlur: ($event: FocusEvent) => this.h2($event),
-      onFocus: ($event: FocusEvent) => this.h3($event),
+      onBeforeinput: ($event: InputEvent) => this.h2($event),
+      onBlur: ($event: FocusEvent) => this.h3($event),
+      onFocus: ($event: FocusEvent) => this.h4($event),
     })
   }
 

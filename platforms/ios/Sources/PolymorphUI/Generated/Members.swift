@@ -2738,7 +2738,9 @@ extension PMLink {
     external: Bool? = nil,
     buttonVariant: PMLinkButtonVariant? = nil,
     tone: PMLinkTone? = nil,
-    size: PMControlSize? = nil
+    size: PMControlSize? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
     self.init(props: PMLinkProps(
       href: href,
@@ -2748,6 +2750,8 @@ extension PMLink {
       buttonVariant: buttonVariant,
       tone: tone,
       size: size,
+      ariaDescribedby: ariaDescribedby,
+      ariaLabelledby: ariaLabelledby,
       children: children
     ))
   }

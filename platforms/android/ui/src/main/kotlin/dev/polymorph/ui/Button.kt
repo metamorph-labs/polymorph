@@ -57,6 +57,7 @@ import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ColorFilter
@@ -80,6 +81,11 @@ object PMButton : PMButtonRendering {
         // In an AuthPage's card a `submit` Button fills the card's width (`LocalPMSubmitFills`).
         val fills = LocalPMSubmitFills.current && props.type == PMButtonType.Submit && !iconOnly
         val metrics = PMControlMetrics(size, PM.theme)
+        // In a settings row a Button that draws its label keeps it as its name, and says so, so
+        // the row reads its own label as a node of its own (`PMFieldContext.nameOnly`).
+        val row = LocalPMField.current?.takeIf { it.nameOnly }
+        val report = LocalPMFieldReport.current
+        if (row != null) SideEffect { report?.invoke(PMFieldControl(disabled = disabled, ownName = !iconOnly)) }
 
         // Loading takes precedence over the toggle in the state, as on the
         // web; the semantics still report the toggle.

@@ -1891,7 +1891,9 @@ public struct PMCheckboxProps {
   public var id: String?
   public var ariaDescribedby: String?
   public var ariaLabel: String?
-  /// The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+  /// The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row. It
+  /// names a box that draws no `label`; a box that draws its `label` keeps it as its name, and the
+  /// ids describe it.
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
@@ -5506,6 +5508,11 @@ public struct PMLinkProps {
   public var tone: PMLinkTone?
   /// Control size, as on Button.
   public var size: PMControlSize?
+  /// Associates supporting text with the link.
+  public var ariaDescribedby: String?
+  /// The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row. A
+  /// link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+  public var ariaLabelledby: String?
   public var children: String
 
   public init(
@@ -5516,6 +5523,8 @@ public struct PMLinkProps {
     buttonVariant: PMLinkButtonVariant? = nil,
     tone: PMLinkTone? = nil,
     size: PMControlSize? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
     children: String
   ) {
     self.href = href
@@ -5525,6 +5534,8 @@ public struct PMLinkProps {
     self.buttonVariant = buttonVariant
     self.tone = tone
     self.size = size
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
     self.children = children
   }
 }
@@ -8899,7 +8910,8 @@ public struct PMSwitchProps {
   public var ariaDescribedby: String?
   public var ariaLabel: String?
   /// Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row label, which
-  /// is one label for a whole row rather than one per control.
+  /// is one label for a whole row rather than one per control. A switch that draws its `label`
+  /// keeps it as its name, and the ids describe it.
   public var ariaLabelledby: String?
   public var ariaRequired: Bool?
 
@@ -12014,6 +12026,14 @@ public struct PMMultiSelectOption {
   }
 }
 
+/// `NumberFormat.currencyDisplay`.
+public enum PMNumberFormatCurrencyDisplay: String, CaseIterable, Sendable {
+  case symbol
+  case narrowSymbol
+  case code
+  case name
+}
+
 /// `NumberFormat.style`.
 public enum PMNumberFormatStyle: String, CaseIterable, Sendable {
   case decimal
@@ -12025,16 +12045,21 @@ public enum PMNumberFormatStyle: String, CaseIterable, Sendable {
 public struct PMNumberFormat {
   /// ISO 4217; required when style is `currency`.
   public var currency: String?
+  /// How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the
+  /// code or the name.
+  public var currencyDisplay: PMNumberFormatCurrencyDisplay?
   public var maximumFractionDigits: Double?
   /// `percent` takes ratios (0–1), and the field shows them multiplied by 100.
   public var style: PMNumberFormatStyle?
 
   public init(
     currency: String? = nil,
+    currencyDisplay: PMNumberFormatCurrencyDisplay? = nil,
     maximumFractionDigits: Double? = nil,
     style: PMNumberFormatStyle? = nil
   ) {
     self.currency = currency
+    self.currencyDisplay = currencyDisplay
     self.maximumFractionDigits = maximumFractionDigits
     self.style = style
   }

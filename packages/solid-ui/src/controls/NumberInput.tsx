@@ -23,6 +23,7 @@ import {
   useDirection,
   useMachine,
   watchEffect,
+  withoutOtherCurrency,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/controls/number-input.module.css'
@@ -30,6 +31,7 @@ import styles from '@polymorph/recipes/controls/number-input.module.css'
 export interface NumberFormat {
   style?: 'decimal' | 'percent' | 'currency'
   currency?: string
+  currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name'
   maximumFractionDigits?: number
 }
 
@@ -121,6 +123,25 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
     }))
     const language = createDerived(() => browserLanguage.value ?? 'en-US')
     const formatting = createDerived(() => props.format ?? {})
+    const takeFigure = createDerived(() => (event: Event): void => {
+      const field = event.target
+      if (
+        !(field instanceof HTMLInputElement) ||
+        !(event instanceof InputEvent) ||
+        event.data === null
+      )
+        return
+      const figure = withoutOtherCurrency(event.data, language.value, formatting.value)
+      if (figure === event.data) return
+      event.preventDefault()
+      field.setRangeText(
+        figure,
+        field.selectionStart ?? field.value.length,
+        field.selectionEnd ?? field.value.length,
+        'end',
+      )
+      field.dispatchEvent(new Event('input', { bubbles: true }))
+    })
     const documentDirection = useDirection(() => control.value)
     const service = useMachine(
       zag.machine,
@@ -151,7 +172,12 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
           },
           onValueChange: (details) => {
             void (service.event.current().type === 'INPUT.CHANGE'
-              ? (draft.value = details.value)
+              ? ((figure) =>
+                  figure === details.value
+                    ? (draft.value = details.value)
+                    : service.send({ type: 'INPUT.CHANGE', value: figure, hint: 'set' }))(
+                  withoutOtherCurrency(details.value, language.value, formatting.value),
+                )
               : ['INPUT.BLUR', 'INPUT.ENTER', 'VALUE.SET', 'VALUE.CLEAR'].includes(
                   service.event.current().type,
                 ) ||
@@ -281,6 +307,7 @@ export default function NumberInput(given: NumberInputProps): JSX.Element {
             'aria-labelledby': props['aria-labelledby'],
             'aria-describedby': props['aria-describedby'],
             'aria-required': props['aria-required'],
+            onbeforeinput: ($event: InputEvent) => takeFigure.value($event),
             onblur: ($event: FocusEvent) => props.onBlur?.($event),
             onfocus: ($event: FocusEvent) => props.onFocus?.($event),
           })}

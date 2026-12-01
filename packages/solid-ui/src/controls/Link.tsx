@@ -30,6 +30,15 @@ export interface LinkButtonGrid {
 }
 
 export interface LinkProps {
+  /**
+   * Associates supporting text with the link.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * A link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+   */
+  'aria-labelledby'?: string
   buttonVariant?: 'solid' | 'soft' | 'outline' | 'ghost'
   children: JSX.Element
   /**
@@ -69,6 +78,11 @@ export default function Link(given: LinkProps): JSX.Element {
   )
   return scope(() => {
     const control = elementRef<HTMLElement>()
+    const description = createDerived(
+      () =>
+        [props['aria-labelledby'], props['aria-describedby']].filter(Boolean).join(' ') ||
+        undefined,
+    )
     const navigatesHere = createDerived(
       () =>
         (event: MouseEvent): boolean =>
@@ -126,6 +140,7 @@ export default function Link(given: LinkProps): JSX.Element {
             data-external={props.external ? '' : undefined}
             target={props.external ? '_blank' : undefined}
             rel={props.external ? 'noreferrer' : undefined}
+            aria-describedby={description.value}
             data-member="link"
             onclick={($event: MouseEvent) => route.value($event)}
             ref={control.attach}
@@ -146,6 +161,7 @@ export default function Link(given: LinkProps): JSX.Element {
             data-external={props.external ? '' : undefined}
             target={props.external ? '_blank' : undefined}
             rel={props.external ? 'noreferrer' : undefined}
+            aria-describedby={description.value}
             data-member="link"
             onclick={($event: MouseEvent) => route.value($event)}
             ref={control.attach}

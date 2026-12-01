@@ -8,6 +8,8 @@
  */
 import { type ComponentStates, type Overrides } from '@polymorph/svelte'
 import Button from '../controls/Button.svelte'
+import Checkbox from '../controls/Checkbox.svelte'
+import Link from '../controls/Link.svelte'
 import Select from '../controls/Select.svelte'
 import SettingsRow from './SettingsRow.svelte'
 import SettingsRowGroup from './SettingsRowGroup.svelte'
@@ -18,12 +20,14 @@ export const states: ComponentStates = {
   component: 'SettingsRow',
   entries: [
     { name: 'a group of three, one control each', render: entry1 },
-    { name: 'a row that needs no explanation', render: entry2 },
-    { name: 'two groups, which is what a settings page looks like', render: entry3 },
+    { name: 'controls that show their own words, and an icon-only Button', render: entry2 },
+    { name: 'a row that needs no explanation', render: entry3 },
+    { name: 'two groups, which is what a settings page looks like', render: entry4 },
   ],
 }
 </script>
 
 {#snippet entry1(overrides: Overrides)}<SettingsRowGroup title="Notifications"><SettingsRow label="Daily digest" description="One summary each morning instead of a notification per reply." {...overrides}>{#snippet control()}<Switch defaultChecked={true} />{/snippet}</SettingsRow><SettingsRow label="Theme" description="Palette, type and shape, as one decision.">{#snippet control()}<Select options={[{ value: 'pastel', label: 'pastel' }, { value: 'terminal', label: 'terminal' }]} defaultValue="pastel" />{/snippet}</SettingsRow><SettingsRow label="Export your data" description="A zip of every ticket you can see, emailed to you.">{#snippet control()}<Button variant="outline" tone="neutral" size="sm" label="Request export" />{/snippet}</SettingsRow></SettingsRowGroup>{/snippet}
-{#snippet entry2(overrides: Overrides)}<SettingsRowGroup title="Appearance"><SettingsRow label="Reduce motion" {...overrides}>{#snippet control()}<Switch />{/snippet}</SettingsRow></SettingsRowGroup>{/snippet}
-{#snippet entry3()}<Stack gap={6}><SettingsRowGroup title="Notifications"><SettingsRow label="Daily digest">{#snippet control()}<Switch defaultChecked={true} />{/snippet}</SettingsRow><SettingsRow label="Mentions">{#snippet control()}<Switch />{/snippet}</SettingsRow></SettingsRowGroup><SettingsRowGroup title="Appearance"><SettingsRow label="Theme" description="Applies everywhere, immediately.">{#snippet control()}<Select options={[{ value: 'pastel', label: 'pastel' }, { value: 'terminal', label: 'terminal' }]} defaultValue="terminal" />{/snippet}</SettingsRow></SettingsRowGroup></Stack>{/snippet}
+{#snippet entry2(overrides: Overrides)}<SettingsRowGroup title="Account"><SettingsRow label="Signed in as Ada Lovelace" {...overrides}>{#snippet control()}<Button variant="outline" tone="neutral" size="sm" label="Sign out" />{/snippet}</SettingsRow><SettingsRow label="Billing" description="Invoices and the card on file.">{#snippet control()}<Link variant="button" buttonVariant="outline" tone="neutral" size="sm" href="#billing">Manage billing</Link>{/snippet}</SettingsRow><SettingsRow label="Weekly summary">{#snippet control()}<Checkbox label="Email it to me" />{/snippet}</SettingsRow><SettingsRow label="Desktop alerts">{#snippet control()}<Switch label="While I am away" />{/snippet}</SettingsRow><SettingsRow label="Display name">{#snippet control()}<Button variant="ghost" tone="neutral" size="sm" iconOnly={true} icon="edit" label="Edit" />{/snippet}</SettingsRow></SettingsRowGroup>{/snippet}
+{#snippet entry3(overrides: Overrides)}<SettingsRowGroup title="Appearance"><SettingsRow label="Reduce motion" {...overrides}>{#snippet control()}<Switch />{/snippet}</SettingsRow></SettingsRowGroup>{/snippet}
+{#snippet entry4()}<Stack gap={6}><SettingsRowGroup title="Notifications"><SettingsRow label="Daily digest">{#snippet control()}<Switch defaultChecked={true} />{/snippet}</SettingsRow><SettingsRow label="Mentions">{#snippet control()}<Switch />{/snippet}</SettingsRow></SettingsRowGroup><SettingsRowGroup title="Appearance"><SettingsRow label="Theme" description="Applies everywhere, immediately.">{#snippet control()}<Select options={[{ value: 'pastel', label: 'pastel' }, { value: 'terminal', label: 'terminal' }]} defaultValue="terminal" />{/snippet}</SettingsRow></SettingsRowGroup></Stack>{/snippet}
