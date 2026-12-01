@@ -1115,7 +1115,7 @@ describe('a scripted run over two briefs', () => {
       settings: {
         effort: 'default',
         maxTokensPerRun: 1_000_000,
-        maxTokensTotal: 10_000_000,
+        maxTokensTotal: 12_000_000,
       },
     })
   })
@@ -2159,7 +2159,7 @@ describe('the run-time lane', () => {
         expect(overall).not.toHaveProperty(field)
       }
       // One request cannot reach the iteration cap or the request limit.
-      expect(overall.endings).toEqual({ answered: 16, max_tokens: 0, refusal: 0, harness: 0 })
+      expect(overall.endings).toEqual({ answered: 18, max_tokens: 0, refusal: 0, harness: 0 })
       expect(every().results.settings).not.toHaveProperty('maxIterations')
       expect(every().results.settings).not.toHaveProperty('maxTurns')
     })
@@ -2181,23 +2181,23 @@ describe('the run-time lane', () => {
         outputTokens: 1_750,
       })
       expect(every().results.summary.overall).toMatchObject({
-        runs: 16,
-        measured: 16,
-        lawfulRate: 0.9375,
-        lawfulInterval: bounds(15, 16),
-        meetsBriefRate: 0.9375,
-        lawfulAndMeetsBriefRate: 0.9375,
-        lawfulAndMeetsBriefInterval: bounds(15, 16),
+        runs: 18,
+        measured: 18,
+        lawfulRate: 0.9444,
+        lawfulInterval: bounds(17, 18),
+        meetsBriefRate: 0.9444,
+        lawfulAndMeetsBriefRate: 0.9444,
+        lawfulAndMeetsBriefInterval: bounds(17, 18),
         unreadable: 0,
         failedRequirements: {
           'list-incidents/confirmation-names-the-incident': 1,
           'list-incidents/delete-asks-first': 1,
         },
-        meanInputTokens: 14_515,
-        meanUncachedInputTokens: 315,
-        meanCacheWriteTokens: 1_775,
-        meanCacheReadTokens: 12_425,
-        meanOutputTokens: 1_575,
+        meanInputTokens: 14_516,
+        meanUncachedInputTokens: 316,
+        meanCacheWriteTokens: 1_578,
+        meanCacheReadTokens: 12_622,
+        meanOutputTokens: 1_567,
       })
     })
 
@@ -2548,18 +2548,26 @@ function membersNamed(check: Check): string[] {
 
 const REMOVED = Symbol('removed')
 
-/** A spec without any element of the named members. An element goes with everything inside it. */
+/**
+ * A spec without any element of the named members. An element goes with everything inside it,
+ * an `$each` with its element, and a `$when` with its last case.
+ */
 function without(document: string, members: string[]) {
   const prune = (value: unknown): unknown => {
     if (Array.isArray(value)) return value.map(prune).filter((item) => item !== REMOVED)
     if (typeof value !== 'object' || value === null) return value
     const node = value as Record<string, unknown>
     if (typeof node.component === 'string' && members.includes(node.component)) return REMOVED
-    return Object.fromEntries(
+    const pruned = Object.fromEntries(
       Object.entries(node)
         .map(([key, item]) => [key, prune(item)] as const)
         .filter(([, item]) => item !== REMOVED),
     )
+    if (typeof node.$each === 'string' && !('element' in pruned)) return REMOVED
+    if (typeof node.$when === 'string' && Object.keys(pruned.cases ?? {}).length === 0) {
+      return REMOVED
+    }
+    return pruned
   }
   const spec = JSON.parse(document) as { root: unknown }
   const root = prune(spec.root)
@@ -2723,6 +2731,28 @@ describe('the requirements', () => {
         )
       }
     }
+  })
+
+  it('take a list drawn with `$each` as a list', () => {
+    // The order's comments as one card each, in place of a second timeline the container maps.
+    const answer = JSON.parse(scriptedAnswer('detail-order')) as { root: unknown }
+    const drawn = JSON.stringify(answer, (_key, value: unknown) => {
+      const element = value as { component?: string; props?: { events?: { $?: string } } } | null
+      if (element?.component !== 'Timeline' || element.props?.events?.$ !== 'comments') {
+        return value
+      }
+      return {
+        $each: 'comments',
+        as: 'comment',
+        element: {
+          component: 'Card',
+          props: { title: { $: 'comment.title' } },
+          children: [{ component: 'Text', children: [{ $: 'comment.detail' }] }],
+        },
+      }
+    })
+    expect(drawn).toContain('"$each":"comments"')
+    expect(unmet(requirementsOf('detail-order'), 'spec', drawn)).toEqual([])
   })
 
   it('take a value edited in place as a value that can be edited', () => {
@@ -3355,6 +3385,67 @@ describe('reading a spec', () => {
       unmet(requirements, 'spec', spec),
     )
   })
+
+  it('reads an `$each`’s element as written for each item, and every case of a `$when`', () => {
+    const spec = {
+      spec: 'polymorph-screen/1',
+      root: {
+        component: 'Stack',
+        children: [
+          {
+            $each: 'tickets',
+            as: 'ticket',
+            key: 'id',
+            element: {
+              component: 'Card',
+              props: { title: { $: 'ticket.subject' } },
+              children: [
+                {
+                  component: 'Button',
+                  props: { label: 'Open', onClick: { $: 'onOpen', with: ['ticket.id'] } },
+                },
+              ],
+            },
+          },
+          {
+            $when: 'signedIn',
+            cases: {
+              true: { component: 'Text', children: [{ $: 'name' }] },
+              false: { component: 'Button', props: { label: 'Sign in' } },
+            },
+          },
+        ],
+      },
+    }
+    const found = elementsOf('spec', spec) as { component: string; repeated: boolean }[]
+    expect(found.map(({ component, repeated }) => [component, repeated])).toEqual([
+      ['Stack', false],
+      ['Card', true],
+      ['Button', true],
+      ['Text', false],
+      ['Button', false],
+    ])
+    const requirements = resolved({
+      // An element written once for each item stands for as many as the data holds.
+      'three-cards': { count: { component: 'Card' }, min: 3 },
+      'open-each': { element: { component: 'Card', has: { component: 'Button' } } },
+      'each-titled': { element: { component: 'Card', props: { title: 'dynamic' } } },
+      'sign-in': { element: { component: 'Button', props: { label: { matches: 'sign in' } } } },
+      'name-when-signed-in': { element: { component: 'Text', props: { children: 'dynamic' } } },
+      'two-sign-ins': {
+        count: { component: 'Button', props: { label: { is: 'Sign in' } } },
+        min: 2,
+      },
+      'a-card-each': { element: { component: 'Card', repeated: true } },
+      'sign-in-once': {
+        element: { component: 'Button', props: { label: { is: 'Sign in' } }, repeated: false },
+      },
+      'sign-in-each': {
+        element: { component: 'Button', props: { label: { is: 'Sign in' } }, repeated: true },
+      },
+    })
+    expect(unmet(requirements, 'spec', spec)).toEqual(['two-sign-ins', 'sign-in-each'])
+  })
 })
 
 /* -------------------------------------------------------------------------- */
@@ -3467,18 +3558,18 @@ describe('a scripted run of every brief, three times', () => {
     expect(incidents).toMatchObject({ firstShotRate: 0, firstShotInterval: bounds(0, 3) })
   })
 
-  it('summarises all of them with the interval twenty-four runs support', () => {
+  it('summarises all of them with the interval twenty-seven runs support', () => {
     expect(every().results.summary.overall).toMatchObject({
-      runs: 24,
-      measured: 24,
-      firstShotRate: 0.875,
-      firstShotInterval: bounds(21, 24),
+      runs: 27,
+      measured: 27,
+      firstShotRate: 0.8889,
+      firstShotInterval: bounds(24, 27),
       lawfulRate: 1,
-      lawfulInterval: bounds(24, 24),
-      meetsBriefRate: 0.9583,
-      meetsBriefInterval: bounds(23, 24),
-      lawfulAndMeetsBriefRate: 0.9583,
-      lawfulAndMeetsBriefInterval: bounds(23, 24),
+      lawfulInterval: bounds(27, 27),
+      meetsBriefRate: 0.963,
+      meetsBriefInterval: bounds(26, 27),
+      lawfulAndMeetsBriefRate: 0.963,
+      lawfulAndMeetsBriefInterval: bounds(26, 27),
       failedRequirements: { 'dashboard-usage/download': 1 },
     })
   })
@@ -3497,14 +3588,14 @@ describe('a scripted run of every brief, three times', () => {
   it('reports each rate with its interval, and what the sample can tell apart', () => {
     const { readme } = every()
     expect(readme).toContain(
-      '| 8 × 3 | 88% (69–96%) | 100% (86–100%) | 96% (80–99%) | 96% (80–99%) |',
+      '| 9 × 3 | 89% (72–96%) | 100% (88–100%) | 96% (82–99%) | 96% (82–99%) |',
     )
     expect(readme).toContain(
-      '24 runs cannot tell this eval from a second one of the same size that measures:',
+      '27 runs cannot tell this eval from a second one of the same size that measures:',
     )
-    expect(readme).toContain('- first shot lawful: anything from 67% to 100% (88% here)')
-    expect(readme).toContain('- lawful: anything from 83% to 100% (100% here)')
-    expect(readme).toContain('- meets brief: anything from 79% to 100% (96% here)')
+    expect(readme).toContain('- first shot lawful: anything from 67% to 100% (89% here)')
+    expect(readme).toContain('- lawful: anything from 85% to 100% (100% here)')
+    expect(readme).toContain('- meets brief: anything from 78% to 100% (96% here)')
     expect(readme).toContain(
       '| dashboard-usage | 3 | 3 of 3 (44–100%) | 3 of 3 (44–100%) | 2 of 3 (21–94%) | 2 of 3 (21–94%) | `download` 1 |',
     )
@@ -3519,7 +3610,7 @@ describe('a scripted run of every brief, three times', () => {
   it('says how little two runs can tell apart', () => {
     // Two briefs, one run each: only 0% and 100% are told apart.
     const { readme } = runs.two as Evaluation
-    expect(readme).toContain('| 2 of 8 × 1 | 50% (9–91%) | 100% (34–100%) |')
+    expect(readme).toContain('| 2 of 9 × 1 | 50% (9–91%) | 100% (34–100%) |')
     expect(readme).toContain(
       '2 runs cannot tell this eval from a second one of the same size that measures:',
     )
@@ -3531,7 +3622,7 @@ describe('a scripted run of every brief, three times', () => {
   it('says so when a sample cannot tell any two rates apart', () => {
     // One brief, one run.
     const { readme } = runs.tsx as Evaluation
-    expect(readme).toContain('| 1 of 8 × 1 | 0% (0–79%) | 100% (21–100%) |')
+    expect(readme).toContain('| 1 of 9 × 1 | 0% (0–79%) | 100% (21–100%) |')
     expect(readme).toContain('1 run cannot tell any two rates apart.')
   })
 })
@@ -3854,19 +3945,19 @@ describe('the report', () => {
       /\*\*The run-time number:\*\* `claude-haiku-5-5`, adaptive thinking, default effort, through the Messages API, \S+ \(\w{7}\), /,
     )
     expect(page).toContain(
-      `, the react card of every member it draws (${size}) — 94% lawful (72% to 99%), 94% ` +
-        'meeting their brief (72% to 99%), 94% lawful and meeting their brief (72% to 99%), ' +
-        '14,515 input tokens a run (12,425 read from the cache, 1,775 written to it and 315 ' +
-        'uncached) and 1,575 output tokens, 0.82 s (0.45 s to 1.20 s) to the first token and ' +
+      `, the react card of every member it draws (${size}) — 94% lawful (74% to 99%), 94% ` +
+        'meeting their brief (74% to 99%), 94% lawful and meeting their brief (74% to 99%), ' +
+        '14,516 input tokens a run (12,622 read from the cache, 1,578 written to it and 316 ' +
+        'uncached) and 1,567 output tokens, 0.82 s (0.45 s to 1.20 s) to the first token and ' +
         '6.10 s (4.20 s to 9.90 s) to the end of the answer ' +
         '([2026-01-01-claude-haiku-5-5-runtime.json](2026-01-01-claude-haiku-5-5-runtime.json)). ' +
-        'Each rate’s range is the 95% interval its 16 runs support, and each time’s runs from ' +
+        'Each rate’s range is the 95% interval its 18 runs support, and each time’s runs from ' +
         'the fastest run to the slowest.\n',
     )
     expect(page).toContain(
-      `| API | adaptive | default | react, default (${size}) | 8 × 2 | 94% (72–99%) | ` +
-        '94% (72–99%) | 94% (72–99%) | 14,515 | 12,425 | 1,775 | 315 | 1,575 | ' +
-        '0.82 s (0.45–1.20 s) | 6.10 s (4.20–9.90 s) | 0 | 16 answered |',
+      `| API | adaptive | default | react, default (${size}) | 9 × 2 | 94% (74–99%) | ` +
+        '94% (74–99%) | 94% (74–99%) | 14,516 | 12,622 | 1,578 | 316 | 1,567 | ' +
+        '0.82 s (0.45–1.20 s) | 6.10 s (4.20–9.90 s) | 0 | 18 answered |',
     )
     // One request is its own first shot, and makes no `validate` call.
     const section = page.slice(page.indexOf('\n## The run-time lane\n'))
@@ -3875,7 +3966,7 @@ describe('the report', () => {
     expect(section).toContain(
       '| Brief | Runs | Lawful | Meets brief | Lawful and meets brief | Requirements not met |',
     )
-    expect(section).toContain('- lawful: anything from 69% to 100% (94% here)')
+    expect(section).toContain('- lawful: anything from 72% to 100% (94% here)')
     expect(section).toContain(
       'Answers that were not lawful in 2026-01-01-claude-haiku-5-5-runtime.json, in the check’s words:',
     )
@@ -3918,7 +4009,7 @@ describe('the report', () => {
       '6.10 s (4.20 s to 9.90 s) to the end of the answer, with no time to the first token (',
     )
     expect(cli).toContain('| CLI 2.1.299 | the CLI’s | default |')
-    expect(cli).toContain('| — | 6.10 s (4.20–9.90 s) | 0 | 16 answered |')
+    expect(cli).toContain('| — | 6.10 s (4.20–9.90 s) | 0 | 18 answered |')
   })
 
   it('compares a run-time run only with one of the same thinking, effort and card', () => {
@@ -3934,7 +4025,7 @@ describe('the report', () => {
     expect(page).toContain('`claude-haiku-5-5`, thinking disabled, default effort')
     expect(page.match(/Against the run before it/g)).toHaveLength(1)
     expect(page).toContain(
-      'Against the run before it ([2026-01-01-claude-haiku-5-5-runtime.json](2026-01-01-claude-haiku-5-5-runtime.json)), with 16 runs and 16 runs:',
+      'Against the run before it ([2026-01-01-claude-haiku-5-5-runtime.json](2026-01-01-claude-haiku-5-5-runtime.json)), with 18 runs and 18 runs:',
     )
     expect(page).toContain('- lawful: 94% against 94%, not told apart')
   })

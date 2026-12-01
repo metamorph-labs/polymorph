@@ -406,6 +406,47 @@ describe('polymorph init --framework angular', () => {
   })
 })
 
+/**
+ * The starter in Angular (`init-template-angular.ts`): Angular's compiler takes its components
+ * with the entry, the test left to the install, and every file under `src` lints clean under
+ * the fragment the app gets, its inline templates included. `packages/cli/starters.test.ts`
+ * installs it, typechecks it with `ngc`, builds it and runs its layout test in Chromium.
+ */
+describe('polymorph init --framework angular --template app', () => {
+  const plan = planInit(registry, {
+    dir: '/somewhere/angular-app',
+    programs,
+    framework: 'angular',
+    template: 'app',
+  })
+  const files = Object.fromEntries(
+    plan.steps
+      .slice(-6)
+      .filter((step) => step.path.startsWith('src/'))
+      .map((step) => [step.path, step.kind === 'write' ? step.contents : '']),
+  )
+
+  it('writes components that compile', () => {
+    const checked = Object.fromEntries(
+      Object.entries(files).filter(([path]) => !path.includes('.test.')),
+    )
+    expect(
+      angularErrors({
+        ...checked,
+        'src/main.ts': written(plan, 'src/main.ts'),
+        'src/vite-env.d.ts': written(plan, 'src/vite-env.d.ts'),
+      }),
+    ).toEqual([])
+  }, 120_000)
+
+  it('writes files that lint clean under the fragment', () => {
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    expect(lint(config, files)).toEqual(
+      Object.fromEntries(Object.keys(files).map((path) => [path, []])),
+    )
+  })
+})
+
 describe('polymorph add --framework angular', () => {
   const plan = planInstall(registry, ['tabs', 'avatar', 'menu', 'density-scope'], {
     framework: 'angular',

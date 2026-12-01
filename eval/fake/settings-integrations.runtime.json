@@ -1,0 +1,23 @@
+{
+  "turns": [
+    {
+      "usage": {
+        "input_tokens": 320,
+        "output_tokens": 1500,
+        "cache_read_input_tokens": 14200
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": [
+            "Here is the screen. A screen drawn at run time takes no list, so the services are the rows of a table whose cells the container supplies.\n\n```json\n",
+            {
+              "$file": "settings-integrations/runtime.json"
+            },
+            "```\n"
+          ]
+        }
+      ]
+    }
+  ]
+}

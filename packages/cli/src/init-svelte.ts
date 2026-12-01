@@ -1,6 +1,7 @@
 import { FRAMEWORK_FOUNDATION, FRAMEWORK_VOCABULARY } from '@polymorph/registry'
 
 import { indexHtml, STATUS, viteConfig, type FrameworkApp } from './init-app'
+import { svelteAppTemplate } from './init-template-svelte'
 
 /**
  * The files `polymorph init --framework svelte` writes that differ from the
@@ -106,4 +107,5 @@ export const SVELTE_INIT: FrameworkApp = {
     ),
   welcome: 'src/screens/Welcome.svelte',
   app: { path: 'src/App.svelte', contents: SVELTE_APP },
+  template: svelteAppTemplate,
 }

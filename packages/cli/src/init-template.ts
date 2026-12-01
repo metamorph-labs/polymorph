@@ -1,7 +1,7 @@
 /**
- * What `polymorph init --template app` writes in place of the welcome screen: a React app with a
+ * What `polymorph init --template app` writes in place of the welcome screen: an app with a
  * frame, two pages, its own router and a layout test. It is the smallest app that shows where
- * each piece goes, so every file is one a person reads in a few minutes and then edits:
+ * each piece goes, so every file is one a person reads in a few minutes and then edits. In React:
  *
  * - `src/App.tsx`: the router given once to `PageTransitions`, and the AppShell around the page
  *   the path names, with the destinations as a bar along a phone's foot.
@@ -10,6 +10,12 @@
  * - `src/pages/Settings.tsx`: a SettingsPage holding the ModeSwitch.
  * - `src/App.test.tsx` and `vitest.config.ts`: each page at a phone's width and a desktop's,
  *   measured with `measureLayout`, in Chromium.
+ *
+ * Vue, Svelte, Solid and Angular write the same app in their own idiom
+ * (`init-template-vue.ts`, `init-template-svelte.ts`, `init-template-solid.ts`,
+ * `init-template-angular.ts`): the same files where the framework has them, the same members,
+ * the same words and the same test. The records, the Vitest config and the theme the test resets
+ * to are written once, here, so the five starters stay one starter.
  *
  * Everything else, the theme and the red rules included, is what `init` writes for every app.
  */
@@ -28,6 +34,21 @@ export const TEMPLATE_TOOLING: Readonly<Record<string, string>> = {
   playwright: '^1.62.0',
   vitest: '^4.1.10',
 }
+
+/**
+ * The members the template uses, in every framework. `init` refuses the template in a framework
+ * whose vocabulary does not ship one of them, before it writes anything, and each framework's
+ * test holds its files to this list.
+ */
+export const TEMPLATE_MEMBERS: readonly string[] = [
+  'AppShell',
+  'Badge',
+  'DataTable',
+  'ListPage',
+  'ModeSwitch',
+  'SettingsPage',
+  'SettingsRow',
+]
 
 /** The script the template adds to the app's manifest. */
 export const TEMPLATE_SCRIPTS: Readonly<Record<string, string>> = { test: 'vitest run' }
@@ -83,9 +104,11 @@ export function usePath(): string {
 }
 `
 
-const ITEMS = `import { DataTable, ListPage, type DataTableColumn } from '@polymorph/react-ui'
-
-interface Item {
+/**
+ * The records the Items page starts from, its columns and its empty state, as the TypeScript
+ * every framework's page declares them. `DataTableColumn` is each vocabulary's own.
+ */
+export const RECORDS = `interface Item {
   id: string
   name: string
   owner: string
@@ -106,7 +129,11 @@ const COLUMNS: DataTableColumn<Item>[] = [
   { key: 'status', header: 'Status' },
 ]
 
-const EMPTY = { title: 'No items yet', description: 'Items you add show here.' }
+const EMPTY = { title: 'No items yet', description: 'Items you add show here.' }`
+
+const ITEMS = `import { DataTable, ListPage, type DataTableColumn } from '@polymorph/react-ui'
+
+${RECORDS}
 
 /** The records page: one ListPage, its rows in a DataTable. */
 export function Items() {
@@ -198,7 +225,8 @@ export function App() {
 `
 }
 
-const TEST = `import { setMode, setPalette, setSystem } from '@polymorph/engine/runtime'
+const TEST = layoutTest(
+  `import { setMode, setPalette, setSystem } from '@polymorph/engine/runtime'
 import { measureLayout } from '@polymorph/engine/testing'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
@@ -206,7 +234,22 @@ import { catalogue, defaultSystem } from 'virtual:polymorph/theme'
 import { beforeAll, expect, it } from 'vitest'
 import { page } from 'vitest/browser'
 
-import { App } from './App'
+import { App } from './App'`,
+  {
+    mount: `      const root = createRoot(document.body.appendChild(document.createElement('div')))
+      flushSync(() => root.render(<App />))`,
+    unmount: '      root.unmount()',
+  },
+)
+
+/**
+ * The layout test, around the lines that mount and unmount the app, which are each
+ * framework's own: the theme reset to the app's pairing in light mode, then each page at a
+ * phone's width and a desktop's, measured with `measureLayout`. `imports` are the test's import
+ * lines; `mount` leaves the app drawn, and `unmount` takes it away.
+ */
+export function layoutTest(imports: string, app: { mount: string; unmount: string }): string {
+  return `${imports}
 
 // The app's own pairing in light mode, whatever an earlier run stored.
 beforeAll(() => {
@@ -227,17 +270,18 @@ for (const path of ['/', '/settings']) {
     it(\`lays out \${path} at \${width}px with no fault\`, async () => {
       await page.viewport(width, height)
       window.history.replaceState(null, '', path)
-      const root = createRoot(document.body.appendChild(document.createElement('div')))
-      flushSync(() => root.render(<App />))
+${app.mount}
       const { faults } = await measureLayout()
-      root.unmount()
+${app.unmount}
       expect(faults).toEqual([])
     })
   }
 }
 `
+}
 
-const VITEST_CONFIG = `import { playwright } from '@vitest/browser-playwright'
+/** The test runner's config: the app's own Vite config, in Chromium. Every framework's is this. */
+export const VITEST_CONFIG = `import { playwright } from '@vitest/browser-playwright'
 import { defineConfig, mergeConfig } from 'vitest/config'
 
 import app from './vite.config'

@@ -1,0 +1,144 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ConnectedServices",
+  "purpose": "Every service a workspace can connect to, one card each, connected or not, with a guarded disconnect.",
+  "inputs": [
+    {
+      "name": "services",
+      "type": "Service[]",
+      "doc": "Every service the workspace can connect to. `lastSynced` arrives formatted (\"Synced 5 minutes ago\")."
+    },
+    {
+      "name": "hasConnections",
+      "type": "boolean",
+      "doc": "Whether the workspace has connected any service yet."
+    },
+    { "name": "onConnect", "type": "(id: string) => void" },
+    {
+      "name": "onDisconnect",
+      "type": "(id: string) => void",
+      "doc": "Opens the confirmation for that service."
+    },
+    { "name": "confirmOpen", "type": "boolean" },
+    { "name": "onConfirmOpenChange", "type": "(open: boolean) => void" },
+    {
+      "name": "confirmTitle",
+      "type": "string",
+      "doc": "Names the service being disconnected: \"Disconnect Calendar?\""
+    },
+    { "name": "onConfirmDisconnect", "type": "() => void" }
+  ],
+  "types": { "./services": ["Service"] },
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": "Connected services",
+      "description": "The services this workspace shares its work with."
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 4 },
+        "children": [
+          {
+            "$when": "hasConnections",
+            "cases": {
+              "false": {
+                "component": "Alert",
+                "props": { "tone": "info", "title": "Connect a first service" },
+                "children": [
+                  "A connected service shares its updates here, so the team sees them in one place."
+                ]
+              }
+            }
+          },
+          {
+            "$each": "services",
+            "as": "service",
+            "key": "id",
+            "element": {
+              "component": "Card",
+              "props": { "title": { "$": "service.name" }, "as": "article" },
+              "children": [
+                {
+                  "component": "Stack",
+                  "props": { "gap": 3 },
+                  "children": [
+                    {
+                      "component": "Text",
+                      "props": { "tone": "secondary" },
+                      "children": [{ "$": "service.description" }]
+                    },
+                    {
+                      "$when": "service.connected",
+                      "cases": {
+                        "true": {
+                          "component": "Inline",
+                          "props": { "gap": 3, "align": "center", "wrap": true },
+                          "children": [
+                            {
+                              "component": "Badge",
+                              "props": { "tone": "success" },
+                              "children": ["Connected"]
+                            },
+                            {
+                              "component": "Text",
+                              "props": { "tone": "secondary", "size": "sm" },
+                              "children": [{ "$": "service.lastSynced" }]
+                            },
+                            {
+                              "component": "Button",
+                              "props": {
+                                "label": "Disconnect",
+                                "variant": "outline",
+                                "tone": "danger",
+                                "onClick": { "$": "onDisconnect", "with": ["service.id"] }
+                              }
+                            }
+                          ]
+                        },
+                        "false": {
+                          "component": "Inline",
+                          "props": { "gap": 3, "align": "center", "wrap": true },
+                          "children": [
+                            {
+                              "component": "Badge",
+                              "props": { "tone": "neutral" },
+                              "children": ["Not connected"]
+                            },
+                            {
+                              "component": "Button",
+                              "props": {
+                                "label": "Connect",
+                                "variant": "outline",
+                                "tone": "accent",
+                                "onClick": { "$": "onConnect", "with": ["service.id"] }
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "title": { "$": "confirmTitle" },
+              "description": "The service stops syncing with this workspace until it is connected again.",
+              "confirmLabel": "Disconnect",
+              "cancelLabel": "Keep it",
+              "tone": "danger",
+              "open": { "$": "confirmOpen" },
+              "onOpenChange": { "$": "onConfirmOpenChange" },
+              "onConfirm": { "$": "onConfirmDisconnect" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

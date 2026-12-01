@@ -43,10 +43,10 @@ ${commands(run, 'init my-app', 'init my-app --template app', 'init my-app --fram
 emitted, the agent files (\`AGENTS.md\`, the skills, the MCP entries) and the system card. Then it
 installs the packages with the package manager that ran it. \`--framework\` takes
 ${frameworks}. \`--framework elements\` writes a page with no build that loads the elements from copied files, and
-installs nothing. \`--template app\`, for React, writes a starter in place of the first screen: an
-AppShell with a ListPage and a SettingsPage, the app's own router given once to \`PageTransitions\`,
-and a test that measures each page with \`measureLayout\`. Start there when the app has more than
-one page.
+installs nothing. \`--template app\` writes a starter in place of the first screen, in any
+framework but \`elements\`: an AppShell with a ListPage and a SettingsPage, the app's own router
+given once to \`PageTransitions\`, and a test that measures each page with \`measureLayout\`.
+Start there when the app has more than one page.
 
 \`--platform ios\` or \`--platform android\` writes a native app instead, from the platform's
 starter: an Xcode project and a Swift package, or a Gradle build with its wrapper, with AppShell,

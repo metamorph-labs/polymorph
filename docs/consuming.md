@@ -92,8 +92,8 @@ nothing.
 
 ### A starter app
 
-`--template app` writes a starter in place of the welcome screen, for React. It is the frame most
-apps begin with, small enough to read before editing it:
+`--template app` writes a starter in place of the welcome screen, in React, Vue, Svelte, Solid or
+Angular. It is the frame most apps begin with, small enough to read before editing it:
 
 ```sh
 npx -y @metamorph-labs/polymorph@latest init my-app --template app
@@ -108,11 +108,27 @@ cd my-app && npx playwright install chromium && npm test
 | `src/pages/Settings.tsx` | a SettingsPage with the ModeSwitch, which keeps the reader's light, dark or system mode |
 | `src/App.test.tsx`, `vitest.config.ts` | each page at 375px and at 1280px, measured with `measureLayout` ([Layout faults](#layout-faults)) in Chromium through Vitest's browser mode |
 
-Every other file is the one the welcome app has. The manifest adds a `test` script and three dev
-dependencies for it, `vitest`, `@vitest/browser-playwright` and `playwright`, and nothing the app
-runs with. The template is written in React; `--framework` with another framework and
-`--template` is refused. `packages/cli/init.test.ts` writes the starter, typechecks it, lints it
-with the red rules, builds it and runs its test, so it changes with the members it uses.
+With `--framework vue`, `svelte`, `solid` or `angular` the starter is the same app, with the same
+members, words and test, written in the framework's idiom. `PageTransitions` comes from the
+framework's foundation (`@polymorph/vue` and so on), which every app installs beside its
+vocabulary:
+
+| | Vue | Svelte | Solid | Angular |
+| --- | --- | --- | --- | --- |
+| Frame | `src/App.vue`, the page drawn with `<component :is>` | `src/App.svelte`, the frame's slots as snippets and the page as a dynamic component | `src/App.tsx`, the destinations in `<For>` and the page in `<Dynamic>` | `src/app.ts`, the destinations in `@for` and the page in `NgComponentOutlet` |
+| Router | `src/router.ts`: `usePath()`, a ref kept current while the frame is mounted | `src/router.ts`: `usePath()`, read through `createSubscriber` | `src/router.ts`: `usePath()`, a signal | `src/router.ts`: `AppRouter`, a root service that holds the path in a signal |
+| Pages | `src/pages/Items.vue`, `Settings.vue` | `src/pages/Items.svelte`, `Settings.svelte` | `src/pages/Items.tsx`, `Settings.tsx` | `src/pages/items.ts`, `settings.ts` |
+| Test | `src/App.test.ts` | `src/App.test.ts` | `src/App.test.tsx` | `src/app.test.ts`, which loads Angular's compiler, because Vitest serves the packages as published, partially compiled |
+
+Every other file is the one the framework's welcome app has. The manifest adds a `test` script
+and three dev dependencies for it, `vitest`, `@vitest/browser-playwright` and `playwright`, and
+nothing the app runs with. A page with no build has no starter: `--template app` with
+`--framework elements` is refused, and names `polymorph init <dir> --framework elements`, which
+writes the example page. `init` checks that the framework ships every member the starter uses
+before it writes anything. `packages/cli/init.test.ts` writes the React starter, typechecks it,
+lints it with the red rules, builds it and runs its test, and `packages/cli/starters.test.ts`
+does the same in Vue, Svelte, Solid and Angular, each installed from the packages' builds, so
+the starters change with the members they use.
 
 The sections below are the same setup done by hand, for React. Follow them to add polymorph to an
 app that already exists. Each framework's own section lists what its `init` writes instead. In an

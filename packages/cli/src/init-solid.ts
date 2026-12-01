@@ -1,6 +1,7 @@
 import { FRAMEWORK_FOUNDATION, FRAMEWORK_VOCABULARY } from '@polymorph/registry'
 
 import { indexHtml, STATUS, viteConfig, type FrameworkApp } from './init-app'
+import { solidAppTemplate } from './init-template-solid'
 
 /**
  * The files `polymorph init --framework solid` writes that differ from the
@@ -113,4 +114,5 @@ export const SOLID_INIT: FrameworkApp = {
     ),
   welcome: 'src/screens/Welcome.tsx',
   app: { path: 'src/App.tsx', contents: SOLID_APP },
+  template: solidAppTemplate,
 }

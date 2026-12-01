@@ -1,6 +1,7 @@
 import { FRAMEWORK_FOUNDATION, FRAMEWORK_VOCABULARY } from '@polymorph/registry'
 
 import { STATUS, viteConfig, type FrameworkApp } from './init-app'
+import { angularAppTemplate } from './init-template-angular'
 
 /**
  * The files `polymorph init --framework angular` writes that differ from the
@@ -183,4 +184,5 @@ export const ANGULAR_INIT: FrameworkApp = {
     ),
   welcome: 'src/screens/welcome.ts',
   app: { path: 'src/app.ts', contents: ANGULAR_APP },
+  template: angularAppTemplate,
 }

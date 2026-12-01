@@ -1,0 +1,72 @@
+{
+  "spec": "polymorph-screen/1",
+  "name": "ConnectedServices",
+  "purpose": "Every service a workspace can connect to, in one table, with a guarded disconnect, for a screen drawn at run time.",
+  "inputs": [
+    {
+      "name": "notice",
+      "type": "string",
+      "doc": "Why connecting a service helps, until one is connected; empty after, so the notice draws nothing."
+    },
+    { "name": "services", "type": "Service[]" },
+    {
+      "name": "columns",
+      "type": "DataTableColumn<Service>[]",
+      "doc": "Cell renderers are code, so they arrive as an input: the status column says whether each service is connected and when it last synced, and the last column holds its connect or disconnect action."
+    },
+    { "name": "getRowId", "type": "(service: Service) => string" },
+    { "name": "confirmOpen", "type": "boolean" },
+    { "name": "onConfirmOpenChange", "type": "(open: boolean) => void" },
+    {
+      "name": "confirmTitle",
+      "type": "string",
+      "doc": "Names the service being disconnected."
+    },
+    { "name": "onConfirmDisconnect", "type": "() => void" }
+  ],
+  "types": { "./services": ["Service"], "@polymorph/react-ui": ["DataTableColumn"] },
+  "root": {
+    "component": "SettingsPage",
+    "props": {
+      "title": "Connected services",
+      "description": "The services this workspace shares its work with."
+    },
+    "children": [
+      {
+        "component": "Stack",
+        "props": { "gap": 4 },
+        "children": [
+          { "component": "Alert", "props": { "tone": "info", "title": { "$": "notice" } } },
+          {
+            "component": "DataTable",
+            "props": {
+              "label": "Services",
+              "columns": { "$": "columns" },
+              "data": { "$": "services" },
+              "getRowId": { "$": "getRowId" },
+              "emptyState": {
+                "$object": {
+                  "title": "No services to connect",
+                  "description": "Services this workspace can connect to show here."
+                }
+              }
+            }
+          },
+          {
+            "component": "ConfirmDialog",
+            "props": {
+              "title": { "$": "confirmTitle" },
+              "description": "The service stops syncing with this workspace until it is connected again.",
+              "confirmLabel": "Disconnect",
+              "cancelLabel": "Keep it",
+              "tone": "danger",
+              "open": { "$": "confirmOpen" },
+              "onOpenChange": { "$": "onConfirmOpenChange" },
+              "onConfirm": { "$": "onConfirmDisconnect" }
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,6 +1,7 @@
 import { FRAMEWORK_FOUNDATION, FRAMEWORK_VOCABULARY } from '@polymorph/registry'
 
 import { type FrameworkApp } from './init-app'
+import { vueAppTemplate } from './init-template-vue'
 
 /**
  * The files `polymorph init --framework vue` writes that differ from the React
@@ -144,4 +145,5 @@ export const VUE_INIT: FrameworkApp = {
   viteConfig: vueViteConfig,
   welcome: VUE_WELCOME_VIEW,
   app: { path: 'src/App.vue', contents: VUE_APP },
+  template: vueAppTemplate,
 }

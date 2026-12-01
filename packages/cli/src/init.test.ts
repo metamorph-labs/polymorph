@@ -26,7 +26,7 @@ import {
   refuseDirectory,
   TOOLS_NAME,
 } from './init'
-import { TEMPLATE_TOOLING } from './init-template'
+import { TEMPLATE_MEMBERS, TEMPLATE_TOOLING } from './init-template'
 import { DEFAULT_DIR } from './plan'
 
 /**
@@ -220,13 +220,114 @@ describe('the app template', () => {
     expect(app.contents).toContain('<PageTransitions onNavigate={navigate}>')
     expect(app.contents).toContain('compactNavigation="bar"')
   })
-
-  it('is written in React, and refuses another framework', () => {
-    expect(() =>
-      planInit(registry, { dir: '/x/app', programs, template: 'app', framework: 'vue' }),
-    ).toThrow(/written in React/)
-  })
 })
+
+/** The extension of a page in each framework. */
+const PAGE = { vue: 'vue', svelte: 'svelte', solid: 'tsx', angular: 'ts' } as const
+
+/**
+ * The starter in Vue, Svelte, Solid and Angular: the React starter's files where the framework
+ * has them, its members, its words and its test. Each framework's own test file compiles and
+ * lints them; `packages/cli/starters.test.ts` installs, builds and runs them.
+ */
+describe.each(['vue', 'svelte', 'solid', 'angular'] as const)(
+  'the app template in %s',
+  (framework) => {
+    const plan = planInit(registry, { dir: '/x/app', programs, template: 'app', framework })
+    const welcome = planInit(registry, { dir: '/x/app', programs, framework })
+    const react = planInit(registry, { dir: '/x/app', programs, template: 'app' })
+    const files = (target: ReturnType<typeof planInit>) =>
+      target.steps.filter((step) => step.kind === 'write').slice(-6)
+    const text = (target: ReturnType<typeof planInit>) =>
+      files(target)
+        .map((step) => (step.kind === 'write' ? step.contents : ''))
+        .join('\n')
+
+    it('writes a router, two pages, the frame, its test and the runner’s config', () => {
+      const written = files(plan).map((step) => step.path)
+      const lower = framework === 'angular'
+      expect(written).toEqual([
+        'src/router.ts',
+        `src/pages/${lower ? 'items' : 'Items'}.${PAGE[framework]}`,
+        `src/pages/${lower ? 'settings' : 'Settings'}.${PAGE[framework]}`,
+        welcome.steps.find((step) => step.path.match(/^src\/(App|app)\./))?.path,
+        `src/${lower ? 'app' : 'App'}.test.${framework === 'solid' ? 'tsx' : 'ts'}`,
+        'vitest.config.ts',
+      ])
+      expect(plan.steps.some((step) => step.path.startsWith('src/screens/'))).toBe(false)
+      expect(plan.steps.some((step) => step.kind === 'emit')).toBe(false)
+    })
+
+    it('writes everything else as the framework’s welcome app does', () => {
+      const shared = welcome.steps.filter(
+        (step) =>
+          !step.path.startsWith('src/screens/') &&
+          step.path !== 'package.json' &&
+          !/^src\/(App|app)\./.test(step.path),
+      )
+      for (const step of shared) expect(plan.steps, step.path).toContainEqual(step)
+    })
+
+    it('adds the test runner and its script, and nothing the app runs with', () => {
+      const manifest = manifestOf(plan)
+      const before = manifestOf(welcome)
+      expect(manifest.dependencies).toEqual(before.dependencies)
+      expect(manifest.devDependencies).toEqual({ ...before.devDependencies, ...TEMPLATE_TOOLING })
+      expect(manifest.scripts).toEqual({ ...before.scripts, test: 'vitest run' })
+    })
+
+    it('uses the React starter’s members, from the framework’s vocabulary and foundation', () => {
+      const imported = new Set(
+        [...text(plan).matchAll(/^import \{([^}]*)\} from '@polymorph\/[a-z]+-ui'$/gm)].flatMap(
+          (match) =>
+            (match[1] ?? '')
+              .split(',')
+              .map((name) => name.trim())
+              .filter((name) => name !== '' && !name.startsWith('type ')),
+        ),
+      )
+      // Angular imports a compound part as its own component.
+      const members = [...imported].map((name) =>
+        name === 'AppShellNavItem'
+          ? 'AppShell'
+          : name === 'SettingsRowGroup'
+            ? 'SettingsRow'
+            : name,
+      )
+      expect([...new Set(members)].sort()).toEqual([...TEMPLATE_MEMBERS])
+      expect(text(plan)).toContain(`import { PageTransitions } from '@polymorph/${framework}'`)
+    })
+
+    it('says what the React starter says, word for word', () => {
+      const words = [
+        'Quarterly report',
+        'Launch checklist',
+        'No items yet',
+        'Items you add show here.',
+        'Everything in one list.',
+        'Light, dark, or the same as the device.',
+        'Appearance',
+        'list-bulleted',
+        "{ href: '/settings', label: 'Settings', icon: 'settings'",
+        "for (const path of ['/', '/settings'])",
+        'const { faults } = await measureLayout()',
+        "setMode('light')",
+      ]
+      for (const word of words) {
+        expect(text(react), word).toContain(word)
+        expect(text(plan), word).toContain(word)
+      }
+      // The app's name is its brand.
+      expect(text(plan)).toMatch(/>\s*app\s*</)
+    })
+
+    it('writes the runner’s config the React starter writes', () => {
+      const config = (target: ReturnType<typeof planInit>) =>
+        target.steps.find((step) => step.path === 'vitest.config.ts')
+      expect(config(plan)).toEqual(config(react))
+    })
+  },
+)
 
 describe('the plan from the published tools', () => {
   const published = {
@@ -539,23 +640,51 @@ describe('the command', () => {
     expect(existsSync(resolve(scratch, 'refused/src/screens/Welcome.tsx'))).toBe(false)
   })
 
-  it('refuses a template it does not have, and a template in another framework', () => {
+  it('refuses a template it does not have, and the template for a page with no build', () => {
     const unknown = cli(['init', 'unknown', '--template', 'shop'])
     expect(unknown.code).toBe(1)
     expect(unknown.output).toContain('no template called "shop"')
-    const vue = cli(['init', 'vue-app', '--template', 'app', '--framework', 'vue'])
-    expect(vue.code).toBe(1)
-    expect(vue.output).toContain('written in React')
+    const elements = cli(['init', 'page', '--template', 'app', '--framework', 'elements'])
+    expect(elements.code).toBe(1)
+    expect(elements.output).toContain('a page with no build has no app template')
+    expect(elements.output).toContain('`polymorph init page --framework elements`')
     expect(existsSync(resolve(scratch, 'unknown'))).toBe(false)
-    expect(existsSync(resolve(scratch, 'vue-app'))).toBe(false)
+    expect(existsSync(resolve(scratch, 'page'))).toBe(false)
   })
 
-  it('lists the template’s files on a dry run', () => {
+  it('lists the template’s files on a dry run, in each framework', () => {
     const { code, output } = cli(['init', 'starter', '--template', 'app', '--dry-run'])
     expect(code).toBe(0)
     expect(output).toContain('src/pages/Settings.tsx')
     expect(output).toContain('src/App.test.tsx')
     expect(output).not.toContain('src/screens/welcome.json')
+    const vue = cli(['init', 'vue-starter', '--template', 'app', '--framework', 'vue', '--dry-run'])
+    expect(vue.code).toBe(0)
+    expect(vue.output).toContain('src/pages/Settings.vue')
+    expect(vue.output).toContain('src/App.test.ts')
+    expect(vue.output).not.toContain('src/screens/welcome.json')
+  })
+
+  it('refuses the template in a framework that does not ship a member it uses', () => {
+    const absent: Registry = {
+      ...registry,
+      components: registry.components.map((component) =>
+        component.name === 'ModeSwitch'
+          ? {
+              ...component,
+              frameworks: {
+                ...component.frameworks,
+                svelte: { status: 'absent', reason: 'no Svelte shell yet' },
+              },
+            }
+          : component,
+      ),
+    }
+    expect(() =>
+      planInit(absent, { dir: '/x/app', programs, template: 'app', framework: 'svelte' }),
+    ).toThrow(
+      /the app template uses members @polymorph\/svelte-ui does not ship[\s\S]*ModeSwitch: no Svelte shell yet/,
+    )
   })
 
   it('needs exactly one directory', () => {

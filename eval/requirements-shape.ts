@@ -68,9 +68,14 @@ const PATTERN = obj(
     props: rec(ref('Value'), { description: 'Every prop named here has to hold.' }),
     anyProp: rec(ref('Value'), { description: 'At least one prop named here has to hold.' }),
     has: ref('Pattern'),
+    repeated: bool({
+      description:
+        'Whether the element is written once for each item of a list the document is handed: ' +
+        'inside a spec’s `$each`, or inside a module’s loop over data. Left out, either matches.',
+    }),
   },
   {
-    optional: ['component', 'kind', 'props', 'anyProp', 'has'],
+    optional: ['component', 'kind', 'props', 'anyProp', 'has', 'repeated'],
     description:
       'One element of the document. `has` is an element inside it, in its children or in a prop.',
   },

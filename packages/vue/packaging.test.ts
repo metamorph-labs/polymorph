@@ -3,7 +3,9 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { relative, resolve } from 'node:path'
 
 import ts from 'typescript'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { buildVue, lockVueDist } from './dist-lock'
 
 /**
  * The packaging laws of `@polymorph/vue`: checks on the real build output, as
@@ -15,14 +17,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
  * engine or of Vue, the presence composables reaching the root, a stylesheet
  * missing, or a declaration that fails a strict consumer's typecheck.
  *
- * It runs the build itself, so a pass does not depend on a stale `dist/`. No
- * other test builds this package, so it takes no lock over `dist/`, as the
- * React foundation's laws must. It lives at the package root, in the `logic`
- * project, because it reads files on disk.
+ * It runs the build itself, so a pass does not depend on a stale `dist/`, under
+ * the lock over `dist/` (`dist-lock.ts`), held until its last read, because
+ * `packages/cli/starters.test.ts` builds the package too. It lives at the
+ * package root, in the `logic` project, because it reads files on disk.
  */
 
 const PACKAGE = import.meta.dirname
-const ROOT = resolve(PACKAGE, '../..')
 
 const manifest = JSON.parse(readFileSync(resolve(PACKAGE, 'package.json'), 'utf8')) as {
   dependencies: Record<string, string>
@@ -46,17 +47,14 @@ function files(directory: string): string[] {
 const modules = () =>
   files('dist').filter((path) => path.endsWith('.js') && !path.startsWith('dist/types/'))
 
-beforeAll(() => {
-  try {
-    execFileSync('pnpm', ['--filter', '@polymorph/vue', 'build'], { cwd: ROOT, stdio: 'pipe' })
-  } catch (error) {
-    // `pipe` keeps a passing run quiet; a failing one must show the compiler's output.
-    const failed = error as { stdout?: Buffer; stderr?: Buffer }
-    throw new Error(
-      `vue: the build failed\n${failed.stdout?.toString() ?? ''}${failed.stderr?.toString() ?? ''}`,
-    )
-  }
+let release: () => void = () => {}
+
+beforeAll(async () => {
+  release = await lockVueDist('packages/vue/packaging.test.ts')
+  buildVue()
 }, 600_000)
+
+afterAll(() => release())
 
 /** Every path a published `exports` map points at, flattened. */
 function exportTargets(): string[] {
