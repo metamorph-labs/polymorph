@@ -1,7 +1,9 @@
+'use client'
+
 import { cloneElement, type ReactElement, type ReactNode } from 'react'
 
 import { Inline } from '../layout/Inline'
-import { memberAttr } from '@polymorph/react'
+import { memberAttr, useSupplied } from '@polymorph/react'
 import { PageBack } from './page-header-parts'
 import styles from '@polymorph/recipes/structure/page-header.module.css'
 
@@ -25,7 +27,9 @@ import styles from '@polymorph/recipes/structure/page-header.module.css'
  * own above the title. It comes before the `<h1>` in the document, so it is the
  * page's first tab stop after the skip target. A frame that draws its own, such
  * as a navigation stack's bar, takes neither, and the header draws nothing for
- * them.
+ * them. The way back forwards `onBack`, so the header is a client module, and
+ * it reads `titleEdit` through `useSupplied`, because a server component may
+ * have passed the InlineEdit and it is cloned below.
  */
 
 export interface PageHeaderProps {
@@ -53,6 +57,7 @@ export function PageHeader({
   description,
   actions,
 }: PageHeaderProps) {
+  const edit = useSupplied(titleEdit)
   const heading = <h1 className={styles.title}>{title}</h1>
   return (
     <header className={styles.header} {...memberAttr('PageHeader')}>
@@ -62,13 +67,13 @@ export function PageHeader({
         </div>
       )}
       <div className={styles.text}>
-        {titleEdit === undefined ? (
+        {edit === undefined ? (
           heading
         ) : (
           <div className={styles.titleRow}>
             {heading}
             {/* The `<h1>` draws the value, so the InlineEdit draws only its controls. */}
-            <div className={styles.titleEdit}>{cloneElement(titleEdit, { valueHidden: true })}</div>
+            <div className={styles.titleEdit}>{cloneElement(edit, { valueHidden: true })}</div>
           </div>
         )}
         {description === undefined ? null : <p className={styles.description}>{description}</p>}

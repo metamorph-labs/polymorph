@@ -18,6 +18,16 @@
       "doc": "Loads the trips again after a failure."
     },
     {
+      "name": "refreshing",
+      "type": "boolean",
+      "doc": "True while a refresh runs: the page keeps the trips it shows."
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void",
+      "doc": "Loads the trips again, from a pull or TalkBack's action."
+    },
+    {
       "name": "filterLabel",
       "type": "string"
     },
@@ -56,6 +66,12 @@
       },
       "onRetry": {
         "$": "onRetry"
+      },
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
       },
       "filters": {
         "component": "SegmentedControl",

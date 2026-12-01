@@ -8,7 +8,6 @@
 
 import {
   Badge,
-  Button,
   Card,
   Grid,
   Heading,
@@ -34,9 +33,11 @@ export interface TripsViewProps {
   onFilterChange: (value: string) => void
   refreshLabel: string
   onRefresh: () => void
+  /** Whether the list loads again under the trips it shows. */
+  refreshing: boolean
   empty: boolean
   emptyState: EmptyStateProps
-  /** Whether the list is loading. The refresh Button shows it too. */
+  /** Whether the list loads for the first time: placeholders of the cards’ shape stand in for them. */
   loading: boolean
   /** What the placeholders stand for, said once for the three. */
   loadingLabel: string
@@ -53,6 +54,7 @@ export function TripsView({
   onFilterChange,
   refreshLabel,
   onRefresh,
+  refreshing,
   empty,
   emptyState,
   loading,
@@ -63,16 +65,6 @@ export function TripsView({
     <ListPage
       title={title}
       description={description}
-      actions={
-        <Button
-          variant="outline"
-          tone="neutral"
-          icon="refresh"
-          label={refreshLabel}
-          loading={loading}
-          onClick={onRefresh}
-        />
-      }
       filters={
         <SegmentedControl
           size="sm"
@@ -85,6 +77,9 @@ export function TripsView({
       empty={empty}
       emptyState={emptyState}
       body="bare"
+      onRefresh={onRefresh}
+      refreshing={refreshing}
+      refreshLabel={refreshLabel}
     >
       {loading ? (
         <Grid columns={3} gap={5}>

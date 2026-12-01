@@ -44,6 +44,8 @@ final class TripsStore {
   private let wait: @Sendable () async -> Void
   private(set) var filter: Filter = .upcoming
   private(set) var loaded = false
+  /// Whether a refresh runs, while the trips shown stay.
+  private(set) var refreshing = false
 
   init(
     app: AppModel,
@@ -62,10 +64,15 @@ final class TripsStore {
     loaded = true
   }
 
-  /// Loads again under what is shown, as a pull to refresh does.
+  /// Loads again under what is shown, as a pull to refresh asks: `refreshing`
+  /// from the call until the load ends, and a call while one runs starts no
+  /// second.
   func refresh() async {
+    guard !refreshing else { return }
+    refreshing = true
     await wait()
     loaded = true
+    refreshing = false
   }
 
   func choose(_ filter: Filter) {
@@ -134,7 +141,7 @@ final class TripsStore {
       filterOptions: zip(Filter.allCases, app.words.trips.filters).map {
         PMSegmentedControlOption(value: $0.rawValue, label: $1)
       },
-      emptyState: emptyState, trips: rows)
+      emptyState: emptyState, trips: rows, refreshing: refreshing)
   }
 
   var actions: TripsActions {
@@ -144,18 +151,18 @@ final class TripsStore {
       onRetry: {
         self.app.retry()
         Task { await self.load() }
-      })
+      },
+      onRefresh: { Task { await self.refresh() } })
   }
 }
 
-/// Trips, rendered from its store: the first load when it appears, and a pull
-/// loads it again under what is shown.
+/// Trips, rendered from its store: the first load when it appears. The list
+/// takes the pull to refresh itself, through `onRefresh` and `refreshing`.
 struct TripsRoute: View {
   let store: TripsStore
 
   var body: some View {
     TripsView(model: store.model, actions: store.actions)
-      .refreshable { await store.refresh() }
       .task { if !store.loaded { await store.load() } }
   }
 }

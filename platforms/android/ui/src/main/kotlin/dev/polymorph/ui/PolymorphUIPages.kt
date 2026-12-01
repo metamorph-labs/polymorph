@@ -1,11 +1,13 @@
 // The page archetypes' shared parts (`design/archetypes/*.md`, and
 // `design/native/screen-contract.md` for the load states): the page column,
 // its insets, measure and gutter, one space step smaller in a region narrower
-// than 40rem; the body panel in Card's surface recipe; the failed state's
-// Alert; the loading state's Skeleton rows; the body of two regions that
-// stacks below 44rem (DetailPage, Dashboard); and the page-transitions
-// convention's pending ribbon and arrival (AuthPage). Every archetype draws
-// with them, so each is its regions and its states and nothing more.
+// than 40rem; the way back; the pull to refresh and its TalkBack action on the
+// page's title; the
+// body panel in Card's surface recipe; the failed state's Alert; the loading
+// state's Skeleton rows; the body of two regions that stacks below 44rem
+// (DetailPage, Dashboard); and the page-transitions convention's pending
+// ribbon and arrival (AuthPage). Every archetype draws with them, so each is
+// its regions and its states and nothing more.
 
 package dev.polymorph.ui
 
@@ -16,6 +18,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -27,14 +30,24 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.pullToRefresh
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
@@ -42,7 +55,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -64,11 +79,47 @@ import kotlin.math.min
  */
 @Composable
 fun PMPage(measure: Int, member: String, status: PMLoadStatus, content: @Composable ColumnScope.() -> Unit) {
+    PMPageScroll(measure, member, status, refresh = null, content = content)
+}
+
+/**
+ * The column of a page that takes `onRefresh` (`design/archetypes/list-page.md`,
+ * "Refreshing"): `PMPage`'s, in the pull to refresh's box, with the refresh in
+ * the identifier while `refresh` is offered. The page hands the same refresh to
+ * its title for TalkBack's action (`LocalPMPageRefresh`, `pmPageRefreshAction`).
+ * The box is composed whether or not a refresh is offered, so a page whose
+ * status moves to `loading` and back keeps its scroll position and what its
+ * fields hold.
+ */
+@Composable
+internal fun PMRefreshablePage(
+    measure: Int,
+    member: String,
+    status: PMLoadStatus,
+    refresh: PMPageRefresh?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    PMPageRefreshBox(refresh) { PMPageScroll(measure, member, status, refresh, content) }
+}
+
+/** The page's scroll container and its column; the identifier records the status and the refresh offered. */
+@Composable
+private fun PMPageScroll(
+    measure: Int,
+    member: String,
+    status: PMLoadStatus,
+    refresh: PMPageRefresh?,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     val theme = PM.theme
     val space = theme.defaultDensity.spacing
+    val attributes = buildMap {
+        put("status", status.kind)
+        refresh?.let { put("refresh", it.attribute) }
+    }
     Box(
         Modifier
-            .pmMember(member, mapOf("status" to status.kind))
+            .pmMember(member, attributes)
             .fillMaxSize()
             .background(theme.colors.bgApp.color)
             .imePadding()
@@ -84,6 +135,123 @@ fun PMPage(measure: Int, member: String, status: PMLoadStatus, content: @Composa
         }
     }
 }
+
+/**
+ * The page's way back (`design/components/page-header.md`, "The way back"):
+ * Button's ghost/neutral/sm with the `back` glyph, named `label`, calling
+ * `onBack`. PageHeader draws it above the title, DetailPage above its picture
+ * and its title, and MasterDetailPage above the detail it draws alone, so the
+ * drawing is decided once.
+ */
+@Composable
+internal fun PMPageBack(label: String, onBack: () -> Unit) {
+    PMButton(
+        icon = PMIconRole.Back,
+        label = label,
+        onClick = onBack,
+        size = PMControlSize.Sm,
+        appearance = PMButtonAppearance.GhostNeutral,
+    )
+}
+
+/**
+ * A refresh a page offers (`design/archetypes/list-page.md`, "Refreshing"):
+ * the archetype's `onRefresh`, whether one is `running` (its `refreshing`),
+ * and the name of the action TalkBack offers for it (its `refreshLabel`).
+ */
+internal class PMPageRefresh(val onRefresh: () -> Unit, val running: Boolean, val label: String) {
+    /** What the page's identifier records under `refresh`: `ready`, or `running` while a refresh runs. */
+    val attribute: String get() = if (running) "running" else "ready"
+}
+
+/**
+ * The refresh a page offers: with `onRefresh`, from every load status but
+ * `loading`, whatever `refreshing` says, because a loading page's Skeletons
+ * already say that it is loading. Without `onRefresh`, or while loading, none.
+ * The action's name is `refreshLabel`, else `PMStrings.refresh`.
+ */
+@Composable
+internal fun pmPageRefresh(
+    onRefresh: (() -> Unit)?,
+    refreshing: Boolean?,
+    refreshLabel: String?,
+    status: PMLoadStatus,
+): PMPageRefresh? {
+    val label = refreshLabel ?: PMSpecDefault.strings.refresh
+    if (onRefresh == null || status == PMLoadStatus.Loading) return null
+    return PMPageRefresh(onRefresh, refreshing == true, label)
+}
+
+/**
+ * Material 3's pull to refresh around a page's scroll container `content`,
+ * through the bridge: a pull down at the top of the scroll past the threshold
+ * calls `onRefresh`, and the indicator shows at the top centre during the pull
+ * and while the refresh is `running`. A pull while one runs starts none. With
+ * no refresh offered the box has no gesture and no indicator, and adds nothing
+ * to the layout or the semantics tree. Material's theme is the gesture's and
+ * the indicator's: the content is drawn with the text style, content colour,
+ * indication and selection colours the page was given.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun PMPageRefreshBox(refresh: PMPageRefresh?, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    val style = LocalTextStyle.current
+    val color = LocalContentColor.current
+    val indication = LocalIndication.current
+    val selection = LocalTextSelectionColors.current
+    PMMaterialTheme {
+        val state = rememberPullToRefreshState()
+        val gesture = if (refresh == null) {
+            Modifier
+        } else {
+            Modifier.pullToRefresh(isRefreshing = refresh.running, state = state, onRefresh = refresh.onRefresh)
+        }
+        Box(modifier.then(gesture)) {
+            CompositionLocalProvider(
+                LocalTextStyle provides style,
+                LocalContentColor provides color,
+                LocalIndication provides indication,
+                LocalTextSelectionColors provides selection,
+                content = content,
+            )
+            if (refresh != null) {
+                PullToRefreshDefaults.Indicator(
+                    state = state,
+                    isRefreshing = refresh.running,
+                    modifier = Modifier.align(Alignment.TopCenter),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The refresh a page archetype hands its PageHeader, provided around the
+ * header's call alone, so the header puts TalkBack's action on its title.
+ * Unprovided, null: a PageHeader drawn by itself offers no refresh.
+ */
+internal val LocalPMPageRefresh = compositionLocalOf<PMPageRefresh?> { null }
+
+/**
+ * TalkBack's way to a page's refresh, which a pull does not reach: an action on
+ * the page's title, the heading TalkBack reads first, named by the refresh's
+ * label, that calls `onRefresh`. A scroll container is no node TalkBack
+ * focuses, so an action there is offered to no one. Nothing while the page
+ * offers no refresh, and nothing while one runs, as a pull then starts none.
+ */
+internal fun Modifier.pmPageRefreshAction(refresh: PMPageRefresh?): Modifier =
+    if (refresh == null || refresh.running) {
+        this
+    } else {
+        semantics {
+            customActions = listOf(
+                CustomAccessibilityAction(refresh.label) {
+                    refresh.onRefresh()
+                    true
+                },
+            )
+        }
+    }
 
 
 /**

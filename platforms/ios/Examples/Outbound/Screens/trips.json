@@ -22,13 +22,25 @@
       "type": "(id: string, href: string) => void",
       "doc": "Opens the trip with this id."
     },
-    { "name": "onRetry", "type": "() => void", "doc": "Loads the trips again after a failure." }
+    { "name": "onRetry", "type": "() => void", "doc": "Loads the trips again after a failure." },
+    {
+      "name": "refreshing",
+      "type": "boolean",
+      "doc": "Whether a refresh runs, while the trips shown stay."
+    },
+    {
+      "name": "onRefresh",
+      "type": "() => void",
+      "doc": "Loads the trips again under what is shown, as a pull to refresh asks."
+    }
   ],
   "root": {
     "component": "ListPage",
     "props": {
       "title": "Trips",
       "onRetry": { "$": "onRetry" },
+      "onRefresh": { "$": "onRefresh" },
+      "refreshing": { "$": "refreshing" },
       "emptyState": { "$": "emptyState" },
       "filters": {
         "component": "SegmentedControl",

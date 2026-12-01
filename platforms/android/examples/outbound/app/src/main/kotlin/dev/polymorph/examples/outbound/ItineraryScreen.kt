@@ -86,13 +86,9 @@ fun ItineraryRoute(app: Outbound, tripId: String) {
         onRetry = { app.loads.retry("trip:$tripId") },
         title = trip.title,
         description = "${trip.start.long()}, ${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}",
+        pageBackLabel = app.data.words.book.back,
+        onPageBack = { app.router.back() },
         actions = {
-            PMButton(
-                label = app.data.words.book.back,
-                icon = PMIconRole.Back,
-                appearance = PMButtonAppearance.GhostNeutral,
-                onClick = { app.router.back() },
-            )
             PMButton(
                 label = words.budget,
                 icon = PMIconRole.Ledger,

@@ -193,8 +193,16 @@ const card = renderSystemCard(registry)
  * `packages/mcp/src/tools.test.ts` and `packages/mcp/transcript.test.ts` check
  * the same number from the tool that serves the card, so the three move
  * together.
+ *
+ * It also includes the page's way back and its refresh: `backLabel` and
+ * `onBack` on PageHeader and the archetypes that hold one (MasterDetailPage's
+ * `pageBackLabel` and `onPageBack`), and `onRefresh`, `refreshing` and
+ * `refreshLabel` on ListPage, DetailPage, Dashboard, SearchPage and
+ * MasterDetailPage, about 345 characters of prop names. A model not told of
+ * them puts a Back Button and a Refresh Button in `actions`, and on a phone
+ * wraps the page in a pull to refresh of its own. No member's purpose grew.
  */
-const BUDGET_CHARS = 40_910
+const BUDGET_CHARS = 41_251
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

@@ -6,6 +6,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { ArtifactPane } from './ai/ArtifactPane'
 import { AppShell } from './archetypes/AppShell'
+import { DetailPage } from './archetypes/DetailPage'
+import { ListPage } from './archetypes/ListPage'
 import { Calendar } from './controls/Calendar'
 import { ColorInput } from './controls/ColorInput'
 import { DatePicker } from './controls/DatePicker'
@@ -76,6 +78,22 @@ describe('a host’s language reaches every name the vocabulary would otherwise 
     render(<Breadcrumbs items={items} label="Fil d’Ariane" overflowLabel="Afficher le chemin" />)
     expect(screen.getByRole('navigation', { name: 'Fil d’Ariane' })).toBeTruthy()
     expect(screen.getByRole('button', { name: 'Afficher le chemin' })).toBeTruthy()
+  })
+
+  it('the page archetypes — the Refresh control', () => {
+    render(
+      <>
+        <ListPage title="Billets" emptyState={EMPTY} onRefresh={noop} refreshLabel="Actualiser">
+          <p>Les billets.</p>
+        </ListPage>
+        <DetailPage title="Northwind" onRefresh={noop} refreshLabel="Recharger">
+          <p>Le compte.</p>
+        </DetailPage>
+      </>,
+    )
+    expect(screen.getByRole('button', { name: 'Actualiser' })).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Recharger' })).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Refresh' })).toBeNull()
   })
 
   it('Drawer — the close control, as in Dialog', () => {

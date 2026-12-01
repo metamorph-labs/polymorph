@@ -66,8 +66,9 @@ export interface TripsPageProps {
 }
 
 /**
- * The trips, upcoming or past. Nothing is fetched, so the wait is a timer: it shows the skeletons
- * the list has while it loads, on arrival and on each refresh.
+ * The trips, upcoming or past. Nothing is fetched, so the wait is a timer. On arrival the list
+ * shows the skeletons it has while it loads; a refresh keeps the trips it shows, and the page's
+ * Refresh control is busy until it ends.
  */
 export function TripsPage({ loadMs = 700 }: TripsPageProps) {
   const { data, state } = useApp()
@@ -75,9 +76,11 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
   const extra = EXTRA.trips
   const [filter, setFilter] = useState<TripFilter>('upcoming')
   const [load, setLoad] = useState(0)
-  // The number of the load that has finished. The list is loading while it is behind `load`.
+  // The number of the load that has finished. The first load has not finished while it is -1,
+  // and a refresh runs while it is behind `load`.
   const [loaded, setLoaded] = useState(-1)
-  const loading = loadMs > 0 && loaded !== load
+  const loading = loadMs > 0 && loaded < 0
+  const refreshing = loadMs > 0 && loaded >= 0 && loaded !== load
 
   useEffect(() => {
     if (loadMs <= 0) return undefined
@@ -97,6 +100,7 @@ export function TripsPage({ loadMs = 700 }: TripsPageProps) {
       onFilterChange={(value) => setFilter(value as TripFilter)}
       refreshLabel={extra.refresh}
       onRefresh={() => setLoad((count) => count + 1)}
+      refreshing={refreshing}
       empty={!loading && trips.length === 0}
       emptyState={
         filter === 'upcoming'

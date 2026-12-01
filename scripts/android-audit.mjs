@@ -21,8 +21,9 @@ import { resolve } from 'node:path'
  *    - `:ui:testAndroidHostTest`, the Android target's host tests: the
  *      Back test of AppShell's drawer (`AppShellBackTest`), the Back test of
  *      MasterDetailPage's detail (`MasterDetailPageBackTest`), the keyboard
- *      test of a page's scroll region (`PageKeyboardTest`), the keyboard
- *      test of MultiSelect's search field (`MultiSelectKeyboardTest`), and
+ *      test of a page's scroll region (`PageKeyboardTest`), the refresh a
+ *      page offers TalkBack (`PageRefreshTest`), the keyboard test of
+ *      MultiSelect's search field (`MultiSelectKeyboardTest`), and
  *      the accessibility audit
  *      (`ui/src/androidHostTest/kotlin/…/AccessibilityAuditTest.kt`): every
  *      states fixture entry composed by Android's Compose runtime under

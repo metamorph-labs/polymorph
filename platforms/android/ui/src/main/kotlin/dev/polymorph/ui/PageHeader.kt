@@ -5,6 +5,18 @@
 // they do not, as the web's wrapping row does; on a phone that is usually below.
 // No border: the page body separates the header from what follows.
 //
+// The way back, with `backLabel` and `onBack` both given, is on a row of its
+// own above the title and the actions, `space.2` above the title because it
+// belongs to it, and first in reading order (`PMPageBack`). A page under a top
+// app bar that draws the up arrow takes neither, and then the header is drawn
+// as it is without them: the title is its first line.
+//
+// A page archetype that offers a refresh hands it to its header
+// (`LocalPMPageRefresh`), and the title, the heading TalkBack reads first,
+// carries TalkBack's action for it, named `refreshLabel`
+// (`design/archetypes/list-page.md`, "Refreshing"). A header handed none, or
+// drawn by itself, carries no action.
+//
 // The actions are the app's Buttons in an Inline: at most one solid, the rest
 // outline or ghost (the hierarchy law, held by review).
 
@@ -22,6 +34,7 @@ import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.offset
 import kotlin.math.max
 
 object PMPageHeader : PMPageHeaderRendering {
@@ -32,15 +45,21 @@ object PMPageHeader : PMPageHeaderRendering {
         val actions = props.actions
         val beside = space.s5
         val under = space.s4
+        val above = space.s2
+        val backLabel = props.backLabel
+        val onBack = props.onBack
+        val back = backLabel != null && onBack != null
+        val refresh = LocalPMPageRefresh.current
 
         Layout(
             content = {
+                if (backLabel != null && onBack != null) PMPageBack(backLabel, onBack)
                 Column(verticalArrangement = Arrangement.spacedBy(space.s2)) {
                     Text(
                         text = props.title,
                         style = theme.text.text2xl.textStyle,
                         color = theme.colors.textPrimary.color,
-                        modifier = Modifier.semantics { heading() },
+                        modifier = Modifier.semantics { heading() }.pmPageRefreshAction(refresh),
                     )
                     props.description?.let {
                         Text(
@@ -60,32 +79,44 @@ object PMPageHeader : PMPageHeaderRendering {
                 .padding(bottom = space.s6),
         ) { measurables, constraints ->
             // Offered no width to fill (a parent asking for an intrinsic width, a horizontal
-            // scroll), the header is as wide as its text and its actions side by side.
+            // scroll), the header is as wide as its text and its actions side by side, and
+            // no narrower than its way back.
             val bounded = constraints.hasBoundedWidth
-            val loose = constraints.copy(minWidth = 0, minHeight = 0)
-            if (measurables.size == 1) {
-                val text = measurables[0].measure(loose)
-                val width = if (bounded) constraints.maxWidth else max(constraints.minWidth, text.width)
-                return@Layout layout(width, text.height) { text.placeRelative(0, 0) }
+            // The way back, when drawn, is the first child, and the text and the actions
+            // are laid out under it as they are without it.
+            val wayBack = if (back) measurables[0].measure(constraints.copy(minWidth = 0, minHeight = 0)) else null
+            val top = if (wayBack != null) wayBack.height + above.roundToPx() else 0
+            val parts = if (wayBack != null) measurables.drop(1) else measurables
+            val least = max(constraints.minWidth, wayBack?.width ?: 0)
+            val loose = constraints.copy(minWidth = 0, minHeight = 0).offset(vertical = -top)
+            if (parts.size == 1) {
+                val text = parts[0].measure(loose)
+                val width = if (bounded) constraints.maxWidth else max(least, text.width)
+                return@Layout layout(width, top + text.height) {
+                    wayBack?.placeRelative(0, 0)
+                    text.placeRelative(0, top)
+                }
             }
             val gap = beside.roundToPx()
-            val actionsWidth = measurables[1].maxIntrinsicWidth(Constraints.Infinity)
-            val textWidth = measurables[0].maxIntrinsicWidth(Constraints.Infinity)
-            val width = if (bounded) constraints.maxWidth else max(constraints.minWidth, textWidth + gap + actionsWidth)
+            val actionsWidth = parts[1].maxIntrinsicWidth(Constraints.Infinity)
+            val textWidth = parts[0].maxIntrinsicWidth(Constraints.Infinity)
+            val width = if (bounded) constraints.maxWidth else max(least, textWidth + gap + actionsWidth)
             if (textWidth + gap + actionsWidth <= width) {
-                val text = measurables[0].measure(loose.copy(maxWidth = width - gap - actionsWidth))
-                val row = measurables[1].measure(Constraints.fixedWidth(actionsWidth))
-                layout(width, max(text.height, row.height)) {
-                    text.placeRelative(0, 0)
-                    row.placeRelative(width - actionsWidth, 0)
+                val text = parts[0].measure(loose.copy(maxWidth = width - gap - actionsWidth))
+                val row = parts[1].measure(Constraints.fixedWidth(actionsWidth))
+                layout(width, top + max(text.height, row.height)) {
+                    wayBack?.placeRelative(0, 0)
+                    text.placeRelative(0, top)
+                    row.placeRelative(width - actionsWidth, top)
                 }
             } else {
-                val text = measurables[0].measure(loose)
-                val row = measurables[1].measure(loose)
+                val text = parts[0].measure(loose)
+                val row = parts[1].measure(loose)
                 val stacked = under.roundToPx()
-                layout(width, text.height + stacked + row.height) {
-                    text.placeRelative(0, 0)
-                    row.placeRelative(0, text.height + stacked)
+                layout(width, top + text.height + stacked + row.height) {
+                    wayBack?.placeRelative(0, 0)
+                    text.placeRelative(0, top)
+                    row.placeRelative(0, top + text.height + stacked)
                 }
             }
         }
@@ -101,6 +132,8 @@ object PageHeaderStates : PMStates {
     private const val description = "Everything customers have asked, newest first."
     private const val create = "New ticket"
     private const val export = "Export"
+    private const val back = "Back to projects"
+    private const val oldest = "Everything customers have asked for, oldest first."
 
     @Composable
     private fun Actions() {
@@ -120,6 +153,13 @@ object PageHeaderStates : PMStates {
             },
             PMStateEntry("long title and actions", expect = mapOf("actions" to "true")) {
                 PMPageHeader(actions = { Actions() }, title = long)
+            },
+            // A page reached from another, in a frame that draws no way back of its own.
+            PMStateEntry(
+                "with a way back — the back above the title, before the h1",
+                expect = mapOf("actions" to "true", "contains" to "Button[variant=ghost tone=neutral size=sm icon-only=]"),
+            ) {
+                PMPageHeader(actions = { Actions() }, backLabel = back, description = oldest, onBack = {}, title = title)
             },
         )
 }

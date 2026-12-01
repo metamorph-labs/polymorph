@@ -43,10 +43,11 @@ Trips, the itinerary, the budget) in that state. A failed screen's retry ends th
 
 ## What is not a member
 
-- Pull to refresh on Trips is Material's `PullToRefreshBox` inside `PMBespoke`. No member has
-  the gesture.
 - The map on the stay screen is a drawn placeholder inside `PMBespoke` (`MapPlaceholder.kt`).
   A map view needs a network, a key or a tile set, and the app has none of them.
+
+Pull to refresh on Trips is ListPage's: the spec binds `onRefresh` and `refreshing`, and the
+trips store sets `refreshing` around its refresh.
 
 ## The data file's name
 

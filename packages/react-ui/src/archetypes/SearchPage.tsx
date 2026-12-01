@@ -68,8 +68,8 @@ export interface SearchPageProps {
    */
   stickySearch?: boolean
   /**
-   * Loads the results, running the query again again (`design/archetypes/list-page.md`, Refreshing). With it the
-   * page draws its Refresh control at the end of the header's actions.
+   * Runs the query again (`design/archetypes/list-page.md`, Refreshing). With it the page
+   * draws its Refresh control at the end of the header's actions.
    */
   onRefresh?: () => void
   /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */

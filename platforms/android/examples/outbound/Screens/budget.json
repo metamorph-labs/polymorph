@@ -124,19 +124,11 @@
       "stats": {
         "$": "stats"
       },
-      "actions": {
-        "component": "Button",
-        "props": {
-          "variant": "ghost",
-          "tone": "neutral",
-          "icon": "back",
-          "label": {
-            "$": "backLabel"
-          },
-          "onClick": {
-            "$": "onBack"
-          }
-        }
+      "backLabel": {
+        "$": "backLabel"
+      },
+      "onBack": {
+        "$": "onBack"
       },
       "primary": [
         {

@@ -225,10 +225,20 @@ page archetype opens with its own heading, and the frame's bars hold no title. O
 navigation bar is inline and untitled, and a page pushed onto the stack is under the system's
 navigation bar, which draws Back and no title. A frame bar that would hold nothing is not drawn:
 AppShell's topbar on the web and on Android, and the navigation bar of the iOS tab bar's root page,
-when the app passes no topbar slot and there is no drawer to open. DetailPage draws a back action
-of its own only when the app passes `backLabel` and `onBack`. A DetailPage pushed onto the iOS
-stack passes neither, because the system's navigation bar draws Back and a second one would lead
-to the same place.
+when the app passes no topbar slot and there is no drawer to open. Every page archetype draws a back action
+of its own only when the app passes `backLabel` and `onBack` (MasterDetailPage: `pageBackLabel` and
+`onPageBack`), above its title, as PageHeader draws it. A page pushed onto the iOS stack passes
+neither, because the system's navigation bar draws Back and a second one would lead to the same
+place; so does a page under a Compose top app bar that draws the up arrow. A page whose frame
+draws no Back, such as a page pushed onto an Android stack under AppShell, passes both.
+
+**Who refreshes a page.** ListPage, DetailPage, Dashboard, SearchPage and MasterDetailPage take
+`onRefresh` and `refreshing`. The page's scroll takes the platform's pull to refresh: SwiftUI's
+`refreshable` on iOS, whose spinner stays until `refreshing` is false again, and Material 3's pull
+to refresh on Android, with an action TalkBack offers on the page's title. The app writes no
+`refreshable` and no pull-to-refresh box of its own. It sets `refreshing` while its refresh runs
+and leaves `loadStatus` as it is, because a refresh is not the first load
+(`design/archetypes/list-page.md`, "Refreshing").
 
 **Who pads for the system bars.** On iOS the system's containers keep the content inside the safe
 area, and a member pads for nothing. On Android the app draws edge to edge, which is the default

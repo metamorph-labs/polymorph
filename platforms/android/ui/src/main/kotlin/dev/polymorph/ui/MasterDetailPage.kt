@@ -19,9 +19,9 @@
 //   `emptyState`, centred.
 // - **Below 48rem** (a phone): one pane. While `detail` is absent the list
 //   fills it. While `detail` is given the detail fills it under the way back,
-//   Button's ghost/neutral/sm with the `back` glyph, named `backLabel`, as
-//   DetailPage's, which stays put while the detail scrolls under it. The
-//   system's Back does what the way back does: both call `onBack`, in which
+//   Button's ghost/neutral/sm with the `back` glyph, named `backLabel`, drawn
+//   as DetailPage's (`PMPageBack`), which stays put while the detail scrolls
+//   under it. The system's Back does what the way back does: both call `onBack`, in which
 //   the app clears its selection, through Compose's Back handler, which goes
 //   through the activity's own Back dispatcher (`SystemBack`). The list stays
 //   composed, unplaced and out of the semantics tree, while the
@@ -35,6 +35,18 @@
 // its first focusable element, because Compose cannot ask a list which item is
 // current. Picking an item in the split moves nothing, and neither does a page
 // composed with `detail` already given.
+//
+// Two ways back. `backLabel` and `onBack` lead from the detail to the list, as
+// above. The page's own way back, to the page it was reached from, is
+// PageHeader's: `pageBackLabel` and `onPageBack`, drawn above the title when
+// both are given, in either arrangement. With the detail drawn alone both are
+// drawn: the page's above the title, the list's above the detail.
+//
+// With `onRefresh` each pane's scroll takes the pull to refresh, the list
+// pane's and the detail's, and both call it; each shows the indicator while
+// `refreshing`. TalkBack's action for it is on the page's title, the one
+// place for the page (`design/archetypes/list-page.md`, "Refreshing"). Both
+// panes stay while a refresh runs, and a loading page offers none.
 //
 // The load status (`design/native/screen-contract.md`): the header renders in
 // every state. `loading` draws Skeleton rows in the list pane; `failed` a
@@ -108,10 +120,12 @@ object PMMasterDetailPage : PMMasterDetailPageRendering {
                 }
             }
 
+            val refresh = pmPageRefresh(props.onRefresh, props.refreshing, props.refreshLabel, status)
             val attributes = buildMap {
                 put("status", status.kind)
                 put("layout", if (single) "single" else "split")
                 if (single) put("pane", if (detail != null) "detail" else "list")
+                refresh?.let { put("refresh", it.attribute) }
             }
             Column(
                 Modifier
@@ -123,33 +137,36 @@ object PMMasterDetailPage : PMMasterDetailPageRendering {
                 verticalArrangement = Arrangement.spacedBy(space.s5),
             ) {
                 Box(Modifier.onFocusChanged { if (it.hasFocus) focus.last = null }) {
-                    PMPageHeader(actions = props.actions, description = props.description, title = props.title)
+                    // The title carries TalkBack's action for the refresh.
+                    CompositionLocalProvider(LocalPMPageRefresh provides refresh) {
+                        PMPageHeader(
+                            actions = props.actions,
+                            backLabel = props.pageBackLabel,
+                            description = props.description,
+                            onBack = props.onPageBack,
+                            title = props.title,
+                        )
+                    }
                 }
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     if (single) {
-                        ListPane(props, focus, Modifier.focusRequester(listFocus).then(if (detail != null) Hidden else Modifier))
+                        ListPane(props, focus, refresh, Modifier.focusRequester(listFocus), hidden = detail != null)
                         if (detail != null) {
                             Column(Modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) focus.last = PMMasterDetailPane.Detail }) {
                                 Box(Modifier.padding(bottom = space.s3).focusRequester(backFocus).focusGroup()) {
-                                    PMButton(
-                                        icon = PMIconRole.Back,
-                                        label = props.backLabel,
-                                        onClick = props.onBack,
-                                        size = PMControlSize.Sm,
-                                        appearance = PMButtonAppearance.GhostNeutral,
-                                    )
+                                    PMPageBack(props.backLabel, props.onBack)
                                 }
-                                Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())) { detail() }
+                                DetailScroll(refresh, Modifier.weight(1f).fillMaxWidth(), detail)
                             }
                         }
                     } else {
                         CompositionLocalProvider(LocalPMSplitPaneLayout provides PMSplitPaneLayout.Split) {
                             PMSplitPane(
                                 defaultRatio = PMRecipe.masterDetailListShare.toDouble(),
-                                end = { DetailPane(props, focus) },
+                                end = { DetailPane(props, focus, refresh) },
                                 endMin = PMRecipe.masterDetailDetailMin.value.toDouble(),
                                 label = props.listLabel,
-                                start = { ListPane(props, focus, Modifier.focusRequester(listFocus)) },
+                                start = { ListPane(props, focus, refresh, Modifier.focusRequester(listFocus), hidden = false) },
                                 startMin = PMRecipe.masterDetailListMin.value.toDouble(),
                             )
                         }
@@ -161,34 +178,52 @@ object PMMasterDetailPage : PMMasterDetailPageRendering {
 
     /**
      * The list pane: a group named by `listLabel` that scrolls on its own, or
-     * the load state's stand-in in its place. Focus asked of it enters its
-     * first focusable element.
+     * the load state's stand-in in its place, and takes the page's pull to
+     * refresh. Focus asked of it enters its first focusable element. While
+     * `hidden` it is kept composed but not placed, and out of the semantics
+     * tree, with its pull and its indicator.
      */
     @Composable
-    private fun ListPane(props: PMMasterDetailPageProps, focus: PMMasterDetailFocus, modifier: Modifier) {
+    private fun ListPane(
+        props: PMMasterDetailPageProps,
+        focus: PMMasterDetailFocus,
+        refresh: PMPageRefresh?,
+        modifier: Modifier,
+        hidden: Boolean,
+    ) {
         val space = PM.theme.defaultDensity.spacing
-        Box(
-            modifier
-                .fillMaxSize()
-                .onFocusChanged { if (it.hasFocus) focus.last = PMMasterDetailPane.List }
-                .semantics {
-                    contentDescription = props.listLabel
-                    isTraversalGroup = true
+        PMPageRefreshBox(refresh, if (hidden) Hidden else Modifier) {
+            Box(
+                modifier
+                    .fillMaxSize()
+                    .onFocusChanged { if (it.hasFocus) focus.last = PMMasterDetailPane.List }
+                    .semantics {
+                        contentDescription = props.listLabel
+                        isTraversalGroup = true
+                    }
+                    .focusGroup()
+                    .verticalScroll(rememberScrollState()),
+            ) {
+                when (val status = props.loadStatus) {
+                    PMLoadStatus.Ready, PMLoadStatus.Empty -> props.list()
+                    PMLoadStatus.Loading -> Box(Modifier.padding(vertical = space.s4)) { PMPageSkeletonRows() }
+                    is PMLoadStatus.Failed -> PMPageFailure(status.message, props.onRetry)
                 }
-                .focusGroup()
-                .verticalScroll(rememberScrollState()),
-        ) {
-            when (val status = props.loadStatus) {
-                PMLoadStatus.Ready, PMLoadStatus.Empty -> props.list()
-                PMLoadStatus.Loading -> Box(Modifier.padding(vertical = space.s4)) { PMPageSkeletonRows() }
-                is PMLoadStatus.Failed -> PMPageFailure(status.message, props.onRetry)
             }
+        }
+    }
+
+    /** The detail, scrolling on its own, taking the page's pull to refresh. */
+    @Composable
+    private fun DetailScroll(refresh: PMPageRefresh?, modifier: Modifier, detail: PMContent) {
+        PMPageRefreshBox(refresh, modifier) {
+            Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { detail() }
         }
     }
 
     /** The detail pane beside the list: the detail, scrolling on its own, or the empty state, centred. */
     @Composable
-    private fun DetailPane(props: PMMasterDetailPageProps, focus: PMMasterDetailFocus) {
+    private fun DetailPane(props: PMMasterDetailPageProps, focus: PMMasterDetailFocus, refresh: PMPageRefresh?) {
         val space = PM.theme.defaultDensity.spacing
         val detail = props.detail
         Box(
@@ -198,7 +233,7 @@ object PMMasterDetailPage : PMMasterDetailPageRendering {
                 .padding(start = space.s5),
         ) {
             if (detail != null) {
-                Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) { detail() }
+                DetailScroll(refresh, Modifier.fillMaxSize(), detail)
             } else {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     PMEmptyState(
@@ -293,6 +328,7 @@ object MasterDetailPageStates : PMStates {
     private const val description = "Every ticket customers have opened, newest first."
     private const val listLabel = "Tickets"
     private const val backLabel = "All tickets"
+    private const val pageBackLabel = "Back to projects"
     private const val subject = "Invoice shows the wrong currency"
     private const val opened = "Bao Tran · opened an hour ago"
     private const val body =
@@ -363,6 +399,9 @@ object MasterDetailPageStates : PMStates {
         times: Int = 1,
         selected: Boolean = false,
         actions: Boolean = false,
+        pageBack: Boolean = false,
+        refresh: Boolean = false,
+        refreshing: Boolean = false,
     ) {
         PMMasterDetailPage(
             loadStatus = status,
@@ -379,6 +418,10 @@ object MasterDetailPageStates : PMStates {
             list = { Tickets(current, times) },
             listLabel = listLabel,
             onBack = {},
+            onPageBack = if (pageBack) ({}) else null,
+            onRefresh = if (refresh || refreshing) ({}) else null,
+            pageBackLabel = if (pageBack) pageBackLabel else null,
+            refreshing = refreshing,
             title = title,
         )
     }
@@ -425,5 +468,21 @@ object MasterDetailPageStates : PMStates {
                 "failed — the Alert in place of the list",
                 expect = mapOf("status" to "failed", "contains" to "Alert"),
             ) { PMFixturePhone { Page(PMLoadStatus.Failed(failure)) } },
+            // The page's own way back, to the page it was reached from, above the title. Native
+            // draws no Refresh control: each pane's scroll takes the pull.
+            PMStateEntry(
+                "a way back and a refresh — the page’s way back above the title, Refresh after the actions",
+                expect = mapOf(
+                    "status" to "ready",
+                    "layout" to "split",
+                    "refresh" to "ready",
+                    "contains" to "Button[variant=ghost tone=neutral size=sm icon-only=],SplitPane,List,Heading",
+                ),
+            ) { Split { Page(current = 1, selected = true, actions = true, pageBack = true, refresh = true) } },
+            // A refresh is not the first load: the list and the detail stay.
+            PMStateEntry(
+                "refreshing — both panes stay while the Refresh control is busy",
+                expect = mapOf("status" to "ready", "layout" to "split", "refresh" to "running", "contains" to "SplitPane,List,Heading"),
+            ) { Split { Page(current = 1, selected = true, refreshing = true) } },
         )
 }

@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { Input } from '../controls/Input'

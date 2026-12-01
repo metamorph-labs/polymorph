@@ -18,6 +18,12 @@
 // Skeleton rows in the primary region; `failed` a danger Alert in place of the
 // stats and the regions, with `onRetry` when it is set; `empty` is `ready`,
 // because each panel's members carry their own empty states.
+//
+// The header draws the way back above the title with `backLabel` and `onBack`.
+// With `onRefresh` the page's scroll container takes the pull to refresh, as
+// ListPage's does (`design/archetypes/list-page.md`, "Refreshing"), with
+// TalkBack's action on the title: the stats and the panels stay while
+// `refreshing`, and a loading page offers none.
 
 package dev.polymorph.ui
 
@@ -29,6 +35,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 
 object PMDashboard : PMDashboardRendering {
@@ -41,8 +48,18 @@ object PMDashboard : PMDashboardRendering {
         val space = theme.defaultDensity.spacing
         val status = props.loadStatus
         val stats = props.stats ?: emptyList()
-        PMPage(PMRecipe.dashboardMeasure, "Dashboard", status) {
-            PMPageHeader(actions = props.actions, description = props.description, title = props.title)
+        val refresh = pmPageRefresh(props.onRefresh, props.refreshing, props.refreshLabel, status)
+        PMRefreshablePage(PMRecipe.dashboardMeasure, "Dashboard", status, refresh) {
+            // The title carries TalkBack's action for the refresh.
+            CompositionLocalProvider(LocalPMPageRefresh provides refresh) {
+                PMPageHeader(
+                    actions = props.actions,
+                    backLabel = props.backLabel,
+                    description = props.description,
+                    onBack = props.onBack,
+                    title = props.title,
+                )
+            }
             when (status) {
                 PMLoadStatus.Ready, PMLoadStatus.Empty -> {
                     if (stats.isNotEmpty()) {
@@ -98,8 +115,9 @@ object PMDashboard : PMDashboardRendering {
 
 /**
  * Dashboard's states: the four load states over three stats, a primary table
- * panel and a secondary panel, and the spec's entries with four stats and with
- * no secondary. Each names what its body holds (`contains`).
+ * panel and a secondary panel, the spec's entries with four stats and with no
+ * secondary, and one project's overview reached from another page, which
+ * refreshes. Each names what its body holds (`contains`).
  */
 object DashboardStates : PMStates {
     override val member = "Dashboard"
@@ -107,6 +125,9 @@ object DashboardStates : PMStates {
     private const val title = "Support"
     private const val description = "How the queue is doing this week."
     private const val failure = "The dashboard could not be loaded."
+    private const val project = "Atlas"
+    private const val overview = "Overview"
+    private const val back = "Back to projects"
 
     private val three = listOf(
         PMStatProps(label = "Open", value = "128"),
@@ -137,15 +158,27 @@ object DashboardStates : PMStates {
     }
 
     @Composable
-    private fun Page(status: PMLoadStatus, stats: List<PMStatProps> = three, secondary: Boolean = true) {
+    private fun Page(
+        status: PMLoadStatus,
+        stats: List<PMStatProps> = three,
+        secondary: Boolean = true,
+        heading: String = title,
+        wayBack: Boolean = false,
+        refresh: Boolean = false,
+        refreshing: Boolean = false,
+    ) {
         PMDashboard(
             loadStatus = status,
             onRetry = {},
+            backLabel = if (wayBack) back else null,
             description = description,
+            onBack = if (wayBack) ({}) else null,
+            onRefresh = if (refresh || refreshing) ({}) else null,
             primary = { Primary() },
+            refreshing = refreshing,
             secondary = if (secondary) ({ Secondary() }) else null,
             stats = stats,
-            title = title,
+            title = heading,
         )
     }
 
@@ -169,5 +202,20 @@ object DashboardStates : PMStates {
                     Box(Modifier.fillMaxWidth().height(PM.theme.defaultDensity.spacing.s10 * TABLET)) { Page(PMLoadStatus.Ready, stats = four) }
                 }
             },
+            // One project's overview, reached from the list of projects. Native draws no Refresh
+            // control: the scroll takes the pull.
+            PMStateEntry(
+                "a way back and a refresh — back above the title, Refresh after the actions",
+                expect = mapOf(
+                    "status" to "ready",
+                    "refresh" to "ready",
+                    "contains" to "Button[variant=ghost tone=neutral size=sm icon-only=],Stat,DataTable",
+                ),
+            ) { Page(PMLoadStatus.Ready, secondary = false, heading = project, wayBack = true, refresh = true) },
+            // A refresh is not the first load: the numbers and the panels stay.
+            PMStateEntry(
+                "refreshing — the numbers stay while the Refresh control is busy",
+                expect = mapOf("status" to "ready", "refresh" to "running", "contains" to "Stat,DataTable"),
+            ) { Page(PMLoadStatus.Ready, secondary = false, heading = overview, refreshing = true) },
         )
 }

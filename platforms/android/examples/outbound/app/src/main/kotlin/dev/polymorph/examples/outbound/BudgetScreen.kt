@@ -7,8 +7,6 @@ package dev.polymorph.examples.outbound
 
 import androidx.compose.runtime.Composable
 import dev.polymorph.ui.PMBarChart
-import dev.polymorph.ui.PMButton
-import dev.polymorph.ui.PMButtonAppearance
 import dev.polymorph.ui.PMChartSeries
 import dev.polymorph.ui.PMChartValue
 import dev.polymorph.ui.PMChartXAxis
@@ -22,7 +20,6 @@ import dev.polymorph.ui.PMDonutCenter
 import dev.polymorph.ui.PMDonutChart
 import dev.polymorph.ui.PMDonutSegment
 import dev.polymorph.ui.PMEmptyStateProps
-import dev.polymorph.ui.PMIconRole
 import dev.polymorph.ui.PMLoadStatus
 import dev.polymorph.ui.PMStatProps
 import dev.polymorph.ui.PMValueFormat
@@ -108,14 +105,8 @@ fun BudgetScreen(model: BudgetModel, actions: BudgetActions) {
             }
         },
         description = model.tripTitle,
-        actions = {
-            PMButton(
-                label = model.backLabel,
-                appearance = PMButtonAppearance.GhostNeutral,
-                icon = PMIconRole.Back,
-                onClick = actions::onBack,
-            )
-        },
+        backLabel = model.backLabel,
+        onBack = actions::onBack,
         stats = model.stats,
     )
 }

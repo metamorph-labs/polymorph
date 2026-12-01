@@ -21,14 +21,14 @@
 //   starts `space.5` off the seam; with no `detail` it is the `emptyState`,
 //   centred.
 // - **Below 48rem** (an iPhone): one pane. While `detail` is absent the list
-//   fills it. While `detail` is given the detail fills it under the way back,
-//   Button's ghost/neutral/sm with the `back` glyph, named `backLabel`, as
-//   DetailPage's, which stays put while the detail scrolls under it and calls
-//   `onBack`, in which the app clears its selection. The list stays in the
-//   view tree, hidden and out of the accessibility tree, while the detail is
-//   drawn alone, so its scroll position and what it keeps itself survive the
-//   way back. When the detail replaces the list, VoiceOver moves to the way
-//   back, as it moves into a pushed screen.
+//   fills it. While `detail` is given the detail fills it under the way back
+//   (`PMPageBack`), Button's ghost/neutral/sm with the `back` glyph, named
+//   `backLabel`, as DetailPage's, which stays put while the detail scrolls
+//   under it and calls `onBack`, in which the app clears its selection. The
+//   list stays in the view tree, hidden and out of the accessibility tree,
+//   while the detail is drawn alone, so its scroll position and what it keeps
+//   itself survive the way back. When the detail replaces the list, VoiceOver
+//   moves to the way back, as it moves into a pushed screen.
 //
 // The list pane is a container named by `listLabel`, the web's region. The
 // load status (`design/native/screen-contract.md`): the header renders in
@@ -36,6 +36,16 @@
 // danger Alert in place of the list, with `onRetry` when it is set; `empty` is
 // `ready`, because the list draws its own empty state. The root carries
 // `layout=split|single`, and `pane=list|detail` in the single arrangement.
+//
+// The page's own way back, to the page it was reached from, is the header's:
+// `pageBackLabel` and `onPageBack`, drawn above the title when both are
+// given, in either arrangement. With the detail drawn alone both ways back
+// are drawn, the page's above the title and the list's above the detail.
+// With `onRefresh` each pane's scroll view, the list's and the detail's,
+// takes the platform's pull to refresh, and both call `onRefresh`; the
+// spinner shows until `refreshing` is false again, and the page offers it in
+// every state but `loading` (`list-page.md`, Refreshing). A refresh keeps
+// both panes.
 
 import PolymorphTokens
 import SwiftUI
@@ -61,7 +71,8 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
       VStack(alignment: .leading, spacing: space.s5) {
         PMPageHeader(
           props: PMPageHeaderProps(
-            title: props.title, description: props.description, actions: props.actions))
+            title: props.title, backLabel: props.pageBackLabel, onBack: props.onPageBack,
+            description: props.description, actions: props.actions))
         Group {
           if single {
             pane
@@ -76,7 +87,7 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
       .frame(width: width, height: proxy.size.height, alignment: .top)
       .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
       .accessibilityElement(children: .contain)
-      .pmMember("MasterDetailPage", Self.attributes(props, single: single))
+      .pmMember("MasterDetailPage", Self.attributes(props, single: single, refresh: refresh))
       .onChange(of: single && props.detail != nil) { _, alone in
         if alone { backSpoken = true }
       }
@@ -84,12 +95,18 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
     .background(theme.colors.bgApp.color)
   }
 
+  /// The page's refresh, which each pane's scroll view takes.
+  private var refresh: PMPageRefresh? {
+    PMPageRefresh(
+      onRefresh: props.onRefresh, refreshing: props.refreshing, status: props.loadStatus)
+  }
+
   private static func attributes(
-    _ props: PMMasterDetailPageProps, single: Bool
+    _ props: PMMasterDetailPageProps, single: Bool, refresh: PMPageRefresh?
   ) -> [String: String] {
     var found = ["status": props.loadStatus.kind, "layout": single ? "single" : "split"]
     if single { found["pane"] = props.detail == nil ? "list" : "detail" }
-    return found
+    return PMPageRefresh.attributes(found, refresh)
   }
 
   /// The split: the list in SplitPane's start pane, the detail or the empty
@@ -121,13 +138,9 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
         .allowsHitTesting(!alone)
       if let detail = props.detail {
         VStack(alignment: .leading, spacing: 0) {
-          PMButton(
-            props: PMButtonProps(
-              label: props.backLabel, appearance: .ghostNeutral, size: .sm, icon: .back,
-              onClick: props.onBack)
-          )
-          .modifier(PMMasterDetailSpoken(spoken: $backSpoken))
-          .padding(.bottom, theme.defaultDensity.space.s3)
+          PMPageBack(label: props.backLabel, onBack: props.onBack)
+            .modifier(PMMasterDetailSpoken(spoken: $backSpoken))
+            .padding(.bottom, theme.defaultDensity.space.s3)
           scrolling(detail)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -169,15 +182,17 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
     }
   }
 
-  /// `content` in a vertical scroll view, or at rest where the harness draws
-  /// no scroll view: from its top, cut at the pane's end, as the scroll view
-  /// shows it before it scrolls.
+  /// `content` in a vertical scroll view, which takes the page's pull to
+  /// refresh, or at rest where the harness draws no scroll view: from its
+  /// top, cut at the pane's end, as the scroll view shows it before it
+  /// scrolls.
   @ViewBuilder
   private func scrolling(_ content: PMContent) -> some View {
     let column = VStack(alignment: .leading, spacing: 0) { content }
       .frame(maxWidth: .infinity, alignment: .topLeading)
     if scrolls {
-      ScrollView { column }
+      ScrollView { column.pmPageScrollContent() }
+        .modifier(PMPageRefreshable(refresh: refresh))
     } else {
       column
         .frame(minHeight: 0, maxHeight: .infinity, alignment: .top)
@@ -304,9 +319,14 @@ public struct MasterDetailPageStates: PMStates {
 
   private static func page(
     _ status: PMLoadStatus = .ready, list: PMContent = list(current: nil),
-    detail: PMContent? = nil, actions: Bool = false
+    detail: PMContent? = nil, actions: Bool = false, pageBack: Bool = false,
+    refreshing: Bool? = nil
   ) -> some View {
-    PMMasterDetailHarness {
+    var onPageBack: (@MainActor () -> Void)?
+    if pageBack { onPageBack = {} }
+    var onRefresh: (@MainActor () -> Void)?
+    if refreshing != nil { onRefresh = {} }
+    return PMMasterDetailHarness {
       PMMasterDetailPage(
         props: PMMasterDetailPageProps(
           loadStatus: status,
@@ -322,7 +342,11 @@ public struct MasterDetailPageStates: PMStates {
           description: "Every ticket customers have opened, newest first.",
           actions: actions
             ? AnyView(PMButton(props: PMButtonProps(label: "New ticket", icon: .add))) : nil,
-          detail: detail))
+          detail: detail,
+          pageBackLabel: pageBack ? "Back to projects" : nil,
+          onPageBack: onPageBack,
+          onRefresh: onRefresh,
+          refreshing: refreshing))
     }
   }
 
@@ -379,6 +403,31 @@ public struct MasterDetailPageStates: PMStates {
         expect: ["status": "failed", "contains": "Alert"]
       ) {
         Self.page(.failed(message: Self.failure))
+      },
+      // iOS draws no Refresh control: each pane's scroll view takes the pull,
+      // and the identifier says that the page offers it.
+      PMStateEntry(
+        "a way back and a refresh — the page’s way back above the title, Refresh after the actions",
+        expect: [
+          "status": "ready", "layout": "split", "refresh": "ready",
+          "contains": "PageHeader,Button[variant=ghost tone=neutral size=sm],SplitPane,List,Heading",
+        ]
+      ) {
+        Self.page(
+          list: Self.list(current: 1), detail: Self.detail(), actions: true, pageBack: true,
+          refreshing: false
+        )
+        .pmFixtureWidth(PMFixtureWindow.landscapeIPad)
+      },
+      PMStateEntry(
+        "refreshing — both panes stay while the Refresh control is busy",
+        expect: [
+          "status": "ready", "layout": "split", "refresh": "running",
+          "contains": "SplitPane,List,Heading",
+        ]
+      ) {
+        Self.page(list: Self.list(current: 1), detail: Self.detail(), refreshing: true)
+          .pmFixtureWidth(PMFixtureWindow.landscapeIPad)
       },
     ]
   }

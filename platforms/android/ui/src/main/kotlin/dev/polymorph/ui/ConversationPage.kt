@@ -33,6 +33,10 @@
 // requires it with `aside`; the contract cannot pair two optional props, so a
 // page given an aside without one names it by its title. The root carries
 // `aside=split|drawer` while an aside is given.
+//
+// The header draws the way back above the title with `backLabel` and `onBack`:
+// a conversation reached from the list of them, in a frame that draws no way
+// back. The page takes no refresh: the thread arrives as it is written.
 
 package dev.polymorph.ui
 
@@ -107,7 +111,9 @@ object PMConversationPage : PMConversationPageRendering {
                             )
                         }
                     }) else null,
+                    backLabel = props.backLabel,
                     description = props.description,
+                    onBack = props.onBack,
                     title = props.title,
                 )
                 Box(Modifier.weight(1f).fillMaxWidth()) {
@@ -207,6 +213,7 @@ object ConversationPageStates : PMStates {
     private const val failure = "The conversation could not be loaded."
     private const val artifact = "Artifact"
     private const val label = "Conversation"
+    private const val back = "Back to conversations"
     private const val first = "Why did the webhook retry twice last night?"
     private const val second = "The receiver answered the first delivery with a **429**, so the retry carried the same key and was refused."
     private const val code = "export function retry(key: string) {\n  return send(key, { attempts: 5 })\n}"
@@ -233,16 +240,18 @@ object ConversationPageStates : PMStates {
     }
 
     @Composable
-    private fun Page(status: PMLoadStatus, aside: Boolean = false, empty: Boolean = false) {
+    private fun Page(status: PMLoadStatus, aside: Boolean = false, empty: Boolean = false, wayBack: Boolean = false) {
         PMFixturePhone {
             PMConversationPage(
                 loadStatus = status,
                 onRetry = {},
-                actions = { PMButton(icon = PMIconRole.Add, iconOnly = true, label = "New conversation", size = PMControlSize.Sm, appearance = PMButtonAppearance.GhostNeutral) },
+                actions = if (wayBack) null else ({ PMButton(icon = PMIconRole.Add, iconOnly = true, label = "New conversation", size = PMControlSize.Sm, appearance = PMButtonAppearance.GhostNeutral) }),
                 aside = if (aside) ({ Aside() }) else null,
                 asideLabel = if (aside) artifact else null,
+                backLabel = if (wayBack) back else null,
                 composer = { Composer() },
-                description = description,
+                description = if (wayBack) null else description,
+                onBack = if (wayBack) ({}) else null,
                 thread = {
                     if (empty) {
                         PMChatThread(empty = { PMEmptyState(title = "Start a conversation") }, label = label)
@@ -277,5 +286,10 @@ object ConversationPageStates : PMStates {
                     Box(Modifier.fillMaxWidth().height(PM.theme.defaultDensity.spacing.s10 * TABLET)) { Page(PMLoadStatus.Ready, aside = true) }
                 }
             },
+            // A conversation reached from the list of them, in a frame that draws no way back.
+            PMStateEntry(
+                "a way back — the back above the title, before the h1",
+                expect = mapOf("status" to "ready", "contains" to "Button[variant=ghost tone=neutral size=sm icon-only=],ChatThread,PromptInput"),
+            ) { Page(PMLoadStatus.Ready, wayBack = true) },
         )
 }

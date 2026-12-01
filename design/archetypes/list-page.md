@@ -143,8 +143,10 @@ AuthPage and ConversationPage do not take it (each spec says why).
   shows at its top from the pull until `refreshing` is false again, and VoiceOver refreshes by
   its own gesture. `refreshLabel` is not drawn there.
 - **On Android** the page's scroll container takes Material 3's pull to refresh, its indicator
-  shown while `refreshing`. TalkBack reaches the refresh without the gesture, through an action
-  on the scroll container named `refreshLabel`.
+  shown while `refreshing`. Material's pull publishes no accessibility action, so TalkBack reaches
+  the refresh without the gesture through an action named `refreshLabel` on the page's title, the
+  heading TalkBack reads first. The scroll container takes no TalkBack focus of its own, and
+  TalkBack offers the actions of the element it has focused.
 - **With the load status** (`design/native/screen-contract.md`). `refreshing` never replaces the
   body: the body is what `loadStatus` draws. While `loadStatus` is `loading` the page offers no
   refresh and shows no indicator, whatever `refreshing` says, because its Skeletons already say

@@ -4,23 +4,27 @@
 // 40rem; the body panel in Card's surface recipe; the failed state's Alert; the
 // loading state's Skeleton rows; the body of two regions that stacks below
 // 44rem (DetailPage, Dashboard); the page-transitions convention's pending
-// ribbon and arrival (AuthPage, AppShell); and a fixture's page drawn from its
-// top. Every archetype draws with them, so each is its regions and its states
-// and nothing more.
+// ribbon and arrival (AuthPage, AppShell); a fixture's page drawn from its
+// top; the way back (PageHeader, DetailPage, MasterDetailPage); and the pull
+// to refresh on a page's scroll view. Every archetype draws with them, so each
+// is its regions and its states and nothing more.
 
 import PolymorphTokens
 import SwiftUI
 
 /// The column every page archetype draws: its regions in order with the
 /// content gutter between them, inside the page insets, no wider than the
-/// measure, in a scroll view. The root carries the member's identity and the
-/// load status.
+/// measure, in a scroll view. The root carries the member's identity, the
+/// load status and, while the page offers one, its refresh. The scroll view
+/// takes the page's pull to refresh (`PMPageRefreshable`).
 struct PMPage<Content: View>: View {
   @Environment(\.pmTheme) private var theme
   @Environment(\.pmPageScrolls) private var scrolls
   let measure: CGFloat
   let member: String
   let status: PMLoadStatus
+  /// The page's refresh, when it takes `onRefresh`.
+  var refresh: PMPageRefresh? = nil
   @ViewBuilder let content: () -> Content
 
   var body: some View {
@@ -37,7 +41,8 @@ struct PMPage<Content: View>: View {
     }
     Group {
       if scrolls {
-        ScrollView { column }
+        ScrollView { column.pmPageScrollContent() }
+          .modifier(PMPageRefreshable(refresh: refresh))
       } else {
         column
       }
@@ -45,7 +50,7 @@ struct PMPage<Content: View>: View {
     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
     .background(theme.colors.bgApp.color)
     .accessibilityElement(children: .contain)
-    .pmMember(member, ["status": status.kind])
+    .pmMember(member, PMPageRefresh.attributes(["status": status.kind], refresh))
   }
 }
 
@@ -337,5 +342,220 @@ extension View {
   /// phone shows before the page scrolls.
   func pmFixtureScreenTop() -> some View {
     frame(minHeight: 0, maxHeight: .infinity, alignment: .top).clipped()
+  }
+
+  /// What a page's scroll view holds, with no refresh action in its
+  /// environment. SwiftUI hands a refresh action to every scroll view under
+  /// it, and a scroll view the page holds (a wide CodeBlock, a Tabs row, a
+  /// ScrollArea's viewport) would take the page's pull as its own and bounce
+  /// on the vertical axis for it. A member or an app that wants a refresh
+  /// inside the page applies `refreshable` there, under this.
+  func pmPageScrollContent() -> some View {
+    modifier(PMPageRefreshCleared())
+  }
+}
+
+// MARK: - The way back
+
+/// The way back a page draws when its frame does not (`page-header.md`, The
+/// way back): Button's ghost/neutral/sm with the `back` glyph, named by where
+/// it leads, calling `onBack`. PageHeader draws it above its title, DetailPage
+/// above its picture and its title, and MasterDetailPage's one pane above the
+/// detail, so the way back is one drawing. A page pushed onto a navigation
+/// stack draws none, because the stack's bar draws the system's Back.
+struct PMPageBack: View {
+  let label: String
+  let onBack: @MainActor () -> Void
+
+  var body: some View {
+    PMButton(
+      props: PMButtonProps(
+        label: label, appearance: .ghostNeutral, size: .sm, icon: .back, onClick: onBack))
+  }
+}
+
+// MARK: - Refreshing
+
+/// A page's refresh (`list-page.md`, Refreshing), for a page that takes
+/// `onRefresh`: the app's action, whether a refresh runs, and whether the
+/// page offers it now. A page offers no refresh while it loads, whatever
+/// `refreshing` says, because its Skeletons already say that it is loading;
+/// from `ready`, `empty` and `failed` a pull refreshes. `refreshing` never
+/// replaces the body, which is what the load status draws.
+struct PMPageRefresh {
+  let onRefresh: @MainActor () -> Void
+  let refreshing: Bool
+  let offered: Bool
+
+  /// The refresh of a page in `status`, or `nil` for a page without
+  /// `onRefresh`, which leaves its scroll view's refresh to its frame.
+  init?(onRefresh: (@MainActor () -> Void)?, refreshing: Bool?, status: PMLoadStatus) {
+    guard let onRefresh else { return nil }
+    self.onRefresh = onRefresh
+    self.refreshing = refreshing ?? false
+    self.offered = status != .loading
+  }
+
+  /// `attributes` with `refresh` while the page offers one: `running` while
+  /// a refresh runs, `ready` otherwise. A page that offers none has no
+  /// `refresh`. The tests and the audits read it, as both platforms write it.
+  static func attributes(_ attributes: [String: String], _ refresh: PMPageRefresh?)
+    -> [String: String]
+  {
+    guard let refresh, refresh.offered else { return attributes }
+    return attributes.merging(["refresh": refresh.refreshing ? "running" : "ready"]) { $1 }
+  }
+
+  /// The environment's refresh action as a path a page writes. SwiftUI
+  /// publishes `refresh` to apps to read, and its setter is SwiftUI's own;
+  /// the path names the property, and the setter with it, so the cast holds.
+  /// The page writes it to take its pull away while it loads and to keep it
+  /// from the scroll views it holds, which no public modifier does without
+  /// rebuilding the scroll view. A rebuilt scroll view loses its scroll
+  /// position, and the fields inside it their state and their focus, at
+  /// every change of status. Where the cast fails, the page still takes its
+  /// pull through `refreshable` alone (`PMPageRefreshable`).
+  static let action =
+    \EnvironmentValues.refresh as? WritableKeyPath<EnvironmentValues, RefreshAction?>
+}
+
+/// A page's scroll view with the page's pull to refresh. With `refresh`
+/// offered, the scroll view's refresh action asks the app through
+/// `onRefresh` and its spinner shows until `refreshing` is false again
+/// (`PMPageRefreshBridge`). While the page loads, the scroll view has no
+/// refresh action: no gesture and no spinner. A page without `onRefresh`
+/// leaves its scroll view the action its frame gives it, an app's own
+/// `refreshable` around the page. The modifiers are the same in every case,
+/// so a change of status keeps the scroll view, its position and what it
+/// holds. VoiceOver refreshes by its own gesture, from the same action.
+struct PMPageRefreshable: ViewModifier {
+  /// The action the frame around the page gives its scroll view.
+  @Environment(\.refresh) private var framed
+  @State private var bridge = PMPageRefreshBridge()
+  let refresh: PMPageRefresh?
+
+  func body(content: Content) -> some View {
+    // The bridge is read here, while the view is drawn, and the action holds
+    // that reference: a pull runs after the drawing.
+    let bridge = self.bridge
+    let refresh = self.refresh
+    let framed = self.framed
+    if let path = PMPageRefresh.action {
+      content
+        .transformEnvironment(path) { action in
+          // `action` is the page's, from `refreshable` below.
+          guard let refresh else {
+            action = framed
+            return
+          }
+          if !refresh.offered { action = nil }
+        }
+        .refreshable {
+          guard let refresh, refresh.offered else { return }
+          await bridge.pull(refresh.onRefresh)
+        }
+        .onChange(of: refresh?.refreshing ?? false, initial: true) { _, now in
+          bridge.update(now)
+        }
+    } else if let refresh {
+      // Without the path the scroll view keeps its pull while the page loads, and a pull then
+      // ends at once; the scroll views the page holds take the action too.
+      content
+        .refreshable {
+          guard refresh.offered else { return }
+          await bridge.pull(refresh.onRefresh)
+        }
+        .onChange(of: refresh.refreshing, initial: true) { _, now in
+          bridge.update(now)
+        }
+    } else {
+      content
+    }
+  }
+}
+
+/// Takes the refresh action out of the environment of what it modifies
+/// (`pmPageScrollContent`).
+struct PMPageRefreshCleared: ViewModifier {
+  func body(content: Content) -> some View {
+    if let path = PMPageRefresh.action {
+      content.environment(path, nil)
+    } else {
+      content
+    }
+  }
+}
+
+/// Bridges the app's plain `onRefresh` and its `refreshing` to SwiftUI's
+/// refresh action, which is asynchronous: its spinner shows until the action
+/// returns. A pull asks the app through `onRefresh`, then returns once
+/// `refreshing` has been true and is false again. An app that refreshes at
+/// once never sets `refreshing`, so a pull that sees no change within
+/// `start` returns then, and the spinner does not stay. A pull while a
+/// refresh already runs asks for no second one and waits for that one, as
+/// the web's busy Refresh control sends no second request. The page draws
+/// `refreshing` into `update`, so a pull reads the value as it is now, not
+/// as it was when the pull began.
+@MainActor
+final class PMPageRefreshBridge {
+  /// How long a pull waits for the app to say that its refresh began. An app
+  /// that sets `refreshing` in `onRefresh`, or in a task it starts there, is
+  /// drawn within a frame or two, well inside it.
+  static let start: Duration = .milliseconds(300)
+
+  /// The app's `refreshing`, as the page last drew it.
+  private(set) var refreshing = false
+  /// How many times `refreshing` has changed, so a pull sees a change that
+  /// came and went before it looked.
+  private var changes = 0
+  private var waiting: [Int: CheckedContinuation<Void, Never>] = [:]
+  private var serial = 0
+
+  /// The app's `refreshing`, drawn: wakes every pull that waits for it.
+  func update(_ refreshing: Bool) {
+    guard refreshing != self.refreshing else { return }
+    self.refreshing = refreshing
+    changes += 1
+    let woken = waiting
+    waiting = [:]
+    for continuation in woken.values { continuation.resume() }
+  }
+
+  /// A pull: asks the app to refresh, unless a refresh runs already, and
+  /// returns once it has ended, once no refresh began within `start`, or
+  /// once the pull is cancelled.
+  func pull(
+    _ onRefresh: @MainActor () -> Void, start: Duration = PMPageRefreshBridge.start
+  ) async {
+    if !refreshing {
+      let seen = changes
+      onRefresh()
+      await withTaskGroup(of: Void.self) { group in
+        group.addTask { await self.change(since: seen) }
+        group.addTask { try? await Task.sleep(for: start) }
+        _ = await group.next()
+        group.cancelAll()
+      }
+    }
+    while refreshing, !Task.isCancelled {
+      await change(since: changes)
+    }
+  }
+
+  /// Returns once `refreshing` has changed since the change count was
+  /// `seen`, at once when it already has, or once the task is cancelled.
+  private func change(since seen: Int) async {
+    guard changes == seen else { return }
+    let id = serial
+    serial += 1
+    await withTaskCancellationHandler {
+      await withCheckedContinuation { waiting[id] = $0 }
+    } onCancel: {
+      Task { @MainActor in self.resume(id) }
+    }
+  }
+
+  private func resume(_ id: Int) {
+    waiting.removeValue(forKey: id)?.resume()
   }
 }

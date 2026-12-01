@@ -3010,7 +3010,8 @@ public protocol PMCursorPaginationRendering: View {
 
 // MARK: - Dashboard
 
-/// Dashboard's props (`design/archetypes/dashboard.md`): The overview screen.
+/// Dashboard's props (`design/archetypes/dashboard.md`): Rendered as an `h2` with the system's
+/// section-heading recipe.
 public struct PMDashboardProps {
   /// Added by the native contract, not from the spec: what the page draws in its body while the
   /// data loads, when there is none, and when loading failed (`design/native/screen-contract.md`,
@@ -7848,8 +7849,8 @@ public struct PMSearchPageProps {
   public var backLabel: String?
   /// Returns to where the page was reached from, drawn with `backLabel`.
   public var onBack: (@MainActor () -> Void)?
-  /// Loads the results, running the query again again (`design/archetypes/list-page.md`,
-  /// Refreshing). With it the page draws its Refresh control at the end of the header's actions.
+  /// Runs the query again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+  /// its Refresh control at the end of the header's actions.
   public var onRefresh: (@MainActor () -> Void)?
   /// A refresh is running: the Refresh control is busy, and the page keeps what it draws.
   public var refreshing: Bool?

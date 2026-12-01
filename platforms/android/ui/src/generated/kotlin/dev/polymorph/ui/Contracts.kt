@@ -2090,7 +2090,10 @@ fun interface PMCursorPaginationRendering {
 
 // Dashboard
 
-/** Dashboard's props (`design/archetypes/dashboard.md`): The overview screen. */
+/**
+ * Dashboard's props (`design/archetypes/dashboard.md`): Rendered as an `h2` with the system's
+ * section-heading recipe.
+ */
 data class PMDashboardProps(
     /**
      * Added by the native contract, not from the spec: what the page draws in its body while the
@@ -5579,8 +5582,8 @@ data class PMSearchPageProps(
     /** Returns to where the page was reached from, drawn with `backLabel`. */
     val onBack: (() -> Unit)? = null,
     /**
-     * Loads the results, running the query again again (`design/archetypes/list-page.md`,
-     * Refreshing). With it the page draws its Refresh control at the end of the header's actions.
+     * Runs the query again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+     * its Refresh control at the end of the header's actions.
      */
     val onRefresh: (() -> Unit)? = null,
     /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */

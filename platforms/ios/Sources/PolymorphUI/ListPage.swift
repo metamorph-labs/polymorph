@@ -19,8 +19,15 @@
 // panel is Card's surface. Every load state of a bare body is drawn on the
 // page too: the Skeletons, the empty state and the failed Alert.
 //
-// The page column, the panel, the failed Alert and the skeleton rows are what
-// the page archetypes share (`PolymorphUI+Pages.swift`).
+// `backLabel` and `onBack` are the header's way back, drawn above the title
+// when both are given. With `onRefresh` the page's scroll view takes the
+// platform's pull to refresh, its spinner shown until `refreshing` is false
+// again, and offered in every state but `loading` (`list-page.md`,
+// Refreshing). A refresh keeps the body the load status draws.
+//
+// The page column, the panel, the failed Alert, the skeleton rows, the way
+// back and the refresh are what the page archetypes share
+// (`PolymorphUI+Pages.swift`).
 
 import PolymorphTokens
 import SwiftUI
@@ -36,11 +43,16 @@ public struct PMListPage: PMListPageRendering {
   public var body: some View {
     let space = theme.defaultDensity.space
     let status = props.loadStatus
+    let refresh = PMPageRefresh(
+      onRefresh: props.onRefresh, refreshing: props.refreshing, status: status)
 
-    PMPage(measure: PMRecipe.listPageMeasure, member: "ListPage", status: status) {
+    PMPage(
+      measure: PMRecipe.listPageMeasure, member: "ListPage", status: status, refresh: refresh
+    ) {
       PMPageHeader(
         props: PMPageHeaderProps(
-          title: props.title, description: props.description, actions: props.actions))
+          title: props.title, backLabel: props.backLabel, onBack: props.onBack,
+          description: props.description, actions: props.actions))
       if let summary = props.summary {
         summary
       }
@@ -94,10 +106,11 @@ public struct ListPageStates: PMStates {
   private static let clear = "Clear filters"
   private static let atlas = "Billing migration"
   private static let beacon = "Status page"
+  private static let projects = "Back to projects"
 
   private func page(
     _ status: PMLoadStatus, summary: PMContent? = nil, filtered: Bool = false,
-    cards: Bool = false
+    cards: Bool = false, back: Bool = false, refreshing: Bool? = nil
   ) -> some View {
     let empty =
       filtered
@@ -107,6 +120,10 @@ public struct ListPageStates: PMStates {
         secondaryAction: AnyView(
           PMButton(props: PMButtonProps(label: Self.clear, appearance: .ghostNeutral))))
       : PMEmptyStateProps(title: "No tickets yet")
+    var onBack: (@MainActor () -> Void)?
+    if back { onBack = {} }
+    var onRefresh: (@MainActor () -> Void)?
+    if refreshing != nil { onRefresh = {} }
     return PMListPage(
       props: PMListPageProps(
         loadStatus: status,
@@ -115,6 +132,10 @@ public struct ListPageStates: PMStates {
         emptyState: empty,
         description: Self.description,
         actions: AnyView(PMButton(props: PMButtonProps(label: Self.create, icon: .add))),
+        backLabel: back ? Self.projects : nil,
+        onBack: onBack,
+        onRefresh: onRefresh,
+        refreshing: refreshing,
         summary: summary,
         filters: AnyView(
           Group {
@@ -198,6 +219,23 @@ public struct ListPageStates: PMStates {
         "a collection of cards, empty", expect: ["status": "empty", "contains": "EmptyState"]
       ) {
         page(.empty, cards: true)
+      },
+      // The pull to refresh draws nothing at rest: the identifier says the
+      // page offers it, and the system's spinner shows only from a pull.
+      PMStateEntry(
+        "a way back and a refresh — back above the title, Refresh after the actions",
+        expect: [
+          "status": "ready", "refresh": "ready",
+          "contains": "Button[variant=ghost tone=neutral size=sm],DataTable",
+        ]
+      ) {
+        page(.ready, back: true, refreshing: false)
+      },
+      PMStateEntry(
+        "refreshing — the rows stay while the Refresh control is busy",
+        expect: ["status": "ready", "refresh": "running", "contains": "DataTable"]
+      ) {
+        page(.ready, refreshing: true)
       },
     ]
   }

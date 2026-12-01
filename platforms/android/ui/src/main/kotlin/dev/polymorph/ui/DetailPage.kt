@@ -4,8 +4,9 @@
 // the page column at eleven of the largest space step
 // (`PMRecipe.detailPageMeasure`), in a scroll container.
 //
-// The back Button is Button's ghost/neutral/sm with the `back` glyph, first in
-// reading order, before the title, as the web puts it first; it sits `space.2`
+// The back Button is PageHeader's way back (`PMPageBack`): Button's
+// ghost/neutral/sm with the `back` glyph, first in reading order, before the
+// title, as the web puts it first; it sits `space.2`
 // above the title because it belongs to it. It is drawn only with `backLabel`
 // and `onBack`: a page under a top app bar that draws the up arrow takes
 // neither, and then the picture or the title is the page's first line. The
@@ -28,6 +29,13 @@
 // every state. `loading` draws Skeleton rows in the main column and no aside
 // and no tabs; `failed` a danger Alert in place of the body, with `onRetry`
 // when it is set; `empty` is `ready`, because an entity has no empty form.
+//
+// With `onRefresh` the page's scroll container takes the pull to refresh, as
+// ListPage's does (`design/archetypes/list-page.md`, "Refreshing"): the body
+// and the aside stay while `refreshing`, and a loading page offers none. The
+// web's page draws a Refresh control after the actions; this one draws none,
+// because the pull and TalkBack's action on the title, the heading TalkBack
+// reads first, are the platform's way to it.
 
 package dev.polymorph.ui
 
@@ -56,26 +64,19 @@ object PMDetailPage : PMDetailPageRendering {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val status = props.loadStatus
-        PMPage(PMRecipe.detailPageMeasure, "DetailPage", status) {
+        val refresh = pmPageRefresh(props.onRefresh, props.refreshing, props.refreshLabel, status)
+        PMRefreshablePage(PMRecipe.detailPageMeasure, "DetailPage", status, refresh) {
             Column(verticalArrangement = Arrangement.spacedBy(space.s2)) {
                 val backLabel = props.backLabel
                 val onBack = props.onBack
                 if (backLabel != null && onBack != null) {
-                    Row {
-                        PMButton(
-                            icon = PMIconRole.Back,
-                            label = backLabel,
-                            onClick = onBack,
-                            size = PMControlSize.Sm,
-                            appearance = PMButtonAppearance.GhostNeutral,
-                        )
-                    }
+                    Row { PMPageBack(backLabel, onBack) }
                 }
                 // The entity's picture, between the way back and the header, in every load state.
                 val media = props.media
-                if (media != null) Box(Modifier.fillMaxWidth()) { media() } else Header(props)
+                if (media != null) Box(Modifier.fillMaxWidth()) { media() } else Header(props, refresh)
             }
-            if (props.media != null) Header(props)
+            if (props.media != null) Header(props, refresh)
             when (status) {
                 PMLoadStatus.Ready, PMLoadStatus.Empty -> {
                     props.tabs?.invoke()
@@ -99,10 +100,11 @@ object PMDetailPage : PMDetailPageRendering {
 
     /**
      * The title and the meta row, with the actions beside them when all fit
-     * on one line and under them when they do not.
+     * on one line and under them when they do not. The title carries
+     * TalkBack's action for the page's `refresh`.
      */
     @Composable
-    private fun Header(props: PMDetailPageProps) {
+    private fun Header(props: PMDetailPageProps, refresh: PMPageRefresh?) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val actions = props.actions
@@ -113,7 +115,7 @@ object PMDetailPage : PMDetailPageRendering {
                         text = props.title,
                         style = theme.text.text2xl.textStyle,
                         color = theme.colors.textPrimary.color,
-                        modifier = Modifier.semantics { heading() },
+                        modifier = Modifier.semantics { heading() }.pmPageRefreshAction(refresh),
                     )
                     props.meta?.let { meta ->
                         CompositionLocalProvider(
@@ -211,6 +213,8 @@ object DetailPageStates : PMStates {
         withTabs: Boolean = true,
         withAside: Boolean = true,
         minimal: Boolean = false,
+        refresh: Boolean = false,
+        refreshing: Boolean = false,
     ) {
         PMDetailPage(
             loadStatus = status,
@@ -220,6 +224,8 @@ object DetailPageStates : PMStates {
             backLabel = back,
             meta = if (minimal) null else ({ Meta() }),
             onBack = {},
+            onRefresh = if (refresh || refreshing) ({}) else null,
+            refreshing = refreshing,
             tabs = if (withTabs && !minimal) ({ Tabs() }) else null,
             title = title,
         ) { PMText { Text(body) } }
@@ -265,5 +271,16 @@ object DetailPageStates : PMStates {
                     Box(Modifier.fillMaxWidth().height(PM.theme.defaultDensity.spacing.s10 * TABLET)) { Page(PMLoadStatus.Ready) }
                 }
             },
+            // The page offers a refresh. Native draws no Refresh control after the actions: the
+            // scroll takes the pull, and the identifier records the refresh.
+            PMStateEntry(
+                "a refresh — the Refresh control after the actions",
+                expect = mapOf("status" to "ready", "refresh" to "ready", "contains" to "Button,Badge,DescriptionList"),
+            ) { Page(PMLoadStatus.Ready, withTabs = false, refresh = true) },
+            // A refresh is not the first load: the body and the aside stay.
+            PMStateEntry(
+                "refreshing — the body and the aside stay while the Refresh control is busy",
+                expect = mapOf("status" to "ready", "refresh" to "running", "contains" to "Text,DescriptionList"),
+            ) { Page(PMLoadStatus.Ready, withTabs = false, refreshing = true) },
         )
 }

@@ -16,6 +16,8 @@ struct TripsModel {
   var emptyState: PMEmptyStateProps
   /// The trips the filter keeps, in order.
   var trips: [TripRow]
+  /// Whether a refresh runs, while the trips shown stay.
+  var refreshing: Bool
 }
 
 /// The code the app supplies to `TripsView`, one closure per action.
@@ -25,6 +27,8 @@ struct TripsActions {
   let onOpen: @MainActor (String, String) -> Void
   /// Loads the trips again after a failure.
   let onRetry: @MainActor () -> Void
+  /// Loads the trips again under what is shown, as a pull to refresh asks.
+  let onRefresh: @MainActor () -> Void
 }
 
 /// Outbound's trips: upcoming or past, each a card with the stay's picture that opens the trip's
@@ -41,6 +45,8 @@ struct TripsView: View {
         onRetry: actions.onRetry,
         title: "Trips",
         emptyState: model.emptyState,
+        onRefresh: actions.onRefresh,
+        refreshing: model.refreshing,
         filters: AnyView(
           PMSegmentedControl(
             props: .init(
@@ -171,6 +177,7 @@ extension TripsActions {
   @MainActor static let inert: Self = Self(
     onFilterChange: { _ in },
     onOpen: { _, _ in },
-    onRetry: {}
+    onRetry: {},
+    onRefresh: {}
   )
 }

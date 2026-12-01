@@ -204,8 +204,8 @@ export class SearchPage {
    */
   readonly onBack = output<void>({ alias: 'back' })
   /**
-   * Loads the results, running the query again again (`design/archetypes/list-page.md`,
-   * Refreshing). With it the page draws its Refresh control at the end of the header's actions.
+   * Runs the query again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+   * its Refresh control at the end of the header's actions.
    */
   readonly onRefresh = output<void>({ alias: 'refresh' })
   /**

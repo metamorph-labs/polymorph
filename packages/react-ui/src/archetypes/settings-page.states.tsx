@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentStates } from '@polymorph/react'
 import { Select } from '../controls/Select'
 import { Switch } from '../controls/Switch'

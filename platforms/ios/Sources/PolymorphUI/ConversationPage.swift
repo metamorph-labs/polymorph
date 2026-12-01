@@ -48,6 +48,9 @@
 // `asideLabel` names the split's separator, the toggle and the drawer. The web
 // requires it with `aside`; the contract cannot pair two optional props, so a
 // page given an aside without one names it by its title.
+//
+// `backLabel` and `onBack` are the header's way back, drawn above the title
+// when both are given: a conversation reached from the list of them.
 
 import PolymorphTokens
 import SwiftUI
@@ -163,7 +166,8 @@ public struct PMConversationPage: PMConversationPageRendering {
     return VStack(alignment: .leading, spacing: space.s5) {
       PMPageHeader(
         props: PMPageHeaderProps(
-          title: props.title, description: props.description, actions: actions(narrow: narrow)))
+          title: props.title, backLabel: props.backLabel, onBack: props.onBack,
+          description: props.description, actions: actions(narrow: narrow)))
       .onGeometryChange(for: CGFloat.self) {
         $0.size.height
       } action: {
@@ -367,9 +371,11 @@ public struct ConversationPageStates: PMStates {
   /// aside's toggle, so an entry's `contains` proves the toggle is drawn.
   private static func page(
     _ status: PMLoadStatus = .ready, thread: PMContent = thread(), aside: Bool = false,
-    actions: Bool = true, title: String = title
+    actions: Bool = true, title: String = title, back: Bool = false
   ) -> PMConversationPage {
-    PMConversationPage(
+    var onBack: (@MainActor () -> Void)?
+    if back { onBack = {} }
+    return PMConversationPage(
       props: PMConversationPageProps(
         loadStatus: status,
         onRetry: {},
@@ -379,7 +385,7 @@ public struct ConversationPageStates: PMStates {
           PMPromptInput(
             props: PMPromptInputProps(
               onSubmit: { _ in }, label: "Message", placeholder: "Ask Pilot anything…"))),
-        description: aside ? nil : description,
+        description: aside || back ? nil : description,
         actions: actions
           ? AnyView(
             PMButton(
@@ -387,7 +393,9 @@ public struct ConversationPageStates: PMStates {
                 label: "New chat", appearance: .outlineNeutral, size: .sm, icon: .add)))
           : nil,
         aside: aside ? Self.aside() : nil,
-        asideLabel: aside ? artifact : nil))
+        asideLabel: aside ? artifact : nil,
+        backLabel: back ? "Back to conversations" : nil,
+        onBack: onBack))
   }
 
   public var entries: [PMStateEntry] {
@@ -436,6 +444,15 @@ public struct ConversationPageStates: PMStates {
         expect: ["status": "failed", "contains": "Alert,ChatThread,PromptInput"]
       ) {
         PMConversationHarness { Self.page(.failed(message: Self.failure)) }
+      },
+      PMStateEntry(
+        "a way back — the back above the title, before the h1",
+        expect: [
+          "status": "ready",
+          "contains": "Button[variant=ghost tone=neutral size=sm],ChatThread,PromptInput",
+        ]
+      ) {
+        PMConversationHarness { Self.page(actions: false, back: true) }
       },
     ]
   }
