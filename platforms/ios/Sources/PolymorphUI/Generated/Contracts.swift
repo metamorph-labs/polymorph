@@ -3010,8 +3010,7 @@ public protocol PMCursorPaginationRendering: View {
 
 // MARK: - Dashboard
 
-/// Dashboard's props (`design/archetypes/dashboard.md`): Rendered as an `h2` with the system's
-/// section-heading recipe.
+/// Dashboard's props (`design/archetypes/dashboard.md`): The overview screen.
 public struct PMDashboardProps {
   /// Added by the native contract, not from the spec: what the page draws in its body while the
   /// data loads, when there is none, and when loading failed (`design/native/screen-contract.md`,

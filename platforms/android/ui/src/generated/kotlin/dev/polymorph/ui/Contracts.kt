@@ -2090,10 +2090,7 @@ fun interface PMCursorPaginationRendering {
 
 // Dashboard
 
-/**
- * Dashboard's props (`design/archetypes/dashboard.md`): Rendered as an `h2` with the system's
- * section-heading recipe.
- */
+/** Dashboard's props (`design/archetypes/dashboard.md`): The overview screen. */
 data class PMDashboardProps(
     /**
      * Added by the native contract, not from the spec: what the page draws in its body while the
