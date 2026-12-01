@@ -95,11 +95,18 @@ export interface Mounted {
 }
 
 /**
- * A prop value the runner sets: a probe string, a spy in a handler prop, a
- * prop value a `destructive when` names, or a list of entries whose handlers
- * hold spies (`CHOICE_PROBES`).
+ * A prop value the runner or a law sets: a probe string, a spy in a handler
+ * prop, a prop value a `destructive when` names, a list of entries whose
+ * handlers hold spies (`CHOICE_PROBES`), or a descriptor such as NumberInput's
+ * `format`.
  */
-export type Override = string | number | boolean | readonly unknown[] | ((...args: never[]) => void)
+export type Override =
+  | string
+  | number
+  | boolean
+  | readonly unknown[]
+  | ((...args: never[]) => void)
+  | { readonly [key: string]: unknown }
 
 export interface MountProps {
   /** The states fixture entry to render, by its full name. */
