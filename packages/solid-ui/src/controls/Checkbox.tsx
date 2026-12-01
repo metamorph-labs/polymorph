@@ -30,6 +30,8 @@ export interface CheckboxProps {
   'aria-label'?: string
   /**
    * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * It names a box that draws no `label`; a box that draws its `label` keeps it as its name, and
+   * the ids describe it.
    */
   'aria-labelledby'?: string
   'aria-required'?: boolean
@@ -115,8 +117,15 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
             aria-checked={api.value.indeterminate ? 'mixed' : api.value.checked}
             disabled={props.disabled}
             aria-label={props['aria-label']}
-            aria-labelledby={props['aria-labelledby']}
-            aria-describedby={props['aria-describedby']}
+            aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
+            aria-describedby={
+              [
+                props.label === undefined ? undefined : props['aria-labelledby'],
+                props['aria-describedby'],
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
             aria-required={props['aria-required']}
             aria-invalid={props.invalid ? true : undefined}
             data-state={dataState.value}
@@ -152,8 +161,15 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
               aria-checked={api.value.indeterminate ? 'mixed' : api.value.checked}
               disabled={props.disabled}
               aria-label={props['aria-label']}
-              aria-labelledby={props['aria-labelledby']}
-              aria-describedby={props['aria-describedby']}
+              aria-labelledby={props.label === undefined ? props['aria-labelledby'] : undefined}
+              aria-describedby={
+                [
+                  props.label === undefined ? undefined : props['aria-labelledby'],
+                  props['aria-describedby'],
+                ]
+                  .filter(Boolean)
+                  .join(' ') || undefined
+              }
               aria-required={props['aria-required']}
               aria-invalid={props.invalid ? true : undefined}
               data-state={dataState.value}

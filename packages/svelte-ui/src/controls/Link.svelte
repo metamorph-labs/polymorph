@@ -28,6 +28,15 @@ export interface LinkButtonGrid {
 }
 
 export interface LinkProps {
+  /**
+   * Associates supporting text with the link.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * A link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+   */
+  'aria-labelledby'?: string
   buttonVariant?: 'solid' | 'soft' | 'outline' | 'ghost'
   children: Snippet
   /**
@@ -56,6 +65,8 @@ export interface LinkProps {
 
 <script lang="ts">
 let {
+  'aria-describedby': ariaDescribedbyOwn,
+  'aria-labelledby': ariaLabelledbyOwn,
   buttonVariant = 'soft',
   children,
   external = false,
@@ -66,12 +77,25 @@ let {
   variant = 'inline',
 }: LinkProps = $props()
 const joined = joinSlot(undefined, () => ({ size: size }))
+const ariaDescribedby = $derived(
+  joined.passed['aria-describedby'] === undefined
+    ? ariaDescribedbyOwn
+    : (joined.passed['aria-describedby'] as typeof ariaDescribedbyOwn),
+)
+const ariaLabelledby = $derived(
+  joined.passed['aria-labelledby'] === undefined
+    ? ariaLabelledbyOwn
+    : (joined.passed['aria-labelledby'] as typeof ariaLabelledbyOwn),
+)
 const listening = {
   get navigate() {
     return onNavigate !== undefined
   },
 }
 let control = $state<HTMLElement | null>(null)
+const description = $derived(
+  [ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined,
+)
 const navigatesHere = $derived(
   (event: MouseEvent): boolean =>
     !event.defaultPrevented &&
@@ -129,6 +153,7 @@ onDestroy(() => release1?.())
       data-external={(external) ? '' : undefined}
       target={(external) ? '_blank' : undefined}
       rel={(external) ? 'noreferrer' : undefined}
+      aria-describedby={description}
       data-member="link"
       onclick={(event) => { route(event) }}
       ><span class={styles.costumeLabel}>{@render children?.()}</span
@@ -145,6 +170,7 @@ onDestroy(() => release1?.())
       data-external={(external) ? '' : undefined}
       target={(external) ? '_blank' : undefined}
       rel={(external) ? 'noreferrer' : undefined}
+      aria-describedby={description}
       data-member="link"
       onclick={(event) => { route(event) }}
       >{@render children?.()

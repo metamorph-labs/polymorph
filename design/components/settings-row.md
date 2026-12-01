@@ -43,16 +43,26 @@ Attributes: none on rows beyond composition.
 
 ## States
 
-Entries: group of three rows (Switch, Select, Button control), row without
-description, two groups stacked (gap `--pm-space-6` between groups via page Stack).
+Entries: group of three rows (Switch, Select, Button control), controls that show their own
+words (a Button, a Link drawn as a button, a Checkbox and a Switch each with its own label) and an
+icon-only Button, row without description, two groups stacked (gap `--pm-space-6` between groups
+via page Stack).
 `requiredSelectors`: —.
 
 ## Motion — none of its own. Icons — none. A11y — the control is labelled by the row:
 SettingsRow assigns ids and sets `aria-labelledby` (label) and `aria-describedby`
-(description) on the control it renders. This does FormField's job for the row layout. A Button
-that draws its own label keeps it as its name, and the row's label describes it instead, because a
-name that leaves out the words a person sees breaks WCAG 2.5.3; an icon-only Button takes the
-row's label as its name (`button.md`).
+(description) on the control it renders. This does FormField's job for the row layout. A control
+that draws its own words keeps them as its name, and the row's label describes it instead, because
+a name that leaves out the words a person sees breaks WCAG 2.5.3: a Button's label (`button.md`), a
+Link's text (`link.md`), and the label a Checkbox or a Switch draws beside itself (`checkbox.md`,
+`switch.md`). A control that draws no words of its own takes the row's label as its name: an
+icon-only Button, a Switch or a Checkbox without a label, and a Select, whose drawn words are its
+value, not its name. A SegmentedControl takes no ids: it is named by its required `label`, which it
+does not draw. `settingsRowNamesLaw`
+(`packages/conformance/src/settings-row.ts`) holds this in every web renderer. On iOS the row is
+one element named by the control's own words, with the row's label first in its hint; on Android
+the control reports that it keeps its own words, and the row's label is read as a node of its
+own, as the description is.
 FormField is **not** used inside, because two labelling systems on one control would
 announce it twice. The group title is a real heading (`h2`/`h3` per the page outline; the
 archetype states the level).

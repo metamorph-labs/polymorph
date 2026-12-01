@@ -77,6 +77,8 @@ public struct PMLink: PMLinkRendering {
     // An external link leaves the app, as it opens a new tab on the web.
     .pmRoutes(props.href, to: external ? nil : props.onNavigate)
     .pmMember("Link", attributes(variant: variant, external: external))
+    // A link shows its words, so a settings row keeps them as its name.
+    .preference(key: PMOwnNameKey.self, value: props.children)
   }
 
   /// The costume's cell: `buttonVariant` (`soft` unless chosen) × `tone`,

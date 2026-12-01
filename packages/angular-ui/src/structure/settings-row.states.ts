@@ -8,7 +8,9 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
-import { Button } from '../controls/Button'
+import { Button, type ButtonProps } from '../controls/Button'
+import { Checkbox } from '../controls/Checkbox'
+import { Link } from '../controls/Link'
 import { Select, type SelectProps } from '../controls/Select'
 import { SettingsRow } from './SettingsRow'
 import { SettingsRowGroup } from './SettingsRowGroup'
@@ -19,7 +21,17 @@ import { Switch, type SwitchProps } from '../controls/Switch'
 @Component({
   selector: 'pm-settings-row-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Button, Select, SettingsRow, SettingsRowGroup, Stack, Switch, Overrides],
+  imports: [
+    Button,
+    Checkbox,
+    Link,
+    Select,
+    SettingsRow,
+    SettingsRowGroup,
+    Stack,
+    Switch,
+    Overrides,
+  ],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-settings-row-group
@@ -48,19 +60,60 @@ size="sm"
 label="Request export"
 ></pm-button></ng-container></pm-settings-row></pm-settings-row-group>}
 @case (1) {<pm-settings-row-group
+title="Account"
+><pm-settings-row
+label="Signed in as Ada Lovelace"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=control]"><pm-button
+variant="outline"
+tone="neutral"
+size="sm"
+label="Sign out"
+></pm-button></ng-container></pm-settings-row>
+<pm-settings-row
+label="Billing"
+description="Invoices and the card on file."
+><ng-container ngProjectAs="[slot=control]"><pm-link
+variant="button"
+buttonVariant="outline"
+tone="neutral"
+size="sm"
+href="#billing"
+>Manage billing</pm-link></ng-container></pm-settings-row>
+<pm-settings-row
+label="Weekly summary"
+><ng-container ngProjectAs="[slot=control]"><pm-checkbox
+label="Email it to me"
+></pm-checkbox></ng-container></pm-settings-row>
+<pm-settings-row
+label="Desktop alerts"
+><ng-container ngProjectAs="[slot=control]"><pm-switch
+label="While I am away"
+></pm-switch></ng-container></pm-settings-row>
+<pm-settings-row
+label="Display name"
+><ng-container ngProjectAs="[slot=control]"><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e3()"
+icon="edit"
+label="Edit"
+></pm-button></ng-container></pm-settings-row></pm-settings-row-group>}
+@case (2) {<pm-settings-row-group
 title="Appearance"
 ><pm-settings-row
 label="Reduce motion"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=control]"><pm-switch></pm-switch></ng-container></pm-settings-row></pm-settings-row-group>}
-@case (2) {<pm-stack
-[gap]="e5()"
+@case (3) {<pm-stack
+[gap]="e6()"
 ><pm-settings-row-group
 title="Notifications"
 ><pm-settings-row
 label="Daily digest"
 ><ng-container ngProjectAs="[slot=control]"><pm-switch
-[defaultChecked]="e3()"
+[defaultChecked]="e4()"
 ></pm-switch></ng-container></pm-settings-row>
 <pm-settings-row
 label="Mentions"
@@ -71,7 +124,7 @@ title="Appearance"
 label="Theme"
 description="Applies everywhere, immediately."
 ><ng-container ngProjectAs="[slot=control]"><pm-select
-[options]="e4()"
+[options]="e5()"
 defaultValue="terminal"
 ></pm-select></ng-container></pm-settings-row></pm-settings-row-group></pm-stack>}
 }`,
@@ -91,18 +144,22 @@ export class SettingsRowStates {
     ]
   }
 
-  protected e3(): SwitchProps['defaultChecked'] {
+  protected e3(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e4(): SelectProps['options'] {
+  protected e4(): SwitchProps['defaultChecked'] {
+    return true
+  }
+
+  protected e5(): SelectProps['options'] {
     return [
       { value: 'pastel', label: 'pastel' },
       { value: 'terminal', label: 'terminal' },
     ]
   }
 
-  protected e5(): StackProps['gap'] {
+  protected e6(): StackProps['gap'] {
     return 6
   }
 }
@@ -112,6 +169,7 @@ export const states: ComponentStates = {
   fixture: SettingsRowStates,
   entries: [
     { name: 'a group of three, one control each' },
+    { name: 'controls that show their own words, and an icon-only Button' },
     { name: 'a row that needs no explanation' },
     { name: 'two groups, which is what a settings page looks like' },
   ],

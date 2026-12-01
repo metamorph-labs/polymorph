@@ -55,6 +55,8 @@ public struct PMCheckbox: PMCheckboxRendering {
     )
     .preference(
       key: PMFieldControlKey.self, value: PMFieldControl(rowLabelled: true, disabled: disabled))
+    // A box that draws its own label keeps it as its name in a settings row.
+    .preference(key: PMOwnNameKey.self, value: props.label.map { props.ariaLabel ?? $0 })
   }
 
   /// Two sources: they agree when the box is checked or unchecked, and

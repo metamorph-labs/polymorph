@@ -17,10 +17,14 @@
 //
 // The row labels its control, as the web sets `aria-labelledby` on it: it
 // hands the control its label through `LocalPMField` with `nameOnly`, so a
-// Switch, Checkbox, Select or Button is named by the row's label and draws none
-// of it, and the drawn label is not read again. Android has no hint for a
-// control, so the description is read as a node of its own after it, as
-// FormField's is.
+// Switch, Checkbox, Select or icon-only Button is named by the row's label and
+// draws none of it, and the drawn label is not read again. A control that draws
+// its own words (a Button's label, a Link's text, a Switch's or Checkbox's own
+// `label`) keeps them as its name, so a person who speaks the words they see
+// names it (WCAG 2.5.3); it reports so through `LocalPMFieldReport`, and the
+// row's label is then read as a node of its own, the web's description. Android
+// has no hint for a control, so the description is read as a node of its own
+// too, as FormField's is.
 //
 // Each row in a group draws the rule above it; the group lifts its rows by one
 // rule's thickness under the surface's clip, so the first row's rule is hidden
@@ -40,6 +44,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.Layout
@@ -64,6 +72,8 @@ object PMSettingsRow : PMSettingsRowRendering {
         val space = theme.defaultDensity.spacing
         val ruled = LocalRuledRows.current
         val field = PMFieldContext(label = props.label, error = null, required = false, invalid = false, nameOnly = true)
+        // What the control reported: whether it keeps its own words as its name.
+        var control by remember { mutableStateOf(PMFieldControl()) }
 
         Column(
             Modifier
@@ -83,8 +93,8 @@ object PMSettingsRow : PMSettingsRowRendering {
                         text = props.label,
                         style = theme.text.sm.textStyle,
                         color = theme.colors.textPrimary.color,
-                        // The control speaks it.
-                        modifier = Modifier.semantics { hideFromAccessibility() },
+                        // The control speaks it, unless the control keeps its own words as its name.
+                        modifier = if (control.ownName) Modifier else Modifier.semantics { hideFromAccessibility() },
                     )
                     props.description?.let {
                         Text(
@@ -98,7 +108,10 @@ object PMSettingsRow : PMSettingsRowRendering {
                 // The control's own width, never more: a field that fills what it
                 // is offered (a Select) would take the text column's room.
                 Box {
-                    CompositionLocalProvider(LocalPMField provides field) { props.control() }
+                    CompositionLocalProvider(
+                        LocalPMField provides field,
+                        LocalPMFieldReport provides { reported -> if (reported != control) control = reported },
+                    ) { props.control() }
                 }
             }
         }

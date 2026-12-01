@@ -1,5 +1,7 @@
 import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
+import { Checkbox } from '../controls/Checkbox'
+import { Link } from '../controls/Link'
 import { Select } from '../controls/Select'
 import { Switch } from '../controls/Switch'
 import { Stack } from '../layout/Stack'
@@ -34,6 +36,42 @@ export const states: ComponentStates = {
             label="Export your data"
             description="A zip of every ticket you can see, emailed to you."
             control={<Button variant="outline" tone="neutral" size="sm" label="Request export" />}
+          />
+        </SettingsRow.Group>
+      ),
+    },
+    {
+      // A control that shows its own words keeps them as its name, and the row's label describes
+      // it; an icon-only Button shows none, so the row's label names it.
+      name: 'controls that show their own words, and an icon-only Button',
+      render: () => (
+        <SettingsRow.Group title="Account">
+          <SettingsRow
+            label="Signed in as Ada Lovelace"
+            control={<Button variant="outline" tone="neutral" size="sm" label="Sign out" />}
+          />
+          <SettingsRow
+            label="Billing"
+            description="Invoices and the card on file."
+            control={
+              <Link
+                variant="button"
+                buttonVariant="outline"
+                tone="neutral"
+                size="sm"
+                href="#billing"
+              >
+                Manage billing
+              </Link>
+            }
+          />
+          <SettingsRow label="Weekly summary" control={<Checkbox label="Email it to me" />} />
+          <SettingsRow label="Desktop alerts" control={<Switch label="While I am away" />} />
+          <SettingsRow
+            label="Display name"
+            control={
+              <Button variant="ghost" tone="neutral" size="sm" iconOnly icon="edit" label="Edit" />
+            }
           />
         </SettingsRow.Group>
       ),

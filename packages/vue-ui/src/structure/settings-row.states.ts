@@ -9,6 +9,8 @@ import { h } from 'vue'
 import type { ComponentStates } from '@polymorph/vue'
 
 import Button from '../controls/Button.vue'
+import Checkbox from '../controls/Checkbox.vue'
+import Link from '../controls/Link.vue'
 import Select from '../controls/Select.vue'
 import SettingsRow from './SettingsRow.vue'
 import SettingsRowGroup from './SettingsRowGroup.vue'
@@ -63,6 +65,77 @@ export const states: ComponentStates = {
                       tone: 'neutral',
                       size: 'sm',
                       label: 'Request export',
+                    }),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'controls that show their own words, and an icon-only Button',
+      render: (overrides = {}) =>
+        h(
+          SettingsRowGroup,
+          { title: 'Account' },
+          {
+            default: () => [
+              h(
+                SettingsRow,
+                { label: 'Signed in as Ada Lovelace', ...overrides },
+                {
+                  control: () => [
+                    h(Button, {
+                      variant: 'outline',
+                      tone: 'neutral',
+                      size: 'sm',
+                      label: 'Sign out',
+                    }),
+                  ],
+                },
+              ),
+              h(
+                SettingsRow,
+                { label: 'Billing', description: 'Invoices and the card on file.' },
+                {
+                  control: () => [
+                    h(
+                      Link,
+                      {
+                        variant: 'button',
+                        buttonVariant: 'outline',
+                        tone: 'neutral',
+                        size: 'sm',
+                        href: '#billing',
+                      },
+                      { default: () => ['Manage billing'] },
+                    ),
+                  ],
+                },
+              ),
+              h(
+                SettingsRow,
+                { label: 'Weekly summary' },
+                { control: () => [h(Checkbox, { label: 'Email it to me' })] },
+              ),
+              h(
+                SettingsRow,
+                { label: 'Desktop alerts' },
+                { control: () => [h(Switch, { label: 'While I am away' })] },
+              ),
+              h(
+                SettingsRow,
+                { label: 'Display name' },
+                {
+                  control: () => [
+                    h(Button, {
+                      variant: 'ghost',
+                      tone: 'neutral',
+                      size: 'sm',
+                      iconOnly: true,
+                      icon: 'edit',
+                      label: 'Edit',
                     }),
                   ],
                 },

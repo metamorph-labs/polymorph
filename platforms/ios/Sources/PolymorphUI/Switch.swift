@@ -45,6 +45,8 @@ public struct PMSwitch: PMSwitchRendering {
     .pmMember("Switch", attributes(on: on, disabled: disabled, required: required))
     .preference(
       key: PMFieldControlKey.self, value: PMFieldControl(rowLabelled: true, disabled: disabled))
+    // A switch that draws its own label keeps it as its name in a settings row.
+    .preference(key: PMOwnNameKey.self, value: props.label.map { props.ariaLabel ?? $0 })
   }
 
   /// The controlled `checked` when given, otherwise the switch's own state,

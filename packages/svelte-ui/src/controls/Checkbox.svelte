@@ -28,6 +28,8 @@ export interface CheckboxProps {
   'aria-label'?: string
   /**
    * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * It names a box that draws no `label`; a box that draws its `label` keeps it as its name, and
+   * the ids describe it.
    */
   'aria-labelledby'?: string
   'aria-required'?: boolean
@@ -149,8 +151,8 @@ onDestroy(() => release1?.())
       aria-checked={api.indeterminate ? 'mixed' : api.checked}
       {disabled}
       aria-label={ariaLabel}
-      aria-labelledby={ariaLabelledby}
-      aria-describedby={ariaDescribedby}
+      aria-labelledby={label === undefined ? ariaLabelledby : undefined}
+      aria-describedby={[label === undefined ? undefined : ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined}
       aria-required={ariaRequired}
       aria-invalid={(invalid) ? true : undefined}
       data-state={dataState}
@@ -183,8 +185,8 @@ onDestroy(() => release1?.())
         aria-checked={api.indeterminate ? 'mixed' : api.checked}
         {disabled}
         aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledby}
-        aria-describedby={ariaDescribedby}
+        aria-labelledby={label === undefined ? ariaLabelledby : undefined}
+        aria-describedby={[label === undefined ? undefined : ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined}
         aria-required={ariaRequired}
         aria-invalid={(invalid) ? true : undefined}
         data-state={dataState}

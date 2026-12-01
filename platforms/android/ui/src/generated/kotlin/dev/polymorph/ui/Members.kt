@@ -1987,8 +1987,10 @@ fun PMLink(
     buttonVariant: PMLinkButtonVariant? = null,
     tone: PMLinkTone? = null,
     size: PMControlSize? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
 ) {
-    PMLink.Render(PMLinkProps(href = href, onNavigate = onNavigate, variant = variant, external = external, buttonVariant = buttonVariant, tone = tone, size = size, children = children))
+    PMLink.Render(PMLinkProps(href = href, onNavigate = onNavigate, variant = variant, external = external, buttonVariant = buttonVariant, tone = tone, size = size, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, children = children))
 }
 
 /**

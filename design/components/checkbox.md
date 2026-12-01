@@ -92,7 +92,9 @@ state.
 
 Radix checkbox semantics (`role="checkbox"`, `aria-checked`, Space toggles). The label
 is a real `<label>` associated with the control, so a click anywhere in the row toggles
-it. `invalid` is mirrored to `aria-invalid`. Indeterminate is set only programmatically;
+it. A box that draws its `label` keeps it as its name, and a person who speaks the words they see
+names it (WCAG 2.5.3): an outside label, as a SettingsRow's `aria-labelledby`, then describes the
+box. Only a box with no label of its own is named by an outside label. `invalid` is mirrored to `aria-invalid`. Indeterminate is set only programmatically;
 tri-state cycling is not offered.
 
 ```contract

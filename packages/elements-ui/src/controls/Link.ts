@@ -12,6 +12,8 @@ export const definition: ElementDefinition = {
   tag: 'poly-link',
   member: 'Link',
   props: {
+    'aria-describedby': 'string',
+    'aria-labelledby': 'string',
     buttonVariant: 'string',
     external: 'boolean',
     href: 'string',
@@ -26,7 +28,14 @@ export const definition: ElementDefinition = {
 /** The `<poly-link>` element. */
 export type PolyLinkElement = MemberElement<
   LinkProps,
-  'buttonVariant' | 'external' | 'href' | 'size' | 'tone' | 'variant'
+  | 'aria-describedby'
+  | 'aria-labelledby'
+  | 'buttonVariant'
+  | 'external'
+  | 'href'
+  | 'size'
+  | 'tone'
+  | 'variant'
 >
 
 export const PolyLink = define(definition, Link)

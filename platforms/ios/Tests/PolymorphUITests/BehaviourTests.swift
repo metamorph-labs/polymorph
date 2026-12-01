@@ -246,28 +246,43 @@
       XCTAssertLessThanOrEqual(stacked.maxX, 320.5)
     }
 
-    /// A Button that shows its label keeps it as the row's name, and the
-    /// row's label goes into the hint (WCAG 2.5.3); an icon-only Button takes
-    /// the row's label.
-    func testASettingsRowKeepsAButtonsOwnWordsAsItsName() throws {
+    /// A control that shows its own words keeps them as the row's name, and
+    /// the row's label goes first in the hint (WCAG 2.5.3): a Button's label, a
+    /// Link's text, the label a Checkbox or a Switch draws. An icon-only Button
+    /// and a Switch with no label of its own take the row's label as their name.
+    func testASettingsRowKeepsAControlsOwnWordsAsItsName() throws {
+      let row = { (label: String, description: String?, control: AnyView) in
+        PMSettingsRow(props: PMSettingsRowProps(label: label, control: control, description: description))
+      }
       let scene = Scene(
         VStack(spacing: 0) {
-          PMSettingsRow(
-            props: PMSettingsRowProps(
-              label: "Signed in as Ada Lovelace",
-              control: AnyView(PMButton(props: PMButtonProps(label: "Sign out")))))
-          PMSettingsRow(
-            props: PMSettingsRowProps(
-              label: "Display name",
-              control: AnyView(
-                PMButton(props: PMButtonProps(label: "Edit", icon: .edit, iconOnly: true)))))
-        })
+          row("Signed in as Ada Lovelace", nil, AnyView(PMButton(props: PMButtonProps(label: "Sign out"))))
+          row(
+            "Billing", "Invoices and the card on file.",
+            AnyView(
+              PMLink(
+                props: PMLinkProps(
+                  href: "https://example.com/billing", variant: .button, children: "Manage billing"))))
+          row("Weekly summary", nil, AnyView(PMCheckbox(props: PMCheckboxProps(label: "Email it to me"))))
+          row("Desktop alerts", nil, AnyView(PMSwitch(props: PMSwitchProps(label: "While I am away"))))
+          row(
+            "Display name", nil,
+            AnyView(PMButton(props: PMButtonProps(label: "Edit", icon: .edit, iconOnly: true))))
+          row("Mobile push", nil, AnyView(PMSwitch(props: PMSwitchProps())))
+        }, size: CGSize(width: 360, height: 640))
       defer { scene.close() }
-      XCTAssertNotNil(scene.element(named: "Sign out"), "the Button keeps its own words")
-      XCTAssertNil(
-        scene.element(named: "Signed in as Ada Lovelace"),
-        "the row's label does not replace the Button's words")
+      for (name, hint) in [
+        ("Sign out", "Signed in as Ada Lovelace"), ("Manage billing", "Billing, Invoices and the card on file."),
+        ("Email it to me", "Weekly summary"), ("While I am away", "Desktop alerts"),
+      ] {
+        let element = try XCTUnwrap(scene.element(named: name), "\(name) keeps its own words")
+        XCTAssertEqual(attribute(element, "accessibilityHelp"), hint, "the row's label describes \(name)")
+      }
+      for label in ["Signed in as Ada Lovelace", "Billing", "Weekly summary", "Desktop alerts"] {
+        XCTAssertNil(scene.element(named: label), "the row's label \(label) does not replace the words")
+      }
       XCTAssertNotNil(scene.element(named: "Display name"), "an icon-only Button takes the row's label")
+      XCTAssertNotNil(scene.element(named: "Mobile push"), "a Switch with no label takes the row's label")
     }
 
     /// A Select in a row is one element, named by the row's label, with the

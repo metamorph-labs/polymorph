@@ -19,7 +19,8 @@ export interface SwitchProps {
   ariaLabel?: string
   /**
    * Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row label,
-   * which is one label for a whole row rather than one per control.
+   * which is one label for a whole row rather than one per control. A switch that draws its
+   * `label` keeps it as its name, and the ids describe it.
    */
   ariaLabelledby?: string
   ariaRequired?: boolean
@@ -97,8 +98,12 @@ onBeforeUnmount(() => release1?.())
     :aria-checked="api.checked"
     :disabled="disabled"
     :aria-label="ariaLabel"
-    :aria-labelledby="ariaLabelledby"
-    :aria-describedby="ariaDescribedby"
+    :aria-labelledby="label === undefined ? ariaLabelledby : undefined"
+    :aria-describedby="
+      [label === undefined ? undefined : ariaLabelledby, ariaDescribedby]
+        .filter(Boolean)
+        .join(' ') || undefined
+    "
     :aria-required="ariaRequired"
     :data-state="dataState"
     :data-disabled="disabled ? '' : undefined"
@@ -127,8 +132,12 @@ onBeforeUnmount(() => release1?.())
       :aria-checked="api.checked"
       :disabled="disabled"
       :aria-label="ariaLabel"
-      :aria-labelledby="ariaLabelledby"
-      :aria-describedby="ariaDescribedby"
+      :aria-labelledby="label === undefined ? ariaLabelledby : undefined"
+      :aria-describedby="
+        [label === undefined ? undefined : ariaLabelledby, ariaDescribedby]
+          .filter(Boolean)
+          .join(' ') || undefined
+      "
       :aria-required="ariaRequired"
       :data-state="dataState"
       :data-disabled="disabled ? '' : undefined"

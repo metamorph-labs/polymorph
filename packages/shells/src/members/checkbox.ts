@@ -22,8 +22,11 @@ const box = el(
       'aria-checked': "api.indeterminate ? 'mixed' : api.checked",
       disabled: 'disabled',
       'aria-label': 'ariaLabel',
-      'aria-labelledby': 'ariaLabelledby',
-      'aria-describedby': 'ariaDescribedby',
+      // One that draws its label keeps it as its name (WCAG 2.5.3); an outside label, as a
+      // SettingsRow's, then describes it. Only one with no label takes its name from one.
+      'aria-labelledby': 'label === undefined ? ariaLabelledby : undefined',
+      'aria-describedby':
+        "[label === undefined ? undefined : ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
       'aria-required': 'ariaRequired',
       'aria-invalid': when('invalid', 'true'),
       'data-state': 'dataState',

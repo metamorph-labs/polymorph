@@ -1444,8 +1444,9 @@ struct PMFieldControlKey: PreferenceKey {
 /// The name a control that draws its own label is spoken by, which a
 /// SettingsRow keeps as the row's name instead of its own label: a person who
 /// speaks the words they see names the control by them (WCAG 2.5.3). A
-/// Button that shows its label reports it; an icon-only one shows no words and
-/// reports nothing.
+/// Button that shows its label reports it, as a Link reports its words and a
+/// Switch or Checkbox the label it draws; an icon-only Button shows no words
+/// and reports nothing.
 struct PMOwnNameKey: PreferenceKey {
   static let defaultValue: String? = nil
 

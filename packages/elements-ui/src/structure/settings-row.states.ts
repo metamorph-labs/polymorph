@@ -9,6 +9,8 @@
 import type { ComponentStates } from '@polymorph/elements'
 
 import '../controls/Button'
+import '../controls/Checkbox'
+import '../controls/Link'
 import '../controls/Select'
 import '../controls/Switch'
 import '../layout/Stack'
@@ -29,6 +31,27 @@ export const states: ComponentStates = {
   </poly-settings-row>
   <poly-settings-row label="Export your data" description="A zip of every ticket you can see, emailed to you.">
     <poly-button slot="control" variant="outline" tone="neutral" size="sm" label="Request export"></poly-button>
+  </poly-settings-row>
+</poly-settings-row-group>`,
+      subject: 'poly-settings-row',
+    },
+    {
+      name: 'controls that show their own words, and an icon-only Button',
+      html: `<poly-settings-row-group title="Account">
+  <poly-settings-row label="Signed in as Ada Lovelace">
+    <poly-button slot="control" variant="outline" tone="neutral" size="sm" label="Sign out"></poly-button>
+  </poly-settings-row>
+  <poly-settings-row label="Billing" description="Invoices and the card on file.">
+    <poly-link slot="control" variant="button" button-variant="outline" tone="neutral" size="sm" href="#billing">Manage billing</poly-link>
+  </poly-settings-row>
+  <poly-settings-row label="Weekly summary">
+    <poly-checkbox slot="control" label="Email it to me"></poly-checkbox>
+  </poly-settings-row>
+  <poly-settings-row label="Desktop alerts">
+    <poly-switch slot="control" label="While I am away"></poly-switch>
+  </poly-settings-row>
+  <poly-settings-row label="Display name">
+    <poly-button slot="control" variant="ghost" tone="neutral" size="sm" icon-only icon="edit" label="Edit"></poly-button>
   </poly-settings-row>
 </poly-settings-row-group>`,
       subject: 'poly-settings-row',

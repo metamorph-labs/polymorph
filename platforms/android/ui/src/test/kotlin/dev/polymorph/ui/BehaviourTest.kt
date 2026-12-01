@@ -75,6 +75,7 @@ import dev.polymorph.tokens.PMThemes
 import kotlin.math.abs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
@@ -1185,23 +1186,48 @@ class BehaviourTest {
     }
 
     /**
-     * In a SettingsRow a Button that draws its own words keeps them as its
-     * name, so a person who speaks the words they see names it (WCAG 2.5.3); an
-     * icon-only Button, which shows none, takes the row's label.
+     * In a SettingsRow a control that draws its own words keeps them as its
+     * name, so a person who speaks the words they see names it (WCAG 2.5.3),
+     * and the row's label is read as a node of its own, the web's description:
+     * a Button's label, a Link's text, the label a Checkbox or a Switch draws.
+     * An icon-only Button and a Switch with no label, which show no words of
+     * their own, take the row's label, which is not read again.
      */
     @Test
-    fun aSettingsRowNamesOnlyAnIconOnlyButton() = runComposeUiTest {
+    fun aSettingsRowKeepsAControlsOwnWordsAsItsName() = runComposeUiTest {
         setContent {
             Scene {
                 Column {
                     PMSettingsRow(label = "Signed in as Ada Lovelace", control = { PMButton(label = "Sign out") })
+                    PMSettingsRow(
+                        label = "Billing",
+                        control = { PMLink(children = "Manage billing", href = "/billing", variant = PMLinkVariant.Button) },
+                    )
+                    PMSettingsRow(label = "Weekly summary", control = { PMCheckbox(label = "Email it to me") })
+                    PMSettingsRow(label = "Desktop alerts", control = { PMSwitch(label = "While I am away") })
                     PMSettingsRow(label = "Display name", control = { PMButton(icon = PMIconRole.Edit, iconOnly = true, label = "Edit") })
+                    PMSettingsRow(label = "Mobile push", control = { PMSwitch() })
                 }
             }
         }
+        waitForIdle()
+        // Whether TalkBack reads the text as a node of its own.
+        val read = { text: String ->
+            !onNode(hasText(text)).fetchSemanticsNode().config.contains(SemanticsProperties.HideFromAccessibility)
+        }
         onNode(button("Sign out")).assertExists()
-        onAllNodes(button("Signed in as Ada Lovelace")).assertCountEquals(0)
+        onNode(button("Manage billing")).assertExists()
+        onNode(member("Checkbox") and hasContentDescription("Email it to me")).assertExists()
+        onNode(member("Switch") and hasContentDescription("While I am away")).assertExists()
+        for (label in listOf("Signed in as Ada Lovelace", "Billing", "Weekly summary", "Desktop alerts")) {
+            onAllNodes(hasContentDescription(label)).assertCountEquals(0)
+            assertTrue(read(label), "the row's label \"$label\" describes the control")
+        }
         onNode(button("Display name")).assertExists()
+        onNode(member("Switch") and hasContentDescription("Mobile push")).assertExists()
+        for (label in listOf("Display name", "Mobile push")) {
+            assertFalse(read(label), "the row's label \"$label\" names the control and is not read again")
+        }
     }
 
     /**

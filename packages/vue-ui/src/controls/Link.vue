@@ -21,6 +21,15 @@ export interface LinkButtonGrid {
 }
 
 export interface LinkProps {
+  /**
+   * Associates supporting text with the link.
+   */
+  ariaDescribedby?: string
+  /**
+   * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+   * A link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+   */
+  ariaLabelledby?: string
   buttonVariant?: 'solid' | 'soft' | 'outline' | 'ghost'
   /**
    * Adds the glyph, the new tab, and the `rel` that makes it safe.
@@ -51,6 +60,9 @@ const emit = defineEmits<{ navigate: [href: string] }>()
 defineSlots<{ default: (props: Record<string, never>) => unknown }>()
 const listening = useListening()
 const control = useTemplateRef<HTMLElement>('control')
+const description = computed(
+  () => [props.ariaLabelledby, props.ariaDescribedby].filter(Boolean).join(' ') || undefined,
+)
 const navigatesHere = computed(
   () =>
     (event: MouseEvent): boolean =>
@@ -108,6 +120,7 @@ onBeforeUnmount(() => release1?.())
     :data-external="external ? '' : undefined"
     :target="external ? '_blank' : undefined"
     :rel="external ? 'noreferrer' : undefined"
+    :aria-describedby="description"
     data-member="link"
     @click="route($event)"
   >
@@ -129,6 +142,7 @@ onBeforeUnmount(() => release1?.())
     :data-external="external ? '' : undefined"
     :target="external ? '_blank' : undefined"
     :rel="external ? 'noreferrer' : undefined"
+    :aria-describedby="description"
     data-member="link"
     @click="route($event)"
   >

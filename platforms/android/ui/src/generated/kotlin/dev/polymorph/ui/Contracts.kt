@@ -1364,6 +1364,8 @@ data class PMCheckboxProps(
     val ariaLabel: String? = null,
     /**
      * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row.
+     * It names a box that draws no `label`; a box that draws its `label` keeps it as its name, and
+     * the ids describe it.
      */
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
@@ -3866,6 +3868,13 @@ data class PMLinkProps(
     val tone: PMLinkTone? = null,
     /** Control size, as on Button. */
     val size: PMControlSize? = null,
+    /** Associates supporting text with the link. */
+    val ariaDescribedby: String? = null,
+    /**
+     * The id of a label elsewhere on the page, such as `SettingsRow`'s one label for a whole row. A
+     * link always shows its words, so they stay its name, and the ids describe it (WCAG 2.5.3).
+     */
+    val ariaLabelledby: String? = null,
     val children: String,
 )
 
@@ -6285,7 +6294,8 @@ data class PMSwitchProps(
     val ariaLabel: String? = null,
     /**
      * Names the switch from a label elsewhere on the page, such as `SettingsRow`'s row label, which
-     * is one label for a whole row rather than one per control.
+     * is one label for a whole row rather than one per control. A switch that draws its `label`
+     * keeps it as its name, and the ids describe it.
      */
     val ariaLabelledby: String? = null,
     val ariaRequired: Boolean? = null,
