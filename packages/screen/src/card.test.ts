@@ -91,9 +91,14 @@ import { VOCABULARY } from './vocabulary'
  *
  * It also includes the page's way back and its refresh, the props the system
  * card's budget lists with them, with their types: about 690 characters.
+ *
+ * It also includes Link's `aria-labelledby` and `aria-describedby`, the ids a
+ * SettingsRow hands the control it holds, printed as Button's are (53
+ * characters, on the subset too), and NumberFormat's `currencyDisplay` with
+ * its four values (57 characters).
  */
-const BUDGET_CHARS = 62_686
-const SUBSET_BUDGET_CHARS = 13_625
+const BUDGET_CHARS = 62_796
+const SUBSET_BUDGET_CHARS = 13_676
 
 /** What a host that draws forms, lists and simple pages might allow. */
 const SUBSET = [
