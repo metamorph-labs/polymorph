@@ -132,20 +132,6 @@ internal class PMChartText(locale: String?, val messages: PMChartMessages) : PMC
     }
 
     /**
-     * The currency's narrow symbol: the symbol English writes in the country
-     * the code's first two letters name ("en-JP" for JPY), and, when that is a
-     * region prefix of two or more letters before a lone currency sign ("CN¥",
-     * "NT$"), the sign alone.
-     */
-    private fun narrow(code: Currency): String {
-        val local = code.getSymbol(Locale(NARROW_LANGUAGE + code.currencyCode.take(2)).platformLocale)
-        val region = local.takeWhile { it in 'A'..'Z' }
-        val sign = local.drop(region.length)
-        val lone = sign.length == 1 && sign[0].category == CharCategory.CURRENCY_SYMBOL
-        return if (region.length >= 2 && lone) sign else local
-    }
-
-    /**
      * `Intl`'s compact notation: the value in the largest of thousands,
      * millions, billions and trillions it reaches, rounded to `digits`
      * fraction digits (one by default), moving up a step when the rounding
@@ -207,6 +193,28 @@ internal class PMChartText(locale: String?, val messages: PMChartMessages) : PMC
 
         /** The language tag's start a narrow symbol is read in, before the country's two letters. */
         private const val NARROW_LANGUAGE = "en-"
+
+        /**
+         * The narrow symbol of the currency `code` names, as a chart writes it for
+         * `narrowSymbol`, so a NumberInput writes the mark its charts write. A code the class
+         * library does not know is its own mark.
+         */
+        fun narrowSymbol(code: String): String =
+            runCatching { Currency.getInstance(code.uppercase()) }.getOrNull()?.let(::narrow) ?: code.uppercase()
+
+        /**
+         * The currency's narrow symbol: the symbol English writes in the country
+         * the code's first two letters name ("en-JP" for JPY), and, when that is a
+         * region prefix of two or more letters before a lone currency sign ("CN¥",
+         * "NT$"), the sign alone.
+         */
+        private fun narrow(code: Currency): String {
+            val local = code.getSymbol(Locale(NARROW_LANGUAGE + code.currencyCode.take(2)).platformLocale)
+            val region = local.takeWhile { it in 'A'..'Z' }
+            val sign = local.drop(region.length)
+            val lone = sign.length == 1 && sign[0].category == CharCategory.CURRENCY_SYMBOL
+            return if (region.length >= 2 && lone) sign else local
+        }
     }
 }
 

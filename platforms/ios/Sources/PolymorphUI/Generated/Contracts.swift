@@ -12014,6 +12014,14 @@ public struct PMMultiSelectOption {
   }
 }
 
+/// `NumberFormat.currencyDisplay`.
+public enum PMNumberFormatCurrencyDisplay: String, CaseIterable, Sendable {
+  case symbol
+  case narrowSymbol
+  case code
+  case name
+}
+
 /// `NumberFormat.style`.
 public enum PMNumberFormatStyle: String, CaseIterable, Sendable {
   case decimal
@@ -12025,16 +12033,21 @@ public enum PMNumberFormatStyle: String, CaseIterable, Sendable {
 public struct PMNumberFormat {
   /// ISO 4217; required when style is `currency`.
   public var currency: String?
+  /// How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the
+  /// code or the name.
+  public var currencyDisplay: PMNumberFormatCurrencyDisplay?
   public var maximumFractionDigits: Double?
   /// `percent` takes ratios (0–1), and the field shows them multiplied by 100.
   public var style: PMNumberFormatStyle?
 
   public init(
     currency: String? = nil,
+    currencyDisplay: PMNumberFormatCurrencyDisplay? = nil,
     maximumFractionDigits: Double? = nil,
     style: PMNumberFormatStyle? = nil
   ) {
     self.currency = currency
+    self.currencyDisplay = currencyDisplay
     self.maximumFractionDigits = maximumFractionDigits
     self.style = style
   }

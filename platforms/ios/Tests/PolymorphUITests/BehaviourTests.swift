@@ -826,6 +826,80 @@
       }
     }
 
+    /// A currency field writes its currency as `currencyDisplay` says, commits
+    /// typed digits as the number, and reads a figure written with any of the
+    /// currency's marks (`number-input.md`, The text). In American English the
+    /// Canadian dollar's four marks differ: "CA$", "$", "CAD" and its name.
+    func testACurrencyFieldWritesItsDisplayAndReadsEveryMark() throws {
+      let shown: [PMNumberFormatCurrencyDisplay: String] = [
+        .symbol: "CA$29.00", .narrowSymbol: "$29.00", .code: "CAD 29.00",
+        .name: "29.00 Canadian dollars",
+      ]
+      let written: [(text: String, value: Double)] = [
+        ("1234", 1234), ("CA$1,001.50", 1001.5), ("$1,002.50", 1002.5), ("CAD 1,003.50", 1003.5),
+        ("1,004.50 Canadian dollars", 1004.5),
+      ]
+      for display in PMNumberFormatCurrencyDisplay.allCases {
+        for figure in written {
+          var reported: [Double?] = []
+          let scene = Scene(
+            VStack {
+              PMNumberInput(
+                props: PMNumberInputProps(
+                  defaultValue: 29, onChange: { reported.append($0) },
+                  format: PMNumberFormat(currency: "CAD", currencyDisplay: display, style: .currency),
+                  ariaLabel: "Price per seat"))
+              PMButton(props: PMButtonProps(label: "Save"))
+            }
+            .environment(\.locale, Locale(identifier: "en_US")))
+          defer { scene.close() }
+          let field = try XCTUnwrap(scene.textField())
+          XCTAssertEqual(spaced(field.stringValue), shown[display], "the field writes its \(display)")
+          scene.type(figure.text, into: field)
+          press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+          XCTAssertEqual(
+            reported, [figure.value], "\(figure.text) where the field writes its \(display)")
+          if figure.text == "1234" {
+            XCTAssertEqual(
+              spaced(field.stringValue), shown[display]?.replacingOccurrences(of: "29", with: "1,234"),
+              "the committed number is drawn with the field's \(display)")
+          }
+        }
+      }
+    }
+
+    /// A field reads back the narrow symbol it writes where Foundation's
+    /// currency parse does not: where the narrow symbol is not the locale's
+    /// symbol ("$" for the US dollar in British English, "￥" in Japanese).
+    func testANarrowSymbolFieldReadsBackWhatItWrites() throws {
+      for (locale, currency) in [("en_GB", "USD"), ("en_GB", "JPY"), ("ja_JP", "JPY")] {
+        var reported: [Double?] = []
+        let format = PMNumberFormat(currency: currency, currencyDisplay: .narrowSymbol, style: .currency)
+        let scene = Scene(
+          VStack {
+            PMNumberInput(
+              props: PMNumberInputProps(
+                onChange: { reported.append($0) }, format: format, ariaLabel: "Price"))
+            PMButton(props: PMButtonProps(label: "Save"))
+          }
+          .environment(\.locale, Locale(identifier: locale)))
+        defer { scene.close() }
+        let text = 1234.0.formatted(
+          FloatingPointFormatStyle<Double>.Currency(code: currency, locale: Locale(identifier: locale))
+            .presentation(.narrow))
+        scene.type(text, into: try XCTUnwrap(scene.textField()))
+        press(try XCTUnwrap(scene.element(role: .button, named: "Save")))
+        XCTAssertEqual(reported, [1234], "\(text) in \(locale)")
+      }
+    }
+
+    /// Text with each no-break space as a plain one: Foundation writes one
+    /// after a code.
+    private func spaced(_ text: String) -> String {
+      text.replacingOccurrences(of: "\u{00A0}", with: " ").replacingOccurrences(
+        of: "\u{202F}", with: " ")
+    }
+
     /// Every member's press commits the field being edited before its own
     /// action, as Button's does (`docs/native.md`, "A press commits the field
     /// being edited"). CopyButton's press is left out: it writes the clipboard.

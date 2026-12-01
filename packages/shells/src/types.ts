@@ -280,8 +280,9 @@ export const ENGINE_HELPERS: readonly string[] = [
   'QR_QUIET_ZONE',
   'sparklineGeometry',
   'COLOR_INPUT_REST',
-  // NumberInput's reading of a figure in its locale.
+  // NumberInput's reading of a figure in its locale, and of a currency written another way.
   'readsAsFigure',
+  'withoutOtherCurrency',
   // PhoneInput's model.
   'commitPhone',
   'isPhoneValue',

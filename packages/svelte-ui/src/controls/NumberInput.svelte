@@ -21,12 +21,14 @@ import {
   readsAsFigure,
   useDirection,
   watchEffect,
+  withoutOtherCurrency,
 } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/controls/number-input.module.css'
 
 export interface NumberFormat {
   style?: 'decimal' | 'percent' | 'currency'
   currency?: string
+  currencyDisplay?: 'symbol' | 'narrowSymbol' | 'code' | 'name'
   maximumFractionDigits?: number
 }
 
@@ -154,6 +156,21 @@ let control = $state<HTMLElement | null>(null)
 const say = $derived({ increment: 'increment value', decrement: 'decrease value', ...messages })
 const language = $derived(browserLanguage ?? 'en-US')
 const formatting = $derived(format ?? {})
+const takeFigure = $derived((event: Event): void => {
+  const field = event.target
+  if (!(field instanceof HTMLInputElement) || !(event instanceof InputEvent) || event.data === null)
+    return
+  const figure = withoutOtherCurrency(event.data, language, formatting)
+  if (figure === event.data) return
+  event.preventDefault()
+  field.setRangeText(
+    figure,
+    field.selectionStart ?? field.value.length,
+    field.selectionEnd ?? field.value.length,
+    'end',
+  )
+  field.dispatchEvent(new Event('input', { bubbles: true }))
+})
 const documentDirection = useDirection(() => control)
 const service = useMachine(
   zag.machine,
@@ -181,7 +198,12 @@ const service = useMachine(
       translations: { incrementLabel: say.increment, decrementLabel: say.decrement },
       onValueChange: (details) => {
         service.event.current().type === 'INPUT.CHANGE'
-          ? (draft = details.value)
+          ? ((figure) =>
+              figure === details.value
+                ? (draft = details.value)
+                : service.send({ type: 'INPUT.CHANGE', value: figure, hint: 'set' }))(
+              withoutOtherCurrency(details.value, language, formatting),
+            )
           : ['INPUT.BLUR', 'INPUT.ENTER', 'VALUE.SET', 'VALUE.CLEAR'].includes(
               service.event.current().type,
             ) ||
@@ -266,7 +288,7 @@ onDestroy(() => release3?.())
     >{#if prefix !== undefined}<span class={styles.affix} aria-hidden="true">{prefix}</span>{/if
     }<input
       bind:this={control}
-      {...attributes(mergeParts(api.getInputProps(), { onBlur: (event: FocusEvent) => { onBlur?.(event) }, onFocus: (event: FocusEvent) => { onFocus?.(event) } }))}
+      {...attributes(mergeParts(api.getInputProps(), { onBeforeinput: (event: Event) => { takeFigure(event) }, onBlur: (event: FocusEvent) => { onBlur?.(event) }, onFocus: (event: FocusEvent) => { onFocus?.(event) } }))}
       class={styles.input}
       name={undefined}
       {placeholder}

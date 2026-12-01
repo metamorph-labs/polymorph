@@ -8200,6 +8200,14 @@ data class PMMultiSelectOption(
     val disabled: Boolean? = null,
 )
 
+/** `NumberFormat.currencyDisplay`. */
+enum class PMNumberFormatCurrencyDisplay(val value: String) {
+    Symbol("symbol"),
+    NarrowSymbol("narrowSymbol"),
+    Code("code"),
+    Name("name"),
+}
+
 /** `NumberFormat.style`. */
 enum class PMNumberFormatStyle(val value: String) {
     Decimal("decimal"),
@@ -8211,6 +8219,11 @@ enum class PMNumberFormatStyle(val value: String) {
 data class PMNumberFormat(
     /** ISO 4217; required when style is `currency`. */
     val currency: String? = null,
+    /**
+     * How `currency` writes its currency: the locale's symbol by default, or the narrow symbol, the
+     * code or the name.
+     */
+    val currencyDisplay: PMNumberFormatCurrencyDisplay? = null,
     val maximumFractionDigits: Double? = null,
     /** `percent` takes ratios (0–1), and the field shows them multiplied by 100. */
     val style: PMNumberFormatStyle? = null,

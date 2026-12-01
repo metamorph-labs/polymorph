@@ -38,6 +38,11 @@ export const states: ComponentStates = {
       subject: 'poly-number-input',
     },
     {
+      name: 'a currency written as its code',
+      html: `<poly-number-input default-value="29" format='{"style":"currency","currency":"USD","currencyDisplay":"code"}' aria-label="Price per seat"></poly-number-input>`,
+      subject: 'poly-number-input',
+    },
+    {
       name: 'percent',
       html: `<poly-number-input default-value="0.9" format='{"style":"percent"}' aria-label="CSAT target"></poly-number-input>`,
       subject: 'poly-number-input',

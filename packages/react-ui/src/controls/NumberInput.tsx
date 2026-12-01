@@ -13,6 +13,7 @@ import {
   readsAsFigure,
   useAgentMember,
   type ValueFormat,
+  withoutOtherCurrency,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/number-input.module.css'
 
@@ -50,13 +51,10 @@ import styles from '@polymorph/recipes/controls/number-input.module.css'
  *   compact field would corrupt the value it displays. Display-only surfaces may use
  *   compact. Editable ones may not.
  *
- * `granularity` applies only to `'date'`, so it is removed too. `currencyDisplay` is the
- * chart tier's alone for now: the field writes the locale's symbol.
+ * `granularity` applies only to `'date'`, so it is removed too. `currencyDisplay` stays: the
+ * field reads back what each of its four values writes (`number-input.md`, the fence).
  */
-export interface NumberFormat extends Omit<
-  ValueFormat,
-  'style' | 'granularity' | 'currencyDisplay'
-> {
+export interface NumberFormat extends Omit<ValueFormat, 'style' | 'granularity'> {
   style?: Exclude<ValueFormat['style'], 'date' | 'compact'> // 'decimal' | 'percent' | 'currency'
 }
 
@@ -130,6 +128,9 @@ function intlOptions(format: NumberFormat | undefined): Intl.NumberFormatOptions
       return {
         style: 'currency',
         currency: format.currency ?? 'USD',
+        ...(format.currencyDisplay === undefined
+          ? {}
+          : { currencyDisplay: format.currencyDisplay }),
         ...(digits === undefined ? {} : { maximumFractionDigits: digits }),
       }
     default:
@@ -219,21 +220,25 @@ export function NumberInput({
 
   const parsing = useNumberFieldState({ ...shared, locale })
   /*
-   * A figure written another locale's way is refused, not read as another number: React Aria
-   * reads `1.234,50` in American English as 1.2345. Text that does not read as one whole figure
-   * in the field's locale goes back to the committed number, as text that does not parse does;
-   * React Aria restores it for a commit whose text cannot parse, which a lone sign is.
+   * A currency written another way than the field writes it (its code where the field writes its
+   * symbol) is taken out before React Aria reads the text, which reads only the marks of the
+   * field's own format and refuses a keystroke or an insertion that holds another. A figure
+   * written another locale's way is refused, not read as another number: React Aria reads
+   * `1.234,50` in American English as 1.2345. Text that does not read as one whole figure in the
+   * field's locale goes back to the committed number, as text that does not parse does; React
+   * Aria restores it for a commit whose text cannot parse, which a lone sign is. A paste that
+   * replaces the whole field commits its text at once, and is read by the same rule.
    */
+  const figure = (text: string) => withoutOtherCurrency(text, locale, formatOptions)
   const state = {
     ...parsing,
-    commit: (text?: string) =>
+    validate: (text: string) => parsing.validate(figure(text)),
+    commit: (text?: string) => {
+      const typed = figure(text ?? parsing.inputValue)
       parsing.commit(
-        text === undefined &&
-          parsing.inputValue.trim() !== '' &&
-          !readsAsFigure(parsing.inputValue, locale, formatOptions)
-          ? '-'
-          : text,
-      ),
+        typed.trim() !== '' && !readsAsFigure(typed, locale, formatOptions) ? '-' : typed,
+      )
+    },
   }
   const { groupProps, inputProps, incrementButtonProps, decrementButtonProps } = useNumberField(
     shared,

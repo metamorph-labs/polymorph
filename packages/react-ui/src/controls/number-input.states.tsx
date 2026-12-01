@@ -46,6 +46,17 @@ export const states: ComponentStates = {
       ),
     },
     {
+      // The same price where the product writes currencies by their codes: "USD 29.00".
+      name: 'a currency written as its code',
+      render: () => (
+        <NumberInput
+          defaultValue={29}
+          format={{ style: 'currency', currency: 'USD', currencyDisplay: 'code' }}
+          aria-label="Price per seat"
+        />
+      ),
+    },
+    {
       // The CSAT target: the value is the ratio, the formatter draws "90%".
       name: 'percent',
       render: () => (

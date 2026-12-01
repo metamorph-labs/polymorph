@@ -16,7 +16,13 @@
 // ever reports a number or `nil`. `format` formats the shown text with the
 // person's locale: `decimal` (the default), `percent`, which shows a ratio
 // multiplied by 100 and steps by 0.01 unless `step` is set, or `currency` in
-// its ISO 4217 code; `maximumFractionDigits` caps the fraction. The steppers
+// its ISO 4217 code, written as `currencyDisplay` says (the locale's symbol,
+// the narrow symbol, the code or the name, as a chart writes it);
+// `maximumFractionDigits` caps the fraction. A currency field reads a figure
+// written with any of its currency's marks: Foundation's currency parse reads
+// the symbol, the code and the name but not a narrow symbol that differs from
+// the symbol ("$" in British English), so text it does not read is read again
+// with the currency's marks taken out. The steppers
 // snap to `step` (1 by default), from the draft when it reads as a number, and
 // commit as they fire. `onBlur` fires after the commit, so touched validation
 // reads the committed number.
@@ -282,7 +288,8 @@ private struct PMNumberField: View {
 
   /// Typed text as a number: read by the format's parse strategy, which
   /// takes the text the field shows ("$29.00", "90%"), else as a plain number
-  /// in the locale, a percent's as the ratio. `nil` when neither reads it.
+  /// in the locale, a percent's as the ratio, a currency's with its marks
+  /// taken out. `nil` when none reads it.
   static func number(_ text: String, format: PMNumberFormat?, locale: Locale) -> Double? {
     let plain = FloatingPointFormatStyle<Double>.number.locale(locale)
     switch format?.style ?? .decimal {
@@ -293,10 +300,58 @@ private struct PMNumberField: View {
       return (try? style.parseStrategy.parse(text))
         ?? (try? plain.parseStrategy.parse(text)).map { $0 / 100 }
     case .currency:
-      let style = FloatingPointFormatStyle<Double>.Currency(
-        code: format?.currency ?? locale.currency?.identifier ?? "", locale: locale)
-      return (try? style.parseStrategy.parse(text)) ?? (try? plain.parseStrategy.parse(text))
+      let style = currency(format, locale)
+      if let number = try? style.parseStrategy.parse(text) { return number }
+      let bare = marks(format, locale).reduce(text) { text, mark in
+        text.replacingOccurrences(of: mark, with: "")
+      }
+      return try? plain.parseStrategy.parse(bare.trimmingCharacters(in: .whitespaces))
     }
+  }
+
+  /// The currency format: the format's currency, written as its
+  /// `currencyDisplay` says.
+  private static func currency(_ format: PMNumberFormat?, _ locale: Locale)
+    -> FloatingPointFormatStyle<Double>.Currency
+  {
+    FloatingPointFormatStyle<Double>.Currency(
+      code: format?.currency ?? locale.currency?.identifier ?? "", locale: locale
+    ).presentation(
+      PMChartText.presentation(
+        format?.currencyDisplay.flatMap { PMValueFormatCurrencyDisplay(rawValue: $0.rawValue) }))
+  }
+
+  /// Every way the locale writes the format's currency, the longest first:
+  /// its symbol, narrow symbol, code and name, each in the singular and the
+  /// plural, read off whole and fractional figures as the text before the
+  /// first digit and after the last.
+  private static func marks(_ format: PMNumberFormat?, _ locale: Locale) -> [String] {
+    let code = format?.currency ?? locale.currency?.identifier ?? ""
+    let presentations: [CurrencyFormatStyleConfiguration.Presentation] = [
+      .standard, .narrow, .isoCode, .fullName,
+    ]
+    // Spaces, and the marks that set the direction of right-to-left text.
+    let around = CharacterSet.whitespaces.union(
+      CharacterSet(charactersIn: "\u{200E}\u{200F}\u{061C}"))
+    var found = Set<String>()
+    for presentation in presentations {
+      let style = FloatingPointFormatStyle<Double>.Currency(code: code, locale: locale)
+        .presentation(presentation)
+      for sample in [1.0, 2.0, 5.0, 1.5] {
+        let whole = sample.formatted(style.precision(.fractionLength(0...2)))
+        for written in [whole, sample.formatted(style)] {
+          let characters = Array(written)
+          guard let first = characters.firstIndex(where: \.isNumber),
+            let last = characters.lastIndex(where: \.isNumber)
+          else { continue }
+          for part in [characters[..<first], characters[(last + 1)...]] {
+            let mark = String(part).trimmingCharacters(in: around)
+            if !mark.isEmpty { found.insert(mark) }
+          }
+        }
+      }
+    }
+    return found.sorted { $0.count > $1.count }
   }
 
   /// A number as the field shows it.
@@ -310,8 +365,7 @@ private struct PMNumberField: View {
       let style = FloatingPointFormatStyle<Double>.Percent.percent.locale(locale)
       return number.formatted(digits.map { style.precision(.fractionLength($0)) } ?? style)
     case .currency:
-      let style = FloatingPointFormatStyle<Double>.Currency(
-        code: format?.currency ?? locale.currency?.identifier ?? "", locale: locale)
+      let style = currency(format, locale)
       return number.formatted(digits.map { style.precision(.fractionLength($0)) } ?? style)
     }
   }
@@ -360,6 +414,17 @@ public struct NumberInputStates: PMStates {
         PMNumberInput(
           props: PMNumberInputProps(
             defaultValue: 29, format: PMNumberFormat(currency: "USD", style: .currency),
+            ariaLabel: "Price per seat"))
+        .environment(\.locale, Self.american)
+      },
+      PMStateEntry(
+        "a currency written as its code — the same price where the product writes codes",
+        expect: ["valuenow": "29"]
+      ) {
+        PMNumberInput(
+          props: PMNumberInputProps(
+            defaultValue: 29,
+            format: PMNumberFormat(currency: "USD", currencyDisplay: .code, style: .currency),
             ariaLabel: "Price per seat"))
         .environment(\.locale, Self.american)
       },

@@ -1469,6 +1469,46 @@ class BehaviourTest {
     }
 
     /**
+     * A currency field writes its currency as `currencyDisplay` says, commits
+     * typed digits as the number, and reads a figure written with any of the
+     * currency's marks (`number-input.md`, The text). The Canadian dollar is
+     * not among the symbols the field writes, so `symbol` writes its code, as
+     * `name` does on Android; `narrowSymbol` writes the charts' "$".
+     */
+    @Test
+    fun aCurrencyFieldWritesItsDisplayAndReadsEveryMark() {
+        val shown = mapOf(
+            PMNumberFormatCurrencyDisplay.Symbol to "CAD 29.00",
+            PMNumberFormatCurrencyDisplay.NarrowSymbol to "$29.00",
+            PMNumberFormatCurrencyDisplay.Code to "CAD 29.00",
+            PMNumberFormatCurrencyDisplay.Name to "CAD 29.00",
+        )
+        val written = listOf(
+            "1234" to 1234.0, "CA$1,001.50" to 1001.5, "$1,002.50" to 1002.5, "CAD 1,003.50" to 1003.5,
+            "1,004.50 Canadian dollars" to 1004.5,
+        )
+        val spaced = { text: String -> text.replace('\u00A0', ' ') }
+        for ((display, drawn) in shown) {
+            for ((text, value) in written) {
+                runComposeUiTest {
+                    var reported: Double? = null
+                    val format = PMNumberFormat(currency = "CAD", currencyDisplay = display, style = PMNumberFormatStyle.Currency)
+                    setContent { Scene { PMNumberInput(ariaLabel = "Price per seat", defaultValue = 29.0, format = format, onChange = { reported = it }) } }
+                    val field = onNode(member("NumberInput"))
+                    val shows = { field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text }
+                    assertEquals(drawn, spaced(shows()), "the field writes its $display")
+                    field.performSemanticsAction(SemanticsActions.RequestFocus)
+                    field.performTextReplacement(text)
+                    field.performImeAction()
+                    waitForIdle()
+                    assertEquals(value, reported, "\"$text\" where the field writes its $display")
+                    if (text == "1234") assertEquals(drawn.replace("29", "1,234"), spaced(shows()), "the committed number is drawn")
+                }
+            }
+        }
+    }
+
+    /**
      * The keyboard's action key in PhoneInput's number submits the form it is
      * in after the number commits, so the form's `onSubmit` reads the number
      * typed.
