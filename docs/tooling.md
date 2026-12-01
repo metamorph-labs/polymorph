@@ -465,9 +465,18 @@ an AppShell frame with a ListPage and a SettingsPage, the app's own router given
 `PageTransitions`, and a layout test that runs `measureLayout` over each page at two widths in
 Vitest's browser mode. It adds Vitest, its Playwright provider and Playwright as dev dependencies,
 at the ranges `init.test.ts` holds to the root `package.json`, and a `test` script.
-[consuming.md](consuming.md#a-starter-app) lists the files. The starter is written in React, so
-`init` refuses `--template` with another `--framework`. `packages/cli/init.test.ts` writes it beside
-the welcome app and holds it the same way, and also runs its test.
+[consuming.md](consuming.md#a-starter-app) lists the files. With `--framework vue`, `svelte`,
+`solid` or `angular` it writes the same app in that framework (`init-template-vue.ts`,
+`init-template-svelte.ts`, `init-template-solid.ts`, `init-template-angular.ts`): the records,
+the runner's config and the layout test's cases are written once in `init-template.ts`, and
+`TEMPLATE_MEMBERS` lists the members every one uses, which `init` checks the framework ships
+before it writes anything. With `--framework elements` it is refused, because a page with no
+build has no starter. `packages/cli/init.test.ts` writes the React starter beside the welcome app
+and holds it the same way, and also runs its test. `packages/cli/starters.test.ts` writes the
+other four, installs each from the packages' builds, and runs its typecheck, the red rules,
+`vite build` and its layout test in Chromium. `src/init.test.ts` holds the files to the React
+starter's members and words, and `src/vue.test.ts`, `src/frameworks.test.ts` and
+`src/angular.test.ts` compile them and lint them under the app's fragment.
 
 `planInit` (the files, as data), `writeInit` and `installApp` are exported separately, so another
 front can create the same app from a registry and a source tree.

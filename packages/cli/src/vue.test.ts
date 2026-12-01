@@ -293,6 +293,39 @@ describe('polymorph init --framework vue', () => {
   })
 })
 
+/**
+ * The starter in Vue (`init-template-vue.ts`): its components compile, and every file under
+ * `src` lints clean under the fragment the app gets. `packages/cli/starters.test.ts` installs
+ * it, typechecks it with `vue-tsc`, builds it and runs its layout test in Chromium.
+ */
+describe('polymorph init --framework vue --template app', () => {
+  const plan = planInit(registry, {
+    dir: '/somewhere/vue-app',
+    programs,
+    framework: 'vue',
+    template: 'app',
+  })
+  const files = Object.fromEntries(
+    plan.steps
+      .slice(-6)
+      .filter((step) => step.path.startsWith('src/'))
+      .map((step) => [step.path, step.kind === 'write' ? step.contents : '']),
+  )
+
+  it('writes components that compile', () => {
+    for (const [path, code] of Object.entries(files)) {
+      if (path.endsWith('.vue')) expect(compileErrors(code, path), path).toEqual([])
+    }
+  })
+
+  it('writes files that lint clean under the fragment', () => {
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    expect(lint(config, files)).toEqual(
+      Object.fromEntries(Object.keys(files).map((path) => [path, []])),
+    )
+  })
+})
+
 describe('polymorph add --framework vue', () => {
   const plan = planInstall(registry, ['tabs', 'avatar', 'menu', 'density-scope'], {
     framework: 'vue',

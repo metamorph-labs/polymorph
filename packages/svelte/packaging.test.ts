@@ -1,10 +1,11 @@
-import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 
 import { compile, compileModule } from 'svelte/compiler'
 import ts from 'typescript'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { buildSvelte, lockSvelteDist } from './dist-lock'
 
 /**
  * The packaging laws of `@polymorph/svelte`: checks on the real build output,
@@ -17,13 +18,13 @@ import { beforeAll, describe, expect, it } from 'vitest'
  * the presences reaching the root, a package imported and not declared, or a
  * declaration that fails a strict consumer's typecheck.
  *
- * It runs the build itself, so a pass does not depend on a stale `dist/`. No
- * other test builds this package, so it takes no lock over `dist/`. It lives
- * at the package root, in the `logic` project, because it reads files on disk.
+ * It runs the build itself, so a pass does not depend on a stale `dist/`, under
+ * the lock over `dist/` (`dist-lock.ts`), held until its last read, because
+ * `packages/cli/starters.test.ts` builds the package too. It lives at the
+ * package root, in the `logic` project, because it reads files on disk.
  */
 
 const PACKAGE = import.meta.dirname
-const ROOT = resolve(PACKAGE, '../..')
 
 const manifest = JSON.parse(readFileSync(resolve(PACKAGE, 'package.json'), 'utf8')) as {
   dependencies: Record<string, string>
@@ -43,17 +44,14 @@ function files(directory: string): string[] {
   })
 }
 
-beforeAll(() => {
-  try {
-    execFileSync('pnpm', ['--filter', '@polymorph/svelte', 'build'], { cwd: ROOT, stdio: 'pipe' })
-  } catch (error) {
-    // `pipe` keeps a passing run quiet; a failing one must show the build's output.
-    const failed = error as { stdout?: Buffer; stderr?: Buffer }
-    throw new Error(
-      `svelte: the build failed\n${failed.stdout?.toString() ?? ''}${failed.stderr?.toString() ?? ''}`,
-    )
-  }
+let release: () => void = () => {}
+
+beforeAll(async () => {
+  release = await lockSvelteDist('packages/svelte/packaging.test.ts')
+  buildSvelte()
 }, 600_000)
+
+afterAll(() => release())
 
 /** A module's text, a component's scripts only. */
 const scriptOf = (path: string) =>

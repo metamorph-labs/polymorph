@@ -1,5 +1,7 @@
 import { PUBLISHED_NAMES, TOOLS_PACKAGE } from '@polymorph/registry'
 
+import type { TemplateFile } from './init-template'
+
 /**
  * What `polymorph init --framework <name>` writes for an app in Vue, Svelte,
  * Solid or Angular, where it differs from the React app: the framework and its
@@ -35,6 +37,11 @@ export interface FrameworkApp {
   welcome: string
   /** The container that owns the state and renders the welcome screen. */
   app: { path: string; contents: string }
+  /**
+   * What `--template app` writes in place of the welcome screen and its container: the
+   * starter `init-template.ts` describes, in this framework, for an app called `name`.
+   */
+  template: (name: string) => TemplateFile[]
 }
 
 /**

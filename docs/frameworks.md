@@ -523,6 +523,11 @@ second run refuses. `packages/cli/src/vue.test.ts` runs `init --framework vue` a
 registry and checks the written tree, and checks that a registry with `Heading` absent writes
 nothing.
 
+`--template app` writes the starter in Vue in place of the welcome screen and its container
+([consuming.md](consuming.md#a-starter-app)): `src/App.vue`, `src/router.ts`,
+`src/pages/Items.vue`, `src/pages/Settings.vue` and a layout test. Svelte, Solid and Angular write
+it the same way.
+
 ## Vendoring Vue members: `polymorph add --framework vue`
 
 ```sh
@@ -893,7 +898,8 @@ directory (`public` by default):
 | `polymorph.json` | the install: every copied file with its source and the hash it was written with, the theme sheet as generated, the system and palette, and `"framework": "elements"` |
 | `polymorph/system-card.md`, the agent files | the elements card and the agent files `polymorph agents` writes ([harnesses.md](harnesses.md)): the `AGENTS.md` block, the skills and the MCP entries |
 
-It writes no `package.json`, lint config or build, and runs no package manager. The example page
+It writes no `package.json`, lint config or build, and runs no package manager, and it has no
+starter: `--template app` is refused. The example page
 names members the elements map must mark native, and a member that is absent stops `init` with its
 reason before anything is written. A system names web fonts, whose stylesheets the page links
 itself; without them the page uses the fallback fonts.

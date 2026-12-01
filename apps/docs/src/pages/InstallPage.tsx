@@ -142,7 +142,8 @@ export function InstallPage() {
               Add --template app and you get an app shell with two pages already wired: a list of
               items and a settings page with a light and dark switch. Navigation runs through a
               small router of your own, and a test checks each page’s layout on a phone and on a
-              desktop.
+              desktop. It works the same way in Vue, Svelte, Solid and Angular: add --framework with
+              the one you use.
             </Text>
             <CodeBlock copyable label="Start from a frame">
               {STARTER}

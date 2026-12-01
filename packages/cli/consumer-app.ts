@@ -14,9 +14,10 @@ import { dirname, resolve } from 'node:path'
  * A consumer's app on disk, with `node_modules` assembled the way a package
  * manager would assemble it from the published packages.
  *
- * Two acceptance tests build one: `scratch.test.ts` vendors members into a
- * scratch Vite app, and `init.test.ts` creates an app with `polymorph init`.
- * Both need the same two decisions, so they are made once, here.
+ * Three acceptance tests build one: `scratch.test.ts` vendors members into a
+ * scratch Vite app, `init.test.ts` creates an app with `polymorph init`, and
+ * `starters.test.ts` creates the starter in each framework but React. They
+ * need the same two decisions, so they are made once, here.
  *
  * **The app consumes the published packages' `dist`, not their source.** Each
  * of our packages the app declares is assembled the way npm assembles one (the
@@ -37,14 +38,29 @@ import { dirname, resolve } from 'node:path'
 export const ROOT = resolve(import.meta.dirname, '../..')
 
 /** The packages a consumer installs, each published here from its own build. */
-const PUBLISHED: Record<string, string> = {
-  '@polymorph/engine': resolve(ROOT, 'packages/engine'),
-  '@polymorph/react': resolve(ROOT, 'packages/react'),
-  '@polymorph/react-ui': resolve(ROOT, 'packages/react-ui'),
-  '@polymorph/rules': resolve(ROOT, 'packages/rules'),
-}
+const PUBLISHED: Record<string, string> = Object.fromEntries(
+  [
+    'engine',
+    'rules',
+    'react',
+    'react-ui',
+    'vue',
+    'vue-ui',
+    'svelte',
+    'svelte-ui',
+    'solid',
+    'solid-ui',
+    'angular',
+    'angular-ui',
+    'recipes',
+  ].map((name) => [`@polymorph/${name}`, resolve(ROOT, 'packages', name)]),
+)
 
-/** Where a linked package can be found, in pnpm's per-package layout. */
+/**
+ * Where a linked package can be found, in pnpm's per-package layout. A caller
+ * names the directories to look in first: a framework's packages, whose
+ * install holds that framework and its tools.
+ */
 const NODE_MODULES = [
   resolve(ROOT, 'packages/react-ui/node_modules'),
   resolve(ROOT, 'packages/react/node_modules'),
@@ -98,10 +114,19 @@ export function runIn(
  * linked whether the app declares them or not. The scratch app needs that: it
  * stands for an app `create-vite` made, which has them, and its `package.json`
  * declares only React. With `'declared'`, only the tools the app declares are
- * linked, so an app that `polymorph init` wrote without one fails to build or
- * lint here, as it would for the consumer.
+ * linked, with the binaries of every package it declares, so an app that
+ * `polymorph init` wrote without one fails to build or lint here, as it would
+ * for the consumer.
+ *
+ * `from` names the `node_modules` directories a linked package is looked for
+ * in before this repository's React ones: a Vue app's comes from the Vue
+ * packages' install, and an Angular app's TypeScript from the Angular one's.
  */
-export function installNodeModules(root: string, tools: 'assumed' | 'declared' = 'assumed'): void {
+export function installNodeModules(
+  root: string,
+  tools: 'assumed' | 'declared' = 'assumed',
+  from: readonly string[] = [],
+): void {
   const modules = resolve(root, 'node_modules')
   mkdirSync(modules, { recursive: true })
 
@@ -110,14 +135,34 @@ export function installNodeModules(root: string, tools: 'assumed' | 'declared' =
     devDependencies?: Record<string, string>
   }
   const declared = Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
+  const search = [...from, ...NODE_MODULES]
 
   for (const name of declared) {
     const source = PUBLISHED[name]
-    if (source === undefined) link(modules, name)
+    if (source === undefined) link(modules, name, search)
     else publish(source, resolve(modules, name))
   }
-  const linked = tools === 'assumed' ? TOOLING : TOOLING.filter((name) => declared.includes(name))
-  for (const name of linked) link(modules, name)
+  // A package of ours that a published one depends on and the app does not name is placed
+  // beside them, as a package manager hoists it: the recipes a vocabulary's components import.
+  const placed = new Set(declared)
+  const pending = declared.filter((name) => PUBLISHED[name] !== undefined)
+  for (let name = pending.pop(); name !== undefined; name = pending.pop()) {
+    const own = JSON.parse(read(PUBLISHED[name] as string, 'package.json')) as {
+      dependencies?: Record<string, string>
+    }
+    for (const dependency of Object.keys(own.dependencies ?? {})) {
+      const source = PUBLISHED[dependency]
+      if (source === undefined || placed.has(dependency)) continue
+      placed.add(dependency)
+      publish(source, resolve(modules, dependency))
+      pending.push(dependency)
+    }
+  }
+  const linked =
+    tools === 'assumed'
+      ? TOOLING
+      : declared.filter((name) => PUBLISHED[name] === undefined || TOOLING.includes(name))
+  for (const name of linked) link(modules, name, search)
   for (const name of linked) linkBinaries(modules, name)
 }
 
@@ -147,11 +192,11 @@ function linkBinaries(modules: string, name: string): void {
   }
 }
 
-function link(modules: string, name: string): void {
+function link(modules: string, name: string, search: readonly string[] = NODE_MODULES): void {
   const target = resolve(modules, name)
   if (existsSync(target)) return
 
-  const from = NODE_MODULES.map((directory) => resolve(directory, name)).find(existsSync)
+  const from = search.map((directory) => resolve(directory, name)).find(existsSync)
   if (!from) throw new Error(`consumer app: ${name} is declared but not installed anywhere here`)
 
   mkdirSync(dirname(target), { recursive: true })
@@ -187,7 +232,8 @@ function publish(source: string, target: string): void {
 
   const own = resolve(source, 'node_modules')
   mkdirSync(resolve(target, 'node_modules'), { recursive: true })
-  for (const entry of readdirSync(own)) {
+  // A package with no dependencies of its own, such as the recipes, has no `node_modules`.
+  for (const entry of existsSync(own) ? readdirSync(own) : []) {
     if (entry === '@polymorph' || entry.startsWith('.')) continue
     if (!entry.startsWith('@')) {
       symlinkSync(resolve(own, entry), resolve(target, 'node_modules', entry), 'dir')

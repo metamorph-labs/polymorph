@@ -55,6 +55,7 @@ import {
 import { SOLID_INIT } from './init-solid'
 import {
   appTemplate,
+  TEMPLATE_MEMBERS,
   TEMPLATE_SCRIPTS,
   TEMPLATE_TOOLING,
   TEMPLATES,
@@ -98,9 +99,10 @@ import { frameworkRanges, isMapped, KNOWN_FRAMEWORKS } from './vue'
  * directory, a theme sheet, an example page, the card and the MCP config, and
  * `polymorph.json`, which records the copies. It installs no package.
  *
- * `--template app` writes a starter in place of the welcome screen, for React
- * (`init-template.ts`): an AppShell frame with two pages, the app's own router
- * given once to `PageTransitions`, and a layout test.
+ * `--template app` writes a starter in place of the welcome screen
+ * (`init-template.ts`), in the app's framework: an AppShell frame with two
+ * pages, the app's own router given once to `PageTransitions`, and a layout
+ * test. A page with no build has no starter, so the elements refuse it.
  */
 
 /** A framework whose app is a Vite app with an emitted welcome screen: every one but the elements. */
@@ -452,19 +454,24 @@ function specMembers(spec: unknown): string[] {
 }
 
 /**
- * Why the welcome screen cannot be emitted in `framework`: one line per member
- * the framework's vocabulary does not ship, or none. It is checked before
- * anything is written, because the emit step runs after the configs and the
- * theme are on disk, and a directory with files in it is refused on a re-run.
+ * Why the welcome screen, or the template, cannot be written in `framework`:
+ * one line per member it uses that the framework's vocabulary does not ship,
+ * or none. It is checked before anything is written, because the emit step
+ * runs after the configs and the theme are on disk, and a directory with files
+ * in it is refused on a re-run.
  */
-function unshippedMembers(registry: Registry, spec: unknown, framework: Framework): string[] {
+function unshippedMembers(
+  registry: Registry,
+  members: readonly string[],
+  framework: Framework,
+): string[] {
   const entries = new Map(
     [...registry.components, ...registry.exceptions.primitives].map((member) => [
       member.name,
       member.frameworks[framework],
     ]),
   )
-  return specMembers(spec).flatMap((name) => {
+  return members.flatMap((name) => {
     const entry = entries.get(name)
     if (entry?.status === 'native') return []
     return [`  ${name}: ${entry?.reason ?? 'the registry has no member by this name'}`]
@@ -554,20 +561,20 @@ export function planInit(
     )
   }
   const app = appOf(framework)
-  if (template !== undefined && app !== null) {
-    throw new InitError(
-      `polymorph init: the ${template} template is written in React, and ${app.name} has none ` +
-        'yet — leave out --template for the welcome screen',
-    )
-  }
   const { system, palette } = pairingOf(registry, options.system)
 
   const welcome = app === null ? welcomeSpec() : frameworkWelcomeSpec()
-  const unshipped = unshippedMembers(registry, welcome, framework)
+  const unshipped = unshippedMembers(
+    registry,
+    template === undefined ? specMembers(welcome) : TEMPLATE_MEMBERS,
+    framework,
+  )
   if (unshipped.length > 0) {
+    const what =
+      template === undefined ? 'the welcome screen names' : `the ${template} template uses`
     throw new InitError(
-      `polymorph init: the welcome screen names members ${FRAMEWORK_VOCABULARY[framework]} ` +
-        `does not ship, so nothing was written:\n${unshipped.join('\n')}`,
+      `polymorph init: ${what} members ${FRAMEWORK_VOCABULARY[framework]} does not ship, so ` +
+        `nothing was written:\n${unshipped.join('\n')}`,
     )
   }
 
@@ -592,7 +599,7 @@ export function planInit(
         name,
         private: true,
         type: 'module',
-        scripts: app.scripts,
+        scripts: { ...app.scripts, ...(template === undefined ? {} : TEMPLATE_SCRIPTS) },
         dependencies: sorted({
           ...app.framework,
           ...Object.fromEntries(app.runtime.map((pkg) => [pkg, alias(registry, pkg, framework)])),
@@ -605,6 +612,7 @@ export function planInit(
             Object.entries(APP_TOOLING).filter(([tool]) => !/react/.test(tool)),
           ),
           ...app.tooling,
+          ...(template === undefined ? {} : TEMPLATE_TOOLING),
           ...tools,
         }),
       }
@@ -771,7 +779,10 @@ export default defineConfig({
     ),
     ...(template === undefined
       ? welcomeSteps(app, framework, welcome)
-      : appTemplate(name).map((file): InitStep => ({ kind: 'write', ...file }))),
+      : (app === null ? appTemplate(name) : app.template(name)).map((file): InitStep => ({
+          kind: 'write',
+          ...file,
+        }))),
   ]
 
   return { name, framework, system, palette: palette.name, steps }
@@ -1200,10 +1211,11 @@ export function initCommand(cli: InitCli, items: string[], flags: InitFlags): { 
     )
     return { code: 1 }
   }
-  if (flags.template !== undefined && framework !== 'react') {
+  if (flags.template !== undefined && framework === 'elements') {
     cli.out(
-      `polymorph init: the ${flags.template} template is written in React — leave out ` +
-        '--framework, or leave out --template for the welcome screen',
+      `polymorph init: a page with no build has no ${flags.template} template — ` +
+        `\`polymorph init ${given} --framework elements\` writes its example page, and ` +
+        '--template app writes a starter with a build in react, vue, svelte, solid or angular',
     )
     return { code: 1 }
   }

@@ -175,8 +175,8 @@ export const VERBS: readonly Verb[] = [
         name: 'template',
         value: 'name',
         summary:
-          '`app`, for React: an AppShell with two pages, its own router and a layout test, in ' +
-          'place of the welcome screen',
+          '`app`: an AppShell with two pages, its own router and a layout test, in place of ' +
+          'the welcome screen, in every framework but `elements`',
       },
       {
         name: 'registry',

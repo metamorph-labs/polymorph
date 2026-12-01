@@ -138,6 +138,7 @@ function solidTypeErrors(files: Record<string, string>): string[] {
   options.types = []
   options.paths = {
     [FRAMEWORK_VOCABULARY.solid]: [resolve(ROOT, 'packages/solid-ui/src/index.ts')],
+    [FRAMEWORK_FOUNDATION.solid]: [resolve(ROOT, 'packages/solid/src/index.ts')],
   }
   const host = ts.createCompilerHost(options)
   const read = host.readFile.bind(host)
@@ -383,6 +384,50 @@ describe.each(FRAMEWORKS)('polymorph init --framework %s', (framework) => {
     expect(run(cli, ['init', 'dry', '--framework', framework, '--dry-run']).code).toBe(0)
     expect(lines.join('\n')).toContain(`dry (${app.name})`)
     expect(lines.join('\n')).toContain(app.welcome)
+  })
+})
+
+/**
+ * The starter in Svelte and Solid (`init-template-svelte.ts`, `init-template-solid.ts`): its
+ * components compile (Svelte's compiler; TypeScript with Solid's JSX types, the test left to the
+ * install), and every file under `src` lints clean under the fragment the app gets.
+ * `packages/cli/starters.test.ts` installs it, typechecks it, builds it and runs its layout test
+ * in Chromium.
+ */
+describe.each(FRAMEWORKS)('polymorph init --framework %s --template app', (framework) => {
+  const plan = planInit(registry, {
+    dir: `/somewhere/${framework}-app`,
+    programs,
+    framework,
+    template: 'app',
+  })
+  const files = Object.fromEntries(
+    plan.steps
+      .slice(-6)
+      .filter((step) => step.path.startsWith('src/'))
+      .map((step) => [step.path, step.kind === 'write' ? step.contents : '']),
+  )
+
+  it('writes components that compile', () => {
+    if (framework === 'svelte') {
+      for (const [path, code] of Object.entries(files)) {
+        if (path.endsWith('.svelte')) expect(svelteError(code, path), path).toBeNull()
+      }
+    } else {
+      const checked = Object.fromEntries(
+        Object.entries(files).filter(([path]) => !path.includes('.test.')),
+      )
+      expect(
+        solidTypeErrors({ ...checked, 'src/main.tsx': written(plan, 'src/main.tsx') }),
+      ).toEqual([])
+    }
+  })
+
+  it('writes files that lint clean under the fragment', () => {
+    const config = fragmentConfig(written(plan, 'polymorph.eslint.js'))
+    expect(lint(config, files)).toEqual(
+      Object.fromEntries(Object.keys(files).map((path) => [path, []])),
+    )
   })
 })
 
