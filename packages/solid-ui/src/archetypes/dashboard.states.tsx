@@ -301,5 +301,92 @@ export const states: ComponentStates = {
         />
       ),
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: (overrides = {}) => (
+        <Dashboard
+          title="Atlas"
+          backLabel="Back to projects"
+          onBack={() => {}}
+          stats={[
+            {
+              label: 'Open tickets',
+              value: '128',
+              delta: { value: '8%', direction: 'down', positive: true },
+              spark: [141, 138, 144, 136, 132, 135, 129, 131, 126, 128],
+            },
+            { label: 'First response', value: '14m', icon: 'time' },
+            { label: 'Satisfaction', value: '91%', delta: { value: '3pts', direction: 'down' } },
+          ]}
+          onRefresh={() => {}}
+          primary={
+            <DashboardPanel title="Recent tickets">
+              <Table label="Recent tickets">
+                <TableHead>
+                  <TableRow>
+                    <TableHeader>Ticket</TableHeader>
+                    <TableHeader numeric={true}>Updated</TableHeader>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  <TableRow>
+                    <TableCell>Webhook retries stop after the first 5xx</TableCell>
+                    <TableCell numeric={true}>4m ago</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>SSO login loops back to the sign-in page</TableCell>
+                    <TableCell numeric={true}>26m ago</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </DashboardPanel>
+          }
+          {...overrides}
+        />
+      ),
+    },
+    {
+      name: 'refreshing — the numbers stay while the Refresh control is busy',
+      render: (overrides = {}) => (
+        <Dashboard
+          title="Overview"
+          stats={[
+            {
+              label: 'Open tickets',
+              value: '128',
+              delta: { value: '8%', direction: 'down', positive: true },
+              spark: [141, 138, 144, 136, 132, 135, 129, 131, 126, 128],
+            },
+            { label: 'First response', value: '14m', icon: 'time' },
+            { label: 'Satisfaction', value: '91%', delta: { value: '3pts', direction: 'down' } },
+          ]}
+          onRefresh={() => {}}
+          refreshing={true}
+          primary={
+            <DashboardPanel title="Recent tickets">
+              <Table label="Recent tickets">
+                <TableHead>
+                  <TableRow>
+                    <TableHeader>Ticket</TableHeader>
+                    <TableHeader numeric={true}>Updated</TableHeader>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  <TableRow>
+                    <TableCell>Webhook retries stop after the first 5xx</TableCell>
+                    <TableCell numeric={true}>4m ago</TableCell>
+                  </TableRow>
+                  <TableRow>
+                    <TableCell>SSO login loops back to the sign-in page</TableCell>
+                    <TableCell numeric={true}>26m ago</TableCell>
+                  </TableRow>
+                </TableBody>
+              </Table>
+            </DashboardPanel>
+          }
+          {...overrides}
+        />
+      ),
+    },
   ],
 }

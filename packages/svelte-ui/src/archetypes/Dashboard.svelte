@@ -10,6 +10,7 @@ import { type Snippet } from 'svelte'
 
 import { SlotOutlet, SlotScope, joinSlot } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/dashboard.module.css'
+import Button from '../controls/Button.svelte'
 import Card from '../structure/Card.svelte'
 import PageHeader from '../structure/PageHeader.svelte'
 import Stat from '../structure/Stat.svelte'
@@ -20,11 +21,32 @@ export interface DashboardProps {
    * Header actions, which most dashboards do not have because they only display data.
    */
   actions?: Snippet
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
+  /**
+   * Loads the numbers and the panels again (`design/archetypes/list-page.md`, Refreshing). With
+   * it the page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
   /**
    * The main column.
    */
   primary: Snippet
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * The narrow column. Omit and `primary` spans the full width.
    */
@@ -43,8 +65,29 @@ export interface DashboardProps {
 </script>
 
 <script lang="ts">
-let { actions, description, primary, secondary, stats, title, titleEdit }: DashboardProps = $props()
+let {
+  actions,
+  backLabel,
+  description,
+  onBack,
+  onRefresh,
+  primary,
+  refreshing = false,
+  refreshLabel = 'Refresh',
+  secondary,
+  stats,
+  title,
+  titleEdit,
+}: DashboardProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+  get refresh() {
+    return onRefresh !== undefined
+  },
+}
 const slots = {
   get actions() {
     return actions
@@ -67,15 +110,29 @@ const titleEditScope: SlotScope = new SlotScope({
 {@render joined.start?.()
 }{#if joined.shown
   }<div class={styles.page} data-member="dashboard"
-    >{#snippet titleEditOfPageHeader1()
+    >{#snippet actionsOfPageHeader1()
+      }{@render actions?.()
+      }{#if listening.refresh
+        }<Button
+          variant="ghost"
+          tone="neutral"
+          iconOnly={true}
+          icon="refresh"
+          label={refreshLabel}
+          loading={refreshing}
+          onClick={() => { onRefresh?.() }}
+      />{/if
+    }{/snippet
+    }{#snippet titleEditOfPageHeader2()
       }<SlotOutlet scope={titleEditScope} snippet={titleEdit}
     />{/snippet
-    }{#snippet actionsOfPageHeader2()}{@render actions?.()}{/snippet
     }<PageHeader
       {title}
       {description}
-      titleEdit={slots.titleEdit ? titleEditOfPageHeader1 : undefined}
-      actions={slots.actions ? actionsOfPageHeader2 : undefined}
+      backLabel={listening.back ? backLabel : undefined}
+      onBack={() => { onBack?.() }}
+      actions={slots.actions || listening.refresh ? actionsOfPageHeader1 : undefined}
+      titleEdit={slots.titleEdit ? titleEditOfPageHeader2 : undefined}
     />{#if stats !== undefined && stats.length > 0
       }<div class={styles.stats} data-count={String(stats.length)}
         >{#each stats as stat, at (`${at}-${stat.label}`)

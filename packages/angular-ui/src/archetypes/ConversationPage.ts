@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, DestroyRef, ViewEncapsulation, inject, input } from '@angular/core'
+import { Component, DestroyRef, ViewEncapsulation, inject, input, output } from '@angular/core'
 
 import {
   MEMBER_PROVIDERS,
@@ -32,6 +32,10 @@ export interface ConversationPageProps {
    * The aside's name, used for the separator, the drawer's title and the toggle's label.
    */
   asideLabel?: string
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -57,57 +61,59 @@ data-member="conversation-page"
 ><pm-page-header
 [title]="e3()"
 [description]="e4()"
->@if (e7()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" />
-@if (e5()) {<pm-button
+[backLabel]="e5()"
+(back)="h1()"
+>@if (e8()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" />
+@if (e6()) {<pm-button
 variant="outline"
 tone="neutral"
 size="sm"
 icon="artifact"
-[label]="e6()"
-(click)="h1()"
+[label]="e7()"
+(click)="h2()"
 ></pm-button>}</ng-container>}</pm-page-header>
 <!-- body -->
 <div
-[attr.class]="e8()"
->@if (e9()) {<pm-split-pane
-[label]="e10()"
-[defaultRatio]="e11()"
-[startMin]="e12()"
-[endMin]="e13()"
+[attr.class]="e9()"
+>@if (e10()) {<pm-split-pane
+[label]="e11()"
+[defaultRatio]="e12()"
+[startMin]="e13()"
+[endMin]="e14()"
 ><ng-container ngProjectAs="[slot=start]"><!-- conversation -->
 <div
-[attr.class]="e14()"
+[attr.class]="e15()"
 ><!-- thread -->
 <div
-[attr.class]="e15()"
+[attr.class]="e16()"
 ><ng-container [pmSlotOutlet]="'thread'" [pmSlotOf]="$" pmSlotInto="start" /></div>
 <!-- composer -->
 <div
-[attr.class]="e16()"
+[attr.class]="e17()"
 ><ng-container [pmSlotOutlet]="'composer'" [pmSlotOf]="$" pmSlotInto="start" /></div></div></ng-container>
 <ng-container ngProjectAs="[slot=end]"><!-- aside -->
 <div
-[attr.class]="e17()"
+[attr.class]="e18()"
 ><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="end" /></div></ng-container></pm-split-pane>} @else {<!-- conversation -->
 <div
-[attr.class]="e18()"
+[attr.class]="e19()"
 ><!-- thread -->
 <div
-[attr.class]="e19()"
+[attr.class]="e20()"
 ><ng-container [pmSlotOutlet]="'thread'" [pmSlotOf]="$" /></div>
 <!-- composer -->
 <div
-[attr.class]="e20()"
+[attr.class]="e21()"
 ><ng-container [pmSlotOutlet]="'composer'" [pmSlotOf]="$" /></div></div>}</div>
-@if (e5()) {<pm-drawer
+@if (e6()) {<pm-drawer
 side="end"
 size="lg"
-[title]="e21()"
-[open]="e22()"
-(openChange)="h2($event)"
+[title]="e22()"
+[open]="e23()"
+(openChange)="h3($event)"
 ><!-- drawerAside -->
 <div
-[attr.class]="e23()"
+[attr.class]="e24()"
 ><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="default" /></div></pm-drawer>}</div>`,
 })
 export class ConversationPage {
@@ -115,12 +121,21 @@ export class ConversationPage {
    * The aside's name, used for the separator, the drawer's title and the toggle's label.
    */
   readonly asideLabel = input<ConversationPageProps['asideLabel']>(undefined)
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  readonly backLabel = input<ConversationPageProps['backLabel']>(undefined)
   readonly description = input<ConversationPageProps['description']>(undefined)
   readonly title = input.required<ConversationPageProps['title']>()
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  readonly onBack = output<void>({ alias: 'back' })
   protected readonly $ = useMember({
-    events: [],
+    events: ['back'],
     props: {
       asideLabel: () => this.asideLabel(),
+      backLabel: () => this.backLabel(),
       description: () => this.description(),
       title: () => this.title(),
     },
@@ -160,103 +175,111 @@ export class ConversationPage {
     return this.$p.description
   }
 
-  protected e5() {
+  protected e5(): PageHeaderProps['backLabel'] {
+    return this.$.listening(this.onBack, 'onBack') ? this.$p.backLabel : undefined
+  }
+
+  protected h1(): void {
+    this.$.emit(this.onBack, 'onBack')
+  }
+
+  protected e6() {
     return this.$.filled('aside') && this.narrow.value
   }
 
-  protected e6(): ButtonProps['label'] {
+  protected e7(): ButtonProps['label'] {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return this.$p.asideLabel ?? ''
   }
 
-  protected h1(): void {
+  protected h2(): void {
     if (!(this.$.filled('aside') && this.narrow.value)) return
     this.asideOpen.value = true
   }
 
-  protected e7() {
+  protected e8() {
     return this.$.filled('actions') || (this.$.filled('aside') && this.narrow.value)
   }
 
-  protected e8() {
+  protected e9() {
     return styles.body
   }
 
-  protected e9() {
+  protected e10() {
     return this.$.filled('aside') && !this.narrow.value
   }
 
-  protected e10(): SplitPaneProps['label'] {
+  protected e11(): SplitPaneProps['label'] {
     if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
     return this.$p.asideLabel ?? ''
   }
 
-  protected e11(): SplitPaneProps['defaultRatio'] {
+  protected e12(): SplitPaneProps['defaultRatio'] {
     if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
     return 0.58
   }
 
-  protected e12(): SplitPaneProps['startMin'] {
+  protected e13(): SplitPaneProps['startMin'] {
     if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
     return 320
   }
 
-  protected e13(): SplitPaneProps['endMin'] {
+  protected e14(): SplitPaneProps['endMin'] {
     if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
     return 280
   }
 
-  protected e14() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.conversation
-  }
-
   protected e15() {
     if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.thread
+    return styles.conversation
   }
 
   protected e16() {
     if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.composer
+    return styles.thread
   }
 
   protected e17() {
     if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.aside
+    return styles.composer
   }
 
   protected e18() {
-    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.conversation
+    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+    return styles.aside
   }
 
   protected e19() {
     if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.thread
+    return styles.conversation
   }
 
   protected e20() {
     if (this.$.filled('aside') && !this.narrow.value) return undefined as never
+    return styles.thread
+  }
+
+  protected e21() {
+    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
     return styles.composer
   }
 
-  protected e21(): DrawerProps['title'] {
+  protected e22(): DrawerProps['title'] {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return this.$p.asideLabel ?? ''
   }
 
-  protected e22(): DrawerProps['open'] {
+  protected e23(): DrawerProps['open'] {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return this.asideOpen.value
   }
 
-  protected h2($event: Emitted<Drawer['onOpenChange']>): void {
+  protected h3($event: Emitted<Drawer['onOpenChange']>): void {
     if (!(this.$.filled('aside') && this.narrow.value)) return
     this.asideOpen.value = $event
   }
 
-  protected e23() {
+  protected e24() {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return styles.drawerAside
   }

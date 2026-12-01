@@ -28,6 +28,12 @@
 // their own, as on the web they are no named region. Compose has no busy state
 // for a node, so the results are not marked busy while a search runs; the
 // page's identifier carries `status=loading`.
+//
+// The header draws the way back above the title with `backLabel` and `onBack`.
+// With `onRefresh` the page's scroll container takes the pull to refresh, which
+// runs the query again, as ListPage's does (`design/archetypes/list-page.md`,
+// "Refreshing"), with TalkBack's action on the title: the results stay while
+// `refreshing`, and a page whose search runs (`loading`) offers none.
 
 package dev.polymorph.ui
 
@@ -47,8 +53,18 @@ object PMSearchPage : PMSearchPageRendering {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val status = props.loadStatus
-        PMPage(PMRecipe.searchPageMeasure, "SearchPage", status) {
-            PMPageHeader(actions = props.actions, description = props.description, title = props.title)
+        val refresh = pmPageRefresh(props.onRefresh, props.refreshing, props.refreshLabel, status)
+        PMRefreshablePage(PMRecipe.searchPageMeasure, "SearchPage", status, refresh) {
+            // The title carries TalkBack's action for the refresh.
+            CompositionLocalProvider(LocalPMPageRefresh provides refresh) {
+                PMPageHeader(
+                    actions = props.actions,
+                    backLabel = props.backLabel,
+                    description = props.description,
+                    onBack = props.onBack,
+                    title = props.title,
+                )
+            }
             Column(
                 Modifier
                     .fillMaxWidth()
@@ -102,6 +118,7 @@ object SearchPageStates : PMStates {
     private const val placeholder = "Search tickets and articles…"
     private const val query = "webhook"
     private const val failure = "The search could not be run. Check your connection."
+    private const val back = "Back to the workspace"
 
     private val tickets = listOf(
         Triple("Webhook retries stop after the first 5xx", "T-1019 · Northwind · open", "2h"),
@@ -190,15 +207,22 @@ object SearchPageStates : PMStates {
         onSubmit: (() -> Unit)? = null,
         description: String? = null,
         results: PMContent? = { Groups() },
+        wayBack: Boolean = false,
+        refresh: Boolean = false,
+        refreshing: Boolean = false,
     ) {
         PMSearchPage(
             loadStatus = status,
             onRetry = {},
+            backLabel = if (wayBack) back else null,
             children = results,
             description = description,
             emptyState = nothing,
             filters = filters,
+            onBack = if (wayBack) ({}) else null,
+            onRefresh = if (refresh || refreshing) ({}) else null,
             onSubmit = onSubmit,
+            refreshing = refreshing,
             search = search,
             searchLabel = landmark,
             title = title,
@@ -256,5 +280,20 @@ object SearchPageStates : PMStates {
                 "failed — the Alert in place of the results, the field keeps the query",
                 expect = mapOf("status" to "failed", "contains" to "SearchInput,Alert"),
             ) { Page(PMLoadStatus.Failed(failure)) },
+            // A search reached from another page, which runs its query again on a refresh. Native
+            // draws no Refresh control: the scroll takes the pull.
+            PMStateEntry(
+                "a way back and a refresh — back above the title, Refresh after the actions",
+                expect = mapOf(
+                    "status" to "ready",
+                    "refresh" to "ready",
+                    "contains" to "Button[variant=ghost tone=neutral size=sm icon-only=],SearchInput,Heading,List",
+                ),
+            ) { Page(wayBack = true, refresh = true) },
+            // A refresh is not a search the reader started: the results stay.
+            PMStateEntry(
+                "refreshing — the results stay while the Refresh control is busy",
+                expect = mapOf("status" to "ready", "refresh" to "running", "contains" to "SearchInput,Heading,List"),
+            ) { Page(refreshing = true) },
         )
 }

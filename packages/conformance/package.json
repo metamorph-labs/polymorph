@@ -49,6 +49,7 @@
     "./segment-text": "./src/segment-text.ts",
     "./lightbox": "./src/lightbox.ts",
     "./detail-page-media": "./src/detail-page-media.ts",
+    "./page-controls": "./src/page-controls.ts",
     "./card-media": "./src/card-media.ts",
     "./dialog-fit": "./src/dialog-fit.ts",
     "./form-page-row": "./src/form-page-row.ts",

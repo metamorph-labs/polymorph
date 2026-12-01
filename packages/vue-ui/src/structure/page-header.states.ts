@@ -132,5 +132,25 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'with a way back — the back above the title, before the h1',
+      render: (overrides = {}) =>
+        h(
+          PageHeader,
+          {
+            backLabel: 'Back to projects',
+            onBack: () => {},
+            title: 'Tickets',
+            description: 'Everything customers have asked for, oldest first.',
+            ...overrides,
+          },
+          {
+            actions: () => [
+              h(Button, { variant: 'ghost', tone: 'neutral', icon: 'download', label: 'Export' }),
+              h(Button, { icon: 'add', label: 'New ticket' }),
+            ],
+          },
+        ),
+    },
   ],
 }

@@ -936,5 +936,214 @@ export const states: ComponentStates = {
         ),
       expect: { 'data-sticky-search': '' },
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: (overrides = {}) =>
+        h(
+          SearchPage,
+          {
+            title: 'Search',
+            backLabel: 'Back to the workspace',
+            onBack: () => {},
+            searchLabel: 'Workspace',
+            emptyState: {
+              icon: 'search',
+              title: 'Nothing matches that search',
+              description: 'Check the spelling, or search with fewer filters.',
+              secondaryAction: h(Button, {
+                variant: 'ghost',
+                tone: 'neutral',
+                label: 'Clear filters',
+              }),
+            },
+            onRefresh: () => {},
+            ...overrides,
+          },
+          {
+            search: () => [
+              h(SearchInput, {
+                'aria-label': 'Search the workspace',
+                placeholder: 'Search tickets and articles…',
+                defaultValue: 'webhook',
+              }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 3 },
+                {
+                  default: () => [
+                    h(Heading, {}, { default: () => ['Tickets'] }),
+                    h(
+                      List,
+                      { label: 'Tickets' },
+                      {
+                        default: () => [
+                          h(ListItem, {
+                            title: 'Webhook retries stop after the first 5xx',
+                            description: 'T-1019 · Northwind · open',
+                            meta: '2h',
+                            href: '#t-1019',
+                          }),
+                          h(ListItem, {
+                            title: 'Webhook signature fails after rotating the secret',
+                            description: 'T-0987 · Contoso · waiting on the customer',
+                            meta: '3d',
+                            href: '#t-0987',
+                          }),
+                          h(ListItem, {
+                            title: 'Duplicate webhook deliveries during the outage',
+                            description: 'T-0952 · Fabrikam · solved',
+                            meta: '2w',
+                            href: '#t-0952',
+                          }),
+                        ],
+                      },
+                    ),
+                    h(CursorPagination, {
+                      mode: 'append',
+                      label: 'Tickets',
+                      hasPrevious: false,
+                      hasNext: true,
+                      onNext: () => {},
+                    }),
+                  ],
+                },
+              ),
+              h(
+                Stack,
+                { gap: 3 },
+                {
+                  default: () => [
+                    h(Heading, {}, { default: () => ['Articles'] }),
+                    h(
+                      List,
+                      { label: 'Articles' },
+                      {
+                        default: () => [
+                          h(ListItem, {
+                            title: 'Retrying failed webhook deliveries',
+                            description: 'Help centre · updated last month',
+                            href: '#a-retries',
+                          }),
+                          h(ListItem, {
+                            title: 'Verifying webhook signatures',
+                            description: 'Help centre · updated in March',
+                            href: '#a-signatures',
+                          }),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'refreshing — the results stay while the Refresh control is busy',
+      render: (overrides = {}) =>
+        h(
+          SearchPage,
+          {
+            title: 'Search',
+            searchLabel: 'Workspace',
+            emptyState: {
+              icon: 'search',
+              title: 'Nothing matches that search',
+              description: 'Check the spelling, or search with fewer filters.',
+              secondaryAction: h(Button, {
+                variant: 'ghost',
+                tone: 'neutral',
+                label: 'Clear filters',
+              }),
+            },
+            onRefresh: () => {},
+            refreshing: true,
+            ...overrides,
+          },
+          {
+            search: () => [
+              h(SearchInput, {
+                'aria-label': 'Search the workspace',
+                placeholder: 'Search tickets and articles…',
+                defaultValue: 'webhook',
+              }),
+            ],
+            default: () => [
+              h(
+                Stack,
+                { gap: 3 },
+                {
+                  default: () => [
+                    h(Heading, {}, { default: () => ['Tickets'] }),
+                    h(
+                      List,
+                      { label: 'Tickets' },
+                      {
+                        default: () => [
+                          h(ListItem, {
+                            title: 'Webhook retries stop after the first 5xx',
+                            description: 'T-1019 · Northwind · open',
+                            meta: '2h',
+                            href: '#t-1019',
+                          }),
+                          h(ListItem, {
+                            title: 'Webhook signature fails after rotating the secret',
+                            description: 'T-0987 · Contoso · waiting on the customer',
+                            meta: '3d',
+                            href: '#t-0987',
+                          }),
+                          h(ListItem, {
+                            title: 'Duplicate webhook deliveries during the outage',
+                            description: 'T-0952 · Fabrikam · solved',
+                            meta: '2w',
+                            href: '#t-0952',
+                          }),
+                        ],
+                      },
+                    ),
+                    h(CursorPagination, {
+                      mode: 'append',
+                      label: 'Tickets',
+                      hasPrevious: false,
+                      hasNext: true,
+                      onNext: () => {},
+                    }),
+                  ],
+                },
+              ),
+              h(
+                Stack,
+                { gap: 3 },
+                {
+                  default: () => [
+                    h(Heading, {}, { default: () => ['Articles'] }),
+                    h(
+                      List,
+                      { label: 'Articles' },
+                      {
+                        default: () => [
+                          h(ListItem, {
+                            title: 'Retrying failed webhook deliveries',
+                            description: 'Help centre · updated last month',
+                            href: '#a-retries',
+                          }),
+                          h(ListItem, {
+                            title: 'Verifying webhook signatures',
+                            description: 'Help centre · updated in March',
+                            href: '#a-signatures',
+                          }),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
   ],
 }

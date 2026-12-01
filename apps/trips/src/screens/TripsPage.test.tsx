@@ -1,5 +1,5 @@
 import { screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { userEvent } from 'vitest/browser'
 
 import { open } from '../test/open'
@@ -56,12 +56,16 @@ describe('Trips', () => {
     expect(await screen.findByText('No past trips')).toBeTruthy()
   })
 
-  it('loads again on refresh', async () => {
+  it('loads again on refresh under the trips it shows', async () => {
     open('/trips')
     await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)
-    await userEvent.click(screen.getByRole('button', { name: 'Refresh' }))
-    expect((await screen.findAllByLabelText('Loading your trips')).length).toBeGreaterThan(0)
-    expect(await screen.findByRole('link', { name: 'Lisbon in spring' }, WAIT)).toBeTruthy()
+    const refresh = screen.getByRole('button', { name: 'Refresh' })
+    await userEvent.click(refresh)
+    // The page's Refresh control is busy, and the trips stay: a refresh is not the first load.
+    await vi.waitFor(() => expect(refresh.getAttribute('aria-busy')).toBe('true'))
+    expect(screen.getByRole('link', { name: 'Lisbon in spring' })).toBeTruthy()
+    expect(screen.queryAllByLabelText('Loading your trips')).toHaveLength(0)
+    await vi.waitFor(() => expect(refresh.getAttribute('aria-busy')).toBeNull(), WAIT)
   })
 
   it('opens a trip', async () => {

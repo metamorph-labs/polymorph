@@ -1380,7 +1380,9 @@ extension PMConversationPage {
     description: String? = nil,
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
     @ViewBuilder aside: () -> AsideContent = { EmptyView() },
-    asideLabel: String? = nil
+    asideLabel: String? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil
   ) {
     self.init(props: PMConversationPageProps(
       loadStatus: loadStatus,
@@ -1391,7 +1393,9 @@ extension PMConversationPage {
       description: description,
       actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
       aside: AsideContent.self == EmptyView.self ? nil : AnyView(aside()),
-      asideLabel: asideLabel
+      asideLabel: asideLabel,
+      backLabel: backLabel,
+      onBack: onBack
     ))
   }
 }
@@ -1481,6 +1485,11 @@ extension PMDashboard {
     description: String? = nil,
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
     @ViewBuilder titleEdit: () -> TitleEditContent = { EmptyView() },
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     stats: [PMStatProps]? = nil,
     @ViewBuilder secondary: () -> SecondaryContent = { EmptyView() }
   ) {
@@ -1492,6 +1501,11 @@ extension PMDashboard {
       description: description,
       actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
       titleEdit: TitleEditContent.self == EmptyView.self ? nil : AnyView(titleEdit()),
+      backLabel: backLabel,
+      onBack: onBack,
+      onRefresh: onRefresh,
+      refreshing: refreshing,
+      refreshLabel: refreshLabel,
       stats: stats,
       secondary: SecondaryContent.self == EmptyView.self ? nil : AnyView(secondary())
     ))
@@ -1818,6 +1832,9 @@ extension PMDetailPage {
     @ViewBuilder tabs: () -> TabsContent = { EmptyView() },
     @ViewBuilder aside: () -> AsideContent = { EmptyView() },
     stickyAside: Bool? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     @ViewBuilder children: () -> Content
   ) {
     self.init(props: PMDetailPageProps(
@@ -1833,6 +1850,9 @@ extension PMDetailPage {
       tabs: TabsContent.self == EmptyView.self ? nil : AnyView(tabs()),
       aside: AsideContent.self == EmptyView.self ? nil : AnyView(aside()),
       stickyAside: stickyAside,
+      onRefresh: onRefresh,
+      refreshing: refreshing,
+      refreshLabel: refreshLabel,
       children: AnyView(children())
     ))
   }
@@ -2181,6 +2201,8 @@ extension PMFormPage {
     title: String,
     @ViewBuilder actions: () -> ActionsContent,
     description: String? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     @ViewBuilder leadingAction: () -> LeadingActionContent = { EmptyView() },
     onSubmit: (@MainActor () -> Void)? = nil,
     @ViewBuilder children: () -> Content
@@ -2191,6 +2213,8 @@ extension PMFormPage {
       title: title,
       actions: AnyView(actions()),
       description: description,
+      backLabel: backLabel,
+      onBack: onBack,
       leadingAction: LeadingActionContent.self == EmptyView.self ? nil : AnyView(leadingAction()),
       onSubmit: onSubmit,
       children: AnyView(children())
@@ -2810,6 +2834,11 @@ extension PMListPage {
     emptyState: PMEmptyStateProps,
     description: String? = nil,
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     @ViewBuilder summary: () -> SummaryContent = { EmptyView() },
     @ViewBuilder filters: () -> FiltersContent = { EmptyView() },
     body: PMListPageBody? = nil,
@@ -2822,6 +2851,11 @@ extension PMListPage {
       emptyState: emptyState,
       description: description,
       actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
+      backLabel: backLabel,
+      onBack: onBack,
+      onRefresh: onRefresh,
+      refreshing: refreshing,
+      refreshLabel: refreshLabel,
       summary: SummaryContent.self == EmptyView.self ? nil : AnyView(summary()),
       filters: FiltersContent.self == EmptyView.self ? nil : AnyView(filters()),
       body: body,
@@ -2879,7 +2913,12 @@ extension PMMasterDetailPage {
     onBack: @escaping @MainActor () -> Void,
     description: String? = nil,
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
-    @ViewBuilder detail: () -> DetailContent = { EmptyView() }
+    @ViewBuilder detail: () -> DetailContent = { EmptyView() },
+    pageBackLabel: String? = nil,
+    onPageBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil
   ) {
     self.init(props: PMMasterDetailPageProps(
       loadStatus: loadStatus,
@@ -2892,7 +2931,12 @@ extension PMMasterDetailPage {
       onBack: onBack,
       description: description,
       actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
-      detail: DetailContent.self == EmptyView.self ? nil : AnyView(detail())
+      detail: DetailContent.self == EmptyView.self ? nil : AnyView(detail()),
+      pageBackLabel: pageBackLabel,
+      onPageBack: onPageBack,
+      onRefresh: onRefresh,
+      refreshing: refreshing,
+      refreshLabel: refreshLabel
     ))
   }
 }
@@ -3243,12 +3287,16 @@ extension PMPageHeader {
   /// PageHeader from its props, as arguments: the fields of `PMPageHeaderProps`.
   public init<TitleEditContent: View, ActionsContent: View>(
     title: String,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     @ViewBuilder titleEdit: () -> TitleEditContent = { EmptyView() },
     description: String? = nil,
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() }
   ) {
     self.init(props: PMPageHeaderProps(
       title: title,
+      backLabel: backLabel,
+      onBack: onBack,
       titleEdit: TitleEditContent.self == EmptyView.self ? nil : AnyView(titleEdit()),
       description: description,
       actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions())
@@ -3873,6 +3921,11 @@ extension PMSearchPage {
     emptyState: PMEmptyStateProps,
     description: String? = nil,
     @ViewBuilder actions: () -> ActionsContent = { EmptyView() },
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     onSubmit: (@MainActor () -> Void)? = nil,
     @ViewBuilder filters: () -> FiltersContent = { EmptyView() },
     stickySearch: Bool? = nil,
@@ -3887,6 +3940,11 @@ extension PMSearchPage {
       emptyState: emptyState,
       description: description,
       actions: ActionsContent.self == EmptyView.self ? nil : AnyView(actions()),
+      backLabel: backLabel,
+      onBack: onBack,
+      onRefresh: onRefresh,
+      refreshing: refreshing,
+      refreshLabel: refreshLabel,
       onSubmit: onSubmit,
       filters: FiltersContent.self == EmptyView.self ? nil : AnyView(filters()),
       stickySearch: stickySearch,
@@ -4038,6 +4096,8 @@ extension PMSettingsPage {
     onRetry: (@MainActor () -> Void)? = nil,
     title: String,
     description: String? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     @ViewBuilder children: () -> Content
   ) {
     self.init(props: PMSettingsPageProps(
@@ -4045,6 +4105,8 @@ extension PMSettingsPage {
       onRetry: onRetry,
       title: title,
       description: description,
+      backLabel: backLabel,
+      onBack: onBack,
       children: AnyView(children())
     ))
   }

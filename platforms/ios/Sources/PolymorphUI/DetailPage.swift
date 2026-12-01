@@ -3,10 +3,11 @@
 // full-width tabs, and the body: the main column with the aside beside it, in
 // the page column at eleven of the largest space step, in a scroll view.
 //
-// The back Button is Button's ghost/neutral/sm with the `back` glyph, first
-// in reading order, before the title, as the web puts it first in the DOM; it
-// sits `space.2` above the title because it belongs to it. It is drawn only
-// with `backLabel` and `onBack`: a page pushed onto a `NavigationStack` takes
+// The back Button is PageHeader's way back (`PMPageBack`): Button's
+// ghost/neutral/sm with the `back` glyph, first in reading order, before the
+// title, as the web puts it first in the DOM; it sits `space.2` above the
+// title because it belongs to it. It is drawn only with `backLabel` and
+// `onBack`: a page pushed onto a `NavigationStack` takes
 // neither, because the navigation bar draws the system's Back, and then the
 // picture or the title is the page's first line. The entity's
 // picture (`media`), when there is one, is between them: `space.2` under the
@@ -28,6 +29,11 @@
 // every state. `loading` draws Skeleton rows in the main column and no aside
 // and no tabs; `failed` a danger Alert in place of the body, with `onRetry`
 // when it is set; `empty` is `ready`, because an entity has no empty form.
+//
+// With `onRefresh` the page's scroll view takes the platform's pull to
+// refresh, its spinner shown until `refreshing` is false again, and offered
+// in every state but `loading` (`list-page.md`, Refreshing). A refresh keeps
+// the body and the aside.
 
 import PolymorphTokens
 import SwiftUI
@@ -43,14 +49,15 @@ public struct PMDetailPage: PMDetailPageRendering {
   public var body: some View {
     let space = theme.defaultDensity.space
     let status = props.loadStatus
+    let refresh = PMPageRefresh(
+      onRefresh: props.onRefresh, refreshing: props.refreshing, status: status)
 
-    PMPage(measure: PMRecipe.detailPageMeasure, member: "DetailPage", status: status) {
+    PMPage(
+      measure: PMRecipe.detailPageMeasure, member: "DetailPage", status: status, refresh: refresh
+    ) {
       VStack(alignment: .leading, spacing: space.s2) {
         if let backLabel = props.backLabel, let onBack = props.onBack {
-          PMButton(
-            props: PMButtonProps(
-              label: backLabel, appearance: .ghostNeutral, size: .sm, icon: .back,
-              onClick: onBack))
+          PMPageBack(label: backLabel, onBack: onBack)
         }
         if let media = props.media {
           media.frame(maxWidth: .infinity, alignment: .leading)
@@ -216,6 +223,18 @@ public struct DetailPageStates: PMStates {
             }))))
   }
 
+  /// An account with its actions and an aside, which offers a refresh.
+  private static func refreshed(refreshing: Bool) -> some View {
+    PMDetailPage(
+      props: PMDetailPageProps(
+        loadStatus: .ready, title: "Northwind Traders", backLabel: "Back to customers",
+        onBack: {}, meta: meta(), actions: AnyView(PMButton(props: PMButtonProps(label: "Reply"))),
+        aside: aside(), onRefresh: {}, refreshing: refreshing,
+        children: card("The account."))
+    )
+    .pmFixtureScreenTop()
+  }
+
   private static func everything(_ status: PMLoadStatus) -> some View {
     PMDetailPage(
       props: PMDetailPageProps(
@@ -314,6 +333,20 @@ public struct DetailPageStates: PMStates {
         expect: ["status": "ready", "contains": "Card,Stat"]
       ) {
         Self.everything(.ready).pmFixtureWidth(PMFixtureWindow.twoRegionIPad)
+      },
+      // iOS draws no Refresh control: the page's scroll view takes the pull,
+      // and the identifier says that the page offers it.
+      PMStateEntry(
+        "a refresh — the Refresh control after the actions",
+        expect: ["status": "ready", "refresh": "ready", "contains": "Button,Card,Stat"]
+      ) {
+        Self.refreshed(refreshing: false)
+      },
+      PMStateEntry(
+        "refreshing — the body and the aside stay while the Refresh control is busy",
+        expect: ["status": "ready", "refresh": "running", "contains": "Card,Stat"]
+      ) {
+        Self.refreshed(refreshing: true)
       },
     ]
   }

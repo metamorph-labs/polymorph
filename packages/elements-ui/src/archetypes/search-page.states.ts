@@ -229,5 +229,66 @@ export const states: ComponentStates = {
       subject: 'poly-search-page',
       expect: { 'data-sticky-search': '' },
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      html: `<poly-search-page title="Search" back-label="Back to the workspace" search-label="Workspace" empty-state='{"icon":"search","title":"Nothing matches that search","description":"Check the spelling, or search with fewer filters."}'>
+  <poly-search-input slot="search" aria-label="Search the workspace" placeholder="Search tickets and articles…" default-value="webhook"></poly-search-input>
+  <poly-stack gap="3">
+    <poly-heading>Tickets</poly-heading>
+    <poly-list label="Tickets">
+      <poly-list-item title="Webhook retries stop after the first 5xx" description="T-1019 · Northwind · open" meta="2h" href="#t-1019"></poly-list-item>
+      <poly-list-item title="Webhook signature fails after rotating the secret" description="T-0987 · Contoso · waiting on the customer" meta="3d" href="#t-0987"></poly-list-item>
+      <poly-list-item title="Duplicate webhook deliveries during the outage" description="T-0952 · Fabrikam · solved" meta="2w" href="#t-0952"></poly-list-item>
+    </poly-list>
+    <poly-cursor-pagination mode="append" label="Tickets" has-previous="false" has-next></poly-cursor-pagination>
+  </poly-stack>
+  <poly-stack gap="3">
+    <poly-heading>Articles</poly-heading>
+    <poly-list label="Articles">
+      <poly-list-item title="Retrying failed webhook deliveries" description="Help centre · updated last month" href="#a-retries"></poly-list-item>
+      <poly-list-item title="Verifying webhook signatures" description="Help centre · updated in March" href="#a-signatures"></poly-list-item>
+    </poly-list>
+  </poly-stack>
+  <poly-button slot="empty-state.secondary-action" variant="ghost" tone="neutral" label="Clear filters"></poly-button>
+</poly-search-page>`,
+      subject: 'poly-search-page',
+      setup: (find) => {
+        const e0 = find('poly-search-page', 0)
+        listen(e0, 'poly-back', () => {})
+        listen(e0, 'poly-refresh', () => {})
+        const e1 = find('poly-cursor-pagination', 0)
+        listen(e1, 'poly-next', () => {})
+      },
+    },
+    {
+      name: 'refreshing — the results stay while the Refresh control is busy',
+      html: `<poly-search-page title="Search" search-label="Workspace" empty-state='{"icon":"search","title":"Nothing matches that search","description":"Check the spelling, or search with fewer filters."}' refreshing>
+  <poly-search-input slot="search" aria-label="Search the workspace" placeholder="Search tickets and articles…" default-value="webhook"></poly-search-input>
+  <poly-stack gap="3">
+    <poly-heading>Tickets</poly-heading>
+    <poly-list label="Tickets">
+      <poly-list-item title="Webhook retries stop after the first 5xx" description="T-1019 · Northwind · open" meta="2h" href="#t-1019"></poly-list-item>
+      <poly-list-item title="Webhook signature fails after rotating the secret" description="T-0987 · Contoso · waiting on the customer" meta="3d" href="#t-0987"></poly-list-item>
+      <poly-list-item title="Duplicate webhook deliveries during the outage" description="T-0952 · Fabrikam · solved" meta="2w" href="#t-0952"></poly-list-item>
+    </poly-list>
+    <poly-cursor-pagination mode="append" label="Tickets" has-previous="false" has-next></poly-cursor-pagination>
+  </poly-stack>
+  <poly-stack gap="3">
+    <poly-heading>Articles</poly-heading>
+    <poly-list label="Articles">
+      <poly-list-item title="Retrying failed webhook deliveries" description="Help centre · updated last month" href="#a-retries"></poly-list-item>
+      <poly-list-item title="Verifying webhook signatures" description="Help centre · updated in March" href="#a-signatures"></poly-list-item>
+    </poly-list>
+  </poly-stack>
+  <poly-button slot="empty-state.secondary-action" variant="ghost" tone="neutral" label="Clear filters"></poly-button>
+</poly-search-page>`,
+      subject: 'poly-search-page',
+      setup: (find) => {
+        const e0 = find('poly-search-page', 0)
+        listen(e0, 'poly-refresh', () => {})
+        const e1 = find('poly-cursor-pagination', 0)
+        listen(e1, 'poly-next', () => {})
+      },
+    },
   ],
 }

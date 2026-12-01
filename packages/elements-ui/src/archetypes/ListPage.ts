@@ -12,13 +12,19 @@ export const definition: ElementDefinition = {
   tag: 'poly-list-page',
   member: 'ListPage',
   props: {
+    backLabel: 'string',
     body: 'string',
     description: 'string',
     empty: 'boolean',
     emptyState: 'json',
+    refreshing: 'boolean',
+    refreshLabel: 'string',
     title: 'string',
   },
-  events: {},
+  events: {
+    onBack: { type: 'poly-back', listened: true },
+    onRefresh: { type: 'poly-refresh', listened: true },
+  },
   slots: ['actions', 'children', 'filters', 'summary'],
   fields: { emptyState: ['action', 'secondaryAction'] },
 }
@@ -26,7 +32,14 @@ export const definition: ElementDefinition = {
 /** The `<poly-list-page>` element. */
 export type PolyListPageElement = MemberElement<
   ListPageProps,
-  'body' | 'description' | 'empty' | 'emptyState' | 'title'
+  | 'backLabel'
+  | 'body'
+  | 'description'
+  | 'empty'
+  | 'emptyState'
+  | 'refreshing'
+  | 'refreshLabel'
+  | 'title'
 >
 
 export const PolyListPage = define(definition, ListPage)

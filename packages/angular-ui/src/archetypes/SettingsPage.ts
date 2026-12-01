@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
 import { MEMBER_PROVIDERS, SlotOutlet, SlotTemplate, useMember } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/settings-page.module.css'
@@ -13,6 +13,10 @@ import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
 
 /** The settings screen: the inputs it takes, by the React member's prop names. */
 export interface SettingsPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -32,15 +36,29 @@ data-member="settings-page"
 ><pm-page-header
 [title]="e2()"
 [description]="e3()"
+[backLabel]="e4()"
+(back)="h1()"
 ></pm-page-header>
 <ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>`,
 })
 export class SettingsPage {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  readonly backLabel = input<SettingsPageProps['backLabel']>(undefined)
   readonly description = input<SettingsPageProps['description']>(undefined)
   readonly title = input.required<SettingsPageProps['title']>()
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  readonly onBack = output<void>({ alias: 'back' })
   protected readonly $ = useMember({
-    events: [],
-    props: { description: () => this.description(), title: () => this.title() },
+    events: ['back'],
+    props: {
+      backLabel: () => this.backLabel(),
+      description: () => this.description(),
+      title: () => this.title(),
+    },
   })
   protected readonly $p = this.$.props
 
@@ -54,5 +72,13 @@ export class SettingsPage {
 
   protected e3(): PageHeaderProps['description'] {
     return this.$p.description
+  }
+
+  protected e4(): PageHeaderProps['backLabel'] {
+    return this.$.listening(this.onBack, 'onBack') ? this.$p.backLabel : undefined
+  }
+
+  protected h1(): void {
+    this.$.emit(this.onBack, 'onBack')
   }
 }

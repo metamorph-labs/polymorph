@@ -49,6 +49,10 @@ export type ConversationPageProps = {
   thread: ReactNode
   /** A PromptInput. */
   composer: ReactNode
+  /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
 } & (
   | { aside?: undefined; asideLabel?: undefined }
   | {
@@ -79,6 +83,8 @@ export function ConversationPage({
   composer,
   aside,
   asideLabel,
+  backLabel,
+  onBack,
 }: ConversationPageProps) {
   const root = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
@@ -124,6 +130,8 @@ export function ConversationPage({
     >
       <PageHeader
         title={title}
+        backLabel={backLabel}
+        onBack={onBack}
         description={description}
         actions={
           withAside && narrow ? (

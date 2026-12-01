@@ -92,9 +92,9 @@ does not build the Xcode project or run the UI tests.
 
 ## What the app adds to the members
 
-- A stay's screen is composed from the layout members and not from DetailPage. DetailPage takes
-  the picture above its title (`media`), and it also draws a back Button of its own, so under the
-  system's navigation bar, which gives the way back and the edge swipe, there would be two.
+- A stay's screen is composed from the layout members and not from DetailPage. A DetailPage
+  under the system's navigation bar, which gives the way back and the edge swipe, would take no
+  `backLabel` and draw no way back of its own, and it takes the picture above its title (`media`).
 - The map on a stay's page is a drawing in the vocabulary's Bespoke zone. MapKit loads its tiles
   from the network, which this app does not use, and the vocabulary has no map.
 - Explore waits a moment before its first results and shows placeholders shaped like a result, so

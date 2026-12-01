@@ -6,6 +6,9 @@
 // The load status (`design/native/screen-contract.md`): `loading` draws
 // Skeleton rows in place of the groups, `failed` a danger Alert in their place,
 // and `empty` is `ready`.
+//
+// `backLabel` and `onBack` are the header's way back, drawn above the title
+// when both are given: a section of settings reached from the list of them.
 
 import PolymorphTokens
 import SwiftUI
@@ -23,7 +26,10 @@ public struct PMSettingsPage: PMSettingsPageRendering {
     let status = props.loadStatus
 
     PMPage(measure: PMRecipe.settingsPageMeasure, member: "SettingsPage", status: status) {
-      PMPageHeader(props: PMPageHeaderProps(title: props.title, description: props.description))
+      PMPageHeader(
+        props: PMPageHeaderProps(
+          title: props.title, backLabel: props.backLabel, onBack: props.onBack,
+          description: props.description))
       switch status {
       case .ready, .empty:
         props.children
@@ -91,6 +97,21 @@ public struct SettingsPageStates: PMStates {
       },
       PMStateEntry("failed", expect: ["status": "failed", "contains": "Alert"]) {
         page(.failed(message: Self.failure))
+      },
+      PMStateEntry(
+        "a way back — the back above the title, before the h1",
+        expect: [
+          "status": "ready", "contains": "Button[variant=ghost tone=neutral size=sm],SettingsRow",
+        ]
+      ) {
+        PMSettingsPage(
+          props: PMSettingsPageProps(
+            loadStatus: .ready, title: "Notifications", backLabel: "Back to settings",
+            onBack: {},
+            children: AnyView(
+              PMSettingsRow.Group(
+                props: PMSettingsRowGroupProps(
+                  title: "Email", children: AnyView(row("Daily digest", "On")))))))
       },
     ]
   }

@@ -752,5 +752,148 @@ export const states: ComponentStates = {
       ),
       expect: { 'data-sticky-search': '' },
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: (overrides = {}) => (
+        <SearchPage
+          title="Search"
+          backLabel="Back to the workspace"
+          onBack={() => {}}
+          searchLabel="Workspace"
+          emptyState={{
+            icon: 'search',
+            title: 'Nothing matches that search',
+            description: 'Check the spelling, or search with fewer filters.',
+            secondaryAction: <Button variant="ghost" tone="neutral" label="Clear filters" />,
+          }}
+          onRefresh={() => {}}
+          search={
+            <SearchInput
+              aria-label="Search the workspace"
+              placeholder="Search tickets and articles…"
+              defaultValue="webhook"
+            />
+          }
+          {...overrides}
+        >
+          <Stack gap={3}>
+            <Heading>Tickets</Heading>
+            <List label="Tickets">
+              <ListItem
+                title="Webhook retries stop after the first 5xx"
+                description="T-1019 · Northwind · open"
+                meta="2h"
+                href="#t-1019"
+              />
+              <ListItem
+                title="Webhook signature fails after rotating the secret"
+                description="T-0987 · Contoso · waiting on the customer"
+                meta="3d"
+                href="#t-0987"
+              />
+              <ListItem
+                title="Duplicate webhook deliveries during the outage"
+                description="T-0952 · Fabrikam · solved"
+                meta="2w"
+                href="#t-0952"
+              />
+            </List>
+            <CursorPagination
+              mode="append"
+              label="Tickets"
+              hasPrevious={false}
+              hasNext={true}
+              onNext={() => {}}
+            />
+          </Stack>
+          <Stack gap={3}>
+            <Heading>Articles</Heading>
+            <List label="Articles">
+              <ListItem
+                title="Retrying failed webhook deliveries"
+                description="Help centre · updated last month"
+                href="#a-retries"
+              />
+              <ListItem
+                title="Verifying webhook signatures"
+                description="Help centre · updated in March"
+                href="#a-signatures"
+              />
+            </List>
+          </Stack>
+        </SearchPage>
+      ),
+    },
+    {
+      name: 'refreshing — the results stay while the Refresh control is busy',
+      render: (overrides = {}) => (
+        <SearchPage
+          title="Search"
+          searchLabel="Workspace"
+          emptyState={{
+            icon: 'search',
+            title: 'Nothing matches that search',
+            description: 'Check the spelling, or search with fewer filters.',
+            secondaryAction: <Button variant="ghost" tone="neutral" label="Clear filters" />,
+          }}
+          onRefresh={() => {}}
+          refreshing={true}
+          search={
+            <SearchInput
+              aria-label="Search the workspace"
+              placeholder="Search tickets and articles…"
+              defaultValue="webhook"
+            />
+          }
+          {...overrides}
+        >
+          <Stack gap={3}>
+            <Heading>Tickets</Heading>
+            <List label="Tickets">
+              <ListItem
+                title="Webhook retries stop after the first 5xx"
+                description="T-1019 · Northwind · open"
+                meta="2h"
+                href="#t-1019"
+              />
+              <ListItem
+                title="Webhook signature fails after rotating the secret"
+                description="T-0987 · Contoso · waiting on the customer"
+                meta="3d"
+                href="#t-0987"
+              />
+              <ListItem
+                title="Duplicate webhook deliveries during the outage"
+                description="T-0952 · Fabrikam · solved"
+                meta="2w"
+                href="#t-0952"
+              />
+            </List>
+            <CursorPagination
+              mode="append"
+              label="Tickets"
+              hasPrevious={false}
+              hasNext={true}
+              onNext={() => {}}
+            />
+          </Stack>
+          <Stack gap={3}>
+            <Heading>Articles</Heading>
+            <List label="Articles">
+              <ListItem
+                title="Retrying failed webhook deliveries"
+                description="Help centre · updated last month"
+                href="#a-retries"
+              />
+              <ListItem
+                title="Verifying webhook signatures"
+                description="Help centre · updated in March"
+                href="#a-signatures"
+              />
+            </List>
+          </Stack>
+        </SearchPage>
+      ),
+    },
   ],
 }

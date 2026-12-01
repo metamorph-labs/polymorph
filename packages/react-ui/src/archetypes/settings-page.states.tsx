@@ -1,3 +1,5 @@
+'use client'
+
 import { type ComponentStates } from '@polymorph/react'
 import { Select } from '../controls/Select'
 import { Switch } from '../controls/Switch'
@@ -5,6 +7,8 @@ import { SettingsRow } from '../structure/SettingsRow'
 import { SettingsPage } from './SettingsPage'
 
 /** States fixture, from `design/archetypes/settings-page.md`'s States table. */
+
+const noop = () => {}
 
 const THEMES = [
   { value: 'pastel', label: 'pastel' },
@@ -61,6 +65,17 @@ export const states: ComponentStates = {
               description="Required for everyone on your plan."
               control={<Switch defaultChecked disabled />}
             />
+          </SettingsRow.Group>
+        </SettingsPage>
+      ),
+    },
+    {
+      // A section of settings reached from the list of sections.
+      name: 'a way back — the back above the title, before the h1',
+      render: () => (
+        <SettingsPage title="Notifications" backLabel="Back to settings" onBack={noop}>
+          <SettingsRow.Group title="Email">
+            <SettingsRow label="Daily digest" control={<Switch defaultChecked />} />
           </SettingsRow.Group>
         </SettingsPage>
       ),

@@ -6,6 +6,9 @@
 // (`leadingAction`), such as a destructive tertiary "Delete…", is a group of
 // its own at the row's start, and the actions stay together at its end.
 //
+// The header draws the way back above the title with `backLabel` and `onBack`:
+// a form reached from the record it edits, in a frame that draws no way back.
+//
 // The load status (`design/native/screen-contract.md`): `loading` draws
 // Skeletons over the cards and disables the actions row; `failed` puts a
 // danger Alert above the cards, which keep what the person typed; `empty` is
@@ -68,7 +71,7 @@ object PMFormPage : PMFormPageRendering {
         val submit = props.onSubmit?.let { onSubmit -> { onSubmit(); submits += 1 } }
 
         PMPage(PMRecipe.formPageMeasure, "FormPage", status) {
-            PMPageHeader(description = props.description, title = props.title)
+            PMPageHeader(backLabel = props.backLabel, description = props.description, onBack = props.onBack, title = props.title)
             // Above the cards, which keep what the person typed.
             failure?.let { PMPageFailure(it, props.onRetry) }
             CompositionLocalProvider(
@@ -120,9 +123,10 @@ object PMFormPage : PMFormPageRendering {
 }
 
 /**
- * FormPage's states: the four load states, the failed one keeping its fields.
- * Each names what its body holds (`contains`): the fields while they show, the
- * Skeletons while loading, and the Alert above the fields when loading failed.
+ * FormPage's states: the four load states, the failed one keeping its fields,
+ * and a form reached from the record it edits, with its way back. Each names
+ * what its body holds (`contains`): the fields while they show, the Skeletons
+ * while loading, and the Alert above the fields when loading failed.
  */
 object FormPageStates : PMStates {
     override val member = "FormPage"
@@ -135,9 +139,11 @@ object FormPageStates : PMStates {
     private const val typed = "Refund for a duplicate charge"
     private const val notes = "The customer was charged twice on the first of the month."
     private const val failure = "The ticket could not be saved. Try again in a moment."
+    private const val edit = "Edit ticket"
+    private const val back = "Back to T-2041"
 
     @Composable
-    private fun Page(status: PMLoadStatus) {
+    private fun Page(status: PMLoadStatus, wayBack: Boolean = false) {
         PMFormPage(
             loadStatus = status,
             onRetry = {},
@@ -145,9 +151,11 @@ object FormPageStates : PMStates {
                 PMButton(label = cancel, appearance = PMButtonAppearance.GhostNeutral)
                 PMButton(label = create, type = PMButtonType.Submit)
             },
-            description = description,
+            backLabel = if (wayBack) back else null,
+            description = if (wayBack) null else description,
+            onBack = if (wayBack) ({}) else null,
             onSubmit = {},
-            title = title,
+            title = if (wayBack) edit else title,
         ) {
             PMCard {
                 PMStack(gap = PMSpaceStep.S5) {
@@ -173,5 +181,10 @@ object FormPageStates : PMStates {
                 "failed, the fields kept",
                 expect = mapOf("status" to "failed", "contains" to "Alert,Input"),
             ) { Page(PMLoadStatus.Failed(failure)) },
+            // A form reached from the record it edits, in a frame that draws no way back.
+            PMStateEntry(
+                "a way back — the back above the title, before the h1",
+                expect = mapOf("status" to "ready", "contains" to "Button[variant=ghost tone=neutral size=sm icon-only=],FormField,Input"),
+            ) { Page(PMLoadStatus.Ready, wayBack = true) },
         )
 }

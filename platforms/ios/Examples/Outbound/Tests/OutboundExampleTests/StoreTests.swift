@@ -181,6 +181,26 @@ final class StoreTests: XCTestCase {
     XCTAssertEqual(app.router.trips, [.itinerary("trip-reykjavik")])
   }
 
+  func testARefreshKeepsTheTripsWhileItRuns() async {
+    let (gate, open) = AsyncStream<Void>.makeStream()
+    let app = Fixture.app()
+    let store = TripsStore(app: app, wait: { for await _ in gate { break } })
+    open.yield()
+    await store.load()
+    XCTAssertFalse(store.model.refreshing)
+    let refresh = Task { await store.refresh() }
+    for _ in 0..<100 where !store.refreshing { await Task.yield() }
+    XCTAssertTrue(store.model.refreshing)
+    XCTAssertEqual(store.model.loadStatus, .ready)
+    XCTAssertEqual(store.model.trips.map(\.id), ["trip-lisbon", "trip-kyoto"])
+    // A second pull while one runs starts no second refresh.
+    await store.refresh()
+    open.yield()
+    await refresh.value
+    XCTAssertFalse(store.model.refreshing)
+    XCTAssertEqual(store.model.loadStatus, .ready)
+  }
+
   func testAFilterWithNoTripsIsEmpty() async {
     var data = Fixture.data
     data.trips.removeAll(where: \.isUpcoming)

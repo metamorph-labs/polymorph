@@ -36,6 +36,8 @@ import dev.polymorph.ui.PMTextTone
 data class TripsModel(
     val loadStatus: PMLoadStatus,
     val title: String,
+    /** True while a refresh runs: the page keeps the trips it shows. */
+    val refreshing: Boolean,
     val filterLabel: String,
     val filters: List<PMSegmentedControlOption>,
     val filter: String,
@@ -54,6 +56,8 @@ data class TripsModel(
 interface TripsActions {
     /** Loads the trips again after a failure. */
     fun onRetry()
+    /** Loads the trips again, from a pull or TalkBack's action. */
+    fun onRefresh()
     fun onFilterChange(value: String)
     /** Opens a trip's itinerary. */
     fun onOpen(tripId: String, href: String)
@@ -67,6 +71,8 @@ fun TripsScreen(model: TripsModel, actions: TripsActions) {
         onRetry = actions::onRetry,
         title = model.title,
         emptyState = model.emptyState,
+        onRefresh = actions::onRefresh,
+        refreshing = model.refreshing,
         filters = {
             PMSegmentedControl(
                 options = model.filters,
@@ -134,6 +140,7 @@ fun TripsScreen(model: TripsModel, actions: TripsActions) {
  */
 object TripsInert : TripsActions {
     override fun onRetry() {}
+    override fun onRefresh() {}
     override fun onFilterChange(value: String) {}
     override fun onOpen(tripId: String, href: String) {}
 }

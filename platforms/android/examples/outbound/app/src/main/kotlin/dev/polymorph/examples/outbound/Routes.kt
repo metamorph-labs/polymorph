@@ -6,8 +6,6 @@
 package dev.polymorph.examples.outbound
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -17,7 +15,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.launch
-import dev.polymorph.ui.PMBespoke
 import dev.polymorph.ui.PMBadgeTone
 import dev.polymorph.ui.PMButton
 import dev.polymorph.ui.PMChoiceCardOption
@@ -189,7 +186,6 @@ data class TripCard(
     val start: String,
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TripsRoute(app: Outbound) {
     val state by app.trips.state.collectAsState()
@@ -199,55 +195,52 @@ fun TripsRoute(app: Outbound) {
     val visible = TripsStore.visible(state.trips, state.filter, app.data.today)
     val status = loadStatus(app, "trips", empty = visible.isEmpty())
     val upcoming = state.filter == TripFilter.Upcoming
-    PMBespoke(
-        reason = "Pull to refresh. No member refreshes a page, so Material's pull-to-refresh box wraps " +
-            "the screen and reads the page's own scroll.",
-    ) {
-        PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = { scope.launch { app.trips.refresh() } }) {
-            TripsScreen(
-                model = TripsModel(
-                    loadStatus = if (state.loading) PMLoadStatus.Loading else status,
-                    title = app.data.words.tabs[Tab.Trips.ordinal],
-                    filterLabel = AppWords.TRIP_FILTER,
-                    filters = TripFilter.entries.map {
-                        PMSegmentedControlOption(value = it.name, label = words.filters[it.ordinal])
-                    },
-                    filter = state.filter.name,
-                    emptyState = PMEmptyStateProps(
-                        title = if (upcoming) words.emptyUpcomingTitle else words.emptyPastTitle,
-                        description = if (upcoming) words.emptyUpcomingBody else words.emptyPastBody,
-                        icon = PMIconRole.Calendar,
-                        action = if (upcoming) {
-                            { PMButton(label = words.findStay, onClick = { app.router.select(Tab.Explore) }) }
-                        } else {
-                            null
-                        },
-                    ),
-                    trips = visible.mapNotNull { trip ->
-                        val stay = app.data.stays.firstOrNull { it.id == trip.stayId } ?: return@mapNotNull null
-                        TripCard(
-                            id = trip.id,
-                            href = "trip:${trip.id}",
-                            title = trip.title,
-                            picture = Scenes.url(stay, 0),
-                            pictureAlt = stay.scenes.first().alt,
-                            place = "${stay.name}, ${stay.city}",
-                            status = words.status(trip.status),
-                            statusTone = statusTone(trip.status),
-                            dates = "${trip.start.short()} to ${trip.end.short()}",
-                            party = "${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}",
-                            start = trip.start.toString(),
-                        )
-                    },
-                ),
-                actions = object : TripsActions {
-                    override fun onRetry() = app.loads.retry("trips")
-                    override fun onFilterChange(value: String) = app.trips.setFilter(TripFilter.valueOf(value))
-                    override fun onOpen(tripId: String, href: String) = app.router.open(Destination.Itinerary(tripId))
+    TripsScreen(
+        model = TripsModel(
+            loadStatus = if (state.loading) PMLoadStatus.Loading else status,
+            title = app.data.words.tabs[Tab.Trips.ordinal],
+            refreshing = state.refreshing,
+            filterLabel = AppWords.TRIP_FILTER,
+            filters = TripFilter.entries.map {
+                PMSegmentedControlOption(value = it.name, label = words.filters[it.ordinal])
+            },
+            filter = state.filter.name,
+            emptyState = PMEmptyStateProps(
+                title = if (upcoming) words.emptyUpcomingTitle else words.emptyPastTitle,
+                description = if (upcoming) words.emptyUpcomingBody else words.emptyPastBody,
+                icon = PMIconRole.Calendar,
+                action = if (upcoming) {
+                    { PMButton(label = words.findStay, onClick = { app.router.select(Tab.Explore) }) }
+                } else {
+                    null
                 },
-            )
-        }
-    }
+            ),
+            trips = visible.mapNotNull { trip ->
+                val stay = app.data.stays.firstOrNull { it.id == trip.stayId } ?: return@mapNotNull null
+                TripCard(
+                    id = trip.id,
+                    href = "trip:${trip.id}",
+                    title = trip.title,
+                    picture = Scenes.url(stay, 0),
+                    pictureAlt = stay.scenes.first().alt,
+                    place = "${stay.name}, ${stay.city}",
+                    status = words.status(trip.status),
+                    statusTone = statusTone(trip.status),
+                    dates = "${trip.start.short()} to ${trip.end.short()}",
+                    party = "${AppWords.nights(trip.nights)}, ${AppWords.guests(trip.guests)}",
+                    start = trip.start.toString(),
+                )
+            },
+        ),
+        actions = object : TripsActions {
+            override fun onRetry() = app.loads.retry("trips")
+            override fun onRefresh() {
+                scope.launch { app.trips.refresh() }
+            }
+            override fun onFilterChange(value: String) = app.trips.setFilter(TripFilter.valueOf(value))
+            override fun onOpen(tripId: String, href: String) = app.router.open(Destination.Itinerary(tripId))
+        },
+    )
 }
 
 /* Budget ------------------------------------------------------------------- */

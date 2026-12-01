@@ -132,6 +132,15 @@ export const SPEC_DEFAULTS: readonly SpecDefaultEntry[] = [
     comment: 'Loads a page again after loading failed.',
   },
   {
+    name: 'refresh',
+    spec: 'design/archetypes/list-page.md',
+    doc: "A page archetype's `refreshLabel`: the name of the action that refreshes the page.",
+    english: 'Refresh',
+    comment: "Loads a page's data again while it is shown.",
+    // VoiceOver refreshes a page by its own gesture, so iOS speaks no name for it.
+    platforms: ['android'],
+  },
+  {
     name: 'openNavigation',
     spec: 'design/archetypes/app-shell.md',
     doc: "AppShell's `messages.openNavigation`: the menu button's name.",

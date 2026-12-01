@@ -324,5 +324,133 @@ export const states: ComponentStates = {
         </div>
       ),
     },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      render: (overrides = {}) => (
+        <div class={styles.harness}>
+          <ConversationPage
+            title="Webhook retries"
+            backLabel="Back to conversations"
+            onBack={() => {}}
+            thread={
+              <ChatThread label="Conversation">
+                <ChatMessage role="user" author="You" time="09:40">
+                  Why did the webhook retry twice with the same promo code?
+                </ChatMessage>
+                <ChatMessage
+                  role="assistant"
+                  author="Pilot"
+                  time="09:41"
+                  actions={
+                    <>
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="copy"
+                        label="Copy"
+                        onClick={() => {}}
+                      />
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="refresh"
+                        label="Regenerate"
+                        onClick={() => {}}
+                      />
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="helpful"
+                        label="Helpful"
+                        onClick={() => {}}
+                      />
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="unhelpful"
+                        label="Not helpful"
+                        onClick={() => {}}
+                      />
+                    </>
+                  }
+                >
+                  <Markdown>
+                    {
+                      'The retry schedule is **exponential** with a cap at five attempts. The first retry fires after two seconds and each one after that *doubles* the wait, so the fifth lands about a minute after the first.\n\nEvery attempt carries the original `Idempotency-Key` header — see [the delivery guide](https://docs.example.org/webhooks/retries) for the exact timings.'
+                    }
+                  </Markdown>
+                </ChatMessage>
+                <ChatMessage role="user" author="You" time="09:43">
+                  What changed in the last release?
+                </ChatMessage>
+                <ChatMessage
+                  role="assistant"
+                  author="Pilot"
+                  time="09:43"
+                  actions={
+                    <>
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="copy"
+                        label="Copy"
+                        onClick={() => {}}
+                      />
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="refresh"
+                        label="Regenerate"
+                        onClick={() => {}}
+                      />
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="helpful"
+                        label="Helpful"
+                        onClick={() => {}}
+                      />
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly={true}
+                        icon="unhelpful"
+                        label="Not helpful"
+                        onClick={() => {}}
+                      />
+                    </>
+                  }
+                >
+                  <Markdown>
+                    {
+                      '## What changed\n\n1. Retries now carry the original idempotency key.\n2. The backoff cap moved from three attempts to five.\n   - The first retry still fires after two seconds.\n   - Each later one doubles the wait.\n3. A `429` from the receiver is retried; a `410` is not.\n\n### Why it matters\n\nA duplicate delivery is refused rather than applied twice, which is what the ~~old~~ previous behaviour could not promise.'
+                    }
+                  </Markdown>
+                </ChatMessage>
+              </ChatThread>
+            }
+            composer={
+              <PromptInput label="Message" placeholder="Ask Pilot anything…" onSubmit={() => {}} />
+            }
+            {...overrides}
+          />
+        </div>
+      ),
+    },
   ],
 }

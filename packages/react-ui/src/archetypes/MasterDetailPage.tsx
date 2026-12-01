@@ -9,10 +9,10 @@ import {
   memberAttr,
 } from '@polymorph/react'
 
-import { Button } from '../controls/Button'
 import { SplitPane } from '../layout/SplitPane'
 import { EmptyState, type EmptyStateProps } from '../structure/EmptyState'
 import { PageHeader } from '../structure/PageHeader'
+import { PageBack, withRefresh } from '../structure/page-header-parts'
 import styles from '@polymorph/recipes/archetypes/master-detail-page.module.css'
 
 /**
@@ -37,6 +37,10 @@ import styles from '@polymorph/recipes/archetypes/master-detail-page.module.css'
  *
  * Focus moves only when the element that held it is no longer drawn
  * (`masterDetailFocus`, the engine's rule every framework's member shares).
+ *
+ * `backLabel` and `onBack` lead from the detail to the list. The page's own
+ * way back, to the page it was reached from, is the PageHeader's, so it is
+ * `pageBackLabel` and `onPageBack`, which the header takes as its pair.
  */
 
 export interface MasterDetailPageProps {
@@ -59,6 +63,22 @@ export interface MasterDetailPageProps {
   backLabel: string
   /** Called by the way back. The application clears its selection here. */
   onBack: () => void
+  /**
+   * The page's own way back, to the page it was reached from: the PageHeader's
+   * `backLabel`, drawn above the title with `onPageBack`.
+   */
+  pageBackLabel?: string
+  /** Called by the page's own way back, drawn with `pageBackLabel`. */
+  onPageBack?: () => void
+  /**
+   * Loads the list again (`design/archetypes/list-page.md`, Refreshing). With it the
+   * page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+  refreshing?: boolean
+  /** The Refresh control's name. Default `'Refresh'`. */
+  refreshLabel?: string
 }
 
 /**
@@ -93,6 +113,11 @@ export function MasterDetailPage({
   emptyState,
   backLabel,
   onBack,
+  pageBackLabel,
+  onPageBack,
+  onRefresh,
+  refreshing = false,
+  refreshLabel = 'Refresh',
 }: MasterDetailPageProps) {
   const root = useRef<HTMLDivElement>(null)
   const body = useRef<HTMLDivElement>(null)
@@ -157,7 +182,13 @@ export function MasterDetailPage({
       data-pane={narrow ? (selected ? 'detail' : 'list') : undefined}
       {...memberAttr('MasterDetailPage')}
     >
-      <PageHeader title={title} description={description} actions={actions} />
+      <PageHeader
+        title={title}
+        backLabel={pageBackLabel}
+        onBack={onPageBack}
+        description={description}
+        actions={withRefresh(actions, onRefresh, refreshing, refreshLabel)}
+      />
 
       <div ref={body} className={styles.body}>
         {narrow ? (
@@ -166,14 +197,7 @@ export function MasterDetailPage({
             {selected ? (
               <div className={styles.detail} {...part('detail')}>
                 <div className={styles.back} {...part('back')}>
-                  <Button
-                    variant="ghost"
-                    tone="neutral"
-                    size="sm"
-                    icon="back"
-                    label={backLabel}
-                    onClick={onBack}
-                  />
+                  <PageBack label={backLabel} onBack={onBack} />
                 </div>
                 <div className={styles.scroll}>{detail}</div>
               </div>

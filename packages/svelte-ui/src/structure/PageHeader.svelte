@@ -10,6 +10,7 @@ import { type Snippet } from 'svelte'
 
 import { SlotOutlet, SlotScope, joinSlot } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/page-header.module.css'
+import Button from '../controls/Button.svelte'
 import Inline from '../layout/Inline.svelte'
 
 export interface PageHeaderProps {
@@ -17,7 +18,15 @@ export interface PageHeaderProps {
    * Vocabulary controls only: one primary, and the rest less prominent.
    */
   actions?: Snippet
+  /**
+   * The way back's name, drawn with `onBack`; without both, the header draws no back control.
+   */
+  backLabel?: string
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   title: string
   /**
    * An InlineEdit of the title, drawn beside the `<h1>`, with `title` as its `value` and
@@ -30,8 +39,13 @@ export interface PageHeaderProps {
 </script>
 
 <script lang="ts">
-let { actions, description, title, titleEdit }: PageHeaderProps = $props()
+let { actions, backLabel, description, onBack, title, titleEdit }: PageHeaderProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+}
 const slots = {
   get actions() {
     return actions
@@ -48,7 +62,18 @@ const titleEditScope: SlotScope = new SlotScope({
 {@render joined.start?.()
 }{#if joined.shown
   }<header class={styles.header} data-member="page-header"
-    ><div class={styles.text}
+    >{#if backLabel !== undefined && listening.back
+      }<div class={styles.back} data-page-header-part="back"
+        ><Button
+          variant="ghost"
+          tone="neutral"
+          size="sm"
+          icon="back"
+          label={backLabel}
+          onClick={() => { onBack?.() }}
+      /></div
+    >{/if
+    }<div class={styles.text}
       >{#if slots.titleEdit
         }<div class={styles.titleRow}
           ><h1 class={styles.title}>{title}</h1

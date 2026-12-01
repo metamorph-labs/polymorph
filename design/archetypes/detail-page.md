@@ -9,9 +9,9 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 
 ```
 [root — inside AppShell content]
-  [back? — ghost/neutral/sm Button icon="back" label from prop, with `backLabel` and `onBack`]
+  [back? — PageHeader's way back: ghost/neutral/sm Button icon="back", with `backLabel` and `onBack`]
   [media? — the entity's picture: an Image, or a Carousel of them]
-  [header row: [title + meta] ......... [actions]]
+  [header row: [title + meta] ......... [actions, then the Refresh control with `onRefresh`]]
     title: the <h1>, or with `titleEdit` a title row: [<h1>] [the app's InlineEdit]
     meta: Inline gap 3 of Badges / Avatar+name / text.sm secondary items
   [tabs? — Tabs spanning full width]
@@ -20,7 +20,7 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 
 | Prop | Type | Notes |
 | --- | --- | --- |
-| `backLabel` / `onBack` | `string` / `() => void` | given together, they render the back Button (§The way back). Neither: no back control is drawn, because the frame around the page already draws one |
+| `backLabel` / `onBack` | `string` / `() => void` | given together, they render the back Button, PageHeader's way back (§The way back). Neither: no back control is drawn, because the frame around the page already draws one |
 | `title` | `string` required | the entity's name, rendered as `<h1>` |
 | `media` | `ReactNode` | the entity's picture, above the header at the width of the page's content box: an Image, or a Carousel of Images (§The page's picture) |
 | `titleEdit` | `ReactNode` | an InlineEdit of the entity's name, drawn beside the `<h1>`, so the reader renames the entity in its title (§The name edited in place) |
@@ -29,6 +29,9 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 | `tabs` / `children` | Tabs props / content | tabbed or plain body |
 | `aside` | `ReactNode` | Stat/meta Cards column |
 | `stickyAside` | `boolean` | default `false`. With an `aside`, keeps it in view while the main column scrolls (§The aside that stays in view). A TableOfContents for a long main column goes in an aside with it |
+| `onRefresh` | `() => void` | loads the entity again (`list-page.md`, Refreshing). With it the page draws its Refresh control at the end of the header row's actions |
+| `refreshing` | `boolean` | default `false`. A refresh is running: the Refresh control is `loading`, and the page keeps drawing what it holds |
+| `refreshLabel` | `string` | default `'Refresh'`. The Refresh control's name (the localization seam) |
 
 ## Pattern tokens (declared on root)
 
@@ -44,7 +47,7 @@ picked from is a MasterDetailPage's (`master-detail-page.md`), not a DetailPage.
 
 | Part | Tokens |
 | --- | --- |
-| back | Button ghost/neutral/sm, margin-bottom `--pm-space-2` |
+| back | PageHeader's back Button (`page-header.md`, The way back), `--pm-space-2` above what follows it: the picture, or the header |
 | media | the content box's width · no padding, border, radius or fill of its own · the page's gutter below it, to the header |
 | title | `text.2xl` quartet · `--pm-text-primary`; meta row below at gap `--pm-space-2`, items `text.sm` `--pm-text-secondary` |
 | header row | title and meta at the start, actions at the end, column-gap `--pm-space-6`. The row wraps: the identity column grows from a basis of `calc(var(--pm-space-10) * 3)`, and actions that cannot share the line with that basis move under the title, at the start of their own line, row-gap `--pm-space-4`. The actions are at most the page's width and wrap among themselves *(the actions never shrink, so on a phone-width page a row that kept them beside the title would leave the title less width than one of its words. On a wide page a long title still wraps beside the actions)* |
@@ -62,8 +65,10 @@ down below a `40rem` region. The rule and its reasoning are stated once in
 ## The way back
 
 A detail page is always reached from somewhere, and the reader needs one way back to it. The page
-draws that way back when its frame does not. With `backLabel` and `onBack` it draws the back
-Button first, before the picture and the title. With neither, it draws no back control.
+draws that way back when its frame does not. The way back is PageHeader's (`page-header.md`, The
+way back): the same Button, under the same rule, drawn by the same part. DetailPage draws its own
+header, so it draws that part itself, first, before the picture and the title. With `backLabel`
+and `onBack` it draws the back Button; with neither, it draws no back control.
 
 - **When the frame draws it.** A page pushed onto a navigation stack whose bar draws the system's
   own Back (a SwiftUI `NavigationStack`, a Compose top app bar with an up arrow) passes neither
@@ -156,11 +161,24 @@ Entries: full (back+meta+actions+tabs+aside), no tabs, no aside, minimal
 (back+title+children), a picture above the title (`media`, an Image at 16:9, with meta and an
 aside), no way back (the frame draws it: the picture first, then the title and a body), an
 aside that stays in view (`stickyAside`, a TableOfContents and a Card beside a runbook whose
-sections are Headings with ids), a name edited in place (`titleEdit` with meta and actions). `requiredSelectors`: —.
+sections are Headings with ids), a name edited in place (`titleEdit` with meta and actions), a
+refresh (`onRefresh` with actions: the Refresh control after them), refreshing (`refreshing`: the
+body and the aside stay, the control busy). `requiredSelectors`: —.
 
 ## Motion — Tabs' own; nothing archetype-level. Icons — `back`, plus composed.
 A11y — back, when drawn, is a real button before the `<h1>` in DOM (first tab stop after
 the skip target), and before the picture's controls; tabs own the section outline below the h1.
 Where the picture is drawn is held by `detailPageMediaLaw`
 (`packages/conformance/src/detail-page-media.ts`), which every web shell's DetailPage test calls
-with its adapter.
+with its adapter. The Refresh control is a real Button named `refreshLabel`, busy while
+`refreshing` (`list-page.md`, Refreshing).
+
+```contract
+role back button when everything
+name back from backLabel when everything
+click activates on back when everything
+role refresh button when a refresh
+name refresh from refreshLabel when a refresh
+click activates on refresh when a refresh
+attr refresh aria-busy="true" when refreshing
+```

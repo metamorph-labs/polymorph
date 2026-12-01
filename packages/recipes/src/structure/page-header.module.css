@@ -12,6 +12,14 @@
   padding-block-end: var(--pm-space-6);
 }
 
+/* The way back (`backLabel` and `onBack`): a row of its own at the header's start, `space-2`
+   above the title, where DetailPage draws its own. The root's row gap is `space-4`, so the
+   margin takes back the difference: the way back belongs to the title under it. */
+.back {
+  flex-basis: 100%;
+  margin-block-end: calc(var(--pm-space-2) - var(--pm-space-4));
+}
+
 .text {
   min-inline-size: 0;
 }

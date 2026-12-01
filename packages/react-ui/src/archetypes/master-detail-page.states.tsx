@@ -157,6 +157,38 @@ export const states: ComponentStates = {
         </Boxed>
       ),
     },
+    {
+      // The page's own way back, to the page it was reached from, above the title.
+      name: 'a way back and a refresh — the page’s way back above the title, Refresh after the actions',
+      render: () => (
+        <Boxed>
+          <MasterDetailPage
+            {...page}
+            pageBackLabel="Back to projects"
+            onPageBack={noop}
+            actions={<Button icon="add" label="New ticket" onClick={noop} />}
+            list={tickets(TICKETS, 1)}
+            detail={DETAIL}
+            onRefresh={noop}
+          />
+        </Boxed>
+      ),
+    },
+    {
+      // A refresh is not the first load: the list and the detail stay.
+      name: 'refreshing — both panes stay while the Refresh control is busy',
+      render: () => (
+        <Boxed>
+          <MasterDetailPage
+            {...page}
+            list={tickets(TICKETS, 1)}
+            detail={DETAIL}
+            onRefresh={noop}
+            refreshing
+          />
+        </Boxed>
+      ),
+    },
   ],
 
   /*

@@ -14,6 +14,7 @@ import {
   type Node,
   type StateEntry,
 } from '../dsl'
+import { REFRESH_DEFAULTS, pageBack, pageHeader } from '../page'
 
 /**
  * The page's breakpoint in rem: below it the page draws one pane. A breakpoint
@@ -202,6 +203,7 @@ export default describeMember({
   dir: 'archetypes',
   recipe: 'archetypes/master-detail-page',
   uses: ['EmptyStateProps'],
+  defaults: REFRESH_DEFAULTS,
   state: { narrow: 'false', held: 'false', selected: 'Boolean(slots.detail)' },
   derived: {
     measure: `() => { if (root === null) return; const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; narrow = root.getBoundingClientRect().width < ${ONE_PANE_BELOW_REM} * rem }`,
@@ -235,11 +237,9 @@ export default describeMember({
       },
     },
     [
-      member(
-        'PageHeader',
-        { title: 'title', description: 'description' },
-        { slots: { actions: [slot('actions')] }, slotWhen: { actions: 'slots.actions' } },
-      ),
+      // The page's own way back is the header's, named `pageBackLabel`, because `backLabel` and
+      // `onBack` lead from the detail to the list; the Refresh control ends the actions.
+      pageHeader({ backProp: 'pageBackLabel', backEvent: 'pageBack', refresh: true }),
       el('div', { part: 'body', class: ['body'], ref: 'body' }, [
         cond(
           'narrow',
@@ -248,17 +248,7 @@ export default describeMember({
             cond('selected', [
               el('div', { part: 'detail', class: ['detail'], attrs: part('detail') }, [
                 el('div', { part: 'back', class: ['back'], attrs: part('back') }, [
-                  member(
-                    'Button',
-                    {
-                      variant: lit('ghost'),
-                      tone: lit('neutral'),
-                      size: lit('sm'),
-                      icon: lit('back'),
-                      label: 'backLabel',
-                    },
-                    { on: { click: { emit: 'back' } } },
-                  ),
+                  pageBack('backLabel', 'back'),
                 ]),
                 detailBody,
               ]),
@@ -341,6 +331,29 @@ export default describeMember({
     {
       name: 'narrow, nothing selected — the list alone',
       many: boxed({ props: PAGE, slots: { list: tickets(TICKETS, null) } }, true),
+    },
+    {
+      name: 'a way back and a refresh — the page’s way back above the title, Refresh after the actions',
+      many: boxed({
+        props: {
+          ...PAGE,
+          pageBackLabel: 'Back to projects',
+          onPageBack: noop,
+          onRefresh: noop,
+        },
+        slots: {
+          actions: [fx('Button', { icon: 'add', label: 'New ticket', onClick: noop })],
+          list: tickets(TICKETS, 1),
+          detail: DETAIL,
+        },
+      }),
+    },
+    {
+      name: 'refreshing — both panes stay while the Refresh control is busy',
+      many: boxed({
+        props: { ...PAGE, onRefresh: noop, refreshing: true },
+        slots: { list: tickets(TICKETS, 1), detail: DETAIL },
+      }),
     },
   ],
 })

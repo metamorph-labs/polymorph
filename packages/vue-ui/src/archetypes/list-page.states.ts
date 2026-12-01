@@ -1529,5 +1529,406 @@ export const states: ComponentStates = {
         ),
       expect: { 'data-body': 'bare', 'data-empty': '' },
     },
+    {
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: (overrides = {}) =>
+        h(
+          ListPage,
+          {
+            title: 'Tickets',
+            backLabel: 'Back to projects',
+            onBack: () => {},
+            emptyState: {
+              title: 'No tickets yet',
+              description: 'When a customer writes in, their ticket will show up here.',
+              action: h(Button, { variant: 'soft', icon: 'add', label: 'New ticket' }),
+            },
+            onRefresh: () => {},
+            ...overrides,
+          },
+          {
+            actions: () => [
+              h(Button, { variant: 'ghost', tone: 'neutral', icon: 'download', label: 'Export' }),
+              h(Button, { icon: 'add', label: 'New ticket' }),
+            ],
+            filters: () => [
+              h(Input, {
+                size: 'sm',
+                icon: 'search',
+                placeholder: 'Search tickets…',
+                'aria-label': 'Search tickets',
+              }),
+              h(Select, {
+                size: 'sm',
+                'aria-label': 'Status',
+                placeholder: 'Any status',
+                options: [
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ],
+              }),
+            ],
+            default: () => [
+              h(
+                Table,
+                { label: 'Tickets' },
+                {
+                  default: () => [
+                    h(
+                      TableHead,
+                      {},
+                      {
+                        default: () => [
+                          h(
+                            TableRow,
+                            {},
+                            {
+                              default: () => [
+                                h(TableHeader, {}, { default: () => ['Ticket'] }),
+                                h(TableHeader, {}, { default: () => ['Subject'] }),
+                                h(TableHeader, {}, { default: () => ['Status'] }),
+                                h(
+                                  TableHeader,
+                                  { numeric: true, sortable: true, sortDirection: 'desc' },
+                                  { default: () => ['Replies'] },
+                                ),
+                              ],
+                            },
+                          ),
+                        ],
+                      },
+                    ),
+                    h(
+                      TableBody,
+                      {},
+                      {
+                        default: () => [
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1041'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Login loop after password reset'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['4'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1039'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Invoice shows the wrong currency'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['12'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1032'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Export finishes but the file is empty'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['2'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1027'] }),
+                                h(TableCell, {}, { default: () => ['Cannot invite a teammate'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'neutral' }, { default: () => ['Closed'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['7'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1019'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Webhook retries stop after one failure'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['1'] }),
+                              ],
+                            },
+                          ),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'refreshing — the rows stay while the Refresh control is busy',
+      render: (overrides = {}) =>
+        h(
+          ListPage,
+          {
+            title: 'Tickets',
+            emptyState: {
+              title: 'No tickets yet',
+              description: 'When a customer writes in, their ticket will show up here.',
+              action: h(Button, { variant: 'soft', icon: 'add', label: 'New ticket' }),
+            },
+            onRefresh: () => {},
+            refreshing: true,
+            ...overrides,
+          },
+          {
+            actions: () => [
+              h(Button, { variant: 'ghost', tone: 'neutral', icon: 'download', label: 'Export' }),
+              h(Button, { icon: 'add', label: 'New ticket' }),
+            ],
+            filters: () => [
+              h(Input, {
+                size: 'sm',
+                icon: 'search',
+                placeholder: 'Search tickets…',
+                'aria-label': 'Search tickets',
+              }),
+              h(Select, {
+                size: 'sm',
+                'aria-label': 'Status',
+                placeholder: 'Any status',
+                options: [
+                  { value: 'open', label: 'Open' },
+                  { value: 'waiting', label: 'Waiting' },
+                  { value: 'closed', label: 'Closed' },
+                ],
+              }),
+            ],
+            default: () => [
+              h(
+                Table,
+                { label: 'Tickets' },
+                {
+                  default: () => [
+                    h(
+                      TableHead,
+                      {},
+                      {
+                        default: () => [
+                          h(
+                            TableRow,
+                            {},
+                            {
+                              default: () => [
+                                h(TableHeader, {}, { default: () => ['Ticket'] }),
+                                h(TableHeader, {}, { default: () => ['Subject'] }),
+                                h(TableHeader, {}, { default: () => ['Status'] }),
+                                h(
+                                  TableHeader,
+                                  { numeric: true, sortable: true, sortDirection: 'desc' },
+                                  { default: () => ['Replies'] },
+                                ),
+                              ],
+                            },
+                          ),
+                        ],
+                      },
+                    ),
+                    h(
+                      TableBody,
+                      {},
+                      {
+                        default: () => [
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1041'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Login loop after password reset'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['4'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1039'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Invoice shows the wrong currency'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'warning' }, { default: () => ['Waiting'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['12'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1032'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Export finishes but the file is empty'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['2'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1027'] }),
+                                h(TableCell, {}, { default: () => ['Cannot invite a teammate'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'neutral' }, { default: () => ['Closed'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['7'] }),
+                              ],
+                            },
+                          ),
+                          h(
+                            TableRow,
+                            { interactive: true },
+                            {
+                              default: () => [
+                                h(TableCell, {}, { default: () => ['T-1019'] }),
+                                h(
+                                  TableCell,
+                                  {},
+                                  { default: () => ['Webhook retries stop after one failure'] },
+                                ),
+                                h(
+                                  TableCell,
+                                  {},
+                                  {
+                                    default: () => [
+                                      h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                                    ],
+                                  },
+                                ),
+                                h(TableCell, { numeric: true }, { default: () => ['1'] }),
+                              ],
+                            },
+                          ),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
   ],
 }

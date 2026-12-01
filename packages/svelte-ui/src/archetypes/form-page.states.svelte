@@ -26,6 +26,7 @@ export const states: ComponentStates = {
     { name: 'with a destructive tertiary, leftmost and quiet', render: entry3 },
     { name: 'a real form — Enter submits from any field', render: entry4 },
     { name: 'a step of a flow — the progress above the step’s card', render: entry5 },
+    { name: 'a way back — the back above the title, before the h1', render: entry6 },
   ],
 }
 </script>
@@ -35,3 +36,4 @@ export const states: ComponentStates = {
 {#snippet entry3(overrides: Overrides)}<FormPage title="Edit ticket" {...overrides}>{#snippet leadingAction()}<Button variant="ghost" tone="danger" label="Delete ticket…" />{/snippet}{#snippet actions()}<Button variant="outline" tone="neutral" label="Cancel" /><Button label="Save changes" type="submit" />{/snippet}<Card><FormField label="Subject" required={true}><Input defaultValue="Webhook retries stop after the first 5xx" /></FormField></Card></FormPage>{/snippet}
 {#snippet entry4(overrides: Overrides)}<FormPage title="New ticket" onSubmit={() => {}} {...overrides}>{#snippet actions()}<Button variant="ghost" tone="neutral" label="Cancel" /><Button icon="confirm" label="Create ticket" type="submit" />{/snippet}<Card><FormField label="Subject" required={true}><Input /></FormField></Card></FormPage>{/snippet}
 {#snippet entry5(overrides: Overrides)}<FormPage title="Set up Northwind" description="Three steps, and the first file is served." {...overrides}>{#snippet actions()}<Button variant="outline" tone="neutral" label="Back" /><Button label="Continue" type="submit" />{/snippet}<Stepper steps={[{ label: 'Collection' }, { label: 'First file' }, { label: 'Served URL' }]} activeIndex={1} /><Card title="First file"><FormField label="File name" required={true}><Input placeholder="logo.svg" /></FormField></Card></FormPage>{/snippet}
+{#snippet entry6(overrides: Overrides)}<FormPage title="Edit ticket" backLabel="Back to T-2041" onBack={() => {}} {...overrides}>{#snippet actions()}<Button variant="ghost" tone="neutral" label="Cancel" /><Button icon="confirm" label="Create ticket" type="submit" />{/snippet}<Card><FormField label="Subject" required={true}><Input defaultValue="Webhook retries stop after the first 5xx" /></FormField></Card></FormPage>{/snippet}

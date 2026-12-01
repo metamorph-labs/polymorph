@@ -3,12 +3,14 @@
 The header at the top of every page: a title, an optional description and optional actions. Its
 actions slot is where the one-primary-action law shows in the page's structure (the hierarchy
 guarantee, `docs/concepts.md`). With `titleEdit`, the reader renames the page's subject in its
-title (§A title edited in place).
+title (§A title edited in place). With `backLabel` and `onBack`, it draws the page's way back above
+the title (§The way back).
 
 ## Anatomy
 
 ```
 [root <header>]
+  [back? — ghost/neutral/sm Button icon="back", named `backLabel`, on a row of its own]
   [text column: [title <h1>] [description?]]
   [actions slot? — Inline, right-aligned]
 ```
@@ -24,12 +26,38 @@ With `titleEdit`, the text column holds a title row in the title's place:
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `title` | `string` | required | the page's `<h1>`; exactly one per page |
+| `backLabel` / `onBack` | `string` / `() => void` | — | given together, they draw the way back above the title (§The way back). Neither: no back control is drawn, because the frame around the page draws one or the page is not reached from another |
 | `titleEdit` | `ReactNode` | — | an InlineEdit of the title, drawn beside the `<h1>` (§A title edited in place) |
 | `description` | `string` | — | |
 | `actions` | `ReactNode` | — | vocabulary controls only |
 
 No size, variant or tone, because the law keeps page headers uniform. Attributes: none beyond the
 element structure.
+
+## The way back
+
+A page reached from another page needs one way back to it. The header draws that way back when
+the frame around the page does not. With `backLabel` and `onBack` it draws a Button
+(`ghost`/`neutral`/`sm`, the `back` icon, named `backLabel`, calling `onBack`) on a row of its own
+at the header's start, `--pm-space-2` above the title. It is the header's first element, so it is
+the page's first tab stop after the skip target, before the `<h1>`.
+
+- **When the frame draws it.** A page pushed onto a navigation stack whose bar draws the system's
+  own Back (a SwiftUI `NavigationStack`, a Compose top app bar with an up arrow) passes neither
+  prop. A second back control under the system's would be two ways to the same place.
+- **Both or neither.** The Button needs its name and its action, so the header draws it only when
+  both are given. One without the other draws nothing.
+- **Nothing else moves.** Without the pair the header is drawn as it is without the props: the
+  title is its first line, at the page's top padding.
+- **One drawing.** Every page archetype that holds a PageHeader takes the pair and hands it to its
+  header. DetailPage draws its own header, and draws this same back above its picture and its
+  title (`detail-page.md`, The way back). MasterDetailPage's pair is named `pageBackLabel` and
+  `onPageBack`, because its `backLabel` and `onBack` are the way back from the detail to the list
+  (`master-detail-page.md`, The way back).
+
+The native renderings draw the same Button above the title, `space.2` above it, only when both
+are given. A page pushed onto a navigation stack passes neither, because the stack's bar draws
+the system's Back and the edge swipe.
 
 ## A title edited in place
 
@@ -79,6 +107,7 @@ that state from the view the app passes.
 | Part | Tokens |
 | --- | --- |
 | root | row · `justify: between` · `align: start` · column-gap `--pm-space-5` · padding-bottom `--pm-space-6` · **no border** (the page body's own structure separates it, and a rule here would double up with Table headers) |
+| back | Button ghost/neutral/sm · a row of its own (`flex-basis: 100%`) · `--pm-space-2` above the title (its margin-block-end is `--pm-space-2` less the root's row gap) *(tighter than the row gap, because the way back belongs to the title under it)* |
 | title | `text.2xl` quartet (gets the title weight through derivation: the personality's, or the system file's `overrides.type.titleWeight`) · `--pm-text-primary` |
 | description | `text.md` · `--pm-text-secondary` · top gap `--pm-space-2` · max-width `calc(var(--pm-space-10) * 6)` (576, which keeps the line length ≤ ~75ch) |
 | actions | `<Inline gap={3}>`; wraps under title at narrow widths (root wraps, row-gap `--pm-space-4`) |
@@ -113,15 +142,25 @@ surface, so dangerous actions stay separate.
 | long title + actions | overflow behaviour | title wraps, actions keep their place |
 | a title edited in place | `titleEdit` · description · actions | the edit control beside the `<h1>`, outside it |
 | renaming | `titleEdit` with `defaultEditing` · description · actions | the field in the title's place, the `<h1>` visually hidden |
+| with a way back | `backLabel` · `onBack` · description · actions | the back Button above the `<h1>`, before it in the document |
 
 `requiredSelectors`: —.
 
 ## Motion / Icons
 
-None / none (buttons inside bring their own). InlineEdit's field replaces the title in one frame.
+None / `back` on the way back (buttons inside bring their own). InlineEdit's field replaces the
+title in one frame.
 
 ## A11y
 
 Title renders the page `<h1>` (archetypes rely on it, because AppShell contains no h1).
 `<header>` landmark scoped to `<main>`. With `titleEdit`, the `<h1>`'s name is the title in both
-forms, and the edit control and the field are outside it (§A title edited in place).
+forms, and the edit control and the field are outside it (§A title edited in place). The way back,
+when drawn, is a real Button before the `<h1>` in the document, named `backLabel`.
+
+```contract
+role back button when with a way back
+name back from backLabel when with a way back
+click activates on back when with a way back
+key Enter activates on back when with a way back
+```

@@ -23,6 +23,10 @@ import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
 
 /** The create/edit screen: the inputs it takes, by the React member's prop names. */
 export interface FormPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -44,60 +48,74 @@ data-member="form-page"
 ><pm-page-header
 [title]="e2()"
 [description]="e3()"
+[backLabel]="e4()"
+(back)="h1()"
 ></pm-page-header>
-@if (e4()) {<!-- form -->
+@if (e5()) {<!-- form -->
 <form
-[attr.class]="e5()"
-[attr.novalidate]="e6()"
-(submit)="h1($event)"
+[attr.class]="e6()"
+[attr.novalidate]="e7()"
+(submit)="h2($event)"
 [pmRef]="form"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
 <!-- actions -->
 <div
-[attr.class]="e7()"
->@if (e8()) {<!-- split -->
+[attr.class]="e8()"
+>@if (e9()) {<!-- split -->
 <div
-[attr.class]="e9()"
+[attr.class]="e10()"
 ><ng-container [pmSlotOutlet]="'leadingAction'" [pmSlotOf]="$" />
 <!-- trailing -->
 <div
-[attr.class]="e10()"
+[attr.class]="e11()"
 ><pm-inline
-[gap]="e11()"
+[gap]="e12()"
 justify="end"
-[wrap]="e12()"
+[wrap]="e13()"
 ><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline></div></div>} @else {<pm-inline
-[gap]="e13()"
+[gap]="e14()"
 justify="end"
-[wrap]="e14()"
+[wrap]="e15()"
 ><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</div></form>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />
 <!-- actions -->
 <div
-[attr.class]="e15()"
->@if (e16()) {<!-- split -->
+[attr.class]="e16()"
+>@if (e17()) {<!-- split -->
 <div
-[attr.class]="e17()"
+[attr.class]="e18()"
 ><ng-container [pmSlotOutlet]="'leadingAction'" [pmSlotOf]="$" />
 <!-- trailing -->
 <div
-[attr.class]="e18()"
+[attr.class]="e19()"
 ><pm-inline
-[gap]="e19()"
+[gap]="e20()"
 justify="end"
-[wrap]="e20()"
+[wrap]="e21()"
 ><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline></div></div>} @else {<pm-inline
-[gap]="e21()"
+[gap]="e22()"
 justify="end"
-[wrap]="e22()"
+[wrap]="e23()"
 ><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</div>}</div>`,
 })
 export class FormPage {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  readonly backLabel = input<FormPageProps['backLabel']>(undefined)
   readonly description = input<FormPageProps['description']>(undefined)
   readonly title = input.required<FormPageProps['title']>()
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  readonly onBack = output<void>({ alias: 'back' })
   readonly onSubmit = output<void>({ alias: 'submit' })
   protected readonly $ = useMember({
-    events: ['submit'],
-    props: { description: () => this.description(), title: () => this.title() },
+    events: ['back', 'submit'],
+    props: {
+      backLabel: () => this.backLabel(),
+      description: () => this.description(),
+      title: () => this.title(),
+    },
   })
   protected readonly $p = this.$.props
   protected readonly form = elementRef<HTMLElement>()
@@ -129,112 +147,120 @@ export class FormPage {
     return this.$p.description
   }
 
-  protected e4() {
-    return this.$.listening(this.onSubmit, 'onSubmit')
+  protected e4(): PageHeaderProps['backLabel'] {
+    return this.$.listening(this.onBack, 'onBack') ? this.$p.backLabel : undefined
+  }
+
+  protected h1(): void {
+    this.$.emit(this.onBack, 'onBack')
   }
 
   protected e5() {
-    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return styles.form
+    return this.$.listening(this.onSubmit, 'onSubmit')
   }
 
   protected e6() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return presence(true)
-  }
-
-  protected h1($event: SubmitEvent): void {
-    if (!this.$.listening(this.onSubmit, 'onSubmit')) return
-    this.submit.value($event)
+    return styles.form
   }
 
   protected e7() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return styles.actions
+    return presence(true)
+  }
+
+  protected h2($event: SubmitEvent): void {
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return
+    this.submit.value($event)
   }
 
   protected e8() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return this.$.filled('leadingAction')
+    return styles.actions
   }
 
   protected e9() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    if (!this.$.filled('leadingAction')) return undefined as never
-    return styles.split
+    return this.$.filled('leadingAction')
   }
 
   protected e10() {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('leadingAction')) return undefined as never
+    return styles.split
+  }
+
+  protected e11() {
+    if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    if (!this.$.filled('leadingAction')) return undefined as never
     return styles.trailing
   }
 
-  protected e11(): InlineProps['gap'] {
+  protected e12(): InlineProps['gap'] {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('leadingAction')) return undefined as never
     return 3
   }
 
-  protected e12(): InlineProps['wrap'] {
+  protected e13(): InlineProps['wrap'] {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('leadingAction')) return undefined as never
     return true
   }
 
-  protected e13(): InlineProps['gap'] {
+  protected e14(): InlineProps['gap'] {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (this.$.filled('leadingAction')) return undefined as never
     return 3
   }
 
-  protected e14(): InlineProps['wrap'] {
+  protected e15(): InlineProps['wrap'] {
     if (!this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (this.$.filled('leadingAction')) return undefined as never
     return true
-  }
-
-  protected e15() {
-    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return styles.actions
   }
 
   protected e16() {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    return this.$.filled('leadingAction')
+    return styles.actions
   }
 
   protected e17() {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
-    if (!this.$.filled('leadingAction')) return undefined as never
-    return styles.split
+    return this.$.filled('leadingAction')
   }
 
   protected e18() {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('leadingAction')) return undefined as never
+    return styles.split
+  }
+
+  protected e19() {
+    if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
+    if (!this.$.filled('leadingAction')) return undefined as never
     return styles.trailing
   }
 
-  protected e19(): InlineProps['gap'] {
+  protected e20(): InlineProps['gap'] {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('leadingAction')) return undefined as never
     return 3
   }
 
-  protected e20(): InlineProps['wrap'] {
+  protected e21(): InlineProps['wrap'] {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (!this.$.filled('leadingAction')) return undefined as never
     return true
   }
 
-  protected e21(): InlineProps['gap'] {
+  protected e22(): InlineProps['gap'] {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (this.$.filled('leadingAction')) return undefined as never
     return 3
   }
 
-  protected e22(): InlineProps['wrap'] {
+  protected e23(): InlineProps['wrap'] {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (this.$.filled('leadingAction')) return undefined as never
     return true

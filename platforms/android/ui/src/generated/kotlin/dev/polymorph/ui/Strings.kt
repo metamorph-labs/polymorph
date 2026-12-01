@@ -43,6 +43,11 @@ data class PMStrings(
      */
     val retry: String = "Try again",
     /**
+     * A page archetype's `refreshLabel`: the name of the action that refreshes the page
+     * (`design/archetypes/list-page.md`).
+     */
+    val refresh: String = "Refresh",
+    /**
      * AppShell's `messages.openNavigation`: the menu button's name
      * (`design/archetypes/app-shell.md`).
      */

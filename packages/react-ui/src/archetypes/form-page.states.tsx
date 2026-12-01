@@ -21,6 +21,8 @@ const PRIORITIES = [
 
 const SETUP_STEPS = [{ label: 'Collection' }, { label: 'First file' }, { label: 'Served URL' }]
 
+const noop = () => {}
+
 const ACTIONS = (
   <>
     <Button variant="ghost" tone="neutral" label="Cancel" />
@@ -120,6 +122,19 @@ export const states: ComponentStates = {
           <Card title="First file">
             <FormField label="File name" required>
               <Input placeholder="logo.svg" />
+            </FormField>
+          </Card>
+        </FormPage>
+      ),
+    },
+    {
+      // A form reached from the record it edits, in a frame that draws no way back.
+      name: 'a way back — the back above the title, before the h1',
+      render: () => (
+        <FormPage title="Edit ticket" backLabel="Back to T-2041" onBack={noop} actions={ACTIONS}>
+          <Card>
+            <FormField label="Subject" required>
+              <Input defaultValue="Webhook retries stop after the first 5xx" />
             </FormField>
           </Card>
         </FormPage>

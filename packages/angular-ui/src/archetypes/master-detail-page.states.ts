@@ -732,6 +732,220 @@ pmListItem
 ><ng-container ngProjectAs="[slot=trailing]"><pm-badge
 tone="warning"
 >Waiting</pm-badge></ng-container></li></pm-list></ng-container></pm-master-detail-page></div>}
+@case (5) {<div
+[attr.class]="e166()"
+><pm-master-detail-page
+title="Support"
+description="Every ticket customers have opened, newest first."
+listLabel="Tickets"
+[emptyState]="e143()"
+backLabel="All tickets"
+(back)="e144()($event)"
+pageBackLabel="Back to projects"
+(pageBack)="e145()($event)"
+(refresh)="e146()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-button
+icon="add"
+label="New ticket"
+(click)="e147()($event)"
+></pm-button></ng-container>
+<ng-container ngProjectAs="[slot=list]"><pm-list
+label="Tickets"
+><li
+pmListItem
+[title]="'Login loop after password reset'"
+[description]="'Ada Okafor'"
+[meta]="'2m'"
+[current]="e148()"
+(select)="e149()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="accent"
+>Open</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Invoice shows the wrong currency'"
+[description]="'Bao Tran'"
+[meta]="'1h'"
+[current]="e150()"
+(select)="e151()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="warning"
+>Waiting</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Export finishes but the file is empty'"
+[description]="'Carmen Ruiz'"
+[meta]="'3h'"
+[current]="e152()"
+(select)="e153()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="accent"
+>Open</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Cannot invite a teammate'"
+[description]="'Dev Patel'"
+[meta]="'1d'"
+[current]="e154()"
+(select)="e155()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="neutral"
+>Closed</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Webhook retries stop after one failure'"
+[description]="'Ewa Nowak'"
+[meta]="'2d'"
+[current]="e156()"
+(select)="e157()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="accent"
+>Open</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Two-factor codes arrive late'"
+[description]="'Femi Adeyemi'"
+[meta]="'4d'"
+[current]="e158()"
+(select)="e159()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="warning"
+>Waiting</pm-badge></ng-container></li></pm-list></ng-container>
+<ng-container ngProjectAs="[slot=detail]"><pm-stack
+[gap]="e160()"
+><pm-heading
+[level]="e161()"
+>Invoice shows the wrong currency</pm-heading>
+<pm-inline
+[gap]="e162()"
+align="center"
+><pm-badge
+tone="warning"
+>Waiting</pm-badge>
+<pm-text
+size="sm"
+tone="secondary"
+>Bao Tran · opened an hour ago</pm-text></pm-inline>
+<pm-text>The March invoice for the Lisbon workspace is in US dollars. The workspace bills in euros, and the previous invoices were right.</pm-text>
+<pm-inline
+[gap]="e163()"
+><pm-button
+variant="soft"
+icon="mail"
+label="Reply"
+(click)="e164()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+label="Close ticket"
+(click)="e165()($event)"
+></pm-button></pm-inline></pm-stack></ng-container></pm-master-detail-page></div>}
+@case (6) {<div
+[attr.class]="e189()"
+><pm-master-detail-page
+title="Support"
+description="Every ticket customers have opened, newest first."
+listLabel="Tickets"
+[emptyState]="e167()"
+backLabel="All tickets"
+(back)="e168()($event)"
+(refresh)="e169()($event)"
+[refreshing]="e170()"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=list]"><pm-list
+label="Tickets"
+><li
+pmListItem
+[title]="'Login loop after password reset'"
+[description]="'Ada Okafor'"
+[meta]="'2m'"
+[current]="e171()"
+(select)="e172()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="accent"
+>Open</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Invoice shows the wrong currency'"
+[description]="'Bao Tran'"
+[meta]="'1h'"
+[current]="e173()"
+(select)="e174()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="warning"
+>Waiting</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Export finishes but the file is empty'"
+[description]="'Carmen Ruiz'"
+[meta]="'3h'"
+[current]="e175()"
+(select)="e176()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="accent"
+>Open</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Cannot invite a teammate'"
+[description]="'Dev Patel'"
+[meta]="'1d'"
+[current]="e177()"
+(select)="e178()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="neutral"
+>Closed</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Webhook retries stop after one failure'"
+[description]="'Ewa Nowak'"
+[meta]="'2d'"
+[current]="e179()"
+(select)="e180()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="accent"
+>Open</pm-badge></ng-container></li>
+<li
+pmListItem
+[title]="'Two-factor codes arrive late'"
+[description]="'Femi Adeyemi'"
+[meta]="'4d'"
+[current]="e181()"
+(select)="e182()($event)"
+><ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="warning"
+>Waiting</pm-badge></ng-container></li></pm-list></ng-container>
+<ng-container ngProjectAs="[slot=detail]"><pm-stack
+[gap]="e183()"
+><pm-heading
+[level]="e184()"
+>Invoice shows the wrong currency</pm-heading>
+<pm-inline
+[gap]="e185()"
+align="center"
+><pm-badge
+tone="warning"
+>Waiting</pm-badge>
+<pm-text
+size="sm"
+tone="secondary"
+>Bao Tran · opened an hour ago</pm-text></pm-inline>
+<pm-text>The March invoice for the Lisbon workspace is in US dollars. The workspace bills in euros, and the previous invoices were right.</pm-text>
+<pm-inline
+[gap]="e186()"
+><pm-button
+variant="soft"
+icon="mail"
+label="Reply"
+(click)="e187()($event)"
+></pm-button>
+<pm-button
+variant="ghost"
+tone="neutral"
+label="Close ticket"
+(click)="e188()($event)"
+></pm-button></pm-inline></pm-stack></ng-container></pm-master-detail-page></div>}
 }`,
 })
 export class MasterDetailPageStates {
@@ -1325,6 +1539,202 @@ export class MasterDetailPageStates {
   protected e142() {
     return styles.phone
   }
+
+  protected e143(): MasterDetailPageProps['emptyState'] {
+    return {
+      icon: 'inbox',
+      title: 'No ticket selected',
+      description: 'Pick a ticket in the list to read it here.',
+    }
+  }
+
+  protected e144() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e145() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e146() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e147() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e148(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e149() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e150(): ListItemProps['current'] {
+    return true
+  }
+
+  protected e151() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e152(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e153() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e154(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e155() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e156(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e157() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e158(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e159() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e160(): StackProps['gap'] {
+    return 4
+  }
+
+  protected e161(): HeadingProps['level'] {
+    return 2
+  }
+
+  protected e162(): InlineProps['gap'] {
+    return 2
+  }
+
+  protected e163(): InlineProps['gap'] {
+    return 3
+  }
+
+  protected e164() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e165() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e166() {
+    return styles.harness
+  }
+
+  protected e167(): MasterDetailPageProps['emptyState'] {
+    return {
+      icon: 'inbox',
+      title: 'No ticket selected',
+      description: 'Pick a ticket in the list to read it here.',
+    }
+  }
+
+  protected e168() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e169() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e170(): MasterDetailPageProps['refreshing'] {
+    return true
+  }
+
+  protected e171(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e172() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e173(): ListItemProps['current'] {
+    return true
+  }
+
+  protected e174() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e175(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e176() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e177(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e178() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e179(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e180() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e181(): ListItemProps['current'] {
+    return false
+  }
+
+  protected e182() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e183(): StackProps['gap'] {
+    return 4
+  }
+
+  protected e184(): HeadingProps['level'] {
+    return 2
+  }
+
+  protected e185(): InlineProps['gap'] {
+    return 2
+  }
+
+  protected e186(): InlineProps['gap'] {
+    return 3
+  }
+
+  protected e187() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e188() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e189() {
+    return styles.harness
+  }
 }
 
 export const states: ComponentStates = {
@@ -1336,5 +1746,9 @@ export const states: ComponentStates = {
     { name: 'a long list — the list pane scrolls and the detail stays' },
     { name: 'narrow, an item selected — the detail alone under the way back' },
     { name: 'narrow, nothing selected — the list alone' },
+    {
+      name: 'a way back and a refresh — the page’s way back above the title, Refresh after the actions',
+    },
+    { name: 'refreshing — both panes stay while the Refresh control is busy' },
   ],
 }

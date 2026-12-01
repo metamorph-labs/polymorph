@@ -18,6 +18,14 @@ export interface DetailPageProps {
    */
   backLabel?: string
   /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
+  /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
    * longer. Default `false`: the aside scrolls with the page.
@@ -31,8 +39,12 @@ export interface DetailPageProps {
 
 defineOptions({ name: 'DetailPage', inheritAttrs: false })
 
-withDefaults(defineProps<DetailPageProps>(), { stickyAside: false })
-const emit = defineEmits<{ back: [] }>()
+withDefaults(defineProps<DetailPageProps>(), {
+  refreshing: false,
+  refreshLabel: 'Refresh',
+  stickyAside: false,
+})
+const emit = defineEmits<{ back: []; refresh: [] }>()
 defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   aside?: (props: Record<string, never>) => unknown
@@ -48,7 +60,11 @@ const listening = useListening()
 <template>
   <div :class="styles.page" data-member="detail-page">
     <!-- back -->
-    <div v-if="backLabel !== undefined && listening.back" :class="styles.back">
+    <div
+      v-if="backLabel !== undefined && listening.back"
+      :class="styles.back"
+      data-detail-page-part="back"
+    >
       <Button
         variant="ghost"
         tone="neutral"
@@ -89,8 +105,18 @@ const listening = useListening()
         </div>
       </div>
       <!-- actions -->
-      <div v-if="$slots.actions" :class="styles.actions">
+      <div v-if="$slots.actions || listening.refresh" :class="styles.actions">
         <slot name="actions" />
+        <Button
+          v-if="listening.refresh"
+          variant="ghost"
+          tone="neutral"
+          :iconOnly="true"
+          icon="refresh"
+          :label="refreshLabel"
+          :loading="refreshing"
+          @click="emit('refresh')"
+        />
       </div>
     </div>
     <slot name="tabs" />

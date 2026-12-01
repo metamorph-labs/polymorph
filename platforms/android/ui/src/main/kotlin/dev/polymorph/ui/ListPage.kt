@@ -19,6 +19,14 @@
 // panel is Card's surface. Every load state of a bare body is drawn on the
 // page too: the Skeletons, the empty state and the failed Alert.
 //
+// The header draws the way back above the title with `backLabel` and `onBack`.
+// With `onRefresh` the page's scroll container takes Material's pull to
+// refresh, its indicator shown while `refreshing`, and TalkBack reaches it
+// through an action on the page's title named `refreshLabel`
+// (`design/archetypes/list-page.md`, "Refreshing"). A refresh never replaces
+// the body, which is what the load status draws, and a loading page offers
+// none.
+//
 // The page column, the panel, the failed Alert and the skeleton rows are what
 // the page archetypes share (`PolymorphUIPages.kt`).
 
@@ -30,6 +38,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 
 object PMListPage : PMListPageRendering {
@@ -39,8 +48,18 @@ object PMListPage : PMListPageRendering {
         val space = theme.defaultDensity.spacing
         val motion = theme.defaultMotion
         val status = props.loadStatus
-        PMPage(PMRecipe.listPageMeasure, "ListPage", status) {
-            PMPageHeader(actions = props.actions, description = props.description, title = props.title)
+        val refresh = pmPageRefresh(props.onRefresh, props.refreshing, props.refreshLabel, status)
+        PMRefreshablePage(PMRecipe.listPageMeasure, "ListPage", status, refresh) {
+            // The title carries TalkBack's action for the refresh.
+            CompositionLocalProvider(LocalPMPageRefresh provides refresh) {
+                PMPageHeader(
+                    actions = props.actions,
+                    backLabel = props.backLabel,
+                    description = props.description,
+                    onBack = props.onBack,
+                    title = props.title,
+                )
+            }
             props.summary?.invoke()
             props.filters?.let { filters -> PMInline(gap = PMSpaceStep.S3, wrap = true) { filters() } }
             val bare = props.body == PMListPageBody.Bare
@@ -70,9 +89,10 @@ object PMListPage : PMListPageRendering {
 
 /**
  * ListPage's states: the four load states the screen contract names, the
- * summary band, and the filtered-dry empty state with its secondary action.
- * Each names what its body holds (`contains`): the table, the Skeletons, the
- * empty state or the Alert, and the Cards of a bare body.
+ * summary band, the filtered-dry empty state with its secondary action, and a
+ * page reached from another that refreshes. Each names what its body holds
+ * (`contains`): the table, the Skeletons, the empty state or the Alert, and
+ * the Cards of a bare body.
  */
 object ListPageStates : PMStates {
     override val member = "ListPage"
@@ -84,9 +104,18 @@ object ListPageStates : PMStates {
     private const val atlas = "Billing migration"
     private const val beacon = "Status page"
     private const val failure = "The tickets could not be loaded. Check your connection."
+    private const val back = "Back to projects"
 
     @Composable
-    private fun Page(status: PMLoadStatus, summary: Boolean = false, filtered: Boolean = false, cards: Boolean = false) {
+    private fun Page(
+        status: PMLoadStatus,
+        summary: Boolean = false,
+        filtered: Boolean = false,
+        cards: Boolean = false,
+        wayBack: Boolean = false,
+        refresh: Boolean = false,
+        refreshing: Boolean = false,
+    ) {
         val empty = if (filtered) {
             PMEmptyStateProps(
                 icon = PMIconRole.Search,
@@ -100,6 +129,7 @@ object ListPageStates : PMStates {
             loadStatus = status,
             onRetry = {},
             actions = { PMButton(icon = PMIconRole.Add, label = create) },
+            backLabel = if (wayBack) back else null,
             body = if (cards) PMListPageBody.Bare else null,
             description = description,
             emptyState = empty,
@@ -107,6 +137,9 @@ object ListPageStates : PMStates {
                 PMBadge(children = "Open", variant = PMBadgeVariant.Outline)
                 PMBadge(children = "High", variant = PMBadgeVariant.Outline)
             },
+            onBack = if (wayBack) ({}) else null,
+            onRefresh = if (refresh || refreshing) ({}) else null,
+            refreshing = refreshing,
             summary = if (summary) ({ Summary() }) else null,
             title = title,
         ) {
@@ -167,5 +200,20 @@ object ListPageStates : PMStates {
             PMStateEntry("a collection of cards, empty", expect = mapOf("status" to "empty", "contains" to "EmptyState")) {
                 Page(PMLoadStatus.Empty, cards = true)
             },
+            // A page reached from another: the header draws the way back above the title, and
+            // the page offers a refresh. Native draws no Refresh control: the scroll takes the pull.
+            PMStateEntry(
+                "a way back and a refresh — back above the title, Refresh after the actions",
+                expect = mapOf(
+                    "status" to "ready",
+                    "refresh" to "ready",
+                    "contains" to "Button[variant=ghost tone=neutral size=sm icon-only=],DataTable",
+                ),
+            ) { Page(PMLoadStatus.Ready, wayBack = true, refresh = true) },
+            // A refresh is not the first load: the rows stay, and the indicator shows over them.
+            PMStateEntry(
+                "refreshing — the rows stay while the Refresh control is busy",
+                expect = mapOf("status" to "ready", "refresh" to "running", "contains" to "DataTable"),
+            ) { Page(PMLoadStatus.Ready, refreshing = true) },
         )
 }

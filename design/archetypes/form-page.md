@@ -7,7 +7,7 @@ NewTicketPage (the new-ticket screen of the workbench's demo product) is built o
 
 ```
 [root — inside AppShell content]
-  [PageHeader]
+  [PageHeader — with the way back above the title when `backLabel` and `onBack` are given]
   [children — Card(s) of FormFields]
   [actions row — anchored: rule above, then Inline justify end gap 3]
     — with leadingAction: [leadingAction] at the row's start · [Inline justify end gap 3] at its end
@@ -16,6 +16,7 @@ NewTicketPage (the new-ticket screen of the workbench's demo product) is built o
 | Prop | Type | Notes |
 | --- | --- | --- |
 | `title` / `description` | as PageHeader | |
+| `backLabel` / `onBack` | as PageHeader | handed to the PageHeader, which draws the way back above the title when both are given (`page-header.md`, The way back) |
 | `children` | Cards / FormFields | |
 | `actions` | `ReactNode` required | the committing row |
 | `leadingAction` | `ReactNode` | one action at the start of the actions row, apart from `actions`, which stay at its end: a destructive tertiary action such as "Delete…". Absent, the row is `actions` alone |
@@ -79,8 +80,11 @@ flow that runs before the shell exists, such as creating an account, is a step o
 ## States
 
 Entries: header + one Card + actions; two-column row; with destructive tertiary (the Delete in
-`leadingAction`); a real form; a step of a flow (a Stepper above the step's Card).
-`requiredSelectors`: —.
+`leadingAction`); a real form; a step of a flow (a Stepper above the step's Card); a way back
+(`backLabel` and `onBack`, above the title). `requiredSelectors`: —.
+
+FormPage takes no `onRefresh` (`list-page.md`, Refreshing): its body is what the reader types,
+and loading it again would put the stored values over the typed ones.
 
 ## Motion / Icons — composition's. A11y — real `<form>`; the actions row is inside
 it; Enter-to-submit works from any field; errors surface per FormField (the first
@@ -100,4 +104,7 @@ The leading action is in the tab order before the actions, as it is drawn before
 
 ```contract
 key Tab moves-focus-next on leading when with a destructive tertiary, leftmost and quiet
+role back button when a way back
+name back from backLabel when a way back
+click activates on back when a way back
 ```

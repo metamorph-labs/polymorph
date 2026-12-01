@@ -160,5 +160,64 @@ A duplicate delivery is refused rather than applied twice, which is what the ~~o
         listen(e0, 'poly-submit', () => {})
       },
     },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      html: `<div class="${styles.harness}"><poly-conversation-page title="Webhook retries" back-label="Back to conversations">
+    <poly-chat-thread slot="thread" label="Conversation">
+      <poly-chat-message role="user" author="You" time="09:40">Why did the webhook retry twice with the same promo code?</poly-chat-message>
+      <poly-chat-message role="assistant" author="Pilot" time="09:41">
+        <poly-markdown>The retry schedule is **exponential** with a cap at five attempts. The first retry fires after two seconds and each one after that *doubles* the wait, so the fifth lands about a minute after the first.
+
+Every attempt carries the original \`Idempotency-Key\` header — see [the delivery guide](https://docs.example.org/webhooks/retries) for the exact timings.</poly-markdown>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="copy" label="Copy"></poly-button>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="refresh" label="Regenerate"></poly-button>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="helpful" label="Helpful"></poly-button>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="unhelpful" label="Not helpful"></poly-button>
+      </poly-chat-message>
+      <poly-chat-message role="user" author="You" time="09:43">What changed in the last release?</poly-chat-message>
+      <poly-chat-message role="assistant" author="Pilot" time="09:43">
+        <poly-markdown>## What changed
+
+1. Retries now carry the original idempotency key.
+2. The backoff cap moved from three attempts to five.
+   - The first retry still fires after two seconds.
+   - Each later one doubles the wait.
+3. A \`429\` from the receiver is retried; a \`410\` is not.
+
+### Why it matters
+
+A duplicate delivery is refused rather than applied twice, which is what the ~~old~~ previous behaviour could not promise.</poly-markdown>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="copy" label="Copy"></poly-button>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="refresh" label="Regenerate"></poly-button>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="helpful" label="Helpful"></poly-button>
+        <poly-button slot="actions" variant="ghost" tone="neutral" size="sm" icon-only icon="unhelpful" label="Not helpful"></poly-button>
+      </poly-chat-message>
+    </poly-chat-thread>
+    <poly-prompt-input slot="composer" label="Message" placeholder="Ask Pilot anything…"></poly-prompt-input>
+  </poly-conversation-page></div>`,
+      subject: 'poly-conversation-page',
+      setup: (find) => {
+        const e0 = find('poly-conversation-page', 0)
+        listen(e0, 'poly-back', () => {})
+        const e1 = find('poly-button', 0)
+        listen(e1, 'poly-click', () => {})
+        const e2 = find('poly-button', 1)
+        listen(e2, 'poly-click', () => {})
+        const e3 = find('poly-button', 2)
+        listen(e3, 'poly-click', () => {})
+        const e4 = find('poly-button', 3)
+        listen(e4, 'poly-click', () => {})
+        const e5 = find('poly-button', 4)
+        listen(e5, 'poly-click', () => {})
+        const e6 = find('poly-button', 5)
+        listen(e6, 'poly-click', () => {})
+        const e7 = find('poly-button', 6)
+        listen(e7, 'poly-click', () => {})
+        const e8 = find('poly-button', 7)
+        listen(e8, 'poly-click', () => {})
+        const e9 = find('poly-prompt-input', 0)
+        listen(e9, 'poly-submit', () => {})
+      },
+    },
   ],
 }

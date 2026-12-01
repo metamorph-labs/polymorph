@@ -2,8 +2,8 @@
 // rating and place, what a night costs and the way to book, then its three
 // tabs, its facts and where it is. Written by hand, because its amenities and
 // its reviews are lists. It is composed from the layout members and not from
-// DetailPage, which draws a back Button of its own: under the system's bar,
-// which gives the way back and the edge swipe, that would be two.
+// DetailPage. Under the system's bar, which gives the way back and the edge
+// swipe, a DetailPage would take no `backLabel` and draw no way back.
 
 import PolymorphTokens
 import PolymorphUI

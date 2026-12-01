@@ -73,5 +73,20 @@ export const states: ComponentStates = {
         </SettingsPage>
       ),
     },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      render: (overrides = {}) => (
+        <SettingsPage
+          title="Notifications"
+          backLabel="Back to settings"
+          onBack={() => {}}
+          {...overrides}
+        >
+          <SettingsRowGroup title="Email">
+            <SettingsRow label="Daily digest" control={<Switch defaultChecked={true} />} />
+          </SettingsRowGroup>
+        </SettingsPage>
+      ),
+    },
   ],
 }

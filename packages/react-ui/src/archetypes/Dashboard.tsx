@@ -2,8 +2,9 @@ import type { ReactNode } from 'react'
 
 import { memberAttr } from '@polymorph/react'
 import { Card } from '../structure/Card'
-import { PageHeader, type PageHeaderProps } from '../structure/PageHeader'
+import type { PageHeaderProps } from '../structure/PageHeader'
 import { Stat, type StatProps } from '../structure/Stat'
+import { DashboardHeader } from './dashboard-parts'
 import styles from '@polymorph/recipes/archetypes/dashboard.module.css'
 
 /**
@@ -17,6 +18,11 @@ import styles from '@polymorph/recipes/archetypes/dashboard.module.css'
  * The stat row takes data, not nodes, so it stays a row of stats. With
  * `children`, it would soon also hold a chart, and then the grid would need
  * spans.
+ *
+ * The header is a client module's (`dashboard-parts.tsx`), because it hands
+ * `onBack` to the PageHeader and `onRefresh` to the Refresh control. This
+ * module carries no `'use client'`, so a server component reads
+ * `Dashboard.Panel` from it and draws the page's regions on the server.
  */
 
 export interface DashboardProps {
@@ -26,6 +32,10 @@ export interface DashboardProps {
    * as an environment.
    */
   titleEdit?: PageHeaderProps['titleEdit']
+  /** The way back's name, handed to the PageHeader, which draws it with `onBack`. */
+  backLabel?: string
+  /** Returns to where the page was reached from, drawn with `backLabel`. */
+  onBack?: () => void
   description?: string
   /** Header actions, which most dashboards do not have because they only display data. */
   actions?: ReactNode
@@ -35,6 +45,15 @@ export interface DashboardProps {
   primary: ReactNode
   /** The narrow column. Omit and `primary` spans the full width. */
   secondary?: ReactNode
+  /**
+   * Loads the numbers and the panels again (`design/archetypes/list-page.md`, Refreshing). With it the
+   * page draws its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /** A refresh is running: the Refresh control is busy, and the page keeps what it draws. */
+  refreshing?: boolean
+  /** The Refresh control's name. Default `'Refresh'`. */
+  refreshLabel?: string
 }
 
 export interface DashboardPanelProps {
@@ -52,18 +71,10 @@ function Panel({ title, children }: DashboardPanelProps) {
   return <Card title={title}>{children}</Card>
 }
 
-function DashboardRoot({
-  title,
-  titleEdit,
-  description,
-  actions,
-  stats,
-  primary,
-  secondary,
-}: DashboardProps) {
+function DashboardRoot({ stats, primary, secondary, ...header }: DashboardProps) {
   return (
     <div className={styles.page} {...memberAttr('Dashboard')}>
-      <PageHeader title={title} titleEdit={titleEdit} description={description} actions={actions} />
+      <DashboardHeader {...header} />
 
       {stats === undefined || stats.length === 0 ? null : (
         // The count sets the columns, so two stats do not sit in a four-column

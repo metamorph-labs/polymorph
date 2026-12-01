@@ -107,6 +107,21 @@ export const states: ComponentStates = {
         </Boxed>
       ),
     },
+    {
+      // A conversation reached from the list of them, in a frame that draws no way back.
+      name: 'a way back — the back above the title, before the h1',
+      render: () => (
+        <Boxed>
+          <ConversationPage
+            title="Webhook retries"
+            backLabel="Back to conversations"
+            onBack={noop}
+            thread={<ChatThread label="Conversation">{TURNS}</ChatThread>}
+            composer={composer}
+          />
+        </Boxed>
+      ),
+    },
   ],
 
   /*

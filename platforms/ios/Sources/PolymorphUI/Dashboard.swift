@@ -20,6 +20,12 @@
 // and the regions, with `onRetry` when it is set; `empty` is `ready`, because
 // each panel's members carry their own empty states.
 //
+// `backLabel` and `onBack` are the header's way back, drawn above the title
+// when both are given. With `onRefresh` the page's scroll view takes the
+// platform's pull to refresh, its spinner shown until `refreshing` is false
+// again, and offered in every state but `loading` (`list-page.md`,
+// Refreshing). A refresh keeps the stats and the panels.
+//
 // `Dashboard.Panel`, the named region, is drawn here as `PMDashboard.Panel`:
 // a Card with the panel's title as the card's `title`, which Card draws in
 // the section-heading recipe as a level-2 heading, so a panel and a titled
@@ -40,11 +46,16 @@ public struct PMDashboard: PMDashboardRendering {
     let space = theme.defaultDensity.space
     let status = props.loadStatus
     let stats = props.stats ?? []
+    let refresh = PMPageRefresh(
+      onRefresh: props.onRefresh, refreshing: props.refreshing, status: status)
 
-    PMPage(measure: PMRecipe.dashboardMeasure, member: "Dashboard", status: status) {
+    PMPage(
+      measure: PMRecipe.dashboardMeasure, member: "Dashboard", status: status, refresh: refresh
+    ) {
       PMPageHeader(
         props: PMPageHeaderProps(
-          title: props.title, description: props.description, actions: props.actions))
+          title: props.title, backLabel: props.backLabel, onBack: props.onBack,
+          description: props.description, actions: props.actions))
       switch status {
       case .ready, .empty:
         if !stats.isEmpty {
@@ -287,6 +298,35 @@ public struct DashboardStates: PMStates {
       ) {
         Self.full(.ready, layout: .table)
           .pmFixtureWidth(PMFixtureWindow.landscapeIPad)
+      },
+      // iOS draws no Refresh control: the page's scroll view takes the pull,
+      // and the identifier says that the page offers it.
+      PMStateEntry(
+        "a way back and a refresh — back above the title, Refresh after the actions",
+        expect: [
+          "status": "ready", "refresh": "ready",
+          "contains": "Button[variant=ghost tone=neutral size=sm],Stat,Table",
+        ]
+      ) {
+        PMDashboard(
+          props: PMDashboardProps(
+            loadStatus: .ready, title: "Atlas",
+            primary: Self.panel("Recent tickets", Self.table(layout: .list)),
+            backLabel: "Back to projects", onBack: {}, onRefresh: {}, stats: Self.stats)
+        )
+        .pmFixtureScreenTop()
+      },
+      PMStateEntry(
+        "refreshing — the numbers stay while the Refresh control is busy",
+        expect: ["status": "ready", "refresh": "running", "contains": "Stat,Table"]
+      ) {
+        PMDashboard(
+          props: PMDashboardProps(
+            loadStatus: .ready, title: Self.title,
+            primary: Self.panel("Recent tickets", Self.table(layout: .list)),
+            onRefresh: {}, refreshing: true, stats: Self.stats)
+        )
+        .pmFixtureScreenTop()
       },
     ]
   }

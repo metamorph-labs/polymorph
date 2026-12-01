@@ -7,10 +7,15 @@
  * run `pnpm shells`.
  */
 
+import { useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/settings-page.module.css'
 import PageHeader from '../structure/PageHeader.vue'
 
 export interface SettingsPageProps {
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -18,12 +23,19 @@ export interface SettingsPageProps {
 defineOptions({ name: 'SettingsPage', inheritAttrs: false })
 
 defineProps<SettingsPageProps>()
+const emit = defineEmits<{ back: [] }>()
 defineSlots<{ default: (props: Record<string, never>) => unknown }>()
+const listening = useListening()
 </script>
 
 <template>
   <div :class="styles.page" data-member="settings-page">
-    <PageHeader :title="title" :description="description" />
+    <PageHeader
+      :title="title"
+      :description="description"
+      :backLabel="listening.back ? backLabel : undefined"
+      @back="emit('back')"
+    />
     <slot />
   </div>
 </template>

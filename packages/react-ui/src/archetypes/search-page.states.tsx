@@ -289,6 +289,39 @@ export const states: ComponentStates = {
       ),
       expect: { 'data-sticky-search': '' },
     },
+    {
+      // A search reached from another page, which runs its query again on a refresh.
+      name: 'a way back and a refresh — back above the title, Refresh after the actions',
+      render: () => (
+        <SearchPage
+          title="Search"
+          backLabel="Back to the workspace"
+          onBack={noop}
+          searchLabel="Workspace"
+          search={FIELD}
+          emptyState={NOTHING}
+          onRefresh={noop}
+        >
+          {GROUPS}
+        </SearchPage>
+      ),
+    },
+    {
+      // A refresh is not a search the reader started: the results stay and are not marked busy.
+      name: 'refreshing — the results stay while the Refresh control is busy',
+      render: () => (
+        <SearchPage
+          title="Search"
+          searchLabel="Workspace"
+          search={FIELD}
+          emptyState={NOTHING}
+          onRefresh={noop}
+          refreshing
+        >
+          {GROUPS}
+        </SearchPage>
+      ),
+    },
   ],
 
   // Every state comes from a prop.

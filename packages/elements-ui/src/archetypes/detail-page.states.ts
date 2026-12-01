@@ -212,5 +212,57 @@ export const states: ComponentStates = {
         listen(e1, 'poly-commit', () => {})
       },
     },
+    {
+      name: 'a refresh — the Refresh control after the actions',
+      html: `<poly-detail-page back-label="Back to customers" title="Northwind Traders">
+  <poly-badge slot="meta" tone="info">Open</poly-badge>
+  <poly-badge slot="meta" variant="outline" tone="danger">Urgent</poly-badge>
+  <poly-avatar slot="meta" name="Ada Lovelace" size="sm"></poly-avatar>
+  <span slot="meta">Ada Lovelace</span>
+  <span slot="meta">opened 4 minutes ago</span>
+  <poly-button slot="actions" label="Reply"></poly-button>
+  <poly-card slot="aside">
+    <poly-stat label="First response" value="14m" delta='{"value":"3m","direction":"down","positive":true}'></poly-stat>
+  </poly-card>
+  <poly-card slot="aside">
+    <poly-stat label="Replies" value="6"></poly-stat>
+  </poly-card>
+  <poly-card>
+    <p>The account.</p>
+  </poly-card>
+</poly-detail-page>`,
+      subject: 'poly-detail-page',
+      setup: (find) => {
+        const e0 = find('poly-detail-page', 0)
+        listen(e0, 'poly-back', () => {})
+        listen(e0, 'poly-refresh', () => {})
+      },
+    },
+    {
+      name: 'refreshing — the body and the aside stay while the Refresh control is busy',
+      html: `<poly-detail-page back-label="Back to customers" title="Northwind Traders" refreshing>
+  <poly-badge slot="meta" tone="info">Open</poly-badge>
+  <poly-badge slot="meta" variant="outline" tone="danger">Urgent</poly-badge>
+  <poly-avatar slot="meta" name="Ada Lovelace" size="sm"></poly-avatar>
+  <span slot="meta">Ada Lovelace</span>
+  <span slot="meta">opened 4 minutes ago</span>
+  <poly-button slot="actions" label="Reply"></poly-button>
+  <poly-card slot="aside">
+    <poly-stat label="First response" value="14m" delta='{"value":"3m","direction":"down","positive":true}'></poly-stat>
+  </poly-card>
+  <poly-card slot="aside">
+    <poly-stat label="Replies" value="6"></poly-stat>
+  </poly-card>
+  <poly-card>
+    <p>The account.</p>
+  </poly-card>
+</poly-detail-page>`,
+      subject: 'poly-detail-page',
+      setup: (find) => {
+        const e0 = find('poly-detail-page', 0)
+        listen(e0, 'poly-back', () => {})
+        listen(e0, 'poly-refresh', () => {})
+      },
+    },
   ],
 }

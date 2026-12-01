@@ -2786,6 +2786,10 @@ public struct PMConversationPageProps {
   public var aside: PMContent?
   /// The aside's name, used for the separator, the drawer's title and the toggle's label.
   public var asideLabel: String?
+  /// The way back's name, handed to the PageHeader, which draws it with `onBack`.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
 
   public init(
     loadStatus: PMLoadStatus,
@@ -2796,7 +2800,9 @@ public struct PMConversationPageProps {
     description: String? = nil,
     actions: PMContent? = nil,
     aside: PMContent? = nil,
-    asideLabel: String? = nil
+    asideLabel: String? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
@@ -2807,6 +2813,8 @@ public struct PMConversationPageProps {
     self.actions = actions
     self.aside = aside
     self.asideLabel = asideLabel
+    self.backLabel = backLabel
+    self.onBack = onBack
   }
 }
 
@@ -3022,6 +3030,17 @@ public struct PMDashboardProps {
   /// PageHeader's: an InlineEdit of the title, for an overview of one thing the reader names, such
   /// as an environment.
   public var titleEdit: PMContent?
+  /// The way back's name, handed to the PageHeader, which draws it with `onBack`.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
+  /// Loads the numbers and the panels again (`design/archetypes/list-page.md`, Refreshing). With it
+  /// the page draws its Refresh control at the end of the header's actions.
+  public var onRefresh: (@MainActor () -> Void)?
+  /// A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+  public var refreshing: Bool?
+  /// The Refresh control's name. Default `'Refresh'`.
+  public var refreshLabel: String?
   /// Two to four stats, because more than four belong in a table.
   public var stats: [PMStatProps]?
   /// The narrow column. Omit and `primary` spans the full width.
@@ -3035,6 +3054,11 @@ public struct PMDashboardProps {
     description: String? = nil,
     actions: PMContent? = nil,
     titleEdit: PMContent? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     stats: [PMStatProps]? = nil,
     secondary: PMContent? = nil
   ) {
@@ -3045,6 +3069,11 @@ public struct PMDashboardProps {
     self.description = description
     self.actions = actions
     self.titleEdit = titleEdit
+    self.backLabel = backLabel
+    self.onBack = onBack
+    self.onRefresh = onRefresh
+    self.refreshing = refreshing
+    self.refreshLabel = refreshLabel
     self.stats = stats
     self.secondary = secondary
   }
@@ -3609,6 +3638,12 @@ public struct PMDetailPageProps {
   /// main column. It is never taller than the visible box and scrolls inside itself when it is
   /// longer. Default `false`: the aside scrolls with the page.
   public var stickyAside: Bool?
+  /// Loads the entity again. With it the page draws its Refresh control after the actions.
+  public var onRefresh: (@MainActor () -> Void)?
+  /// A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+  public var refreshing: Bool?
+  /// The Refresh control's name. Default `'Refresh'`.
+  public var refreshLabel: String?
   /// The plain body, omitted when `tabs` provides it.
   public var children: PMContent?
 
@@ -3625,6 +3660,9 @@ public struct PMDetailPageProps {
     tabs: PMContent? = nil,
     aside: PMContent? = nil,
     stickyAside: Bool? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     children: PMContent? = nil
   ) {
     self.loadStatus = loadStatus
@@ -3639,6 +3677,9 @@ public struct PMDetailPageProps {
     self.tabs = tabs
     self.aside = aside
     self.stickyAside = stickyAside
+    self.onRefresh = onRefresh
+    self.refreshing = refreshing
+    self.refreshLabel = refreshLabel
     self.children = children
   }
 }
@@ -4320,6 +4361,10 @@ public struct PMFormPageProps {
   /// The submit row, with exactly one `solid` Button and quieter variants for the rest.
   public var actions: PMContent
   public var description: String?
+  /// The way back's name, handed to the PageHeader, which draws it with `onBack`.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
   /// One action at the start of the actions row, apart from `actions`, which stay at its end: a
   /// destructive tertiary action such as "Delete…", routed through ConfirmDialog.
   public var leadingAction: PMContent?
@@ -4333,6 +4378,8 @@ public struct PMFormPageProps {
     title: String,
     actions: PMContent,
     description: String? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     leadingAction: PMContent? = nil,
     onSubmit: (@MainActor () -> Void)? = nil,
     children: PMContent
@@ -4342,6 +4389,8 @@ public struct PMFormPageProps {
     self.title = title
     self.actions = actions
     self.description = description
+    self.backLabel = backLabel
+    self.onBack = onBack
     self.leadingAction = leadingAction
     self.onSubmit = onSubmit
     self.children = children
@@ -5643,6 +5692,17 @@ public struct PMListPageProps {
   public var description: String?
   /// Vocabulary controls, including the page's one primary action.
   public var actions: PMContent?
+  /// The way back's name, handed to the PageHeader, which draws it with `onBack`.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
+  /// Loads the page's data again (`design/archetypes/list-page.md`, Refreshing). With it the page
+  /// draws its Refresh control at the end of the header's actions.
+  public var onRefresh: (@MainActor () -> Void)?
+  /// A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+  public var refreshing: Bool?
+  /// The Refresh control's name. Default `'Refresh'`.
+  public var refreshLabel: String?
   /// The band above the filters (the dashboard block's section cards), with the page's key numbers.
   /// By convention it is a `Grid` of Stats in Cards. It is a slot, not part of `children`, because
   /// of a law. The body is a panel with Card's surface recipe, and cards do not nest, so stat cards
@@ -5665,6 +5725,11 @@ public struct PMListPageProps {
     emptyState: PMEmptyStateProps,
     description: String? = nil,
     actions: PMContent? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     summary: PMContent? = nil,
     filters: PMContent? = nil,
     body: PMListPageBody? = nil,
@@ -5676,6 +5741,11 @@ public struct PMListPageProps {
     self.emptyState = emptyState
     self.description = description
     self.actions = actions
+    self.backLabel = backLabel
+    self.onBack = onBack
+    self.onRefresh = onRefresh
+    self.refreshing = refreshing
+    self.refreshLabel = refreshLabel
     self.summary = summary
     self.filters = filters
     self.body = body
@@ -5796,6 +5866,18 @@ public struct PMMasterDetailPageProps {
   public var actions: PMContent?
   /// The selected item's detail. Absent means that nothing is selected.
   public var detail: PMContent?
+  /// The page's own way back, to the page it was reached from: the PageHeader's `backLabel`, drawn
+  /// above the title with `onPageBack`.
+  public var pageBackLabel: String?
+  /// Called by the page's own way back, drawn with `pageBackLabel`.
+  public var onPageBack: (@MainActor () -> Void)?
+  /// Loads the list again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+  /// its Refresh control at the end of the header's actions.
+  public var onRefresh: (@MainActor () -> Void)?
+  /// A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+  public var refreshing: Bool?
+  /// The Refresh control's name. Default `'Refresh'`.
+  public var refreshLabel: String?
 
   public init(
     loadStatus: PMLoadStatus,
@@ -5808,7 +5890,12 @@ public struct PMMasterDetailPageProps {
     onBack: @escaping @MainActor () -> Void,
     description: String? = nil,
     actions: PMContent? = nil,
-    detail: PMContent? = nil
+    detail: PMContent? = nil,
+    pageBackLabel: String? = nil,
+    onPageBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
@@ -5821,6 +5908,11 @@ public struct PMMasterDetailPageProps {
     self.description = description
     self.actions = actions
     self.detail = detail
+    self.pageBackLabel = pageBackLabel
+    self.onPageBack = onPageBack
+    self.onRefresh = onRefresh
+    self.refreshing = refreshing
+    self.refreshLabel = refreshLabel
   }
 }
 
@@ -6430,6 +6522,10 @@ public protocol PMOTPInputRendering: View {
 /// top of a working page.
 public struct PMPageHeaderProps {
   public var title: String
+  /// The way back's name, drawn with `onBack`; without both, the header draws no back control.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
   /// An InlineEdit of the title, drawn beside the `<h1>`, with `title` as its `value` and
   /// `size="lg"`. PageHeader hands it `valueHidden`, because the `<h1>` draws the value. The app
   /// gives it its label, its handlers and, for a save that waits for a server, `editing`, `pending`
@@ -6441,11 +6537,15 @@ public struct PMPageHeaderProps {
 
   public init(
     title: String,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     titleEdit: PMContent? = nil,
     description: String? = nil,
     actions: PMContent? = nil
   ) {
     self.title = title
+    self.backLabel = backLabel
+    self.onBack = onBack
     self.titleEdit = titleEdit
     self.description = description
     self.actions = actions
@@ -7755,6 +7855,17 @@ public struct PMSearchPageProps {
   public var description: String?
   /// Vocabulary controls, including the page's one primary action.
   public var actions: PMContent?
+  /// The way back's name, handed to the PageHeader, which draws it with `onBack`.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
+  /// Runs the query again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+  /// its Refresh control at the end of the header's actions.
+  public var onRefresh: (@MainActor () -> Void)?
+  /// A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+  public var refreshing: Bool?
+  /// The Refresh control's name. Default `'Refresh'`.
+  public var refreshLabel: String?
   /// Makes the landmark a real `<form>`, so Enter in the field submits. Without it the application
   /// searches as the reader types.
   public var onSubmit: (@MainActor () -> Void)?
@@ -7775,6 +7886,11 @@ public struct PMSearchPageProps {
     emptyState: PMEmptyStateProps,
     description: String? = nil,
     actions: PMContent? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
+    onRefresh: (@MainActor () -> Void)? = nil,
+    refreshing: Bool? = nil,
+    refreshLabel: String? = nil,
     onSubmit: (@MainActor () -> Void)? = nil,
     filters: PMContent? = nil,
     stickySearch: Bool? = nil,
@@ -7788,6 +7904,11 @@ public struct PMSearchPageProps {
     self.emptyState = emptyState
     self.description = description
     self.actions = actions
+    self.backLabel = backLabel
+    self.onBack = onBack
+    self.onRefresh = onRefresh
+    self.refreshing = refreshing
+    self.refreshLabel = refreshLabel
     self.onSubmit = onSubmit
     self.filters = filters
     self.stickySearch = stickySearch
@@ -8061,6 +8182,10 @@ public struct PMSettingsPageProps {
   public var onRetry: (@MainActor () -> Void)?
   public var title: String
   public var description: String?
+  /// The way back's name, handed to the PageHeader, which draws it with `onBack`.
+  public var backLabel: String?
+  /// Returns to where the page was reached from, drawn with `backLabel`.
+  public var onBack: (@MainActor () -> Void)?
   /// `SettingsRow.Group`s.
   public var children: PMContent
 
@@ -8069,12 +8194,16 @@ public struct PMSettingsPageProps {
     onRetry: (@MainActor () -> Void)? = nil,
     title: String,
     description: String? = nil,
+    backLabel: String? = nil,
+    onBack: (@MainActor () -> Void)? = nil,
     children: PMContent
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
     self.title = title
     self.description = description
+    self.backLabel = backLabel
+    self.onBack = onBack
     self.children = children
   }
 }

@@ -39,6 +39,13 @@
 // iOS has no busy state for a view, so the results are not marked busy while
 // a search runs; the page's identifier carries `status=loading`
 // (`PLATFORM_GAPS` in `packages/native/src/pending.ts`).
+//
+// `backLabel` and `onBack` are the header's way back, drawn above the title
+// when both are given. With `onRefresh` the page's scroll view takes the
+// platform's pull to refresh, which runs the query again, its spinner shown
+// until `refreshing` is false again (`list-page.md`, Refreshing). It is
+// offered in every state but `loading`, which is a search the reader
+// started, and a refresh keeps the results.
 
 import PolymorphTokens
 import SwiftUI
@@ -54,8 +61,12 @@ public struct PMSearchPage: PMSearchPageRendering {
   public var body: some View {
     let space = theme.defaultDensity.space
     let status = props.loadStatus
+    let refresh = PMPageRefresh(
+      onRefresh: props.onRefresh, refreshing: props.refreshing, status: status)
 
-    PMPage(measure: PMRecipe.searchPageMeasure, member: "SearchPage", status: status) {
+    PMPage(
+      measure: PMRecipe.searchPageMeasure, member: "SearchPage", status: status, refresh: refresh
+    ) {
       if props.stickySearch == true {
         // The block's own `space.3` above and below, which the stack's spacing gives back.
         LazyVStack(alignment: .leading, spacing: space.s6 - space.s3, pinnedViews: .sectionHeaders) {
@@ -79,7 +90,8 @@ public struct PMSearchPage: PMSearchPageRendering {
   private var header: some View {
     PMPageHeader(
       props: PMPageHeaderProps(
-        title: props.title, description: props.description, actions: props.actions))
+        title: props.title, backLabel: props.backLabel, onBack: props.onBack,
+        description: props.description, actions: props.actions))
   }
 
   /// The region the load status replaces: the results, the empty state, the
@@ -144,6 +156,7 @@ public struct SearchPageStates: PMStates {
   private static let placeholder = "Search tickets and articles…"
   private static let query = "webhook"
   private static let failure = "The search could not be run. Check your connection."
+  private static let workspace = "Back to the workspace"
 
   private static let tickets = [
     ("Webhook retries stop after the first 5xx", "T-1019 · Northwind · open", "2h"),
@@ -266,13 +279,20 @@ public struct SearchPageStates: PMStates {
   private static func page(
     _ status: PMLoadStatus = .ready, search: PMContent = searchField(),
     filters: PMContent? = nil, onSubmit: (@MainActor () -> Void)? = nil,
-    description: String? = nil, sticky: Bool? = nil, results: PMContent? = groups()
+    description: String? = nil, sticky: Bool? = nil, results: PMContent? = groups(),
+    back: Bool = false, refreshing: Bool? = nil
   ) -> some View {
-    PMSearchPage(
+    var onBack: (@MainActor () -> Void)?
+    if back { onBack = {} }
+    var onRefresh: (@MainActor () -> Void)?
+    if refreshing != nil { onRefresh = {} }
+    return PMSearchPage(
       props: PMSearchPageProps(
         loadStatus: status, onRetry: {}, title: title, search: search, searchLabel: landmark,
-        emptyState: nothing, description: description, onSubmit: onSubmit, filters: filters,
-        stickySearch: sticky, children: results)
+        emptyState: nothing, description: description,
+        backLabel: back ? workspace : nil, onBack: onBack,
+        onRefresh: onRefresh, refreshing: refreshing,
+        onSubmit: onSubmit, filters: filters, stickySearch: sticky, children: results)
     )
     .pmFixtureScreenTop()
   }
@@ -351,6 +371,23 @@ public struct SearchPageStates: PMStates {
         expect: ["status": "failed", "contains": "SearchInput,Alert"]
       ) {
         Self.page(.failed(message: Self.failure))
+      },
+      // iOS draws no Refresh control: the page's scroll view takes the pull,
+      // and the identifier says that the page offers it.
+      PMStateEntry(
+        "a way back and a refresh — back above the title, Refresh after the actions",
+        expect: [
+          "status": "ready", "refresh": "ready",
+          "contains": "Button[variant=ghost tone=neutral size=sm],SearchInput,Heading,List",
+        ]
+      ) {
+        Self.page(back: true, refreshing: false)
+      },
+      PMStateEntry(
+        "refreshing — the results stay while the Refresh control is busy",
+        expect: ["status": "ready", "refresh": "running", "contains": "SearchInput,Heading,List"]
+      ) {
+        Self.page(refreshing: true)
       },
     ]
   }

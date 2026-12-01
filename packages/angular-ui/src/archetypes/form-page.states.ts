@@ -163,6 +163,27 @@ label="File name"
 ><pm-input
 placeholder="logo.svg"
 ></pm-input></pm-form-field></pm-card></pm-form-page>}
+@case (5) {<pm-form-page
+title="Edit ticket"
+backLabel="Back to T-2041"
+(back)="e15()($event)"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=actions]"><pm-button
+variant="ghost"
+tone="neutral"
+label="Cancel"
+></pm-button>
+<pm-button
+icon="confirm"
+label="Create ticket"
+type="submit"
+></pm-button></ng-container>
+<pm-card><pm-form-field
+label="Subject"
+[required]="e16()"
+><pm-input
+defaultValue="Webhook retries stop after the first 5xx"
+></pm-input></pm-form-field></pm-card></pm-form-page>}
 }`,
 })
 export class FormPageStates {
@@ -227,6 +248,14 @@ export class FormPageStates {
   protected e14(): FormFieldProps['required'] {
     return true
   }
+
+  protected e15() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
+
+  protected e16(): FormFieldProps['required'] {
+    return true
+  }
 }
 
 export const states: ComponentStates = {
@@ -238,5 +267,6 @@ export const states: ComponentStates = {
     { name: 'with a destructive tertiary, leftmost and quiet' },
     { name: 'a real form — Enter submits from any field' },
     { name: 'a step of a flow — the progress above the step’s card' },
+    { name: 'a way back — the back above the title, before the h1' },
   ],
 }

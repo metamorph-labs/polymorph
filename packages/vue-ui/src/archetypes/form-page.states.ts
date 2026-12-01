@@ -239,5 +239,38 @@ export const states: ComponentStates = {
           },
         ),
     },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      render: (overrides = {}) =>
+        h(
+          FormPage,
+          { title: 'Edit ticket', backLabel: 'Back to T-2041', onBack: () => {}, ...overrides },
+          {
+            actions: () => [
+              h(Button, { variant: 'ghost', tone: 'neutral', label: 'Cancel' }),
+              h(Button, { icon: 'confirm', label: 'Create ticket', type: 'submit' }),
+            ],
+            default: () => [
+              h(
+                Card,
+                {},
+                {
+                  default: () => [
+                    h(
+                      FormField,
+                      { label: 'Subject', required: true },
+                      {
+                        default: () => [
+                          h(Input, { defaultValue: 'Webhook retries stop after the first 5xx' }),
+                        ],
+                      },
+                    ),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
   ],
 }

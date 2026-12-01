@@ -8,11 +8,16 @@
  */
 import { cloneVNode } from 'vue'
 
-import { definedProps, slottedElements } from '@polymorph/vue'
+import { definedProps, slottedElements, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/page-header.module.css'
+import Button from '../controls/Button.vue'
 import Inline from '../layout/Inline.vue'
 
 export interface PageHeaderProps {
+  /**
+   * The way back's name, drawn with `onBack`; without both, the header draws no back control.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -20,14 +25,31 @@ export interface PageHeaderProps {
 defineOptions({ name: 'PageHeader', inheritAttrs: false })
 
 defineProps<PageHeaderProps>()
+const emit = defineEmits<{ back: [] }>()
 defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   titleEdit?: (props: Record<string, never>) => unknown
 }>()
+const listening = useListening()
 </script>
 
 <template>
   <header :class="styles.header" data-member="page-header">
+    <!-- back -->
+    <div
+      v-if="backLabel !== undefined && listening.back"
+      :class="styles.back"
+      data-page-header-part="back"
+    >
+      <Button
+        variant="ghost"
+        tone="neutral"
+        size="sm"
+        icon="back"
+        :label="backLabel"
+        @click="emit('back')"
+      />
+    </div>
     <!-- text -->
     <div :class="styles.text">
       <!-- titleRow -->

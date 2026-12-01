@@ -102,10 +102,16 @@ export default describeMember({
       },
     },
     [
+      // The way back when the caller handles `back`.
       member(
         'PageHeader',
-        { title: 'title', description: 'description' },
         {
+          title: 'title',
+          description: 'description',
+          backLabel: 'listening.back ? backLabel : undefined',
+        },
+        {
+          on: { back: { emit: 'back' } },
           slots: {
             actions: [
               slot('actions'),
@@ -229,6 +235,16 @@ export default describeMember({
               },
             ),
           ],
+          composer,
+        },
+      }),
+    },
+    {
+      name: 'a way back — the back above the title, before the h1',
+      many: boxed({
+        props: { title: 'Webhook retries', backLabel: 'Back to conversations', onBack: noop },
+        slots: {
+          thread: [fx('ChatThread', { label: 'Conversation' }, { default: TURNS })],
           composer,
         },
       }),

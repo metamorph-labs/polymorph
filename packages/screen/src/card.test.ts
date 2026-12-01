@@ -88,8 +88,11 @@ import { VOCABULARY } from './vocabulary'
  * takes no `aria-label` (its `label` names the group) and `aria-*` stands for
  * all four. The subset grew by Card's `media` and EmptyState's `headingLevel`.
  * No member's purpose grew.
+ *
+ * It also includes the page's way back and its refresh, the props the system
+ * card's budget lists with them, with their types: about 690 characters.
  */
-const BUDGET_CHARS = 62_010
+const BUDGET_CHARS = 62_686
 const SUBSET_BUDGET_CHARS = 13_625
 
 /** What a host that draws forms, lists and simple pages might allow. */

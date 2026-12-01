@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
 
-import { devWarning, useTrackedSlots } from '@polymorph/vue'
+import { devWarning, useListening, useTrackedSlots } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
 import Button from '../controls/Button.vue'
 import Drawer from '../overlays/Drawer.vue'
@@ -20,6 +20,10 @@ export interface ConversationPageProps {
    * The aside's name, used for the separator, the drawer's title and the toggle's label.
    */
   asideLabel?: string
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -27,6 +31,7 @@ export interface ConversationPageProps {
 defineOptions({ name: 'ConversationPage', inheritAttrs: false })
 
 const props = defineProps<ConversationPageProps>()
+const emit = defineEmits<{ back: [] }>()
 const callerSlots = defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   aside?: (props: Record<string, never>) => unknown
@@ -34,6 +39,7 @@ const callerSlots = defineSlots<{
   thread: (props: Record<string, never>) => unknown
 }>()
 const slots = useTrackedSlots(callerSlots)
+const listening = useListening()
 const narrow = ref(false)
 const asideOpen = ref(false)
 const root = useTemplateRef<HTMLElement>('root')
@@ -75,7 +81,12 @@ onMounted(effect2)
     :data-aside="$slots.aside ? (narrow ? 'drawer' : 'split') : undefined"
     data-member="conversation-page"
   >
-    <PageHeader :title="title" :description="description">
+    <PageHeader
+      :title="title"
+      :description="description"
+      :backLabel="listening.back ? backLabel : undefined"
+      @back="emit('back')"
+    >
       <template v-if="$slots.actions || ($slots.aside && narrow)" #actions>
         <slot name="actions" />
         <Button

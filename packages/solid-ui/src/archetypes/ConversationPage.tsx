@@ -37,10 +37,18 @@ export interface ConversationPageProps {
    */
   asideLabel?: string
   /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
+  /**
    * A PromptInput.
    */
   composer: JSX.Element
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   /**
    * A ChatThread.
    */
@@ -96,6 +104,8 @@ export default function ConversationPage(given: ConversationPageProps): JSX.Elem
         <PageHeader
           title={props.title}
           description={props.description}
+          backLabel={props.onBack !== undefined ? props.backLabel : undefined}
+          onBack={() => props.onBack?.()}
           actions={
             actionsSlot.filled() || (asideSlot.filled() && narrow.value) ? (
               <>

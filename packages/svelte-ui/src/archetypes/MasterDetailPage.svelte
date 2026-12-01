@@ -55,6 +55,28 @@ export interface MasterDetailPageProps {
    * Called by the way back. The application clears its selection here.
    */
   onBack?: () => void
+  /**
+   * Called by the page's own way back, drawn with `pageBackLabel`.
+   */
+  onPageBack?: () => void
+  /**
+   * Loads the list again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+   * its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /**
+   * The page's own way back, to the page it was reached from: the PageHeader's `backLabel`,
+   * drawn above the title with `onPageBack`.
+   */
+  pageBackLabel?: string
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   title: string
 }
 </script>
@@ -69,9 +91,25 @@ let {
   list,
   listLabel,
   onBack,
+  onPageBack,
+  onRefresh,
+  pageBackLabel,
+  refreshing = false,
+  refreshLabel = 'Refresh',
   title,
 }: MasterDetailPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get back() {
+    return onBack !== undefined
+  },
+  get pageBack() {
+    return onPageBack !== undefined
+  },
+  get refresh() {
+    return onRefresh !== undefined
+  },
+}
 const slots = {
   get actions() {
     return actions
@@ -140,8 +178,25 @@ watchEffect(effect4, {
     data-layout={narrow ? 'single' : 'split'}
     data-pane={narrow ? (selected ? 'detail' : 'list') : undefined}
     data-member="master-detail-page"
-    >{#snippet actionsOfPageHeader1()}{@render actions?.()}{/snippet
-    }<PageHeader {title} {description} actions={slots.actions ? actionsOfPageHeader1 : undefined}
+    >{#snippet actionsOfPageHeader1()
+      }{@render actions?.()
+      }{#if listening.refresh
+        }<Button
+          variant="ghost"
+          tone="neutral"
+          iconOnly={true}
+          icon="refresh"
+          label={refreshLabel}
+          loading={refreshing}
+          onClick={() => { onRefresh?.() }}
+      />{/if
+    }{/snippet
+    }<PageHeader
+      {title}
+      {description}
+      backLabel={listening.pageBack ? pageBackLabel : undefined}
+      onBack={() => { onPageBack?.() }}
+      actions={slots.actions || listening.refresh ? actionsOfPageHeader1 : undefined}
     /><div bind:this={body} class={styles.body}
       >{#if narrow
         }<section

@@ -44,6 +44,18 @@ export interface DetailPageProps {
    */
   onBack?: () => void
   /**
+   * Loads the entity again. With it the page draws its Refresh control after the actions.
+   */
+  onRefresh?: () => void
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
+  /**
    * Keeps the aside in view while the main column scrolls, at the widths where it is beside the
    * main column. It is never taller than the visible box and scrolls inside itself when it is
    * longer. Default `false`: the aside scrolls with the page.
@@ -78,6 +90,9 @@ let {
   media,
   meta,
   onBack,
+  onRefresh,
+  refreshing = false,
+  refreshLabel = 'Refresh',
   stickyAside = false,
   tabs,
   title,
@@ -87,6 +102,9 @@ const joined = joinSlot(undefined, () => ({}))
 const listening = {
   get back() {
     return onBack !== undefined
+  },
+  get refresh() {
+    return onRefresh !== undefined
   },
 }
 const slots = {
@@ -121,7 +139,7 @@ const titleEditScope: SlotScope = new SlotScope({
 }{#if joined.shown
   }<div class={styles.page} data-member="detail-page"
     >{#if backLabel !== undefined && listening.back
-      }<div class={styles.back}
+      }<div class={styles.back} data-detail-page-part="back"
         ><Button
           variant="ghost"
           tone="neutral"
@@ -148,7 +166,21 @@ const titleEditScope: SlotScope = new SlotScope({
         >{/if
         }{#if slots.meta}<div class={styles.meta}>{@render meta?.()}</div>{/if
       }</div
-      >{#if slots.actions}<div class={styles.actions}>{@render actions?.()}</div>{/if
+      >{#if slots.actions || listening.refresh
+        }<div class={styles.actions}
+          >{@render actions?.()
+          }{#if listening.refresh
+            }<Button
+              variant="ghost"
+              tone="neutral"
+              iconOnly={true}
+              icon="refresh"
+              label={refreshLabel}
+              loading={refreshing}
+              onClick={() => { onRefresh?.() }}
+          />{/if
+        }</div
+      >{/if
     }</div
     >{@render tabs?.()
     }{#if slots.default || slots.aside

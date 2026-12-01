@@ -9,6 +9,7 @@ import { type JSX } from 'solid-js'
 
 import { claimSlot, resolveSlot, scope } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/page-header.module.css'
+import Button from '../controls/Button'
 import Inline from '../layout/Inline'
 
 export interface PageHeaderProps {
@@ -16,7 +17,15 @@ export interface PageHeaderProps {
    * Vocabulary controls only: one primary, and the rest less prominent.
    */
   actions?: JSX.Element
+  /**
+   * The way back's name, drawn with `onBack`; without both, the header draws no back control.
+   */
+  backLabel?: string
   description?: string
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
   title: string
   /**
    * An InlineEdit of the title, drawn beside the `<h1>`, with `title` as its `value` and
@@ -38,6 +47,18 @@ export default function PageHeader(given: PageHeaderProps): JSX.Element {
     )
     return (
       <header class={styles.header} data-member="page-header">
+        {props.backLabel !== undefined && props.onBack !== undefined ? (
+          <div class={styles.back} data-page-header-part="back">
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              icon="back"
+              label={props.backLabel}
+              onClick={() => props.onBack?.()}
+            />
+          </div>
+        ) : null}
         {/* text */}
         <div class={styles.text}>
           {titleEditSlot.filled() ? (

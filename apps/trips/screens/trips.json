@@ -40,6 +40,11 @@
       "type": "() => void"
     },
     {
+      "name": "refreshing",
+      "type": "boolean",
+      "doc": "Whether the list loads again under the trips it shows."
+    },
+    {
       "name": "empty",
       "type": "boolean"
     },
@@ -50,7 +55,7 @@
     {
       "name": "loading",
       "type": "boolean",
-      "doc": "Whether the list is loading. The refresh Button shows it too."
+      "doc": "Whether the list loads for the first time: placeholders of the cards’ shape stand in for them."
     },
     {
       "name": "loadingLabel",
@@ -71,23 +76,6 @@
       },
       "description": {
         "$": "description"
-      },
-      "actions": {
-        "component": "Button",
-        "props": {
-          "variant": "outline",
-          "tone": "neutral",
-          "icon": "refresh",
-          "label": {
-            "$": "refreshLabel"
-          },
-          "loading": {
-            "$": "loading"
-          },
-          "onClick": {
-            "$": "onRefresh"
-          }
-        }
       },
       "filters": {
         "component": "SegmentedControl",
@@ -113,7 +101,16 @@
       "emptyState": {
         "$": "emptyState"
       },
-      "body": "bare"
+      "body": "bare",
+      "onRefresh": {
+        "$": "onRefresh"
+      },
+      "refreshing": {
+        "$": "refreshing"
+      },
+      "refreshLabel": {
+        "$": "refreshLabel"
+      }
     },
     "children": [
       {

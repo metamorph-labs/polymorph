@@ -5,14 +5,19 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
 import { MEMBER_PROVIDERS, SlotOutlet, SlotTemplate, useMember } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/page-header.module.css'
+import { Button, type ButtonProps } from '../controls/Button'
 import { Inline, type InlineProps } from '../layout/Inline'
 
 /** Title, description and actions at the top of a working page: the inputs it takes, by the React member's prop names. */
 export interface PageHeaderProps {
+  /**
+   * The way back's name, drawn with `onBack`; without both, the header draws no back control.
+   */
+  backLabel?: string
   description?: string
   title: string
 }
@@ -23,45 +28,69 @@ export interface PageHeaderProps {
   encapsulation: ViewEncapsulation.None,
   host: { style: 'display: contents' },
   providers: [...MEMBER_PROVIDERS],
-  imports: [SlotOutlet, SlotTemplate, Inline],
+  imports: [SlotOutlet, SlotTemplate, Button, Inline],
   // prettier-ignore
   template: `<ng-template pmSlot="actions" [pmSlotOf]="$"><ng-content select="[slot=actions]" /></ng-template>
 <ng-template pmSlot="titleEdit" [pmSlotOf]="$"><ng-content select="[slot=titleEdit]" /></ng-template>
 <header
 [attr.class]="e1()"
 data-member="page-header"
-><!-- text -->
+>@if (e2()) {<!-- back -->
 <div
-[attr.class]="e2()"
->@if (e3()) {<!-- titleRow -->
+[attr.class]="e3()"
+data-page-header-part="back"
+><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+icon="back"
+[label]="e4()"
+(click)="h1()"
+></pm-button></div>}
+<!-- text -->
 <div
-[attr.class]="e4()"
-><!-- title -->
-<h1
 [attr.class]="e5()"
->{{ e6() }}</h1>
-<!-- titleEdit -->
+>@if (e6()) {<!-- titleRow -->
 <div
 [attr.class]="e7()"
-><ng-container [pmSlotOutlet]="'titleEdit'" [pmSlotOf]="$" /></div></div>} @else {<!-- title -->
+><!-- title -->
 <h1
 [attr.class]="e8()"
->{{ e9() }}</h1>}
-@if (e10()) {<!-- description -->
-<p
+>{{ e9() }}</h1>
+<!-- titleEdit -->
+<div
+[attr.class]="e10()"
+><ng-container [pmSlotOutlet]="'titleEdit'" [pmSlotOf]="$" /></div></div>} @else {<!-- title -->
+<h1
 [attr.class]="e11()"
->{{ e12() }}</p>}</div>
-@if (e13()) {<pm-inline
-[gap]="e14()"
-[wrap]="e15()"
+>{{ e12() }}</h1>}
+@if (e13()) {<!-- description -->
+<p
+[attr.class]="e14()"
+>{{ e15() }}</p>}</div>
+@if (e16()) {<pm-inline
+[gap]="e17()"
+[wrap]="e18()"
 ><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="default" /></pm-inline>}</header>`,
 })
 export class PageHeader {
+  /**
+   * The way back's name, drawn with `onBack`; without both, the header draws no back control.
+   */
+  readonly backLabel = input<PageHeaderProps['backLabel']>(undefined)
   readonly description = input<PageHeaderProps['description']>(undefined)
   readonly title = input.required<PageHeaderProps['title']>()
+  /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  readonly onBack = output<void>({ alias: 'back' })
   protected readonly $ = useMember({
-    events: [],
-    props: { description: () => this.description(), title: () => this.title() },
+    events: ['back'],
+    props: {
+      backLabel: () => this.backLabel(),
+      description: () => this.description(),
+      title: () => this.title(),
+    },
   })
   protected readonly $p = this.$.props
 
@@ -74,67 +103,88 @@ export class PageHeader {
   }
 
   protected e2() {
-    return styles.text
+    return this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack')
   }
 
   protected e3() {
-    return this.$.filled('titleEdit')
+    if (!(this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack')))
+      return undefined as never
+    return styles.back
   }
 
-  protected e4() {
-    if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.titleRow
+  protected e4(): ButtonProps['label'] {
+    if (!(this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack')))
+      return undefined as never
+    return this.$p.backLabel
+  }
+
+  protected h1(): void {
+    if (!(this.$p.backLabel !== undefined && this.$.listening(this.onBack, 'onBack'))) return
+    this.$.emit(this.onBack, 'onBack')
   }
 
   protected e5() {
-    if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.title
+    return styles.text
   }
 
   protected e6() {
-    if (!this.$.filled('titleEdit')) return undefined as never
-    return this.$p.title
+    return this.$.filled('titleEdit')
   }
 
   protected e7() {
     if (!this.$.filled('titleEdit')) return undefined as never
-    return styles.titleEdit
+    return styles.titleRow
   }
 
   protected e8() {
-    if (this.$.filled('titleEdit')) return undefined as never
+    if (!this.$.filled('titleEdit')) return undefined as never
     return styles.title
   }
 
   protected e9() {
-    if (this.$.filled('titleEdit')) return undefined as never
+    if (!this.$.filled('titleEdit')) return undefined as never
     return this.$p.title
   }
 
   protected e10() {
-    return this.$p.description !== undefined
+    if (!this.$.filled('titleEdit')) return undefined as never
+    return styles.titleEdit
   }
 
   protected e11() {
+    if (this.$.filled('titleEdit')) return undefined as never
+    return styles.title
+  }
+
+  protected e12() {
+    if (this.$.filled('titleEdit')) return undefined as never
+    return this.$p.title
+  }
+
+  protected e13() {
+    return this.$p.description !== undefined
+  }
+
+  protected e14() {
     if (!(this.$p.description !== undefined)) return undefined as never
     return styles.description
   }
 
-  protected e12() {
+  protected e15() {
     if (!(this.$p.description !== undefined)) return undefined as never
     return this.$p.description
   }
 
-  protected e13() {
+  protected e16() {
     return this.$.filled('actions')
   }
 
-  protected e14(): InlineProps['gap'] {
+  protected e17(): InlineProps['gap'] {
     if (!this.$.filled('actions')) return undefined as never
     return 3
   }
 
-  protected e15(): InlineProps['wrap'] {
+  protected e18(): InlineProps['wrap'] {
     if (!this.$.filled('actions')) return undefined as never
     return true
   }

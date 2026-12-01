@@ -47,6 +47,19 @@ export interface MasterDetailPageProps {
    * Names the list pane's region and the split's separator.
    */
   listLabel: string
+  /**
+   * The page's own way back, to the page it was reached from: the PageHeader's `backLabel`,
+   * drawn above the title with `onPageBack`.
+   */
+  pageBackLabel?: string
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   title: string
 }
 
@@ -71,66 +84,77 @@ data-member="master-detail-page"
 ><pm-page-header
 [title]="e4()"
 [description]="e5()"
->@if (e6()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" /></ng-container>}</pm-page-header>
+[backLabel]="e6()"
+(back)="h1()"
+>@if (e11()) {<ng-container ngProjectAs="[slot=actions]"><ng-container [pmSlotOutlet]="'actions'" [pmSlotOf]="$" pmSlotInto="actions" />
+@if (e7()) {<pm-button
+variant="ghost"
+tone="neutral"
+[iconOnly]="e8()"
+icon="refresh"
+[label]="e9()"
+[loading]="e10()"
+(click)="h2()"
+></pm-button>}</ng-container>}</pm-page-header>
 <!-- body -->
 <div
-[attr.class]="e7()"
+[attr.class]="e12()"
 [pmRef]="body"
->@if (e8()) {<!-- list -->
+>@if (e13()) {<!-- list -->
 <section
-[attr.class]="e9()"
-[attr.aria-label]="e10()"
+[attr.class]="e14()"
+[attr.aria-label]="e15()"
 tabindex="-1"
-[attr.hidden]="e11()"
+[attr.hidden]="e16()"
 data-master-detail-page-part="list"
 ><ng-container [pmSlotOutlet]="'list'" [pmSlotOf]="$" /></section>
-@if (e12()) {<!-- detail -->
+@if (e17()) {<!-- detail -->
 <div
-[attr.class]="e13()"
+[attr.class]="e18()"
 data-master-detail-page-part="detail"
 ><!-- back -->
 <div
-[attr.class]="e14()"
+[attr.class]="e19()"
 data-master-detail-page-part="back"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
 icon="back"
-[label]="e15()"
-(click)="h1()"
+[label]="e20()"
+(click)="h3()"
 ></pm-button></div>
 <!-- scroll -->
 <div
-[attr.class]="e16()"
+[attr.class]="e21()"
 ><ng-container [pmSlotOutlet]="'detail'" [pmSlotOf]="$" /></div></div>}} @else {<pm-split-pane
-[label]="e17()"
-[defaultRatio]="e18()"
-[startMin]="e19()"
-[endMin]="e20()"
+[label]="e22()"
+[defaultRatio]="e23()"
+[startMin]="e24()"
+[endMin]="e25()"
 ><ng-container ngProjectAs="[slot=start]"><!-- list -->
 <section
-[attr.class]="e21()"
-[attr.aria-label]="e22()"
+[attr.class]="e26()"
+[attr.aria-label]="e27()"
 tabindex="-1"
 data-master-detail-page-part="list"
 ><ng-container [pmSlotOutlet]="'list'" [pmSlotOf]="$" pmSlotInto="start" /></section></ng-container>
 <ng-container ngProjectAs="[slot=end]"><!-- detail -->
 <div
-[attr.class]="e23()"
+[attr.class]="e28()"
 data-master-detail-page-part="detail"
->@if (e24()) {<!-- scroll -->
+>@if (e29()) {<!-- scroll -->
 <div
-[attr.class]="e25()"
+[attr.class]="e30()"
 ><ng-container [pmSlotOutlet]="'detail'" [pmSlotOf]="$" pmSlotInto="end" /></div>} @else {<!-- empty -->
 <div
-[attr.class]="e26()"
+[attr.class]="e31()"
 ><pm-empty-state
-[icon]="e27()"
-[title]="e28()"
-[description]="e29()"
->@if (e31()) {<ng-container ngProjectAs="[slot=action]">@if (template(e30())) {<ng-container [pmRender]="e30()" />} @else {{{ e30() }}}</ng-container>}
-@if (e33()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e32())) {<ng-container [pmRender]="e32()" />} @else {{{ e32() }}}</ng-container>}</pm-empty-state></div>}</div></ng-container></pm-split-pane>}</div></div>`,
+[icon]="e32()"
+[title]="e33()"
+[description]="e34()"
+>@if (e36()) {<ng-container ngProjectAs="[slot=action]">@if (template(e35())) {<ng-container [pmRender]="e35()" />} @else {{{ e35() }}}</ng-container>}
+@if (e38()) {<ng-container ngProjectAs="[slot=secondaryAction]">@if (template(e37())) {<ng-container [pmRender]="e37()" />} @else {{{ e37() }}}</ng-container>}</pm-empty-state></div>}</div></ng-container></pm-split-pane>}</div></div>`,
 })
 export class MasterDetailPage {
   /**
@@ -147,18 +171,55 @@ export class MasterDetailPage {
    * Names the list pane's region and the split's separator.
    */
   readonly listLabel = input.required<MasterDetailPageProps['listLabel']>()
+  /**
+   * The page's own way back, to the page it was reached from: the PageHeader's `backLabel`,
+   * drawn above the title with `onPageBack`.
+   */
+  readonly pageBackLabel = input<MasterDetailPageProps['pageBackLabel']>(undefined)
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  readonly refreshing = input<
+    Exclude<MasterDetailPageProps['refreshing'], undefined>,
+    MasterDetailPageProps['refreshing']
+  >(false, {
+    transform: (value: MasterDetailPageProps['refreshing']) =>
+      value === undefined ? false : value,
+  })
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  readonly refreshLabel = input<
+    Exclude<MasterDetailPageProps['refreshLabel'], undefined>,
+    MasterDetailPageProps['refreshLabel']
+  >('Refresh', {
+    transform: (value: MasterDetailPageProps['refreshLabel']) =>
+      value === undefined ? 'Refresh' : value,
+  })
   readonly title = input.required<MasterDetailPageProps['title']>()
   /**
    * Called by the way back. The application clears its selection here.
    */
   readonly onBack = output<void>({ alias: 'back' })
+  /**
+   * Called by the page's own way back, drawn with `pageBackLabel`.
+   */
+  readonly onPageBack = output<void>({ alias: 'pageBack' })
+  /**
+   * Loads the list again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+   * its Refresh control at the end of the header's actions.
+   */
+  readonly onRefresh = output<void>({ alias: 'refresh' })
   protected readonly $ = useMember({
-    events: ['back'],
+    events: ['back', 'pageBack', 'refresh'],
     props: {
       backLabel: () => this.backLabel(),
       description: () => this.description(),
       emptyState: () => this.emptyState(),
       listLabel: () => this.listLabel(),
+      pageBackLabel: () => this.pageBackLabel(),
+      refreshing: () => this.refreshing(),
+      refreshLabel: () => this.refreshLabel(),
       title: () => this.title(),
     },
   })
@@ -221,157 +282,189 @@ export class MasterDetailPage {
     return this.$p.description
   }
 
-  protected e6() {
-    return this.$.filled('actions')
+  protected e6(): PageHeaderProps['backLabel'] {
+    return this.$.listening(this.onPageBack, 'onPageBack') ? this.$p.pageBackLabel : undefined
+  }
+
+  protected h1(): void {
+    this.$.emit(this.onPageBack, 'onPageBack')
   }
 
   protected e7() {
+    return this.$.listening(this.onRefresh, 'onRefresh')
+  }
+
+  protected e8(): ButtonProps['iconOnly'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return true
+  }
+
+  protected e9(): ButtonProps['label'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshLabel
+  }
+
+  protected e10(): ButtonProps['loading'] {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return undefined as never
+    return this.$p.refreshing
+  }
+
+  protected h2(): void {
+    if (!this.$.listening(this.onRefresh, 'onRefresh')) return
+    this.$.emit(this.onRefresh, 'onRefresh')
+  }
+
+  protected e11() {
+    return this.$.filled('actions') || this.$.listening(this.onRefresh, 'onRefresh')
+  }
+
+  protected e12() {
     return styles.body
   }
 
-  protected e8() {
+  protected e13() {
     return this.narrow.value
   }
 
-  protected e9() {
+  protected e14() {
     if (!this.narrow.value) return undefined as never
     return styles.list
   }
 
-  protected e10() {
+  protected e15() {
     if (!this.narrow.value) return undefined as never
     return this.$p.listLabel
   }
 
-  protected e11() {
+  protected e16() {
     if (!this.narrow.value) return undefined as never
     return presence(this.selected.value)
   }
 
-  protected e12() {
+  protected e17() {
     if (!this.narrow.value) return undefined as never
     return this.selected.value
   }
 
-  protected e13() {
+  protected e18() {
     if (!this.narrow.value) return undefined as never
     if (!this.selected.value) return undefined as never
     return styles.detail
   }
 
-  protected e14() {
+  protected e19() {
     if (!this.narrow.value) return undefined as never
     if (!this.selected.value) return undefined as never
     return styles.back
   }
 
-  protected e15(): ButtonProps['label'] {
+  protected e20(): ButtonProps['label'] {
     if (!this.narrow.value) return undefined as never
     if (!this.selected.value) return undefined as never
     return this.$p.backLabel
   }
 
-  protected h1(): void {
+  protected h3(): void {
     if (!this.narrow.value) return
     if (!this.selected.value) return
     this.$.emit(this.onBack, 'onBack')
   }
 
-  protected e16() {
+  protected e21() {
     if (!this.narrow.value) return undefined as never
     if (!this.selected.value) return undefined as never
     return styles.scroll
   }
 
-  protected e17(): SplitPaneProps['label'] {
+  protected e22(): SplitPaneProps['label'] {
     if (this.narrow.value) return undefined as never
     return this.$p.listLabel
   }
 
-  protected e18(): SplitPaneProps['defaultRatio'] {
+  protected e23(): SplitPaneProps['defaultRatio'] {
     if (this.narrow.value) return undefined as never
     return 0.32
   }
 
-  protected e19(): SplitPaneProps['startMin'] {
+  protected e24(): SplitPaneProps['startMin'] {
     if (this.narrow.value) return undefined as never
     return 240
   }
 
-  protected e20(): SplitPaneProps['endMin'] {
+  protected e25(): SplitPaneProps['endMin'] {
     if (this.narrow.value) return undefined as never
     return 420
   }
 
-  protected e21() {
+  protected e26() {
     if (this.narrow.value) return undefined as never
     return styles.list
   }
 
-  protected e22() {
+  protected e27() {
     if (this.narrow.value) return undefined as never
     return this.$p.listLabel
   }
 
-  protected e23() {
+  protected e28() {
     if (this.narrow.value) return undefined as never
     return styles.detail
   }
 
-  protected e24() {
+  protected e29() {
     if (this.narrow.value) return undefined as never
     return this.selected.value
   }
 
-  protected e25() {
+  protected e30() {
     if (this.narrow.value) return undefined as never
     if (!this.selected.value) return undefined as never
     return styles.scroll
   }
 
-  protected e26() {
+  protected e31() {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return styles.empty
   }
 
-  protected e27(): EmptyStateProps['icon'] {
+  protected e32(): EmptyStateProps['icon'] {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return this.$p.emptyState.icon
   }
 
-  protected e28(): EmptyStateProps['title'] {
+  protected e33(): EmptyStateProps['title'] {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return this.$p.emptyState.title
   }
 
-  protected e29(): EmptyStateProps['description'] {
+  protected e34(): EmptyStateProps['description'] {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return this.$p.emptyState.description
   }
 
-  protected e30() {
+  protected e35() {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return this.$p.emptyState.action
   }
 
-  protected e31() {
+  protected e36() {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return this.$p.emptyState.action !== undefined
   }
 
-  protected e32() {
+  protected e37() {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return this.$p.emptyState.secondaryAction
   }
 
-  protected e33() {
+  protected e38() {
     if (this.narrow.value) return undefined as never
     if (this.selected.value) return undefined as never
     return this.$p.emptyState.secondaryAction !== undefined

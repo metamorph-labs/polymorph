@@ -13,6 +13,9 @@
 // every state at one place in the view tree, hidden while loading, so a change
 // of status never rebuilds them: a field keeps its draft and its focus.
 //
+// `backLabel` and `onBack` are the header's way back, drawn above the title
+// when both are given.
+//
 // Submitting: Return in a field submits through `onSubmit`, as Enter does in
 // the web's `<form>`, and so does a `submit` Button in `actions`, which the web
 // puts inside the form. A SwiftUI button belongs to no form, so the page hands
@@ -53,7 +56,10 @@ public struct PMFormPage: PMFormPageRendering {
       }
 
     PMPage(measure: PMRecipe.formPageMeasure, member: "FormPage", status: status) {
-      PMPageHeader(props: PMPageHeaderProps(title: props.title, description: props.description))
+      PMPageHeader(
+        props: PMPageHeaderProps(
+          title: props.title, backLabel: props.backLabel, onBack: props.onBack,
+          description: props.description))
       if let failure {
         // Above the cards, which keep what the person typed.
         PMPageFailure(message: failure, onRetry: props.onRetry)
@@ -168,15 +174,19 @@ public struct FormPageStates: PMStates {
         loadStatus: status,
         onRetry: {},
         title: Self.title,
-        actions: AnyView(
-          Group {
-            PMButton(props: PMButtonProps(label: Self.cancel, appearance: .ghostNeutral))
-            PMButton(props: PMButtonProps(label: Self.create, type: .submit))
-          }),
+        actions: actions(),
         description: Self.description,
         onSubmit: {},
         children: card())
     )
+  }
+
+  private func actions() -> PMContent {
+    AnyView(
+      Group {
+        PMButton(props: PMButtonProps(label: Self.cancel, appearance: .ghostNeutral))
+        PMButton(props: PMButtonProps(label: Self.create, type: .submit))
+      })
   }
 
   public var entries: [PMStateEntry] {
@@ -194,6 +204,17 @@ public struct FormPageStates: PMStates {
         "failed, the fields kept", expect: ["status": "failed", "contains": "Alert,Input"]
       ) {
         page(.failed(message: Self.failure))
+      },
+      PMStateEntry(
+        "a way back — the back above the title, before the h1",
+        expect: [
+          "status": "ready", "contains": "Button[variant=ghost tone=neutral size=sm],FormField,Input",
+        ]
+      ) {
+        PMFormPage(
+          props: PMFormPageProps(
+            loadStatus: .ready, title: "Edit ticket", actions: actions(),
+            backLabel: "Back to T-2041", onBack: {}, onSubmit: {}, children: card()))
       },
     ]
   }

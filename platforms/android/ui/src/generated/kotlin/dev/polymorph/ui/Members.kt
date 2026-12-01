@@ -1099,8 +1099,10 @@ fun PMConversationPage(
     actions: PMContent? = null,
     aside: PMContent? = null,
     asideLabel: String? = null,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
 ) {
-    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, thread = thread, composer = composer, description = description, actions = actions, aside = aside, asideLabel = asideLabel))
+    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, thread = thread, composer = composer, description = description, actions = actions, aside = aside, asideLabel = asideLabel, backLabel = backLabel, onBack = onBack))
 }
 
 /**
@@ -1170,10 +1172,15 @@ fun PMDashboard(
     description: String? = null,
     actions: PMContent? = null,
     titleEdit: PMContent? = null,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
+    onRefresh: (() -> Unit)? = null,
+    refreshing: Boolean? = null,
+    refreshLabel: String? = null,
     stats: List<PMStatProps>? = null,
     secondary: PMContent? = null,
 ) {
-    PMDashboard.Render(PMDashboardProps(loadStatus = loadStatus, onRetry = onRetry, title = title, primary = primary, description = description, actions = actions, titleEdit = titleEdit, stats = stats, secondary = secondary))
+    PMDashboard.Render(PMDashboardProps(loadStatus = loadStatus, onRetry = onRetry, title = title, primary = primary, description = description, actions = actions, titleEdit = titleEdit, backLabel = backLabel, onBack = onBack, onRefresh = onRefresh, refreshing = refreshing, refreshLabel = refreshLabel, stats = stats, secondary = secondary))
 }
 
 /**
@@ -1393,9 +1400,12 @@ fun PMDetailPage(
     tabs: PMContent? = null,
     aside: PMContent? = null,
     stickyAside: Boolean? = null,
+    onRefresh: (() -> Unit)? = null,
+    refreshing: Boolean? = null,
+    refreshLabel: String? = null,
     children: PMContent? = null,
 ) {
-    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, backLabel = backLabel, onBack = onBack, media = media, titleEdit = titleEdit, meta = meta, actions = actions, tabs = tabs, aside = aside, stickyAside = stickyAside, children = children))
+    PMDetailPage.Render(PMDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, backLabel = backLabel, onBack = onBack, media = media, titleEdit = titleEdit, meta = meta, actions = actions, tabs = tabs, aside = aside, stickyAside = stickyAside, onRefresh = onRefresh, refreshing = refreshing, refreshLabel = refreshLabel, children = children))
 }
 
 /**
@@ -1636,11 +1646,13 @@ fun PMFormPage(
     title: String,
     actions: PMContent,
     description: String? = null,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
     leadingAction: PMContent? = null,
     onSubmit: (() -> Unit)? = null,
     children: PMContent,
 ) {
-    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, actions = actions, description = description, leadingAction = leadingAction, onSubmit = onSubmit, children = children))
+    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, actions = actions, description = description, backLabel = backLabel, onBack = onBack, leadingAction = leadingAction, onSubmit = onSubmit, children = children))
 }
 
 /**
@@ -2036,12 +2048,17 @@ fun PMListPage(
     emptyState: PMEmptyStateProps,
     description: String? = null,
     actions: PMContent? = null,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
+    onRefresh: (() -> Unit)? = null,
+    refreshing: Boolean? = null,
+    refreshLabel: String? = null,
     summary: PMContent? = null,
     filters: PMContent? = null,
     body: PMListPageBody? = null,
     children: PMContent,
 ) {
-    PMListPage.Render(PMListPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, emptyState = emptyState, description = description, actions = actions, summary = summary, filters = filters, body = body, children = children))
+    PMListPage.Render(PMListPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, emptyState = emptyState, description = description, actions = actions, backLabel = backLabel, onBack = onBack, onRefresh = onRefresh, refreshing = refreshing, refreshLabel = refreshLabel, summary = summary, filters = filters, body = body, children = children))
 }
 
 /**
@@ -2090,8 +2107,13 @@ fun PMMasterDetailPage(
     description: String? = null,
     actions: PMContent? = null,
     detail: PMContent? = null,
+    pageBackLabel: String? = null,
+    onPageBack: (() -> Unit)? = null,
+    onRefresh: (() -> Unit)? = null,
+    refreshing: Boolean? = null,
+    refreshLabel: String? = null,
 ) {
-    PMMasterDetailPage.Render(PMMasterDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, list = list, listLabel = listLabel, emptyState = emptyState, backLabel = backLabel, onBack = onBack, description = description, actions = actions, detail = detail))
+    PMMasterDetailPage.Render(PMMasterDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, list = list, listLabel = listLabel, emptyState = emptyState, backLabel = backLabel, onBack = onBack, description = description, actions = actions, detail = detail, pageBackLabel = pageBackLabel, onPageBack = onPageBack, onRefresh = onRefresh, refreshing = refreshing, refreshLabel = refreshLabel))
 }
 
 /** Menu, drawn by `PMMenu` from its props given as arguments: the properties of `PMMenuProps`. */
@@ -2332,11 +2354,13 @@ fun PMOTPInput(
 @Composable
 fun PMPageHeader(
     title: String,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
     titleEdit: PMContent? = null,
     description: String? = null,
     actions: PMContent? = null,
 ) {
-    PMPageHeader.Render(PMPageHeaderProps(title = title, titleEdit = titleEdit, description = description, actions = actions))
+    PMPageHeader.Render(PMPageHeaderProps(title = title, backLabel = backLabel, onBack = onBack, titleEdit = titleEdit, description = description, actions = actions))
 }
 
 /**
@@ -2763,12 +2787,17 @@ fun PMSearchPage(
     emptyState: PMEmptyStateProps,
     description: String? = null,
     actions: PMContent? = null,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
+    onRefresh: (() -> Unit)? = null,
+    refreshing: Boolean? = null,
+    refreshLabel: String? = null,
     onSubmit: (() -> Unit)? = null,
     filters: PMContent? = null,
     stickySearch: Boolean? = null,
     children: PMContent? = null,
 ) {
-    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, search = search, searchLabel = searchLabel, emptyState = emptyState, description = description, actions = actions, onSubmit = onSubmit, filters = filters, stickySearch = stickySearch, children = children))
+    PMSearchPage.Render(PMSearchPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, search = search, searchLabel = searchLabel, emptyState = emptyState, description = description, actions = actions, backLabel = backLabel, onBack = onBack, onRefresh = onRefresh, refreshing = refreshing, refreshLabel = refreshLabel, onSubmit = onSubmit, filters = filters, stickySearch = stickySearch, children = children))
 }
 
 /**
@@ -2878,9 +2907,11 @@ fun PMSettingsPage(
     onRetry: (() -> Unit)? = null,
     title: String,
     description: String? = null,
+    backLabel: String? = null,
+    onBack: (() -> Unit)? = null,
     children: PMContent,
 ) {
-    PMSettingsPage.Render(PMSettingsPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, description = description, children = children))
+    PMSettingsPage.Render(PMSettingsPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, description = description, backLabel = backLabel, onBack = onBack, children = children))
 }
 
 /**

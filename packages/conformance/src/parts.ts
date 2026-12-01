@@ -456,10 +456,37 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   ScatterChart: { key: ':scope [data-member="scatter-chart"] > ul button' },
 
   /* archetypes ----------------------------------------------------------------- */
+  // The way back is PageHeader's, found by its hook in every archetype that holds one. The Refresh
+  // control is the one icon-only Button in the header in the entries that draw it: the page puts
+  // it there, after the application's actions, and the entries' actions carry visible labels.
+  // DetailPage draws its own header, so its parts are found in the page.
+  PageHeader: {
+    back: ':scope [data-page-header-part="back"] button',
+  },
+  DetailPage: {
+    back: ':scope [data-member="detail-page"] [data-detail-page-part="back"] button',
+    refresh: ':scope [data-member="detail-page"] button[data-icon-only]',
+  },
+  ListPage: {
+    back: ':scope [data-page-header-part="back"] button',
+    refresh: ':scope [data-member="page-header"] button[data-icon-only]',
+  },
+  Dashboard: {
+    back: ':scope [data-page-header-part="back"] button',
+    refresh: ':scope [data-member="page-header"] button[data-icon-only]',
+  },
+  SettingsPage: {
+    back: ':scope [data-page-header-part="back"] button',
+  },
+  ConversationPage: {
+    back: ':scope [data-page-header-part="back"] button',
+  },
   MasterDetailPage: {
     list: ':scope [data-member="master-detail-page"] [data-master-detail-page-part="list"]',
     divider: ':scope [data-member="master-detail-page"] [data-split-pane-part="divider"]',
     back: ':scope [data-member="master-detail-page"] [data-master-detail-page-part="back"] button',
+    'page-back': ':scope [data-page-header-part="back"] button',
+    refresh: ':scope [data-member="page-header"] button[data-icon-only]',
   },
   // The landmark and the results are found by the page's own hooks, because the contract
   // states the landmark's role and the results' `aria-busy`. The field and the submit Button
@@ -469,12 +496,15 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   // inside its `poly-button`, so the attribute is read on the `<button>` in every renderer.
   FormPage: {
     leading: ':scope [data-member="form-page"] button[data-tone="danger"]',
+    back: ':scope [data-page-header-part="back"] button',
   },
   SearchPage: {
     search: ':scope [data-search-page-part="search"]',
     field: ':scope [data-search-page-part="search"] input:not([type="hidden"])',
     submit: ':scope [data-search-page-part="search"] button[type="submit"]',
     results: ':scope [data-search-page-part="results"]',
+    back: ':scope [data-page-header-part="back"] button',
+    refresh: ':scope [data-member="page-header"] button[data-icon-only]',
   },
 }
 
@@ -670,7 +700,18 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   // Enter and Escape while a save is in flight neither save again nor close the field.
   InlineEdit: ['onCommit', 'onEditingChange'],
   // A press on the way back hands the page back to the application, which clears its selection.
-  MasterDetailPage: ['onBack'],
-  // Enter in the field and a press on the submit Button submit the page's form.
-  SearchPage: ['onSubmit'],
+  // A press on the page's own way back or on the Refresh control shows nothing until the
+  // application answers.
+  MasterDetailPage: ['onBack', 'onPageBack', 'onRefresh'],
+  // Enter in the field and a press on the submit Button submit the page's form; the way back and
+  // the Refresh control hand the press to the application.
+  SearchPage: ['onSubmit', 'onBack', 'onRefresh'],
+  // The way back and the Refresh control show nothing until the application answers.
+  PageHeader: ['onBack'],
+  DetailPage: ['onBack', 'onRefresh'],
+  ListPage: ['onBack', 'onRefresh'],
+  Dashboard: ['onBack', 'onRefresh'],
+  FormPage: ['onBack'],
+  SettingsPage: ['onBack'],
+  ConversationPage: ['onBack'],
 }

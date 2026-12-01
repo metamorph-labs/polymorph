@@ -87,6 +87,19 @@ export const states: ComponentStates = {
         />
       ),
     },
+    {
+      // A page reached from another, in a frame that draws no way back of its own.
+      name: 'with a way back — the back above the title, before the h1',
+      render: () => (
+        <PageHeader
+          backLabel="Back to projects"
+          onBack={noop}
+          title="Tickets"
+          description="Everything customers have asked for, oldest first."
+          actions={ACTIONS}
+        />
+      ),
+    },
   ],
 
   requiredSelectors: [],

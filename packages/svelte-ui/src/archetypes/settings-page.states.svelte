@@ -19,6 +19,7 @@ export const states: ComponentStates = {
     { name: 'two groups, which is what a settings screen looks like', render: entry1 },
     { name: 'a header with no description', render: entry2 },
     { name: 'one group, the least a settings screen can be', render: entry3 },
+    { name: 'a way back — the back above the title, before the h1', render: entry4 },
   ],
 }
 </script>
@@ -26,3 +27,4 @@ export const states: ComponentStates = {
 {#snippet entry1(overrides: Overrides)}<SettingsPage title="Settings" description="Appearance applies to every screen the moment it changes." {...overrides}><SettingsRowGroup title="Appearance"><SettingsRow label="Theme" description="Palette, type and shape, as one decision.">{#snippet control()}<Select options={[{ value: 'pastel', label: 'pastel' }, { value: 'terminal', label: 'terminal' }]} defaultValue="pastel" />{/snippet}</SettingsRow><SettingsRow label="Reduce motion">{#snippet control()}<Switch />{/snippet}</SettingsRow></SettingsRowGroup><SettingsRowGroup title="Notifications"><SettingsRow label="Daily digest" description="One summary each morning instead of a notification per reply.">{#snippet control()}<Switch defaultChecked={true} />{/snippet}</SettingsRow></SettingsRowGroup></SettingsPage>{/snippet}
 {#snippet entry2(overrides: Overrides)}<SettingsPage title="Settings" {...overrides}><SettingsRowGroup title="Appearance"><SettingsRow label="Reduce motion">{#snippet control()}<Switch />{/snippet}</SettingsRow></SettingsRowGroup></SettingsPage>{/snippet}
 {#snippet entry3(overrides: Overrides)}<SettingsPage title="Account" {...overrides}><SettingsRowGroup title="Security"><SettingsRow label="Two-factor authentication" description="Required for everyone on your plan.">{#snippet control()}<Switch defaultChecked={true} disabled={true} />{/snippet}</SettingsRow></SettingsRowGroup></SettingsPage>{/snippet}
+{#snippet entry4(overrides: Overrides)}<SettingsPage title="Notifications" backLabel="Back to settings" onBack={() => {}} {...overrides}><SettingsRowGroup title="Email"><SettingsRow label="Daily digest">{#snippet control()}<Switch defaultChecked={true} />{/snippet}</SettingsRow></SettingsRowGroup></SettingsPage>{/snippet}

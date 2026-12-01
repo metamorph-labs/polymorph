@@ -19,6 +19,7 @@ import {
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/archetypes/search-page.module.css'
+import Button from '../controls/Button'
 import EmptyState, { type EmptyStateProps } from '../structure/EmptyState'
 import Inline from '../layout/Inline'
 import PageHeader from '../structure/PageHeader'
@@ -28,6 +29,10 @@ export interface SearchPageProps {
    * Vocabulary controls, including the page's one primary action.
    */
   actions?: JSX.Element
+  /**
+   * The way back's name, handed to the PageHeader, which draws it with `onBack`.
+   */
+  backLabel?: string
   /**
    * Groups of results, each a Heading, a List and a CursorPagination. None before a query.
    */
@@ -46,6 +51,15 @@ export interface SearchPageProps {
    */
   filters?: JSX.Element
   /**
+   * Returns to where the page was reached from, drawn with `backLabel`.
+   */
+  onBack?: () => void
+  /**
+   * Runs the query again (`design/archetypes/list-page.md`, Refreshing). With it the page draws
+   * its Refresh control at the end of the header's actions.
+   */
+  onRefresh?: () => void
+  /**
    * Makes the landmark a real `<form>`, so Enter in the field submits. Without it the
    * application searches as the reader types.
    */
@@ -54,6 +68,14 @@ export interface SearchPageProps {
    * A search is running: the results region is busy, and the last results stay in it.
    */
   pending?: boolean
+  /**
+   * A refresh is running: the Refresh control is busy, and the page keeps what it draws.
+   */
+  refreshing?: boolean
+  /**
+   * The Refresh control's name. Default `'Refresh'`.
+   */
+  refreshLabel?: string
   /**
    * The query field: a SearchInput, or a FormField with an Input whose `trailing` is a submit
    * Button.
@@ -75,9 +97,15 @@ export interface SearchPageProps {
 /** The page for a query and its results. */
 export default function SearchPage(given: SearchPageProps): JSX.Element {
   const props = mergeProps(
-    { empty: false, pending: false, stickySearch: false } as Defaults<
+    {
+      empty: false,
+      pending: false,
+      stickySearch: false,
+      refreshing: false,
+      refreshLabel: 'Refresh',
+    } as Defaults<
       SearchPageProps,
-      'empty' | 'pending' | 'stickySearch'
+      'empty' | 'pending' | 'stickySearch' | 'refreshing' | 'refreshLabel'
     >,
     claimSlot(given),
   )
@@ -123,7 +151,26 @@ export default function SearchPage(given: SearchPageProps): JSX.Element {
         <PageHeader
           title={props.title}
           description={props.description}
-          actions={actionsSlot.filled() ? actionsSlot() : undefined}
+          backLabel={props.onBack !== undefined ? props.backLabel : undefined}
+          onBack={() => props.onBack?.()}
+          actions={
+            actionsSlot.filled() || props.onRefresh !== undefined ? (
+              <>
+                {actionsSlot()}
+                {props.onRefresh !== undefined ? (
+                  <Button
+                    variant="ghost"
+                    tone="neutral"
+                    iconOnly={true}
+                    icon="refresh"
+                    label={props.refreshLabel}
+                    loading={props.refreshing}
+                    onClick={() => props.onRefresh?.()}
+                  />
+                ) : null}
+              </>
+            ) : undefined
+          }
         />
         {props.onSubmit !== undefined ? (
           <form

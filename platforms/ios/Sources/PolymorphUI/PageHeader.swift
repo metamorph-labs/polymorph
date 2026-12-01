@@ -7,6 +7,13 @@
 //
 // The actions are the app's Buttons in an Inline: at most one solid, the rest
 // outline or ghost (the hierarchy law, held by review).
+//
+// With `backLabel` and `onBack` the header draws the page's way back
+// (`PMPageBack`) on a row of its own above the title and the actions,
+// `space.2` above the title because it belongs to it, and first in reading
+// order. A page pushed onto a navigation stack passes neither, because the
+// stack's bar draws the system's Back; with one of them alone nothing is
+// drawn either, and the header is drawn as it is without them.
 
 import PolymorphTokens
 import SwiftUI
@@ -23,26 +30,41 @@ public struct PMPageHeader: PMPageHeaderRendering {
     let space = theme.defaultDensity.space
 
     Group {
-      if let actions = props.actions {
-        ViewThatFits(in: .horizontal) {
-          HStack(alignment: .top, spacing: space.s5) {
-            text.fixedSize(horizontal: true, vertical: false)
-            Spacer(minLength: 0)
-            row(actions, wrap: false)
-          }
-          VStack(alignment: .leading, spacing: space.s4) {
-            text
-            row(actions, wrap: true)
-          }
+      if let backLabel = props.backLabel, let onBack = props.onBack {
+        VStack(alignment: .leading, spacing: space.s2) {
+          PMPageBack(label: backLabel, onBack: onBack)
+          heading
         }
       } else {
-        text
+        heading
       }
     }
     .frame(maxWidth: .infinity, alignment: .leading)
     .padding(.bottom, space.s6)
     .accessibilityElement(children: .contain)
     .pmMember("PageHeader", props.actions == nil ? [:] : ["actions": "true"])
+  }
+
+  /// The text and the actions: beside each other when both fit on one line,
+  /// the actions under the text when they do not.
+  @ViewBuilder
+  private var heading: some View {
+    let space = theme.defaultDensity.space
+    if let actions = props.actions {
+      ViewThatFits(in: .horizontal) {
+        HStack(alignment: .top, spacing: space.s5) {
+          text.fixedSize(horizontal: true, vertical: false)
+          Spacer(minLength: 0)
+          row(actions, wrap: false)
+        }
+        VStack(alignment: .leading, spacing: space.s4) {
+          text
+          row(actions, wrap: true)
+        }
+      }
+    } else {
+      text
+    }
   }
 
   private var text: some View {
@@ -84,6 +106,8 @@ public struct PageHeaderStates: PMStates {
   private static let description = "Everything customers have asked, newest first."
   private static let create = "New ticket"
   private static let export = "Export"
+  private static let back = "Back to projects"
+  private static let oldest = "Everything customers have asked for, oldest first."
 
   private func actions() -> PMContent {
     AnyView(
@@ -111,6 +135,15 @@ public struct PageHeaderStates: PMStates {
       },
       PMStateEntry("long title and actions", expect: ["actions": "true"]) {
         PMPageHeader(props: PMPageHeaderProps(title: Self.long, actions: actions()))
+      },
+      PMStateEntry(
+        "with a way back — the back above the title, before the h1",
+        expect: ["actions": "true", "contains": "Button[variant=ghost tone=neutral size=sm]"]
+      ) {
+        PMPageHeader(
+          props: PMPageHeaderProps(
+            title: Self.title, backLabel: Self.back, onBack: {}, description: Self.oldest,
+            actions: actions()))
       },
     ]
   }
