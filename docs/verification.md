@@ -293,6 +293,7 @@ project its path falls under in the table above, unless its row names another ga
 | The docs site | `apps/docs/src/llms.test.ts` | an `/llms.txt` that does not point an agent at the card, the tools, every guide's markdown file and every application rule; a guide's markdown file with a link the site does not serve |
 | The docs site | `apps/docs/src/page-head.test.ts` | a page title that does not name the pages above it; structured data with an address that is not written in full |
 | The eval's harness | `eval/eval.test.ts` | a harness that counts a run the model did not earn, a brief's requirement that names something the vocabulary lacks or that a screen without the part still meets, a run-time request that is not the card, the brief and no tool, or a run-time answer judged before its document is whole, a Codex run that records a count Codex did not report as zero, starts Codex with the owner's configuration or goes on past a total it cannot know, a signal that leaves a harness running or a scratch directory behind, or a report that differs from what `pnpm eval:report` renders ([The agent eval](#the-agent-eval)) |
+| The eval's spec contract | `eval/contracts.test.ts` | a contract (`eval/contracts/spec.md`) that leaves out a form a value of the screen spec takes or a field it is written with, writes an example the check or the red rules refuse, or says the format has no condition or no loop; a run-time card that teaches `$each` or `$when` |
 | The eval's project lane | `eval/project.test.ts` | a project run that gives the harness a prompt or a tool of the eval's or runs its commands unsandboxed, judges a project other than the one the harness left, misses a lawful or an unlawful screen, an empty project, a broken `package.json` or a budget that stops the harness, counts a call, a verb, a skill or a cache the stream and the project do not show, or leaves a harness running after a signal ([The project lane](#the-project-lane)) |
 
 ### The run-time screens
@@ -919,7 +920,7 @@ either on the first attempt or after correcting itself using the system's own fe
   app typechecks, builds with the theme's webfonts, passes axe, fits a phone, and fails lint on a
   seeded style decision. The vendored vocabulary stays lawful under the rules installed with it.
 
-**Measured by** the agent eval (below): a real model, eight briefs, and the rates at which its
+**Measured by** the agent eval (below): a real model, the briefs, and the rates at which its
 screens come out lawful, first time and in the end, and with every part the brief requires.
 `eval/README.md` holds the number once a real run is committed.
 
@@ -1038,7 +1039,8 @@ there to help it, and judged on the project it leaves.
 The briefs are in `eval/briefs/`: a list with filters and a destructive action, a settings page with
 a danger zone, a sign-in and sign-up pair, a dashboard with stats and one chart, a form with
 validation and a date, a detail page with a timeline and comments, a chat screen with a composer and
-tool calls, and an onboarding step. Each has the shape of the agent-loop brief: who the screen is
+tool calls, an onboarding step, and a page of connected services, one entry each, each drawn by
+whether it is connected. Each has the shape of the agent-loop brief: who the screen is
 for, what it has to do and what it must not do. None names a member, and `eval/eval.test.ts`
 checks that, so the eval measures whether an agent finds its way to the vocabulary rather than
 whether it can transcribe a list of components.
@@ -1114,8 +1116,9 @@ requirement reads both modes (`eval/requirements.mjs`). A check is one of these 
 | `any` | at least one of the checks inside it holds |
 | `all` | every check inside it holds |
 
-A pattern names a member or a list of members, the props the element has to be given, and an
-element that has to be inside it. A prop is tested in one of these ways:
+A pattern names a member or a list of members, the props the element has to be given, an element
+that has to be inside it, and, with `repeated`, whether the element is written once for each item
+of a list the document is handed. A prop is tested in one of these ways:
 
 | Test | Passes when the prop is |
 | --- | --- |
@@ -1129,6 +1132,9 @@ The prop `children` is also what the document writes inside the element, so a re
 the words of a link. `eval/requirements/kinds.json` names lists of members that do one job, such
 as `filter` and `choice`, and a pattern may name a kind in place of a member.
 `eval/requirements-shape.ts` describes both files.
+
+A spec's `$each` is read as its element, written once for each item, and a `$when` as every one
+of its cases, as a module's loop and condition are below.
 
 A TSX module can say the same thing in more ways than a spec, and the reader follows these:
 
@@ -1158,10 +1164,11 @@ The requirements follow these rules:
   `SearchInput` or an `Input` of type `search`; a confirmation is a `ConfirmDialog` or an alert
   `Dialog`. Literal text is only ever one of several ways to meet a requirement, because a screen
   may bind its words to an input.
-- **A requirement that cannot be read from the document is left out.** The eval's contract
-  (`eval/contracts/spec.md`) teaches no `$each`, so a spec hands its rows and its chat turns to an
-  input. What each row shows, and how a tool call or an
-  approval request inside a turn is drawn, have no requirement for that reason. A sentence a
+- **A requirement that cannot be read from the document is left out.** A document may hand its
+  rows and its chat turns to an input, and a screen drawn at run time can do nothing else, having
+  no `$each`. What each row shows, and how a tool call or an approval request inside a turn is
+  drawn, have no requirement for that reason, and a requirement that asks for an entry written
+  for each item also accepts a member that is given the list. A sentence a
   screen can meet by leaving something out has none either: the first onboarding step may show
   no way back at all.
 - **What is bound is taken as what the brief asked for.** A button whose label is an input may
@@ -1355,7 +1362,7 @@ token, cached or not, every output token, and `discardedTokens`.
 | Flag | Default | Reached |
 | --- | --- | --- |
 | `--max-tokens-per-run` | 1,000,000 | by one run; a run of the default model reads about 150,000 |
-| `--max-tokens-total` | 10,000,000 | by the whole eval; eight briefs at five runs each fit |
+| `--max-tokens-total` | 12,000,000 | by the whole eval; every brief at five runs each fits |
 
 They are checked before every request, so no request starts once either is reached. The CLI
 runner checks them before it starts the CLI and when the last tool result of a turn goes back. A
@@ -1730,7 +1737,7 @@ and each spec the agent writes about 1,500. A run of eight to ten requests there
 150,000 input tokens in total, most of them from the prompt cache, and writes 10,000 to 20,000
 output tokens, thinking included. At Claude Sonnet 5.5's list prices ($2 per million input tokens,
 $2.50 per million cache writes, $0.20 per million cache reads and $10 per million output tokens),
-that is about $0.20 to $0.35 per brief, or $2 to $3 for the eight briefs at one run each. `--runs n`
+that is about $0.20 to $0.35 per brief at one run each. `--runs n`
 multiplies that by `n`. A recorded run's results hold the real token counts, which take the place
 of this estimate. Judging a screen against its requirements sends no request and costs nothing.
 
@@ -1831,7 +1838,7 @@ checks that with a script that waits in place of the eval.
   brief that names no component, checking against the real vocabulary, specific faults, a corrected
   spec, lawful TSX. It does not prove that any model writes the second attempt from the first. That
   is the agent eval's job, and it runs a real model only by hand: a release without a committed
-  results file has no measured number, and eight briefs are a sample of screens, not all of them.
+  results file has no measured number, and the briefs are a sample of screens, not all of them.
   A rate from one run a brief is known only within a wide interval, which the report prints. A
   screen that meets its brief holds the parts the brief requires; nothing has run it, and no
   person has used it. The eval measures the system alone: it does not compare it with another

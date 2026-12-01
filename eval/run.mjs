@@ -166,13 +166,13 @@ const DEFAULTS = {
   /**
    * The token ceilings, counted as a record counts them: every input token,
    * cached or not, every output token, and the tokens of attempts that broke
-   * off. A run of the default model reads about 150,000 tokens, so the run
-   * ceiling stops only a run that has run away, and the total covers eight
-   * briefs at five runs each. No request starts once either is reached; the
-   * eval then stops with the runs it finished written, marked partial.
+   * off. A run of the default model reads about 150,000 to 220,000 tokens, so
+   * the run ceiling stops only a run that has run away, and the total covers
+   * every brief at five runs each. No request starts once either is reached;
+   * the eval then stops with the runs it finished written, marked partial.
    */
   maxTokensPerRun: 1_000_000,
-  maxTokensTotal: 10_000_000,
+  maxTokensTotal: 12_000_000,
 }
 
 /**

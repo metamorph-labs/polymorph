@@ -1,0 +1,146 @@
+{
+  "requirements": [
+    {
+      "id": "one-entry-each",
+      "says": "Every service has an entry of its own, however many the container hands in.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": ["Card", "SettingsRow", "List.Item"],
+              "repeated": true
+            }
+          },
+          {
+            "element": {
+              "component": "DataTable",
+              "props": {
+                "data": "dynamic"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "connected-or-not",
+      "says": "Each entry says whether its service is connected.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": "Badge",
+              "repeated": true
+            }
+          },
+          {
+            "element": {
+              "component": "DataTable",
+              "props": {
+                "columns": "given"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "connect-and-disconnect",
+      "says": "A service that is not connected offers to connect it, and a connected one offers to disconnect it.",
+      "check": {
+        "any": [
+          {
+            "all": [
+              {
+                "element": {
+                  "component": "Button",
+                  "props": {
+                    "label": {
+                      "matches": "^connect"
+                    },
+                    "onClick": "given"
+                  }
+                }
+              },
+              {
+                "element": {
+                  "component": "Button",
+                  "props": {
+                    "label": {
+                      "matches": "^disconnect"
+                    },
+                    "onClick": "given"
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "element": {
+              "component": "DataTable",
+              "props": {
+                "columns": "dynamic"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "disconnect-asks-first",
+      "says": "Disconnecting asks for confirmation first.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": "ConfirmDialog"
+            }
+          },
+          {
+            "element": {
+              "component": "Dialog",
+              "props": {
+                "alert": "given"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "confirmation-names-the-service",
+      "says": "The confirmation names the service being disconnected, so its words come from the service.",
+      "check": {
+        "any": [
+          {
+            "element": {
+              "component": "ConfirmDialog",
+              "anyProp": {
+                "title": "dynamic",
+                "description": "dynamic"
+              }
+            }
+          },
+          {
+            "element": {
+              "component": "Dialog",
+              "anyProp": {
+                "title": "dynamic",
+                "description": "dynamic"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "why-connect",
+      "says": "Until a first service is connected, a message above the entries says why connecting one helps.",
+      "check": {
+        "element": {
+          "component": ["Alert", "Banner"]
+        }
+      }
+    }
+  ]
+}

@@ -91,6 +91,22 @@
                 "min": 2
               }
             ]
+          },
+          {
+            "all": [
+              {
+                "count": {
+                  "kind": "record-list"
+                },
+                "min": 1
+              },
+              {
+                "element": {
+                  "component": ["Card", "List.Item", "Stack", "Inline"],
+                  "repeated": true
+                }
+              }
+            ]
           }
         ]
       }

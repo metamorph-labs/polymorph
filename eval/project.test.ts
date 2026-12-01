@@ -1001,7 +1001,7 @@ describe('the report', () => {
     expect(readme).toContain('No project number is recorded')
     expect(readme).toContain('### fake (scripted model')
     expect(readme).toMatch(
-      /\| CLI scripted \| default \| react, not installed \| .* \| ran \| 1 of 8 × 4 \| 75% /,
+      /\| CLI scripted \| default \| react, not installed \| .* \| ran \| 1 of 9 × 4 \| 75% /,
     )
     expect(readme).toContain(
       'MCP tools emit_screen 1, get_system_card 1; `polymorph` verbs check 1',

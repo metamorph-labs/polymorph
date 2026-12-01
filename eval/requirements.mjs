@@ -23,7 +23,8 @@ import ts from 'typescript'
  * A requirement is evidence that a part the brief asks for is in the
  * document. It does not run the screen, and it cannot see what the container
  * supplies. A requirement about what each row or each turn shows is left out
- * for that reason: a spec has no loop, so it hands its rows to an input.
+ * for that reason: a document may hand its rows to an input, and a screen
+ * drawn at run time can do nothing else, having no loop.
  */
 
 const DIRECTORY = resolve(dirname(fileURLToPath(import.meta.url)), 'requirements')
@@ -44,8 +45,12 @@ const KINDS_FILE = 'kinds.json'
  *   what a module writes in it without a name a reader can use: a method, a
  *   spread, a computed key.
  *
- * An element is `repeated` when a module writes it inside a loop over data,
- * and `spread` when it is given props by a spread. A spec has neither.
+ * An element is `repeated` when it is written once for each item of a list
+ * the document is handed: inside a spec's `$each`, or inside a module's loop
+ * over data. It is `spread` when a module gives it props by a spread, which a
+ * spec cannot. A spec's `$when` is read as a module's condition is, an
+ * `expression` with every case inside it, so an element in a case is still
+ * read.
  */
 const literal = (value) => ({ kind: 'literal', value })
 
@@ -54,26 +59,39 @@ const isPlain = (value) => typeof value === 'object' && value !== null && !Array
 const mapValues = (record, map) =>
   Object.fromEntries(Object.entries(record).map(([key, value]) => [key, map(value)]))
 
-/** A spec's value. The four object forms are told apart as the spec's schema tells them. */
-function specNode(value) {
-  if (Array.isArray(value)) return { kind: 'list', items: value.map(specNode) }
+/**
+ * A spec's value. The six object forms are told apart as the spec's schema
+ * tells them. `repeated` says the value is inside an `$each`.
+ */
+function specNode(value, repeated = false) {
+  const read = (inner) => specNode(inner, repeated)
+  if (Array.isArray(value)) return { kind: 'list', items: value.map(read) }
   if (!isPlain(value)) return literal(value)
   if (typeof value.$ === 'string') return { kind: 'binding' }
+  if (typeof value.$each === 'string') {
+    return { kind: 'expression', inside: [specNode(value.element, true)] }
+  }
+  if (typeof value.$when === 'string') {
+    return {
+      kind: 'expression',
+      inside: Object.values(isPlain(value.cases) ? value.cases : {}).map(read),
+    }
+  }
   if (typeof value.component === 'string') {
     return {
       kind: 'element',
       element: {
         component: value.component,
-        props: mapValues(isPlain(value.props) ? value.props : {}, specNode),
-        children: (Array.isArray(value.children) ? value.children : []).map(specNode),
-        repeated: false,
+        props: mapValues(isPlain(value.props) ? value.props : {}, read),
+        children: (Array.isArray(value.children) ? value.children : []).map(read),
+        repeated,
         spread: false,
       },
     }
   }
   return {
     kind: 'object',
-    fields: mapValues(isPlain(value.$object) ? value.$object : {}, specNode),
+    fields: mapValues(isPlain(value.$object) ? value.$object : {}, read),
   }
 }
 
@@ -444,6 +462,7 @@ function prop(element, name) {
 
 function matches(element, pattern) {
   if (!pattern.component.includes(element.component)) return false
+  if (pattern.repeated !== undefined && element.repeated !== pattern.repeated) return false
   const holds = ([name, test]) => passes(prop(element, name), test)
   if (!Object.entries(pattern.props ?? {}).every(holds)) return false
   if (pattern.anyProp !== undefined && !Object.entries(pattern.anyProp).some(holds)) return false
