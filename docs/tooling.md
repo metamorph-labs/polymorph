@@ -472,11 +472,12 @@ the runner's config and the layout test's cases are written once in `init-templa
 `TEMPLATE_MEMBERS` lists the members every one uses, which `init` checks the framework ships
 before it writes anything. With `--framework elements` it is refused, because a page with no
 build has no starter. `packages/cli/init.test.ts` writes the React starter beside the welcome app
-and holds it the same way, and also runs its test. `packages/cli/starters.test.ts` writes the
-other four, installs each from the packages' builds, and runs its typecheck, the red rules,
-`vite build` and its layout test in Chromium. `src/init.test.ts` holds the files to the React
-starter's members and words, and `src/vue.test.ts`, `src/frameworks.test.ts` and
-`src/angular.test.ts` compile them and lint them under the app's fragment.
+and holds it the same way, and also runs its test. `packages/cli/starters.test.ts` writes it
+in Vue, Svelte, Solid and Angular, installs each from the packages' builds, and runs its
+typecheck, the red rules, `vite build` and its layout test in Chromium. `src/init.test.ts` holds
+the files to the React starter's members and words, and `src/vue.test.ts`,
+`src/frameworks.test.ts` and `src/angular.test.ts` compile them and lint them under the app's
+fragment.
 
 `planInit` (the files, as data), `writeInit` and `installApp` are exported separately, so another
 front can create the same app from a registry and a source tree.

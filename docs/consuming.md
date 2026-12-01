@@ -127,8 +127,8 @@ nothing the app runs with. A page with no build has no starter: `--template app`
 writes the example page. `init` checks that the framework ships every member the starter uses
 before it writes anything. `packages/cli/init.test.ts` writes the React starter, typechecks it,
 lints it with the red rules, builds it and runs its test, and `packages/cli/starters.test.ts`
-does the same for the other four, each installed from the packages' builds, so the starters
-change with the members they use.
+does the same in Vue, Svelte, Solid and Angular, each installed from the packages' builds, so
+the starters change with the members they use.
 
 The sections below are the same setup done by hand, for React. Follow them to add polymorph to an
 app that already exists. Each framework's own section lists what its `init` writes instead. In an
