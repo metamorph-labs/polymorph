@@ -184,6 +184,25 @@ describe('emitThemeCSS', () => {
     expect(lines(sheet)).toHaveLength(lines(css).length)
   })
 
+  it('tells the browser the mode, so what the browser draws is in it too', () => {
+    // A scrollbar, a date field's picker and the canvas are drawn by the browser from this.
+    for (const mode of MODES) {
+      expect(section(css, `${pair(quiet)}[data-mode="${mode}"],`)).toContain(
+        `color-scheme: ${mode};`,
+      )
+    }
+    // The bare pairing has the theme's default mode's colours, and its scheme.
+    expect(section(css, `${pair(quiet)} {`)).toContain('color-scheme: light;')
+    expect(section(emitThemeCSS(stark), `${pair(stark)} {`)).toContain('color-scheme: dark;')
+    // An inverse region has the other mode's surface.
+    expect(section(css, `${pair(quiet)}[data-mode="light"] [data-tone="inverse"],`)).toContain(
+      'color-scheme: dark;',
+    )
+    expect(section(css, `${pair(quiet)}[data-mode="dark"] [data-tone="inverse"],`)).toContain(
+      'color-scheme: light;',
+    )
+  })
+
   it('borrows the opposite mode for inverse tone, and only where it differs', () => {
     const inverse = section(css, `${pair(quiet)}[data-mode="light"] [data-tone="inverse"],`)
     expect(inverse).toContain(`--pm-bg-app: ${quiet.color.dark['bg.app']};`)

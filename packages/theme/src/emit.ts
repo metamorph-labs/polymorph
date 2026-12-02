@@ -127,6 +127,16 @@ function declare(tokenPath: string, value: string | number): string {
   return `${cssVarName(tokenPath)}: ${value};`
 }
 
+/**
+ * The mode, told to the browser. It draws what no recipe styles in that mode: a scrollbar, a
+ * date field's picker, a text field's autofill and the canvas under the page. Without it a dark
+ * page has a light scrollbar. It is the sheet's one declaration that is not a token, because the
+ * browser reads the property and nothing else.
+ */
+function scheme(mode: Mode): string {
+  return `color-scheme: ${mode};`
+}
+
 function typeDeclarations(prefix: string, step: string, style: TypeStyle): string[] {
   return [
     declare(`${prefix}.${step}.size`, style.size),
@@ -416,6 +426,7 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
     ...colorDeclarations(theme, fallbackMode),
     ...gradientDeclarations(theme, fallbackMode),
     ...chartDeclarations(theme, fallbackMode),
+    scheme(fallbackMode),
   ]
 
   return [
@@ -436,6 +447,7 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
         // block. It is the longest value in the sheet, a data URI.
         ...(texturePerMode ? [declare('texture.page', theme.tokens.texture.page[mode])] : []),
         declare('material.surface', theme.materialSurface[mode]),
+        scheme(mode),
       ]),
     ),
     ...MODES.map((mode) =>
@@ -443,7 +455,8 @@ export function emitThemeCSS(theme: ResolvedTheme, options: EmitThemeOptions = {
         scoped(theme, DATA_ATTRS.mode, mode).map(
           (base) => `${base} [${DATA_ATTRS.tone}="inverse"]`,
         ),
-        inverseDeclarations(theme, mode),
+        // An inverse region has the other mode's surface, so a scrollbar in it is the other mode's.
+        [...inverseDeclarations(theme, mode), scheme(mode === 'light' ? 'dark' : 'light')],
       ),
     ),
     partner === undefined ? '' : moreContrastBlock(theme, partner),

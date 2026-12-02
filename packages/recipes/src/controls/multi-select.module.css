@@ -19,6 +19,9 @@
   align-items: center;
   min-block-size: var(--pm-control-height-md);
   padding: var(--pm-space-1) var(--pm-space-2);
+
+  /* The chevron sits where Select's and Combobox's do, at Input's inset from the edge. */
+  padding-inline-end: var(--pm-space-5);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);
@@ -32,6 +35,12 @@
 
   /* The control seat shadow, from Input, used by every field in the family. */
   box-shadow: var(--pm-shadow-seat);
+}
+
+/* A chip sits close to the field's edge, and text does not. With no chip before it, the entry
+   starts at Input's inset, so the placeholder lines up with the text of the field beside it. */
+.field:not(:has(.chip)) {
+  padding-inline-start: var(--pm-space-5);
 }
 
 /* The chips are a real `<ul>` that screen readers announce, but not a layout box.
@@ -180,6 +189,7 @@
 
 .field[data-size='sm'] {
   min-block-size: var(--pm-control-height-sm);
+  padding-inline-end: var(--pm-space-4);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);
@@ -189,11 +199,21 @@
 
 .field[data-size='lg'] {
   min-block-size: var(--pm-control-height-lg);
+  padding-inline-end: var(--pm-space-6);
   font-family: var(--pm-text-md-family);
   font-size: var(--pm-text-md-size);
   font-weight: var(--pm-text-md-weight);
   line-height: var(--pm-text-md-line-height);
   letter-spacing: var(--pm-text-md-tracking);
+}
+
+/* Input's inset at each size, for a field with no chip. */
+.field[data-size='sm']:not(:has(.chip)) {
+  padding-inline-start: var(--pm-space-4);
+}
+
+.field[data-size='lg']:not(:has(.chip)) {
+  padding-inline-start: var(--pm-space-6);
 }
 
 /* field states --------------------------------------------------------------- */

@@ -714,6 +714,11 @@ application imports it as `@polymorph/engine/runtime`:
 `setSystem` also moves the mode of a reader who has not chosen one to the new system's
 `defaultMode`, and stores no mode. A mode the reader chose stays.
 
+Each mode's block also declares `color-scheme`, the one declaration in the sheet that is not a
+token. The browser reads it and draws what no recipe styles in that mode: a scrollbar, a date
+field's picker, a text field's autofill and the canvas under the page. An inverse region declares
+the other mode's.
+
 Install the pairing's block before changing either attribute. On the compiled path, await
 `ensurePairing(system, palette)` first. Otherwise the document carries a pair that no block
 matches, and no theme values apply. This is deliberate: no rule matches a system or a palette on

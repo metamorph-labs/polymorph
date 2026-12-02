@@ -249,6 +249,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-chart-grid: #e2e6eb;
   --pm-chart-axis: #d4d8dd;
   --pm-chart-cap: 3;
+  color-scheme: light;
 }
 
 [data-system="example-quiet"][data-palette="example-violet"],
@@ -539,6 +540,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-chart-axis: #d4d8dd;
   --pm-chart-cap: 3;
   --pm-material-surface: #ffffff;
+  color-scheme: light;
 }
 
 [data-system="example-quiet"][data-palette="example-violet"][data-mode="dark"],
@@ -650,6 +652,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-chart-axis: #45484c;
   --pm-chart-cap: 3;
   --pm-material-surface: #15171a;
+  color-scheme: dark;
 }
 
 [data-system="example-quiet"][data-palette="example-violet"][data-mode="light"] [data-tone="inverse"],
@@ -727,6 +730,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-chart-pos-3: #ec6d3a;
   --pm-chart-grid: #33363a;
   --pm-chart-axis: #45484c;
+  color-scheme: dark;
 }
 
 [data-system="example-quiet"][data-palette="example-violet"][data-mode="dark"] [data-tone="inverse"],
@@ -804,6 +808,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-chart-pos-3: #be4400;
   --pm-chart-grid: #e2e6eb;
   --pm-chart-axis: #d4d8dd;
+  color-scheme: light;
 }
 "
 `;

@@ -32,6 +32,12 @@
   box-shadow: var(--pm-shadow-seat);
 }
 
+/* A chip sits close to the field's edge, and text does not. With no chip before it, the entry
+   starts at Input's inset, so the placeholder lines up with the text of the field beside it. */
+.container:not(:has(.chip)) {
+  padding-inline-start: var(--pm-space-5);
+}
+
 /* The chips are a real `<ul>` of `<li>`, which screen readers announce, but not a layout
    box. `display: contents` puts them into the container's flex flow, so the text input
    continues after the last chip instead of starting a new block under the list. */
@@ -155,6 +161,15 @@
   font-weight: var(--pm-text-md-weight);
   line-height: var(--pm-text-md-line-height);
   letter-spacing: var(--pm-text-md-tracking);
+}
+
+/* Input's inset at each size, for a field with no chip. */
+.container[data-size='sm']:not(:has(.chip)) {
+  padding-inline-start: var(--pm-space-4);
+}
+
+.container[data-size='lg']:not(:has(.chip)) {
+  padding-inline-start: var(--pm-space-6);
 }
 
 /* states ------------------------------------------------------------------- */
