@@ -81,7 +81,8 @@ describe('choosing', () => {
 
   it('opens from the arrows on the first or last row, and walks without wrapping', async () => {
     await mount(() => <MultiSelect options={PEOPLE} aria-label="Assignees" />)
-    await userEvent.click(field() as HTMLElement)
+    // Keyboard focus, which opens nothing, so the arrow opens the list.
+    field()?.focus()
     await userEvent.keyboard('{ArrowUp}')
     await vi.waitFor(() => expect(highlighted()?.textContent).toBe('Annie Easley'))
     await userEvent.keyboard('{ArrowDown}')

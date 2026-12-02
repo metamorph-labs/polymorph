@@ -110,7 +110,8 @@ describe('the closed surface', () => {
 describe('the focus boundary', () => {
   it('keeps DOM focus in the input while arrows drive the listbox', async () => {
     const field = mount(<MultiSelect options={ASSIGNEES} aria-label="Assignees" />)
-    await userEvent.click(input(field))
+    // Keyboard focus, which opens nothing, so the arrow opens the list.
+    input(field).focus()
     await userEvent.keyboard('{ArrowDown}')
     await vi.waitFor(() => expect(listbox()).not.toBeNull())
 
@@ -163,7 +164,8 @@ describe('selection never dismisses', () => {
     const field = mount(
       <MultiSelect options={ASSIGNEES} onChange={onChange} aria-label="Assignees" />,
     )
-    await userEvent.click(input(field))
+    // Keyboard focus, which opens nothing, so the arrow opens the list on its first row.
+    input(field).focus()
     await userEvent.keyboard('{ArrowDown}{Enter}')
 
     expect(onChange).toHaveBeenLastCalledWith(['ada'])
@@ -695,13 +697,14 @@ describe('at max (as in TagInput)', () => {
     expect(input(field).readOnly).toBe(true)
     await userEvent.click(input(field))
     expect(document.activeElement).toBe(input(field))
+    // A press on the field opens the list, at the maximum too.
+    await vi.waitFor(() => expect(listbox()).not.toBeNull())
 
     // The description states the maximum, from the prop, in one element and one
     // sentence.
     const description = field.querySelector(`#${input(field).getAttribute('aria-describedby')}`)
     expect(description?.textContent).toBe('Maximum of 2 selected')
 
-    await open(field)
     // An unchecked option uses the disabled recipe and ignores the toggle. `force`
     // skips Playwright's actionability wait. Playwright already refuses to press an
     // `aria-disabled` element, so forcing the click checks that the member also
