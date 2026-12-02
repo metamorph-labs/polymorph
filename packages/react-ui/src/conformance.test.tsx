@@ -16,6 +16,7 @@ import { focusAfterRemovalLaw } from '@polymorph/conformance/focus-after-removal
 import { otpPasteLaw } from '@polymorph/conformance/otp-input'
 import { numberPasteLaw } from '@polymorph/conformance/number-input'
 import { settingsRowNamesLaw } from '@polymorph/conformance/settings-row'
+import { listPressLaw } from '@polymorph/conformance/list-press'
 import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
 import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
@@ -425,6 +426,13 @@ numberPasteLaw('React', reactAdapter)
  * run the same law through `conformanceLaw`.
  */
 settingsRowNamesLaw('React', reactAdapter)
+
+/**
+ * What a press on a Combobox's, a MultiSelect's or a PhoneInput's country field does, and what
+ * keyboard focus alone does not (`@polymorph/conformance/list-press`). The generated shells run the
+ * same law through `conformanceLaw`.
+ */
+listPressLaw('React', reactAdapter)
 
 /**
  * Where focus goes after a submit FormPage's handler refused
