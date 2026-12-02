@@ -163,6 +163,22 @@ const cancel = $derived((): void => {
   else api.setValue([value.start, value.end])
   api.setFocusedValue(at)
 })
+const follow = $derived((): void => {
+  const held = api.value
+  if (held.length === 1) return
+  const same =
+    value === null
+      ? held.length === 0
+      : held.length === 2 &&
+        held[0]?.compare(value.start) === 0 &&
+        held[1]?.compare(value.end) === 0
+  if (same) return
+  const at = api.focusedValue
+  restoring = true
+  if (value === null) api.clearValue({ focus: false })
+  else api.setValue([value.start, value.end])
+  api.setFocusedValue(at)
+})
 const effect1 = () => {
   shownMonth = api.visibleRange.start.toString()
 }
@@ -171,6 +187,10 @@ const effect2 = () => {
   onAnchorChange?.(api.value.length === 1)
 }
 watchEffect(effect2, { watch: () => api.value.length })
+const effect3 = () => {
+  follow()
+}
+watchEffect(effect3, { watch: () => value, mount: false })
 </script>
 
 {@render joined.start?.()

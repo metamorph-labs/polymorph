@@ -94,7 +94,9 @@ Navigation while anchored already spans months (below).
 ## Keyboard model (useRangeCalendar, documented)
 
 Opening the popup (from the trigger by a press, Enter or Space, or with Alt+ArrowDown in a
-segment) focuses the calendar, per `date-picker.md`'s hand-off. Enter/Space
+segment) focuses the calendar, per `date-picker.md`'s hand-off. A press on the field opens it and
+leaves focus in the field, by `date-picker.md`'s rule for a press on the field over both halves'
+segments: a press on the en-dash puts focus in the start's last segment. Enter/Space
 **anchors** the start at the focused day. Arrows, and PageUp/PageDown across months, move the
 focused position, and the highlighted span extends from the anchor to it. Enter/Space again
 **commits** the end. **Escape is two-stage**, as in the brush. The first Escape cancels an
@@ -177,6 +179,11 @@ between the dates that the reader does not know, `to` or `bis`, writes nothing, 
 word does. Text inserted at an end segment fills the end alone. A value a segment cannot hold
 ends the reading in either field, and the end keeps what it held. The range is reported once,
 when the text leaves both dates filled. `@polymorph/conformance/segment-text` holds every web renderer to it.
+
+**A press on the field** opens the calendar and leaves focus in the field, as `date-picker.md`
+says, and `@polymorph/conformance/date-field-press` holds every web renderer to it. Digits typed
+into either half while the calendar is open change the range, and the grid draws the range they
+make as the committed one, in the month it shows.
 
 ## Agent
 

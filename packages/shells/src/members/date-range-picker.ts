@@ -18,6 +18,10 @@ import {
 } from '../dsl'
 import {
   BROWSER_LANGUAGE,
+  CALENDAR_PRESS,
+  CALENDAR_PRESS_CONTEXT,
+  CALENDAR_PRESS_EVENTS,
+  CALENDAR_PRESS_ON,
   DAY_NAME,
   LANGUAGE,
   readBrowserLanguage,
@@ -54,7 +58,7 @@ const half = (name: 'start' | 'end'): SegmentField => ({
   text: `${name}Text`,
   editable: '!disabled',
   invalid: 'fieldInvalid',
-  open: 'if (!disabled) api.setOpen(true)',
+  open: 'openCalendar()',
 })
 
 const START = half('start')
@@ -128,7 +132,8 @@ const DAY = [
  * erased; a half-entered range is never reported. A typed end outside the
  * bounds, or an end before the start, marks the field invalid.
  *
- * Zag's popover machine owns the popup, as it does DatePicker's. Its grid is
+ * Zag's popover machine owns the popup, as it does DatePicker's, and a press
+ * on the field opens it as DatePicker's does (`CALENDAR_PRESS`). Its grid is
  * an internal part on Zag's date-picker machine, inline, in range mode: the
  * first choice anchors the start, the arrows extend the highlighted span from
  * it, and the second choice commits the end, which fills both fields and
@@ -171,6 +176,8 @@ export default describeMember({
     reported: rangeText(SUPPLIED),
     // Whether the grid has a start anchored and no end yet, which holds the popup's Escape.
     anchored: 'false',
+    // Whether the open calendar was opened by a press on the field, which leaves focus there.
+    pressed: 'false',
   },
   derived: {
     // `empty`, `start` and `end` are optional, so a host's messages written before them keep
@@ -204,6 +211,7 @@ export default describeMember({
     ...SEGMENT_SHARED,
     ...segmentHandlers(START, RANGE),
     ...segmentHandlers(END, RANGE),
+    ...CALENDAR_PRESS,
   },
   machine: {
     of: 'popover',
@@ -218,10 +226,13 @@ export default describeMember({
       // The one focus hand-off: the grid's focused day, its one tab stop.
       initialFocusEl:
         '() => (sheetPanel ?? panel)?.querySelector<HTMLElement>(\'[tabindex="0"]\') ?? null',
+      // A press on the field opens the calendar and leaves focus in the field (`date-field.ts`).
+      ...CALENDAR_PRESS_CONTEXT,
     },
     events: {
       // The first stage of Escape: with an anchor set, the popup stays and the grid cancels the span.
       onEscapeKeyDown: { run: 'anchored && details.preventDefault()' },
+      ...CALENDAR_PRESS_EVENTS,
     },
   },
   // The spec's `agent` fence. The member holds the two drafts, so `set` and `clear` write them
@@ -282,6 +293,8 @@ export default describeMember({
         class: ['field'],
         ref: 'field',
         spread: ['api.getAnchorProps()'],
+        // A press on the field opens the calendar (`date-field.ts`).
+        on: CALENDAR_PRESS_ON,
         attrs: {
           role: lit('group'),
           'aria-label': 'ariaLabel',
@@ -437,8 +450,9 @@ export default describeMember({
         travel: "'next'",
         // The first day of the month on screen, as ISO text, which orders as dates do.
         shownMonth: "''",
-        // Whether the next value change is the cancel restoring the committed range. That change
-        // is not a choice, so it commits nothing and the popup stays open.
+        // Whether the next value change is the cancel restoring the committed range, or a range
+        // typed into the field. That change is not a choice, so it commits nothing and the popup
+        // stays open.
         restoring: 'false',
       },
       derived: {
@@ -465,6 +479,12 @@ export default describeMember({
         // change, which `restoring` marks.
         cancel:
           '(): void => { if (api.value.length !== 1) return; const at = api.focusedValue; restoring = true; if (value === null) api.clearValue({ focus: false }); else api.setValue([value.start, value.end]); api.setFocusedValue(at) }',
+        // A range the field's segments make while the grid is open is drawn as the committed
+        // range, in the month on screen, as React Aria's grid draws its value. A span in progress
+        // is left as it is. The machine reports the new value as a change, which `restoring`
+        // marks, so it commits nothing and the popup stays open.
+        follow:
+          '(): void => { const held = api.value; if (held.length === 1) return; const same = value === null ? held.length === 0 : held.length === 2 && held[0]?.compare(value.start) === 0 && held[1]?.compare(value.end) === 0; if (same) return; const at = api.focusedValue; restoring = true; if (value === null) api.clearValue({ focus: false }); else api.setValue([value.start, value.end]); api.setFocusedValue(at) }',
       },
       machine: {
         of: 'date-picker',
@@ -498,6 +518,8 @@ export default describeMember({
         { run: 'shownMonth = api.visibleRange.start.toString()' },
         // Whether a start is anchored, which holds the popup's first Escape.
         { watch: 'api.value.length', run: "emit('anchorChange', api.value.length === 1)" },
+        // A range typed into the field while the grid is open.
+        { watch: 'value', mount: false, run: 'follow()' },
       ],
       template: el(
         'div',

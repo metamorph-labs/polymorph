@@ -202,6 +202,86 @@ export function segmentHandlers(
 }
 
 /**
+ * A press on a field that has a calendar, DatePicker's or DateRangePicker's,
+ * as the React members take it through React Aria's field press
+ * (`date-picker.md`, A11y): `derived` functions over the member's `field`,
+ * `panel`, `sheetPanel`, `disabled`, `sheeting` and popover `api`, and the
+ * `pressed` state, which says the open calendar was opened by a press on the
+ * field.
+ *
+ * A press between or around the segments puts focus in a segment, by the
+ * React member's rule (`pressedSegment` in `DatePicker.tsx`), which is React
+ * Aria's field press counting segments only: the last segment before the
+ * pressed point, else the last one inside the pressed element, and from there
+ * back to the first of the empty segments before it. A press on a segment
+ * focuses it, as the browser does.
+ * Either press then opens the calendar, unless it is on one of the field's
+ * buttons or the field is disabled. Focus stays where the press put it, so the
+ * reader can type at once, except in the sheet, which covers the field and
+ * takes focus onto the calendar's day, as the calendar button's press does.
+ * Alt+ArrowDown in a segment opens the calendar onto its focused day, and
+ * moves focus to that day while the calendar is open.
+ */
+export const CALENDAR_PRESS: Readonly<Record<string, Expr>> = {
+  pressSegment: [
+    '(event: MouseEvent): void => {',
+    'const target = event.target as Element;',
+    "if (disabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return;",
+    'event.preventDefault();',
+    "const all = [...(field?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])];",
+    'const before = all.filter((segment) => (segment.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0).at(-1);',
+    'const inside = all.filter((segment) => target.contains(segment)).at(-1);',
+    'const chosen = before ?? inside;',
+    'if (chosen === undefined) return;',
+    'let at = all.indexOf(chosen);',
+    "while (at > 0 && all[at]?.hasAttribute('data-placeholder') && all[at - 1]?.hasAttribute('data-placeholder')) at -= 1;",
+    'all[at]?.focus()',
+    '}',
+  ].join(' '),
+  pressOpen: [
+    '(event: MouseEvent): void => {',
+    "if (disabled || api.open || (event.target as Element).closest('button') !== null) return;",
+    'pressed = !sheeting;',
+    'api.setOpen(true)',
+    '}',
+  ].join(' '),
+  openCalendar: [
+    '(): void => {',
+    'if (disabled) return;',
+    'if (!api.open) { api.setOpen(true); return }',
+    '(sheetPanel ?? panel)?.querySelector<HTMLElement>(\'[tabindex="0"]\')?.focus()',
+    '}',
+  ].join(' '),
+}
+
+/**
+ * The popover machine's side of `CALENDAR_PRESS`. An open a press began
+ * leaves focus where it is; every other open hands focus to the calendar's
+ * focused day. The field is not outside the calendar: a press on a segment or
+ * between them, or focus that moves among the field's segments and buttons,
+ * keeps it open. A press on the clear button closes it, as a press outside
+ * does, and the calendar button toggles it, as the machine's trigger.
+ */
+export const CALENDAR_PRESS_CONTEXT: Readonly<Record<string, Expr>> = {
+  autoFocus: '!pressed',
+  onPointerDownOutside:
+    "(event) => ((target) => target instanceof Element && field?.contains(target) === true && target.closest('button') === null && event.preventDefault())(event.detail.originalEvent.target)",
+  onFocusOutside:
+    '(event) => ((target) => target instanceof Node && field?.contains(target) === true && event.preventDefault())(event.detail.originalEvent.target)',
+}
+
+/** The popover machine's event for `CALENDAR_PRESS`: an open a press began ends when the calendar closes. */
+export const CALENDAR_PRESS_EVENTS = {
+  onOpenChange: { run: '!details.open && (pressed = false)' },
+} as const
+
+/** The field's handlers for `CALENDAR_PRESS`. */
+export const CALENDAR_PRESS_ON = {
+  mousedown: { run: 'pressSegment($event)' },
+  click: { run: 'pressOpen($event)' },
+} as const
+
+/**
  * What a segment says to assistive software as its value: its text, or the
  * member's word for an empty segment, `say.empty`, which every member that
  * draws a segment row holds.

@@ -161,6 +161,22 @@ export default function DateRangePickerRangeCalendar(
       else api.value.setValue([props.value.start, props.value.end])
       api.value.setFocusedValue(at)
     })
+    const follow = createDerived(() => (): void => {
+      const held = api.value.value
+      if (held.length === 1) return
+      const same =
+        props.value === null
+          ? held.length === 0
+          : held.length === 2 &&
+            held[0]?.compare(props.value.start) === 0 &&
+            held[1]?.compare(props.value.end) === 0
+      if (same) return
+      const at = api.value.focusedValue
+      restoring.value = true
+      if (props.value === null) api.value.clearValue({ focus: false })
+      else api.value.setValue([props.value.start, props.value.end])
+      api.value.setFocusedValue(at)
+    })
     const effect1 = () => {
       shownMonth.value = api.value.visibleRange.start.toString()
     }
@@ -172,6 +188,14 @@ export default function DateRangePickerRangeCalendar(
       createMemo(() => api.value.value.length),
       effect2,
       true,
+    )
+    const effect3 = () => {
+      follow.value()
+    }
+    watchEffect(
+      createMemo(() => props.value),
+      effect3,
+      false,
     )
     return (
       <div

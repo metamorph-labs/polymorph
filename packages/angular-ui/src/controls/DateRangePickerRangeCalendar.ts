@@ -259,6 +259,22 @@ export class DateRangePickerRangeCalendar {
     else this.api.value.setValue([this.$p.value.start, this.$p.value.end])
     this.api.value.setFocusedValue(at)
   })
+  protected readonly follow = derived(() => (): void => {
+    const held = this.api.value.value
+    if (held.length === 1) return
+    const same =
+      this.$p.value === null
+        ? held.length === 0
+        : held.length === 2 &&
+          held[0]?.compare(this.$p.value.start) === 0 &&
+          held[1]?.compare(this.$p.value.end) === 0
+    if (same) return
+    const at = this.api.value.focusedValue
+    this.restoring.value = true
+    if (this.$p.value === null) this.api.value.clearValue({ focus: false })
+    else this.api.value.setValue([this.$p.value.start, this.$p.value.end])
+    this.api.value.setFocusedValue(at)
+  })
 
   constructor() {
     mountEffect(() => this.effect1())
@@ -266,6 +282,11 @@ export class DateRangePickerRangeCalendar {
       () => this.api.value.value.length,
       () => this.effect2(),
       true,
+    )
+    watchEffect(
+      () => this.$p.value,
+      () => this.effect3(),
+      false,
     )
   }
 
@@ -429,5 +450,9 @@ export class DateRangePickerRangeCalendar {
 
   private effect2(): void {
     this.$.emit(this.onAnchorChange, 'onAnchorChange', this.api.value.value.length === 1)
+  }
+
+  private effect3(): void {
+    this.follow.value()
   }
 }
