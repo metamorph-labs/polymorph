@@ -16,6 +16,7 @@ import {
 } from '@polymorph/registry/behaviour'
 
 import { authPageLaw } from './auth-page'
+import { dateFieldPressLaw } from './date-field-press'
 import { errorSummaryLaw } from './error-summary'
 import { focusAfterRemovalLaw } from './focus-after-removal'
 import { formPageSubmitLaw } from './form-page-submit'
@@ -348,6 +349,7 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   formPageSubmitLaw(shell, adapter)
   sliderWidthLaw(shell, adapter)
   authPageLaw(shell, adapter)
+  dateFieldPressLaw(shell, adapter)
 }
 
 /** The statements of `FALSE_STATEMENTS` a contract fence writes. */

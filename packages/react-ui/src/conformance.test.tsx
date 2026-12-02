@@ -19,6 +19,7 @@ import { settingsRowNamesLaw } from '@polymorph/conformance/settings-row'
 import { formPageSubmitLaw } from '@polymorph/conformance/form-page-submit'
 import { sliderWidthLaw } from '@polymorph/conformance/slider-width'
 import { authPageLaw } from '@polymorph/conformance/auth-page'
+import { dateFieldPressLaw } from '@polymorph/conformance/date-field-press'
 import { agentConformanceLaw, FALSE_STATEMENTS, isAgentText } from '@polymorph/conformance/law'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { gallerySlug } from '@polymorph/react'
@@ -444,6 +445,12 @@ sliderWidthLaw('React', reactAdapter)
  * through `conformanceLaw`.
  */
 authPageLaw('React', reactAdapter)
+
+/**
+ * A press on DatePicker's and DateRangePicker's field (`@polymorph/conformance/date-field-press`).
+ * The generated shells run the same law through `conformanceLaw`.
+ */
+dateFieldPressLaw('React', reactAdapter)
 
 describe('the runner’s statements are the registry’s', () => {
   it('takes every statement the grammar can write', () => {
