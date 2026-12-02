@@ -514,28 +514,6 @@ export function keepKeysFromField(event: KeyboardEvent<HTMLElement>): void {
   if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
 }
 
-/** A press or a focus outside the popup, as Radix's dismissable layer reports it. */
-type OutsideEvent = CustomEvent<{ originalEvent: Event }>
-
-/** What `useFieldPress` gives the field and the popup. */
-export interface FieldPress {
-  /**
-   * Merged into the field's own props, after React Aria's. The press is read in the capture
-   * phase, because each segment row is a React Aria press responder that stops the click there.
-   */
-  fieldProps: {
-    onClickCapture: (event: MouseEvent<HTMLElement>) => void
-    onKeyDown: (event: KeyboardEvent<HTMLElement>) => void
-  }
-  /** Spread on the popover's content. */
-  contentProps: {
-    onPointerDownOutside: (event: OutsideEvent) => void
-    onFocusOutside: (event: OutsideEvent) => void
-  }
-  /** Whether the open popup was opened by a press on the field. */
-  pressed: () => boolean
-}
-
 /**
  * A press on the field opens the popup (`date-picker.md`, A11y). The press is a click, so a mouse
  * press, a touch tap and a pen press all open it, and focus alone (Tab, `focus()`, focus that an
@@ -550,8 +528,13 @@ export interface FieldPress {
  * While the popup is open, the field is not outside it: a press on a segment or between them, or
  * focus moving among the field's segments and buttons, leaves it open. A press on the clear button
  * still counts as outside, as it does whichever way the popup opened. Focus that leaves both the
- * field and the popup closes it, as before. Alt+ArrowDown in the field while the popup is open
+ * field and the popup closes it. Alt+ArrowDown in the field while the popup is open
  * moves focus to the calendar's focused day, as it does when it opens the popup.
+ *
+ * The field's props are merged after React Aria's. The press is read in the capture phase,
+ * because each segment row is a React Aria press responder that stops the click there. The
+ * content's props are spread on the popover's content, and `pressed` says whether the open popup
+ * was opened by a press on the field.
  *
  * Exported for the range picker, whose field is pressable for the same reason.
  */
@@ -569,7 +552,7 @@ export function useFieldPress({
   setOpen: (open: boolean) => void
   disabled: boolean
   sheeting: boolean
-}): FieldPress {
+}) {
   const pressedOpen = useRef(false)
 
   // An open that a press began ends when the popup closes.
@@ -582,7 +565,7 @@ export function useFieldPress({
 
   return {
     fieldProps: {
-      onClickCapture(event) {
+      onClickCapture(event: MouseEvent<HTMLElement>) {
         const target = event.target
         if (disabled || !(target instanceof Element) || target.closest('button') !== null) return
         if (target.closest('[data-segment]') === null && field.current !== null) {
@@ -593,7 +576,7 @@ export function useFieldPress({
         pressedOpen.current = !sheeting
         setOpen(true)
       },
-      onKeyDown(event) {
+      onKeyDown(event: KeyboardEvent<HTMLElement>) {
         if (!open || !event.altKey || event.key !== 'ArrowDown') return
         const day = panel.current?.querySelector('[tabindex="0"]')
         if (!(day instanceof HTMLElement)) return
@@ -602,11 +585,11 @@ export function useFieldPress({
       },
     },
     contentProps: {
-      onPointerDownOutside(event) {
+      onPointerDownOutside(event: CustomEvent<{ originalEvent: Event }>) {
         const target = event.detail.originalEvent.target
         if (inField(target) && target.closest('button') === null) event.preventDefault()
       },
-      onFocusOutside(event) {
+      onFocusOutside(event: CustomEvent<{ originalEvent: Event }>) {
         if (inField(event.detail.originalEvent.target)) event.preventDefault()
       },
     },

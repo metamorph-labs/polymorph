@@ -7,7 +7,8 @@ Behaviour comes from **React Aria** `useDatePicker` / `useDateField` / `useDateS
 places the popup, and the popup takes no focus scope of its own. The segments keep DOM focus.
 The calendar takes focus only when the user opens it from the trigger or with Alt+ArrowDown
 (`README-substrates.md` §4's one permitted hand-off: trigger → calendar, owned by Radix as in a
-popover). A press on the field opens it too, and leaves focus in the segments (A11y).
+popover). A press on the field opens it too, and leaves focus in the segments, as the A11y
+section says.
 
 The field works **without** the popup. The segments are the primary input and the calendar is
 an aid. This justifies the calendar's bundle cost (`README-substrates.md` §8): typing,
