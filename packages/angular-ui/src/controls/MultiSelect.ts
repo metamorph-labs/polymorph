@@ -859,9 +859,14 @@ export class MultiSelect {
     this.api.value.focus()
   })
   protected readonly pressField = derived(() => (event: MouseEvent) => {
-    if ((event.target as HTMLElement).closest('button, input')) return
-    event.preventDefault()
-    this.api.value.focus()
+    const target = event.target as HTMLElement
+    if (target.closest('button')) return
+    if (!target.closest('input')) {
+      event.preventDefault()
+      this.api.value.focus()
+    }
+    if (event.button === 0 && !this.$p.disabled && !this.api.value.open)
+      this.api.value.setOpen(true)
   })
   protected readonly leave = derived(() => (event: FocusEvent) => {
     const landed = event.relatedTarget as Node | null

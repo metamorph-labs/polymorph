@@ -220,6 +220,7 @@ names a date segment), so a form with two phone fields names their two country c
 The number is a textbox named by the field's label. Tab moves from the country to the number.
 Combobox's keys work on the country: ArrowDown opens the list, the arrows move through it
 without moving DOM focus, Enter chooses, and Escape closes and restores the chosen country.
+A press on the country opens the list, and keyboard focus alone does not, as on Combobox.
 The list's count is announced through Combobox's live region in `messages.countriesShown`.
 
 ```contract

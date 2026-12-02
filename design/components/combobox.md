@@ -139,7 +139,12 @@ follows its own projection.
 React Aria's combobox pattern: `role="combobox"` + `aria-expanded` +
 `aria-controls` + `aria-activedescendant` on the input; options are
 `role="option"` with `aria-selected`. ArrowDown opens the list, and arrow keys navigate
-without moving DOM focus. Escape closes the list and, in the same press, reverts the draft to
+without moving DOM focus. A press on the field, on its text or beside it, opens the list the
+chevron opens, every option, and leaves focus in the text, so the reader types at once and the
+typing filters the list; in a narrow window it opens the sheet. A press on an open field leaves
+it open. Keyboard focus alone opens nothing, so tabbing through a form or focus put back on the
+field by a closing overlay leaves the list closed, and a disabled field opens nothing. The
+press is held by `listPressLaw` (`packages/conformance/src/list-press.ts`). Escape closes the list and, in the same press, reverts the draft to
 the selected option's label, which is React Aria's order: with nothing selected the draft
 clears, and a committed selection is never cleared by Escape. Loading and empty states announce
 politely ("Loading options…", then "{n} options", "1 option" for one, or the empty message)

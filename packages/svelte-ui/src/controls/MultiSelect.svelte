@@ -513,9 +513,13 @@ const toggle = $derived(() => {
   api.focus()
 })
 const pressField = $derived((event: MouseEvent) => {
-  if ((event.target as HTMLElement).closest('button, input')) return
-  event.preventDefault()
-  api.focus()
+  const target = event.target as HTMLElement
+  if (target.closest('button')) return
+  if (!target.closest('input')) {
+    event.preventDefault()
+    api.focus()
+  }
+  if (event.button === 0 && !disabled && !api.open) api.setOpen(true)
 })
 const leave = $derived((event: FocusEvent) => {
   const landed = event.relatedTarget as Node | null

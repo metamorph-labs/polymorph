@@ -188,6 +188,7 @@ const invalid = $derived(
 let query = $state(options.find((option) => option.value === (value ?? defaultValue))?.label ?? '')
 let showAll = $state(false)
 let loadMoreAt = $state(-1)
+let frame = $state<HTMLElement | null>(null)
 let input = $state<HTMLElement | null>(null)
 let list = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
@@ -225,7 +226,7 @@ const requestMore = $derived(
     ((loadMoreAt = options.length), onLoadMore?.(), true),
 )
 const emitBlur = $derived((event: FocusEvent) => setTimeout(() => onBlur?.(event)))
-const documentDirection = useDirection(() => input)
+const documentDirection = useDirection(() => frame)
 const service = useMachine(
   {
     ...zag.machine,
@@ -269,7 +270,10 @@ const service = useMachine(
       positioning: { placement: 'bottom-start' as const, gutter: 2, sameWidth: false },
       ids: id === undefined ? undefined : { input: id },
       onPointerDownOutside: (event) =>
-        panel?.contains(event.detail.originalEvent.target as Node) && event.preventDefault(),
+        ((target) =>
+          (panel?.contains(target) ||
+            (frame?.contains(target) && target.closest('button') === null)) &&
+          event.preventDefault())(event.detail.originalEvent.target as Element),
       onValueChange: (details) => {
         onChange?.(details.value[0] ?? null)
       },
@@ -280,7 +284,10 @@ const service = useMachine(
       },
       onOpenChange: (details) => {
         ;((showAll =
-          details.open && (details.reason === 'trigger-click' || details.reason === 'arrow-key')),
+          details.open &&
+          (details.reason === 'trigger-click' ||
+            details.reason === 'input-click' ||
+            details.reason === 'arrow-key')),
           !details.open && details.reason === 'escape-key' && revert())
       },
     }) as Partial<zag.Props>,
@@ -291,6 +298,16 @@ const revert = $derived(
     (allowsCustomValue && api.value.length === 0) ||
     api.setInputValue(options.find((option) => option.value === api.value[0])?.label ?? ''),
 )
+const pressField = $derived((event: MouseEvent) => {
+  if (event.button !== 0 || disabled) return
+  const target = event.target as HTMLElement
+  if (target.closest('button')) return
+  if (target !== input) {
+    event.preventDefault()
+    api.focus()
+  }
+  if (!api.open) api.setOpen(true, 'input-click')
+})
 const showClear = $derived(clearable && api.inputValue !== '' && !disabled)
 const showEmpty = $derived(api.open && !loading && shown.length === 0)
 const announcement = $derived(
@@ -376,6 +393,7 @@ onDestroy(() => release3?.())
 {@render joined.start?.()
 }{#if joined.shown
   }<div
+    bind:this={frame}
     class={styles.field}
     id={api.getControlProps().id}
     data-size={size}
@@ -385,6 +403,7 @@ onDestroy(() => release3?.())
     data-loading={(loading) ? '' : undefined}
     data-sheeting={(sheeting && api.open) ? '' : undefined}
     data-member="combobox"
+    onmousedown={(event) => { pressField(event) }}
     ><input
       bind:this={input}
       {...attributes(mergeParts(api.getInputProps(), { onKeydown: (event: KeyboardEvent) => { if (event.key === 'Tab') api.open && api.highlightedValue !== null && api.selectValue(api.highlightedValue) }, onFocusout: (event: FocusEvent) => { emitBlur(event) } }))}

@@ -552,11 +552,21 @@ export function MultiSelect({
     }
   }
 
-  /** Clicking the container focuses the input, except on parts that are controls themselves. */
+  /**
+   * A press on the field opens the list, as the chevron does, at the maximum too (the spec's A11y
+   * cell). A press beside the text, on a chip's words or the space around them, puts focus in the
+   * text, so the reader types at once. The field's buttons keep their own presses. Only a pointer
+   * opens it this way: keyboard focus sends no `mousedown`, so tabbing in, or focus put back on
+   * the field, opens nothing, and a touch sends one only for a tap.
+   */
   function handleMouseDown(event: MouseEvent<HTMLDivElement>): void {
-    if ((event.target as HTMLElement).closest('button, input')) return
-    event.preventDefault()
-    inputRef.current?.focus()
+    const target = event.target as HTMLElement
+    if (target.closest('button')) return
+    if (!target.closest('input')) {
+      event.preventDefault()
+      inputRef.current?.focus()
+    }
+    if (event.button === 0 && !disabled && !open) openPopup()
   }
 
   /**
@@ -923,7 +933,7 @@ export function MultiSelect({
 
             `onPointerDownOutside` ignores presses on the field. The field is the other
             half of this control, and a press on it (the chevron toggle, a chip's
-            remove) must not dismiss before the toggle runs. Radix Popover does the
+            remove, a press on the text) must not dismiss before its own handler runs. Radix Popover does the
             same for its own Trigger, and this field acts as that trigger.
           */}
           <PopoverPrimitive.Content

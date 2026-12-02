@@ -151,7 +151,8 @@ const popup = (): Node[] => [
  * value is the member's and always in options order, so the machine's is
  * controlled by it and a toggle is reordered before it is reported. The text
  * is the member's too: it filters by the locale's collation at base
- * sensitivity, as React Aria's `useFilter` does, and typing opens the list.
+ * sensitivity, as React Aria's `useFilter` does, and typing opens the list, as
+ * a press on the field does; keyboard focus alone opens nothing.
  * The input's keys are the member's, because they follow React's model:
  * arrows walk the enabled rows without wrapping and open the list at its first
  * or last row, Enter toggles the highlighted row and keeps the list open, a
@@ -409,11 +410,18 @@ export default describeMember({
       api.setOpen(!api.open)
       api.focus()
     }`,
-    // A press on the field focuses the input, except on parts that are controls themselves.
+    // A press on the field opens the list, as the chevron does, at the maximum too. A press beside
+    // the text, on a chip's words or the space around them, puts focus in the text, so the reader
+    // types at once. The field's buttons keep their own presses. Keyboard focus sends no
+    // `mousedown`, so it opens nothing, and a touch sends one only for a tap.
     pressField: `(event: MouseEvent) => {
-      if ((event.target as HTMLElement).closest('button, input')) return
-      event.preventDefault()
-      api.focus()
+      const target = event.target as HTMLElement
+      if (target.closest('button')) return
+      if (!target.closest('input')) {
+        event.preventDefault()
+        api.focus()
+      }
+      if (event.button === 0 && !disabled && !api.open) api.setOpen(true)
     }`,
     // Focus leaving the field and the panel closes the list and blurs the member, as React's
     // blur does. The machine hears focus that arrives outside, and not focus that arrives

@@ -116,8 +116,10 @@ const popup = (): Node[] => [
  * The member filters. Its query is the typed text, and the list is every
  * option whose label contains it (or starts with it), compared by the
  * locale's collation at base sensitivity, as React Aria's `useFilter` does.
- * Opening from the chevron or an arrow key shows every option, and the next
- * keystroke filters again. Escape closes the list and, in the same press,
+ * Opening from the chevron, a press on the field or an arrow key shows every
+ * option, and the next keystroke filters again. A press on the field, on its
+ * text or beside it, opens the list with focus in the text; keyboard focus
+ * alone opens nothing. Escape closes the list and, in the same press,
  * reverts the draft to the chosen option's label (to nothing when none is
  * chosen, and keeps it under `allowsCustomValue`): the machine closes on
  * Escape, and the member reverts when the machine reports why it closed.
@@ -179,6 +181,20 @@ export default describeMember({
     // Escape's revert: the chosen option's label, or nothing; a kept custom draft stays.
     revert:
       "() => (allowsCustomValue && api.value.length === 0) || api.setInputValue(options.find((option) => option.value === api.value[0])?.label ?? '')",
+    // A press on the field opens the list the chevron opens, every option, and a press beside the
+    // text puts focus in it, so the reader types at once. The field's buttons keep their own
+    // presses. Keyboard focus sends no `mousedown`, so it opens nothing, and a touch sends one only
+    // for a tap.
+    pressField: `(event: MouseEvent) => {
+      if (event.button !== 0 || disabled) return
+      const target = event.target as HTMLElement
+      if (target.closest('button')) return
+      if (target !== input) {
+        event.preventDefault()
+        api.focus()
+      }
+      if (!api.open) api.setOpen(true, 'input-click')
+    }`,
     showClear: "clearable && api.inputValue !== '' && !disabled",
     showEmpty: 'api.open && !loading && shown.length === 0',
     // One live region, in the field: a region that mounts with its words announces nothing.
@@ -205,9 +221,11 @@ export default describeMember({
       // Two pixels: the panel's border must not merge with the field's. The recipe sets the width.
       positioning: "{ placement: 'bottom-start' as const, gutter: 2, sameWidth: false }",
       ids: 'id === undefined ? undefined : { input: id }',
-      // The skeleton and empty rows are part of the panel, not outside it.
+      // The skeleton and empty rows are part of the panel, not outside it. A press on the field
+      // outside its buttons opens the list or moves the caret, so it does not close the list first;
+      // the clear button's press still does.
       onPointerDownOutside:
-        '(event) => panel?.contains(event.detail.originalEvent.target as Node) && event.preventDefault()',
+        "(event) => ((target) => (panel?.contains(target) || (frame?.contains(target) && target.closest('button') === null)) && event.preventDefault())(event.detail.originalEvent.target as Element)",
     },
     // On Apple platforms the machine speaks the highlighted option in a live region of its own,
     // because Safari's VoiceOver does not follow a combobox's active descendant. It adds
@@ -220,7 +238,7 @@ export default describeMember({
         run: "((query = details.inputValue), details.reason === 'input-change' && (showAll = false), emit('inputChange', details.inputValue))",
       },
       onOpenChange: {
-        run: "((showAll = details.open && (details.reason === 'trigger-click' || details.reason === 'arrow-key')), !details.open && details.reason === 'escape-key' && revert())",
+        run: "((showAll = details.open && (details.reason === 'trigger-click' || details.reason === 'input-click' || details.reason === 'arrow-key')), !details.open && details.reason === 'escape-key' && revert())",
       },
     },
   },
@@ -286,6 +304,7 @@ export default describeMember({
       {
         part: 'field',
         class: ['field'],
+        ref: 'frame',
         attrs: {
           // The machine anchors the panel to this element, which it finds by this id.
           id: 'api.getControlProps().id',
@@ -298,6 +317,7 @@ export default describeMember({
           'data-sheeting': flag('sheeting && api.open'),
           ...identity('Combobox'),
         },
+        on: { mousedown: run('pressField($event)') },
       },
       [
         el('input', {
