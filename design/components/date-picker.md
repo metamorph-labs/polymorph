@@ -150,7 +150,7 @@ the calendar's focused day while the calendar is open.
 
 Focus alone opens nothing: Tab, a script's `focus()`, or the focus a closing calendar returns to
 the trigger. A disabled field opens nothing, and a press on the clear button or the trigger
-does what it does without one. While the calendar is open, the field is not outside it: a press
+keeps its own action. While the calendar is open, the field is not outside it: a press
 on the field leaves it open and does not close it in between, and focus that moves among the
 field's segments and buttons keeps it open. Typed digits change the date, and the calendar marks
 the date they make. Escape closes the calendar and leaves focus in the field. A press on a day
