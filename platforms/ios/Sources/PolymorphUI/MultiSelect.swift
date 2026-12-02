@@ -299,7 +299,10 @@ private struct PMMultiSelectField: View {
       .accessibilityLabel(Text(props.messages?.showOptions ?? PMStrings.multiSelectShowOptions))
     }
     .padding(.vertical, space.s1)
-    .padding(.horizontal, space.s2)
+    // A chip sits close to the edge and text does not: with nothing chosen,
+    // the placeholder starts at Input's inset.
+    .padding(.leading, chosen.isEmpty ? metrics.padding : space.s2)
+    .padding(.trailing, space.s2)
     .frame(maxWidth: .infinity, minHeight: metrics.height, alignment: .leading)
     .modifier(
       PMFieldBox(invalid: invalid, disabled: disabled, readOnly: false, focused: false, held: open))

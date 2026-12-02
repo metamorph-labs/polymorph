@@ -49,7 +49,7 @@ Attributes: container `data-size`, `data-invalid?`, `data-disabled?`,
 
 | Part | Tokens |
 | --- | --- |
-| container | Input's recipe (`input.md`) in every state, plus: `flex-wrap` · row gap `--pm-space-1` · column gap `--pm-space-1` · padding `--pm-space-1` `--pm-space-2` · min-height `--pm-control-height-{size}` · height grows with wrapping (the only Input-style field that grows) · seat `--pm-shadow-control` (`none` disabled), as in Input's seat row |
+| container | Input's recipe (`input.md`) in every state, plus: `flex-wrap` · row gap `--pm-space-1` · column gap `--pm-space-1` · padding `--pm-space-1` `--pm-space-2`, and with no chip the start is Input's inset for the size (`--pm-space-4`, `--pm-space-5`, `--pm-space-6`), so the entry's text starts where Input's does · min-height `--pm-control-height-{size}` · height grows with wrapping (the only Input-style field that grows) · seat `--pm-shadow-control` (`none` disabled), as in Input's seat row |
 | chip | height `calc(var(--pm-control-height-sm) - var(--pm-space-2))` · padding-inline `--pm-space-2` · gap `--pm-space-1` · radius `--pm-radius-pill` (the tag shape: a pill in every geometry, including terminal's "rare tag that must read as a tag") · bg `--pm-bg-subtle` · border `1px solid --pm-border-subtle` · label `text.sm` `--pm-text-primary`, ellipsis past `calc(var(--pm-space-10) * 2)` |
 | chip remove | Icon `close` `sm` `--pm-text-muted` · hover `--pm-danger-text` · its own focus ring per conventions §4 (a chip is a composite: label + one labelled button) |
 | chip focused | border `--pm-border-focus-solid` (keyboard walk: the arrows from the input traverse chips, mirrored right to left) |

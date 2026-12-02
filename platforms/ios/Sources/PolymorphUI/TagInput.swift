@@ -2,7 +2,8 @@
 // values, each shown as a chip. Input's container in every state, the one
 // field of the family that grows: the chips and the text entry wrap onto as
 // many lines as they need, `space-1` apart, inside `space-1` and `space-2` of
-// padding, at least the control height of `size` tall. A chip is the shared
+// padding (Input's inset at the start while there is no chip), at least the
+// control height of `size` tall. A chip is the shared
 // pill (`PMChip`) with its remove button; the text entry takes the rest of
 // its line, at least half a `space-10` step wide.
 //
@@ -65,7 +66,10 @@ public struct PMTagInput: PMTagInputRendering {
         .frame(minHeight: line)
     }
     .padding(.vertical, space.s1)
-    .padding(.horizontal, space.s2)
+    // A chip sits close to the edge and text does not: with no tag, the
+    // entry starts at Input's inset.
+    .padding(.leading, tags.isEmpty ? metrics.padding : space.s2)
+    .padding(.trailing, space.s2)
     .frame(maxWidth: .infinity, minHeight: metrics.height, alignment: .leading)
     .modifier(
       PMFieldBox(invalid: invalid, disabled: disabled, readOnly: full, focused: focused))

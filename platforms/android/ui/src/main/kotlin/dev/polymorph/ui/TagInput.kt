@@ -237,7 +237,14 @@ object PMTagInput : PMTagInputRendering {
                     hovered = hovered,
                 )
                 .heightIn(min = metrics.height)
-                .padding(horizontal = space.s2, vertical = space.s1),
+                // A chip sits close to the edge and text does not: with no tag, the entry
+                // starts at Input's inset.
+                .padding(
+                    start = if (shownTags.isEmpty()) metrics.padding else space.s2,
+                    end = space.s2,
+                    top = space.s1,
+                    bottom = space.s1,
+                ),
         ) {
             PMChipFlow(spacing = space.s1, lastMinWidth = space.s10 / PMRecipe.entryMinWidth) {
                 for (tag in shownTags) {

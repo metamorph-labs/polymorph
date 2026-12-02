@@ -207,7 +207,14 @@ object PMMultiSelect : PMMultiSelectRendering {
                         .pmHitTarget()
                         .pmFieldBox(invalid = invalid, disabled = disabled, readOnly = false, focused = focused, hovered = hovered, held = open)
                         .heightIn(min = metrics.height)
-                        .padding(horizontal = space.s2, vertical = space.s1),
+                        // A chip sits close to the edge and text does not: with nothing
+                        // chosen, the placeholder starts at Input's inset.
+                        .padding(
+                            start = if (chosen.isEmpty()) metrics.padding else space.s2,
+                            end = space.s2,
+                            top = space.s1,
+                            bottom = space.s1,
+                        ),
                     horizontalArrangement = Arrangement.spacedBy(space.s1),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
