@@ -243,7 +243,10 @@ export function ImageEditor({
   function onImageLoad() {
     const image = imageRef.current
     if (image === null) return
-    framed.current = false
+    // A stage that is already measured frames the image in the commit that shows it. Left to the
+    // measuring effect, the image is painted once before it is centred.
+    framed.current = viewport !== null
+    if (viewport !== null) setCenter(initialCenter(viewport))
     setNatural({ width: image.naturalWidth, height: image.naturalHeight })
     setZoom(ZOOM_MIN)
     setTurns(0)

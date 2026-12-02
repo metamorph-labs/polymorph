@@ -163,6 +163,25 @@ describe('the frame', () => {
     expect(painted).toBeCloseTo(scale, 4)
   })
 
+  it('is centred in the commit that shows the image', async () => {
+    const root = mount()
+    // Every transform the image is given, read as each commit lands.
+    const seen: string[] = []
+    const observer = new MutationObserver(() => {
+      const transform = image(root).style.transform
+      if (transform !== '') seen.push(transform)
+    })
+    observer.observe(image(root), { attributes: true, attributeFilter: ['style'] })
+    await loaded(root)
+    // The measuring effect follows the commit, so a frame given after it would land here.
+    await new Promise((settle) => setTimeout(settle, 50))
+    observer.disconnect()
+    const view = stage(root).getBoundingClientRect()
+    const centred = `translate(${view.width / 2 - 640 / 2}px, ${view.height / 2 - 480 / 2}px)`
+    expect(seen.length).toBeGreaterThan(0)
+    for (const transform of seen) expect(transform.startsWith(centred)).toBe(true)
+  })
+
   it('pans by pointer capture and clamps at the edge', async () => {
     const root = mount()
     await loaded(root)
