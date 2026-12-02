@@ -144,6 +144,8 @@ export interface ComboboxProps {
 [attr.data-loading]="e7()"
 [attr.data-sheeting]="e8()"
 data-member="combobox"
+(mousedown)="h1($event)"
+[pmRef]="frame"
 ><!-- trigger -->
 <input
 [pmSpread]="e9()"
@@ -160,7 +162,7 @@ type="hidden"
 [attr.class]="e15()"
 type="button"
 [attr.aria-label]="e16()"
-(click)="h3()"
+(click)="h4()"
 ><pm-icon
 name="clear"
 [size]="e17()"
@@ -440,6 +442,7 @@ export class Combobox {
   )
   protected readonly showAll = cell(() => false)
   protected readonly loadMoreAt = cell(() => -1)
+  protected readonly frame = elementRef<HTMLElement>()
   protected readonly input = elementRef<HTMLElement>()
   protected readonly list = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
@@ -496,7 +499,7 @@ export class Combobox {
   protected readonly emitBlur = derived(
     () => (event: FocusEvent) => setTimeout(() => this.$.emit(this.onBlur, 'onBlur', event)),
   )
-  protected readonly documentDirection = useDirection(() => this.input.value)
+  protected readonly documentDirection = useDirection(() => this.frame.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
       {
@@ -542,8 +545,10 @@ export class Combobox {
           positioning: { placement: 'bottom-start' as const, gutter: 2, sameWidth: false },
           ids: this.$p.id === undefined ? undefined : { input: this.$p.id },
           onPointerDownOutside: (event) =>
-            this.panel.value?.contains(event.detail.originalEvent.target as Node) &&
-            event.preventDefault(),
+            ((target) =>
+              (this.panel.value?.contains(target) ||
+                (this.frame.value?.contains(target) && target.closest('button') === null)) &&
+              event.preventDefault())(event.detail.originalEvent.target as Element),
           onValueChange: (details) => {
             this.$.emit(this.onChange, 'onChange', details.value[0] ?? null)
           },
@@ -555,7 +560,9 @@ export class Combobox {
           onOpenChange: (details) => {
             void ((this.showAll.value =
               details.open &&
-              (details.reason === 'trigger-click' || details.reason === 'arrow-key')),
+              (details.reason === 'trigger-click' ||
+                details.reason === 'input-click' ||
+                details.reason === 'arrow-key')),
             !details.open && details.reason === 'escape-key' && this.revert.value())
           },
         }) as Partial<zag.Props>,
@@ -571,6 +578,16 @@ export class Combobox {
         this.$p.options.find((option) => option.value === this.api.value.value[0])?.label ?? '',
       ),
   )
+  protected readonly pressField = derived(() => (event: MouseEvent) => {
+    if (event.button !== 0 || this.$p.disabled) return
+    const target = event.target as HTMLElement
+    if (target.closest('button')) return
+    if (target !== this.input.value) {
+      event.preventDefault()
+      this.api.value.focus()
+    }
+    if (!this.api.value.open) this.api.value.setOpen(true, 'input-click')
+  })
   protected readonly showClear = derived(
     () => this.$p.clearable && this.api.value.inputValue !== '' && !this.$p.disabled,
   )
@@ -659,7 +676,11 @@ export class Combobox {
     return this.sheeting.value && this.api.value.open ? '' : undefined
   }
 
-  protected h1($event: KeyboardEvent): void {
+  protected h1($event: MouseEvent): void {
+    this.pressField.value($event)
+  }
+
+  protected h2($event: KeyboardEvent): void {
     if ($event.key === 'Tab')
       void (
         this.api.value.open &&
@@ -668,7 +689,7 @@ export class Combobox {
       )
   }
 
-  protected h2($event: FocusEvent): void {
+  protected h3($event: FocusEvent): void {
     this.emitBlur.value($event)
   }
 
@@ -681,8 +702,8 @@ export class Combobox {
       'aria-labelledby': this.$p['aria-labelledby'],
       'aria-describedby': this.$p['aria-describedby'],
       'aria-required': this.$p['aria-required'],
-      onKeydown: ($event: KeyboardEvent) => this.h1($event),
-      onFocusout: ($event: FocusEvent) => this.h2($event),
+      onKeydown: ($event: KeyboardEvent) => this.h2($event),
+      onFocusout: ($event: FocusEvent) => this.h3($event),
     })
   }
 
@@ -719,7 +740,7 @@ export class Combobox {
     return this.say.value.clear
   }
 
-  protected h3(): void {
+  protected h4(): void {
     if (!this.showClear.value) return
     void (this.api.value.clearValue(), this.api.value.focus())
   }
@@ -802,7 +823,7 @@ export class Combobox {
     return this.api.value.open ? 'open' : 'closed'
   }
 
-  protected h4(): void {
+  protected h5(): void {
     if (!this.present.value()) return
     void (
       (this.list.value?.scrollHeight ?? 0) -
@@ -822,7 +843,7 @@ export class Combobox {
         this.$p['aria-labelledby'] === undefined
           ? undefined
           : `${this.api.value.getContentProps().id} ${this.$p['aria-labelledby']}`,
-      onScroll: () => this.h4(),
+      onScroll: () => this.h5(),
     })
   }
 
@@ -969,7 +990,7 @@ export class Combobox {
     return this.$p.size
   }
 
-  protected h5(): void {
+  protected h6(): void {
     if (!this.sheetPresent.value()) return
     void (
       (this.list.value?.scrollHeight ?? 0) -
@@ -989,7 +1010,7 @@ export class Combobox {
         this.$p['aria-labelledby'] === undefined
           ? undefined
           : `${this.api.value.getContentProps().id} ${this.$p['aria-labelledby']}`,
-      onScroll: () => this.h5(),
+      onScroll: () => this.h6(),
     })
   }
 

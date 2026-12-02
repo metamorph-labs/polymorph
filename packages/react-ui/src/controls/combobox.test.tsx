@@ -538,8 +538,7 @@ describe('paging', () => {
       <Combobox defaultOpen options={PEOPLE} onLoadMore={onLoadMore} aria-label="Assignee" />,
     )
     await vi.waitFor(() => expect(listbox()).not.toBeNull())
-    // Real focus, not a click, because a pointer press on the input closes the open popup and the
-    // test needs it open.
+    // Focus, so the keys reach the field. The list stays as the entry opened it.
     input(field).focus()
     // Down the whole list with no scroll event. The highlight position triggers the request.
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}')

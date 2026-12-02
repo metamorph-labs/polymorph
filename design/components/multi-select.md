@@ -199,7 +199,13 @@ React Aria's combobox pattern with a multi-select listbox: `role="combobox"` +
 `aria-expanded` + `aria-controls` + `aria-activedescendant` on the input; the
 listbox is `aria-multiselectable="true"`, options `role="option"` +
 `aria-selected`. Arrows navigate without moving DOM focus, and Enter toggles the highlighted
-option. Toggling keeps the popup open
+option. A press on the field, on its text, a chip's words or the space beside them, opens the
+list as the chevron does, at the maximum too, and leaves focus in the text, so the reader types
+at once; in a narrow window it opens the sheet. A press on an open field leaves it open, and a
+chip's remove button keeps its own press. Keyboard focus alone opens nothing, so tabbing
+through a form or focus put back on the field leaves the list closed, and a disabled field opens
+nothing. The press is held by `listPressLaw` (`packages/conformance/src/list-press.ts`).
+Toggling keeps the popup open
 (above). Escape closes, then clears. Chips are TagInput's chip list unchanged: a simple `<ul>`
 with labelled remove buttons, which the arrows from the input's start move through. Removal from either
 the chips or the listbox announces through `aria-live="polite"`: "{label} removed, {n}

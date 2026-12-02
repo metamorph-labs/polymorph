@@ -1,7 +1,14 @@
 'use client'
 
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { useEffect, useRef, type FocusEvent, type RefObject, type UIEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  type FocusEvent,
+  type MouseEvent,
+  type RefObject,
+  type UIEvent,
+} from 'react'
 import { useButton, useComboBox, useFilter, useListBox, useOption } from 'react-aria'
 import { Item, useComboBoxState, type ComboBoxState, type Node } from 'react-stately'
 
@@ -180,6 +187,7 @@ export function Combobox({
   /** The member's strings, each localizable by passing it (the spec's messages cell). */
   const say = { ...MESSAGES, ...messages }
 
+  const fieldRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLInputElement>(null)
   const listBoxRef = useRef<HTMLUListElement>(null)
   const popoverRef = useRef<HTMLDivElement>(null)
@@ -283,6 +291,25 @@ export function Combobox({
     state.setValue(null)
     state.setInputValue('')
     inputRef.current?.focus()
+  }
+
+  /**
+   * A press on the field opens the list the chevron opens (the spec's A11y cell). It opens as
+   * `'manual'`, so it shows every option, and the next keystroke filters, as after the chevron. A
+   * press beside the text puts focus in it, so the reader types at once. The field's buttons keep
+   * their own presses. Only a pointer opens it this way: keyboard focus sends no `mousedown`, so
+   * tabbing in, or focus an overlay puts back on the field, opens nothing, and a touch sends one
+   * only for a tap, not for a swipe that scrolls the page.
+   */
+  function handleMouseDown(event: MouseEvent<HTMLDivElement>) {
+    if (event.button !== 0 || disabled) return
+    const target = event.target as HTMLElement
+    if (target.closest('button')) return
+    if (target !== inputRef.current) {
+      event.preventDefault()
+      inputRef.current?.focus()
+    }
+    if (!state.isOpen) state.open(null, 'manual')
   }
 
   /*
@@ -408,7 +435,9 @@ export function Combobox({
     >
       <PopoverPrimitive.Anchor asChild>
         <div
+          ref={fieldRef}
           className={styles.field}
+          onMouseDown={handleMouseDown}
           {...dataAttrs({ size, disabled, invalid, state: state.isOpen ? 'open' : 'closed' })}
           {...dataFlag('loading', loading)}
           // While the popup is a sheet, the field is one half of a composite whose other half is
@@ -535,6 +564,10 @@ export function Combobox({
             never leaves this input, so "focus went outside" is never a reason to close this popup.
             A pointer press outside, Escape, and blurring the input (React Aria's
             `shouldCloseOnBlur`) are.
+
+            `onPointerDownOutside` ignores a press on the field outside its buttons. That press
+            opens the list or moves the caret, so closing first would make the list flicker and
+            would revert the typed text. The clear button and the chevron keep their presses.
           */}
           <PopoverPrimitive.Content
             ref={popoverRef}
@@ -548,6 +581,11 @@ export function Combobox({
             onCloseAutoFocus={(event) => event.preventDefault()}
             onEscapeKeyDown={(event) => event.preventDefault()}
             onFocusOutside={(event) => event.preventDefault()}
+            onPointerDownOutside={(event) => {
+              const target = event.target as HTMLElement
+              if (fieldRef.current?.contains(target) && target.closest('button') === null)
+                event.preventDefault()
+            }}
             {...memberAttr('Combobox')}
           >
             {popup}

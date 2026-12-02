@@ -522,9 +522,13 @@ export default function MultiSelect(given: MultiSelectProps): JSX.Element {
       api.value.focus()
     })
     const pressField = createDerived(() => (event: MouseEvent) => {
-      if ((event.target as HTMLElement).closest('button, input')) return
-      event.preventDefault()
-      api.value.focus()
+      const target = event.target as HTMLElement
+      if (target.closest('button')) return
+      if (!target.closest('input')) {
+        event.preventDefault()
+        api.value.focus()
+      }
+      if (event.button === 0 && !props.disabled && !api.value.open) api.value.setOpen(true)
     })
     const leave = createDerived(() => (event: FocusEvent) => {
       const landed = event.relatedTarget as Node | null

@@ -163,6 +163,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
   )
   return scope(() => {
     const uid = createUniqueId()
+    const frame = elementRef<HTMLElement>()
     const input = elementRef<HTMLElement>()
     const list = elementRef<HTMLElement>()
     const panel = elementRef<HTMLElement>()
@@ -217,7 +218,7 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
     const emitBlur = createDerived(
       () => (event: FocusEvent) => setTimeout(() => props.onBlur?.(event)),
     )
-    const documentDirection = useDirection(() => input.value)
+    const documentDirection = useDirection(() => frame.value)
     const service = useMachine(
       {
         ...zag.machine,
@@ -261,8 +262,10 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           positioning: { placement: 'bottom-start' as const, gutter: 2, sameWidth: false },
           ids: props.id === undefined ? undefined : { input: props.id },
           onPointerDownOutside: (event) =>
-            panel.value?.contains(event.detail.originalEvent.target as Node) &&
-            event.preventDefault(),
+            ((target) =>
+              (panel.value?.contains(target) ||
+                (frame.value?.contains(target) && target.closest('button') === null)) &&
+              event.preventDefault())(event.detail.originalEvent.target as Element),
           onValueChange: (details) => {
             props.onChange?.(details.value[0] ?? null)
           },
@@ -274,7 +277,9 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           onOpenChange: (details) => {
             void ((showAll.value =
               details.open &&
-              (details.reason === 'trigger-click' || details.reason === 'arrow-key')),
+              (details.reason === 'trigger-click' ||
+                details.reason === 'input-click' ||
+                details.reason === 'arrow-key')),
             !details.open && details.reason === 'escape-key' && revert.value())
           },
         }) as Partial<zag.Props>,
@@ -287,6 +292,16 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           props.options.find((option) => option.value === api.value.value[0])?.label ?? '',
         ),
     )
+    const pressField = createDerived(() => (event: MouseEvent) => {
+      if (event.button !== 0 || props.disabled) return
+      const target = event.target as HTMLElement
+      if (target.closest('button')) return
+      if (target !== input.value) {
+        event.preventDefault()
+        api.value.focus()
+      }
+      if (!api.value.open) api.value.setOpen(true, 'input-click')
+    })
     const showClear = createDerived(
       () => props.clearable && api.value.inputValue !== '' && !props.disabled,
     )
@@ -403,6 +418,8 @@ export default function Combobox(given: ComboboxProps): JSX.Element {
           data-loading={props.loading ? '' : undefined}
           data-sheeting={sheeting.value && api.value.open ? '' : undefined}
           data-member="combobox"
+          onmousedown={($event: MouseEvent) => pressField.value($event)}
+          ref={frame.attach}
         >
           {/* trigger */}
           <input

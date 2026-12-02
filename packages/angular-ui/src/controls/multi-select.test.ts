@@ -216,7 +216,8 @@ describe('MultiSelect’s keys', () => {
   it('follows a right-to-left line: → moves back into the chips and ← forward to the field', async () => {
     const { host } = await mountComponent(TwoChips)
     host.dir = 'rtl'
-    await userEvent.click(combobox() as HTMLElement)
+    // Keyboard focus, so the arrows start from the field with its list closed.
+    combobox()?.focus()
     await userEvent.keyboard('{ArrowLeft}')
     expect(document.activeElement).toBe(combobox())
     await userEvent.keyboard('{ArrowRight}')

@@ -19,6 +19,7 @@ import { authPageLaw } from './auth-page'
 import { errorSummaryLaw } from './error-summary'
 import { focusAfterRemovalLaw } from './focus-after-removal'
 import { formPageSubmitLaw } from './form-page-submit'
+import { listPressLaw } from './list-press'
 import { numberPasteLaw } from './number-input'
 import { otpPasteLaw } from './otp-input'
 import { settingsRowNamesLaw } from './settings-row'
@@ -345,6 +346,7 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   otpPasteLaw(shell, adapter)
   numberPasteLaw(shell, adapter)
   settingsRowNamesLaw(shell, adapter)
+  listPressLaw(shell, adapter)
   formPageSubmitLaw(shell, adapter)
   sliderWidthLaw(shell, adapter)
   authPageLaw(shell, adapter)

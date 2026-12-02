@@ -129,6 +129,7 @@ const query = ref(
 )
 const showAll = ref(false)
 const loadMoreAt = ref(-1)
+const frame = useTemplateRef<HTMLElement>('frame')
 const input = useTemplateRef<HTMLElement>('input')
 const list = useTemplateRef<HTMLElement>('list')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -175,7 +176,7 @@ const requestMore = computed(
     ((loadMoreAt.value = props.options.length), emit('loadMore'), true),
 )
 const emitBlur = computed(() => (event: FocusEvent) => setTimeout(() => emit('blur', event)))
-const documentDirection = useDirection(() => input.value)
+const documentDirection = useDirection(() => frame.value)
 const service = useMachine(
   {
     ...zag.machine,
@@ -218,7 +219,10 @@ const service = useMachine(
     positioning: { placement: 'bottom-start' as const, gutter: 2, sameWidth: false },
     ids: props.id === undefined ? undefined : { input: props.id },
     onPointerDownOutside: (event) =>
-      panel.value?.contains(event.detail.originalEvent.target as Node) && event.preventDefault(),
+      ((target) =>
+        (panel.value?.contains(target) ||
+          (frame.value?.contains(target) && target.closest('button') === null)) &&
+        event.preventDefault())(event.detail.originalEvent.target as Element),
     onValueChange: (details) => {
       emit('change', details.value[0] ?? null)
     },
@@ -229,7 +233,10 @@ const service = useMachine(
     },
     onOpenChange: (details) => {
       ;((showAll.value =
-        details.open && (details.reason === 'trigger-click' || details.reason === 'arrow-key')),
+        details.open &&
+        (details.reason === 'trigger-click' ||
+          details.reason === 'input-click' ||
+          details.reason === 'arrow-key')),
         !details.open && details.reason === 'escape-key' && revert.value())
     },
   })),
@@ -242,6 +249,16 @@ const revert = computed(
       props.options.find((option) => option.value === api.value.value[0])?.label ?? '',
     ),
 )
+const pressField = computed(() => (event: MouseEvent) => {
+  if (event.button !== 0 || props.disabled) return
+  const target = event.target as HTMLElement
+  if (target.closest('button')) return
+  if (target !== input.value) {
+    event.preventDefault()
+    api.value.focus()
+  }
+  if (!api.value.open) api.value.setOpen(true, 'input-click')
+})
 const showClear = computed(() => props.clearable && api.value.inputValue !== '' && !props.disabled)
 const showEmpty = computed(() => api.value.open && !props.loading && shown.value.length === 0)
 const announcement = computed(() =>
@@ -328,6 +345,7 @@ onBeforeUnmount(() => release3?.())
 
 <template>
   <div
+    ref="frame"
     :class="styles.field"
     :id="api.getControlProps().id"
     :data-size="size"
@@ -337,6 +355,7 @@ onBeforeUnmount(() => release3?.())
     :data-loading="loading ? '' : undefined"
     :data-sheeting="sheeting && api.open ? '' : undefined"
     data-member="combobox"
+    @mousedown="pressField($event)"
   >
     <!-- trigger -->
     <input
