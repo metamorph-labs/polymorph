@@ -476,7 +476,8 @@ describe('keys', () => {
       'aria-label': 'Assignees',
     })
     host.dir = 'rtl'
-    await userEvent.click(field() as HTMLElement)
+    // Keyboard focus, so the arrows start from the field with its list closed.
+    field()?.focus()
     await userEvent.keyboard('{ArrowLeft}')
     expect(document.activeElement).toBe(field())
     await userEvent.keyboard('{ArrowRight}')

@@ -136,7 +136,8 @@ describe('keys', () => {
       h(MultiSelect, { options: PEOPLE, defaultValue: ['ada', 'grace'], ariaLabel: 'Assignees' }),
     )
     host.dir = 'rtl'
-    await userEvent.click(field() as HTMLElement)
+    // Keyboard focus, so the arrows start from the field with its list closed.
+    field()?.focus()
     await userEvent.keyboard('{ArrowLeft}')
     expect(document.activeElement).toBe(field())
     await userEvent.keyboard('{ArrowRight}')
