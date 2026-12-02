@@ -85,7 +85,9 @@ The accessible name is `label` and **never changes**. A control renamed to "Copi
 announced as a different button mid-task. The confirmation goes through a visually hidden
 `role="status"` region (Spinner's rule: one polite announcement from one source). No
 `aria-pressed`, because copying is an action, not a toggle, and a pressed state would say the
-button is still "on". Hit area per conventions §2 at both sizes.
+button is still "on". Hit area per conventions §2 at both sizes. An outside label, as a
+SettingsRow's `aria-labelledby`, describes the button with the `aria-describedby` the caller
+gives: `label` says what the press does and the name tip shows it, so nothing else names it.
 
 The glyph is all it draws, so `label` shows as a name tip on hover and keyboard focus, as on an
 icon-only Button (`button.md`, Name tip), and the tip is `aria-hidden`. While the confirmation

@@ -1,8 +1,12 @@
 import { type ComponentStates } from '@polymorph/react'
+import { AvatarButton } from '../controls/AvatarButton'
 import { Button } from '../controls/Button'
 import { Checkbox } from '../controls/Checkbox'
+import { CopyButton } from '../controls/CopyButton'
 import { Link } from '../controls/Link'
+import { ProviderButton } from '../controls/ProviderButton'
 import { Select } from '../controls/Select'
+import { SplitButton } from '../controls/SplitButton'
 import { Switch } from '../controls/Switch'
 import { Stack } from '../layout/Stack'
 import { SettingsRow } from './SettingsRow'
@@ -72,6 +76,49 @@ export const states: ComponentStates = {
             control={
               <Button variant="ghost" tone="neutral" size="sm" iconOnly icon="edit" label="Edit" />
             }
+          />
+        </SettingsRow.Group>
+      ),
+    },
+    {
+      // A Button preset carries a required name of its own, drawn or shown in its name tip, and
+      // keeps it; the row's label describes it.
+      name: 'Button presets, which keep their own names',
+      render: () => (
+        <SettingsRow.Group title="Account">
+          <SettingsRow
+            label="Connected accounts"
+            description="Sign in without a password."
+            control={<ProviderButton provider="google" size="sm" label="Connect Google" />}
+          />
+          <SettingsRow
+            label="Your data"
+            description="A file of every ticket you can see."
+            control={
+              <SplitButton
+                variant="outline"
+                tone="neutral"
+                size="sm"
+                label="Export as CSV"
+                menuLabel="More export formats"
+                entries={[{ label: 'Export as JSON', onSelect: () => {} }]}
+              />
+            }
+          />
+          <SettingsRow
+            label="Workspace ID"
+            control={
+              <CopyButton
+                size="sm"
+                value="ws_4f9a2c"
+                label="Copy workspace ID"
+                copiedLabel="Copied"
+              />
+            }
+          />
+          <SettingsRow
+            label="Profile picture"
+            control={<AvatarButton size="sm" name="Ada Lovelace" label="Change picture" />}
           />
         </SettingsRow.Group>
       ),

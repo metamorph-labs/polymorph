@@ -452,7 +452,9 @@ extension PMAvatarButton {
     loading: Bool? = nil,
     pressed: Bool? = nil,
     current: Bool? = nil,
-    onClick: (@MainActor () -> Void)? = nil
+    onClick: (@MainActor () -> Void)? = nil,
+    ariaLabelledby: String? = nil,
+    ariaDescribedby: String? = nil
   ) {
     self.init(props: PMAvatarButtonProps(
       name: name,
@@ -463,7 +465,9 @@ extension PMAvatarButton {
       loading: loading,
       pressed: pressed,
       current: current,
-      onClick: onClick
+      onClick: onClick,
+      ariaLabelledby: ariaLabelledby,
+      ariaDescribedby: ariaDescribedby
     ))
   }
 }
@@ -1407,14 +1411,18 @@ extension PMCopyButton {
     label: String,
     copiedLabel: String,
     size: PMCopyButtonSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
     self.init(props: PMCopyButtonProps(
       value: value,
       label: label,
       copiedLabel: copiedLabel,
       size: size,
-      disabled: disabled
+      disabled: disabled,
+      ariaDescribedby: ariaDescribedby,
+      ariaLabelledby: ariaLabelledby
     ))
   }
 }
@@ -3541,7 +3549,8 @@ extension PMProviderButton {
     disabled: Bool? = nil,
     type: PMProviderButtonType? = nil,
     onClick: (@MainActor () -> Void)? = nil,
-    ariaDescribedby: String? = nil
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
     self.init(props: PMProviderButtonProps(
       provider: provider,
@@ -3551,7 +3560,8 @@ extension PMProviderButton {
       disabled: disabled,
       type: type,
       onClick: onClick,
-      ariaDescribedby: ariaDescribedby
+      ariaDescribedby: ariaDescribedby,
+      ariaLabelledby: ariaLabelledby
     ))
   }
 }
@@ -4353,6 +4363,8 @@ extension PMSplitButton {
     disabled: Bool? = nil,
     loading: Bool? = nil,
     presentation: PMSplitButtonPresentation? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
     defaultOpen: Bool? = nil
   ) {
     self.init(props: PMSplitButtonProps(
@@ -4366,6 +4378,8 @@ extension PMSplitButton {
       disabled: disabled,
       loading: loading,
       presentation: presentation,
+      ariaDescribedby: ariaDescribedby,
+      ariaLabelledby: ariaLabelledby,
       defaultOpen: defaultOpen
     ))
   }

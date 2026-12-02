@@ -99,6 +99,13 @@ export type SplitButtonProps = SplitButtonAppearance & {
    * Buttons, and Buttons have no phone-specific form.
    */
   presentation?: MenuPresentation
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The primary half draws `label`, which stays its name (WCAG 2.5.3), so the outside
+   * label describes the primary half and never replaces its name.
+   */
+  'aria-labelledby'?: string
+  /** Associates supporting text with the primary half. */
+  'aria-describedby'?: string
 }
 
 /** The rows' primitive parts, from the same dropdown Menu uses. */
@@ -153,6 +160,8 @@ export function SplitButton({
   loading = false,
   defaultOpen,
   presentation = 'auto',
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
 }: SplitButtonProps) {
   // The direction of the place the member is in, which Radix would otherwise take to be
   // left-to-right.
@@ -279,6 +288,7 @@ export function SplitButton({
           className={styles.primary}
           disabled={disabled}
           aria-busy={loading ? true : undefined}
+          aria-describedby={[labelledBy, describedBy].filter(Boolean).join(' ') || undefined}
           onClick={loading ? undefined : onClick}
           {...dataAttrs({ variant, tone, size, disabled, state: loading ? 'loading' : undefined })}
         >

@@ -171,7 +171,9 @@ A real `<button>`; the accessible name is `label` and nothing else. The mark is 
 because a named mark would read "Google, Continue with Google". `loading` sets `aria-busy`, keeps
 the name and the focus, and ignores presses, so a repeated Enter cannot start sign-in twice.
 `aria-describedby` passes through for supporting text ("Your organization requires single
-sign-on"). On iOS and Android a press commits the field being edited before `onClick` runs, as
+sign-on"). The button draws `label`, so an outside label, as a SettingsRow's `aria-labelledby`,
+describes it with the `aria-describedby` the caller gives and never replaces its name (WCAG
+2.5.3). On iOS and Android a press commits the field being edited before `onClick` runs, as
 Button's does (`button.md`).
 
 ```contract

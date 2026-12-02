@@ -60,6 +60,7 @@ const NAMED_CONTROLS = [
 
 /** The members that take the ids of the elements that label or describe them, on both platforms. */
 const RELATED_BY_ID = [
+  'AvatarButton',
   'Button',
   'Calendar',
   'Checkbox',
@@ -67,6 +68,7 @@ const RELATED_BY_ID = [
   'ChoiceCard',
   'ColorInput',
   'Combobox',
+  'CopyButton',
   'DatePicker',
   'DateRangePicker',
   'DurationInput',
@@ -86,6 +88,7 @@ const RELATED_BY_ID = [
   'SearchInput',
   'Select',
   'Slider',
+  'SplitButton',
   'Switch',
   'TagInput',
   'Textarea',

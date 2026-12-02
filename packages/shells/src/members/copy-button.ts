@@ -44,6 +44,9 @@ export default describeMember({
           disabled: 'disabled',
           // The name never changes; the confirmation is announced by the status below.
           'aria-label': 'label',
+          // An outside label, as a SettingsRow's, describes the button and never renames it.
+          'aria-describedby':
+            "[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
           'data-variant': lit('ghost'),
           'data-tone': lit('neutral'),
           'data-size': 'size',

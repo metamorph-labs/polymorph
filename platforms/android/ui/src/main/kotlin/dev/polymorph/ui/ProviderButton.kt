@@ -35,6 +35,7 @@ object PMProviderButton : PMProviderButtonRendering {
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
         val submit = LocalPMSubmitAction.current
         val metrics = PMControlMetrics(size, PM.theme)
+        PMKeepsOwnName(disabled)
         val attributes = buildMap {
             put("variant", "outline")
             put("tone", "neutral")

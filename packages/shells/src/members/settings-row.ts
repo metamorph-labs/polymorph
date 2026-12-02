@@ -133,6 +133,46 @@ export default describeMember({
       },
     },
     {
+      // A Button preset carries a required name of its own, drawn or shown in its name tip, and
+      // keeps it; the row's label describes it.
+      name: 'Button presets, which keep their own names',
+      many: {
+        within: { member: 'SettingsRowGroup', props: { title: 'Account' } },
+        each: [
+          row(
+            'Connected accounts',
+            fx('ProviderButton', { provider: 'google', size: 'sm', label: 'Connect Google' }),
+            'Sign in without a password.',
+          ),
+          row(
+            'Your data',
+            fx('SplitButton', {
+              variant: 'outline',
+              tone: 'neutral',
+              size: 'sm',
+              label: 'Export as CSV',
+              menuLabel: 'More export formats',
+              entries: [{ label: 'Export as JSON', onSelect: { js: '() => {}' } }],
+            }),
+            'A file of every ticket you can see.',
+          ),
+          row(
+            'Workspace ID',
+            fx('CopyButton', {
+              size: 'sm',
+              value: 'ws_4f9a2c',
+              label: 'Copy workspace ID',
+              copiedLabel: 'Copied',
+            }),
+          ),
+          row(
+            'Profile picture',
+            fx('AvatarButton', { size: 'sm', name: 'Ada Lovelace', label: 'Change picture' }),
+          ),
+        ],
+      },
+    },
+    {
       name: 'a row that needs no explanation',
       many: {
         within: { member: 'SettingsRowGroup', props: { title: 'Appearance' } },

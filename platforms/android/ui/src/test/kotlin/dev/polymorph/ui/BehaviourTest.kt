@@ -1231,6 +1231,49 @@ class BehaviourTest {
     }
 
     /**
+     * A Button preset in a SettingsRow keeps its required `label` as its name,
+     * and the row's label is read as a node of its own: a ProviderButton and a
+     * SplitButton draw the label, and a CopyButton's and an AvatarButton's says
+     * what the press does. A SplitButton's chevron keeps its own name.
+     */
+    @Test
+    fun aSettingsRowKeepsAButtonPresetsOwnName() = runComposeUiTest {
+        setContent {
+            Scene {
+                Column {
+                    PMSettingsRow(
+                        label = "Connected accounts",
+                        control = { PMProviderButton(label = "Connect Google", provider = PMProviderButtonProvider.Google) },
+                    )
+                    PMSettingsRow(
+                        label = "Your data",
+                        control = { PMSplitButton(entries = emptyList(), label = "Export as CSV", menuLabel = "More export formats") },
+                    )
+                    PMSettingsRow(
+                        label = "Workspace ID",
+                        control = { PMCopyButton(copiedLabel = "Copied", label = "Copy workspace ID", value = "ws_4f9a2c") },
+                    )
+                    PMSettingsRow(
+                        label = "Profile picture",
+                        control = { PMAvatarButton(label = "Change picture", name = "Ada Lovelace") },
+                    )
+                }
+            }
+        }
+        waitForIdle()
+        for (name in listOf("Connect Google", "Export as CSV", "More export formats", "Copy workspace ID", "Change picture")) {
+            onNode(hasContentDescription(name)).assertExists()
+        }
+        for (label in listOf("Connected accounts", "Your data", "Workspace ID", "Profile picture")) {
+            onAllNodes(hasContentDescription(label)).assertCountEquals(0)
+            assertFalse(
+                onNode(hasText(label)).fetchSemanticsNode().config.contains(SemanticsProperties.HideFromAccessibility),
+                "the row's label \"$label\" describes the control",
+            )
+        }
+    }
+
+    /**
      * Every member's press commits the field being edited before its own
      * action, as Button's does (`docs/native.md`, "A press commits the field
      * being edited"). CopyButton's press is left out: it writes the clipboard.

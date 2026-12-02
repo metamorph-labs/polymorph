@@ -55,6 +55,13 @@ export interface AvatarButtonProps {
   /** Marks the button as the current location with `aria-current="page"`, as Button's `current` does. */
   current?: boolean
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the press does and the name tip shows it, so the outside
+   * label describes the button and never replaces its name.
+   */
+  'aria-labelledby'?: string
+  /** Associates supporting text with the button. */
+  'aria-describedby'?: string
 }
 
 export function AvatarButton({
@@ -67,6 +74,8 @@ export function AvatarButton({
   pressed,
   current = false,
   onClick,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
 }: AvatarButtonProps) {
   // Button's rule: loading takes precedence over the toggle in `data-state`, and `aria-pressed`
   // still reports the toggle.
@@ -94,6 +103,7 @@ export function AvatarButton({
       disabled={disabled}
       // The face shows no text, so the name is set here, as on an icon-only Button.
       aria-label={label}
+      aria-describedby={[labelledBy, describedBy].filter(Boolean).join(' ') || undefined}
       aria-busy={loading ? true : undefined}
       aria-current={current ? 'page' : undefined}
       aria-pressed={pressed}

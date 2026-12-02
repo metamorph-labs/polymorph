@@ -8,12 +8,16 @@ import { h } from 'vue'
 
 import type { ComponentStates } from '@polymorph/vue'
 
+import AvatarButton from '../controls/AvatarButton.vue'
 import Button from '../controls/Button.vue'
 import Checkbox from '../controls/Checkbox.vue'
+import CopyButton from '../controls/CopyButton.vue'
 import Link from '../controls/Link.vue'
+import ProviderButton from '../controls/ProviderButton.vue'
 import Select from '../controls/Select.vue'
 import SettingsRow from './SettingsRow.vue'
 import SettingsRowGroup from './SettingsRowGroup.vue'
+import SplitButton from '../controls/SplitButton.vue'
 import Stack from '../layout/Stack.vue'
 import Switch from '../controls/Switch.vue'
 
@@ -137,6 +141,70 @@ export const states: ComponentStates = {
                       icon: 'edit',
                       label: 'Edit',
                     }),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'Button presets, which keep their own names',
+      render: (overrides = {}) =>
+        h(
+          SettingsRowGroup,
+          { title: 'Account' },
+          {
+            default: () => [
+              h(
+                SettingsRow,
+                {
+                  label: 'Connected accounts',
+                  description: 'Sign in without a password.',
+                  ...overrides,
+                },
+                {
+                  control: () => [
+                    h(ProviderButton, { provider: 'google', size: 'sm', label: 'Connect Google' }),
+                  ],
+                },
+              ),
+              h(
+                SettingsRow,
+                { label: 'Your data', description: 'A file of every ticket you can see.' },
+                {
+                  control: () => [
+                    h(SplitButton, {
+                      variant: 'outline',
+                      tone: 'neutral',
+                      size: 'sm',
+                      label: 'Export as CSV',
+                      menuLabel: 'More export formats',
+                      entries: [{ label: 'Export as JSON', onSelect: () => {} }],
+                    }),
+                  ],
+                },
+              ),
+              h(
+                SettingsRow,
+                { label: 'Workspace ID' },
+                {
+                  control: () => [
+                    h(CopyButton, {
+                      size: 'sm',
+                      value: 'ws_4f9a2c',
+                      label: 'Copy workspace ID',
+                      copiedLabel: 'Copied',
+                    }),
+                  ],
+                },
+              ),
+              h(
+                SettingsRow,
+                { label: 'Profile picture' },
+                {
+                  control: () => [
+                    h(AvatarButton, { size: 'sm', name: 'Ada Lovelace', label: 'Change picture' }),
                   ],
                 },
               ),

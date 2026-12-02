@@ -38,7 +38,9 @@ export default describeMember({
         type: 'type',
         disabled: 'disabled',
         'aria-busy': 'loading ? true : undefined',
-        'aria-describedby': 'ariaDescribedby',
+        // The button draws its label, so an outside label, as a SettingsRow's, describes it.
+        'aria-describedby':
+          "[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
         'data-variant': lit('outline'),
         'data-tone': lit('neutral'),
         'data-size': 'size',

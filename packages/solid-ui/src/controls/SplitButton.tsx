@@ -54,6 +54,16 @@ export type SplitButtonAppearance = LawfulVariants<SplitButtonGrid>
 
 export interface SplitButtonProps {
   /**
+   * Associates supporting text with the primary half.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The primary half
+   * draws `label`, which stays its name (WCAG 2.5.3), so the outside label describes the primary
+   * half and never replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * Opens on mount. For galleries and tests; screens let the user open it.
    */
   defaultOpen?: boolean
@@ -263,6 +273,10 @@ export default function SplitButton(given: SplitButtonProps): JSX.Element {
             type="button"
             disabled={props.disabled}
             aria-busy={props.loading ? true : undefined}
+            aria-describedby={
+              [props['aria-labelledby'], props['aria-describedby']].filter(Boolean).join(' ') ||
+              undefined
+            }
             data-variant={props.variant}
             data-tone={props.tone}
             data-size={props.size}

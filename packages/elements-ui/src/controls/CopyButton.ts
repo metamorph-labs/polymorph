@@ -12,6 +12,8 @@ export const definition: ElementDefinition = {
   tag: 'poly-copy-button',
   member: 'CopyButton',
   props: {
+    'aria-describedby': 'string',
+    'aria-labelledby': 'string',
     copiedLabel: 'string',
     disabled: 'boolean',
     label: 'string',
@@ -25,7 +27,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-copy-button>` element. */
 export type PolyCopyButtonElement = MemberElement<
   CopyButtonProps,
-  'copiedLabel' | 'disabled' | 'label' | 'size' | 'value'
+  'aria-describedby' | 'aria-labelledby' | 'copiedLabel' | 'disabled' | 'label' | 'size' | 'value'
 >
 
 export const PolyCopyButton = define(definition, CopyButton)

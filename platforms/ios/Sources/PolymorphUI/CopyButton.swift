@@ -52,6 +52,8 @@ public struct PMCopyButton: PMCopyButtonRendering {
     .accessibilityLabel(Text(props.label))
     .modifier(PMCopiedValue(copied: copied ? props.copiedLabel : nil))
     .pmMember("CopyButton", attributes(size, disabled: disabled))
+    // `label` says what the press does, so a settings row keeps it as the row's name.
+    .preference(key: PMOwnNameKey.self, value: props.label)
   }
 
   /// Writes the value, confirms, and reverts two seconds after the last press.

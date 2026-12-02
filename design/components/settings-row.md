@@ -45,8 +45,9 @@ Attributes: none on rows beyond composition.
 
 Entries: group of three rows (Switch, Select, Button control), controls that show their own
 words (a Button, a Link drawn as a button, a Checkbox and a Switch each with its own label) and an
-icon-only Button, row without description, two groups stacked (gap `--pm-space-6` between groups
-via page Stack).
+icon-only Button, Button presets that keep their own names (a ProviderButton, a SplitButton, a
+CopyButton and an AvatarButton), row without description, two groups stacked (gap `--pm-space-6`
+between groups via page Stack).
 `requiredSelectors`: —.
 
 ## Motion — none of its own. Icons — none. A11y — the control is labelled by the row:
@@ -57,10 +58,15 @@ a name that leaves out the words a person sees breaks WCAG 2.5.3: a Button's lab
 Link's text (`link.md`), and the label a Checkbox or a Switch draws beside itself (`checkbox.md`,
 `switch.md`). A control that draws no words of its own takes the row's label as its name: an
 icon-only Button, a Switch or a Checkbox without a label, and a Select, whose drawn words are its
-value, not its name. A SegmentedControl takes no ids: it is named by its required `label`, which it
-does not draw. `settingsRowNamesLaw`
-(`packages/conformance/src/settings-row.ts`) holds this in every web renderer. On iOS the row is
-one element named by the control's own words, with the row's label first in its hint; on Android
+value, not its name. A Button preset keeps its required `label` as its name and the row's label
+describes it: a ProviderButton and a SplitButton's primary half draw the label, and a CopyButton
+and an AvatarButton show it in their name tip, where it says what the press does
+(`provider-button.md`, `split-button.md`, `copy-button.md`, `avatar-button.md`). A SplitButton's
+chevron keeps `menuLabel`. A SegmentedControl takes no ids: it is named by its required `label`,
+which it does not draw. `settingsRowNamesLaw` (`packages/conformance/src/settings-row.ts`) holds
+this in every web renderer. On iOS the row is one element named by the control's own words, with
+the row's label first in its hint, except a SplitButton, which stays two controls with the row's
+label and description as its primary half's hint; on Android
 the control reports that it keeps its own words, and the row's label is read as a node of its
 own, as the description is.
 FormField is **not** used inside, because two labelling systems on one control would

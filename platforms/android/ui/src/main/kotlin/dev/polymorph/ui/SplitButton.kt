@@ -52,6 +52,7 @@ object PMSplitButton : PMSplitButtonRendering {
         val loading = props.loading ?: false
         val appearance = appearance(props)
         val metrics = PMControlMetrics(size, theme)
+        PMKeepsOwnName(disabled)
         var open by remember { mutableStateOf(props.defaultOpen == true && !disabled) }
         val attributes = buildMap {
             put("variant", appearance.variant.value)

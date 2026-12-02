@@ -10,7 +10,9 @@ import type { MountAdapter, Mounted } from './run'
  * Button) is named by the row's label. A Select shows its value, not a name, so the row names it
  * too. A control that shows its own words (a Button's label, a Link's text, the label a Checkbox
  * or a Switch draws beside itself) keeps them as its name, because a name that leaves out the
- * words a person sees breaks WCAG 2.5.3, and the row's label describes it. The row's description
+ * words a person sees breaks WCAG 2.5.3, and the row's label describes it. A Button preset
+ * (ProviderButton, SplitButton, CopyButton, AvatarButton) keeps its required `label` as its name,
+ * drawn or shown in its name tip, and the row's label describes it too. The row's description
  * describes every control.
  *
  * A contract statement can say where a name comes from, but not what describes a part, so the
@@ -21,6 +23,7 @@ import type { MountAdapter, Mounted } from './run'
 
 const THREE = 'a group of three, one control each'
 const OWN_WORDS = 'controls that show their own words, and an icon-only Button'
+const PRESETS = 'Button presets, which keep their own names'
 
 interface Read {
   readonly name: string
@@ -110,6 +113,23 @@ export function settingsRowNamesLaw(shell: string, adapter: MountAdapter): void 
       const root = await mount(OWN_WORDS)
       expect(control(root, 'checkbox', 'Email it to me').description).toBe('Weekly summary')
       expect(control(root, 'switch', 'While I am away').description).toBe('Desktop alerts')
+    })
+
+    it('keeps a Button preset’s label as its name, and describes it by the row', async () => {
+      const root = await mount(PRESETS)
+      expect(control(root, 'button', 'Connect Google').description).toBe(
+        'Connected accounts Sign in without a password.',
+      )
+      expect(control(root, 'button', 'Copy workspace ID').description).toBe('Workspace ID')
+      expect(control(root, 'button', 'Change picture').description).toBe('Profile picture')
+    })
+
+    it('describes a SplitButton’s primary half by the row, and leaves its chevron its own name', async () => {
+      const root = await mount(PRESETS)
+      expect(control(root, 'button', 'Export as CSV').description).toBe(
+        'Your data A file of every ticket you can see.',
+      )
+      expect(control(root, 'button', 'More export formats').description).toBe('')
     })
   })
 }

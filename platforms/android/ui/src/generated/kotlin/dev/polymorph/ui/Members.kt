@@ -461,8 +461,10 @@ fun PMAvatarButton(
     pressed: Boolean? = null,
     current: Boolean? = null,
     onClick: (() -> Unit)? = null,
+    ariaLabelledby: String? = null,
+    ariaDescribedby: String? = null,
 ) {
-    PMAvatarButton.Render(PMAvatarButtonProps(name = name, label = label, src = src, size = size, disabled = disabled, loading = loading, pressed = pressed, current = current, onClick = onClick))
+    PMAvatarButton.Render(PMAvatarButtonProps(name = name, label = label, src = src, size = size, disabled = disabled, loading = loading, pressed = pressed, current = current, onClick = onClick, ariaLabelledby = ariaLabelledby, ariaDescribedby = ariaDescribedby))
 }
 
 /**
@@ -1116,8 +1118,10 @@ fun PMCopyButton(
     copiedLabel: String,
     size: PMCopyButtonSize? = null,
     disabled: Boolean? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
 ) {
-    PMCopyButton.Render(PMCopyButtonProps(value = value, label = label, copiedLabel = copiedLabel, size = size, disabled = disabled))
+    PMCopyButton.Render(PMCopyButtonProps(value = value, label = label, copiedLabel = copiedLabel, size = size, disabled = disabled, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
 }
 
 /**
@@ -2528,8 +2532,9 @@ fun PMProviderButton(
     type: PMProviderButtonType? = null,
     onClick: (() -> Unit)? = null,
     ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
 ) {
-    PMProviderButton.Render(PMProviderButtonProps(provider = provider, label = label, size = size, loading = loading, disabled = disabled, type = type, onClick = onClick, ariaDescribedby = ariaDescribedby))
+    PMProviderButton.Render(PMProviderButtonProps(provider = provider, label = label, size = size, loading = loading, disabled = disabled, type = type, onClick = onClick, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby))
 }
 
 /**
@@ -3108,9 +3113,11 @@ fun PMSplitButton(
     disabled: Boolean? = null,
     loading: Boolean? = null,
     presentation: PMSplitButtonPresentation? = null,
+    ariaDescribedby: String? = null,
+    ariaLabelledby: String? = null,
     defaultOpen: Boolean? = null,
 ) {
-    PMSplitButton.Render(PMSplitButtonProps(label = label, entries = entries, menuLabel = menuLabel, onClick = onClick, icon = icon, appearance = appearance, size = size, disabled = disabled, loading = loading, presentation = presentation, defaultOpen = defaultOpen))
+    PMSplitButton.Render(PMSplitButtonProps(label = label, entries = entries, menuLabel = menuLabel, onClick = onClick, icon = icon, appearance = appearance, size = size, disabled = disabled, loading = loading, presentation = presentation, ariaDescribedby = ariaDescribedby, ariaLabelledby = ariaLabelledby, defaultOpen = defaultOpen))
 }
 
 /**

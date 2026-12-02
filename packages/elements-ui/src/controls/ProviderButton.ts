@@ -15,6 +15,7 @@ export const definition: ElementDefinition = {
   member: 'ProviderButton',
   props: {
     'aria-describedby': 'string',
+    'aria-labelledby': 'string',
     disabled: 'boolean',
     label: 'string',
     loading: 'boolean',
@@ -29,7 +30,14 @@ export const definition: ElementDefinition = {
 /** The `<poly-provider-button>` element. */
 export type PolyProviderButtonElement = MemberElement<
   ProviderButtonProps,
-  'aria-describedby' | 'disabled' | 'label' | 'loading' | 'provider' | 'size' | 'type'
+  | 'aria-describedby'
+  | 'aria-labelledby'
+  | 'disabled'
+  | 'label'
+  | 'loading'
+  | 'provider'
+  | 'size'
+  | 'type'
 >
 
 export const PolyProviderButton = define(definition, ProviderButton)

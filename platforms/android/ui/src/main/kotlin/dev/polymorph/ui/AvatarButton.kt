@@ -40,6 +40,7 @@ object PMAvatarButton : PMAvatarButtonRendering {
         val loading = props.loading ?: false
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
         val trigger = LocalPMTriggerAction.current
+        PMKeepsOwnName(disabled)
 
         // Loading takes precedence over the toggle in the state, as on the
         // web; the semantics still report the toggle.

@@ -26,6 +26,16 @@ import styles from '@polymorph/recipes/controls/copy-button.module.css'
 /** A Button preset for copying a value to the clipboard: the inputs it takes, by the React member's prop names. */
 export interface CopyButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * The confirmation announced to assistive technology ("Copied"). It is required, because a
    * screen reader user cannot perceive the icon change, so an announcement must exist. The
    * vocabulary writes no prose, so the app supplies both of this member's strings.
@@ -61,36 +71,51 @@ export interface CopyButtonProps {
 type="button"
 [attr.disabled]="e2()"
 [attr.aria-label]="e3()"
+[attr.aria-describedby]="e4()"
 data-variant="ghost"
 data-tone="neutral"
-[attr.data-size]="e4()"
-[attr.data-disabled]="e5()"
-[attr.data-icon-only]="e6()"
-[attr.data-state]="e7()"
+[attr.data-size]="e5()"
+[attr.data-disabled]="e6()"
+[attr.data-icon-only]="e7()"
+[attr.data-state]="e8()"
 data-member="copy-button"
 (click)="h1()"
 [pmRef]="control"
 ><span
-[attr.class]="e8()"
+[attr.class]="e9()"
 aria-hidden="true"
 ><span
-[attr.class]="e9()"
+[attr.class]="e10()"
 ><pm-icon
 name="copy"
-[size]="e10()"
+[size]="e11()"
 ></pm-icon></span>
 <span
-[attr.class]="e11()"
+[attr.class]="e12()"
 ><pm-icon
 name="confirm"
-[size]="e10()"
+[size]="e11()"
 ></pm-icon></span></span></button>
 <span
-[attr.class]="e12()"
+[attr.class]="e13()"
 role="status"
->{{ e13() }}</span>`,
+>{{ e14() }}</span>`,
 })
 export class CopyButton {
+  /**
+   * Associates supporting text with the button.
+   */
+  readonly ariaDescribedby = input<CopyButtonProps['aria-describedby']>(undefined, {
+    alias: 'aria-describedby',
+  })
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  readonly ariaLabelledby = input<CopyButtonProps['aria-labelledby']>(undefined, {
+    alias: 'aria-labelledby',
+  })
   /**
    * The confirmation announced to assistive technology ("Copied"). It is required, because a
    * screen reader user cannot perceive the icon change, so an announcement must exist. The
@@ -123,6 +148,8 @@ export class CopyButton {
   protected readonly $ = useMember({
     events: [],
     props: {
+      'aria-describedby': () => this.ariaDescribedby(),
+      'aria-labelledby': () => this.ariaLabelledby(),
       copiedLabel: () => this.copiedLabel(),
       disabled: () => this.disabled(),
       label: () => this.label(),
@@ -176,18 +203,25 @@ export class CopyButton {
   }
 
   protected e4() {
-    return this.$p.size
+    return (
+      [this.$p['aria-labelledby'], this.$p['aria-describedby']].filter(Boolean).join(' ') ||
+      undefined
+    )
   }
 
   protected e5() {
-    return this.$p.disabled ? '' : undefined
+    return this.$p.size
   }
 
   protected e6() {
-    return ''
+    return this.$p.disabled ? '' : undefined
   }
 
   protected e7() {
+    return ''
+  }
+
+  protected e8() {
     return this.copied.value ? 'copied' : undefined
   }
 
@@ -195,27 +229,27 @@ export class CopyButton {
     this.copy.value()
   }
 
-  protected e8() {
+  protected e9() {
     return styles.glyphs
   }
 
-  protected e9() {
+  protected e10() {
     return styles.copyGlyph
   }
 
-  protected e10(): IconProps['size'] {
+  protected e11(): IconProps['size'] {
     return this.$p.size
   }
 
-  protected e11() {
+  protected e12() {
     return styles.confirmGlyph
   }
 
-  protected e12() {
+  protected e13() {
     return styles.status
   }
 
-  protected e13() {
+  protected e14() {
     return this.copied.value ? this.$p.copiedLabel : ''
   }
 

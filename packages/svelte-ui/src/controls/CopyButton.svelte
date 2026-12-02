@@ -13,6 +13,16 @@ import styles from '@polymorph/recipes/controls/copy-button.module.css'
 
 export interface CopyButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * The confirmation announced to assistive technology ("Copied"). It is required, because a
    * screen reader user cannot perceive the icon change, so an announcement must exist. The
    * vocabulary writes no prose, so the app supplies both of this member's strings.
@@ -38,6 +48,8 @@ export interface CopyButtonProps {
 
 <script lang="ts">
 let {
+  'aria-describedby': ariaDescribedbyOwn,
+  'aria-labelledby': ariaLabelledbyOwn,
   copiedLabel,
   disabled = false,
   label: labelOwn,
@@ -45,6 +57,16 @@ let {
   value,
 }: CopyButtonProps = $props()
 const joined = joinSlot(undefined, () => ({ disabled: disabled, label: labelOwn, size: size }))
+const ariaDescribedby = $derived(
+  joined.passed['aria-describedby'] === undefined
+    ? ariaDescribedbyOwn
+    : (joined.passed['aria-describedby'] as typeof ariaDescribedbyOwn),
+)
+const ariaLabelledby = $derived(
+  joined.passed['aria-labelledby'] === undefined
+    ? ariaLabelledbyOwn
+    : (joined.passed['aria-labelledby'] as typeof ariaLabelledbyOwn),
+)
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
@@ -92,6 +114,7 @@ onDestroy(() => release2?.())
     type="button"
     {disabled}
     aria-label={label}
+    aria-describedby={[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined}
     data-variant="ghost"
     data-tone="neutral"
     data-size={size}

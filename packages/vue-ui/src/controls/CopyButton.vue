@@ -13,6 +13,16 @@ import styles from '@polymorph/recipes/controls/copy-button.module.css'
 
 export interface CopyButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  ariaDescribedby?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  ariaLabelledby?: string
+  /**
    * The confirmation announced to assistive technology ("Copied"). It is required, because a
    * screen reader user cannot perceive the icon change, so an announcement must exist. The
    * vocabulary writes no prose, so the app supplies both of this member's strings.
@@ -86,6 +96,7 @@ onBeforeUnmount(() => release2?.())
     type="button"
     :disabled="disabled"
     :aria-label="label"
+    :aria-describedby="[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined"
     data-variant="ghost"
     data-tone="neutral"
     :data-size="size"

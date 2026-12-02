@@ -23,6 +23,16 @@ import styles from '@polymorph/recipes/controls/copy-button.module.css'
 
 export interface CopyButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * The confirmation announced to assistive technology ("Copied"). It is required, because a
    * screen reader user cannot perceive the icon change, so an announcement must exist. The
    * vocabulary writes no prose, so the app supplies both of this member's strings.
@@ -105,6 +115,10 @@ export default function CopyButton(given: CopyButtonProps): JSX.Element {
           type="button"
           disabled={props.disabled}
           aria-label={props.label}
+          aria-describedby={
+            [props['aria-labelledby'], props['aria-describedby']].filter(Boolean).join(' ') ||
+            undefined
+          }
           data-variant="ghost"
           data-tone="neutral"
           data-size={props.size}

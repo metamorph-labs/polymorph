@@ -38,6 +38,7 @@ object PMCopyButton : PMCopyButtonRendering {
         val size = if (props.size == PMCopyButtonSize.Sm) PMControlSize.Sm else PMControlSize.Md
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
         val copy = rememberPMCopy()
+        PMKeepsOwnName(disabled)
         var copied by remember { mutableStateOf(false) }
         var presses by remember { mutableIntStateOf(0) }
         // Each press restarts the confirmation's time.

@@ -14,6 +14,16 @@ import Avatar from '../structure/Avatar.vue'
 
 export interface AvatarButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  ariaDescribedby?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  ariaLabelledby?: string
+  /**
    * Marks the button as the current location with `aria-current="page"`, as Button's `current`
    * does.
    */
@@ -105,6 +115,7 @@ onBeforeUnmount(() => release2?.())
     type="button"
     :disabled="disabled"
     :aria-label="label"
+    :aria-describedby="[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined"
     :aria-busy="loading ? true : undefined"
     :aria-current="current ? 'page' : undefined"
     :aria-pressed="pressed"

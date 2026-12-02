@@ -93,6 +93,8 @@ public struct PMProviderButton: PMProviderButtonRendering {
     .accessibilityLabel(Text(props.label))
     .modifier(PMProviderBusy(busy: loading))
     .pmMember("ProviderButton", attributes(size, loading: loading, disabled: disabled))
+    // The button draws its label, so a settings row keeps it as the row's name.
+    .preference(key: PMOwnNameKey.self, value: props.label)
   }
 
   /// Apple's own button, sized and rounded as the other providers' buttons are.

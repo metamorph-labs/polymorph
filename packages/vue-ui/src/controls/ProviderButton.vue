@@ -18,6 +18,12 @@ export interface ProviderButtonProps {
    * Links supporting text, such as "Your organization requires single sign-on", to the button.
    */
   ariaDescribedby?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The button draws
+   * `label`, which stays its name (WCAG 2.5.3), so the outside label describes the button and
+   * never replaces its name.
+   */
+  ariaLabelledby?: string
   disabled?: boolean
   /**
    * The full label in the app's language, such as "Continue with Google". It is required and
@@ -72,7 +78,7 @@ onBeforeUnmount(() => release1?.())
     :type="type"
     :disabled="disabled"
     :aria-busy="loading ? true : undefined"
-    :aria-describedby="ariaDescribedby"
+    :aria-describedby="[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined"
     data-variant="outline"
     data-tone="neutral"
     :data-size="size"

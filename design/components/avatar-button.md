@@ -37,6 +37,8 @@ interface AvatarButtonProps {
   pressed?: boolean          // Button's toggle: `aria-pressed`, and `data-state="on|off"`
   current?: boolean          // Button's `aria-current="page"`
   onClick?: (event) => void  // detached while `loading`
+  'aria-labelledby'?: string  // an outside label, as a SettingsRow's: it describes the button
+  'aria-describedby'?: string // supporting text
 }
 ```
 
@@ -131,7 +133,9 @@ initials are a picture of a name, and the name is not what the control does. `lo
 reports `aria-pressed`, and `current` sets `aria-current="page"`, both as Button does. Disabled
 uses the native attribute. As the `trigger` of a Menu or a Popover it carries the overlay's
 `aria-haspopup`, `aria-expanded` and `aria-controls`, and focus returns to it when the overlay
-closes, as with a Button.
+closes, as with a Button. An outside label, as a SettingsRow's `aria-labelledby`, describes the
+button with the `aria-describedby` the caller gives: `label` says what the press does and the name
+tip shows it, so nothing else names it.
 
 The face draws no text, so `label` shows as a name tip on hover and keyboard focus, as on an
 icon-only Button (`button.md`, Name tip), and the tip is `aria-hidden`. A disabled AvatarButton

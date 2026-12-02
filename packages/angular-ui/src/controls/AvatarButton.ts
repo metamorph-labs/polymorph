@@ -28,6 +28,16 @@ import { Avatar, type AvatarProps } from '../structure/Avatar'
 /** A Button preset whose face is an Avatar: the inputs it takes, by the React member's prop names. */
 export interface AvatarButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * Marks the button as the current location with `aria-current="page"`, as Button's `current`
    * does.
    */
@@ -78,34 +88,49 @@ export interface AvatarButtonProps {
 type="button"
 [attr.disabled]="e2()"
 [attr.aria-label]="e3()"
-[attr.aria-busy]="e4()"
-[attr.aria-current]="e5()"
-[attr.aria-pressed]="e6()"
+[attr.aria-describedby]="e4()"
+[attr.aria-busy]="e5()"
+[attr.aria-current]="e6()"
+[attr.aria-pressed]="e7()"
 data-variant="ghost"
 data-tone="neutral"
-[attr.data-size]="e7()"
-[attr.data-state]="e8()"
-[attr.data-disabled]="e9()"
+[attr.data-size]="e8()"
+[attr.data-state]="e9()"
+[attr.data-disabled]="e10()"
 data-member="avatar-button"
 (click)="h1($event)"
 [pmRef]="control"
 ><!-- face -->
 <span
-[attr.class]="e10()"
+[attr.class]="e11()"
 ><pm-avatar
-[name]="e11()"
-[src]="e12()"
-[size]="e13()"
+[name]="e12()"
+[src]="e13()"
+[size]="e14()"
 ></pm-avatar></span>
-@if (e14()) {<!-- spinner -->
+@if (e15()) {<!-- spinner -->
 <span
-[attr.class]="e15()"
+[attr.class]="e16()"
 ><pm-icon
 name="loading"
-[size]="e16()"
+[size]="e17()"
 ></pm-icon></span>}</button>`,
 })
 export class AvatarButton {
+  /**
+   * Associates supporting text with the button.
+   */
+  readonly ariaDescribedby = input<AvatarButtonProps['aria-describedby']>(undefined, {
+    alias: 'aria-describedby',
+  })
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  readonly ariaLabelledby = input<AvatarButtonProps['aria-labelledby']>(undefined, {
+    alias: 'aria-labelledby',
+  })
   /**
    * Marks the button as the current location with `aria-current="page"`, as Button's `current`
    * does.
@@ -163,6 +188,8 @@ export class AvatarButton {
   protected readonly $ = useMember({
     events: ['click'],
     props: {
+      'aria-describedby': () => this.ariaDescribedby(),
+      'aria-labelledby': () => this.ariaLabelledby(),
       current: () => this.current(),
       disabled: () => this.disabled(),
       label: () => this.label(),
@@ -211,26 +238,33 @@ export class AvatarButton {
   }
 
   protected e4() {
-    return this.$p.loading ? true : undefined
+    return (
+      [this.$p['aria-labelledby'], this.$p['aria-describedby']].filter(Boolean).join(' ') ||
+      undefined
+    )
   }
 
   protected e5() {
-    return this.$p.current ? 'page' : undefined
+    return this.$p.loading ? true : undefined
   }
 
   protected e6() {
-    return this.$p.pressed
+    return this.$p.current ? 'page' : undefined
   }
 
   protected e7() {
-    return this.$p.size
+    return this.$p.pressed
   }
 
   protected e8() {
-    return this.dataState.value
+    return this.$p.size
   }
 
   protected e9() {
+    return this.dataState.value
+  }
+
+  protected e10() {
     return this.$p.disabled ? '' : undefined
   }
 
@@ -240,32 +274,32 @@ export class AvatarButton {
     }
   }
 
-  protected e10() {
+  protected e11() {
     return styles.face
   }
 
-  protected e11(): AvatarProps['name'] {
+  protected e12(): AvatarProps['name'] {
     return this.$p.name
   }
 
-  protected e12(): AvatarProps['src'] {
+  protected e13(): AvatarProps['src'] {
     return this.$p.src
   }
 
-  protected e13(): AvatarProps['size'] {
+  protected e14(): AvatarProps['size'] {
     return this.$p.size
   }
 
-  protected e14() {
+  protected e15() {
     return this.$p.loading
   }
 
-  protected e15() {
+  protected e16() {
     if (!this.$p.loading) return undefined as never
     return styles.spinner
   }
 
-  protected e16(): IconProps['size'] {
+  protected e17(): IconProps['size'] {
     if (!this.$p.loading) return undefined as never
     return this.$p.size
   }

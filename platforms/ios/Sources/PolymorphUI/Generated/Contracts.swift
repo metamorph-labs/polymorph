@@ -1069,6 +1069,12 @@ public struct PMAvatarButtonProps {
   /// does.
   public var current: Bool?
   public var onClick: (@MainActor () -> Void)?
+  /// The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+  /// press does and the name tip shows it, so the outside label describes the button and never
+  /// replaces its name.
+  public var ariaLabelledby: String?
+  /// Associates supporting text with the button.
+  public var ariaDescribedby: String?
 
   public init(
     name: String,
@@ -1079,7 +1085,9 @@ public struct PMAvatarButtonProps {
     loading: Bool? = nil,
     pressed: Bool? = nil,
     current: Bool? = nil,
-    onClick: (@MainActor () -> Void)? = nil
+    onClick: (@MainActor () -> Void)? = nil,
+    ariaLabelledby: String? = nil,
+    ariaDescribedby: String? = nil
   ) {
     self.name = name
     self.label = label
@@ -1090,6 +1098,8 @@ public struct PMAvatarButtonProps {
     self.pressed = pressed
     self.current = current
     self.onClick = onClick
+    self.ariaLabelledby = ariaLabelledby
+    self.ariaDescribedby = ariaDescribedby
   }
 }
 
@@ -2848,19 +2858,29 @@ public struct PMCopyButtonProps {
   /// action.
   public var size: PMCopyButtonSize?
   public var disabled: Bool?
+  /// Associates supporting text with the button.
+  public var ariaDescribedby: String?
+  /// The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+  /// press does and the name tip shows it, so the outside label describes the button and never
+  /// replaces its name.
+  public var ariaLabelledby: String?
 
   public init(
     value: String,
     label: String,
     copiedLabel: String,
     size: PMCopyButtonSize? = nil,
-    disabled: Bool? = nil
+    disabled: Bool? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
     self.value = value
     self.label = label
     self.copiedLabel = copiedLabel
     self.size = size
     self.disabled = disabled
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
   }
 }
 
@@ -7076,6 +7096,10 @@ public struct PMProviderButtonProps {
   public var onClick: (@MainActor () -> Void)?
   /// Links supporting text, such as "Your organization requires single sign-on", to the button.
   public var ariaDescribedby: String?
+  /// The id of a label elsewhere, as when `SettingsRow` labels a whole row. The button draws
+  /// `label`, which stays its name (WCAG 2.5.3), so the outside label describes the button and
+  /// never replaces its name.
+  public var ariaLabelledby: String?
 
   public init(
     provider: PMProviderButtonProvider,
@@ -7085,7 +7109,8 @@ public struct PMProviderButtonProps {
     disabled: Bool? = nil,
     type: PMProviderButtonType? = nil,
     onClick: (@MainActor () -> Void)? = nil,
-    ariaDescribedby: String? = nil
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil
   ) {
     self.provider = provider
     self.label = label
@@ -7095,6 +7120,7 @@ public struct PMProviderButtonProps {
     self.type = type
     self.onClick = onClick
     self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
   }
 }
 
@@ -8707,6 +8733,12 @@ public struct PMSplitButtonProps {
   /// control group itself never changes, because the halves are Buttons, and Buttons have no
   /// phone-specific form.
   public var presentation: PMSplitButtonPresentation?
+  /// Associates supporting text with the primary half.
+  public var ariaDescribedby: String?
+  /// The id of a label elsewhere, as when `SettingsRow` labels a whole row. The primary half draws
+  /// `label`, which stays its name (WCAG 2.5.3), so the outside label describes the primary half
+  /// and never replaces its name.
+  public var ariaLabelledby: String?
   /// Opens on mount. For galleries and tests; screens let the user open it.
   public var defaultOpen: Bool?
 
@@ -8721,6 +8753,8 @@ public struct PMSplitButtonProps {
     disabled: Bool? = nil,
     loading: Bool? = nil,
     presentation: PMSplitButtonPresentation? = nil,
+    ariaDescribedby: String? = nil,
+    ariaLabelledby: String? = nil,
     defaultOpen: Bool? = nil
   ) {
     self.label = label
@@ -8733,6 +8767,8 @@ public struct PMSplitButtonProps {
     self.disabled = disabled
     self.loading = loading
     self.presentation = presentation
+    self.ariaDescribedby = ariaDescribedby
+    self.ariaLabelledby = ariaLabelledby
     self.defaultOpen = defaultOpen
   }
 }

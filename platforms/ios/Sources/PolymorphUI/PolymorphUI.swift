@@ -1446,7 +1446,10 @@ struct PMFieldControlKey: PreferenceKey {
 /// speaks the words they see names the control by them (WCAG 2.5.3). A
 /// Button that shows its label reports it, as a Link reports its words and a
 /// Switch or Checkbox the label it draws; an icon-only Button shows no words
-/// and reports nothing.
+/// and reports nothing. A Button preset of one control (ProviderButton,
+/// CopyButton, AvatarButton) reports its required `label`, which says what
+/// its press does. SplitButton is two controls and reports as a field control
+/// does (`SplitButton.swift`).
 struct PMOwnNameKey: PreferenceKey {
   static let defaultValue: String? = nil
 

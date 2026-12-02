@@ -152,7 +152,10 @@ primary first, so the default comes before its variants. Once open, the menu sem
 are Radix's (typeahead, arrows, Escape, focus return to the chevron). Loading:
 `aria-busy` on the primary, the name is kept and the handler is disconnected. The inert
 chevron is really `disabled`, not a silent no-op. Destructive entries go through
-ConfirmDialog (Menu's law comes with its entry grammar).
+ConfirmDialog (Menu's law comes with its entry grammar). The primary draws `label`, so an outside
+label, as a SettingsRow's `aria-labelledby`, describes the primary with the `aria-describedby` the
+caller gives and never replaces its name (WCAG 2.5.3). The chevron keeps `menuLabel` and takes
+neither id.
 
 The chevron draws no text, so `menuLabel` shows as a name tip on hover and keyboard focus, as on
 an icon-only Button (`button.md`, Name tip), and the tip is `aria-hidden`. A disabled or loading

@@ -749,6 +749,14 @@ data class PMAvatarButtonProps(
      */
     val current: Boolean? = null,
     val onClick: (() -> Unit)? = null,
+    /**
+     * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+     * press does and the name tip shows it, so the outside label describes the button and never
+     * replaces its name.
+     */
+    val ariaLabelledby: String? = null,
+    /** Associates supporting text with the button. */
+    val ariaDescribedby: String? = null,
 )
 
 /**
@@ -1954,6 +1962,14 @@ data class PMCopyButtonProps(
      */
     val size: PMCopyButtonSize? = null,
     val disabled: Boolean? = null,
+    /** Associates supporting text with the button. */
+    val ariaDescribedby: String? = null,
+    /**
+     * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+     * press does and the name tip shows it, so the outside label describes the button and never
+     * replaces its name.
+     */
+    val ariaLabelledby: String? = null,
 )
 
 /**
@@ -4984,6 +5000,12 @@ data class PMProviderButtonProps(
      * Links supporting text, such as "Your organization requires single sign-on", to the button.
      */
     val ariaDescribedby: String? = null,
+    /**
+     * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The button draws
+     * `label`, which stays its name (WCAG 2.5.3), so the outside label describes the button and
+     * never replaces its name.
+     */
+    val ariaLabelledby: String? = null,
 )
 
 /**
@@ -6131,6 +6153,14 @@ data class PMSplitButtonProps(
      * phone-specific form.
      */
     val presentation: PMSplitButtonPresentation? = null,
+    /** Associates supporting text with the primary half. */
+    val ariaDescribedby: String? = null,
+    /**
+     * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The primary half draws
+     * `label`, which stays its name (WCAG 2.5.3), so the outside label describes the primary half
+     * and never replaces its name.
+     */
+    val ariaLabelledby: String? = null,
     /** Opens on mount. For galleries and tests; screens let the user open it. */
     val defaultOpen: Boolean? = null,
 )

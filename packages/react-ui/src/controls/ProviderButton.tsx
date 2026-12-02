@@ -53,6 +53,11 @@ export interface ProviderButtonProps {
   disabled?: boolean
   type?: 'button' | 'submit'
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The button draws `label`, which stays its name (WCAG 2.5.3), so the outside
+   * label describes the button and never replaces its name.
+   */
+  'aria-labelledby'?: string
   /** Links supporting text, such as "Your organization requires single sign-on", to the button. */
   'aria-describedby'?: string
 }
@@ -65,6 +70,7 @@ export function ProviderButton({
   disabled = false,
   type = 'button',
   onClick,
+  'aria-labelledby': labelledBy,
   'aria-describedby': describedBy,
 }: ProviderButtonProps) {
   // An agent's press is the button's own click (`agentPress`), as Button's is, so a disabled or
@@ -85,7 +91,7 @@ export function ProviderButton({
       className={styles.button}
       disabled={disabled}
       aria-busy={loading ? true : undefined}
-      aria-describedby={describedBy}
+      aria-describedby={[labelledBy, describedBy].filter(Boolean).join(' ') || undefined}
       // The same guard as Button. Loading is not disabled, so this stops a keyboard
       // Enter from starting a sign-in that is already in progress.
       onClick={loading ? undefined : onClick}

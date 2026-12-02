@@ -96,8 +96,13 @@ import { VOCABULARY } from './vocabulary'
  * SettingsRow hands the control it holds, printed as Button's are (53
  * characters, on the subset too), and NumberFormat's `currencyDisplay` with
  * its four values (57 characters).
+ *
+ * It also includes the same two ids on the Button presets a SettingsRow may
+ * hold, printed as Button's are: both on SplitButton, CopyButton and
+ * AvatarButton (53 characters each) and `aria-labelledby` on ProviderButton,
+ * which had the other (26).
  */
-const BUDGET_CHARS = 62_796
+const BUDGET_CHARS = 62_981
 const SUBSET_BUDGET_CHARS = 13_676
 
 /** What a host that draws forms, lists and simple pages might allow. */

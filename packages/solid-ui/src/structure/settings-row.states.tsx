@@ -6,12 +6,16 @@
  */
 import type { ComponentStates } from '@polymorph/solid'
 
+import AvatarButton from '../controls/AvatarButton'
 import Button from '../controls/Button'
 import Checkbox from '../controls/Checkbox'
+import CopyButton from '../controls/CopyButton'
 import Link from '../controls/Link'
+import ProviderButton from '../controls/ProviderButton'
 import Select from '../controls/Select'
 import SettingsRow from './SettingsRow'
 import SettingsRowGroup from './SettingsRowGroup'
+import SplitButton from '../controls/SplitButton'
 import Stack from '../layout/Stack'
 import Switch from '../controls/Switch'
 
@@ -87,6 +91,48 @@ export const states: ComponentStates = {
                 label="Edit"
               />
             }
+          />
+        </SettingsRowGroup>
+      ),
+    },
+    {
+      name: 'Button presets, which keep their own names',
+      render: (overrides = {}) => (
+        <SettingsRowGroup title="Account">
+          <SettingsRow
+            label="Connected accounts"
+            description="Sign in without a password."
+            control={<ProviderButton provider="google" size="sm" label="Connect Google" />}
+            {...overrides}
+          />
+          <SettingsRow
+            label="Your data"
+            description="A file of every ticket you can see."
+            control={
+              <SplitButton
+                variant="outline"
+                tone="neutral"
+                size="sm"
+                label="Export as CSV"
+                menuLabel="More export formats"
+                entries={[{ label: 'Export as JSON', onSelect: () => {} }]}
+              />
+            }
+          />
+          <SettingsRow
+            label="Workspace ID"
+            control={
+              <CopyButton
+                size="sm"
+                value="ws_4f9a2c"
+                label="Copy workspace ID"
+                copiedLabel="Copied"
+              />
+            }
+          />
+          <SettingsRow
+            label="Profile picture"
+            control={<AvatarButton size="sm" name="Ada Lovelace" label="Change picture" />}
           />
         </SettingsRowGroup>
       ),

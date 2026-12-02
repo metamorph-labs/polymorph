@@ -168,6 +168,9 @@ export default describeMember({
               type: lit('button'),
               disabled: 'disabled',
               'aria-busy': when('loading', 'true'),
+              // The primary draws its label, so an outside label, as a SettingsRow's, describes it.
+              'aria-describedby':
+                "[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
               ...APPEARANCE,
               'data-state': when('loading', lit('loading')),
             },

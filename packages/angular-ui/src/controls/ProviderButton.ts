@@ -30,6 +30,12 @@ export interface ProviderButtonProps {
    * Links supporting text, such as "Your organization requires single sign-on", to the button.
    */
   'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The button draws
+   * `label`, which stays its name (WCAG 2.5.3), so the outside label describes the button and
+   * never replaces its name.
+   */
+  'aria-labelledby'?: string
   disabled?: boolean
   /**
    * The full label in the app's language, such as "Continue with Google". It is required and
@@ -99,6 +105,14 @@ export class ProviderButton {
   readonly ariaDescribedby = input<ProviderButtonProps['aria-describedby']>(undefined, {
     alias: 'aria-describedby',
   })
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The button draws
+   * `label`, which stays its name (WCAG 2.5.3), so the outside label describes the button and
+   * never replaces its name.
+   */
+  readonly ariaLabelledby = input<ProviderButtonProps['aria-labelledby']>(undefined, {
+    alias: 'aria-labelledby',
+  })
   readonly disabled = input<
     Exclude<ProviderButtonProps['disabled'], undefined>,
     ProviderButtonProps['disabled']
@@ -142,6 +156,7 @@ export class ProviderButton {
     events: ['click'],
     props: {
       'aria-describedby': () => this.ariaDescribedby(),
+      'aria-labelledby': () => this.ariaLabelledby(),
       disabled: () => this.disabled(),
       label: () => this.label(),
       loading: () => this.loading(),
@@ -176,7 +191,10 @@ export class ProviderButton {
   }
 
   protected e5() {
-    return this.$p['aria-describedby']
+    return (
+      [this.$p['aria-labelledby'], this.$p['aria-describedby']].filter(Boolean).join(' ') ||
+      undefined
+    )
   }
 
   protected e6() {

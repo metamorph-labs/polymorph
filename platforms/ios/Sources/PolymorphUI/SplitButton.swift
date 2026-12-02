@@ -21,12 +21,19 @@
 // contract takes the pair as one cell of that grid (`PMSplitButtonAppearance`),
 // so a pair outside it cannot be written. The primary half is named by `label`
 // and reports loading as its value; the chevron half is named by `menuLabel`.
+//
+// In a SettingsRow the group stays two controls: a row merges any other
+// control into one element, which would leave the chevron with nothing to
+// press. The group reports to the row as a field control does, so the row
+// hands it its label and description through the field context, and the
+// primary half takes them as its hint, the web's `aria-describedby`.
 
 import PolymorphTokens
 import SwiftUI
 
 public struct PMSplitButton: PMSplitButtonRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.pmField) private var field
   @State private var presented: Bool
   private let props: PMSplitButtonProps
 
@@ -58,6 +65,9 @@ public struct PMSplitButton: PMSplitButtonRendering {
           corners: .leading)
       )
       .accessibilityLabel(Text(props.label))
+      // The row's label and description describe the primary, which keeps its drawn label as
+      // its name (WCAG 2.5.3).
+      .pmAccessibilityHint(field.map { [$0.label, $0.hint].compactMap { $0 }.joined(separator: ", ") })
       .modifier(PMSplitBusy(busy: loading))
       .overlay(alignment: .trailing) {
         if let seam = seam(appearance) {
@@ -90,6 +100,8 @@ public struct PMSplitButton: PMSplitButtonRendering {
     .disabled(disabled)
     .accessibilityElement(children: .contain)
     .pmMember("SplitButton", Self.attributes(appearance, size: size, open: presented, props: props))
+    // Two controls, which a settings row leaves as they are (above).
+    .preference(key: PMFieldControlKey.self, value: PMFieldControl(disabled: disabled))
   }
 
   /// The group's cell, the same cell of Button's lawful grid.

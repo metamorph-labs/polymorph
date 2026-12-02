@@ -285,6 +285,56 @@
       XCTAssertNotNil(scene.element(named: "Mobile push"), "a Switch with no label takes the row's label")
     }
 
+    /// A Button preset keeps its required `label` as its name, and the row's
+    /// label goes first in the hint: a ProviderButton and a SplitButton draw
+    /// the label, and a CopyButton's and an AvatarButton's says what the press
+    /// does. A SplitButton stays two controls, so its chevron is an element of
+    /// its own, by its own name, with no hint from the row.
+    func testASettingsRowKeepsAButtonPresetsOwnName() throws {
+      let row = { (label: String, description: String?, control: AnyView) in
+        PMSettingsRow(props: PMSettingsRowProps(label: label, control: control, description: description))
+      }
+      let scene = Scene(
+        VStack(spacing: 0) {
+          row(
+            "Connected accounts", "Sign in without a password.",
+            AnyView(
+              PMProviderButton(props: PMProviderButtonProps(provider: .google, label: "Connect Google"))))
+          row(
+            "Your data", nil,
+            AnyView(
+              PMSplitButton(
+                props: PMSplitButtonProps(
+                  label: "Export as CSV", entries: [], menuLabel: "More export formats"))))
+          row(
+            "Workspace ID", nil,
+            AnyView(
+              PMCopyButton(
+                props: PMCopyButtonProps(
+                  value: "ws_4f9a2c", label: "Copy workspace ID", copiedLabel: "Copied"))))
+          row(
+            "Profile picture", nil,
+            AnyView(
+              PMAvatarButton(props: PMAvatarButtonProps(name: "Ada Lovelace", label: "Change picture"))))
+        }, size: CGSize(width: 360, height: 640))
+      defer { scene.close() }
+      for (name, hint) in [
+        ("Connect Google", "Connected accounts, Sign in without a password."),
+        ("Export as CSV", "Your data"), ("Copy workspace ID", "Workspace ID"),
+        ("Change picture", "Profile picture"),
+      ] {
+        let element = try XCTUnwrap(scene.element(named: name), "\(name) keeps its own name")
+        XCTAssertEqual(attribute(element, "accessibilityHelp"), hint, "the row's label describes \(name)")
+      }
+      for label in ["Connected accounts", "Your data", "Workspace ID", "Profile picture"] {
+        XCTAssertNil(scene.element(named: label), "the row's label \(label) does not replace the name")
+      }
+      let chevron = try XCTUnwrap(
+        scene.element(named: "More export formats"), "the chevron is a control of its own in the row")
+      XCTAssertEqual(
+        attribute(chevron, "accessibilityHelp") ?? "", "", "the row describes the primary half only")
+    }
+
     /// A Select in a row is one element, named by the row's label, with the
     /// chosen option as its value, as a FormField's Select is.
     func testASelectInASettingsRowIsOneElementNamedByTheRow() throws {

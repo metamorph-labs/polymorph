@@ -12,6 +12,8 @@ export const definition: ElementDefinition = {
   tag: 'poly-split-button',
   member: 'SplitButton',
   props: {
+    'aria-describedby': 'string',
+    'aria-labelledby': 'string',
     defaultOpen: 'boolean',
     disabled: 'boolean',
     entries: 'json',
@@ -65,6 +67,8 @@ export const definition: ElementDefinition = {
 /** The `<poly-split-button>` element. */
 export type PolySplitButtonElement = MemberElement<
   SplitButtonProps,
+  | 'aria-describedby'
+  | 'aria-labelledby'
   | 'defaultOpen'
   | 'disabled'
   | 'entries'

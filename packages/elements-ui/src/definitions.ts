@@ -237,6 +237,8 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-copy-button',
     member: 'CopyButton',
     props: {
+      'aria-describedby': 'string',
+      'aria-labelledby': 'string',
       copiedLabel: 'string',
       disabled: 'boolean',
       label: 'string',
@@ -267,6 +269,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'ProviderButton',
     props: {
       'aria-describedby': 'string',
+      'aria-labelledby': 'string',
       disabled: 'boolean',
       label: 'string',
       loading: 'boolean',
@@ -281,6 +284,8 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-avatar-button',
     member: 'AvatarButton',
     props: {
+      'aria-describedby': 'string',
+      'aria-labelledby': 'string',
       current: 'boolean',
       disabled: 'boolean',
       label: 'string',
@@ -297,6 +302,8 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-split-button',
     member: 'SplitButton',
     props: {
+      'aria-describedby': 'string',
+      'aria-labelledby': 'string',
       defaultOpen: 'boolean',
       disabled: 'boolean',
       entries: 'json',

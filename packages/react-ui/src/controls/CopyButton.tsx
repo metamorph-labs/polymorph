@@ -45,6 +45,13 @@ export interface CopyButtonProps {
   /** Button's sizes without `lg`. A copy button is secondary, and at `lg` it would look like a main action. */
   size?: 'sm' | 'md'
   disabled?: boolean
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the press does and the name tip shows it, so the outside
+   * label describes the button and never replaces its name.
+   */
+  'aria-labelledby'?: string
+  /** Associates supporting text with the button. */
+  'aria-describedby'?: string
 }
 
 export function CopyButton({
@@ -53,6 +60,8 @@ export function CopyButton({
   copiedLabel,
   size = 'md',
   disabled = false,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
 }: CopyButtonProps) {
   const [copied, setCopied] = useState(false)
   const revert = useRef<number>(undefined)
@@ -100,6 +109,7 @@ export function CopyButton({
         // The accessible name never changes. A control whose name changes to "Copied" is announced
         // as a different button mid-task. The confirmation goes through the status region below.
         aria-label={label}
+        aria-describedby={[labelledBy, describedBy].filter(Boolean).join(' ') || undefined}
         onClick={handleCopy}
         {...dataAttrs({ variant: 'ghost', tone: 'neutral', size, disabled })}
         {...dataFlag('icon-only', true)}

@@ -48,6 +48,16 @@ export type SplitButtonAppearance = LawfulVariants<SplitButtonGrid>
 
 export interface SplitButtonProps {
   /**
+   * Associates supporting text with the primary half.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The primary half
+   * draws `label`, which stays its name (WCAG 2.5.3), so the outside label describes the primary
+   * half and never replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * Opens on mount. For galleries and tests; screens let the user open it.
    */
   defaultOpen?: boolean
@@ -99,6 +109,8 @@ export interface SplitButtonProps {
 
 <script lang="ts">
 let {
+  'aria-describedby': ariaDescribedbyOwn,
+  'aria-labelledby': ariaLabelledbyOwn,
   defaultOpen,
   disabled = false,
   entries,
@@ -114,6 +126,16 @@ let {
 }: SplitButtonProps = $props()
 const uid = $props.id()
 const joined = joinSlot(undefined, () => ({ disabled: disabled, label: labelOwn, size: size }))
+const ariaDescribedby = $derived(
+  joined.passed['aria-describedby'] === undefined
+    ? ariaDescribedbyOwn
+    : (joined.passed['aria-describedby'] as typeof ariaDescribedbyOwn),
+)
+const ariaLabelledby = $derived(
+  joined.passed['aria-labelledby'] === undefined
+    ? ariaLabelledbyOwn
+    : (joined.passed['aria-labelledby'] as typeof ariaLabelledbyOwn),
+)
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
@@ -240,6 +262,7 @@ onDestroy(() => release3?.())
       type="button"
       {disabled}
       aria-busy={(loading) ? true : undefined}
+      aria-describedby={[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined}
       data-variant={variant}
       data-tone={tone}
       data-size={size}

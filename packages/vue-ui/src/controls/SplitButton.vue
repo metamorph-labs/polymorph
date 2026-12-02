@@ -41,6 +41,16 @@ export type SplitButtonAppearance = LawfulVariants<SplitButtonGrid>
 
 export interface SplitButtonProps {
   /**
+   * Associates supporting text with the primary half.
+   */
+  ariaDescribedby?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. The primary half
+   * draws `label`, which stays its name (WCAG 2.5.3), so the outside label describes the primary
+   * half and never replaces its name.
+   */
+  ariaLabelledby?: string
+  /**
    * Opens on mount. For galleries and tests; screens let the user open it.
    */
   defaultOpen?: boolean
@@ -221,6 +231,7 @@ onBeforeUnmount(() => release3?.())
       type="button"
       :disabled="disabled"
       :aria-busy="loading ? true : undefined"
+      :aria-describedby="[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined"
       :data-variant="variant"
       :data-tone="tone"
       :data-size="size"

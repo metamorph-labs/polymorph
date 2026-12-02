@@ -69,6 +69,8 @@ public struct PMAvatarButton: PMAvatarButtonRendering {
     .modifier(PMAvatarButtonBusy(busy: loading))
     .accessibilityAddTraits(traits)
     .pmMember("AvatarButton", attributes(size, state: state, disabled: disabled))
+    // `label` says what the press does, so a settings row keeps it as the row's name.
+    .preference(key: PMOwnNameKey.self, value: props.label)
   }
 
   private var traits: AccessibilityTraits {

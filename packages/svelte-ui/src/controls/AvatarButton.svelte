@@ -22,6 +22,16 @@ import Avatar from '../structure/Avatar.svelte'
 
 export interface AvatarButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * Marks the button as the current location with `aria-current="page"`, as Button's `current`
    * does.
    */
@@ -62,6 +72,8 @@ export interface AvatarButtonProps {
 
 <script lang="ts">
 let {
+  'aria-describedby': ariaDescribedbyOwn,
+  'aria-labelledby': ariaLabelledbyOwn,
   current = false,
   disabled = false,
   label: labelOwn,
@@ -78,6 +90,16 @@ const joined = joinSlot(undefined, () => ({
   name: name,
   size: size,
 }))
+const ariaDescribedby = $derived(
+  joined.passed['aria-describedby'] === undefined
+    ? ariaDescribedbyOwn
+    : (joined.passed['aria-describedby'] as typeof ariaDescribedbyOwn),
+)
+const ariaLabelledby = $derived(
+  joined.passed['aria-labelledby'] === undefined
+    ? ariaLabelledbyOwn
+    : (joined.passed['aria-labelledby'] as typeof ariaLabelledbyOwn),
+)
 const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
@@ -121,6 +143,7 @@ onDestroy(() => release2?.())
     type="button"
     {disabled}
     aria-label={label}
+    aria-describedby={[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined}
     aria-busy={loading ? true : undefined}
     aria-current={current ? 'page' : undefined}
     aria-pressed={pressed}

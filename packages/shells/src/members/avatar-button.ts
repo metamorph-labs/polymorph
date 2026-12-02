@@ -64,6 +64,9 @@ export default describeMember({
         disabled: 'disabled',
         // The face shows no text, so the name is set here, as on an icon-only Button.
         'aria-label': 'label',
+        // An outside label, as a SettingsRow's, describes the button and never renames it.
+        'aria-describedby':
+          "[ariaLabelledby, ariaDescribedby].filter(Boolean).join(' ') || undefined",
         'aria-busy': 'loading ? true : undefined',
         'aria-current': "current ? 'page' : undefined",
         'aria-pressed': 'pressed',

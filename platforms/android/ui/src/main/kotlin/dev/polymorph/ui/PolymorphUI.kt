@@ -49,6 +49,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -1257,6 +1258,19 @@ val LocalPMField = compositionLocalOf<PMFieldContext?> { null }
  */
 @Immutable
 data class PMFieldControl(val rowLabelled: Boolean = false, val disabled: Boolean = false, val ownName: Boolean = false)
+
+/**
+ * In a SettingsRow, tells the row that the control keeps its own name, so the
+ * row reads its label as a node of its own. A Button preset calls it:
+ * ProviderButton and SplitButton draw their `label`, and CopyButton's and
+ * AvatarButton's says what the press does.
+ */
+@Composable
+internal fun PMKeepsOwnName(disabled: Boolean) {
+    if (LocalPMField.current?.nameOnly != true) return
+    val report = LocalPMFieldReport.current
+    SideEffect { report?.invoke(PMFieldControl(disabled = disabled, ownName = true)) }
+}
 
 /** Where a governed control reports itself, or null outside a FormField. */
 val LocalPMFieldReport = compositionLocalOf<((PMFieldControl) -> Unit)?> { null }

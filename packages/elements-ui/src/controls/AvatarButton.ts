@@ -12,6 +12,8 @@ export const definition: ElementDefinition = {
   tag: 'poly-avatar-button',
   member: 'AvatarButton',
   props: {
+    'aria-describedby': 'string',
+    'aria-labelledby': 'string',
     current: 'boolean',
     disabled: 'boolean',
     label: 'string',
@@ -28,7 +30,16 @@ export const definition: ElementDefinition = {
 /** The `<poly-avatar-button>` element. */
 export type PolyAvatarButtonElement = MemberElement<
   AvatarButtonProps,
-  'current' | 'disabled' | 'label' | 'loading' | 'name' | 'pressed' | 'size' | 'src'
+  | 'aria-describedby'
+  | 'aria-labelledby'
+  | 'current'
+  | 'disabled'
+  | 'label'
+  | 'loading'
+  | 'name'
+  | 'pressed'
+  | 'size'
+  | 'src'
 >
 
 export const PolyAvatarButton = define(definition, AvatarButton)

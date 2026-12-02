@@ -8,12 +8,16 @@ import { Component, input, ViewEncapsulation } from '@angular/core'
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
+import { AvatarButton } from '../controls/AvatarButton'
 import { Button, type ButtonProps } from '../controls/Button'
 import { Checkbox } from '../controls/Checkbox'
+import { CopyButton } from '../controls/CopyButton'
 import { Link } from '../controls/Link'
+import { ProviderButton } from '../controls/ProviderButton'
 import { Select, type SelectProps } from '../controls/Select'
 import { SettingsRow } from './SettingsRow'
 import { SettingsRowGroup } from './SettingsRowGroup'
+import { SplitButton, type SplitButtonProps } from '../controls/SplitButton'
 import { Stack, type StackProps } from '../layout/Stack'
 import { Switch, type SwitchProps } from '../controls/Switch'
 
@@ -22,12 +26,16 @@ import { Switch, type SwitchProps } from '../controls/Switch'
   selector: 'pm-settings-row-states',
   encapsulation: ViewEncapsulation.None,
   imports: [
+    AvatarButton,
     Button,
     Checkbox,
+    CopyButton,
     Link,
+    ProviderButton,
     Select,
     SettingsRow,
     SettingsRowGroup,
+    SplitButton,
     Stack,
     Switch,
     Overrides,
@@ -101,19 +109,56 @@ icon="edit"
 label="Edit"
 ></pm-button></ng-container></pm-settings-row></pm-settings-row-group>}
 @case (2) {<pm-settings-row-group
+title="Account"
+><pm-settings-row
+label="Connected accounts"
+description="Sign in without a password."
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=control]"><pm-provider-button
+provider="google"
+size="sm"
+label="Connect Google"
+></pm-provider-button></ng-container></pm-settings-row>
+<pm-settings-row
+label="Your data"
+description="A file of every ticket you can see."
+><ng-container ngProjectAs="[slot=control]"><pm-split-button
+variant="outline"
+tone="neutral"
+size="sm"
+label="Export as CSV"
+menuLabel="More export formats"
+[entries]="e4()"
+></pm-split-button></ng-container></pm-settings-row>
+<pm-settings-row
+label="Workspace ID"
+><ng-container ngProjectAs="[slot=control]"><pm-copy-button
+size="sm"
+value="ws_4f9a2c"
+label="Copy workspace ID"
+copiedLabel="Copied"
+></pm-copy-button></ng-container></pm-settings-row>
+<pm-settings-row
+label="Profile picture"
+><ng-container ngProjectAs="[slot=control]"><pm-avatar-button
+size="sm"
+name="Ada Lovelace"
+label="Change picture"
+></pm-avatar-button></ng-container></pm-settings-row></pm-settings-row-group>}
+@case (3) {<pm-settings-row-group
 title="Appearance"
 ><pm-settings-row
 label="Reduce motion"
 [pmOverrides]="overrides()"
 ><ng-container ngProjectAs="[slot=control]"><pm-switch></pm-switch></ng-container></pm-settings-row></pm-settings-row-group>}
-@case (3) {<pm-stack
-[gap]="e6()"
+@case (4) {<pm-stack
+[gap]="e7()"
 ><pm-settings-row-group
 title="Notifications"
 ><pm-settings-row
 label="Daily digest"
 ><ng-container ngProjectAs="[slot=control]"><pm-switch
-[defaultChecked]="e4()"
+[defaultChecked]="e5()"
 ></pm-switch></ng-container></pm-settings-row>
 <pm-settings-row
 label="Mentions"
@@ -124,7 +169,7 @@ title="Appearance"
 label="Theme"
 description="Applies everywhere, immediately."
 ><ng-container ngProjectAs="[slot=control]"><pm-select
-[options]="e5()"
+[options]="e6()"
 defaultValue="terminal"
 ></pm-select></ng-container></pm-settings-row></pm-settings-row-group></pm-stack>}
 }`,
@@ -148,18 +193,22 @@ export class SettingsRowStates {
     return true
   }
 
-  protected e4(): SwitchProps['defaultChecked'] {
+  protected e4(): SplitButtonProps['entries'] {
+    return [{ label: 'Export as JSON', onSelect: () => {} }]
+  }
+
+  protected e5(): SwitchProps['defaultChecked'] {
     return true
   }
 
-  protected e5(): SelectProps['options'] {
+  protected e6(): SelectProps['options'] {
     return [
       { value: 'pastel', label: 'pastel' },
       { value: 'terminal', label: 'terminal' },
     ]
   }
 
-  protected e6(): StackProps['gap'] {
+  protected e7(): StackProps['gap'] {
     return 6
   }
 }
@@ -170,6 +219,7 @@ export const states: ComponentStates = {
   entries: [
     { name: 'a group of three, one control each' },
     { name: 'controls that show their own words, and an icon-only Button' },
+    { name: 'Button presets, which keep their own names' },
     { name: 'a row that needs no explanation' },
     { name: 'two groups, which is what a settings page looks like' },
   ],

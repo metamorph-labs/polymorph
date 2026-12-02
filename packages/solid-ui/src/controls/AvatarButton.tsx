@@ -24,6 +24,16 @@ import Avatar from '../structure/Avatar'
 
 export interface AvatarButtonProps {
   /**
+   * Associates supporting text with the button.
+   */
+  'aria-describedby'?: string
+  /**
+   * The id of a label elsewhere, as when `SettingsRow` labels a whole row. `label` says what the
+   * press does and the name tip shows it, so the outside label describes the button and never
+   * replaces its name.
+   */
+  'aria-labelledby'?: string
+  /**
    * Marks the button as the current location with `aria-current="page"`, as Button's `current`
    * does.
    */
@@ -116,6 +126,10 @@ export default function AvatarButton(given: AvatarButtonProps): JSX.Element {
         type="button"
         disabled={props.disabled}
         aria-label={props.label}
+        aria-describedby={
+          [props['aria-labelledby'], props['aria-describedby']].filter(Boolean).join(' ') ||
+          undefined
+        }
         aria-busy={props.loading ? true : undefined}
         aria-current={props.current ? 'page' : undefined}
         aria-pressed={props.pressed}

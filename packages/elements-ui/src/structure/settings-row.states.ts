@@ -8,10 +8,14 @@
  */
 import type { ComponentStates } from '@polymorph/elements'
 
+import '../controls/AvatarButton'
 import '../controls/Button'
 import '../controls/Checkbox'
+import '../controls/CopyButton'
 import '../controls/Link'
+import '../controls/ProviderButton'
 import '../controls/Select'
+import '../controls/SplitButton'
 import '../controls/Switch'
 import '../layout/Stack'
 import './SettingsRow'
@@ -55,6 +59,28 @@ export const states: ComponentStates = {
   </poly-settings-row>
 </poly-settings-row-group>`,
       subject: 'poly-settings-row',
+    },
+    {
+      name: 'Button presets, which keep their own names',
+      html: `<poly-settings-row-group title="Account">
+  <poly-settings-row label="Connected accounts" description="Sign in without a password.">
+    <poly-provider-button slot="control" provider="google" size="sm" label="Connect Google"></poly-provider-button>
+  </poly-settings-row>
+  <poly-settings-row label="Your data" description="A file of every ticket you can see.">
+    <poly-split-button slot="control" variant="outline" tone="neutral" size="sm" label="Export as CSV" menu-label="More export formats"></poly-split-button>
+  </poly-settings-row>
+  <poly-settings-row label="Workspace ID">
+    <poly-copy-button slot="control" size="sm" value="ws_4f9a2c" label="Copy workspace ID" copied-label="Copied"></poly-copy-button>
+  </poly-settings-row>
+  <poly-settings-row label="Profile picture">
+    <poly-avatar-button slot="control" size="sm" name="Ada Lovelace" label="Change picture"></poly-avatar-button>
+  </poly-settings-row>
+</poly-settings-row-group>`,
+      subject: 'poly-settings-row',
+      setup: (find) => {
+        const e0 = find('poly-split-button', 0)
+        e0.entries = [{ label: 'Export as JSON', onSelect: () => {} }]
+      },
     },
     {
       name: 'a row that needs no explanation',
