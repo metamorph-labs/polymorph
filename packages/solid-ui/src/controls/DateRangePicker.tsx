@@ -170,6 +170,7 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
       ),
     )
     const anchored = createCell(false)
+    const pressed = createCell(false)
     const say = createDerived(() => ({
       empty: 'Empty',
       start: 'Start date',
@@ -263,133 +264,13 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
       ]
       all[all.indexOf(from) + step]?.focus()
     })
-    const startInput = createDerived(
-      () =>
-        (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
-          event.preventDefault()
-          if (segment.type === 'literal' || !!props.disabled) return
-          const data = insertedText(event as InputEvent)
-          if (isSegmentText(data, (event as InputEvent).inputType)) {
-            startText.value(data, segment.type, event.currentTarget)
-            return
-          }
-          for (const key of data) {
-            const next = typeIntoSegment(
-              startDraft.value,
-              segment.type,
-              typed.value,
-              key,
-              fieldOptions.value,
-            )
-            typed.value = next.typed
-            startCommit.value(next.draft)
-            if (next.advance) {
-              moveSegment.value(event.currentTarget, 1)
-              break
-            }
-          }
-        },
-    )
-    const startText = createDerived(
-      () =>
-        (
-          text: string,
-          type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
-          from: EventTarget | null,
-        ): void => {
-          const next = typeTextIntoSegments(
-            text,
-            [
-              { draft: startDraft.value, options: fieldOptions.value },
-              { draft: endDraft.value, options: fieldOptions.value },
-            ],
-            { field: 0, type },
-          )
-          typed.value = ''
-          report.value(next.drafts[0] ?? startDraft.value, next.drafts[1] ?? endDraft.value)
-          moveSegment.value(from, next.move)
-        },
-    )
-    const endInput = createDerived(
-      () =>
-        (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
-          event.preventDefault()
-          if (segment.type === 'literal' || !!props.disabled) return
-          const data = insertedText(event as InputEvent)
-          if (isSegmentText(data, (event as InputEvent).inputType)) {
-            endText.value(data, segment.type, event.currentTarget)
-            return
-          }
-          for (const key of data) {
-            const next = typeIntoSegment(
-              endDraft.value,
-              segment.type,
-              typed.value,
-              key,
-              fieldOptions.value,
-            )
-            typed.value = next.typed
-            endCommit.value(next.draft)
-            if (next.advance) {
-              moveSegment.value(event.currentTarget, 1)
-              break
-            }
-          }
-        },
-    )
-    const endText = createDerived(
-      () =>
-        (
-          text: string,
-          type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
-          from: EventTarget | null,
-        ): void => {
-          const next = typeTextIntoSegments(
-            text,
-            [
-              { draft: startDraft.value, options: fieldOptions.value },
-              { draft: endDraft.value, options: fieldOptions.value },
-            ],
-            { field: 1, type },
-          )
-          typed.value = ''
-          report.value(next.drafts[0] ?? startDraft.value, next.drafts[1] ?? endDraft.value)
-          moveSegment.value(from, next.move)
-        },
-    )
-    const documentDirection = useDirection(() => field.value)
-    const service = useMachine(
-      zag.machine,
-      () =>
-        ({
-          id: uid,
-          dir: documentDirection(),
-          defaultOpen: props.defaultOpen,
-          modal: sheeting.value,
-          positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
-          ids: props.id === undefined ? undefined : { anchor: props.id },
-          initialFocusEl: () =>
-            (sheetPanel.value ?? panel.value)?.querySelector<HTMLElement>('[tabindex="0"]') ?? null,
-          onEscapeKeyDown: (details) => {
-            void (anchored.value && details.preventDefault())
-          },
-        }) as Partial<zag.Props>,
-    )
-    const api = createDerived(() => zag.connect(service, normalizeProps))
-    const choose = createDerived(() => (next: DateRange): void => {
-      report.value(
-        dateFieldDraft(next.start, fieldOptions.value),
-        dateFieldDraft(next.end, fieldOptions.value),
-      )
-      api.value.setOpen(false)
-    })
     const startKeys = createDerived(
       () =>
         (event: KeyboardEvent, segment: ReturnType<typeof fieldSegments>[number]): void => {
           if (segment.type === 'literal') return
           if (event.altKey && event.key === 'ArrowDown') {
             event.preventDefault()
-            if (!props.disabled) api.value.setOpen(true)
+            openCalendar.value()
             return
           }
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -446,13 +327,60 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
             })(event.key)
         },
     )
+    const startInput = createDerived(
+      () =>
+        (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
+          event.preventDefault()
+          if (segment.type === 'literal' || !!props.disabled) return
+          const data = insertedText(event as InputEvent)
+          if (isSegmentText(data, (event as InputEvent).inputType)) {
+            startText.value(data, segment.type, event.currentTarget)
+            return
+          }
+          for (const key of data) {
+            const next = typeIntoSegment(
+              startDraft.value,
+              segment.type,
+              typed.value,
+              key,
+              fieldOptions.value,
+            )
+            typed.value = next.typed
+            startCommit.value(next.draft)
+            if (next.advance) {
+              moveSegment.value(event.currentTarget, 1)
+              break
+            }
+          }
+        },
+    )
+    const startText = createDerived(
+      () =>
+        (
+          text: string,
+          type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+          from: EventTarget | null,
+        ): void => {
+          const next = typeTextIntoSegments(
+            text,
+            [
+              { draft: startDraft.value, options: fieldOptions.value },
+              { draft: endDraft.value, options: fieldOptions.value },
+            ],
+            { field: 0, type },
+          )
+          typed.value = ''
+          report.value(next.drafts[0] ?? startDraft.value, next.drafts[1] ?? endDraft.value)
+          moveSegment.value(from, next.move)
+        },
+    )
     const endKeys = createDerived(
       () =>
         (event: KeyboardEvent, segment: ReturnType<typeof fieldSegments>[number]): void => {
           if (segment.type === 'literal') return
           if (event.altKey && event.key === 'ArrowDown') {
             event.preventDefault()
-            if (!props.disabled) api.value.setOpen(true)
+            openCalendar.value()
             return
           }
           if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -509,6 +437,132 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
             })(event.key)
         },
     )
+    const endInput = createDerived(
+      () =>
+        (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
+          event.preventDefault()
+          if (segment.type === 'literal' || !!props.disabled) return
+          const data = insertedText(event as InputEvent)
+          if (isSegmentText(data, (event as InputEvent).inputType)) {
+            endText.value(data, segment.type, event.currentTarget)
+            return
+          }
+          for (const key of data) {
+            const next = typeIntoSegment(
+              endDraft.value,
+              segment.type,
+              typed.value,
+              key,
+              fieldOptions.value,
+            )
+            typed.value = next.typed
+            endCommit.value(next.draft)
+            if (next.advance) {
+              moveSegment.value(event.currentTarget, 1)
+              break
+            }
+          }
+        },
+    )
+    const endText = createDerived(
+      () =>
+        (
+          text: string,
+          type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+          from: EventTarget | null,
+        ): void => {
+          const next = typeTextIntoSegments(
+            text,
+            [
+              { draft: startDraft.value, options: fieldOptions.value },
+              { draft: endDraft.value, options: fieldOptions.value },
+            ],
+            { field: 1, type },
+          )
+          typed.value = ''
+          report.value(next.drafts[0] ?? startDraft.value, next.drafts[1] ?? endDraft.value)
+          moveSegment.value(from, next.move)
+        },
+    )
+    const pressSegment = createDerived(() => (event: MouseEvent): void => {
+      const target = event.target as Element
+      if (props.disabled || event.button !== 0 || target.closest('[data-segment], button') !== null)
+        return
+      event.preventDefault()
+      const all = [...(field.value?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
+      const before = all
+        .filter(
+          (segment) =>
+            (segment.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+        )
+        .at(-1)
+      const inside = all.filter((segment) => target.contains(segment)).at(-1)
+      const chosen = before ?? inside
+      if (chosen === undefined) return
+      let at = all.indexOf(chosen)
+      while (
+        at > 0 &&
+        all[at]?.hasAttribute('data-placeholder') &&
+        all[at - 1]?.hasAttribute('data-placeholder')
+      )
+        at -= 1
+      all[at]?.focus()
+    })
+    const documentDirection = useDirection(() => field.value)
+    const service = useMachine(
+      zag.machine,
+      () =>
+        ({
+          id: uid,
+          dir: documentDirection(),
+          defaultOpen: props.defaultOpen,
+          modal: sheeting.value,
+          positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
+          ids: props.id === undefined ? undefined : { anchor: props.id },
+          initialFocusEl: () =>
+            (sheetPanel.value ?? panel.value)?.querySelector<HTMLElement>('[tabindex="0"]') ?? null,
+          autoFocus: !pressed.value,
+          onPointerDownOutside: (event) =>
+            ((target) =>
+              target instanceof Element &&
+              field.value?.contains(target) === true &&
+              target.closest('button') === null &&
+              event.preventDefault())(event.detail.originalEvent.target),
+          onFocusOutside: (event) =>
+            ((target) =>
+              target instanceof Node &&
+              field.value?.contains(target) === true &&
+              event.preventDefault())(event.detail.originalEvent.target),
+          onEscapeKeyDown: (details) => {
+            void (anchored.value && details.preventDefault())
+          },
+          onOpenChange: (details) => {
+            void (!details.open && (pressed.value = false))
+          },
+        }) as Partial<zag.Props>,
+    )
+    const api = createDerived(() => zag.connect(service, normalizeProps))
+    const choose = createDerived(() => (next: DateRange): void => {
+      report.value(
+        dateFieldDraft(next.start, fieldOptions.value),
+        dateFieldDraft(next.end, fieldOptions.value),
+      )
+      api.value.setOpen(false)
+    })
+    const pressOpen = createDerived(() => (event: MouseEvent): void => {
+      if (props.disabled || api.value.open || (event.target as Element).closest('button') !== null)
+        return
+      pressed.value = !sheeting.value
+      api.value.setOpen(true)
+    })
+    const openCalendar = createDerived(() => (): void => {
+      if (props.disabled) return
+      if (!api.value.open) {
+        api.value.setOpen(true)
+        return
+      }
+      ;(sheetPanel.value ?? panel.value)?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+    })
     const present = usePresence(
       () => api.value.open && !sheeting.value,
       () => panel.value,
@@ -606,6 +660,8 @@ export default function DateRangePicker(given: DateRangePickerProps): JSX.Elemen
             'data-invalid': fieldInvalid.value ? '' : undefined,
             'data-state': api.value.open ? 'open' : 'closed',
             'data-member': 'date-range-picker',
+            onmousedown: ($event: MouseEvent) => pressSegment.value($event),
+            onclick: ($event: MouseEvent) => pressOpen.value($event),
           })}
           ref={field.attach}
         >

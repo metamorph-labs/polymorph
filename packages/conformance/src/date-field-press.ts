@@ -137,7 +137,9 @@ export function dateFieldPressLaw(shell: string, adapter: MountAdapter): void {
         return shown
       }
 
+      /** Whether the calendar is closed and stays closed: a closing calendar may play its exit. */
       async function staysClosed(field: HTMLElement, why: string): Promise<void> {
+        await harness.waitFor(() => expect(panel(), why).toBeNull(), WAIT)
         await settle()
         await new Promise((done) => setTimeout(done, 100))
         expect(field.getAttribute('data-state'), why).toBe('closed')

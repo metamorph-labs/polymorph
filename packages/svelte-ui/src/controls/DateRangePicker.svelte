@@ -27,6 +27,7 @@ import {
   insertedText,
   isSegmentText,
   joinSlot,
+  mergeParts,
   normalizeProps,
   stepSegment,
   syncTriggerAnchor,
@@ -196,6 +197,7 @@ let reported = $state(
   ),
 )
 let anchored = $state(false)
+let pressed = $state(false)
 let anchor = $state<HTMLElement | null>(null)
 let field = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
@@ -276,113 +278,12 @@ const moveSegment = $derived((from: EventTarget | null, step: number): void => {
   ]
   all[all.indexOf(from) + step]?.focus()
 })
-const startInput = $derived(
-  (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
-    event.preventDefault()
-    if (segment.type === 'literal' || !!disabled) return
-    const data = insertedText(event as InputEvent)
-    if (isSegmentText(data, (event as InputEvent).inputType)) {
-      startText(data, segment.type, event.currentTarget)
-      return
-    }
-    for (const key of data) {
-      const next = typeIntoSegment(startDraft, segment.type, typed, key, fieldOptions)
-      typed = next.typed
-      startCommit(next.draft)
-      if (next.advance) {
-        moveSegment(event.currentTarget, 1)
-        break
-      }
-    }
-  },
-)
-const startText = $derived(
-  (
-    text: string,
-    type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
-    from: EventTarget | null,
-  ): void => {
-    const next = typeTextIntoSegments(
-      text,
-      [
-        { draft: startDraft, options: fieldOptions },
-        { draft: endDraft, options: fieldOptions },
-      ],
-      { field: 0, type },
-    )
-    typed = ''
-    report(next.drafts[0] ?? startDraft, next.drafts[1] ?? endDraft)
-    moveSegment(from, next.move)
-  },
-)
-const endInput = $derived(
-  (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
-    event.preventDefault()
-    if (segment.type === 'literal' || !!disabled) return
-    const data = insertedText(event as InputEvent)
-    if (isSegmentText(data, (event as InputEvent).inputType)) {
-      endText(data, segment.type, event.currentTarget)
-      return
-    }
-    for (const key of data) {
-      const next = typeIntoSegment(endDraft, segment.type, typed, key, fieldOptions)
-      typed = next.typed
-      endCommit(next.draft)
-      if (next.advance) {
-        moveSegment(event.currentTarget, 1)
-        break
-      }
-    }
-  },
-)
-const endText = $derived(
-  (
-    text: string,
-    type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
-    from: EventTarget | null,
-  ): void => {
-    const next = typeTextIntoSegments(
-      text,
-      [
-        { draft: startDraft, options: fieldOptions },
-        { draft: endDraft, options: fieldOptions },
-      ],
-      { field: 1, type },
-    )
-    typed = ''
-    report(next.drafts[0] ?? startDraft, next.drafts[1] ?? endDraft)
-    moveSegment(from, next.move)
-  },
-)
-const documentDirection = useDirection(() => field)
-const service = useMachine(
-  zag.machine,
-  () =>
-    ({
-      id: uid,
-      dir: documentDirection.current,
-      defaultOpen: defaultOpen,
-      modal: sheeting,
-      positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
-      ids: id === undefined ? undefined : { anchor: id },
-      initialFocusEl: () =>
-        (sheetPanel ?? panel)?.querySelector<HTMLElement>('[tabindex="0"]') ?? null,
-      onEscapeKeyDown: (details) => {
-        anchored && details.preventDefault()
-      },
-    }) as Partial<zag.Props>,
-)
-const api = $derived(zag.connect(service, normalizeProps))
-const choose = $derived((next: DateRange): void => {
-  report(dateFieldDraft(next.start, fieldOptions), dateFieldDraft(next.end, fieldOptions))
-  api.setOpen(false)
-})
 const startKeys = $derived(
   (event: KeyboardEvent, segment: ReturnType<typeof fieldSegments>[number]): void => {
     if (segment.type === 'literal') return
     if (event.altKey && event.key === 'ArrowDown') {
       event.preventDefault()
-      if (!disabled) api.setOpen(true)
+      openCalendar()
       return
     }
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -427,12 +328,51 @@ const startKeys = $derived(
       })(event.key)
   },
 )
+const startInput = $derived(
+  (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
+    event.preventDefault()
+    if (segment.type === 'literal' || !!disabled) return
+    const data = insertedText(event as InputEvent)
+    if (isSegmentText(data, (event as InputEvent).inputType)) {
+      startText(data, segment.type, event.currentTarget)
+      return
+    }
+    for (const key of data) {
+      const next = typeIntoSegment(startDraft, segment.type, typed, key, fieldOptions)
+      typed = next.typed
+      startCommit(next.draft)
+      if (next.advance) {
+        moveSegment(event.currentTarget, 1)
+        break
+      }
+    }
+  },
+)
+const startText = $derived(
+  (
+    text: string,
+    type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+    from: EventTarget | null,
+  ): void => {
+    const next = typeTextIntoSegments(
+      text,
+      [
+        { draft: startDraft, options: fieldOptions },
+        { draft: endDraft, options: fieldOptions },
+      ],
+      { field: 0, type },
+    )
+    typed = ''
+    report(next.drafts[0] ?? startDraft, next.drafts[1] ?? endDraft)
+    moveSegment(from, next.move)
+  },
+)
 const endKeys = $derived(
   (event: KeyboardEvent, segment: ReturnType<typeof fieldSegments>[number]): void => {
     if (segment.type === 'literal') return
     if (event.altKey && event.key === 'ArrowDown') {
       event.preventDefault()
-      if (!disabled) api.setOpen(true)
+      openCalendar()
       return
     }
     if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -477,6 +417,119 @@ const endKeys = $derived(
       })(event.key)
   },
 )
+const endInput = $derived(
+  (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
+    event.preventDefault()
+    if (segment.type === 'literal' || !!disabled) return
+    const data = insertedText(event as InputEvent)
+    if (isSegmentText(data, (event as InputEvent).inputType)) {
+      endText(data, segment.type, event.currentTarget)
+      return
+    }
+    for (const key of data) {
+      const next = typeIntoSegment(endDraft, segment.type, typed, key, fieldOptions)
+      typed = next.typed
+      endCommit(next.draft)
+      if (next.advance) {
+        moveSegment(event.currentTarget, 1)
+        break
+      }
+    }
+  },
+)
+const endText = $derived(
+  (
+    text: string,
+    type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+    from: EventTarget | null,
+  ): void => {
+    const next = typeTextIntoSegments(
+      text,
+      [
+        { draft: startDraft, options: fieldOptions },
+        { draft: endDraft, options: fieldOptions },
+      ],
+      { field: 1, type },
+    )
+    typed = ''
+    report(next.drafts[0] ?? startDraft, next.drafts[1] ?? endDraft)
+    moveSegment(from, next.move)
+  },
+)
+const pressSegment = $derived((event: MouseEvent): void => {
+  const target = event.target as Element
+  if (disabled || event.button !== 0 || target.closest('[data-segment], button') !== null) return
+  event.preventDefault()
+  const all = [...(field?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
+  const before = all
+    .filter(
+      (segment) =>
+        (segment.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    )
+    .at(-1)
+  const inside = all.filter((segment) => target.contains(segment)).at(-1)
+  const chosen = before ?? inside
+  if (chosen === undefined) return
+  let at = all.indexOf(chosen)
+  while (
+    at > 0 &&
+    all[at]?.hasAttribute('data-placeholder') &&
+    all[at - 1]?.hasAttribute('data-placeholder')
+  )
+    at -= 1
+  all[at]?.focus()
+})
+const documentDirection = useDirection(() => field)
+const service = useMachine(
+  zag.machine,
+  () =>
+    ({
+      id: uid,
+      dir: documentDirection.current,
+      defaultOpen: defaultOpen,
+      modal: sheeting,
+      positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
+      ids: id === undefined ? undefined : { anchor: id },
+      initialFocusEl: () =>
+        (sheetPanel ?? panel)?.querySelector<HTMLElement>('[tabindex="0"]') ?? null,
+      autoFocus: !pressed,
+      onPointerDownOutside: (event) =>
+        ((target) =>
+          target instanceof Element &&
+          field?.contains(target) === true &&
+          target.closest('button') === null &&
+          event.preventDefault())(event.detail.originalEvent.target),
+      onFocusOutside: (event) =>
+        ((target) =>
+          target instanceof Node && field?.contains(target) === true && event.preventDefault())(
+          event.detail.originalEvent.target,
+        ),
+      onEscapeKeyDown: (details) => {
+        anchored && details.preventDefault()
+      },
+      onOpenChange: (details) => {
+        !details.open && (pressed = false)
+      },
+    }) as Partial<zag.Props>,
+)
+const api = $derived(zag.connect(service, normalizeProps))
+const choose = $derived((next: DateRange): void => {
+  report(dateFieldDraft(next.start, fieldOptions), dateFieldDraft(next.end, fieldOptions))
+  api.setOpen(false)
+})
+const pressOpen = $derived((event: MouseEvent): void => {
+  if (disabled || api.open || (event.target as Element).closest('button') !== null) return
+  pressed = !sheeting
+  api.setOpen(true)
+})
+const openCalendar = $derived((): void => {
+  if (disabled) return
+  if (!api.open) {
+    api.setOpen(true)
+    return
+  }
+  ;(sheetPanel ?? panel)?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+})
 const present = usePresence(
   () => api.open && !sheeting,
   () => panel,
@@ -551,7 +604,7 @@ onDestroy(() => release4?.())
 }{#if joined.shown
   }<div
     bind:this={field}
-    {...attributes(api.getAnchorProps())}
+    {...attributes(mergeParts(api.getAnchorProps(), { onMousedown: (event: MouseEvent) => { pressSegment(event) }, onClick: (event: MouseEvent) => { pressOpen(event) } }))}
     class={styles.field}
     role="group"
     aria-label={ariaLabel}

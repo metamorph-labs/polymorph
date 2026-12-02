@@ -163,9 +163,9 @@ spellcheck="false"
 [attr.data-segment]="e24(segment)"
 [attr.data-placeholder]="e25(segment)"
 [attr.data-disabled]="e26(segment)"
-(focus)="h1(segment)"
-(keydown)="h2($event, segment)"
-(beforeinput)="h3($event, segment)"
+(focus)="h3(segment)"
+(keydown)="h4($event, segment)"
+(beforeinput)="h5($event, segment)"
 >{{ e27(segment) }}</div>}}</div>
 @if (e28()) {<input
 type="hidden"
@@ -178,7 +178,7 @@ type="hidden"
 [attr.class]="e33()"
 type="button"
 [attr.aria-label]="e34()"
-(click)="h4()"
+(click)="h6()"
 ><pm-icon
 name="clear"
 [size]="e35()"
@@ -211,7 +211,7 @@ icon="calendar"
 [firstDayOfWeek]="e49()"
 [messages]="e50()"
 [aria-label]="e51()"
-(change)="h5($event)"
+(change)="h7($event)"
 ></pm-calendar></div></div>}
 @if (e52()) {<div
 [attr.class]="e53()"
@@ -236,7 +236,7 @@ data-member="date-picker"
 [firstDayOfWeek]="e64()"
 [messages]="e65()"
 [aria-label]="e66()"
-(change)="h6($event)"
+(change)="h8($event)"
 ></pm-calendar></div></div></div>}</ng-template>`,
 })
 export class DatePicker<
@@ -380,6 +380,7 @@ export class DatePicker<
   protected readonly reported = cell(
     () => (this.$p.value !== undefined ? this.$p.value : this.$p.defaultValue)?.toString() ?? '',
   )
+  protected readonly pressed = cell(() => false)
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly field = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
@@ -457,84 +458,13 @@ export class DatePicker<
     ]
     all[all.indexOf(from) + step]?.focus()
   })
-  protected readonly segmentInput = derived(
-    () =>
-      (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
-        event.preventDefault()
-        if (segment.type === 'literal' || !!this.$p.disabled) return
-        const data = insertedText(event as InputEvent)
-        if (isSegmentText(data, (event as InputEvent).inputType)) {
-          this.segmentText.value(data, segment.type, event.currentTarget)
-          return
-        }
-        for (const key of data) {
-          const next = typeIntoSegment(
-            this.draft.value,
-            segment.type,
-            this.typed.value,
-            key,
-            this.fieldOptions.value,
-          )
-          this.typed.value = next.typed
-          this.commit.value(next.draft)
-          if (next.advance) {
-            this.moveSegment.value(event.currentTarget, 1)
-            break
-          }
-        }
-      },
-  )
-  protected readonly segmentText = derived(
-    () =>
-      (
-        text: string,
-        type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
-        from: EventTarget | null,
-      ): void => {
-        const next = typeTextIntoSegments(
-          text,
-          [{ draft: this.draft.value, options: this.fieldOptions.value }],
-          { field: 0, type },
-        )
-        this.typed.value = ''
-        this.commit.value(next.drafts[0] ?? this.draft.value)
-        this.moveSegment.value(from, next.move)
-      },
-  )
-  protected readonly documentDirection = useDirection(() => this.field.value)
-  protected readonly service: { readonly value: zag.Service } = setup(() =>
-    useMachine(
-      zag.machine,
-      () =>
-        ({
-          id: this.uid,
-          dir: this.documentDirection(),
-          defaultOpen: this.$p.defaultOpen,
-          modal: this.sheeting.value,
-          positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
-          ids: this.$p.id === undefined ? undefined : { anchor: this.$p.id },
-          initialFocusEl: () =>
-            (this.sheetPanel.value ?? this.panel.value)?.querySelector<HTMLElement>(
-              '[tabindex="0"]',
-            ) ?? null,
-        }) as Partial<zag.Props>,
-    ),
-  )
-  protected readonly api: { readonly value: ReturnType<typeof zag.connect> } = derived(() =>
-    zag.connect(this.service.value, normalizeProps),
-  )
-  protected readonly choose = derived(() => (date: CalendarDate | null): void => {
-    if (date === null) return
-    this.commit.value({ ...this.draft.value, year: date.year, month: date.month, day: date.day })
-    this.api.value.setOpen(false)
-  })
   protected readonly segmentKeys = derived(
     () =>
       (event: KeyboardEvent, segment: ReturnType<typeof fieldSegments>[number]): void => {
         if (segment.type === 'literal') return
         if (event.altKey && event.key === 'ArrowDown') {
           event.preventDefault()
-          if (!this.$p.disabled) this.api.value.setOpen(true)
+          this.openCalendar.value()
           return
         }
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -592,6 +522,136 @@ export class DatePicker<
           })(event.key)
       },
   )
+  protected readonly segmentInput = derived(
+    () =>
+      (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
+        event.preventDefault()
+        if (segment.type === 'literal' || !!this.$p.disabled) return
+        const data = insertedText(event as InputEvent)
+        if (isSegmentText(data, (event as InputEvent).inputType)) {
+          this.segmentText.value(data, segment.type, event.currentTarget)
+          return
+        }
+        for (const key of data) {
+          const next = typeIntoSegment(
+            this.draft.value,
+            segment.type,
+            this.typed.value,
+            key,
+            this.fieldOptions.value,
+          )
+          this.typed.value = next.typed
+          this.commit.value(next.draft)
+          if (next.advance) {
+            this.moveSegment.value(event.currentTarget, 1)
+            break
+          }
+        }
+      },
+  )
+  protected readonly segmentText = derived(
+    () =>
+      (
+        text: string,
+        type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+        from: EventTarget | null,
+      ): void => {
+        const next = typeTextIntoSegments(
+          text,
+          [{ draft: this.draft.value, options: this.fieldOptions.value }],
+          { field: 0, type },
+        )
+        this.typed.value = ''
+        this.commit.value(next.drafts[0] ?? this.draft.value)
+        this.moveSegment.value(from, next.move)
+      },
+  )
+  protected readonly pressSegment = derived(() => (event: MouseEvent): void => {
+    const target = event.target as Element
+    if (this.$p.disabled || event.button !== 0 || target.closest('[data-segment], button') !== null)
+      return
+    event.preventDefault()
+    const all = [...(this.field.value?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
+    const before = all
+      .filter(
+        (segment) =>
+          (segment.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+      )
+      .at(-1)
+    const inside = all.filter((segment) => target.contains(segment)).at(-1)
+    const chosen = before ?? inside
+    if (chosen === undefined) return
+    let at = all.indexOf(chosen)
+    while (
+      at > 0 &&
+      all[at]?.hasAttribute('data-placeholder') &&
+      all[at - 1]?.hasAttribute('data-placeholder')
+    )
+      at -= 1
+    all[at]?.focus()
+  })
+  protected readonly documentDirection = useDirection(() => this.field.value)
+  protected readonly service: { readonly value: zag.Service } = setup(() =>
+    useMachine(
+      zag.machine,
+      () =>
+        ({
+          id: this.uid,
+          dir: this.documentDirection(),
+          defaultOpen: this.$p.defaultOpen,
+          modal: this.sheeting.value,
+          positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
+          ids: this.$p.id === undefined ? undefined : { anchor: this.$p.id },
+          initialFocusEl: () =>
+            (this.sheetPanel.value ?? this.panel.value)?.querySelector<HTMLElement>(
+              '[tabindex="0"]',
+            ) ?? null,
+          autoFocus: !this.pressed.value,
+          onPointerDownOutside: (event) =>
+            ((target) =>
+              target instanceof Element &&
+              this.field.value?.contains(target) === true &&
+              target.closest('button') === null &&
+              event.preventDefault())(event.detail.originalEvent.target),
+          onFocusOutside: (event) =>
+            ((target) =>
+              target instanceof Node &&
+              this.field.value?.contains(target) === true &&
+              event.preventDefault())(event.detail.originalEvent.target),
+          onOpenChange: (details) => {
+            void (!details.open && (this.pressed.value = false))
+          },
+        }) as Partial<zag.Props>,
+    ),
+  )
+  protected readonly api: { readonly value: ReturnType<typeof zag.connect> } = derived(() =>
+    zag.connect(this.service.value, normalizeProps),
+  )
+  protected readonly choose = derived(() => (date: CalendarDate | null): void => {
+    if (date === null) return
+    this.commit.value({ ...this.draft.value, year: date.year, month: date.month, day: date.day })
+    this.api.value.setOpen(false)
+  })
+  protected readonly pressOpen = derived(() => (event: MouseEvent): void => {
+    if (
+      this.$p.disabled ||
+      this.api.value.open ||
+      (event.target as Element).closest('button') !== null
+    )
+      return
+    this.pressed.value = !this.sheeting.value
+    this.api.value.setOpen(true)
+  })
+  protected readonly openCalendar = derived(() => (): void => {
+    if (this.$p.disabled) return
+    if (!this.api.value.open) {
+      this.api.value.setOpen(true)
+      return
+    }
+    ;(this.sheetPanel.value ?? this.panel.value)
+      ?.querySelector<HTMLElement>('[tabindex="0"]')
+      ?.focus()
+  })
   protected readonly present = setup(() =>
     usePresence(
       () => this.api.value.open && !this.sheeting.value,
@@ -631,6 +691,14 @@ export class DatePicker<
     mountEffect(() => this.effect4())
   }
 
+  protected h1($event: MouseEvent): void {
+    this.pressSegment.value($event)
+  }
+
+  protected h2($event: MouseEvent): void {
+    this.pressOpen.value($event)
+  }
+
   protected e1() {
     return mergeParts(this.api.value.getAnchorProps(), {
       class: styles.field,
@@ -644,6 +712,8 @@ export class DatePicker<
       'data-invalid': this.fieldInvalid.value ? '' : undefined,
       'data-state': this.api.value.open ? 'open' : 'closed',
       'data-member': 'date-picker',
+      onMousedown: ($event: MouseEvent) => this.h1($event),
+      onClick: ($event: MouseEvent) => this.h2($event),
     })
   }
 
@@ -769,17 +839,17 @@ export class DatePicker<
     return this.$p.disabled ? '' : undefined
   }
 
-  protected h1(segment: Each<ReturnType<DatePicker<Value>['e4']>>): void {
+  protected h3(segment: Each<ReturnType<DatePicker<Value>['e4']>>): void {
     if (segment.type === 'literal') return
     this.typed.value = ''
   }
 
-  protected h2($event: KeyboardEvent, segment: Each<ReturnType<DatePicker<Value>['e4']>>): void {
+  protected h4($event: KeyboardEvent, segment: Each<ReturnType<DatePicker<Value>['e4']>>): void {
     if (segment.type === 'literal') return
     this.segmentKeys.value($event, segment)
   }
 
-  protected h3($event: InputEvent, segment: Each<ReturnType<DatePicker<Value>['e4']>>): void {
+  protected h5($event: InputEvent, segment: Each<ReturnType<DatePicker<Value>['e4']>>): void {
     if (segment.type === 'literal') return
     this.segmentInput.value($event, segment)
   }
@@ -822,7 +892,7 @@ export class DatePicker<
     return this.say.value.clear
   }
 
-  protected h4(): void {
+  protected h6(): void {
     if (!this.showClear.value) return
     this.clear.value()
   }
@@ -916,7 +986,7 @@ export class DatePicker<
     return this.say.value.chooseDate
   }
 
-  protected h5($event: Emitted<Calendar['onChange']>): void {
+  protected h7($event: Emitted<Calendar['onChange']>): void {
     if (!this.present.value()) return
     this.choose.value($event)
   }
@@ -1002,7 +1072,7 @@ export class DatePicker<
     return this.say.value.chooseDate
   }
 
-  protected h6($event: Emitted<Calendar['onChange']>): void {
+  protected h8($event: Emitted<Calendar['onChange']>): void {
     if (!this.sheetPresent.value()) return
     this.choose.value($event)
   }

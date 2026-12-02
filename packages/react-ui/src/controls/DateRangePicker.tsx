@@ -12,6 +12,7 @@ import * as PopoverPrimitive from '@radix-ui/react-popover'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   I18nProvider,
+  mergeProps,
   useCalendarCell,
   useCalendarGrid,
   useDateFormatter,
@@ -43,7 +44,7 @@ import {
   weekStartName,
   type FirstDayOfWeek,
 } from './Calendar'
-import { focusFirstSegment, keepKeysFromField, SheetHandOff } from './DatePicker'
+import { focusFirstSegment, keepKeysFromField, SheetHandOff, useFieldPress } from './DatePicker'
 import { DateSegments, type SegmentStyles } from './date-segments'
 import styles from '@polymorph/recipes/controls/date-range-picker.module.css'
 
@@ -258,6 +259,15 @@ function RangeField({
    * parts, so the member withholds two regions: the field, and the popup while it is open.
    */
   const panelRef = useRef<HTMLDivElement>(null)
+  // A press on the field opens the popup and leaves focus in the field, as in DatePicker.
+  const press = useFieldPress({
+    field: groupRef,
+    panel: panelRef,
+    open: state.isOpen,
+    setOpen: state.setOpen,
+    disabled,
+    sheeting,
+  })
   useAgentMember({
     member: 'DateRangePicker',
     element: () => groupRef.current,
@@ -329,7 +339,7 @@ function RangeField({
 
   const field = (
     <div
-      {...groupProps}
+      {...mergeProps(groupProps, press.fieldProps)}
       ref={groupRef}
       className={styles.field}
       {...dataAttrs({
@@ -462,8 +472,10 @@ function RangeField({
           aria-label={messages.chooseRange}
           onOpenAutoFocus={(event) => {
             // The focus hand-off, the same as DatePicker. The calendar is a roving tab stop, so its
-            // single focusable descendant *is* the focused day.
+            // single focusable descendant *is* the focused day. A press on the field leaves focus
+            // where the press put it.
             event.preventDefault()
+            if (press.pressed()) return
             const day = (event.currentTarget as HTMLElement).querySelector('[tabindex="0"]')
             if (day instanceof HTMLElement) day.focus()
           }}
@@ -478,6 +490,7 @@ function RangeField({
              */
             if (rangeState.anchorDate !== null) event.preventDefault()
           }}
+          {...press.contentProps}
           {...memberAttr('DateRangePicker')}
         >
           {rangeCalendar}

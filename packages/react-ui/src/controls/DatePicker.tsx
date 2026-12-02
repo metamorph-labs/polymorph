@@ -2,8 +2,16 @@
 
 import { toCalendarDate, type CalendarDate, type CalendarDateTime } from '@internationalized/date'
 import * as PopoverPrimitive from '@radix-ui/react-popover'
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react'
-import { I18nProvider, useDatePicker, useLocale } from 'react-aria'
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type RefObject,
+} from 'react'
+import { I18nProvider, mergeProps, useDatePicker, useLocale } from 'react-aria'
 import { useDatePickerState } from 'react-stately'
 
 import {
@@ -38,9 +46,11 @@ import styles from '@polymorph/recipes/controls/date-picker.module.css'
  * instead of spending 36 KB to render a text box.
  *
  * Focus: this is the *one* allowed focus hand-off under the focus boundary (same file). The
- * segments hold DOM focus while the field is in use. Opening the popup deliberately moves focus
- * into the calendar's roving tab stop, and Escape returns it. Radix manages the overlay's focus on
- * open and close, so there is one focus manager, as everywhere else.
+ * segments hold DOM focus while the field is in use. Opening the popup from the trigger or with
+ * Alt+ArrowDown deliberately moves focus into the calendar's roving tab stop, and Escape returns
+ * it. A press on the field opens the popup too, and leaves focus in the segment the press put it
+ * in (`useFieldPress`). Radix manages the overlay's focus on open and close, so there is one focus
+ * manager, as everywhere else.
  */
 
 /**
@@ -227,6 +237,14 @@ function DateField({
    * it is open.
    */
   const panelRef = useRef<HTMLDivElement>(null)
+  const press = useFieldPress({
+    field: groupRef,
+    panel: panelRef,
+    open: state.isOpen,
+    setOpen: state.setOpen,
+    disabled,
+    sheeting,
+  })
   useAgentMember({
     member: 'DatePicker',
     element: () => groupRef.current,
@@ -260,10 +278,10 @@ function DateField({
    * is needed because selection retargets the calendar's own focus sync. Choosing a day makes it
    * React Aria's focused cell, and that effect runs after this component's (the sheet subtree
    * commits after the field). A restore in the same commit would be overwritten, and focus would be
-   * lost with the closing panel. The popover path does not have this problem, because Radix's
-   * `onCloseAutoFocus` fires after everything else. The deferral reproduces that timing. The anchor
-   * span is queried the same way `TriggerAnchor` queries it. In the sheet path the anchor's own
-   * restore is not enabled (no `open` prop), so there is exactly one restorer.
+   * lost with the closing panel. The popover path meets the same retargeting when a day is chosen
+   * with a pointer, and `returnFocusAfterChoice` defers its return the same way. The anchor span
+   * is queried the same way `TriggerAnchor` queries it. In the sheet path the anchor's own restore
+   * is not enabled (no `open` prop), so there is exactly one restorer.
    */
   const anchorRef = useRef<HTMLSpanElement>(null)
   const restoreArmed = useRef(false)
@@ -292,6 +310,26 @@ function DateField({
     />
   )
 
+  /**
+   * Focus after a day chosen in the popover. A day pressed with a pointer becomes the calendar's
+   * focused day as the choice commits, and React Aria's cell then focuses itself, after the
+   * trigger has taken focus back. The popover closes around it, and focus would fall to the page.
+   * So a frame after a choice that closed the popover, focus that is still in the popover, or
+   * lost with it, returns to the trigger, as the sheet's restorer returns it on every close.
+   * Focus the reader has moved elsewhere stays there.
+   */
+  function returnFocusAfterChoice(): void {
+    if (sheeting) return
+    requestAnimationFrame(() => {
+      const field = groupRef.current
+      const control = field?.querySelector('[aria-haspopup]')
+      if (field?.dataset['state'] !== 'closed' || !(control instanceof HTMLElement)) return
+      const active = document.activeElement
+      const lost = active === null || active === document.body || !active.isConnected
+      if (lost || panelRef.current?.contains(active) === true) control.focus()
+    })
+  }
+
   /*
     Wired from the state rather than spread from `useDatePicker`'s `calendarProps`. Those props
     carry a `DateValue` where the vocabulary uses `CalendarDate`, and an `autoFocus` that this
@@ -304,7 +342,9 @@ function DateField({
     <Calendar
       value={state.dateValue === null ? null : toCalendarDate(state.dateValue)}
       onChange={(date) => {
-        if (date !== null) state.setDateValue(date)
+        if (date === null) return
+        state.setDateValue(date)
+        returnFocusAfterChoice()
       }}
       minValue={minValue}
       maxValue={maxValue}
@@ -318,7 +358,7 @@ function DateField({
 
   const field = (
     <div
-      {...groupProps}
+      {...mergeProps(groupProps, press.fieldProps)}
       ref={groupRef}
       className={styles.field}
       {...dataAttrs({
@@ -435,10 +475,13 @@ function DateField({
             // The focus hand-off. Radix would focus the first tabbable element, the previous-month
             // button, and the user would land one control before the grid. The calendar is a
             // roving tab stop by design, so its single focusable descendant *is* the focused day.
+            // A press on the field leaves focus where the press put it.
             event.preventDefault()
+            if (press.pressed()) return
             const day = (event.currentTarget as HTMLElement).querySelector('[tabindex="0"]')
             if (day instanceof HTMLElement) day.focus()
           }}
+          {...press.contentProps}
           {...memberAttr('DatePicker')}
         >
           {calendar}
@@ -469,6 +512,135 @@ function DateField({
  */
 export function keepKeysFromField(event: KeyboardEvent<HTMLElement>): void {
   if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+}
+
+/** A press or a focus outside the popup, as Radix's dismissable layer reports it. */
+type OutsideEvent = CustomEvent<{ originalEvent: Event }>
+
+/** What `useFieldPress` gives the field and the popup. */
+export interface FieldPress {
+  /**
+   * Merged into the field's own props, after React Aria's. The press is read in the capture
+   * phase, because each segment row is a React Aria press responder that stops the click there.
+   */
+  fieldProps: {
+    onClickCapture: (event: MouseEvent<HTMLElement>) => void
+    onKeyDown: (event: KeyboardEvent<HTMLElement>) => void
+  }
+  /** Spread on the popover's content. */
+  contentProps: {
+    onPointerDownOutside: (event: OutsideEvent) => void
+    onFocusOutside: (event: OutsideEvent) => void
+  }
+  /** Whether the open popup was opened by a press on the field. */
+  pressed: () => boolean
+}
+
+/**
+ * A press on the field opens the popup (`date-picker.md`, A11y). The press is a click, so a mouse
+ * press, a touch tap and a pen press all open it, and focus alone (Tab, `focus()`, focus that an
+ * overlay returns) opens nothing. A press on a button in the field (the clear button, the
+ * calendar trigger) keeps the button's own action, and a disabled field opens nothing.
+ *
+ * Focus stays where the press put it: in the pressed segment, or, for a press between or around
+ * the segments, in the segment `pressedSegment` names. The calendar takes no focus on this path,
+ * so the person can type at once or press a day. The sheet is the exception: it covers the field,
+ * so it takes focus as the trigger's open does.
+ *
+ * While the popup is open, the field is not outside it: a press on a segment or between them, or
+ * focus moving among the field's segments and buttons, leaves it open. A press on the clear button
+ * still counts as outside, as it does whichever way the popup opened. Focus that leaves both the
+ * field and the popup closes it, as before. Alt+ArrowDown in the field while the popup is open
+ * moves focus to the calendar's focused day, as it does when it opens the popup.
+ *
+ * Exported for the range picker, whose field is pressable for the same reason.
+ */
+export function useFieldPress({
+  field,
+  panel,
+  open,
+  setOpen,
+  disabled,
+  sheeting,
+}: {
+  field: RefObject<HTMLElement | null>
+  panel: RefObject<HTMLElement | null>
+  open: boolean
+  setOpen: (open: boolean) => void
+  disabled: boolean
+  sheeting: boolean
+}): FieldPress {
+  const pressedOpen = useRef(false)
+
+  // An open that a press began ends when the popup closes.
+  useEffect(() => {
+    if (!open) pressedOpen.current = false
+  }, [open])
+
+  const inField = (target: EventTarget | null): target is Element =>
+    target instanceof Element && field.current?.contains(target) === true
+
+  return {
+    fieldProps: {
+      onClickCapture(event) {
+        const target = event.target
+        if (disabled || !(target instanceof Element) || target.closest('button') !== null) return
+        if (target.closest('[data-segment]') === null && field.current !== null) {
+          const segment = pressedSegment(field.current, target)
+          if (segment !== undefined && document.activeElement !== segment) segment.focus()
+        }
+        if (open) return
+        pressedOpen.current = !sheeting
+        setOpen(true)
+      },
+      onKeyDown(event) {
+        if (!open || !event.altKey || event.key !== 'ArrowDown') return
+        const day = panel.current?.querySelector('[tabindex="0"]')
+        if (!(day instanceof HTMLElement)) return
+        event.preventDefault()
+        day.focus()
+      },
+    },
+    contentProps: {
+      onPointerDownOutside(event) {
+        const target = event.detail.originalEvent.target
+        if (inField(target) && target.closest('button') === null) event.preventDefault()
+      },
+      onFocusOutside(event) {
+        if (inField(event.detail.originalEvent.target)) event.preventDefault()
+      },
+    },
+    pressed: () => pressedOpen.current,
+  }
+}
+
+/**
+ * The segment a press between or around the segments puts focus in. It is React Aria's field
+ * press rule, counting segments only: the last segment before the pressed point, else the last
+ * one inside the pressed element, and from there back to the first of the empty segments before
+ * it. React Aria's own rule counts the field's buttons too, so a press on the field's padding
+ * focuses the calendar button, where typed digits go nowhere. The field press runs it once the
+ * press ends, after React Aria's has run.
+ */
+function pressedSegment(field: HTMLElement, target: Element): HTMLElement | undefined {
+  const all = [...field.querySelectorAll<HTMLElement>('[data-segment]')]
+  const before = all
+    .filter(
+      (segment) =>
+        (segment.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    )
+    .at(-1)
+  const chosen = before ?? all.filter((segment) => target.contains(segment)).at(-1)
+  if (chosen === undefined) return undefined
+  let at = all.indexOf(chosen)
+  while (
+    at > 0 &&
+    all[at]?.hasAttribute('data-placeholder') === true &&
+    all[at - 1]?.hasAttribute('data-placeholder') === true
+  ) {
+    at -= 1
+  }
+  return all[at]
 }
 
 /**

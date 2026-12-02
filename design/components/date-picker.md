@@ -5,8 +5,9 @@ A date field with segmented keyboard entry and a Calendar popup.
 Behaviour comes from **React Aria** `useDatePicker` / `useDateField` / `useDateSegment` +
 `@internationalized/date` (`README-substrates.md` §3.6). The repo's existing Radix positioning
 places the popup, and the popup takes no focus scope of its own. The segments keep DOM focus.
-The calendar takes focus only when the user opens it (`README-substrates.md` §4's one permitted
-hand-off: trigger → calendar, owned by Radix as in a popover).
+The calendar takes focus only when the user opens it from the trigger or with Alt+ArrowDown
+(`README-substrates.md` §4's one permitted hand-off: trigger → calendar, owned by Radix as in a
+popover). A press on the field opens it too, and leaves focus in the segments (A11y).
 
 The field works **without** the popup. The segments are the primary input and the calendar is
 an aid. This justifies the calendar's bundle cost (`README-substrates.md` §8): typing,
@@ -67,7 +68,8 @@ sheet verbatim.** The grid, its cells and its month navigation are unchanged fro
 `calendar.md`. The segments stay the primary input at every width, and the field itself never
 becomes a sheet. The one permitted focus hand-off still works in the sheet: trigger → the
 calendar's focused day, Escape back to the trigger, and selection closes the sheet and returns
-focus to the field. If it does not, the sheet does not ship (§12).
+focus to the field. A press on the field opens the sheet the same way, onto the calendar's
+focused day, because the sheet covers the field. If it does not, the sheet does not ship (§12).
 
 ## FormField integration
 
@@ -134,6 +136,31 @@ key Escape closes when open
 focus on-close trigger
 key Enter closes on day when open
 ```
+
+**A press on the field.** A press on the field opens the calendar: a mouse press, a touch tap
+or a pen press, on a segment or between or around the segments. Focus stays in the field, so the
+person can type the date at once or press a day, and the calendar takes no focus on this path.
+Focus is in the pressed segment, or, for a press between or around the segments, in the last
+segment before the pressed point, else the field's last segment, and from there back to the
+first of the empty segments before it. That is React Aria's rule for a press on its field,
+counting segments only: its own rule counts the field's buttons too, and a press on the field's
+padding would put focus on the trigger, where typed digits go nowhere. `focus on-open day` holds
+for the trigger, Enter, Space and Alt+ArrowDown, and Alt+ArrowDown in a segment moves focus to
+the calendar's focused day while the calendar is open.
+
+Focus alone opens nothing: Tab, a script's `focus()`, or the focus a closing calendar returns to
+the trigger. A disabled field opens nothing, and a press on the clear button or the trigger
+does what it does without one. While the calendar is open, the field is not outside it: a press
+on the field leaves it open and does not close it in between, and focus that moves among the
+field's segments and buttons keeps it open. Typed digits change the date, and the calendar marks
+the date they make. Escape closes the calendar and leaves focus in the field. A press on a day
+commits it, closes the calendar and returns focus to the trigger. Focus or a press outside the
+field and the calendar closes it, so no calendar is left open behind the page's focus, and a
+press on the clear button counts as outside. Tab from the last segment reaches the trigger.
+
+The contract grammar has `click activates` and no word for a press that opens a popup and
+leaves focus where it is, so this is `@polymorph/conformance/date-field-press`'s, which every
+web renderer's law calls. On iOS and Android a tap on the field opens the platform's own picker.
 
 **Text inserted whole.** Text of more than one character that arrives in a segment as one
 insertion (a paste, a drop, dictated words, a keyboard's suggestion, an autofill) is read whole

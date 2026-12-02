@@ -502,6 +502,24 @@ describe('DatePicker — the focus hand-off', () => {
     expect(field.textContent).toContain('20')
   })
 
+  /*
+   * A day pressed with a pointer becomes the calendar's focused cell as the choice commits, and
+   * the cell focuses itself after the trigger took focus back. Focus must not fall to the page
+   * with the closing popover.
+   */
+  it('gives focus back to the trigger after a day is pressed', async () => {
+    const field = mount(<DatePicker defaultValue={JULY} aria-label="Due" />)
+    const trigger = field.querySelector('[aria-label="Show calendar"]') as HTMLElement
+    await userEvent.click(trigger)
+    await vi.waitFor(() => expect(document.querySelector('table')).not.toBeNull())
+
+    await userEvent.click(dayNamed(document.querySelector('table') as HTMLElement, '20'))
+    await vi.waitFor(() => expect(field.dataset['state']).toBe('closed'))
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+    await new Promise((settle) => setTimeout(settle, 200))
+    expect(document.activeElement).toBe(trigger)
+  })
+
   it('does not open when disabled', () => {
     const field = mount(<DatePicker disabled defaultValue={JULY} aria-label="Due" />)
     const trigger = field.querySelector('[aria-label="Show calendar"]') as HTMLButtonElement

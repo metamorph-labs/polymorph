@@ -14,6 +14,10 @@ import {
 } from '../dsl'
 import {
   BROWSER_LANGUAGE,
+  CALENDAR_PRESS,
+  CALENDAR_PRESS_CONTEXT,
+  CALENDAR_PRESS_EVENTS,
+  CALENDAR_PRESS_ON,
   LANGUAGE,
   readBrowserLanguage,
   SEGMENT_SHARED,
@@ -48,7 +52,7 @@ const FIELD: SegmentField = {
   editable: '!disabled',
   invalid: 'fieldInvalid',
   // React Aria's shortcut: the calendar opens from a segment, with focus on its focused day.
-  open: 'if (!disabled) api.setOpen(true)',
+  open: 'openCalendar()',
 }
 
 /** `open` or `closed`, for the sheet's scrim, whose recipe keys pointer events on it. */
@@ -91,7 +95,9 @@ const PANEL_ATTRS = {
  * inside the bounds.
  *
  * Zag's popover machine owns the popup: the trigger, Escape and a press
- * outside, and the one focus hand-off, onto the calendar's focused day. Its
+ * outside, and the one focus hand-off, onto the calendar's focused day. A
+ * press on the field opens it too, and leaves focus in the field
+ * (`CALENDAR_PRESS`, `date-field.ts`). Its
  * content is the Calendar member, as React's is. Choosing a day sets the
  * draft's date, keeps its time at a time granularity, and closes the popup,
  * which returns focus to the trigger. Under `presentation: 'auto'`, below the
@@ -124,6 +130,8 @@ export default describeMember({
     typed: "''",
     // The value last reported or supplied, as text, so an edit that changes nothing reports nothing.
     reported: `(${SUPPLIED})?.toString() ?? ''`,
+    // Whether the open calendar was opened by a press on the field, which leaves focus there.
+    pressed: 'false',
   },
   derived: {
     // `empty` is optional, so a host's messages written before it keep its English.
@@ -149,6 +157,7 @@ export default describeMember({
       "(): void => { commit({}); field?.querySelector<HTMLElement>('[data-segment]')?.focus() }",
     ...SEGMENT_SHARED,
     ...segmentHandlers(FIELD),
+    ...CALENDAR_PRESS,
   },
   machine: {
     of: 'popover',
@@ -163,7 +172,10 @@ export default describeMember({
       // The one focus hand-off: the calendar's focused day, its one tab stop.
       initialFocusEl:
         '() => (sheetPanel ?? panel)?.querySelector<HTMLElement>(\'[tabindex="0"]\') ?? null',
+      // A press on the field opens the calendar and leaves focus in the field (`date-field.ts`).
+      ...CALENDAR_PRESS_CONTEXT,
     },
+    events: CALENDAR_PRESS_EVENTS,
   },
   // The spec's `agent` fence. The member holds the draft, so `set` and `clear` write it through
   // `commit`, which reports `change`, and the machine owns the open state. The engine reads the
@@ -226,6 +238,8 @@ export default describeMember({
         class: ['field'],
         ref: 'field',
         spread: ['api.getAnchorProps()'],
+        // A press on the field opens the calendar (`date-field.ts`).
+        on: CALENDAR_PRESS_ON,
         attrs: {
           role: lit('group'),
           'aria-label': 'ariaLabel',

@@ -131,6 +131,7 @@ const typed = ref('')
 const reported = ref(
   (props.value !== undefined ? props.value : props.defaultValue)?.toString() ?? '',
 )
+const pressed = ref(false)
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const field = useTemplateRef<HTMLElement>('field')
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -198,77 +199,13 @@ const moveSegment = computed(() => (from: EventTarget | null, step: number): voi
   ]
   all[all.indexOf(from) + step]?.focus()
 })
-const segmentInput = computed(
-  () =>
-    (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
-      event.preventDefault()
-      if (segment.type === 'literal' || !!props.disabled) return
-      const data = insertedText(event as InputEvent)
-      if (isSegmentText(data, (event as InputEvent).inputType)) {
-        segmentText.value(data, segment.type, event.currentTarget)
-        return
-      }
-      for (const key of data) {
-        const next = typeIntoSegment(
-          draft.value,
-          segment.type,
-          typed.value,
-          key,
-          fieldOptions.value,
-        )
-        typed.value = next.typed
-        commit.value(next.draft)
-        if (next.advance) {
-          moveSegment.value(event.currentTarget, 1)
-          break
-        }
-      }
-    },
-)
-const segmentText = computed(
-  () =>
-    (
-      text: string,
-      type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
-      from: EventTarget | null,
-    ): void => {
-      const next = typeTextIntoSegments(
-        text,
-        [{ draft: draft.value, options: fieldOptions.value }],
-        { field: 0, type },
-      )
-      typed.value = ''
-      commit.value(next.drafts[0] ?? draft.value)
-      moveSegment.value(from, next.move)
-    },
-)
-const documentDirection = useDirection(() => field.value)
-const service = useMachine(
-  zag.machine,
-  computed(() => ({
-    id: uid,
-    dir: documentDirection.value,
-    defaultOpen: props.defaultOpen,
-    modal: sheeting.value,
-    positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
-    ids: props.id === undefined ? undefined : { anchor: props.id },
-    initialFocusEl: () =>
-      (sheetPanel.value ?? panel.value)?.querySelector<HTMLElement>('[tabindex="0"]') ?? null,
-  })),
-)
-const api = computed(() => zag.connect(service, normalizeProps))
-const choose = computed(() => (date: CalendarDate | null): void => {
-  if (date === null) return
-  commit.value({ ...draft.value, year: date.year, month: date.month, day: date.day })
-  api.value.setOpen(false)
-})
 const segmentKeys = computed(
   () =>
     (event: KeyboardEvent, segment: ReturnType<typeof fieldSegments>[number]): void => {
       if (segment.type === 'literal') return
       if (event.altKey && event.key === 'ArrowDown') {
         event.preventDefault()
-        if (!props.disabled) api.value.setOpen(true)
+        openCalendar.value()
         return
       }
       if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -324,6 +261,123 @@ const segmentKeys = computed(
         })(event.key)
     },
 )
+const segmentInput = computed(
+  () =>
+    (event: Event, segment: ReturnType<typeof fieldSegments>[number]): void => {
+      event.preventDefault()
+      if (segment.type === 'literal' || !!props.disabled) return
+      const data = insertedText(event as InputEvent)
+      if (isSegmentText(data, (event as InputEvent).inputType)) {
+        segmentText.value(data, segment.type, event.currentTarget)
+        return
+      }
+      for (const key of data) {
+        const next = typeIntoSegment(
+          draft.value,
+          segment.type,
+          typed.value,
+          key,
+          fieldOptions.value,
+        )
+        typed.value = next.typed
+        commit.value(next.draft)
+        if (next.advance) {
+          moveSegment.value(event.currentTarget, 1)
+          break
+        }
+      }
+    },
+)
+const segmentText = computed(
+  () =>
+    (
+      text: string,
+      type: Exclude<ReturnType<typeof fieldSegments>[number]['type'], 'literal'>,
+      from: EventTarget | null,
+    ): void => {
+      const next = typeTextIntoSegments(
+        text,
+        [{ draft: draft.value, options: fieldOptions.value }],
+        { field: 0, type },
+      )
+      typed.value = ''
+      commit.value(next.drafts[0] ?? draft.value)
+      moveSegment.value(from, next.move)
+    },
+)
+const pressSegment = computed(() => (event: MouseEvent): void => {
+  const target = event.target as Element
+  if (props.disabled || event.button !== 0 || target.closest('[data-segment], button') !== null)
+    return
+  event.preventDefault()
+  const all = [...(field.value?.querySelectorAll<HTMLElement>('[data-segment]') ?? [])]
+  const before = all
+    .filter(
+      (segment) =>
+        (segment.compareDocumentPosition(target) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0,
+    )
+    .at(-1)
+  const inside = all.filter((segment) => target.contains(segment)).at(-1)
+  const chosen = before ?? inside
+  if (chosen === undefined) return
+  let at = all.indexOf(chosen)
+  while (
+    at > 0 &&
+    all[at]?.hasAttribute('data-placeholder') &&
+    all[at - 1]?.hasAttribute('data-placeholder')
+  )
+    at -= 1
+  all[at]?.focus()
+})
+const documentDirection = useDirection(() => field.value)
+const service = useMachine(
+  zag.machine,
+  computed(() => ({
+    id: uid,
+    dir: documentDirection.value,
+    defaultOpen: props.defaultOpen,
+    modal: sheeting.value,
+    positioning: { placement: 'bottom-end' as const, offset: { mainAxis: 2 } },
+    ids: props.id === undefined ? undefined : { anchor: props.id },
+    initialFocusEl: () =>
+      (sheetPanel.value ?? panel.value)?.querySelector<HTMLElement>('[tabindex="0"]') ?? null,
+    autoFocus: !pressed.value,
+    onPointerDownOutside: (event) =>
+      ((target) =>
+        target instanceof Element &&
+        field.value?.contains(target) === true &&
+        target.closest('button') === null &&
+        event.preventDefault())(event.detail.originalEvent.target),
+    onFocusOutside: (event) =>
+      ((target) =>
+        target instanceof Node && field.value?.contains(target) === true && event.preventDefault())(
+        event.detail.originalEvent.target,
+      ),
+    onOpenChange: (details) => {
+      !details.open && (pressed.value = false)
+    },
+  })),
+)
+const api = computed(() => zag.connect(service, normalizeProps))
+const choose = computed(() => (date: CalendarDate | null): void => {
+  if (date === null) return
+  commit.value({ ...draft.value, year: date.year, month: date.month, day: date.day })
+  api.value.setOpen(false)
+})
+const pressOpen = computed(() => (event: MouseEvent): void => {
+  if (props.disabled || api.value.open || (event.target as Element).closest('button') !== null)
+    return
+  pressed.value = !sheeting.value
+  api.value.setOpen(true)
+})
+const openCalendar = computed(() => (): void => {
+  if (props.disabled) return
+  if (!api.value.open) {
+    api.value.setOpen(true)
+    return
+  }
+  ;(sheetPanel.value ?? panel.value)?.querySelector<HTMLElement>('[tabindex="0"]')?.focus()
+})
 const present = usePresence(() => api.value.open && !sheeting.value, panel)
 const sheetPresent = usePresence(
   () => api.value.open && sheeting.value,
@@ -419,6 +473,8 @@ onBeforeUnmount(() => release4?.())
     :data-invalid="fieldInvalid ? '' : undefined"
     :data-state="api.open ? 'open' : 'closed'"
     data-member="date-picker"
+    @mousedown="pressSegment($event)"
+    @click="pressOpen($event)"
   >
     <!-- segments -->
     <div :class="styles.segments" :data-size="size">
