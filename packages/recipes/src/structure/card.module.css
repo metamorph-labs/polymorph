@@ -132,8 +132,8 @@
   align-items: center;
 }
 
-/* The name over its line. A flex item is as wide as its content at least, so with no minimum
-   a long name would widen the card; with none, and a long word broken, the header never
+/* The name over its line. A flex item is at least as wide as its content by default, so a long
+   name would widen the card. With no minimum width, and a long word broken, the header never
    widens the card. The name and the line wrap and are never cut: a cut name hides which
    record the card is. The column grows from List's least measure, and where the row cannot
    hold it beside the trailing part the part wraps instead. */
