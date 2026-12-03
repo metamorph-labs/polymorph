@@ -1,6 +1,7 @@
 ---
 '@polymorph/engine': patch
 '@polymorph/theme': patch
+'@polymorph/recipes': patch
 '@polymorph/elements-ui': patch
 '@polymorph/native': patch
 '@polymorph/tools': patch
@@ -29,8 +30,19 @@ those surfaces, darker in light mode and lighter in dark.
 | `border.field` in dark mode | white at 42% | white at 43.5%, so a field still clears 3:1 on the lighter pressed wash |
 | `border.focusSolid` in dark mode with petrol or verdigris | the palette's step that cleared 3:1 on the old washes | a lighter step, the first that clears 3:1 on the new ones |
 
-Text on a wash keeps its colour and still clears the contrast floors. `bg.subtle` does not move,
-so a neutral soft badge, a `Kbd` and an icon-only avatar still sit below a card in dark mode.
+Text on a wash keeps its colour and still clears the contrast floors.
+
+**A new colour role, `neutral.subtle` (`--pm-neutral-subtle`), is the neutral wash**, derived by
+the same rule and held by the same law. The members that draw a neutral mark on a surface read it
+instead of `bg.subtle`: a neutral soft `Badge`, an `Avatar` with no tone and an avatar group's
+surplus chip, `Kbd`, inline `Code` (and inline code in `Markdown` and `RichTextContent`), the chips
+of `TagInput` and `MultiSelect`, `EmptyState`'s icon well and a neutral icon mark in `Timeline`, on
+the web, in SwiftUI and in Compose. In light mode `neutral.subtle` is `bg.subtle`'s colour in every
+pairing, so these members look the same. In dark mode they stand lighter than the card under them.
+`bg.subtle` itself does not move: it stays the rail, the wells, a track and the hover fill of a row
+or a ghost button. `PMColors` has a `neutralSubtle` field in Swift, Kotlin and Dart: code that
+builds a `PMColors` by hand passes it. `PMTheme(tokenDocument:)` reads a document from a server
+that has not upgraded, which has no `neutral.subtle`, with its `bg.subtle` as the neutral wash.
 
 **A guest pairing derived from the engine moves with it** when it upgrades, with no change to its
 file. **A palette that pins `border.focusSolid` may now be refused** by admission (`admitTheme`,
