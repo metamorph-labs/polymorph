@@ -1017,6 +1017,8 @@ describe('parity: the token document carries every token the stylesheet emits', 
     '--pm-text-entry-size':
       'the focus-zoom floor: iOS Safari zooms the viewport on a focused field under 16px, and a native text field has no viewport to zoom',
     '--pm-text-entry-line-height': 'the floor’s line-height, for the same reason',
+    '--pm-inset-surface-narrow':
+      'the surface inset in a container narrower than 40rem, a container query the web members answer; a native platform lays out its own insets and has no container query',
   }
 
   /**
