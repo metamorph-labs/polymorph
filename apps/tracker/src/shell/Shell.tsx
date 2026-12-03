@@ -365,7 +365,7 @@ export function Shell({ route, children }: ShellProps) {
                 label={words.help}
                 onClick={ui.shortcuts}
               />
-              <ThemeSwitch size="sm" words={words.look} />
+              <ThemeSwitch size="sm" words={words.look} modeOrder={['system', 'light', 'dark']} />
               <SplitButton
                 size="sm"
                 icon="add"
