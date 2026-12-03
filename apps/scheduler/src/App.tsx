@@ -6,12 +6,17 @@ import type { Data } from './data/types'
 import { matchRoute, navigate, paths, usePathname, type Route } from './router'
 import { BookPage } from './screens/BookPage'
 import { CalendarPage } from './screens/CalendarPage'
+import { ClinicsPage } from './screens/ClinicsPage'
+import { InsightsPage } from './screens/InsightsPage'
 import { IntakePage } from './screens/IntakePage'
 import { NotFound } from './screens/NotFound'
 import { PatientPage } from './screens/PatientPage'
 import { PatientsPage } from './screens/PatientsPage'
+import { RotaPage } from './screens/RotaPage'
+import { SettingsPage } from './screens/SettingsPage'
 import { SignInPage } from './screens/SignInPage'
 import { TodayPage } from './screens/TodayPage'
+import { WaitingListPage } from './screens/WaitingListPage'
 import { rightFor, Shell } from './shell/Shell'
 import type { AppState } from './state/reduce'
 import { AppProvider, useApp, type Pace } from './state/store'
@@ -45,6 +50,16 @@ function Screen({ route }: { route: Route }) {
       return <IntakePage key={route.patientId} patientId={route.patientId} />
     case 'patient':
       return <PatientPage key={route.patientId} patientId={route.patientId} />
+    case 'waitlist':
+      return <WaitingListPage entryId={route.entryId} />
+    case 'rota':
+      return <RotaPage month={route.month} />
+    case 'clinics':
+      return <ClinicsPage key={route.clinicId ?? ''} clinicId={route.clinicId} />
+    case 'insights':
+      return <InsightsPage />
+    case 'settings':
+      return <SettingsPage />
     default:
       return <NotFound />
   }
