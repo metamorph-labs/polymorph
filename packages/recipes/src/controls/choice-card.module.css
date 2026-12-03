@@ -85,7 +85,9 @@
 
 /* The `choiceCard.glyph` binding, identical to Checkbox's indicator binding. `spring-pop` in, run
    on the enter curve for the same reasons as Checkbox: the glyph unmounts, so the presence wrapper
-   cannot hold it, and at icon size the curve difference is not visible. The exit is the unmount. */
+   cannot hold it, and at icon size the curve difference is not visible. The exit is Checkbox's
+   plain fade at the control exit duration, keyed on the glyph's own `data-state`, which the member
+   plays before it removes the glyph. */
 .glyph {
   position: absolute;
   inset-block-start: var(--pm-space-4);
@@ -95,10 +97,21 @@
   animation: choice-card-pop var(--pm-motion-duration-control) var(--pm-motion-easing-enter);
 }
 
+.glyph[data-state='unchecked'] {
+  animation: choice-card-out var(--pm-motion-duration-control-exit) var(--pm-motion-easing-exit)
+    forwards;
+}
+
 @keyframes choice-card-pop {
   from {
     opacity: 0;
     transform: scale(0.5);
+  }
+}
+
+@keyframes choice-card-out {
+  to {
+    opacity: 0;
   }
 }
 

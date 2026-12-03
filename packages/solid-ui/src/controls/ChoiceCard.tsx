@@ -14,12 +14,14 @@ import {
   claimSlot,
   createCell,
   createDerived,
+  elementList,
   elementRef,
   roveRadio,
   scope,
   type Defaults,
   type IconRole,
 } from '@polymorph/solid'
+import { useKeyedPresence } from '@polymorph/solid/motion'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 
 export interface ChoiceCardOption {
@@ -76,6 +78,7 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
   )
   return scope(() => {
     const uid = createUniqueId()
+    const glyphs = elementList<HTMLElement>()
     const grid = elementRef<HTMLElement>()
     const singleMirror = createCell(
       props.mode === 'single' ? (props.defaultValue as string | undefined) : undefined,
@@ -142,6 +145,16 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
             )
             .map((option) => option.value),
         ),
+    )
+    const glyphPresent = useKeyedPresence(
+      () =>
+        props.mode === 'single'
+          ? chosen.value === undefined
+            ? []
+            : [chosen.value]
+          : checkedValues.value,
+      () => glyphs.value,
+      (element) => element.dataset.value,
     )
     let release1: (() => void) | undefined
     const effect1 = () => {
@@ -246,8 +259,13 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                       {option.description}
                     </span>
                   ) : null}
-                  {isChecked.value(option.value) ? (
-                    <span class={styles.glyph}>
+                  {glyphPresent().has(option.value) ? (
+                    <span
+                      class={styles.glyph}
+                      data-state={isChecked.value(option.value) ? 'checked' : 'unchecked'}
+                      data-value={option.value}
+                      ref={glyphs.attach}
+                    >
                       <Icon name="confirm" size="md" />
                     </span>
                   ) : null}
@@ -312,8 +330,13 @@ export default function ChoiceCard(given: ChoiceCardProps): JSX.Element {
                       {option.description}
                     </span>
                   ) : null}
-                  {isChecked.value(option.value) ? (
-                    <span class={styles.glyph}>
+                  {glyphPresent().has(option.value) ? (
+                    <span
+                      class={styles.glyph}
+                      data-state={isChecked.value(option.value) ? 'checked' : 'unchecked'}
+                      data-value={option.value}
+                      ref={glyphs.attach}
+                    >
                       <Icon name="confirm" size="md" />
                     </span>
                   ) : null}

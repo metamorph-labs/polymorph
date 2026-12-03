@@ -45,6 +45,15 @@ export default describeMember({
   derived: {
     stop: 'api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value',
   },
+  // A dot stays through the fade its recipe plays on `data-state="unchecked"`, as Radix's presence
+  // keeps it in the React member. It is found by the value it marks.
+  presence: {
+    dotPresent: {
+      open: 'api.value === null ? [] : [api.value]',
+      ref: 'dots',
+      key: 'element.dataset.value',
+    },
+  },
   // The spec's `agent` fence. The machine owns the value, controlled or not, so a choice sets it
   // through the machine and the machine reports `change`, as for a person's press.
   agent: {
@@ -109,11 +118,15 @@ export default describeMember({
                 },
               },
               [
-                cond(CHECKED, [
+                cond('dotPresent.has(option.value)', [
                   el('span', {
                     part: 'dot',
                     class: ['dot'],
-                    attrs: { 'data-state': lit('checked') },
+                    ref: 'dots',
+                    attrs: {
+                      'data-state': `(${CHECKED}) ? 'checked' : 'unchecked'`,
+                      'data-value': 'option.value',
+                    },
                   }),
                 ]),
               ],

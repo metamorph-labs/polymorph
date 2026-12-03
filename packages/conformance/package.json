@@ -19,6 +19,7 @@
     "./context-menu-layout": "./src/context-menu-layout.ts",
     "./segmented-control-fit": "./src/segmented-control-fit.ts",
     "./segmented-control-chip": "./src/segmented-control-chip.ts",
+    "./indicator-exit": "./src/indicator-exit.ts",
     "./toast-timer": "./src/toast-timer.ts",
     "./focus-after-removal": "./src/focus-after-removal.ts",
     "./error-summary": "./src/error-summary.ts",

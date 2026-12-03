@@ -56,7 +56,9 @@
 /* The `checkbox.indicator` binding: `spring-pop`. The CSS version runs the same 0.5 scale on the
    enter curve instead of the `snappy` spring. Radix's indicator unmounts, so the engine's presence
    wrapper cannot hold it, and on a 16px glyph a bezier and a spring look nearly the same. Its
-   exit is a plain fade by definition, because a pop has no reverse. */
+   exit is a plain fade at the control exit duration, because a pop has no reverse. The exit is
+   keyed on the indicator's own `data-state`, and the member keeps the indicator in the document
+   until it has played (Radix's presence in React, the description's presence elsewhere). */
 .indicator {
   display: inline-flex;
   align-items: center;
@@ -65,10 +67,21 @@
   animation: checkbox-pop var(--pm-motion-duration-control) var(--pm-motion-easing-enter);
 }
 
+.indicator[data-state='unchecked'] {
+  animation: checkbox-out var(--pm-motion-duration-control-exit) var(--pm-motion-easing-exit)
+    forwards;
+}
+
 @keyframes checkbox-pop {
   from {
     opacity: 0;
     transform: scale(0.5);
+  }
+}
+
+@keyframes checkbox-out {
+  to {
+    opacity: 0;
   }
 }
 
