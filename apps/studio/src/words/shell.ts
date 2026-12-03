@@ -30,6 +30,13 @@ export const SHELL = {
     settings: 'Settings',
     add: 'Add pictures',
   },
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'Device' },
+  },
   topbar: {
     palette: 'Search and commands',
     add: 'Add pictures',

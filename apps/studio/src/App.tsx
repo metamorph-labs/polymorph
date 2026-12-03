@@ -47,6 +47,7 @@ import {
   type Pace,
   type StudioState,
 } from './state/store'
+import { ThemeSwitch } from './ThemeSwitch'
 import { EPISODES, SHELL } from './words'
 
 /** How long after G its second key still counts. */
@@ -359,6 +360,7 @@ function Shell({ route }: ScreenProps) {
                   onClick={() => setPalette(true)}
                 />
               </Tooltip>
+              <ThemeSwitch words={SHELL.look} modeOrder={['system', 'light', 'dark']} />
               <Tooltip content={SHELL.keys.add}>
                 <Button
                   variant="soft"

@@ -34,7 +34,7 @@ import {
   storedBytes,
   useStudio,
 } from '../state/store'
-import { chooseTheme, currentTheme, THEMES } from '../theme'
+import { chooseTheme, THEMES, useTheme } from '../theme'
 import { SETTINGS } from '../words'
 
 const DENSITIES: readonly Density[] = ['system', 'compact', 'standard', 'comfortable']
@@ -46,7 +46,7 @@ const EXPORT_SIZES = [1200, 1600, 2400, 3200] as const
 function Appearance() {
   const { state, dispatch } = useStudio()
   const words = SETTINGS.appearance
-  const [theme, setTheme] = useState(currentTheme)
+  const { system: theme } = useTheme()
   const preferences = preferencesOf(state)
 
   return (
@@ -61,7 +61,6 @@ function Appearance() {
             value={theme}
             onChange={(next) => {
               if (next === null) return
-              setTheme(next)
               void chooseTheme(next)
             }}
           />
