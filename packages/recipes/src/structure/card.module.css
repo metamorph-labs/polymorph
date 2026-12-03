@@ -77,6 +77,31 @@
   text-transform: uppercase;
 }
 
+/* A linked card's title is the name of the thing the card opens (a project, a person, an
+   album), not the heading of a section, so it is drawn as a name: Heading's `md` step in the
+   primary colour, in the case it was written in. As an overline the name was the weakest
+   line on the card, under its own summary. One rule for the title on the card and one for
+   the title in the body under a media part. */
+.card[data-interactive] > .title {
+  font-family: var(--pm-text-xl-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-xl-weight);
+  line-height: var(--pm-text-md-line-height);
+  letter-spacing: var(--pm-text-md-tracking);
+  color: var(--pm-text-primary);
+  text-transform: none;
+}
+
+.card[data-interactive] > .body > .title {
+  font-family: var(--pm-text-xl-family);
+  font-size: var(--pm-text-md-size);
+  font-weight: var(--pm-text-xl-weight);
+  line-height: var(--pm-text-md-line-height);
+  letter-spacing: var(--pm-text-md-tracking);
+  color: var(--pm-text-primary);
+  text-transform: none;
+}
+
 /* The media (`media`): a picture at the top, edge to edge. The card's padding
    is the body's, so the media spans the surface, and the card clips what it
    holds to its own corners, whatever radius a patch gives it. A clip draws
