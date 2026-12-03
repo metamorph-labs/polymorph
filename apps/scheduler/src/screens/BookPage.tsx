@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 
 import {
   Alert,
@@ -175,19 +175,6 @@ export function BookPage() {
     setTaken(false)
     set({ step })
   }
-
-  // A step's fields replace the last step's, which takes the focus with them. The new step's
-  // first field takes it, so the keyboard carries on from where the flow is.
-  const drawn = useRef(draft.step)
-  useEffect(() => {
-    if (drawn.current === draft.step) return
-    drawn.current = draft.step
-    document
-      .querySelector<HTMLElement>(
-        'main form :is(input:not([type="hidden"]), [role="radio"], [role="combobox"], textarea)',
-      )
-      ?.focus()
-  }, [draft.step])
 
   const submit = () => {
     if (errorsOf(draft.step).length > 0) {
