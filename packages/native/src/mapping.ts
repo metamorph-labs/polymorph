@@ -737,6 +737,9 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       {
         name: 'cell',
         type: '(row: Row) => ReactNode',
+        // The web gives the row's place in `data` as well, for a cell that numbers its rows. The
+        // SwiftUI and Compose tables pass the row only, so the native closure takes the row.
+        web: '(row: Row, index: number) => ReactNode',
         optional: true,
         doc: 'The cell as a view; `value` as text when absent.',
       },

@@ -1019,6 +1019,17 @@ describe('DataTable', () => {
     expect(screen.getByRole('cell', { name: '4' })).toBeTruthy()
   })
 
+  it('hands a column’s cell the row’s place in data', () => {
+    table({
+      columns: [{ key: 'place', header: 'No.', cell: (_row, index) => `${index + 1}` }, ...COLUMNS],
+    })
+    const places = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => row.querySelector('td')?.textContent)
+    expect(places).toEqual(['1', '2', '3'])
+  })
+
   it('leaves a press on a control in a cell to the control, and opens the row from the rest', async () => {
     const onRowClick = vi.fn()
     const onAssign = vi.fn()

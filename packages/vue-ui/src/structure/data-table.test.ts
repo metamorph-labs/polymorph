@@ -117,6 +117,18 @@ describe('cells and sorting', () => {
     expect(getByRole(host, 'button', { name: 'Open SSO loop' })).toBeTruthy()
   })
 
+  it('hands a column’s cell the row’s place in data', async () => {
+    const columns = [
+      { key: 'place', header: 'No.', cell: (_row: unknown, index: number) => `${index + 1}` },
+      ...COLUMNS,
+    ]
+    const { host } = await table({ columns })
+    const places = getAllByRole(host, 'row')
+      .slice(1)
+      .map((row) => row.querySelector('td')?.textContent)
+    expect(places).toEqual(['1', '2', '3'])
+  })
+
   it('starts a new sort ascending and reverses the sorted column', async () => {
     const onSortChange = vi.fn()
     const { host } = await table({ sort: { key: 'subject', direction: 'asc' }, onSortChange })

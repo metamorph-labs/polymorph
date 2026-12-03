@@ -52,8 +52,11 @@ import { TableRow, type TableRowProps } from './TableRow'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: NodeTemplate<[Row]>
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in
+   * `data`, from `0`, for a cell that numbers its rows.
+   */
+  cell?: NodeTemplate<[Row, number]>
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
@@ -350,7 +353,7 @@ pmTableCell
 [attr.class]="e83()"
 [attr.data-width]="e84(column)"
 [attr.data-resized]="e85(column)"
->@if (e86(row, column)) {{{ e87(row, column) }}} @else {@if (template(e88(row, column))) {<ng-container [pmRender]="e88(row, column)" />} @else {{{ e88(row, column) }}}}</span></td>}</tr>
+>@if (e86(row, index, column)) {{{ e87(row, index, column) }}} @else {@if (template(e88(row, index, column))) {<ng-container [pmRender]="e88(row, index, column)" />} @else {{{ e88(row, index, column) }}}}</span></td>}</tr>
 @if (e89(row)) {<!-- detail row -->
 <tr
 [attr.id]="e90(row, index)"
@@ -637,8 +640,8 @@ export class DataTable<Row> {
   protected readonly skeletons = derived(() => Array.from({ length: 5 }, (_, index) => index))
   protected readonly cellOf = derived(
     () =>
-      (column: DataTableColumn<Row>, row: Row): Content | string => {
-        if (column.cell !== undefined) return bindTemplate(column.cell, row)
+      (column: DataTableColumn<Row>, row: Row, index: number): Content | string => {
+        if (column.cell !== undefined) return bindTemplate(column.cell, row, index)
         const value = (row as Record<string, unknown>)[column.key]
         return value === undefined || value === null ? '' : String(value)
       },
@@ -1262,31 +1265,34 @@ export class DataTable<Row> {
 
   protected e86(
     row: Each<ReturnType<DataTable<Row>['e64']>>,
+    index: number,
     column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
-    return typeof this.cellOf.value(column, row) === 'string'
+    return typeof this.cellOf.value(column, row, index) === 'string'
   }
 
   protected e87(
     row: Each<ReturnType<DataTable<Row>['e64']>>,
+    index: number,
     column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
-    if (!(typeof this.cellOf.value(column, row) === 'string')) return undefined as never
-    return this.cellOf.value(column, row)
+    if (!(typeof this.cellOf.value(column, row, index) === 'string')) return undefined as never
+    return this.cellOf.value(column, row, index)
   }
 
   protected e88(
     row: Each<ReturnType<DataTable<Row>['e64']>>,
+    index: number,
     column: Each<ReturnType<DataTable<Row>['e80']>>,
   ) {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
-    if (typeof this.cellOf.value(column, row) === 'string') return undefined as never
-    return this.cellOf.value(column, row)
+    if (typeof this.cellOf.value(column, row, index) === 'string') return undefined as never
+    return this.cellOf.value(column, row, index)
   }
 
   protected e89(row: Each<ReturnType<DataTable<Row>['e64']>>) {

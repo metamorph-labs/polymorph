@@ -45,8 +45,11 @@ import TableRow from './TableRow.vue'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: (row: Row) => VNode | string
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in
+   * `data`, from `0`, for a cell that numbers its rows.
+   */
+  cell?: (row: Row, index: number) => VNode | string
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
@@ -295,11 +298,14 @@ const headerChecked = computed(() =>
 const bar = computed(() => selectable.value && selectedCount.value > 0)
 const empty = computed(() => !props.loading && props.data.length === 0)
 const skeletons = computed(() => Array.from({ length: 5 }, (_, index) => index))
-const cellOf = computed(() => (column: DataTableColumn<Row>, row: Row): VNode | string => {
-  if (column.cell !== undefined) return column.cell(row)
-  const value = (row as Record<string, unknown>)[column.key]
-  return value === undefined || value === null ? '' : String(value)
-})
+const cellOf = computed(
+  () =>
+    (column: DataTableColumn<Row>, row: Row, index: number): VNode | string => {
+      if (column.cell !== undefined) return column.cell(row, index)
+      const value = (row as Record<string, unknown>)[column.key]
+      return value === undefined || value === null ? '' : String(value)
+    },
+)
 const sortTo = computed(() => (column: DataTableColumn<Row>): DataTableSort => ({
   key: column.key,
   direction: props.sort?.key === column.key && props.sort?.direction === 'asc' ? 'desc' : 'asc',
@@ -582,11 +588,11 @@ onBeforeUnmount(() => release3?.())
                     :data-width="column.width"
                     :data-resized="widthOf(column) !== undefined ? '' : undefined"
                   >
-                    <template v-if="typeof cellOf(column, row) === 'string'">{{
-                      cellOf(column, row)
+                    <template v-if="typeof cellOf(column, row, index) === 'string'">{{
+                      cellOf(column, row, index)
                     }}</template>
                     <template v-else>
-                      <component :is="cellOf(column, row)" />
+                      <component :is="cellOf(column, row, index)" />
                     </template>
                   </span>
                 </TableCell>

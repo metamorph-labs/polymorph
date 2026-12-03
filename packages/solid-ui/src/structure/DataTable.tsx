@@ -45,8 +45,11 @@ import TableRow from './TableRow'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: (row: Row) => JSX.Element | string
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in
+   * `data`, from `0`, for a cell that numbers its rows.
+   */
+  cell?: (row: Row, index: number) => JSX.Element | string
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
@@ -322,8 +325,8 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
     const skeletons = createDerived(() => Array.from({ length: 5 }, (_, index) => index))
     const cellOf = createDerived(
       () =>
-        (column: DataTableColumn<Row>, row: Row): JSX.Element | string => {
-          if (column.cell !== undefined) return column.cell(row)
+        (column: DataTableColumn<Row>, row: Row, index: number): JSX.Element | string => {
+          if (column.cell !== undefined) return column.cell(row, index)
           const value = (row as Record<string, unknown>)[column.key]
           return value === undefined || value === null ? '' : String(value)
         },
@@ -670,7 +673,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                                   widthOf.value(itemOf(column)) !== undefined ? '' : undefined
                                 }
                               >
-                                {cellOf.value(itemOf(column), itemOf(row))}
+                                {cellOf.value(itemOf(column), itemOf(row), index())}
                               </span>
                             </TableCell>
                           )}

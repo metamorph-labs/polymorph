@@ -71,8 +71,11 @@ export type DataTableOverflow = 'fit' | 'scroll'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: (row: Row) => ReactNode
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in `data`,
+   * from `0`, for a cell that numbers its rows.
+   */
+  cell?: (row: Row, index: number) => ReactNode
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
@@ -721,7 +724,7 @@ export function DataTable<Row>({
                         {shown.map((column) => (
                           <Table.Cell key={column.key} numeric={column.numeric}>
                             <Content column={column} resized={widthOf(column)}>
-                              {column.cell ? column.cell(row) : defaultCell(row, column.key)}
+                              {column.cell ? column.cell(row, index) : defaultCell(row, column.key)}
                             </Content>
                           </Table.Cell>
                         ))}

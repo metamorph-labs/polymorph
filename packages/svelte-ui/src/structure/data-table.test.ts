@@ -15,6 +15,7 @@ import {
   detailOf,
   openCell,
   pageFour,
+  placeCell,
   replyDetail,
 } from '../testing/DataTableSnippets.svelte'
 import { live } from '../testing/live.svelte'
@@ -117,6 +118,15 @@ describe('cells and sorting', () => {
     const columns = [...COLUMNS, { key: 'open', header: 'Open', cell: openCell }]
     const { host } = await table({ columns })
     expect(getByRole(host, 'button', { name: 'Open SSO loop' })).toBeTruthy()
+  })
+
+  it('hands a column’s cell the row’s place in data', async () => {
+    const columns = [{ key: 'place', header: 'No.', cell: placeCell }, ...COLUMNS]
+    const { host } = await table({ columns })
+    const places = getAllByRole(host, 'row')
+      .slice(1)
+      .map((row) => row.querySelector('td')?.textContent)
+    expect(places).toEqual(['1', '2', '3'])
   })
 
   it('starts a new sort ascending and reverses the sorted column', async () => {

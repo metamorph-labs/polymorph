@@ -167,9 +167,9 @@ const dataCell = each('shown', 'column', 'column.key', [
         default: [
           content([
             cond(
-              "typeof cellOf(column, row) === 'string'",
-              [text('cellOf(column, row)')],
-              [render('cellOf(column, row)')],
+              "typeof cellOf(column, row, index) === 'string'",
+              [text('cellOf(column, row, index)')],
+              [render('cellOf(column, row, index)')],
             ),
           ]),
         ],
@@ -489,8 +489,11 @@ export default describeMember({
     DataTableColumn: `<Row> {
       key: string
       header: string
-      /** Defaults to \`String(row[key])\`, the common case. */
-      cell?: (row: Row) => VNode | string
+      /**
+       * Defaults to \`String(row[key])\`, the common case. \`index\` is the row's place in
+       * \`data\`, from \`0\`, for a cell that numbers its rows.
+       */
+      cell?: (row: Row, index: number) => VNode | string
       sortable?: boolean
       numeric?: boolean
       /** The column's width: its content's when absent. */
@@ -614,7 +617,7 @@ export default describeMember({
     skeletons: 'Array.from({ length: 5 }, (_, index) => index)',
     // What a cell shows: the column's own rendering, else the row's value as text.
     cellOf:
-      "(column: DataTableColumn<Row>, row: Row): VNode | string => { if (column.cell !== undefined) return column.cell(row); const value = (row as Record<string, unknown>)[column.key]; return value === undefined || value === null ? '' : String(value) }",
+      "(column: DataTableColumn<Row>, row: Row, index: number): VNode | string => { if (column.cell !== undefined) return column.cell(row, index); const value = (row as Record<string, unknown>)[column.key]; return value === undefined || value === null ? '' : String(value) }",
     // Sorting the sorted column again reverses it. A new column starts ascending, which
     // readers expect.
     sortTo:

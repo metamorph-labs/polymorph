@@ -853,7 +853,7 @@ describe('the shapes (SHAPES in contracts.ts)', () => {
     expect(web.interfaces.DataTableColumn?.fields).toEqual([
       { name: 'key', optional: false, type: 'string' },
       { name: 'header', optional: false, type: 'string' },
-      { name: 'cell', optional: true, type: '(row: Row) => ReactNode' },
+      { name: 'cell', optional: true, type: '(row: Row, index: number) => ReactNode' },
       { name: 'sortable', optional: true, type: 'boolean' },
       { name: 'numeric', optional: true, type: 'boolean' },
       { name: 'width', optional: true, type: 'DataTableColumnWidth' },

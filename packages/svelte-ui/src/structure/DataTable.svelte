@@ -41,8 +41,11 @@ import type { SortDirection } from './Table.svelte'
 export interface DataTableColumn<Row> {
   key: string
   header: string
-  /** Defaults to `String(row[key])`, the common case. */
-  cell?: Snippet<[Row]>
+  /**
+   * Defaults to `String(row[key])`, the common case. `index` is the row's place in
+   * `data`, from `0`, for a cell that numbers its rows.
+   */
+  cell?: Snippet<[Row, number]>
   sortable?: boolean
   numeric?: boolean
   /** The column's width: its content's when absent. */
@@ -332,11 +335,13 @@ const headerChecked = $derived(allSelected ? true : someSelected ? 'indeterminat
 const bar = $derived(selectable && selectedCount > 0)
 const empty = $derived(!loading && data.length === 0)
 const skeletons = $derived(Array.from({ length: 5 }, (_, index) => index))
-const cellOf = $derived((column: DataTableColumn<Row>, row: Row): RenderNode | string => {
-  if (column.cell !== undefined) return bindSnippet(column.cell, row)
-  const value = (row as Record<string, unknown>)[column.key]
-  return value === undefined || value === null ? '' : String(value)
-})
+const cellOf = $derived(
+  (column: DataTableColumn<Row>, row: Row, index: number): RenderNode | string => {
+    if (column.cell !== undefined) return bindSnippet(column.cell, row, index)
+    const value = (row as Record<string, unknown>)[column.key]
+    return value === undefined || value === null ? '' : String(value)
+  },
+)
 const sortTo = $derived((column: DataTableColumn<Row>): DataTableSort => ({
   key: column.key,
   direction: sort?.key === column.key && sort?.direction === 'asc' ? 'desc' : 'asc',
@@ -585,10 +590,10 @@ onDestroy(() => release3?.())
                       class={styles.content}
                       data-width={column.width}
                       data-resized={(widthOf(column) !== undefined) ? '' : undefined}
-                      >{#if typeof cellOf(column, row) === 'string'
-                        }{cellOf(column, row)
+                      >{#if typeof cellOf(column, row, index) === 'string'
+                        }{cellOf(column, row, index)
                       }{:else
-                        }<Render node={cellOf(column, row)}
+                        }<Render node={cellOf(column, row, index)}
                       />{/if
                     }</span
                   ></TableCell

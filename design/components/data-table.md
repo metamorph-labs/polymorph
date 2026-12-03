@@ -12,7 +12,7 @@ Pagination or Button. DataTable adds wiring and laws, not new visuals.
 interface Column<Row> {
   key: string
   header: string
-  cell?: (row: Row) => ReactNode        // default: String(row[key])
+  cell?: (row: Row, index: number) => ReactNode // default: String(row[key]); `index` is the row's place in `data`, from 0
   sortable?: boolean
   numeric?: boolean                     // Table's `numeric`: tabular figures, at the system's side of the column
   width?: 'fill' | 'sm' | 'md' | 'lg'   // default: its content's width; `fill` takes the room the other columns leave; `sm`/`md`/`lg` state it
