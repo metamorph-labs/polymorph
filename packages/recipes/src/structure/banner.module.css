@@ -61,6 +61,18 @@
   align-items: center;
 }
 
+/* One small control tall, in the message's text step. A Button action is that tall and sets
+   its own text. A Link action takes the step it stands in, so without these it was a line of
+   body text beside a smaller message, above the centre line the glyph and the ✕ share. */
+.action {
+  min-block-size: var(--pm-control-height-sm);
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+}
+
 /* tones — the wash, its rule, and the glyph ----------------------------------
  *
  * Law-checked pairings: the glyph is `{tone}.text` on `{tone}.subtle`, and the

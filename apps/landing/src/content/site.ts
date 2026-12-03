@@ -213,7 +213,7 @@ export const NUMBERS: readonly { label: string; value: string; description: stri
     description: 'Where reminders are on. It is 68% where they are off.',
   },
   {
-    label: 'People who invoice with Fennel',
+    label: 'People using Fennel',
     value: '31,400',
     description: 'In 34 countries, most of them working alone.',
   },

@@ -98,10 +98,11 @@
    never shrink, so in a narrow row they left the text a word a line, and a long word broke
    inside itself. Where the row cannot hold the measure beside them they wrap to the next
    line and the text takes the whole first one. In a row with room nothing wraps, and the
-   text takes what is left as before. */
+   text takes what is left as before. The measure is never more than three fifths of the
+   row, so in a narrow row the text still stands beside its leading part and not under it. */
 .text {
   display: flex;
-  flex: 1 1 calc(var(--pm-space-10) * 2);
+  flex: 1 1 min(calc(var(--pm-space-10) * 2), 60%);
   flex-direction: column;
   gap: var(--pm-space-1);
   align-items: flex-start;

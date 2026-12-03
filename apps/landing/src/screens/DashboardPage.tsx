@@ -8,6 +8,7 @@ import {
   EmptyState,
   Inline,
   Link,
+  List,
   Meter,
   Progress,
   Skeleton,
@@ -273,24 +274,21 @@ export function DashboardPage() {
                     <Text size="sm" tone="secondary">
                       {words.tasks.progress(done, tasks.length)}
                     </Text>
-                    <Stack as="ul" gap={3}>
+                    <List label={words.tasks.title}>
                       {tasks.map((task) => (
-                        <li key={task.id}>
-                          <Inline gap={3} align="start" justify="between">
-                            <Inline gap={2} align="start">
-                              <Icon
-                                name={task.done ? 'success' : 'indeterminate'}
-                                label={task.done ? words.tasks.done : words.tasks.open}
-                              />
-                              <Text size="sm" tone={task.done ? 'secondary' : 'primary'}>
-                                {words.tasks.items[task.id].label}
-                              </Text>
-                            </Inline>
-                            {task.done ? null : taskAction(task.id)}
-                          </Inline>
-                        </li>
+                        <List.Item
+                          key={task.id}
+                          title={words.tasks.items[task.id].label}
+                          leading={
+                            <Icon
+                              name={task.done ? 'success' : 'indeterminate'}
+                              label={task.done ? words.tasks.done : words.tasks.open}
+                            />
+                          }
+                          trailing={task.done ? undefined : taskAction(task.id)}
+                        />
                       ))}
-                    </Stack>
+                    </List>
                     {done === tasks.length ? (
                       <Stack gap={3}>
                         <Text size="sm">{words.tasks.allDone}</Text>

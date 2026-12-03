@@ -67,10 +67,8 @@ export function FeaturesPage() {
                 ))}
               </Stack>
               {feature.id === 'invoices' ? (
-                <Inline gap={2} wrap>
-                  <Text size="sm" tone="secondary">
-                    {words.taxNote.before}
-                  </Text>
+                <Text size="sm" tone="secondary">
+                  {words.taxNote.before}{' '}
                   <HoverCard
                     content={
                       <Stack gap={2}>
@@ -80,11 +78,9 @@ export function FeaturesPage() {
                     }
                   >
                     <Link href={paths.article('business-details')}>{glossary.term}</Link>
-                  </HoverCard>
-                  <Text size="sm" tone="secondary">
-                    {words.taxNote.after}
-                  </Text>
-                </Inline>
+                  </HoverCard>{' '}
+                  {words.taxNote.after}
+                </Text>
               ) : null}
             </Stack>
             <Lightbox

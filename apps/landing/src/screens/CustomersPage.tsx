@@ -46,7 +46,7 @@ export function CustomersPage() {
                 </Stack>
               </Inline>
               <Stack gap={3}>
-                <Heading level={2}>{story.title}</Heading>
+                <Heading level={2} size="lg">{story.title}</Heading>
                 <Text tone="secondary">{story.summary}</Text>
               </Stack>
               <Inline gap={2} wrap>
