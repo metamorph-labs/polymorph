@@ -168,7 +168,7 @@ describe('the artifacts', () => {
   it('lists every artifact and filters by kind', async () => {
     const { container } = open('/artifacts')
     const rows = () =>
-      within(screen.getByRole('table', { name: 'Artifacts' })).getAllByRole('row').length
+      within(screen.getByRole('grid', { name: 'Artifacts' })).getAllByRole('row').length
     const all = rows()
     expect(all).toBeGreaterThan(10)
     expect(await faults(container)).toEqual([])

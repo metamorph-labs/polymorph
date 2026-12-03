@@ -32,7 +32,7 @@ const PAYROLL: Filter = {
 const openLabels = (labels: Label[] = LABELS) =>
   open('/settings/labels', { initial: { labels, conversations: MAIL, filters: [PAYROLL] } })
 
-const table = () => screen.getByRole('table', { name: 'Your labels' })
+const table = () => screen.getByRole('grid', { name: 'Your labels' })
 
 const row = (name: string) => within(table()).getByRole('row', { name: new RegExp(`^${name}`) })
 
@@ -41,7 +41,7 @@ const names = () =>
   within(table())
     .getAllByRole('row')
     .slice(1)
-    .map((each) => within(each).getAllByRole('cell')[0]?.textContent)
+    .map((each) => within(each).getAllByRole('gridcell')[0]?.textContent)
 
 const menu = async (name: string) => {
   await userEvent.click(screen.getByRole('button', { name: `Manage the ${name} label` }))
@@ -147,7 +147,7 @@ describe('Label settings', () => {
   it('offers to make the first label when there are none', () => {
     openLabels([])
     expect(screen.getByRole('heading', { name: 'No labels yet' })).toBeTruthy()
-    expect(screen.queryByRole('table', { name: 'Your labels' })).toBeNull()
+    expect(screen.queryByRole('grid', { name: 'Your labels' })).toBeNull()
     expect(screen.getByRole('button', { name: 'New label' })).toBeTruthy()
   })
 

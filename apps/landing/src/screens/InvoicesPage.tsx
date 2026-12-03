@@ -119,6 +119,7 @@ export function InvoicesPage() {
       key: 'client',
       header: words.columns.client,
       sortable: true,
+      width: 'fill',
       cell: (row) => {
         const client = clientOf(account, row.clientId)
         if (client === undefined) return ''
@@ -150,12 +151,20 @@ export function InvoicesPage() {
       key: 'issued',
       header: words.columns.issued,
       sortable: true,
+      hideOrder: 1,
       cell: (row) => dayText(row.issued),
     },
-    { key: 'due', header: words.columns.due, sortable: true, cell: (row) => dayText(row.due) },
+    {
+      key: 'due',
+      header: words.columns.due,
+      sortable: true,
+      hideOrder: 2,
+      cell: (row) => dayText(row.due),
+    },
     {
       key: 'status',
       header: words.columns.status,
+      hideOrder: 3,
       cell: (row) => <StatusBadge state={stateOf(row, today)} />,
     },
     {
@@ -163,6 +172,7 @@ export function InvoicesPage() {
       header: words.columns.total,
       sortable: true,
       numeric: true,
+      hideOrder: 4,
       cell: (row) => money(totalOf(row), currency),
     },
   ]

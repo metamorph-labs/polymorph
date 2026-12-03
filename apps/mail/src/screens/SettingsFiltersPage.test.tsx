@@ -48,7 +48,7 @@ const MAIL = [
 const openFilters = (filters: Filter[] = [PAYROLL, NEWSLETTERS]) =>
   open('/settings/filters', { initial: { labels: LABELS, filters, conversations: MAIL } })
 
-const table = () => screen.getByRole('table', { name: 'Your filters' })
+const table = () => screen.getByRole('grid', { name: 'Your filters' })
 
 const row = (name: string) => within(table()).getByRole('row', { name: new RegExp(`^${name}`) })
 
@@ -57,14 +57,14 @@ const names = () =>
   within(table())
     .getAllByRole('row')
     .slice(1)
-    .map((each) => within(each).getAllByRole('cell')[0]?.textContent)
+    .map((each) => within(each).getAllByRole('gridcell')[0]?.textContent)
 
 /** How many conversations the labels page says carry Finance. */
 async function financeCount(): Promise<string | null | undefined> {
   navigate(paths.settings('labels'))
-  const labels = await screen.findByRole('table', { name: 'Your labels' })
+  const labels = await screen.findByRole('grid', { name: 'Your labels' })
   const finance = within(labels).getByRole('row', { name: /^Finance/ })
-  return within(finance).getAllByRole('cell')[1]?.textContent
+  return within(finance).getAllByRole('gridcell')[1]?.textContent
 }
 
 describe('Filter settings', () => {
@@ -209,7 +209,7 @@ describe('Filter settings', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Save name' }))
     await screen.findByText('Renamed to Money')
     navigate(paths.settings('filters'))
-    await screen.findByRole('table', { name: 'Your filters' })
+    await screen.findByRole('grid', { name: 'Your filters' })
     expect(within(row('Payroll')).getByText('Label Money')).toBeTruthy()
   })
 

@@ -5,6 +5,7 @@ import {
   BarChart,
   Button,
   Dashboard,
+  DataTable,
   EmptyState,
   Inline,
   Link,
@@ -13,15 +14,17 @@ import {
   Progress,
   Skeleton,
   Stack,
-  Table,
   Text,
   Tour,
   toast,
+  type DataTableColumn,
+  type EmptyStateProps,
   type StatProps,
 } from '@polymorph/react-ui'
 
 import { planOf } from '../data/plans'
 import { sampleFor } from '../data/seed'
+import type { Invoice } from '../data/types'
 import { dayOf, daysBetween, longDay, money, monthShort } from '../format'
 import { renewsOn } from '../logic/billing'
 import { doneCount, tasksOf, type TaskId } from '../logic/checklist'
@@ -69,6 +72,50 @@ export function DashboardPage() {
   useEffect(() => {
     if (first) setTourOpen(true)
   }, [first, setTourOpen])
+
+  const waitingNone: EmptyStateProps = {
+    icon: 'success',
+    title: words.waiting.none.title,
+    headingLevel: 3,
+    description: words.waiting.none.description,
+  }
+  const waitingColumns: DataTableColumn<Invoice>[] = [
+    {
+      key: 'number',
+      header: words.waiting.number,
+      cell: (invoice) => <Link href={paths.invoice(invoice.id)}>{invoice.number}</Link>,
+    },
+    {
+      key: 'client',
+      header: words.waiting.client,
+      width: 'fill',
+      cell: (invoice) => clientOf(account, invoice.clientId)?.name ?? '',
+    },
+    {
+      key: 'due',
+      header: words.waiting.due,
+      width: 'sm',
+      hideOrder: 2,
+      cell: (invoice) => {
+        const days = daysBetween(today, invoice.due)
+        return (
+          <Inline gap={2} align="center" wrap>
+            {stateOf(invoice, today) === 'overdue' ? <StatusBadge state="overdue" /> : null}
+            <Text size="sm">
+              {days < 0 ? words.waiting.late(-days) : words.waiting.dueIn(days)}
+            </Text>
+          </Inline>
+        )
+      },
+    },
+    {
+      key: 'amount',
+      header: words.waiting.amount,
+      numeric: true,
+      hideOrder: 1,
+      cell: (invoice) => money(totalOf(invoice), currency),
+    },
+  ]
 
   const change =
     summary.paidLastMonth === 0
@@ -203,52 +250,17 @@ export function DashboardPage() {
                       <Skeleton shape="text" width="half" />
                     </Stack>
                   ) : waiting.length === 0 ? (
-                    <EmptyState
-                      icon="success"
-                      title={words.waiting.none.title}
-                      headingLevel={3}
-                      description={words.waiting.none.description}
-                    />
+                    <EmptyState {...waitingNone} />
                   ) : (
                     <Stack gap={3}>
-                      <Table label={words.waiting.caption} caption={words.waiting.caption}>
-                        <Table.Head>
-                          <Table.Row>
-                            <Table.Header>{words.waiting.number}</Table.Header>
-                            <Table.Header>{words.waiting.client}</Table.Header>
-                            <Table.Header>{words.waiting.due}</Table.Header>
-                            <Table.Header numeric>{words.waiting.amount}</Table.Header>
-                          </Table.Row>
-                        </Table.Head>
-                        <Table.Body>
-                          {waiting.slice(0, 6).map((invoice) => {
-                            const days = daysBetween(today, invoice.due)
-                            return (
-                              <Table.Row key={invoice.id}>
-                                <Table.Cell>
-                                  <Link href={paths.invoice(invoice.id)}>{invoice.number}</Link>
-                                </Table.Cell>
-                                <Table.Cell>
-                                  {clientOf(account, invoice.clientId)?.name ?? ''}
-                                </Table.Cell>
-                                <Table.Cell>
-                                  <Inline gap={2} align="center" wrap>
-                                    {stateOf(invoice, today) === 'overdue' ? (
-                                      <StatusBadge state="overdue" />
-                                    ) : null}
-                                    <Text size="sm">
-                                      {days < 0
-                                        ? words.waiting.late(-days)
-                                        : words.waiting.dueIn(days)}
-                                    </Text>
-                                  </Inline>
-                                </Table.Cell>
-                                <Table.Cell numeric>{money(totalOf(invoice), currency)}</Table.Cell>
-                              </Table.Row>
-                            )
-                          })}
-                        </Table.Body>
-                      </Table>
+                      <DataTable
+                        label={words.waiting.caption}
+                        columns={waitingColumns}
+                        data={waiting.slice(0, 6)}
+                        getRowId={(invoice) => invoice.id}
+                        getRowName={(invoice) => invoice.number}
+                        emptyState={waitingNone}
+                      />
                       <Inline>
                         <Link variant="standalone" href={paths.invoices('open')}>
                           {words.waiting.all}

@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   ConfirmDialog,
+  DataTable,
   Drawer,
   EmptyState,
   FormField,
@@ -13,9 +14,10 @@ import {
   SettingsPage,
   Stack,
   Switch,
-  Table,
   Text,
   toast,
+  type DataTableColumn,
+  type EmptyStateProps,
 } from '@polymorph/react-ui'
 
 import type { Filter, FilterAction, FilterField, Label } from '../data/types'
@@ -92,6 +94,65 @@ export function SettingsFiltersPage() {
     })
   }
 
+  const none: EmptyStateProps = {
+    icon: 'filter',
+    headingLevel: 3,
+    title: words.empty.title,
+    description: words.empty.description,
+  }
+  const columns: DataTableColumn<Filter>[] = [
+    { key: 'name', header: words.table.name, width: 'fill', cell: (filter) => filter.name },
+    {
+      key: 'when',
+      header: words.table.when,
+      hideOrder: 2,
+      cell: (filter) => words.when(words.fields[filter.field], filter.contains),
+    },
+    {
+      key: 'then',
+      header: words.table.then,
+      hideOrder: 1,
+      cell: (filter) => thenText(filter, state.labels),
+    },
+    {
+      key: 'enabled',
+      header: words.table.enabled,
+      cell: (filter) => (
+        <Switch
+          aria-label={words.enabled(filter.name)}
+          checked={filter.enabled}
+          onCheckedChange={(enabled) => toggle(filter, enabled)}
+        />
+      ),
+    },
+    {
+      key: 'manage',
+      header: words.table.manage,
+      cell: (filter) => (
+        <Inline gap={1}>
+          <Button
+            variant="ghost"
+            tone="neutral"
+            size="sm"
+            iconOnly
+            icon="edit"
+            label={words.edit(filter.name)}
+            onClick={() => edit(filter)}
+          />
+          <Button
+            variant="ghost"
+            tone="danger"
+            size="sm"
+            iconOnly
+            icon="delete"
+            label={words.remove(filter.name)}
+            onClick={() => setDeleting({ open: true, filter })}
+          />
+        </Inline>
+      ),
+    },
+  ]
+
   const target = deleting.filter
 
   return (
@@ -100,64 +161,16 @@ export function SettingsFiltersPage() {
       <Card title={words.list}>
         <Stack gap={5}>
           {state.filters.length === 0 ? (
-            <EmptyState
-              icon="filter"
-              headingLevel={3}
-              title={words.empty.title}
-              description={words.empty.description}
-            />
+            <EmptyState {...none} />
           ) : (
-            <Table label={words.table.label} caption={words.table.label}>
-              <Table.Head>
-                <Table.Row>
-                  <Table.Header>{words.table.name}</Table.Header>
-                  <Table.Header>{words.table.when}</Table.Header>
-                  <Table.Header>{words.table.then}</Table.Header>
-                  <Table.Header>{words.table.enabled}</Table.Header>
-                  <Table.Header>{words.table.manage}</Table.Header>
-                </Table.Row>
-              </Table.Head>
-              <Table.Body>
-                {state.filters.map((filter) => (
-                  <Table.Row key={filter.id}>
-                    <Table.Cell>{filter.name}</Table.Cell>
-                    <Table.Cell>
-                      {words.when(words.fields[filter.field], filter.contains)}
-                    </Table.Cell>
-                    <Table.Cell>{thenText(filter, state.labels)}</Table.Cell>
-                    <Table.Cell>
-                      <Switch
-                        aria-label={words.enabled(filter.name)}
-                        checked={filter.enabled}
-                        onCheckedChange={(enabled) => toggle(filter, enabled)}
-                      />
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Inline gap={1}>
-                        <Button
-                          variant="ghost"
-                          tone="neutral"
-                          size="sm"
-                          iconOnly
-                          icon="edit"
-                          label={words.edit(filter.name)}
-                          onClick={() => edit(filter)}
-                        />
-                        <Button
-                          variant="ghost"
-                          tone="danger"
-                          size="sm"
-                          iconOnly
-                          icon="delete"
-                          label={words.remove(filter.name)}
-                          onClick={() => setDeleting({ open: true, filter })}
-                        />
-                      </Inline>
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
+            <DataTable
+              label={words.table.label}
+              columns={columns}
+              data={state.filters}
+              getRowId={(filter) => filter.id}
+              getRowName={(filter) => filter.name}
+              emptyState={none}
+            />
           )}
           <Inline gap={3} wrap>
             <Button icon="add" label={words.add} onClick={() => edit(null)} />

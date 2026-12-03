@@ -17,7 +17,7 @@ describe('Dashboard', () => {
     for (const label of [words.stats.outstanding, words.stats.paid, words.stats.overdue]) {
       expect(screen.getAllByText(label).length).toBeGreaterThan(0)
     }
-    expect(screen.getByRole('table', { name: words.waiting.caption })).toBeTruthy()
+    expect(screen.getByRole('grid', { name: words.waiting.caption })).toBeTruthy()
     expect(screen.getByRole('heading', { name: words.tasks.title })).toBeTruthy()
     expect(await faults(container)).toEqual([])
   })
@@ -49,8 +49,8 @@ describe('Dashboard', () => {
 
   it('holds its shape while the numbers load', async () => {
     open('/app', { initial: toured(), loaded: false, pace: { loadMs: 200, workMs: 20 } })
-    expect(screen.queryByRole('table', { name: words.waiting.caption })).toBeNull()
-    expect(await screen.findByRole('table', { name: words.waiting.caption })).toBeTruthy()
+    expect(screen.queryByRole('grid', { name: words.waiting.caption })).toBeNull()
+    expect(await screen.findByRole('grid', { name: words.waiting.caption })).toBeTruthy()
   })
 
   it('tells a new account where to start, and fills it with samples on request', async () => {
@@ -58,6 +58,6 @@ describe('Dashboard', () => {
     open('/app', { initial: withAccount(done) })
     expect(screen.getByRole('heading', { name: words.empty.title })).toBeTruthy()
     await userEvent.click(screen.getByRole('button', { name: words.empty.sample }))
-    expect(await screen.findByRole('table', { name: words.waiting.caption })).toBeTruthy()
+    expect(await screen.findByRole('grid', { name: words.waiting.caption })).toBeTruthy()
   })
 })

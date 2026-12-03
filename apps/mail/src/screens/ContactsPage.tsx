@@ -171,6 +171,7 @@ export function ContactsPage() {
       key: 'name',
       header: words.table.name,
       sortable: true,
+      width: 'fill',
       cell: ({ contact }) => (
         <Inline gap={3} align="center">
           <Avatar name={contact.name} size="sm" />
@@ -187,19 +188,27 @@ export function ContactsPage() {
       key: 'company',
       header: words.table.company,
       sortable: true,
+      hideOrder: 3,
       cell: ({ contact }) => (contact.company === '' ? words.table.noCompany : contact.company),
     },
     {
       key: 'role',
       header: words.table.role,
       sortable: true,
+      hideOrder: 1,
       cell: ({ contact }) => (contact.role === '' ? words.table.noCompany : contact.role),
     },
-    { key: 'email', header: words.table.email, cell: ({ contact }) => contact.email },
+    {
+      key: 'email',
+      header: words.table.email,
+      hideOrder: 2,
+      cell: ({ contact }) => contact.email,
+    },
     {
       key: 'lastHeard',
       header: words.table.lastHeard,
       sortable: true,
+      hideOrder: 4,
       cell: ({ lastHeard }) =>
         lastHeard === undefined ? words.table.never : rowTime(lastHeard, now),
     },

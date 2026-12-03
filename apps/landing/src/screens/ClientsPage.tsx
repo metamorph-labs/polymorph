@@ -145,6 +145,7 @@ export function ClientsPage() {
       key: 'name',
       header: words.columns.name,
       sortable: true,
+      width: 'fill',
       cell: (row) => (
         <Inline gap={3} align="center">
           <Avatar name={row.client.name} size="sm" />
@@ -152,11 +153,17 @@ export function ClientsPage() {
         </Inline>
       ),
     },
-    { key: 'contact', header: words.columns.contact, cell: (row) => row.client.contact },
-    { key: 'city', header: words.columns.city, cell: (row) => row.client.city },
+    {
+      key: 'contact',
+      header: words.columns.contact,
+      hideOrder: 3,
+      cell: (row) => row.client.contact,
+    },
+    { key: 'city', header: words.columns.city, hideOrder: 2, cell: (row) => row.client.city },
     {
       key: 'trend',
       header: words.columns.trend,
+      hideOrder: 1,
       cell: (row) => (
         <Sparkline
           size="sm"
@@ -179,6 +186,7 @@ export function ClientsPage() {
       header: words.columns.invoices,
       sortable: true,
       numeric: true,
+      hideOrder: 4,
       cell: (row) => row.count,
     },
     {
@@ -186,6 +194,7 @@ export function ClientsPage() {
       header: words.columns.invoiced,
       sortable: true,
       numeric: true,
+      hideOrder: 5,
       cell: (row) => money(row.invoiced, currency),
     },
     {

@@ -4,6 +4,7 @@ import {
   Badge,
   Button,
   ConfirmDialog,
+  DataTable,
   FilterBar,
   HoverCard,
   Link,
@@ -13,9 +14,10 @@ import {
   Select,
   Skeleton,
   Stack,
-  Table,
   Text,
   toast,
+  type DataTableColumn,
+  type EmptyStateProps,
 } from '@polymorph/react-ui'
 
 import type { Artifact, ArtifactKind } from '../data/types'
@@ -63,6 +65,142 @@ export function ArtifactsPage() {
     setProjectId(ANY)
   }
 
+  const emptyState: EmptyStateProps = filtered
+    ? {
+        icon: 'search',
+        title: words.noMatch.title,
+        description: words.noMatch.body,
+        action: (
+          <Button variant="outline" tone="neutral" label={words.noMatch.clear} onClick={clear} />
+        ),
+      }
+    : {
+        icon: 'artifact',
+        title: words.empty.title,
+        description: words.empty.body,
+        action: (
+          <Link href={paths.projects} variant="button">
+            {words.empty.action}
+          </Link>
+        ),
+      }
+
+  const lastOf = (artifact: Artifact) => artifact.versions[artifact.versions.length - 1]
+  const columns: DataTableColumn<Artifact>[] = [
+    {
+      key: 'title',
+      header: words.columns.title,
+      width: 'fill',
+      cell: (artifact) => <Link href={paths.artifact(artifact.id)}>{artifact.title}</Link>,
+    },
+    {
+      key: 'kind',
+      header: words.columns.kind,
+      width: 'sm',
+      hideOrder: 3,
+      cell: (artifact) => <Badge>{ARTIFACT.kinds[artifact.kind]}</Badge>,
+    },
+    {
+      key: 'from',
+      header: words.columns.from,
+      hideOrder: 1,
+      cell: (artifact) => {
+        const conversation = conversationOf(state, artifact.conversationId)
+        if (conversation === undefined) return projectOf(state, artifact.projectId)?.name ?? ''
+        const first = thread(conversation)[0]
+        return (
+          <HoverCard
+            content={
+              <Stack gap={2}>
+                <Text size="sm" tone="secondary">
+                  {projectOf(state, artifact.projectId)?.name ?? ''}
+                </Text>
+                <Text size="sm">{clip(first?.text ?? conversation.title, 160)}</Text>
+                <Text size="sm" tone="secondary">
+                  {words.fromMeta(thread(conversation).length, dayText(conversation.updatedAt))}
+                </Text>
+              </Stack>
+            }
+          >
+            <Link href={paths.chat(artifact.projectId, conversation.id, artifact.id)}>
+              {conversation.title}
+            </Link>
+          </HoverCard>
+        )
+      },
+    },
+    {
+      key: 'versions',
+      header: words.columns.versions,
+      numeric: true,
+      hideOrder: 2,
+      cell: (artifact) => String(artifact.versions.length),
+    },
+    {
+      key: 'changed',
+      header: words.columns.changed,
+      width: 'sm',
+      hideOrder: 4,
+      cell: (artifact) => {
+        const last = lastOf(artifact)
+        return last === undefined ? '' : dayText(last.at)
+      },
+    },
+    {
+      key: 'actions',
+      header: words.columns.actions,
+      cell: (artifact) => {
+        const last = lastOf(artifact)
+        return (
+          <Menu
+            align="end"
+            trigger={
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                iconOnly
+                icon="overflow"
+                label={words.more(artifact.title)}
+              />
+            }
+            items={[
+              {
+                label: words.open,
+                icon: 'artifact',
+                onSelect: () => navigate(paths.artifact(artifact.id)),
+              },
+              {
+                label: ARTIFACT.actions.conversation,
+                icon: 'comment',
+                onSelect: () =>
+                  navigate(paths.chat(artifact.projectId, artifact.conversationId, artifact.id)),
+              },
+              {
+                label: ARTIFACT.actions.export,
+                icon: 'download',
+                disabled: last === undefined,
+                onSelect: () => {
+                  if (last === undefined) return
+                  const name = fileName(artifact, last)
+                  saveText(name, last.text)
+                  toast.success(ARTIFACT.actions.exported(name), { durationMs: 4000 })
+                },
+              },
+              { kind: 'separator' },
+              {
+                label: ARTIFACT.actions.remove,
+                icon: 'delete',
+                tone: 'danger',
+                onSelect: () => setRemoving(artifact),
+              },
+            ]}
+          />
+        )
+      },
+    },
+  ]
+
   return (
     <>
       <ListPage
@@ -106,143 +244,17 @@ export function ArtifactsPage() {
           </FilterBar>
         }
         empty={state.loaded && shown.length === 0}
-        emptyState={
-          filtered
-            ? {
-                icon: 'search',
-                title: words.noMatch.title,
-                description: words.noMatch.body,
-                action: (
-                  <Button
-                    variant="outline"
-                    tone="neutral"
-                    label={words.noMatch.clear}
-                    onClick={clear}
-                  />
-                ),
-              }
-            : {
-                icon: 'artifact',
-                title: words.empty.title,
-                description: words.empty.body,
-                action: (
-                  <Link href={paths.projects} variant="button">
-                    {words.empty.action}
-                  </Link>
-                ),
-              }
-        }
+        emptyState={emptyState}
       >
         {state.loaded ? (
-          <Table caption={words.title}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.columns.title}</Table.Header>
-                <Table.Header>{words.columns.kind}</Table.Header>
-                <Table.Header>{words.columns.from}</Table.Header>
-                <Table.Header numeric>{words.columns.versions}</Table.Header>
-                <Table.Header>{words.columns.changed}</Table.Header>
-                <Table.Header>{words.columns.actions}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {shown.map((artifact) => {
-                const last = artifact.versions[artifact.versions.length - 1]
-                const conversation = conversationOf(state, artifact.conversationId)
-                const first = conversation === undefined ? undefined : thread(conversation)[0]
-                return (
-                  <Table.Row key={artifact.id}>
-                    <Table.Cell>
-                      <Link href={paths.artifact(artifact.id)}>{artifact.title}</Link>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Badge>{ARTIFACT.kinds[artifact.kind]}</Badge>
-                    </Table.Cell>
-                    <Table.Cell>
-                      {conversation === undefined ? (
-                        (projectOf(state, artifact.projectId)?.name ?? '')
-                      ) : (
-                        <HoverCard
-                          content={
-                            <Stack gap={2}>
-                              <Text size="sm" tone="secondary">
-                                {projectOf(state, artifact.projectId)?.name ?? ''}
-                              </Text>
-                              <Text size="sm">{clip(first?.text ?? conversation.title, 160)}</Text>
-                              <Text size="sm" tone="secondary">
-                                {words.fromMeta(
-                                  thread(conversation).length,
-                                  dayText(conversation.updatedAt),
-                                )}
-                              </Text>
-                            </Stack>
-                          }
-                        >
-                          <Link href={paths.chat(artifact.projectId, conversation.id, artifact.id)}>
-                            {conversation.title}
-                          </Link>
-                        </HoverCard>
-                      )}
-                    </Table.Cell>
-                    <Table.Cell numeric>{String(artifact.versions.length)}</Table.Cell>
-                    <Table.Cell>{last === undefined ? '' : dayText(last.at)}</Table.Cell>
-                    <Table.Cell>
-                      <Menu
-                        align="end"
-                        trigger={
-                          <Button
-                            variant="ghost"
-                            tone="neutral"
-                            size="sm"
-                            iconOnly
-                            icon="overflow"
-                            label={words.more(artifact.title)}
-                          />
-                        }
-                        items={[
-                          {
-                            label: words.open,
-                            icon: 'artifact',
-                            onSelect: () => navigate(paths.artifact(artifact.id)),
-                          },
-                          {
-                            label: ARTIFACT.actions.conversation,
-                            icon: 'comment',
-                            onSelect: () =>
-                              navigate(
-                                paths.chat(
-                                  artifact.projectId,
-                                  artifact.conversationId,
-                                  artifact.id,
-                                ),
-                              ),
-                          },
-                          {
-                            label: ARTIFACT.actions.export,
-                            icon: 'download',
-                            disabled: last === undefined,
-                            onSelect: () => {
-                              if (last === undefined) return
-                              const name = fileName(artifact, last)
-                              saveText(name, last.text)
-                              toast.success(ARTIFACT.actions.exported(name), { durationMs: 4000 })
-                            },
-                          },
-                          { kind: 'separator' },
-                          {
-                            label: ARTIFACT.actions.remove,
-                            icon: 'delete',
-                            tone: 'danger',
-                            onSelect: () => setRemoving(artifact),
-                          },
-                        ]}
-                      />
-                    </Table.Cell>
-                  </Table.Row>
-                )
-              })}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.title}
+            columns={columns}
+            data={shown}
+            getRowId={(artifact) => artifact.id}
+            getRowName={(artifact) => artifact.title}
+            emptyState={emptyState}
+          />
         ) : (
           <Stack gap={4} p={4}>
             <Skeleton label={words.loading} />

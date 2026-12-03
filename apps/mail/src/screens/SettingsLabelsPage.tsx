@@ -5,6 +5,7 @@ import {
   Button,
   Card,
   ConfirmDialog,
+  DataTable,
   Dialog,
   EmptyState,
   FormField,
@@ -14,9 +15,10 @@ import {
   Select,
   SettingsPage,
   Stack,
-  Table,
   Text,
   toast,
+  type DataTableColumn,
+  type EmptyStateProps,
   type MenuEntry,
 } from '@polymorph/react-ui'
 
@@ -96,6 +98,47 @@ export function SettingsLabelsPage() {
     },
   ]
 
+  const none: EmptyStateProps = {
+    icon: 'tag',
+    headingLevel: 3,
+    title: words.empty.title,
+    description: words.empty.description,
+  }
+  const columns: DataTableColumn<Label>[] = [
+    {
+      key: 'name',
+      header: words.table.name,
+      width: 'fill',
+      cell: (label) => <Badge tone={label.tone}>{label.name}</Badge>,
+    },
+    {
+      key: 'count',
+      header: words.table.count,
+      numeric: true,
+      cell: (label) => countText(countOf(label)),
+    },
+    {
+      key: 'manage',
+      header: words.table.manage,
+      cell: (label) => (
+        <Menu
+          align="end"
+          trigger={
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              iconOnly
+              icon="overflow"
+              label={words.menu(label.name)}
+            />
+          }
+          items={menu(label)}
+        />
+      ),
+    },
+  ]
+
   const target = deleting.label
 
   return (
@@ -104,48 +147,16 @@ export function SettingsLabelsPage() {
       <Card title={words.list}>
         <Stack gap={5}>
           {state.labels.length === 0 ? (
-            <EmptyState
-              icon="tag"
-              headingLevel={3}
-              title={words.empty.title}
-              description={words.empty.description}
-            />
+            <EmptyState {...none} />
           ) : (
-            <Table label={words.table.label} caption={words.table.label}>
-              <Table.Head>
-                <Table.Row>
-                  <Table.Header>{words.table.name}</Table.Header>
-                  <Table.Header numeric>{words.table.count}</Table.Header>
-                  <Table.Header>{words.table.manage}</Table.Header>
-                </Table.Row>
-              </Table.Head>
-              <Table.Body>
-                {state.labels.map((label) => (
-                  <Table.Row key={label.id}>
-                    <Table.Cell>
-                      <Badge tone={label.tone}>{label.name}</Badge>
-                    </Table.Cell>
-                    <Table.Cell numeric>{countText(countOf(label))}</Table.Cell>
-                    <Table.Cell>
-                      <Menu
-                        align="end"
-                        trigger={
-                          <Button
-                            variant="ghost"
-                            tone="neutral"
-                            size="sm"
-                            iconOnly
-                            icon="overflow"
-                            label={words.menu(label.name)}
-                          />
-                        }
-                        items={menu(label)}
-                      />
-                    </Table.Cell>
-                  </Table.Row>
-                ))}
-              </Table.Body>
-            </Table>
+            <DataTable
+              label={words.table.label}
+              columns={columns}
+              data={state.labels}
+              getRowId={(label) => label.id}
+              getRowName={(label) => label.name}
+              emptyState={none}
+            />
           )}
           <Inline>
             <Button icon="add" label={words.add} onClick={() => open(null)} />

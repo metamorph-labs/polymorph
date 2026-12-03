@@ -10,6 +10,7 @@ import {
   Combobox,
   ConfirmDialog,
   CopyButton,
+  DataTable,
   Dialog,
   EmptyState,
   FormField,
@@ -27,16 +28,17 @@ import {
   SettingsRow,
   Stack,
   Switch,
-  Table,
   TagInput,
   Text,
   toast,
+  type DataTableColumn,
+  type EmptyStateProps,
 } from '@polymorph/react-ui'
 
 import { COUNTRIES } from '../data/countries'
 import { PLANS, chargeFor, isUpgrade, monthlyPrice, planOf } from '../data/plans'
 import { sampleFor } from '../data/seed'
-import type { Account, Currency, Density, Period, PlanId } from '../data/types'
+import type { Account, Currency, Density, Period, PlanId, Receipt } from '../data/types'
 import { dayOf, dayText, longDay, money } from '../format'
 import { renewsOn } from '../logic/billing'
 import { allowance, clientOf, stateOf, totalOf } from '../logic/invoices'
@@ -358,6 +360,55 @@ function Plan() {
   const renews = renewsOn(account)
   const left = allowance(account, now())
   const receipts = [...account.receipts].reverse()
+  const receiptsNone: EmptyStateProps = {
+    icon: 'document',
+    title: words.receipts.none.title,
+    headingLevel: 3,
+    description: words.receipts.none.description,
+  }
+  const receiptColumns: DataTableColumn<Receipt>[] = [
+    { key: 'date', header: words.receipts.date, cell: (receipt) => dayText(dayOf(receipt.at)) },
+    {
+      key: 'plan',
+      header: words.receipts.plan,
+      width: 'fill',
+      hideOrder: 3,
+      cell: (receipt) => planOf(receipt.plan).name,
+    },
+    {
+      key: 'period',
+      header: words.receipts.period,
+      hideOrder: 1,
+      cell: (receipt) =>
+        receipt.amount === 0
+          ? words.receipts.trial
+          : receipt.period === 'yearly'
+            ? words.yearly
+            : words.monthly,
+    },
+    {
+      key: 'amount',
+      header: words.receipts.amount,
+      numeric: true,
+      cell: (receipt) => money(receipt.amount, 'EUR'),
+    },
+    {
+      key: 'reference',
+      header: words.receipts.reference,
+      hideOrder: 2,
+      cell: (receipt) => (
+        <Inline gap={2} align="center">
+          <Text size="sm">{receipt.id}</Text>
+          <CopyButton
+            size="sm"
+            value={receipt.id}
+            label={words.receipts.copy(receipt.id)}
+            copiedLabel={words.receipts.copied}
+          />
+        </Inline>
+      ),
+    },
+  ]
   const price = (id: PlanId, on: Period) =>
     id === 'free'
       ? words.free
@@ -458,51 +509,16 @@ function Plan() {
       </Stack>
       <Card title={words.receipts.title}>
         {receipts.length === 0 ? (
-          <EmptyState
-            icon="document"
-            title={words.receipts.none.title}
-            headingLevel={3}
-            description={words.receipts.none.description}
-          />
+          <EmptyState {...receiptsNone} />
         ) : (
-          <Table label={words.receipts.caption} caption={words.receipts.caption}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.receipts.date}</Table.Header>
-                <Table.Header>{words.receipts.plan}</Table.Header>
-                <Table.Header>{words.receipts.period}</Table.Header>
-                <Table.Header numeric>{words.receipts.amount}</Table.Header>
-                <Table.Header>{words.receipts.reference}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {receipts.slice(0, 12).map((receipt) => (
-                <Table.Row key={receipt.id}>
-                  <Table.Cell>{dayText(dayOf(receipt.at))}</Table.Cell>
-                  <Table.Cell>{planOf(receipt.plan).name}</Table.Cell>
-                  <Table.Cell>
-                    {receipt.amount === 0
-                      ? words.receipts.trial
-                      : receipt.period === 'yearly'
-                        ? words.yearly
-                        : words.monthly}
-                  </Table.Cell>
-                  <Table.Cell numeric>{money(receipt.amount, 'EUR')}</Table.Cell>
-                  <Table.Cell>
-                    <Inline gap={2} align="center">
-                      <Text size="sm">{receipt.id}</Text>
-                      <CopyButton
-                        size="sm"
-                        value={receipt.id}
-                        label={words.receipts.copy(receipt.id)}
-                        copiedLabel={words.receipts.copied}
-                      />
-                    </Inline>
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.receipts.caption}
+            columns={receiptColumns}
+            data={receipts.slice(0, 12)}
+            getRowId={(receipt) => receipt.id}
+            getRowName={(receipt) => receipt.id}
+            emptyState={receiptsNone}
+          />
         )}
       </Card>
       {buying === null ? null : (

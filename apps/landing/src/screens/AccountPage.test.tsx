@@ -53,7 +53,7 @@ describe('Account', () => {
   it('lists receipts, moves up through the checkout and down after a confirmation', async () => {
     open('/app/account/plan', { initial: start() })
     expect(screen.getByRole('heading', { name: words.plan.on('Solo') })).toBeTruthy()
-    const receipts = screen.getByRole('table', { name: words.plan.receipts.caption })
+    const receipts = screen.getByRole('grid', { name: words.plan.receipts.caption })
     expect(within(receipts).getAllByRole('row').length).toBeGreaterThan(2)
     await userEvent.click(screen.getByRole('button', { name: words.plan.upgrade('Studio') }))
     const dialog = await screen.findByRole('dialog', { name: CHECKOUT.title('Studio') })
