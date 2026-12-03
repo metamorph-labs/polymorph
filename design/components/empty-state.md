@@ -31,7 +31,7 @@ Attributes: none.
 | Part | Tokens |
 | --- | --- |
 | root | column · centered text · `align: center` · padding `--pm-space-8` `--pm-space-6` · gap `--pm-space-4` |
-| icon well | `--pm-bg-subtle` circle (`--pm-radius-pill`) · padding `--pm-space-4` · icon `lg` at `--pm-text-muted` |
+| icon well | `--pm-neutral-subtle` circle (`--pm-radius-pill`) · padding `--pm-space-4` · icon `lg` at `--pm-text-muted` |
 | title | `text.lg` quartet · `--pm-text-primary` |
 | description | `text.sm` · `--pm-text-secondary` · max-width `calc(var(--pm-space-10) * 5)` (measure) |
 | actions row | `<Inline gap={3}>` · top gap `--pm-space-2` extra |

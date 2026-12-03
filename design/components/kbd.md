@@ -12,7 +12,7 @@ only. Binding the shortcut is the app's job.
 ## Recipe (exact tokens)
 
 `<kbd>`: font `--pm-font-mono` at `text.xs` size/tracking · color
-`--pm-text-secondary` · bg `--pm-bg-subtle` · border `1px solid --pm-border-default` ·
+`--pm-text-secondary` · bg `--pm-neutral-subtle` · border `1px solid --pm-border-default` ·
 `border-bottom-width: 2px` (the thicker bottom edge makes the key look raised. 2px is a lawful
 hairline, and the cue works in every geometry, including sharp) · radius
 `--pm-radius-sm` · padding `0 --pm-space-2` · min-width `--pm-icon-size-md` centered.

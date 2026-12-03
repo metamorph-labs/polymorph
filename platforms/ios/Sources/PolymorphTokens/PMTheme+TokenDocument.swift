@@ -521,6 +521,10 @@ private struct TokenDocumentReader {
       accentUnderline: color("accent.underline"),
       accentContrast: color("accent.contrast"),
       accentGlow: color("accent.glow"),
+      // A document written before the neutral wash has no `neutral.subtle`.
+      // Its engine drew a neutral mark in `bg.subtle`, so that is read as it.
+      neutralSubtle: mode("light")["color"].has("neutral.subtle")
+        ? color("neutral.subtle") : color("bg.subtle"),
       textPrimary: color("text.primary"),
       textSecondary: color("text.secondary"),
       textMuted: color("text.muted"),

@@ -241,7 +241,7 @@ describe('Code', () => {
     expect(chip(<Code>pm-system</Code>).tagName).toBe('CODE')
   })
 
-  it('uses the theme’s mono font on the subtle fill', () => {
+  it('uses the theme’s mono font on the neutral wash', () => {
     const style = getComputedStyle(chip(<Code>pm-system</Code>))
     const mono = getComputedStyle(document.documentElement)
       .getPropertyValue('--pm-font-mono')
@@ -251,7 +251,7 @@ describe('Code', () => {
     // syntax, and WebKit's computed serialization drops the ones the token writes.
     const families = (list: string) => list.replaceAll('"', '')
     expect(families(style.fontFamily)).toBe(families(mono))
-    expect(style.backgroundColor).toBe(tokenColor('--pm-bg-subtle'))
+    expect(style.backgroundColor).toBe(tokenColor('--pm-neutral-subtle'))
     expect(style.color).toBe(tokenColor('--pm-text-primary'))
     expect(style.borderTopLeftRadius).toBe(tokenLength('--pm-radius-sm'))
   })

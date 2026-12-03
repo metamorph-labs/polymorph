@@ -399,9 +399,10 @@ export const INK_SELECTED_MIN_DELTA_L = 0.025
 /**
  * The backgrounds a wash is drawn on: the page and the three surfaces. A
  * soft Badge, an Avatar's initials, an Alert or a selected row can sit on any
- * of them. `bg.subtle` is not one of them: in light mode it is the neutral
- * wash, at the wash's own lightness (`washLightness`), and in dark mode it lies
- * below `bg.surface`, so a wash that clears the surfaces clears it too.
+ * of them. `bg.subtle` is not one of them: in light mode it is the colour of
+ * the neutral wash, `neutral.subtle`, at the wash's own lightness
+ * (`washLightness`), and in dark mode it lies below `bg.surface`, so a wash
+ * that clears the surfaces clears it too.
  */
 export const WASH_SURFACES = [
   'bg.app',
@@ -666,6 +667,12 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
      * `border.focus` and is not affected.
      */
     'accent.glow': glow('accent', isInk ? 0 : GLOW_ALPHA[axes.depth]),
+
+    // The neutral wash: the surfaces' own ramp at the resting wash's
+    // lightness. In light mode that is `bg.subtle`'s step, so the two are one
+    // colour. In dark mode it stands past every surface, where `bg.subtle`
+    // lies below the card.
+    'neutral.subtle': wash(surfaceRamp, 'rest'),
 
     'text.primary': neutral(TEXT_STEPS.primary),
     'text.secondary': neutral(TEXT_STEPS.secondary),

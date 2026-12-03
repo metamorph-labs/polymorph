@@ -561,6 +561,10 @@ internal object Pastel_Amethyst {
                 light = PMRgba(125, 90, 188, 0.16f),
                 dark = PMRgba(125, 90, 188, 0.16f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(241, 238, 249, 1f),
+                dark = PMRgba(50, 48, 57, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(11, 9, 15, 1f),
                 dark = PMRgba(251, 249, 255, 1f),

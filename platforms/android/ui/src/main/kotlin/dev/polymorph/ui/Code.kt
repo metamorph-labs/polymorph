@@ -34,7 +34,7 @@ object PMCode : PMCodeRendering {
             color = theme.colors.textPrimary.color,
             modifier = Modifier
                 .pmMember("Code")
-                .background(theme.colors.bgSubtle.color, theme.rounded(theme.radius.sm))
+                .background(theme.colors.neutralSubtle.color, theme.rounded(theme.radius.sm))
                 .padding(horizontal = theme.defaultDensity.spacing.s1),
         )
     }

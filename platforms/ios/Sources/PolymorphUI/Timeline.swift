@@ -265,7 +265,7 @@ private struct TimelineRecipe {
   init(tone: PMTimelineTone, colors c: PMColors) {
     switch tone {
     case .neutral:
-      (wash, border, glyph, dot) = (c.bgSubtle, c.borderDefault, c.textSecondary, c.borderStrong)
+      (wash, border, glyph, dot) = (c.neutralSubtle, c.borderDefault, c.textSecondary, c.borderStrong)
     case .accent:
       (wash, border, glyph, dot) = (c.accentSubtle, c.accentBg, c.accentText, c.accentBg)
     case .info:

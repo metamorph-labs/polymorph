@@ -23,7 +23,7 @@
 //
 // Inside a paragraph or a cell, runs carry the inline members' recipes,
 // because a composable cannot flow inside wrapped text: a code span is Code's
-// face and wash (mono `text.sm` on `bg.subtle`, a narrow space either side
+// face and wash (mono `text.sm` on `neutral.subtle`, a narrow space either side
 // standing for its padding, square, because a run has no corner radius); a
 // link is Link's inline recipe (`accent.text`, underlined), opened through the
 // composition's `LocalUriHandler`, with the `open-external` glyph after it
@@ -285,7 +285,7 @@ object PMMarkdown : PMMarkdownRendering {
             code = SpanStyle(
                 fontFamily = theme.text.sm.mono(theme).textStyle.fontFamily,
                 fontSize = theme.text.sm.textStyle.fontSize,
-                background = colors.bgSubtle.color,
+                background = colors.neutralSubtle.color,
                 color = colors.textPrimary.color,
             ),
             strong = SpanStyle(fontWeight = FontWeight(theme.text.xl.weight), color = colors.textPrimary.color),

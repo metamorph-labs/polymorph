@@ -129,6 +129,7 @@ data class PMColors(
     val accentUnderline: PMDynamicColor,
     val accentContrast: PMDynamicColor,
     val accentGlow: PMDynamicColor,
+    val neutralSubtle: PMDynamicColor,
     val textPrimary: PMDynamicColor,
     val textSecondary: PMDynamicColor,
     val textMuted: PMDynamicColor,

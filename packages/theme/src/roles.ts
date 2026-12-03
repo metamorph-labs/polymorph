@@ -56,6 +56,17 @@ export const ACCENT_ROLES = [
 ] as const
 export type AccentRole = (typeof ACCENT_ROLES)[number]
 
+/**
+ * The neutral wash: the fill of a neutral mark drawn on a surface, such as a
+ * neutral soft Badge, an Avatar with no tone, a Kbd, a chip or Code. It is not
+ * `bg.subtle`, which is the rail, the wells and the hover fill and lies below
+ * the card in dark mode, where a mark in it reads as a hole in the card. Like
+ * the accent and status washes it stands past every surface it is drawn on
+ * (`washLightness`). It has no hover or pressed step, because no member that
+ * draws it changes it under the pointer.
+ */
+export const NEUTRAL_ROLES = ['neutral.subtle'] as const
+
 /** The solid accent fills that `accent.contrast` must be legible on. */
 export const ACCENT_SOLID_ROLES = [
   'accent.bg',
@@ -193,6 +204,7 @@ export const SELECTION_SURFACES = [
 export const COLOR_ROLES = [
   ...BACKGROUND_ROLES,
   ...ACCENT_ROLES,
+  ...NEUTRAL_ROLES,
   ...TEXT_ROLES,
   ...BORDER_ROLES,
   ...STATUS_ROLES,
@@ -336,6 +348,7 @@ export function chartDivergingRole(
 export const COLOR_ROLE_GROUPS = {
   background: BACKGROUND_ROLES,
   accent: ACCENT_ROLES,
+  neutral: NEUTRAL_ROLES,
   text: TEXT_ROLES,
   border: BORDER_ROLES,
   status: STATUS_ROLES,

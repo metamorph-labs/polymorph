@@ -513,6 +513,10 @@ internal object Journal_Umber {
                 light = PMRgba(126, 111, 91, 0.22f),
                 dark = PMRgba(126, 111, 91, 0.22f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(248, 245, 240, 1f),
+                dark = PMRgba(52, 49, 45, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(11, 10, 8, 1f),
                 dark = PMRgba(252, 250, 246, 1f),

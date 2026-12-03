@@ -564,6 +564,10 @@ internal object ExampleQuiet_ExampleViolet {
                 light = PMRgba(41, 113, 198, 0.16f),
                 dark = PMRgba(41, 113, 198, 0.16f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(242, 245, 249, 1f),
+                dark = PMRgba(47, 50, 54, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(9, 10, 12, 1f),
                 dark = PMRgba(248, 250, 254, 1f),

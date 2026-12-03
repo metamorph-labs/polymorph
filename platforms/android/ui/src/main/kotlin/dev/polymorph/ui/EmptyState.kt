@@ -52,7 +52,7 @@ object PMEmptyState : PMEmptyStateRendering {
             PMIconView(
                 icon,
                 PMControlSize.Lg,
-                Modifier.background(colors.bgSubtle.color, theme.rounded(theme.radius.pill)).padding(space.s4),
+                Modifier.background(colors.neutralSubtle.color, theme.rounded(theme.radius.pill)).padding(space.s4),
                 tint = colors.textMuted.color,
             )
             Text(

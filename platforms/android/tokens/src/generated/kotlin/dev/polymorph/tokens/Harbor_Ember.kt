@@ -455,6 +455,10 @@ internal object Harbor_Ember {
                 light = PMRgba(159, 93, 81, 0.28f),
                 dark = PMRgba(159, 93, 81, 0.28f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(251, 236, 233, 1f),
+                dark = PMRgba(71, 58, 55, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(15, 8, 7, 1f),
                 dark = PMRgba(255, 248, 247, 1f),

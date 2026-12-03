@@ -74,7 +74,7 @@
   inline-size: var(--pm-space-6);
   block-size: var(--pm-space-6);
   color: var(--pm-text-secondary);
-  background: var(--pm-bg-subtle);
+  background: var(--pm-neutral-subtle);
   border: 1px solid var(--pm-border-default);
 }
 

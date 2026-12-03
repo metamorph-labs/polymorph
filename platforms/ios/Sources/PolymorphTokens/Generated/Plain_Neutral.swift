@@ -304,6 +304,7 @@ extension PMTheme {
       ),
       accentContrast: PMDynamicColor(light: PMRGBA(250, 250, 250), dark: PMRGBA(23, 23, 23)),
       accentGlow: PMDynamicColor(PMRGBA(113, 113, 113, 0)),
+      neutralSubtle: PMDynamicColor(light: PMRGBA(245, 245, 245), dark: PMRGBA(49, 49, 49)),
       textPrimary: PMDynamicColor(light: PMRGBA(10, 10, 10), dark: PMRGBA(250, 250, 250)),
       textSecondary: PMDynamicColor(light: PMRGBA(91, 91, 91), dark: PMRGBA(202, 202, 202)),
       textMuted: PMDynamicColor(light: PMRGBA(102, 102, 102), dark: PMRGBA(177, 177, 177)),

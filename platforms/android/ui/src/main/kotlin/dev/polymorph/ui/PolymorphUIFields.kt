@@ -357,7 +357,7 @@ fun PMValueChip(
         modifier = Modifier
             .padding(end = reach)
             .height(height)
-            .background(colors.bgSubtle.color, pill)
+            .background(colors.neutralSubtle.color, pill)
             .border(PMGeometry.hairline, edge, pill)
             .padding(horizontal = space.s2),
         horizontalArrangement = Arrangement.spacedBy(space.s1),

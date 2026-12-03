@@ -516,6 +516,10 @@ internal object Plain_Neutral {
                 light = PMRgba(113, 113, 113, 0f),
                 dark = PMRgba(113, 113, 113, 0f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(245, 245, 245, 1f),
+                dark = PMRgba(49, 49, 49, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(10, 10, 10, 1f),
                 dark = PMRgba(250, 250, 250, 1f),

@@ -30,7 +30,7 @@
 
 .badge[data-variant='soft'][data-tone='neutral'] {
   color: var(--pm-text-secondary);
-  background: var(--pm-bg-subtle);
+  background: var(--pm-neutral-subtle);
 }
 
 .badge[data-variant='soft'][data-tone='accent'] {

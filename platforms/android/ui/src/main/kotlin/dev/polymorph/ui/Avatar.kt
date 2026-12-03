@@ -139,7 +139,7 @@ object PMAvatar : PMAvatarRendering {
 
     /** The fill and the text colour: a family's `subtle` and `text`, or the glyph's subtle fill and muted glyph. */
     private fun recipe(tone: Tone?, c: PMColors): Pair<PMDynamicColor, PMDynamicColor> = when (tone) {
-        null -> c.bgSubtle to c.textMuted
+        null -> c.neutralSubtle to c.textMuted
         Tone.Accent -> c.accentSubtle to c.accentText
         Tone.Info -> c.infoSubtle to c.infoText
         Tone.Success -> c.successSubtle to c.successText

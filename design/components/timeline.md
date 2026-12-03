@@ -86,7 +86,7 @@ happened and the colour matches it. Stepper's number follows the same rule.
 | marker column | `--pm-space-6` wide; mark and rule share its centre |
 | mark, icon | `--pm-space-6` square · radius `--pm-radius-pill` · Icon `sm` |
 | mark, dot | `--pm-space-3` square · radius `--pm-radius-pill` · offset `calc((--pm-space-6 - --pm-space-3) / 2)`, which centres both mark types on one axis at every density |
-| mark neutral | icon: bg `--pm-bg-subtle`, `1px solid --pm-border-default`, glyph `--pm-text-secondary` · dot: `--pm-border-strong` |
+| mark neutral | icon: bg `--pm-neutral-subtle`, `1px solid --pm-border-default`, glyph `--pm-text-secondary` · dot: `--pm-border-strong` |
 | mark accent | icon: bg `--pm-accent-subtle`, border `--pm-accent-bg`, glyph `--pm-accent-text` · dot: `--pm-accent-bg` |
 | mark status | icon: bg `<tone>.subtle`, border `<tone>.border`, glyph `<tone>.text` · dot: `<tone>.solid` — for `info`, `success`, `warning`, `danger` |
 | rule | `1px` of `--pm-border-subtle`, `--pm-space-2` clear of the mark, absent on the last event |

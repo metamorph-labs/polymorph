@@ -18,7 +18,7 @@ describe('colour role catalogue', () => {
     expect(new Set(COLOR_ROLES).size).toBe(COLOR_ROLES.length)
   })
 
-  it('is 74 roles — 7 bg + 10 accent + 5 text + 6 border + 40 status + 6 selection', () => {
+  it('is 75 roles — 7 bg + 10 accent + 1 neutral + 5 text + 6 border + 40 status + 6 selection', () => {
     // Pinned so the catalogue stays small enough to remember (the
     // small-vocabulary law, `docs/concepts.md`) and a new role is a reviewed
     // change. Each group's size is justified where it is defined: status
@@ -28,8 +28,10 @@ describe('colour role catalogue', () => {
     // ring, plus the halo (`role-map.ts`); `accent.underline` is the resting
     // link underline (`TEMPERAMENT_UNDERLINE_ALPHA` in `role-map.ts`);
     // selection has two fills because a selected part holds one label or
-    // content of its own (`roles.ts`).
-    expect(COLOR_ROLES).toHaveLength(74)
+    // content of its own (`roles.ts`); `neutral.subtle` because a neutral mark
+    // must stand past the card in dark mode, where `bg.subtle` lies below it
+    // (`roles.ts`).
+    expect(COLOR_ROLES).toHaveLength(75)
   })
 
   it('is exactly the union of its groups', () => {

@@ -458,6 +458,10 @@ internal object Terminal_Petrol {
                 light = PMRgba(0, 130, 135, 0.28f),
                 dark = PMRgba(0, 130, 135, 0.28f),
             ),
+            neutralSubtle = PMDynamicColor(
+                light = PMRgba(236, 241, 241, 1f),
+                dark = PMRgba(58, 62, 62, 1f),
+            ),
             textPrimary = PMDynamicColor(
                 light = PMRgba(8, 11, 11, 1f),
                 dark = PMRgba(247, 251, 251, 1f),
