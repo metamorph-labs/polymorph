@@ -26,6 +26,8 @@ import { reactAdapter } from '../conformance/react'
 import { PageTransitions } from '../conventions/PageTransitions'
 import { states as appShellStates } from './app-shell.states'
 import { ListPage, type ListPageProps } from './ListPage'
+import { DensityScope } from '../exceptions/Scopes'
+import { FormPage } from './FormPage'
 
 /**
  * The archetypes, which own the pattern-scoped tokens. These tests check two
@@ -2191,16 +2193,83 @@ describe('the page scope steps down in a narrow region', () => {
     host.remove()
   })
 
-  it('steps the page’s title down one type step below 40rem', () => {
+  it('steps the page’s title down one type step where its content is narrower than 30rem', () => {
     const size = (root: HTMLElement) =>
       Number.parseFloat(getComputedStyle(root.querySelector('h1') as HTMLElement).fontSize)
+    const content = (root: HTMLElement) => {
+      const style = getComputedStyle(root)
+      return (
+        root.clientWidth -
+        Number.parseFloat(style.paddingLeft) -
+        Number.parseFloat(style.paddingRight)
+      )
+    }
     const wide = pageIn(1200)
-    const narrow = pageIn(800)
-    expect(size(wide.root)).toBeCloseTo(scopedLength(document.body, '--pm-text-2xl-size'), 1)
+    const between = pageIn(800)
+    const narrow = pageIn(600)
+    const twoXl = scopedLength(document.body, '--pm-text-2xl-size')
+    expect(size(wide.root)).toBeCloseTo(twoXl, 1)
+    // Here the page's padding has stepped at its own `40rem` line, and its content is still
+    // wider than the members' `30rem`, so the title keeps its step.
+    expect(Number.parseFloat(getComputedStyle(between.root).paddingLeft)).toBeLessThan(
+      Number.parseFloat(getComputedStyle(wide.root).paddingLeft),
+    )
+    expect(content(between.root)).toBeGreaterThan(480)
+    expect(size(between.root)).toBeCloseTo(twoXl, 1)
+    expect(content(narrow.root)).toBeLessThan(480)
     expect(size(narrow.root)).toBeCloseTo(scopedLength(document.body, '--pm-text-xl-size'), 1)
-    wide.host.remove()
-    narrow.host.remove()
+    for (const each of [wide, between, narrow]) each.host.remove()
   })
+
+  /**
+   * A page's reading measure never steps what it holds (`docs/layout.md`, "Narrow spacing").
+   * A FormPage's content box is its measure, `7 × space-10` less its padding: 608px at standard
+   * density and 518px at compact, under the page's own `40rem` line. The members step at
+   * `30rem`, under every page's measure, so on a desktop a form's title and its Cards keep their
+   * wide steps at every density.
+   */
+  for (const density of ['standard', 'compact'] as const) {
+    it(`keeps a FormPage’s title and Card wide on a 1280 desktop, at ${density} density`, () => {
+      const host = fixedWidthHost(1280)
+      render(
+        <DensityScope value={density}>
+          <AppShell sidebar={<Button variant="ghost" tone="neutral" label="Inbox" />}>
+            <FormPage title="Book a room" actions={<Button label="Book" />}>
+              <Card title="Room">The room and the time.</Card>
+            </FormPage>
+          </AppShell>
+        </DensityScope>,
+        { container: host },
+      )
+      const root = host.querySelector('[data-member="form-page"]') as HTMLElement
+      const style = getComputedStyle(root)
+      const content =
+        root.clientWidth -
+        Number.parseFloat(style.paddingLeft) -
+        Number.parseFloat(style.paddingRight)
+      // The case this holds: a measure under the page's own `40rem` line, on a wide region.
+      expect(content).toBeLessThan(640)
+      expect(content).toBeGreaterThan(480)
+      expect(Number.parseFloat(style.paddingLeft)).toBeCloseTo(
+        scopedLength(root, '--pm-space-7'),
+        1,
+      )
+      const title = root.querySelector('h1') as HTMLElement
+      expect(Number.parseFloat(getComputedStyle(title).fontSize)).toBeCloseTo(
+        scopedLength(root, '--pm-text-2xl-size'),
+        1,
+      )
+      const card = root.querySelector('[data-member="card"]') as HTMLElement
+      expect(Number.parseFloat(getComputedStyle(card).paddingTop)).toBeCloseTo(
+        scopedLength(root, '--pm-inset-surface'),
+        1,
+      )
+      expect(scopedLength(root, '--pm-inset-surface')).toBeGreaterThan(
+        scopedLength(root, '--pm-inset-surface-narrow'),
+      )
+      host.remove()
+    })
+  }
 
   it('gives two regions different padding at the same time', () => {
     const wide = pageIn(1200)

@@ -35,7 +35,7 @@ function mount(node: React.ReactElement): HTMLElement {
 /**
  * A member drawn in a container of `width` px. A member answers the nearest container around
  * it, never its own box, so the narrow step (`docs/layout.md`, "Narrow spacing") is tested in
- * one. 800 and 400 sit far from the `40rem` line on either side.
+ * one. 800 and 400 sit on either side of the `30rem` line, 800 above every page's `40rem` too.
  */
 function inContainer(width: number, node: React.ReactElement): HTMLElement {
   const host = fixedWidthHost(width)

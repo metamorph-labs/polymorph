@@ -141,7 +141,7 @@ describe('Stack', () => {
 })
 
 /**
- * The narrow step (`docs/layout.md`, "Narrow spacing"). In a container narrower than `40rem` a
+ * The narrow step (`docs/layout.md`, "Narrow spacing"). In a container narrower than `30rem` a
  * gap or a padding of step 6, 7 or 8 is one step smaller, and every other step stays. The host
  * is a container, because a primitive answers the nearest container around it and never its
  * own box. The window is the runner's at both widths, so only the container differs.

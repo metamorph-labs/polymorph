@@ -445,19 +445,23 @@ describe('recipe', () => {
     }
   })
 
-  it('is the container its body’s content measures, so a Card there takes the narrow inset', async () => {
-    // A portalled panel has no page around it. Without the body as a container a Card in it
-    // would answer no container and keep the wide inset (`docs/layout.md`, "Narrow spacing").
-    render(
-      <Dialog defaultOpen size="lg" title="Details" trigger={<Button label="Open" />}>
-        <Card>inside</Card>
-      </Dialog>,
-    )
-    const body = document.querySelector('[data-dialog-part="body"]') as HTMLElement
-    expect(getComputedStyle(body).containerType).toBe('inline-size')
-    expect(body.getBoundingClientRect().width).toBeLessThan(640)
-    const card = body.querySelector('[data-member="card"]') as HTMLElement
-    expect(getComputedStyle(card).paddingTop).toBe(tokenLength('--pm-inset-surface-narrow'))
+  it('keeps a Card in a desktop dialog at the wide inset, because its width is a measure', async () => {
+    // A desktop dialog's width is its size, a reading measure as a page's is. Its body is not
+    // a container there, so a Card in it answers no line and keeps the wide inset
+    // (`docs/layout.md`, "Narrow spacing").
+    for (const size of ['sm', 'md', 'lg'] as const) {
+      const view = render(
+        <Dialog defaultOpen size={size} title="Details" trigger={<Button label="Open" />}>
+          <Card>inside</Card>
+        </Dialog>,
+      )
+      const body = document.querySelector('[data-dialog-part="body"]') as HTMLElement
+      expect(getComputedStyle(body).containerType, size).toBe('normal')
+      const card = body.querySelector('[data-member="card"]') as HTMLElement
+      expect(getComputedStyle(card).paddingTop, size).toBe(tokenLength('--pm-inset-surface'))
+      view.unmount()
+      await vi.waitFor(() => expect(panels()).toHaveLength(0))
+    }
   })
 
   it('scrolls the body and nothing else', async () => {
@@ -797,6 +801,23 @@ describe('the sheet, below 30rem', () => {
     // The full-screen form is not the sheet: the sheet presentation's attribute
     // stays absent under `auto`, so the two phone forms stay distinct.
     expect(node.hasAttribute('data-presentation')).toBe(false)
+  })
+
+  it('makes its body the container its content measures, so a Card there takes the narrow inset', async () => {
+    // A portalled panel has no page around it. On a phone the body is the container a Card
+    // answers (`docs/layout.md`, "Narrow spacing").
+    await page.viewport(NARROW, 800)
+    render(
+      <Dialog defaultOpen title="Details" trigger={<Button label="Open" />}>
+        <Card>inside</Card>
+      </Dialog>,
+    )
+    await vi.waitFor(() => {
+      const body = document.querySelector('[data-dialog-part="body"]') as HTMLElement
+      expect(getComputedStyle(body).containerType).toBe('inline-size')
+      const card = body.querySelector('[data-member="card"]') as HTMLElement
+      expect(getComputedStyle(card).paddingTop).toBe(tokenLength('--pm-inset-surface-narrow'))
+    })
   })
 })
 
