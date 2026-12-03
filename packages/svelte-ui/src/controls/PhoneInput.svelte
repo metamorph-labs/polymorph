@@ -88,7 +88,7 @@ export interface PhoneInputProps {
   value?: string
 }
 
-export const controlKind = 'group'
+export const controlKind = 'field'
 </script>
 
 <script lang="ts">

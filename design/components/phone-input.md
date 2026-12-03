@@ -52,9 +52,9 @@ interface PhoneInputMessages {
 ```
 
 There is no `label`, `description`, `error` or `required`. A field's label and messages are
-FormField's, and FormField wraps this member as it wraps TimeInput and DatePicker: it names
-the group, describes it and marks it required and invalid. A PhoneInput without a visible
-label takes `aria-label`.
+FormField's: its label targets the number and names the group, and it describes the group and
+marks it required and invalid (FormField integration). A PhoneInput without a visible label
+takes `aria-label`.
 
 Attributes: root `data-size`, `data-invalid?`, `data-disabled?`, `data-readonly?`. The two
 controls carry their own members' attributes. The rest state carries none.
@@ -178,11 +178,15 @@ calling code is an isolate in its text, and the name reads in the page's directi
 
 ## FormField integration
 
-As TimeInput and DatePicker: the label names the group (`role="group"` +
-`aria-labelledby`), and the description and error go through `aria-describedby` on the group
-and on both controls, because VoiceOver on iOS does not announce a group's name or description
-when focus enters one of its controls. `invalid` from context marks both controls. `required`
-reaches the number as `aria-required`; the country always holds a value.
+PhoneInput is a `field` control to FormField (`ControlKind`), as Input is: the field's `id` is
+the number's, a real `<input>`, and the label targets it with `for`, so a press on the label puts
+focus in the number. The label also names the group (`role="group"` + `aria-labelledby`) and the
+number, because the member gives neither a name of its own. The description and error go
+through `aria-describedby` on the group and on both controls, because VoiceOver on iOS does not
+announce a group's name or description when focus enters one of its controls. `invalid` from
+context marks both controls. `required` reaches the number as `aria-required`; the country
+always holds a value. TimeInput and DatePicker differ: their segments are not labelable
+elements, so their label names the group by association alone.
 
 ## States
 

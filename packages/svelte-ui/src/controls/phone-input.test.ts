@@ -1,10 +1,12 @@
 import { userEvent } from 'vitest/browser'
 import { describe, expect, it, vi } from 'vitest'
-import { tick } from 'svelte'
+import { tick, type Component } from 'svelte'
 
 import { phoneInputLaw } from '@polymorph/conformance/phone-input'
+import { phoneInputFieldLaw } from '@polymorph/conformance/phone-input-field'
 
 import { render } from '../mount'
+import FieldHarness from '../testing/FieldHarness.svelte'
 import { live } from '../testing/live.svelte'
 import PhoneInput from './PhoneInput.svelte'
 
@@ -23,6 +25,14 @@ phoneInputLaw({
         return tick()
       },
     }
+  },
+})
+
+phoneInputFieldLaw({
+  shell: 'Svelte',
+  async mountInField(label, props) {
+    const control = PhoneInput as unknown as Component<Record<string, unknown>>
+    await render(FieldHarness, { label, required: false, control, field: { ...props } })
   },
 })
 

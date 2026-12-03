@@ -80,7 +80,7 @@ export interface PhoneInputProps {
   value?: string
 }
 
-defineOptions({ name: 'PhoneInput', inheritAttrs: false, controlKind: 'group' })
+defineOptions({ name: 'PhoneInput', inheritAttrs: false, controlKind: 'field' })
 
 const props = withDefaults(defineProps<PhoneInputProps>(), {
   ariaRequired: undefined,

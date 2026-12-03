@@ -323,7 +323,8 @@ export function PhoneInput({
 }
 
 /**
- * FormField names the group, not a labelable element. `<label for>` cannot target a
- * `role="group"` div, so the field is named by association, as TimeInput is.
+ * FormField's label targets the number, a real `<input>`, with `for`, so a press on the label
+ * puts focus in it. FormField names the group and both controls by association as well, because
+ * the member gives none of them a name of its own.
  */
-PhoneInput.controlKind = 'group' as const
+PhoneInput.controlKind = 'field' as const

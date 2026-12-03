@@ -4,6 +4,7 @@ import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { phoneInputLaw, type PhoneInputLawProps } from '@polymorph/conformance/phone-input'
+import { phoneInputFieldLaw } from '@polymorph/conformance/phone-input-field'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { assertGoverned } from '@polymorph/react'
@@ -127,6 +128,17 @@ describe('PhoneInput in a form', () => {
     await userEvent.keyboard('2079460958{Enter}')
     expect(submitted).toHaveBeenCalledExactlyOnceWith('+442079460958')
   })
+})
+
+phoneInputFieldLaw({
+  shell: 'React',
+  async mountInField(label, props) {
+    render(
+      <FormField label={label}>
+        <PhoneInput {...props} />
+      </FormField>,
+    )
+  },
 })
 
 describe('PhoneInput in a FormField', () => {

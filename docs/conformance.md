@@ -634,7 +634,10 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   receives. What a PhoneInput reports after typing, a commit, a country chosen and a paste, the
   country a shared calling code takes, what a controlled value draws and the E.164 limit are
   held by `phoneInputLaw` (`packages/conformance/src/phone-input.ts`), which every shell's
-  `phone-input.test` calls with a mount of its own.
+  `phone-input.test` calls with a mount of its own. Inside a FormField, that the label targets
+  the number with `for`, that a press on the label puts focus in it, and that the label names the
+  group and the number are held by `phoneInputFieldLaw`
+  (`packages/conformance/src/phone-input-field.ts`), called the same way.
 - **The text a member reads out.** A statement reads a part's name, and not the text of a
   member that is no control. What a Diff says for each kind of change, the rows its line form
   draws, and where focus is when a collapsed run opens are held by `diffLaw`

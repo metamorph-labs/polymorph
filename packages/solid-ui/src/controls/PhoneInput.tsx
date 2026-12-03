@@ -99,7 +99,7 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
       PhoneInputProps,
       'size' | 'disabled' | 'readOnly' | 'invalid'
     >,
-    claimSlot(given, 'group'),
+    claimSlot(given, 'field'),
   )
   return scope(() => {
     const uid = createUniqueId()
@@ -344,4 +344,4 @@ export default function PhoneInput(given: PhoneInputProps): JSX.Element {
   })
 }
 
-PhoneInput.controlKind = 'group'
+PhoneInput.controlKind = 'field'
