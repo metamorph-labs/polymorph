@@ -1,10 +1,13 @@
 import { type ComponentStates } from '@polymorph/react'
+import { Button } from '../controls/Button'
 import { Inline } from '../layout/Inline'
 import { Stack } from '../layout/Stack'
+import { Avatar } from './Avatar'
 import { Badge } from './Badge'
 import { Card } from './Card'
 import { Carousel } from './Carousel'
 import { Image } from './Image'
+import { Meter } from './Meter'
 
 /** States fixture, from `design/components/card.md`'s States table. */
 
@@ -29,6 +32,10 @@ const PICTURES = [
 ] as const
 
 const RATIO = 16 / 9
+
+/** A name and a line with no break in them, to show that the header never widens the card. */
+const LONG_NAME = 'quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives'
+const LONG_LINE = `Owned by the finance platform team; ${LONG_NAME}-0001-of-0042`
 
 function Content() {
   return (
@@ -157,6 +164,79 @@ export const states: ComponentStates = {
         </Card>
       ),
       expect: { 'data-interactive': '', 'data-media': '' },
+    },
+    {
+      name: 'small — the pane inset, for a card that is one of many',
+      render: () => (
+        <Card size="sm">
+          <Content />
+        </Card>
+      ),
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'a record — a mark, a name, a line under it and a status, then the measure',
+      render: () => (
+        <Card
+          title="Priya Raman"
+          description="Design lead, Platform"
+          leading={<Avatar name="Priya Raman" />}
+          trailing={<Badge tone="success">Available</Badge>}
+        >
+          <Meter label="Load" value={6} max={8} valueText="6 of 8 issues" />
+        </Card>
+      ),
+    },
+    {
+      name: 'a linked record under a picture — the link covers the name and the status',
+      render: () => (
+        <Card
+          size="sm"
+          href="#album-harbour"
+          label="Open the album Harbour"
+          title="Harbour"
+          description="24 photographs"
+          trailing={<Badge>Shared</Badge>}
+          media={
+            <Image src={PICTURES[0].src} alt={PICTURES[0].alt} aspectRatio={RATIO} fit="cover" />
+          }
+        />
+      ),
+      expect: { 'data-interactive': '', 'data-media': '', 'data-size': 'sm' },
+    },
+    {
+      name: 'a record whose name and line are long — they wrap inside the card',
+      render: () => (
+        <Card
+          size="sm"
+          title={LONG_NAME}
+          description={LONG_LINE}
+          leading={<Avatar name="Finance Platform" />}
+          trailing={<Badge tone="warning">Overdue</Badge>}
+        />
+      ),
+    },
+    {
+      name: 'a record with a control at its end — in a card with no link it takes its own press',
+      render: () => (
+        <Card
+          title="Priya Raman"
+          description="Design lead, Platform"
+          leading={<Avatar name="Priya Raman" />}
+          trailing={
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              iconOnly
+              icon="overflow"
+              label="More for Priya Raman"
+            />
+          }
+        >
+          <Meter label="Load" value={6} max={8} valueText="6 of 8 issues" />
+        </Card>
+      ),
     },
   ],
 

@@ -12,7 +12,13 @@
      linked card differs only in its states, not its layout. */
   position: relative;
   display: block;
-  padding: var(--pm-inset-surface);
+
+  /* The card's inset, for its size: the surface inset, or the pane inset on a small card. The
+     card's padding and the body's under a media part read it, so a padding patch from
+     `layout`'s table, which outranks this rule, still decides on either. */
+  --pm-card-inset: var(--pm-inset-surface);
+
+  padding: var(--pm-card-inset);
   background: var(--pm-bg-surface);
 
   /* The inset a Table or a List inside the card gives back (`--pm-surface-bleed`). Both are
@@ -21,7 +27,10 @@
      card's title does, and their rules cross the whole card. A layout that divides the card's
      width, or a padding patch, sets it to nothing (`layout.module.css`), so only a table or a
      list that spans the card reaches its edges. */
-  --pm-surface-bleed: var(--pm-inset-surface);
+  --pm-surface-bleed: var(--pm-card-inset);
+
+  /* The room under the title or the header row, before the children. */
+  --pm-card-gap: var(--pm-space-4);
 
   /* Present at every depth. With a shadow it defines the edge. Without one it is
      the only separation. */
@@ -36,16 +45,11 @@
 }
 
 /* The small card (`size="sm"`): one of many in a list, with the pane inset, so a board's or a
-   grid's cards are not mostly padding. Under the media rule and the patch table, which both
-   still decide. */
+   grid's cards are not mostly padding, and one step less room under its title. It sets no
+   padding of its own, so the media rule and the patch table still decide. */
 .card[data-size='sm'] {
-  padding: var(--pm-inset-pane);
-
-  --pm-surface-bleed: var(--pm-inset-pane);
-}
-
-.card[data-size='sm'] > .body {
-  padding: var(--pm-inset-pane);
+  --pm-card-inset: var(--pm-inset-pane);
+  --pm-card-gap: var(--pm-space-3);
 }
 
 /* A padding patch decides the card's padding, so the card no longer states an inset to give
@@ -58,16 +62,12 @@
   --pm-surface-bleed: var(--pm-space-0);
 }
 
-.card[data-size='sm'] > .title {
-  margin-block-end: var(--pm-space-3);
-}
-
 /* The title: the section-heading recipe, which SettingsRow.Group's title
    matches and Dashboard.Panel's title is, because a product has one style for
    section headings. The same at every level, so the outline can follow the
    page. */
 .title {
-  margin: 0 0 var(--pm-space-4);
+  margin: 0 0 var(--pm-card-gap);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);
@@ -77,12 +77,13 @@
   text-transform: uppercase;
 }
 
-/* A linked card's title is the name of the thing the card opens (a project, a person, an
-   album), not the heading of a section, so it is drawn as a name: Heading's `md` step in the
-   primary colour, in the case it was written in. As an overline the name was the weakest
-   line on the card, under its own summary. One rule for the title on the card and one for
-   the title in the body under a media part. */
-.card[data-interactive] > .title {
+/* A record's title (`.name`, on a card with a link or a header part) is the name of the one
+   thing the card stands for (a project, a person, an album), not the heading of a section, so
+   it is drawn as a name: Heading's `md` step in the primary colour, in the case it was written
+   in. As an overline the name was the weakest line on the card, under its own summary. The
+   same step in a small card and under a media part: `md` is the body's size, so a smaller name
+   would be smaller than the text it heads. After `.title`, so it wins at the same weight. */
+.name {
   font-family: var(--pm-text-xl-family);
   font-size: var(--pm-text-md-size);
   font-weight: var(--pm-text-xl-weight);
@@ -92,14 +93,74 @@
   text-transform: none;
 }
 
-.card[data-interactive] > .body > .title {
-  font-family: var(--pm-text-xl-family);
-  font-size: var(--pm-text-md-size);
-  font-weight: var(--pm-text-xl-weight);
-  line-height: var(--pm-text-md-line-height);
-  letter-spacing: var(--pm-text-md-tracking);
-  color: var(--pm-text-primary);
-  text-transform: none;
+/* The header row of a record (`leading`, `description`, `trailing`), as List.Item draws its
+   row: the mark, the name over its line, and the part at the row's end, centred on one
+   another. It has the room under it a title alone has. */
+.header {
+  display: flex;
+
+  /* A header too narrow for the name beside its trailing part sends the part to a line of its
+     own, at the row's end (`.text` and `.trailing` below), as a List row does. */
+  flex-wrap: wrap;
+  gap: var(--pm-space-3);
+  align-items: center;
+  margin: 0 0 var(--pm-card-gap);
+}
+
+/* In the header the row's own gap and the column's gap space the name. */
+.text > .title {
+  margin: 0;
+}
+
+/* A card with no children (`.alone`, which the member sets from its children, because a text
+   child is one no selector sees) has no room under its title or its header, so its inset is
+   the same on every side. */
+.alone {
+  margin-block-end: 0;
+}
+
+/* Never shrink: the text gives up the width. */
+.leading {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+.trailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The name over its line. A flex item is as wide as its content at least, so with no minimum
+   a long name would widen the card; with none, and a long word broken, the header never
+   widens the card. The name and the line wrap and are never cut: a cut name hides which
+   record the card is. The column grows from List's least measure, and where the row cannot
+   hold it beside the trailing part the part wraps instead. */
+.text {
+  display: flex;
+  flex: 1 1 min(calc(var(--pm-space-10) * 2), 60%);
+  flex-direction: column;
+  gap: var(--pm-space-1);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* One step under the name, in the secondary colour, as List's line is under its title. */
+.description {
+  margin: 0;
+  font-family: var(--pm-text-sm-family);
+  font-size: var(--pm-text-sm-size);
+  font-weight: var(--pm-text-sm-weight);
+  line-height: var(--pm-text-sm-line-height);
+  letter-spacing: var(--pm-text-sm-tracking);
+  color: var(--pm-text-secondary);
+}
+
+/* On a line of its own the trailing part sits at the row's end, where it sits beside the
+   text. */
+.text + .trailing {
+  margin-inline-start: auto;
 }
 
 /* The media (`media`): a picture at the top, edge to edge. The card's padding
@@ -121,7 +182,7 @@
 .body {
   composes: layout from '../layout/layout.module.css';
   display: block;
-  padding: var(--pm-inset-surface);
+  padding: var(--pm-card-inset);
 }
 
 /* A media part that holds a control keeps it operable in a linked card. The

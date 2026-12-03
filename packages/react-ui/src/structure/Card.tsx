@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
+import { Children, useEffect, useId, useRef, type MouseEvent, type ReactNode } from 'react'
 
 import {
   agentPress,
@@ -28,6 +28,13 @@ import { routeClick } from '../controls/navigate'
  * card needs no Dashboard around it. Dashboard.Panel's title is this one.
  * `headingLevel` sets its element and never its look, so the outline can follow
  * the page without the card looking different.
+ *
+ * A card that stands for one record (a project, a person, an album) is a
+ * record: it has `href`, or one of the header's parts List.Item also has
+ * (`leading`, `description`, `trailing`). A record's title is its name, drawn
+ * in Heading's `md` step, and the parts sit around it in a header row, so the
+ * member decides the record's hierarchy and an application does not compose
+ * it. A card with a title alone is a section, and its title is the overline.
  *
  * The interactive card is **navigation only**: `href` renders a stretched `<a>`
  * named by `label`, so the whole card is one target without being a button. A
@@ -60,14 +67,14 @@ export type CardElement = 'div' | 'section' | 'article'
 /** A title's level: 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`. Never 1: PageHeader owns the `<h1>`. */
 export type CardHeadingLevel = 2 | 3 | 4
 
+/** A card's size: `md` for a page's panel, `sm` for a card that is one of many in a list. */
+export type CardSize = 'sm' | 'md'
+
 /**
  * `href` requires `label` at the type level, as in Button's grid, because the
  * covering link has no text of its own. `onNavigate` is typed only with `href`,
  * because a card without a link has nothing to route.
  */
-/** A card's size: `md` for a page's panel, `sm` for a card that is one of many in a list. */
-export type CardSize = 'sm' | 'md'
-
 export type CardProps = {
   children?: ReactNode
   /**
@@ -79,11 +86,21 @@ export type CardProps = {
   as?: CardElement
   /**
    * The card's heading, drawn before the children in the section-heading recipe
-   * Dashboard.Panel and SettingsRow.Group use.
+   * Dashboard.Panel and SettingsRow.Group use. In a record (a card with `href`, `leading`,
+   * `description` or `trailing`) it is the record's name, drawn as a name.
    */
   title?: string
   /** The title's element, `2` by default; it changes the outline, never the look. */
   headingLevel?: CardHeadingLevel
+  /** One line under the title that says what the record is: a role, an owner, a place. */
+  description?: string
+  /** One mark before the title: an Avatar or an Icon. Not a control. */
+  leading?: ReactNode
+  /**
+   * One member at the end of the title's row: a Badge. In a card that is not a link it may be a
+   * control, such as a Menu; a linked card's link covers it, as it covers the children.
+   */
+  trailing?: ReactNode
   /**
    * A picture at the top of the card, edge to edge and clipped to the card's corners: an Image,
    * or a Carousel of them. In a linked card its controls stay operable, and a press on the
@@ -122,6 +139,9 @@ export function Card({
   as = 'div',
   title,
   headingLevel = 2,
+  description,
+  leading,
+  trailing,
   media,
   href,
   label,
@@ -132,6 +152,14 @@ export function Card({
   const mediaPart = useRef<HTMLDivElement>(null)
   const titleId = useId()
   const interactive = href !== undefined
+  // The header row is drawn for its parts. A card with a title alone keeps the title as its
+  // first child, as a section's.
+  const headed = leading !== undefined || description !== undefined || trailing !== undefined
+  // A record's title is its name. A linked card is a record, because it opens one thing.
+  const record = interactive || headed
+  // With no children the title or the header has no room under it, so the card's inset is the
+  // same on every side. Read from the children, because text is a child no selector sees.
+  const alone = Children.toArray(children).length === 0
 
   // The spec's `agent` fence. The member's element is the cover, which only a
   // linked card draws, so a card without `href` is not listed. A press is the
@@ -148,7 +176,8 @@ export function Card({
    * under it is unreachable. That needs a different composition, not a z-index.
    * Reads the DOM rather than `children`, because the control is usually nested
    * inside other components. The media's controls are left out: the cover does
-   * not cover a media part that holds them.
+   * not cover a media part that holds them. The header's parts are not: the
+   * cover covers them, so a control in `trailing` warns as one in the children.
    */
   useEffect(() => {
     if (process.env.NODE_ENV === 'production') return
@@ -163,7 +192,7 @@ export function Card({
           'controls is a composition problem — split them.',
       )
     }
-  }, [interactive, children, media])
+  }, [interactive, children, media, leading, trailing])
 
   /*
    * Development warning: cards do not nest (`card.md`). A Card inside another
@@ -228,12 +257,46 @@ export function Card({
     )
   }
 
-  const heading =
+  const name =
     title === undefined ? null : (
-      <Title id={titleId} className={styles.title}>
+      <Title
+        id={titleId}
+        className={[styles.title, record ? styles.name : '', alone ? styles.alone : '']
+          .filter(Boolean)
+          .join(' ')}
+      >
         {title}
       </Title>
     )
+  // The header row: the mark, the name over its line, and the part at the row's end, in the
+  // order List.Item draws them.
+  const heading = headed ? (
+    <div
+      className={alone ? `${styles.header} ${styles.alone}` : styles.header}
+      data-card-part="header"
+    >
+      {leading === undefined ? null : (
+        <div className={styles.leading} data-card-part="leading">
+          {leading}
+        </div>
+      )}
+      <div className={styles.text}>
+        {name}
+        {description === undefined ? null : (
+          <p className={styles.description} data-card-part="description">
+            {description}
+          </p>
+        )}
+      </div>
+      {trailing === undefined ? null : (
+        <div className={styles.trailing} data-card-part="trailing">
+          {trailing}
+        </div>
+      )}
+    </div>
+  ) : (
+    name
+  )
   // Last child, so it paints over the content without a z-index. One tab stop
   // and one name, and the visible content is still read normally.
   const link = interactive ? (

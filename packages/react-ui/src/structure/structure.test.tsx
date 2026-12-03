@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { cardMediaLaw } from '@polymorph/conformance/card-media'
+import { cardRecordLaw } from '@polymorph/conformance/card-record'
 import { cardWarningsLaw } from '@polymorph/conformance/card-warnings'
 import { reactAdapter } from '../conformance/react'
 import { tokenColor, tokenLength } from '../controls/token-probe'
@@ -404,6 +405,108 @@ describe('the media', () => {
 })
 
 cardMediaLaw({ shell: 'React', adapter: reactAdapter })
+
+cardRecordLaw({ shell: 'React', adapter: reactAdapter })
+
+/**
+ * The record (`card.md`, The record). Its header, its name's look and its wrapping are
+ * `cardRecordLaw`'s, for every shell. These hold what the fixture does not draw: a linked card
+ * with a title alone, a record with no title, the warning for a control under the link, and a
+ * padding patch on a small card.
+ */
+describe('the record', () => {
+  it('draws a linked card’s title as a name with no header row, and a section’s as the overline', () => {
+    const linked = mount(
+      <Card href="#harbour" label="Open the album Harbour" title="Harbour">
+        <p>24 photographs</p>
+      </Card>,
+    )
+    const name = screen.getByRole('heading', { name: 'Harbour' })
+    expect(linked.firstElementChild).toBe(name)
+    expect(linked.querySelector('[data-card-part="header"]')).toBeNull()
+    expect(getComputedStyle(name).textTransform).toBe('none')
+    expect(getComputedStyle(name).fontSize).toBe(tokenLength('--pm-text-md-size'))
+    expect(getComputedStyle(name).color).toBe(tokenColor('--pm-text-primary'))
+  })
+
+  it('makes a card a record with any one header part, and draws the parts with no title', () => {
+    const card = mount(<Card description="24 photographs">content</Card>)
+    const header = card.querySelector('[data-card-part="header"]') as HTMLElement
+    expect(header).not.toBeNull()
+    expect(screen.queryByRole('heading')).toBeNull()
+    expect(header.textContent).toBe('24 photographs')
+    mount(
+      <Card title="Harbour" trailing={<Badge>Shared</Badge>}>
+        content
+      </Card>,
+    )
+    expect(getComputedStyle(screen.getByRole('heading', { name: 'Harbour' })).textTransform).toBe(
+      'none',
+    )
+  })
+
+  it('keeps the title at headingLevel in a record, so the outline follows the page', () => {
+    mount(
+      <Card title="Priya Raman" headingLevel={3} description="Design lead">
+        content
+      </Card>,
+    )
+    expect(screen.getByRole('heading', { level: 3, name: 'Priya Raman' }).tagName).toBe('H3')
+  })
+
+  it('leaves no room under the title or the header when nothing follows it', () => {
+    const titled = mount(<Card href="#harbour" label="Open the album Harbour" title="Harbour" />)
+    expect(getComputedStyle(titled.querySelector('h2') as HTMLElement).marginBottom).toBe('0px')
+    const headed = mount(<Card title="Harbour" description="24 photographs" />)
+    const header = headed.querySelector('[data-card-part="header"]') as HTMLElement
+    expect(getComputedStyle(header).marginBottom).toBe('0px')
+  })
+
+  it('warns when a linked card’s trailing part holds a control the link covers', () => {
+    const warned = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    try {
+      mount(
+        <Card
+          href="#harbour"
+          label="Open the album Harbour"
+          title="Harbour"
+          trailing={<Badge>Shared</Badge>}
+        />,
+      )
+      expect(warned).not.toHaveBeenCalled()
+      mount(
+        <Card
+          href="#harbour"
+          label="Open the album Harbour"
+          title="Harbour"
+          trailing={<button type="button">More</button>}
+        />,
+      )
+      expect(warned).toHaveBeenCalledWith(expect.stringContaining('covers'))
+    } finally {
+      warned.mockRestore()
+    }
+  })
+
+  it('lets a padding patch decide on a small card, and on its body under media', () => {
+    const card = mount(<Card size="sm" patch={{ p: 2 }} />)
+    expect(getComputedStyle(card).paddingTop).toBe(tokenLength('--pm-space-2'))
+    const framed = mount(
+      <Card size="sm" patch={{ p: 2 }} media={<Image src={PICTURE} alt="" aspectRatio={2} />}>
+        <p>Content</p>
+      </Card>,
+    )
+    const body = framed.querySelector('[data-card-part="body"]') as HTMLElement
+    expect(getComputedStyle(body).paddingTop).toBe(tokenLength('--pm-space-2'))
+    const small = mount(
+      <Card size="sm" media={<Image src={PICTURE} alt="" aspectRatio={2} />}>
+        <p>Content</p>
+      </Card>,
+    )
+    const inset = small.querySelector('[data-card-part="body"]') as HTMLElement
+    expect(getComputedStyle(inset).paddingTop).toBe(tokenLength('--pm-inset-pane'))
+  })
+})
 
 cardWarningsLaw({
   shell: 'React',
