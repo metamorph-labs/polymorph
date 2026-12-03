@@ -157,7 +157,10 @@
   gap: var(--pm-space-1);
   min-block-size: 0;
   padding: var(--pm-space-2);
-  padding-block-end: calc(var(--pm-space-2) + env(safe-area-inset-bottom, 0px));
+
+  /* The first row clears the sheet's rounded top corners, which a row at the list's own inset
+     reaches into. */
+  padding-block: var(--pm-space-3) calc(var(--pm-space-2) + env(safe-area-inset-bottom, 0px));
   margin: 0;
   overflow-y: auto;
   list-style: none;
@@ -264,6 +267,19 @@
   letter-spacing: var(--pm-text-xs-tracking);
   color: var(--pm-text-muted);
   text-transform: uppercase;
+}
+
+/* The sheet's rows. A row in the sheet is pressed with a thumb, so its minimum is the large
+   control height where the popper's row has the small one. Its inset is one step deeper, so that
+   with the list's own inset its words start where a page's words do on a phone. */
+.sheetList .item {
+  flex: none;
+  min-block-size: var(--pm-control-height-lg);
+  padding-inline: var(--pm-space-4);
+}
+
+.sheetList .groupLabel {
+  padding: var(--pm-space-3) var(--pm-space-4) var(--pm-space-2);
 }
 
 /* Radix uses one attribute for both the keyboard and the pointer position, so hover

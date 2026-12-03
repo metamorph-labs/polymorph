@@ -13,10 +13,10 @@
   composes: stateFeedback from '../conventions/motion.module.css';
   display: flex;
   flex-wrap: wrap;
-  gap: var(--pm-space-1);
+  gap: var(--pm-space-2);
   align-items: center;
   min-block-size: var(--pm-control-height-md);
-  padding: var(--pm-space-1) var(--pm-space-2);
+  padding: var(--pm-space-2);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);
@@ -45,15 +45,24 @@
   display: contents;
 }
 
+/* The label's inset is `--pm-space-3`, because a pill's end is a half circle and words set closer
+   to it sit inside the curve. The chip stands the field's own padding from the field's edge on
+   every side, and the same distance from the next chip. */
 .chip {
   display: inline-flex;
   gap: var(--pm-space-1);
   align-items: center;
-  block-size: calc(var(--pm-control-height-sm) - var(--pm-space-2));
-  padding-inline: var(--pm-space-2);
+  block-size: calc(var(--pm-control-height-sm) - var(--pm-space-3));
+  padding-inline: var(--pm-space-3);
   background: var(--pm-neutral-subtle);
   border: 1px solid var(--pm-border-subtle);
   border-radius: var(--pm-radius-pill);
+}
+
+/* The remove button is a circle at the chip's inner height, so it fills the pill's end and the
+   two curves share a centre. */
+.chip:has(.remove) {
+  padding-inline-end: 0;
 }
 
 /* A long value such as an email address is truncated with an ellipsis so the field does
@@ -73,9 +82,7 @@
 }
 
 /* A chip contains a label and one labelled button, so the button has its own focus ring
-   rather than the whole chip being highlighted. It is square at the chip's full height,
-   which is `control-height-sm` minus the padding: 24px, the minimum target size, at
-   every density. */
+   rather than the whole chip being highlighted. It is square at the chip's inner height. */
 .remove {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback pressable from '../conventions/motion.module.css';
@@ -147,6 +154,9 @@
 
 .container[data-size='sm'] {
   min-block-size: var(--pm-control-height-sm);
+
+  /* A chip and the default padding are taller than the small field. */
+  padding-block: var(--pm-space-1);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);

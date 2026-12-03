@@ -298,6 +298,14 @@
   outline: none;
 }
 
+/* The sheet's rows. A row in the sheet is pressed with a thumb, so its minimum is the large
+   control height where the popover's row has the small one. Its inset is one step deeper, so
+   that with the sheet's own inset its words start where a page's words do on a phone. */
+.sheetBody .option {
+  min-block-size: var(--pm-control-height-lg);
+  padding-inline: var(--pm-space-4);
+}
+
 /* Reserved whether or not this row is selected, so the label column does not shift when the
    selection changes. */
 .check {

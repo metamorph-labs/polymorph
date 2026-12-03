@@ -66,7 +66,7 @@ import { navigate, paths } from '../router'
 import {
   componentTree,
   DueBadge,
-  issueEntries,
+  copyIssueLink,
   IssueKeyLink,
   PersonLink,
   PriorityBadge,
@@ -184,11 +184,19 @@ function Loaded({ issue }: { issue: Issue }) {
     })
   }
 
-  const entries = issueEntries(app, ui, [issue.id])
+  // The page's fields set the status, priority, assignee, labels and cycle, so its menu lists
+  // only the commands that have no field. A list's row menu has no fields beside it and lists
+  // them all (`issueEntries`).
   const more: MenuEntry[] = [
-    ...entries.slice(0, -1),
+    { label: WORDS.issueMenu.copyLink, icon: 'link', onSelect: () => copyIssueLink(issue.id) },
     { label: WORDS.issueMenu.duplicate, icon: 'duplicate', onSelect: duplicate },
-    ...entries.slice(-1),
+    { kind: 'separator' },
+    {
+      label: WORDS.issueMenu.delete,
+      icon: 'delete',
+      tone: 'danger',
+      onSelect: () => ui.confirmDelete([issue.id]),
+    },
   ]
 
   const candidates = state.issues.filter(
