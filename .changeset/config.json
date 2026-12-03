@@ -21,6 +21,7 @@
     "@polymorph/wiki",
     "@polymorph/scheduler",
     "@polymorph/studio",
-    "@polymorph/landing"
+    "@polymorph/landing",
+    "@polymorph/research"
   ]
 }
