@@ -104,7 +104,10 @@ export const COMPARISON: readonly CompareGroup[] = [
         about: 'One address where a client sees every invoice you sent them and pays any of them.',
         cells: studio,
       },
-      { feature: 'Payout to your bank', cells: { free: '5 days', solo: '2 days', studio: 'Next day' } },
+      {
+        feature: 'Payout to your bank',
+        cells: { free: '5 days', solo: '2 days', studio: 'Next day' },
+      },
     ],
   },
   {
@@ -126,7 +129,10 @@ export const COMPARISON: readonly CompareGroup[] = [
         about: 'What you invoiced, what you were paid and the tax in each, for the return.',
         cells: paid(),
       },
-      { feature: 'Export for your accountant', cells: { free: 'CSV', solo: 'CSV, PDF', studio: 'CSV, PDF, API' } },
+      {
+        feature: 'Export for your accountant',
+        cells: { free: 'CSV', solo: 'CSV, PDF', studio: 'CSV, PDF, API' },
+      },
       { feature: 'Accountant seat, free', cells: paid() },
     ],
   },
@@ -143,7 +149,10 @@ export const COMPARISON: readonly CompareGroup[] = [
     title: 'Support',
     rows: [
       { feature: 'Help centre', cells: all(true) },
-      { feature: 'Email support', cells: { free: 'In 2 working days', solo: 'In 1 working day', studio: 'In 4 hours' } },
+      {
+        feature: 'Email support',
+        cells: { free: 'In 2 working days', solo: 'In 1 working day', studio: 'In 4 hours' },
+      },
       { feature: 'Help moving from another tool', cells: studio },
       { feature: 'Uptime promise', cells: { free: false, solo: false, studio: '99.9%' } },
     ],

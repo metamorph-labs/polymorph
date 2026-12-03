@@ -116,7 +116,9 @@ export function SiteShell({ route, transitionKey, layout, children }: SiteShellP
               </Link>
               <Menu
                 align="end"
-                trigger={<AvatarButton name={account.name} label={SITE.account.menu(account.name)} />}
+                trigger={
+                  <AvatarButton name={account.name} label={SITE.account.menu(account.name)} />
+                }
                 items={[
                   {
                     label: SITE.account.dashboard,

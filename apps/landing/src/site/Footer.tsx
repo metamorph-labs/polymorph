@@ -1,4 +1,13 @@
-import { Grid, Heading, Inline, Link, ModeSwitch, Separator, Stack, Text } from '@polymorph/react-ui'
+import {
+  Grid,
+  Heading,
+  Inline,
+  Link,
+  ModeSwitch,
+  Separator,
+  Stack,
+  Text,
+} from '@polymorph/react-ui'
 
 import { paths } from '../router'
 import { useStore } from '../state/store'

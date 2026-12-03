@@ -23,8 +23,7 @@ const TONES: Record<ChangeKind, BadgeTone> = { new: 'accent', improved: 'info', 
 
 const KINDS = ['new', 'improved', 'fixed'] as const
 
-const isKind = (value: string | null): value is ChangeKind =>
-  KINDS.includes(value as ChangeKind)
+const isKind = (value: string | null): value is ChangeKind => KINDS.includes(value as ChangeKind)
 
 /**
  * The changelog: dated entries, newest first, five to a page. The page and the kind shown are in

@@ -146,18 +146,11 @@ Roles other than Owner need the Studio plan. The accountant seat is free on Solo
       ],
     ],
   ),
-  a(
-    'keyboard',
-    'start',
-    'Keyboard shortcuts',
-    'Every key Fennel listens for, in one list.',
-    1,
-    9,
+  a('keyboard', 'start', 'Keyboard shortcuts', 'Every key Fennel listens for, in one list.', 1, 9, [
     [
-      [
-        'anywhere',
-        'Anywhere in the app',
-        `- \`N\` starts a new invoice.
+      'anywhere',
+      'Anywhere in the app',
+      `- \`N\` starts a new invoice.
 - \`G\` then \`D\` goes to the dashboard.
 - \`G\` then \`I\` goes to invoices.
 - \`G\` then \`C\` goes to clients.
@@ -165,16 +158,15 @@ Roles other than Owner need the Studio plan. The accountant seat is free on Solo
 - \`?\` opens the help centre.
 
 A key does nothing while you are typing in a field or while a menu or dialog is open.`,
-      ],
-      [
-        'invoice',
-        'On an invoice',
-        `- \`E\` edits it.
+    ],
+    [
+      'invoice',
+      'On an invoice',
+      `- \`E\` edits it.
 - \`S\` sends a draft.
 - \`P\` marks a sent invoice as paid.`,
-      ],
     ],
-  ),
+  ]),
   a(
     'recurring',
     'invoices',
@@ -421,26 +413,18 @@ Download the template from **Account → Data → Import** and paste your rows u
     ],
     true,
   ),
-  a(
-    'export',
-    'data',
-    'Export everything',
-    'Your data in files you can open anywhere.',
-    1,
-    70,
+  a('export', 'data', 'Export everything', 'Your data in files you can open anywhere.', 1, 70, [
     [
-      [
-        'how',
-        'How',
-        `Go to **Account → Data** and press **Export**. You get a ZIP with a CSV for each kind of record and a PDF of every invoice. A large account takes a few minutes; we email you when it is ready.`,
-      ],
-      [
-        'accountant',
-        'For your accountant',
-        `The tax summary has its own export, shaped the way accountants ask for it: one row per invoice, tax apart, paid date beside issued date.`,
-      ],
+      'how',
+      'How',
+      `Go to **Account → Data** and press **Export**. You get a ZIP with a CSV for each kind of record and a PDF of every invoice. A large account takes a few minutes; we email you when it is ready.`,
     ],
-  ),
+    [
+      'accountant',
+      'For your accountant',
+      `The tax summary has its own export, shaped the way accountants ask for it: one row per invoice, tax apart, paid date beside issued date.`,
+    ],
+  ]),
   a(
     'processors',
     'data',

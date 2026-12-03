@@ -28,7 +28,8 @@ export const CHANGELOG = {
   filter: { label: 'Kind of change', all: 'All', new: 'New', improved: 'Improved', fixed: 'Fixed' },
   kinds: { new: 'New', improved: 'Improved', fixed: 'Fixed' },
   pagination: 'Pages of the changelog',
-  showing: (from: number, to: number, total: number) => `${from} to ${to} of ${plural(total, 'entry', 'entries')}`,
+  showing: (from: number, to: number, total: number) =>
+    `${from} to ${to} of ${plural(total, 'entry', 'entries')}`,
   empty: {
     title: 'Nothing of that kind yet',
     description: 'No entry matches this filter. Show every kind to see the whole list.',
@@ -39,7 +40,11 @@ export const CHANGELOG = {
 export const HELP = {
   title: 'Help centre',
   description: 'Short answers, written by the people who build Fennel.',
-  search: { label: 'Search the help centre', placeholder: 'Search, for example “reminders” or “refund”', clear: 'Clear the search' },
+  search: {
+    label: 'Search the help centre',
+    placeholder: 'Search, for example “reminders” or “refund”',
+    clear: 'Clear the search',
+  },
   categories: { label: 'Categories', all: 'All articles' },
   popular: 'Most read',
   results: (count: number, query: string) => `${plural(count, 'article')} for “${query}”`,
@@ -52,16 +57,31 @@ export const HELP = {
     action: 'Clear the search',
     contact: 'Contact us',
   },
-  contact: { title: 'Did not find it?', body: 'Write to us. A person answers within one working day.', action: 'Contact us' },
+  contact: {
+    title: 'Did not find it?',
+    body: 'Write to us. A person answers within one working day.',
+    action: 'Contact us',
+  },
   article: {
     back: 'Help centre',
     toc: 'In this article',
     updated: (day: string) => `Updated ${day}`,
     copy: 'Copy the link',
     copied: 'Link copied',
-    helpful: { question: 'Did this answer your question?', yes: 'Yes', no: 'No', thanksYes: 'Good. Thank you for telling us.', thanksNo: 'Sorry about that. Tell us what was missing and we will fix the article.', tell: 'Tell us' },
+    helpful: {
+      question: 'Did this answer your question?',
+      yes: 'Yes',
+      no: 'No',
+      thanksYes: 'Good. Thank you for telling us.',
+      thanksNo: 'Sorry about that. Tell us what was missing and we will fix the article.',
+      tell: 'Tell us',
+    },
     related: 'In the same category',
-    share: { label: 'Share this article', trigger: 'Share', body: 'Anyone with the link can read this article. No account is needed.' },
+    share: {
+      label: 'Share this article',
+      trigger: 'Share',
+      body: 'Anyone with the link can read this article. No account is needed.',
+    },
     failed: {
       title: 'This article did not load',
       body: 'The connection dropped while it was on its way. Nothing is wrong with the article.',
@@ -78,7 +98,8 @@ export const HELP = {
 
 export const CONTACT = {
   title: 'Contact us',
-  description: 'A person reads every message and answers within one working day. Fennel is made up, so in this demonstration your message stays in your browser.',
+  description:
+    'A person reads every message and answers within one working day. Fennel is made up, so in this demonstration your message stays in your browser.',
   back: 'Help centre',
   fields: {
     name: { label: 'Your name', missing: 'Tell us your name, so we know how to address you' },
@@ -103,7 +124,8 @@ export const CONTACT = {
     },
     message: {
       label: 'Your message',
-      description: 'The more exact, the faster we can help: what you did, what you expected, what happened.',
+      description:
+        'The more exact, the faster we can help: what you did, what you expected, what happened.',
       missing: 'Write your message',
       short: 'Write at least 20 characters, so we have enough to go on',
       count: (count: number, max: number) => `${count} of ${max} characters`,

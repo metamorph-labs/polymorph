@@ -75,7 +75,9 @@ export function PricingPage() {
                 </Stack>
                 <Stack gap={1}>
                   <Inline gap={2} align="baseline">
-                    <Heading level={3}>{price === 0 ? words.free : money(price, 'EUR', true)}</Heading>
+                    <Heading level={3}>
+                      {price === 0 ? words.free : money(price, 'EUR', true)}
+                    </Heading>
                     {price === 0 ? null : <Text tone="secondary">{words.perMonth}</Text>}
                   </Inline>
                   <Text size="sm" tone="secondary">

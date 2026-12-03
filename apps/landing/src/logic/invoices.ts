@@ -96,7 +96,11 @@ export interface MonthIncome {
 }
 
 /** Income for each of the last `count` months, the oldest first. */
-export function incomeByMonth(invoices: readonly Invoice[], now: string, count: number): MonthIncome[] {
+export function incomeByMonth(
+  invoices: readonly Invoice[],
+  now: string,
+  count: number,
+): MonthIncome[] {
   const end = monthOf(now)
   const months = Array.from({ length: count }, (_, index) => addMonths(end, index - count + 1))
   return months.map((month) => {
@@ -105,7 +109,8 @@ export function incomeByMonth(invoices: readonly Invoice[], now: string, count: 
     for (const invoice of invoices) {
       if (invoice.status === 'paid' && invoice.paidAt !== null && monthOf(invoice.paidAt) === month)
         paid += totalOf(invoice)
-      if (invoice.status === 'sent' && monthOf(invoice.issued) === month) waiting += totalOf(invoice)
+      if (invoice.status === 'sent' && monthOf(invoice.issued) === month)
+        waiting += totalOf(invoice)
     }
     return { month, paid: Math.round(paid), waiting: Math.round(waiting) }
   })
@@ -138,7 +143,11 @@ export function clientTotals(account: Account): ClientTotals[] {
       outstanding: theirs
         .filter((invoice) => invoice.status === 'sent')
         .reduce((sum, invoice) => sum + totalOf(invoice), 0),
-      lastIssued: theirs.map((invoice) => invoice.issued).sort().at(-1) ?? null,
+      lastIssued:
+        theirs
+          .map((invoice) => invoice.issued)
+          .sort()
+          .at(-1) ?? null,
     }
   })
 }

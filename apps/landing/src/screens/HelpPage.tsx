@@ -264,7 +264,9 @@ export function ArticlePage({ slug }: ArticlePageProps) {
         <Popover
           label={words.share.label}
           align="end"
-          trigger={<Button variant="outline" tone="neutral" icon="share" label={words.share.trigger} />}
+          trigger={
+            <Button variant="outline" tone="neutral" icon="share" label={words.share.trigger} />
+          }
         >
           <Stack gap={3}>
             <Text size="sm">{words.share.body}</Text>

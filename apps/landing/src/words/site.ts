@@ -82,7 +82,10 @@ export const HOME = {
     lede: 'Four jobs that sit between finishing the work and having the money.',
     more: 'More about this',
   },
-  numbers: { title: 'In numbers', note: 'Figures for the last full quarter. They are as made up as the rest of Fennel.' },
+  numbers: {
+    title: 'In numbers',
+    note: 'Figures for the last full quarter. They are as made up as the rest of Fennel.',
+  },
   quotes: {
     title: 'From people who use it',
     label: 'What customers say',
@@ -185,7 +188,8 @@ export const PRICING = {
     notIncluded: 'Not included',
     about: (feature: string) => `About: ${feature}`,
     show: 'Show the full comparison',
-    lede: (count: number) => `${countText(count)} rows in six groups. Press the mark beside a feature for what it means.`,
+    lede: (count: number) =>
+      `${countText(count)} rows in six groups. Press the mark beside a feature for what it means.`,
   },
   faq: { title: 'Questions people ask before paying', more: 'Something else?', contact: 'Ask us' },
 }

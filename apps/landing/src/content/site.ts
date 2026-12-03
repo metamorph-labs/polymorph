@@ -202,10 +202,26 @@ export const FAQS: readonly Faq[] = [
 
 /** The numbers on the home page. */
 export const NUMBERS: readonly { label: string; value: string; description: string }[] = [
-  { label: 'Median time to be paid', value: '9 days', description: 'Across every invoice sent last quarter. The usual terms are 30.' },
-  { label: 'Invoices paid on time', value: '91%', description: 'Where reminders are on. It is 68% where they are off.' },
-  { label: 'People who invoice with Fennel', value: '31,400', description: 'In 34 countries, most of them working alone.' },
-  { label: 'Time to a first invoice', value: '11 min', description: 'From making an account to pressing Send, at the median.' },
+  {
+    label: 'Median time to be paid',
+    value: '9 days',
+    description: 'Across every invoice sent last quarter. The usual terms are 30.',
+  },
+  {
+    label: 'Invoices paid on time',
+    value: '91%',
+    description: 'Where reminders are on. It is 68% where they are off.',
+  },
+  {
+    label: 'People who invoice with Fennel',
+    value: '31,400',
+    description: 'In 34 countries, most of them working alone.',
+  },
+  {
+    label: 'Time to a first invoice',
+    value: '11 min',
+    description: 'From making an account to pressing Send, at the median.',
+  },
 ]
 
 export const ANNOUNCEMENT = {

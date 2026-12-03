@@ -174,9 +174,7 @@ export function ContactPage() {
             errors={listed.map((field) => ({ label: faults[field] ?? '', fieldId: IDS[field] }))}
           />
         )}
-        {sending ? (
-          <Alert tone="info" title={words.sending} />
-        ) : null}
+        {sending ? <Alert tone="info" title={words.sending} /> : null}
         <Card>
           <Stack gap={5}>
             <FormField id={IDS.name} label={words.fields.name.label} required error={faults.name}>
@@ -202,7 +200,12 @@ export function ContactPage() {
                 onChange={(value) => change({ email: value })}
               />
             </FormField>
-            <FormField id={IDS.topic} label={words.fields.topic.label} required error={faults.topic}>
+            <FormField
+              id={IDS.topic}
+              label={words.fields.topic.label}
+              required
+              error={faults.topic}
+            >
               <Select
                 name="topic"
                 placeholder={words.fields.topic.placeholder}

@@ -2,11 +2,23 @@ import { chargeFor, planOf } from '../data/plans'
 import type { Account, Period, PlanId, Receipt } from '../data/types'
 import { addDays, dayOf } from '../format'
 
-/** The receipt a plan's first charge makes, or null for the free plan. */
-export function receiptFor(plan: PlanId, period: Period, at: string, id: string): Receipt | null {
-  const amount = chargeFor(planOf(plan), period)
-  return amount === 0 ? null : { id, at, plan, period, amount }
+/**
+ * The receipt starting a plan makes, or null for the free plan. A first paid plan starts with 30
+ * days at no charge, so its receipt is for nothing.
+ */
+export function receiptFor(
+  plan: PlanId,
+  period: Period,
+  at: string,
+  id: string,
+  trial: boolean,
+): Receipt | null {
+  if (plan === 'free') return null
+  return { id, at, plan, period, amount: trial ? 0 : chargeFor(planOf(plan), period) }
 }
+
+/** Whether the account has never paid for a plan, so its first one starts with the free days. */
+export const hasTrial = (account: Account): boolean => account.receipts.length === 0
 
 /** The day the plan next renews, or null on the free plan. */
 export function renewsOn(account: Account): string | null {

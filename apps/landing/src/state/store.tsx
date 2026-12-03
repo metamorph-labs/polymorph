@@ -75,7 +75,10 @@ export function reduce(state: Stored, action: Action): Stored {
         site: { ...state.site, helpful: { ...state.site.helpful, [action.slug]: action.value } },
       }
     case 'site/message':
-      return { ...state, site: { ...state.site, messages: [...state.site.messages, action.message] } }
+      return {
+        ...state,
+        site: { ...state.site, messages: [...state.site.messages, action.message] },
+      }
     case 'account/create':
       return {
         ...state,
@@ -119,7 +122,8 @@ export function reduce(state: Stored, action: Action): Stored {
         ...account,
         plan: action.plan,
         period: action.period,
-        receipts: action.receipt === null ? account.receipts : [...account.receipts, action.receipt],
+        receipts:
+          action.receipt === null ? account.receipts : [...account.receipts, action.receipt],
         setup: { ...account.setup, pendingPlan: null },
       }))
     case 'invoice/save':
@@ -147,7 +151,9 @@ export function reduce(state: Stored, action: Action): Stored {
       return inSession(state, (account) => ({
         ...account,
         clients: account.clients.some((client) => client.id === action.client.id)
-          ? account.clients.map((client) => (client.id === action.client.id ? action.client : client))
+          ? account.clients.map((client) =>
+              client.id === action.client.id ? action.client : client,
+            )
           : [...account.clients, action.client],
       }))
     case 'client/remove':

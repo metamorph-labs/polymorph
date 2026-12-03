@@ -38,20 +38,104 @@ function stream(seed: number): () => number {
 }
 
 const CLIENTS: readonly Client[] = [
-  { id: 'cl-alder', name: 'Alder & Finch Books', contact: 'Rosalind Achterberg', email: 'rosalind@alderfinch.example', city: 'Amsterdam' },
-  { id: 'cl-tidewater', name: 'Tidewater Coffee', contact: 'Jonas Lindqvist', email: 'jonas@tidewater.example', city: 'Gothenburg' },
-  { id: 'cl-quince', name: 'Quince Magazine', contact: 'Amara Nwosu', email: 'amara@quincemag.example', city: 'London' },
-  { id: 'cl-saltmarsh', name: 'Saltmarsh Brewing', contact: 'Callum Reyes', email: 'callum@saltmarsh.example', city: 'Bristol' },
-  { id: 'cl-estrela', name: 'Museu da Estrela', contact: 'Inês Carvalho', email: 'ines@museuestrela.example', city: 'Lisbon' },
-  { id: 'cl-northlight', name: 'Northlight Theatre', contact: 'Sigrid Halvorsen', email: 'sigrid@northlight.example', city: 'Oslo' },
-  { id: 'cl-pomelo', name: 'Pomelo Kids', contact: 'Daniela Russo', email: 'daniela@pomelokids.example', city: 'Milan' },
-  { id: 'cl-wren', name: 'Wren Street Bakery', contact: 'Tobias Meier', email: 'tobias@wrenstreet.example', city: 'Berlin' },
-  { id: 'cl-harbour', name: 'Harbour Records', contact: 'Niamh Gallagher', email: 'niamh@harbourrecords.example', city: 'Dublin' },
-  { id: 'cl-oakfield', name: 'Oakfield School', contact: 'Priyanka Rao', email: 'priyanka@oakfield.example', city: 'Manchester' },
-  { id: 'cl-lumen', name: 'Lumen Editions', contact: 'Étienne Morel', email: 'etienne@lumen-editions.example', city: 'Lyon' },
-  { id: 'cl-fern', name: 'Fern & Field', contact: 'Hanna Kowalska', email: 'hanna@fernfield.example', city: 'Kraków' },
-  { id: 'cl-atlas', name: 'Atlas Cycles', contact: 'Mateo Fernández', email: 'mateo@atlascycles.example', city: 'Valencia' },
-  { id: 'cl-juniper', name: 'Juniper Health', contact: 'Leila Haddad', email: 'leila@juniperhealth.example', city: 'Brussels' },
+  {
+    id: 'cl-alder',
+    name: 'Alder & Finch Books',
+    contact: 'Rosalind Achterberg',
+    email: 'rosalind@alderfinch.example',
+    city: 'Amsterdam',
+  },
+  {
+    id: 'cl-tidewater',
+    name: 'Tidewater Coffee',
+    contact: 'Jonas Lindqvist',
+    email: 'jonas@tidewater.example',
+    city: 'Gothenburg',
+  },
+  {
+    id: 'cl-quince',
+    name: 'Quince Magazine',
+    contact: 'Amara Nwosu',
+    email: 'amara@quincemag.example',
+    city: 'London',
+  },
+  {
+    id: 'cl-saltmarsh',
+    name: 'Saltmarsh Brewing',
+    contact: 'Callum Reyes',
+    email: 'callum@saltmarsh.example',
+    city: 'Bristol',
+  },
+  {
+    id: 'cl-estrela',
+    name: 'Museu da Estrela',
+    contact: 'Inês Carvalho',
+    email: 'ines@museuestrela.example',
+    city: 'Lisbon',
+  },
+  {
+    id: 'cl-northlight',
+    name: 'Northlight Theatre',
+    contact: 'Sigrid Halvorsen',
+    email: 'sigrid@northlight.example',
+    city: 'Oslo',
+  },
+  {
+    id: 'cl-pomelo',
+    name: 'Pomelo Kids',
+    contact: 'Daniela Russo',
+    email: 'daniela@pomelokids.example',
+    city: 'Milan',
+  },
+  {
+    id: 'cl-wren',
+    name: 'Wren Street Bakery',
+    contact: 'Tobias Meier',
+    email: 'tobias@wrenstreet.example',
+    city: 'Berlin',
+  },
+  {
+    id: 'cl-harbour',
+    name: 'Harbour Records',
+    contact: 'Niamh Gallagher',
+    email: 'niamh@harbourrecords.example',
+    city: 'Dublin',
+  },
+  {
+    id: 'cl-oakfield',
+    name: 'Oakfield School',
+    contact: 'Priyanka Rao',
+    email: 'priyanka@oakfield.example',
+    city: 'Manchester',
+  },
+  {
+    id: 'cl-lumen',
+    name: 'Lumen Editions',
+    contact: 'Étienne Morel',
+    email: 'etienne@lumen-editions.example',
+    city: 'Lyon',
+  },
+  {
+    id: 'cl-fern',
+    name: 'Fern & Field',
+    contact: 'Hanna Kowalska',
+    email: 'hanna@fernfield.example',
+    city: 'Kraków',
+  },
+  {
+    id: 'cl-atlas',
+    name: 'Atlas Cycles',
+    contact: 'Mateo Fernández',
+    email: 'mateo@atlascycles.example',
+    city: 'Valencia',
+  },
+  {
+    id: 'cl-juniper',
+    name: 'Juniper Health',
+    contact: 'Leila Haddad',
+    email: 'leila@juniperhealth.example',
+    city: 'Brussels',
+  },
 ]
 
 const WORK: readonly { description: string; rate: number; max: number }[] = [
@@ -184,7 +268,13 @@ export function demoAccount(now: string): Account {
     provider: null,
     verified: true,
     createdAt: at(addDays(dayOf(now), -548), 11),
-    business: { name: 'Osei Studio', kind: 'freelancer', country: 'PT', currency: 'EUR', terms: 30 },
+    business: {
+      name: 'Osei Studio',
+      kind: 'freelancer',
+      country: 'PT',
+      currency: 'EUR',
+      terms: 30,
+    },
     setup: { step: 4, finished: true, pendingPlan: null },
     plan: 'solo',
     period: 'monthly',
@@ -200,9 +290,9 @@ export function demoAccount(now: string): Account {
 /** Twelve sample clients' worth of work for an account that asks for it: six invoices. */
 export function sampleFor(account: Account, now: string): Pick<Account, 'clients' | 'invoices'> {
   const demo = demoAccount(now)
-  const clients = demo.clients.slice(0, 4).filter(
-    (client) => !account.clients.some((held) => held.id === client.id),
-  )
+  const clients = demo.clients
+    .slice(0, 4)
+    .filter((client) => !account.clients.some((held) => held.id === client.id))
   const ids = new Set(demo.clients.slice(0, 4).map((client) => client.id))
   const taken = new Set(account.invoices.map((invoice) => invoice.number))
   const invoices = demo.invoices
