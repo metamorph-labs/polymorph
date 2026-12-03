@@ -904,6 +904,9 @@ public struct PMAudioPlayerProps {
   public var onPlay: (@MainActor () -> Void)?
   /// The recording played to its end.
   public var onEnded: (@MainActor () -> Void)?
+  /// The position the player shows changed, in whole seconds: as the recording plays, as a person
+  /// moves the scrubber, and at its end, where it is the length.
+  public var onPositionChange: (@MainActor (Double) -> Void)?
 
   public init(
     src: String,
@@ -912,7 +915,8 @@ public struct PMAudioPlayerProps {
     locale: String? = nil,
     messages: PMAudioPlayerMessages? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
-    onEnded: (@MainActor () -> Void)? = nil
+    onEnded: (@MainActor () -> Void)? = nil,
+    onPositionChange: (@MainActor (Double) -> Void)? = nil
   ) {
     self.src = src
     self.label = label
@@ -921,6 +925,7 @@ public struct PMAudioPlayerProps {
     self.messages = messages
     self.onPlay = onPlay
     self.onEnded = onEnded
+    self.onPositionChange = onPositionChange
   }
 }
 
@@ -4386,6 +4391,12 @@ public protocol PMFormFieldRendering: View {
 
 // MARK: - FormPage
 
+/// `FormPage.stepFocus`.
+public enum PMFormPageStepFocus: String, CaseIterable, Sendable {
+  case heading
+  case none
+}
+
 /// FormPage's props (`design/archetypes/form-page.md`): The create/edit screen.
 public struct PMFormPageProps {
   /// Added by the native contract, not from the spec: what the page draws in its body while the
@@ -4407,6 +4418,9 @@ public struct PMFormPageProps {
   /// destructive tertiary action such as "Delete…", routed through ConfirmDialog.
   public var leadingAction: PMContent?
   public var onSubmit: (@MainActor () -> Void)?
+  /// Where focus goes when the step of a flow changes after the page is drawn: the new step's
+  /// heading, or `none` to leave it where it is, for a product that moves it itself.
+  public var stepFocus: PMFormPageStepFocus?
   /// Cards of FormFields.
   public var children: PMContent
 
@@ -4420,6 +4434,7 @@ public struct PMFormPageProps {
     onBack: (@MainActor () -> Void)? = nil,
     leadingAction: PMContent? = nil,
     onSubmit: (@MainActor () -> Void)? = nil,
+    stepFocus: PMFormPageStepFocus? = nil,
     children: PMContent
   ) {
     self.loadStatus = loadStatus
@@ -4431,6 +4446,7 @@ public struct PMFormPageProps {
     self.onBack = onBack
     self.leadingAction = leadingAction
     self.onSubmit = onSubmit
+    self.stepFocus = stepFocus
     self.children = children
   }
 }

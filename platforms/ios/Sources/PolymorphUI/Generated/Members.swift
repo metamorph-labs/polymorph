@@ -380,7 +380,8 @@ extension PMAudioPlayer {
     locale: String? = nil,
     messages: PMAudioPlayerMessages? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
-    onEnded: (@MainActor () -> Void)? = nil
+    onEnded: (@MainActor () -> Void)? = nil,
+    onPositionChange: (@MainActor (Double) -> Void)? = nil
   ) {
     self.init(props: PMAudioPlayerProps(
       src: src,
@@ -389,7 +390,8 @@ extension PMAudioPlayer {
       locale: locale,
       messages: messages,
       onPlay: onPlay,
-      onEnded: onEnded
+      onEnded: onEnded,
+      onPositionChange: onPositionChange
     ))
   }
 }
@@ -2218,6 +2220,7 @@ extension PMFormPage {
     onBack: (@MainActor () -> Void)? = nil,
     @ViewBuilder leadingAction: () -> LeadingActionContent = { EmptyView() },
     onSubmit: (@MainActor () -> Void)? = nil,
+    stepFocus: PMFormPageStepFocus? = nil,
     @ViewBuilder children: () -> Content
   ) {
     self.init(props: PMFormPageProps(
@@ -2230,6 +2233,7 @@ extension PMFormPage {
       onBack: onBack,
       leadingAction: LeadingActionContent.self == EmptyView.self ? nil : AnyView(leadingAction()),
       onSubmit: onSubmit,
+      stepFocus: stepFocus,
       children: AnyView(children())
     ))
   }

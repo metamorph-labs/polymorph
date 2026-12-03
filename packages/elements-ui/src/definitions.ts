@@ -1652,7 +1652,11 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       messages: 'property',
       src: 'string',
     },
-    events: { onEnded: { type: 'poly-ended' }, onPlay: { type: 'poly-play' } },
+    events: {
+      onEnded: { type: 'poly-ended' },
+      onPlay: { type: 'poly-play' },
+      onPositionChange: { type: 'poly-position-change' },
+    },
     slots: [],
   },
   'poly-separator': {
@@ -2523,7 +2527,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-form-page': {
     tag: 'poly-form-page',
     member: 'FormPage',
-    props: { backLabel: 'string', description: 'string', title: 'string' },
+    props: { backLabel: 'string', description: 'string', stepFocus: 'string', title: 'string' },
     events: {
       onBack: { type: 'poly-back', listened: true },
       onSubmit: { type: 'poly-submit', listened: true },

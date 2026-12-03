@@ -1,11 +1,15 @@
+import { tick } from 'svelte'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { FORM_PAGE_LEADING, formPageRowLaw } from '@polymorph/conformance/form-page-row'
+import { formPageStepsLaw } from '@polymorph/conformance/form-page-steps'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { mount, render } from '../mount'
 import FormPageHarness from '../testing/FormPageHarness.svelte'
+import FormPageStepsHarness from '../testing/FormPageStepsHarness.svelte'
+import { live } from '../testing/live.svelte'
 import { states } from './form-page.states.svelte'
 
 /**
@@ -71,5 +75,29 @@ formPageRowLaw({
     const entry = states.entries.find((candidate) => candidate.name === FORM_PAGE_LEADING)
     if (entry === undefined) throw new Error(`FormPage's fixture has no "${FORM_PAGE_LEADING}"`)
     return mount(entry)
+  },
+})
+
+/**
+ * Where focus goes when the step of a FormPage's flow changes, as
+ * `@polymorph/conformance/form-page-steps` states it for every web shell
+ * (`testing/FormPageStepsHarness.svelte`). A prop the law does not pass is
+ * `undefined`, which the page reads as its default.
+ */
+formPageStepsLaw({
+  shell: 'Svelte',
+  async mount(props) {
+    const held = live({
+      stepFocus: undefined as 'heading' | 'none' | undefined,
+      invalid: false as boolean | undefined,
+      ...props,
+    })
+    await render(FormPageStepsHarness, held)
+    return {
+      set(next) {
+        Object.assign(held, next)
+        return tick()
+      },
+    }
   },
 })

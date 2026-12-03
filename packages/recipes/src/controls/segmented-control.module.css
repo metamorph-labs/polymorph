@@ -15,11 +15,12 @@
 
 /* Never wider than its container. Offered less than its natural width, as in a
    settings row on a phone, the track takes the width it is offered, the segments
-   still share it equally, and a label that does not fit ends in an ellipsis. The
-   whole label stays the segment's name, because the text is all in the
-   document. The SwiftUI and Compose members do the same. Without the cap the
-   track's widest label times the count is its least width, and it runs past the
-   edge of whatever holds it. */
+   still share it equally, each segment's side padding gives way down to its least
+   (`.segment` below), and only then does a label that does not fit end in an
+   ellipsis. The whole label stays the segment's name, because the text is all in the
+   document. The SwiftUI and Compose members share the width and cut a label the same
+   way, at their full padding. Without the cap the track's widest label times the count
+   is its least width, and it runs past the edge of whatever holds it. */
 .track {
   display: inline-grid;
   grid-auto-columns: minmax(0, 1fr);
@@ -39,7 +40,17 @@
 
 /* A full-height cell. The chip inset below is visual only. The chip is drawn inside the
    segment rather than created by track padding, so each segment's hit area is the full
-   track height and meets the minimum target size at every density. */
+   track height and meets the minimum target size at every density.
+
+   The side padding gives way before the label is cut. The segment's padding is the least
+   side space, `--pm-space-3`, which keeps the text clear of the segment's edge and of the
+   chip's, inset half `--pm-space-2` inside it. The rest of the designed padding (§2's
+   padding-x) is a spacer on each side, `::before` and `::after`, which shrinks to nothing
+   while the label keeps its width. The label does not shrink: it takes the room the icon
+   leaves, at most, and only then ends in an ellipsis. A segment with room draws the spacers
+   whole, so the padding is §2's and the drawing is the same as with padding alone. The
+   icon–label gap is the icon's margin, because a flex gap would also fall between each
+   spacer and the content. */
 .segment {
   composes: focusRing from '../conventions/focus.module.css';
   position: relative;
@@ -47,6 +58,7 @@
   align-items: center;
   justify-content: center;
   min-inline-size: 0;
+  padding-inline: var(--pm-space-3);
   color: var(--pm-text-secondary);
   white-space: nowrap;
   cursor: pointer;
@@ -55,9 +67,14 @@
   border-radius: var(--pm-radius-sm);
 }
 
+.segment::before,
+.segment::after {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  content: '';
+}
+
 .track[data-size='sm'] .segment {
-  gap: var(--pm-space-2);
-  padding-inline: var(--pm-space-4);
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);
@@ -65,14 +82,22 @@
   letter-spacing: var(--pm-text-xs-tracking);
 }
 
+.track[data-size='sm'] .segment::before,
+.track[data-size='sm'] .segment::after {
+  flex-basis: calc(var(--pm-space-4) - var(--pm-space-3));
+}
+
 .track[data-size='md'] .segment {
-  gap: var(--pm-space-3);
-  padding-inline: var(--pm-space-5);
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);
   font-weight: var(--pm-text-sm-weight);
   line-height: var(--pm-text-sm-line-height);
   letter-spacing: var(--pm-text-sm-tracking);
+}
+
+.track[data-size='md'] .segment::before,
+.track[data-size='md'] .segment::after {
+  flex-basis: calc(var(--pm-space-5) - var(--pm-space-3));
 }
 
 /* The chip surface. Radix mounts it with the checked state, and it appears without
@@ -97,11 +122,32 @@
   align-items: center;
 }
 
+/* The label keeps its width while the spacers shrink, and is never wider than the room
+   the segment's least padding and its icon leave: there it ends in an ellipsis. */
 .label {
   position: relative;
+  flex: none;
   min-inline-size: 0;
+  max-inline-size: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+/* The icon–label gap (§2), and the label's room beside the icon at each size. */
+.track[data-size='sm'] .glyph {
+  margin-inline-end: var(--pm-space-2);
+}
+
+.track[data-size='sm'] .glyph + .label {
+  max-inline-size: calc(100% - var(--pm-icon-size-sm) - var(--pm-space-2));
+}
+
+.track[data-size='md'] .glyph {
+  margin-inline-end: var(--pm-space-3);
+}
+
+.track[data-size='md'] .glyph + .label {
+  max-inline-size: calc(100% - var(--pm-icon-size-md) - var(--pm-space-3));
 }
 
 /* states -------------------------------------------------------------------- */

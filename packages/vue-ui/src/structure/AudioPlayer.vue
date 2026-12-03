@@ -62,7 +62,7 @@ const props = withDefaults(defineProps<AudioPlayerProps>(), {
     failed: 'The recording could not be loaded',
   }),
 })
-const emit = defineEmits<{ ended: []; play: [] }>()
+const emit = defineEmits<{ ended: []; play: []; positionChange: [seconds: number] }>()
 const uid = useId()
 const playing = ref(false)
 const finished = ref(false)
@@ -70,6 +70,7 @@ const elapsed = ref(0)
 const fileLength = ref(null as number | null)
 const failed = ref(null as string | null)
 const scrub = ref(null as number | null)
+const reported = ref(0)
 const audio = useTemplateRef<HTMLElement>('audio')
 const root = useTemplateRef<HTMLElement>('root')
 const known = computed(
@@ -163,9 +164,14 @@ const effect1 = () => {
 }
 onMounted(effect1)
 watch(() => props.src, effect1, { flush: 'post' })
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  position.value !== reported.value &&
+    ((reported.value = position.value), emit('positionChange', position.value))
+}
+watch(() => position.value, effect2, { flush: 'post' })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'AudioPlayer',
     element: () => root.value,
@@ -178,12 +184,12 @@ const effect2 = () => {
     actions: {},
     withholds: () => root.value,
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>

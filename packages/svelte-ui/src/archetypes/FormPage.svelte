@@ -6,9 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { type Snippet } from 'svelte'
+import { onDestroy, type Snippet } from 'svelte'
 
-import { joinSlot } from '@polymorph/svelte'
+import { followFormSteps, joinSlot, watchEffect } from '@polymorph/svelte'
 import styles from '@polymorph/recipes/archetypes/form-page.module.css'
 import Inline from '../layout/Inline.svelte'
 import PageHeader from '../structure/PageHeader.svelte'
@@ -37,6 +37,11 @@ export interface FormPageProps {
    */
   onBack?: () => void
   onSubmit?: () => void
+  /**
+   * Where focus goes when the step of a flow changes after the page is drawn: the new step's
+   * heading, or `none` to leave it where it is, for a product that moves it itself.
+   */
+  stepFocus?: 'heading' | 'none'
   title: string
 }
 </script>
@@ -50,6 +55,7 @@ let {
   leadingAction,
   onBack,
   onSubmit,
+  stepFocus = 'heading',
   title,
 }: FormPageProps = $props()
 const joined = joinSlot(undefined, () => ({}))
@@ -73,6 +79,7 @@ const slots = {
   },
 }
 let form = $state<HTMLElement | null>(null)
+let page = $state<HTMLElement | null>(null)
 const submit = $derived((event: Event) => {
   event.preventDefault()
   const invalid = form?.querySelector<HTMLElement>('[aria-invalid="true"]')
@@ -88,11 +95,21 @@ const submit = $derived((event: Event) => {
       refused.focus()
   })
 })
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = followFormSteps(page, stepFocus)
+  release1 = () => {
+    ran()
+  }
+}
+watchEffect(effect1, { watch: () => stepFocus })
+onDestroy(() => release1?.())
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
-  }<div class={styles.page} data-member="form-page"
+  }<div bind:this={page} class={styles.page} data-member="form-page"
     ><PageHeader
       {title}
       {description}

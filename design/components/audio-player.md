@@ -41,10 +41,13 @@ playlist: the application lays out several players, and the players keep to one 
 | `messages` | `AudioPlayerMessages` | English | the localization seam: every word the member writes itself |
 | `onPlay` | `() => void` | — | the recording started playing. A conversation marks a voice message heard with it, as a messaging app's receipt does |
 | `onEnded` | `() => void` | — | the recording played to its end. An app that counts a message as heard only when it was heard through uses this one |
+| `onPositionChange` | `(seconds: number) => void` | — | the position the player shows changed, in whole seconds: as the recording plays, as the reader moves the scrubber, and at the end, where it is the length ([Behaviour](#behaviour)). It is not called for the position the player is first drawn at. An app that follows a transcript along the recording, or keeps how far a call was heard, reads it |
 
-There is no `onPause`, because a pause changes nothing the application holds. There is no
-`playing` prop and no way to start a player from code: a recording plays when the reader
-presses its Button, and a browser may refuse to play without a press in any case.
+There is no `onPause`, because a pause changes nothing the application holds: the position
+stops changing, so `onPositionChange` is not called. There is no `position` prop and no way to
+move a player from code. There is no `playing` prop and no way to start a player from code: a
+recording plays when the reader presses its Button, and a browser may refuse to play without a
+press in any case.
 
 ```ts
 interface AudioPlayerMessages {
@@ -90,6 +93,11 @@ test finds them in every renderer.
   lengths, so a screen reader hears "5 seconds of 18 seconds", not "5". While the reader drags
   it, the clock follows the thumb, and the recording moves when they let go: the Slider's
   commit, which a keyboard step makes at once. A seek after the end leaves the ended state.
+- **The position** the clock shows is what `onPositionChange` reports, each time it changes:
+  once a second while the recording plays, each second the thumb passes while the reader drags
+  it, the length at the end if the last second played was not already the length, and zero for
+  a new `src`. The recording playing on under a drag does not change it, because the clock
+  follows the thumb.
 - **One at a time.** When a player starts, every other AudioPlayer on the page pauses, in
   whatever framework it is drawn (`pauseOtherPlayers`, which finds them by their
   `data-member`). Two recordings that play over each other cannot be followed, and a browser

@@ -406,8 +406,9 @@ fun PMAudioPlayer(
     messages: PMAudioPlayerMessages? = null,
     onPlay: (() -> Unit)? = null,
     onEnded: (() -> Unit)? = null,
+    onPositionChange: ((Double) -> Unit)? = null,
 ) {
-    PMAudioPlayer.Render(PMAudioPlayerProps(src = src, label = label, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded))
+    PMAudioPlayer.Render(PMAudioPlayerProps(src = src, label = label, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded, onPositionChange = onPositionChange))
 }
 
 /**
@@ -1657,9 +1658,10 @@ fun PMFormPage(
     onBack: (() -> Unit)? = null,
     leadingAction: PMContent? = null,
     onSubmit: (() -> Unit)? = null,
+    stepFocus: PMFormPageStepFocus? = null,
     children: PMContent,
 ) {
-    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, actions = actions, description = description, backLabel = backLabel, onBack = onBack, leadingAction = leadingAction, onSubmit = onSubmit, children = children))
+    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, actions = actions, description = description, backLabel = backLabel, onBack = onBack, leadingAction = leadingAction, onSubmit = onSubmit, stepFocus = stepFocus, children = children))
 }
 
 /**

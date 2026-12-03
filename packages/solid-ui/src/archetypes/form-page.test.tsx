@@ -1,8 +1,13 @@
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import type { JSX } from 'solid-js'
+import { createSignal, type JSX } from 'solid-js'
 
 import { FORM_PAGE_LEADING, formPageRowLaw } from '@polymorph/conformance/form-page-row'
+import {
+  FORM_PAGE_STEPS,
+  formPageStepsLaw,
+  type FormPageStepsProps,
+} from '@polymorph/conformance/form-page-steps'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import Button from '../controls/Button'
@@ -10,6 +15,7 @@ import FormField from '../controls/FormField'
 import Input from '../controls/Input'
 import { mount } from '../mount'
 import Card from '../structure/Card'
+import Stepper from '../structure/Stepper'
 import FormPage from './FormPage'
 import { states } from './form-page.states'
 
@@ -82,5 +88,47 @@ formPageRowLaw({
     const entry = states.entries.find((candidate) => candidate.name === FORM_PAGE_LEADING)
     if (entry === undefined) throw new Error(`FormPage's fixture has no "${FORM_PAGE_LEADING}"`)
     return mount(() => entry.render())
+  },
+})
+
+/**
+ * Where focus goes when the step of a FormPage's flow changes, as
+ * `@polymorph/conformance/form-page-steps` states it for every web shell. The
+ * flow's props are a signal, as an application holds them.
+ */
+formPageStepsLaw({
+  shell: 'Solid',
+  async mount(props) {
+    const [held, setHeld] = createSignal<FormPageStepsProps>(props)
+    await mount(() => (
+      <FormPage
+        title="Set up Northwind"
+        stepFocus={held().stepFocus}
+        actions={
+          <>
+            <Button variant="outline" tone="neutral" label="Back" />
+            <Button label="Continue" />
+          </>
+        }
+      >
+        <Stepper
+          steps={FORM_PAGE_STEPS.map((label, index) => ({
+            label,
+            ...(held().invalid === true && index === held().step ? { error: true } : {}),
+          }))}
+          activeIndex={held().step}
+        />
+        <Card title={FORM_PAGE_STEPS[held().step]}>
+          <FormField label="Name" error={held().invalid === true ? 'Name the file' : undefined}>
+            <Input />
+          </FormField>
+        </Card>
+      </FormPage>
+    ))
+    return {
+      set(next) {
+        setHeld((was) => ({ ...was, ...next }))
+      },
+    }
   },
 })

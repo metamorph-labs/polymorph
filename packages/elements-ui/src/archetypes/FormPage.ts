@@ -11,7 +11,7 @@ import FormPage, { type FormPageProps } from '@polymorph/solid-ui/archetypes/For
 export const definition: ElementDefinition = {
   tag: 'poly-form-page',
   member: 'FormPage',
-  props: { backLabel: 'string', description: 'string', title: 'string' },
+  props: { backLabel: 'string', description: 'string', stepFocus: 'string', title: 'string' },
   events: {
     onBack: { type: 'poly-back', listened: true },
     onSubmit: { type: 'poly-submit', listened: true },
@@ -22,7 +22,7 @@ export const definition: ElementDefinition = {
 /** The `<poly-form-page>` element. */
 export type PolyFormPageElement = MemberElement<
   FormPageProps,
-  'backLabel' | 'description' | 'title'
+  'backLabel' | 'description' | 'stepFocus' | 'title'
 >
 
 export const PolyFormPage = define(definition, FormPage)

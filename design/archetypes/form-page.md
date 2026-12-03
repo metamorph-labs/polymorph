@@ -21,6 +21,7 @@ NewTicketPage (the new-ticket screen of the workbench's demo product) is built o
 | `actions` | `ReactNode` required | the committing row |
 | `leadingAction` | `ReactNode` | one action at the start of the actions row, apart from `actions`, which stay at its end: a destructive tertiary action such as "Delete…". Absent, the row is `actions` alone |
 | `onSubmit` | `() => void` | wraps children in a real `<form>`. Enter submits from fields |
+| `stepFocus` | `'heading' \| 'none'` | where focus goes when the step of a flow changes after the page is drawn ([A flow of steps](#a-flow-of-steps)). Default `'heading'`: the new step's heading. `'none'` leaves focus where it is, for a product that moves it itself |
 
 **Actions law:** exactly one `solid` Button: the submit, `solid/accent`, or `solid/danger`
 only when the form's whole purpose is deletion. Cancel or back is `ghost`/`outline`
@@ -72,10 +73,28 @@ A setup flow inside the shell (create a collection, upload a first file, read it
 address) is a FormPage for each step. A `Stepper` is the first child, above the step's Card,
 and reports where the reader is. The committing row holds the step's actions: the way back is
 `outline`/`neutral` and the way on is the row's one `solid`. A completed step is revisited
-through the Stepper's `onStepSelect`. The archetype adds nothing for it: the page's gutter
+through the Stepper's `onStepSelect`. The archetype adds no layout for it: the page's gutter
 already separates the progress from the card, and a step's fields are a form like any other. A
 flow that runs before the shell exists, such as creating an account, is a step of `AuthPage`
 (`auth-page.md`).
+
+**Focus on a new step.** The page reads the step from the Stepper among its children, the step
+that carries `aria-current="step"`, so the caller passes no second copy of it. When that step
+changes after the page is drawn, the new step's heading takes focus a frame later, once the step
+is drawn: the first heading after the Stepper (the step's Card title), or the page's `<h1>` when
+no heading follows it. The heading takes focus as a page arrival's does (`app-shell.md`,
+Routing): `tabindex="-1"` for the move, given back when focus leaves it. A screen reader then
+reads the new step, and the next Tab reaches its first control. Without the move, the button that
+was pressed keeps focus, and the next Tab leaves the form. Focus moves only from inside the page
+or from the document's body: focus in a dialog over the page, or elsewhere in the shell, stays.
+The step the page is first drawn on is no change, and neither is a change of anything else on the
+page, such as a refused submit marking the step `error`. `stepFocus="none"` turns the move off,
+for a product that moves focus itself, to the step's first field for example. No contract
+statement can say a step change, so a law holds it in every web renderer.
+
+On iOS and Android the page draws nothing from `stepFocus`: its children are content it cannot
+read into, so it finds neither the Stepper's step nor the step's heading. A product that moves
+VoiceOver's or TalkBack's focus on a new step does so itself.
 
 ## States
 
@@ -87,7 +106,8 @@ FormPage takes no `onRefresh` (`list-page.md`, Refreshing): its body is what the
 and loading it again would put the stored values over the typed ones.
 
 ## Motion / Icons — composition's. A11y — real `<form>`; the actions row is inside
-it; Enter-to-submit works from any field; errors surface per FormField (the first
+it; Enter-to-submit works from any field; a new step of a flow takes focus at its heading
+([A flow of steps](#a-flow-of-steps)); errors surface per FormField (the first
 invalid field receives focus on a failed submit, an archetype behaviour stated here so
 every form ships it). A failed submit is one made while a field is invalid, which the page does
 not pass on, and one the handler refuses by marking fields invalid: once the page is drawn with

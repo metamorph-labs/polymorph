@@ -62,6 +62,7 @@
     "./scroll-body": "./src/scroll-body.ts",
     "./modal-focus-return": "./src/modal-focus-return.ts",
     "./form-page-row": "./src/form-page-row.ts",
+    "./form-page-steps": "./src/form-page-steps.ts",
     "./tree-select": "./src/tree-select.ts",
     "./select-value": "./src/select-value.ts",
     "./rating": "./src/rating.ts",

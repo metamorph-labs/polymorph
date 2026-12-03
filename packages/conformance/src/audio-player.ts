@@ -11,7 +11,8 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * one part's role, name or attribute, or a key's effect on it
  * (`docs/conformance.md`). This law reads what the grammar cannot state: the
  * media element's own state after a press, a recording played to its end, a
- * second player paused by the first, a seek, and a file that fails.
+ * second player paused by the first, a seek, the position reported to the
+ * application, and a file that fails.
  *
  * Every recording is silence the law makes as a WAV file, so no sound file is
  * kept in the repository. Each test presses the Button, because a browser may
@@ -26,6 +27,7 @@ export interface AudioPlayerLawProps {
   duration?: number
   onPlay?: () => void
   onEnded?: () => void
+  onPositionChange?: (seconds: number) => void
 }
 
 export interface AudioPlayerLaw {
@@ -205,6 +207,43 @@ export function audioPlayerLaw({ shell, mount }: AudioPlayerLaw): void {
       expect(scrubber.getAttribute('aria-valuenow')).toBe('2')
       expect(scrubber.getAttribute('aria-valuetext')).toBe('2 seconds of 5 seconds')
       expect(clockOf(player)).toBe('0:02/0:05')
+    })
+
+    it('reports each second the clock shows as it plays, and the length at the end, but not its first draw', async () => {
+      const moved = vi.fn<(seconds: number) => void>()
+      await mount({
+        src: silentRecording(2),
+        duration: 2,
+        label: 'Voice message from Ada',
+        onPositionChange: moved,
+      })
+      const player = only()
+
+      // The file gives the length the app passed, so nothing the clock shows changes.
+      await vi.waitFor(() => expect(audioOf(player).readyState).toBeGreaterThanOrEqual(1), PLAYS)
+      expect(moved).not.toHaveBeenCalled()
+
+      await press(player)
+      await vi.waitFor(() => expect(player.getAttribute('data-state')).toBe('ended'), PLAYS)
+      expect(moved.mock.calls).toEqual([[1], [2]])
+    })
+
+    it('reports the second the scrubber is moved to', async () => {
+      const moved = vi.fn<(seconds: number) => void>()
+      await mount({
+        src: silentRecording(5),
+        duration: 5,
+        label: 'Voice message from Ada',
+        onPositionChange: moved,
+      })
+      const scrubber = scrubberOf(only())
+
+      scrubber.focus()
+      await userEvent.keyboard('{ArrowRight}')
+      await vi.waitFor(() => expect(moved.mock.calls).toEqual([[1]]), PLAYS)
+      await userEvent.keyboard('{ArrowRight}')
+      await vi.waitFor(() => expect(moved.mock.calls).toEqual([[1], [2]]), PLAYS)
+      expect(scrubber.getAttribute('aria-valuenow')).toBe('2')
     })
 
     it('says when the file cannot be loaded, and keeps the Button to ask for it again', async () => {

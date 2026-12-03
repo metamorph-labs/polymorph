@@ -21,8 +21,10 @@
 // other cannot be followed. `onPlay` is called when playback starts and
 // `onEnded` when it reaches the end. While the scrubber is dragged the clock
 // follows it, and the recording moves when it is let go; TalkBack's
-// adjustments move it a second at a time. A player that leaves the
-// composition pauses and lets go of its recording.
+// adjustments move it a second at a time. `onPositionChange` is called with the
+// second the clock shows each time it changes, and not for the one first
+// drawn. A player that leaves the composition pauses and lets go of its
+// recording.
 //
 // When the file cannot be loaded, the scrubber and the time give way to the
 // `error` glyph in `danger.text` and `messages.failed`; the Button stays
@@ -48,7 +50,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -73,6 +77,7 @@ object PMAudioPlayer : PMAudioPlayerRendering {
         val units = pmSpokenUnits(props.locale)
         val onPlay by rememberUpdatedState(props.onPlay)
         val onEnded by rememberUpdatedState(props.onEnded)
+        val onPositionChange by rememberUpdatedState(props.onPositionChange)
         val playback = remember(props.src, engine) { PMAudioPlayback() }
         // The second the scrubber is dragged to, until it is let go.
         var scrub by remember(playback) { mutableStateOf<Double?>(null) }
@@ -87,6 +92,14 @@ object PMAudioPlayer : PMAudioPlayerRendering {
         val failing = unavailable || playback.failed
         val seekable = !failing && total >= 1
         val position = if (playback.ended) total else minOf(scrub ?: playback.elapsed.toDouble(), total)
+        // The second last reported, first the one first drawn, so that one is not reported.
+        var reported by remember { mutableDoubleStateOf(position) }
+        LaunchedEffect(position) {
+            if (position != reported) {
+                reported = position
+                onPositionChange?.invoke(position)
+            }
+        }
         // Failed first: a failed player is neither playing nor ended.
         val attributes = when {
             failing -> mapOf("state" to "failed")

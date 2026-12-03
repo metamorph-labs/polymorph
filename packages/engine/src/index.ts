@@ -315,6 +315,7 @@ export { anchorFocusReturns, anchorProps, syncTriggerAnchor } from './convention
 export type { FocusHandlerNames } from './conventions/trigger-anchor'
 
 export { arriveAtPage, focusFromScript } from './conventions/page-arrival'
+export { followFormSteps } from './conventions/form-steps'
 
 export { DIFF_LINES_LIMIT, diffLines, diffRuns } from './conventions/diff'
 export type { DiffRow, DiffRowKind, DiffRun } from './conventions/diff'
