@@ -31,6 +31,8 @@ const PHONE = { width: 420, height: 800 }
 const DESKTOP = { width: 1280, height: 800 }
 
 interface Opened {
+  /** The surface's panel, which focus moves into as it opens. */
+  readonly panel: HTMLElement
   readonly body: HTMLElement
   /** The surface's accessible name, which the body takes. */
   readonly name: string
@@ -55,7 +57,7 @@ function modal(member: 'dialog' | 'drawer'): () => Opened {
     if (panel === null) throw new Error(`the ${member} is not open`)
     const body = panel.querySelector<HTMLElement>('[data-dialog-part="body"]')
     if (body === null) throw new Error(`the ${member} draws no body`)
-    return { body, name: panel.querySelector('h2')?.textContent?.trim() ?? '' }
+    return { panel, body, name: panel.querySelector('h2')?.textContent?.trim() ?? '' }
   }
 }
 
@@ -66,7 +68,7 @@ function sheet(): Opened {
   if (body === null || panel === null || panel === undefined) {
     throw new Error('the popover is not open as a sheet')
   }
-  return { body, name: harness.nameOf(panel) }
+  return { panel, body, name: harness.nameOf(panel) }
 }
 
 const SURFACES: readonly Surface[] = [
@@ -120,7 +122,7 @@ export function scrollBodyLaw({ shell, adapter }: ScrollBodyLaw): void {
       }
 
       it('makes a body that overflows a tab stop, named as the surface is, that the keys scroll', async () => {
-        const { body, name } = await open(long)
+        const { panel, body, name } = await open(long)
         await vi.waitFor(() => {
           expect(body.scrollHeight, 'the body does not overflow').toBeGreaterThan(body.clientHeight)
           expect(body.tabIndex, 'the body is not a tab stop').toBe(0)
@@ -129,6 +131,13 @@ export function scrollBodyLaw({ shell, adapter }: ScrollBodyLaw): void {
         expect(name).not.toBe('')
         expect(harness.nameOf(body)).toBe(name)
 
+        // A Zag machine moves focus into the panel after the panel opens, so the law focuses the
+        // body only once focus is in the panel, or the move would take focus from the body.
+        await vi.waitFor(
+          () =>
+            expect(panel.contains(document.activeElement), 'focus is not in the panel').toBe(true),
+          WAIT,
+        )
         body.focus()
         expect(document.activeElement).toBe(body)
         await userEvent.keyboard('{PageDown}')

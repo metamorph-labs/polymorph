@@ -53,6 +53,22 @@ async function focusIn(member: string): Promise<HTMLElement> {
   }, WAIT)
 }
 
+/**
+ * Waits until the open surface has hidden `outside`, a control on the page behind it. A modal
+ * surface hides the rest of the page once it has set up, which a Zag machine does a frame after
+ * the surface opens, and it handles Escape from then on.
+ */
+async function hidden(outside: HTMLElement): Promise<void> {
+  await vi.waitFor(
+    () =>
+      expect(
+        outside.closest('[inert], [aria-hidden="true"]'),
+        'the page behind the surface is not hidden',
+      ).not.toBeNull(),
+    WAIT,
+  )
+}
+
 export function modalFocusReturnLaw({ shell, adapter }: ModalFocusReturnLaw): void {
   describe(`${shell} — focus returns to the control a modal surface was opened from`, () => {
     beforeAll(installTestTheme)
@@ -77,6 +93,7 @@ export function modalFocusReturnLaw({ shell, adapter }: ModalFocusReturnLaw): vo
         WAIT,
       )
       expect(panel.contains(document.activeElement)).toBe(true)
+      await hidden(opener)
 
       await userEvent.keyboard('{Escape}')
       await vi.waitFor(() => expect(document.activeElement).toBe(opener), WAIT)
@@ -94,6 +111,8 @@ export function modalFocusReturnLaw({ shell, adapter }: ModalFocusReturnLaw): vo
         const menu = document.querySelector('[role="menu"]')
         expect(menu, 'the menu is not open').not.toBeNull()
         expect(menu?.textContent).toContain('Delete')
+        // A Zag menu takes focus a frame after it opens, and its keys act from then on.
+        expect(menu?.contains(document.activeElement), 'focus is not in the menu').toBe(true)
       }, WAIT)
       // The first command is highlighted as the menu opens from the keyboard, so Delete is the next.
       await userEvent.keyboard('{ArrowDown}')
@@ -105,6 +124,7 @@ export function modalFocusReturnLaw({ shell, adapter }: ModalFocusReturnLaw): vo
       }, WAIT)
       await userEvent.keyboard('{Enter}')
       await focusIn('confirm-dialog')
+      await hidden(trigger)
 
       await userEvent.keyboard('{Escape}')
       await vi.waitFor(() => {
