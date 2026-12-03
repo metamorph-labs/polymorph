@@ -634,6 +634,10 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   wraps it in, is held by `contextMenuLayoutLaw`
   (`packages/conformance/src/context-menu-layout.ts`), which every shell's `context-menu.test`
   calls with a mount of its own, and the React member's test too.
+  That a SegmentedControl offered less than its natural width takes the width it is offered,
+  its segments equal and a label that does not fit cut with an ellipsis, is held by
+  `segmentedControlFitLaw` (`packages/conformance/src/segmented-control-fit.ts`), which every
+  shell's `segmented-control.test` calls with a mount of its own, and the React member's test too.
 - **The value a field reports.** A statement reads a part's state, and not what a handler
   receives. What a PhoneInput reports after typing, a commit, a country chosen and a paste, the
   country a shared calling code takes, what a controlled value draws and the E.164 limit are
