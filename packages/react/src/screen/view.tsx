@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
+import { devWarning } from '@polymorph/engine'
 import { parsePartial } from '@polymorph/screen/partial'
 import { VOCABULARY } from '@polymorph/screen/vocabulary'
 import {
@@ -98,7 +99,8 @@ export interface ScreenSource {
   /**
    * Told each fault once, when it first appears: a prop the member does not
    * take, a component the screen may not draw, an address it may not hold, a
-   * member that threw, and text that stops being JSON.
+   * member that threw, and text that stops being JSON. Without it, a
+   * development build warns once for each fault instead.
    */
   onFault?: (fault: ScreenFault) => void
 }
@@ -115,6 +117,21 @@ function sameData(
     keys.length === Object.keys(b).length &&
     keys.every((key) => Object.prototype.hasOwnProperty.call(b, key) && Object.is(a[key], b[key]))
   )
+}
+
+/**
+ * Tells the host a fault through its `onFault`. A host that gives none is
+ * told in a development build, as a warning, once for each fault as the
+ * screen tells it, so a faulty document drawn with no listener is not silent
+ * while the host is built.
+ */
+function tellFault(onFault: ((fault: ScreenFault) => void) | undefined, fault: ScreenFault): void {
+  if (onFault !== undefined) onFault(fault)
+  else
+    devWarning(
+      true,
+      `ScreenView: a fault at ${fault.path}: ${fault.message}. Give \`onFault\` to handle a screen's faults.`,
+    )
 }
 
 /** The fields of a screen a host can change after it is made. */
@@ -178,13 +195,13 @@ export function useScreen(source: ScreenSource): Screen {
   useLayoutEffect(() => {
     screen.update({
       onAction: (action) => handlers.current.onAction?.(action),
-      onFault: (fault) => handlers.current.onFault?.(fault),
+      onFault: (fault) => tellFault(handlers.current.onFault, fault),
     })
     // The faults found before the host listened: the first drawing's, and those its nodes
     // reported. Told once for each screen, though strict mode runs this twice.
     if (told.current !== screen) {
       told.current = screen
-      for (const fault of screen.faults) handlers.current.onFault?.(fault)
+      for (const fault of screen.faults) tellFault(handlers.current.onFault, fault)
     }
     return () => screen.update({ onAction: undefined, onFault: undefined })
   }, [screen])
@@ -211,7 +228,7 @@ export function useScreen(source: ScreenSource): Screen {
   useEffect(() => {
     if (fault === null || toldError.current === fault) return
     toldError.current = fault
-    handlers.current.onFault?.({ path: '$', message: fault })
+    tellFault(handlers.current.onFault, { path: '$', message: fault })
   }, [fault])
 
   return screen
