@@ -139,7 +139,7 @@ sits rightmost.
 | with a footer | footer actions, the primary rightmost | opening focuses the dismiss, because the primary is destructive |
 | with a form | a field in the body | opening focuses the field |
 | non-dismissible | `dismissible={false}` | no close button |
-| scrolling body | long content | body scrollable, header/footer pinned |
+| scrolling body | long content | body scrollable, header/footer pinned; the body a tab stop named by the title |
 
 `requiredSelectors`: `[data-state="open"]`, `[data-state="closed"]` (exit styling),
 `:focus-visible`.
@@ -166,6 +166,15 @@ Radix modal semantics: focus trap, initial focus (first tabbable in body, else p
 action, else close), focus return to trigger, scroll lock, `aria-labelledby` = title,
 `aria-describedby` = description.
 
+A tab stop is a control the reader reaches with Tab. A control with a negative `tabindex` is not
+one, such as a tab strip's inactive tabs or a toolbar's buttons other than its one stop, which
+arrow keys reach. A RichTextInput's toolbar comes before its text, so a body that starts with one
+opens on the toolbar's stop. Where focus returns is read as the panel opens, before
+anything in it takes focus, so a field that takes focus as it mounts (`autoFocus`) does not stand
+in for the control that opened the panel. A command in a menu stands for the menu's trigger
+(`openedFrom`): the menu closes as its command runs, so a ConfirmDialog that guards a Menu's
+destructive command returns focus to the Menu's trigger.
+
 A destructive Button (`tone="danger"`) never has focus on open, so a stray Enter destroys
 nothing. When the footer's rightmost action is destructive, the panel asks whether the user
 meant it and starts on its leftmost safe action, as `initialFocus="dismiss"` does. When every
@@ -173,6 +182,13 @@ footer action is destructive, focus starts in the body, else on close. A destruc
 the body is passed over in the same way. The order is the engine's `modalFocusTarget`, which
 every renderer's modal surfaces share. Escape and outside click respect `dismissible`. The click
 target is the scrim only, so a click on the panel padding does not close the dialog.
+
+A body that overflows is a tab stop (`tabindex="0"`), a `group` named by the title, so a reader
+who cannot point scrolls it with the arrow and page keys. A field near its top does not bring the
+text below the last field into reach, so the rule does not depend on what the body holds. A body
+that fits is not a stop. It is CodeBlock's rule for a scroll region, and the body takes the name
+ArtifactPane's body takes. The body is measured as it mounts, when its box resizes and when its
+content changes, and it draws the focus mark inside its edge.
 
 The trigger can leave the page while the dialog is open: a confirm that deletes the row the
 trigger was in takes the trigger with it. Focus then goes to the first focusable element after

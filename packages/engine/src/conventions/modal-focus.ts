@@ -29,13 +29,20 @@ const TABBABLE = [
   'input:not([disabled])',
   'select:not([disabled])',
   'textarea:not([disabled])',
-  '[tabindex]:not([tabindex="-1"])',
+  '[tabindex]',
 ]
 
-/** Scoped to one part. Prefixing the whole list at once would scope only its first term. */
+/**
+ * The tab stops in one part. A control with a negative `tabindex` is not one: a toolbar's or a
+ * radio group's other controls, which their arrow keys reach, and a control taken out of the
+ * order. So focus never starts on a control the reader could not have reached with Tab.
+ * Scoped to one part: prefixing the whole list at once would scope only its first term.
+ */
 function tabbableIn(panel: HTMLElement, part: ModalPart): HTMLElement[] {
   const selector = TABBABLE.map((term) => `[data-dialog-part='${part}'] ${term}`).join(', ')
-  return Array.from(panel.querySelectorAll<HTMLElement>(selector))
+  return Array.from(panel.querySelectorAll<HTMLElement>(selector)).filter(
+    (element) => element.tabIndex >= 0,
+  )
 }
 
 /** A destructive Button: the tone every renderer's Button writes on its `<button>`. */

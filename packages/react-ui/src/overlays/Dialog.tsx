@@ -18,6 +18,7 @@ import { memberAttr, useAgentMember, useSupplied, type ControlSize } from '@poly
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import styles from '@polymorph/recipes/overlays/dialog.module.css'
 import { useModalFocus, type InitialFocus } from './modal-focus'
+import { useScrollingBody } from './scrolling-body'
 import { usePhoneViewport } from './sheet'
 
 /**
@@ -140,7 +141,9 @@ export function Dialog({
   const [launchedFrom, setLaunchedFrom] = useState<Element | null>(null)
   const open = openProp ?? uncontrolled
 
-  const focus = useModalFocus(prefer)
+  const focus = useModalFocus(prefer, open)
+  // While the body scrolls, it is a tab stop named by the title (`useScrollingBody`).
+  const [attachBody, bodyAttrs] = useScrollingBody(title)
 
   /** `Dialog`, unless a member without its own panel is using this one. */
   const member = useContext(PanelMember)
@@ -266,7 +269,12 @@ export function Dialog({
                       </DialogPrimitive.Description>
                     )}
 
-                    <div className={styles.body} data-dialog-part="body">
+                    <div
+                      className={styles.body}
+                      data-dialog-part="body"
+                      ref={attachBody}
+                      {...bodyAttrs}
+                    >
                       {children}
                     </div>
 

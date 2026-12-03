@@ -1,4 +1,4 @@
-import { describeMember, fx, js, lit, member, run, slot } from '../dsl'
+import { describeMember, fx, held, hold, js, lit, member, run, slot } from '../dsl'
 
 const noop = js('() => {}')
 
@@ -237,6 +237,37 @@ export default describeMember({
       slots: { trigger: [PROJECT_TRIGGER] },
       // The text is the reader's, not a prop, so the entry types it once the panel is up.
       types: { into: '[data-member="confirm-dialog"] input', text: 'acme-bulling' },
+    },
+    {
+      // A destructive command in a Menu, which the dialog guards, as `menu.md` says it must. The
+      // menu closes as its command runs, so focus returns to the Menu's trigger as the dialog
+      // closes.
+      name: 'opened from a menu command — focus returns to the menu’s trigger',
+      holds: { open: false },
+      before: [
+        fx(
+          'Menu',
+          {
+            items: [
+              { label: 'Rename', onSelect: noop },
+              { label: 'Delete', tone: 'danger', onSelect: hold('open', true) },
+            ],
+          },
+          {
+            trigger: [
+              fx('Button', { variant: 'outline', tone: 'neutral', label: 'Label actions' }),
+            ],
+          },
+        ),
+      ],
+      props: {
+        open: held('open'),
+        onOpenChange: hold('open'),
+        title: 'Delete the label?',
+        description: 'It leaves every ticket it is on.',
+        confirmLabel: 'Delete label',
+        onConfirm: noop,
+      },
     },
   ],
 })

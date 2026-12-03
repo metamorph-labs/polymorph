@@ -16,6 +16,7 @@ import {
   focusPlace,
   focusReturnTarget,
   modalFocusTarget,
+  openedFrom,
   useDirection,
 } from '@polymorph/vue'
 import { usePresence } from '@polymorph/vue/motion'
@@ -67,9 +68,17 @@ defineSlots<{
   footer?: (props: Record<string, never>) => unknown
 }>()
 const uid = useId()
+const entered = ref(null as Element | null)
 const returnTo = ref(null as ReturnType<typeof focusPlace>)
+const overflowing = ref(false)
+const body = useTemplateRef<HTMLElement>('body')
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
+const enterPanel = computed(() => (event: FocusEvent) => {
+  const from = event.relatedTarget
+  if (!(from instanceof Node && panel.value?.contains(from)))
+    entered.value = from instanceof Element ? from : null
+})
 const documentDirection = useDirection()
 const service = useMachine(
   zag.machine,
@@ -95,13 +104,38 @@ const panelPresent = usePresence(() => api.value.open, panel, 'drawer.panel', {
   },
 })
 const effect1 = () => {
-  api.value.open && (returnTo.value = focusPlace(document.activeElement))
+  api.value.open &&
+    (returnTo.value = focusPlace(
+      openedFrom(
+        panel.value?.contains(document.activeElement) ? entered.value : document.activeElement,
+      ),
+    ))
 }
 onMounted(effect1)
 watch(() => api.value.open, effect1, { flush: 'post' })
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
+  const run = () => {
+    overflowing.value = body.value !== null && body.value.scrollHeight > body.value.clientHeight
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [body.value]) if (element) resize?.observe(element)
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [body.value])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release2 = () => {
+    resize?.disconnect()
+    mutation?.disconnect()
+  }
+  run()
+}
+onMounted(effect2)
+watch(() => body.value, effect2, { flush: 'post' })
+onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Drawer',
     element: () => panel.value,
@@ -115,12 +149,12 @@ const effect2 = () => {
         })(),
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -149,6 +183,7 @@ onBeforeUnmount(() => release2?.())
         :data-side="side"
         :data-size="size"
         data-member="drawer"
+        @focusin="enterPanel($event)"
       >
         <!-- header -->
         <div :class="styles.header">
@@ -181,7 +216,14 @@ onBeforeUnmount(() => release2?.())
           </div>
         </div>
         <!-- body -->
-        <div :class="styles.body" data-dialog-part="body">
+        <div
+          ref="body"
+          :class="styles.body"
+          data-dialog-part="body"
+          :tabindex="overflowing ? 0 : undefined"
+          :role="overflowing ? 'group' : undefined"
+          :aria-label="overflowing ? title : undefined"
+        >
           <slot />
         </div>
         <!-- footer -->

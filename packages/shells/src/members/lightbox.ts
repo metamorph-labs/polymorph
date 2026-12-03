@@ -129,7 +129,7 @@ export default describeMember({
     // Where focus returns is recorded as the panel opens, as in Dialog.
     {
       watch: 'api.open',
-      run: 'api.open && ((returnTo = focusPlace(pressed ?? document.activeElement)), (pressed = null))',
+      run: 'api.open && ((returnTo = focusPlace(openedFrom(pressed ?? document.activeElement))), (pressed = null))',
     },
   ],
   // The spec's `agent` fence. A move goes through `travel` and a close through the machine, so

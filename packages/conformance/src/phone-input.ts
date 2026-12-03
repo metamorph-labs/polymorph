@@ -4,6 +4,8 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { expectInReach } from './list-reach'
+
 /**
  * The law for what a PhoneInput reports (`design/components/phone-input.md`),
  * which every web shell's PhoneInput test calls with a mount of its own. A
@@ -314,6 +316,21 @@ export function phoneInputLaw({ shell, mount }: PhoneInputLaw): void {
 
       paste(number(), `+44 ${'8'.repeat(20)}`)
       await vi.waitFor(() => expect(number().value).toBe('8'.repeat(13)))
+    })
+
+    // The country's field drives its list by `aria-activedescendant`, so the list and its options
+    // are in the accessibility tree while it is open (`list-reach.ts`).
+    it('keeps the open list of countries in the accessibility tree', async () => {
+      const { mounted } = field({ countries: ['GB', 'IE', 'US'], defaultCountry: 'GB' })
+      await mounted
+      await userEvent.click(country())
+      await userEvent.keyboard('{ArrowDown}')
+      const list = await vi.waitFor(() => {
+        const element = document.querySelector<HTMLElement>('[role="listbox"]')
+        if (element === null) throw new Error('the country list is not open')
+        return element
+      })
+      await vi.waitFor(() => expectInReach(list))
     })
   })
 }

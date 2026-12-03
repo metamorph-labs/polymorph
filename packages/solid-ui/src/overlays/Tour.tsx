@@ -22,6 +22,7 @@ import {
   focusPlace,
   focusReturnTarget,
   mergeParts,
+  openedFrom,
   revealTourTarget,
   scope,
   tourPlacement,
@@ -199,7 +200,7 @@ export default function Tour(given: TourProps): JSX.Element {
       },
     )
     const effect1 = () => {
-      void (api.value.open && (returnTo.value = focusPlace(document.activeElement)))
+      void (api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement))))
     }
     watchEffect(
       createMemo(() => api.value.open),

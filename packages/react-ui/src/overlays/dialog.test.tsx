@@ -1,14 +1,19 @@
 import { cleanup, render, screen } from '@testing-library/react'
+import { useState } from 'react'
 import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { dialogFitLaw } from '@polymorph/conformance/dialog-fit'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { serverPassed } from '@polymorph/conformance/server-passed'
+import { modalFocusReturnLaw } from '@polymorph/conformance/modal-focus-return'
+import { scrollBodyLaw } from '@polymorph/conformance/scroll-body'
 import { assertGoverned } from '@polymorph/react'
+import { reactAdapter } from '../conformance/react'
 import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
 import { Input } from '../controls/Input'
+import { RichTextInput } from '../controls/RichTextInput'
 import {
   reachCuts,
   shadowCuts,
@@ -331,6 +336,47 @@ describe('focus', () => {
     await vi.waitFor(() =>
       expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Close' })),
     )
+  })
+
+  it('returns focus to its trigger when a field in the body took focus as it mounted', async () => {
+    render(
+      <Dialog title="New label" trigger={<Button label="Add a label" />}>
+        <Input aria-label="Name" autoFocus />
+      </Dialog>,
+    )
+    const trigger = screen.getByRole('button', { name: 'Add a label' })
+    trigger.focus()
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Name' })),
+    )
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(panels()).toHaveLength(0))
+    await vi.waitFor(() => expect(document.activeElement).toBe(trigger))
+  })
+
+  it('returns focus to the control that opened it when a rich text field took focus as it mounted', async () => {
+    function Signature() {
+      const [open, setOpen] = useState(false)
+      return (
+        <>
+          <Button label="Edit the signature" onClick={() => setOpen(true)} />
+          <Dialog open={open} onOpenChange={setOpen} title="Signature">
+            <RichTextInput aria-label="Signature" autoFocus />
+          </Dialog>
+        </>
+      )
+    }
+    render(<Signature />)
+    const opener = screen.getByRole('button', { name: 'Edit the signature' })
+    opener.focus()
+    await userEvent.keyboard('{Enter}')
+    await vi.waitFor(() =>
+      expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Signature' })),
+    )
+    await userEvent.keyboard('{Escape}')
+    await vi.waitFor(() => expect(panels()).toHaveLength(0))
+    await vi.waitFor(() => expect(document.activeElement).toBe(opener))
   })
 
   it('traps the tab loop inside the panel', async () => {
@@ -855,3 +901,17 @@ describe('presentation="sheet" — the bottom sheet, below 30rem', () => {
     expect(getComputedStyle(node).borderBottomLeftRadius).toBe(tokenLength('--pm-radius-lg'))
   })
 })
+
+/**
+ * A Dialog's, a Drawer's or a Popover sheet's body that scrolls is a tab stop named as the surface
+ * is, and one that fits is not, as `@polymorph/conformance/scroll-body` states it for every web
+ * shell.
+ */
+scrollBodyLaw({ shell: 'React', adapter: reactAdapter })
+
+/**
+ * Focus returns to the control a Dialog or a ConfirmDialog was opened from when a field took focus
+ * as the panel mounted, and to a Menu's trigger when a command in it opened the dialog, as
+ * `@polymorph/conformance/modal-focus-return` states it for every web shell.
+ */
+modalFocusReturnLaw({ shell: 'React', adapter: reactAdapter })

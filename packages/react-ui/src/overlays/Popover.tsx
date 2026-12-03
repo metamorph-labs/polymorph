@@ -13,6 +13,7 @@ import {
 
 import { memberAttr, useAgentMember } from '@polymorph/react'
 import styles from '@polymorph/recipes/overlays/popover.module.css'
+import { useScrollingBody } from './scrolling-body'
 import { SheetSurface, usePhoneViewport } from './sheet'
 import { TriggerAnchor } from './trigger-anchor'
 
@@ -124,6 +125,16 @@ export function Popover({
     },
     [lentPanel],
   )
+  // The sheet's body scrolls, and while it does it is a tab stop named by `label`, as Dialog's
+  // body is (`useScrollingBody`).
+  const [attachBody, bodyAttrs] = useScrollingBody(label)
+  const attachSheetBody = useCallback(
+    (node: HTMLDivElement | null) => {
+      attachPanel(node)
+      attachBody(node)
+    },
+    [attachPanel, attachBody],
+  )
   useAgentMember(
     {
       member: 'Popover',
@@ -168,10 +179,11 @@ export function Popover({
               member that uses a sheet. So the identity goes on the one element
               inside it that this member owns, which also uses its classes. */}
           <div
-            ref={attachPanel}
+            ref={attachSheetBody}
             id={panelId}
             className={styles.sheetBody}
             {...memberAttr('Popover')}
+            {...bodyAttrs}
           >
             {/* The holder is this Popover's alone, so no Popover inside reads it. */}
             <LentPanel value={null}>{children}</LentPanel>

@@ -26,6 +26,7 @@ import {
   focusPlace,
   focusReturnTarget,
   modalFocusTarget,
+  openedFrom,
   slottedElements,
   useDirection,
 } from '@polymorph/vue'
@@ -157,7 +158,8 @@ const effect1 = () => {
 watch(() => shown.value, effect1, { flush: 'post' })
 const effect2 = () => {
   api.value.open &&
-    ((returnTo.value = focusPlace(pressed.value ?? document.activeElement)), (pressed.value = null))
+    ((returnTo.value = focusPlace(openedFrom(pressed.value ?? document.activeElement))),
+    (pressed.value = null))
 }
 onMounted(effect2)
 watch(() => api.value.open, effect2, { flush: 'post' })

@@ -11,6 +11,7 @@ import {
   portal,
   slot,
   text,
+  when,
   type FixtureChild,
   type StateEntry,
 } from '../dsl'
@@ -93,11 +94,35 @@ export default describeMember({
     initialFocus: lit('primary'),
     closeLabel: lit('Close'),
   },
-  // Where focus was as the drawer opened, which it returns to as it closes.
-  state: { returnTo: 'null as ReturnType<typeof focusPlace>' },
+  // Where focus was as the drawer opened, which it returns to as it closes; where focus was before
+  // it entered the panel from outside; and whether the body overflows, while which it is a tab
+  // stop named by the title, as Dialog's is.
+  state: {
+    entered: 'null as Element | null',
+    returnTo: 'null as ReturnType<typeof focusPlace>',
+    overflowing: 'false',
+  },
+  derived: {
+    // A field that takes focus as it mounts can enter the panel before the open effect runs, and
+    // then the effect reads where focus came from, as Dialog's does.
+    enterPanel: `(event: FocusEvent) => {
+      const from = event.relatedTarget
+      if (!(from instanceof Node && panel?.contains(from))) entered = from instanceof Element ? from : null
+    }`,
+  },
   effects: [
     // Recorded as the drawer opens, before the trap moves focus into it.
-    { watch: 'api.open', run: 'api.open && (returnTo = focusPlace(document.activeElement))' },
+    {
+      watch: 'api.open',
+      run: 'api.open && (returnTo = focusPlace(openedFrom(panel?.contains(document.activeElement) ? entered : document.activeElement)))',
+    },
+    // Measured as each body mounts, when its box resizes and when its content changes.
+    {
+      watch: 'body',
+      resize: ['body'],
+      mutation: ['body'],
+      run: 'overflowing = body !== null && body.scrollHeight > body.clientHeight',
+    },
   ],
   machine: {
     of: 'dialog',
@@ -171,6 +196,7 @@ export default describeMember({
                 'data-size': 'size',
                 ...identity('Drawer'),
               },
+              on: { focusin: { run: 'enterPanel($event)' } },
               ref: 'panel',
             },
             [
@@ -218,7 +244,17 @@ export default describeMember({
               ]),
               el(
                 'div',
-                { part: 'body', class: ['body'], attrs: { 'data-dialog-part': lit('body') } },
+                {
+                  part: 'body',
+                  class: ['body'],
+                  attrs: {
+                    'data-dialog-part': lit('body'),
+                    tabindex: when('overflowing', '0'),
+                    role: when('overflowing', lit('group')),
+                    'aria-label': when('overflowing', 'title'),
+                  },
+                  ref: 'body',
+                },
                 [slot()],
               ),
               cond('slots.footer', [

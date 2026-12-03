@@ -18,6 +18,7 @@ import {
   classes,
   createDerived,
   elementRef,
+  idPart,
   mergeParts,
   ownerContext,
   provide,
@@ -101,6 +102,10 @@ export default function Tabs(given: TabsProps): JSX.Element {
           value: props.value,
           defaultValue: props.defaultValue ?? props.tabs[0]?.value,
           orientation: props.orientation,
+          ids: {
+            trigger: (value: string) => `${uid}-tab-${idPart(value)}`,
+            content: (value: string) => `${uid}-panel-${idPart(value)}`,
+          },
           onValueChange: (details) => {
             props.onChange?.(details.value)
           },

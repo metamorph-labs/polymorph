@@ -5,8 +5,11 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { dialogFitLaw, type DialogFitLawMount } from '@polymorph/conformance/dialog-fit'
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
 import { PARTS } from '@polymorph/conformance'
+import { modalFocusReturnLaw } from '@polymorph/conformance/modal-focus-return'
+import { scrollBodyLaw } from '@polymorph/conformance/scroll-body'
 import { installTestTheme } from '@polymorph/engine/testing'
 
+import { angularAdapter } from '../conformance/angular'
 import { mount, mountComponent } from '../mount'
 import { Button } from '../controls/Button'
 import { states as buttons } from '../controls/button.states'
@@ -126,3 +129,17 @@ dialogFitLaw({
     ;(ref.instance as Fitted).law.set(options)
   },
 })
+
+/**
+ * A Dialog's, a Drawer's or a Popover sheet's body that scrolls is a tab stop named as the surface
+ * is, and one that fits is not, as `@polymorph/conformance/scroll-body` states it for every web
+ * shell.
+ */
+scrollBodyLaw({ shell: 'Angular', adapter: angularAdapter })
+
+/**
+ * Focus returns to the control a Dialog or a ConfirmDialog was opened from when a field took focus
+ * as the panel mounted, and to a Menu's trigger when a command in it opened the dialog, as
+ * `@polymorph/conformance/modal-focus-return` states it for every web shell.
+ */
+modalFocusReturnLaw({ shell: 'Angular', adapter: angularAdapter })

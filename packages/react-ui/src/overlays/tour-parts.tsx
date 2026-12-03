@@ -13,6 +13,7 @@ import {
 import {
   focusPlace,
   memberAttr,
+  openedFrom,
   returnFocusTo,
   revealTourTarget,
   useAgentMember,
@@ -236,10 +237,11 @@ export function TourRoot({
   // Focus returns to where it was when the tour opened. A tour has no trigger,
   // so Radix's own return has nothing to go back to. When the element that had
   // focus has left the page, focus goes to the focusable element nearest where
-  // it was (`returnFocusTo`).
+  // it was (`returnFocusTo`). A tour started from a command in a menu returns to
+  // the menu's trigger (`openedFrom`).
   const returnTo = useRef<FocusPlace | null>(null)
   const onOpenAutoFocus = (event: Event) => {
-    returnTo.current = focusPlace(document.activeElement)
+    returnTo.current = focusPlace(openedFrom(document.activeElement))
     event.preventDefault()
     panel.current?.focus()
   }

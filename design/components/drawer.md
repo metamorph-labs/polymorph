@@ -61,7 +61,7 @@ Attributes: panel `data-state="open|closed"` (Radix), `data-side`, `data-size`.
 | sizes | sm / lg | `data-size` |
 | with footer | actions | — |
 | forced choice | `dismissible={false}` | no ✕ |
-| scrolling body | long content | header/footer fixed |
+| scrolling body | long content | header/footer fixed; the body a tab stop named by the title |
 
 `requiredSelectors`: `[data-state="open"]`, `[data-state="closed"]`,
 `:focus-visible`.
@@ -88,8 +88,8 @@ same reason: a sheet held off-screen by a transform cannot arrive from nowhere a
 Dialog's, unchanged and tested there: focus trap, initial focus to the panel,
 return focus to the launcher, or to the focusable element nearest where it was when the launcher
 has left the page, Escape (when dismissible), `aria-modal`,
-`aria-labelledby`/`aria-describedby` from title/description. Drawer adds nothing, which is why
-it is a Dialog variant.
+`aria-labelledby`/`aria-describedby` from title/description, and a body that overflows as a tab
+stop, a `group` named by the title. Drawer adds nothing, which is why it is a Dialog variant.
 
 ```contract
 role panel dialog when open end

@@ -99,10 +99,19 @@ value="overview"
 <pm-tabs-content
 value="usage"
 ><p>Unreachable.</p></pm-tabs-content></pm-tabs>}
-@case (7) {<div
-[attr.class]="e10()"
-><pm-tabs
+@case (7) {<pm-tabs
 [tabs]="e9()"
+[pmOverrides]="overrides()"
+><pm-tabs-content
+value="On an issue"
+><p>On an issue</p></pm-tabs-content>
+<pm-tabs-content
+value="In a list"
+><p>In a list</p></pm-tabs-content></pm-tabs>}
+@case (8) {<div
+[attr.class]="e11()"
+><pm-tabs
+[tabs]="e10()"
 defaultValue="integrations"
 [pmOverrides]="overrides()"
 ><pm-tabs-content
@@ -191,6 +200,13 @@ export class TabsStates {
 
   protected e9(): TabsProps['tabs'] {
     return [
+      { value: 'On an issue', label: 'On an issue' },
+      { value: 'In a list', label: 'In a list' },
+    ]
+  }
+
+  protected e10(): TabsProps['tabs'] {
+    return [
       { value: 'overview', label: 'Overview' },
       { value: 'activity', label: 'Activity', count: 12 },
       { value: 'members', label: 'Members' },
@@ -201,7 +217,7 @@ export class TabsStates {
     ]
   }
 
-  protected e10() {
+  protected e11() {
     return styles.harness
   }
 }
@@ -220,6 +236,7 @@ export const states: ComponentStates = {
     { name: 'vertical, second tab active — the rule runs down the start edge' },
     { name: 'kept mounted — a tab hop must not tear down a form mid-edit' },
     { name: 'a tab you cannot open yet' },
+    { name: 'values with spaces — each tab names its panel by one id' },
     { name: 'wider than its container — the strip scrolls and opens on the current tab' },
   ],
 }

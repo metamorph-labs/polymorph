@@ -31,6 +31,7 @@ import {
   modalFocusTarget,
   mountEffect,
   normalizeProps,
+  openedFrom,
   setup,
   uniqueId,
   useDirection,
@@ -112,24 +113,28 @@ export interface DialogProps {
 <div
 [attr.class]="e11()"
 data-dialog-part="body"
+[attr.tabindex]="e12()"
+[attr.role]="e13()"
+[attr.aria-label]="e14()"
+[pmRef]="body"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
-@if (e12()) {<!-- footer -->
+@if (e15()) {<!-- footer -->
 <div
-[attr.class]="e13()"
+[attr.class]="e16()"
 data-dialog-part="footer"
 ><ng-container [pmSlotOutlet]="'footer'" [pmSlotOf]="$" /></div>}
-@if (e14()) {<!-- close -->
+@if (e17()) {<!-- close -->
 <div
-[attr.class]="e15()"
+[attr.class]="e18()"
 data-dialog-part="close"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e16()"
+[iconOnly]="e19()"
 icon="close"
-[label]="e17()"
-(click)="h1()"
+[label]="e20()"
+(click)="h2()"
 ></pm-button></div>}</div></div>}</ng-template>`,
 })
 export class Dialog {
@@ -207,11 +212,19 @@ export class Dialog {
   protected readonly lender = lenderHolder()
   protected readonly uid = uniqueId()
   protected readonly pressed = cell(() => null as HTMLElement | null)
+  protected readonly entered = cell(() => null as Element | null)
   protected readonly returnTo = cell(() => null as ReturnType<typeof focusPlace>)
+  protected readonly overflowing = cell(() => false)
+  protected readonly body = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
   protected readonly sheet = derived(() => this.$p.presentation === 'sheet' && this.phone())
+  protected readonly enterPanel = derived(() => (event: FocusEvent) => {
+    const from = event.relatedTarget
+    if (!(from instanceof Node && this.panel.value?.contains(from)))
+      this.entered.value = from instanceof Element ? from : null
+  })
   protected readonly documentDirection = useDirection()
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -256,6 +269,7 @@ export class Dialog {
     ),
   )
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     this.$.pass('trigger', () => ({ onClick: this.openFrom.value }))
@@ -266,7 +280,13 @@ export class Dialog {
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
+    watchEffect(
+      () => this.body.value,
+      () => this.effect3(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -292,6 +312,11 @@ export class Dialog {
     })
   }
 
+  protected h1($event: FocusEvent): void {
+    if (!this.panelPresent.value()) return
+    this.enterPanel.value($event)
+  }
+
   protected e5() {
     if (!this.panelPresent.value()) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
@@ -303,6 +328,7 @@ export class Dialog {
       'data-presentation': this.sheet.value ? 'sheet' : undefined,
       'data-size': this.$p.size,
       'data-member': this.lent ?? 'dialog',
+      onFocusin: ($event: FocusEvent) => this.h1($event),
     })
   }
 
@@ -340,39 +366,54 @@ export class Dialog {
 
   protected e12() {
     if (!this.panelPresent.value()) return undefined as never
-    return this.$.filled('footer')
+    return this.overflowing.value ? 0 : undefined
   }
 
   protected e13() {
+    if (!this.panelPresent.value()) return undefined as never
+    return this.overflowing.value ? 'group' : undefined
+  }
+
+  protected e14() {
+    if (!this.panelPresent.value()) return undefined as never
+    return this.overflowing.value ? this.$p.title : undefined
+  }
+
+  protected e15() {
+    if (!this.panelPresent.value()) return undefined as never
+    return this.$.filled('footer')
+  }
+
+  protected e16() {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$.filled('footer')) return undefined as never
     return styles.footer
   }
 
-  protected e14() {
+  protected e17() {
     if (!this.panelPresent.value()) return undefined as never
     return this.$p.dismissible
   }
 
-  protected e15() {
+  protected e18() {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$p.dismissible) return undefined as never
     return styles.close
   }
 
-  protected e16(): ButtonProps['iconOnly'] {
+  protected e19(): ButtonProps['iconOnly'] {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$p.dismissible) return undefined as never
     return true
   }
 
-  protected e17(): ButtonProps['label'] {
+  protected e20(): ButtonProps['label'] {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$p.dismissible) return undefined as never
     return this.$p.closeLabel
   }
 
-  protected h1(): void {
+  protected h2(): void {
     if (!this.panelPresent.value()) return
     if (!this.$p.dismissible) return
     this.api.value.setOpen(false)
@@ -385,13 +426,39 @@ export class Dialog {
   private effect2(): void {
     void (
       this.api.value.open &&
-      ((this.returnTo.value = focusPlace(this.pressed.value ?? document.activeElement)),
+      ((this.returnTo.value = focusPlace(
+        openedFrom(
+          this.pressed.value ??
+            (this.panel.value?.contains(document.activeElement)
+              ? this.entered.value
+              : document.activeElement),
+        ),
+      )),
       (this.pressed.value = null))
     )
   }
 
   private effect3(): void {
     this.release3?.()
+    const run = () => {
+      this.overflowing.value =
+        this.body.value !== null && this.body.value.scrollHeight > this.body.value.clientHeight
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.body.value]) if (element) resize?.observe(element)
+    const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+    for (const element of [this.body.value])
+      if (element)
+        mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+    this.release3 = () => {
+      resize?.disconnect()
+      mutation?.disconnect()
+    }
+    run()
+  }
+
+  private effect4(): void {
+    this.release4?.()
     const ran = this.lender
       ? () => {}
       : agentMember({
@@ -407,7 +474,7 @@ export class Dialog {
               })(),
           },
         })
-    this.release3 = () => {
+    this.release4 = () => {
       ran()
     }
   }

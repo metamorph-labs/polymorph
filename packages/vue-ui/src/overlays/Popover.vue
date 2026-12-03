@@ -12,6 +12,7 @@ import {
   onBeforeUnmount,
   onMounted,
   provide,
+  ref,
   useId,
   useTemplateRef,
   watch,
@@ -74,9 +75,11 @@ const lender = inject<{ element?: () => Element | null | undefined } | undefined
   undefined,
 )
 provide('polymorph:borrowed', undefined)
+const overflowing = ref(false)
 const anchor = useTemplateRef<HTMLElement>('anchor')
 const panel = useTemplateRef<HTMLElement>('panel')
 const scrim = useTemplateRef<HTMLElement>('scrim')
+const sheetBody = useTemplateRef<HTMLElement>('sheetBody')
 const sheetPanel = useTemplateRef<HTMLElement>('sheetPanel')
 const phone = useMediaQuery('phone')
 const sheeting = computed(() => props.presentation === 'sheet' && phone.value)
@@ -119,6 +122,27 @@ onMounted(effect2)
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
+  const run = () => {
+    overflowing.value =
+      sheetBody.value !== null && sheetBody.value.scrollHeight > sheetBody.value.clientHeight
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [sheetBody.value]) if (element) resize?.observe(element)
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [sheetBody.value])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release3 = () => {
+    resize?.disconnect()
+    mutation?.disconnect()
+  }
+  run()
+}
+onMounted(effect3)
+watch(() => sheetBody.value, effect3, { flush: 'post' })
+onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = lender
     ? () => {}
     : agentMember({
@@ -127,12 +151,12 @@ const effect3 = () => {
         state: () => ({ open: api.value.open }),
         actions: { close: () => api.value.open && api.value.setOpen(false) },
       })
-  release3 = () => {
+  release4 = () => {
     ran()
   }
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
@@ -174,7 +198,14 @@ onBeforeUnmount(() => release3?.())
         data-presentation="sheet"
       >
         <!-- panel -->
-        <div :class="styles.sheetBody" data-member="popover">
+        <div
+          ref="sheetBody"
+          :class="styles.sheetBody"
+          data-member="popover"
+          :tabindex="overflowing ? 0 : undefined"
+          :role="overflowing ? 'group' : undefined"
+          :aria-label="overflowing ? label : undefined"
+        >
           <slot />
         </div>
       </div>

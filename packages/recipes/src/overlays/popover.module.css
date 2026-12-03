@@ -74,8 +74,10 @@
    as the anchored panel, because only the shape changes, not the content. The
    sheet presentation's safe-area padding is added to the member's edge
    padding. The `max-width` rule no longer applies, because a sheet is
-   full-width. */
+   full-width. While its content overflows the body is a tab stop, as Dialog's
+   is, and it takes the focus mark inside its edge. */
 .sheetBody {
+  composes: focusRing from '../conventions/focus.module.css';
   min-block-size: 0;
   padding: var(--pm-inset-pane);
   padding-block-end: calc(var(--pm-inset-pane) + env(safe-area-inset-bottom, 0px));

@@ -15,6 +15,7 @@ import {
   agentMember,
   focusPlace,
   focusReturnTarget,
+  openedFrom,
   useDirection,
   type IconRole,
 } from '@polymorph/vue'
@@ -82,7 +83,7 @@ const props = withDefaults(defineProps<CommandProps>(), {
   spoken: ({ loading, count }: Parameters<CommandSpoken>[0]) =>
     loading ? 'Loading commands…' : count === 1 ? '1 command' : `${count} commands`,
 })
-const emit = defineEmits<{ openChange: [open: boolean] }>()
+const emit = defineEmits<{ openChange: [open: boolean]; queryChange: [query: string] }>()
 const uid = useId()
 const query = ref('')
 const returnTo = ref(null as ReturnType<typeof focusPlace>)
@@ -110,7 +111,7 @@ const panelPresent = usePresence(() => api.value.open, panel, 'command.panel', {
   align: 'center',
 })
 const effect1 = () => {
-  api.value.open && (returnTo.value = focusPlace(document.activeElement))
+  api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement)))
 }
 onMounted(effect1)
 watch(() => api.value.open, effect1, { flush: 'post' })
@@ -178,7 +179,7 @@ onBeforeUnmount(() => release2?.())
           :loading="loading"
           :emptyMessage="emptyMessage"
           :spoken="spoken"
-          @queryChange="query = $event"
+          @queryChange="((query = $event), emit('queryChange', $event))"
           @command="closeOnSelect && api.setOpen(false)"
         />
       </div>

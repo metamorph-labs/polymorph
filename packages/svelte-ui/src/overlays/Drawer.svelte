@@ -18,8 +18,10 @@ import {
   focusPlace,
   focusReturnTarget,
   joinSlot,
+  mergeParts,
   modalFocusTarget,
   normalizeProps,
+  openedFrom,
   useDirection,
   watchEffect,
 } from '@polymorph/svelte'
@@ -87,9 +89,17 @@ const slots = {
     return footer
   },
 }
+let entered = $state(null as Element | null)
 let returnTo = $state(null as ReturnType<typeof focusPlace>)
+let overflowing = $state(false)
+let body = $state<HTMLElement | null>(null)
 let panel = $state<HTMLElement | null>(null)
 let scrim = $state<HTMLElement | null>(null)
+const enterPanel = $derived((event: FocusEvent) => {
+  const from = event.relatedTarget
+  if (!(from instanceof Node && panel?.contains(from)))
+    entered = from instanceof Element ? from : null
+})
 const documentDirection = useDirection()
 const service = useMachine(
   zag.machine,
@@ -125,12 +135,34 @@ const panelPresent = usePresence(
   },
 )
 const effect1 = () => {
-  api.open && (returnTo = focusPlace(document.activeElement))
+  api.open &&
+    (returnTo = focusPlace(
+      openedFrom(panel?.contains(document.activeElement) ? entered : document.activeElement),
+    ))
 }
 watchEffect(effect1, { watch: () => api.open })
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
+  const run = () => {
+    overflowing = body !== null && body.scrollHeight > body.clientHeight
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [body]) if (element) resize?.observe(element)
+  const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+  for (const element of [body])
+    if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+  release2 = () => {
+    resize?.disconnect()
+    mutation?.disconnect()
+  }
+  run()
+}
+watchEffect(effect2, { watch: () => body })
+onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Drawer',
     element: () => panel,
@@ -143,12 +175,12 @@ const effect2 = () => {
         })(),
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -166,7 +198,7 @@ onDestroy(() => release2?.())
       }<div {...attributes(api.getPositionerProps())} class={styles.positioner} data-side={side}
         ><div
           bind:this={panel}
-          {...attributes(api.getContentProps())}
+          {...attributes(mergeParts(api.getContentProps(), { onFocusin: (event: FocusEvent) => { enterPanel(event) } }))}
           class={styles.panel}
           hidden={undefined}
           data-side={side}
@@ -194,7 +226,15 @@ onDestroy(() => release2?.())
               /></div
             >{/if
           }</div
-          ><div class={styles.body} data-dialog-part="body">{@render children?.()}</div
+          ><div
+            bind:this={body}
+            class={styles.body}
+            data-dialog-part="body"
+            tabindex={((overflowing) ? 0 : undefined) as never}
+            role={(overflowing) ? 'group' : undefined}
+            aria-label={(overflowing) ? title : undefined}
+            >{@render children?.()
+          }</div
           >{#if slots.footer
             }<div class={styles.footer} data-dialog-part="footer">{@render footer?.()}</div
           >{/if

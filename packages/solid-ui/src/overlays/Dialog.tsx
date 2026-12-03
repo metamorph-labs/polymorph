@@ -34,6 +34,7 @@ import {
   focusReturnTarget,
   mergeParts,
   modalFocusTarget,
+  openedFrom,
   provide,
   resolveSlot,
   scope,
@@ -111,6 +112,7 @@ export default function Dialog(given: DialogProps): JSX.Element {
   return scope(() => {
     provide(BORROWED, undefined)
     const uid = createUniqueId()
+    const body = elementRef<HTMLElement>()
     const panel = elementRef<HTMLElement>()
     const scrim = elementRef<HTMLElement>()
     const phone = useMediaQuery('phone')
@@ -119,8 +121,15 @@ export default function Dialog(given: DialogProps): JSX.Element {
       () => ({ onClick: openFrom.value }),
     )
     const pressed = createCell(null as HTMLElement | null)
+    const entered = createCell(null as Element | null)
     const returnTo = createCell(null as ReturnType<typeof focusPlace>)
+    const overflowing = createCell(false)
     const sheet = createDerived(() => props.presentation === 'sheet' && phone())
+    const enterPanel = createDerived(() => (event: FocusEvent) => {
+      const from = event.relatedTarget
+      if (!(from instanceof Node && panel.value?.contains(from)))
+        entered.value = from instanceof Element ? from : null
+    })
     const documentDirection = useDirection()
     const service = useMachine(
       zag.machine,
@@ -163,7 +172,14 @@ export default function Dialog(given: DialogProps): JSX.Element {
     const effect2 = () => {
       void (
         api.value.open &&
-        ((returnTo.value = focusPlace(pressed.value ?? document.activeElement)),
+        ((returnTo.value = focusPlace(
+          openedFrom(
+            pressed.value ??
+              (panel.value?.contains(document.activeElement)
+                ? entered.value
+                : document.activeElement),
+          ),
+        )),
         (pressed.value = null))
       )
     }
@@ -175,6 +191,31 @@ export default function Dialog(given: DialogProps): JSX.Element {
     let release3: (() => void) | undefined
     const effect3 = () => {
       release3?.()
+      const run = () => {
+        overflowing.value = body.value !== null && body.value.scrollHeight > body.value.clientHeight
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [body.value]) if (element) resize?.observe(element)
+      const mutation =
+        typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+      for (const element of [body.value])
+        if (element)
+          mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+      release3 = () => {
+        resize?.disconnect()
+        mutation?.disconnect()
+      }
+      run()
+    }
+    watchEffect(
+      createMemo(() => body.value),
+      effect3,
+      true,
+    )
+    onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const ran = lender
         ? () => {}
         : agentMember({
@@ -190,12 +231,12 @@ export default function Dialog(given: DialogProps): JSX.Element {
                 })(),
             },
           })
-      release3 = () => {
+      release4 = () => {
         ran()
       }
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <>
         {triggerSlot()}
@@ -233,6 +274,7 @@ export default function Dialog(given: DialogProps): JSX.Element {
                           'data-presentation': sheet.value ? 'sheet' : undefined,
                           'data-size': props.size,
                           'data-member': lent ?? 'dialog',
+                          onfocusin: ($event: FocusEvent) => enterPanel.value($event),
                         })}
                         ref={panel.attach}
                       >
@@ -250,7 +292,14 @@ export default function Dialog(given: DialogProps): JSX.Element {
                           </p>
                         ) : null}
                         {/* body */}
-                        <div class={styles.body} data-dialog-part="body">
+                        <div
+                          class={styles.body}
+                          data-dialog-part="body"
+                          tabindex={overflowing.value ? 0 : undefined}
+                          role={overflowing.value ? 'group' : undefined}
+                          aria-label={overflowing.value ? props.title : undefined}
+                          ref={body.attach}
+                        >
                           {props.children}
                         </div>
                         {footerSlot.filled() ? (

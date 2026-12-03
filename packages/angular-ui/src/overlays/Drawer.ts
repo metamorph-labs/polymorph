@@ -26,6 +26,7 @@ import {
   modalFocusTarget,
   mountEffect,
   normalizeProps,
+  openedFrom,
   setup,
   uniqueId,
   useDirection,
@@ -113,16 +114,20 @@ size="sm"
 [iconOnly]="e15()"
 icon="close"
 [label]="e16()"
-(click)="h1()"
+(click)="h2()"
 ></pm-button></div>}</div>
 <!-- body -->
 <div
 [attr.class]="e17()"
 data-dialog-part="body"
+[attr.tabindex]="e18()"
+[attr.role]="e19()"
+[attr.aria-label]="e20()"
+[pmRef]="body"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
-@if (e18()) {<!-- footer -->
+@if (e21()) {<!-- footer -->
 <div
-[attr.class]="e19()"
+[attr.class]="e22()"
 data-dialog-part="footer"
 ><ng-container [pmSlotOutlet]="'footer'" [pmSlotOf]="$" /></div>}</div></div>}</ng-template>`,
 })
@@ -186,9 +191,17 @@ export class Drawer {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly entered = cell(() => null as Element | null)
   protected readonly returnTo = cell(() => null as ReturnType<typeof focusPlace>)
+  protected readonly overflowing = cell(() => false)
+  protected readonly body = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
+  protected readonly enterPanel = derived(() => (event: FocusEvent) => {
+    const from = event.relatedTarget
+    if (!(from instanceof Node && this.panel.value?.contains(from)))
+      this.entered.value = from instanceof Element ? from : null
+  })
   protected readonly documentDirection = useDirection()
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -228,6 +241,7 @@ export class Drawer {
     ),
   )
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -236,7 +250,13 @@ export class Drawer {
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    watchEffect(
+      () => this.body.value,
+      () => this.effect2(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -260,6 +280,11 @@ export class Drawer {
     })
   }
 
+  protected h1($event: FocusEvent): void {
+    if (!this.panelPresent.value()) return
+    this.enterPanel.value($event)
+  }
+
   protected e5() {
     if (!this.panelPresent.value()) return undefined as never
     return mergeParts(this.api.value.getContentProps(), {
@@ -268,6 +293,7 @@ export class Drawer {
       'data-side': this.$p.side,
       'data-size': this.$p.size,
       'data-member': 'drawer',
+      onFocusin: ($event: FocusEvent) => this.h1($event),
     })
   }
 
@@ -331,7 +357,7 @@ export class Drawer {
     return this.$p.closeLabel
   }
 
-  protected h1(): void {
+  protected h2(): void {
     if (!this.panelPresent.value()) return
     if (!this.$p.dismissible) return
     this.api.value.setOpen(false)
@@ -344,21 +370,64 @@ export class Drawer {
 
   protected e18() {
     if (!this.panelPresent.value()) return undefined as never
-    return this.$.filled('footer')
+    return this.overflowing.value ? 0 : undefined
   }
 
   protected e19() {
+    if (!this.panelPresent.value()) return undefined as never
+    return this.overflowing.value ? 'group' : undefined
+  }
+
+  protected e20() {
+    if (!this.panelPresent.value()) return undefined as never
+    return this.overflowing.value ? this.$p.title : undefined
+  }
+
+  protected e21() {
+    if (!this.panelPresent.value()) return undefined as never
+    return this.$.filled('footer')
+  }
+
+  protected e22() {
     if (!this.panelPresent.value()) return undefined as never
     if (!this.$.filled('footer')) return undefined as never
     return styles.footer
   }
 
   private effect1(): void {
-    void (this.api.value.open && (this.returnTo.value = focusPlace(document.activeElement)))
+    void (
+      this.api.value.open &&
+      (this.returnTo.value = focusPlace(
+        openedFrom(
+          this.panel.value?.contains(document.activeElement)
+            ? this.entered.value
+            : document.activeElement,
+        ),
+      ))
+    )
   }
 
   private effect2(): void {
     this.release2?.()
+    const run = () => {
+      this.overflowing.value =
+        this.body.value !== null && this.body.value.scrollHeight > this.body.value.clientHeight
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.body.value]) if (element) resize?.observe(element)
+    const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+    for (const element of [this.body.value])
+      if (element)
+        mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+    this.release2 = () => {
+      resize?.disconnect()
+      mutation?.disconnect()
+    }
+    run()
+  }
+
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'Drawer',
       element: () => this.panel.value,
@@ -372,7 +441,7 @@ export class Drawer {
           })(),
       },
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

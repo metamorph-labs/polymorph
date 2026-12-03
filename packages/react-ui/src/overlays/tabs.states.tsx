@@ -16,6 +16,12 @@ const THREE = [
   { value: 'archive', label: 'Archive', icon: 'archive' as const },
 ]
 
+/** Values with spaces in them, which a tab's and its panel's ids are made from. */
+const SPACED = [
+  { value: 'On an issue', label: 'On an issue' },
+  { value: 'In a list', label: 'In a list' },
+]
+
 /** More tabs than the fixture's narrow box holds in a row. */
 const MANY = [
   { value: 'overview', label: 'Overview' },
@@ -126,6 +132,21 @@ export const states: ComponentStates = {
           <Tabs.Content value="usage">
             <p>Unreachable.</p>
           </Tabs.Content>
+        </Tabs>
+      ),
+    },
+    {
+      // The ids a tab and its panel name each other by are made from the value, which may hold
+      // any text. Each stays one token, so a tab's `aria-controls` names its panel and nothing
+      // else.
+      name: 'values with spaces — each tab names its panel by one id',
+      render: () => (
+        <Tabs tabs={SPACED}>
+          {SPACED.map((tab) => (
+            <Tabs.Content key={tab.value} value={tab.value}>
+              <p>{tab.label}</p>
+            </Tabs.Content>
+          ))}
         </Tabs>
       ),
     },

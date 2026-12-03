@@ -187,6 +187,7 @@ export {
   focusPlace,
   focusReturnTarget,
   nearestFocusable,
+  openedFrom,
   returnFocusTo,
 } from './conventions/focus-after-removal'
 export type { FocusPlace } from './conventions/focus-after-removal'

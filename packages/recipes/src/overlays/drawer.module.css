@@ -195,8 +195,13 @@
    inline padding gives a field's seat shadow room at the sides. At the top the
    body is larger than its content by Dialog's reach, `space-2`, inside the
    header's bottom padding, and its margin takes the reach back, so the content
-   stays where it is. */
+   stays where it is.
+
+   While it overflows the body is a tab stop, as Dialog's is, and it takes the
+   focus mark inside its edge. */
 .body {
+  composes: focusRing from '../conventions/focus.module.css';
+
   --pm-drawer-reach: var(--pm-space-2);
 
   min-block-size: 0;

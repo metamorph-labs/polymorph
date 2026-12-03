@@ -1,10 +1,11 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 
 import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog'
+import { Menu } from './Menu'
 
 /**
  * States fixture, from `design/components/confirm-dialog.md`'s States table.
@@ -56,6 +57,33 @@ function Typed({ text, ...confirm }: { text: string } & ConfirmDialogProps) {
   }, [text])
 
   return <ConfirmDialog {...confirm} />
+}
+
+/**
+ * A destructive command in a Menu, which a ConfirmDialog guards, as `menu.md` says it must. The
+ * menu closes as its command runs, so focus returns to the Menu's trigger as the dialog closes.
+ */
+function FromAMenu() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Menu
+        trigger={<Button variant="outline" tone="neutral" label="Label actions" />}
+        items={[
+          { label: 'Rename', onSelect: noop },
+          { label: 'Delete', tone: 'danger', onSelect: () => setOpen(true) },
+        ]}
+      />
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Delete the label?"
+        description="It leaves every ticket it is on."
+        confirmLabel="Delete label"
+        onConfirm={noop}
+      />
+    </>
+  )
 }
 
 export const states: ComponentStates = {
@@ -155,6 +183,10 @@ export const states: ComponentStates = {
     {
       name: 'open, the phrase mistyped — the field says the text does not match',
       render: () => <Typed open text="acme-bulling" {...PROJECT} />,
+    },
+    {
+      name: 'opened from a menu command — focus returns to the menu’s trigger',
+      render: () => <FromAMenu />,
     },
   ],
 

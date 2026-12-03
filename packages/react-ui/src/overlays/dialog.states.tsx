@@ -1,3 +1,7 @@
+'use client'
+
+import { useState } from 'react'
+
 import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
@@ -32,6 +36,34 @@ function LongBody() {
         </p>
       ))}
     </Stack>
+  )
+}
+
+/**
+ * A dialog the application opens from its own Button, whose field takes focus as it mounts.
+ * Focus returns to the Button as the dialog closes.
+ */
+function OpenedByTheApplication() {
+  const [open, setOpen] = useState(false)
+  return (
+    <>
+      <Button
+        variant="outline"
+        tone="neutral"
+        label="Rename the label"
+        onClick={() => setOpen(true)}
+      />
+      <Dialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Rename the label"
+        footer={<Button label="Save" />}
+      >
+        <FormField label="Name">
+          <Input autoFocus />
+        </FormField>
+      </Dialog>
+    </>
   )
 }
 
@@ -157,6 +189,10 @@ export const states: ComponentStates = {
           <LongBody />
         </Dialog>
       ),
+    },
+    {
+      name: 'opened by the application — a field takes focus as it mounts',
+      render: () => <OpenedByTheApplication />,
     },
   ],
 

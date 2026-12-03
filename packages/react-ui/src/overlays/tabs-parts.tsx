@@ -13,6 +13,7 @@ import {
 
 import {
   Icon,
+  idPart,
   memberAttr,
   useAgentMember,
   useDirection,
@@ -84,7 +85,7 @@ export function TabsContent({ value, children }: TabsContentProps) {
     <TabsPrimitive.Content
       className={styles.content}
       data-tabs-part="tabpanel"
-      value={value}
+      value={idPart(value)}
       forceMount={keepMounted || undefined}
       // Spread conditionally rather than passed as `undefined`. Radix writes its
       // own `hidden` before spreading ours, and an explicit `hidden: undefined`
@@ -238,8 +239,14 @@ export function TabsRoot({
       orientation={orientation}
       // A tab strip with nothing selected shows no panel, so the first tab is
       // the fallback rather than an empty state (`chosen` starts there).
-      value={current}
-      onValueChange={commit}
+      // Radix makes each tab's and panel's id from the value it is given, so it
+      // is given the value as an id part (`idPart`): a value may hold a space,
+      // and an id may not. The application gives and receives its own value.
+      value={current === undefined ? undefined : idPart(current)}
+      onValueChange={(part) => {
+        const tab = tabs.find((entry) => idPart(entry.value) === part)
+        if (tab !== undefined) commit(tab.value)
+      }}
       {...memberAttr('Tabs')}
     >
       {/* `data-tabs-part` marks the list, each tab and each panel, so the
@@ -250,7 +257,7 @@ export function TabsRoot({
             key={tab.value}
             className={styles.trigger}
             data-tabs-part="tab"
-            value={tab.value}
+            value={idPart(tab.value)}
             disabled={tab.disabled}
           >
             {tab.icon === undefined ? null : (

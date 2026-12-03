@@ -152,7 +152,10 @@ export default describeMember({
   state: { query: "''", returnTo: 'null as ReturnType<typeof focusPlace>' },
   effects: [
     // Recorded as the palette opens, before the trap moves focus into it.
-    { watch: 'api.open', run: 'api.open && (returnTo = focusPlace(document.activeElement))' },
+    {
+      watch: 'api.open',
+      run: 'api.open && (returnTo = focusPlace(openedFrom(document.activeElement)))',
+    },
   ],
   machine: {
     of: 'dialog',
@@ -241,7 +244,9 @@ export default describeMember({
               },
               {
                 on: {
-                  queryChange: run('query = $event'),
+                  // The palette keeps the query for Escape and reports it to the app: as the
+                  // panel mounts, where it is empty, and on every change after.
+                  queryChange: run("((query = $event), emit('queryChange', $event))"),
                   // A command ran: the palette closes unless it chains.
                   command: run('closeOnSelect && api.setOpen(false)'),
                 },

@@ -1,4 +1,17 @@
-import { cond, describeMember, el, fx, lit, member, portal, slot, text } from '../dsl'
+import {
+  cond,
+  describeMember,
+  el,
+  fx,
+  held,
+  hold,
+  lit,
+  member,
+  portal,
+  slot,
+  text,
+  when,
+} from '../dsl'
 
 const open = (label: string, extra: Record<string, string> = {}) => [
   fx('Button', { label, ...extra }),
@@ -28,9 +41,13 @@ export default describeMember({
   // opened, and a press leaves a button unfocused in WebKit. When that element has left the
   // page by the time the panel closes, focus goes to the focusable element nearest where it was
   // (`focusReturnTarget`).
+  // The body is a tab stop while it overflows, a group named by the title, so a reader scrolls it
+  // from the keyboard (`design/components/dialog.md`, Dimensions).
   state: {
     pressed: 'null as HTMLElement | null',
+    entered: 'null as Element | null',
     returnTo: 'null as ReturnType<typeof focusPlace>',
+    overflowing: 'false',
   },
   machine: {
     of: 'dialog',
@@ -54,6 +71,12 @@ export default describeMember({
       if (event?.currentTarget instanceof HTMLElement) pressed = event.currentTarget
       api.setOpen(true)
     }`,
+    // Where focus was before it entered the panel from outside. A field that takes focus as it
+    // mounts can enter the panel before the open effect runs, and then the effect reads this.
+    enterPanel: `(event: FocusEvent) => {
+      const from = event.relatedTarget
+      if (!(from instanceof Node && panel?.contains(from))) entered = from instanceof Element ? from : null
+    }`,
   },
   // A member that lends this one its identity (ConfirmDialog) reads the panel through its
   // holder, because its agent handle names and withholds the panel.
@@ -62,7 +85,15 @@ export default describeMember({
     // Where focus returns is recorded as the panel opens, before the trap moves focus into it.
     {
       watch: 'api.open',
-      run: 'api.open && ((returnTo = focusPlace(pressed ?? document.activeElement)), (pressed = null))',
+      run: 'api.open && ((returnTo = focusPlace(openedFrom(pressed ?? (panel?.contains(document.activeElement) ? entered : document.activeElement)))), (pressed = null))',
+    },
+    // Measured as each body mounts, when its box resizes and when its content changes, because a
+    // body of fixed height that gains content does not resize.
+    {
+      watch: 'body',
+      resize: ['body'],
+      mutation: ['body'],
+      run: 'overflowing = body !== null && body.scrollHeight > body.clientHeight',
     },
   ],
   // The spec's `agent` fence. The machine owns the open state, controlled or not, so closing goes
@@ -131,6 +162,7 @@ export default describeMember({
                   // A member with no panel of its own (ConfirmDialog) lends its identity.
                   'data-member': "lent ?? 'dialog'",
                 },
+                on: { focusin: { run: 'enterPanel($event)' } },
                 ref: 'panel',
               },
               [
@@ -150,7 +182,17 @@ export default describeMember({
                 ]),
                 el(
                   'div',
-                  { part: 'body', class: ['body'], attrs: { 'data-dialog-part': lit('body') } },
+                  {
+                    part: 'body',
+                    class: ['body'],
+                    attrs: {
+                      'data-dialog-part': lit('body'),
+                      tabindex: when('overflowing', '0'),
+                      role: when('overflowing', lit('group')),
+                      'aria-label': when('overflowing', 'title'),
+                    },
+                    ref: 'body',
+                  },
                   [slot()],
                 ),
                 cond('slots.footer', [
@@ -326,6 +368,27 @@ export default describeMember({
           ],
         })),
         footer: [fx('Button', { label: 'Done' })],
+      },
+    },
+    {
+      // The application opens the dialog from its own Button, and the field takes focus as it
+      // mounts. Focus returns to the Button as the dialog closes.
+      name: 'opened by the application — a field takes focus as it mounts',
+      holds: { open: false },
+      before: [
+        fx('Button', {
+          variant: 'outline',
+          tone: 'neutral',
+          label: 'Rename the label',
+          onClick: hold('open', true),
+        }),
+      ],
+      props: { open: held('open'), onOpenChange: hold('open'), title: 'Rename the label' },
+      slots: {
+        default: [
+          fx('FormField', { label: 'Name' }, { default: [fx('Input', { autoFocus: true })] }),
+        ],
+        footer: [fx('Button', { label: 'Save' })],
       },
     },
   ],

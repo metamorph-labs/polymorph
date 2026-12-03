@@ -15,7 +15,7 @@ import {
   type SectionProps,
 } from 'react-stately'
 
-import { Icon, memberAttr, useAgentMember, type IconRole } from '@polymorph/react'
+import { composingKey, Icon, memberAttr, useAgentMember, type IconRole } from '@polymorph/react'
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import { Kbd } from '../structure/Kbd'
 import { Skeleton } from '../structure/Skeleton'
@@ -75,6 +75,11 @@ export interface CommandProps {
   escapeHint?: string
   /** `false` when the app filters the items itself, as with async command sources. */
   filter?: 'contains' | false
+  /**
+   * The field's text: called as the palette opens, where it is empty, and on
+   * every change after. With `filter={false}` the app filters `items` by it.
+   */
+  onQueryChange?: (query: string) => void
   loading?: boolean
   emptyMessage?: string
   /**
@@ -100,12 +105,13 @@ export function Command({
   label = 'Command palette',
   escapeHint = 'esc',
   filter = 'contains',
+  onQueryChange,
   loading = false,
   emptyMessage = 'No results',
   spoken = defaultSpoken,
   closeOnSelect = true,
 }: CommandProps) {
-  const focus = useModalFocus('primary')
+  const focus = useModalFocus('primary', open)
 
   // An agent chooses a command by its id, open or not, and the command's own `onSelect` runs; a
   // palette that is open then closes unless it chains, as after a person's choice. A close asks
@@ -156,6 +162,7 @@ export function Command({
                 label={label}
                 escapeHint={escapeHint}
                 filter={filter}
+                onQueryChange={onQueryChange}
                 loading={loading}
                 emptyMessage={emptyMessage}
                 spoken={spoken}
@@ -183,6 +190,7 @@ function CommandPanel({
   label,
   escapeHint,
   filter,
+  onQueryChange,
   loading,
   emptyMessage,
   spoken,
@@ -197,6 +205,7 @@ function CommandPanel({
   label: string
   escapeHint: string
   filter: 'contains' | false
+  onQueryChange: ((query: string) => void) | undefined
   loading: boolean
   emptyMessage: string
   spoken: CommandSpoken
@@ -242,27 +251,47 @@ function CommandPanel({
   )
 
   /**
-   * Keeps the list open and an item focused.
+   * Keeps the list open and the top shown command focused.
    *
    * A palette's listbox has no closed state, because it is the panel. React
    * Aria's combobox closes it on commit and on a query that empties the list,
-   * so it is reopened here. The first result is focused whenever nothing is,
-   * because Enter must run the top match without an arrow key first. Both are
-   * checks on every render rather than effects with dependency lists, which is
-   * how react-stately writes its own equivalents.
+   * so it is reopened here. The first shown command is focused whenever the
+   * focused key is not a shown, enabled command, because Enter must run the
+   * top match without an arrow key first, and must never run a command the
+   * query hides. React Aria clears the focused key as the query changes, and
+   * in that render the collection can still be the unfiltered one the palette
+   * opened with, so a key chosen then is checked again on the next render.
+   * With nothing shown, nothing is focused. Both are checks on every render
+   * rather than effects with dependency lists, which is how react-stately
+   * writes its own equivalents.
    */
   useEffect(() => {
     if (!state.isOpen) {
       state.open('first', 'manual')
       return
     }
-    if (state.selectionManager.focusedKey == null) {
-      const first = firstItemKey(state)
-      if (first !== null) state.selectionManager.setFocusedKey(first)
-    }
+    const focused = state.selectionManager.focusedKey
+    if (focused != null && isShownCommand(state, focused)) return
+    const first = firstItemKey(state)
+    if (first !== focused) state.selectionManager.setFocusedKey(first)
   })
 
   const query = state.inputValue
+
+  // The app hears the field's text as the palette opens and on every change. Each opening mounts
+  // a new panel, so each starts by reporting its empty query; `reported` keeps a second run of
+  // the effect on one query, as StrictMode makes, from reporting it twice.
+  const onQueryChangeRef = useRef(onQueryChange)
+  useEffect(() => {
+    // Updated in an effect, not during render. The report below runs after a commit.
+    onQueryChangeRef.current = onQueryChange
+  })
+  const reported = useRef<string | null>(null)
+  useEffect(() => {
+    if (reported.current === query) return
+    reported.current = query
+    onQueryChangeRef.current?.(query)
+  }, [query])
   const count = countItems(state)
   const showEmpty = !loading && count === 0
 
@@ -310,6 +339,16 @@ function CommandPanel({
           <Icon name="search" size="md" />
           <input
             {...inputProps}
+            onKeyDown={(event) => {
+              // With no command shown, Enter runs nothing and the query stays. React Aria
+              // would commit the field, which clears it. An input method's Enter is its own.
+              const enter = event.key === 'Enter' && !composingKey(event.nativeEvent)
+              if (enter && state.selectionManager.focusedKey == null) {
+                event.preventDefault()
+                return
+              }
+              inputProps.onKeyDown?.(event)
+            }}
             ref={inputRef}
             className={styles.input}
             placeholder={placeholder}
@@ -533,6 +572,12 @@ function partition(items: CommandItem[]): (ItemElement | SectionElement)[] {
   flush()
 
   return nodes
+}
+
+/** Whether the key is a command the query shows and a person can run. */
+function isShownCommand(state: ComboBoxState<CommandItem>, key: Key): boolean {
+  const node = state.collection.getItem(key)
+  return node != null && node.type === 'item' && !state.disabledKeys.has(key)
 }
 
 /** Sections hold the items, so the collection's own `getFirstKey` is a heading. */

@@ -19,6 +19,7 @@ import {
   Spread,
   agentMember,
   anchorProps,
+  cell,
   derived,
   elementRef,
   lenderHolder,
@@ -99,6 +100,10 @@ export interface PopoverProps {
 <div
 [attr.class]="e11()"
 data-member="popover"
+[attr.tabindex]="e12()"
+[attr.role]="e13()"
+[attr.aria-label]="e14()"
+[pmRef]="sheetBody"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div></div></div>}</ng-template>`,
 })
 export class Popover {
@@ -142,9 +147,11 @@ export class Popover {
   protected readonly $p = this.$.props
   protected readonly lender = lenderHolder()
   protected readonly uid = uniqueId()
+  protected readonly overflowing = cell(() => false)
   protected readonly anchor = elementRef<HTMLElement>()
   protected readonly panel = elementRef<HTMLElement>()
   protected readonly scrim = elementRef<HTMLElement>()
+  protected readonly sheetBody = elementRef<HTMLElement>()
   protected readonly sheetPanel = elementRef<HTMLElement>()
   protected readonly phone = useMediaQuery('phone')
   protected readonly sheeting = derived(() => this.$p.presentation === 'sheet' && this.phone())
@@ -195,6 +202,7 @@ export class Popover {
     ),
   )
   private release3: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -204,7 +212,13 @@ export class Popover {
     )
     mountEffect(() => this.effect2())
     inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
+    watchEffect(
+      () => this.sheetBody.value,
+      () => this.effect3(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -275,6 +289,21 @@ export class Popover {
     return styles.sheetBody
   }
 
+  protected e12() {
+    if (!this.sheetPresent.value()) return undefined as never
+    return this.overflowing.value ? 0 : undefined
+  }
+
+  protected e13() {
+    if (!this.sheetPresent.value()) return undefined as never
+    return this.overflowing.value ? 'group' : undefined
+  }
+
+  protected e14() {
+    if (!this.sheetPresent.value()) return undefined as never
+    return this.overflowing.value ? this.$p.label : undefined
+  }
+
   private effect1(): void {
     syncTriggerAnchor(this.anchor.value, this.api.value.getTriggerProps(), this.api.value.open)
   }
@@ -285,6 +314,26 @@ export class Popover {
 
   private effect3(): void {
     this.release3?.()
+    const run = () => {
+      this.overflowing.value =
+        this.sheetBody.value !== null &&
+        this.sheetBody.value.scrollHeight > this.sheetBody.value.clientHeight
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.sheetBody.value]) if (element) resize?.observe(element)
+    const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
+    for (const element of [this.sheetBody.value])
+      if (element)
+        mutation?.observe(element, { childList: true, characterData: true, subtree: true })
+    this.release3 = () => {
+      resize?.disconnect()
+      mutation?.disconnect()
+    }
+    run()
+  }
+
+  private effect4(): void {
+    this.release4?.()
     const ran = this.lender
       ? () => {}
       : agentMember({
@@ -293,7 +342,7 @@ export class Popover {
           state: () => ({ open: this.api.value.open }),
           actions: { close: () => this.api.value.open && this.api.value.setOpen(false) },
         })
-    this.release3 = () => {
+    this.release4 = () => {
       ran()
     }
   }

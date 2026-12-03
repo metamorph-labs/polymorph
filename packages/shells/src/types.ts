@@ -217,8 +217,10 @@ export const ENGINE_HELPERS: readonly string[] = [
   'focusAfterListRemoval',
   'modalFocusTarget',
   // Where focus goes when the control an overlay returns to, or a region that holds focus, has
-  // left the page, and when a toast that holds focus leaves.
+  // left the page, and when a toast that holds focus leaves; and the control a modal surface is
+  // opened from, a menu's trigger for a command in the menu.
   'focusPlace',
+  'openedFrom',
   'focusReturnTarget',
   'focusAfterRemoval',
   'focusAfterToast',

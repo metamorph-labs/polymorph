@@ -8,6 +8,7 @@ import { memberAttr, useAgentMember, type ControlSize } from '@polymorph/react'
 import { MotionPresence, MotionSurface } from '@polymorph/react/motion'
 import styles from '@polymorph/recipes/overlays/drawer.module.css'
 import { useModalFocus, type InitialFocus } from './modal-focus'
+import { useScrollingBody } from './scrolling-body'
 
 /**
  * Modal side sheet (`design/components/drawer.md`).
@@ -77,7 +78,9 @@ export function Drawer({
   const [uncontrolled, setUncontrolled] = useState(defaultOpen ?? false)
   const open = openProp ?? uncontrolled
 
-  const focus = useModalFocus(prefer)
+  const focus = useModalFocus(prefer, open)
+  // While the body scrolls, it is a tab stop named by the title (`useScrollingBody`).
+  const [attachBody, bodyAttrs] = useScrollingBody(title)
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -174,7 +177,12 @@ export function Drawer({
                     ) : null}
                   </div>
 
-                  <div className={styles.body} data-dialog-part="body">
+                  <div
+                    className={styles.body}
+                    data-dialog-part="body"
+                    ref={attachBody}
+                    {...bodyAttrs}
+                  >
                     {children}
                   </div>
 

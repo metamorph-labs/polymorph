@@ -24,6 +24,20 @@ function Body() {
   )
 }
 
+/** Text longer than the sheet, which scrolls inside it. */
+function LongText() {
+  return (
+    <Stack gap={4}>
+      {Array.from({ length: 16 }, (_, index) => (
+        <p key={index}>
+          Paragraph {index + 1}. Text longer than the sheet scrolls inside it, and a reader reaches
+          its end from the keyboard.
+        </p>
+      ))}
+    </Stack>
+  )
+}
+
 export const states: ComponentStates = {
   component: 'Popover',
 
@@ -65,6 +79,14 @@ export const states: ComponentStates = {
       render: () => (
         <Popover defaultOpen trigger={TRIGGER} label="About retries">
           <p>Retries back off exponentially and stop after six attempts.</p>
+        </Popover>
+      ),
+    },
+    {
+      name: 'a sheet whose text scrolls — below 30rem',
+      render: () => (
+        <Popover presentation="sheet" trigger={TRIGGER} label="About retries">
+          <LongText />
         </Popover>
       ),
     },

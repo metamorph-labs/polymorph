@@ -10,12 +10,13 @@ import { Overrides, typeInto, type ComponentStates } from '@polymorph/angular'
 
 import { Button } from '../controls/Button'
 import { ConfirmDialog, type ConfirmDialogProps } from './ConfirmDialog'
+import { Menu, type MenuProps } from './Menu'
 
 /** ConfirmDialog's entries, the one `entry` names. */
 @Component({
   selector: 'pm-confirm-dialog-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Button, ConfirmDialog, Overrides],
+  imports: [Button, ConfirmDialog, Menu, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-confirm-dialog
@@ -132,12 +133,29 @@ variant="ghost"
 tone="neutral"
 label="Delete project"
 ></pm-button></ng-container></pm-confirm-dialog>}
+@case (9) {<pm-menu
+[items]="e17()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
+variant="outline"
+tone="neutral"
+label="Label actions"
+></pm-button></ng-container></pm-menu>
+<pm-confirm-dialog
+[open]="e18()"
+(openChange)="e19()($event)"
+title="Delete the label?"
+description="It leaves every ticket it is on."
+confirmLabel="Delete label"
+(confirm)="e20()($event)"
+[pmOverrides]="overrides()"
+></pm-confirm-dialog>}
 }`,
 })
 export class ConfirmDialogStates {
   readonly entry = input.required<number>()
   readonly overrides = input<Readonly<Record<string, unknown>>>({})
   protected readonly held8_open = signal(true)
+  protected readonly held9_open = signal(false)
 
   constructor() {
     typeInto(() =>
@@ -210,6 +228,25 @@ export class ConfirmDialogStates {
   protected e16() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
+
+  protected e17(): MenuProps['items'] {
+    return [
+      { label: 'Rename', onSelect: () => {} },
+      { label: 'Delete', tone: 'danger', onSelect: () => this.held9_open.set(true) },
+    ]
+  }
+
+  protected e18(): ConfirmDialogProps['open'] {
+    return this.held9_open()
+  }
+
+  protected e19() {
+    return ($event: unknown) => this.held9_open.set($event as never)
+  }
+
+  protected e20() {
+    return (() => {}) as (...args: unknown[]) => unknown
+  }
 }
 
 export const states: ComponentStates = {
@@ -225,5 +262,6 @@ export const states: ComponentStates = {
     { name: 'closed, with a phrase to type — opening puts focus in its field' },
     { name: 'open, awaiting the phrase — the confirm stays disabled until it is typed' },
     { name: 'open, the phrase mistyped — the field says the text does not match' },
+    { name: 'opened from a menu command — focus returns to the menu’s trigger' },
   ],
 }

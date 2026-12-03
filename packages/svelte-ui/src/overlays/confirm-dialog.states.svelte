@@ -9,6 +9,7 @@
 import { Held, type ComponentStates, type Overrides } from '@polymorph/svelte'
 import Button from '../controls/Button.svelte'
 import ConfirmDialog from './ConfirmDialog.svelte'
+import Menu from './Menu.svelte'
 
 export const states: ComponentStates = {
   component: 'ConfirmDialog',
@@ -28,6 +29,7 @@ export const states: ComponentStates = {
       render: entry8,
     },
     { name: 'open, the phrase mistyped — the field says the text does not match', render: entry9 },
+    { name: 'opened from a menu command — focus returns to the menu’s trigger', render: entry10 },
   ],
 }
 </script>
@@ -41,3 +43,4 @@ export const states: ComponentStates = {
 {#snippet entry7(overrides: Overrides)}<ConfirmDialog title="Delete the acme-billing project?" description="Its tickets, members and settings are deleted with it. This cannot be undone." confirmLabel="Delete project" confirmWith="acme-billing" onConfirm={() => {}} {...overrides}>{#snippet trigger()}<Button variant="ghost" tone="neutral" label="Delete project" />{/snippet}</ConfirmDialog>{/snippet}
 {#snippet entry8(overrides: Overrides)}<ConfirmDialog open={true} title="Delete the acme-billing project?" description="Its tickets, members and settings are deleted with it. This cannot be undone." confirmLabel="Delete project" confirmWith="acme-billing" onConfirm={() => {}} {...overrides}>{#snippet trigger()}<Button variant="ghost" tone="neutral" label="Delete project" />{/snippet}</ConfirmDialog>{/snippet}
 {#snippet entry9(overrides: Overrides)}<Held initial={{ open: true }} types={{ into: '[data-member="confirm-dialog"] input', text: 'acme-bulling', frames: 60 }}>{#snippet children(held)}<ConfirmDialog title="Delete the acme-billing project?" description="Its tickets, members and settings are deleted with it. This cannot be undone." confirmLabel="Delete project" confirmWith="acme-billing" open={held.open} onOpenChange={(value: typeof held.open) => { held.open = value }} onConfirm={() => {}} {...overrides}>{#snippet trigger()}<Button variant="ghost" tone="neutral" label="Delete project" />{/snippet}</ConfirmDialog>{/snippet}</Held>{/snippet}
+{#snippet entry10(overrides: Overrides)}<Held initial={{ open: false }}>{#snippet children(held)}<Menu items={[{ label: 'Rename', onSelect: () => {} }, { label: 'Delete', tone: 'danger', onSelect: () => { held.open = true } }]}>{#snippet trigger()}<Button variant="outline" tone="neutral" label="Label actions" />{/snippet}</Menu><ConfirmDialog open={held.open} onOpenChange={(value: typeof held.open) => { held.open = value }} title="Delete the label?" description="It leaves every ticket it is on." confirmLabel="Delete label" onConfirm={() => {}} {...overrides} />{/snippet}</Held>{/snippet}

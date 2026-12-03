@@ -7,6 +7,7 @@ import {
   lit,
   portal,
   slot,
+  when,
   type FixtureChild,
 } from '../dsl'
 
@@ -42,6 +43,22 @@ const BODY: FixtureChild[] = [
   ),
 ]
 
+/** Text longer than the sheet, which scrolls inside it. */
+const LONG_TEXT: FixtureChild[] = [
+  fx(
+    'Stack',
+    { gap: 4 },
+    {
+      default: Array.from({ length: 16 }, (_, at) => ({
+        element: 'p',
+        children: [
+          `Paragraph ${at + 1}. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.`,
+        ],
+      })),
+    },
+  ),
+]
+
 /** `open` or `closed`, for the sheet's scrim, whose recipe keys pointer events on it. */
 const SHEET_STATE = "api.open ? 'open' : 'closed'"
 
@@ -68,6 +85,9 @@ export default describeMember({
   defaults: { side: lit('bottom'), align: lit('start'), presentation: lit('auto') },
   media: { phone: 'phone' },
   derived: { sheeting: "presentation === 'sheet' && phone" },
+  // Whether the sheet's body overflows, while which it is a tab stop named by `label`, as
+  // Dialog's body is (`design/components/dialog.md`, A11y).
+  state: { overflowing: 'false' },
   machine: {
     of: 'popover',
     context: {
@@ -108,6 +128,13 @@ export default describeMember({
     // A member that draws this Popover as one of its own parts (ColorInput) reads the panel
     // through its holder, because its agent handle withholds the panel.
     { run: 'lender && (lender.element = () => panel ?? sheetPanel)' },
+    // Measured as each sheet body mounts, when its box resizes and when its content changes.
+    {
+      watch: 'sheetBody',
+      resize: ['sheetBody'],
+      mutation: ['sheetBody'],
+      run: 'overflowing = sheetBody !== null && sheetBody.scrollHeight > sheetBody.clientHeight',
+    },
   ],
   template: [
     // The machine's trigger is an anchor around the caller's control; the ARIA moves onto the control.
@@ -172,9 +199,21 @@ export default describeMember({
             [
               // The sheet's panel is the shared anatomy, so the member's identity goes on
               // the one element inside it that the member owns.
-              el('div', { part: 'panel', class: ['sheetBody'], attrs: identity('Popover') }, [
-                slot(),
-              ]),
+              el(
+                'div',
+                {
+                  part: 'panel',
+                  class: ['sheetBody'],
+                  attrs: {
+                    ...identity('Popover'),
+                    tabindex: when('overflowing', '0'),
+                    role: when('overflowing', lit('group')),
+                    'aria-label': when('overflowing', 'label'),
+                  },
+                  ref: 'sheetBody',
+                },
+                [slot()],
+              ),
             ],
           ),
         ]),
@@ -214,6 +253,11 @@ export default describeMember({
           },
         ],
       },
+    },
+    {
+      name: 'a sheet whose text scrolls — below 30rem',
+      props: { presentation: 'sheet', label: 'About retries' },
+      slots: { trigger: TRIGGER, default: LONG_TEXT },
     },
   ],
 })

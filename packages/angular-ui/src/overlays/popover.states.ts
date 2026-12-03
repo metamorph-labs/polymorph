@@ -162,6 +162,34 @@ icon="filter"
 label="Configure"
 ></pm-button></ng-container>
 <p>Retries back off exponentially and stop after six attempts.</p></pm-popover>}
+@case (5) {<pm-popover
+presentation="sheet"
+label="About retries"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=trigger]"><pm-button
+variant="outline"
+tone="neutral"
+icon="filter"
+label="Configure"
+></pm-button></ng-container>
+<pm-stack
+[gap]="e13()"
+><p>Paragraph 1. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 2. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 3. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 4. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 5. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 6. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 7. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 8. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 9. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 10. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 11. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 12. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 13. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 14. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 15. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p>
+<p>Paragraph 16. Text longer than the sheet scrolls inside it, and a reader reaches its end from the keyboard.</p></pm-stack></pm-popover>}
 }`,
 })
 export class PopoverStates {
@@ -215,6 +243,10 @@ export class PopoverStates {
   protected e12(): PopoverProps['defaultOpen'] {
     return true
   }
+
+  protected e13(): StackProps['gap'] {
+    return 4
+  }
 }
 
 export const states: ComponentStates = {
@@ -226,5 +258,6 @@ export const states: ComponentStates = {
     { name: 'above its trigger' },
     { name: 'aligned to the end' },
     { name: 'text content, still a named panel' },
+    { name: 'a sheet whose text scrolls — below 30rem' },
   ],
 }

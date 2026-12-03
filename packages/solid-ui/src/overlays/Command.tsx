@@ -21,6 +21,7 @@ import {
   focusPlace,
   focusReturnTarget,
   mergeParts,
+  openedFrom,
   scope,
   useDirection,
   useMachine,
@@ -67,6 +68,11 @@ export interface CommandProps {
   label?: string
   loading?: boolean
   onOpenChange: (open: boolean) => void
+  /**
+   * The field's text: called as the palette opens, where it is empty, and on every change after.
+   * With `filter={false}` the app filters `items` by it.
+   */
+  onQueryChange?: (query: string) => void
   /**
    * The app owns the ⌘K binding, because a global hotkey is app policy, not vocabulary.
    */
@@ -141,7 +147,7 @@ export default function Command(given: CommandProps): JSX.Element {
       { side: 'bottom', align: 'center' },
     )
     const effect1 = () => {
-      void (api.value.open && (returnTo.value = focusPlace(document.activeElement)))
+      void (api.value.open && (returnTo.value = focusPlace(openedFrom(document.activeElement))))
     }
     watchEffect(
       createMemo(() => api.value.open),
@@ -215,7 +221,10 @@ export default function Command(given: CommandProps): JSX.Element {
                     loading={props.loading}
                     emptyMessage={props.emptyMessage}
                     spoken={props.spoken}
-                    onQueryChange={($event) => (query.value = $event)}
+                    onQueryChange={($event) => (
+                      (query.value = $event),
+                      props.onQueryChange?.($event)
+                    )}
                     onCommand={() => props.closeOnSelect && api.value.setOpen(false)}
                   />
                 </div>
