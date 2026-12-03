@@ -86,9 +86,7 @@ public struct PMBarChart: PMBarChartRendering {
 
   private func plot(_ model: BarModel) -> some View {
     let vertical = model.vertical
-    let annotations = PMChartAnnotationLayer(
-      annotations: model.annotations, theme: theme, horizontalValues: !vertical, plot: plotSize,
-      domain: model.domain)
+    let annotations = layer(model)
     return GeometryReader { geometry in
       // The plot's band axis once it is measured; the whole chart's before.
       let length =
@@ -233,12 +231,30 @@ public struct PMBarChart: PMBarChartRendering {
     }
   }
 
+  /// The annotation layer. On a vertical chart its labels are clear of the
+  /// bars and the lines once the plot is measured; a horizontal chart's keep
+  /// their place at the rule's top, clear of each other only.
+  private func layer(_ model: BarModel) -> PMChartAnnotationLayer {
+    let data = model.vertical ? plotSize.map { model.dataInk($0, theme: theme) } : nil
+    return PMChartAnnotationLayer(
+      annotations: model.annotations, theme: theme, horizontalValues: !model.vertical,
+      plot: plotSize, domain: model.domain, data: data ?? PMChartDataInk())
+  }
+
+  /// The readout's rows at a band: every shown series, then each line and
+  /// band whose label has no clear place in the plot.
+  private func rows(at index: Int, model: BarModel) -> [PMChartReadoutRow] {
+    let series = model.rows(at: index)
+    guard !series.isEmpty else { return series }
+    return series + layer(model).notes(format: model.format, text: model.text)
+  }
+
   @ChartContentBuilder
   private func readout(_ model: BarModel, at reading: PMChartReading) -> some ChartContent {
     let band = model.bands[reading.index]
     let name = props.x.label ?? props.x.key
     let view = PMChartReadout(
-      header: model.categories[reading.index], rows: model.rows(at: reading.index),
+      header: model.categories[reading.index], rows: rows(at: reading.index, model: model),
       style: model.tooltip)
     if model.vertical {
       RuleMark(x: .value(name, band))
@@ -264,8 +280,8 @@ public struct PMBarChart: PMBarChartRendering {
       return model.text.spoken(model.summary, selectable: props.onSelect != nil)
     }
     let header = model.categories[reading.index]
-    let rows = model.rows(at: reading.index)
-    if reading.onSeries, rows.indices.contains(reading.series) {
+    let rows = self.rows(at: reading.index, model: model)
+    if reading.onSeries, model.visible.indices.contains(reading.series) {
       return PMChartSpoken.mark(header, rows[reading.series])
     }
     return PMChartSpoken.reading(header, rows)
@@ -535,6 +551,45 @@ struct BarModel {
     let span = abs(bar.to - bar.from)
     guard let unit else { return span > 0 }
     return CGFloat(span) * unit > PMChartMetrics.gap
+  }
+
+  /// What a vertical chart draws of its data on a plot of `size`, in its
+  /// points, which a line's or a band's label keeps clear of (`DataInk`):
+  /// each bar in its band's group, each line's stroke and points, and the
+  /// point annotations' markers.
+  func dataInk(_ size: CGSize, theme: PMTheme) -> PMChartDataInk {
+    let count = CGFloat(max(1, rows.count))
+    let thickness = slot(length: size.width, theme: theme)
+    let span = groupSpan(thickness)
+    let centre = { (index: Int) in (CGFloat(index) + 0.5) * size.width / count }
+    let y = { (value: Double) in self.domain.place(value, length: size.height) }
+    var ink = PMChartDataInk(curve: .monotone)
+    for index in rows.indices {
+      for at in bars.indices {
+        guard let bar = self.bar(row: index, series: at) else { continue }
+        // Each series takes its own part of the group, the bar centred in it.
+        let part = CGFloat(layered ? 0 : at) * (thickness + PMChartMetrics.gap)
+        let start = centre(index) - span / 2 + part + PMChartMetrics.gap / 2
+        let (near, far) = (y(bar.from), y(bar.to))
+        ink.boxes.append(
+          CGRect(x: start, y: min(near, far), width: thickness, height: abs(far - near)))
+      }
+    }
+    for entry in lines {
+      let points = rows.indices.map { index -> CGPoint? in
+        rows[index].pmMeasure(entry.key).map { CGPoint(x: centre(index), y: y($0)) }
+      }
+      ink.strokes.append(points)
+      ink.boxes += points.compactMap { $0.map(PMChartDataInk.marker) }
+    }
+    for annotation in annotations {
+      if case .point(let point) = annotation, let band = self.band(of: point.x),
+        let index = bands.firstIndex(of: band)
+      {
+        ink.boxes.append(PMChartDataInk.marker(CGPoint(x: centre(index), y: y(point.y))))
+      }
+    }
+    return ink
   }
 
   /// A point annotation's band: its `x` as the band axis writes it, when the

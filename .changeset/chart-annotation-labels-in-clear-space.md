@@ -1,5 +1,6 @@
 ---
 '@polymorph/engine': minor
+'@polymorph/native': patch
 ---
 
 A chart annotation's label is drawn only in clear space, never over a mark. A rule's or a band's
@@ -16,4 +17,8 @@ because that label now keeps clear of the line. `AnnotationInk` has `unlabelled`
 annotations whose label is not drawn; `AnnotationLabel.anchor` may be `'start'`;
 `annotationLayers` takes what the member draws (`DataInk`) as an optional fifth argument; and the
 BarChart, LineChart, AreaChart and ScatterChart readouts carry the notes. The Compose charts place
-their labels the same way, and the SwiftUI charts are unchanged.
+every label the same way and read one with no clear place in the readout and the spoken reading.
+The SwiftUI charts place a line's and a band's label the same way on a vertical value axis and read
+one with no clear place after the series; a horizontal BarChart's rule labels stay at the rule's
+top, ending on it or starting past it, and a point's label stays above its point, where Swift
+Charts places it.

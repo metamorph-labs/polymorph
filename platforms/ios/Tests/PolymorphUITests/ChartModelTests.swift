@@ -7,7 +7,7 @@ import XCTest
 /// models for the same props (`packages/engine/src/charts/`): BarChart's
 /// paint, bounds and selection, DonutChart's shares, Histogram's flat sample,
 /// Heatmap's duplicate cells and legend, ScatterChart's bubbles, marks and
-/// walk, Treemap's plates and LineChart's end labels.
+/// walk, Treemap's plates, LineChart's end labels and the annotations' labels.
 @MainActor
 final class ChartModelTests: XCTestCase {
   private let theme = EnvironmentValues().pmTheme
@@ -253,5 +253,46 @@ final class ChartModelTests: XCTestCase {
     let far = CGRect(x: 200, y: 150, width: 100, height: 16.8)
     XCTAssertEqual(
       model.endLabels(height: 200, width: 300, clearOf: [far]).map(\.text), ["30", "36"])
+  }
+
+  func testALineChartsDataInkIsItsStrokesInThePlotsPoints() {
+    // Two bands across 300 centre at 75 and 225; on 0 to 50, 200 tall, 10 is at 160 and 30 at 80.
+    let ink = line((30, 36), domain: .zero).dataInk(CGSize(width: 300, height: 200))
+    XCTAssertEqual(ink.strokes.first, [CGPoint(x: 75, y: 160), CGPoint(x: 225, y: 80)])
+    XCTAssertEqual(ink.curve, .monotone)
+  }
+
+  // MARK: Annotations
+
+  /// A labelled line at 25 on a domain of 0 to 50, on a plot 300 by 200: its rule is at 100.
+  private func target(_ data: PMChartDataInk) -> PMChartAnnotationLayer {
+    PMChartAnnotationLayer(
+      annotations: [.line(PMChartLineAnnotation(value: 25, label: "Target"))], theme: theme,
+      plot: CGSize(width: 300, height: 200), domain: PMChartDomain(lower: 0, upper: 50, ticks: []),
+      data: data)
+  }
+
+  func testAnAnnotationsLabelTakesItsFirstPlaceClearOfTheData() throws {
+    let open = try XCTUnwrap(target(PMChartDataInk()).placements()[0])
+    XCTAssertEqual([open.below, open.leading], [false, false])
+    // A mark over the plot's end above the rule moves the label below it.
+    let covered = target(PMChartDataInk(boxes: [CGRect(x: 250, y: 70, width: 50, height: 28)]))
+    let moved = try XCTUnwrap(covered.placements()[0])
+    XCTAssertEqual([moved.below, moved.leading], [true, false])
+  }
+
+  func testAnAnnotationWithNoClearPlaceIsReadInsteadOfDrawn() {
+    // Two flat strokes, 10 above and 10 below the rule, cover all four places.
+    let layer = target(
+      PMChartDataInk(strokes: [
+        [CGPoint(x: 0, y: 90), CGPoint(x: 300, y: 90)],
+        [CGPoint(x: 0, y: 110), CGPoint(x: 300, y: 110)],
+      ]))
+    XCTAssertNil(layer.placements()[0])
+    XCTAssertTrue(layer.drawnLabelBoxes().isEmpty)
+    let text = PMChartText(locale: locale, messages: PMSpecDefault.chartMessages)
+    let notes = layer.notes(format: nil, text: text)
+    XCTAssertEqual(notes.map(\.label), ["Target"])
+    XCTAssertEqual(notes.map(\.value), ["25"])
   }
 }

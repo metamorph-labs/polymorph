@@ -311,6 +311,8 @@ struct PMRangeModel {
   let xDomain: PMChartDomain
   let fill: Fill
   let curve: InterpolationMethod
+  /// Whether the curve is a step, which an annotation's label measures the strokes along.
+  let stepped: Bool
   let markers: Bool
   /// The value axis's format: AreaChart's `percent` reads its ratios as percents.
   let format: PMValueFormat?
@@ -345,7 +347,8 @@ struct PMRangeModel {
     self.init(
       rows: props.data, x: props.x, kind: props.x.kind(inferredFrom: props.data),
       fill: .lines(wash: props.variant == .area),
-      curve: props.curve == .step ? .stepEnd : .monotone, markers: props.markers ?? false,
+      curve: props.curve == .step ? .stepEnd : .monotone, stepped: props.curve == .step,
+      markers: props.markers ?? false,
       format: props.y?.format, messages: messages, text: text, painted: painted, visible: visible,
       segments: [],
       domain: PMChartScale.value(
@@ -357,7 +360,8 @@ struct PMRangeModel {
 
   init(
     rows: [PMChartRow], x: PMChartXAxis, kind: PMChartAxisKind, fill: Fill,
-    curve: InterpolationMethod, markers: Bool, format: PMValueFormat?, messages: PMChartMessages,
+    curve: InterpolationMethod, stepped: Bool = false, markers: Bool, format: PMValueFormat?,
+    messages: PMChartMessages,
     text: PMChartText, painted: [PMChartPaint], visible: [PMChartPaint],
     segments: [[PMChartSegment]], domain: PMChartDomain, annotations: [PMChartAnnotation],
     tooltip: PMChartTooltip?, label: String, measure: String?, size: PMControlSize,
@@ -371,6 +375,7 @@ struct PMRangeModel {
       xs.numbers.compactMap { $0 }, zero: false, count: x.ticks ?? 5)
     self.fill = fill
     self.curve = curve
+    self.stepped = stepped
     self.markers = markers
     self.format = format
     self.cellFormat = cellFormat
@@ -479,6 +484,42 @@ struct PMRangeModel {
     return labels
   }
 
+  /// What the plot draws of its data on a plot of `size`, in its points,
+  /// which a line's or a band's label keeps clear of (`DataInk`): each
+  /// shown series' stroke, its markers and its wash down to its floor, and
+  /// the point annotations' markers.
+  func dataInk(_ size: CGSize) -> PMChartDataInk {
+    let along = xs.positions(width: size.width, linear: xDomain)
+    let y = { (value: Double) in self.domain.place(value, length: size.height) }
+    var ink = PMChartDataInk(curve: stepped ? .step : .monotone)
+    for at in visible.indices {
+      let points = rows.indices.map { row -> CGPoint? in
+        guard let x = along[row], let value = top(at, row) else { return nil }
+        return CGPoint(x: x, y: y(value))
+      }
+      ink.strokes.append(points)
+      if markers {
+        ink.boxes += points.compactMap { $0.map(PMChartDataInk.marker) }
+      }
+      if washed {
+        let floors = rows.indices.map { row -> CGFloat in
+          guard stacked else { return y(domain.lower) }
+          let segment = segments[at][row]
+          return segment.present ? y(segment.from) : 0
+        }
+        ink.fills.append((tops: points, floors: floors))
+      }
+    }
+    for annotation in annotations {
+      if case .point(let point) = annotation,
+        let x = xs.position(of: point.x, width: size.width, linear: xDomain)
+      {
+        ink.boxes.append(PMChartDataInk.marker(CGPoint(x: x, y: y(point.y))))
+      }
+    }
+    return ink
+  }
+
   /// Each series' runs between gaps: a gap breaks the line, never drops it to zero.
   func runs(_ series: Int) -> [[Int]] {
     var runs: [[Int]] = [[]]
@@ -551,14 +592,28 @@ struct PMRangePlot: View {
     guard let reading, model.rows.indices.contains(reading.index) else {
       return model.text.spoken(model.summary, selectable: selectable)
     }
-    return PMChartSpoken.reading(model.xs.labels[reading.index], model.rows(at: reading.index))
+    return PMChartSpoken.reading(model.xs.labels[reading.index], rows(at: reading.index))
+  }
+
+  /// The annotation layer, its labels clear of the data once the plot is measured.
+  private var layer: PMChartAnnotationLayer {
+    PMChartAnnotationLayer(
+      annotations: model.annotations, theme: theme, plot: plotSize, domain: model.domain,
+      data: plotSize.map { model.dataInk($0) } ?? PMChartDataInk())
+  }
+
+  /// The readout's rows at a row: every shown series, then each line and band
+  /// whose label has no clear place in the plot.
+  private func rows(at index: Int) -> [PMChartReadoutRow] {
+    let series = model.rows(at: index)
+    guard !series.isEmpty else { return series }
+    return series + layer.notes(format: model.cellFormat, text: model.text)
   }
 
   private var xName: String { model.x.label ?? model.x.key }
 
   private func chart<X: Plottable & Comparable>(_ xs: [X?]) -> some View {
-    let layer = PMChartAnnotationLayer(
-      annotations: model.annotations, theme: theme, plot: plotSize, domain: model.domain)
+    let layer = self.layer
     let stroke = StrokeStyle(
       lineWidth: PMChartMetrics.stroke, lineCap: .round, lineJoin: .round)
     return Chart {
@@ -637,7 +692,7 @@ struct PMRangePlot: View {
           ) {
             if model.tooltip.visible {
               PMChartReadout(
-                header: model.xs.labels[reading.index], rows: model.rows(at: reading.index),
+                header: model.xs.labels[reading.index], rows: rows(at: reading.index),
                 style: model.tooltip)
             }
           }
