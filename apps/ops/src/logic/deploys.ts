@@ -71,7 +71,8 @@ export function readDeploy(deploy: Deploy, now: number): DeployReading {
   const firstTraffic = steps.findIndex((step) => step.traffic > 0)
   const liveAfter = secondsBefore(steps, firstTraffic) * 1000
   // A failed or cancelled deploy stops the clock where it stopped.
-  const failAfter = deploy.failsAt === null ? Infinity : secondsBefore(steps, deploy.failsAt + 1) * 1000
+  const failAfter =
+    deploy.failsAt === null ? Infinity : secondsBefore(steps, deploy.failsAt + 1) * 1000
   const stop = deploy.cancelledAt ?? deploy.pausedAt ?? now
   const elapsed = Math.max(0, stop - deploy.startedAt - deploy.pausedMs)
   const ran = Math.min(elapsed, total, failAfter)
@@ -87,7 +88,10 @@ export function readDeploy(deploy: Deploy, now: number): DeployReading {
     passed += length
   }
 
-  const liveAt = ran >= liveAfter ? deploy.startedAt + deploy.pausedMs + liveAfter : null
+  const liveAt =
+    ran >= liveAfter && failAfter > liveAfter
+      ? deploy.startedAt + deploy.pausedMs + liveAfter
+      : null
   const percent = total === 0 ? 100 : Math.round((ran / total) * 100)
   const base = { steps, percent, elapsedMs: ran, liveAt }
 
@@ -177,7 +181,13 @@ export function deployEffects(deploys: readonly Deploy[], now: number): Effect[]
       const ends = other.strategy === 'rollback' ? otherEnd : otherLive
       if (ends !== null && ends < to) to = ends
     }
-    effects.push({ ...deploy.regression, serviceId: deploy.serviceId, env: deploy.env, from: liveAt, to })
+    effects.push({
+      ...deploy.regression,
+      serviceId: deploy.serviceId,
+      env: deploy.env,
+      from: liveAt,
+      to,
+    })
   }
   return effects
 }

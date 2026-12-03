@@ -27,7 +27,12 @@ const ref = (key: string) => `PW-${token(`${key}:ref`, 7).toUpperCase()}`
 const shipper = (key: string) => `shp_${between(`${key}:shipper`, 1001, 9870)}`
 const request = (key: string) => `req_${token(`${key}:req`, 10)}`
 const ms = (key: string, min: number, max: number) => `${between(`${key}:ms`, min, max)}ms`
-const HOSTS = ['hooks.northwind-outdoor.example', 'api.fernleaf.example', 'erp.castellan.example', 'ship.quillandco.example']
+const HOSTS = [
+  'hooks.northwind-outdoor.example',
+  'api.fernleaf.example',
+  'erp.castellan.example',
+  'ship.quillandco.example',
+]
 
 const ORDINARY: Record<string, readonly Template[]> = {
   gateway: [
@@ -56,8 +61,10 @@ const ORDINARY: Record<string, readonly Template[]> = {
     (key) => `font cache warm glyphs=${between(`${key}:glyphs`, 2210, 2260)}`,
   ],
   rates: [
-    (key) => `quote ${request(key)} carriers=${between(`${key}:c`, 3, 7)} cheapest=${pick(`${key}:carrier`, ['brightpost', 'nordhaul', 'tidal', 'kestrel'])} ${ms(key, 55, 160)}`,
-    (key) => `rate card loaded carrier=${pick(`${key}:carrier`, ['brightpost', 'nordhaul', 'tidal', 'kestrel'])} zones=${between(`${key}:zones`, 38, 61)}`,
+    (key) =>
+      `quote ${request(key)} carriers=${between(`${key}:c`, 3, 7)} cheapest=${pick(`${key}:carrier`, ['brightpost', 'nordhaul', 'tidal', 'kestrel'])} ${ms(key, 55, 160)}`,
+    (key) =>
+      `rate card loaded carrier=${pick(`${key}:carrier`, ['brightpost', 'nordhaul', 'tidal', 'kestrel'])} zones=${between(`${key}:zones`, 38, 61)}`,
     (key) => `quote ${request(key)} served from cache ${ms(key, 4, 12)}`,
   ],
   notifications: [
@@ -67,42 +74,54 @@ const ORDINARY: Record<string, readonly Template[]> = {
     (key) => `batch flushed size=${between(`${key}:batch`, 40, 250)} ${ms(key, 30, 110)}`,
   ],
   webhooks: [
-    (key) => `delivered event=parcel.scanned to ${pick(`${key}:host`, HOSTS)} 200 ${ms(key, 60, 240)} attempt=1`,
-    (key) => `delivered event=parcel.delivered to ${pick(`${key}:host`, HOSTS)} 204 ${ms(key, 60, 240)} attempt=1`,
-    (key) => `queue depth=${between(`${key}:depth`, 0, 140)} oldest=${between(`${key}:old`, 0, 2)}s`,
+    (key) =>
+      `delivered event=parcel.scanned to ${pick(`${key}:host`, HOSTS)} 200 ${ms(key, 60, 240)} attempt=1`,
+    (key) =>
+      `delivered event=parcel.delivered to ${pick(`${key}:host`, HOSTS)} 204 ${ms(key, 60, 240)} attempt=1`,
+    (key) =>
+      `queue depth=${between(`${key}:depth`, 0, 140)} oldest=${between(`${key}:old`, 0, 2)}s`,
   ],
   billing: [
-    (key) => `metered shipment ${ref(key)} ${shipper(key)} band=${pick(`${key}:band`, ['S', 'M', 'L'])}`,
+    (key) =>
+      `metered shipment ${ref(key)} ${shipper(key)} band=${pick(`${key}:band`, ['S', 'M', 'L'])}`,
     (key) => `usage snapshot written ${shipper(key)} items=${between(`${key}:items`, 12, 4800)}`,
   ],
   search: [
-    (key) => `query terms=${between(`${key}:terms`, 1, 4)} hits=${between(`${key}:hits`, 0, 60)} ${ms(key, 8, 44)} ${shipper(key)}`,
+    (key) =>
+      `query terms=${between(`${key}:terms`, 1, 4)} hits=${between(`${key}:hits`, 0, 60)} ${ms(key, 8, 44)} ${shipper(key)}`,
     (key) => `segment merged docs=${between(`${key}:docs`, 12_000, 90_000)} ${ms(key, 300, 900)}`,
   ],
   geocoder: [
-    (key) => `geocoded postcode=${pick(`${key}:pc`, ['EH6', 'M4', 'BS1', 'LS11', 'CF10', 'G41'])} zone=${between(`${key}:zone`, 101, 148)} ${ms(key, 6, 30)}`,
+    (key) =>
+      `geocoded postcode=${pick(`${key}:pc`, ['EH6', 'M4', 'BS1', 'LS11', 'CF10', 'G41'])} zone=${between(`${key}:zone`, 101, 148)} ${ms(key, 6, 30)}`,
     (key) => `address normalised confidence=0.${between(`${key}:conf`, 82, 99)} ${request(key)}`,
   ],
   ingest: [
-    (key) => `batch committed scans=${between(`${key}:scans`, 180, 640)} depot=${pick(`${key}:depot`, ['LEI-2', 'GLA-1', 'BRS-4', 'MAN-3'])} lag=${between(`${key}:lag`, 0, 3)}s`,
-    (key) => `partition ${between(`${key}:part`, 0, 23)} offset advanced by ${between(`${key}:off`, 200, 900)}`,
-    (key) => `handheld sync courier=c_${between(`${key}:courier`, 300, 999)} scans=${between(`${key}:hs`, 3, 40)}`,
+    (key) =>
+      `batch committed scans=${between(`${key}:scans`, 180, 640)} depot=${pick(`${key}:depot`, ['LEI-2', 'GLA-1', 'BRS-4', 'MAN-3'])} lag=${between(`${key}:lag`, 0, 3)}s`,
+    (key) =>
+      `partition ${between(`${key}:part`, 0, 23)} offset advanced by ${between(`${key}:off`, 200, 900)}`,
+    (key) =>
+      `handheld sync courier=c_${between(`${key}:courier`, 300, 999)} scans=${between(`${key}:hs`, 3, 40)}`,
   ],
   scheduler: [
-    (key) => `job manifest-export tick shippers=${between(`${key}:sh`, 20, 90)} ${ms(key, 400, 1800)}`,
+    (key) =>
+      `job manifest-export tick shippers=${between(`${key}:sh`, 20, 90)} ${ms(key, 400, 1800)}`,
     (key) => `job heartbeat ok workers=2 queued=${between(`${key}:q`, 0, 6)}`,
   ],
 }
 
 const WARNINGS: readonly Template[] = [
-  (key) => `slow query ${ms(key, 480, 1900)} table=${pick(`${key}:table`, ['events', 'parcels', 'shippers', 'invoices'])} ${request(key)}`,
+  (key) =>
+    `slow query ${ms(key, 480, 1900)} table=${pick(`${key}:table`, ['events', 'parcels', 'shippers', 'invoices'])} ${request(key)}`,
   (key) => `retrying upstream call attempt=2 reason=connection_reset ${request(key)}`,
   (key) => `rate limit near ${shipper(key)} used=${between(`${key}:used`, 82, 97)}%`,
   (key) => `connection pool wait ${ms(key, 120, 700)} in_use=${between(`${key}:use`, 18, 20)}/20`,
 ]
 
 const ERRORS: readonly Template[] = [
-  (key) => `upstream 502 from ${pick(`${key}:up`, ['carrier-api', 'postmill', 'geo-tiles'])} after ${ms(key, 900, 5000)} ${request(key)}`,
+  (key) =>
+    `upstream 502 from ${pick(`${key}:up`, ['carrier-api', 'postmill', 'geo-tiles'])} after ${ms(key, 900, 5000)} ${request(key)}`,
   (key) => `unhandled rejection: socket hang up ${request(key)}`,
   (key) => `request failed 500 ${ms(key, 8, 60)} ${shipper(key)} ${request(key)}`,
 ]
@@ -110,13 +129,28 @@ const ERRORS: readonly Template[] = [
 /** What a service writes while an effect is making it worse. `rates` has its own fault's words. */
 const FAULT: Record<string, readonly [LogLevel, Template][]> = {
   rates: [
-    ['error', (key) => `quote failed: currency table missing ${pick(`${key}:cur`, ['SEK', 'NOK', 'DKK', 'PLN', 'CHF'])} ${shipper(key)} ${request(key)}`],
+    [
+      'error',
+      (key) =>
+        `quote failed: currency table missing ${pick(`${key}:cur`, ['SEK', 'NOK', 'DKK', 'PLN', 'CHF'])} ${shipper(key)} ${request(key)}`,
+    ],
     ['error', (key) => `POST /v1/quotes 500 ${ms(key, 6, 22)} ${shipper(key)} ${request(key)}`],
-    ['warning', () => 'pricing-cache: currency-table has 4 of 31 currencies, no fallback configured'],
+    [
+      'warning',
+      () => 'pricing-cache: currency-table has 4 of 31 currencies, no fallback configured',
+    ],
   ],
   webhooks: [
-    ['error', (key) => `delivery to ${pick(`${key}:host`, HOSTS)} timed out after 30000ms attempt=${between(`${key}:attempt`, 1, 5)}`],
-    ['warning', (key) => `queue depth=${between(`${key}:depth`, 40_000, 180_000)} oldest=${between(`${key}:old`, 120, 720)}s`],
+    [
+      'error',
+      (key) =>
+        `delivery to ${pick(`${key}:host`, HOSTS)} timed out after 30000ms attempt=${between(`${key}:attempt`, 1, 5)}`,
+    ],
+    [
+      'warning',
+      (key) =>
+        `queue depth=${between(`${key}:depth`, 40_000, 180_000)} oldest=${between(`${key}:old`, 120, 720)}s`,
+    ],
   ],
 }
 
@@ -132,7 +166,12 @@ function faulty(effects: readonly Effect[], serviceId: string, env: EnvId, at: n
   )
 }
 
-function linesAt(service: Service, env: EnvId, second: number, effects: readonly Effect[]): LogEntry[] {
+function linesAt(
+  service: Service,
+  env: EnvId,
+  second: number,
+  effects: readonly Effect[],
+): LogEntry[] {
   const key = `${service.id}:${env}:${second}`
   const at = second * 1000
   const chance = (0.04 + (service.rps / 1840) * 0.36) * ENV_RATE[env]
@@ -156,7 +195,12 @@ function linesAt(service: Service, env: EnvId, second: number, effects: readonly
       const templates = ORDINARY[service.id] ?? []
       const text = pick(`${key}:o`, templates)(key)
       // A line a handler writes about a request carries no level. A line about the process is info.
-      add(/^(GET|POST|quote|parcel|delivered|query|geocoded|rendered|sent|metered)/.test(text) ? null : 'info', text)
+      add(
+        /^(GET|POST|quote|parcel|delivered|query|geocoded|rendered|sent|metered)/.test(text)
+          ? null
+          : 'info',
+        text,
+      )
     }
     if (draw < chance * 0.2) {
       const templates = ORDINARY[service.id] ?? []
@@ -202,7 +246,9 @@ export function filterLogs(entries: readonly LogEntry[], filter: LogFilter): Log
 }
 
 /** How many of the lines each service wrote, and how many of those are errors. */
-export function countByService(entries: readonly LogEntry[]): Map<string, { lines: number; errors: number }> {
+export function countByService(
+  entries: readonly LogEntry[],
+): Map<string, { lines: number; errors: number }> {
   const counts = new Map<string, { lines: number; errors: number }>()
   for (const entry of entries) {
     const count = counts.get(entry.serviceId) ?? { lines: 0, errors: 0 }
@@ -230,7 +276,11 @@ function scriptOf(kind: StepKind, deploy: Deploy, name: string, traffic: number)
     case 'build':
       return [
         [0, 'info', `Resolving ${image}`],
-        [0.3, null, `digest sha256:${token(`${deploy.id}:digest`, 12)} verified, signed by release-robot`],
+        [
+          0.3,
+          null,
+          `digest sha256:${token(`${deploy.id}:digest`, 12)} verified, signed by release-robot`,
+        ],
         [0.6, null, `Pulling on ${deploy.env} nodes`],
         [0.95, 'info', 'Image is on every node'],
       ]
@@ -247,7 +297,11 @@ function scriptOf(kind: StepKind, deploy: Deploy, name: string, traffic: number)
       ]
     case 'bake':
       return [
-        [0, 'info', `Baking for ${deploy.bakeSeconds}s: comparing the canary with ${deploy.previousVersion ?? 'the fleet'}`],
+        [
+          0,
+          'info',
+          `Baking for ${deploy.bakeSeconds}s: comparing the canary with ${deploy.previousVersion ?? 'the fleet'}`,
+        ],
         [0.25, null, 'error rate within 0.2 points of baseline'],
         [0.5, null, 'p95 latency within 8% of baseline'],
         [0.75, null, 'no new error signatures in the canary’s logs'],
@@ -283,7 +337,10 @@ export function deployOutput(deploy: Deploy, name: string, now: number): OutputL
     const length = step.seconds * 1000
     for (const [share, level, text] of scriptOf(step.kind, deploy, name, step.traffic)) {
       const offsetMs = Math.round(startMs + share * length)
-      if (offsetMs <= reading.elapsedMs && !(reading.status === 'failed' && index > reading.stepIndex)) {
+      if (
+        offsetMs <= reading.elapsedMs &&
+        !(reading.status === 'failed' && index > reading.stepIndex)
+      ) {
         lines.push({ id: `${deploy.id}:${index}:${lines.length}`, offsetMs, level, text })
       }
     }

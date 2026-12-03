@@ -34,7 +34,15 @@ import {
 import { sampleAt, windowEnd, windowOf } from '../logic/metrics'
 import { navigate, paths, useQuery } from '../router'
 import { useApp, useLive } from '../state/store'
-import { ALERTS, COMPARISON_LABEL, ENV_LABEL, METRIC_LABEL, RULE, RULE_STATE, WORDS } from '../words'
+import {
+  ALERTS,
+  COMPARISON_LABEL,
+  ENV_LABEL,
+  METRIC_LABEL,
+  RULE,
+  RULE_STATE,
+  WORDS,
+} from '../words'
 import { metricText } from './AlertsPage'
 import { NotFound } from './NotFound'
 import { axisTime, useClockText } from './parts'
@@ -92,7 +100,8 @@ function RuleForm({ rule, start }: FormProps) {
   const message = (field: RuleField): string | undefined => {
     const fault = tried ? faults[field] : undefined
     if (fault === undefined) return undefined
-    if (fault === 'range') return field === 'threshold' ? words.errors.thresholdRange : words.errors.forSecondsRange
+    if (fault === 'range')
+      return field === 'threshold' ? words.errors.thresholdRange : words.errors.forSecondsRange
     return words.errors[field]
   }
 
@@ -162,12 +171,22 @@ function RuleForm({ rule, start }: FormProps) {
         onSubmit={submit}
         leadingAction={
           rule === null ? undefined : (
-            <Button variant="ghost" tone="danger" label={words.delete} onClick={() => setDeleting(true)} />
+            <Button
+              variant="ghost"
+              tone="danger"
+              label={words.delete}
+              onClick={() => setDeleting(true)}
+            />
           )
         }
         actions={
           <>
-            <Button variant="ghost" tone="neutral" label={words.cancel} onClick={() => navigate(paths.alerts)} />
+            <Button
+              variant="ghost"
+              tone="neutral"
+              label={words.cancel}
+              onClick={() => navigate(paths.alerts)}
+            />
             <Button type="submit" label={rule === null ? words.create : words.save} />
           </>
         }
@@ -181,7 +200,11 @@ function RuleForm({ rule, start }: FormProps) {
             })}
           />
           <FormField id={IDS.name} label={words.name} required error={message('name')}>
-            <Input value={draft.name} onChange={(name: string) => set({ name })} placeholder={words.namePlaceholder} />
+            <Input
+              value={draft.name}
+              onChange={(name: string) => set({ name })}
+              placeholder={words.namePlaceholder}
+            />
           </FormField>
           <FormField id={IDS.serviceId} label={words.service} required error={message('serviceId')}>
             <Select
@@ -209,7 +232,12 @@ function RuleForm({ rule, start }: FormProps) {
             value={draft.comparison}
             onChange={(value) => set({ comparison: value as AlertRule['comparison'] })}
           />
-          <FormField id={IDS.threshold} label={words.threshold} required error={message('threshold')}>
+          <FormField
+            id={IDS.threshold}
+            label={words.threshold}
+            required
+            error={message('threshold')}
+          >
             <NumberInput
               value={draft.threshold}
               onChange={(threshold) => set({ threshold })}
@@ -240,9 +268,14 @@ function RuleForm({ rule, start }: FormProps) {
                   data={rows}
                   series={[{ key: 'value', label: METRIC_LABEL[draft.metric] }]}
                   x={{ key: 't', label: words.time }}
-                  y={{ label: `${METRIC_LABEL[draft.metric]} (${METRIC_UNIT[draft.metric]})`, domain: 'zero' }}
+                  y={{
+                    label: `${METRIC_LABEL[draft.metric]} (${METRIC_UNIT[draft.metric]})`,
+                    domain: 'zero',
+                  }}
                   baseline={
-                    draft.threshold === null ? undefined : { value: draft.threshold, label: words.thresholdLine }
+                    draft.threshold === null
+                      ? undefined
+                      : { value: draft.threshold, label: words.thresholdLine }
                   }
                   size="sm"
                   label={words.previewLabel(METRIC_LABEL[draft.metric], watched.name)}
@@ -312,11 +345,17 @@ export function RulePage({ ruleId }: RulePageProps) {
   const { state, service } = useApp()
   const asked = useQuery('service')
   const from = useQuery('from')
-  const rule = ruleId === null ? null : (state.rules.find((held) => held.id === ruleId) ?? undefined)
+  const rule =
+    ruleId === null ? null : (state.rules.find((held) => held.id === ruleId) ?? undefined)
 
   if (rule === undefined) {
     return (
-      <NotFound title={RULE.missingTitle} body={RULE.missingBody} href={paths.alerts} action={RULE.missingAction} />
+      <NotFound
+        title={RULE.missingTitle}
+        body={RULE.missingBody}
+        href={paths.alerts}
+        action={RULE.missingAction}
+      />
     )
   }
 

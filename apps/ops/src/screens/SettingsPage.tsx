@@ -69,7 +69,13 @@ export function SettingsPage() {
             label={words.account.signOut}
             description={words.account.signOutHelp}
             control={
-              <Button variant="outline" tone="neutral" icon="signout" label={words.account.signOut} onClick={() => setSigningOut(true)} />
+              <Button
+                variant="outline"
+                tone="neutral"
+                icon="signout"
+                label={words.account.signOut}
+                onClick={() => setSigningOut(true)}
+              />
             }
           />
         </SettingsRow.Group>
@@ -155,12 +161,19 @@ export function SettingsPage() {
           <SettingsRow
             label={words.console.wrap}
             description={words.console.wrapHelp}
-            control={<Switch checked={settings.wrapLogs} onCheckedChange={(on) => set({ wrapLogs: on })} />}
+            control={
+              <Switch checked={settings.wrapLogs} onCheckedChange={(on) => set({ wrapLogs: on })} />
+            }
           />
           <SettingsRow
             label={words.console.live}
             description={words.console.liveHelp}
-            control={<Switch checked={state.live} onCheckedChange={(on) => dispatch({ type: 'live', on })} />}
+            control={
+              <Switch
+                checked={state.live}
+                onCheckedChange={(on) => dispatch({ type: 'live', on })}
+              />
+            }
           />
         </SettingsRow.Group>
         <SettingsRow.Group title={words.notify.title}>
@@ -168,14 +181,20 @@ export function SettingsPage() {
             label={words.notify.deploys}
             description={words.notify.deploysHelp}
             control={
-              <Switch checked={settings.notifyDeploys} onCheckedChange={(on) => set({ notifyDeploys: on })} />
+              <Switch
+                checked={settings.notifyDeploys}
+                onCheckedChange={(on) => set({ notifyDeploys: on })}
+              />
             }
           />
           <SettingsRow
             label={words.notify.incidents}
             description={words.notify.incidentsHelp}
             control={
-              <Switch checked={settings.notifyIncidents} onCheckedChange={(on) => set({ notifyIncidents: on })} />
+              <Switch
+                checked={settings.notifyIncidents}
+                onCheckedChange={(on) => set({ notifyIncidents: on })}
+              />
             }
           />
         </SettingsRow.Group>
@@ -195,7 +214,12 @@ export function SettingsPage() {
             label={words.data.reset}
             description={words.data.resetHelp}
             control={
-              <Button variant="outline" tone="danger" label={words.data.resetAction} onClick={() => setResetting(true)} />
+              <Button
+                variant="outline"
+                tone="danger"
+                label={words.data.resetAction}
+                onClick={() => setResetting(true)}
+              />
             }
           />
         </SettingsRow.Group>

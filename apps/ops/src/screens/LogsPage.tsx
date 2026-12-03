@@ -19,7 +19,13 @@ import {
 import { SERVICES } from '../data/catalog'
 import type { EnvId } from '../data/types'
 import { count } from '../format'
-import { countByService, filterLogs, logsBetween, type LogEntry, type LogLevel } from '../logic/logs'
+import {
+  countByService,
+  filterLogs,
+  logsBetween,
+  type LogEntry,
+  type LogLevel,
+} from '../logic/logs'
 import { navigate, paths } from '../router'
 import { useApp, useLive } from '../state/store'
 import { ENV_LABEL, LOGS } from '../words'
@@ -99,7 +105,11 @@ export function LogsPage({ stream }: LogsPageProps) {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
       const target = event.target as HTMLElement | null
-      if (target !== null && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
+      if (
+        target !== null &&
+        (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))
+      )
+        return
       const field = document.getElementById(SEARCH_ID)
       if (field === null) return
       event.preventDefault()
@@ -116,7 +126,8 @@ export function LogsPage({ stream }: LogsPageProps) {
   const counts = useMemo(() => countByService(matching), [matching])
   const service = SERVICES.find((candidate) => candidate.id === stream)
   const shown = useMemo(
-    () => (service === undefined ? matching : matching.filter((entry) => entry.serviceId === service.id)),
+    () =>
+      service === undefined ? matching : matching.filter((entry) => entry.serviceId === service.id),
     [matching, service],
   )
   const lines = useMemo<LogLine[]>(
@@ -163,7 +174,9 @@ export function LogsPage({ stream }: LogsPageProps) {
         <>
           <Menu
             align="end"
-            trigger={<Button variant="ghost" tone="neutral" icon="settings" iconOnly label={LOGS.view} />}
+            trigger={
+              <Button variant="ghost" tone="neutral" icon="settings" iconOnly label={LOGS.view} />
+            }
             items={[
               {
                 kind: 'checkbox',

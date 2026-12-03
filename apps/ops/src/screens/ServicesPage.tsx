@@ -100,7 +100,13 @@ export function ServicesPage() {
           key,
           // A number column starts with its largest, a text column with its first.
           direction:
-            sort.key === key ? (sort.direction === 'asc' ? 'desc' : 'asc') : numeric ? 'desc' : 'asc',
+            sort.key === key
+              ? sort.direction === 'asc'
+                ? 'desc'
+                : 'asc'
+              : numeric
+                ? 'desc'
+                : 'asc',
         })
       }
     >
@@ -173,7 +179,7 @@ export function ServicesPage() {
         action: <Button variant="soft" label={words.clear} onClick={clear} />,
       }}
     >
-      <Table label={words.title}>
+      <Table label={words.title} caption={words.title}>
         <Table.Head>
           <Table.Row>
             {header('name', words.columns.name)}
@@ -203,7 +209,9 @@ export function ServicesPage() {
                   <Badge tone={HEALTH_TONE[state]}>{HEALTH_LABEL[state]}</Badge>
                 )}
               </Table.Cell>
-              <Table.Cell>{version === null ? WORDS.common.none : <Code>{version}</Code>}</Table.Cell>
+              <Table.Cell>
+                {version === null ? WORDS.common.none : <Code>{version}</Code>}
+              </Table.Cell>
               <Table.Cell numeric>{loading ? '' : rate(sample.rps)}</Table.Cell>
               <Table.Cell numeric>{loading ? '' : percent(sample.errorRate)}</Table.Cell>
               <Table.Cell numeric>{loading ? '' : millis(sample.p95)}</Table.Cell>

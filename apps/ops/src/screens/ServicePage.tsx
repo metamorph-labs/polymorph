@@ -210,7 +210,8 @@ function InstancesTab({ service, env, running }: TabProps) {
   const [restartSlot, setRestartSlot] = useState<string | null>(null)
   const words = SERVICE.instances
   const beat = Math.floor(now / 2000) * 2000
-  const deployedAt = running === null ? state.seededAt : (readDeploy(running, now).endedAt ?? state.seededAt)
+  const deployedAt =
+    running === null ? state.seededAt : (readDeploy(running, now).endedAt ?? state.seededAt)
   const instances = useMemo(
     () => instancesOf(service, env, beat, effects, deployedAt, state.restarts),
     [service, env, beat, effects, deployedAt, state.restarts],
@@ -232,7 +233,7 @@ function InstancesTab({ service, env, running }: TabProps) {
 
   return (
     <>
-      <Table label={words.label(service.name)}>
+      <Table label={words.label(service.name)} caption={words.label(service.name)}>
         <Table.Head>
           <Table.Row>
             <Table.Header>{words.id}</Table.Header>
@@ -296,7 +297,11 @@ function InstancesTab({ service, env, running }: TabProps) {
                     />
                   }
                   items={[
-                    { label: words.details, icon: 'info', onSelect: () => setOpenSlot(instance.slot) },
+                    {
+                      label: words.details,
+                      icon: 'info',
+                      onSelect: () => setOpenSlot(instance.slot),
+                    },
                     {
                       label: SERVICE.viewLogs,
                       icon: 'terminal',
@@ -354,15 +359,25 @@ function InstancesTab({ service, env, running }: TabProps) {
                     ),
                 },
                 { term: words.zone, detail: open.zone },
-                { term: words.version, detail: <Code>{running?.version ?? WORDS.common.none}</Code> },
-                { term: words.started, detail: `${text.day(open.startedAt)} · ${ago(open.startedAt, now)}` },
+                {
+                  term: words.version,
+                  detail: <Code>{running?.version ?? WORDS.common.none}</Code>,
+                },
+                {
+                  term: words.started,
+                  detail: `${text.day(open.startedAt)} · ${ago(open.startedAt, now)}`,
+                },
                 { term: words.cpu, detail: `${open.cpu}%` },
                 { term: words.memory, detail: `${open.memory}%` },
               ]}
             />
             <Stack gap={2}>
               <Heading level={3}>{words.shell}</Heading>
-              <CodeBlock label={words.shell} copyLabel={words.copyShell} copiedLabel={WORDS.common.copied}>
+              <CodeBlock
+                label={words.shell}
+                copyLabel={words.copyShell}
+                copiedLabel={WORDS.common.copied}
+              >
                 {shell(open)}
               </CodeBlock>
             </Stack>
@@ -416,7 +431,12 @@ function ConfigTab({ service, env, running }: TabProps) {
         <Heading level={3}>{words.cli}</Heading>
         <Inline gap={2} align="center" wrap>
           <Code>{command}</Code>
-          <CopyButton size="sm" value={command} label={words.copyCli} copiedLabel={WORDS.common.copied} />
+          <CopyButton
+            size="sm"
+            value={command}
+            label={words.copyCli}
+            copiedLabel={WORDS.common.copied}
+          />
         </Inline>
       </Stack>
     </Stack>
@@ -440,7 +460,10 @@ function ReleasesTab({ service, env, running }: TabProps) {
 
   const options = [...own].reverse().map((release) => ({
     value: release.version,
-    label: release.version === running?.version ? `${release.version} (${words.running})` : release.version,
+    label:
+      release.version === running?.version
+        ? `${release.version} (${words.running})`
+        : release.version,
     description: release.message,
   }))
   const between = useMemo(() => releasesBetween(own, from, to), [own, from, to])
@@ -531,7 +554,10 @@ function ReleasesTab({ service, env, running }: TabProps) {
         {deploys.length === 0 ? (
           <Text tone="secondary">{words.noDeploys}</Text>
         ) : (
-          <Table label={words.deploysLabel(service.name, ENV_LABEL[env])}>
+          <Table
+            label={words.deploysLabel(service.name, ENV_LABEL[env])}
+            caption={words.deploysLabel(service.name, ENV_LABEL[env])}
+          >
             <Table.Head>
               <Table.Row>
                 <Table.Header>{words.version}</Table.Header>
@@ -630,11 +656,25 @@ export function ServicePage({ serviceId, tab }: ServicePageProps) {
         <>
           <Menu
             align="end"
-            trigger={<Button variant="ghost" tone="neutral" iconOnly icon="overflow" label={words.more} />}
+            trigger={
+              <Button variant="ghost" tone="neutral" iconOnly icon="overflow" label={words.more} />
+            }
             items={[
-              { label: words.viewLogs, icon: 'terminal', onSelect: () => navigate(paths.stream(service.id)) },
-              { label: words.newRule, icon: 'notification', onSelect: () => navigate(`${paths.newRule}?service=${service.id}`) },
-              { label: words.declare, icon: 'warning', onSelect: () => navigate(`${paths.newIncident}?service=${service.id}`) },
+              {
+                label: words.viewLogs,
+                icon: 'terminal',
+                onSelect: () => navigate(paths.stream(service.id)),
+              },
+              {
+                label: words.newRule,
+                icon: 'notification',
+                onSelect: () => navigate(`${paths.newRule}?service=${service.id}`),
+              },
+              {
+                label: words.declare,
+                icon: 'warning',
+                onSelect: () => navigate(`${paths.newIncident}?service=${service.id}`),
+              },
             ]}
           />
           <Link href={paths.newDeploy(service.id)} variant="button" buttonVariant="solid">
@@ -699,7 +739,9 @@ export function ServicePage({ serviceId, tab }: ServicePageProps) {
                       key={rule.id}
                       title={rule.name}
                       href={paths.rule(rule.id)}
-                      trailing={<Badge tone={RULE_TONE[reading.state]}>{RULE_STATE[reading.state]}</Badge>}
+                      trailing={
+                        <Badge tone={RULE_TONE[reading.state]}>{RULE_STATE[reading.state]}</Badge>
+                      }
                     />
                   )
                 })}

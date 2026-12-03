@@ -389,8 +389,14 @@ export const RELEASE_TEMPLATES: readonly ReleaseTemplate[] = [
     config: [{ path: ['baseImage'], value: 'distroless/base:2026.03' }],
     code: {
       file: 'Dockerfile',
-      before: ts(['FROM gcr.parcelwise.example/distroless/base:2026.01', 'COPY --from=build /app /app']),
-      after: ts(['FROM gcr.parcelwise.example/distroless/base:2026.03', 'COPY --from=build /app /app']),
+      before: ts([
+        'FROM gcr.parcelwise.example/distroless/base:2026.01',
+        'COPY --from=build /app /app',
+      ]),
+      after: ts([
+        'FROM gcr.parcelwise.example/distroless/base:2026.03',
+        'COPY --from=build /app /app',
+      ]),
     },
   },
   {
@@ -398,11 +404,7 @@ export const RELEASE_TEMPLATES: readonly ReleaseTemplate[] = [
     config: [{ path: ['limits', 'requestsPerMinute'], value: 900 }],
     code: {
       file: 'src/limits/limiter.ts',
-      before: ts([
-        'if (!bucket.take()) {',
-        '  return tooManyRequests()',
-        '}',
-      ]),
+      before: ts(['if (!bucket.take()) {', '  return tooManyRequests()', '}']),
       after: ts([
         'if (!bucket.take()) {',
         '  metrics.count("ratelimit.rejected", { shipper: request.shipperId })',

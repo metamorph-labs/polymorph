@@ -44,7 +44,9 @@ export function metricText(metric: AlertRule['metric'], value: number): string {
   return `${value.toFixed(digits)}${unit === '%' ? '%' : ` ${unit}`}`
 }
 
-export const ruleCondition = (rule: Pick<AlertRule, 'metric' | 'comparison' | 'threshold' | 'forSeconds'>) =>
+export const ruleCondition = (
+  rule: Pick<AlertRule, 'metric' | 'comparison' | 'threshold' | 'forSeconds'>,
+) =>
   conditionText(
     METRIC_LABEL[rule.metric],
     COMPARISON_LABEL[rule.comparison],
@@ -80,7 +82,9 @@ export function AlertsPage() {
   const rows = all.filter(
     ({ rule, watched, reading }) =>
       (only === null || reading.state === only) &&
-      (text === '' || rule.name.toLowerCase().includes(text) || watched.name.toLowerCase().includes(text)),
+      (text === '' ||
+        rule.name.toLowerCase().includes(text) ||
+        watched.name.toLowerCase().includes(text)),
   )
   const firing = all.filter(({ reading }) => reading.state === 'firing').length
   const filtered = query !== '' || only !== null
@@ -167,7 +171,7 @@ export function AlertsPage() {
               }
         }
       >
-        <Table label={words.title}>
+        <Table label={words.title} caption={words.title}>
           <Table.Head>
             <Table.Row>
               <Table.Header>{words.columns.rule}</Table.Header>
@@ -224,7 +228,11 @@ export function AlertsPage() {
                         />
                       }
                       items={[
-                        { label: words.edit, icon: 'edit', onSelect: () => navigate(paths.rule(rule.id)) },
+                        {
+                          label: words.edit,
+                          icon: 'edit',
+                          onSelect: () => navigate(paths.rule(rule.id)),
+                        },
                         {
                           label: words.duplicate,
                           icon: 'copy',

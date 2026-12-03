@@ -109,13 +109,17 @@ export function IncidentPage({ incidentId }: IncidentPageProps) {
         onBack={() => navigate(paths.incidents)}
         meta={
           <>
-            <Badge tone={SEVERITY_TONE[incident.severity]}>{SEVERITY_LABEL[incident.severity]}</Badge>
+            <Badge tone={SEVERITY_TONE[incident.severity]}>
+              {SEVERITY_LABEL[incident.severity]}
+            </Badge>
             <Badge tone={INCIDENT_TONE[incident.status]}>{INCIDENT_STATUS[incident.status]}</Badge>
             <span>{words.meta(nameOf(incident.commanderId), ago(incident.startedAt, now))}</span>
           </>
         }
         actions={
-          open ? <Button variant="solid" label={words.resolve} onClick={() => setResolving(true)} /> : undefined
+          open ? (
+            <Button variant="solid" label={words.resolve} onClick={() => setResolving(true)} />
+          ) : undefined
         }
         aside={
           <>
@@ -176,7 +180,10 @@ export function IncidentPage({ incidentId }: IncidentPageProps) {
               <Stack gap={4}>
                 <FormField label={words.status}>
                   <Select
-                    options={OPEN_STATUSES.map((value) => ({ value, label: INCIDENT_STATUS[value] }))}
+                    options={OPEN_STATUSES.map((value) => ({
+                      value,
+                      label: INCIDENT_STATUS[value],
+                    }))}
                     value={status}
                     onChange={(value) => {
                       if (value !== null) setStatus(value as IncidentStatus)
@@ -188,7 +195,12 @@ export function IncidentPage({ incidentId }: IncidentPageProps) {
                   required
                   error={tried && update.trim() === '' ? words.textError : undefined}
                 >
-                  <Textarea value={update} onChange={setUpdate} placeholder={words.textPlaceholder} rows={3} />
+                  <Textarea
+                    value={update}
+                    onChange={setUpdate}
+                    placeholder={words.textPlaceholder}
+                    rows={3}
+                  />
                 </FormField>
                 <Inline justify="end">
                   <Button variant="soft" label={words.send} onClick={post} />
@@ -217,9 +229,21 @@ export function IncidentPage({ incidentId }: IncidentPageProps) {
                   headingLevel={3}
                   defaultValue={['summary']}
                   items={[
-                    { value: 'summary', label: words.reviewParts.summary, content: <Text>{incident.review.summary}</Text> },
-                    { value: 'impact', label: words.reviewParts.impact, content: <Text>{incident.review.impact}</Text> },
-                    { value: 'cause', label: words.reviewParts.cause, content: <Text>{incident.review.cause}</Text> },
+                    {
+                      value: 'summary',
+                      label: words.reviewParts.summary,
+                      content: <Text>{incident.review.summary}</Text>,
+                    },
+                    {
+                      value: 'impact',
+                      label: words.reviewParts.impact,
+                      content: <Text>{incident.review.impact}</Text>,
+                    },
+                    {
+                      value: 'cause',
+                      label: words.reviewParts.cause,
+                      content: <Text>{incident.review.cause}</Text>,
+                    },
                     {
                       value: 'followUps',
                       label: words.reviewParts.followUps,

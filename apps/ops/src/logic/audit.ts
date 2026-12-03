@@ -38,7 +38,11 @@ export interface AuditWindow {
 export type Cursor = { after: string } | { before: string } | null
 
 /** A window of `size` events, newest first: from the head, after an event or before one. */
-export function auditWindow(events: readonly AuditEvent[], cursor: Cursor, size: number): AuditWindow {
+export function auditWindow(
+  events: readonly AuditEvent[],
+  cursor: Cursor,
+  size: number,
+): AuditWindow {
   let start = 0
   if (cursor !== null && 'after' in cursor) {
     const at = events.findIndex((event) => event.id === cursor.after)

@@ -23,7 +23,13 @@ import { DEPLOY_STATUS, DEPLOYS, ENV_LABEL, STRATEGY_LABEL, WORDS } from '../wor
 import { DEPLOY_TONE } from './parts'
 
 const PAGE_SIZE = 15
-const STATUSES: readonly DeployStatus[] = ['running', 'paused', 'succeeded', 'failed', 'rolled-back']
+const STATUSES: readonly DeployStatus[] = [
+  'running',
+  'paused',
+  'succeeded',
+  'failed',
+  'rolled-back',
+]
 
 /** Every deploy to the environment the frame names, newest first, a page at a time. */
 export function DeploysPage() {
@@ -140,7 +146,7 @@ export function DeploysPage() {
       }}
     >
       <Stack gap={4}>
-        <Table label={words.title}>
+        <Table label={words.title} caption={words.title}>
           <Table.Head>
             <Table.Row>
               <Table.Header>{words.columns.deploy}</Table.Header>
@@ -162,15 +168,18 @@ export function DeploysPage() {
                     <Link href={paths.deploy(deploy.id)}>{`${deploy.id} · ${deploy.version}`}</Link>
                   </Table.Cell>
                   <Table.Cell>
-                    <Link href={paths.service(deploy.serviceId)}>
-                      {name}
-                    </Link>
+                    <Link href={paths.service(deploy.serviceId)}>{name}</Link>
                   </Table.Cell>
                   <Table.Cell>
                     <Stack gap={2}>
-                      <Badge tone={DEPLOY_TONE[reading.status]}>{DEPLOY_STATUS[reading.status]}</Badge>
+                      <Badge tone={DEPLOY_TONE[reading.status]}>
+                        {DEPLOY_STATUS[reading.status]}
+                      </Badge>
                       {active ? (
-                        <Progress value={reading.percent} label={words.progress(name, deploy.version)} />
+                        <Progress
+                          value={reading.percent}
+                          label={words.progress(name, deploy.version)}
+                        />
                       ) : null}
                     </Stack>
                   </Table.Cell>
@@ -184,7 +193,12 @@ export function DeploysPage() {
           </Table.Body>
         </Table>
         {pageCount > 1 ? (
-          <Pagination page={page} pageCount={pageCount} onPageChange={setPage} label={words.pages} />
+          <Pagination
+            page={page}
+            pageCount={pageCount}
+            onPageChange={setPage}
+            label={words.pages}
+          />
         ) : null}
       </Stack>
     </ListPage>

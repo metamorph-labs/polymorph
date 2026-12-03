@@ -96,7 +96,8 @@ export function OverviewPage() {
         return { service, sample, health: healthOf(service, sample), trend }
       }).sort(
         (one, other) =>
-          HEALTH_ORDER[one.health] - HEALTH_ORDER[other.health] || other.sample.rps - one.sample.rps,
+          HEALTH_ORDER[one.health] - HEALTH_ORDER[other.health] ||
+          other.sample.rps - one.sample.rps,
       ),
     [env, beat, effects],
   )
@@ -135,7 +136,8 @@ export function OverviewPage() {
         label: words.stats.latency,
         value: millis(fleet.p95),
         icon: 'time',
-        description: slowest === undefined ? undefined : words.stats.latencyNote(slowest.service.name),
+        description:
+          slowest === undefined ? undefined : words.stats.latencyNote(slowest.service.name),
       },
     ].map((stat) => ({ ...stat, loading, loadingLabel: words.loading }) as StatProps)
   }, [env, beat, effects, rows, loading, words])
@@ -185,7 +187,7 @@ export function OverviewPage() {
           </Dashboard.Panel>
           <Dashboard.Panel title={words.services.title}>
             <Stack gap={3}>
-              <Table label={words.services.title}>
+              <Table label={words.services.title} caption={words.services.title}>
                 <Table.Head>
                   <Table.Row>
                     <Table.Header>{words.services.name}</Table.Header>
@@ -259,7 +261,8 @@ export function OverviewPage() {
                 <Text tone="secondary">{words.rollouts.none}</Text>
               ) : (
                 rollouts.map(({ deploy, reading }) => {
-                  const name = SERVICES.find((service) => service.id === deploy.serviceId)?.name ?? ''
+                  const name =
+                    SERVICES.find((service) => service.id === deploy.serviceId)?.name ?? ''
                   const step = reading.steps[reading.stepIndex]
                   const stepName = step === undefined ? '' : STEP_LABEL[step.kind](step.traffic)
                   const total = reading.steps.reduce((sum, each) => sum + each.seconds * 1000, 0)

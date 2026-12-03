@@ -30,7 +30,16 @@ import { deployOutput } from '../logic/logs'
 import { sampleAt } from '../logic/metrics'
 import { navigate, paths } from '../router'
 import { useApp, useFirstLoad, useLive, useRefresh } from '../state/store'
-import { DEPLOY, DEPLOY_STATUS, DEPLOY_STEPS, ENV_LABEL, LOGS, STEP_LABEL, STRATEGY_LABEL, WORDS } from '../words'
+import {
+  DEPLOY,
+  DEPLOY_STATUS,
+  DEPLOY_STEPS,
+  ENV_LABEL,
+  LOGS,
+  STEP_LABEL,
+  STRATEGY_LABEL,
+  WORDS,
+} from '../words'
 import { NotFound } from './NotFound'
 import { DEPLOY_TONE, useClockText } from './parts'
 
@@ -118,7 +127,13 @@ function Record({ deploy }: { deploy: Deploy }) {
     const current = index === reading.stepIndex && active
     return {
       title: label,
-      time: done ? DEPLOY_STEPS.stepDone : failed ? DEPLOY_STEPS.stepFailed : current ? DEPLOY_STEPS.stepNow : DEPLOY_STEPS.stepWaiting,
+      time: done
+        ? DEPLOY_STEPS.stepDone
+        : failed
+          ? DEPLOY_STEPS.stepFailed
+          : current
+            ? DEPLOY_STEPS.stepNow
+            : DEPLOY_STEPS.stepWaiting,
       detail: done || failed ? undefined : DEPLOY_STEPS.stepTakes(span(each.seconds * 1000)),
       icon: done ? ('success' as const) : failed ? ('warning' as const) : undefined,
       tone: done
@@ -174,7 +189,12 @@ function Record({ deploy }: { deploy: Deploy }) {
               />
             ) : null}
             {canRollBack ? (
-              <Button variant="outline" tone="danger" label={words.rollBack} onClick={() => setConfirming(true)} />
+              <Button
+                variant="outline"
+                tone="danger"
+                label={words.rollBack}
+                onClick={() => setConfirming(true)}
+              />
             ) : null}
           </>
         }
@@ -191,7 +211,12 @@ function Record({ deploy }: { deploy: Deploy }) {
                 { term: words.facts.version, detail: <Code>{deploy.version}</Code> },
                 {
                   term: words.facts.previous,
-                  detail: deploy.previousVersion === null ? WORDS.common.none : <Code>{deploy.previousVersion}</Code>,
+                  detail:
+                    deploy.previousVersion === null ? (
+                      WORDS.common.none
+                    ) : (
+                      <Code>{deploy.previousVersion}</Code>
+                    ),
                 },
                 { term: words.facts.strategy, detail: STRATEGY_LABEL[deploy.strategy] },
                 ...(deploy.strategy === 'canary'
@@ -212,7 +237,13 @@ function Record({ deploy }: { deploy: Deploy }) {
               title={words.worseTitle}
               action={
                 canRollBack ? (
-                  <Button variant="outline" tone="neutral" size="sm" label={words.rollBack} onClick={() => setConfirming(true)} />
+                  <Button
+                    variant="outline"
+                    tone="neutral"
+                    size="sm"
+                    label={words.rollBack}
+                    onClick={() => setConfirming(true)}
+                  />
                 ) : undefined
               }
             >
@@ -239,10 +270,16 @@ function Record({ deploy }: { deploy: Deploy }) {
               <Stack gap={2}>
                 <Inline justify="between" align="center" wrap>
                   <Inline gap={2} align="center">
-                    {reading.status === 'running' ? <Spinner size="sm" label={words.working} /> : null}
+                    {reading.status === 'running' ? (
+                      <Spinner size="sm" label={words.working} />
+                    ) : null}
                     <Text>
                       {active && step !== undefined
-                        ? words.stepOf(reading.stepIndex + 1, reading.steps.length, STEP_LABEL[step.kind](step.traffic))
+                        ? words.stepOf(
+                            reading.stepIndex + 1,
+                            reading.steps.length,
+                            STEP_LABEL[step.kind](step.traffic),
+                          )
                         : DEPLOY_STATUS[reading.status]}
                     </Text>
                   </Inline>
@@ -313,7 +350,11 @@ function Record({ deploy }: { deploy: Deploy }) {
         onOpenChange={setConfirming}
         tone="danger"
         title={words.rollTitle(name, deploy.previousVersion ?? '')}
-        description={words.rollBody(deploy.version, deploy.previousVersion ?? '', ENV_LABEL[deploy.env])}
+        description={words.rollBody(
+          deploy.version,
+          deploy.previousVersion ?? '',
+          ENV_LABEL[deploy.env],
+        )}
         confirmLabel={words.rollConfirm(deploy.previousVersion ?? '')}
         cancelLabel={WORDS.common.cancel}
         onConfirm={() => {
@@ -333,7 +374,7 @@ export interface DeployPageProps {
 
 /** One deploy: where it is, what it printed, what it changed, and the way back. */
 export function DeployPage({ deployId }: DeployPageProps) {
-  const { state } = useApp()
+  const { state, loadMs } = useApp()
   const deploy = state.deploys.find((candidate) => candidate.id === deployId)
   const loading = useFirstLoad(`deploy:${deployId}`)
   const [again, setAgain] = useState(0)
@@ -353,7 +394,11 @@ export function DeployPage({ deployId }: DeployPageProps) {
 
   if (loading || retrying) {
     return (
-      <DetailPage title={`${deploy.id} · ${deploy.version}`} backLabel={words.back} onBack={() => navigate(paths.deploys)}>
+      <DetailPage
+        title={`${deploy.id} · ${deploy.version}`}
+        backLabel={words.back}
+        onBack={() => navigate(paths.deploys)}
+      >
         <Inline gap={3} align="center">
           <Spinner label={words.loading} />
           <Text tone="secondary">{words.loading}</Text>
@@ -364,7 +409,11 @@ export function DeployPage({ deployId }: DeployPageProps) {
 
   if (deploy.archived === true && !retried.has(deploy.id)) {
     return (
-      <DetailPage title={`${deploy.id} · ${deploy.version}`} backLabel={words.back} onBack={() => navigate(paths.deploys)}>
+      <DetailPage
+        title={`${deploy.id} · ${deploy.version}`}
+        backLabel={words.back}
+        onBack={() => navigate(paths.deploys)}
+      >
         <Alert
           key={again}
           tone="danger"
@@ -381,7 +430,7 @@ export function DeployPage({ deployId }: DeployPageProps) {
                   retried.add(deploy.id)
                   setRetrying(false)
                   setAgain((value) => value + 1)
-                }, 700)
+                }, loadMs)
               }}
             />
           }

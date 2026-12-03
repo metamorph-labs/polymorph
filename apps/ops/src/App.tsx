@@ -59,16 +59,36 @@ const GROUPS: readonly { label: string; items: readonly Destination[] }[] = [
     label: SHELL.groups.watch,
     items: [
       { href: paths.overview, icon: 'home', label: SHELL.nav.overview, holds: ['overview'] },
-      { href: paths.services, icon: 'network', label: SHELL.nav.services, holds: ['services', 'service'] },
+      {
+        href: paths.services,
+        icon: 'network',
+        label: SHELL.nav.services,
+        holds: ['services', 'service'],
+      },
       { href: paths.logs, icon: 'terminal', label: SHELL.nav.logs, holds: ['logs'] },
     ],
   },
   {
     label: SHELL.groups.change,
     items: [
-      { href: paths.deploys, icon: 'delivery', label: SHELL.nav.deploys, holds: ['deploys', 'deploy', 'newDeploy'] },
-      { href: paths.incidents, icon: 'warning', label: SHELL.nav.incidents, holds: ['incidents', 'incident', 'newIncident'] },
-      { href: paths.alerts, icon: 'notification', label: SHELL.nav.alerts, holds: ['alerts', 'rule'] },
+      {
+        href: paths.deploys,
+        icon: 'delivery',
+        label: SHELL.nav.deploys,
+        holds: ['deploys', 'deploy', 'newDeploy'],
+      },
+      {
+        href: paths.incidents,
+        icon: 'warning',
+        label: SHELL.nav.incidents,
+        holds: ['incidents', 'incident', 'newIncident'],
+      },
+      {
+        href: paths.alerts,
+        icon: 'notification',
+        label: SHELL.nav.alerts,
+        holds: ['alerts', 'rule'],
+      },
     ],
   },
   {
@@ -148,11 +168,17 @@ function useCrumbs(route: Route): BreadcrumbItem[] {
         { label: service(route.serviceId)?.name ?? route.serviceId },
       ]
     case 'newDeploy':
-      return [{ label: SHELL.nav.deploys, href: paths.deploys }, { label: SHELL.command.startDeploy }]
+      return [
+        { label: SHELL.nav.deploys, href: paths.deploys },
+        { label: SHELL.command.startDeploy },
+      ]
     case 'deploy':
       return [{ label: SHELL.nav.deploys, href: paths.deploys }, { label: route.deployId }]
     case 'newIncident':
-      return [{ label: SHELL.nav.incidents, href: paths.incidents }, { label: SHELL.command.declare }]
+      return [
+        { label: SHELL.nav.incidents, href: paths.incidents },
+        { label: SHELL.command.declare },
+      ]
     case 'incident':
       return [{ label: SHELL.nav.incidents, href: paths.incidents }, { label: route.incidentId }]
     case 'rule':

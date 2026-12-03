@@ -27,7 +27,17 @@ const AUTHORS = PEOPLE.filter((person) => person.id !== 'ci').map((person) => pe
 const RELEASES_EACH = 8
 
 /** The versions of `rates`, which end at the release that carries the fault. */
-const RATES_VERSIONS = ['2.37.0', '2.38.0', '2.38.1', '2.39.0', '2.40.0', '2.40.1', '2.40.2', '2.40.3', '2.41.0']
+const RATES_VERSIONS = [
+  '2.37.0',
+  '2.38.0',
+  '2.38.1',
+  '2.39.0',
+  '2.40.0',
+  '2.40.1',
+  '2.40.2',
+  '2.40.3',
+  '2.41.0',
+]
 
 function versionsOf(service: Service): string[] {
   if (service.id === 'rates') return RATES_VERSIONS
@@ -81,7 +91,9 @@ export function seedReleases(now: number): Release[] {
   return releases
 }
 
-function blankDeploy(fields: Pick<Deploy, 'serviceId' | 'env' | 'version' | 'startedAt' | 'byId'>): Deploy {
+function blankDeploy(
+  fields: Pick<Deploy, 'serviceId' | 'env' | 'version' | 'startedAt' | 'byId'>,
+): Deploy {
   return {
     id: '',
     previousVersion: null,
@@ -111,13 +123,12 @@ export function seedDeploys(now: number, releases: readonly Release[]): Deploy[]
       const faulty = service.id === 'rates' && last
       const rolling = service.id === 'labels' && last
       // The release before the faulty one is in production, so the rollback has a version to go to.
-      const pinned = first || faulty || rolling || (service.id === 'rates' && index === own.length - 2)
+      const pinned =
+        first || faulty || rolling || (service.id === 'rates' && index === own.length - 2)
       const toStaging = pinned || unit(`${key}:staging`) < 0.85
       const toProduction = toStaging && (pinned || unit(`${key}:production`) < 0.72)
       const fails = (env: EnvId) =>
-        !pinned && unit(`${key}:${env}:fails`) < 0.07
-          ? between(`${key}:${env}:step`, 1, 3)
-          : null
+        !pinned && unit(`${key}:${env}:fails`) < 0.07 ? between(`${key}:${env}:step`, 1, 3) : null
 
       deploys.push({
         ...blankDeploy({
@@ -206,15 +217,38 @@ const PAST_INCIDENTS: readonly SeededIncident[] = [
     commanderId: 'leilani',
     impact: { errors: 0.06, latency: 2.4 },
     updates: [
-      [0, 'leilani', 'investigating', 'Delivery lag alert fired. The retry queue is growing and workers are busy but slow.'],
-      [11 * MINUTE, 'tomasz', 'identified', 'One shipper’s endpoint accepts connections and never answers. Each worker waits out the full thirty-second timeout on it.'],
-      [26 * MINUTE, 'leilani', 'monitoring', 'Circuit breaker opened for that endpoint by hand. Queue is draining at four thousand events a minute.'],
-      [47 * MINUTE, 'leilani', 'resolved', 'Queue is empty and lag is back under two seconds. Every delayed event was delivered.'],
+      [
+        0,
+        'leilani',
+        'investigating',
+        'Delivery lag alert fired. The retry queue is growing and workers are busy but slow.',
+      ],
+      [
+        11 * MINUTE,
+        'tomasz',
+        'identified',
+        'One shipper’s endpoint accepts connections and never answers. Each worker waits out the full thirty-second timeout on it.',
+      ],
+      [
+        26 * MINUTE,
+        'leilani',
+        'monitoring',
+        'Circuit breaker opened for that endpoint by hand. Queue is draining at four thousand events a minute.',
+      ],
+      [
+        47 * MINUTE,
+        'leilani',
+        'resolved',
+        'Queue is empty and lag is back under two seconds. Every delayed event was delivered.',
+      ],
     ],
     review: {
-      summary: 'A single unresponsive customer endpoint tied up every delivery worker, so all shippers’ webhooks queued behind it.',
-      impact: 'About 184,000 events arrived between two and twelve minutes late over 47 minutes. None were lost.',
-      cause: 'The per-endpoint circuit breaker counted failed responses, and a connection that hangs returns none. Workers are shared across shippers.',
+      summary:
+        'A single unresponsive customer endpoint tied up every delivery worker, so all shippers’ webhooks queued behind it.',
+      impact:
+        'About 184,000 events arrived between two and twelve minutes late over 47 minutes. None were lost.',
+      cause:
+        'The per-endpoint circuit breaker counted failed responses, and a connection that hangs returns none. Workers are shared across shippers.',
       followUps: [
         'Count a timeout as a failure in the circuit breaker',
         'Give each shipper its own worker budget',
@@ -231,13 +265,24 @@ const PAST_INCIDENTS: readonly SeededIncident[] = [
     commanderId: 'tomasz',
     impact: null,
     updates: [
-      [0, 'tomasz', 'investigating', 'Shippers report a blank page for CN23 customs forms. Plain labels are fine.'],
-      [9 * MINUTE, 'devika', 'identified', 'The font bundle in 3.11.0 dropped the glyphs the customs template needs. Rolling back.'],
+      [
+        0,
+        'tomasz',
+        'investigating',
+        'Shippers report a blank page for CN23 customs forms. Plain labels are fine.',
+      ],
+      [
+        9 * MINUTE,
+        'devika',
+        'identified',
+        'The font bundle in 3.11.0 dropped the glyphs the customs template needs. Rolling back.',
+      ],
       [22 * MINUTE, 'tomasz', 'resolved', 'Rolled back to 3.10.2. Customs forms render again.'],
     ],
     review: {
       summary: 'A dependency update removed a font subset the customs form template uses.',
-      impact: 'Customs forms could not be printed for 22 minutes. About 310 international shipments waited.',
+      impact:
+        'Customs forms could not be printed for 22 minutes. About 310 international shipments waited.',
       cause: 'The render tests covered domestic labels only.',
       followUps: ['Add a customs form to the render test set', 'Pin the font bundle'],
     },
@@ -251,16 +296,40 @@ const PAST_INCIDENTS: readonly SeededIncident[] = [
     commanderId: 'imani',
     impact: null,
     updates: [
-      [0, 'imani', 'investigating', 'Tracking p95 is over two seconds. Scan volume is at its nightly peak.'],
-      [34 * MINUTE, 'bashir', 'identified', 'A new index build is competing with the sort’s writes on the events table.'],
-      [70 * MINUTE, 'imani', 'monitoring', 'Index build paused. Latency is falling. Leaving the incident open through the end of the sort.'],
-      [3 * HOUR + 10 * MINUTE, 'imani', 'resolved', 'Sort finished with p95 at 140 ms. The index build is rescheduled for Sunday.'],
+      [
+        0,
+        'imani',
+        'investigating',
+        'Tracking p95 is over two seconds. Scan volume is at its nightly peak.',
+      ],
+      [
+        34 * MINUTE,
+        'bashir',
+        'identified',
+        'A new index build is competing with the sort’s writes on the events table.',
+      ],
+      [
+        70 * MINUTE,
+        'imani',
+        'monitoring',
+        'Index build paused. Latency is falling. Leaving the incident open through the end of the sort.',
+      ],
+      [
+        3 * HOUR + 10 * MINUTE,
+        'imani',
+        'resolved',
+        'Sort finished with p95 at 140 ms. The index build is rescheduled for Sunday.',
+      ],
     ],
     review: {
-      summary: 'An online index build ran into the nightly scan peak and slowed every read of the events table.',
+      summary:
+        'An online index build ran into the nightly scan peak and slowed every read of the events table.',
       impact: 'Tracking pages took two to four seconds for about seventy minutes.',
       cause: 'The migration was started by hand without checking the scan calendar.',
-      followUps: ['Block schema migrations during the sort window', 'Show the sort window on the deploys page'],
+      followUps: [
+        'Block schema migrations during the sort window',
+        'Show the sort window on the deploys page',
+      ],
     },
   },
   {
@@ -272,15 +341,28 @@ const PAST_INCIDENTS: readonly SeededIncident[] = [
     commanderId: 'imani',
     impact: null,
     updates: [
-      [0, 'imani', 'investigating', 'Every SSO sign-in fails with “invalid assertion”. Password sign-in works.'],
-      [6 * MINUTE, 'sofia', 'identified', 'The identity provider’s signing certificate rotated an hour early and ours is cached for a day.'],
+      [
+        0,
+        'imani',
+        'investigating',
+        'Every SSO sign-in fails with “invalid assertion”. Password sign-in works.',
+      ],
+      [
+        6 * MINUTE,
+        'sofia',
+        'identified',
+        'The identity provider’s signing certificate rotated an hour early and ours is cached for a day.',
+      ],
       [16 * MINUTE, 'imani', 'resolved', 'Cache flushed in all three zones. SSO sign-ins succeed.'],
     ],
     review: {
       summary: 'A cached signing certificate outlived the provider’s rotation.',
       impact: 'No SSO shipper could sign in for 16 minutes. About 2,400 sign-in attempts failed.',
       cause: 'The metadata cache has no refresh on a signature failure.',
-      followUps: ['Refetch provider metadata on the first signature failure', 'Cut the cache lifetime to one hour'],
+      followUps: [
+        'Refetch provider metadata on the first signature failure',
+        'Cut the cache lifetime to one hour',
+      ],
     },
   },
   {
@@ -292,12 +374,28 @@ const PAST_INCIDENTS: readonly SeededIncident[] = [
     commanderId: 'tomasz',
     impact: null,
     updates: [
-      [0, 'tomasz', 'investigating', 'The invoice run stopped at shipper 4,112 of 9,870 and has not moved in forty minutes.'],
-      [25 * MINUTE, 'bashir', 'identified', 'One shipper has 1.9 million line items and the run holds them all in memory. The job was killed and restarted in a loop.'],
-      [58 * MINUTE, 'tomasz', 'resolved', 'Run restarted with a larger memory limit and finished. Invoices went out two hours late.'],
+      [
+        0,
+        'tomasz',
+        'investigating',
+        'The invoice run stopped at shipper 4,112 of 9,870 and has not moved in forty minutes.',
+      ],
+      [
+        25 * MINUTE,
+        'bashir',
+        'identified',
+        'One shipper has 1.9 million line items and the run holds them all in memory. The job was killed and restarted in a loop.',
+      ],
+      [
+        58 * MINUTE,
+        'tomasz',
+        'resolved',
+        'Run restarted with a larger memory limit and finished. Invoices went out two hours late.',
+      ],
     ],
     review: {
-      summary: 'The monthly invoice run ran out of memory on the largest shipper and restarted without making progress.',
+      summary:
+        'The monthly invoice run ran out of memory on the largest shipper and restarted without making progress.',
       impact: 'March invoices reached shippers two hours later than promised.',
       cause: 'The run loads a shipper’s line items in one query.',
       followUps: ['Stream line items in pages', 'Alert when a scheduled job restarts twice'],
@@ -361,15 +459,107 @@ export function seedRules(): AlertRule[] {
     ...more,
   })
   return [
-    rule('r-1', 'Rates error rate', 'rates', 'errorRate', 'above', 2, 120, 'page', 'Quotes are failing for shippers at checkout. Check the last deploy first.'),
-    rule('r-2', 'Gateway error rate', 'gateway', 'errorRate', 'above', 1, 120, 'page', 'Every public request passes through the gateway. Page at once.'),
-    rule('r-3', 'Gateway latency', 'gateway', 'p95', 'above', 120, 300, 'page', 'The gateway adds this to every request.'),
-    rule('r-4', 'Tracking latency', 'tracking', 'p95', 'above', 400, 300, 'page', 'Tracking pages feel slow past 400 ms.'),
-    rule('r-5', 'Auth error rate', 'auth', 'errorRate', 'above', 1.5, 180, 'page', 'Sign-ins are failing.'),
-    rule('r-6', 'Scan ingest stalled', 'ingest', 'rps', 'below', 200, 300, 'page', 'Depots always send scans. A quiet queue means the consumer has stopped.'),
-    rule('r-7', 'Webhooks error rate', 'webhooks', 'errorRate', 'above', 4, 600, 'ticket', 'Some failures are the shippers’ own endpoints. Four percent for ten minutes is ours.'),
-    rule('r-8', 'Labels CPU', 'labels', 'cpu', 'above', 85, 600, 'ticket', 'Rendering is CPU-bound. Scale out before the queue builds.', { channels: ['chat', 'email'] }),
-    rule('r-9', 'Scheduler error rate', 'scheduler', 'errorRate', 'above', 5, 900, 'ticket', 'A nightly job is failing.', { enabled: false }),
+    rule(
+      'r-1',
+      'Rates error rate',
+      'rates',
+      'errorRate',
+      'above',
+      2,
+      120,
+      'page',
+      'Quotes are failing for shippers at checkout. Check the last deploy first.',
+    ),
+    rule(
+      'r-2',
+      'Gateway error rate',
+      'gateway',
+      'errorRate',
+      'above',
+      1,
+      120,
+      'page',
+      'Every public request passes through the gateway. Page at once.',
+    ),
+    rule(
+      'r-3',
+      'Gateway latency',
+      'gateway',
+      'p95',
+      'above',
+      120,
+      300,
+      'page',
+      'The gateway adds this to every request.',
+    ),
+    rule(
+      'r-4',
+      'Tracking latency',
+      'tracking',
+      'p95',
+      'above',
+      400,
+      300,
+      'page',
+      'Tracking pages feel slow past 400 ms.',
+    ),
+    rule(
+      'r-5',
+      'Auth error rate',
+      'auth',
+      'errorRate',
+      'above',
+      1.5,
+      180,
+      'page',
+      'Sign-ins are failing.',
+    ),
+    rule(
+      'r-6',
+      'Scan ingest stalled',
+      'ingest',
+      'rps',
+      'below',
+      200,
+      300,
+      'page',
+      'Depots always send scans. A quiet queue means the consumer has stopped.',
+    ),
+    rule(
+      'r-7',
+      'Webhooks error rate',
+      'webhooks',
+      'errorRate',
+      'above',
+      4,
+      600,
+      'ticket',
+      'Some failures are the shippers’ own endpoints. Four percent for ten minutes is ours.',
+    ),
+    rule(
+      'r-8',
+      'Labels CPU',
+      'labels',
+      'cpu',
+      'above',
+      85,
+      600,
+      'ticket',
+      'Rendering is CPU-bound. Scale out before the queue builds.',
+      { channels: ['chat', 'email'] },
+    ),
+    rule(
+      'r-9',
+      'Scheduler error rate',
+      'scheduler',
+      'errorRate',
+      'above',
+      5,
+      900,
+      'ticket',
+      'A nightly job is failing.',
+      { enabled: false },
+    ),
   ]
 }
 
@@ -399,8 +589,24 @@ export function seedTokens(now: number): Token[] {
   })
   return [
     make('t-1', 'Release robot', ['deploys:write', 'deploys:read'], 'tomasz', 212, 32_000, 153),
-    make('t-2', 'Wallboard, read only', ['metrics:read', 'deploys:read'], 'imani', 96, 4 * MINUTE, null),
-    make('t-3', 'On-call chat bot', ['incidents:write', 'metrics:read'], 'leilani', 61, 9 * HOUR, 29),
+    make(
+      't-2',
+      'Wallboard, read only',
+      ['metrics:read', 'deploys:read'],
+      'imani',
+      96,
+      4 * MINUTE,
+      null,
+    ),
+    make(
+      't-3',
+      'On-call chat bot',
+      ['incidents:write', 'metrics:read'],
+      'leilani',
+      61,
+      9 * HOUR,
+      29,
+    ),
     make('t-4', 'Terraform', ['alerts:write'], 'sofia', 140, 6 * DAY, 6),
     make('t-5', 'Bashir’s laptop', ['metrics:read'], 'bashir', 18, null, 72),
   ]
@@ -408,16 +614,17 @@ export function seedTokens(now: number): Token[] {
 
 const SERVICE_NAME = Object.fromEntries(SERVICES.map((service) => [service.id, service.name]))
 
-const MISC: readonly [action: string, target: string, href: string | null, source: AuditSource][] = [
-  ['session.started', 'Nightjar console', null, 'console'],
-  ['token.used', 'Release robot', '/access', 'api'],
-  ['rule.updated', 'Tracking latency', '/alerts/r-4', 'console'],
-  ['rule.muted', 'Labels CPU', '/alerts/r-8', 'console'],
-  ['instance.restarted', 'tracking-6f8d9-k2m4x', '/services/tracking', 'console'],
-  ['token.created', 'Bashir’s laptop', '/access', 'console'],
-  ['config.viewed', 'billing production', '/services/billing', 'cli'],
-  ['session.started', 'Nightjar command line', null, 'cli'],
-]
+const MISC: readonly [action: string, target: string, href: string | null, source: AuditSource][] =
+  [
+    ['session.started', 'Nightjar console', null, 'console'],
+    ['token.used', 'Release robot', '/access', 'api'],
+    ['rule.updated', 'Tracking latency', '/alerts/r-4', 'console'],
+    ['rule.muted', 'Labels CPU', '/alerts/r-8', 'console'],
+    ['instance.restarted', 'tracking-6f8d9-k2m4x', '/services/tracking', 'console'],
+    ['token.created', 'Bashir’s laptop', '/access', 'console'],
+    ['config.viewed', 'billing production', '/services/billing', 'cli'],
+    ['session.started', 'Nightjar command line', null, 'cli'],
+  ]
 
 export function seedAudit(
   now: number,
@@ -425,7 +632,8 @@ export function seedAudit(
   incidents: readonly Incident[],
 ): AuditEvent[] {
   const events: Omit<AuditEvent, 'id'>[] = []
-  const ip = (key: string) => `10.${between(`${key}:a`, 12, 40)}.${between(`${key}:b`, 0, 255)}.${between(`${key}:c`, 2, 250)}`
+  const ip = (key: string) =>
+    `10.${between(`${key}:a`, 12, 40)}.${between(`${key}:b`, 0, 255)}.${between(`${key}:c`, 2, 250)}`
 
   for (const deploy of deploys) {
     if (deploy.env === 'development') continue
@@ -469,7 +677,11 @@ export function seedAudit(
       events.push({
         at: update.at,
         actorId: update.byId,
-        action: first ? 'incident.declared' : update.status === 'resolved' ? 'incident.resolved' : 'incident.updated',
+        action: first
+          ? 'incident.declared'
+          : update.status === 'resolved'
+            ? 'incident.resolved'
+            : 'incident.updated',
         target: `${incident.id} ${incident.title}`,
         href: `/incidents/${incident.id}`,
         source: 'console',
@@ -490,7 +702,14 @@ export function seedAudit(
       href,
       source,
       ip: ip(key),
-      detail: { client: source === 'cli' ? 'nightjar-cli/1.14.2' : source === 'api' ? 'release-robot/3.2' : 'console' },
+      detail: {
+        client:
+          source === 'cli'
+            ? 'nightjar-cli/1.14.2'
+            : source === 'api'
+              ? 'release-robot/3.2'
+              : 'console',
+      },
     })
   }
 

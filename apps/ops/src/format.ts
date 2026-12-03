@@ -82,7 +82,7 @@ export const offset = (ms: number) => `+${String(Math.floor(ms / 1000)).padStart
 const compact = new Intl.NumberFormat(LOCALE, { notation: 'compact', maximumFractionDigits: 1 })
 const whole = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 })
 
-/** Requests a second: 1.8K/s, 54/s, 0.8/s. */
+/** Requests a second: 1.8k/s, 54/s, 0.8/s. */
 export function rate(rps: number): string {
   if (rps < 10) return `${rps.toFixed(1)}/s`
   return `${rps < 1000 ? whole.format(rps) : compact.format(rps)}/s`

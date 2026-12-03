@@ -1,4 +1,12 @@
-import { secretFor, seedAudit, seedDeploys, seedIncidents, seedReleases, seedRules, seedTokens } from '../data/seed'
+import {
+  secretFor,
+  seedAudit,
+  seedDeploys,
+  seedIncidents,
+  seedReleases,
+  seedRules,
+  seedTokens,
+} from '../data/seed'
 import type {
   AlertRule,
   AuditEvent,
@@ -77,7 +85,8 @@ export function seedState(now: number): AppState {
 }
 
 /** The releases are a function of the seeded moment, so they are computed and never stored. */
-export const releasesOf = (state: Pick<AppState, 'seededAt'>): Release[] => seedReleases(state.seededAt)
+export const releasesOf = (state: Pick<AppState, 'seededAt'>): Release[] =>
+  seedReleases(state.seededAt)
 
 export interface DeployDraft {
   serviceId: string
@@ -101,7 +110,13 @@ export type Action =
   | { type: 'signOut'; at: number }
   | { type: 'env'; env: EnvId }
   | { type: 'live'; on: boolean }
-  | { type: 'startDeploy'; id: string; draft: DeployDraft; previousVersion: string | null; at: number }
+  | {
+      type: 'startDeploy'
+      id: string
+      draft: DeployDraft
+      previousVersion: string | null
+      at: number
+    }
   | { type: 'pauseDeploy'; id: string; at: number }
   | { type: 'resumeDeploy'; id: string; at: number }
   | { type: 'rollBack'; id: string; rollbackId: string; at: number }
@@ -115,7 +130,14 @@ export type Action =
   | { type: 'muteRule'; id: string; until: number | null; at: number }
   | { type: 'deleteRule'; id: string; at: number }
   | { type: 'restoreRule'; rule: AlertRule; index: number; at: number }
-  | { type: 'createToken'; id: string; name: string; scopes: readonly string[]; expiresAt: number | null; at: number }
+  | {
+      type: 'createToken'
+      id: string
+      name: string
+      scopes: readonly string[]
+      expiresAt: number | null
+      at: number
+    }
   | { type: 'rotateToken'; id: string; at: number }
   | { type: 'revokeToken'; id: string; at: number }
   | { type: 'restoreToken'; token: Token; index: number; at: number }
@@ -161,9 +183,18 @@ export function reducer(names: Names) {
   return function reduce(state: AppState, action: Action): AppState {
     switch (action.type) {
       case 'signIn':
-        return logged({ ...state, accountId: action.accountId }, action.at, 'session.started', 'Nightjar console', null)
+        return logged(
+          { ...state, accountId: action.accountId },
+          action.at,
+          'session.started',
+          'Nightjar console',
+          null,
+        )
       case 'signOut':
-        return { ...logged(state, action.at, 'session.ended', 'Nightjar console', null), accountId: null }
+        return {
+          ...logged(state, action.at, 'session.ended', 'Nightjar console', null),
+          accountId: null,
+        }
       case 'env':
         return { ...state, env: action.env }
       case 'live':
@@ -196,7 +227,13 @@ export function reducer(names: Names) {
           'deploy.started',
           deployTarget(deploy, names),
           `/deploys/${deploy.id}`,
-          { deploy: deploy.id, service: deploy.serviceId, environment: deploy.env, version: deploy.version, strategy: deploy.strategy },
+          {
+            deploy: deploy.id,
+            service: deploy.serviceId,
+            environment: deploy.env,
+            version: deploy.version,
+            strategy: deploy.strategy,
+          },
         )
       }
       case 'pauseDeploy':
@@ -207,7 +244,11 @@ export function reducer(names: Names) {
         if (pausing === (deploy.pausedAt !== null)) return state
         const next: Deploy = pausing
           ? { ...deploy, pausedAt: action.at }
-          : { ...deploy, pausedAt: null, pausedMs: deploy.pausedMs + (action.at - (deploy.pausedAt ?? action.at)) }
+          : {
+              ...deploy,
+              pausedAt: null,
+              pausedMs: deploy.pausedMs + (action.at - (deploy.pausedAt ?? action.at)),
+            }
         return logged(
           { ...state, deploys: state.deploys.map((held) => (held.id === action.id ? next : held)) },
           action.at,
@@ -219,7 +260,11 @@ export function reducer(names: Names) {
       }
       case 'rollBack': {
         const deploy = state.deploys.find((held) => held.id === action.id)
-        if (deploy === undefined || deploy.rolledBackBy !== null || deploy.previousVersion === null) {
+        if (
+          deploy === undefined ||
+          deploy.rolledBackBy !== null ||
+          deploy.previousVersion === null
+        ) {
           return state
         }
         const reading = readDeploy(deploy, action.at)
@@ -253,7 +298,10 @@ export function reducer(names: Names) {
         return logged(
           {
             ...state,
-            deploys: [...state.deploys.map((held) => (held.id === deploy.id ? stopped : held)), rollback],
+            deploys: [
+              ...state.deploys.map((held) => (held.id === deploy.id ? stopped : held)),
+              rollback,
+            ],
             serial: state.serial + 1,
           },
           action.at,
@@ -264,7 +312,12 @@ export function reducer(names: Names) {
         )
       }
       case 'settle': {
-        let next = { ...state, deploys: state.deploys.map((deploy) => (action.ids.includes(deploy.id) ? { ...deploy, settled: true } : deploy)) }
+        let next = {
+          ...state,
+          deploys: state.deploys.map((deploy) =>
+            action.ids.includes(deploy.id) ? { ...deploy, settled: true } : deploy,
+          ),
+        }
         for (const id of action.ids) {
           const deploy = state.deploys.find((held) => held.id === id)
           if (deploy === undefined || deploy.settled) continue
@@ -307,7 +360,13 @@ export function reducer(names: Names) {
           resolvedAt: null,
           status: 'investigating',
           updates: [
-            { id: `${action.id}-u1`, at: action.at, byId: state.accountId ?? 'imani', status: 'investigating', text: action.draft.summary.trim() },
+            {
+              id: `${action.id}-u1`,
+              at: action.at,
+              byId: state.accountId ?? 'imani',
+              status: 'investigating',
+              text: action.draft.summary.trim(),
+            },
           ],
           review: null,
           impact: null,
@@ -318,7 +377,11 @@ export function reducer(names: Names) {
           'incident.declared',
           `${incident.id} ${incident.title}`,
           `/incidents/${incident.id}`,
-          { incident: incident.id, severity: incident.severity, services: incident.serviceIds.join(', ') },
+          {
+            incident: incident.id,
+            severity: incident.severity,
+            services: incident.serviceIds.join(', '),
+          },
         )
       }
       case 'updateIncident': {
@@ -331,11 +394,20 @@ export function reducer(names: Names) {
           resolvedAt: resolved ? action.at : null,
           updates: [
             ...incident.updates,
-            { id: `${incident.id}-u${incident.updates.length + 1}`, at: action.at, byId: state.accountId ?? 'imani', status: action.status, text: action.text.trim() },
+            {
+              id: `${incident.id}-u${incident.updates.length + 1}`,
+              at: action.at,
+              byId: state.accountId ?? 'imani',
+              status: action.status,
+              text: action.text.trim(),
+            },
           ],
         }
         return logged(
-          { ...state, incidents: state.incidents.map((held) => (held.id === action.id ? next : held)) },
+          {
+            ...state,
+            incidents: state.incidents.map((held) => (held.id === action.id ? next : held)),
+          },
           action.at,
           resolved ? 'incident.resolved' : 'incident.updated',
           `${incident.id} ${incident.title}`,
@@ -356,7 +428,10 @@ export function reducer(names: Names) {
           updates,
         }
         return logged(
-          { ...state, incidents: state.incidents.map((held) => (held.id === action.id ? next : held)) },
+          {
+            ...state,
+            incidents: state.incidents.map((held) => (held.id === action.id ? next : held)),
+          },
           action.at,
           'incident.reopened',
           `${incident.id} ${incident.title}`,
@@ -386,14 +461,23 @@ export function reducer(names: Names) {
         return logged(
           {
             ...state,
-            rules: existing === undefined ? [...state.rules, rule] : state.rules.map((held) => (held.id === rule.id ? rule : held)),
+            rules:
+              existing === undefined
+                ? [...state.rules, rule]
+                : state.rules.map((held) => (held.id === rule.id ? rule : held)),
             serial: existing === undefined ? state.serial + 1 : state.serial,
           },
           action.at,
           existing === undefined ? 'rule.created' : 'rule.updated',
           rule.name,
           `/alerts/${rule.id}`,
-          { rule: rule.id, metric: rule.metric, comparison: rule.comparison, threshold: rule.threshold, forSeconds: rule.forSeconds },
+          {
+            rule: rule.id,
+            metric: rule.metric,
+            comparison: rule.comparison,
+            threshold: rule.threshold,
+            forSeconds: rule.forSeconds,
+          },
         )
       }
       case 'toggleRule':
@@ -401,11 +485,17 @@ export function reducer(names: Names) {
         const rule = state.rules.find((held) => held.id === action.id)
         if (rule === undefined) return state
         const next: AlertRule =
-          action.type === 'toggleRule' ? { ...rule, enabled: action.on } : { ...rule, mutedUntil: action.until }
+          action.type === 'toggleRule'
+            ? { ...rule, enabled: action.on }
+            : { ...rule, mutedUntil: action.until }
         const name =
           action.type === 'toggleRule'
-            ? action.on ? 'rule.enabled' : 'rule.disabled'
-            : action.until === null ? 'rule.unmuted' : 'rule.muted'
+            ? action.on
+              ? 'rule.enabled'
+              : 'rule.disabled'
+            : action.until === null
+              ? 'rule.unmuted'
+              : 'rule.muted'
         return logged(
           { ...state, rules: state.rules.map((held) => (held.id === rule.id ? next : held)) },
           action.at,
@@ -431,7 +521,14 @@ export function reducer(names: Names) {
         if (state.rules.some((held) => held.id === action.rule.id)) return state
         const rules = [...state.rules]
         rules.splice(Math.min(action.index, rules.length), 0, action.rule)
-        return logged({ ...state, rules }, action.at, 'rule.restored', action.rule.name, `/alerts/${action.rule.id}`, { rule: action.rule.id })
+        return logged(
+          { ...state, rules },
+          action.at,
+          'rule.restored',
+          action.rule.name,
+          `/alerts/${action.rule.id}`,
+          { rule: action.rule.id },
+        )
       }
 
       case 'createToken': {
@@ -483,14 +580,24 @@ export function reducer(names: Names) {
         if (state.tokens.some((held) => held.id === action.token.id)) return state
         const tokens = [...state.tokens]
         tokens.splice(Math.min(action.index, tokens.length), 0, action.token)
-        return logged({ ...state, tokens }, action.at, 'token.restored', action.token.name, '/access', { token: action.token.id })
+        return logged(
+          { ...state, tokens },
+          action.at,
+          'token.restored',
+          action.token.name,
+          '/access',
+          { token: action.token.id },
+        )
       }
 
       case 'rename':
         if (state.accountId === null) return state
         return {
           ...state,
-          settings: { ...state.settings, names: { ...state.settings.names, [state.accountId]: action.name.trim() } },
+          settings: {
+            ...state.settings,
+            names: { ...state.settings.names, [state.accountId]: action.name.trim() },
+          },
         }
       case 'settings':
         return { ...state, settings: { ...state.settings, ...action.patch } }
@@ -528,5 +635,7 @@ export function writeStored(state: AppState): void {
 export function openIncidents(incidents: readonly Incident[]): Incident[] {
   return incidents
     .filter((incident) => incident.status !== 'resolved')
-    .sort((one, other) => one.severity.localeCompare(other.severity) || other.startedAt - one.startedAt)
+    .sort(
+      (one, other) => one.severity.localeCompare(other.severity) || other.startedAt - one.startedAt,
+    )
 }

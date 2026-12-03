@@ -37,7 +37,8 @@ export function IncidentsPage() {
     () =>
       [...state.incidents].sort(
         (one, other) =>
-          Number(one.resolvedAt !== null) - Number(other.resolvedAt !== null) || other.startedAt - one.startedAt,
+          Number(one.resolvedAt !== null) - Number(other.resolvedAt !== null) ||
+          other.startedAt - one.startedAt,
       ),
     [state.incidents],
   )
@@ -129,7 +130,7 @@ export function IncidentsPage() {
             }
       }
     >
-      <Table label={words.title}>
+      <Table label={words.title} caption={words.title}>
         <Table.Head>
           <Table.Row>
             <Table.Header>{words.columns.incident}</Table.Header>
@@ -145,13 +146,19 @@ export function IncidentsPage() {
           {rows.map((incident) => (
             <Table.Row key={incident.id}>
               <Table.Cell>
-                <Link href={paths.incident(incident.id)}>{`${incident.id} · ${incident.title}`}</Link>
+                <Link
+                  href={paths.incident(incident.id)}
+                >{`${incident.id} · ${incident.title}`}</Link>
               </Table.Cell>
               <Table.Cell>
-                <Badge tone={SEVERITY_TONE[incident.severity]}>{SEVERITY_LABEL[incident.severity]}</Badge>
+                <Badge tone={SEVERITY_TONE[incident.severity]}>
+                  {SEVERITY_LABEL[incident.severity]}
+                </Badge>
               </Table.Cell>
               <Table.Cell>
-                <Badge tone={INCIDENT_TONE[incident.status]}>{INCIDENT_STATUS[incident.status]}</Badge>
+                <Badge tone={INCIDENT_TONE[incident.status]}>
+                  {INCIDENT_STATUS[incident.status]}
+                </Badge>
               </Table.Cell>
               <Table.Cell>{names(incident.serviceIds)}</Table.Cell>
               <Table.Cell>{nameOf(incident.commanderId)}</Table.Cell>

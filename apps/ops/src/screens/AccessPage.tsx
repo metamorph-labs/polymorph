@@ -35,8 +35,10 @@ import { ACCESS, WORDS } from '../words'
 type Expiry = '30' | '90' | 'never'
 type Shown = { id: string; how: 'created' | 'revealed' | 'rotated' }
 
-const usage = (secret: string) => `export NIGHTJAR_TOKEN=${secret}\nnightjar login --token "$NIGHTJAR_TOKEN"\nnightjar whoami`
-const SETUP = 'brew install parcelwise/tap/nightjar\nnightjar login --token "$NIGHTJAR_TOKEN"\nnightjar services list --env production'
+const usage = (secret: string) =>
+  `export NIGHTJAR_TOKEN=${secret}\nnightjar login --token "$NIGHTJAR_TOKEN"\nnightjar whoami`
+const SETUP =
+  'brew install parcelwise/tap/nightjar\nnightjar login --token "$NIGHTJAR_TOKEN"\nnightjar services list --env production'
 
 /** The API tokens: who made each, what it can do, and the ways to see, replace or end one. */
 export function AccessPage() {
@@ -62,7 +64,11 @@ export function AccessPage() {
   const create = () => {
     setTried(true)
     if (nameFault || scopeFault) return
-    const id = createToken(name, scopes, expiry === 'never' ? null : clock.now() + Number(expiry) * DAY)
+    const id = createToken(
+      name,
+      scopes,
+      expiry === 'never' ? null : clock.now() + Number(expiry) * DAY,
+    )
     setCreating(false)
     setName('')
     setScopes(['deploys:read'])
@@ -85,7 +91,6 @@ export function AccessPage() {
     })
   }
 
-
   return (
     <>
       <ListPage
@@ -96,7 +101,9 @@ export function AccessPage() {
             <Popover
               label={words.scopeHelpLabel}
               align="end"
-              trigger={<Button variant="ghost" tone="neutral" icon="info" label={words.scopeHelp} />}
+              trigger={
+                <Button variant="ghost" tone="neutral" icon="info" label={words.scopeHelp} />
+              }
             >
               <List label={words.scopeHelpLabel}>
                 {SCOPES.map((scope) => (
@@ -116,7 +123,7 @@ export function AccessPage() {
         }}
       >
         <Stack gap={5}>
-          <Table label={words.label}>
+          <Table label={words.label} caption={words.label}>
             <Table.Head>
               <Table.Row>
                 <Table.Header>{words.columns.name}</Table.Header>
@@ -174,7 +181,11 @@ export function AccessPage() {
                           icon: 'key',
                           onSelect: () => setShown({ id: token.id, how: 'revealed' }),
                         },
-                        { label: words.rotate, icon: 'refresh', onSelect: () => setRotatingId(token.id) },
+                        {
+                          label: words.rotate,
+                          icon: 'refresh',
+                          onSelect: () => setRotatingId(token.id),
+                        },
                         { kind: 'separator' },
                         {
                           label: words.revoke,
@@ -192,7 +203,11 @@ export function AccessPage() {
           <Card title={words.cli.title}>
             <Stack gap={3}>
               <Text tone="secondary">{words.cli.body}</Text>
-              <CodeBlock label={words.cli.label} copyLabel={words.cli.copy} copiedLabel={WORDS.common.copied}>
+              <CodeBlock
+                label={words.cli.label}
+                copyLabel={words.cli.copy}
+                copiedLabel={WORDS.common.copied}
+              >
                 {SETUP}
               </CodeBlock>
             </Stack>
@@ -207,7 +222,12 @@ export function AccessPage() {
         closeLabel={WORDS.common.close}
         footer={
           <>
-            <Button variant="ghost" tone="neutral" label={WORDS.common.cancel} onClick={() => setCreating(false)} />
+            <Button
+              variant="ghost"
+              tone="neutral"
+              label={WORDS.common.cancel}
+              onClick={() => setCreating(false)}
+            />
             <Button label={words.form.submit} onClick={create} />
           </>
         }
@@ -270,7 +290,11 @@ export function AccessPage() {
               <FormField label={words.secret.field}>
                 <PasswordInput readOnly value={open.secret} toggleLabel={words.secret.toggle} />
               </FormField>
-              <CopyButton value={open.secret} label={words.secret.copy} copiedLabel={WORDS.common.copied} />
+              <CopyButton
+                value={open.secret}
+                label={words.secret.copy}
+                copiedLabel={WORDS.common.copied}
+              />
             </Inline>
             <Stack gap={2}>
               <Text size="sm" tone="secondary">

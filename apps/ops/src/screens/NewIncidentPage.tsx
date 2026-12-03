@@ -20,7 +20,11 @@ import { navigate, paths, useQuery } from '../router'
 import { useApp } from '../state/store'
 import { ENV_LABEL, NEW_INCIDENT, SEVERITY_HELP, SEVERITY_LABEL } from '../words'
 
-const IDS = { title: 'incident-title', services: 'incident-services', summary: 'incident-summary' } as const
+const IDS = {
+  title: 'incident-title',
+  services: 'incident-services',
+  summary: 'incident-summary',
+} as const
 type Field = keyof typeof IDS
 const SEVERITIES: readonly Severity[] = ['sev1', 'sev2', 'sev3']
 
@@ -61,7 +65,12 @@ export function NewIncidentPage() {
       onSubmit={submit}
       actions={
         <>
-          <Button variant="ghost" tone="neutral" label={words.cancel} onClick={() => navigate(paths.incidents)} />
+          <Button
+            variant="ghost"
+            tone="neutral"
+            label={words.cancel}
+            onClick={() => navigate(paths.incidents)}
+          />
           <Button type="submit" label={words.submit} />
         </>
       }
@@ -74,7 +83,13 @@ export function NewIncidentPage() {
             return label === undefined ? [] : [{ fieldId: IDS[field], label }]
           })}
         />
-        <FormField id={IDS.title} label={words.name} description={words.nameHelp} required error={shown.title}>
+        <FormField
+          id={IDS.title}
+          label={words.name}
+          description={words.nameHelp}
+          required
+          error={shown.title}
+        >
           <Input value={title} onChange={setTitle} placeholder={words.namePlaceholder} />
         </FormField>
         <FormField label={words.severity}>
@@ -111,7 +126,12 @@ export function NewIncidentPage() {
           required
           error={shown.summary}
         >
-          <Textarea value={summary} onChange={setSummary} placeholder={words.summaryPlaceholder} rows={4} />
+          <Textarea
+            value={summary}
+            onChange={setSummary}
+            placeholder={words.summaryPlaceholder}
+            rows={4}
+          />
         </FormField>
       </Stack>
     </FormPage>

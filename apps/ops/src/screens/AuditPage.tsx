@@ -61,10 +61,12 @@ export function AuditPage() {
     setCursor(next)
     setPending(loadMs > 0)
   }
-  const filter = <T,>(set: (value: T) => void) => (value: T) => {
-    set(value)
-    setCursor(null)
-  }
+  const filter =
+    <T,>(set: (value: T) => void) =>
+    (value: T) => {
+      set(value)
+      setCursor(null)
+    }
   const clear = () => {
     setQuery('')
     setActorId(null)
@@ -120,7 +122,7 @@ export function AuditPage() {
         }}
       >
         <Stack gap={4}>
-          <Table label={words.title}>
+          <Table label={words.title} caption={words.title}>
             <Table.Head>
               <Table.Row>
                 <Table.Header>{words.columns.when}</Table.Header>
@@ -136,7 +138,11 @@ export function AuditPage() {
                 ? Array.from({ length: 8 }, (_, index) => (
                     <Table.Row key={index}>
                       <Table.Cell>
-                        <Skeleton shape="text" width="full" label={index === 0 ? words.loading : undefined} />
+                        <Skeleton
+                          shape="text"
+                          width="full"
+                          label={index === 0 ? words.loading : undefined}
+                        />
                       </Table.Cell>
                       <Table.Cell>
                         <Skeleton shape="text" width="full" />
@@ -161,7 +167,11 @@ export function AuditPage() {
                       <Table.Cell>{nameOf(event.actorId)}</Table.Cell>
                       <Table.Cell>{AUDIT_ACTION[event.action] ?? event.action}</Table.Cell>
                       <Table.Cell>
-                        {event.href === null ? event.target : <Link href={event.href}>{event.target}</Link>}
+                        {event.href === null ? (
+                          event.target
+                        ) : (
+                          <Link href={event.href}>{event.target}</Link>
+                        )}
                       </Table.Cell>
                       <Table.Cell>
                         <Badge variant="outline">{words.sources[event.source]}</Badge>
@@ -195,7 +205,10 @@ export function AuditPage() {
             position={
               window.events.length === 0
                 ? undefined
-                : words.position(count(window.first), count(window.first + window.events.length - 1))
+                : words.position(
+                    count(window.first),
+                    count(window.first + window.events.length - 1),
+                  )
             }
             messages={{ previous: words.newer, next: words.older, end: words.end }}
           />
@@ -207,7 +220,11 @@ export function AuditPage() {
           if (!on) setOpenId(null)
         }}
         title={open === undefined ? '' : words.drawer.title(open.id)}
-        description={open === undefined ? undefined : `${nameOf(open.actorId)} ${AUDIT_ACTION[open.action] ?? open.action}`}
+        description={
+          open === undefined
+            ? undefined
+            : `${nameOf(open.actorId)} ${AUDIT_ACTION[open.action] ?? open.action}`
+        }
         closeLabel={WORDS.common.close}
       >
         {open === undefined ? null : (
@@ -219,7 +236,8 @@ export function AuditPage() {
                 { term: words.drawer.what, detail: <Code>{open.action}</Code> },
                 {
                   term: words.drawer.target,
-                  detail: open.href === null ? open.target : <Link href={open.href}>{open.target}</Link>,
+                  detail:
+                    open.href === null ? open.target : <Link href={open.href}>{open.target}</Link>,
                 },
                 { term: words.drawer.source, detail: words.sources[open.source] },
                 { term: words.drawer.address, detail: <Code>{open.ip}</Code> },
@@ -227,7 +245,11 @@ export function AuditPage() {
             />
             <Stack gap={2}>
               <Heading level={3}>{words.drawer.record}</Heading>
-              <JsonTree data={{ ...open }} label={words.drawer.recordLabel(open.id)} defaultDepth={2} />
+              <JsonTree
+                data={{ ...open }}
+                label={words.drawer.recordLabel(open.id)}
+                defaultDepth={2}
+              />
             </Stack>
           </Stack>
         )}

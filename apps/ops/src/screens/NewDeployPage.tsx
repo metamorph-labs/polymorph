@@ -51,21 +51,38 @@ export function NewDeployPage() {
     serviceId !== null &&
     state.deploys.some(
       (deploy) =>
-        deploy.serviceId === serviceId && deploy.env === env && isActive(readDeploy(deploy, now).status),
+        deploy.serviceId === serviceId &&
+        deploy.env === env &&
+        isActive(readDeploy(deploy, now).status),
     )
 
   const faults: Partial<Record<Field, string>> = {}
   if (serviceId === null) faults.service = words.errors.service
   else if (busy) faults.service = words.errors.busy
   if (version === null) faults.version = words.errors.version
-  else if (running !== null && running.version === version) faults.version = words.errors.same(version)
-  if (strategy === 'canary' && (bake === null || bake < 10 || bake > 1800)) faults.bake = words.errors.bake
+  else if (running !== null && running.version === version)
+    faults.version = words.errors.same(version)
+  if (strategy === 'canary' && (bake === null || bake < 10 || bake > 1800))
+    faults.bake = words.errors.bake
   const shown = tried ? faults : {}
 
   const submit = () => {
     setTried(true)
-    if (Object.keys(faults).length > 0 || serviceId === null || version === null || chosen === undefined) return
-    const id = startDeploy({ serviceId, env, version, strategy, bakeSeconds: bake ?? 60, note: note.trim() })
+    if (
+      Object.keys(faults).length > 0 ||
+      serviceId === null ||
+      version === null ||
+      chosen === undefined
+    )
+      return
+    const id = startDeploy({
+      serviceId,
+      env,
+      version,
+      strategy,
+      bakeSeconds: bake ?? 60,
+      note: note.trim(),
+    })
     toast.success(words.started(chosen.name, version))
     navigate(paths.deploy(id))
   }
@@ -79,7 +96,12 @@ export function NewDeployPage() {
       onSubmit={submit}
       actions={
         <>
-          <Button variant="ghost" tone="neutral" label={words.cancel} onClick={() => navigate(paths.deploys)} />
+          <Button
+            variant="ghost"
+            tone="neutral"
+            label={words.cancel}
+            onClick={() => navigate(paths.deploys)}
+          />
           <Button type="submit" label={words.submit} />
         </>
       }
@@ -95,7 +117,11 @@ export function NewDeployPage() {
         <FormField id={IDS.service} label={words.service} required error={shown.service}>
           <Select
             placeholder={words.servicePlaceholder}
-            options={SERVICES.map((each) => ({ value: each.id, label: each.name, description: each.summary }))}
+            options={SERVICES.map((each) => ({
+              value: each.id,
+              label: each.name,
+              description: each.summary,
+            }))}
             value={serviceId}
             onChange={(value) => {
               setServiceId(value)
@@ -136,16 +162,21 @@ export function NewDeployPage() {
         </FormField>
         <FormField label={words.strategy}>
           <RadioGroup
-          options={[
-            { value: 'rolling', label: words.strategies.rolling },
-            { value: 'canary', label: words.strategies.canary },
-          ]}
-          value={strategy}
-          onChange={(value) => setStrategy(value as 'rolling' | 'canary')}
+            options={[
+              { value: 'rolling', label: words.strategies.rolling },
+              { value: 'canary', label: words.strategies.canary },
+            ]}
+            value={strategy}
+            onChange={(value) => setStrategy(value as 'rolling' | 'canary')}
           />
         </FormField>
         {strategy === 'canary' ? (
-          <FormField id={IDS.bake} label={words.bake} description={words.bakeHelp} error={shown.bake}>
+          <FormField
+            id={IDS.bake}
+            label={words.bake}
+            description={words.bakeHelp}
+            error={shown.bake}
+          >
             <DurationInput value={bake} onChange={setBake} units={['minutes', 'seconds']} />
           </FormField>
         ) : null}

@@ -61,7 +61,11 @@ export const STEP_LABEL: Record<StepKind, (traffic: number) => string> = {
   verify: () => 'Verify',
 }
 
-export const SEVERITY_LABEL: Record<Severity, string> = { sev1: 'SEV 1', sev2: 'SEV 2', sev3: 'SEV 3' }
+export const SEVERITY_LABEL: Record<Severity, string> = {
+  sev1: 'SEV 1',
+  sev2: 'SEV 2',
+  sev3: 'SEV 3',
+}
 
 export const SEVERITY_HELP: Record<Severity, string> = {
   sev1: 'Customers cannot use a core feature. Everyone on call is paged.',
@@ -309,7 +313,8 @@ export const LOGS = {
   noneBody: (stream: string) =>
     `Nothing in the lines held for ${stream} matches the filter. New lines that match will appear here.`,
   clear: 'Clear the filter',
-  pausedNote: (time: string) => `Tail paused at ${time}. Lines written since are held back until you resume.`,
+  pausedNote: (time: string) =>
+    `Tail paused at ${time}. Lines written since are held back until you resume.`,
   hint: { search: 'filters lines', end: 'jumps to the newest line', keys: 'scroll the log' },
   unknownTitle: 'No such stream',
   unknownBody: 'There is no service with that name to tail.',
@@ -348,7 +353,12 @@ export const SERVICE = {
   missingTitle: 'No such service',
   missingBody: 'No service has that name. It may have been renamed or retired.',
   missingAction: 'All services',
-  tabs: { overview: 'Overview', instances: 'Instances', config: 'Configuration', releases: 'Releases' },
+  tabs: {
+    overview: 'Overview',
+    instances: 'Instances',
+    config: 'Configuration',
+    releases: 'Releases',
+  },
   deploy: 'Deploy',
   more: 'More actions',
   viewLogs: 'View logs',
@@ -375,7 +385,8 @@ export const SERVICE = {
   },
   traffic: {
     title: 'Traffic by response',
-    label: (name: string, window: string) => `${name} requests a second by response class over ${window}`,
+    label: (name: string, window: string) =>
+      `${name} requests a second by response class over ${window}`,
     measure: 'Requests a second',
     ok: '2xx and 3xx',
     client: '4xx',
@@ -507,7 +518,8 @@ export const DEPLOYS = {
 
 export const NEW_DEPLOY = {
   title: 'Start a deploy',
-  description: 'Roll a release out to one environment. You can pause it or roll it back while it runs.',
+  description:
+    'Roll a release out to one environment. You can pause it or roll it back while it runs.',
   back: 'Deploys',
   service: 'Service',
   servicePlaceholder: 'Choose a service',
@@ -550,7 +562,8 @@ export const DEPLOY = {
   missingBody: 'No deploy has that number. Records older than six weeks are removed.',
   missingAction: 'All deploys',
   failedTitle: 'This deploy’s record did not load',
-  failedBody: 'The archive that holds deploys this old did not answer in time. Nothing is wrong with the deploy itself.',
+  failedBody:
+    'The archive that holds deploys this old did not answer in time. Nothing is wrong with the deploy itself.',
   loading: 'Loading the deploy',
   title: (name: string, version: string) => `${name} ${version}`,
   by: (name: string, when: string) => `Started by ${name} ${when}`,
@@ -620,7 +633,9 @@ export const DEPLOY_STEPS = {
 export const INCIDENTS = {
   title: 'Incidents',
   description: (open: number) =>
-    open === 0 ? 'Nothing is open. The last six weeks are below.' : `${plural(open, 'incident')} open now.`,
+    open === 0
+      ? 'Nothing is open. The last six weeks are below.'
+      : `${plural(open, 'incident')} open now.`,
   declare: 'Declare an incident',
   search: 'Search incidents',
   searchPlaceholder: 'Title, number or service',
@@ -701,7 +716,12 @@ export const INCIDENT = {
   resolved: (id: string) => `${id} resolved`,
   reopened: (id: string) => `${id} reopened`,
   review: 'Review',
-  reviewParts: { summary: 'What happened', impact: 'Who was affected', cause: 'Root cause', followUps: 'Follow-ups' },
+  reviewParts: {
+    summary: 'What happened',
+    impact: 'Who was affected',
+    cause: 'Root cause',
+    followUps: 'Follow-ups',
+  },
   noReview: 'The review is written within five working days of an incident ending.',
   facts: {
     title: 'Details',
@@ -723,8 +743,12 @@ export const COMPARISON_LABEL = { above: 'above', below: 'below' } as const
 export const RULE_SEVERITY = { page: 'Page', ticket: 'Ticket' } as const
 
 /** A rule's condition as one line: `Error rate above 2% for 5 min`. */
-export const conditionText = (metric: string, comparison: string, threshold: string, held: string) =>
-  `${metric} ${comparison} ${threshold} for ${held}`
+export const conditionText = (
+  metric: string,
+  comparison: string,
+  threshold: string,
+  held: string,
+) => `${metric} ${comparison} ${threshold} for ${held}`
 
 export const ALERTS = {
   title: 'Alert rules',
@@ -773,7 +797,8 @@ export const ALERTS = {
 export const RULE = {
   newTitle: 'New alert rule',
   editTitle: (name: string) => `Edit ${name}`,
-  description: (env: string) => `The rule watches one service in ${env} and fires when its condition holds for the whole duration.`,
+  description: (env: string) =>
+    `The rule watches one service in ${env} and fires when its condition holds for the whole duration.`,
   back: 'Alert rules',
   missingTitle: 'No such rule',
   missingBody: 'No alert rule has that address. It may have been deleted.',
@@ -797,7 +822,8 @@ export const RULE = {
   notesHelp: 'Optional. Shown to the person the rule pages.',
   notesPlaceholder: 'Where to look first, and when to roll back',
   preview: 'The last hour against this rule',
-  previewLabel: (metric: string, name: string) => `${metric} of ${name} over the last hour, with the rule’s threshold`,
+  previewLabel: (metric: string, name: string) =>
+    `${metric} of ${name} over the last hour, with the rule’s threshold`,
   previewEmpty: 'Choose a service to see how the rule would have read the last hour.',
   previewNow: (state: string, value: string) => `It would be ${state} now, at ${value}.`,
   thresholdLine: 'Threshold',
@@ -823,7 +849,8 @@ export const RULE = {
 
 export const ACCESS = {
   title: 'Access',
-  description: 'API tokens let the CLI, the release robot and your scripts act on Nightjar. A secret is shown in full only to the person who asks for it.',
+  description:
+    'API tokens let the CLI, the release robot and your scripts act on Nightjar. A secret is shown in full only to the person who asks for it.',
   create: 'New token',
   columns: {
     name: 'Token',
@@ -847,7 +874,8 @@ export const ACCESS = {
   scopeHelpLabel: 'Token scopes',
   form: {
     title: 'New token',
-    description: 'Give it the fewest scopes that do the job. You can rotate or revoke it at any time.',
+    description:
+      'Give it the fewest scopes that do the job. You can rotate or revoke it at any time.',
     name: 'Name',
     nameHelp: 'What uses it, so the next person knows what breaks if it is revoked.',
     namePlaceholder: 'Nightly export job',
@@ -861,7 +889,8 @@ export const ACCESS = {
     createdTitle: (name: string) => `${name} is ready`,
     title: (name: string) => `Secret of ${name}`,
     rotatedTitle: (name: string) => `${name} has a new secret`,
-    description: 'Anyone with this secret can act as the token. Put it straight into your secret store.',
+    description:
+      'Anyone with this secret can act as the token. Put it straight into your secret store.',
     field: 'Secret',
     toggle: 'Show the secret',
     copy: 'Copy the secret',
@@ -871,7 +900,8 @@ export const ACCESS = {
     done: 'Done',
   },
   rotateTitle: (name: string) => `Rotate ${name}?`,
-  rotateBody: 'The old secret stops working at once. Anything that still uses it fails until it has the new one.',
+  rotateBody:
+    'The old secret stops working at once. Anything that still uses it fails until it has the new one.',
   rotateConfirm: 'Rotate token',
   revokeTitle: (name: string) => `Revoke ${name}?`,
   revokeBody: 'The token stops working at once, and whatever uses it will fail.',
@@ -892,7 +922,8 @@ export const ACCESS = {
 
 export const AUDIT = {
   title: 'Audit trail',
-  description: 'Every change anyone makes through the console, the CLI or the API, newest first. Entries cannot be edited or removed.',
+  description:
+    'Every change anyone makes through the console, the CLI or the API, newest first. Entries cannot be edited or removed.',
   search: 'Search the trail',
   searchPlaceholder: 'What it was done to',
   actor: 'Person',
@@ -910,7 +941,14 @@ export const AUDIT = {
   },
   clear: 'Clear filters',
   matching: (count: string) => `${count} matching`,
-  columns: { when: 'When', who: 'Who', what: 'What', target: 'To', source: 'Through', details: 'Details' },
+  columns: {
+    when: 'When',
+    who: 'Who',
+    what: 'What',
+    target: 'To',
+    source: 'Through',
+    details: 'Details',
+  },
   sources: { console: 'Console', cli: 'CLI', api: 'API' },
   open: (id: string) => `Details of ${id}`,
   position: (first: string, last: string) => `${first}–${last}`,
@@ -963,7 +1001,12 @@ export const SETTINGS = {
     modes: { light: 'Light', dark: 'Dark', system: 'Follow the device' },
     density: 'Density',
     densityHelp: 'How tightly tables and lists are packed.',
-    densities: { system: 'The system’s own', compact: 'Compact', standard: 'Standard', comfortable: 'Comfortable' },
+    densities: {
+      system: 'The system’s own',
+      compact: 'Compact',
+      standard: 'Standard',
+      comfortable: 'Comfortable',
+    },
   },
   console: {
     title: 'Console',
@@ -995,10 +1038,12 @@ export const SETTINGS = {
   data: {
     title: 'Demo data',
     reset: 'Reset the demo data',
-    resetHelp: 'Puts back the seeded services, deploys, incidents, rules and tokens. Your account and appearance stay.',
+    resetHelp:
+      'Puts back the seeded services, deploys, incidents, rules and tokens. Your account and appearance stay.',
     resetAction: 'Reset',
     resetTitle: 'Reset the demo data?',
-    resetBody: 'Every deploy you started, incident you declared, rule you changed and token you made is replaced by the seeded history. This cannot be undone.',
+    resetBody:
+      'Every deploy you started, incident you declared, rule you changed and token you made is replaced by the seeded history. This cannot be undone.',
     resetConfirm: 'Reset the data',
     resetDone: 'The demo data is back as it was seeded',
   },

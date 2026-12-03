@@ -46,7 +46,11 @@ function baseConfig(service: Service, env: EnvId): Config {
       maxBodyBytes: 4194304,
     },
     healthCheck: { path: '/healthz', intervalSeconds: 10, timeoutSeconds: 2 },
-    secrets: ['DATABASE_URL', 'SIGNING_KEY', `${service.name.toUpperCase().replace(/-/g, '_')}_API_KEY`],
+    secrets: [
+      'DATABASE_URL',
+      'SIGNING_KEY',
+      `${service.name.toUpperCase().replace(/-/g, '_')}_API_KEY`,
+    ],
   }
 }
 

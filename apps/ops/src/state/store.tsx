@@ -156,7 +156,8 @@ export function AppProvider({
   )
 
   const app = useMemo<App>(() => {
-    const person = PEOPLE.find((candidate) => candidate.id === state.accountId) ?? (PEOPLE[0] as Person)
+    const person =
+      PEOPLE.find((candidate) => candidate.id === state.accountId) ?? (PEOPLE[0] as Person)
     return {
       state,
       dispatch,
@@ -180,7 +181,10 @@ export function AppProvider({
         return rollbackId
       },
       declare: (draft) => {
-        const last = Math.max(...state.incidents.map((incident) => Number(incident.id.slice(4))), 141)
+        const last = Math.max(
+          ...state.incidents.map((incident) => Number(incident.id.slice(4))),
+          141,
+        )
         const id = `INC-${last + 1}`
         dispatch({ type: 'declare', id, draft, at: clock.now() })
         return id
