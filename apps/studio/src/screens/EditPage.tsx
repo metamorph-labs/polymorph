@@ -9,7 +9,6 @@ import {
   FormField,
   ImageEditor,
   Inline,
-  SegmentedControl,
   Select,
   Spinner,
   Stack,
@@ -168,20 +167,18 @@ function Editor({ picture, src }: EditorProps) {
             {words.failed}
           </Alert>
         ) : null}
-        <Inline gap={3} align="center" wrap>
-          <SegmentedControl
-            label={words.crop}
+        <FormField label={words.crop} description={words.cropHelp}>
+          <Select
             value={ratio}
-            onChange={(value) => setRatio(value as Ratio)}
+            onChange={(value) => {
+              if (value !== null) setRatio(value as Ratio)
+            }}
             options={RATIOS.map((value) => ({
               value,
               label: words.ratios[value] ?? value,
             }))}
           />
-          <Text size="sm" tone="secondary">
-            {words.cropHelp}
-          </Text>
-        </Inline>
+        </FormField>
         <ImageEditor
           src={src}
           aspectRatio={numberOf(ratio, version)}

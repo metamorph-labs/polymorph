@@ -20,12 +20,7 @@ export function SignInPage() {
     <AuthPage
       layout="illustrated"
       illustration={
-        <Image
-          src={artUrl('lighthouse-gull-point')}
-          alt={words.artAlt}
-          aspectRatio={3 / 2}
-          loading="eager"
-        />
+        <Image src={artUrl('kelp-cove')} alt={words.artAlt} aspectRatio={4 / 5} loading="eager" />
       }
       brand={
         <Badge variant="solid" tone="accent">

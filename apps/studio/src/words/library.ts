@@ -12,7 +12,7 @@ export const LIBRARY = {
     label: 'Show',
     all: 'All',
     starred: 'Starred',
-    deleted: 'Recently deleted',
+    deleted: 'Deleted',
   },
   album: {
     label: 'Album',

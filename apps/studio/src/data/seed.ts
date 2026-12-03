@@ -402,7 +402,7 @@ function buildActivity(pictures: Picture[], episodes: Episode[], albums: Album[]
         at: take.at,
         by: take.by,
         verb: 'recorded',
-        subject: `${take.name} for ${episode.title}`,
+        subject: episode.title,
         href,
       })
     }

@@ -90,90 +90,94 @@ export function PictureCard({ picture, acts, selected, onSelect, onLarge }: Pict
   const album = albumOf(state, picture.albumId)
   const deleted = picture.deletedAt !== null
   const entries = acts.entries(picture, { onLarge })
+  // The Stack is the grid's item. ContextMenu draws a boxless element around its surface, and a
+  // Grid sizes only its own children.
   return (
-    <ContextMenu entries={entries}>
-      <Card
-        as="article"
-        media={
-          <PictureImage
-            picture={picture}
-            aspectRatio={4 / 3}
-            loadingLabel={LIBRARY.loading}
-            onClick={deleted ? undefined : () => navigate(paths.photo(picture.id))}
-          />
-        }
-      >
-        <Stack gap={2}>
-          <Inline gap={2} align="center" justify="between">
-            <Inline gap={2} align="center">
-              {onSelect === undefined ? null : (
-                <Checkbox
-                  aria-label={LIBRARY.select.one(picture.name)}
-                  checked={selected === true}
-                  onCheckedChange={(checked) => onSelect(checked === true)}
-                />
-              )}
-              {deleted ? (
-                <Text lines={1}>{picture.name}</Text>
-              ) : (
-                <Link href={paths.photo(picture.id)} variant="standalone">
-                  {picture.name}
-                </Link>
-              )}
-            </Inline>
-            <Inline gap={1} align="center">
-              {deleted ? null : (
-                <Button
-                  variant="ghost"
-                  tone="neutral"
-                  size="sm"
-                  iconOnly
-                  icon="expand"
-                  label={words.large(picture.name)}
-                  onClick={onLarge}
-                />
-              )}
-              <Menu
-                align="end"
-                trigger={
+    <Stack>
+      <ContextMenu entries={entries}>
+        <Card
+          as="article"
+          media={
+            <PictureImage
+              picture={picture}
+              aspectRatio={4 / 3}
+              loadingLabel={LIBRARY.loading}
+              onClick={deleted ? undefined : () => navigate(paths.photo(picture.id))}
+            />
+          }
+        >
+          <Stack gap={2}>
+            <Inline gap={2} align="center" justify="between">
+              <Inline gap={2} align="center">
+                {onSelect === undefined ? null : (
+                  <Checkbox
+                    aria-label={LIBRARY.select.one(picture.name)}
+                    checked={selected === true}
+                    onCheckedChange={(checked) => onSelect(checked === true)}
+                  />
+                )}
+                {deleted ? (
+                  <Text lines={1}>{picture.name}</Text>
+                ) : (
+                  <Link href={paths.photo(picture.id)} variant="standalone">
+                    {picture.name}
+                  </Link>
+                )}
+              </Inline>
+              <Inline gap={1} align="center">
+                {deleted ? null : (
                   <Button
                     variant="ghost"
                     tone="neutral"
                     size="sm"
                     iconOnly
-                    icon="overflow"
-                    label={words.more(picture.name)}
+                    icon="expand"
+                    label={words.large(picture.name)}
+                    onClick={onLarge}
                   />
-                }
-                items={entries}
-              />
+                )}
+                <Menu
+                  align="end"
+                  trigger={
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly
+                      icon="overflow"
+                      label={words.more(picture.name)}
+                    />
+                  }
+                  items={entries}
+                />
+              </Inline>
             </Inline>
-          </Inline>
-          <Inline gap={2} align="center" wrap>
-            {picture.starred ? (
-              <Badge tone="accent" icon="favorite">
-                {words.starred}
-              </Badge>
-            ) : null}
-            {version.source.kind === 'missing' ? (
-              <Badge tone="danger" icon="warning">
-                {words.missing}
-              </Badge>
-            ) : null}
-            {deleted ? <Badge tone="warning">{words.deleted}</Badge> : null}
-            {album === undefined ? null : <Badge variant="outline">{album.name}</Badge>}
-            {picture.versions.length > 1 ? (
-              <Badge variant="outline" icon="duplicate">
-                {words.versions(picture.versions.length)}
-              </Badge>
-            ) : null}
-            <Text size="sm" tone="secondary">
-              {bytesText(version.bytes)}
-            </Text>
-          </Inline>
-        </Stack>
-      </Card>
-    </ContextMenu>
+            <Inline gap={2} align="center" wrap>
+              {picture.starred ? (
+                <Badge tone="accent" icon="favorite">
+                  {words.starred}
+                </Badge>
+              ) : null}
+              {version.source.kind === 'missing' ? (
+                <Badge tone="danger" icon="warning">
+                  {words.missing}
+                </Badge>
+              ) : null}
+              {deleted ? <Badge tone="warning">{words.deleted}</Badge> : null}
+              {album === undefined ? null : <Badge variant="outline">{album.name}</Badge>}
+              {picture.versions.length > 1 ? (
+                <Badge variant="outline" icon="duplicate">
+                  {words.versions(picture.versions.length)}
+                </Badge>
+              ) : null}
+              <Text size="sm" tone="secondary">
+                {bytesText(version.bytes)}
+              </Text>
+            </Inline>
+          </Stack>
+        </Card>
+      </ContextMenu>
+    </Stack>
   )
 }
 

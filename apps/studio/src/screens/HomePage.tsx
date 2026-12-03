@@ -122,7 +122,7 @@ export function HomePage() {
                 }
               />
             ) : (
-              <Stack gap={3} align="start">
+              <Stack gap={3}>
                 <Carousel
                   label={words.recent.label}
                   previousLabel={words.recent.previous}
@@ -146,7 +146,9 @@ export function HomePage() {
                     ),
                   }))}
                 />
-                <Link href={paths.library()}>{words.recent.all}</Link>
+                <Inline>
+                  <Link href={paths.library()}>{words.recent.all}</Link>
+                </Inline>
               </Stack>
             )}
           </Dashboard.Panel>

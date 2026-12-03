@@ -130,8 +130,8 @@ export function Chapters({ episode, player, total }: PartProps) {
   const undoable = useUndoable()
   const [form, setForm] = useState<{ chapter: Chapter | undefined } | null>(null)
   const chapters = byStart(episode.chapters)
-  const playing = useMoment(player.clock, (seconds) =>
-    total > 0 ? (chapterAt(chapters, seconds)?.id ?? null) : null,
+  const playing = useMoment(player.clock, (seconds, moving) =>
+    total > 0 && (moving || seconds > 0) ? (chapterAt(chapters, seconds)?.id ?? null) : null,
   )
   const covered = chapters.reduce((sum, chapter) => sum + chapter.duration, 0)
 

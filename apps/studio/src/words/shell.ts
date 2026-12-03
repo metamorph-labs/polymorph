@@ -9,7 +9,7 @@ export const SHELL = {
     choose: 'Who are you today?',
     continue: 'Continue',
     footer: 'A demo. Everything you add stays in this browser and nothing is uploaded.',
-    artAlt: 'A lighthouse on a headland above a blue sea',
+    artAlt: 'A cove seen from the coast path, with kelp dark under clear water',
     about: {
       mara: 'Producer. Schedules the show and tidies the library.',
       jun: 'Host. Records takes and writes the show notes.',

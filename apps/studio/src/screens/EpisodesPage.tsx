@@ -12,7 +12,6 @@ import {
   Link,
   ListPage,
   Progress,
-  RelativeTime,
   SearchInput,
   SegmentedControl,
   Stack,
@@ -244,7 +243,7 @@ export function EpisodesPage() {
                   {words.table.noDate}
                 </Text>
               ) : (
-                <RelativeTime value={when} mode="absolute" />
+                dayTimeText(when)
               )
             },
           },
@@ -254,7 +253,7 @@ export function EpisodesPage() {
             cell: (episode) => (
               <Inline gap={2} align="center">
                 <Avatar name={personOf(state, episode.hostId).name} size="sm" />
-                <Text size="sm">{personOf(state, episode.hostId).name}</Text>
+                <Text size="sm">{personOf(state, episode.hostId).name.split(' ')[0]}</Text>
               </Inline>
             ),
           },

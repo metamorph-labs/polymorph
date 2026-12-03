@@ -36,6 +36,7 @@ import {
   SplitButton,
   Stack,
   Tabs,
+  TagInput,
   Text,
   TimeInput,
   toast,
@@ -123,6 +124,7 @@ function Schedule({ episode, onSave, onClose }: ScheduleProps) {
             <DatePicker
               value={date}
               onChange={setDate}
+              locale="en-GB"
               minValue={toCalendarDate(parseAbsoluteToLocal(now()))}
               messages={{
                 showCalendar: words.showCalendar,
@@ -141,7 +143,7 @@ function Schedule({ episode, onSave, onClose }: ScheduleProps) {
               tried && time === null ? words.timeRequired : tried && past ? words.past : undefined
             }
           >
-            <TimeInput value={time} onChange={setTime} />
+            <TimeInput value={time} onChange={setTime} locale="en-GB" hourCycle={24} />
           </FormField>
         </Grid>
         {at === null || past ? null : (
@@ -198,6 +200,63 @@ function CoverChoice({ episode, onSave, onClose }: CoverChoiceProps) {
   )
 }
 
+interface PeopleFormProps {
+  episode: Episode
+  onSave: (hostId: string, guests: string[]) => void
+  onClose: () => void
+}
+
+/** Who hosts the episode and who its guests are. */
+function PeopleForm({ episode, onSave, onClose }: PeopleFormProps) {
+  const words = EPISODES.people
+  const { state } = useStudio()
+  const [hostId, setHostId] = useState<string | null>(episode.hostId)
+  const [guests, setGuests] = useState(episode.guests)
+
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => (open ? undefined : onClose())}
+      title={words.dialogTitle}
+      description={words.dialogAbout}
+      footer={
+        <>
+          <Button variant="ghost" tone="neutral" label={words.cancel} onClick={onClose} />
+          <Button
+            label={words.save}
+            disabled={hostId === null}
+            onClick={() => (hostId === null ? undefined : onSave(hostId, guests))}
+          />
+        </>
+      }
+    >
+      <Stack gap={5}>
+        <FormField label={words.host} required>
+          <Combobox
+            value={hostId}
+            onChange={setHostId}
+            options={state.people.map((person) => ({
+              value: person.id,
+              label: person.name,
+              description: person.role,
+            }))}
+            emptyMessage={words.hostEmpty}
+          />
+        </FormField>
+        <FormField label={words.guests} description={words.guestsHelp}>
+          <TagInput
+            value={guests}
+            onChange={(next) => setGuests(next.map((name) => name.trim()).filter(Boolean))}
+            placeholder={words.guestPlaceholder}
+            removeLabel={words.removeGuest}
+            max={6}
+          />
+        </FormField>
+      </Stack>
+    </Dialog>
+  )
+}
+
 interface ListenProps {
   episode: Episode
   /** Given to the element around the player. */
@@ -214,7 +273,9 @@ interface ListenProps {
 function Listen({ episode, attach, clock, sound, waiting, onRetry, onTakes }: ListenProps) {
   const words = EPISODES.audio
   const take = audioOf(episode)
-  const chapter = useMoment(clock, (seconds) => chapterAt(episode.chapters, seconds)?.title ?? null)
+  const chapter = useMoment(clock, (seconds, moving) =>
+    moving || seconds > 0 ? (chapterAt(episode.chapters, seconds)?.title ?? null) : null,
+  )
 
   if (take === undefined) {
     return (
@@ -288,6 +349,7 @@ function EpisodeBody({ episode }: { episode: Episode }) {
   const [scheduling, setScheduling] = useState(false)
   const [covering, setCovering] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const [casting, setCasting] = useState(false)
 
   const take = audioOf(episode)
   const flaky = episode.id === FLAKY_EPISODE
@@ -512,18 +574,27 @@ function EpisodeBody({ episode }: { episode: Episode }) {
               </Stack>
             </Card>
             <Card title={words.people.card}>
-              <DescriptionList
-                items={[
-                  { term: words.people.host, detail: <PersonLink id={episode.hostId} avatar /> },
-                  {
-                    term: words.people.guests,
-                    detail:
-                      episode.guests.length === 0
-                        ? words.people.noGuests
-                        : episode.guests.join(', '),
-                  },
-                ]}
-              />
+              <Stack gap={3} align="start">
+                <DescriptionList
+                  items={[
+                    { term: words.people.host, detail: <PersonLink id={episode.hostId} avatar /> },
+                    {
+                      term: words.people.guests,
+                      detail:
+                        episode.guests.length === 0
+                          ? words.people.noGuests
+                          : episode.guests.join(', '),
+                    },
+                  ]}
+                />
+                <Button
+                  variant="outline"
+                  tone="neutral"
+                  size="sm"
+                  label={words.people.change}
+                  onClick={() => setCasting(true)}
+                />
+              </Stack>
             </Card>
           </>
         }
@@ -601,6 +672,16 @@ function EpisodeBody({ episode }: { episode: Episode }) {
           onSave={(coverId) => {
             patch({ coverId })
             setCovering(false)
+          }}
+        />
+      ) : null}
+      {casting ? (
+        <PeopleForm
+          episode={episode}
+          onClose={() => setCasting(false)}
+          onSave={(hostId, guests) => {
+            patch({ hostId, guests })
+            setCasting(false)
           }}
         />
       ) : null}
