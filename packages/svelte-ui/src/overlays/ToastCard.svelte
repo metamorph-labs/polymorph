@@ -29,6 +29,10 @@ import Button from '../controls/Button.svelte'
 export interface ToastCardProps {
   record: ToastRecord
   /**
+   * The toast was raised after the viewport drew its list, so it plays its enter.
+   */
+  appear: boolean
+  /**
    * The close button’s accessible name.
    */
   dismissLabel: string
@@ -40,7 +44,7 @@ export interface ToastCardProps {
 </script>
 
 <script lang="ts">
-let { record, dismissLabel, paused }: ToastCardProps = $props()
+let { record, appear, dismissLabel, paused }: ToastCardProps = $props()
 const joined = joinSlot(undefined, () => ({}))
 let swipe = $state('')
 let tracking = $state(false)
@@ -85,6 +89,12 @@ const present = usePresence(
   () => record.closing !== true,
   () => card,
   'toast.enter',
+  {
+    get appear() {
+      return appear
+    },
+    reflow: 'toast.reflow',
+  },
 )
 const effect1 = () => {
   record.closing === true && focusAfterToast(card)

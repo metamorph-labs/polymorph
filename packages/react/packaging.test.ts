@@ -205,7 +205,7 @@ describe('the published surface exists', () => {
         surface: typeof motion.MotionSurface,
         indicator: typeof motion.MotionIndicator,
         resolveBinding: typeof motion.resolveBinding,
-        internals: ['animateTo', 'animateProperty', 'setFrame'].filter((name) => name in motion),
+        internals: ['animateTo', 'animateProperty', 'reflowPlace', 'setFrame'].filter((name) => name in motion),
         rootScreen: ['ScreenView', 'useScreen', 'ScreenDrawing'].filter((name) => name in root),
         screen: ['ScreenView', 'useScreen', 'ScreenDrawing', 'componentFor', 'parsePartial'].map(
           (name) => typeof screen[name],
@@ -239,10 +239,10 @@ describe('the published surface exists', () => {
 /**
  * The motion presence components are for member internals, so they live on
  * `./motion` and never on the root. That subpath re-exports the engine's motion
- * module by name, without `animateTo`, `animateProperty` and `setFrame`, which
- * only the presence components call (`src/motion/index.ts`). Comments are
- * stripped first, because a declaration keeps its source's docblocks and those
- * name what the entry leaves out.
+ * module by name, without `animateTo`, `animateProperty`, `reflowPlace` and
+ * `setFrame`, which only the presence components call (`src/motion/index.ts`).
+ * Comments are stripped first, because a declaration keeps its source's
+ * docblocks and those name what the entry leaves out.
  */
 describe('the motion surface stays on its subpath', () => {
   const code = (path: string) =>
@@ -261,12 +261,12 @@ describe('the motion surface stays on its subpath', () => {
 
   it('re-exports none of the engine internals the presence components run on', () => {
     const named = ['dist/motion.js', 'dist/types/motion/index.d.ts'].flatMap((path) =>
-      ['animateTo', 'animateProperty', 'setFrame']
+      ['animateTo', 'animateProperty', 'reflowPlace', 'setFrame']
         .filter((name) => code(path).includes(name))
         .map((name) => `${path}: ${name}`),
     )
     expect(named).toEqual([])
-    // `export *` would re-export the three without naming them.
+    // `export *` would re-export the four without naming them.
     expect(code('dist/motion.js')).not.toMatch(/^export \*/m)
     expect(code('dist/types/motion/index.d.ts')).not.toMatch(/^export \*/m)
     // The entry was read, so an empty list is meaningful.

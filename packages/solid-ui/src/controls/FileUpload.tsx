@@ -150,6 +150,7 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
     const zone = elementRef<HTMLElement>()
     const dragover = createCell(false)
     const pressed = createCell(null as { id: string; at: number } | null)
+    const settled = createCell(false)
     const zoneState = createDerived(() => (dragover.value ? 'dragover' : 'idle'))
     const rowOf = createDerived(
       () => (id: string | undefined) =>
@@ -212,6 +213,10 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
       return entries
     })
     const effect1 = () => {
+      settled.value = true
+    }
+    onMount(effect1)
+    const effect2 = () => {
       pressed.value = focusAfterListRemoval(
         pressed.value,
         props.files.map((file) => file.id),
@@ -222,12 +227,12 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => props.files),
-      effect1,
+      effect2,
       false,
     )
-    let release2: (() => void) | undefined
-    const effect2 = () => {
-      release2?.()
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'FileUpload',
         element: () => zone.value,
@@ -254,12 +259,12 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
         },
         withholds: () => root.value,
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.root}
@@ -325,6 +330,7 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
                 <FileUploadRow
                   file={row.item}
                   open={row.open}
+                  appear={settled.value}
                   size={
                     row.item.size === undefined
                       ? undefined

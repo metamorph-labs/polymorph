@@ -4,9 +4,9 @@
  * indicator components that only exist in React.
  *
  * The list is explicit, not `export *`. The engine also exports `animateTo`,
- * `animateProperty` and `setFrame`. The presence components below run on them
- * and a member never calls them, so this entry does not re-export them.
- * `packaging.test.ts` checks the build for them.
+ * `animateProperty`, `reflowPlace` and `setFrame`. The presence components
+ * below run on them and a member never calls them, so this entry does not
+ * re-export them. `packaging.test.ts` checks the build for them.
  */
 
 export { prefersReducedMotion, readMotionEnvironment } from '@polymorph/engine/motion'

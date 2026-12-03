@@ -1,0 +1,166 @@
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+
+import { installTestTheme } from '@polymorph/engine/testing'
+
+/**
+ * The law for how the toast stack moves (`design/components/toast.md`, Motion; the `toast.enter`
+ * and `toast.reflow` bindings in `design/motion/motion.md`), which every web renderer's Toast test
+ * calls with a mount of its own. A toast raised after the viewport is drawn slides in. When a
+ * card leaves, the cards that move on screen slide into its gap, and the cards that do not move
+ * stay still. The viewport is pinned to the window's bottom edge, so the cards above a leaving
+ * card move down and the cards below it stay where they are.
+ *
+ * The law reads the animations the motion engine starts on each card as they start, so a test
+ * reads a slide at its first frame however loaded the machine is.
+ */
+export interface ToastMotionLaw {
+  /** The renderer's name as the law's titles say it: `Svelte`. */
+  readonly shell: string
+  /** Mounts the renderer's toast viewport. */
+  mount(): Promise<unknown>
+  /** Raises a toast that stays until it is dismissed, through the renderer's store. */
+  raise(title: string): void
+  /** Removes every toast from the renderer's store. */
+  clear(): void
+}
+
+const cards = () => [...document.querySelectorAll<HTMLElement>('[data-member="toast"]')]
+
+const frame = () => new Promise((resolve) => requestAnimationFrame(resolve))
+
+/** A card's close button: the one button of a toast raised with a title alone. */
+function closeOf(card: HTMLElement): HTMLElement {
+  const button = card.querySelector('button')
+  if (button === null) throw new Error('a toast draws no close button')
+  return button
+}
+
+interface Started {
+  readonly target: Element
+  readonly properties: readonly string[]
+  readonly animation: Animation
+}
+
+/** Every animation started on an element from now until `stop`, with what it animates. */
+function watchAnimations(): { started: Started[]; stop: () => void } {
+  const started: Started[] = []
+  const original = Element.prototype.animate
+  Element.prototype.animate = function (this: Element, keyframes, options) {
+    const animation = original.call(this, keyframes, options)
+    const properties =
+      keyframes === null
+        ? []
+        : Object.keys(Array.isArray(keyframes) ? (keyframes[0] ?? {}) : keyframes)
+    started.push({ target: this, properties, animation })
+    return animation
+  }
+  return { started, stop: () => void (Element.prototype.animate = original) }
+}
+
+/** Raises toasts after the viewport is drawn, and waits until every card is at rest. */
+async function stack(law: ToastMotionLaw, titles: readonly string[]): Promise<HTMLElement[]> {
+  await law.mount()
+  await vi.waitFor(() => expect(document.querySelector('[data-toast-part="list"]')).not.toBeNull())
+  await frame()
+  await frame()
+  for (const title of titles) law.raise(title)
+  await vi.waitFor(() => expect(cards()).toHaveLength(titles.length))
+  await vi.waitFor(() => expect(cards().flatMap((card) => card.getAnimations())).toHaveLength(0), {
+    timeout: 3000,
+  })
+  return cards()
+}
+
+const top = (card: HTMLElement) => card.getBoundingClientRect().top
+
+export function toastMotionLaw(law: ToastMotionLaw): void {
+  describe(`the toast stack's motion in ${law.shell}`, () => {
+    beforeAll(installTestTheme)
+    afterEach(() => law.clear())
+
+    it('slides a toast in when it is raised after the viewport is drawn', async () => {
+      await stack(law, [])
+      const watch = watchAnimations()
+      try {
+        law.raise('Raised')
+        await vi.waitFor(() => expect(cards()).toHaveLength(1))
+        const card = cards()[0] as HTMLElement
+        await vi.waitFor(() =>
+          expect(watch.started.some((entry) => entry.target === card)).toBe(true),
+        )
+        const animated = watch.started
+          .filter((entry) => entry.target === card)
+          .flatMap((entry) => entry.properties)
+        expect(animated).toContain('opacity')
+        expect(animated).toContain('translate')
+      } finally {
+        watch.stop()
+      }
+    })
+
+    it('slides the cards above down into the gap the bottom card leaves', async () => {
+      const drawn = await stack(law, ['First', 'Second', 'Third'])
+      const leaving = drawn[drawn.length - 1] as HTMLElement
+      const rest = drawn.slice(0, -1)
+      const before = rest.map(top)
+      const watch = watchAnimations()
+      let slides: Started[] = []
+      try {
+        closeOf(leaving).click()
+        await vi.waitFor(() => expect(leaving.isConnected).toBe(false), { timeout: 3000 })
+        slides = await vi.waitFor(() => {
+          const found = watch.started.filter(
+            (entry) =>
+              rest.includes(entry.target as HTMLElement) && entry.properties.includes('transform'),
+          )
+          expect(found).toHaveLength(rest.length)
+          return found
+        })
+      } finally {
+        watch.stop()
+      }
+      // At its first frame each card is drawn where it was, and at its last it is lower.
+      for (const slide of slides) {
+        slide.animation.pause()
+        slide.animation.currentTime = 0
+      }
+      rest.forEach((card, index) =>
+        expect(Math.abs(top(card) - (before[index] ?? 0))).toBeLessThan(1),
+      )
+      for (const slide of slides) slide.animation.finish()
+      rest.forEach((card, index) => expect(top(card)).toBeGreaterThan((before[index] ?? 0) + 1))
+    })
+
+    it('keeps the cards below still when the top card leaves', async () => {
+      const drawn = await stack(law, ['First', 'Second', 'Third'])
+      const leaving = drawn[0] as HTMLElement
+      const rest = drawn.slice(1)
+      const before = rest.map(top)
+      const watch = watchAnimations()
+      const drawnTops: number[][] = []
+      try {
+        closeOf(leaving).click()
+        while (leaving.isConnected) {
+          drawnTops.push(rest.map(top))
+          await frame()
+        }
+        for (let count = 0; count < 5; count += 1) {
+          await frame()
+          drawnTops.push(rest.map(top))
+        }
+      } finally {
+        watch.stop()
+      }
+      const slid = watch.started.filter(
+        (entry) =>
+          rest.includes(entry.target as HTMLElement) && entry.properties.includes('transform'),
+      )
+      expect(slid).toHaveLength(0)
+      for (const tops of drawnTops) {
+        tops.forEach((value, index) =>
+          expect(Math.abs(value - (before[index] ?? 0))).toBeLessThan(1),
+        )
+      }
+    })
+  })
+}

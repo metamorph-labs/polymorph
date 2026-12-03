@@ -43,10 +43,15 @@ const box = el(
     },
   },
   [
-    cond('api.checked || api.indeterminate', [
+    cond('indicatorPresent', [
       el(
         'span',
-        { part: 'indicator', class: ['indicator'], attrs: { 'data-state': 'dataState' } },
+        {
+          part: 'indicator',
+          class: ['indicator'],
+          ref: 'indicator',
+          attrs: { 'data-state': 'dataState' },
+        },
         [
           member('Icon', {
             name: "api.indeterminate ? 'indeterminate' : 'confirm'",
@@ -84,6 +89,9 @@ export default describeMember({
     },
     events: { onCheckedChange: { emit: 'checkedChange', payload: 'details.checked' } },
   },
+  // The indicator stays through the fade its recipe plays on `data-state="unchecked"`, as Radix's
+  // presence keeps it in the React member.
+  presence: { indicatorPresent: { open: 'api.checked || api.indeterminate', ref: 'indicator' } },
   derived: {
     dataState: "api.indeterminate ? 'indeterminate' : api.checked ? 'checked' : 'unchecked'",
   },

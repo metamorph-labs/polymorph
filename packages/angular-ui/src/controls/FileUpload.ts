@@ -153,21 +153,22 @@ tabindex="-1"
 pmFileUploadRow
 [file]="e25(row)"
 [open]="e26(row)"
-[size]="e27(row)"
-[retryable]="e28()"
-[disabled]="e29()"
-[retryLabel]="e30()"
-[removeLabel]="e31(row)"
-[progressLabel]="e32(row)"
+[appear]="e27()"
+[size]="e28(row)"
+[retryable]="e29()"
+[disabled]="e30()"
+[retryLabel]="e31()"
+[removeLabel]="e32(row)"
+[progressLabel]="e33(row)"
 (retry)="h6(row)"
 (remove)="h7(row)"
 (done)="h8(row)"
 ></li>}</ul>}
 <!-- reader -->
 <span
-[attr.class]="e33()"
+[attr.class]="e34()"
 aria-live="polite"
->@for (file of e34(); track e35(file)) {<span>{{ e36(file) }}</span>}</span></div>`,
+>@for (file of e35(); track e36(file)) {<span>{{ e37(file) }}</span>}</span></div>`,
 })
 export class FileUpload {
   static readonly controlKind = 'group'
@@ -320,6 +321,7 @@ export class FileUpload {
   protected readonly $p = this.$.props
   protected readonly dragover = cell(() => false)
   protected readonly pressed = cell(() => null as { id: string; at: number } | null)
+  protected readonly settled = cell(() => false)
   protected readonly picker = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly rowList = elementRef<HTMLElement>()
@@ -358,16 +360,17 @@ export class FileUpload {
       (file: FileUploadItem) => file.id,
     ),
   )
-  private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
+    mountEffect(() => this.effect1())
     watchEffect(
       () => this.$p.files,
-      () => this.effect1(),
+      () => this.effect2(),
       false,
     )
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -505,32 +508,37 @@ export class FileUpload {
     return row.open
   }
 
-  protected e27(row: Each<ReturnType<FileUpload['e23']>>): FileUploadRowProps['size'] {
+  protected e27(): FileUploadRowProps['appear'] {
+    if (!(this.$p.files.length > 0)) return undefined as never
+    return this.settled.value
+  }
+
+  protected e28(row: Each<ReturnType<FileUpload['e23']>>): FileUploadRowProps['size'] {
     if (!(this.$p.files.length > 0)) return undefined as never
     return row.item.size === undefined ? undefined : this.$p.messages.formatSize(row.item.size)
   }
 
-  protected e28(): FileUploadRowProps['retryable'] {
+  protected e29(): FileUploadRowProps['retryable'] {
     if (!(this.$p.files.length > 0)) return undefined as never
     return this.$.listening(this.onRetry, 'onRetry') === true
   }
 
-  protected e29(): FileUploadRowProps['disabled'] {
+  protected e30(): FileUploadRowProps['disabled'] {
     if (!(this.$p.files.length > 0)) return undefined as never
     return this.$p.disabled
   }
 
-  protected e30(): FileUploadRowProps['retryLabel'] {
+  protected e31(): FileUploadRowProps['retryLabel'] {
     if (!(this.$p.files.length > 0)) return undefined as never
     return this.$p.messages.retry
   }
 
-  protected e31(row: Each<ReturnType<FileUpload['e23']>>): FileUploadRowProps['removeLabel'] {
+  protected e32(row: Each<ReturnType<FileUpload['e23']>>): FileUploadRowProps['removeLabel'] {
     if (!(this.$p.files.length > 0)) return undefined as never
     return this.$p.messages.remove(row.item.name)
   }
 
-  protected e32(row: Each<ReturnType<FileUpload['e23']>>): FileUploadRowProps['progressLabel'] {
+  protected e33(row: Each<ReturnType<FileUpload['e23']>>): FileUploadRowProps['progressLabel'] {
     if (!(this.$p.files.length > 0)) return undefined as never
     return this.$p.messages.progress(row.item.name)
   }
@@ -554,23 +562,27 @@ export class FileUpload {
     row.done()
   }
 
-  protected e33() {
+  protected e34() {
     return styles.reader
   }
 
-  e34() {
+  e35() {
     return this.$p.files
   }
 
-  protected e35(file: Each<ReturnType<FileUpload['e34']>>) {
+  protected e36(file: Each<ReturnType<FileUpload['e35']>>) {
     return file.id
   }
 
-  protected e36(file: Each<ReturnType<FileUpload['e34']>>) {
+  protected e37(file: Each<ReturnType<FileUpload['e35']>>) {
     return this.$p.messages.announcement(file)
   }
 
   private effect1(): void {
+    this.settled.value = true
+  }
+
+  private effect2(): void {
     this.pressed.value = focusAfterListRemoval(
       this.pressed.value,
       this.$p.files.map((file) => file.id),
@@ -580,8 +592,8 @@ export class FileUpload {
     )
   }
 
-  private effect2(): void {
-    this.release2?.()
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'FileUpload',
       element: () => this.zone.value,
@@ -608,7 +620,7 @@ export class FileUpload {
       },
       withholds: () => this.root.value,
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

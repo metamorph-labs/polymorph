@@ -1,5 +1,6 @@
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
 import { toastModalLaw } from '@polymorph/conformance/toast-modal'
+import { toastMotionLaw } from '@polymorph/conformance/toast-motion'
 import { toastSwipeLaw } from '@polymorph/conformance/toast-swipe'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { getToasts, removeToast, toast } from '@polymorph/elements'
@@ -44,6 +45,13 @@ toastSwipeLaw({
   mount: () => mountElement('poly-toast-viewport'),
   raise: (title) => void toast({ title, durationMs: Number.POSITIVE_INFINITY }),
   held: () => getToasts().length,
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastMotionLaw({
+  shell: 'Elements',
+  mount: () => mountElement('poly-toast-viewport'),
+  raise: (title) => void toast({ title, durationMs: Number.POSITIVE_INFINITY }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

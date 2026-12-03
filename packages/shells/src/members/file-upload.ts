@@ -82,6 +82,8 @@ export default describeMember({
     dragover: 'false',
     // The row whose remove control was pressed, until the app has removed its file.
     pressed: 'null as { id: string; at: number } | null',
+    // Whether the member has mounted: only a row that joins after it plays its enter.
+    settled: 'false',
   },
   derived: {
     zoneState: "dragover ? 'dragover' : 'idle'",
@@ -97,6 +99,7 @@ export default describeMember({
   },
   listPresence: { rows: { of: 'files', key: '(file: FileUploadItem) => file.id' } },
   effects: [
+    { run: 'settled = true' },
     {
       watch: 'files',
       mount: false,
@@ -215,6 +218,7 @@ export default describeMember({
               {
                 file: 'row.item',
                 open: 'row.open',
+                appear: 'settled',
                 size: 'row.item.size === undefined ? undefined : messages.formatSize(row.item.size)',
                 retryable: 'listening.retry === true',
                 disabled: 'disabled',
@@ -253,6 +257,10 @@ export default describeMember({
           type: 'boolean',
           doc: 'False once the file has left the list, while the row plays its exit.',
         },
+        appear: {
+          type: 'boolean',
+          doc: 'The row joined after the list’s first render, so it plays its enter.',
+        },
         size: { type: 'string', optional: true, doc: 'The size, formatted by the messages.' },
         retryable: { type: 'boolean', doc: 'The app handles a retry, so a failed row offers one.' },
         disabled: {
@@ -270,7 +278,17 @@ export default describeMember({
           doc: 'The exit has played, and the member can drop the row.',
         },
       },
-      presence: { present: { open: 'open', ref: 'row', binding: 'fileupload.row' } },
+      // A row that joins after the list's first render plays its enter, and every row slides into
+      // the gap a removed one leaves, as React's rows do.
+      presence: {
+        present: {
+          open: 'open',
+          ref: 'row',
+          binding: 'fileupload.row',
+          appear: 'appear',
+          reflow: 'fileupload.reflow',
+        },
+      },
       effects: [{ watch: 'present', mount: false, run: "present || emit('done')" }],
       template: el(
         'li',

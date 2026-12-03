@@ -54,7 +54,8 @@
 /* The `radio.indicator` binding: `spring-pop`, using the enter curve for the same
    reason as Checkbox. Radix unmounts the indicator, so the presence animation has
    nothing to keep mounted, and at half an icon's size the curve difference is not
-   visible. */
+   visible. The exit is Checkbox's: a plain fade at the control exit duration, keyed on the
+   dot's own `data-state`, which the member plays before it removes the dot. */
 .dot {
   display: inline-flex;
   inline-size: calc(var(--pm-icon-size-md) / 2);
@@ -64,10 +65,20 @@
   animation: radio-pop var(--pm-motion-duration-control) var(--pm-motion-easing-enter);
 }
 
+.dot[data-state='unchecked'] {
+  animation: radio-out var(--pm-motion-duration-control-exit) var(--pm-motion-easing-exit) forwards;
+}
+
 @keyframes radio-pop {
   from {
     opacity: 0;
     transform: scale(0.5);
+  }
+}
+
+@keyframes radio-out {
+  to {
+    opacity: 0;
   }
 }
 

@@ -247,3 +247,20 @@ export function setFrame(element: HTMLElement, frame: Keyframe): void {
     element.style.setProperty(channel, channelValue(frame, channel))
   }
 }
+
+/**
+ * Where `element` is laid out, for a reflow: a sibling's arrival or departure slides it from its
+ * old place to its new one (first, last, invert, play). The place is its offset in its offset
+ * parent, which neither a transform nor a scroll changes. When the offset parent is placed by the
+ * window, as a fixed list is, the parent's own offset is added, because such a list moves as it
+ * grows or shrinks: the toast viewport is pinned to the window's bottom edge, so when its first
+ * card leaves, the list moves down while the cards after it stay where they are on screen.
+ */
+export function reflowPlace(element: HTMLElement): { x: number; y: number } {
+  const parent = element.offsetParent
+  const pinned = parent instanceof HTMLElement && parent.offsetParent === null
+  return {
+    x: element.offsetLeft + (pinned ? parent.offsetLeft : 0),
+    y: element.offsetTop + (pinned ? parent.offsetTop : 0),
+  }
+}

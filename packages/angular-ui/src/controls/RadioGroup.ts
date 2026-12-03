@@ -14,6 +14,7 @@ import {
   Ref,
   agentMember,
   derived,
+  elementList,
   elementRef,
   fieldValue,
   mountEffect,
@@ -27,6 +28,7 @@ import {
   useMember,
   type Each,
 } from '@polymorph/angular'
+import { useKeyedPresence } from '@polymorph/angular/motion'
 import styles from '@polymorph/recipes/controls/radio-group.module.css'
 
 export type RadioOrientation = NonNullable<RadioGroupProps['orientation']>
@@ -99,19 +101,21 @@ role="radio"
 [attr.data-disabled]="e20(option)"
 (click)="h1(option)"
 (keydown)="h2($event)"
->@if (e16(option)) {<!-- dot -->
+>@if (e21(option)) {<!-- dot -->
 <span
-[attr.class]="e21(option)"
-data-state="checked"
+[attr.class]="e22(option)"
+[attr.data-state]="e23(option)"
+[attr.data-value]="e24(option)"
+[pmRef]="dots"
 ></span>}</button>
 <span
-[attr.class]="e22()"
->{{ e23(option) }}</span></label>}</div>
-@if (e24()) {<input
+[attr.class]="e25()"
+>{{ e26(option) }}</span></label>}</div>
+@if (e27()) {<input
 type="hidden"
-[attr.name]="e25()"
-[value]="e26()"
-[attr.disabled]="e27()"
+[attr.name]="e28()"
+[value]="e29()"
+[attr.disabled]="e30()"
 />}`,
 })
 export class RadioGroup {
@@ -177,6 +181,7 @@ export class RadioGroup {
   })
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
+  protected readonly dots = elementList<HTMLElement>()
   protected readonly group = elementRef<HTMLElement>()
   protected readonly documentDirection = useDirection(() => this.group.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
@@ -204,6 +209,13 @@ export class RadioGroup {
     () =>
       this.api.value.value ??
       this.$p.options.find((option) => !(this.$p.disabled || option.disabled === true))?.value,
+  )
+  protected readonly dotPresent = setup(() =>
+    useKeyedPresence(
+      () => (this.api.value.value === null ? [] : [this.api.value.value]),
+      () => this.dots.value,
+      (element) => element.dataset.value,
+    ),
   )
   private release1: (() => void) | undefined
 
@@ -303,33 +315,47 @@ export class RadioGroup {
   }
 
   protected e21(option: Each<ReturnType<RadioGroup['e12']>>) {
-    if (!(this.api.value.value === option.value)) return undefined as never
+    return this.dotPresent.value().has(option.value)
+  }
+
+  protected e22(option: Each<ReturnType<RadioGroup['e12']>>) {
+    if (!this.dotPresent.value().has(option.value)) return undefined as never
     return styles.dot
   }
 
-  protected e22() {
-    return styles.label
-  }
-
   protected e23(option: Each<ReturnType<RadioGroup['e12']>>) {
-    return option.label
+    if (!this.dotPresent.value().has(option.value)) return undefined as never
+    return this.api.value.value === option.value ? 'checked' : 'unchecked'
   }
 
-  protected e24() {
-    return this.$p.name !== undefined
+  protected e24(option: Each<ReturnType<RadioGroup['e12']>>) {
+    if (!this.dotPresent.value().has(option.value)) return undefined as never
+    return option.value
   }
 
   protected e25() {
+    return styles.label
+  }
+
+  protected e26(option: Each<ReturnType<RadioGroup['e12']>>) {
+    return option.label
+  }
+
+  protected e27() {
+    return this.$p.name !== undefined
+  }
+
+  protected e28() {
     if (!(this.$p.name !== undefined)) return undefined as never
     return this.$p.name
   }
 
-  protected e26() {
+  protected e29() {
     if (!(this.$p.name !== undefined)) return undefined as never
     return fieldValue(this.api.value.value ?? '')
   }
 
-  protected e27() {
+  protected e30() {
     if (!(this.$p.name !== undefined)) return undefined as never
     return presence(this.$p.disabled)
   }

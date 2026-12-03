@@ -4,6 +4,7 @@ import {
   animateProperty,
   animateTo,
   readMotionEnvironment,
+  reflowPlace,
   resolveBinding,
   setFrame,
   type BindingName,
@@ -117,26 +118,25 @@ export function usePresence(
 }
 
 /**
- * Slides an element from its old place to its new one when an element beside
- * it is added or removed (first, last, invert, play), with the spring the
- * binding names, as the React foundation's `layoutBinding` does. Its place is
- * its offset in its offset parent, read on mount, after each change to its
- * parent's children, and when its parent resizes, which only records the new
- * place. A slide already running is part of where the element starts from.
- * An element on its way out does not slide.
+ * Slides an element from its old place to its new one when an element beside it
+ * is added or removed (first, last, invert, play), with the spring the binding
+ * names, as the React foundation's `layoutBinding` does. Its place is
+ * `reflowPlace`'s, read on mount, after each change to its parent's children,
+ * and when its parent resizes, which only records the new place. A slide
+ * already running is part of where the element starts from. An element on its
+ * way out does not slide.
  */
 function useReflow(element: Ref<HTMLElement | null>, binding: BindingName, present: () => boolean) {
   let place: { x: number; y: number } | null = null
   let release: (() => void) | undefined
-  const measure = (target: HTMLElement) => ({ x: target.offsetLeft, y: target.offsetTop })
 
   onMounted(() => {
     const target = element.value
     const parent = target?.parentElement
     if (!target || !parent) return
-    place = measure(target)
+    place = reflowPlace(target)
     const slide = () => {
-      const next = measure(target)
+      const next = reflowPlace(target)
       const previous = place
       place = next
       if (previous === null || !present()) return
@@ -162,7 +162,7 @@ function useReflow(element: Ref<HTMLElement | null>, binding: BindingName, prese
       typeof ResizeObserver === 'undefined'
         ? undefined
         : new ResizeObserver(() => {
-            place = measure(target)
+            place = reflowPlace(target)
           })
     resize?.observe(parent)
     release = () => {

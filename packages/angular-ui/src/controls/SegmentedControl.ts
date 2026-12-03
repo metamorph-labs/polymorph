@@ -25,10 +25,12 @@ import {
   presence,
   roveRadio,
   setup,
+  slideIndicator,
   uniqueId,
   useDirection,
   useMachine,
   useMember,
+  watchEffect,
   type Each,
   type IconProps,
   type IconRole,
@@ -86,32 +88,35 @@ role="radiogroup"
 [attr.data-disabled]="e4()"
 [attr.data-member]="e5()"
 [pmRef]="track"
->@for (option of e6(); track e7(option)) {<!-- segment -->
+>@if (e6()) {<span
+[attr.class]="e7()"
+[style.grid-column-start]="e8()"
+aria-hidden="true"
+[attr.data-disabled]="e9()"
+[pmRef]="chip"
+></span>}
+@for (option of e10(); track e11(option)) {<!-- segment -->
 <button
-[attr.class]="e8()"
+[attr.class]="e12()"
 type="button"
 role="radio"
-[attr.value]="e7(option)"
-[attr.aria-checked]="e9(option)"
-[attr.disabled]="e10(option)"
-[attr.tabindex]="e11(option)"
-[attr.data-state]="e12(option)"
-[attr.data-disabled]="e13(option)"
+[attr.value]="e11(option)"
+[attr.aria-checked]="e13(option)"
+[attr.disabled]="e14(option)"
+[attr.tabindex]="e15(option)"
+[attr.data-state]="e16(option)"
+[attr.data-disabled]="e17(option)"
 (click)="h1(option)"
 (keydown)="h2($event)"
->@if (e9(option)) {<span
-[attr.class]="e14(option)"
-data-state="checked"
-></span>}
-@if (e15(option)) {<span
-[attr.class]="e16(option)"
+>@if (e18(option)) {<span
+[attr.class]="e19(option)"
 ><pm-icon
-[name]="e17(option)"
-[size]="e18(option)"
+[name]="e20(option)"
+[size]="e21(option)"
 ></pm-icon></span>}
 <span
-[attr.class]="e19()"
->{{ e20(option) }}</span></button>}</div>`,
+[attr.class]="e22()"
+>{{ e23(option) }}</span></button>}</div>`,
 })
 export class SegmentedControl {
   readonly defaultValue = input<SegmentedControlProps['defaultValue']>(undefined)
@@ -160,6 +165,7 @@ export class SegmentedControl {
   protected readonly lent = lentIdentity()
   protected readonly lender = lenderHolder()
   protected readonly uid = uniqueId()
+  protected readonly chip = elementRef<HTMLElement>()
   protected readonly track = elementRef<HTMLElement>()
   protected readonly documentDirection = useDirection(() => this.track.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
@@ -186,12 +192,20 @@ export class SegmentedControl {
       this.api.value.value ??
       this.$p.options.find((option) => !(this.$p.disabled || option.disabled === true))?.value,
   )
-  private release2: (() => void) | undefined
+  protected readonly checkedAt = derived(() =>
+    this.$p.options.findIndex((option) => option.value === this.api.value.value),
+  )
+  private release3: (() => void) | undefined
 
   constructor() {
     mountEffect(() => this.effect1())
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    watchEffect(
+      () => this.api.value.value,
+      () => this.effect2(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -214,39 +228,60 @@ export class SegmentedControl {
     return this.lent ?? 'segmented-control'
   }
 
-  e6() {
-    return this.$p.options
+  protected e6() {
+    return this.checkedAt.value !== -1
   }
 
-  protected e7(option: Each<ReturnType<SegmentedControl['e6']>>) {
-    return option.value
+  protected e7() {
+    if (!(this.checkedAt.value !== -1)) return undefined as never
+    return styles.chip
   }
 
   protected e8() {
+    if (!(this.checkedAt.value !== -1)) return undefined as never
+    return String(this.checkedAt.value + 1)
+  }
+
+  protected e9() {
+    if (!(this.checkedAt.value !== -1)) return undefined as never
+    return this.$p.disabled || this.$p.options[this.checkedAt.value]?.disabled === true
+      ? ''
+      : undefined
+  }
+
+  e10() {
+    return this.$p.options
+  }
+
+  protected e11(option: Each<ReturnType<SegmentedControl['e10']>>) {
+    return option.value
+  }
+
+  protected e12() {
     return styles.segment
   }
 
-  protected e9(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e13(option: Each<ReturnType<SegmentedControl['e10']>>) {
     return this.api.value.value === option.value
   }
 
-  protected e10(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e14(option: Each<ReturnType<SegmentedControl['e10']>>) {
     return presence(this.$p.disabled || option.disabled === true)
   }
 
-  protected e11(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e15(option: Each<ReturnType<SegmentedControl['e10']>>) {
     return option.value === this.stop.value ? 0 : -1
   }
 
-  protected e12(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e16(option: Each<ReturnType<SegmentedControl['e10']>>) {
     return this.api.value.value === option.value ? 'checked' : 'unchecked'
   }
 
-  protected e13(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e17(option: Each<ReturnType<SegmentedControl['e10']>>) {
     return this.$p.disabled || option.disabled === true ? '' : undefined
   }
 
-  protected h1(option: Each<ReturnType<SegmentedControl['e6']>>): void {
+  protected h1(option: Each<ReturnType<SegmentedControl['e10']>>): void {
     this.api.value.setValue(option.value)
   }
 
@@ -256,35 +291,30 @@ export class SegmentedControl {
       : roveRadio($event, (next) => this.api.value.setValue(next)))
   }
 
-  protected e14(option: Each<ReturnType<SegmentedControl['e6']>>) {
-    if (!(this.api.value.value === option.value)) return undefined as never
-    return styles.chip
-  }
-
-  protected e15(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e18(option: Each<ReturnType<SegmentedControl['e10']>>) {
     return option.icon !== undefined
   }
 
-  protected e16(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e19(option: Each<ReturnType<SegmentedControl['e10']>>) {
     if (!(option.icon !== undefined)) return undefined as never
     return styles.glyph
   }
 
-  protected e17(option: Each<ReturnType<SegmentedControl['e6']>>): IconProps['name'] {
+  protected e20(option: Each<ReturnType<SegmentedControl['e10']>>): IconProps['name'] {
     if (!(option.icon !== undefined)) return undefined as never
     return option.icon
   }
 
-  protected e18(option: Each<ReturnType<SegmentedControl['e6']>>): IconProps['size'] {
+  protected e21(option: Each<ReturnType<SegmentedControl['e10']>>): IconProps['size'] {
     if (!(option.icon !== undefined)) return undefined as never
     return this.$p.size
   }
 
-  protected e19() {
+  protected e22() {
     return styles.label
   }
 
-  protected e20(option: Each<ReturnType<SegmentedControl['e6']>>) {
+  protected e23(option: Each<ReturnType<SegmentedControl['e10']>>) {
     return option.label
   }
 
@@ -293,7 +323,14 @@ export class SegmentedControl {
   }
 
   private effect2(): void {
-    this.release2?.()
+    slideIndicator(
+      this.chip.value,
+      this.track.value?.querySelector(':scope > [data-state="checked"]'),
+    )
+  }
+
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'SegmentedControl',
       element: () => this.track.value,
@@ -313,7 +350,7 @@ export class SegmentedControl {
         },
       },
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

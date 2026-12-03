@@ -46,6 +46,7 @@ let version = $state(0)
 let paused = $state(false)
 let said = $state(TOAST_QUIET)
 let layer = $state(null as HTMLElement | null)
+let settled = $state(false)
 let list = $state<HTMLElement | null>(null)
 let region = $state<HTMLElement | null>(null)
 const say = $derived(
@@ -112,12 +113,16 @@ const effect5 = () => {
 watchEffect(effect5, { watch: () => list })
 onDestroy(() => release5?.())
 const effect6 = () => {
+  settled = list !== null && list !== undefined
+}
+watchEffect(effect6, { watch: () => list })
+const effect7 = () => {
   list && (said = announceToasts(said, records, list, say.notification))
 }
-watchEffect(effect6, { watch: () => [version, list] })
-let release7: (() => void) | undefined
-const effect7 = () => {
-  release7?.()
+watchEffect(effect7, { watch: () => [version, list] })
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
   const ran = agentMember({
     member: 'Toast',
     element: () => region,
@@ -128,12 +133,12 @@ const effect7 = () => {
     },
     withholds: () => [...(list?.querySelectorAll('[data-member="toast"] > div ~ div') ?? [])],
   })
-  release7 = () => {
+  release8 = () => {
     ran()
   }
 }
-watchEffect(effect7)
-onDestroy(() => release7?.())
+watchEffect(effect8)
+onDestroy(() => release8?.())
 </script>
 
 {@render joined.start?.()
@@ -143,7 +148,7 @@ onDestroy(() => release7?.())
       ><div bind:this={region} role="region" aria-label={say.viewport} tabindex="-1"
         ><ol bind:this={list} class={styles.viewport} tabindex="-1" data-toast-part="list"
           >{#each records as record (record.key)
-            }<ToastCard {record} dismissLabel={say.dismiss} {paused}
+            }<ToastCard {record} appear={settled} dismissLabel={say.dismiss} {paused}
           />{/each
         }</ol
         ><div class={a11y.visuallyHidden} role="status" aria-live="polite" aria-atomic="true"

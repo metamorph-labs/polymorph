@@ -12,6 +12,7 @@ import * as zag from '@zag-js/radio-group'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
 import { agentMember, roveRadio, useDirection } from '@polymorph/vue'
+import { useKeyedPresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/radio-group.module.css'
 
 export type RadioOrientation = NonNullable<RadioGroupProps['orientation']>
@@ -53,6 +54,7 @@ const props = withDefaults(defineProps<RadioGroupProps>(), {
 })
 const emit = defineEmits<{ change: [value: string] }>()
 const uid = useId()
+const dots = useTemplateRef<HTMLElement[]>('dots')
 const group = useTemplateRef<HTMLElement>('group')
 const documentDirection = useDirection(() => group.value)
 const service = useMachine(
@@ -75,6 +77,11 @@ const stop = computed(
   () =>
     api.value.value ??
     props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+)
+const dotPresent = useKeyedPresence(
+  () => (api.value.value === null ? [] : [api.value.value]),
+  dots,
+  (element) => element.dataset.value,
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -146,7 +153,13 @@ onBeforeUnmount(() => release1?.())
           "
         >
           <!-- dot -->
-          <span v-if="api.value === option.value" :class="styles.dot" data-state="checked" />
+          <span
+            v-if="dotPresent.has(option.value)"
+            ref="dots"
+            :class="styles.dot"
+            :data-state="api.value === option.value ? 'checked' : 'unchecked'"
+            :data-value="option.value"
+          />
         </button>
         <span :class="styles.label">
           {{ option.label }}

@@ -26,6 +26,7 @@
    stays whole, arrow keys bring the focused segment into view, and a touch or a trackpad pans.
    The SwiftUI and Compose members share the width and cut a label at their full padding. */
 .track {
+  position: relative;
   display: inline-grid;
   grid-auto-columns: minmax(min-content, 1fr);
   grid-auto-flow: column;
@@ -44,8 +45,8 @@
   block-size: var(--pm-control-height-md);
 }
 
-/* A full-height cell. The chip inset below is visual only. The chip is drawn inside the
-   segment rather than created by track padding, so each segment's hit area is the full
+/* A full-height cell. The chip inset below is visual only. The chip is drawn over the
+   segment's cell rather than created by track padding, so each segment's hit area is the full
    track height and meets the minimum target size at every density.
 
    The side padding gives way before the label is cut. The segment's padding is the least
@@ -59,6 +60,7 @@
    spacer and the content. */
 .segment {
   composes: focusRing from '../conventions/focus.module.css';
+  composes: stateFeedback from '../conventions/motion.module.css';
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -109,22 +111,45 @@
   flex-basis: calc(var(--pm-space-5) - var(--pm-space-3));
 }
 
-/* The chip surface. Radix mounts it with the checked state, and it appears without
-   animation, so selection changes instantly (the spec's Motion rule: a value change
-   should not draw attention, and a sliding thumb would). Inset `space-2 / 2` (2, the
-   same as Switch's thumb inset) on every side. The radius is the track's less that inset,
-   so the chip's corner and the track's share a centre in every system: a fixed smaller
-   step leaves a square chip in a round track where the control radius is large. */
+/* The chip surface: one element in the track, placed over the checked segment.
+
+   It is positioned absolutely in the track, which is its grid, so its row and its column
+   make that segment's cell its containing block. The member writes the column's start line
+   inline from the checked segment's place. The end is a span of one, because an absolutely
+   positioned item's `auto` end line is the track's padding edge. The chip takes no cell of its
+   own, and it is in its place on the first paint without a measurement. Inset `space-2 / 2` (2, the same as Switch's thumb inset) on every side. The
+   radius is the track's less that inset, so the chip's corner and the track's share a centre
+   in every system: a fixed smaller step leaves a square chip in a round track where the
+   control radius is large.
+
+   The `segmentedcontrol.chip` binding: after a change the member starts the chip at the
+   segment it left (`slideIndicator`), and this transition carries it to its place, on the
+   surface class with `standard` easing, because a value change eases and never springs. The
+   start is measured in physical pixels, so the chip scales from its physical left edge. */
 .chip {
   position: absolute;
   inset: calc(var(--pm-space-2) / 2);
+  grid-row: 1;
+  grid-column-end: span 1;
+  pointer-events: none;
   background: var(--pm-bg-surface);
   border-radius: calc(var(--pm-radius-control) - var(--pm-space-2) / 2);
   box-shadow: var(--pm-shadow-seat);
+  transform-origin: left center;
+  transition:
+    translate var(--pm-motion-duration-surface) var(--pm-motion-easing-standard),
+    scale var(--pm-motion-duration-surface) var(--pm-motion-easing-standard);
 }
 
-/* Positioned so they paint above the absolutely positioned chip. Tree order decides
-   between positioned boxes, and the chip comes first. */
+/* Reduced motion: the chip jumps to the segment chosen (the binding's projection). */
+@media (prefers-reduced-motion: reduce) {
+  .chip {
+    transition: none;
+  }
+}
+
+/* Positioned so they paint above the absolutely positioned chip, the segment's own and one
+   passing under it. Tree order decides between positioned boxes, and the chip comes first. */
 .glyph {
   position: relative;
   display: inline-flex;
@@ -165,21 +190,14 @@
 /* Hover on an unchecked segment changes only the text colour, like Tabs' trigger hover.
    The selection treatment's ghost background would be invisible on the track's
    `--pm-bg-subtle`, and its law only requires that hover never preview the selected
-   style.
-
-   The transition is set here, on the hover state, rather than composed from
-   `stateFeedback`. The spec excludes the `data-state` change from the shared
-   state-feedback list, because chip, seat and text change in the same frame. A
-   transition on the segment's rest state would also animate a deselected segment's text,
-   which is the change the spec excludes. A CSS transition cannot be limited to one cause,
-   so hover loses its exit transition. The spec's rule takes priority. */
+   style. The colour changes on the shared state-feedback timing, for hover and for a
+   change of the checked segment alike. */
 .segment:hover:not([data-state='checked'], [data-disabled]) {
   color: var(--pm-text-primary);
-  transition: color var(--pm-motion-duration-control) var(--pm-motion-easing-standard);
 }
 
-/* Checked text changes in the same frame as the chip. Hover on a selected segment
-   changes nothing (the selection treatment), because it is already selected. */
+/* Hover on a selected segment changes nothing (the selection treatment), because it is
+   already selected. */
 .segment[data-state='checked'] {
   color: var(--pm-text-primary);
 }
@@ -191,6 +209,6 @@
 
 /* Checked and disabled: the chip keeps its surface so the position stays visible, as in
    Switch's disabled-on state. The seat shadow is removed and the text is disabled. */
-.segment[data-disabled] .chip {
+.chip[data-disabled] {
   box-shadow: none;
 }

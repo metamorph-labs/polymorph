@@ -6,9 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
+import { onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
-import { Icon, agentMember, focusAfterRemoval, useListening } from '@polymorph/vue'
+import { Icon, agentMember, focusAfterRemoval, useDeparture, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/banner.module.css'
 import Button from '../controls/Button.vue'
 
@@ -31,22 +31,34 @@ defineSlots<{
   default: (props: Record<string, never>) => unknown
 }>()
 const listening = useListening()
+const settle = ref(undefined as (() => void) | undefined)
 const closeRegion = useTemplateRef<HTMLElement>('closeRegion')
 const root = useTemplateRef<HTMLElement>('root')
+const departure = useDeparture(root, 'alert.dismiss')
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
-  const ran = focusAfterRemoval(root.value)
+  undefined
   release1 = () => {
-    ran()
+    settle.value?.()
   }
 }
 onMounted(effect1)
-watch(() => root.value, effect1, { flush: 'post' })
 onBeforeUnmount(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
+  const ran = focusAfterRemoval(root.value)
+  release2 = () => {
+    ran()
+  }
+}
+onMounted(effect2)
+watch(() => root.value, effect2, { flush: 'post' })
+onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Banner',
     element: () => root.value,
@@ -55,17 +67,26 @@ const effect2 = () => {
       dismiss: () =>
         (() => {
           if (!listening.dismiss) throw new Error('This banner has no dismiss control.')
-          emit('dismiss')
+          return new Promise<void>((resolve) => {
+            settle.value = () => {
+              settle.value = undefined
+              resolve()
+            }
+            departure.start(() => {
+              emit('dismiss')
+              settle.value?.()
+            })
+          })
         })(),
     },
     withholds: () => closeRegion.value,
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -74,34 +95,43 @@ onBeforeUnmount(() => release2?.())
     :class="styles.banner"
     :role="tone === 'danger' ? 'alert' : 'status'"
     :data-tone="tone"
+    :data-state="departure.active ? 'closed' : undefined"
     data-member="banner"
   >
-    <!-- glyph -->
-    <span v-if="tone !== 'neutral'" :class="styles.glyph">
-      <Icon :name="tone === 'danger' ? 'error' : tone === 'warning' ? 'warning' : 'info'" />
-    </span>
-    <!-- content -->
-    <div :class="styles.content">
-      <!-- text -->
-      <div :class="styles.text">
-        <slot />
+    <!-- panel -->
+    <div :class="styles.panel">
+      <!-- glyph -->
+      <span v-if="tone !== 'neutral'" :class="styles.glyph">
+        <Icon :name="tone === 'danger' ? 'error' : tone === 'warning' ? 'warning' : 'info'" />
+      </span>
+      <!-- content -->
+      <div :class="styles.content">
+        <!-- text -->
+        <div :class="styles.text">
+          <slot />
+        </div>
+        <!-- action -->
+        <div v-if="$slots.action" :class="styles.action">
+          <slot name="action" />
+        </div>
       </div>
-      <!-- action -->
-      <div v-if="$slots.action" :class="styles.action">
-        <slot name="action" />
+      <!-- close -->
+      <div v-if="listening.dismiss" ref="closeRegion" :class="styles.close">
+        <Button
+          variant="ghost"
+          tone="neutral"
+          size="sm"
+          :iconOnly="true"
+          icon="close"
+          :label="dismissLabel"
+          @click="
+            departure.start(() => {
+              emit('dismiss')
+              settle?.()
+            })
+          "
+        />
       </div>
-    </div>
-    <!-- close -->
-    <div v-if="listening.dismiss" ref="closeRegion" :class="styles.close">
-      <Button
-        variant="ghost"
-        tone="neutral"
-        size="sm"
-        :iconOnly="true"
-        icon="close"
-        :label="dismissLabel"
-        @click="emit('dismiss')"
-      />
     </div>
   </div>
 </template>

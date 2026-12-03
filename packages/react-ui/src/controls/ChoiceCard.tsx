@@ -13,6 +13,7 @@ import {
   useDirection,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
+import { useKeptRegion } from '../structure/kept-region'
 import { useArrowSelection } from './radio-arrows'
 
 /**
@@ -184,13 +185,9 @@ export function ChoiceCard(props: ChoiceCardProps) {
           </span>
         )}
         {/* The selection treatment requires an indicator that is not colour alone. The glyph
-            renders only when checked, in space the copy column always reserves, so nothing
-            shifts. It is decorative, because the control's `aria-checked` carries the state. */}
-        {checked ? (
-          <span className={styles.glyph}>
-            <Icon name="confirm" size="md" />
-          </span>
-        ) : null}
+            renders while checked, in space the copy column always reserves, so nothing shifts.
+            It is decorative, because the control's `aria-checked` carries the state. */}
+        <Glyph checked={checked} />
       </label>
     )
   }
@@ -289,3 +286,18 @@ export function ChoiceCard(props: ChoiceCardProps) {
 }
 
 ChoiceCard.controlKind = 'group' satisfies ControlKind
+
+/**
+ * A checked card's glyph. It stays in the document through its exit, the fade the recipe plays on
+ * the glyph's `data-state="unchecked"`, and leaves once the fade has played, as Checkbox's
+ * indicator does through Radix's presence.
+ */
+function Glyph({ checked }: { checked: boolean }) {
+  const glyph = useRef<HTMLSpanElement | null>(null)
+  if (useKeptRegion(glyph, checked, true) === true) return null
+  return (
+    <span ref={glyph} className={styles.glyph} data-state={checked ? 'checked' : 'unchecked'}>
+      <Icon name="confirm" size="md" />
+    </span>
+  )
+}

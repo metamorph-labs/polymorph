@@ -47,10 +47,20 @@ export default describeMember({
   },
   derived: {
     stop: 'api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value',
+    // The checked segment's place, which puts the chip in its column.
+    checkedAt: 'options.findIndex((option) => option.value === api.value)',
   },
-  // Hands the track to the member that lends this one its identity (ModeSwitch), through the
-  // holder, because that member's agent handle names the track and withholds this member.
-  effects: [{ run: 'lender && (lender.element = () => track)' }],
+  effects: [
+    // Hands the track to the member that lends this one its identity (ModeSwitch), through the
+    // holder, because that member's agent handle names the track and withholds this member.
+    { run: 'lender && (lender.element = () => track)' },
+    // The chip slides from the segment it marked to the checked one (the spec's Motion). The run
+    // on mount records its segment and moves nothing.
+    {
+      watch: 'api.value',
+      run: 'slideIndicator(chip, track?.querySelector(\':scope > [data-state="checked"]\'))',
+    },
+  ],
   // The spec's `agent` fence. The machine owns the value, controlled or not, so a choice sets it
   // through the machine and the machine reports `change`, as for a person's press.
   agent: {
@@ -80,6 +90,20 @@ export default describeMember({
       },
     },
     [
+      // One chip marks the checked segment. The stylesheet places it in that segment's column, so
+      // it is in its place on the first paint and with motion off. It is decorative, because the
+      // state is in `aria-checked`, and first in the track, so the labels paint over it.
+      cond('checkedAt !== -1', [
+        el('span', {
+          class: ['chip'],
+          ref: 'chip',
+          attrs: {
+            'aria-hidden': lit('true'),
+            'data-disabled': flag('disabled || options[checkedAt]?.disabled === true'),
+          },
+          geometry: { 'grid-column-start': 'String(checkedAt + 1)' },
+        }),
+      ]),
       each('options', 'option', 'option.value', [
         el(
           'button',
@@ -105,10 +129,6 @@ export default describeMember({
             },
           },
           [
-            // The chip mounts with the state and has no entrance: selection snaps.
-            cond(CHECKED, [
-              el('span', { class: ['chip'], attrs: { 'data-state': lit('checked') } }),
-            ]),
             cond('option.icon !== undefined', [
               el('span', { class: ['glyph'] }, [
                 member('Icon', { name: 'option.icon', size: 'size' }),

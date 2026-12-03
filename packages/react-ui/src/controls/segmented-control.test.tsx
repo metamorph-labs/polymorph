@@ -4,7 +4,11 @@ import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { TAB_PASSES_BUTTONS } from '@polymorph/conformance/engines'
-import { segmentedControlFitLaw } from '@polymorph/conformance/segmented-control-fit'
+import { segmentedControlChipLaw } from '@polymorph/conformance/segmented-control-chip'
+import {
+  segmentedControlFitLaw,
+  type SegmentedControlFitLaw,
+} from '@polymorph/conformance/segmented-control-fit'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -34,12 +38,21 @@ const SCOPE: SegmentedControlOption[] = [
 const track = () => screen.getByRole('radiogroup')
 const segment = (name: string) => screen.getByRole('radio', { name }) as HTMLButtonElement
 
-segmentedControlFitLaw({
+/** The mount the fit law and the chip law share. */
+const shell: SegmentedControlFitLaw = {
   shell: 'React',
   async mount(props) {
     render(<SegmentedControl options={[...props.options]} label={props.label} />)
   },
-})
+}
+
+segmentedControlFitLaw(shell)
+
+/**
+ * The chip that marks the checked segment, and its slide (`design/components/segmented-control.md`,
+ * Motion), as `@polymorph/conformance/segmented-control-chip` states it for every web shell.
+ */
+segmentedControlChipLaw(shell)
 
 function mount(overrides: Partial<SegmentedControlProps> = {}) {
   return render(<SegmentedControl options={SCOPE} label="Queue scope" {...overrides} />)

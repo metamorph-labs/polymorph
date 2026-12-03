@@ -27,6 +27,7 @@ import {
   useMember,
   type IconProps,
 } from '@polymorph/angular'
+import { usePresence } from '@polymorph/angular/motion'
 import styles from '@polymorph/recipes/controls/checkbox.module.css'
 
 export type CheckedState = boolean | 'indeterminate'
@@ -92,6 +93,7 @@ data-member="checkbox"
 <span
 [attr.class]="e16()"
 [attr.data-state]="e17()"
+[pmRef]="indicator"
 ><pm-icon
 [name]="e18()"
 size="sm"
@@ -128,6 +130,7 @@ data-member="checkbox"
 <span
 [attr.class]="e34()"
 [attr.data-state]="e35()"
+[pmRef]="indicator"
 ><pm-icon
 [name]="e36()"
 size="sm"
@@ -204,6 +207,7 @@ export class Checkbox {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly box = elementRef<HTMLElement>()
+  protected readonly indicator = elementRef<HTMLElement>()
   protected readonly documentDirection = useDirection(() => this.box.value)
   protected readonly service: { readonly value: zag.Service } = setup(() =>
     useMachine(
@@ -234,6 +238,12 @@ export class Checkbox {
       : this.api.value.checked
         ? 'checked'
         : 'unchecked',
+  )
+  protected readonly indicatorPresent = setup(() =>
+    usePresence(
+      () => this.api.value.checked || this.api.value.indeterminate,
+      () => this.indicator.value,
+    ),
   )
   private release1: (() => void) | undefined
 
@@ -332,24 +342,24 @@ export class Checkbox {
 
   protected e15() {
     if (!(this.$p.label === undefined)) return undefined as never
-    return this.api.value.checked || this.api.value.indeterminate
+    return this.indicatorPresent.value()
   }
 
   protected e16() {
     if (!(this.$p.label === undefined)) return undefined as never
-    if (!(this.api.value.checked || this.api.value.indeterminate)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
     return styles.indicator
   }
 
   protected e17() {
     if (!(this.$p.label === undefined)) return undefined as never
-    if (!(this.api.value.checked || this.api.value.indeterminate)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
     return this.dataState.value
   }
 
   protected e18(): IconProps['name'] {
     if (!(this.$p.label === undefined)) return undefined as never
-    if (!(this.api.value.checked || this.api.value.indeterminate)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
     return this.api.value.indeterminate ? 'indeterminate' : 'confirm'
   }
 
@@ -444,24 +454,24 @@ export class Checkbox {
 
   protected e33() {
     if (this.$p.label === undefined) return undefined as never
-    return this.api.value.checked || this.api.value.indeterminate
+    return this.indicatorPresent.value()
   }
 
   protected e34() {
     if (this.$p.label === undefined) return undefined as never
-    if (!(this.api.value.checked || this.api.value.indeterminate)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
     return styles.indicator
   }
 
   protected e35() {
     if (this.$p.label === undefined) return undefined as never
-    if (!(this.api.value.checked || this.api.value.indeterminate)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
     return this.dataState.value
   }
 
   protected e36(): IconProps['name'] {
     if (this.$p.label === undefined) return undefined as never
-    if (!(this.api.value.checked || this.api.value.indeterminate)) return undefined as never
+    if (!this.indicatorPresent.value()) return undefined as never
     return this.api.value.indeterminate ? 'indeterminate' : 'confirm'
   }
 

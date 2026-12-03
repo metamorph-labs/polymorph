@@ -14,9 +14,11 @@ import {
   SlotOutlet,
   SlotTemplate,
   agentMember,
+  cell,
   elementRef,
   focusAfterRemoval,
   mountEffect,
+  useDeparture,
   useMember,
   watchEffect,
   type IconProps,
@@ -49,38 +51,42 @@ export interface BannerProps {
 [attr.class]="e1()"
 [attr.role]="e2()"
 [attr.data-tone]="e3()"
+[attr.data-state]="e4()"
 data-member="banner"
 [pmRef]="root"
->@if (e4()) {<!-- glyph -->
-<span
+><!-- panel -->
+<div
 [attr.class]="e5()"
+>@if (e6()) {<!-- glyph -->
+<span
+[attr.class]="e7()"
 ><pm-icon
-[name]="e6()"
+[name]="e8()"
 ></pm-icon></span>}
 <!-- content -->
 <div
-[attr.class]="e7()"
+[attr.class]="e9()"
 ><!-- text -->
 <div
-[attr.class]="e8()"
-><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
-@if (e9()) {<!-- action -->
-<div
 [attr.class]="e10()"
-><ng-container [pmSlotOutlet]="'action'" [pmSlotOf]="$" /></div>}</div>
-@if (e11()) {<!-- close -->
+><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>
+@if (e11()) {<!-- action -->
 <div
 [attr.class]="e12()"
+><ng-container [pmSlotOutlet]="'action'" [pmSlotOf]="$" /></div>}</div>
+@if (e13()) {<!-- close -->
+<div
+[attr.class]="e14()"
 [pmRef]="closeRegion"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e13()"
+[iconOnly]="e15()"
 icon="close"
-[label]="e14()"
+[label]="e16()"
 (click)="h1()"
-></pm-button></div>}</div>`,
+></pm-button></div>}</div></div>`,
 })
 export class Banner {
   /**
@@ -104,20 +110,25 @@ export class Banner {
     props: { dismissLabel: () => this.dismissLabel(), tone: () => this.tone() },
   })
   protected readonly $p = this.$.props
+  protected readonly settle = cell(() => undefined as (() => void) | undefined)
   protected readonly closeRegion = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
+  protected readonly departure = useDeparture(() => this.root.value, 'alert.dismiss')
   private release1: (() => void) | undefined
   private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
+    mountEffect(() => this.effect1())
+    inject(DestroyRef).onDestroy(() => this.release2?.())
     watchEffect(
       () => this.root.value,
-      () => this.effect1(),
+      () => this.effect2(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -133,70 +144,89 @@ export class Banner {
   }
 
   protected e4() {
-    return this.$p.tone !== 'neutral'
+    return this.departure.active ? 'closed' : undefined
   }
 
   protected e5() {
+    return styles.panel
+  }
+
+  protected e6() {
+    return this.$p.tone !== 'neutral'
+  }
+
+  protected e7() {
     if (!(this.$p.tone !== 'neutral')) return undefined as never
     return styles.glyph
   }
 
-  protected e6(): IconProps['name'] {
+  protected e8(): IconProps['name'] {
     if (!(this.$p.tone !== 'neutral')) return undefined as never
     return this.$p.tone === 'danger' ? 'error' : this.$p.tone === 'warning' ? 'warning' : 'info'
   }
 
-  protected e7() {
+  protected e9() {
     return styles.content
   }
 
-  protected e8() {
+  protected e10() {
     return styles.text
   }
 
-  protected e9() {
+  protected e11() {
     return this.$.filled('action')
   }
 
-  protected e10() {
+  protected e12() {
     if (!this.$.filled('action')) return undefined as never
     return styles.action
   }
 
-  protected e11() {
+  protected e13() {
     return this.$.listening(this.onDismiss, 'onDismiss')
   }
 
-  protected e12() {
+  protected e14() {
     if (!this.$.listening(this.onDismiss, 'onDismiss')) return undefined as never
     return styles.close
   }
 
-  protected e13(): ButtonProps['iconOnly'] {
+  protected e15(): ButtonProps['iconOnly'] {
     if (!this.$.listening(this.onDismiss, 'onDismiss')) return undefined as never
     return true
   }
 
-  protected e14(): ButtonProps['label'] {
+  protected e16(): ButtonProps['label'] {
     if (!this.$.listening(this.onDismiss, 'onDismiss')) return undefined as never
     return this.$p.dismissLabel
   }
 
   protected h1(): void {
     if (!this.$.listening(this.onDismiss, 'onDismiss')) return
-    this.$.emit(this.onDismiss, 'onDismiss')
+    this.departure.start(() => {
+      this.$.emit(this.onDismiss, 'onDismiss')
+      this.settle.value?.()
+    })
   }
 
   private effect1(): void {
     this.release1?.()
-    const ran = focusAfterRemoval(this.root.value)
+    void undefined
     this.release1 = () => {
-      ran()
+      this.settle.value?.()
     }
   }
 
   private effect2(): void {
     this.release2?.()
+    const ran = focusAfterRemoval(this.root.value)
+    this.release2 = () => {
+      ran()
+    }
+  }
+
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'Banner',
       element: () => this.root.value,
@@ -209,12 +239,21 @@ export class Banner {
           (() => {
             if (!this.$.listening(this.onDismiss, 'onDismiss'))
               throw new Error('This banner has no dismiss control.')
-            this.$.emit(this.onDismiss, 'onDismiss')
+            return new Promise<void>((resolve) => {
+              this.settle.value = () => {
+                this.settle.value = undefined
+                resolve()
+              }
+              this.departure.start(() => {
+                this.$.emit(this.onDismiss, 'onDismiss')
+                this.settle.value?.()
+              })
+            })
           })(),
       },
       withholds: () => this.closeRegion.value,
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

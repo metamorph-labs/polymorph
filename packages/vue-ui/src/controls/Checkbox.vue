@@ -12,6 +12,7 @@ import * as zag from '@zag-js/checkbox'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
 import { Icon, agentMember, useDirection } from '@polymorph/vue'
+import { usePresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/checkbox.module.css'
 
 export type CheckedState = boolean | 'indeterminate'
@@ -55,6 +56,7 @@ const props = withDefaults(defineProps<CheckboxProps>(), {
 const emit = defineEmits<{ checkedChange: [checked: CheckedState] }>()
 const uid = useId()
 const box = useTemplateRef<HTMLElement>('box')
+const indicator = useTemplateRef<HTMLElement>('indicator')
 const documentDirection = useDirection(() => box.value)
 const service = useMachine(
   zag.machine,
@@ -77,6 +79,7 @@ const api = computed(() => zag.connect(service, normalizeProps))
 const dataState = computed(() =>
   api.value.indeterminate ? 'indeterminate' : api.value.checked ? 'checked' : 'unchecked',
 )
+const indicatorPresent = usePresence(() => api.value.checked || api.value.indeterminate, indicator)
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
@@ -128,7 +131,7 @@ onBeforeUnmount(() => release1?.())
     @keydown="$event.key === 'Enter' && $event.preventDefault()"
   >
     <!-- indicator -->
-    <span v-if="api.checked || api.indeterminate" :class="styles.indicator" :data-state="dataState">
+    <span v-if="indicatorPresent" ref="indicator" :class="styles.indicator" :data-state="dataState">
       <Icon :name="api.indeterminate ? 'indeterminate' : 'confirm'" size="sm" />
     </span>
   </button>
@@ -169,7 +172,8 @@ onBeforeUnmount(() => release1?.())
     >
       <!-- indicator -->
       <span
-        v-if="api.checked || api.indeterminate"
+        v-if="indicatorPresent"
+        ref="indicator"
         :class="styles.indicator"
         :data-state="dataState"
       >

@@ -11,10 +11,12 @@ import {
   Icon,
   agentMember,
   claimSlot,
+  createCell,
   elementRef,
   focusAfterRemoval,
   resolveSlot,
   scope,
+  useDeparture,
   watchEffect,
   type Defaults,
 } from '@polymorph/solid'
@@ -53,23 +55,35 @@ export default function Banner(given: BannerProps): JSX.Element {
     const closeRegion = elementRef<HTMLElement>()
     const root = elementRef<HTMLElement>()
     const actionSlot = resolveSlot(() => props.action)
+    const settle = createCell(undefined as (() => void) | undefined)
+    const departure = useDeparture(() => root.value, 'alert.dismiss')
     let release1: (() => void) | undefined
     const effect1 = () => {
       release1?.()
-      const ran = focusAfterRemoval(root.value)
+      void undefined
       release1 = () => {
+        settle.value?.()
+      }
+    }
+    onMount(effect1)
+    onCleanup(() => release1?.())
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const ran = focusAfterRemoval(root.value)
+      release2 = () => {
         ran()
       }
     }
     watchEffect(
       createMemo(() => root.value),
-      effect1,
+      effect2,
       true,
     )
-    onCleanup(() => release1?.())
-    let release2: (() => void) | undefined
-    const effect2 = () => {
-      release2?.()
+    onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'Banner',
         element: () => root.value,
@@ -79,53 +93,71 @@ export default function Banner(given: BannerProps): JSX.Element {
             (() => {
               if (!(props.onDismiss !== undefined))
                 throw new Error('This banner has no dismiss control.')
-              props.onDismiss?.()
+              return new Promise<void>((resolve) => {
+                settle.value = () => {
+                  settle.value = undefined
+                  resolve()
+                }
+                departure.start(() => {
+                  props.onDismiss?.()
+                  settle.value?.()
+                })
+              })
             })(),
         },
         withholds: () => closeRegion.value,
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.banner}
         role={props.tone === 'danger' ? 'alert' : 'status'}
         data-tone={props.tone}
+        data-state={departure.active ? 'closed' : undefined}
         data-member="banner"
         ref={root.attach}
       >
-        {props.tone !== 'neutral' ? (
-          <span class={styles.glyph}>
-            <Icon
-              name={
-                props.tone === 'danger' ? 'error' : props.tone === 'warning' ? 'warning' : 'info'
-              }
-            />
-          </span>
-        ) : null}
-        {/* content */}
-        <div class={styles.content}>
-          {/* text */}
-          <div class={styles.text}>{props.children}</div>
-          {actionSlot.filled() ? <div class={styles.action}>{actionSlot()}</div> : null}
-        </div>
-        {props.onDismiss !== undefined ? (
-          <div class={styles.close} ref={closeRegion.attach}>
-            <Button
-              variant="ghost"
-              tone="neutral"
-              size="sm"
-              iconOnly={true}
-              icon="close"
-              label={props.dismissLabel}
-              onClick={() => props.onDismiss?.()}
-            />
+        {/* panel */}
+        <div class={styles.panel}>
+          {props.tone !== 'neutral' ? (
+            <span class={styles.glyph}>
+              <Icon
+                name={
+                  props.tone === 'danger' ? 'error' : props.tone === 'warning' ? 'warning' : 'info'
+                }
+              />
+            </span>
+          ) : null}
+          {/* content */}
+          <div class={styles.content}>
+            {/* text */}
+            <div class={styles.text}>{props.children}</div>
+            {actionSlot.filled() ? <div class={styles.action}>{actionSlot()}</div> : null}
           </div>
-        ) : null}
+          {props.onDismiss !== undefined ? (
+            <div class={styles.close} ref={closeRegion.attach}>
+              <Button
+                variant="ghost"
+                tone="neutral"
+                size="sm"
+                iconOnly={true}
+                icon="close"
+                label={props.dismissLabel}
+                onClick={() =>
+                  departure.start(() => {
+                    props.onDismiss?.()
+                    settle.value?.()
+                  })
+                }
+              />
+            </div>
+          ) : null}
+        </div>
       </div>
     )
   })
