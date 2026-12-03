@@ -209,9 +209,8 @@ function WinDialog({ deal, onClose, onConfirm }: WinDialogProps) {
   const { today } = useApp()
   const [value, setValue] = useState<number | null>(deal.value)
   const [day, setDay] = useState<number | null>(today)
-  const [tried, setTried] = useState(false)
-  const valueError = value === null || value <= 0 ? WIN.valueError : undefined
-  const dayError = day === null ? WIN.dayError : undefined
+  // The faults as the last attempt found them, so the buttons hold still while a field is put right.
+  const [shown, setShown] = useState<{ value?: string; day?: string }>({})
   return (
     <Dialog
       open
@@ -228,7 +227,10 @@ function WinDialog({ deal, onClose, onConfirm }: WinDialogProps) {
             icon="confirm"
             label={WIN.confirm}
             onClick={() => {
-              setTried(true)
+              setShown({
+                ...(value === null || value <= 0 ? { value: WIN.valueError } : {}),
+                ...(day === null ? { day: WIN.dayError } : {}),
+              })
               if (value !== null && value > 0 && day !== null) onConfirm(value, day)
             }}
           />
@@ -236,10 +238,10 @@ function WinDialog({ deal, onClose, onConfirm }: WinDialogProps) {
       }
     >
       <Stack gap={4}>
-        <FormField label={WIN.value} error={tried ? valueError : undefined} required>
+        <FormField label={WIN.value} error={shown.value} required>
           <NumberInput value={value} onChange={setValue} min={0} step={500} prefix="$" />
         </FormField>
-        <FormField label={WIN.day} error={tried ? dayError : undefined} required>
+        <FormField label={WIN.day} error={shown.day} required>
           <DatePicker
             value={day === null ? null : calendarOf(day)}
             maxValue={calendarOf(today)}

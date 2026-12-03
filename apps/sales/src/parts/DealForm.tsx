@@ -54,7 +54,9 @@ export function DealForm({ deal, preset, onClose, onSave }: DealFormProps) {
   const [source, setSource] = useState(deal?.source ?? 'inbound')
   const [nextStep, setNextStep] = useState(deal?.nextStep ?? '')
   const [nextStepDay, setNextStepDay] = useState<number | null>(deal?.nextStepDay ?? null)
-  const [tried, setTried] = useState(false)
+  // The faults as the last attempt to save found them. They change on the next attempt and not
+  // while a field is corrected, so the save button does not move under the press that follows.
+  const [shown, setShown] = useState<Errors>({})
 
   const errors: Errors = {
     ...(name.trim() === '' ? { name: FORM.errors.name } : {}),
@@ -62,12 +64,11 @@ export function DealForm({ deal, preset, onClose, onSave }: DealFormProps) {
     ...(value === null || value <= 0 ? { value: FORM.errors.value } : {}),
     ...(close === null ? { close: FORM.errors.close } : {}),
   }
-  const shown = tried ? errors : {}
   const fieldId = (field: string) => `${ids}-${field}`
   const closedDeal = deal !== null && !isOpen(deal)
 
   const save = () => {
-    setTried(true)
+    setShown(errors)
     if (Object.keys(errors).length > 0 || accountId === null || value === null || close === null)
       return
     onSave({

@@ -353,7 +353,8 @@ function QuotasDialog({ onClose }: { onClose: () => void }) {
   const [quotas, setQuotas] = useState<Record<string, number | null>>(() =>
     Object.fromEntries(reps.map((rep) => [rep.id, rep.quota])),
   )
-  const [tried, setTried] = useState(false)
+  // The reps whose quota the last attempt refused.
+  const [refused, setRefused] = useState<readonly string[]>([])
   const bad = (id: string) => {
     const value = quotas[id]
     return value === null || value === undefined || value <= 0
@@ -375,8 +376,9 @@ function QuotasDialog({ onClose }: { onClose: () => void }) {
           <Button
             label={words.save}
             onClick={() => {
-              setTried(true)
-              if (reps.some((rep) => bad(rep.id))) return
+              const faulty = reps.filter((rep) => bad(rep.id)).map((rep) => rep.id)
+              setRefused(faulty)
+              if (faulty.length > 0) return
               dispatch({
                 type: 'quotas',
                 quotas: Object.fromEntries(reps.map((rep) => [rep.id, quotas[rep.id] ?? 0])),
@@ -394,7 +396,7 @@ function QuotasDialog({ onClose }: { onClose: () => void }) {
             <FormField
               key={rep.id}
               label={words.field(rep.name)}
-              error={tried && bad(rep.id) ? words.error : undefined}
+              error={refused.includes(rep.id) ? words.error : undefined}
             >
               <NumberInput
                 value={quotas[rep.id] ?? null}

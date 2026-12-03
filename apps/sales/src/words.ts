@@ -132,7 +132,6 @@ export const SHELL = {
     settings: 'Settings',
   },
   groups: { sell: 'Selling', people: 'Book of business', workspace: 'Workspace' },
-  location: 'Where you are',
   newDeal: 'New deal',
   search: 'Search',
   shortcuts: 'Keyboard shortcuts',

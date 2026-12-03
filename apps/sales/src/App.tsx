@@ -4,7 +4,6 @@ import { setDensityDefault } from '@polymorph/engine/runtime'
 import {
   AppShell,
   Badge,
-  Breadcrumbs,
   Button,
   Command,
   Dialog,
@@ -16,7 +15,6 @@ import {
   Text,
   Toaster,
   TooltipProvider,
-  type BreadcrumbItem,
   type CommandItem,
   type IconRole,
 } from '@polymorph/react-ui'
@@ -39,7 +37,7 @@ import { TeamPage } from './screens/TeamPage'
 import type { AppState } from './state/state'
 import { AppProvider, useApp, type Clock } from './state/store'
 import { ThemeSwitch } from './ThemeSwitch'
-import { COMMON, SHELL, STAGE_LABEL } from './words'
+import { SHELL, STAGE_LABEL } from './words'
 
 interface Destination {
   href: string
@@ -118,27 +116,6 @@ function screenKey(route: Route): string {
       return `account:${route.accountId}`
     default:
       return route.name
-  }
-}
-
-/** Where a detail page sits: its list, then the record. The last crumb is the page. */
-function useCrumbs(route: Route): BreadcrumbItem[] {
-  const { state, account } = useApp()
-  switch (route.name) {
-    case 'deal': {
-      const deal = state.deals.find((candidate) => candidate.id === route.dealId)
-      return [
-        { label: SHELL.nav.pipeline, href: paths.pipeline },
-        { label: deal?.name ?? COMMON.dealId(route.dealId) },
-      ]
-    }
-    case 'account':
-      return [
-        { label: SHELL.nav.accounts, href: paths.accounts },
-        { label: account(route.accountId)?.name ?? route.accountId },
-      ]
-    default:
-      return []
   }
 }
 
@@ -261,7 +238,6 @@ function Shortcuts({
 function Shell({ route }: ScreenProps) {
   const { dispatch, me } = useApp()
   const { edit: newDeal } = useDealActions()
-  const crumbs = useCrumbs(route)
   const [commandOpen, setCommandOpen] = useState(false)
   const [keysOpen, setKeysOpen] = useState(false)
   const closeCommand = useMemo(() => () => setCommandOpen(false), [])
@@ -299,8 +275,6 @@ function Shell({ route }: ScreenProps) {
       }
       transitionKey={screenKey(route)}
       topbar={{
-        leading:
-          crumbs.length === 0 ? undefined : <Breadcrumbs label={SHELL.location} items={crumbs} />,
         trailing: (
           <Inline gap={2} align="center">
             <Button
