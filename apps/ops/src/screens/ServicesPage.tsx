@@ -198,7 +198,7 @@ export function ServicesPage() {
               </Table.Cell>
               <Table.Cell>
                 {loading ? (
-                  <Skeleton shape="text" width="60%" label={words.loading} />
+                  <Skeleton shape="text" width="full" label={words.loading} />
                 ) : (
                   <Badge tone={HEALTH_TONE[state]}>{HEALTH_LABEL[state]}</Badge>
                 )}

@@ -3,7 +3,6 @@ import { useEffect, useMemo, useState } from 'react'
 import {
   Badge,
   Button,
-  Inline,
   Kbd,
   List,
   LogView,
@@ -75,12 +74,12 @@ export interface LogsPageProps {
  * the pause is the page not reading the stream: LogView draws what it is given and follows the
  * newest line only while the reader is at the end.
  */
+const SEARCH_ID = 'log-search'
+
 export function LogsPage({ stream }: LogsPageProps) {
   const { state, dispatch } = useApp()
-  const { now } = useLive()
   const clock = useClockText()
   const [paused, setPaused] = useState(false)
-  const [pausedAt, setPausedAt] = useState(now)
   const [query, setQuery] = useState('')
   const [level, setLevel] = useState<LogLevel | 'all'>('all')
   const [times, setTimes] = useState(true)
@@ -94,6 +93,21 @@ export function LogsPage({ stream }: LogsPageProps) {
       navigate(paths.stream('all'), { replace: true })
     }
   }, [stream])
+
+  // The key the search field shows. It is left alone while a person types in any field.
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return
+      const target = event.target as HTMLElement | null
+      if (target !== null && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return
+      const field = document.getElementById(SEARCH_ID)
+      if (field === null) return
+      event.preventDefault()
+      field.focus()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
 
   const matching = useMemo(
     () => filterLogs(entries, { serviceId: null, level, query }),
@@ -166,7 +180,6 @@ export function LogsPage({ stream }: LogsPageProps) {
             icon={paused ? 'run' : 'pause'}
             label={paused ? LOGS.resume : LOGS.pause}
             onClick={() => {
-              setPausedAt(now)
               setPaused(!paused)
             }}
           />
@@ -178,6 +191,7 @@ export function LogsPage({ stream }: LogsPageProps) {
             size="sm"
             aria-label={LOGS.search}
             placeholder={LOGS.searchPlaceholder}
+            id={SEARCH_ID}
             shortcut="/"
             value={query}
             onChange={setQuery}
@@ -196,8 +210,7 @@ export function LogsPage({ stream }: LogsPageProps) {
           <List label={LOGS.streams}>
             <List.Item
               title={LOGS.all}
-              description={LOGS.allDescription}
-              meta={LOGS.lines(count(matching.length))}
+              description={LOGS.lines(count(matching.length))}
               href={paths.stream('all')}
               current={stream === 'all'}
               trailing={errorBadge(totalErrors)}
@@ -208,8 +221,7 @@ export function LogsPage({ stream }: LogsPageProps) {
                 <List.Item
                   key={each.id}
                   title={each.name}
-                  description={each.team}
-                  meta={LOGS.lines(count(held.lines))}
+                  description={LOGS.lines(count(held.lines))}
                   href={paths.stream(each.id)}
                   current={stream === each.id}
                   trailing={errorBadge(held.errors)}

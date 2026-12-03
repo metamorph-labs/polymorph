@@ -25,6 +25,17 @@ import { ENVIRONMENTS, type EnvId } from './data/types'
 import { span } from './format'
 import { readRule } from './logic/alerts'
 import { matchRoute, navigate, paths, usePathname, type Route } from './router'
+import { AccessPage } from './screens/AccessPage'
+import { AlertsPage } from './screens/AlertsPage'
+import { AuditPage } from './screens/AuditPage'
+import { IncidentPage } from './screens/IncidentPage'
+import { IncidentsPage } from './screens/IncidentsPage'
+import { NewIncidentPage } from './screens/NewIncidentPage'
+import { RulePage } from './screens/RulePage'
+import { SettingsPage } from './screens/SettingsPage'
+import { DeployPage } from './screens/DeployPage'
+import { DeploysPage } from './screens/DeploysPage'
+import { NewDeployPage } from './screens/NewDeployPage'
 import { LogsPage } from './screens/LogsPage'
 import { NotFound } from './screens/NotFound'
 import { OverviewPage } from './screens/OverviewPage'
@@ -84,6 +95,28 @@ function Screen({ route }: ScreenProps) {
       return <ServicePage serviceId={route.serviceId} tab={route.tab} />
     case 'logs':
       return <LogsPage stream={route.stream} />
+    case 'deploys':
+      return <DeploysPage />
+    case 'newDeploy':
+      return <NewDeployPage />
+    case 'deploy':
+      return <DeployPage key={route.deployId} deployId={route.deployId} />
+    case 'incidents':
+      return <IncidentsPage />
+    case 'newIncident':
+      return <NewIncidentPage />
+    case 'incident':
+      return <IncidentPage key={route.incidentId} incidentId={route.incidentId} />
+    case 'alerts':
+      return <AlertsPage />
+    case 'rule':
+      return <RulePage ruleId={route.ruleId} />
+    case 'access':
+      return <AccessPage />
+    case 'audit':
+      return <AuditPage />
+    case 'settings':
+      return <SettingsPage />
     default:
       return <NotFound />
   }

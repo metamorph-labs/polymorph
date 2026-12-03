@@ -109,6 +109,7 @@ export type Action =
   | { type: 'restart'; slot: string; instanceId: string; serviceId: string; at: number }
   | { type: 'declare'; id: string; draft: IncidentDraft; at: number }
   | { type: 'updateIncident'; id: string; status: IncidentStatus; text: string; at: number }
+  | { type: 'reopenIncident'; id: string; at: number }
   | { type: 'saveRule'; id: string; draft: RuleDraft; env: EnvId; at: number }
   | { type: 'toggleRule'; id: string; on: boolean; at: number }
   | { type: 'muteRule'; id: string; until: number | null; at: number }
@@ -340,6 +341,27 @@ export function reducer(names: Names) {
           `${incident.id} ${incident.title}`,
           `/incidents/${incident.id}`,
           { incident: incident.id, status: action.status },
+        )
+      }
+
+      case 'reopenIncident': {
+        const incident = state.incidents.find((held) => held.id === action.id)
+        if (incident === undefined || incident.status !== 'resolved') return state
+        // Reopening takes back the update that resolved it, so the incident reads as it did before.
+        const updates = incident.updates.slice(0, -1)
+        const next: Incident = {
+          ...incident,
+          status: updates[updates.length - 1]?.status ?? 'investigating',
+          resolvedAt: null,
+          updates,
+        }
+        return logged(
+          { ...state, incidents: state.incidents.map((held) => (held.id === action.id ? next : held)) },
+          action.at,
+          'incident.reopened',
+          `${incident.id} ${incident.title}`,
+          `/incidents/${incident.id}`,
+          { incident: incident.id, status: next.status },
         )
       }
 
