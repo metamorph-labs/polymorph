@@ -1481,7 +1481,9 @@ public struct PMButtonProps {
   /// them: a pair the grid excludes cannot be written.
   public var appearance: PMButtonAppearance?
   public var size: PMControlSize?
-  /// Leading icon. It is decorative, because the label names the action.
+  /// Leading icon. It is decorative, because the label names the action. Where the region the
+  /// button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+  /// and the label stays its name and shows as its name tip.
   public var icon: PMIconRole?
   public var trailingIcon: PMIconRole?
   /// Square (width = control height). `label` is still required as the accessible name.

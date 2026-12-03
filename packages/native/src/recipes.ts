@@ -185,9 +185,10 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   {
     name: 'appShellDrawerBelow',
     recipes: ['archetypes/app-shell.module.css'],
-    // The frame's phone step is a window line too. It opens on the topbar's
-    // inline padding and is not the drawer's line.
-    pattern: /@media \(width (?:<|>=) (\d+)rem\) \{(?!\s*\.topbar \{\s*padding-inline)/,
+    // The frame's phone lines are window lines too. Each opens on the topbar's
+    // inline padding or its folded labels, and neither is the drawer's line.
+    pattern:
+      /@media \(width (?:<|>=) (\d+)rem\) \{(?!\s*\.topbar \{\s*(?:padding-inline|--pm-action-label))/,
     unit: 'rem',
     doc: "The window width below which AppShell's rail is a drawer.",
   },

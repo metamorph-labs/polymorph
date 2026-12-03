@@ -1086,7 +1086,11 @@ data class PMButtonProps(
      */
     val appearance: PMButtonAppearance? = null,
     val size: PMControlSize? = null,
-    /** Leading icon. It is decorative, because the label names the action. */
+    /**
+     * Leading icon. It is decorative, because the label names the action. Where the region the
+     * button sits in folds labels (AppShell's topbar on a phone), the button draws the icon alone,
+     * and the label stays its name and shows as its name tip.
+     */
     val icon: PMIconRole? = null,
     val trailingIcon: PMIconRole? = null,
     /** Square (width = control height). `label` is still required as the accessible name. */
