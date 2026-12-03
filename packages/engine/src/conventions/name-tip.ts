@@ -35,7 +35,7 @@ import { TOOLTIP_DELAY_MS, TOOLTIP_SKIP_DELAY_MS } from './tooltip'
  * - **Closing.** The pointer leaving the button, the bubble and the gap
  *   between them; blur; Escape; a press anywhere; a scroll of anything that
  *   holds the button; and the function this returns, which the Button calls
- *   when it unmounts, is disabled or loses `iconOnly`. Escape on an open tip
+ *   when it unmounts, is disabled or loses its icon. Escape on an open tip
  *   closes the tip and nothing else, however it opened: the key does not reach
  *   the page, so a Dialog or Menu around the button stays open and focus stays
  *   where it is (WCAG 1.4.13).
@@ -50,12 +50,28 @@ import { TOOLTIP_DELAY_MS, TOOLTIP_SKIP_DELAY_MS } from './tooltip'
  *   It is a child of the document's body, where every renderer mounts its
  *   portals, so it wears the page's pairing, mode and density, as a Tooltip's
  *   bubble does.
+ * - **A folded label.** A Button that draws its label beside its icon draws
+ *   its icon alone where the region it sits in folds the label (AppShell's top
+ *   bar on a phone, `button.module.css`). Such a Button passes `folds`, and its
+ *   tip opens only while its label is folded, which the Button's own
+ *   `--pm-action-label` says when a tip would open.
  *
  * Nothing runs on a server, and no element exists until a tip first opens.
  * The page shares one bubble, which leaves the document when its tip closes,
  * and one set of listeners on the window, added when the first button takes a
  * tip.
  */
+
+/**
+ * The custom property a Button's recipe sets to `folded` on a Button whose
+ * label its region folds to the icon (`button.module.css`).
+ */
+const ACTION_LABEL = '--pm-action-label'
+
+/** Whether the control's recipe has folded its label, so only its icon is drawn. */
+function folded(control: Element): boolean {
+  return getComputedStyle(control).getPropertyValue(ACTION_LABEL).trim() === 'folded'
+}
 
 /** The page's one bubble, made when a tip first opens. */
 let bubble: HTMLElement | undefined
@@ -178,13 +194,16 @@ function open(
 /**
  * Gives `control` a name tip showing `label`, drawn with `className`, and
  * returns the function that takes it away. With no control or no label it
- * gives nothing: a Button passes `label` only while it is icon-only and
- * enabled, and calls the returned function before it passes a new one.
+ * gives nothing: a Button passes `label` only while it is icon-only, or draws
+ * an icon beside its label, and is enabled, and calls the returned function
+ * before it passes a new one. With `folds` the control draws `label` beside
+ * its icon, and the tip opens only while its region has folded the label.
  */
 export function nameTip(
   control: Element | null | undefined,
   label: string | undefined,
   className: string | undefined,
+  folds = false,
 ): () => void {
   if (!control || !label) return () => {}
   if (!listening) {
@@ -229,9 +248,10 @@ export function nameTip(
   let timer: ReturnType<typeof setTimeout> | undefined
   const own = new AbortController()
   const mine = () => owner === control
-  // A wait that outlives the control opens nothing.
+  // A wait that outlives the control opens nothing, and a label the control draws needs no tip.
   const show = (pointer: boolean) => {
-    if (!own.signal.aborted && control.isConnected) open(control, label, className, pointer)
+    if (own.signal.aborted || !control.isConnected || (folds && !folded(control))) return
+    open(control, label, className, pointer)
   }
   const wait = () => clearTimeout(timer)
   const dismiss = () => {
