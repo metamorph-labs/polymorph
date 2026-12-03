@@ -856,6 +856,8 @@ describe('the shapes (SHAPES in contracts.ts)', () => {
       { name: 'cell', optional: true, type: '(row: Row) => ReactNode' },
       { name: 'sortable', optional: true, type: 'boolean' },
       { name: 'numeric', optional: true, type: 'boolean' },
+      { name: 'width', optional: true, type: 'DataTableColumnWidth' },
+      { name: 'hideOrder', optional: true, type: 'number' },
     ])
   })
 })

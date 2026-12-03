@@ -745,6 +745,7 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       {
         name: 'width',
         type: "'fill' | 'sm' | 'md' | 'lg'",
+        web: 'DataTableColumnWidth',
         optional: true,
         doc: 'The column’s width: its content’s when absent; `fill` takes the room the others leave; `sm`, `md` and `lg` name one.',
       },
