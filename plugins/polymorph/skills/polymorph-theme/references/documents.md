@@ -128,7 +128,7 @@ palette the app owns.
 
 ## Colour roles, the two modes and the chart colours
 
-A palette holds seeds, not colours. The engine derives every colour role (`background`, `accent`, `text`, `border`, `status`, `selection`, `gradient` and `chart`) twice, once for light mode and once for dark, and holds every text and
+A palette holds seeds, not colours. The engine derives every colour role (`background`, `accent`, `neutral`, `text`, `border`, `status`, `selection`, `gradient` and `chart`) twice, once for light mode and once for dark, and holds every text and
 focus colour to its contrast floor in both. There is no dark palette and no colour field per role:
 `axes --properties` lists the `--pm-*` properties a theme emits, and no app sets one.
 

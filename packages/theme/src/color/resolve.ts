@@ -561,7 +561,7 @@ export function auditPairings(colors: ColorRoleValues): PairingResult[] {
 
 /**
  * The fills a member draws as a mark on a surface: the accent and status
- * washes in each state, and the selected fills and surfaces.
+ * washes in each state, the neutral wash, and the selected fills and surfaces.
  */
 const WASHES: readonly ColorRole[] = [...FOCUS_WASHES, 'selection.bg', 'selection.bgHover']
 

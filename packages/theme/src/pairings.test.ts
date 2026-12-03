@@ -118,13 +118,14 @@ describe('lawful pairings', () => {
     }
   })
 
-  it('names every accent and status wash and both selected surfaces as a focus wash', () => {
+  it('names every accent and status wash, the neutral wash and both selected surfaces as a focus wash', () => {
     // A wash missing here is a fill the mark is drawn on that no law measures.
     expect(FOCUS_WASHES).toEqual(
       expect.arrayContaining([
         'accent.subtle',
         'accent.subtleHover',
         'accent.subtleActive',
+        'neutral.subtle',
         ...STATUS_TONES.flatMap((tone) => [
           `${tone}.subtle`,
           `${tone}.subtleHover`,
@@ -133,7 +134,7 @@ describe('lawful pairings', () => {
         ...SELECTION_SURFACES,
       ]),
     )
-    expect(FOCUS_WASHES).toHaveLength(3 + STATUS_TONES.length * 3 + SELECTION_SURFACES.length)
+    expect(FOCUS_WASHES).toHaveLength(3 + 1 + STATUS_TONES.length * 3 + SELECTION_SURFACES.length)
   })
 
   it('marks borders as delineation, held to a ΔL floor rather than an Lc one', () => {
@@ -218,9 +219,9 @@ describe('exemptions', () => {
 describe('pairingsInvolving', () => {
   it('finds a role on either side of the pair', () => {
     // Primary text is held on every background that bears text, on every
-    // selected surface and on every tone's wash.
+    // selected surface, on every tone's wash and on the neutral wash.
     expect(pairingsInvolving('text.primary').length).toBe(
-      TEXT_BEARING_BACKGROUNDS.length + SELECTION_SURFACES.length + STATUS_TONES.length,
+      TEXT_BEARING_BACKGROUNDS.length + SELECTION_SURFACES.length + STATUS_TONES.length + 1,
     )
     expect(pairingsInvolving('bg.surface').length).toBeGreaterThan(1)
     expect(pairingsInvolving('bg.scrim')).toHaveLength(0)

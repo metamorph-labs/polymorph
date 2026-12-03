@@ -447,14 +447,15 @@ chroma curve), `tinted` (the surface wash `tinted` systems use), `accent`, `grad
 
 ### Roles
 
-Application and component code use roles, never ramps or steps. There are 72 colour roles, each
-emitted as `--pm-<role>` with dots and camelCase turned into dashes (`accent.bgHover` →
+Application and component code use roles, never ramps or steps. Each colour role is emitted as
+`--pm-<role>` with dots and camelCase turned into dashes (`accent.bgHover` →
 `--pm-accent-bg-hover`):
 
 | Group | Roles |
 | --- | --- |
 | Background | `bg.app`, `bg.subtle`, `bg.surface`, `bg.raised`, `bg.overlay`, `bg.scrim`, `bg.inverse` |
 | Accent | `accent.bg`, `.bgHover`, `.bgActive`, `.subtle`, `.subtleHover`, `.subtleActive`, `.text`, `.underline`, `.contrast`, `.glow` |
+| Neutral | `neutral.subtle` |
 | Text | `text.primary`, `.secondary`, `.muted`, `.disabled`, `.inverse` |
 | Border | `border.subtle`, `.default`, `.strong`, `.field`, `.focus`, `.focusSolid` |
 | Status | `danger`, `warning`, `success`, `info` × `solid`, `solidHover`, `solidActive`, `subtle`, `subtleHover`, `subtleActive`, `text`, `border`, `contrast`, `glow` |
@@ -520,8 +521,11 @@ The selected surfaces, `selection.surface` and `selection.surfaceHover`, hold `t
 `text.secondary`, `text.muted` and `accent.text` at the same floors, because a selected row or bar
 holds content of its own. `selection.bg` holds `selection.text` only. Each tone's wash,
 `{tone}.subtle`, holds `text.primary`, `text.secondary` and `accent.text`, because a toned Alert
-or Banner holds copy and links. Each tone's text is held on every text-bearing background, because
-a field's error and a toast's tone word are drawn there.
+or Banner holds copy and links. The neutral wash, `neutral.subtle`, holds `text.primary`,
+`text.secondary` and `text.muted`, because a chip, a Badge, a Kbd and an Avatar's initials are
+drawn on it, and `danger.text`, which a chip's remove button turns under the pointer. Each tone's
+text is held on every text-bearing background, because a field's error and a toast's tone word are
+drawn there.
 
 In a system with no hue the selected surface is a neutral wash, the same at rest and under the
 pointer. A law holds it ΔL ≥ 0.025 in OKLCH from every text-bearing background
@@ -637,8 +641,9 @@ inputs. It is not an inversion of the light values and not a second hand-maintai
   white at 43.5%, and under the pointer it is the dark ladder's step 9. Each control edge clears
   3:1 on every surface and wash.
 - **A wash stands past the surface it is on, in both modes.** A wash (`accent.subtle`, each
-  tone's `subtle`, the selected fills, each at rest, hover and pressed) is a mark on a surface: a
-  soft Badge, an Avatar's initials, an Alert, a selected row. It is darker than every surface it
+  tone's `subtle`, the selected fills, each at rest, hover and pressed, and the neutral wash
+  `neutral.subtle` at rest) is a mark on a surface: a soft Badge, a Kbd, a chip, an Avatar's
+  initials, an Alert, a selected row. It is darker than every surface it
   may be drawn on in light mode and lighter than every one in dark mode, because a mark on the
   surface's side of it reads as a hole. The surfaces are `bg.app`, `bg.surface`, `bg.raised` and
   `bg.overlay`. A resting wash is ΔL 0.03 past the deepest of them in light mode and the lightest
@@ -648,8 +653,13 @@ inputs. It is not an inversion of the light values and not a second hand-maintai
   under a stark temperament), so a wash at a fixed step would have the card's lightness. The law
   suite holds every wash at least ΔL 0.025 past every one of those surfaces in both modes
   (`WASH_MIN_DELTA_L`), the floor an achromatic selected surface is held to. `bg.subtle` is not
-  one of them: in light mode it is the neutral wash, at the resting wash's lightness, and in dark
-  mode it lies below `bg.surface`.
+  one of them: in light mode it has the resting wash's lightness, and in dark mode it lies below
+  `bg.surface`.
+- **A neutral mark is drawn in `neutral.subtle`, not `bg.subtle`.** `bg.subtle` is the rail, the
+  wells, a track and the hover fill of a row or a ghost Button, which sit into the surface. The
+  neutral wash is the surfaces' own ramp at the resting wash's lightness. In light mode that is
+  `bg.subtle`'s colour in every system, so a neutral mark has the colour of a well. In dark mode
+  it stands past every surface, as the toned washes do.
 - **Solid fills do not change with the mode.** Accent and status fills come from the light ladder
   in both modes, so a brand button is the same colour in dark mode. They do not use the dark
   ladder, because its steps 9–11 fall in a lightness band where neither a black nor a white label

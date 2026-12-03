@@ -160,6 +160,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-accent-underline: rgb(44 92 150 / 0.5);
   --pm-accent-contrast: #ffffff;
   --pm-accent-glow: rgb(41 113 198 / 0.16);
+  --pm-neutral-subtle: #f2f5f9;
   --pm-text-primary: #090a0c;
   --pm-text-secondary: #585b5f;
   --pm-text-muted: #63666b;
@@ -450,6 +451,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-accent-underline: rgb(44 92 150 / 0.5);
   --pm-accent-contrast: #ffffff;
   --pm-accent-glow: rgb(41 113 198 / 0.16);
+  --pm-neutral-subtle: #f2f5f9;
   --pm-text-primary: #090a0c;
   --pm-text-secondary: #585b5f;
   --pm-text-muted: #63666b;
@@ -562,6 +564,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-accent-underline: rgb(167 206 255 / 0.5);
   --pm-accent-contrast: #ffffff;
   --pm-accent-glow: rgb(41 113 198 / 0.16);
+  --pm-neutral-subtle: #2f3236;
   --pm-text-primary: #f8fafe;
   --pm-text-secondary: #c8cbcf;
   --pm-text-muted: #aeb1b6;
@@ -669,6 +672,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-accent-subtle-active: #213a59;
   --pm-accent-text: #a7ceff;
   --pm-accent-underline: rgb(167 206 255 / 0.5);
+  --pm-neutral-subtle: #2f3236;
   --pm-text-primary: #f8fafe;
   --pm-text-secondary: #c8cbcf;
   --pm-text-muted: #aeb1b6;
@@ -747,6 +751,7 @@ exports[`emitThemeCSS > matches its snapshot 1`] = `
   --pm-accent-subtle-active: #dfedff;
   --pm-accent-text: #2c5c96;
   --pm-accent-underline: rgb(44 92 150 / 0.5);
+  --pm-neutral-subtle: #f2f5f9;
   --pm-text-primary: #090a0c;
   --pm-text-secondary: #585b5f;
   --pm-text-muted: #63666b;

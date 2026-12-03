@@ -176,14 +176,16 @@ export const BOUNDARY_ROLES: readonly ColorRole[] = [
 
 /**
  * The washes a focusable part may be drawn on besides the text-bearing
- * backgrounds: the accent and status washes at rest, hovered and pressed, and
- * the selected surfaces. The focus mark sits inside the part's edge, on this
- * fill, so `border.focusSolid` is held to the focus floor on each.
+ * backgrounds: the accent and status washes at rest, hovered and pressed, the
+ * neutral wash a chip and its remove button are drawn on, and the selected
+ * surfaces. The focus mark sits inside the part's edge, on this fill, so
+ * `border.focusSolid` is held to the focus floor on each.
  */
 export const FOCUS_WASHES: readonly ColorRole[] = [
   'accent.subtle',
   'accent.subtleHover',
   'accent.subtleActive',
+  'neutral.subtle',
   ...STATUS_TONES.flatMap((tone): ColorRole[] => [
     `${tone}.subtle`,
     `${tone}.subtleHover`,
@@ -403,6 +405,29 @@ export const LAWFUL_PAIRINGS: readonly Pairing[] = [
     ),
     text('accent.text', `${tone}.subtle`, LC_FLOORS.secondaryText, `a link on a ${tone} panel`),
   ]),
+
+  // A neutral mark holds text and glyphs in the neutral text roles: a chip's
+  // label, a Badge's or a Kbd's word, an Avatar's initials, an EmptyState's
+  // glyph. A chip's remove button turns `danger.text` under the pointer.
+  text('text.primary', 'neutral.subtle', LC_FLOORS.bodyText, 'primary copy on a neutral mark'),
+  text(
+    'text.secondary',
+    'neutral.subtle',
+    LC_FLOORS.secondaryText,
+    'subordinate copy on a neutral mark',
+  ),
+  text(
+    'text.muted',
+    'neutral.subtle',
+    LC_FLOORS.mutedText,
+    'a glyph or initials on a neutral mark',
+  ),
+  text(
+    'danger.text',
+    'neutral.subtle',
+    LC_FLOORS.secondaryText,
+    'a chip’s remove button under the pointer',
+  ),
 
   // A selected row holds text people read, in both its states.
   text('selection.text', 'selection.bg', LC_FLOORS.secondaryText, 'label on a selected surface'),

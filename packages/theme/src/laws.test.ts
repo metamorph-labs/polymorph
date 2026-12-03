@@ -281,10 +281,10 @@ describe('contrast law: every system × every palette, both modes', () => {
   })
 
   it('stands every wash past every surface it is drawn on: darker in light mode, lighter in dark', () => {
-    // A soft Badge, an Avatar's initials, an Alert or a selected row is a mark
-    // on its surface. Drawn on the surface's side of it, it reads as a hole: in
-    // dark mode a wash at the card's step was darker than a raised or overlay
-    // surface. Hue alone does not say which side a fill is on.
+    // A soft Badge, a Kbd, an Avatar's initials, an Alert or a selected row is
+    // a mark on its surface. Drawn on the surface's side of it, it reads as a
+    // hole: in dark mode a wash at the card's step is darker than a raised or
+    // overlay surface. Hue alone does not say which side a fill is on.
     const wrongSide = PAIRINGS.flatMap((pair) =>
       MODES.flatMap((mode) =>
         auditWashes(pair.resolved.color[mode], mode)
@@ -297,6 +297,16 @@ describe('contrast law: every system × every palette, both modes', () => {
       ),
     )
     expect(wrongSide).toEqual([])
+  })
+
+  it('draws the neutral wash in the colour of `bg.subtle` in light mode', () => {
+    // In light mode `bg.subtle` already stands past every surface by the wash
+    // rule, so a neutral mark looks as it does in a well or a hovered row.
+    const apart = PAIRINGS.filter(
+      (pair) =>
+        pair.resolved.color.light['neutral.subtle'] !== pair.resolved.color.light['bg.subtle'],
+    ).map((pair) => pair.id)
+    expect(apart).toEqual([])
   })
 
   it('measures every pairing the table names, not a subset', () => {
