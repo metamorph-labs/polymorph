@@ -488,6 +488,18 @@ names. Tick text is `--pm-text-muted` with tabular figures. The only axis stroke
 baseline in `--pm-chart-axis`. Gridlines are hairlines in `--pm-chart-grid` on the value
 axis only.
 
+A time axis labels its ticks at the unit its tick step implies. At a step of a day or more it
+writes a date at a granularity: `day`, `week`, `month`, `quarter` or `year` (the engine's
+`granularityFor`). Under a day it writes the time of day: the hour and the minute (`14:30`, or
+`2:30 PM` where the locale writes it so), with the seconds under a minute (`timeUnitFor`). A tick
+at midnight writes the day instead, so an axis that crosses midnight names the day it enters. The
+labels are never finer than the rows: rows of calendar dates (`2026-07-01`) show no time of day,
+and rows on whole minutes show no seconds (`timePrecision`). A row's own label, which the
+tooltip, the live region and the twin write, is its day and its time at the rows' precision
+(`3 Dec, 14:05`), so two rows at the same time on two days never read alike. A
+`format.granularity` on the x axis labels the ticks and the rows at that granularity whatever the
+step. On iOS and Android a time axis labels its ticks and rows at a day or coarser.
+
 A label is centred on its tick. An x-axis label that centred would be drawn past an end of
 the plot is anchored at that end instead: its start on a tick at the plot's start, its end on
 a tick at the plot's end (the engine's `anchorAtEnds`, which sets the tick's `align`). That

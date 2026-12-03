@@ -1,4 +1,13 @@
-import { formatValue, granularityFor, parseIso, type NotationMessages } from './format'
+import {
+  formatInstant,
+  formatTimeTick,
+  formatValue,
+  granularityFor,
+  parseIso,
+  timePrecision,
+  timeUnitFor,
+  type NotationMessages,
+} from './format'
 import { estimateTextWidth, labelCapacity } from './geometry'
 import { spokenSummary } from './messages'
 import {
@@ -234,6 +243,20 @@ export interface CartesianGeometry {
   categoryStep: number
 }
 
+/** Each row's time on a time axis, in epoch milliseconds, or `null` where it cannot be read. */
+export function timesOf(data: readonly ChartDatum[], key: string): (number | null)[] {
+  return data.map((row) => {
+    const value = row[key]
+    const parsed = typeof value === 'string' ? parseIso(value) : null
+    return parsed === null ? null : parsed.getTime()
+  })
+}
+
+/** The times a time axis can place, for `timePrecision`. */
+function placed(times: readonly (number | null)[]): number[] {
+  return times.filter((time): time is number => time !== null)
+}
+
 /**
  * The category label for each row: text as written, or a date at its
  * granularity.
@@ -241,6 +264,12 @@ export interface CartesianGeometry {
  * A date-only string is a calendar date and is formatted as one, which is why
  * `parseIso` exists. An axis one day early goes unnoticed until a month
  * boundary.
+ *
+ * On a time axis, a row of calendar dates is labelled at the granularity the
+ * axis's step implies (`Aug` on a monthly axis), as its ticks are. A row with
+ * a time of day is labelled with its day and its time at the precision the
+ * rows carry, whatever the step, so the readout and the twin tell every row
+ * apart. A granularity the axis states labels every row.
  */
 export function categoriesOf(
   data: readonly ChartDatum[],
@@ -250,11 +279,23 @@ export function categoriesOf(
   messages: NotationMessages,
   stepMs = 0,
 ): string[] {
-  const format: ValueFormat | undefined =
-    kind === 'time'
-      ? { style: 'date', granularity: x.format?.granularity ?? granularityFor(stepMs) }
-      : x.format
-  return data.map((row) => formatValue(row[x.key] ?? '', format, locale, messages))
+  if (kind !== 'time') {
+    return data.map((row) => formatValue(row[x.key] ?? '', x.format, locale, messages))
+  }
+  const stated = x.format?.granularity
+  if (stated !== undefined) {
+    const format: ValueFormat = { style: 'date', granularity: stated }
+    return data.map((row) => formatValue(row[x.key] ?? '', format, locale, messages))
+  }
+  const times = timesOf(data, x.key)
+  const precision = timePrecision(placed(times))
+  const unit = precision === 'day' ? granularityFor(stepMs) : precision
+  return data.map((row, index) => {
+    const time = times[index]
+    return time === null || time === undefined
+      ? formatValue(row[x.key] ?? '', undefined, locale)
+      : formatInstant(time, unit, locale, messages)
+  })
 }
 
 /**
@@ -320,27 +361,34 @@ export function cartesianGeometry(input: CartesianInput): CartesianGeometry | nu
       const parsed = typeof value === 'string' ? parseIso(value) : null
       return parsed === null ? null : scale.at(parsed.getTime())
     }
-    positions = data.map((row) => {
-      const raw = row[x.key]
+    const times = kind === 'time' ? timesOf(data, x.key) : []
+    positions = data.map((row, index) => {
       // A row the axis cannot place gets no position. `0` would put a mark at the
       // domain's left edge for a value that was never parsed.
-      if (kind === 'linear')
+      if (kind === 'linear') {
+        const raw = row[x.key]
         return typeof raw === 'number' && Number.isFinite(raw) ? scale.at(raw) : null
-      const parsed = typeof raw === 'string' ? parseIso(raw) : null
-      return parsed === null ? null : scale.at(parsed.getTime())
+      }
+      const time = times[index]
+      return time === null || time === undefined ? null : scale.at(time)
     })
-    const format: ValueFormat | undefined =
+    /*
+     * A time axis labels its ticks at the unit its step implies, never finer
+     * than its rows: hours and minutes under a day (`timeUnitFor`), a date at
+     * a day or more.
+     */
+    const unit =
       kind === 'time'
-        ? { style: 'date', granularity: x.format?.granularity ?? granularityFor(scale.step) }
-        : x.format
+        ? (x.format?.granularity ?? timeUnitFor(scale.step, timePrecision(placed(times))))
+        : null
     categoryTicks = dropRepeats(
       scale.ticks.map((tick) => ({
         key: String(tick),
         at: scale.at(tick),
         label:
-          kind === 'time'
-            ? formatValue(new Date(tick).toISOString(), format, input.locale, input.messages)
-            : formatValue(tick, format, input.locale),
+          unit === null
+            ? formatValue(tick, x.format, input.locale)
+            : formatTimeTick(tick, unit, input.locale, input.messages),
       })),
     )
   } else {

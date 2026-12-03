@@ -217,6 +217,26 @@ describe('the scatter model', () => {
     expect(model.axes?.x.every((tick) => /^(Jun|Jul|Aug) \d+$/.test(tick.label))).toBe(true)
   })
 
+  it('labels a time x under a day by the clock, and names each point’s day and time', () => {
+    // Written without an offset, so read in the test's own time zone.
+    const model = scatterChartModel(
+      chart({
+        data: [
+          { at: '2026-12-03T14:05:00', minutes: 4 },
+          { at: '2026-12-03T14:40:00', minutes: 9 },
+          { at: '2026-12-03T15:20:00', minutes: 6 },
+        ],
+        series: [{ key: 'minutes', label: 'Response minutes' }],
+        x: { key: 'at', scale: 'time' },
+        locale: 'en-GB',
+      }),
+    )
+    expect(model.categories).toEqual(['3 Dec, 14:05', '3 Dec, 14:40', '3 Dec, 15:20'])
+    const labels = (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
+    expect(labels.length).toBeGreaterThanOrEqual(3)
+    for (const label of labels) expect(label).toMatch(/^\d{1,2}:\d{2}$/)
+  })
+
   it('maps annotations onto the plane: a band washes under the marks, a rule inks over them', () => {
     const plot = scatterChartModel(
       chart({

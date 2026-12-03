@@ -190,19 +190,8 @@ export function formatValue(
   return value
 }
 
-/** A tick on a time scale, at the granularity its step implies. */
-export function formatTime(
-  value: Date | number,
-  format: ValueFormat | undefined,
-  stepMs: number,
-  locale?: string,
-  messages: NotationMessages = DEFAULT_CHART_MESSAGES,
-): string {
-  const date = typeof value === 'number' ? new Date(value) : value
-  return formatDate(date, format?.granularity ?? granularityFor(stepMs), locale, messages)
-}
-
 const DAY_MS = 86_400_000
+const HOUR_MS = 3_600_000
 
 /**
  * The granularity a tick step implies, so a time axis picks its label format
@@ -216,6 +205,121 @@ export function granularityFor(stepMs: number): DateGranularity {
   if (stepMs >= 27 * DAY_MS) return 'month'
   if (stepMs >= 6 * DAY_MS) return 'week'
   return 'day'
+}
+
+/**
+ * What a time axis labels by: a calendar granularity, or the clock. `minute`
+ * writes the hour and the minute (`14:05`, or `2:05 PM` where the locale
+ * writes it so), and `second` adds the seconds. A tick on a whole hour is a
+ * `minute` label too: `14:00` says it is a time, where `14` alone does not.
+ *
+ * It is the engine's own, not a `ValueFormat` granularity, so a spec cannot
+ * name it. A time axis chooses it from its tick step and its values.
+ */
+export type TimeLabelUnit = DateGranularity | 'minute' | 'second'
+
+/** Finest first, so a larger index is a coarser unit. */
+const TIME_LABEL_UNITS: readonly TimeLabelUnit[] = [
+  'second',
+  'minute',
+  'day',
+  'week',
+  'month',
+  'quarter',
+  'year',
+]
+
+const CLOCK_OPTIONS = {
+  minute: { hour: 'numeric', minute: '2-digit' },
+  second: { hour: 'numeric', minute: '2-digit', second: '2-digit' },
+} as const satisfies Record<'minute' | 'second', Intl.DateTimeFormatOptions>
+
+function isClock(unit: TimeLabelUnit): unit is 'minute' | 'second' {
+  return unit === 'minute' || unit === 'second'
+}
+
+/** The coarser of two units. */
+function coarser(left: TimeLabelUnit, right: TimeLabelUnit): TimeLabelUnit {
+  return TIME_LABEL_UNITS.indexOf(left) >= TIME_LABEL_UNITS.indexOf(right) ? left : right
+}
+
+/**
+ * The finest unit a set of times carries, as epoch milliseconds: `day` when
+ * every time is the start of a local day (every date-only value is), `minute`
+ * when every time is on a whole minute, and `second` otherwise.
+ *
+ * A time axis never labels finer than its values. A week of daily values
+ * gets ticks every twelve hours from d3, and labelling those `12:00` would
+ * invent a time of day the data does not have.
+ */
+export function timePrecision(times: readonly number[]): TimeLabelUnit {
+  let unit: TimeLabelUnit = 'day'
+  for (const time of times) {
+    const date = new Date(time)
+    if (date.getSeconds() !== 0 || date.getMilliseconds() !== 0) return 'second'
+    if (date.getHours() !== 0 || date.getMinutes() !== 0) unit = 'minute'
+  }
+  return unit
+}
+
+/**
+ * The unit a time axis's tick step implies, never finer than `finest`, the
+ * precision of the axis's values (`timePrecision`).
+ *
+ * A step of a day or more is a calendar granularity (`granularityFor`). A
+ * step under a day is a time of day: d3 places such ticks on whole hours,
+ * minutes or seconds, and a day's label on each of them would print one date
+ * for an hour of data. The thresholds sit below their unit's length: a day's
+ * step is 23 or 25 hours where the clocks change.
+ */
+export function timeUnitFor(stepMs: number, finest: TimeLabelUnit = 'second'): TimeLabelUnit {
+  const unit: TimeLabelUnit =
+    stepMs >= 20 * HOUR_MS ? granularityFor(stepMs) : stepMs >= 50_000 ? 'minute' : 'second'
+  return coarser(unit, finest)
+}
+
+/** Whether a time is the start of its local day. */
+function startsDay(date: Date): boolean {
+  return (
+    date.getHours() === 0 &&
+    date.getMinutes() === 0 &&
+    date.getSeconds() === 0 &&
+    date.getMilliseconds() === 0
+  )
+}
+
+/**
+ * A tick on a time axis, at a unit from `timeUnitFor`. A clock tick at the
+ * start of a day writes the day instead of `00:00`, so an axis that crosses
+ * midnight says which day each run of times belongs to.
+ */
+export function formatTimeTick(
+  time: number,
+  unit: TimeLabelUnit,
+  locale?: string,
+  messages: NotationMessages = DEFAULT_CHART_MESSAGES,
+): string {
+  const date = new Date(time)
+  if (!isClock(unit)) return formatDate(date, unit, locale, messages)
+  if (startsDay(date)) return formatDate(date, 'day', locale, messages)
+  return dateFormatter(locale, CLOCK_OPTIONS[unit]).format(date)
+}
+
+/**
+ * A row's time on a time axis, as its readout, the live region and the twin
+ * write it. At a clock unit it writes the day and the time, so two rows at
+ * 14:00 on two days never read alike, and a reader who hears one row hears
+ * its day.
+ */
+export function formatInstant(
+  time: number,
+  unit: TimeLabelUnit,
+  locale?: string,
+  messages: NotationMessages = DEFAULT_CHART_MESSAGES,
+): string {
+  const date = new Date(time)
+  if (!isClock(unit)) return formatDate(date, unit, locale, messages)
+  return dateFormatter(locale, { ...DATE_OPTIONS.day, ...CLOCK_OPTIONS[unit] }).format(date)
 }
 
 export { DATE_GRANULARITIES }
