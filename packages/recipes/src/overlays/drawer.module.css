@@ -198,12 +198,19 @@
    stays where it is.
 
    While it overflows the body is a tab stop, as Dialog's is, and it takes the
-   focus mark inside its edge. */
+   focus mark inside its edge.
+
+   The body is the container its content measures, as Dialog's is
+   (`docs/layout.md`, "Narrow spacing"): a Card or a Stack in a side drawer is
+   in a column narrower than `40rem` and steps its large spacing down. The body
+   is as wide as the panel, whose width is its size's or the window's, so
+   containment takes no width from it. */
 .body {
   composes: focusRing from '../conventions/focus.module.css';
 
   --pm-drawer-reach: var(--pm-space-2);
 
+  container-type: inline-size;
   min-block-size: 0;
   margin-block-start: calc(var(--pm-drawer-reach) * -1);
   padding-block-start: var(--pm-drawer-reach);
