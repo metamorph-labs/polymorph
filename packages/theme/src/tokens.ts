@@ -65,7 +65,7 @@ export type InsetAssignmentClass = (typeof INSET_ASSIGNMENT_CLASSES)[number]
 
 /**
  * The inset classes with a narrow companion (`--pm-inset-surface-narrow`), the inset a recipe
- * reads in a container narrower than `40rem` (`docs/layout.md`). Only `surface` has one: the
+ * reads in a container narrower than `30rem` (`docs/layout.md`). Only `surface` has one: the
  * default map assigns it step 6, the one class at a large step, and no shipped system assigns
  * `pane` or `list` a step above 5, which the narrow rule leaves as it is.
  */

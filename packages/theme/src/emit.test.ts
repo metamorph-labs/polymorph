@@ -106,7 +106,7 @@ describe('emitThemeCSS', () => {
   })
 
   it('derives the narrow surface inset from the class, one step down from a large step', () => {
-    // A recipe reads the companion in a container narrower than `40rem`
+    // A recipe reads the companion in a container narrower than `30rem`
     // (`docs/layout.md`). It names a step, so it follows density as the class does.
     const assigned = (surface: number) =>
       emitThemeCSS(
