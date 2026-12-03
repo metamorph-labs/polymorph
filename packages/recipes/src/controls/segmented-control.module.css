@@ -70,7 +70,10 @@
   cursor: pointer;
   background: transparent;
   border: 0;
-  border-radius: var(--pm-radius-sm);
+
+  /* The track's own radius, so the focus mark on a segment has the corner the track clips the
+     first and last segment to, and the same corner on its other side. */
+  border-radius: var(--pm-radius-control);
 }
 
 .segment::before,
@@ -109,13 +112,14 @@
 /* The chip surface. Radix mounts it with the checked state, and it appears without
    animation, so selection changes instantly (the spec's Motion rule: a value change
    should not draw attention, and a sliding thumb would). Inset `space-2 / 2` (2, the
-   same as Switch's thumb inset) on every side. The radius is the nested step, the same
-   slot as the conventions' Checkbox box. */
+   same as Switch's thumb inset) on every side. The radius is the track's less that inset,
+   so the chip's corner and the track's share a centre in every system: a fixed smaller
+   step leaves a square chip in a round track where the control radius is large. */
 .chip {
   position: absolute;
   inset: calc(var(--pm-space-2) / 2);
   background: var(--pm-bg-surface);
-  border-radius: var(--pm-radius-sm);
+  border-radius: calc(var(--pm-radius-control) - var(--pm-space-2) / 2);
   box-shadow: var(--pm-shadow-seat);
 }
 
