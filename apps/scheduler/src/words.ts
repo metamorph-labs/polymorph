@@ -147,6 +147,13 @@ const shell = {
   location: 'Where you are',
   book: 'Book a visit',
   help: 'Help',
+  look: {
+    label: 'Appearance',
+    system: 'Design system',
+    palette: 'Palette',
+    mode: 'Mode',
+    modes: { light: 'Light', dark: 'Dark', system: 'System' },
+  },
   helpMenu: { shortcuts: 'Keyboard shortcuts', tour: 'Take the tour again' },
   account: (name: string) => `${name}, your account`,
   accountMenu: {

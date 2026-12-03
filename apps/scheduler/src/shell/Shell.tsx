@@ -23,6 +23,7 @@ import { waitersFor } from '../logic/schedule'
 import { navigate, paths, type Route } from '../router'
 import { EMPTY_BOOKING_DRAFT } from '../state/reduce'
 import { useApp, type Rights } from '../state/store'
+import { ThemeSwitch } from '../ThemeSwitch'
 import { WORDS } from '../words'
 import { CancelDialog, OfferDialog } from './CancelDialog'
 import { focusSearch, useKeys } from './keys'
@@ -309,6 +310,7 @@ export function Shell({ route, children }: ShellProps) {
                   ]}
                 />
               </Tour.Target>
+              <ThemeSwitch size="sm" words={words.look} modeOrder={['system', 'light', 'dark']} />
               <Menu
                 align="end"
                 trigger={
