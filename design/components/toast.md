@@ -213,10 +213,14 @@ hit areas, callbacks and recovery gates remain intact.
 
 ## Motion (the craft moment)
 
-- Enter: `slide-fade` from the bottom edge (nearest viewport edge), spring `default`;
-  the stack above **re-flows via spring** instead of jumping.
-- Exit (timeout or dismiss): `fade` + height `collapse` at `-surface-exit` × `-exit`;
-  the remaining toasts move into the gap (the list re-flow animates).
+- Enter: `slide-fade` from the bottom edge (nearest viewport edge), spring `default`
+  (`toast.enter`); the cards above **slide on the `toast.reflow` spring** instead of jumping.
+- Exit (timeout or dismiss): the enter reversed. The card slides back toward the bottom edge
+  and fades, at `--pm-motion-duration-surface-exit` × `--pm-motion-easing-exit`, and the cards
+  that move on screen slide into its gap on `toast.reflow`; the cards that do not move stay
+  still. The gap closes by that slide, not by the height `collapse` the registry's
+  `toast.exit` names, because the motion engine animates only transform and opacity
+  (`docs/motion.md`, law 2).
 - Swipe: swipe-to-dismiss (right). Releasing past the threshold exits; otherwise
   the toast springs back. While it is dragged the card is drawn at the finger's offset, which
   outranks the enter and the exit: the recipe marks that offset important, because the engine

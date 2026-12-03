@@ -8,7 +8,9 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * calls with a mount of its own. A toast raised after the viewport is drawn slides in. When a
  * card leaves, the cards that move on screen slide into its gap, and the cards that do not move
  * stay still. The viewport is pinned to the window's bottom edge, so the cards above a leaving
- * card move down and the cards below it stay where they are.
+ * card move down and the cards below it stay where they are. A leaving card plays its enter
+ * reversed, sliding back toward the bottom edge as it fades, and nothing animates its height: the
+ * gap closes by the other cards' slide.
  *
  * The law reads the animations the motion engine starts on each card as they start, so a test
  * reads a slide at its first frame however loaded the machine is.
@@ -96,6 +98,29 @@ export function toastMotionLaw(law: ToastMotionLaw): void {
       } finally {
         watch.stop()
       }
+    })
+
+    it('plays a dismissed card’s enter reversed, and animates no height', async () => {
+      const [card] = await stack(law, ['Leaving'])
+      const watch = watchAnimations()
+      try {
+        closeOf(card as HTMLElement).click()
+        await vi.waitFor(() => expect(card?.isConnected).toBe(false), { timeout: 3000 })
+      } finally {
+        watch.stop()
+      }
+      const exit = watch.started.filter((entry) => entry.target === card)
+      const animated = exit.flatMap((entry) => entry.properties)
+      expect(animated).toContain('opacity')
+      expect(animated).toContain('translate')
+      expect(animated).not.toContain('height')
+      expect(animated).not.toContain('blockSize')
+      const travel = exit.find((entry) => entry.properties.includes('translate'))
+      const effect = travel?.animation.effect
+      const last =
+        effect instanceof KeyframeEffect ? effect.getKeyframes().at(-1)?.['translate'] : ''
+      const [, down = '0'] = String(last ?? '').split(/\s+/)
+      expect(Number.parseFloat(down), 'the card left without sliding down').toBeGreaterThan(0)
     })
 
     it('slides the cards above down into the gap the bottom card leaves', async () => {
