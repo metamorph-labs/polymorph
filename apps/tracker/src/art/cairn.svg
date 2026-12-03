@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 1200" role="img" aria-label="A cairn of five flat stones beside a path that climbs a hill">
+  <defs>
+    <linearGradient id="cairn-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1F2A44"/>
+      <stop offset="0.55" stop-color="#3D4F7A"/>
+      <stop offset="1" stop-color="#E9B48A"/>
+    </linearGradient>
+    <linearGradient id="cairn-far" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#55628A"/>
+      <stop offset="1" stop-color="#3B4667"/>
+    </linearGradient>
+    <linearGradient id="cairn-near" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C3552"/>
+      <stop offset="1" stop-color="#171D30"/>
+    </linearGradient>
+    <linearGradient id="cairn-stone" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#D9DEE9"/>
+      <stop offset="1" stop-color="#8E98B0"/>
+    </linearGradient>
+    <radialGradient id="cairn-sun" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#FFE3BF"/>
+      <stop offset="0.6" stop-color="#F6C390" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#F6C390" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="1200" fill="url(#cairn-sky)"/>
+  <circle cx="690" cy="640" r="230" fill="url(#cairn-sun)"/>
+  <circle cx="690" cy="640" r="54" fill="#FFE9CC"/>
+  <g fill="#F4F6FB" opacity="0.7">
+    <circle cx="120" cy="140" r="2.5"/><circle cx="260" cy="90" r="1.8"/><circle cx="410" cy="190" r="2.2"/>
+    <circle cx="560" cy="110" r="1.6"/><circle cx="760" cy="170" r="2.4"/><circle cx="860" cy="70" r="1.8"/>
+    <circle cx="180" cy="300" r="1.6"/><circle cx="640" cy="280" r="1.8"/><circle cx="330" cy="380" r="1.4"/>
+  </g>
+  <path d="M0 760 L150 640 L290 720 L430 580 L560 700 L700 610 L850 720 L960 660 L960 1200 L0 1200 Z" fill="url(#cairn-far)"/>
+  <path d="M0 900 C160 820 300 860 470 800 C640 740 800 820 960 770 L960 1200 L0 1200 Z" fill="#343F60"/>
+  <path d="M0 1010 C200 930 420 980 620 900 C760 850 880 880 960 860 L960 1200 L0 1200 Z" fill="url(#cairn-near)"/>
+  <path d="M250 1200 C330 1090 470 1040 560 980 C650 920 700 880 760 850" fill="none" stroke="#E9B48A" stroke-opacity="0.55" stroke-width="10" stroke-linecap="round" stroke-dasharray="4 26"/>
+  <g>
+    <ellipse cx="330" cy="1002" rx="150" ry="16" fill="#0E1322" opacity="0.5"/>
+    <path d="M196 990 C196 950 250 934 330 934 C410 934 466 950 466 990 C466 1004 410 1010 330 1010 C250 1010 196 1004 196 990 Z" fill="url(#cairn-stone)"/>
+    <path d="M226 934 C226 900 270 886 332 886 C394 886 436 900 436 934 C436 944 394 948 332 948 C270 948 226 944 226 934 Z" fill="#C3CAD9"/>
+    <path d="M252 888 C252 858 288 846 334 846 C380 846 412 858 412 888 C412 896 380 900 334 900 C288 900 252 896 252 888 Z" fill="url(#cairn-stone)"/>
+    <path d="M276 848 C276 824 302 814 334 814 C366 814 390 824 390 848 C390 855 366 858 334 858 C302 858 276 855 276 848 Z" fill="#B4BCCF"/>
+    <path d="M300 816 C300 796 316 786 336 786 C356 786 370 796 370 816 C370 822 356 825 336 825 C316 825 300 822 300 816 Z" fill="#E6EAF2"/>
+  </g>
+</svg>
