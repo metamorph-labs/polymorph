@@ -104,8 +104,15 @@ import { VOCABULARY } from './vocabulary'
  *
  * It also includes Command's `onQueryChange` (41 characters) and
  * MasterDetailPage's `defaultRatio` and `onCommit` (59), each with its type.
+ *
+ * It also includes ConversationPage's `defaultRatio` and `onCommit` (59
+ * characters), Citation's `onNavigate` (37), without which a citation cannot
+ * open inside the product, the chart catalog's `axisColumn` (22), which heads
+ * a RadarChart's table, and `retryable` on a FileUpload item (21), without
+ * which a file refused for its type offers a retry, less a character where
+ * SplitPane's `end` became optional.
  */
-const BUDGET_CHARS = 63_081
+const BUDGET_CHARS = 63_219
 const SUBSET_BUDGET_CHARS = 13_676
 
 /** What a host that draws forms, lists and simple pages might allow. */

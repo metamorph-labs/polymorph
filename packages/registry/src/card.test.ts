@@ -206,8 +206,13 @@ const card = renderSystemCard(registry)
  * `filter={false}` cannot be used, and MasterDetailPage's `defaultRatio` and
  * `onCommit` (24), SplitPane's own names passed through, without which a
  * product cannot start or remember the split.
+ *
+ * It also includes ConversationPage's `defaultRatio` and `onCommit` (24
+ * characters), the same two names, less a character where SplitPane's `end`
+ * became optional and ten where two phrases of the card's prose were
+ * shortened.
  */
-const BUDGET_CHARS = 41_290
+const BUDGET_CHARS = 41_303
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the
