@@ -58,12 +58,20 @@
    wrapper cannot hold it, and on a 16px glyph a bezier and a spring look nearly the same. Its
    exit is a plain fade at the control exit duration, because a pop has no reverse. The exit is
    keyed on the indicator's own `data-state`, and the member keeps the indicator in the document
-   until it has played (Radix's presence in React, the description's presence elsewhere). */
+   until it has played (Radix's presence in React, the description's presence elsewhere).
+
+   The pop is the glyph's, inside the indicator. The member keys the glyph on its name and keeps
+   the last one through the exit, so the check and the dash pop in and fade out alike, and a
+   change between them pops the new glyph in. */
 .indicator {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--pm-accent-contrast);
+}
+
+.glyph {
+  display: inline-flex;
   animation: checkbox-pop var(--pm-motion-duration-control) var(--pm-motion-easing-enter);
 }
 

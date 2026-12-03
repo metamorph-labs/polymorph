@@ -53,10 +53,10 @@ const box = el(
           attrs: { 'data-state': 'dataState' },
         },
         [
-          member('Icon', {
-            name: "api.indeterminate ? 'indeterminate' : 'confirm'",
-            size: lit('sm'),
-          }),
+          // Keyed on its name, so a change between check and dash pops the new glyph in.
+          el('span', { class: ['glyph'], attrs: { key: 'glyph' } }, [
+            member('Icon', { name: 'glyph', size: lit('sm') }),
+          ]),
         ],
       ),
     ]),
@@ -92,9 +92,14 @@ export default describeMember({
   // The indicator stays through the fade its recipe plays on `data-state="unchecked"`, as Radix's
   // presence keeps it in the React member.
   presence: { indicatorPresent: { open: 'api.checked || api.indeterminate', ref: 'indicator' } },
+  // The glyph an unchecked box showed last, so its indicator fades out the dash as it fades out
+  // the check.
+  state: { shown: "'confirm' as 'confirm' | 'indeterminate'" },
   derived: {
     dataState: "api.indeterminate ? 'indeterminate' : api.checked ? 'checked' : 'unchecked'",
+    glyph: "api.indeterminate ? 'indeterminate' : api.checked ? 'confirm' : shown",
   },
+  effects: [{ watch: 'glyph', run: 'shown = glyph' }],
   // The spec's `agent` fence. The machine owns the value, controlled or not, so an action sets
   // it through the machine and the machine calls `checkedChange`.
   agent: {

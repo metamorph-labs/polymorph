@@ -19,6 +19,9 @@ Each motion is still instant at the `none` temperament and under reduced motion.
 - `Tabs`' rule springs to the current tab on the `tabs.indicator` spring in the Vue, Svelte, Solid,
   Angular and element renderers, as React's does. It used to ease on the transition Zag's machine
   writes, which the recipe now turns off.
+- `Checkbox`'s indeterminate dash pops in and fades out as the tick does, and a change between
+  tick and dash pops the new glyph in. An indeterminate box that was unchecked used to fade out a
+  tick. The glyph is drawn inside a new `span` in the indicator.
 - `Carousel`'s current dot widens and narrows on the state-feedback timing. A composed colour
   transition used to replace the dot's own, so the width changed at once.
 
