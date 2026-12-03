@@ -837,7 +837,7 @@ describe('EmptyState', () => {
     // already explains the problem.
     expect(well(alarming).backgroundColor).toBe(well(calm).backgroundColor)
     expect(well(alarming).color).toBe(tokenColor('--pm-text-muted'))
-    expect(well(calm).backgroundColor).toBe(tokenColor('--pm-bg-subtle'))
+    expect(well(calm).backgroundColor).toBe(tokenColor('--pm-neutral-subtle'))
   })
 
   it('has a default glyph and accepts another', () => {

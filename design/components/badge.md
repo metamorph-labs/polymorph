@@ -65,7 +65,7 @@ sharp theme gives a square tag, which is intended); text `text.xs` quartet +
 
 | Tone | bg | text |
 | --- | --- | --- |
-| neutral | `--pm-bg-subtle` | `--pm-text-secondary` |
+| neutral | `--pm-neutral-subtle` | `--pm-text-secondary` |
 | accent | `--pm-accent-subtle` | `--pm-accent-text` |
 | danger | `--pm-danger-subtle` | `--pm-danger-text` |
 | warning | `--pm-warning-subtle` | `--pm-warning-text` |

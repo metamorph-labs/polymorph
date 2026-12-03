@@ -36,7 +36,7 @@ same choice Switch makes for its pill (`switch.md`).
 | --- | --- |
 | image | cover-fit · border `1px solid --pm-border-subtle` (photos need containment on every surface) |
 | initials fallback | bg `--pm-accent-subtle` · text `--pm-accent-text` · uppercase · step per size table, in the body slot's family at every size (`text.md`'s family at `lg`, because `text.lg` draws in the heading slot and initials are a mark, not a heading) |
-| icon fallback (only when `name` is empty — the unassigned/unknown edge) | bg `--pm-bg-subtle` · `Icon "user"` at the size-matched icon token (sm→sm, md→md, lg→lg) in `--pm-text-muted` |
+| icon fallback (only when `name` is empty — the unassigned/unknown edge) | bg `--pm-neutral-subtle` · `Icon "user"` at the size-matched icon token (sm→sm, md→md, lg→lg) in `--pm-text-muted` |
 
 There are no per-user hues, on purpose. A hash-to-hue scheme is a new colour decision
 outside the role system. If one is wanted, it enters through the theme engine, not
@@ -69,7 +69,7 @@ interface AvatarGroupProps {
 | --- | --- |
 | ring | `2px` of `--pm-bg-surface` around every mark. This is the charts' 2px-surface-gap rule applied to a circle: touching marks are separated by the surface showing through, never by a stroke |
 | overlap | each mark after the first overlaps the previous one by **a quarter of its own diameter** (`margin-inline-start: calc(size-token / -4)`). It is a ratio, not a length, so every size stacks the same way. The 2px surface ring keeps each mark legible where it is overlapped. A quarter is enough to read as one group and small enough that every face stays recognisable |
-| surplus chip | Avatar's own geometry (size table, circle) with the icon fallback's bg `--pm-bg-subtle`. The count uses the size's initials step in `--pm-text-secondary`, one step stronger than the fallback glyph's muted, because a count is read as text |
+| surplus chip | Avatar's own geometry (size table, circle) with the icon fallback's bg `--pm-neutral-subtle`. The count uses the size's initials step in `--pm-text-secondary`, one step stronger than the fallback glyph's muted, because a count is read as text |
 
 Members share one `size`. A mix triggers a dev-warning, because the overlap arithmetic
 assumes one diameter and a set reads as one unit. The group is `role="group"`, named

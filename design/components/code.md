@@ -20,7 +20,7 @@ interface CodeProps {
 
 | Part | Tokens |
 | --- | --- |
-| chip | `--pm-font-mono` · `--pm-text-sm-size` (fixed, not relative: code in sm and md prose is set at the sm step, so a page has one mono size) · `--pm-text-primary` · `--pm-bg-subtle` · radius `--pm-radius-sm` · padding-inline `--pm-space-1` |
+| chip | `--pm-font-mono` · `--pm-text-sm-size` (fixed, not relative: code in sm and md prose is set at the sm step, so a page has one mono size) · `--pm-text-primary` · `--pm-neutral-subtle` · radius `--pm-radius-sm` · padding-inline `--pm-space-1` |
 | a long string | `overflow-wrap: anywhere` · `box-decoration-break: clone`. A string with no break in it (a URI, a key) breaks inside the chip where it would overflow, so it never widens the page. Each line's part keeps the padding and the radius where the engine supports the unprefixed declaration, and elsewhere the chip's ends are on its first and last lines. SwiftUI and Compose wrap the text the same way. |
 
 ## States

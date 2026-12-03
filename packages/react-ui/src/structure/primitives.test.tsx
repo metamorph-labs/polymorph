@@ -332,7 +332,7 @@ describe('Avatar.Group', () => {
     expect(chip.closest('[aria-hidden]')).toBeNull()
     // Read as text, so one step stronger than the fallback glyph's muted colour.
     expect(getComputedStyle(chip).color).toBe(tokenColor('--pm-text-secondary'))
-    expect(getComputedStyle(chip).backgroundColor).toBe(tokenColor('--pm-bg-subtle'))
+    expect(getComputedStyle(chip).backgroundColor).toBe(tokenColor('--pm-neutral-subtle'))
   })
 
   it('draws every mark and no chip while the set fits', () => {

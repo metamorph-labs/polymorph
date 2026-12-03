@@ -11,7 +11,7 @@
   justify-content: center;
   overflow: hidden;
   color: var(--pm-text-muted);
-  background: var(--pm-bg-subtle);
+  background: var(--pm-neutral-subtle);
   border-radius: var(--pm-radius-pill);
 }
 
@@ -121,7 +121,7 @@
    registry's cross-file graph. */
 .surplus {
   color: var(--pm-text-secondary);
-  background: var(--pm-bg-subtle);
+  background: var(--pm-neutral-subtle);
 }
 
 .group .avatar {

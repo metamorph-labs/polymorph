@@ -9,7 +9,7 @@
   font-family: var(--pm-font-mono);
   font-size: var(--pm-text-sm-size);
   color: var(--pm-text-primary);
-  background: var(--pm-bg-subtle);
+  background: var(--pm-neutral-subtle);
   border-radius: var(--pm-radius-sm);
 
   /* A string with no break in it, such as a URI or a key, breaks inside the chip
