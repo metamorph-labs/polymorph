@@ -16,6 +16,7 @@
     "./toast-modal": "./src/toast-modal.ts",
     "./citation-route": "./src/citation-route.ts",
     "./phone-input-field": "./src/phone-input-field.ts",
+    "./context-menu-layout": "./src/context-menu-layout.ts",
     "./toast-timer": "./src/toast-timer.ts",
     "./focus-after-removal": "./src/focus-after-removal.ts",
     "./error-summary": "./src/error-summary.ts",

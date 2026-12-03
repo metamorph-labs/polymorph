@@ -14,7 +14,7 @@ the place a command lives**. Destructive items go through ConfirmDialog, as in M
 ## Anatomy
 
 ```
-[surface — the wrapped child: one element, the area that owns the commands]
+[surface — a span with no box, around the wrapped child: one element, the area that owns the commands]
 [content panel — at the press point]
   [item | separator | group-label | checkbox]*   (Menu's grammar)
 ```
@@ -24,7 +24,7 @@ the place a command lives**. Destructive items go through ConfirmDialog, as in M
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
 | `entries` | `MenuEntry[]` | required | **`menu.md`'s grammar, reused verbatim**. The union keeps its name (Menu's spec calls them entries) and includes every arm menu.md defines: item, checkbox, separator, label and the one-level submenu. Only Menu changes the grammar; this member never extends it |
-| `children` | `ReactNode` | required | the surface: **one element**, which may be non-interactive, because the trigger is the *area*, not a control. The member merges into the child instead of wrapping it, because a wrapper element around a `Table.Row` would break the table |
+| `children` | `ReactNode` | required | the surface: **one element**, which may be non-interactive, because the trigger is the *area*, not a control. The member wraps it in a span with no box of its own (`display: contents`), which takes the gestures and takes no part in layout, so a wrapped `Table.Row` still renders as a row. The child lays out as the parent's own child would: a parent's rules for its children reach the span, and the child takes from it what places and sizes it (a Grid's span of columns, a flex item's sizing), unless its own recipe sets those |
 | `onOpenChange` | `(open: boolean) => void` | — | notification, for apps that pause row hover states or refresh entries on open |
 | `presentation` | `'auto' \| 'popover'` | `'auto'` | Menu's cell verbatim (`menu.md`; conventions §12): `'auto'` uses a sheet below `30rem`, `'popover'` keeps the press-point popper at every width. Same closed union, with no always-`'sheet'` value |
 
@@ -75,7 +75,7 @@ above applies at every width.
 
 | Entry | Render | Expect |
 | --- | --- | --- |
-| closed | a Card surface wrapped, full entry mix given (plain/icon/kbd/danger/disabled + separator + label + checkbox) | surface renders without a wrapper; nothing else visible |
+| closed | a Card surface wrapped, full entry mix given (plain/icon/kbd/danger/disabled + separator + label + checkbox) | the surface renders with no box around it; nothing else visible |
 | **the pairing** | a Relay ticket row (`Table.Row`) wrapped, with its trailing overflow Menu rendered open (Menu's own `defaultOpen`), both fed one `entries` value — Assign to me / Snooze / separator / Archive | the same commands reachable from both; the row still renders as a row, and the open Menu shows them |
 
 **No public prop** renders the open panel, because there is no `open` prop. Under the

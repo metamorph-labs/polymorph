@@ -629,6 +629,10 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   Which arrangement a MasterDetailPage draws at a width, and where focus goes when its detail
   comes or goes or the page crosses its breakpoint, are held by `masterDetailLaw`
   (`packages/conformance/src/master-detail.ts`), which every shell's `master-detail-page.test`
+  calls with a mount of its own, and the React member's test too. That a ContextMenu's child in
+  a Grid takes the columns the Cards beside it take, through the span with no box the member
+  wraps it in, is held by `contextMenuLayoutLaw`
+  (`packages/conformance/src/context-menu-layout.ts`), which every shell's `context-menu.test`
   calls with a mount of its own, and the React member's test too.
 - **The value a field reports.** A statement reads a part's state, and not what a handler
   receives. What a PhoneInput reports after typing, a commit, a country chosen and a paste, the
