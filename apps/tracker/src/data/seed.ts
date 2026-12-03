@@ -536,7 +536,16 @@ function buildProjectIssues(
     // The moments its status changed, spread between the day it was written and the day it was
     // finished, or yesterday for an issue still open.
     const closed = status === 'done' || status === 'cancelled'
-    const lead = closed ? Math.min(daysAgo - 1, random.int(2, 24)) : daysAgo - 1
+    // Half of what was finished lately was finished in the cycle today is in, so the cycle has a
+    // pace to show.
+    const sinceStart = current === undefined ? 0 : daysBetween(current.start, today)
+    const lately =
+      status === 'done' && pin === undefined && sinceStart > 0 && daysAgo <= 60 && random.next() < 0.3
+    const lead = lately
+      ? Math.max(1, daysAgo - random.int(1, sinceStart))
+      : closed
+        ? Math.min(daysAgo - 1, random.int(2, 24))
+        : daysAgo - 1
     const path = pathTo(status)
     const activity: Activity[] = [{ id: id('act'), at: createdAt, actorId: reporterId, kind: 'created' }]
     let lastAt = createdAt
@@ -643,12 +652,12 @@ function buildProjectIssues(
       status === 'done'
         ? cycleOn(cycles, lastDay)
         : status === 'in-progress' || status === 'in-review'
-          ? pin !== undefined || random.next() < 0.7
+          ? pin !== undefined || random.next() < 0.5
             ? current
             : undefined
           : status === 'todo'
             ? random.weighted([
-                [current, pin === undefined ? 25 : 1000],
+                [current, pin === undefined ? 12 : 1000],
                 [next, 35],
                 [undefined, 40],
               ])
