@@ -36,13 +36,6 @@
   min-inline-size: min(100%, calc(var(--pm-space-10) * 2.5));
 }
 
-/* A title edited in place grows from DetailPage's identity basis rather than from its content,
-   so the field takes the width the column already has, and the actions keep their place when
-   it opens. */
-.text:has(> .titleRow) {
-  flex-basis: calc(var(--pm-space-10) * 3);
-}
-
 .title {
   font-family: var(--pm-text-2xl-family);
   font-size: var(--pm-text-2xl-size);
@@ -91,20 +84,30 @@
   );
 }
 
-/* While the field is open the `<h1>` keeps the saved title for assistive technology and leaves
-   the layout (the conventions' `visuallyHidden` clip), and the field takes the row. */
+/* While the field is open the `<h1>` and the field share one grid cell. The `<h1>` keeps the
+   saved title for assistive technology, clipped to nothing (the conventions' `visuallyHidden`
+   clip, in the flow), and it keeps the width it asked for with the edit control beside it. The
+   field asks for no width of its own and fills the cell. So the text asks for the same width
+   open and closed, and the actions do not move when the field opens. */
+.titleRow:has([data-editing]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .titleRow:has([data-editing]) > .title {
-  position: absolute;
-  inline-size: 1px;
+  grid-area: 1 / 1;
   block-size: 1px;
-  padding: 0;
+  padding-block: 0;
+  padding-inline-end: calc(var(--pm-control-height-lg) + var(--pm-space-2));
   overflow: hidden;
   white-space: nowrap;
   clip-path: inset(50%);
 }
 
 .titleRow:has([data-editing]) > .titleEdit {
-  flex: 1 1 0;
+  grid-area: 1 / 1;
+  inline-size: 0;
+  min-inline-size: 100%;
 }
 
 /* Limited to about 75 characters, because longer lines are hard to read. Its own width is
