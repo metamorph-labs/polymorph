@@ -8,7 +8,7 @@ import { cardRecordLaw } from '@polymorph/conformance/card-record'
 import { cardWarningsLaw } from '@polymorph/conformance/card-warnings'
 import { reactAdapter } from '../conformance/react'
 import { tokenColor, tokenLength } from '../controls/token-probe'
-import { installTestTheme } from '@polymorph/engine/testing'
+import { fixedWidthHost, installTestTheme } from '@polymorph/engine/testing'
 import { Stack } from '../layout/Stack'
 import { Badge, BADGE_TONES, BADGE_VARIANTS, type BadgeProps } from './Badge'
 import { Card, type CardProps } from './Card'
@@ -30,6 +30,17 @@ beforeAll(installTestTheme)
 
 function mount(node: React.ReactElement): HTMLElement {
   return render(node).container.firstElementChild as HTMLElement
+}
+
+/**
+ * A member drawn in a container of `width` px. A member answers the nearest container around
+ * it, never its own box, so the narrow step (`docs/layout.md`, "Narrow spacing") is tested in
+ * one. 800 and 400 sit far from the `40rem` line on either side.
+ */
+function inContainer(width: number, node: React.ReactElement): HTMLElement {
+  const host = fixedWidthHost(width)
+  host.style.containerType = 'inline-size'
+  return render(node, { container: host }).container.firstElementChild as HTMLElement
 }
 
 describe('the closed surfaces', () => {
@@ -71,6 +82,23 @@ describe('Card', () => {
 
   it('renders a section element when asked', () => {
     expect(mount(<Card as="section" />).tagName).toBe('SECTION')
+  })
+
+  it('takes the surface inset in a wide container and its narrow companion in a narrow one', () => {
+    const wide = getComputedStyle(inContainer(800, <Card>content</Card>))
+    expect(wide.paddingTop).toBe(tokenLength('--pm-inset-surface'))
+    const narrow = getComputedStyle(inContainer(400, <Card>content</Card>))
+    expect(narrow.paddingTop).toBe(tokenLength('--pm-inset-surface-narrow'))
+    expect(narrow.paddingLeft).toBe(tokenLength('--pm-inset-surface-narrow'))
+    // One space step smaller: the test theme assigns the surface inset `space-6`.
+    expect(tokenLength('--pm-inset-surface-narrow')).toBe(tokenLength('--pm-space-5'))
+  })
+
+  it('keeps a small card’s pane inset, and a padding patch, in a narrow container', () => {
+    const small = inContainer(400, <Card size="sm">content</Card>)
+    expect(getComputedStyle(small).paddingTop).toBe(tokenLength('--pm-inset-pane'))
+    const patched = inContainer(400, <Card patch={{ p: 4 }}>content</Card>)
+    expect(getComputedStyle(patched).paddingTop).toBe(tokenLength('--pm-space-4'))
   })
 })
 
@@ -819,6 +847,16 @@ describe('PageHeader', () => {
   it('renders no actions row when there are none', () => {
     const header = mount(<PageHeader title="Tickets" />)
     expect(header.children).toHaveLength(1)
+  })
+
+  it('steps its title down one type step in a narrow container', () => {
+    // The page the header sits on is the container; a plain one stands in for it here.
+    const wide = inContainer(800, <PageHeader title="Tickets" />).querySelector('h1') as HTMLElement
+    expect(getComputedStyle(wide).fontSize).toBe(tokenLength('--pm-text-2xl-size'))
+    const narrow = inContainer(400, <PageHeader title="Tickets" />)
+    const title = narrow.querySelector('h1') as HTMLElement
+    expect(getComputedStyle(title).fontSize).toBe(tokenLength('--pm-text-xl-size'))
+    expect(getComputedStyle(narrow).paddingBottom).toBe(tokenLength('--pm-space-5'))
   })
 })
 
