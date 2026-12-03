@@ -73,6 +73,18 @@ describe('the keyboard', () => {
     expect(window.location.pathname).toBe(`/issues/${issue.id}`)
   })
 
+  it('runs what the typed words leave on Enter', async () => {
+    open('/issues')
+    await userEvent.keyboard('{Control>}k{/Control}')
+    const palette = await screen.findByRole('dialog', { name: 'Search and commands' })
+    await userEvent.keyboard('team')
+    await vi.waitFor(() =>
+      expect(within(palette).getAllByRole('option')[0]?.textContent).toContain('Team'),
+    )
+    await userEvent.keyboard('{Enter}')
+    expect(await screen.findByRole('heading', { name: 'Team', level: 1 })).toBeTruthy()
+  })
+
   it('goes to a destination on G then its letter', async () => {
     open('/my-work')
     await userEvent.keyboard('g')

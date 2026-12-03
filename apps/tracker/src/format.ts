@@ -31,7 +31,7 @@ export function dueText(due: string, today: string, open: boolean): string {
   const days = daysBetween(today, due)
   if (days === 0) return 'Today'
   if (days === 1) return 'Tomorrow'
-  if (days === -1 && open) return 'Yesterday'
+  if (days === -1 && open) return '1 day late'
   if (days < 0 && open) return `${-days} days late`
   return shortDay(due, today)
 }

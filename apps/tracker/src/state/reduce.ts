@@ -66,7 +66,7 @@ export const DEFAULT_PREFS: Prefs = {
   perPage: 25,
   startPage: 'my-work',
   shortcuts: true,
-  columns: ['status', 'priority', 'assignee', 'labels', 'due', 'updated'],
+  columns: ['status', 'priority', 'assignee', 'due', 'updated'],
   notifyAssigned: true,
   notifyMentions: true,
   notifyStatus: true,

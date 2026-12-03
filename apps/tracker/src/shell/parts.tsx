@@ -75,7 +75,7 @@ export function DueBadge({ issue }: { issue: Issue }) {
   const { data } = useApp()
   if (issue.due === null) return null
   const text = dueText(issue.due, data.today, isOpen(issue))
-  if (isOverdue(issue, data.today)) return <Badge tone="danger">{WORDS.issue.overdue(text)}</Badge>
+  if (isOverdue(issue, data.today)) return <Badge tone="danger">{text}</Badge>
   return <Text size="sm">{text}</Text>
 }
 
@@ -113,10 +113,12 @@ interface PersonLinkProps {
   personId: string | null
   /** Draws the avatar before the name. */
   avatar?: boolean
+  /** Draws the first name only, for a table column. The hover card holds the full name. */
+  short?: boolean
 }
 
 /** A person as a link to their profile, with a preview on hover and focus. */
-export function PersonLink({ personId, avatar = true }: PersonLinkProps) {
+export function PersonLink({ personId, avatar = true, short = false }: PersonLinkProps) {
   const { person } = useApp()
   const found = person(personId)
   if (found === undefined) {
@@ -131,7 +133,7 @@ export function PersonLink({ personId, avatar = true }: PersonLinkProps) {
       {avatar ? <Avatar name={found.name} size="sm" /> : null}
       <HoverCard content={<PersonCard person={found} />}>
         <Link href={paths.person(found.id)} variant="standalone">
-          {found.name}
+          {short ? (found.name.split(' ')[0] ?? found.name) : found.name}
         </Link>
       </HoverCard>
     </Inline>

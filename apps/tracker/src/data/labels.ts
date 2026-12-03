@@ -16,7 +16,7 @@ export const PRIORITY_LABEL: Record<Priority, string> = {
   high: 'High',
   medium: 'Medium',
   low: 'Low',
-  none: 'No priority',
+  none: 'None',
 }
 
 export const FIELD_LABEL: Record<ActivityField, string> = {

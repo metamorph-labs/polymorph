@@ -33,6 +33,7 @@ export function CyclesPage({ cycleId }: CyclesPageProps) {
   const { data, state } = app
   const words = WORDS.cycles
   const today = data.today
+  const current = data.cycles.find((cycle) => phaseOf(cycle, today) === 'current')
   const chosen = app.cycle(cycleId)
 
   return (
@@ -45,7 +46,18 @@ export function CyclesPage({ cycleId }: CyclesPageProps) {
       emptyState={
         cycleId !== null && chosen === undefined
           ? { icon: 'warning', title: words.notFound }
-          : { icon: 'time', title: words.emptyTitle, description: words.emptyBody }
+          : {
+              icon: 'time',
+              title: words.emptyTitle,
+              description: words.emptyBody,
+              action:
+                current === undefined ? undefined : (
+                  <Button
+                    label={words.openCurrent(current.name)}
+                    onClick={() => navigate(paths.cycle(current.id))}
+                  />
+                ),
+            }
       }
       list={
         <List label={words.list}>

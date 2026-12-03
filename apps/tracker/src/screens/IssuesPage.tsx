@@ -118,7 +118,7 @@ export function IssuesPage() {
       key: 'assignee',
       header: words.columns.assignee,
       sortable: true,
-      cell: (issue) => <PersonLink personId={issue.assigneeId} />,
+      cell: (issue) => <PersonLink personId={issue.assigneeId} short />,
     },
     labels: {
       key: 'labels',
