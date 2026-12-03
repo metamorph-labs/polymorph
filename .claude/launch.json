@@ -28,6 +28,132 @@
         "--strictPort"
       ],
       "port": 5274
+    },
+    {
+      "name": "tracker",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/tracker",
+        "exec",
+        "vite",
+        "--port",
+        "5281",
+        "--strictPort"
+      ],
+      "port": 5281
+    },
+    {
+      "name": "ops",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/ops",
+        "exec",
+        "vite",
+        "--port",
+        "5282",
+        "--strictPort"
+      ],
+      "port": 5282
+    },
+    {
+      "name": "mail",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/mail",
+        "exec",
+        "vite",
+        "--port",
+        "5283",
+        "--strictPort"
+      ],
+      "port": 5283
+    },
+    {
+      "name": "wiki",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/wiki",
+        "exec",
+        "vite",
+        "--port",
+        "5284",
+        "--strictPort"
+      ],
+      "port": 5284
+    },
+    {
+      "name": "scheduler",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/scheduler",
+        "exec",
+        "vite",
+        "--port",
+        "5285",
+        "--strictPort"
+      ],
+      "port": 5285
+    },
+    {
+      "name": "analytics",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/analytics",
+        "exec",
+        "vite",
+        "--port",
+        "5286",
+        "--strictPort"
+      ],
+      "port": 5286
+    },
+    {
+      "name": "studio",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/studio",
+        "exec",
+        "vite",
+        "--port",
+        "5287",
+        "--strictPort"
+      ],
+      "port": 5287
+    },
+    {
+      "name": "research",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/research",
+        "exec",
+        "vite",
+        "--port",
+        "5288",
+        "--strictPort"
+      ],
+      "port": 5288
+    },
+    {
+      "name": "landing",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": [
+        "--filter",
+        "@polymorph/landing",
+        "exec",
+        "vite",
+        "--port",
+        "5289",
+        "--strictPort"
+      ],
+      "port": 5289
     }
   ]
 }
