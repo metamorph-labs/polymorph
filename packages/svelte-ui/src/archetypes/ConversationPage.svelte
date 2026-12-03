@@ -114,6 +114,10 @@ const effect2 = () => {
   )
 }
 watchEffect(effect2)
+const effect3 = () => {
+  slots.aside && narrow && (asideOpen = true)
+}
+watchEffect(effect3, { watch: () => Boolean(slots.aside), mount: false })
 </script>
 
 {@render joined.start?.()

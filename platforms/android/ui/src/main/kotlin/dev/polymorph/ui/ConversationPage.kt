@@ -21,7 +21,9 @@
 //   header's actions gain an outline/neutral/sm Button with the `artifact`
 //   glyph, named `asideLabel`, that opens the aside in Drawer, the web's
 //   container for it: from the end at `lg`, titled `asideLabel`, which on a
-//   phone is Drawer's sheet. Widening the page closes it.
+//   phone is Drawer's sheet. An aside that arrives after the page is drawn
+//   opens the drawer, and one the page is drawn with waits behind the toggle.
+//   Widening the page closes it.
 //
 // The load status (`design/native/screen-contract.md`): the header renders in
 // every state. `loading` draws Skeleton turns in the thread's place and
@@ -83,6 +85,14 @@ object PMConversationPage : PMConversationPageRendering {
             val split = aside != null && page >= PMRecipe.conversationOneColumnBelow
             // Widening the page closes the drawer.
             LaunchedEffect(split) { if (split) drawer = false }
+            // An aside that arrives after the page is drawn, below the breakpoint, opens its
+            // drawer; one the page is drawn with waits behind its toggle.
+            val given = aside != null
+            var hadAside by remember { mutableStateOf(given) }
+            LaunchedEffect(given) {
+                if (given && !hadAside && !split) drawer = true
+                hadAside = given
+            }
             val attributes = buildMap {
                 put("status", status.kind)
                 if (aside != null) put("aside", if (split) "split" else "drawer")

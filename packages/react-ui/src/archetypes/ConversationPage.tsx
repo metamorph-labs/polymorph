@@ -37,6 +37,9 @@ import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
  * the composer's draft and focus and the thread's scroll stay when the aside
  * comes, goes or moves into the drawer.
  *
+ * Below the breakpoint, an aside that arrives after the page is drawn opens
+ * its drawer, and one the page is drawn with waits behind its toggle.
+ *
  * It owns the `--pm-page-*` scope on its root, like every page archetype.
  */
 
@@ -119,6 +122,15 @@ export function ConversationPage({
   }, [])
 
   const withAside = aside !== undefined
+
+  // An aside that arrives after the page is drawn, below the breakpoint, opens its drawer: the
+  // toggle joining the header is all the reader would otherwise see of it. An aside the page is
+  // drawn with stays behind its toggle until a person presses it.
+  const hadAside = useRef(withAside)
+  useLayoutEffect(() => {
+    if (withAside && !hadAside.current && narrow) setAsideOpen(true)
+    hadAside.current = withAside
+  }, [withAside, narrow])
 
   return (
     <div

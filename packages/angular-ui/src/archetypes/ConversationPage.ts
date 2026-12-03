@@ -18,6 +18,7 @@ import {
   elementRef,
   mountEffect,
   useMember,
+  watchMeasured,
   type Emitted,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
@@ -147,6 +148,11 @@ export class ConversationPage {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
     mountEffect(() => this.effect2())
+    watchMeasured(
+      () => Boolean(this.$.filled('aside')),
+      () => this.effect3(),
+      false,
+    )
   }
 
   protected e1() {
@@ -269,5 +275,9 @@ export class ConversationPage {
       Boolean(this.$.filled('aside')) && this.$p.asideLabel === undefined,
       'ConversationPage: an `aside` needs an `asideLabel`, which names the split’s separator, the drawer and its toggle.',
     )
+  }
+
+  private effect3(): void {
+    void (this.$.filled('aside') && this.narrow.value && (this.asideOpen.value = true))
   }
 }

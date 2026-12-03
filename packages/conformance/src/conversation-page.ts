@@ -15,7 +15,9 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * The thread and the composer are the application's, and what they hold is
  * theirs: a draft the application does not keep, the field that has focus, the
  * place the reader has scrolled to. The page keeps them by keeping the same
- * elements, so the law reads the elements as well as what they hold.
+ * elements, so the law reads the elements as well as what they hold. Below the
+ * breakpoint an aside that arrives opens its drawer, which takes focus by
+ * Drawer's policy and gives it back to the field when it closes.
  */
 
 /** What the law sets on the page and its host. */
@@ -78,6 +80,9 @@ const log = (): HTMLElement => {
   return element
 }
 
+/** The aside's drawer while it is open: the modal dialog the page draws it in. */
+const drawer = (): HTMLElement | null => document.querySelector<HTMLElement>('[role="dialog"]')
+
 /** Two frames, in which a shell has drawn a change and run what follows it. */
 const frames = () =>
   new Promise<void>((resolve) =>
@@ -125,13 +130,18 @@ export function conversationPageLaw({ shell, mount }: ConversationPageLaw): void
       return { input, thread }
     }
 
-    /** The same field with the same draft and focus, and the same thread at the same place. */
-    function kept({ input, thread }: { input: HTMLTextAreaElement; thread: HTMLElement }) {
+    /** The same field with the same draft, and the same thread at the same place. */
+    function held({ input, thread }: { input: HTMLTextAreaElement; thread: HTMLElement }) {
       expect(field()).toBe(input)
       expect(input.value).toBe(DRAFT)
-      expect(document.activeElement).toBe(input)
       expect(log()).toBe(thread)
       expect(thread.scrollTop).toBe(SCROLLED)
+    }
+
+    /** What `held` reads, and the focus still in the field. */
+    function kept(written: { input: HTMLTextAreaElement; thread: HTMLElement }) {
+      held(written)
+      expect(document.activeElement).toBe(written.input)
     }
 
     it('keeps the draft, the focus and the thread’s place when the aside arrives beside the thread', async () => {
@@ -148,13 +158,36 @@ export function conversationPageLaw({ shell, mount }: ConversationPageLaw): void
       kept(written)
     })
 
-    it('keeps them when the aside arrives and leaves below the breakpoint', async () => {
+    it('opens the drawer when the aside arrives below the breakpoint, and gives the field its focus back when it closes', async () => {
       const { set } = await draw({ width: NARROW })
       const written = await write()
       await set({ aside: true })
+      await vi.waitFor(() => expect(drawer()?.textContent).toContain('artifact'))
+      held(written)
+      await vi.waitFor(() => expect(drawer()?.contains(document.activeElement)).toBe(true))
+      await userEvent.keyboard('{Escape}')
+      await vi.waitFor(() => expect(drawer()).toBeNull())
+      await vi.waitFor(() => expect(document.activeElement).toBe(written.input))
       kept(written)
       await set({ aside: false })
       kept(written)
+    })
+
+    it('keeps the draft and the thread’s place when the aside leaves with its drawer open', async () => {
+      const { set } = await draw({ width: NARROW })
+      const written = await write()
+      await set({ aside: true })
+      await vi.waitFor(() => expect(drawer()).not.toBeNull())
+      await set({ aside: false })
+      await vi.waitFor(() => expect(drawer()).toBeNull())
+      held(written)
+    })
+
+    it('leaves the drawer closed for an aside the page is drawn with below the breakpoint', async () => {
+      await draw({ width: NARROW, aside: true })
+      await frames()
+      await frames()
+      expect(drawer()).toBeNull()
     })
 
     it('keeps them when the page crosses its breakpoint with an aside', async () => {

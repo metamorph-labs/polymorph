@@ -74,6 +74,12 @@ behind a Drawer (`side="end"`, `size="lg"`) opened from an outline Button in
 the header named `asideLabel`. A narrow page loses the split, never the
 content.
 
+Below the breakpoint, an aside that arrives after the page is drawn opens its
+drawer, because the toggle that joins the header is all the reader would
+otherwise see of it. The drawer takes focus by Drawer's policy and gives it
+back when it closes. An aside the page is drawn with stays behind its toggle
+until a person presses it, and widening closes the drawer in either case.
+
 The body is always SplitPane, and the aside is its end pane only while it sits
 beside the thread; otherwise the split draws the conversation alone
 (`split-pane.md`). The conversation is therefore the same element in every

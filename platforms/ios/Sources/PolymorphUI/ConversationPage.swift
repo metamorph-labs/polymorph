@@ -34,10 +34,12 @@
 //   header's actions gain an outline/neutral/sm Button with the `artifact`
 //   glyph, named `asideLabel`, that opens the aside in Drawer, the web's
 //   container for it: from the end at `lg`, titled `asideLabel`, which on
-//   iPhone is Drawer's sheet and on iPad its side panel. Widening the page
-//   closes it. Crossing the breakpoint moves the composer between the page's
-//   foot and the split's pane, so a draft the app does not hold in `value` is
-//   lost there, as it is on the web.
+//   iPhone is Drawer's sheet and on iPad its side panel. An aside that arrives
+//   after the page is drawn opens the drawer, and one the page is drawn with
+//   waits behind the toggle. Widening the page closes it. Crossing the
+//   breakpoint moves the composer between the page's foot and the split's
+//   pane, so a draft the app does not hold in `value` is lost there. The web's
+//   page keeps it, because its body is always the split.
 //
 // The load status (`design/native/screen-contract.md`): the header renders in
 // every state. `loading` draws Skeleton turns in the thread's place and
@@ -84,6 +86,11 @@ public struct PMConversationPage: PMConversationPageRendering {
         .frame(width: proxy.size.width, height: proxy.size.height, alignment: .top)
         .onChange(of: narrow) { _, now in
           if !now { asideOpen = false }
+        }
+        // An aside that arrives after the page is drawn, below the breakpoint,
+        // opens its drawer; one the page is drawn with waits behind its toggle.
+        .onChange(of: props.aside != nil) { was, now in
+          if now, !was, narrow { asideOpen = true }
         }
     }
     // The page's height with the keyboard down: the region it is given, grown

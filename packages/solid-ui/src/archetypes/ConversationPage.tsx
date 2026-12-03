@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, onCleanup, onMount, type JSX } from 'solid-js'
 
 import {
   claimSlot,
@@ -15,6 +15,7 @@ import {
   elementRef,
   resolveSlot,
   scope,
+  watchEffect,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
 import Button from '../controls/Button'
@@ -94,6 +95,14 @@ export default function ConversationPage(given: ConversationPageProps): JSX.Elem
       )
     }
     onMount(effect2)
+    const effect3 = () => {
+      void (asideSlot.filled() && narrow.value && (asideOpen.value = true))
+    }
+    watchEffect(
+      createMemo(() => Boolean(asideSlot.filled())),
+      effect3,
+      false,
+    )
     return (
       <div
         class={styles.page}

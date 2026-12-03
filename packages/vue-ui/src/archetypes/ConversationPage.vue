@@ -6,7 +6,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { devWarning, useListening, useTrackedSlots } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
@@ -72,6 +72,10 @@ const effect2 = () => {
   )
 }
 onMounted(effect2)
+const effect3 = () => {
+  slots.aside && narrow.value && (asideOpen.value = true)
+}
+watch(() => Boolean(slots.aside), effect3, { flush: 'post' })
 </script>
 
 <template>

@@ -77,6 +77,10 @@ const boxed = (instance: FixtureInstance): StateEntry['many'] => ({
  * arrangement, so what the thread and the composer hold stays when the aside
  * comes, goes or moves into the drawer.
  *
+ * Below the breakpoint, an aside that arrives after the page is drawn opens
+ * its drawer, because the toggle joining the header is all the reader would
+ * otherwise see of it. An aside the page is drawn with waits behind its toggle.
+ *
  * React pairs `aside` with `asideLabel` in its props' type, so an aside cannot
  * go unnamed there. A slot and a prop cannot be paired in a type, so an aside
  * without its name is a development warning here.
@@ -93,6 +97,12 @@ export default describeMember({
     { run: 'measure()', resize: ['root'] },
     {
       run: "devWarning(Boolean(slots.aside) && asideLabel === undefined, 'ConversationPage: an `aside` needs an `asideLabel`, which names the split’s separator, the drawer and its toggle.')",
+    },
+    // An aside that arrives after the page is drawn, below the breakpoint, opens its drawer.
+    {
+      watch: 'Boolean(slots.aside)',
+      mount: false,
+      run: 'slots.aside && narrow && (asideOpen = true)',
     },
   ],
   template: el(
