@@ -1,4 +1,5 @@
 import { cardMediaLaw } from '@polymorph/conformance/card-media'
+import { cardRecordLaw } from '@polymorph/conformance/card-record'
 import { cardWarningsLaw, type CardWarningCase } from '@polymorph/conformance/card-warnings'
 import { create } from '@polymorph/elements'
 
@@ -12,6 +13,9 @@ import './Card'
  * the page's markup, through the elements' adapter.
  */
 cardMediaLaw({ shell: 'Elements', adapter: elementsAdapter })
+
+/** Its record (`card.md`, The record), as `@polymorph/conformance/card-record` states it. */
+cardRecordLaw({ shell: 'Elements', adapter: elementsAdapter })
 
 /** Each case of `@polymorph/conformance/card-warnings`, as a page's script makes it. */
 function warningCase(kind: CardWarningCase): unknown {

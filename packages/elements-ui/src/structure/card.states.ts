@@ -8,12 +8,15 @@
  */
 import { create, type ComponentStates } from '@polymorph/elements'
 
+import '../controls/Button'
 import '../layout/Inline'
 import '../layout/Stack'
+import './Avatar'
 import './Badge'
 import './Card'
 import './Carousel'
 import './Image'
+import './Meter'
 
 export const states: ComponentStates = {
   component: 'Card',
@@ -212,6 +215,55 @@ export const states: ComponentStates = {
         ]
       },
       expect: { 'data-interactive': '', 'data-media': '' },
+    },
+    {
+      name: 'small — the pane inset, for a card that is one of many',
+      html: `<poly-card size="sm">
+  <poly-stack gap="3">
+    <poly-inline gap="2">
+      <poly-badge tone="accent">Open</poly-badge>
+      <poly-badge>Billing</poly-badge>
+    </poly-inline>
+    <p>A card is a bounded surface. What goes in it composes freely.</p>
+  </poly-stack>
+</poly-card>`,
+      subject: 'poly-card',
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'a record — a mark, a name, a line under it and a status, then the measure',
+      html: `<poly-card title="Priya Raman" description="Design lead, Platform">
+  <poly-avatar slot="leading" name="Priya Raman"></poly-avatar>
+  <poly-badge slot="trailing" tone="success">Available</poly-badge>
+  <poly-meter label="Load" value="6" max="8" value-text="6 of 8 issues"></poly-meter>
+</poly-card>`,
+      subject: 'poly-card',
+    },
+    {
+      name: 'a linked record under a picture — the link covers the name and the status',
+      html: `<poly-card size="sm" href="#album-harbour" label="Open the album Harbour" title="Harbour" description="24 photographs">
+  <poly-image slot="media" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E" alt="A harbour at dusk" aspect-ratio="1.7777777777777777" fit="cover"></poly-image>
+  <poly-badge slot="trailing">Shared</poly-badge>
+</poly-card>`,
+      subject: 'poly-card',
+      expect: { 'data-interactive': '', 'data-media': '', 'data-size': 'sm' },
+    },
+    {
+      name: 'a record whose name and line are long — they wrap inside the card',
+      html: `<poly-card size="sm" title="quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives" description="Owned by the finance platform team; quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives-0001-of-0042">
+  <poly-avatar slot="leading" name="Finance Platform"></poly-avatar>
+  <poly-badge slot="trailing" tone="warning">Overdue</poly-badge>
+</poly-card>`,
+      subject: 'poly-card',
+    },
+    {
+      name: 'a record with a control at its end — in a card with no link it takes its own press',
+      html: `<poly-card title="Priya Raman" description="Design lead, Platform">
+  <poly-avatar slot="leading" name="Priya Raman"></poly-avatar>
+  <poly-button slot="trailing" variant="ghost" tone="neutral" size="sm" icon-only icon="overflow" label="More for Priya Raman"></poly-button>
+  <poly-meter label="Load" value="6" max="8" value-text="6 of 8 issues"></poly-meter>
+</poly-card>`,
+      subject: 'poly-card',
     },
   ],
 }

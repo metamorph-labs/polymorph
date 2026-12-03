@@ -8,11 +8,14 @@ import { h } from 'vue'
 
 import type { ComponentStates } from '@polymorph/vue'
 
+import Avatar from './Avatar.vue'
 import Badge from './Badge.vue'
+import Button from '../controls/Button.vue'
 import Card from './Card.vue'
 import Carousel from './Carousel.vue'
 import Image from './Image.vue'
 import Inline from '../layout/Inline.vue'
+import Meter from './Meter.vue'
 import Stack from '../layout/Stack.vue'
 
 export const states: ComponentStates = {
@@ -418,6 +421,122 @@ export const states: ComponentStates = {
           },
         ),
       expect: { 'data-interactive': '', 'data-media': '' },
+    },
+    {
+      name: 'small — the pane inset, for a card that is one of many',
+      render: (overrides = {}) =>
+        h(
+          Card,
+          { size: 'sm', ...overrides },
+          {
+            default: () => [
+              h(
+                Stack,
+                { gap: 3 },
+                {
+                  default: () => [
+                    h(
+                      Inline,
+                      { gap: 2 },
+                      {
+                        default: () => [
+                          h(Badge, { tone: 'accent' }, { default: () => ['Open'] }),
+                          h(Badge, {}, { default: () => ['Billing'] }),
+                        ],
+                      },
+                    ),
+                    h('p', {}, ['A card is a bounded surface. What goes in it composes freely.']),
+                  ],
+                },
+              ),
+            ],
+          },
+        ),
+      expect: { 'data-size': 'sm' },
+    },
+    {
+      name: 'a record — a mark, a name, a line under it and a status, then the measure',
+      render: (overrides = {}) =>
+        h(
+          Card,
+          { title: 'Priya Raman', description: 'Design lead, Platform', ...overrides },
+          {
+            leading: () => [h(Avatar, { name: 'Priya Raman' })],
+            trailing: () => [h(Badge, { tone: 'success' }, { default: () => ['Available'] })],
+            default: () => [
+              h(Meter, { label: 'Load', value: 6, max: 8, valueText: '6 of 8 issues' }),
+            ],
+          },
+        ),
+    },
+    {
+      name: 'a linked record under a picture — the link covers the name and the status',
+      render: (overrides = {}) =>
+        h(
+          Card,
+          {
+            size: 'sm',
+            href: '#album-harbour',
+            label: 'Open the album Harbour',
+            title: 'Harbour',
+            description: '24 photographs',
+            ...overrides,
+          },
+          {
+            media: () => [
+              h(Image, {
+                src: 'data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E',
+                alt: 'A harbour at dusk',
+                aspectRatio: 1.7777777777777777,
+                fit: 'cover',
+              }),
+            ],
+            trailing: () => [h(Badge, {}, { default: () => ['Shared'] })],
+          },
+        ),
+      expect: { 'data-interactive': '', 'data-media': '', 'data-size': 'sm' },
+    },
+    {
+      name: 'a record whose name and line are long — they wrap inside the card',
+      render: (overrides = {}) =>
+        h(
+          Card,
+          {
+            size: 'sm',
+            title: 'quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives',
+            description:
+              'Owned by the finance platform team; quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives-0001-of-0042',
+            ...overrides,
+          },
+          {
+            leading: () => [h(Avatar, { name: 'Finance Platform' })],
+            trailing: () => [h(Badge, { tone: 'warning' }, { default: () => ['Overdue'] })],
+          },
+        ),
+    },
+    {
+      name: 'a record with a control at its end — in a card with no link it takes its own press',
+      render: (overrides = {}) =>
+        h(
+          Card,
+          { title: 'Priya Raman', description: 'Design lead, Platform', ...overrides },
+          {
+            leading: () => [h(Avatar, { name: 'Priya Raman' })],
+            trailing: () => [
+              h(Button, {
+                variant: 'ghost',
+                tone: 'neutral',
+                size: 'sm',
+                iconOnly: true,
+                icon: 'overflow',
+                label: 'More for Priya Raman',
+              }),
+            ],
+            default: () => [
+              h(Meter, { label: 'Load', value: 6, max: 8, valueText: '6 of 8 issues' }),
+            ],
+          },
+        ),
     },
   ],
 }

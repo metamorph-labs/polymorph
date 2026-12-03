@@ -13,20 +13,22 @@ export const definition: ElementDefinition = {
   member: 'Card',
   props: {
     as: 'string',
+    description: 'string',
     headingLevel: 'number',
     href: 'string',
     label: 'string',
     patch: 'json',
+    size: 'string',
     title: 'string',
   },
   events: { onNavigate: { type: 'poly-navigate', listened: true } },
-  slots: ['children', 'media'],
+  slots: ['children', 'leading', 'media', 'trailing'],
 }
 
 /** The `<poly-card>` element. */
 export type PolyCardElement = MemberElement<
   CardProps,
-  'as' | 'headingLevel' | 'href' | 'label' | 'patch' | 'title'
+  'as' | 'description' | 'headingLevel' | 'href' | 'label' | 'patch' | 'size' | 'title'
 >
 
 export const PolyCard = define(definition, Card)

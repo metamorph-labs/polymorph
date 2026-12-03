@@ -1,6 +1,7 @@
 import { h, type VNode } from 'vue'
 
 import { cardMediaLaw } from '@polymorph/conformance/card-media'
+import { cardRecordLaw } from '@polymorph/conformance/card-record'
 import { cardWarningsLaw, type CardWarningCase } from '@polymorph/conformance/card-warnings'
 
 import { vueAdapter } from '../conformance/vue'
@@ -12,6 +13,9 @@ import Card from './Card.vue'
  * `@polymorph/conformance/card-media` states it for every web shell.
  */
 cardMediaLaw({ shell: 'Vue', adapter: vueAdapter })
+
+/** Its record (`card.md`, The record), as `@polymorph/conformance/card-record` states it. */
+cardRecordLaw({ shell: 'Vue', adapter: vueAdapter })
 
 /** Each case of `@polymorph/conformance/card-warnings`, as an application writes it. */
 function warningCase(kind: CardWarningCase): VNode {

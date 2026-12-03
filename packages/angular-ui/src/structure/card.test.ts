@@ -1,6 +1,7 @@
 import { Component, input } from '@angular/core'
 
 import { cardMediaLaw } from '@polymorph/conformance/card-media'
+import { cardRecordLaw } from '@polymorph/conformance/card-record'
 import { cardWarningsLaw, type CardWarningCase } from '@polymorph/conformance/card-warnings'
 
 import { angularAdapter } from '../conformance/angular'
@@ -12,6 +13,9 @@ import { Card } from './Card'
  * `@polymorph/conformance/card-media` states it for every web shell.
  */
 cardMediaLaw({ shell: 'Angular', adapter: angularAdapter })
+
+/** Its record (`card.md`, The record), as `@polymorph/conformance/card-record` states it. */
+cardRecordLaw({ shell: 'Angular', adapter: angularAdapter })
 
 /** Each case of `@polymorph/conformance/card-warnings`, as an application writes it. */
 @Component({

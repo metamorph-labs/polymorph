@@ -8,18 +8,21 @@ import { Component, input, type TemplateRef, ViewEncapsulation } from '@angular/
 
 import { Overrides, type ComponentStates } from '@polymorph/angular'
 
+import { Avatar } from './Avatar'
 import { Badge } from './Badge'
+import { Button, type ButtonProps } from '../controls/Button'
 import { Card, type CardProps } from './Card'
 import { Carousel, type CarouselProps } from './Carousel'
 import { Image, type ImageProps } from './Image'
 import { Inline, type InlineProps } from '../layout/Inline'
+import { Meter, type MeterProps } from './Meter'
 import { Stack, type StackProps } from '../layout/Stack'
 
 /** Card's entries, the one `entry` names. */
 @Component({
   selector: 'pm-card-states',
   encapsulation: ViewEncapsulation.None,
-  imports: [Badge, Card, Carousel, Image, Inline, Stack, Overrides],
+  imports: [Avatar, Badge, Button, Card, Carousel, Image, Inline, Meter, Stack, Overrides],
   // prettier-ignore
   template: `@switch (entry()) {
 @case (0) {<pm-card
@@ -186,6 +189,80 @@ tone="accent"
 >Open</pm-badge>
 <pm-badge>Billing</pm-badge></pm-inline>
 <p>A card is a bounded surface. What goes in it composes freely.</p></pm-stack></pm-card>}
+@case (10) {<pm-card
+size="sm"
+[pmOverrides]="overrides()"
+><pm-stack
+[gap]="e32()"
+><pm-inline
+[gap]="e33()"
+><pm-badge
+tone="accent"
+>Open</pm-badge>
+<pm-badge>Billing</pm-badge></pm-inline>
+<p>A card is a bounded surface. What goes in it composes freely.</p></pm-stack></pm-card>}
+@case (11) {<pm-card
+title="Priya Raman"
+description="Design lead, Platform"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=leading]"><pm-avatar
+name="Priya Raman"
+></pm-avatar></ng-container>
+<ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="success"
+>Available</pm-badge></ng-container>
+<pm-meter
+label="Load"
+[value]="e34()"
+[max]="e35()"
+valueText="6 of 8 issues"
+></pm-meter></pm-card>}
+@case (12) {<pm-card
+size="sm"
+href="#album-harbour"
+label="Open the album Harbour"
+title="Harbour"
+description="24 photographs"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=media]"><pm-image
+src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22320%22%20height%3D%22180%22%20viewBox%3D%220%200%20320%20180%22%3E%3Crect%20width%3D%22320%22%20height%3D%22180%22%20fill%3D%22%232f4a6b%22%2F%3E%3Ccircle%20cx%3D%22236%22%20cy%3D%2264%22%20r%3D%2226%22%20fill%3D%22%23f2c879%22%2F%3E%3Cpath%20d%3D%22M0%20180V126l80-40%2070%2050%2064-36%20106%2052v28z%22%20fill%3D%22%231c2f47%22%2F%3E%3C%2Fsvg%3E"
+alt="A harbour at dusk"
+[aspectRatio]="e36()"
+fit="cover"
+></pm-image></ng-container>
+<ng-container ngProjectAs="[slot=trailing]"><pm-badge>Shared</pm-badge></ng-container></pm-card>}
+@case (13) {<pm-card
+size="sm"
+title="quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives"
+description="Owned by the finance platform team; quarterly-reconciliation-of-the-eu-west-production-ledgers-and-their-archives-0001-of-0042"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=leading]"><pm-avatar
+name="Finance Platform"
+></pm-avatar></ng-container>
+<ng-container ngProjectAs="[slot=trailing]"><pm-badge
+tone="warning"
+>Overdue</pm-badge></ng-container></pm-card>}
+@case (14) {<pm-card
+title="Priya Raman"
+description="Design lead, Platform"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=leading]"><pm-avatar
+name="Priya Raman"
+></pm-avatar></ng-container>
+<ng-container ngProjectAs="[slot=trailing]"><pm-button
+variant="ghost"
+tone="neutral"
+size="sm"
+[iconOnly]="e37()"
+icon="overflow"
+label="More for Priya Raman"
+></pm-button></ng-container>
+<pm-meter
+label="Load"
+[value]="e38()"
+[max]="e39()"
+valueText="6 of 8 issues"
+></pm-meter></pm-card>}
 }`,
 })
 export class CardStates {
@@ -323,6 +400,38 @@ export class CardStates {
   protected e31(): InlineProps['gap'] {
     return 2
   }
+
+  protected e32(): StackProps['gap'] {
+    return 3
+  }
+
+  protected e33(): InlineProps['gap'] {
+    return 2
+  }
+
+  protected e34(): MeterProps['value'] {
+    return 6
+  }
+
+  protected e35(): MeterProps['max'] {
+    return 8
+  }
+
+  protected e36(): ImageProps['aspectRatio'] {
+    return 1.7777777777777777
+  }
+
+  protected e37(): ButtonProps['iconOnly'] {
+    return true
+  }
+
+  protected e38(): MeterProps['value'] {
+    return 6
+  }
+
+  protected e39(): MeterProps['max'] {
+    return 8
+  }
 }
 
 export const states: ComponentStates = {
@@ -348,5 +457,16 @@ export const states: ComponentStates = {
       name: 'a Carousel in a linked card’s media — its controls stay operable',
       expect: { 'data-interactive': '', 'data-media': '' },
     },
+    {
+      name: 'small — the pane inset, for a card that is one of many',
+      expect: { 'data-size': 'sm' },
+    },
+    { name: 'a record — a mark, a name, a line under it and a status, then the measure' },
+    {
+      name: 'a linked record under a picture — the link covers the name and the status',
+      expect: { 'data-interactive': '', 'data-media': '', 'data-size': 'sm' },
+    },
+    { name: 'a record whose name and line are long — they wrap inside the card' },
+    { name: 'a record with a control at its end — in a card with no link it takes its own press' },
   ],
 }
