@@ -328,7 +328,12 @@ function runTrend(def: TrendDef, context: RunContext): Result {
       : current.groups.map((group) => ({ key: group.key, label: group.label }))
 
   const data: ChartDatum[] = current.buckets.map((bucket, index) => {
-    const row: Record<string, string | number | null> = { date: isoOfDay(bucket) }
+    // Bars by month are named by the app, with the year: the chart writes a month as "Dec", and
+    // a year of months has two of them.
+    const named = def.display === 'bar' && grain === 'month'
+    const row: Record<string, string | number | null> = {
+      date: named ? context.bucketLabel(bucket, grain) : isoOfDay(bucket),
+    }
     if (dim === null) {
       row['current'] = scale(current.groups[0]?.values[index] ?? null)
       if (earlier !== null) row['previous'] = scale(earlier.groups[0]?.values[index] ?? null)

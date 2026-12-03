@@ -75,7 +75,13 @@ export function ReportChart({
         <LineChart
           data={result.empty ? [] : view.data}
           series={view.series}
-          x={{ key: 'date', scale: 'time', label: CHART.date }}
+          x={{
+            key: 'date',
+            scale: 'time',
+            label: CHART.date,
+            format: { style: 'date', granularity: view.grain === 'month' ? 'month' : 'day' },
+            ticks: 6,
+          }}
           y={{
             label: measure,
             format: format.chart(view.unit),
@@ -104,7 +110,13 @@ export function ReportChart({
         <AreaChart
           data={result.empty ? [] : view.data}
           series={view.series}
-          x={{ key: 'date', scale: 'time', label: CHART.date }}
+          x={{
+            key: 'date',
+            scale: 'time',
+            label: CHART.date,
+            format: { style: 'date', granularity: view.grain === 'month' ? 'month' : 'day' },
+            ticks: 6,
+          }}
           y={{ label: measure, format: format.chart(view.unit) }}
           annotations={view.annotations}
           size={size}
@@ -130,7 +142,9 @@ export function ReportChart({
           x={{
             key: 'date',
             label: CHART.date,
-            format: { style: 'date', granularity: view.grain },
+            ...(view.grain === 'month'
+              ? {}
+              : { format: { style: 'date' as const, granularity: view.grain } }),
           }}
           y={{ label: measure, format: format.chart(view.unit) }}
           mode={barMode(view)}

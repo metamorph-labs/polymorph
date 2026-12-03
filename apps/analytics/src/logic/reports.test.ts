@@ -69,6 +69,17 @@ describe('a trend', () => {
     expect(result.view.series).toHaveLength(2)
   })
 
+  it('names monthly bars with their year, so a year of months has no name twice', () => {
+    const result = run(
+      { ...trend, display: 'bar', grain: 'month', range: { preset: '12m' } },
+      context,
+    )
+    if (result.view.type !== 'bar') throw new Error('not bars')
+    const names = result.view.data.map((row) => String(row['date']))
+    expect(names.length).toBeGreaterThan(12)
+    expect(new Set(names).size).toBe(names.length)
+  })
+
   it('puts an annotation on the bucket its day is in', () => {
     const date = isoOfDay(data.launchDay + 2)
     const result = run(
