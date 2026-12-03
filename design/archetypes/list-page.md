@@ -60,8 +60,16 @@ How a page adapts to a narrow region, using container-first responsiveness
 
 | Token | Below a `40rem` region | |
 | --- | --- | --- |
-| `--pm-page-padding-x` | `var(--pm-space-6)` | one space step down |
+| `--pm-page-padding-x` | `var(--pm-space-6)`, and `var(--pm-space-5)` below a `28rem` region | one space step down, and the phone step |
 | `--pm-page-padding-y` | `var(--pm-space-5)` | one space step down |
+| `--pm-content-gutter` | `var(--pm-space-5)` | one space step down |
+
+**The phone step.** Below a `28rem` region, a phone held upright and the line Grid draws one
+column below, the inline padding is `space-5`, so a 375px screen keeps 16px at each side and the
+cards on the page start where a phone's own lists do. The block padding and the gutter stay at
+the `40rem` step's `space-5`. The title steps down one type step at `40rem`, `text.2xl` to
+`text.xl` (`page-header.md`), and the members on the page step their own large spacing at the
+same line, measured against the page's content box (`docs/layout.md`, "Narrow spacing").
 
 The step is one step down the scale, not a new number. The scale is the vocabulary at
 every width, and a second set of fixed values would make responsive spacing impossible to

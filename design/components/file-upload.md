@@ -46,7 +46,7 @@ Attributes: dropzone `data-state="idle|dragover"`, `data-disabled?`,
 
 | Part | Tokens |
 | --- | --- |
-| dropzone | border `1px dashed --pm-border-strong` (the only dashed border in the system; it means "not yet content") · radius `--pm-radius-lg` · bg `--pm-bg-subtle` · padding `--pm-space-6` · centered Stack gap `--pm-space-2` · full width |
+| dropzone | border `1px dashed --pm-border-strong` (the only dashed border in the system; it means "not yet content") · radius `--pm-radius-lg` · bg `--pm-bg-subtle` · padding `--pm-space-6`, `--pm-space-5` in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") · centered Stack gap `--pm-space-2` · full width |
 | dropzone hover | bg `--pm-bg-surface` · border `--pm-accent-bg` |
 | dropzone dragover | bg `--pm-accent-subtle` · border `1px dashed --pm-accent-bg` · shadow `var(--pm-glow-focus)` (a pending drop is as active as focus. Ornament `none` derives no glow, and the border alone shows the state) |
 | dropzone icon | `upload` `lg` · `--pm-text-muted`; dragover `--pm-accent-text` |

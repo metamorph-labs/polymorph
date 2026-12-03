@@ -69,8 +69,8 @@ cluster on a line of its own and the filters take four rows above the first resu
 ### In a narrow region
 
 The page scope's narrow step is ListPage's, cited whole (`list-page.md`, "In a narrow region"):
-below a `40rem` region, both paddings step down one rung, and the root is a container in both
-directions. The filter row already wraps, and a FilterBar stacks its own clusters below its
+below a `40rem` region, both paddings and the gutter step down one rung, below a `28rem` region
+the inline padding is `space-5`, and the root is a container in both directions. The filter row already wraps, and a FilterBar stacks its own clusters below its
 `36rem` container, so a narrow page needs nothing more.
 
 ## The search that stays in view

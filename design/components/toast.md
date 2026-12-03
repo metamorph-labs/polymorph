@@ -164,9 +164,10 @@ page under them.
 **The phone register, below `30rem`**: a fixed-width card at `bottom-end` with
 `space-6` insets collides with thumbs and the home indicator (`docs/layout.md`). So the
 viewport becomes full width: `inset-inline: 0` with `padding-inline: var(--pm-space-4)`,
-and the bottom padding adds the safe area:
-`calc(var(--pm-space-6) + env(safe-area-inset-bottom, 0px))`, which is zero on devices
-without a notch. Cards run full width, and the width cap above stops applying. Max
+and the bottom padding is one step smaller, as a narrow page's is (`docs/layout.md`, "Narrow
+spacing"), with the safe area added:
+`calc(var(--pm-space-5) + env(safe-area-inset-bottom, 0px))`, which is `--pm-space-5` on
+devices without a notch. The top padding stays the shadow's reach. Cards run full width, and the width cap above stops applying. Max
 visible, stack gap, ordering, timers and swipe-to-dismiss (x-axis) do not change.
 `@media` is lawful here for the same reason as for other overlays (`dialog.md`): the
 viewport is portalled and `fixed`, so it is shell-class, and it uses the family's single

@@ -88,7 +88,8 @@ and the header sits over a region that already spans the page's whole height.
 ### In a narrow region
 
 The page scope's narrow step is ListPage's, cited whole (`list-page.md`): below a `40rem`
-region, both paddings step down one rung.
+region, both paddings step down one rung, and below a `28rem` region the inline padding is
+`space-5`. The gutter is already `space-5`, so it stays.
 
 **The two arrangements** switch at `48rem` of the page's own width, container-first
 (`docs/layout.md`). The page measures itself because React needs to know which arrangement to
