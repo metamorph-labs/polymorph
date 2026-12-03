@@ -158,12 +158,7 @@ export function collidingLabels(boxes: readonly LabelBox[]): boolean[] {
 
 /** Whether two estimated label boxes share any area. */
 function overlap(left: LabelBox, right: LabelBox): boolean {
-  return !(
-    left.x1 <= right.x0 ||
-    right.x1 <= left.x0 ||
-    left.y1 <= right.y0 ||
-    right.y1 <= left.y0
-  )
+  return !(left.x1 <= right.x0 || right.x1 <= left.x0 || left.y1 <= right.y0 || right.y1 <= left.y0)
 }
 
 /**

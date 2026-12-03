@@ -288,7 +288,10 @@ function planeGeometry(
   // more than one year.
   const times =
     kind === 'time' ? timesOf(data, x.key).filter((time): time is number => time !== null) : []
-  const unit = kind === 'time' ? (x.format?.granularity ?? timeUnitFor(xScale.step, timePrecision(times))) : null
+  const unit =
+    kind === 'time'
+      ? (x.format?.granularity ?? timeUnitFor(xScale.step, timePrecision(times)))
+      : null
   const year = kind === 'time' && spansYears([...times, ...xScale.ticks])
 
   return {

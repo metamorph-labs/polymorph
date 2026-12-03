@@ -85,8 +85,9 @@ describe('BarChart', () => {
     )
     error.mockRestore()
     await userEvent.click(screen.getByRole('button', { name: 'Show the data table for Churn' }))
-    const names = [...screen.getByRole('table', { name: 'Churn — data' }).querySelectorAll('tbody tr')]
-      .map((row) => row.firstElementChild?.textContent ?? '')
+    const names = [
+      ...screen.getByRole('table', { name: 'Churn — data' }).querySelectorAll('tbody tr'),
+    ].map((row) => row.firstElementChild?.textContent ?? '')
     expect(names[0]).toBe('Dec 2025')
     expect(names[12]).toBe('Dec 2026')
   })

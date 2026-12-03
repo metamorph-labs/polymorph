@@ -198,7 +198,7 @@ describe('the radar model', () => {
     expect(radarChartModel(chart({ series: [PAIR[0]!] })).legend).toBe(false)
   })
 
-  it('heads the column of axis names with the catalog\'s axisColumn, never with no text', () => {
+  it("heads the column of axis names with the catalog's axisColumn, never with no text", () => {
     const localized = radarChartModel(
       chart({ messages: { ...DEFAULT_CHART_MESSAGES, axisColumn: 'Axe' } }),
     )

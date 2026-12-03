@@ -171,7 +171,7 @@ describe('the heatmap model', () => {
     expect(heatmapReadout(chart, model, at(2, 1)).announcement).toBe('Jan 2026, Tue: 2')
   })
 
-  it('heads the twin\'s first column with the y field when y has no label', () => {
+  it("heads the twin's first column with the y field when y has no label", () => {
     const model = heatmapModel(input({ y: { key: 'weekDay' } }))
     expect(model.twin.columns[0]).toEqual({ key: '__y', label: 'Week day' })
   })
