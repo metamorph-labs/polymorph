@@ -30,6 +30,7 @@ import {
   changeOf,
   conversion,
   headline,
+  openAt,
   repRows,
   revenueTrend,
   wonIn,
@@ -145,7 +146,7 @@ export function OverviewPage() {
       words.stats.pipeline,
       FORMAT.short(now.pipeline),
       changeOf(now.pipeline, then.pipeline),
-      words.stats.pipelineOf(deals.filter(isOpen).length),
+      words.stats.pipelineOf(openAt(deals, view.done.end).length),
     ),
     stat(
       words.stats.winRate,
