@@ -15,6 +15,15 @@
   --pm-data-table-fill-cell: auto;
   --pm-data-table-column: var(--pm-space-0);
 
+  /* What the bulk bar and the pager stand in from the frame's edge. The table's edge cells
+     stand the pane inset in (`--pm-table-edge`, `table.module.css`), and so do these, so the
+     pager's words end where the last column's do and clear a panel's rounded corner. In a Card
+     the card's own inset is already there (`--pm-surface-bleed`), and this is nothing. */
+  --pm-data-table-frame: max(
+    var(--pm-space-0),
+    var(--pm-inset-pane) - var(--pm-surface-bleed, var(--pm-space-0))
+  );
+
   container-type: inline-size;
   display: flex;
   flex-direction: column;
@@ -159,7 +168,7 @@ button > .content[data-width='fill'] {
    top. Enter only: the bar unmounts on the last deselect, and CSS cannot animate
    an unmounting node. */
 .bulkBar {
-  margin-block-end: var(--pm-space-3);
+  margin: var(--pm-data-table-frame) var(--pm-data-table-frame) var(--pm-space-3);
   padding: var(--pm-space-2) var(--pm-space-4);
 
   /* The bar represents the selection, so it uses the selection colour family,
@@ -356,7 +365,10 @@ button > .content[data-width='fill'] {
 }
 
 .pagination {
-  padding-block-start: var(--pm-space-4);
+  /* The pager is inside the frame, so nothing in it reaches the frame's edge. */
+  --pm-surface-bleed: var(--pm-space-0);
+
+  padding: var(--pm-space-4) var(--pm-data-table-frame) var(--pm-data-table-frame);
 }
 
 /* The toolbar rows stack -----------------------------------------------------
