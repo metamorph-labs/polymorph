@@ -114,6 +114,7 @@
    keyboard, and it takes the focus mark inside its edge. */
 .body {
   composes: focusRing from '../conventions/focus.module.css';
+
   --pm-dialog-reach: var(--pm-space-2);
 
   min-block-size: 0;

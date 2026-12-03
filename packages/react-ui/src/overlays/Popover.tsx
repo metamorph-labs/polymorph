@@ -127,13 +127,13 @@ export function Popover({
   )
   // The sheet's body scrolls, and while it does it is a tab stop named by `label`, as Dialog's
   // body is (`useScrollingBody`).
-  const scrolling = useScrollingBody(label)
+  const [attachBody, bodyAttrs] = useScrollingBody(label)
   const attachSheetBody = useCallback(
     (node: HTMLDivElement | null) => {
       attachPanel(node)
-      scrolling.ref(node)
+      attachBody(node)
     },
-    [attachPanel, scrolling.ref],
+    [attachPanel, attachBody],
   )
   useAgentMember(
     {
@@ -183,7 +183,7 @@ export function Popover({
             id={panelId}
             className={styles.sheetBody}
             {...memberAttr('Popover')}
-            {...scrolling.attrs}
+            {...bodyAttrs}
           >
             {/* The holder is this Popover's alone, so no Popover inside reads it. */}
             <LentPanel value={null}>{children}</LentPanel>

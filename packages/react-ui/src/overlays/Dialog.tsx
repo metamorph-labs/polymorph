@@ -143,7 +143,7 @@ export function Dialog({
 
   const focus = useModalFocus(prefer, open)
   // While the body scrolls, it is a tab stop named by the title (`useScrollingBody`).
-  const scrolling = useScrollingBody(title)
+  const [attachBody, bodyAttrs] = useScrollingBody(title)
 
   /** `Dialog`, unless a member without its own panel is using this one. */
   const member = useContext(PanelMember)
@@ -272,8 +272,8 @@ export function Dialog({
                     <div
                       className={styles.body}
                       data-dialog-part="body"
-                      ref={scrolling.ref}
-                      {...scrolling.attrs}
+                      ref={attachBody}
+                      {...bodyAttrs}
                     >
                       {children}
                     </div>

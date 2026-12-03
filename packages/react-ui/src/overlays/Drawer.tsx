@@ -80,7 +80,7 @@ export function Drawer({
 
   const focus = useModalFocus(prefer, open)
   // While the body scrolls, it is a tab stop named by the title (`useScrollingBody`).
-  const scrolling = useScrollingBody(title)
+  const [attachBody, bodyAttrs] = useScrollingBody(title)
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -180,8 +180,8 @@ export function Drawer({
                   <div
                     className={styles.body}
                     data-dialog-part="body"
-                    ref={scrolling.ref}
-                    {...scrolling.attrs}
+                    ref={attachBody}
+                    {...bodyAttrs}
                   >
                     {children}
                   </div>

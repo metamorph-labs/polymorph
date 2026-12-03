@@ -14,12 +14,12 @@ import { useEffect, useState } from 'react'
  * mounts, when its box resizes, and when its content changes, because a body of fixed height
  * that gains content does not resize.
  */
-export interface ScrollingBody {
-  /** The body's ref. */
-  readonly ref: (node: HTMLDivElement | null) => void
+export type ScrollingBody = readonly [
+  /** The body's ref callback. */
+  attach: (node: HTMLDivElement | null) => void,
   /** Spread on the body: a tab stop, a group and its name while it overflows, else nothing. */
-  readonly attrs: { tabIndex?: 0; role?: 'group'; 'aria-label'?: string }
-}
+  attrs: { tabIndex?: 0; role?: 'group'; 'aria-label'?: string },
+]
 
 export function useScrollingBody(title: string): ScrollingBody {
   const [body, setBody] = useState<HTMLDivElement | null>(null)
@@ -41,11 +41,10 @@ export function useScrollingBody(title: string): ScrollingBody {
     }
   }, [body])
 
-  return {
-    ref: setBody,
-    attrs:
-      overflowing !== null && overflowing === body
-        ? { tabIndex: 0, role: 'group', 'aria-label': title }
-        : {},
-  }
+  return [
+    setBody,
+    overflowing !== null && overflowing === body
+      ? { tabIndex: 0, role: 'group', 'aria-label': title }
+      : {},
+  ]
 }

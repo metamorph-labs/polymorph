@@ -201,6 +201,7 @@
    focus mark inside its edge. */
 .body {
   composes: focusRing from '../conventions/focus.module.css';
+
   --pm-drawer-reach: var(--pm-space-2);
 
   min-block-size: 0;
