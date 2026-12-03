@@ -51,134 +51,142 @@ label="Tickets by agent"
 [data]="e13()"
 [series]="e14()"
 [x]="e15()"
-label="Backlog change by week"
+orientation="horizontal"
+label="Tickets by team"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (5) {<pm-bar-chart
 [data]="e16()"
 [series]="e17()"
 [x]="e18()"
-label="SLA breaches by weekday"
+label="Backlog change by week"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (6) {<pm-bar-chart
 [data]="e19()"
 [series]="e20()"
 [x]="e21()"
-[baseline]="e22()"
-label="Opened and resolved against target"
+label="SLA breaches by weekday"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (7) {<pm-bar-chart
-[data]="e23()"
-[series]="e24()"
-[x]="e25()"
-emphasis="resolved"
-label="Ticket flow, resolved emphasised"
+[data]="e22()"
+[series]="e23()"
+[x]="e24()"
+[baseline]="e25()"
+label="Opened and resolved against target"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (8) {<pm-bar-chart
 [data]="e26()"
 [series]="e27()"
 [x]="e28()"
-label="Every channel, one day"
+emphasis="resolved"
+label="Ticket flow, resolved emphasised"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (9) {<pm-bar-chart
 [data]="e29()"
 [series]="e30()"
 [x]="e31()"
-[y]="e32()"
-label="Tickets by month"
+label="Every channel, one day"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (10) {<pm-bar-chart
-[data]="e33()"
-[series]="e34()"
-[x]="e35()"
-label="Tickets by channel"
+[data]="e32()"
+[series]="e33()"
+[x]="e34()"
+[y]="e35()"
+label="Tickets by month"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (11) {<pm-bar-chart
 [data]="e36()"
 [series]="e37()"
 [x]="e38()"
-[loading]="e39()"
-label="Opened and resolved by weekday"
+label="Tickets by channel"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (12) {<pm-bar-chart
-[data]="e40()"
-[series]="e41()"
-[x]="e42()"
-[tooltip]="e43()"
-label="Opened and resolved, print"
+[data]="e39()"
+[series]="e40()"
+[x]="e41()"
+[loading]="e42()"
+label="Opened and resolved by weekday"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (13) {<pm-bar-chart
-[data]="e44()"
-[series]="e45()"
-[x]="e46()"
-mode="diverging"
-orientation="horizontal"
-label="Survey agreement by question"
+[data]="e43()"
+[series]="e44()"
+[x]="e45()"
+[tooltip]="e46()"
+label="Opened and resolved, print"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (14) {<pm-bar-chart
 [data]="e47()"
 [series]="e48()"
-[lines]="e49()"
-[x]="e50()"
-label="Tickets opened by week, with the four-week average"
+[x]="e49()"
+mode="diverging"
+orientation="horizontal"
+label="Survey agreement by question"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (15) {<pm-bar-chart
-[data]="e51()"
-[series]="e52()"
-[lines]="e53()"
-[x]="e54()"
-label="Opened and resolved by weekday, with last week"
+[data]="e50()"
+[series]="e51()"
+[lines]="e52()"
+[x]="e53()"
+label="Tickets opened by week, with the four-week average"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 @case (16) {<pm-bar-chart
-[data]="e55()"
-[series]="e56()"
-[lines]="e57()"
-[x]="e58()"
+[data]="e54()"
+[series]="e55()"
+[lines]="e56()"
+[x]="e57()"
+label="Opened and resolved by weekday, with last week"
+[pmOverrides]="overrides()"
+></pm-bar-chart>}
+@case (17) {<pm-bar-chart
+[data]="e58()"
+[series]="e59()"
+[lines]="e60()"
+[x]="e61()"
 mode="stacked"
 label="Tickets by priority, against capacity"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
-@case (17) {<pm-bar-chart
-[data]="e59()"
-[series]="e60()"
-[lines]="e61()"
-[x]="e62()"
+@case (18) {<pm-bar-chart
+[data]="e62()"
+[series]="e63()"
+[lines]="e64()"
+[x]="e65()"
 label="Tickets opened by week, one average missing"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
-@case (18) {<pm-bar-chart
-[data]="e63()"
-[series]="e64()"
-[lines]="e65()"
-[x]="e66()"
+@case (19) {<pm-bar-chart
+[data]="e66()"
+[series]="e67()"
+[lines]="e68()"
+[x]="e69()"
 label="Backlog change by week, with its trend"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
-@case (19) {<pm-bar-chart
-[data]="e67()"
-[series]="e68()"
-[lines]="e69()"
-[x]="e70()"
+@case (20) {<pm-bar-chart
+[data]="e70()"
+[series]="e71()"
+[lines]="e72()"
+[x]="e73()"
 label="Tickets by agent, with last month"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
-@case (20) {<pm-bar-chart
-[data]="e71()"
-[series]="e72()"
-[x]="e73()"
+@case (21) {<pm-bar-chart
+[data]="e74()"
+[series]="e75()"
+[x]="e76()"
 label="Tickets by channel"
-(select)="e74()($event)"
+(select)="e77()($event)"
 [pmOverrides]="overrides()"
 ></pm-bar-chart>}
 }`,
@@ -267,6 +275,31 @@ export class BarChartStates {
 
   protected e13(): BarChartProps['data'] {
     return [
+      { team: 'Billing', tickets: 96 },
+      { team: 'Onboarding', tickets: 89 },
+      { team: 'Integrations', tickets: 82 },
+      { team: 'Mobile', tickets: 75 },
+      { team: 'Payments', tickets: 68 },
+      { team: 'Security', tickets: 61 },
+      { team: 'Data exports', tickets: 54 },
+      { team: 'Accessibility', tickets: 47 },
+      { team: 'Partners', tickets: 40 },
+      { team: 'Enterprise', tickets: 33 },
+      { team: 'Reporting', tickets: 26 },
+      { team: 'Localization', tickets: 19 },
+    ]
+  }
+
+  protected e14(): BarChartProps['series'] {
+    return [{ key: 'tickets', label: 'Tickets' }]
+  }
+
+  protected e15(): BarChartProps['x'] {
+    return { key: 'team', label: 'Team' }
+  }
+
+  protected e16(): BarChartProps['data'] {
+    return [
       { week: 'W31', delta: 12 },
       { week: 'W32', delta: -8 },
       { week: 'W33', delta: 3 },
@@ -274,15 +307,15 @@ export class BarChartStates {
     ]
   }
 
-  protected e14(): BarChartProps['series'] {
+  protected e17(): BarChartProps['series'] {
     return [{ key: 'delta', label: 'Backlog change' }]
   }
 
-  protected e15(): BarChartProps['x'] {
+  protected e18(): BarChartProps['x'] {
     return { key: 'week', label: 'Week' }
   }
 
-  protected e16(): BarChartProps['data'] {
+  protected e19(): BarChartProps['data'] {
     return [
       { day: 'Mon', breaches: 4 },
       { day: 'Tue', breaches: 5.125 },
@@ -292,15 +325,15 @@ export class BarChartStates {
     ]
   }
 
-  protected e17(): BarChartProps['series'] {
+  protected e20(): BarChartProps['series'] {
     return [{ key: 'breaches', label: 'SLA breaches', tone: 'danger' }]
   }
 
-  protected e18(): BarChartProps['x'] {
+  protected e21(): BarChartProps['x'] {
     return { key: 'day', label: 'Day' }
   }
 
-  protected e19(): BarChartProps['data'] {
+  protected e22(): BarChartProps['data'] {
     return [
       { day: 'Mon', opened: 32, resolved: 28 },
       { day: 'Tue', opened: 41, resolved: 39 },
@@ -310,22 +343,22 @@ export class BarChartStates {
     ]
   }
 
-  protected e20(): BarChartProps['series'] {
+  protected e23(): BarChartProps['series'] {
     return [
       { key: 'opened', label: 'Opened' },
       { key: 'resolved', label: 'Resolved' },
     ]
   }
 
-  protected e21(): BarChartProps['x'] {
+  protected e24(): BarChartProps['x'] {
     return { key: 'day', label: 'Day' }
   }
 
-  protected e22(): BarChartProps['baseline'] {
+  protected e25(): BarChartProps['baseline'] {
     return { value: 40, label: 'Target' }
   }
 
-  protected e23(): BarChartProps['data'] {
+  protected e26(): BarChartProps['data'] {
     return [
       { day: 'Mon', opened: 32, resolved: 28, reopened: 4, escalated: 2 },
       { day: 'Tue', opened: 41, resolved: 39, reopened: 6, escalated: 3 },
@@ -335,7 +368,7 @@ export class BarChartStates {
     ]
   }
 
-  protected e24(): BarChartProps['series'] {
+  protected e27(): BarChartProps['series'] {
     return [
       { key: 'opened', label: 'Opened' },
       { key: 'resolved', label: 'Resolved' },
@@ -344,11 +377,11 @@ export class BarChartStates {
     ]
   }
 
-  protected e25(): BarChartProps['x'] {
+  protected e28(): BarChartProps['x'] {
     return { key: 'day', label: 'Day' }
   }
 
-  protected e26(): BarChartProps['data'] {
+  protected e29(): BarChartProps['data'] {
     return [
       {
         day: 'Mon',
@@ -364,7 +397,7 @@ export class BarChartStates {
     ]
   }
 
-  protected e27(): BarChartProps['series'] {
+  protected e30(): BarChartProps['series'] {
     return [
       { key: 'email', label: 'Email' },
       { key: 'chat', label: 'Chat' },
@@ -377,11 +410,11 @@ export class BarChartStates {
     ]
   }
 
-  protected e28(): BarChartProps['x'] {
+  protected e31(): BarChartProps['x'] {
     return { key: 'day', label: 'Day' }
   }
 
-  protected e29(): BarChartProps['data'] {
+  protected e32(): BarChartProps['data'] {
     return [
       { month: 'May', tickets: 18400 },
       { month: 'Jun', tickets: 21900 },
@@ -390,31 +423,31 @@ export class BarChartStates {
     ]
   }
 
-  protected e30(): BarChartProps['series'] {
+  protected e33(): BarChartProps['series'] {
     return [{ key: 'tickets', label: 'Tickets' }]
   }
 
-  protected e31(): BarChartProps['x'] {
+  protected e34(): BarChartProps['x'] {
     return { key: 'month', label: 'Month' }
   }
 
-  protected e32(): BarChartProps['y'] {
+  protected e35(): BarChartProps['y'] {
     return { format: { style: 'compact' } }
   }
 
-  protected e33(): BarChartProps['data'] {
+  protected e36(): BarChartProps['data'] {
     return []
   }
 
-  protected e34(): BarChartProps['series'] {
+  protected e37(): BarChartProps['series'] {
     return [{ key: 'tickets', label: 'Tickets' }]
   }
 
-  protected e35(): BarChartProps['x'] {
+  protected e38(): BarChartProps['x'] {
     return { key: 'channel' }
   }
 
-  protected e36(): BarChartProps['data'] {
+  protected e39(): BarChartProps['data'] {
     return [
       { day: 'Mon', opened: 32, resolved: 28 },
       { day: 'Tue', opened: 41, resolved: 39 },
@@ -424,22 +457,22 @@ export class BarChartStates {
     ]
   }
 
-  protected e37(): BarChartProps['series'] {
+  protected e40(): BarChartProps['series'] {
     return [
       { key: 'opened', label: 'Opened' },
       { key: 'resolved', label: 'Resolved' },
     ]
   }
 
-  protected e38(): BarChartProps['x'] {
+  protected e41(): BarChartProps['x'] {
     return { key: 'day' }
   }
 
-  protected e39(): BarChartProps['loading'] {
+  protected e42(): BarChartProps['loading'] {
     return true
   }
 
-  protected e40(): BarChartProps['data'] {
+  protected e43(): BarChartProps['data'] {
     return [
       { day: 'Mon', opened: 32, resolved: 28 },
       { day: 'Tue', opened: 41, resolved: 39 },
@@ -449,22 +482,22 @@ export class BarChartStates {
     ]
   }
 
-  protected e41(): BarChartProps['series'] {
+  protected e44(): BarChartProps['series'] {
     return [
       { key: 'opened', label: 'Opened' },
       { key: 'resolved', label: 'Resolved' },
     ]
   }
 
-  protected e42(): BarChartProps['x'] {
+  protected e45(): BarChartProps['x'] {
     return { key: 'day' }
   }
 
-  protected e43(): BarChartProps['tooltip'] {
+  protected e46(): BarChartProps['tooltip'] {
     return false
   }
 
-  protected e44(): BarChartProps['data'] {
+  protected e47(): BarChartProps['data'] {
     return [
       { question: 'Response speed', strongDisagree: -9, disagree: -16, agree: 31, strongAgree: 14 },
       {
@@ -484,7 +517,7 @@ export class BarChartStates {
     ]
   }
 
-  protected e45(): BarChartProps['series'] {
+  protected e48(): BarChartProps['series'] {
     return [
       { key: 'disagree', label: 'Disagree' },
       { key: 'strongDisagree', label: 'Strongly disagree' },
@@ -493,11 +526,11 @@ export class BarChartStates {
     ]
   }
 
-  protected e46(): BarChartProps['x'] {
+  protected e49(): BarChartProps['x'] {
     return { key: 'question', label: 'Question' }
   }
 
-  protected e47(): BarChartProps['data'] {
+  protected e50(): BarChartProps['data'] {
     return [
       { week: 'W40', opened: 182, average: 182 },
       { week: 'W41', opened: 205, average: 194 },
@@ -512,19 +545,19 @@ export class BarChartStates {
     ]
   }
 
-  protected e48(): BarChartProps['series'] {
+  protected e51(): BarChartProps['series'] {
     return [{ key: 'opened', label: 'Opened' }]
   }
 
-  protected e49(): BarChartProps['lines'] {
+  protected e52(): BarChartProps['lines'] {
     return [{ key: 'average', label: 'Four-week average' }]
   }
 
-  protected e50(): BarChartProps['x'] {
+  protected e53(): BarChartProps['x'] {
     return { key: 'week', label: 'Week' }
   }
 
-  protected e51(): BarChartProps['data'] {
+  protected e54(): BarChartProps['data'] {
     return [
       { day: 'Mon', opened: 32, resolved: 28, lastWeek: 30 },
       { day: 'Tue', opened: 41, resolved: 39, lastWeek: 38 },
@@ -534,22 +567,22 @@ export class BarChartStates {
     ]
   }
 
-  protected e52(): BarChartProps['series'] {
+  protected e55(): BarChartProps['series'] {
     return [
       { key: 'opened', label: 'Opened' },
       { key: 'resolved', label: 'Resolved' },
     ]
   }
 
-  protected e53(): BarChartProps['lines'] {
+  protected e56(): BarChartProps['lines'] {
     return [{ key: 'lastWeek', label: 'Opened last week' }]
   }
 
-  protected e54(): BarChartProps['x'] {
+  protected e57(): BarChartProps['x'] {
     return { key: 'day', label: 'Day' }
   }
 
-  protected e55(): BarChartProps['data'] {
+  protected e58(): BarChartProps['data'] {
     return [
       { day: 'Mon', urgent: 4, high: 11, normal: 17, capacity: 36 },
       { day: 'Tue', urgent: 6, high: 14, normal: 21, capacity: 38 },
@@ -559,7 +592,7 @@ export class BarChartStates {
     ]
   }
 
-  protected e56(): BarChartProps['series'] {
+  protected e59(): BarChartProps['series'] {
     return [
       { key: 'urgent', label: 'Urgent' },
       { key: 'high', label: 'High' },
@@ -567,15 +600,15 @@ export class BarChartStates {
     ]
   }
 
-  protected e57(): BarChartProps['lines'] {
+  protected e60(): BarChartProps['lines'] {
     return [{ key: 'capacity', label: 'Capacity' }]
   }
 
-  protected e58(): BarChartProps['x'] {
+  protected e61(): BarChartProps['x'] {
     return { key: 'day', label: 'Day' }
   }
 
-  protected e59(): BarChartProps['data'] {
+  protected e62(): BarChartProps['data'] {
     return [
       { week: 'W40', opened: 182, average: 182 },
       { week: 'W41', opened: 205, average: 194 },
@@ -590,19 +623,19 @@ export class BarChartStates {
     ]
   }
 
-  protected e60(): BarChartProps['series'] {
+  protected e63(): BarChartProps['series'] {
     return [{ key: 'opened', label: 'Opened' }]
   }
 
-  protected e61(): BarChartProps['lines'] {
+  protected e64(): BarChartProps['lines'] {
     return [{ key: 'average', label: 'Four-week average' }]
   }
 
-  protected e62(): BarChartProps['x'] {
+  protected e65(): BarChartProps['x'] {
     return { key: 'week', label: 'Week' }
   }
 
-  protected e63(): BarChartProps['data'] {
+  protected e66(): BarChartProps['data'] {
     return [
       { week: 'W31', delta: 12, trend: 6 },
       { week: 'W32', delta: -8, trend: 2 },
@@ -611,19 +644,19 @@ export class BarChartStates {
     ]
   }
 
-  protected e64(): BarChartProps['series'] {
+  protected e67(): BarChartProps['series'] {
     return [{ key: 'delta', label: 'Backlog change' }]
   }
 
-  protected e65(): BarChartProps['lines'] {
+  protected e68(): BarChartProps['lines'] {
     return [{ key: 'trend', label: 'Trend' }]
   }
 
-  protected e66(): BarChartProps['x'] {
+  protected e69(): BarChartProps['x'] {
     return { key: 'week', label: 'Week' }
   }
 
-  protected e67(): BarChartProps['data'] {
+  protected e70(): BarChartProps['data'] {
     return [
       { agent: 'Priya Raghunathan-Iyer', tickets: 88, lastMonth: 80 },
       { agent: 'Tomás Oyelaran', tickets: 74, lastMonth: 71 },
@@ -633,19 +666,19 @@ export class BarChartStates {
     ]
   }
 
-  protected e68(): BarChartProps['series'] {
+  protected e71(): BarChartProps['series'] {
     return [{ key: 'tickets', label: 'Tickets' }]
   }
 
-  protected e69(): BarChartProps['lines'] {
+  protected e72(): BarChartProps['lines'] {
     return [{ key: 'lastMonth', label: 'Last month' }]
   }
 
-  protected e70(): BarChartProps['x'] {
+  protected e73(): BarChartProps['x'] {
     return { key: 'agent', label: 'Agent' }
   }
 
-  protected e71(): BarChartProps['data'] {
+  protected e74(): BarChartProps['data'] {
     return [
       { channel: 'Email', tickets: 214 },
       { channel: 'Chat', tickets: 96 },
@@ -654,15 +687,15 @@ export class BarChartStates {
     ]
   }
 
-  protected e72(): BarChartProps['series'] {
+  protected e75(): BarChartProps['series'] {
     return [{ key: 'tickets', label: 'Tickets' }]
   }
 
-  protected e73(): BarChartProps['x'] {
+  protected e76(): BarChartProps['x'] {
     return { key: 'channel', label: 'Channel' }
   }
 
-  protected e74() {
+  protected e77() {
     return (() => {}) as (...args: unknown[]) => unknown
   }
 }
@@ -675,6 +708,7 @@ export const states: ComponentStates = {
     { name: 'grouped' },
     { name: 'stacked' },
     { name: 'horizontal' },
+    { name: 'horizontal, many rows', expect: { 'data-rows': '12' } },
     { name: 'signed single' },
     { name: 'status-toned' },
     { name: 'baseline' },

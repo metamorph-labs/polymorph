@@ -35,6 +35,12 @@ export const states: ComponentStates = {
       subject: 'poly-bar-chart',
     },
     {
+      name: 'horizontal, many rows',
+      html: `<poly-bar-chart data='[{"team":"Billing","tickets":96},{"team":"Onboarding","tickets":89},{"team":"Integrations","tickets":82},{"team":"Mobile","tickets":75},{"team":"Payments","tickets":68},{"team":"Security","tickets":61},{"team":"Data exports","tickets":54},{"team":"Accessibility","tickets":47},{"team":"Partners","tickets":40},{"team":"Enterprise","tickets":33},{"team":"Reporting","tickets":26},{"team":"Localization","tickets":19}]' series='[{"key":"tickets","label":"Tickets"}]' x='{"key":"team","label":"Team"}' orientation="horizontal" label="Tickets by team"></poly-bar-chart>`,
+      subject: 'poly-bar-chart',
+      expect: { 'data-rows': '12' },
+    },
+    {
       name: 'signed single',
       html: `<poly-bar-chart data='[{"week":"W31","delta":12},{"week":"W32","delta":-8},{"week":"W33","delta":3},{"week":"W34","delta":-15}]' series='[{"key":"delta","label":"Backlog change"}]' x='{"key":"week","label":"Week"}' label="Backlog change by week"></poly-bar-chart>`,
       subject: 'poly-bar-chart',
