@@ -468,7 +468,7 @@ internal object Harbor_Ember {
                 dark = PMRgba(213, 199, 196, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(113, 98, 95, 1f),
+                light = PMRgba(110, 95, 93, 1f),
                 dark = PMRgba(189, 173, 170, 1f),
             ),
             textDisabled = PMDynamicColor(
@@ -664,11 +664,11 @@ internal object Harbor_Ember {
                 dark = PMRgba(62, 120, 158, 0.28f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(255, 235, 231, 1f),
+                light = PMRgba(253, 222, 216, 1f),
                 dark = PMRgba(80, 53, 48, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(254, 229, 224, 1f),
+                light = PMRgba(250, 217, 210, 1f),
                 dark = PMRgba(85, 57, 51, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -680,11 +680,11 @@ internal object Harbor_Ember {
                 dark = PMRgba(202, 131, 118, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(255, 235, 231, 1f),
+                light = PMRgba(253, 222, 216, 1f),
                 dark = PMRgba(80, 53, 48, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(254, 229, 224, 1f),
+                light = PMRgba(250, 217, 210, 1f),
                 dark = PMRgba(85, 57, 51, 1f),
             ),
         ),

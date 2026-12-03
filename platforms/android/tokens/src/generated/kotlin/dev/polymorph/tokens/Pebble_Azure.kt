@@ -770,11 +770,11 @@ internal object Pebble_Azure {
                 dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(238, 246, 255, 1f),
+                light = PMRgba(221, 237, 255, 1f),
                 dark = PMRgba(10, 51, 87, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(229, 242, 255, 1f),
+                light = PMRgba(212, 233, 255, 1f),
                 dark = PMRgba(10, 55, 94, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -786,11 +786,11 @@ internal object Pebble_Azure {
                 dark = PMRgba(0, 101, 176, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(238, 246, 255, 1f),
+                light = PMRgba(221, 237, 255, 1f),
                 dark = PMRgba(10, 51, 87, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(229, 242, 255, 1f),
+                light = PMRgba(212, 233, 255, 1f),
                 dark = PMRgba(10, 55, 94, 1f),
             ),
         ),

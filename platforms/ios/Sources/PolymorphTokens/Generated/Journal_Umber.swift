@@ -359,12 +359,12 @@ extension PMTheme {
       infoBorder: PMDynamicColor(light: PMRGBA(62, 120, 158), dark: PMRGBA(101, 160, 200)),
       infoContrast: PMDynamicColor(PMRGBA(255, 255, 255)),
       infoGlow: PMDynamicColor(PMRGBA(62, 120, 158, 0.22)),
-      selectionBg: PMDynamicColor(light: PMRGBA(248, 244, 240), dark: PMRGBA(54, 49, 42)),
-      selectionBgHover: PMDynamicColor(light: PMRGBA(244, 239, 234), dark: PMRGBA(58, 52, 46)),
+      selectionBg: PMDynamicColor(light: PMRGBA(240, 234, 227), dark: PMRGBA(54, 49, 42)),
+      selectionBgHover: PMDynamicColor(light: PMRGBA(236, 229, 221), dark: PMRGBA(58, 52, 46)),
       selectionText: PMDynamicColor(light: PMRGBA(99, 89, 75), dark: PMRGBA(212, 201, 185)),
       selectionBorder: PMDynamicColor(light: PMRGBA(235, 228, 219), dark: PMRGBA(77, 71, 61)),
-      selectionSurface: PMDynamicColor(light: PMRGBA(248, 244, 240), dark: PMRGBA(54, 49, 42)),
-      selectionSurfaceHover: PMDynamicColor(light: PMRGBA(244, 239, 234), dark: PMRGBA(58, 52, 46))
+      selectionSurface: PMDynamicColor(light: PMRGBA(240, 234, 227), dark: PMRGBA(54, 49, 42)),
+      selectionSurfaceHover: PMDynamicColor(light: PMRGBA(236, 229, 221), dark: PMRGBA(58, 52, 46))
     ),
     chart: PMChart(
       chart1: PMDynamicColor(light: PMRGBA(236, 86, 0), dark: PMRGBA(190, 68, 0)),

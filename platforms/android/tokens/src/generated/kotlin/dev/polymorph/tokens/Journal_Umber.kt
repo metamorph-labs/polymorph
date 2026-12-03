@@ -722,11 +722,11 @@ internal object Journal_Umber {
                 dark = PMRgba(62, 120, 158, 0.22f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(248, 244, 240, 1f),
+                light = PMRgba(240, 234, 227, 1f),
                 dark = PMRgba(54, 49, 42, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(244, 239, 234, 1f),
+                light = PMRgba(236, 229, 221, 1f),
                 dark = PMRgba(58, 52, 46, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -738,11 +738,11 @@ internal object Journal_Umber {
                 dark = PMRgba(77, 71, 61, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(248, 244, 240, 1f),
+                light = PMRgba(240, 234, 227, 1f),
                 dark = PMRgba(54, 49, 42, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(244, 239, 234, 1f),
+                light = PMRgba(236, 229, 221, 1f),
                 dark = PMRgba(58, 52, 46, 1f),
             ),
         ),

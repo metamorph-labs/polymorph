@@ -565,10 +565,17 @@ export function auditPairings(colors: ColorRoleValues): PairingResult[] {
  */
 const WASHES: readonly ColorRole[] = [...FOCUS_WASHES, 'selection.bg', 'selection.bgHover']
 
+/**
+ * The fills of a selected part that holds one label, which are also drawn on
+ * `bg.subtle`: a navigation rail is that surface, and its current item is
+ * `selection.bg`.
+ */
+const SELECTED_FILLS: readonly ColorRole[] = ['selection.bg', 'selection.bgHover']
+
 /** One wash on one surface it is drawn on. */
 export interface WashResult {
   wash: ColorRole
-  surface: (typeof WASH_SURFACES)[number]
+  surface: (typeof WASH_SURFACES)[number] | 'bg.subtle'
   /**
    * The lightness difference in OKLCH towards the mode's text: the surface's
    * minus the wash's in light mode, the wash's minus the surface's in dark
@@ -585,13 +592,15 @@ export interface WashResult {
  */
 export function auditWashes(colors: ColorRoleValues, mode: Mode): WashResult[] {
   const lightness = (role: ColorRole) => parseEmitted(colors[role]).l
-  return WASHES.flatMap((wash) =>
-    WASH_SURFACES.map((surface) => {
-      const apart = lightness(surface) - lightness(wash)
-      const margin = mode === 'light' ? apart : -apart
-      return { wash, surface, margin, passes: margin >= WASH_MIN_DELTA_L }
-    }),
-  )
+  const measure = (wash: ColorRole, surface: WashResult['surface']): WashResult => {
+    const apart = lightness(surface) - lightness(wash)
+    const margin = mode === 'light' ? apart : -apart
+    return { wash, surface, margin, passes: margin >= WASH_MIN_DELTA_L }
+  }
+  return [
+    ...WASHES.flatMap((wash) => WASH_SURFACES.map((surface) => measure(wash, surface))),
+    ...SELECTED_FILLS.map((wash) => measure(wash, 'bg.subtle')),
+  ]
 }
 
 /** One gradient pairing's outcome, measured at the worse stop. */

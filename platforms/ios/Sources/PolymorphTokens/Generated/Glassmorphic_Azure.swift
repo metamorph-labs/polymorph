@@ -348,7 +348,7 @@ extension PMTheme {
       neutralSubtle: PMDynamicColor(light: PMRGBA(231, 242, 253), dark: PMRGBA(41, 51, 61)),
       textPrimary: PMDynamicColor(light: PMRGBA(9, 10, 11), dark: PMRGBA(249, 250, 252)),
       textSecondary: PMDynamicColor(light: PMRGBA(89, 91, 93), dark: PMRGBA(201, 203, 205)),
-      textMuted: PMDynamicColor(light: PMRGBA(100, 102, 104), dark: PMRGBA(175, 177, 179)),
+      textMuted: PMDynamicColor(light: PMRGBA(97, 99, 101), dark: PMRGBA(175, 177, 179)),
       textDisabled: PMDynamicColor(light: PMRGBA(197, 199, 202), dark: PMRGBA(97, 99, 101)),
       textInverse: PMDynamicColor(light: PMRGBA(255, 255, 255), dark: PMRGBA(9, 10, 11)),
       borderSubtle: PMDynamicColor(light: PMRGBA(228, 230, 232), dark: PMRGBA(255, 255, 255, 0.04)),
@@ -400,12 +400,12 @@ extension PMTheme {
       infoBorder: PMDynamicColor(light: PMRGBA(0, 121, 179), dark: PMRGBA(0, 162, 238)),
       infoContrast: PMDynamicColor(PMRGBA(255, 255, 255)),
       infoGlow: PMDynamicColor(PMRGBA(0, 121, 179, 0.16)),
-      selectionBg: PMDynamicColor(light: PMRGBA(229, 242, 255), dark: PMRGBA(10, 51, 87)),
-      selectionBgHover: PMDynamicColor(light: PMRGBA(221, 237, 255), dark: PMRGBA(10, 55, 94)),
+      selectionBg: PMDynamicColor(light: PMRGBA(212, 233, 255), dark: PMRGBA(10, 51, 87)),
+      selectionBgHover: PMDynamicColor(light: PMRGBA(203, 228, 255), dark: PMRGBA(10, 55, 94)),
       selectionText: PMDynamicColor(light: PMRGBA(0, 93, 161), dark: PMRGBA(162, 207, 255)),
       selectionBorder: PMDynamicColor(light: PMRGBA(207, 229, 252), dark: PMRGBA(12, 74, 125)),
-      selectionSurface: PMDynamicColor(light: PMRGBA(229, 242, 255), dark: PMRGBA(10, 51, 87)),
-      selectionSurfaceHover: PMDynamicColor(light: PMRGBA(221, 237, 255), dark: PMRGBA(10, 55, 94))
+      selectionSurface: PMDynamicColor(light: PMRGBA(212, 233, 255), dark: PMRGBA(10, 51, 87)),
+      selectionSurfaceHover: PMDynamicColor(light: PMRGBA(203, 228, 255), dark: PMRGBA(10, 55, 94))
     ),
     chart: PMChart(
       chart1: PMDynamicColor(light: PMRGBA(0, 145, 247), dark: PMRGBA(0, 116, 200)),

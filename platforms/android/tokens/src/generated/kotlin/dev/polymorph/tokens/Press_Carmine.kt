@@ -529,7 +529,7 @@ internal object Press_Carmine {
                 dark = PMRgba(204, 202, 202, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(104, 101, 102, 1f),
+                light = PMRgba(101, 98, 99, 1f),
                 dark = PMRgba(179, 176, 177, 1f),
             ),
             textDisabled = PMDynamicColor(
@@ -725,11 +725,11 @@ internal object Press_Carmine {
                 dark = PMRgba(0, 121, 179, 0.22f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(255, 234, 241, 1f),
+                light = PMRgba(255, 219, 231, 1f),
                 dark = PMRgba(88, 45, 62, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(255, 226, 236, 1f),
+                light = PMRgba(255, 212, 226, 1f),
                 dark = PMRgba(94, 48, 66, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -741,11 +741,11 @@ internal object Press_Carmine {
                 dark = PMRgba(222, 109, 155, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(255, 234, 241, 1f),
+                light = PMRgba(255, 219, 231, 1f),
                 dark = PMRgba(88, 45, 62, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(255, 226, 236, 1f),
+                light = PMRgba(255, 212, 226, 1f),
                 dark = PMRgba(94, 48, 66, 1f),
             ),
         ),

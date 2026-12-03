@@ -465,7 +465,7 @@ const PMTheme theme = PMTheme(
     neutralSubtle: PMDynamicColor(light: PMRgba(232, 242, 249, 1.0), dark: PMRgba(42, 51, 57, 1.0)),
     textPrimary: PMDynamicColor(light: PMRgba(9, 10, 11, 1.0), dark: PMRgba(249, 250, 252, 1.0)),
     textSecondary: PMDynamicColor(light: PMRgba(89, 91, 92, 1.0), dark: PMRgba(200, 203, 204, 1.0)),
-    textMuted: PMDynamicColor(light: PMRgba(100, 102, 104, 1.0), dark: PMRgba(175, 177, 179, 1.0)),
+    textMuted: PMDynamicColor(light: PMRgba(97, 100, 101, 1.0), dark: PMRgba(175, 177, 179, 1.0)),
     textDisabled: PMDynamicColor(
       light: PMRgba(197, 200, 202, 1.0),
       dark: PMRgba(97, 100, 101, 1.0),
@@ -586,9 +586,9 @@ const PMTheme theme = PMTheme(
       dark: PMRgba(255, 255, 255, 1.0),
     ),
     infoGlow: PMDynamicColor(light: PMRgba(0, 121, 179, 0.16), dark: PMRgba(0, 121, 179, 0.16)),
-    selectionBg: PMDynamicColor(light: PMRgba(226, 243, 255, 1.0), dark: PMRgba(18, 53, 75, 1.0)),
+    selectionBg: PMDynamicColor(light: PMRgba(207, 235, 255, 1.0), dark: PMRgba(18, 53, 75, 1.0)),
     selectionBgHover: PMDynamicColor(
-      light: PMRgba(217, 239, 255, 1.0),
+      light: PMRgba(197, 230, 255, 1.0),
       dark: PMRgba(19, 57, 81, 1.0),
     ),
     selectionText: PMDynamicColor(light: PMRgba(0, 97, 145, 1.0), dark: PMRgba(148, 211, 255, 1.0)),
@@ -597,11 +597,11 @@ const PMTheme theme = PMTheme(
       dark: PMRgba(26, 76, 108, 1.0),
     ),
     selectionSurface: PMDynamicColor(
-      light: PMRgba(226, 243, 255, 1.0),
+      light: PMRgba(207, 235, 255, 1.0),
       dark: PMRgba(18, 53, 75, 1.0),
     ),
     selectionSurfaceHover: PMDynamicColor(
-      light: PMRgba(217, 239, 255, 1.0),
+      light: PMRgba(197, 230, 255, 1.0),
       dark: PMRgba(19, 57, 81, 1.0),
     ),
   ),

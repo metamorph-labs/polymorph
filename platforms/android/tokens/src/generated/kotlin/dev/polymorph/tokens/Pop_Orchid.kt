@@ -574,7 +574,7 @@ internal object Pop_Orchid {
                 dark = PMRgba(208, 200, 206, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(107, 99, 105, 1f),
+                light = PMRgba(105, 96, 102, 1f),
                 dark = PMRgba(183, 174, 181, 1f),
             ),
             textDisabled = PMDynamicColor(
@@ -770,11 +770,11 @@ internal object Pop_Orchid {
                 dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(255, 232, 249, 1f),
+                light = PMRgba(255, 217, 245, 1f),
                 dark = PMRgba(73, 32, 65, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(255, 225, 247, 1f),
+                light = PMRgba(255, 209, 244, 1f),
                 dark = PMRgba(79, 34, 70, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -786,11 +786,11 @@ internal object Pop_Orchid {
                 dark = PMRgba(147, 60, 132, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(255, 232, 249, 1f),
+                light = PMRgba(255, 217, 245, 1f),
                 dark = PMRgba(73, 32, 65, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(255, 225, 247, 1f),
+                light = PMRgba(255, 209, 244, 1f),
                 dark = PMRgba(79, 34, 70, 1f),
             ),
         ),

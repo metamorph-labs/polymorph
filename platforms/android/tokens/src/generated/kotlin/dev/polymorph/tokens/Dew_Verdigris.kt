@@ -754,11 +754,11 @@ internal object Dew_Verdigris {
                 dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(225, 252, 245, 1f),
+                light = PMRgba(202, 246, 235, 1f),
                 dark = PMRgba(3, 59, 50, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(214, 249, 240, 1f),
+                light = PMRgba(189, 244, 230, 1f),
                 dark = PMRgba(1, 63, 53, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -770,11 +770,11 @@ internal object Dew_Verdigris {
                 dark = PMRgba(0, 116, 99, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(225, 252, 245, 1f),
+                light = PMRgba(202, 246, 235, 1f),
                 dark = PMRgba(3, 59, 50, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(214, 249, 240, 1f),
+                light = PMRgba(189, 244, 230, 1f),
                 dark = PMRgba(1, 63, 53, 1f),
             ),
         ),

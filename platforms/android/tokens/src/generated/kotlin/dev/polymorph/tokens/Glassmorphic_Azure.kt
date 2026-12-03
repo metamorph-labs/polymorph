@@ -558,7 +558,7 @@ internal object Glassmorphic_Azure {
                 dark = PMRgba(201, 203, 205, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(100, 102, 104, 1f),
+                light = PMRgba(97, 99, 101, 1f),
                 dark = PMRgba(175, 177, 179, 1f),
             ),
             textDisabled = PMDynamicColor(
@@ -754,11 +754,11 @@ internal object Glassmorphic_Azure {
                 dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(229, 242, 255, 1f),
+                light = PMRgba(212, 233, 255, 1f),
                 dark = PMRgba(10, 51, 87, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(221, 237, 255, 1f),
+                light = PMRgba(203, 228, 255, 1f),
                 dark = PMRgba(10, 55, 94, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -770,11 +770,11 @@ internal object Glassmorphic_Azure {
                 dark = PMRgba(12, 74, 125, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(229, 242, 255, 1f),
+                light = PMRgba(212, 233, 255, 1f),
                 dark = PMRgba(10, 51, 87, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(221, 237, 255, 1f),
+                light = PMRgba(203, 228, 255, 1f),
                 dark = PMRgba(10, 55, 94, 1f),
             ),
         ),

@@ -574,7 +574,7 @@ internal object Flint_Cobalt {
                 dark = PMRgba(200, 203, 204, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(100, 102, 104, 1f),
+                light = PMRgba(97, 100, 101, 1f),
                 dark = PMRgba(175, 177, 179, 1f),
             ),
             textDisabled = PMDynamicColor(
@@ -770,11 +770,11 @@ internal object Flint_Cobalt {
                 dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(226, 243, 255, 1f),
+                light = PMRgba(207, 235, 255, 1f),
                 dark = PMRgba(18, 53, 75, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(217, 239, 255, 1f),
+                light = PMRgba(197, 230, 255, 1f),
                 dark = PMRgba(19, 57, 81, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -786,11 +786,11 @@ internal object Flint_Cobalt {
                 dark = PMRgba(26, 76, 108, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(226, 243, 255, 1f),
+                light = PMRgba(207, 235, 255, 1f),
                 dark = PMRgba(18, 53, 75, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(217, 239, 255, 1f),
+                light = PMRgba(197, 230, 255, 1f),
                 dark = PMRgba(19, 57, 81, 1f),
             ),
         ),

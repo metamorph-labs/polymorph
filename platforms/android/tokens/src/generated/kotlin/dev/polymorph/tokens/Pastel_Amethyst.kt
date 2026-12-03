@@ -574,7 +574,7 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(204, 200, 212, 1f),
             ),
             textMuted = PMDynamicColor(
-                light = PMRgba(103, 100, 112, 1f),
+                light = PMRgba(100, 97, 109, 1f),
                 dark = PMRgba(178, 175, 188, 1f),
             ),
             textDisabled = PMDynamicColor(
@@ -770,11 +770,11 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(0, 121, 179, 0.16f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(242, 237, 255, 1f),
+                light = PMRgba(233, 225, 255, 1f),
                 dark = PMRgba(53, 43, 74, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(237, 231, 255, 1f),
+                light = PMRgba(229, 219, 255, 1f),
                 dark = PMRgba(57, 46, 80, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -786,11 +786,11 @@ internal object Pastel_Amethyst {
                 dark = PMRgba(107, 85, 151, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(242, 237, 255, 1f),
+                light = PMRgba(233, 225, 255, 1f),
                 dark = PMRgba(53, 43, 74, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(237, 231, 255, 1f),
+                light = PMRgba(229, 219, 255, 1f),
                 dark = PMRgba(57, 46, 80, 1f),
             ),
         ),

@@ -667,11 +667,11 @@ internal object Terminal_Petrol {
                 dark = PMRgba(0, 121, 179, 0.28f),
             ),
             selectionBg = PMDynamicColor(
-                light = PMRgba(198, 252, 255, 1f),
+                light = PMRgba(164, 247, 252, 1f),
                 dark = PMRgba(0, 71, 74, 1f),
             ),
             selectionBgHover = PMDynamicColor(
-                light = PMRgba(182, 250, 253, 1f),
+                light = PMRgba(149, 244, 249, 1f),
                 dark = PMRgba(0, 75, 78, 1f),
             ),
             selectionText = PMDynamicColor(
@@ -683,11 +683,11 @@ internal object Terminal_Petrol {
                 dark = PMRgba(0, 173, 180, 1f),
             ),
             selectionSurface = PMDynamicColor(
-                light = PMRgba(198, 252, 255, 1f),
+                light = PMRgba(164, 247, 252, 1f),
                 dark = PMRgba(0, 71, 74, 1f),
             ),
             selectionSurfaceHover = PMDynamicColor(
-                light = PMRgba(182, 250, 253, 1f),
+                light = PMRgba(149, 244, 249, 1f),
                 dark = PMRgba(0, 75, 78, 1f),
             ),
         ),

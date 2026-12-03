@@ -583,6 +583,19 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     lightness: washLightness(mode, washSurfaces, level),
   })
   /**
+   * A selected fill: the accent wash, past `bg.subtle` as well. A navigation
+   * rail is `bg.subtle`, and its current item is a selected fill, which a wash
+   * at `bg.subtle`'s own lightness marks by hue alone, and by nothing where the
+   * accent has little chroma. In dark mode `bg.subtle` lies under the other
+   * surfaces, so this is the wash.
+   */
+  const selectionSurfaces = [...washSurfaces, LIGHTNESS_LADDER[mode][bg.subtle - 1] ?? 0]
+  const selectionWash = (level: FillLevel): RoleSource => ({
+    kind: 'at',
+    ramp: 'accent',
+    lightness: washLightness(mode, selectionSurfaces, level),
+  })
+  /**
    * Glow: the solid fill at low alpha, so a halo matches its element. Pinned to
    * `SOLID_LADDER` like the fills, because a halo that changed with the mode
    * would look like a different signal.
@@ -797,16 +810,17 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     'info.contrast': statusContrast('info'),
     'info.glow': glow('info'),
 
-    // Selection is quieter than hover, so a selected row does not outweigh the
-    // row under the pointer. It is the resting wash, a state below the hover
-    // wash, with its own text and border.
+    // Selection is the accent wash one step past `bg.subtle`, the hover fill
+    // and the surface a navigation rail is drawn in, with its own text and
+    // border (`selectionWash`). A selected row and a hovered row then differ in
+    // lightness as well as hue, and a rail's current item stands apart from the
+    // rail.
     //
-    // Under `none` that fails arithmetically: in light mode the resting wash
-    // has the lightness of `bg.subtle`, the hover fill, and no hue, so a wash
-    // would leave the row unchanged. An achromatic system selects with its ink
-    // fill instead, and the label inverts with it, like `accent.contrast`.
-    'selection.bg': isInk ? accentSolid('rest') : wash('accent', 'rest'),
-    'selection.bgHover': isInk ? accentSolid('hover') : wash('accent', 'hover'),
+    // Under `none` a wash has no hue to carry the state. An achromatic system
+    // selects with its ink fill instead, and the label inverts with it, like
+    // `accent.contrast`.
+    'selection.bg': isInk ? accentSolid('rest') : selectionWash('rest'),
+    'selection.bgHover': isInk ? accentSolid('hover') : selectionWash('hover'),
     'selection.text': isInk ? accentContrast('selection.bg') : accent(11),
     // The border ladder at the accent hue, strong position. A selected row's
     // edge acts like a status edge, and the default position barely reaches the
@@ -825,7 +839,7 @@ export function buildRoleMap(axes: Axes, mode: Mode, chromaBudget: ChromaBudget)
     // the mode (`INK_SELECTED_SHIFT`), so a selected row is a visible step from
     // the surface it sits on and from the hover fill, `bg.subtle`. It has no
     // deeper hover step: secondary text is at its floor on this one.
-    'selection.surface': isInk ? inkSurface : wash('accent', 'rest'),
-    'selection.surfaceHover': isInk ? inkSurface : wash('accent', 'hover'),
+    'selection.surface': isInk ? inkSurface : selectionWash('rest'),
+    'selection.surfaceHover': isInk ? inkSurface : selectionWash('hover'),
   }
 }

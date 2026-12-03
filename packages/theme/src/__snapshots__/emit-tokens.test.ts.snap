@@ -1466,17 +1466,17 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 179
         },
         "selection.bg": {
-          "hex": "#eff6ff",
+          "hex": "#dfedff",
           "alpha": 1,
-          "r": 239,
-          "g": 246,
+          "r": 223,
+          "g": 237,
           "b": 255
         },
         "selection.bgHover": {
-          "hex": "#e7f1ff",
+          "hex": "#d6e8ff",
           "alpha": 1,
-          "r": 231,
-          "g": 241,
+          "r": 214,
+          "g": 232,
           "b": 255
         },
         "selection.text": {
@@ -1494,17 +1494,17 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 255
         },
         "selection.surface": {
-          "hex": "#eff6ff",
+          "hex": "#dfedff",
           "alpha": 1,
-          "r": 239,
-          "g": 246,
+          "r": 223,
+          "g": 237,
           "b": 255
         },
         "selection.surfaceHover": {
-          "hex": "#e7f1ff",
+          "hex": "#d6e8ff",
           "alpha": 1,
-          "r": 231,
-          "g": 241,
+          "r": 214,
+          "g": 232,
           "b": 255
         }
       },
@@ -3554,17 +3554,17 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 179
         },
         "selection.bg": {
-          "hex": "#eff6ff",
+          "hex": "#dfedff",
           "alpha": 1,
-          "r": 239,
-          "g": 246,
+          "r": 223,
+          "g": 237,
           "b": 255
         },
         "selection.bgHover": {
-          "hex": "#e7f1ff",
+          "hex": "#d6e8ff",
           "alpha": 1,
-          "r": 231,
-          "g": 241,
+          "r": 214,
+          "g": 232,
           "b": 255
         },
         "selection.text": {
@@ -3582,17 +3582,17 @@ exports[`the quiet example > matches its snapshot 1`] = `
           "b": 255
         },
         "selection.surface": {
-          "hex": "#eff6ff",
+          "hex": "#dfedff",
           "alpha": 1,
-          "r": 239,
-          "g": 246,
+          "r": 223,
+          "g": 237,
           "b": 255
         },
         "selection.surfaceHover": {
-          "hex": "#e7f1ff",
+          "hex": "#d6e8ff",
           "alpha": 1,
-          "r": 231,
-          "g": 241,
+          "r": 214,
+          "g": 232,
           "b": 255
         }
       },
