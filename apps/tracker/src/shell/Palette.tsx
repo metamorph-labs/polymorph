@@ -1,3 +1,5 @@
+import { useState } from 'react'
+
 import { setMode } from '@polymorph/engine/runtime'
 import { Command, type CommandItem } from '@polymorph/react-ui'
 
@@ -290,10 +292,18 @@ export function Palette({ mode, targetIds, onClose, onSignOut }: PaletteProps) {
   const shown =
     mode === null ? { label: words.label, placeholder: words.placeholder, items: [] } : choices()
 
+  // A choice list that replaces the open list starts with an empty query and its first row
+  // marked, so the palette is keyed on the number of those swaps. Opening and closing keep the
+  // key, so the palette stays mounted and plays its own entrance and exit.
+  const [swaps, setSwaps] = useState({ mode, count: 0 })
+  if (swaps.mode !== mode) {
+    const swapped = swaps.mode !== null && mode !== null
+    setSwaps({ mode, count: swapped ? swaps.count + 1 : swaps.count })
+  }
+
   return (
-    // Keyed on the mode, so a choice list opens with an empty query and its first row marked.
     <Command
-      key={mode ?? 'closed'}
+      key={swaps.count}
       open={mode !== null}
       onOpenChange={(open) => {
         if (!open) onClose()
