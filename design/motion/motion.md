@@ -170,6 +170,7 @@ spec's motion section.
   `control`, exit `fade` + layout-spring reflow (toast-stack precedent) ·
   `fileupload.row` = enter `slide-fade` `sm` top, exit `fade` + reflow ·
   `alert.dismiss` = `collapse` exit, `surface`, which Banner's dismissal uses by reference ·
+  ErrorSummary enters on `formfield.error` by reference, with the field errors it lists ·
   `scrollarea.rail` = `fade`, `control`.
 - **The conversation tier** (`docs/conversation.md`): `chat.message` = `slide-fade`
   `sm` from the bottom edge, `control`, enter only, because a turn comes from the

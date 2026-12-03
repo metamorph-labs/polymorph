@@ -6,20 +6,22 @@ import { installTestTheme } from '@polymorph/engine/testing'
 import type { Mounted, MountAdapter } from './run'
 
 /**
- * The law for a notice's departure (`alert.dismiss`, `design/motion/motion.md` §9), which Alert and
- * Banner share and every web shell calls with its own adapter. The contract grammar has no motion
- * statement, so the law is written here. A press on the ✕ marks the root `data-state="closed"`,
- * and the recipe fades the content over the first half of the surface exit duration and closes the
- * row over the second.
+ * The law for a notice's motion (`design/motion/motion.md` §9), which every web shell calls with
+ * its own adapter. The contract grammar has no motion statement, so the law is written here.
+ *
+ * A dismissed Alert or Banner plays `alert.dismiss`: a press on the ✕ marks the root
+ * `data-state="closed"`, and the recipe fades the content over the first half of the surface exit
+ * duration and closes the row over the second. An ErrorSummary enters on `formfield.error`, as the
+ * field errors it lists do: its root declares an entrance at the control duration.
  */
-export interface DepartureLaw {
+export interface NoticeMotionLaw {
   /** The shell's name as the law's titles say it: `Svelte`. */
   readonly shell: string
   /** The shell's mount adapter. */
   readonly adapter: MountAdapter
 }
 
-const CASES = [
+const DEPARTURES = [
   {
     member: 'Alert',
     state: 'dismissible — the ✕ plays the departure, the app owns the unmount',
@@ -36,8 +38,8 @@ const CASES = [
 const milliseconds = (value: string) =>
   value.trim().endsWith('ms') ? parseFloat(value) : parseFloat(value) * 1000
 
-export function departureLaw(law: DepartureLaw): void {
-  describe(`a dismissed notice leaving in ${law.shell}`, () => {
+export function noticeMotionLaw(law: NoticeMotionLaw): void {
+  describe(`a notice's motion in ${law.shell}`, () => {
     beforeAll(installTestTheme)
 
     let mounted: Mounted | undefined
@@ -46,7 +48,7 @@ export function departureLaw(law: DepartureLaw): void {
       mounted = undefined
     })
 
-    for (const entry of CASES) {
+    for (const entry of DEPARTURES) {
       it(`${entry.member} fades its content, then closes its row`, async () => {
         mounted = await law.adapter.mount(entry.member, { state: entry.state })
         const root = await vi.waitFor(() => {
@@ -91,5 +93,19 @@ export function departureLaw(law: DepartureLaw): void {
         expect(close.delay).toBeCloseTo(exit / 2, 1)
       })
     }
+
+    it('ErrorSummary enters as the field errors it lists do, at the control duration', async () => {
+      mounted = await law.adapter.mount('ErrorSummary', { state: 'two errors — every line a door' })
+      const root = await vi.waitFor(() => {
+        const found = mounted?.root.querySelector('[data-member="error-summary"]')
+        if (!(found instanceof HTMLElement)) throw new Error('no ErrorSummary drawn')
+        return found
+      })
+      const style = getComputedStyle(root)
+      expect(style.animationName).not.toBe('none')
+      expect(milliseconds(style.animationDuration)).toBe(
+        milliseconds(style.getPropertyValue('--pm-motion-duration-control')),
+      )
+    })
   })
 }

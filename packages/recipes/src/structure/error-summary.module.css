@@ -1,8 +1,9 @@
 /* ErrorSummary — `design/components/error-summary.md`.
  *
  * Alert's danger recipe plus the list. No variants, sizes or tone: danger is the
- * subject. No enter animation, as in Alert (`role="alert"` already announces
- * it), and no exit: it unmounts with the app's render. */
+ * subject. It enters as the field errors it lists do, on FormField's
+ * `formfield.error` binding, because a failed submit draws them in the same
+ * moment. No exit: it unmounts with the app's render. */
 
 .root {
   display: flex;
@@ -12,6 +13,15 @@
   background: var(--pm-danger-subtle);
   border: 1px solid var(--pm-danger-border);
   border-radius: var(--pm-radius-lg);
+  animation: error-summary-enter var(--pm-motion-duration-control) var(--pm-motion-easing-enter);
+}
+
+/* `formfield.error`: `slide-fade` from the top, moving one space step, as FormField's error. */
+@keyframes error-summary-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(var(--pm-space-2) * -1));
+  }
 }
 
 /* One text line tall and top-aligned, exactly as Alert's glyph. */
@@ -74,4 +84,13 @@
    is no danger hover role). No transition, because thickness does not animate. */
 .link:hover {
   text-decoration-thickness: 2px;
+}
+
+/* Reduced motion (motion.md): slide-fade becomes a fade. */
+@media (prefers-reduced-motion: reduce) {
+  @keyframes error-summary-enter {
+    from {
+      opacity: 0;
+    }
+  }
 }
