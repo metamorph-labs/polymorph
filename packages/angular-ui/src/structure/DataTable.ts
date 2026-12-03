@@ -127,9 +127,12 @@ export interface DataTableProps<Row> {
    */
   defaultExpanded?: ReadonlySet<string>
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
-  emptyState: EmptyStateProps
+  emptyState: EmptyStateProps | null
   /**
    * The open rows by id. Controlled when given; without it the table holds the set.
    */
@@ -390,7 +393,10 @@ export class DataTable<Row> {
    */
   readonly defaultExpanded = input<DataTableProps<Row>['defaultExpanded']>(undefined)
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
   readonly emptyState = input.required<DataTableProps<Row>['emptyState']>()
   /**
@@ -636,7 +642,9 @@ export class DataTable<Row> {
     this.allSelected.value ? true : this.someSelected.value ? 'indeterminate' : false,
   )
   protected readonly bar = derived(() => this.selectable.value && this.selectedCount.value > 0)
-  protected readonly empty = derived(() => !this.$p.loading && this.$p.data.length === 0)
+  protected readonly empty = derived(
+    () => !this.$p.loading && this.$p.data.length === 0 && this.$p.emptyState !== null,
+  )
   protected readonly skeletons = derived(() => Array.from({ length: 5 }, (_, index) => index))
   protected readonly cellOf = derived(
     () =>
@@ -783,37 +791,37 @@ export class DataTable<Row> {
 
   protected e16(): EmptyStateProps['icon'] {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.icon
+    return this.$p.emptyState?.icon
   }
 
   protected e17(): EmptyStateProps['title'] {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.title
+    return this.$p.emptyState?.title ?? ''
   }
 
   protected e18(): EmptyStateProps['description'] {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.description
+    return this.$p.emptyState?.description
   }
 
   protected e19() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.action
+    return this.$p.emptyState?.action
   }
 
   protected e20() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.action !== undefined
+    return this.$p.emptyState?.action !== undefined
   }
 
   protected e21() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.secondaryAction
+    return this.$p.emptyState?.secondaryAction
   }
 
   protected e22() {
     if (!this.empty.value) return undefined as never
-    return this.$p.emptyState.secondaryAction !== undefined
+    return this.$p.emptyState?.secondaryAction !== undefined
   }
 
   protected e23(): TableProps['label'] {

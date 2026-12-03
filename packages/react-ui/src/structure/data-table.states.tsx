@@ -205,6 +205,11 @@ export const states: ComponentStates = {
       expect: { 'data-empty': '' },
     },
     {
+      name: 'no empty state of its own — the page owns the empty case, and the header stays over no rows',
+      render: () => <DataTable {...base} data={[]} emptyState={null} />,
+      expect: { 'data-empty': null },
+    },
+    {
       name: 'a column that fills — it takes the room the other columns leave',
       render: () => <DataTable {...base} columns={filling} />,
       expect: { 'data-overflow': 'fit' },

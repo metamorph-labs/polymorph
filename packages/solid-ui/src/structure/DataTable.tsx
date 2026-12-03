@@ -123,9 +123,12 @@ export interface DataTableProps<Row> {
    */
   defaultExpanded?: ReadonlySet<string>
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
-  emptyState: EmptyStateProps
+  emptyState: EmptyStateProps | null
   /**
    * The open rows by id. Controlled when given; without it the table holds the set.
    */
@@ -321,7 +324,9 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
       allSelected.value ? true : someSelected.value ? 'indeterminate' : false,
     )
     const bar = createDerived(() => selectable.value && selectedCount.value > 0)
-    const empty = createDerived(() => !props.loading && props.data.length === 0)
+    const empty = createDerived(
+      () => !props.loading && props.data.length === 0 && emptyStateKept.value !== null,
+    )
     const skeletons = createDerived(() => Array.from({ length: 5 }, (_, index) => index))
     const cellOf = createDerived(
       () =>
@@ -473,15 +478,15 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
         ) : null}
         {empty.value ? (
           <EmptyState
-            icon={emptyStateKept.value.icon}
-            title={emptyStateKept.value.title}
-            description={emptyStateKept.value.description}
+            icon={emptyStateKept.value?.icon}
+            title={emptyStateKept.value?.title ?? ''}
+            description={emptyStateKept.value?.description}
             action={
-              emptyStateKept.value.action !== undefined ? emptyStateKept.value.action : undefined
+              emptyStateKept.value?.action !== undefined ? emptyStateKept.value?.action : undefined
             }
             secondaryAction={
-              emptyStateKept.value.secondaryAction !== undefined
-                ? emptyStateKept.value.secondaryAction
+              emptyStateKept.value?.secondaryAction !== undefined
+                ? emptyStateKept.value?.secondaryAction
                 : undefined
             }
           />

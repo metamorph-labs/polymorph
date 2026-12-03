@@ -1214,6 +1214,24 @@ describe('DataTable', () => {
     expect(screen.queryByRole('grid')).toBeNull()
   })
 
+  it('keeps its header and its name over no rows when the page owns the empty case', () => {
+    const { container } = render(
+      <DataTable
+        columns={COLUMNS}
+        data={[]}
+        getRowId={(row) => row.id}
+        label="Empty"
+        emptyState={null}
+      />,
+    )
+    const root = container.firstElementChild as HTMLElement
+    expect(root.hasAttribute('data-empty')).toBe(false)
+    const grid = screen.getByRole('grid', { name: 'Empty' })
+    expect(grid.querySelectorAll('thead th')).toHaveLength(2)
+    expect(grid.querySelectorAll('tbody tr')).toHaveLength(0)
+    expect(screen.queryByText('Nothing here')).toBeNull()
+  })
+
   it('does not type-check without an empty state', () => {
     // @ts-expect-error — `emptyState` is required, because every list needs one.
     const bad: DataTableProps<Row> = {

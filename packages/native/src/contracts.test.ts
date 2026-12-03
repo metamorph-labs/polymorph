@@ -358,7 +358,7 @@ describe('the mapping', () => {
     field('Select', 'options: [PMSelectOptionEntry]')
     field('Toast', 'action: PMToastAction?')
     field('Menu', 'items: [PMMenuEntry]')
-    field('DataTable', 'emptyState: PMEmptyStateProps')
+    field('DataTable', 'emptyState: PMEmptyStateProps?')
     expect(set.files['Contracts.swift']).toContain('public enum PMMenuEntry {')
   })
 

@@ -119,9 +119,12 @@ export interface DataTableProps<Row> {
    */
   defaultExpanded?: ReadonlySet<string>
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
-  emptyState: EmptyStateProps
+  emptyState: EmptyStateProps | null
   /**
    * The open rows by id. Controlled when given; without it the table holds the set.
    */
@@ -296,7 +299,7 @@ const headerChecked = computed(() =>
   allSelected.value ? true : someSelected.value ? 'indeterminate' : false,
 )
 const bar = computed(() => selectable.value && selectedCount.value > 0)
-const empty = computed(() => !props.loading && props.data.length === 0)
+const empty = computed(() => !props.loading && props.data.length === 0 && props.emptyState !== null)
 const skeletons = computed(() => Array.from({ length: 5 }, (_, index) => index))
 const cellOf = computed(
   () =>
@@ -444,15 +447,15 @@ onBeforeUnmount(() => release3?.())
     </div>
     <EmptyState
       v-if="empty"
-      :icon="emptyState.icon"
-      :title="emptyState.title"
-      :description="emptyState.description"
+      :icon="emptyState?.icon"
+      :title="emptyState?.title ?? ''"
+      :description="emptyState?.description"
     >
-      <template v-if="emptyState.action !== undefined" #action>
-        <component :is="emptyState.action" />
+      <template v-if="emptyState?.action !== undefined" #action>
+        <component :is="emptyState?.action" />
       </template>
-      <template v-if="emptyState.secondaryAction !== undefined" #secondaryAction>
-        <component :is="emptyState.secondaryAction" />
+      <template v-if="emptyState?.secondaryAction !== undefined" #secondaryAction>
+        <component :is="emptyState?.secondaryAction" />
       </template>
     </EmptyState>
     <Table

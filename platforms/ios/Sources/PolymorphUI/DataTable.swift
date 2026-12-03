@@ -32,7 +32,8 @@
 // that opens it; the Checkbox never opens it, and a row without one is drawn
 // bare, so nothing in it is disabled. Loading draws the header and five rows
 // of Skeletons, the first named "Loading" for assistive technology; no data
-// draws `emptyState` in the body's place.
+// draws `emptyState` in the body's place, or the header over no rows when it
+// is `nil`, because the page owns the empty case.
 //
 // `rowDetail` turns expansion on, in the list and in the table. Each row gets
 // a disclosure after its Checkbox and before its cells, in a column one hit
@@ -113,7 +114,7 @@ public struct PMDataTable<Row>: PMDataTableRendering {
   public var body: some View {
     let space = theme.defaultDensity.space
     let loading = props.loading ?? false
-    let empty = !loading && props.data.isEmpty
+    let empty = !loading && props.data.isEmpty && props.emptyState != nil
     let selection = props.selection ?? []
     let messages = props.messages ?? PMStrings.dataTable
     let _ = latest.hold(open: open, report: props.onExpandedChange)
@@ -127,8 +128,8 @@ public struct PMDataTable<Row>: PMDataTableRendering {
         .padding(.bottom, space.s3)
       }
 
-      if empty {
-        PMEmptyState(props: props.emptyState)
+      if empty, let emptyState = props.emptyState {
+        PMEmptyState(props: emptyState)
       } else {
         switch layout {
         case .list: list(loading: loading, messages: messages)

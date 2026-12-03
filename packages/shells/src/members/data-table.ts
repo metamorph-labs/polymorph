@@ -461,9 +461,9 @@ const expandable = {
 /**
  * DataTable (`design/components/data-table.md`): a Table with column
  * definitions, controlled sorting, row selection with bulk actions, loading
- * placeholders, a required empty state and a pagination slot. An assembly:
- * Table, Checkbox, Button, Skeleton, EmptyState and Inline draw everything, and
- * this member adds the wiring.
+ * placeholders, a required empty state (or `null` where the page owns it) and a
+ * pagination slot. An assembly: Table, Checkbox, Button, Skeleton, EmptyState
+ * and Inline draw everything, and this member adds the wiring.
  *
  * The Table is a grid (`TableProps.grid`): one tab stop, the arrow keys between
  * cells, `aria-selected` on rows. DataTable owns every cell, which is the one
@@ -611,8 +611,9 @@ export default describeMember({
     headerChecked: "allSelected ? true : someSelected ? 'indeterminate' : false",
     bar: 'selectable && selectedCount > 0',
     // Empty and loading are different states: a loading table keeps its header and shows
-    // placeholder rows, and an empty one gives way to the EmptyState.
-    empty: '!loading && data.length === 0',
+    // placeholder rows, and an empty one gives way to the EmptyState, or keeps its header over
+    // no rows when `emptyState` is `null`, because the page owns the empty case.
+    empty: '!loading && data.length === 0 && emptyState !== null',
     // Five placeholder rows while loading.
     skeletons: 'Array.from({ length: 5 }, (_, index) => index)',
     // What a cell shows: the column's own rendering, else the row's value as text.
@@ -722,21 +723,23 @@ export default describeMember({
       cond(
         'empty',
         [
+          // `empty` holds only with an `emptyState`; the reads are optional because a template's
+          // condition does not narrow the prop's type.
           member(
             'EmptyState',
             {
-              icon: 'emptyState.icon',
-              title: 'emptyState.title',
-              description: 'emptyState.description',
+              icon: 'emptyState?.icon',
+              title: "emptyState?.title ?? ''",
+              description: 'emptyState?.description',
             },
             {
               slots: {
-                action: [render('emptyState.action')],
-                secondaryAction: [render('emptyState.secondaryAction')],
+                action: [render('emptyState?.action')],
+                secondaryAction: [render('emptyState?.secondaryAction')],
               },
               slotWhen: {
-                action: 'emptyState.action !== undefined',
-                secondaryAction: 'emptyState.secondaryAction !== undefined',
+                action: 'emptyState?.action !== undefined',
+                secondaryAction: 'emptyState?.secondaryAction !== undefined',
               },
             },
           ),
@@ -860,6 +863,11 @@ export default describeMember({
       name: 'empty — the chrome gives way to a sentence',
       props: { ...base, data: [] },
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'no empty state of its own — the page owns the empty case, and the header stays over no rows',
+      props: { ...base, data: [], emptyState: null },
+      expect: { 'data-empty': null },
     },
     {
       name: 'a column that fills — it takes the room the other columns leave',

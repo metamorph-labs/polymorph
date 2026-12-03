@@ -3183,8 +3183,10 @@ public struct PMDataTableProps<Row> {
   public var columns: [PMDataTableColumn<Row>]
   public var data: [Row]
   public var getRowId: @MainActor (Row) -> String
-  /// Required, because a list without a designed empty state has a bug.
-  public var emptyState: PMEmptyStateProps
+  /// What the table shows in its body's place when it has no rows. Required, because a list without
+  /// a designed empty state has a bug. `null` where the page around the table owns the empty case
+  /// (a ListPage's or a SearchPage's own): the table then keeps its header over no rows.
+  public var emptyState: PMEmptyStateProps?
   public var label: String
   /// Controlled; the type allows exactly one sorted column.
   public var sort: PMDataTableSort?
@@ -3242,7 +3244,7 @@ public struct PMDataTableProps<Row> {
     columns: [PMDataTableColumn<Row>],
     data: [Row],
     getRowId: @escaping @MainActor (Row) -> String,
-    emptyState: PMEmptyStateProps,
+    emptyState: PMEmptyStateProps?,
     label: String,
     sort: PMDataTableSort? = nil,
     onSortChange: (@MainActor (PMDataTableSort) -> Void)? = nil,

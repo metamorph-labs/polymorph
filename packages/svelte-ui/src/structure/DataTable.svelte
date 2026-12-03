@@ -119,9 +119,12 @@ export interface DataTableProps<Row> {
    */
   defaultExpanded?: ReadonlySet<string>
   /**
-   * Required, because a list without a designed empty state has a bug.
+   * What the table shows in its body's place when it has no rows. Required, because a list
+   * without a designed empty state has a bug. `null` where the page around the table owns the
+   * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+   * rows.
    */
-  emptyState: EmptyStateProps
+  emptyState: EmptyStateProps | null
   /**
    * The open rows by id. Controlled when given; without it the table holds the set.
    */
@@ -333,7 +336,7 @@ const allSelected = $derived(selectable && ids.length > 0 && selectedHere === id
 const someSelected = $derived(selectedHere > 0 && !allSelected)
 const headerChecked = $derived(allSelected ? true : someSelected ? 'indeterminate' : false)
 const bar = $derived(selectable && selectedCount > 0)
-const empty = $derived(!loading && data.length === 0)
+const empty = $derived(!loading && data.length === 0 && emptyState !== null)
 const skeletons = $derived(Array.from({ length: 5 }, (_, index) => index))
 const cellOf = $derived(
   (column: DataTableColumn<Row>, row: Row, index: number): RenderNode | string => {
@@ -466,16 +469,16 @@ onDestroy(() => release3?.())
       ></div
     >{/if
     }{#if empty
-      }{#snippet actionOfEmptyState1()}<Render node={emptyState.action} />{/snippet
+      }{#snippet actionOfEmptyState1()}<Render node={emptyState?.action} />{/snippet
       }{#snippet secondaryActionOfEmptyState2()
-        }<Render node={emptyState.secondaryAction}
+        }<Render node={emptyState?.secondaryAction}
       />{/snippet
       }<EmptyState
-        icon={emptyState.icon}
-        title={emptyState.title}
-        description={emptyState.description}
-        action={emptyState.action !== undefined ? actionOfEmptyState1 : undefined}
-        secondaryAction={emptyState.secondaryAction !== undefined ? secondaryActionOfEmptyState2 : undefined}
+        icon={emptyState?.icon}
+        title={emptyState?.title ?? ''}
+        description={emptyState?.description}
+        action={emptyState?.action !== undefined ? actionOfEmptyState1 : undefined}
+        secondaryAction={emptyState?.secondaryAction !== undefined ? secondaryActionOfEmptyState2 : undefined}
     />{:else
       }<Table {label} caption={label} {stickyHeader} grid={true} multiselectable={selectable}
         ><TableHead

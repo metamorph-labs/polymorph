@@ -750,6 +750,33 @@ export const states: ComponentStates = {
       expect: { 'data-empty': '' },
     },
     {
+      name: 'no empty state of its own — the page owns the empty case, and the header stays over no rows',
+      render: (overrides = {}) =>
+        h(DataTable<TicketRow>, {
+          columns: [
+            { key: 'subject', header: 'Ticket', sortable: true },
+            { key: 'requester', header: 'Requester' },
+            {
+              key: 'status',
+              header: 'Status',
+              cell: (row: TicketRow) =>
+                h(
+                  Badge,
+                  { tone: row.status === 'solved' ? 'success' : 'info' },
+                  { default: () => [row.status] },
+                ),
+            },
+            { key: 'minutes', header: 'Updated', numeric: true, sortable: true },
+          ],
+          data: [],
+          getRowId: (row: TicketRow) => row.id,
+          emptyState: null,
+          label: 'Tickets',
+          ...overrides,
+        }),
+      expect: { 'data-empty': null },
+    },
+    {
       name: 'a column that fills — it takes the room the other columns leave',
       render: (overrides = {}) =>
         h(DataTable<TicketRow>, {

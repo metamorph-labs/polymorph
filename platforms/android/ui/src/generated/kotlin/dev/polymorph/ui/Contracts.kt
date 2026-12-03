@@ -2233,8 +2233,13 @@ data class PMDataTableProps<Row>(
     val columns: List<PMDataTableColumn<Row>>,
     val data: List<Row>,
     val getRowId: (Row) -> String,
-    /** Required, because a list without a designed empty state has a bug. */
-    val emptyState: PMEmptyStateProps,
+    /**
+     * What the table shows in its body's place when it has no rows. Required, because a list
+     * without a designed empty state has a bug. `null` where the page around the table owns the
+     * empty case (a ListPage's or a SearchPage's own): the table then keeps its header over no
+     * rows.
+     */
+    val emptyState: PMEmptyStateProps?,
     val label: String,
     /** Controlled; the type allows exactly one sorted column. */
     val sort: PMDataTableSort? = null,
