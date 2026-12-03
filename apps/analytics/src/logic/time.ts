@@ -154,6 +154,9 @@ export function comparisonRange(range: DayRange, grain: Grain): DayRange {
   const start = new Date(range.start * DAY_MS)
   const end = new Date(range.end * DAY_MS)
   const months =
-    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 + end.getUTCMonth() - start.getUTCMonth() + 1
+    (end.getUTCFullYear() - start.getUTCFullYear()) * 12 +
+    end.getUTCMonth() -
+    start.getUTCMonth() +
+    1
   return { start: shiftMonths(range.start, -months), end: shiftMonths(range.end, -months) }
 }

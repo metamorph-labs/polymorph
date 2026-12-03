@@ -436,8 +436,18 @@ function runTrend(def: TrendDef, context: RunContext): Result {
     current.groups.length === 0 || values.every((value) => value === null || value === 0)
   const lastBucket = current.buckets.at(-1)
   const notes: string[] = []
-  if (grain !== 'day' && lastBucket !== undefined && nextBucket(lastBucket, grain) - 1 > range.end) {
-    notes.push(REPORT_WORDS.incomplete(grain, range.end - lastBucket + 1, nextBucket(lastBucket, grain) - lastBucket))
+  if (
+    grain !== 'day' &&
+    lastBucket !== undefined &&
+    nextBucket(lastBucket, grain) - 1 > range.end
+  ) {
+    notes.push(
+      REPORT_WORDS.incomplete(
+        grain,
+        range.end - lastBucket + 1,
+        nextBucket(lastBucket, grain) - lastBucket,
+      ),
+    )
   }
   const type = dim === null && def.display === 'area' ? 'line' : def.display
   return {
@@ -1142,6 +1152,7 @@ function runProfile(def: ProfileDef, context: RunContext): Result {
           id: 'size',
           cells: {
             axis: REPORT_WORDS.accounts,
+            unit: 'count',
             ...Object.fromEntries(groups.map((group) => [group.key, group.accounts.length])),
           },
         },
@@ -1178,6 +1189,12 @@ export function run(def: ReportDef, context: RunContext): Result {
   }
 }
 
+/** The unit of one cell. A row that holds one kind of number names its own unit in `unit`. */
+export function unitOf(row: Row, column: Column): Column['unit'] {
+  const own = row.cells['unit']
+  return column.unit !== 'text' && typeof own === 'string' ? (own as Unit) : column.unit
+}
+
 /** A cell as text for a file: a full number with a point, never a formatted one. */
 function plain(value: string | number | null, unit: Column['unit']): string {
   if (value === null) return ''
@@ -1196,11 +1213,7 @@ export function tableText(table: Table, separator: '\t' | ','): string {
   const lines = table.rows.map((row) =>
     table.columns
       .map((column) => {
-        const unit =
-          column.key === 'value' && typeof row.cells['unit'] === 'string'
-            ? (row.cells['unit'] as Unit)
-            : column.unit
-        return quote(plain(row.cells[column.key] ?? null, unit))
+        return quote(plain(row.cells[column.key] ?? null, unitOf(row, column)))
       })
       .join(separator),
   )
