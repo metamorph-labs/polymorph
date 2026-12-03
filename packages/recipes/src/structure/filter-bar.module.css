@@ -70,6 +70,17 @@
   min-inline-size: auto;
 }
 
+/* The search field (`data-member` is the identity every renderer writes on a member's root). It starts at a filter's
+   compact width and takes the room the row has left, up to twice that, so the field a reader
+   types in is never the narrowest control in the bar and its placeholder is read whole where
+   there is room. At its natural width it was narrower than the Selects beside it, and a
+   placeholder of three words ended in an ellipsis in a row with room to spare. The count's
+   margin takes what the field leaves. */
+.bar > * > [data-member='search-input'] {
+  flex: 1 1 calc(var(--pm-space-10) * 2);
+  max-inline-size: calc(var(--pm-space-10) * 4);
+}
+
 /* The fold control's seat in the row: an inline box, so the Popover's trigger
    anchor sits on the row's line like any other cluster. */
 .fold {
