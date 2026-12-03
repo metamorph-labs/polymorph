@@ -44,7 +44,7 @@ Empty and stage are exclusive; tools and actions render only with the stage.
 | `onConfirm` | `(image: Blob) => void \| Promise<void>` | required | the framed result. While a returned promise is pending, the confirm Button shows its loading state and the surface ignores input |
 | `onCancel` | `() => void` | — | when omitted, no cancel button renders, because an inline editor has nothing to go back to |
 | `disabled` | `boolean` | `false` | |
-| `messages` | `ImageEditorMessages` | English | every string the member uses, localized by passing them (WCAG 3.1.2): `title`, `hint`, `browse`, `rotate`, `zoom`, `cancel`, `confirm`, `alt`, `stage` (the keyboard surface's accessible name), and `loadError` |
+| `messages` | `ImageEditorMessages` | English | every string the member uses, localized by passing them (WCAG 3.1.2): `title`, `hint`, `browse`, `rotate`, `flip`, `reset`, `zoom`, `cancel`, `confirm`, `alt`, `stage` (the keyboard surface's accessible name), and `loadError` |
 | `id` | `string` | — | native passthrough |
 
 Attributes: root `data-empty?`, `data-dragover?`, `data-disabled?`,
