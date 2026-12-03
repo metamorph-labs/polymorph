@@ -290,6 +290,7 @@ function DealView({ deal }: { deal: Deal }) {
               />
               <FormField label={words.nextStep.dueLabel}>
                 <DatePicker
+                  locale={FORMAT.locale}
                   size="sm"
                   clearable
                   value={deal.nextStepDay === null ? null : calendarOf(deal.nextStepDay)}

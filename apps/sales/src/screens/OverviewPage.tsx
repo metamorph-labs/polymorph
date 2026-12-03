@@ -13,7 +13,7 @@ import {
   LineChart,
   Link,
   List,
-  Progress,
+  Meter,
   Stack,
   Text,
   Timeline,
@@ -196,6 +196,7 @@ export function OverviewPage() {
             <Dashboard.Panel title={words.trend.title}>
               <Stack gap={3}>
                 <LineChart
+                  locale={FORMAT.locale}
                   label={words.trend.label}
                   size="lg"
                   loading={busy}
@@ -222,6 +223,7 @@ export function OverviewPage() {
               <Dashboard.Panel title={words.stages.title}>
                 <Stack gap={3}>
                   <BarChart
+                    locale={FORMAT.locale}
                     label={words.stages.label}
                     loading={busy}
                     data={view.stages.map((entry) => ({
@@ -243,6 +245,7 @@ export function OverviewPage() {
               <Dashboard.Panel title={words.funnel.title}>
                 <Stack gap={3}>
                   <FunnelChart
+                    locale={FORMAT.locale}
                     label={words.funnel.label}
                     loading={busy}
                     stages={[...OPEN_STAGES, 'won' as const].map((stage, index) => ({
@@ -260,6 +263,7 @@ export function OverviewPage() {
             <Dashboard.Panel title={words.reps.title}>
               <Stack gap={3}>
                 <BarChart
+                  locale={FORMAT.locale}
                   label={words.reps.label}
                   loading={busy}
                   data={view.rows.map((row) => ({
@@ -340,7 +344,7 @@ export function OverviewPage() {
                   {FORMAT.percent(target === 0 ? null : now.revenue / target)}
                 </Text>
               </Inline>
-              <Progress
+              <Meter
                 label={words.quota.label}
                 value={target === 0 ? 0 : Math.round((now.revenue / target) * 100)}
               />
@@ -351,6 +355,7 @@ export function OverviewPage() {
           </Dashboard.Panel>
           <Dashboard.Panel title={words.regions.title}>
             <DonutChart
+              locale={FORMAT.locale}
               label={words.regions.label}
               size="sm"
               loading={busy}

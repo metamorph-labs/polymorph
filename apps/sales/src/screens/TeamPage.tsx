@@ -12,7 +12,7 @@ import {
   Inline,
   List,
   NumberInput,
-  Progress,
+  Meter,
   ScatterChart,
   Sparkline,
   Stack,
@@ -171,15 +171,11 @@ export function TeamPage() {
       width: 'md',
       hideOrder: 7,
       cell: (row) => (
-        <Stack gap={1}>
-          <Progress
-            label={words.attainmentLabel(row.person.name)}
-            value={Math.round(row.attainment * 100)}
-          />
-          <Text size="sm" tone="secondary">
-            {FORMAT.percent(row.attainment)}
-          </Text>
-        </Stack>
+        <Meter
+          label={words.attainmentLabel(row.person.name)}
+          value={Math.round(row.attainment * 100)}
+          valueText={FORMAT.percent(row.attainment)}
+        />
       ),
     },
     {
@@ -324,6 +320,7 @@ export function TeamPage() {
             <Dashboard.Panel title={words.cycle.title}>
               <Stack gap={3}>
                 <ScatterChart
+                  locale={FORMAT.locale}
                   label={words.cycle.label}
                   loading={busy}
                   data={view.points}

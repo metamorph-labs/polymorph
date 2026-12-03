@@ -1,5 +1,6 @@
 import { Button, DateRangePicker, SegmentedControl } from '@polymorph/react-ui'
 
+import { FORMAT } from '../format'
 import { PRESETS, resolve, type Preset } from '../logic/period'
 import { useApp } from '../state/store'
 import { PERIOD } from '../words'
@@ -34,6 +35,7 @@ export function PeriodControl() {
       />
       {period.preset === 'custom' ? (
         <DateRangePicker
+          locale={FORMAT.locale}
           size="sm"
           aria-label={PERIOD.range}
           value={{ start: calendarOf(range.start), end: calendarOf(range.end) }}

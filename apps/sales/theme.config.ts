@@ -5,10 +5,11 @@ import type { PolymorphThemeOptions } from '@polymorph/engine/vite'
  * the palette apart, so every system is compiled with every palette. The documents are the house
  * systems and palettes in `design/`, read in place.
  *
- * `pastel` is the default, with its own palette, `amethyst`: soft raised cards and a humanist
- * face keep a page of figures calm.
+ * `harbor` is the default, with its own palette, `ember`. No other demo app opens in it, so the
+ * gallery shows each system once.
  */
 const SYSTEMS = [
+  'harbor',
   'pastel',
   'plain',
   'flint',
@@ -20,9 +21,9 @@ const SYSTEMS = [
   'dew',
   'pop',
   'glassmorphic',
-  'harbor',
 ]
 const PALETTES = [
+  'ember',
   'amethyst',
   'neutral',
   'azure',
@@ -33,7 +34,6 @@ const PALETTES = [
   'verdigris',
   'ochre',
   'orchid',
-  'ember',
   'iris',
   'zinc',
 ]
@@ -41,6 +41,6 @@ const PALETTES = [
 export const THEME_OPTIONS: PolymorphThemeOptions = {
   systems: SYSTEMS.map((name) => `../../design/systems/${name}.json`),
   palettes: PALETTES.map((name) => `../../design/palettes/${name}.json`),
-  defaultSystem: 'pastel',
+  defaultSystem: 'harbor',
   pairings: 'all',
 }

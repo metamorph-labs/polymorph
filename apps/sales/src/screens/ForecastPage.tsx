@@ -10,7 +10,7 @@ import {
   Link,
   Menu,
   Pagination,
-  Progress,
+  Meter,
   SegmentedControl,
   Stack,
   Text,
@@ -224,15 +224,11 @@ export function ForecastPage() {
       cell: (row) => {
         const share = row.person.quota === 0 ? 0 : (row.closed + row.commit) / row.person.quota
         return (
-          <Stack gap={1}>
-            <Progress
-              label={words.reps.attainmentLabel(row.person.name)}
-              value={Math.round(share * 100)}
-            />
-            <Text size="sm" tone="secondary">
-              {FORMAT.percent(share)}
-            </Text>
-          </Stack>
+          <Meter
+            label={words.reps.attainmentLabel(row.person.name)}
+            value={Math.round(share * 100)}
+            valueText={FORMAT.percent(share)}
+          />
         )
       },
     },
@@ -266,6 +262,7 @@ export function ForecastPage() {
           <Dashboard.Panel title={words.months.title}>
             <Stack gap={3}>
               <BarChart
+                locale={FORMAT.locale}
                 label={words.months.label}
                 loading={busy}
                 mode="stacked"
@@ -343,7 +340,7 @@ export function ForecastPage() {
                       {words.quota.of(FORMAT.short(value), FORMAT.short(quota))}
                     </Text>
                   </Inline>
-                  <Progress
+                  <Meter
                     label={`${label}: ${words.quota.label}`}
                     value={quota === 0 ? 0 : Math.round((value / quota) * 100)}
                   />
@@ -361,6 +358,7 @@ export function ForecastPage() {
           </Dashboard.Panel>
           <Dashboard.Panel title={words.history.title}>
             <AreaChart
+              locale={FORMAT.locale}
               label={words.history.label}
               size="sm"
               loading={busy}
