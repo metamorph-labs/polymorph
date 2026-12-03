@@ -22,6 +22,7 @@
     "@polymorph/ops",
     "@polymorph/mail",
     "@polymorph/analytics",
-    "@polymorph/wiki"
+    "@polymorph/wiki",
+    "@polymorph/scheduler"
   ]
 }
