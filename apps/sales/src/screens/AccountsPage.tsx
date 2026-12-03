@@ -140,7 +140,7 @@ export function AccountsPage() {
       header: words.columns.pipeline,
       sortable: true,
       numeric: true,
-      cell: (row) => FORMAT.money(row.pipeline),
+      cell: (row) => FORMAT.short(row.pipeline),
     },
     {
       key: 'won',
@@ -148,7 +148,7 @@ export function AccountsPage() {
       sortable: true,
       numeric: true,
       hideOrder: 5,
-      cell: (row) => FORMAT.money(row.won),
+      cell: (row) => FORMAT.short(row.won),
     },
     {
       key: 'last',

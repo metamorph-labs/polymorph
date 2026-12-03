@@ -9,6 +9,7 @@ import {
   DescriptionList,
   DetailPage,
   FormField,
+  Grid,
   Inline,
   InlineEdit,
   Link,
@@ -22,7 +23,6 @@ import {
   Textarea,
   Timeline,
   toast,
-  type IconRole,
   type TimelineEvent,
 } from '@polymorph/react-ui'
 
@@ -35,7 +35,7 @@ import {
   type OpenStage,
 } from '../data/types'
 import { FORMAT } from '../format'
-import { ForecastBadge, Owner, StageBadge } from '../parts/badges'
+import { ForecastBadge, KIND_ICON, Owner, StageBadge } from '../parts/badges'
 import { calendarOf, dayOfCalendar } from '../parts/dates'
 import { useDealActions } from '../parts/DealActions'
 import { dealEntries } from '../parts/dealMenu'
@@ -57,13 +57,6 @@ const FIRST_EVENTS = 8
 /** The days in one stage from which a deal has sat longer than usual, and from which it is stalled. */
 const STAGE_LONG = 21
 const STAGE_STALLED = 45
-
-const KIND_ICON: Record<ActivityKind, IconRole> = {
-  call: 'device',
-  email: 'mail',
-  meeting: 'team',
-  note: 'comment',
-}
 
 export interface DealPageProps {
   dealId: string
@@ -264,30 +257,28 @@ function DealView({ deal }: { deal: Deal }) {
       }
     >
       <Stack gap={5}>
-        <Card title={words.progress}>
-          <Stepper
-            activeIndex={stageIndex}
-            steps={[
-              ...OPEN_STAGES.map((stage) => ({ label: STAGE_LABEL[stage] })),
-              {
-                label: open ? words.closedStep : STAGE_LABEL[deal.stage],
-                error: deal.stage === 'lost',
-              },
-            ]}
-            onStepSelect={
-              open
-                ? (index) => {
-                    const stage = OPEN_STAGES[index]
-                    if (stage === undefined) actions.win(deal.id)
-                    else if (stage !== deal.stage) actions.move([deal.id], stage)
-                  }
-                : undefined
-            }
-          />
-        </Card>
+        <Stepper
+          activeIndex={stageIndex}
+          steps={[
+            ...OPEN_STAGES.map((stage) => ({ label: STAGE_LABEL[stage] })),
+            {
+              label: open ? words.closedStep : STAGE_LABEL[deal.stage],
+              error: deal.stage === 'lost',
+            },
+          ]}
+          onStepSelect={
+            open
+              ? (index) => {
+                  const stage = OPEN_STAGES[index]
+                  if (stage === undefined) actions.win(deal.id)
+                  else if (stage !== deal.stage) actions.move([deal.id], stage)
+                }
+              : undefined
+          }
+        />
         <Card title={words.nextStep.title}>
           {open ? (
-            <Stack gap={3}>
+            <Grid columns={2} gap={4} align="end">
               <InlineEdit
                 label={words.nextStep.label}
                 value={deal.nextStep}
@@ -312,7 +303,7 @@ function DealView({ deal }: { deal: Deal }) {
                   }
                 />
               </FormField>
-            </Stack>
+            </Grid>
           ) : (
             <Text tone="secondary">{words.nextStep.closed}</Text>
           )}

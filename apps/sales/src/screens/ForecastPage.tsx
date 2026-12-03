@@ -3,21 +3,22 @@ import { useMemo, useState } from 'react'
 import {
   AreaChart,
   BarChart,
+  Button,
   Dashboard,
   DataTable,
   Inline,
   Link,
+  Menu,
   Pagination,
   Progress,
   SegmentedControl,
-  Select,
   Stack,
   Text,
   type DataTableColumn as Column,
   type StatProps,
 } from '@polymorph/react-ui'
 
-import { FORECASTS, OPEN_STAGES, type Deal, type Forecast, type Person } from '../data/types'
+import { FORECASTS, OPEN_STAGES, type Deal, type Person } from '../data/types'
 import { FORMAT, MONEY_FORMAT } from '../format'
 import { addMonths } from '../logic/days'
 import {
@@ -29,7 +30,7 @@ import {
   type ForecastTotals,
 } from '../logic/metrics'
 import { quarterName, quarterOf } from '../logic/period'
-import { StageBadge } from '../parts/badges'
+import { ForecastBadge, StageBadge } from '../parts/badges'
 import { useDealActions } from '../parts/DealActions'
 import { paths } from '../router'
 import type { ForecastQuarter } from '../state/state'
@@ -147,27 +148,47 @@ export function ForecastPage() {
       key: 'value',
       header: words.deals.value,
       numeric: true,
+      hideOrder: 4,
       cell: (deal) => FORMAT.money(deal.value),
     },
     {
       key: 'category',
       header: words.deals.category,
+      hideOrder: 5,
+      cell: (deal) => <ForecastBadge forecast={deal.forecast} />,
+    },
+    {
+      key: 'change',
+      header: words.deals.change,
       cell: (deal) => (
-        <Select
-          size="sm"
-          aria-label={words.deals.categoryFor(deal.name)}
-          options={FORECASTS.map((value) => ({ value, label: FORECAST_LABEL[value] }))}
-          value={deal.forecast}
-          onChange={(value) => {
-            if (value !== null) actions.setForecast(deal.id, value as Forecast)
-          }}
+        <Menu
+          align="end"
+          trigger={
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              iconOnly
+              icon="edit"
+              label={words.deals.categoryFor(deal.name)}
+            />
+          }
+          items={[
+            { kind: 'label', label: words.deals.category },
+            ...FORECASTS.map((value) => ({
+              label: FORECAST_LABEL[value],
+              icon: value === deal.forecast ? ('confirm' as const) : undefined,
+              disabled: value === deal.forecast,
+              onSelect: () => actions.setForecast(deal.id, value),
+            })),
+          ]}
         />
       ),
     },
   ]
 
   const repColumns: Column<RepForecast>[] = [
-    { key: 'rep', header: words.reps.rep, width: 'fill', cell: (row) => row.person.name },
+    { key: 'rep', header: words.reps.rep, cell: (row) => row.person.name },
     {
       key: 'quota',
       header: words.reps.quota,
@@ -179,6 +200,7 @@ export function ForecastPage() {
       key: 'closed',
       header: words.reps.closed,
       numeric: true,
+      hideOrder: 4,
       cell: (row) => FORMAT.money(row.closed),
     },
     {
@@ -198,11 +220,11 @@ export function ForecastPage() {
     {
       key: 'attainment',
       header: words.reps.attainment,
-      width: 'md',
+      width: 'sm',
       cell: (row) => {
         const share = row.person.quota === 0 ? 0 : (row.closed + row.commit) / row.person.quota
         return (
-          <Inline gap={2} align="center">
+          <Stack gap={1}>
             <Progress
               label={words.reps.attainmentLabel(row.person.name)}
               value={Math.round(share * 100)}
@@ -210,7 +232,7 @@ export function ForecastPage() {
             <Text size="sm" tone="secondary">
               {FORMAT.percent(share)}
             </Text>
-          </Inline>
+          </Stack>
         )
       },
     },
@@ -242,25 +264,30 @@ export function ForecastPage() {
       primary={
         <Stack gap={6}>
           <Dashboard.Panel title={words.months.title}>
-            <BarChart
-              label={words.months.label}
-              loading={busy}
-              mode="stacked"
-              data={all === 0 ? [] : view.months}
-              x={{
-                key: 'month',
-                label: words.months.x,
-                format: { style: 'date', granularity: 'month' },
-              }}
-              y={{ label: words.months.measure, format: MONEY_FORMAT }}
-              series={[
-                { key: 'closed', label: words.stats.closed },
-                { key: 'commit', label: FORECAST_LABEL.commit },
-                { key: 'best', label: FORECAST_LABEL.best },
-                { key: 'pipeline', label: FORECAST_LABEL.pipeline },
-              ]}
-              baseline={{ value: Math.round(quota / 3), label: words.months.quota }}
-            />
+            <Stack gap={3}>
+              <BarChart
+                label={words.months.label}
+                loading={busy}
+                mode="stacked"
+                data={all === 0 ? [] : view.months}
+                x={{
+                  key: 'month',
+                  label: words.months.x,
+                  format: { style: 'date', granularity: 'month' },
+                }}
+                y={{ label: words.months.measure, format: MONEY_FORMAT }}
+                series={[
+                  { key: 'closed', label: words.stats.closed },
+                  { key: 'commit', label: FORECAST_LABEL.commit },
+                  { key: 'best', label: FORECAST_LABEL.best },
+                  { key: 'pipeline', label: FORECAST_LABEL.pipeline },
+                ]}
+                baseline={{ value: Math.round(quota / 3), label: words.months.quota }}
+              />
+              <Text size="sm" tone="secondary">
+                {words.months.note(FORMAT.short(quota / 3))}
+              </Text>
+            </Stack>
           </Dashboard.Panel>
           <Dashboard.Panel title={words.deals.title}>
             <DataTable

@@ -157,10 +157,10 @@ function reached(deal: Deal): number {
   return most
 }
 
-/** Of the deals created in a range, how many reached each stage, then how many were won. */
+/** Of the deals closed in a range, won or lost, how many reached each stage, then how many were won. */
 export function conversion(deals: readonly Deal[], range: Range): number[] {
-  const created = deals.filter((deal) => within(deal.created, range))
-  return [0, 1, 2, 3, 4].map((step) => created.filter((deal) => reached(deal) >= step).length)
+  const closed = [...wonIn(deals, range), ...lostIn(deals, range)]
+  return [0, 1, 2, 3, 4].map((step) => closed.filter((deal) => reached(deal) >= step).length)
 }
 
 export interface RepRow {

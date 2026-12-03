@@ -124,7 +124,7 @@ export function PipelinePage() {
 
   const closes = (deal: Deal) =>
     deal.close < today ? (
-      <Badge tone="danger">{words.closed(COMMON.fromToday(deal.close - today))}</Badge>
+      <Badge tone="danger">{words.overdue(today - deal.close)}</Badge>
     ) : (
       <Text size="sm" tone="secondary">
         {words.closes(COMMON.fromToday(deal.close - today))}
@@ -253,7 +253,9 @@ export function PipelinePage() {
       header: words.columns.value,
       sortable: true,
       numeric: true,
-      cell: (deal) => FORMAT.money(deal.value),
+      // Short, so the column fits beside the deal's name on a phone. A value is a multiple of
+      // 500, which the short form writes whole.
+      cell: (deal) => FORMAT.short(deal.value),
     },
     {
       key: 'close',
@@ -274,7 +276,7 @@ export function PipelinePage() {
       hideOrder: 1,
       cell: (deal) => COMMON.fromToday((touched.get(deal.id) ?? deal.created) - today),
     },
-    { key: 'actions', header: words.columns.actions, cell: menu },
+    { key: 'actions', header: words.columns.actions, hideOrder: 5, cell: menu },
   ]
 
   const openValue = open.reduce((sum, deal) => sum + deal.value, 0)

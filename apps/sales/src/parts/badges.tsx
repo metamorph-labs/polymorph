@@ -1,6 +1,6 @@
-import { Avatar, Badge, Inline, Text, type BadgeTone } from '@polymorph/react-ui'
+import { Avatar, Badge, Inline, Text, type BadgeTone, type IconRole } from '@polymorph/react-ui'
 
-import type { Forecast, Person, Stage } from '../data/types'
+import type { ActivityKind, Forecast, Person, Stage } from '../data/types'
 import { FORECAST_LABEL, STAGE_LABEL } from '../words'
 
 const STAGE_TONE: Record<Stage, BadgeTone> = {
@@ -40,4 +40,12 @@ export function Owner({ person }: { person: Person | undefined }) {
       <Text size="sm">{person.name}</Text>
     </Inline>
   )
+}
+
+/** The mark each kind of activity takes on a timeline. */
+export const KIND_ICON: Record<ActivityKind, IconRole> = {
+  call: 'device',
+  email: 'mail',
+  meeting: 'team',
+  note: 'comment',
 }

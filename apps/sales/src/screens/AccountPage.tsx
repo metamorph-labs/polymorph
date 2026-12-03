@@ -25,7 +25,7 @@ import { isOpen, type Deal } from '../data/types'
 import { FORMAT, MONEY_FORMAT } from '../format'
 import { quarterlyRevenue } from '../logic/metrics'
 import { quarterName, quarterOf } from '../logic/period'
-import { Owner, StageBadge } from '../parts/badges'
+import { KIND_ICON, Owner, StageBadge } from '../parts/badges'
 import { useDealActions } from '../parts/DealActions'
 import { navigate, paths } from '../router'
 import { useApp, useFirstLoad } from '../state/store'
@@ -88,6 +88,7 @@ export function AccountPage({ accountId }: AccountPageProps) {
           title: activity.text,
           time: FORMAT.day(activity.day),
           detail: `${KIND_LABEL[activity.kind]} · ${deal.name}`,
+          icon: KIND_ICON[activity.kind],
         },
       })
     }
@@ -125,7 +126,12 @@ export function AccountPage({ accountId }: AccountPageProps) {
         </Link>
       ),
     },
-    { key: 'stage', header: words.deals.stage, cell: (deal) => <StageBadge stage={deal.stage} /> },
+    {
+      key: 'stage',
+      header: words.deals.stage,
+      hideOrder: 3,
+      cell: (deal) => <StageBadge stage={deal.stage} />,
+    },
     {
       key: 'owner',
       header: words.deals.owner,
@@ -197,12 +203,16 @@ export function AccountPage({ accountId }: AccountPageProps) {
       }
     >
       <Stack gap={5}>
-        <Grid columns={3} gap={5}>
+        <Grid columns={2} gap={5}>
           <Card>
             <Stat
               label={words.stats.won}
               value={FORMAT.short(sum(won))}
-              description={words.stats.deals(won.length, lost.length)}
+              description={words.stats.deals(
+                won.length,
+                lost.length,
+                FORMAT.percent(closed === 0 ? null : won.length / closed),
+              )}
               loading={loading}
             />
           </Card>
@@ -211,14 +221,6 @@ export function AccountPage({ accountId }: AccountPageProps) {
               label={words.stats.pipeline}
               value={FORMAT.short(sum(open))}
               description={words.stats.open(open.length)}
-              loading={loading}
-            />
-          </Card>
-          <Card>
-            <Stat
-              label={words.stats.winRate}
-              value={FORMAT.percent(closed === 0 ? null : won.length / closed)}
-              description={words.stats.deals(won.length, lost.length)}
               loading={loading}
             />
           </Card>

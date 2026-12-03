@@ -31,7 +31,7 @@ import { navigate, paths } from '../router'
 import { useApp, useFirstLoad, useRefresh } from '../state/store'
 import { COMMON, OVERVIEW, REGION_LABEL, TEAM } from '../words'
 
-type SortKey = 'rep' | 'revenue' | 'quota' | 'attainment' | 'won' | 'winRate' | 'average'
+type SortKey = 'rep' | 'revenue' | 'quota' | 'attainment' | 'winRate' | 'average'
 
 interface Row extends RepRow {
   quota: number
@@ -91,7 +91,6 @@ export function TeamPage() {
       revenue: (one, other) => one.revenue - other.revenue,
       quota: (one, other) => one.quota - other.quota,
       attainment: (one, other) => one.attainment - other.attainment,
-      won: (one, other) => one.won - other.won,
       winRate: (one, other) => (one.winRate ?? -1) - (other.winRate ?? -1),
       average: (one, other) => (one.averageDeal ?? -1) - (other.averageDeal ?? -1),
     }
@@ -127,12 +126,17 @@ export function TeamPage() {
   ]
 
   const columns: Column<Row>[] = [
-    { key: 'rank', header: words.columns.rank, numeric: true, cell: (row) => String(row.rank) },
+    {
+      key: 'rank',
+      header: words.columns.rank,
+      numeric: true,
+      hideOrder: 6,
+      cell: (row) => String(row.rank),
+    },
     {
       key: 'rep',
       header: words.columns.rep,
       sortable: true,
-      width: 'fill',
       cell: (row) => (
         <Inline gap={2} align="center">
           <Avatar name={row.person.name} size="sm" />
@@ -150,7 +154,7 @@ export function TeamPage() {
       header: words.columns.revenue,
       sortable: true,
       numeric: true,
-      cell: (row) => FORMAT.money(row.revenue),
+      cell: (row) => FORMAT.short(row.revenue),
     },
     {
       key: 'quota',
@@ -165,8 +169,9 @@ export function TeamPage() {
       header: words.columns.attainment,
       sortable: true,
       width: 'md',
+      hideOrder: 7,
       cell: (row) => (
-        <Inline gap={2} align="center">
+        <Stack gap={1}>
           <Progress
             label={words.attainmentLabel(row.person.name)}
             value={Math.round(row.attainment * 100)}
@@ -174,16 +179,8 @@ export function TeamPage() {
           <Text size="sm" tone="secondary">
             {FORMAT.percent(row.attainment)}
           </Text>
-        </Inline>
+        </Stack>
       ),
-    },
-    {
-      key: 'won',
-      header: words.columns.won,
-      sortable: true,
-      numeric: true,
-      hideOrder: 4,
-      cell: (row) => FORMAT.count(row.won),
     },
     {
       key: 'winRate',
@@ -218,12 +215,20 @@ export function TeamPage() {
         <DescriptionList
           orientation="horizontal"
           items={[
+            {
+              term: words.columns.attainment,
+              detail: words.detail.attainment(
+                FORMAT.percent(row.attainment),
+                FORMAT.money(Math.round(row.quota)),
+              ),
+            },
             { term: words.detail.pipeline, detail: FORMAT.money(row.pipeline) },
             { term: words.detail.open, detail: FORMAT.count(row.open) },
             {
               term: words.detail.cycle,
               detail: row.cycle === null ? '–' : words.detail.cycleDays(Math.round(row.cycle)),
             },
+            { term: words.detail.won, detail: FORMAT.count(row.won) },
             { term: words.detail.lost, detail: FORMAT.count(row.lost) },
           ]}
         />

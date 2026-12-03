@@ -61,14 +61,17 @@ function historyTo(created: Day, cycle: number, stage: OpenStage, until: Day): S
   }))
 }
 
+/** The stream of numbers the seeded deals are drawn from. */
+const STREAM = 'plumbline:14'
+
 /**
- * The demo's data, made from a moment and a fixed stream of numbers, so the same day gives the
- * same deals on every load. Dates are set from today: the open deals close in the weeks ahead and
- * the closed ones reach back a year and a half.
+ * The demo's data, made from a moment and a fixed stream of numbers. Every date is set from
+ * today, so the same deals stand at the same distance from today on every load: the open ones
+ * close in the weeks ahead and the closed ones reach back a year and a half.
  */
-export function seedState(now: number): AppState {
+export function seedState(now: number, stream = STREAM): AppState {
   const today = dayOfMs(now)
-  const rng = random(`plumbline:${today}`)
+  const rng = random(stream)
   const reps = PEOPLE.filter((person) => person.role === 'rep')
 
   const accounts: Account[] = []
@@ -124,20 +127,30 @@ export function seedState(now: number): AppState {
     }
   }
 
+  // An account's deals take the products in turn, so no two of its deals share a name.
+  const named = new Map<string, number>()
+  const nameFor = (account: string): string => {
+    const made = named.get(account) ?? 0
+    named.set(account, made + 1)
+    const round = Math.floor(made / PRODUCTS.length)
+    const product = PRODUCTS[(made + account.length) % PRODUCTS.length] as string
+    return `${account}: ${product}${round === 0 ? '' : `, phase ${round + 1}`}`
+  }
+
   reps.forEach((rep, repIndex) => {
     const mine = accounts.filter((account) => account.ownerId === rep.id)
     const skill = 0.3 + ((repIndex * 7) % 8) * 0.028
-    const count = 30 + rng.between(0, 8)
+    const count = 68 + rng.between(0, 8)
     for (let made = 0; made < count; made += 1) {
       const account = pick(rng, mine)
-      const value = Math.round((14_000 * 2 ** (rng.next() * 4.4)) / 500) * 500
+      const value = Math.round((6_000 * 2 ** (rng.next() * 3.7)) / 500) * 500
       const created = today - rng.between(2, HISTORY_DAYS)
-      const cycle = 20 + rng.between(0, 40) + Math.round(value / 5000)
+      const cycle = 20 + rng.between(0, 40) + Math.round(value / 1200)
       const planned = created + cycle
       const people = contactsOf(account.id)
       const base = {
         id: `d-${1003 + deals.length}`,
-        name: `${account.name}: ${pick(rng, PRODUCTS)}`,
+        name: nameFor(account.name),
         accountId: account.id,
         ownerId: rep.id,
         value,
@@ -193,11 +206,11 @@ export function seedState(now: number): AppState {
                 : 'negotiation'
         const forecast: Forecast =
           stage === 'negotiation'
-            ? rng.chance(0.7)
+            ? rng.chance(0.4)
               ? 'commit'
               : 'best'
             : stage === 'proposal'
-              ? rng.chance(0.6)
+              ? rng.chance(0.5)
                 ? 'best'
                 : 'pipeline'
               : 'pipeline'
@@ -222,7 +235,7 @@ export function seedState(now: number): AppState {
   const fjordline = accounts.find((account) => account.name === 'Fjordline Cargo') as Account
   const showcase: Deal = {
     id: SHOWCASE_DEAL_ID,
-    name: 'Fjordline Cargo: Dispatch suite',
+    name: 'Fjordline Cargo: Network rollout',
     accountId: fjordline.id,
     ownerId: 'tobias',
     value: 184_000,
@@ -290,7 +303,7 @@ export function seedState(now: number): AppState {
       .reduce((sum, deal) => sum + deal.value, 0)
     const quota = Math.max(
       150_000,
-      Math.round(((closed / 4) * (1 + rng.next() * 0.2)) / 5000) * 5000,
+      Math.round(((closed / 4) * (0.95 + rng.next() * 0.15)) / 5000) * 5000,
     )
     return { ...person, quota }
   })

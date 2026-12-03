@@ -124,11 +124,7 @@ export function OverviewPage() {
       secondary: period.compare
         ? change === null
           ? words.stats.noCompare
-          : words.stats.against(
-              FORMAT.percent(Math.abs(change)),
-              change >= 0 ? 'up' : 'down',
-              beforeName,
-            )
+          : words.stats.compared(beforeName)
         : FORMAT.range(range),
     },
     loading: busy,
@@ -202,15 +198,14 @@ export function OverviewPage() {
                   label={words.trend.label}
                   size="lg"
                   loading={busy}
-                  data={view.trend}
+                  data={view.trend.map((point) => ({ ...point, target: Math.round(target) }))}
                   x={{ key: 'date', scale: 'time', label: words.trend.x }}
                   y={{ label: words.trend.measure, format: MONEY_FORMAT, domain: 'zero' }}
                   series={[
                     { key: 'revenue', label: words.trend.series },
                     ...(period.compare ? [{ key: 'before', label: words.trend.before }] : []),
+                    { key: 'target', label: words.trend.target },
                   ]}
-                  emphasis="revenue"
-                  baseline={{ value: Math.round(target), label: words.trend.target }}
                 />
                 <Text size="sm" tone="secondary">
                   {words.trend.note(
@@ -232,6 +227,8 @@ export function OverviewPage() {
                       stage: STAGE_LABEL[entry.stage],
                       value: entry.value,
                     }))}
+                    orientation="horizontal"
+                    size="sm"
                     x={{ key: 'stage', label: words.stages.x }}
                     y={{ label: words.stages.measure, format: MONEY_FORMAT }}
                     series={[{ key: 'value', label: words.stages.series }]}
@@ -269,10 +266,14 @@ export function OverviewPage() {
                     revenue: row.revenue,
                     quota: Math.round(quotaFor(row.person.quota, range, period.preset)),
                   }))}
+                  orientation="horizontal"
                   x={{ key: 'rep', label: words.reps.x }}
                   y={{ label: words.reps.measure, format: MONEY_FORMAT }}
-                  series={[{ key: 'revenue', label: words.reps.series }]}
-                  lines={[{ key: 'quota', label: words.reps.quota }]}
+                  series={[
+                    { key: 'revenue', label: words.reps.series },
+                    { key: 'quota', label: words.reps.quota },
+                  ]}
+                  emphasis="revenue"
                 />
                 <Link href={paths.team} variant="standalone">
                   {words.reps.all}

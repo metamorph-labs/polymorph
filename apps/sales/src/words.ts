@@ -198,7 +198,8 @@ export const OVERVIEW = {
     against: (value: string, direction: 'up' | 'down', before: string) =>
       `${direction === 'up' ? 'Up' : 'Down'} ${value} on ${before}`,
     loading: 'Loading the figure',
-    noCompare: 'Nothing closed to compare',
+    noCompare: 'Nothing to compare with',
+    compared: (before: string) => `Against ${before}`,
   },
   trend: {
     title: 'Revenue against target',
@@ -224,8 +225,9 @@ export const OVERVIEW = {
   },
   funnel: {
     title: 'Stage conversion',
-    label: 'How far the deals created in the period have come',
-    note: (range: string) => `Deals created ${range}, by the furthest stage each reached.`,
+    label: 'How far the deals closed in the period came',
+    note: (range: string) =>
+      `Deals closed ${range}, won or lost, by the furthest stage each reached.`,
   },
   reps: {
     title: 'Revenue by rep',
@@ -323,7 +325,7 @@ export const PIPELINE = {
   lose: 'Mark lost',
   delete: 'Delete',
   closes: (when: string) => `Closes ${when}`,
-  closed: (when: string) => `Closed ${when}`,
+  overdue: (days: number) => `${plural(days, 'day', 'days')} overdue`,
   table: 'Open deals',
   columns: {
     deal: 'Deal',
@@ -439,7 +441,7 @@ export const FORM = {
   editTitle: 'Edit deal',
   description: 'A deal belongs to one account and one owner.',
   name: 'Deal name',
-  namePlaceholder: 'Fjordline Cargo: Route planner',
+  namePlaceholder: 'Halvorsen Freight: Route planner',
   account: 'Account',
   accountPlaceholder: 'Search accounts',
   accountEmpty: 'No account matches.',
@@ -510,8 +512,8 @@ export const FORECAST = {
     title: 'Against quota',
     label: 'The forecast against the team quota',
     of: (value: string, quota: string) => `${value} of ${quota}`,
-    gap: (value: string) => `${value} short of quota at commit`,
-    over: (value: string) => `${value} over quota at commit`,
+    gap: (value: string) => `Commit is ${value} short of quota.`,
+    over: (value: string) => `Commit is ${value} over quota.`,
     coverage: (ratio: string) => `Pipeline coverage is ${ratio} of what is left to close.`,
     covered: 'Quota is already met.',
   },
@@ -521,6 +523,7 @@ export const FORECAST = {
     measure: 'Value',
     x: 'Month',
     quota: 'Monthly quota',
+    note: (quota: string) => `The dashed line is a month’s share of quota, ${quota}.`,
     empty: 'Nothing closes in this quarter yet.',
   },
   history: {
@@ -537,7 +540,7 @@ export const FORECAST = {
     closed: 'Closed',
     commit: 'Commit',
     best: 'Best case',
-    attainment: 'Commit against quota',
+    attainment: 'To quota',
     attainmentLabel: (name: string) => `${name}, commit against quota`,
   },
   deals: {
@@ -549,7 +552,8 @@ export const FORECAST = {
     close: 'Close date',
     value: 'Value',
     category: 'Category',
-    categoryFor: (name: string) => `Forecast category for ${name}`,
+    change: 'Change',
+    categoryFor: (name: string) => `Change the forecast category of ${name}`,
     empty: {
       title: 'No open deal closes in this quarter',
       body: 'Deals appear here when their close date falls inside the quarter.',
@@ -578,7 +582,7 @@ export const ACCOUNTS = {
     region: 'Region',
     owner: 'Owner',
     open: 'Open deals',
-    pipeline: 'Open pipeline',
+    pipeline: 'Pipeline',
     won: 'Won to date',
     last: 'Last activity',
   },
@@ -597,7 +601,8 @@ export const ACCOUNTS = {
       won: 'Won to date',
       pipeline: 'Open pipeline',
       winRate: 'Win rate',
-      deals: (won: number, lost: number) => `${won} won, ${lost} lost`,
+      deals: (won: number, lost: number, rate: string) =>
+        `${won} won, ${lost} lost · ${rate} win rate`,
       open: (count: number) => plural(count, 'open deal', 'open deals'),
     },
     revenue: {
@@ -666,7 +671,6 @@ export const TEAM = {
     revenue: 'Won',
     quota: 'Quota',
     attainment: 'Attainment',
-    won: 'Deals won',
     winRate: 'Win rate',
     average: 'Average deal',
     trend: 'Six months',
@@ -676,10 +680,12 @@ export const TEAM = {
   detailsFor: (name: string | undefined) =>
     name === undefined ? 'Details' : `Details for ${name}`,
   detail: {
+    attainment: (share: string, quota: string) => `${share} of ${quota}`,
     pipeline: 'Open pipeline',
     open: 'Open deals',
     cycle: 'Sales cycle',
     cycleDays: (days: number) => `${days} days`,
+    won: 'Deals won',
     lost: 'Deals lost',
     biggest: 'Largest open deals',
     biggestLabel: (name: string) => `${name}’s largest open deals`,
