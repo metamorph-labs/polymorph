@@ -734,9 +734,13 @@ extension PMCalendar {
 
 extension PMCard {
   /// Card from its props, its content as a view builder, last: the fields of `PMCardProps`.
-  public init<MediaContent: View, Content: View>(
+  public init<LeadingContent: View, TrailingContent: View, MediaContent: View, Content: View>(
     title: String? = nil,
     headingLevel: PMCardHeadingLevel? = nil,
+    description: String? = nil,
+    @ViewBuilder leading: () -> LeadingContent = { EmptyView() },
+    @ViewBuilder trailing: () -> TrailingContent = { EmptyView() },
+    size: PMCardSize? = nil,
     patch: PMCardPatch? = nil,
     `as`: PMCardAs? = nil,
     href: String? = nil,
@@ -748,6 +752,10 @@ extension PMCard {
     self.init(props: PMCardProps(
       title: title,
       headingLevel: headingLevel,
+      description: description,
+      leading: LeadingContent.self == EmptyView.self ? nil : AnyView(leading()),
+      trailing: TrailingContent.self == EmptyView.self ? nil : AnyView(trailing()),
+      size: size,
       patch: patch,
       as: `as`,
       href: href,

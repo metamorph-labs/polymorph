@@ -653,6 +653,10 @@ fun PMCalendar(
 fun PMCard(
     title: String? = null,
     headingLevel: PMCardHeadingLevel? = null,
+    description: String? = null,
+    leading: PMContent? = null,
+    trailing: PMContent? = null,
+    size: PMCardSize? = null,
     patch: PMCardPatch? = null,
     `as`: PMCardAs? = null,
     href: String? = null,
@@ -661,7 +665,7 @@ fun PMCard(
     media: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMCard.Render(PMCardProps(title = title, headingLevel = headingLevel, patch = patch, `as` = `as`, href = href, label = label, onNavigate = onNavigate, media = media, children = children))
+    PMCard.Render(PMCardProps(title = title, headingLevel = headingLevel, description = description, leading = leading, trailing = trailing, size = size, patch = patch, `as` = `as`, href = href, label = label, onNavigate = onNavigate, media = media, children = children))
 }
 
 /**

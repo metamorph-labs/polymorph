@@ -1683,13 +1683,30 @@ public enum PMCardHeadingLevel: Int, CaseIterable, Sendable {
   case headingLevel4 = 4
 }
 
+/// `Card.size`.
+public enum PMCardSize: String, CaseIterable, Sendable {
+  case sm
+  case md
+}
+
 /// Card's props (`design/components/card.md`): A bordered surface that groups related content.
 public struct PMCardProps {
   /// The card's heading, drawn before the children in the section-heading recipe Dashboard.Panel
-  /// and SettingsRow.Group use.
+  /// and SettingsRow.Group use. In a record (a card with `href`, `leading`, `description` or
+  /// `trailing`) it is the record's name, drawn as a name.
   public var title: String?
   /// The title's element, `2` by default; it changes the outline, never the look.
   public var headingLevel: PMCardHeadingLevel?
+  /// One line under the title that says what the record is: a role, an owner, a place.
+  public var description: String?
+  /// One mark before the title: an Avatar or an Icon. Not a control.
+  public var leading: PMContent?
+  /// One member at the end of the title's row: a Badge. In a card that is not a link it may be a
+  /// control, such as a Menu; a linked card's link covers it, as it covers the children.
+  public var trailing: PMContent?
+  /// `md`, the default, has the surface inset, for a panel of a page. `sm` has the pane inset, for
+  /// a card that is one of many: an issue on a board, a picture in a grid, a person.
+  public var size: PMCardSize?
   public var patch: PMCardPatch?
   public var `as`: PMCardAs?
   /// The navigation target, rendered as a stretched link over the card.
@@ -1709,6 +1726,10 @@ public struct PMCardProps {
   public init(
     title: String? = nil,
     headingLevel: PMCardHeadingLevel? = nil,
+    description: String? = nil,
+    leading: PMContent? = nil,
+    trailing: PMContent? = nil,
+    size: PMCardSize? = nil,
     patch: PMCardPatch? = nil,
     `as`: PMCardAs? = nil,
     href: String? = nil,
@@ -1719,6 +1740,10 @@ public struct PMCardProps {
   ) {
     self.title = title
     self.headingLevel = headingLevel
+    self.description = description
+    self.leading = leading
+    self.trailing = trailing
+    self.size = size
     self.patch = patch
     self.`as` = `as`
     self.href = href

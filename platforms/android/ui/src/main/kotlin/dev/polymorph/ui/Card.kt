@@ -27,6 +27,13 @@
 // heading. Android's semantics carry no level, so `headingLevel` (2 by
 // default) is the member's `headingLevel` attribute; it never changes the look.
 //
+// A record (a card with `href`, or with `leading`, `description` or
+// `trailing`) draws its title as a name, in Heading's `md` step, and its parts
+// in a header row before the content, as List.Item draws its row: the mark, the
+// name over its line in `text.sm` secondary, and the trailing part at the row's
+// end. A linked card's pressable layer covers the row, as it covers the body.
+// `size = Sm` gives the pane inset and `space.3` under the title or the row.
+//
 // `patch` is the instance patch, rung 3 of the exception ladder: a space step
 // for the padding (`px` and `py` over `p`, as on Stack) and a radius step,
 // each in place of the surface's own.
@@ -46,12 +53,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.material3.Text
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -84,7 +93,9 @@ object PMCard : PMCardRendering {
         val raised = link != null && (hovered || pressed)
         val motion = theme.defaultMotion
         val space = theme.defaultDensity.spacing
-        val inset = theme.defaultDensity.inset.surface
+        val size = props.size ?: PMCardSize.Md
+        // The pane inset on a small card, the surface inset on any other.
+        val inset = if (size == PMCardSize.Sm) theme.defaultDensity.inset.pane else theme.defaultDensity.inset.surface
         val spacing = PMSpacing(p = patch?.p, px = patch?.px, py = patch?.py)
         val border by animateColorAsState(
             (if (raised) theme.colors.borderDefault else theme.colors.borderSubtle).color,
@@ -93,6 +104,7 @@ object PMCard : PMCardRendering {
         )
         val attributes = spacing.attributes + buildMap {
             put("as", (props.`as` ?: PMCardAs.Div).value)
+            put("size", size.value)
             if (link != null) put("interactive", "true")
             patch?.radius?.let { put("radius", it.value) }
             if (patch != null) put("patched", "true")
@@ -139,7 +151,8 @@ object PMCard : PMCardRendering {
     }
 
     /**
-     * The padded content: the title, when there is one, over the children.
+     * The padded content: the title or the header row, when there is one, over
+     * the children, with one step less room between them in a small card.
      * Several children are a column with no gap of their own, as block content
      * flows on the web; a Stack gives them one.
      */
@@ -147,25 +160,69 @@ object PMCard : PMCardRendering {
     private fun Body(props: PMCardProps, horizontal: Dp, vertical: Dp) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
+        val headed = props.leading != null || props.description != null || props.trailing != null
+        val title = props.title
         Column(Modifier.fillMaxWidth().padding(horizontal = horizontal, vertical = vertical)) {
-            val title = props.title
-            if (title == null) {
+            if (title == null && !headed) {
                 props.children?.invoke()
             } else {
-                Column(verticalArrangement = Arrangement.spacedBy(space.s4)) {
-                    // The uppercase is drawn only: the title is spoken as written.
-                    Text(
-                        text = title.toUpperCase(LocaleList.current),
-                        style = theme.text.xs.textStyle,
-                        color = theme.colors.textSecondary.color,
-                        modifier = Modifier.semantics {
-                            contentDescription = title
-                            heading()
-                        },
-                    )
-                    Column { props.children?.invoke() }
+                val children = props.children
+                Column(verticalArrangement = Arrangement.spacedBy(if (props.size == PMCardSize.Sm) space.s3 else space.s4)) {
+                    if (headed) Header(props) else if (title != null) Title(props, title, record = props.href != null)
+                    if (children != null) Column { children() }
                 }
             }
+        }
+    }
+
+    /**
+     * A record's header row, as List.Item's: the mark, the name over its line,
+     * and the trailing part at the row's end, centred on one another. The text
+     * takes the width the two parts leave and wraps in it.
+     */
+    @Composable
+    private fun Header(props: PMCardProps) {
+        val theme = PM.theme
+        val space = theme.defaultDensity.spacing
+        Row(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(space.s3),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            props.leading?.invoke()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(space.s1)) {
+                props.title?.let { Title(props, it, record = true) }
+                props.description?.let { Text(it, style = theme.text.sm.textStyle, color = theme.colors.textSecondary.color) }
+            }
+            props.trailing?.invoke()
+        }
+    }
+
+    /**
+     * The title: a record's name in Heading's `md` step, or a section's
+     * overline. A linked card or one with a header part is a record.
+     */
+    @Composable
+    private fun Title(props: PMCardProps, title: String, record: Boolean) {
+        val theme = PM.theme
+        if (record) {
+            Text(
+                text = title,
+                style = theme.text.md.heading(like = theme.text.xl).textStyle,
+                color = theme.colors.textPrimary.color,
+                modifier = Modifier.semantics { heading() },
+            )
+        } else {
+            // The uppercase is drawn only: the title is spoken as written.
+            Text(
+                text = title.toUpperCase(LocaleList.current),
+                style = theme.text.xs.textStyle,
+                color = theme.colors.textSecondary.color,
+                modifier = Modifier.semantics {
+                    contentDescription = title
+                    heading()
+                },
+            )
         }
     }
 
@@ -277,5 +334,30 @@ object CardStates : PMStates {
             PMStateEntry("a Carousel in a linked card's media", expect = mapOf("as" to "div", "interactive" to "true", "media" to "true")) {
                 PMCard(href = href, label = label, media = { Photographs() }) { Content() }
             },
+            PMStateEntry("small", expect = mapOf("size" to "sm")) {
+                PMCard(size = PMCardSize.Sm) { Content() }
+            },
+            PMStateEntry("a record", expect = mapOf("size" to "md")) {
+                PMCard(
+                    title = person,
+                    description = role,
+                    leading = { PMAvatar(name = person) },
+                    trailing = { PMBadge(children = "Available", tone = PMBadgeTone.Success) },
+                ) { PMMeter(label = "Load", value = 6.0, max = 8.0, valueText = "6 of 8 issues") }
+            },
+            PMStateEntry("a linked record under a picture", expect = mapOf("interactive" to "true", "media" to "true", "size" to "sm")) {
+                PMCard(
+                    title = "Harbour",
+                    description = "24 photographs",
+                    trailing = { PMBadge(children = "Shared") },
+                    size = PMCardSize.Sm,
+                    href = href,
+                    label = "Open the album Harbour",
+                    media = { Photograph("A harbour at dusk") },
+                )
+            },
         )
+
+    private const val person = "Priya Raman"
+    private const val role = "Design lead, Platform"
 }
