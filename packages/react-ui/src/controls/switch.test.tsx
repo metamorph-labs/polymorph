@@ -132,6 +132,23 @@ describe('position is the primary signal', () => {
 
     expect(on.left - off.left).toBeCloseTo(free, 1)
   })
+
+  it('moves the thumb to the left end, inside the track, in a right-to-left page', () => {
+    render(
+      <div dir="rtl">
+        <Switch label="x" />
+        <Switch defaultChecked label="y" />
+      </div>,
+    )
+    const [offTrack, onTrack] = screen.getAllByRole('switch') as [HTMLElement, HTMLElement]
+    const off = (offTrack.firstElementChild as HTMLElement).getBoundingClientRect()
+    const on = (onTrack.firstElementChild as HTMLElement).getBoundingClientRect()
+    const trackOff = offTrack.getBoundingClientRect()
+    const trackOn = onTrack.getBoundingClientRect()
+
+    expect(on.left).toBeLessThan(off.left)
+    expect(on.left - trackOn.left).toBeCloseTo(trackOff.right - off.right, 1)
+  })
 })
 
 describe('recipe', () => {

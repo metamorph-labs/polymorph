@@ -122,6 +122,11 @@
   transform: translateX(calc(var(--pm-icon-size-md) - 2px));
 }
 
+/* A right-to-left track starts the thumb at its right edge, so on moves it left. */
+.thumb[data-state='on']:dir(rtl) {
+  transform: translateX(calc(2px - var(--pm-icon-size-md)));
+}
+
 .track[data-state='on'] .thumb {
   background: var(--pm-accent-contrast);
   border-color: transparent;
