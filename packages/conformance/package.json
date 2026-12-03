@@ -75,6 +75,7 @@
     "./disabled": "./src/disabled.ts",
     "./master-detail": "./src/master-detail.ts",
     "./conversation-page": "./src/conversation-page.ts",
+    "./icon-unknown": "./src/icon-unknown.ts",
     "./direction": "./src/direction.ts",
     "./engines": "./src/engines.ts",
     "./server-passed": "./src/server-passed.ts",

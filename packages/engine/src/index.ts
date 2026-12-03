@@ -411,7 +411,7 @@ export type { LawfulVariants, ToneOf, VariantGrid, VariantOf } from './conventio
 export { BRAND_DRAWINGS, BRAND_MARKS, isBrandName } from './icon/brands'
 export type { BrandDrawing, BrandName } from './icon/brands'
 
-export { ICON_ROLE_META, ICON_ROLES, ICON_SET, isIconRole } from './icon/roles'
+export { ICON_ROLE_META, ICON_ROLES, ICON_SET, isIconRole, sayUnknownIconRole } from './icon/roles'
 export type { IconGroup, IconRole, IconRoleMeta } from './icon/roles'
 
 export {

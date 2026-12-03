@@ -11,12 +11,20 @@
    * presentation attributes are the fallback; the Icon recipe's tokens override
    * width, height and stroke width. Every other attribute (`class`, `data-*`,
    * `aria-*`, `role`) is the member's that draws it, set on the `<svg>`.
+   *
+   * A name that is not a role reaches it only around the types. It draws the
+   * `<svg>` with nothing in it rather than throwing, which would take the page
+   * around it down, and a development build says so once for the name.
    */
-  import type { IconRole } from '@polymorph/engine'
+  import { devWarning, isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
 
   import { GLYPHS } from './glyphs'
 
   let { glyph, ...rest }: { glyph: IconRole; [attribute: string]: unknown } = $props()
+
+  const drawing = $derived(isIconRole(glyph) ? GLYPHS[glyph] : [])
+
+  $effect(() => sayUnknownIconRole(glyph, devWarning))
 </script>
 
 <svg
@@ -31,7 +39,7 @@
   stroke-linejoin="round"
   focusable="false"
   {...rest}
-  >{#each GLYPHS[glyph] as [tag, attributes], at (at)
+  >{#each drawing as [tag, attributes], at (at)
     }<svelte:element this={tag} xmlns="http://www.w3.org/2000/svg" {...attributes}
     ></svelte:element
   >{/each

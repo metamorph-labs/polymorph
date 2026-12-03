@@ -45,3 +45,29 @@ const ROLE_SET: ReadonlySet<string> = new Set(ICON_ROLES)
 export function isIconRole(value: string): value is IconRole {
   return ROLE_SET.has(value)
 }
+
+/** The names `sayUnknownIconRole` has said are not roles, so each is said once. */
+const SAID_UNKNOWN = new Set<string>()
+
+/**
+ * Says, once for each name, that a name a glyph gateway was given is not an
+ * icon role. `say` is the foundation's development warning, which decides
+ * whether the build says anything.
+ *
+ * The enum is closed, so such a name is a type error, and it reaches a
+ * gateway only around the types: a cast, data, or a role a newer release
+ * added. The gateway draws an empty glyph for it rather than throwing, because
+ * a throw while rendering takes the page around the icon down with it. A page
+ * that draws the name in every row says it once.
+ */
+export function sayUnknownIconRole(
+  name: string,
+  say: (unlawful: boolean, message: string) => void,
+): void {
+  if (isIconRole(name) || SAID_UNKNOWN.has(name)) return
+  SAID_UNKNOWN.add(name)
+  say(
+    true,
+    `Icon: "${name}" is not an icon role, so its glyph draws nothing. Name a meaning from design/icons.json (ICON_ROLES).`,
+  )
+}

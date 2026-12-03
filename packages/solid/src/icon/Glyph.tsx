@@ -1,7 +1,7 @@
-import { For, splitProps, type JSX } from 'solid-js'
+import { createEffect, For, splitProps, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 
-import type { IconRole } from '@polymorph/engine'
+import { devWarning, isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
 
 import { GLYPHS } from './glyphs'
 
@@ -31,9 +31,14 @@ export interface GlyphProps extends JSX.SvgSVGAttributes<SVGSVGElement> {
  * library runs in the application and a remapped role changes no member. The
  * presentation attributes are the fallback; the Icon recipe's tokens override
  * width, height and stroke width.
+ *
+ * A name that is not a role reaches it only around the types. It draws the
+ * `<svg>` with nothing in it rather than throwing, which would take the page
+ * around it down, and a development build says so once for the name.
  */
 export function Glyph(props: GlyphProps): JSX.Element {
   const [own, attributes] = splitProps(props, ['glyph'])
+  createEffect(() => sayUnknownIconRole(own.glyph, devWarning))
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -48,7 +53,7 @@ export function Glyph(props: GlyphProps): JSX.Element {
       {...UNFOCUSABLE}
       {...attributes}
     >
-      <For each={GLYPHS[own.glyph]}>
+      <For each={isIconRole(own.glyph) ? GLYPHS[own.glyph] : []}>
         {([tag, drawing]) => <Dynamic component={tag} {...drawing} />}
       </For>
     </svg>

@@ -110,7 +110,7 @@ import {
   type IconNode,
 } from 'lucide'
 
-import type { IconRole } from '@polymorph/engine'
+import { devWarning, isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
 
 /** One glyph: the SVG elements that draw it, each as a tag and its attributes. */
 export type Glyph = IconNode
@@ -289,11 +289,19 @@ export const ICON_MAP: Record<IconRole, Glyph> = {
  * this is the only file that may import the set. `Icon` names a role and this
  * draws it. lucide's presentation attributes are the fallback, and the CSS
  * module's tokens override width, height and stroke width.
+ *
+ * A name that is not a role reaches it only around the types. It draws the
+ * `<svg>` with nothing in it rather than throwing, which would take the page
+ * around it down, and a development build says so once for the name. It says
+ * it while it renders, as it takes no hook: an Icon renders in a server
+ * component too.
  */
 export function GlyphSvg({
   glyph,
   ...props
 }: { glyph: IconRole } & Omit<SVGProps<SVGSVGElement>, 'children'>) {
+  sayUnknownIconRole(glyph, devWarning)
+  const drawing = isIconRole(glyph) ? ICON_MAP[glyph] : []
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
@@ -308,7 +316,7 @@ export function GlyphSvg({
       focusable={false}
       {...props}
     >
-      {ICON_MAP[glyph].map(([tag, attributes], index) =>
+      {drawing.map(([tag, attributes], index) =>
         createElement(tag, { key: index, ...svgProps(attributes) }),
       )}
     </svg>
