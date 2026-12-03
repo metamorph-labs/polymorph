@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from '@testing-library/react'
 import { useState } from 'react'
+import { createPortal } from 'react-dom'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
@@ -1016,6 +1017,39 @@ describe('DataTable', () => {
     table()
     expect(screen.getByRole('cell', { name: 'Webhook retries' })).toBeTruthy()
     expect(screen.getByRole('cell', { name: '4' })).toBeTruthy()
+  })
+
+  it('leaves a press on a control in a cell to the control, and opens the row from the rest', async () => {
+    const onRowClick = vi.fn()
+    const onAssign = vi.fn()
+    table({
+      onRowClick,
+      columns: [
+        ...COLUMNS,
+        {
+          key: 'assign',
+          header: 'Assign',
+          cell: (row) => <Button size="sm" label={`Assign ${row.subject}`} onClick={onAssign} />,
+        },
+        // A menu a cell opens is drawn in the body, and React passes its presses to the row.
+        {
+          key: 'menu',
+          header: 'More',
+          cell: () => createPortal(<button type="button">Archive</button>, document.body),
+        },
+      ],
+    })
+
+    const assign = screen.getByRole('button', { name: 'Assign SSO loop' })
+    await userEvent.click(assign)
+    assign.focus()
+    await userEvent.keyboard('{Enter}')
+    await userEvent.click(screen.getAllByRole('button', { name: 'Archive' })[1] as HTMLElement)
+    expect(onAssign).toHaveBeenCalledTimes(2)
+    expect(onRowClick).not.toHaveBeenCalled()
+
+    await userEvent.click(screen.getByRole('cell', { name: 'SSO loop' }))
+    expect(onRowClick).toHaveBeenCalledWith(DATA[1])
   })
 
   it('starts a new sort ascending and reverses the sorted column', async () => {

@@ -192,6 +192,8 @@ export const ENGINE_HELPERS: readonly string[] = [
   'tableSortColumns',
   'tableSort',
   'pressTableSort',
+  // Whether a press reached a clickable table row as the row's own, not a control's in it.
+  'rowOwnsPress',
   // Which of a DataTable's columns leave it for want of room.
   'fitTableColumns',
   'beginColumnDrag',

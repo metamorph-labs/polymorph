@@ -34,7 +34,7 @@ interface DataTableProps<Row> {
   onSelectionChange?: (next: ReadonlySet<string>) => void
   getRowLabel?: (row: Row) => string                        // the whole name of a row's checkbox: "Select Invoice 12"
   getRowName?: (row: Row) => string                         // the row's own name, "Invoice 12"; `detailsLabel` reads it
-  onRowClick?: (row: Row) => void                           // opens the row; checkbox and disclosure clicks never trigger it
+  onRowClick?: (row: Row) => void                           // opens the row; a press on a control in a cell never triggers it
   rowDetail?: (detail: DataTableRowDetail<Row>) => ReactNode // presence enables expansion; drawn under an open row
   expanded?: ReadonlySet<string>                            // the open rows by id; controlled when given
   defaultExpanded?: ReadonlySet<string>                     // the rows open at first, while the table holds the set
@@ -246,7 +246,8 @@ choice with the reader's other preferences.
 Entries: plain 3×4, sortable sorted asc, selection with none/some (bulk bar +
 indeterminate header)/all, expandable with every row closed, a row open, a row that takes no
 detail, selection with expansion, loading, empty, a column that fills, the same columns in
-`scroll`, stated widths, columns that leave, resizable, with pagination row.
+`scroll`, stated widths, columns that leave, resizable, an action in a cell of rows that open,
+with pagination row.
 `requiredSelectors`: `[data-loading]`, `[data-empty]`, plus composed parts' own.
 
 ## Motion
@@ -262,7 +263,9 @@ instant.
 per row); header select-all announces its tri-state via Checkbox semantics.
 
 A row is interactive exactly when `onRowClick` is given, and a click on it calls
-`onRowClick` with the row.
+`onRowClick` with the row. A press on a control in a cell does not: the row's checkbox and
+disclosure, and any link, button, switch, field, menu trigger or other focusable element a
+column's `cell` draws, act on their own press alone (Table's interactive rows).
 
 A row's disclosure is a button with `aria-expanded`, and while its row is open it names the
 detail row with `aria-controls`. Its name says which row it opens, so a list of the page's
@@ -341,6 +344,8 @@ attr resize aria-orientation=vertical when resizable, with the requester as wide
 attr resize aria-valuenow when resizable, with the requester as wide as the reader left it
 key ArrowRight activates on resize when resizable, with the requester as wide as the reader left it
 key ArrowUp nothing on resize when resizable, with the requester as wide as the reader left it
+key Enter nothing on action when an action in a cell
+key Space nothing on action when an action in a cell
 ```
 
 ## Agent

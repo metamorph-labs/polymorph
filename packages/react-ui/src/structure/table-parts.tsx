@@ -6,6 +6,7 @@ import {
   Icon,
   memberAttr,
   pressTableSort,
+  rowOwnsPress,
   tableSort,
   tableSortColumns,
   useAgentMember,
@@ -203,7 +204,11 @@ export function Foot({ children }: { children?: ReactNode }) {
 }
 
 export interface RowProps {
-  /** Adds hover and a pointer cursor; the row's own primary cell still holds the link. */
+  /**
+   * Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press
+   * on a control in a cell (a link, a button, a switch, a field) is the control's and
+   * does not. The row's own primary cell still holds the link.
+   */
   interactive?: boolean
   /**
    * Visual only in a table and semantic in a grid, because `aria-selected`
@@ -228,7 +233,16 @@ export function Row({ interactive = false, selected, onClick, children }: RowPro
       data-interactive={interactive ? '' : undefined}
       data-selected={selected ? '' : undefined}
       aria-selected={grid && selected !== undefined ? selected : undefined}
-      onClick={interactive ? onClick : undefined}
+      // A press on a control in a cell is the control's, so a button or a link
+      // does not open the row as well. So is a press that reaches the row from a
+      // portal, such as a menu opened from a cell.
+      onClick={
+        interactive && onClick !== undefined
+          ? (event) => {
+              if (rowOwnsPress(event.currentTarget, event.target)) onClick()
+            }
+          : undefined
+      }
       // A grid row that opens on click also opens on Enter, or the keyboard could
       // reach its cells and do nothing. Only from the cell itself: a control in a
       // cell handles its own Enter, so a checkbox does not navigate.

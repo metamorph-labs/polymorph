@@ -9338,7 +9338,9 @@ public struct PMTableHeaderProps {
 
 /// The props of Table's `Row` part.
 public struct PMTableRowProps {
-  /// Adds hover and a pointer cursor; the row's own primary cell still holds the link.
+  /// Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press on a control
+  /// in a cell (a link, a button, a switch, a field) is the control's and does not. The row's own
+  /// primary cell still holds the link.
   public var interactive: Bool?
   /// Visual only in a table and semantic in a grid, because `aria-selected` belongs to a `grid`.
   /// `undefined` is a third value. Rows that never set `aria-selected` mean the grid has no

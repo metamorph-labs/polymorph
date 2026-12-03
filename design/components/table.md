@@ -132,7 +132,14 @@ its caption from its chart.
 Sortable headers wrap their label in a real `<button>` (full header hit area), with
 `aria-sort` on the `<th>`. Interactive rows: when the action is navigation, the row's
 primary cell contains the actual link or button. Row `onClick` only enlarges the target
-and is never the only path. A click anywhere on an interactive row calls its `onClick`.
+and is never the only path. A click anywhere on an interactive row calls its `onClick`,
+except on a control in a cell. A press on a link, a button, a field, a `label`, an element
+with a widget role or any other focusable element in the row is that control's, and the
+row's `onClick` does not run, so a cell's own action never opens the row as well. A press on
+a cell, or on a cell's text, is the row's. A press that reaches the row from outside its
+markup is not the row's either: React and Solid pass an event from a portal to the component
+that holds it, so a menu opened from a cell would otherwise open the row too
+(`rowOwnsPress` in the engine).
 The wrapper is focusable with `tabindex="0"` only when it actually overflows (so it can be
 scrolled by keyboard), with `role="region"` + `aria-label` from the nearest
 PageHeader/ListPage title.

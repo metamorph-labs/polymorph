@@ -415,6 +415,20 @@ const base = {
 
 const small = { size: 'sm' }
 
+// The same columns and an action in a column of its own: a press on the action is the
+// action's, and a press anywhere else in the row opens it.
+const acting = [
+  ...COLUMNS,
+  {
+    key: 'action',
+    header: 'Action',
+    cell: renders(
+      [],
+      fx('Button', { variant: 'ghost', tone: 'neutral', ...small, label: 'Assign' }),
+    ),
+  },
+]
+
 // The ticket's subject takes the room the other columns leave.
 const filling = COLUMNS.map((column) =>
   column.key === 'subject' ? { ...column, width: 'fill' } : column,
@@ -872,6 +886,10 @@ export default describeMember({
         columnWidths: { requester: 240 },
         onColumnWidthsChange: noop,
       },
+    },
+    {
+      name: 'an action in a cell — its press is its own, and the rest of the row opens it',
+      props: { ...base, columns: acting, onRowClick: noop },
     },
     {
       name: 'with a pagination row',

@@ -94,6 +94,19 @@ const leaving: DataTableColumn<Ticket>[] = filling.map((column) =>
 )
 
 /**
+ * The same columns and an action in a column of its own: a press on the action
+ * is the action's, and a press anywhere else in the row opens it.
+ */
+const acting: DataTableColumn<Ticket>[] = [
+  ...COLUMNS,
+  {
+    key: 'action',
+    header: 'Action',
+    cell: () => <Button variant="ghost" tone="neutral" size="sm" label="Assign" />,
+  },
+]
+
+/**
  * An expandable table. `getRowName` returns the row's own name, which the
  * disclosure's name is made from ("Details for …").
  */
@@ -221,6 +234,10 @@ export const states: ComponentStates = {
           onColumnWidthsChange={noop}
         />
       ),
+    },
+    {
+      name: 'an action in a cell — its press is its own, and the rest of the row opens it',
+      render: () => <DataTable {...base} columns={acting} onRowClick={noop} />,
     },
     {
       name: 'with a pagination row',

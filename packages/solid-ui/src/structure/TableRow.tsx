@@ -7,14 +7,23 @@
  */
 import { mergeProps, useContext, type JSX } from 'solid-js'
 
-import { claimSlot, createDerived, ownerContext, scope, type Defaults } from '@polymorph/solid'
+import {
+  claimSlot,
+  createDerived,
+  ownerContext,
+  rowOwnsPress,
+  scope,
+  type Defaults,
+} from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/table.module.css'
 import type { TableOwner } from './Table'
 
 export interface TableRowProps {
   children?: JSX.Element
   /**
-   * Adds hover and a pointer cursor; the row's own primary cell still holds the link.
+   * Adds hover and a pointer cursor, and a press on the row calls `onClick`. A press on a
+   * control in a cell (a link, a button, a switch, a field) is the control's and does not. The
+   * row's own primary cell still holds the link.
    */
   interactive?: boolean
   onClick?: () => void
@@ -36,6 +45,10 @@ export default function TableRow(given: TableRowProps): JSX.Element {
   )
   const owner = useContext(ownerContext<TableOwner>('Table')) ?? ({} as TableOwner)
   return scope(() => {
+    const press = createDerived(() => (event: MouseEvent) => {
+      if (event.currentTarget instanceof Element && rowOwnsPress(event.currentTarget, event.target))
+        props.onClick?.()
+    })
     const open = createDerived(() => (event: KeyboardEvent) => {
       if (
         event.key !== 'Enter' ||
@@ -52,7 +65,9 @@ export default function TableRow(given: TableRowProps): JSX.Element {
         data-interactive={props.interactive ? '' : undefined}
         data-selected={props.selected ? '' : undefined}
         aria-selected={owner.grid && props.selected !== undefined ? props.selected : undefined}
-        onclick={() => props.interactive && props.onClick?.()}
+        onclick={($event: MouseEvent) =>
+          props.interactive && props.onClick !== undefined && press.value($event)
+        }
         onkeydown={($event: KeyboardEvent) =>
           owner.grid && props.interactive && props.onClick !== undefined && open.value($event)
         }
