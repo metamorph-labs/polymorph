@@ -4,7 +4,7 @@
  *
  * `system` is the system the app opens in, from its `theme.config.ts`, and `palette` is that
  * system's own. `demos.test.ts` holds both to their sources, and holds the list to the apps that
- * exist. `image` is a picture of the app's first screen after sign-in, in `public/demos/`.
+ * exist. `image` is a picture of one of the app's screens after sign-in, in `public/demos/`.
  */
 export interface Demo {
   /** The app's directory under `apps/`. */
@@ -41,7 +41,7 @@ export const DEMOS: readonly Demo[] = [
     system: 'pop',
     palette: 'orchid',
     image: '/demos/studio.jpg',
-    alt: 'A soft pink studio home page with rounded cards, picture counts and a large photograph.',
+    alt: 'A soft pink picture library: search and filters above a grid of patterned pictures.',
   },
   {
     app: 'wiki',
@@ -51,7 +51,7 @@ export const DEMOS: readonly Demo[] = [
     system: 'journal',
     palette: 'umber',
     image: '/demos/wiki.jpg',
-    alt: 'A warm paper-toned wiki home page with page counts, drafts and recently changed pages.',
+    alt: 'A warm paper-toned wiki page: a runbook with headings, commands and a list of its sections.',
   },
   {
     app: 'analytics',
@@ -91,7 +91,7 @@ export const DEMOS: readonly Demo[] = [
     system: 'pebble',
     palette: 'azure',
     image: '/demos/research.jpg',
-    alt: 'A research workspace listing three projects as cards above recent conversations.',
+    alt: 'A research conversation: an answer drawn from sources, a request the assistant asked leave to send, and the box to ask more.',
   },
   {
     app: 'mail',
@@ -101,7 +101,7 @@ export const DEMOS: readonly Demo[] = [
     system: 'desktop',
     palette: 'azure',
     image: '/demos/mail.jpg',
-    alt: 'A mail client with a folder list, an inbox of conversations and an empty reading pane.',
+    alt: 'A mail client with a folder list, an inbox of conversations and one conversation open beside it.',
   },
   {
     app: 'tracker',
@@ -111,7 +111,17 @@ export const DEMOS: readonly Demo[] = [
     system: 'pastel',
     palette: 'amethyst',
     image: '/demos/tracker.jpg',
-    alt: 'An issue tracker’s My work page with four counts and a table of open issues.',
+    alt: 'An issue tracker’s board in soft violet: four columns of issue cards by status.',
+  },
+  {
+    app: 'sales',
+    name: 'Plumbline',
+    kind: 'Sales dashboard',
+    purpose: 'Follow revenue against target, work the pipeline and read the forecast.',
+    system: 'pastel',
+    palette: 'amethyst',
+    image: '/demos/sales.jpg',
+    alt: 'A sales overview with four headline figures, a revenue chart against target and deals that need attention.',
   },
   {
     app: 'trips',

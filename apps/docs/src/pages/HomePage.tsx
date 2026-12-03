@@ -21,6 +21,7 @@ import { DemoGallery } from '../home/DemoGallery'
 import { DEMOS } from '../home/demos'
 import { LookPicker } from '../home/LookPicker'
 import { useMeta } from '../meta'
+import { SITE } from '../site'
 import { OWN_THE_CODE, QUICK_START, TARGETS } from '../reference/install'
 import { COUNTS, DESIGNED_SYSTEMS } from 'virtual:polymorph-docs/counts'
 
@@ -58,6 +59,29 @@ src/Billing.tsx:7:31  polymorph/no-raw-styles
     fix    remove the reported text
     use    variant (rung 1) · tone (rung 1) · <Bespoke reason> (rung 4)`
 
+/**
+ * One piece of work as an agent with a shell does it: find the component, check the code, apply
+ * the fix the checker offers, then draw the screen at two sizes. Each line of output is the
+ * tool's own. The search line is cut before its note on where the match came from, and the
+ * render lines after the size of each picture.
+ */
+const SESSION = `$ polymorph search "confirm before deleting"
+ConfirmDialog  overlays  A Dialog preset for confirming an action
+
+$ polymorph validate inbox.screen.json
+inbox.screen.json  $.root  no component called \`Modal\` — did you mean \`Dialog\`, \`Drawer\`, \`Popover\`?
+1 fault.
+
+$ polymorph fix src/Billing.tsx
+src/Billing.tsx  rewritten: polymorph/no-raw-styles ×2
+No violations.
+
+$ polymorph render inbox.screen.json --system plain
+plain + neutral, light
+sampled phone  375×812
+sampled desktop  1440×900
+No layout faults.`
+
 /** What the same vocabulary is drawn by: the web renderers, then the two native ones. */
 const PLATFORMS = [
   'React',
@@ -79,18 +103,21 @@ const DESTINATIONS = [
   {
     value: 'web',
     label: 'Web',
+    guide: '/guides/consuming',
     help: 'A new React app with the components, a theme, the lint rules, your agent’s files and a first screen. Add --framework for Vue, Svelte, Solid, Angular or plain HTML.',
     code: QUICK_START,
   },
   {
     value: 'ios',
     label: 'iOS',
+    guide: '/guides/native',
     help: 'A small SwiftUI app you can open in Xcode and run right away.',
     code: startCommand('ios'),
   },
   {
     value: 'android',
     label: 'Android',
+    guide: '/guides/native',
     help: 'A small Jetpack Compose app you can open in Android Studio.',
     code: startCommand('android'),
   },
@@ -298,6 +325,15 @@ export function HomePage() {
           </Text>
           <CodeBlock label="The checker on a one-off style">{STRAY_STYLE}</CodeBlock>
         </Stack>
+        <Stack gap={3}>
+          <Heading level={3}>A whole job, start to finish</Heading>
+          <Text tone="secondary">
+            This is what your agent runs while you’re doing something else. It finds the right
+            component, checks its work, lets the checker fix what has only one right answer, and
+            draws the screen at phone and desktop size to make sure nothing overflows.
+          </Text>
+          <CodeBlock label="An agent’s commands and what came back">{SESSION}</CodeBlock>
+        </Stack>
       </Section>
 
       <Section
@@ -458,6 +494,9 @@ export function HomePage() {
                 <CodeBlock copyable copyLabel="Copy" label={`Start a new ${destination.label} app`}>
                   {destination.code}
                 </CodeBlock>
+                <Link variant="standalone" href={destination.guide}>
+                  {`The complete ${destination.label} guide`}
+                </Link>
               </Stack>
             </Tabs.Content>
           ))}
@@ -494,8 +533,17 @@ export function HomePage() {
           <Link variant="button" buttonVariant="solid" size="lg" href="/install">
             Get started
           </Link>
-          <Link variant="button" buttonVariant="ghost" tone="neutral" size="lg" href="/guides">
+          <Link variant="button" buttonVariant="outline" tone="neutral" size="lg" href="/guides">
             Read the docs
+          </Link>
+          <Link
+            variant="button"
+            buttonVariant="ghost"
+            tone="neutral"
+            size="lg"
+            href={SITE.repository}
+          >
+            Explore on GitHub
           </Link>
         </Inline>
       </Section>
