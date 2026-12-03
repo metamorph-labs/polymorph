@@ -15,7 +15,7 @@ interface Column<Row> {
   cell?: (row: Row) => ReactNode        // default: String(row[key])
   sortable?: boolean
   numeric?: boolean                     // Table's `numeric`: tabular figures, at the system's side of the column
-  width?: 'fill'                        // default: its content's width; `fill` takes the room the other columns leave
+  width?: 'fill' | 'sm' | 'md' | 'lg'   // default: its content's width; `fill` takes the room the other columns leave; `sm`/`md`/`lg` state it
   hideOrder?: number                    // the column may leave a `fit` table with no room for it; the lowest leaves first
 }
 
@@ -122,6 +122,14 @@ a body cell's measure, three of `--pm-space-10`, as Table's cells do. A column w
 columns share that room. A table without a fill column shares its spare room among its columns,
 as Table does.
 
+A column may instead state its width: `sm`, `md` or `lg` makes its content one, two or three of
+`--pm-space-10` wide, the last a body cell's measure. Its text wraps at that width, a long address
+breaking where it must, and content that cannot wrap, such as a Badge, widens the column rather
+than leave it. A stated column takes spare room only after the other columns, so a table of
+stated columns lines up with another of the same columns. The widths are names and not lengths,
+because application code writes no lengths (`docs/rules.md`): the system owns what each name
+measures. A stated width holds in `fit` and in `scroll`.
+
 `overflow` says what the table does in a container narrower than its columns. In `fit`, the
 default, the fill columns give their room up first, down to a floor of two of `--pm-space-10`,
 the measure under which List moves a row's meta to its own line. Every other column keeps its
@@ -153,6 +161,7 @@ column must keep its width, such as a ledger read across.
 | column box | each data header and data cell holds its content in one `<span>` box, which carries the column's `data-width` (and, in the header, its key as `data-column`); `display: block`, `inline-size: max-content`, at most three of `--pm-space-10`, and at least the whole cell; in a sortable header the box sits in the sort button beside the glyph and takes no least width *(a Table cell takes no class, so the box carries the column's width and the cell is sized from it. As wide as its content, the box is also the least width its cell asks for, so a short value is never broken and a column of text keeps its measure. Stretched across a wider cell, a figure still sits at `--pm-numeric-align`'s side and a Meter takes the whole cell. A least width of the whole button would push the sort glyph out of it)* |
 | fill column, `fit` | the box is `inline-size: auto`, at least two of `--pm-space-10`, with no most; its header and cells are `inline-size: 100%`; the grid's least width is `0` in place of Table's `max-content` *(the table gives a `100%` column everything left once every other column has its own width. Every other column's box asks for its own width, so the table's least width is its columns' least widths: the fill columns' floors and every other column whole. The box fills its cell by its `auto` width, and its floor is a length with no percentage in it: while a table measures its columns, Firefox and WebKit read a least width that holds a percentage as none, `max()` included)* |
 | fill column, `scroll` | the box is as any column's *(every column at its own width)* |
+| stated column | `sm`, `md`, `lg`: the box is `inline-size: auto` and at least one, two or three of `--pm-space-10`, with no most; in a sortable header too, beside the glyph; its header and cells are `inline-size: 1px` *(a cell's own width is the most its column asks for, and a table never makes a column narrower than its content, so the column is as wide as its box and takes spare room after the other columns. The box fills its cell, so the cell's `overflow-wrap: anywhere` wraps its text at the stated width, and content that cannot wrap widens the column)* |
 | overflow values | set as properties on the root, so a table in a row's detail follows its own root's `overflow` |
 | columns that leave | measured after every change to the columns, the rows, the sort, `overflow` or `loading`, and whenever the root's width changes; while it measures, the root carries `data-measuring`, under which the grid is `inline-size: 0`, and each column's header gives its width there; the region's width is the scroll port's `clientWidth` *(a table at `inline-size: 0` is as wide as its least width, so the headers read what each column asks for at the least. The attribute is set and removed in one task, so that width is never painted. A column that has left is not drawn, so the width it asked for when last drawn is kept, to know when it fits again)* |
 | selected rows | Table's `selected` recipe (`--pm-selection-surface`, hover `--pm-selection-surface-hover`) |
@@ -202,7 +211,7 @@ choice with the reader's other preferences.
 Entries: plain 3×4, sortable sorted asc, selection with none/some (bulk bar +
 indeterminate header)/all, expandable with every row closed, a row open, a row that takes no
 detail, selection with expansion, loading, empty, a column that fills, the same columns in
-`scroll`, columns that leave, with pagination row.
+`scroll`, stated widths, columns that leave, with pagination row.
 `requiredSelectors`: `[data-loading]`, `[data-empty]`, plus composed parts' own.
 
 ## Motion

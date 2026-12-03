@@ -383,6 +383,12 @@ const filling = COLUMNS.map((column) =>
   column.key === 'subject' ? { ...column, width: 'fill' } : column,
 )
 
+// The same columns, where the requester and the status state their widths.
+const STATED: Readonly<Record<string, string>> = { requester: 'md', status: 'sm' }
+const stated = filling.map((column) =>
+  STATED[column.key] === undefined ? column : { ...column, width: STATED[column.key] },
+)
+
 // The same columns, where the requester and then the status may leave a table that has no
 // room for them.
 const LEAVING: Readonly<Record<string, number>> = { requester: 1, status: 2 }
@@ -447,7 +453,9 @@ export default describeMember({
     }`,
     // How wide a column is. Without one, a column is as wide as its content and wraps at a body
     // cell's measure. `fill` takes the room the other columns leave and wraps its text there.
-    DataTableColumnWidth: "'fill'",
+    // `sm`, `md` and `lg` state the width of the column's content, one, two or three of
+    // `--pm-space-10`.
+    DataTableColumnWidth: "'fill' | 'sm' | 'md' | 'lg'",
     // How the table meets a container narrower than its columns.
     DataTableOverflow: "'fit' | 'scroll'",
     DataTableSort: '{ key: string; direction: SortDirection }',
@@ -775,6 +783,11 @@ export default describeMember({
       name: 'scroll — every column keeps its own width and the table pans',
       props: { ...base, columns: filling, overflow: 'scroll' },
       expect: { 'data-overflow': 'scroll' },
+    },
+    {
+      name: 'stated widths — the requester and the status take widths the system names',
+      props: { ...base, columns: stated },
+      expect: { 'data-overflow': 'fit' },
     },
     {
       name: 'columns that leave — the requester, then the status, leave a table with no room for them',

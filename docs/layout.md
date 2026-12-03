@@ -143,7 +143,8 @@ never breaks inside itself, and a column of text wraps at the measure, not a wor
 
 `DataTable` has no line either. A column that `fill`s takes the room its other columns leave,
 and with `overflow` at `fit`, the default, gives it up before the table pans, down to a floor
-of two of `--pm-space-10`; every other column keeps its own width. A column with a
+of two of `--pm-space-10`; every other column keeps its own width. A column that states `sm`,
+`md` or `lg` keeps a width the system names, one, two or three of `--pm-space-10`. A column with a
 `hideOrder` then leaves, the lowest first, measured in the table's own region, and comes back
 when the region has room for it. At `scroll` every column keeps its own width and the table
 pans, as Table does (`design/components/data-table.md`).

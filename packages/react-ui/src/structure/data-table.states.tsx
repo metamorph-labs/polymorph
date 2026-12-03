@@ -3,7 +3,7 @@
 import { type ComponentStates } from '@polymorph/react'
 import { Button } from '../controls/Button'
 import { Badge } from './Badge'
-import { DataTable, type DataTableColumn } from './DataTable'
+import { DataTable, type DataTableColumn, type DataTableColumnWidth } from './DataTable'
 import { Pagination } from './Pagination'
 import { Text } from './Text'
 
@@ -76,6 +76,12 @@ const base = {
 /** The ticket's subject takes the room the other columns leave. */
 const filling: DataTableColumn<Ticket>[] = COLUMNS.map((column) =>
   column.key === 'subject' ? { ...column, width: 'fill' } : column,
+)
+
+/** The same columns, where the requester and the status state their widths. */
+const STATED: Readonly<Record<string, DataTableColumnWidth>> = { requester: 'md', status: 'sm' }
+const stated: DataTableColumn<Ticket>[] = filling.map((column) =>
+  STATED[column.key] === undefined ? column : { ...column, width: STATED[column.key] },
 )
 
 /**
@@ -194,6 +200,11 @@ export const states: ComponentStates = {
       name: 'scroll — every column keeps its own width and the table pans',
       render: () => <DataTable {...base} columns={filling} overflow="scroll" />,
       expect: { 'data-overflow': 'scroll' },
+    },
+    {
+      name: 'stated widths — the requester and the status take widths the system names',
+      render: () => <DataTable {...base} columns={stated} />,
+      expect: { 'data-overflow': 'fit' },
     },
     {
       name: 'columns that leave — the requester, then the status, leave a table with no room for them',

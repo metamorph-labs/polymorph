@@ -16,6 +16,9 @@ import type { MountAdapter, Mounted, Override } from './run'
  * column keeps its own width at every width of the box. At `scroll` every column keeps
  * its own width, so the same columns pan at a width where `fit` fits them.
  *
+ * A column that states `sm`, `md` or `lg` has content one, two or three of `--pm-space-10` wide
+ * at every width of the box.
+ *
  * A column with a `hideOrder` leaves a `fit` table that still does not fit, the lowest order
  * first, and comes back when the box has room for it again. The sorted column stays whatever its
  * order, and a table that cannot fit once every such column has left pans. At `scroll` no column
@@ -24,6 +27,7 @@ import type { MountAdapter, Mounted, Override } from './run'
 
 const FILLS = 'a column that fills — it takes the room the other columns leave'
 const SCROLLS = 'scroll — every column keeps its own width and the table pans'
+const STATED = 'stated widths — the requester and the status take widths the system names'
 const LEAVES =
   'columns that leave — the requester, then the status, leave a table with no room for them'
 
@@ -145,6 +149,24 @@ export function dataTableColumnsLaw(shell: string, adapter: MountAdapter): void 
       }
       const panned = await at(SCROLLS, between)
       expect(pans(panned.port), `scroll pans at ${between}px`).toBe(true)
+    })
+
+    it('gives a stated column the width it names, wide or narrow', async () => {
+      const named = { requester: 'calc(var(--pm-space-10) * 2)', status: 'var(--pm-space-10)' }
+      for (const width of [WIDE, NARROW]) {
+        const { grid } = await at(STATED, width)
+        for (const [key, expression] of Object.entries(named)) {
+          const header = grid.querySelector(`[data-column="${key}"]`)?.closest('th')
+          const index = (header as HTMLTableCellElement).cellIndex
+          const cell = grid.tBodies[0]?.rows[0]?.cells[index]
+          const box = cell?.firstElementChild
+          expect(box?.getAttribute('data-width'), `the ${key} column's box`).toBeTruthy()
+          expect(
+            (box as HTMLElement).getBoundingClientRect().width,
+            `${key} at ${width}px`,
+          ).toBeCloseTo(tokenPixels(expression), 0)
+        }
+      }
     })
 
     it('leaves the columns that may leave in their order, and brings them back with room', async () => {

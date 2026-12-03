@@ -49,7 +49,7 @@ export interface DataTableColumn<Row> {
   hideOrder?: number
 }
 
-export type DataTableColumnWidth = 'fill'
+export type DataTableColumnWidth = 'fill' | 'sm' | 'md' | 'lg'
 
 export type DataTableOverflow = 'fit' | 'scroll'
 

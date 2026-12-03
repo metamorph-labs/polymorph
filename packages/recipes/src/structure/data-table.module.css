@@ -107,6 +107,35 @@ button > .content[data-width='fill'] {
   min-inline-size: var(--pm-data-table-fill-label);
 }
 
+/* Stated widths ---------------------------------------------------------------
+ *
+ * `sm`, `md` and `lg` state the width of a column's content: one, two or three
+ * of `--pm-space-10`, the last a body cell's measure. The box fills its cell and
+ * is at least that wide, so text wraps at the stated width, which the cell's
+ * `overflow-wrap: anywhere` lets a long address do, and content that cannot
+ * wrap, such as a Badge, widens the column instead of leaving it. In a sortable
+ * header the box keeps the width beside the sort glyph, so the glyph adds to
+ * the column.
+ *
+ * The column's cells take the least width a table allows (below), so the
+ * column asks for its box and no more, and the table gives spare room to the
+ * other columns first. The same widths hold in `fit` and in `scroll`. */
+.content[data-width='sm'],
+.content[data-width='md'],
+.content[data-width='lg'] {
+  inline-size: auto;
+  min-inline-size: var(--pm-space-10);
+  max-inline-size: none;
+}
+
+.content[data-width='md'] {
+  min-inline-size: calc(var(--pm-space-10) * 2);
+}
+
+.content[data-width='lg'] {
+  min-inline-size: calc(var(--pm-space-10) * 3);
+}
+
 /* `datatable.bulkbar`: `slide-fade`, control class, one space step from the
    top. Enter only: the bar unmounts on the last deselect, and CSS cannot animate
    an unmounting node. */
@@ -157,6 +186,18 @@ button > .content[data-width='fill'] {
 .table th:has(> .content[data-width='fill'], > button > .content[data-width='fill']) {
   inline-size: var(--pm-data-table-fill-cell);
   max-inline-size: none;
+}
+
+/* A stated column's cells. A cell's own width is the most its column asks
+   for, and a table never makes a column narrower than its content, so `1px`
+   leaves the column as wide as its box. */
+.table td:has(> .content:is([data-width='sm'], [data-width='md'], [data-width='lg'])),
+.table
+  th:has(
+    > .content:is([data-width='sm'], [data-width='md'], [data-width='lg']),
+    > button > .content:is([data-width='sm'], [data-width='md'], [data-width='lg'])
+  ) {
+  inline-size: 1px;
 }
 
 /* The selection column is as wide as its control too, a 16px box. */

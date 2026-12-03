@@ -45,9 +45,11 @@ import { TableStoodFor } from './table-parts'
 /**
  * How wide a column is. Without one, a column is as wide as its content and wraps at a body
  * cell's measure. `fill` takes the room the other columns leave and wraps its text there; in a
- * `fit` table it gives that room up first, down to a floor.
+ * `fit` table it gives that room up first, down to a floor. `sm`, `md` and `lg` state the width
+ * of the column's content, one, two or three of `--pm-space-10`: its text wraps there, content
+ * that cannot wrap widens it, and it takes spare room only after the other columns.
  */
-export type DataTableColumnWidth = 'fill'
+export type DataTableColumnWidth = 'fill' | 'sm' | 'md' | 'lg'
 
 /**
  * How the table meets a container narrower than its columns. `fit` gives up the room of the

@@ -738,9 +738,9 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       { name: 'numeric', type: 'boolean', optional: true },
       {
         name: 'width',
-        type: "'fill'",
+        type: "'fill' | 'sm' | 'md' | 'lg'",
         optional: true,
-        doc: 'The column’s width: its content’s when absent; `fill` takes the room the others leave.',
+        doc: 'The column’s width: its content’s when absent; `fill` takes the room the others leave; `sm`, `md` and `lg` name one.',
       },
       {
         name: 'hideOrder',
