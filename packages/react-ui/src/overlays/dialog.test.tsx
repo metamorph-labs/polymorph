@@ -14,6 +14,7 @@ import { Button } from '../controls/Button'
 import { FormField } from '../controls/FormField'
 import { Input } from '../controls/Input'
 import { RichTextInput } from '../controls/RichTextInput'
+import { Card } from '../structure/Card'
 import {
   reachCuts,
   shadowCuts,
@@ -444,6 +445,21 @@ describe('recipe', () => {
     }
   })
 
+  it('is the container its body’s content measures, so a Card there takes the narrow inset', async () => {
+    // A portalled panel has no page around it. Without the body as a container a Card in it
+    // would answer no container and keep the wide inset (`docs/layout.md`, "Narrow spacing").
+    render(
+      <Dialog defaultOpen size="lg" title="Details" trigger={<Button label="Open" />}>
+        <Card>inside</Card>
+      </Dialog>,
+    )
+    const body = document.querySelector('[data-dialog-part="body"]') as HTMLElement
+    expect(getComputedStyle(body).containerType).toBe('inline-size')
+    expect(body.getBoundingClientRect().width).toBeLessThan(640)
+    const card = body.querySelector('[data-member="card"]') as HTMLElement
+    expect(getComputedStyle(card).paddingTop).toBe(tokenLength('--pm-inset-surface-narrow'))
+  })
+
   it('scrolls the body and nothing else', async () => {
     render(
       <Dialog
@@ -769,9 +785,13 @@ describe('the sheet, below 30rem', () => {
     await vi.waitFor(() => {
       // env() resolves to 0 in this harness. The computed value shows the calc
       // parsed and applied; the source assertions check the env terms inside.
-      expect(getComputedStyle(node).paddingBlockStart).toBe(tokenLength('--pm-space-6'))
-      expect(getComputedStyle(node).paddingBlockEnd).toBe(tokenLength('--pm-space-6'))
+      // The inset is the surface inset's narrow companion on every side.
+      const inset = tokenLength('--pm-inset-surface-narrow')
+      expect(getComputedStyle(node).paddingBlockStart).toBe(inset)
+      expect(getComputedStyle(node).paddingBlockEnd).toBe(inset)
+      expect(getComputedStyle(node).paddingInlineStart).toBe(inset)
     })
+    expect(tokenLength('--pm-inset-surface-narrow')).not.toBe(tokenLength('--pm-inset-surface'))
     expect(dialogCss).toContain('env(safe-area-inset-top, 0px)')
     expect(dialogCss).toContain('env(safe-area-inset-bottom, 0px)')
     // The full-screen form is not the sheet: the sheet presentation's attribute
@@ -858,8 +878,8 @@ describe('presentation="sheet" — the bottom sheet, below 30rem', () => {
     expect(Number.parseFloat(style.maxBlockSize)).toBeCloseTo(window.innerHeight * 0.66, 0)
 
     // The sheet presentation's safe-area padding, added to this member's
-    // `space-6` padding.
-    expect(style.paddingBlockEnd).toBe(tokenLength('--pm-space-6'))
+    // inset, the surface inset's narrow companion.
+    expect(style.paddingBlockEnd).toBe(tokenLength('--pm-inset-surface-narrow'))
   })
 
   it('keeps Dialog’s contract in the sheet: modal, titled, dismissible, focused', async () => {
