@@ -1,10 +1,15 @@
 ---
 '@polymorph/engine': patch
 '@polymorph/recipes': patch
+'@polymorph/react': patch
 '@polymorph/react-ui': patch
+'@polymorph/vue': patch
 '@polymorph/vue-ui': patch
+'@polymorph/svelte': patch
 '@polymorph/svelte-ui': patch
+'@polymorph/solid': patch
 '@polymorph/solid-ui': patch
+'@polymorph/angular': patch
 '@polymorph/angular-ui': patch
 '@polymorph/elements-ui': patch
 ---
@@ -30,6 +35,8 @@ Each motion is still instant at the `none` temperament and under reduced motion.
   used to vanish at once, and the glyphs jumped to the middle of a rail that had not narrowed
   yet. Under reduced motion the words still fade and the column changes width at once; it used
   to animate. A rail drawn folded or open does not move.
+- A toast that slides into a gap starts where it is on screen after the window has been resized
+  since the last change. It used to start from where it was drawn before the resize.
 
 `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
 always-present mark from where it is on screen to the place its stylesheet or machine gives it.

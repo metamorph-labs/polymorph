@@ -451,8 +451,8 @@ export function MotionSurface({
   }, [present, animateKey, exitKey, complete, id])
 
   // Remaining siblings slide into a dismissed sibling's gap (first, last, invert, play). The place
-  // is read after each render, after each change to the parent's children and when the parent
-  // resizes, which only records it. A sibling's removal re-renders no other sibling, so the change
+  // is read after each render, after each change to the parent's children and when the parent or
+  // the window resizes, which only records it. A sibling's removal re-renders no other sibling, so the change
   // to the parent's children is what moves the rest, as it is in the other foundations.
   const offset = useRef<{ x: number; y: number } | null>(null)
   const leaving = useRef(!present)
@@ -487,16 +487,17 @@ export function MotionSurface({
     const mutation =
       typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(slide)
     mutation?.observe(parent, { childList: true })
-    const resize =
-      typeof ResizeObserver === 'undefined'
-        ? undefined
-        : new ResizeObserver(() => {
-            offset.current = reflowPlace(node)
-          })
+    const record = () => {
+      offset.current = reflowPlace(node)
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(record)
     resize?.observe(parent)
+    // A window resize moves a list the window places without resizing it.
+    addEventListener('resize', record)
     return () => {
       mutation?.disconnect()
       resize?.disconnect()
+      removeEventListener('resize', record)
     }
   }, [node, layout, slide])
 

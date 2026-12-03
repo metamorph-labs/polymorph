@@ -144,9 +144,9 @@ export function usePresence(
  * is added or removed (first, last, invert, play), with the spring the binding
  * names, as the React foundation's `layoutBinding` does. Its place is
  * `reflowPlace`'s, read after the first render, after each change to its
- * parent's children, and when its parent resizes, which only records the new
- * place. A slide already running is part of where the element starts from. An
- * element on its way out does not slide.
+ * parent's children, and when its parent or the window resizes, which only
+ * records the new place. A slide already running is part of where the element
+ * starts from. An element on its way out does not slide.
  */
 function useReflow(
   element: () => HTMLElement | null,
@@ -184,16 +184,17 @@ function useReflow(
     const mutation =
       typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(slide)
     mutation?.observe(parent, { childList: true })
-    const resize =
-      typeof ResizeObserver === 'undefined'
-        ? undefined
-        : new ResizeObserver(() => {
-            place = reflowPlace(target)
-          })
+    const record = () => {
+      place = reflowPlace(target)
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(record)
     resize?.observe(parent)
+    // A window resize moves a list the window places without resizing it.
+    addEventListener('resize', record)
     release = () => {
       mutation?.disconnect()
       resize?.disconnect()
+      removeEventListener('resize', record)
     }
   })
 
