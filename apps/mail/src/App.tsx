@@ -56,6 +56,7 @@ import {
   type MailState,
   type Pace,
 } from './state/store'
+import { ThemeSwitch } from './ThemeSwitch'
 import { SHELL } from './words'
 
 const FOLDER_ICON: Record<Folder, IconRole> = {
@@ -347,6 +348,7 @@ function Shell({ route }: ScreenProps) {
                   onClick={() => setPalette(true)}
                 />
               </Tooltip>
+              <ThemeSwitch words={SHELL.look} modeOrder={['system', 'light', 'dark']} />
               <Tooltip content={SHELL.keys.compose}>
                 <Button
                   icon="edit"
