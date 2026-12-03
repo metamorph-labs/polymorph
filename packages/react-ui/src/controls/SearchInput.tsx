@@ -64,8 +64,11 @@ export function SearchInput({
   const current = value ?? mirror
 
   // The hint gives way to the clear button instead of sharing the same space. Once the
-  // field has a value, clearing it is more useful than a reminder of the shortcut.
-  const showShortcut = shortcut !== undefined && current === '' && !focused && !disabled
+  // field has a value, clearing it is more useful than a reminder of the shortcut. While the
+  // field has focus the hint is not shown and keeps its room (`data-shortcut` is off and the
+  // recipe hides it), because a field that narrowed on focus would move what follows it.
+  const holdsShortcut = shortcut !== undefined && current === '' && !disabled
+  const showShortcut = holdsShortcut && !focused
 
   // One search box is one member: this one registers and withholds the Input it draws. An
   // agent writes through the field as typing does (`agentFill`), so the Input's change path
@@ -113,7 +116,7 @@ export function SearchInput({
         id={id}
         name={name}
         trailing={
-          showShortcut ? (
+          holdsShortcut ? (
             // Decorative. If the app binds the shortcut, the app's own help announces it.
             <span className={styles.hint} aria-hidden="true">
               <Kbd>{shortcut}</Kbd>

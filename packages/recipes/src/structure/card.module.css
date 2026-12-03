@@ -27,6 +27,21 @@
   box-shadow: var(--pm-shadow-resting), var(--pm-shadow-inset-top);
 }
 
+/* The small card (`size="sm"`): one of many in a list, with the pane inset, so a board's or a
+   grid's cards are not mostly padding. Under the media rule and the patch table, which both
+   still decide. */
+.card[data-size='sm'] {
+  padding: var(--pm-inset-pane);
+}
+
+.card[data-size='sm'] > .body {
+  padding: var(--pm-inset-pane);
+}
+
+.card[data-size='sm'] > .title {
+  margin-block-end: var(--pm-space-3);
+}
+
 /* The title: the section-heading recipe, which SettingsRow.Group's title
    matches and Dashboard.Panel's title is, because a product has one style for
    section headings. The same at every level, so the outline can follow the

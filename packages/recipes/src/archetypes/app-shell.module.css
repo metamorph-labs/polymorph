@@ -171,6 +171,9 @@
    is hidden (collapsed) should not reserve it. */
 .navGroupLabel {
   padding: var(--pm-space-4) var(--pm-space-3) var(--pm-space-1);
+
+  /* A row's border, drawn in no colour, so the label starts where a row's glyph and text do. */
+  border-inline: 1px solid transparent;
   font-family: var(--pm-text-xs-family);
   font-size: var(--pm-text-xs-size);
   font-weight: var(--pm-text-xs-weight);

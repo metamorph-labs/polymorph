@@ -677,7 +677,7 @@ export const WORDS = {
     loadText: (points: number, open: number) => `${points} points across ${issues(open)}`,
     loadWarning: 'A full plate',
     loadDanger: 'Too much',
-    open: (name: string) => `Open ${name}’s profile`,
+    named: (name: string) => `${name} (you)`,
     drawerClose: 'Close profile',
     facts: {
       role: 'Role',

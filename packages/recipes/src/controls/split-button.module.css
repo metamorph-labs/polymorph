@@ -20,17 +20,36 @@
 .primary {
   composes: button from './button.module.css';
   position: relative;
-  border-start-end-radius: 0;
-  border-end-end-radius: 0;
-  border-inline-end-width: 0;
 }
 
 .chevron {
   composes: button from './button.module.css';
   position: relative;
+}
+
+/* The halves' own corners and inner borders are set under the group, so they outrank
+   Button's rules wherever a copy of Button's recipe loads: every recipe that composes
+   Button carries one, and one loaded after this file would otherwise give both halves
+   four round corners and a border on the seam. */
+.group .primary {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+  border-inline-end-width: 0;
+}
+
+.group .chevron {
   border-start-start-radius: 0;
   border-end-start-radius: 0;
   border-inline-start-width: 0;
+}
+
+/* One fill across the control. A theme's gradient is drawn once per element, so two
+   halves that each drew it would start it again at the seam. The primary half draws the
+   gradient, and the chevron the colour the gradient ends on, which is the fill a theme
+   with no gradient has on both. */
+.group[data-variant='solid'][data-tone='accent'] .chevron {
+  background-image: none;
+  background-color: var(--pm-accent-gradient-to, var(--pm-accent-bg));
 }
 
 /* The name tip (`nameTip` in `@polymorph/engine`): the label shown on hover and keyboard focus,

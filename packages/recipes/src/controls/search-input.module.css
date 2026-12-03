@@ -28,6 +28,13 @@
   display: inline-flex;
   align-items: center;
   color: var(--pm-text-muted);
+  pointer-events: none;
+}
+
+/* While the field has focus the hint is not shown and keeps its room, so the field is as wide
+   focused as at rest and nothing beside it moves. */
+.search:not([data-shortcut]) .hint {
+  visibility: hidden;
 }
 
 /* While the hint is showing it must not receive clicks. It only displays a shortcut

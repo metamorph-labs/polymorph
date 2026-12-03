@@ -69,6 +69,7 @@ export function InboxPage({ noteId }: InboxPageProps) {
       title={words.title}
       description={words.description(unread.length)}
       listLabel={words.list}
+      defaultRatio={0.42}
       backLabel={words.back}
       onBack={() => navigate(paths.inbox)}
       actions={
@@ -122,7 +123,13 @@ export function InboxPage({ noteId }: InboxPageProps) {
                 title={line(entry)}
                 description={`${entry.issueId} · ${issue(entry.issueId)?.title ?? ''}`}
                 meta={shortDay(entry.at.slice(0, 10), data.today)}
-                trailing={entry.read ? undefined : <Badge tone="accent">{words.unread}</Badge>}
+                trailing={
+                  entry.read ? undefined : (
+                    <Badge dot tone="accent">
+                      {words.unread}
+                    </Badge>
+                  )
+                }
                 current={entry.id === noteId}
                 href={paths.note(entry.id)}
               />

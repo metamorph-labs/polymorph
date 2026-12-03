@@ -98,6 +98,11 @@
 .cell {
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
+
+  /* A cell's block size is its least height, as a table lays its rows out. A one-line row is
+     as tall as a List's row, so a row of text is a full target and a table is no tighter than
+     the list beside it. */
+  block-size: var(--pm-control-height-lg);
   padding: var(--pm-space-3) var(--pm-space-4);
 
   /* The measure. A cell's maximum caps the width its column asks for, not the
@@ -119,6 +124,26 @@
   /* Every body row keeps its border, including the last, because the table needs
      a bottom edge as well as the dividers. */
   border-block-end: 1px solid var(--pm-border-subtle);
+}
+
+/* The first and last cells of a row stand the pane inset in from the table's edges, where the
+   columns between them keep the cell's own padding. The edge is the frame the table sits in, a
+   Card or a page's panel, whose corner the content must clear and whose inset the content of
+   the surfaces around it keeps. */
+.header:first-child {
+  padding-inline-start: var(--pm-inset-pane);
+}
+
+.cell:first-child {
+  padding-inline-start: var(--pm-inset-pane);
+}
+
+.header:last-child {
+  padding-inline-end: var(--pm-inset-pane);
+}
+
+.cell:last-child {
+  padding-inline-end: var(--pm-inset-pane);
 }
 
 /* Totals: styled like headers, with the rule mirrored to the top and no bottom

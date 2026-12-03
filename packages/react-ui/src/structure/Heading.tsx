@@ -17,12 +17,22 @@ import styles from '@polymorph/recipes/structure/heading.module.css'
 
 export type HeadingLevel = 2 | 3 | 4
 
+/** The three sizes a heading is drawn at: `xl` is level 2's, `lg` level 3's, `md` level 4's. */
+export type HeadingSize = 'xl' | 'lg' | 'md'
+
 export interface HeadingProps {
   /**
    * 2 renders `<h2>`, 3 `<h3>`, 4 `<h4>`; never 1, because PageHeader owns
    * the page title.
    */
   level?: HeadingLevel
+  /**
+   * The size the heading is drawn at, where it is not its level's: `xl` is level 2's, `lg`
+   * level 3's and `md` level 4's. The level is the heading's place in the page's outline and
+   * the size is what fits where it is drawn, so a section's heading in a narrow column or on a
+   * card is a level 2 drawn at `md`.
+   */
+  size?: HeadingSize
   /**
    * The heading element's id, which a fragment link (`#id`) and a
    * TableOfContents item name, so an app names a section without an element
@@ -32,13 +42,18 @@ export interface HeadingProps {
   children: string
 }
 
-export function Heading({ level = 2, id, children }: HeadingProps) {
-  // The element and the recipe use the same number, so the outline always
-  // matches the size. An h3 cannot be drawn at the h2 step.
+export function Heading({ level = 2, size, id, children }: HeadingProps) {
+  // The element is the level's. The recipe draws the level's size unless `size` names another.
   const Element = level === 4 ? 'h4' : level === 3 ? 'h3' : 'h2'
 
   return (
-    <Element id={id} className={styles.heading} data-level={level} {...memberAttr('Heading')}>
+    <Element
+      id={id}
+      className={styles.heading}
+      data-level={level}
+      data-size={size}
+      {...memberAttr('Heading')}
+    >
       {children}
     </Element>
   )

@@ -1,13 +1,11 @@
 import { useState } from 'react'
 
 import {
-  AvatarButton,
+  Avatar,
   Badge,
   Button,
-  Card,
   DescriptionList,
   Drawer,
-  Grid,
   Heading,
   Inline,
   List,
@@ -53,7 +51,6 @@ export function TeamPage({ personId }: TeamPageProps) {
     <ListPage
       title={words.title}
       description={words.description}
-      body="bare"
       emptyState={{ icon: 'team', title: words.notFound }}
       filters={
         <SegmentedControl
@@ -68,11 +65,26 @@ export function TeamPage({ personId }: TeamPageProps) {
         />
       }
     >
-      <Grid columns={3} gap={5}>
+      <List label={words.title}>
         {shown.map((load) => (
-          <PersonCard key={load.person.id} load={load} you={load.person.id === me.id} />
+          <List.Item
+            key={load.person.id}
+            leading={<Avatar name={load.person.name} size="md" />}
+            title={load.person.id === me.id ? words.named(load.person.name) : load.person.name}
+            description={`${load.person.role} · ${load.person.team}`}
+            meta={words.loadText(load.points, load.open)}
+            trailing={
+              load.points >= TOO_MUCH ? (
+                <Badge tone="danger">{words.loadDanger}</Badge>
+              ) : load.points >= FULL ? (
+                <Badge tone="warning">{words.loadWarning}</Badge>
+              ) : undefined
+            }
+            current={load.person.id === personId}
+            href={paths.person(load.person.id)}
+          />
         ))}
-      </Grid>
+      </List>
       <Drawer
         open={personId !== null}
         onOpenChange={(open) => {
@@ -121,41 +133,6 @@ function loadMeter(load: Load) {
       danger={TOO_MUCH}
       valueText={words.loadText(load.points, load.open)}
     />
-  )
-}
-
-function PersonCard({ load, you }: { load: Load; you: boolean }) {
-  const words = WORDS.team
-  const { person } = load
-  return (
-    <Card as="article">
-      <Stack gap={4}>
-        <Inline gap={3} align="center">
-          <AvatarButton
-            name={person.name}
-            size="lg"
-            label={words.open(person.name)}
-            onClick={() => navigate(paths.person(person.id))}
-          />
-          <Stack gap={0}>
-            <Heading level={2}>{person.name}</Heading>
-            <Text size="sm" tone="secondary">
-              {person.role}
-            </Text>
-          </Stack>
-        </Inline>
-        <Inline gap={2} wrap>
-          <Badge variant="outline">{person.team}</Badge>
-          {you ? <Badge tone="accent">{words.you}</Badge> : null}
-          {load.points >= TOO_MUCH ? (
-            <Badge tone="danger">{words.loadDanger}</Badge>
-          ) : load.points >= FULL ? (
-            <Badge tone="warning">{words.loadWarning}</Badge>
-          ) : null}
-        </Inline>
-        {loadMeter(load)}
-      </Stack>
-    </Card>
   )
 }
 

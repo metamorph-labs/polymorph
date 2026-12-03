@@ -77,7 +77,7 @@ export function BoardPage({ projectId }: BoardPageProps) {
     const assignee = person(issue.assigneeId)
     return (
       <ContextMenu key={issue.id} entries={issueEntries(app, ui, [issue.id])}>
-        <Card as="article">
+        <Card as="article" size="sm">
           <Stack gap={3}>
             <Inline gap={2} align="center" justify="between">
               <Text size="sm" tone="secondary">
@@ -118,7 +118,9 @@ export function BoardPage({ projectId }: BoardPageProps) {
     <Stack key={status} gap={3} as="section">
       <Inline gap={2} align="center" justify="between">
         <Inline gap={2} align="center">
-          <Heading level={2}>{STATUS_LABEL[status]}</Heading>
+          <Heading level={2} size="md">
+            {STATUS_LABEL[status]}
+          </Heading>
           <Badge variant="outline">{String(list.length)}</Badge>
         </Inline>
         <Button
@@ -189,7 +191,9 @@ export function BoardPage({ projectId }: BoardPageProps) {
           {showDone ? (
             <Stack gap={3} as="section">
               <Inline gap={2} align="center">
-                <Heading level={2}>{words.finished}</Heading>
+                <Heading level={2} size="md">
+                  {words.finished}
+                </Heading>
                 <Badge variant="outline">{String(done.length)}</Badge>
               </Inline>
               <Grid columns={4} gap={5} align="start">
@@ -222,7 +226,9 @@ function BoardSkeleton() {
     <Grid columns={4} gap={5} align="start">
       {OPEN_STATUSES.map((status) => (
         <Stack key={status} gap={3}>
-          <Heading level={2}>{STATUS_LABEL[status]}</Heading>
+          <Heading level={2} size="md">
+            {STATUS_LABEL[status]}
+          </Heading>
           <CardSkeleton />
           <CardSkeleton />
           <CardSkeleton />
@@ -234,7 +240,7 @@ function BoardSkeleton() {
 
 function CardSkeleton() {
   return (
-    <Card>
+    <Card size="sm">
       <Stack gap={3}>
         <SkeletonLine width="quarter" />
         <SkeletonLine width="full" />

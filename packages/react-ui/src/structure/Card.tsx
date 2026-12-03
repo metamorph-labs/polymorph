@@ -65,8 +65,16 @@ export type CardHeadingLevel = 2 | 3 | 4
  * covering link has no text of its own. `onNavigate` is typed only with `href`,
  * because a card without a link has nothing to route.
  */
+/** A card's size: `md` for a page's panel, `sm` for a card that is one of many in a list. */
+export type CardSize = 'sm' | 'md'
+
 export type CardProps = {
   children?: ReactNode
+  /**
+   * `md`, the default, has the surface inset, for a panel of a page. `sm` has the pane inset,
+   * for a card that is one of many: an issue on a board, a picture in a grid, a person.
+   */
+  size?: CardSize
   patch?: CardPatch
   as?: CardElement
   /**
@@ -109,6 +117,7 @@ const PRESSABLE =
 
 export function Card({
   children,
+  size = 'md',
   patch,
   as = 'div',
   title,
@@ -251,6 +260,7 @@ export function Card({
       aria-labelledby={named ? titleId : undefined}
       // The same attribute name Table.Row uses.
       data-interactive={interactive ? '' : undefined}
+      data-size={size}
       data-media={framed ? '' : undefined}
       // With media the padding is the body's, so the media is edge to edge.
       {...(framed ? {} : padding)}
