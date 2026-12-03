@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 
 import {
-  Avatar,
   Badge,
   Button,
   Checkbox,
@@ -27,7 +26,6 @@ import type { Conversation, Draft } from '../data/types'
 import { rowTime, whenText } from '../format'
 import {
   correspondents,
-  face,
   hasAttachments,
   hasScheduled,
   isUnread,
@@ -300,7 +298,6 @@ export function MailboxPage({ view, conversationId }: MailboxPageProps) {
   const rows = (
     <List label={title}>
       {shown.map((conversation) => {
-        const person = face(conversation)
         const subject = conversation.subject === '' ? MAIL.row.noSubject : conversation.subject
         const people = MAIL.row.count(
           correspondents(conversation, me),
@@ -312,19 +309,19 @@ export function MailboxPage({ view, conversationId }: MailboxPageProps) {
           hasScheduled(conversation) ? MAIL.row.scheduled : null,
           conversation.returned === true ? MAIL.row.returned : null,
         ].filter((mark) => mark !== null)
+        // The time leads the second line, because the list's pane can be 240px wide and a
+        // time beside the title would leave the title a word a line there.
+        const time =
+          folder === 'snoozed' && conversation.snoozedUntil !== undefined
+            ? whenText(conversation.snoozedUntil)
+            : rowTime(latestAt(conversation), now)
         return (
           <List.Item
             key={conversation.id}
             title={subject}
-            description={MAIL.row.line([...marks, people].join(' · '), snippet(conversation))}
-            meta={
-              folder === 'snoozed' && conversation.snoozedUntil !== undefined
-                ? whenText(conversation.snoozedUntil)
-                : rowTime(latestAt(conversation), now)
-            }
+            description={MAIL.row.line([time, ...marks, people].join(' · '), snippet(conversation))}
             href={mailPath(view, conversation.id)}
             current={conversation.id === conversationId}
-            leading={<Avatar name={person?.name ?? subject} />}
             trailing={
               <Inline gap={1} align="center">
                 {isUnread(conversation) ? (
