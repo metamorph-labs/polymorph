@@ -105,7 +105,31 @@ function ReplyStyle() {
   )
 }
 
+/** What a person has written and attached and not yet sent. */
+export interface Draft {
+  text: string
+  setText: (text: string) => void
+  files: Held[]
+  setFiles: (change: (held: Held[]) => Held[]) => void
+  picked: { id: string; text: string }[]
+  setPicked: (
+    change: (held: { id: string; text: string }[]) => { id: string; text: string }[],
+  ) => void
+}
+
+/**
+ * The draft, held by the page. ConversationPage draws its composer again when the pane beside the
+ * thread opens or closes, and a draft held inside the composer would be lost with it.
+ */
+export function useDraft(): Draft {
+  const [text, setText] = useState('')
+  const [files, setFiles] = useState<Held[]>([])
+  const [picked, setPicked] = useState<{ id: string; text: string }[]>([])
+  return { text, setText, files, setFiles, picked, setPicked }
+}
+
 export interface ComposerProps {
+  draft: Draft
   projectId: string
   /** The conversation the composer writes to. With none, the first message starts one. */
   conversation: Conversation | undefined
@@ -122,6 +146,7 @@ export interface ComposerProps {
  * project's library when the message is sent.
  */
 export function Composer({
+  draft,
   projectId,
   conversation,
   openArtifactId,
@@ -129,9 +154,7 @@ export function Composer({
   autoFocus,
 }: ComposerProps) {
   const { state, send, stop, now, newId } = useApp()
-  const [text, setText] = useState('')
-  const [files, setFiles] = useState<Held[]>([])
-  const [picked, setPicked] = useState<{ id: string; text: string }[]>([])
+  const { text, setText, files, setFiles, picked, setPicked } = draft
   const words = CHAT.composer
   const sources = state.sources.filter((source) => source.projectId === projectId)
   const open = artifactOf(state, openArtifactId)
@@ -223,8 +246,8 @@ export function Composer({
       ...(Object.keys(about).length === 0 ? {} : { about }),
     })
     setText('')
-    setFiles([])
-    setPicked([])
+    setFiles(() => [])
+    setPicked(() => [])
     if (conversation === undefined) onStarted(id)
   }
 

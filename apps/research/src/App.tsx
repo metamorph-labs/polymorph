@@ -360,16 +360,6 @@ function Shell({ route }: ScreenProps) {
                   onClick={() => setPalette(true)}
                 />
               </Tooltip>
-              <Tooltip content={SHELL.tips.keys}>
-                <Button
-                  variant="ghost"
-                  tone="neutral"
-                  iconOnly
-                  icon="help"
-                  label={SHELL.topbar.keys}
-                  onClick={() => setKeys(true)}
-                />
-              </Tooltip>
               <Tooltip content={SHELL.tips.newChat}>
                 <Button variant="soft" icon="add" label={SHELL.topbar.newChat} onClick={newChat} />
               </Tooltip>

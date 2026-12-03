@@ -11,7 +11,6 @@ import {
   Link,
   List,
   ListPage,
-  Menu,
   Skeleton,
   Stack,
   Text,
@@ -28,8 +27,9 @@ import { personOf, projectOf, useApp } from '../state/store'
 import { PROJECTS } from '../words'
 
 /**
- * Home: the projects, each with what it holds, and the conversations touched last. A project's
- * acts are on its card's menu and on a right-click or long press of the card.
+ * Home: the projects, each with what it holds, and the conversations touched last. A card opens
+ * its project, so it holds no control of its own: a project's acts are on a right-click or a long
+ * press of its card, and on the project's page.
  */
 export function ProjectsPage() {
   const { state, dispatch, now, newId } = useApp()
@@ -97,48 +97,36 @@ export function ProjectsPage() {
                   .sort()
                   .pop()
                 return (
-                  <ContextMenu key={project.id} entries={entries(project)}>
-                    <Card
-                      title={project.name}
-                      headingLevel={2}
-                      href={paths.project(project.id)}
-                      label={words.card.openNamed(project.name)}
-                    >
-                      <Stack gap={3}>
-                        <Text tone="secondary" lines={3}>
-                          {project.summary === '' ? words.card.noSummary : project.summary}
-                        </Text>
-                        <Text size="sm" tone="secondary">
-                          {[
-                            plural(count(state.sources), 'source'),
-                            plural(chats.length, 'conversation'),
-                            plural(count(state.artifacts), 'artifact'),
-                          ].join(' · ')}
-                        </Text>
-                        <Inline gap={2} align="center" justify="between">
+                  // ContextMenu draws an element of its own around the card, and a Grid sizes its
+                  // direct children, so each cell is a Stack that holds the two.
+                  <Stack key={project.id}>
+                    <ContextMenu entries={entries(project)}>
+                      <Card
+                        title={project.name}
+                        headingLevel={2}
+                        href={paths.project(project.id)}
+                        label={words.card.openNamed(project.name)}
+                      >
+                        <Stack gap={3}>
+                          <Text tone="secondary" lines={3}>
+                            {project.summary === '' ? words.card.noSummary : project.summary}
+                          </Text>
+                          <Text size="sm" tone="secondary">
+                            {[
+                              plural(count(state.sources), 'source'),
+                              plural(chats.length, 'conversation'),
+                              plural(count(state.artifacts), 'artifact'),
+                            ].join(' · ')}
+                          </Text>
                           <Text size="sm" tone="secondary">
                             {last === undefined
                               ? words.card.quiet
                               : words.card.active(dayText(last))}
                           </Text>
-                          <Menu
-                            align="end"
-                            trigger={
-                              <Button
-                                variant="ghost"
-                                tone="neutral"
-                                size="sm"
-                                iconOnly
-                                icon="overflow"
-                                label={words.card.more(project.name)}
-                              />
-                            }
-                            items={entries(project)}
-                          />
-                        </Inline>
-                      </Stack>
-                    </Card>
-                  </ContextMenu>
+                        </Stack>
+                      </Card>
+                    </ContextMenu>
+                  </Stack>
                 )
               })}
             </Grid>

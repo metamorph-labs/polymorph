@@ -98,7 +98,7 @@ export function running(conversation: Conversation): Message | undefined {
 }
 
 /** A title for a conversation from its first words: one line, cut at a word. */
-export function titleFrom(text: string, limit = 48): string {
+export function titleFrom(text: string, limit = 40): string {
   const line = text.trim().split(/\s*\n\s*/)[0] ?? ''
   const clean = line.replace(/^\/\w+\s*/, '').replace(/\s+/g, ' ')
   if (clean.length <= limit) return clean.replace(/[.?!]+$/, '')

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 
 import {
   Button,
@@ -19,7 +19,7 @@ import { running, standing, thread } from '../logic/tree'
 import { ArtifactPanel } from '../parts/ArtifactPanel'
 import { useActs } from '../parts/acts'
 import { adopt } from '../parts/chatKeys'
-import { Composer } from '../parts/Composer'
+import { Composer, MESSAGE_FIELD, useDraft } from '../parts/Composer'
 import { MessageView, type TurnActs } from '../parts/Message'
 import { Missing } from '../parts/Missing'
 import { NameDialog } from '../parts/NameDialog'
@@ -27,6 +27,27 @@ import { SourcesDrawer } from '../parts/SourcesDrawer'
 import { navigate, paths, useParam, withParam } from '../router'
 import { artifactOf, conversationOf, preferencesOf, projectOf, useApp } from '../state/store'
 import { ARTIFACT, CHAT, PROJECT } from '../words'
+
+/**
+ * Opens or closes the pane beside the thread, and keeps the keyboard's place through it.
+ * ConversationPage draws the thread and the composer again when its aside comes or goes, so the
+ * control that had focus is gone afterwards. A person who was typing is put back in the message
+ * field, and anyone else is put on the pane that opened.
+ */
+function movePane(href: string): void {
+  const typing = document.activeElement?.id === MESSAGE_FIELD
+  navigate(href, { replace: true })
+  window.requestAnimationFrame(() => {
+    window.requestAnimationFrame(() => {
+      const field = document.getElementById(MESSAGE_FIELD)
+      if (typing) field?.focus()
+      else if (document.activeElement === document.body) {
+        const pane = document.querySelector<HTMLElement>('[data-member="artifact-pane"] button')
+        ;(pane ?? field)?.focus()
+      }
+    })
+  })
+}
 
 export interface ChatPageProps {
   projectId: string
@@ -49,13 +70,22 @@ export function ChatPage({ projectId, conversationId }: ChatPageProps) {
   const [reading, setReading] = useState<string | null>(null)
   const [renaming, setRenaming] = useState(false)
   const [removing, setRemoving] = useState(false)
+  const draft = useDraft()
+
+  // An artifact that starts to arrive opens beside the thread, so it is read as it is written.
+  const arriving = state.artifacts.find(
+    (artifact) =>
+      artifact.conversationId === conversationId &&
+      artifact.versions[artifact.versions.length - 1]?.streaming === true,
+  )?.id
+  useEffect(() => {
+    if (arriving !== undefined) movePane(withParam('artifact', arriving))
+  }, [arriving])
 
   const id = conversationId
   const turnActs = useMemo<TurnActs>(
     () => ({
-      openArtifact: (artifactId) => {
-        navigate(withParam('artifact', artifactId), { replace: true })
-      },
+      openArtifact: (artifactId) => movePane(withParam('artifact', artifactId)),
       viewSources: (message) => setReading(message.id),
       edit: (message, text) => {
         if (id === null) return
@@ -120,7 +150,7 @@ export function ChatPage({ projectId, conversationId }: ChatPageProps) {
   const written = state.artifacts.filter((artifact) => artifact.conversationId === conversation?.id)
   const readingMessage: Message | null =
     conversation?.messages.find((message) => message.id === reading) ?? null
-  const closePane = () => navigate(withParam('artifact', null), { replace: true })
+  const closePane = () => movePane(withParam('artifact', null))
 
   const ask = (text: string, change: boolean) => {
     if (open === undefined) return
@@ -171,7 +201,7 @@ export function ChatPage({ projectId, conversationId }: ChatPageProps) {
   const page = {
     title:
       conversation === undefined || conversation.title === '' ? CHAT.newTitle : conversation.title,
-    description: CHAT.description(project.name, sources.length),
+    description: CHAT.description(sources.length),
     backLabel: CHAT.back(project.name),
     onBack: () => navigate(paths.project(projectId)),
     actions: (
@@ -181,9 +211,10 @@ export function ChatPage({ projectId, conversationId }: ChatPageProps) {
             align="end"
             trigger={
               <Button
-                variant="outline"
+                variant="ghost"
                 tone="neutral"
                 size="sm"
+                iconOnly
                 icon="artifact"
                 label={CHAT.header.artifacts}
                 count={{ value: written.length, label: CHAT.header.artifactCount(written.length) }}
@@ -279,6 +310,7 @@ export function ChatPage({ projectId, conversationId }: ChatPageProps) {
     ),
     composer: (
       <Composer
+        draft={draft}
         projectId={projectId}
         conversation={conversation}
         openArtifactId={open?.id ?? null}

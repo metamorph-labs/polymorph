@@ -4,8 +4,10 @@ import { plural } from '../format'
 /** The words of a conversation: the thread, a turn, the composer and what it attaches. */
 export const CHAT = {
   newTitle: 'New conversation',
-  description: (project: string, sources: number) =>
-    `${project} · Fern answers from ${plural(sources, 'source')}`,
+  description: (sources: number) =>
+    sources === 0
+      ? 'Fern has no sources to answer from yet'
+      : `Fern answers from ${plural(sources, 'source')}`,
   back: (project: string) => project,
   thread: 'Conversation',
   jump: 'Jump to latest',
@@ -44,7 +46,7 @@ export const CHAT = {
     placeholder: 'Ask about the sources, or ask for a brief, a table, a chart, code or a form…',
     placeholderChange: (title: string) => `Ask a question, or ask for a change to "${title}"…`,
     archived: 'This conversation is archived',
-    hint: 'Enter sends · Shift+Enter for a new line · @ names a source · Fern follows a script, and no model is called',
+    hint: 'Enter sends · @ names a source · / prepares a request · Fern is scripted, and no model is called',
     messages: {
       send: 'Send',
       stop: 'Stop the answer',

@@ -19,7 +19,7 @@ export const SHELL = {
   },
   topbar: {
     palette: 'Search and commands',
-    newChat: 'New conversation',
+    newChat: 'New chat',
     keys: 'Keyboard shortcuts',
     account: (name: string) => `Account: ${name}`,
     settings: 'Settings',

@@ -1,5 +1,7 @@
 import { EmptyState, Link, ListPage } from '@polymorph/react-ui'
 
+import { PRODUCT } from '../words'
+
 export interface MissingProps {
   title: string
   body: string
@@ -11,7 +13,7 @@ export interface MissingProps {
 export function Missing({ title, body, href, action }: MissingProps) {
   return (
     <ListPage
-      title={title}
+      title={PRODUCT}
       empty
       emptyState={{
         icon: 'search',
