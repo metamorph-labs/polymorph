@@ -4,13 +4,25 @@
  * runs edge to edge and the page starts under it. Alert's tinted wash and its
  * law-checked pairings are reused, so a tone looks the same in both. */
 
+/* Two elements, as in Alert: the root owns the wash, the rule and the departure's row, and the
+   panel owns the padding, so the padding closes with the row. */
 .banner {
+  display: grid;
+  grid-template-rows: 1fr;
+  min-inline-size: 0;
+
+  /* The motion spec's interruption law on size: no scrolling while the row closes. */
+  overflow: hidden;
+  border-block-end: 1px solid;
+}
+
+.panel {
   display: flex;
   gap: var(--pm-space-3);
   align-items: flex-start;
-  min-inline-size: 0;
+  min-block-size: 0;
   padding: var(--pm-space-2) var(--pm-space-4);
-  border-block-end: 1px solid;
+  overflow: hidden;
 }
 
 /* One small control tall and top-aligned. The action and the ✕ are small
@@ -109,4 +121,24 @@
 
 .banner[data-tone='danger'] .glyph {
   color: var(--pm-danger-text);
+}
+
+/* the departure: Alert's `alert.dismiss`, `collapse` in exit mode. The message fades over the
+   first half and the row closes over the second, so the page under the frame does not jump by the
+   Banner's height. No entrance: the Banner appears with the frame. */
+.banner[data-state='closed'] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    opacity calc(var(--pm-motion-duration-surface-exit) * 0.5) var(--pm-motion-easing-exit),
+    grid-template-rows calc(var(--pm-motion-duration-surface-exit) * 0.5)
+      var(--pm-motion-easing-exit) calc(var(--pm-motion-duration-surface-exit) * 0.5);
+}
+
+/* Reduced-motion projection: the size change is instant and the message still fades. */
+@media (prefers-reduced-motion: reduce) {
+  .banner[data-state='closed'] {
+    transition: opacity calc(var(--pm-motion-duration-surface-exit) * 0.5)
+      var(--pm-motion-easing-exit);
+  }
 }

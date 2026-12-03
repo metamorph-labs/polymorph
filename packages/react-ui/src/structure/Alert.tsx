@@ -1,6 +1,6 @@
 'use client'
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, type ReactNode } from 'react'
 
 import { Button } from '../controls/Button'
 import {
@@ -10,8 +10,8 @@ import {
   memberAttr,
   useAgentMember,
 } from '@polymorph/react'
-import { readMotionEnvironment, resolveBinding } from '@polymorph/react/motion'
 import styles from '@polymorph/recipes/structure/alert.module.css'
+import { useDeparture } from './departure'
 
 /**
  * Inline status callout (`design/components/alert.md`).
@@ -90,67 +90,19 @@ export function Alert({
   dismissLabel = 'Dismiss',
   icon,
 }: AlertProps) {
-  const [closing, setClosing] = useState(false)
   const titled = title !== undefined && title !== ''
   const said = !isNothing(children)
   // With no title and no content the Alert draws nothing, and an agent does not list it.
   const empty = !titled && !said
   const root = useRef<HTMLDivElement | null>(null)
   const close = useRef<HTMLDivElement | null>(null)
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined)
-  // Ends an agent's dismiss: once `onDismiss` has run, or once the Alert has unmounted first.
-  const settle = useRef<(() => void) | undefined>(undefined)
+  const { closing, dismiss, dismissForAgent } = useDeparture(root, onDismiss)
 
   // Focus in the Alert as it leaves the page, the ✕'s after a dismissal, moves to
   // the focusable element nearest where it was, not to the body. A layout
   // effect's cleanup runs while the root is still in the document. It follows
   // the root, which an Alert with nothing to say does not draw.
   useLayoutEffect(() => focusAfterRemoval(root.current), [empty])
-
-  // If the application removes the Alert before the row has closed, for example on
-  // a filter or route change, `onDismiss` must not fire afterwards.
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current)
-      settle.current?.()
-    },
-    [],
-  )
-
-  const dismiss = useCallback(() => {
-    if (!onDismiss) return
-    setClosing(true)
-
-    /*
-     * The binding sets the duration. `collapse` in exit mode fades the content
-     * over the first half and closes the row over the second. Both are zero at
-     * `none`. Under reduced motion only the size is instant, so the wait is the
-     * longer of the two.
-     *
-     * Read from the Alert's node at press time rather than subscribed, so a
-     * `[data-motion]` scope above it applies and an undismissed Alert costs
-     * nothing.
-     */
-    const departure = resolveBinding(
-      'alert.dismiss',
-      readMotionEnvironment(root.current ?? document.documentElement),
-    )
-    const runtime =
-      departure.kind === 'collapse'
-        ? Math.max(departure.sizeDurationMs, departure.contentFadeMs)
-        : 0
-
-    const done = () => {
-      onDismiss()
-      settle.current?.()
-    }
-    clearTimeout(timer.current)
-    if (runtime === 0) {
-      done()
-      return
-    }
-    timer.current = setTimeout(done, runtime)
-  }, [onDismiss])
 
   // The spec's `agent` fence. The ✕ is the Alert's own part, so it is withheld and `dismiss`
   // stands in its place; the step ends once the departure has played and `onDismiss` has run.
@@ -164,13 +116,7 @@ export function Alert({
       actions: {
         dismiss: () => {
           if (onDismiss === undefined) throw new Error('This alert has no dismiss control.')
-          return new Promise<void>((resolve) => {
-            settle.current = () => {
-              settle.current = undefined
-              resolve()
-            }
-            dismiss()
-          })
+          return dismissForAgent()
         },
       },
       withholds: () => close.current,

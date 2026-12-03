@@ -169,7 +169,8 @@ spec's motion section.
   connector fill over `surface` × `standard` · `taginput.chip` = enter `scale-fade`
   `control`, exit `fade` + layout-spring reflow (toast-stack precedent) ·
   `fileupload.row` = enter `slide-fade` `sm` top, exit `fade` + reflow ·
-  `alert.dismiss` = `collapse` exit, `surface` · `scrollarea.rail` = `fade`, `control`.
+  `alert.dismiss` = `collapse` exit, `surface`, which Banner's dismissal uses by reference ·
+  `scrollarea.rail` = `fade`, `control`.
 - **The conversation tier** (`docs/conversation.md`): `chat.message` = `slide-fade`
   `sm` from the bottom edge, `control`, enter only, because a turn comes from the
   composer's edge and is never withdrawn · `streaming.pending` = `shimmer`, the

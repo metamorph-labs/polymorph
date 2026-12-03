@@ -8,7 +8,14 @@
  */
 import { onDestroy, type Snippet } from 'svelte'
 
-import { Icon, agentMember, focusAfterRemoval, joinSlot, watchEffect } from '@polymorph/svelte'
+import {
+  Icon,
+  agentMember,
+  focusAfterRemoval,
+  joinSlot,
+  useDeparture,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/banner.module.css'
 import Button from '../controls/Button.svelte'
 
@@ -57,21 +64,33 @@ const slots = {
     return children
   },
 }
+let settle = $state(undefined as (() => void) | undefined)
 let closeRegion = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
+const departure = useDeparture(() => root, 'alert.dismiss')
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
-  const ran = focusAfterRemoval(root)
+  undefined
   release1 = () => {
-    ran()
+    settle?.()
   }
 }
-watchEffect(effect1, { watch: () => root })
+watchEffect(effect1)
 onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
+  const ran = focusAfterRemoval(root)
+  release2 = () => {
+    ran()
+  }
+}
+watchEffect(effect2, { watch: () => root })
+onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'Banner',
     element: () => root,
@@ -80,17 +99,26 @@ const effect2 = () => {
       dismiss: () =>
         (() => {
           if (!listening.dismiss) throw new Error('This banner has no dismiss control.')
-          onDismiss?.()
+          return new Promise<void>((resolve) => {
+            settle = () => {
+              settle = undefined
+              resolve()
+            }
+            departure.start(() => {
+              onDismiss?.()
+              settle?.()
+            })
+          })
         })(),
     },
     withholds: () => closeRegion,
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -100,28 +128,31 @@ onDestroy(() => release2?.())
     class={styles.banner}
     role={tone === 'danger' ? 'alert' : 'status'}
     data-tone={tone}
+    data-state={(departure.active) ? 'closed' : undefined}
     data-member="banner"
-    >{#if tone !== 'neutral'
-      }<span class={styles.glyph}
-        ><Icon name={tone === 'danger' ? 'error' : tone === 'warning' ? 'warning' : 'info'}
-      /></span
-    >{/if
-    }<div class={styles.content}
-      ><div class={styles.text}>{@render children?.()}</div
-      >{#if slots.action}<div class={styles.action}>{@render action?.()}</div>{/if
+    ><div class={styles.panel}
+      >{#if tone !== 'neutral'
+        }<span class={styles.glyph}
+          ><Icon name={tone === 'danger' ? 'error' : tone === 'warning' ? 'warning' : 'info'}
+        /></span
+      >{/if
+      }<div class={styles.content}
+        ><div class={styles.text}>{@render children?.()}</div
+        >{#if slots.action}<div class={styles.action}>{@render action?.()}</div>{/if
+      }</div
+      >{#if listening.dismiss
+        }<div bind:this={closeRegion} class={styles.close}
+          ><Button
+            variant="ghost"
+            tone="neutral"
+            size="sm"
+            iconOnly={true}
+            icon="close"
+            label={dismissLabel}
+            onClick={() => { departure.start(() => { onDismiss?.(); settle?.() }) }}
+        /></div
+      >{/if
     }</div
-    >{#if listening.dismiss
-      }<div bind:this={closeRegion} class={styles.close}
-        ><Button
-          variant="ghost"
-          tone="neutral"
-          size="sm"
-          iconOnly={true}
-          icon="close"
-          label={dismissLabel}
-          onClick={() => { onDismiss?.() }}
-      /></div
-    >{/if
-  }</div
+  ></div
 >{/if
 }{@render joined.end?.()}

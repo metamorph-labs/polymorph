@@ -10,8 +10,11 @@ There is no substrate: static semantics and one dismiss button.
 ## Anatomy
 
 ```
-[root] — [tone icon?] [content: [message] [action?]] [dismiss: iconOnly ghost "close"?]
+[root: [panel] — [tone icon?] [content: [message] [action?]] [dismiss: iconOnly ghost "close"?]]
 ```
+
+The root owns the wash, the rule and the row a dismissal closes. The panel owns the padding, so
+the padding closes with the row, as in Alert.
 
 ## API
 
@@ -20,7 +23,7 @@ There is no substrate: static semantics and one dismiss button.
 | `tone` | `'neutral' \| 'info' \| 'warning' \| 'danger'` | `'neutral'` | `neutral` states a fact about the session, such as whose account is open. There is no `success`: a recovery is an event, and an event is a Toast |
 | `children` | `ReactNode` | required | the message, in a sentence or two. Bare strings take the message recipe |
 | `action` | `ReactNode` | — | one `ghost` or `soft` `sm` Button, or one Link: the way out of the condition, such as Upgrade, Stop or Status page. One is the most a Banner takes |
-| `onDismiss` | `() => void` | — | renders the close button; the app handles the unmount. A Banner whose cause is still true is not dismissible, so the app passes it only where hiding the notice is safe: a reminder, never an outage or an open customer account |
+| `onDismiss` | `() => void` | — | renders the close button; it runs once the departure has closed the row, and the app handles the unmount. A Banner whose cause is still true is not dismissible, so the app passes it only where hiding the notice is safe: a reminder, never an outage or an open customer account |
 | `dismissLabel` | `string` | `'Dismiss'` | the close button's accessible name (the localization seam), and the member's only built-in string |
 
 Attributes: `data-tone`. There are no variants and no sizes.
@@ -33,7 +36,8 @@ one, because a stack of bars pushes the page down and each added bar is read les
 
 | Part | Tokens |
 | --- | --- |
-| root | a row, top-aligned · gap `--pm-space-3` · padding `--pm-space-2` `--pm-space-4` · rule `1px solid` at its foot · no radius, because it runs edge to edge |
+| root | rule `1px solid` at its foot · no radius, because it runs edge to edge |
+| panel | a row, top-aligned · gap `--pm-space-3` · padding `--pm-space-2` `--pm-space-4` |
 | root, neutral | bg `--pm-bg-subtle` · rule `--pm-border-default` |
 | root, toned | bg `--pm-{tone}-subtle` · rule `--pm-{tone}-border`, the pairing Alert uses |
 | tone icon | role per tone (`info`, `warning`, `error`) · `--pm-{tone}-text` · none on `neutral` · one `--pm-control-height-sm` tall, so it sits on the centre line of the action and of the first line of the message |
@@ -62,8 +66,13 @@ recipe's padding. iOS reserves its 44-point hit target the same way.
 
 ## Motion
 
-None. A Banner is part of the frame, and the frame does not animate. It appears and leaves at
-once, and the page under it moves by its height in the same frame.
+No enter motion: a Banner appears with the frame. Dismiss plays Alert's departure: the
+`alert.dismiss` binding, `collapse` in **exit** mode, `surface` class. The message fades over the
+first half and the row closes over the second, so the page under the frame moves up with it
+rather than jumping by the Banner's height. `onDismiss` runs once the row has closed. At `none`
+it runs at once, and under reduced motion the row closes at once and the message still fades,
+per `collapse`'s projections. A Banner the application removes for another reason, such as its
+cause ending, leaves at once.
 
 ## Icons
 

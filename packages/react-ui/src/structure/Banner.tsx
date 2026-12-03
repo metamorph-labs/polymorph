@@ -11,6 +11,7 @@ import {
   useAgentMember,
 } from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/banner.module.css'
+import { useDeparture } from './departure'
 
 /**
  * The notice that belongs to the application frame and stays until its cause
@@ -24,7 +25,9 @@ import styles from '@polymorph/recipes/structure/banner.module.css'
  *  - **One action at most.** It is the way out of the condition.
  *  - **Dismissible only where hiding it is safe.** The app passes `onDismiss`
  *    for a reminder, and never for a condition that is still true.
- *  - **No motion.** The frame does not animate.
+ *  - **It plays Alert's departure.** A dismissed Banner fades and closes its
+ *    row, and `onDismiss` runs once the row has closed, so the page under it
+ *    does not jump by its height. It appears at once, as the frame does.
  */
 
 export type BannerTone = 'neutral' | 'info' | 'warning' | 'danger'
@@ -71,6 +74,7 @@ export function Banner({
   // stands in its place. The application's action is its own and stays an agent's.
   const root = useRef<HTMLDivElement>(null)
   const close = useRef<HTMLDivElement>(null)
+  const { closing, dismiss, dismissForAgent } = useDeparture(root, onDismiss)
   // Focus in the Banner as the application removes it, the ✕'s after a
   // dismissal, moves to the focusable element nearest where it was, not to
   // the body. A layout effect's cleanup runs while the root is still in the
@@ -83,7 +87,7 @@ export function Banner({
     actions: {
       dismiss: () => {
         if (onDismiss === undefined) throw new Error('This banner has no dismiss control.')
-        onDismiss()
+        return dismissForAgent()
       },
     },
     withholds: () => close.current,
@@ -95,35 +99,41 @@ export function Banner({
       className={styles.banner}
       role={TONE_ROLE[tone]}
       data-tone={tone}
+      // Rest is the absence of the attribute, per the attribute contract.
+      data-state={closing ? 'closed' : undefined}
       {...memberAttr('Banner')}
     >
-      {tone === 'neutral' ? null : (
-        <span className={styles.glyph}>
-          {/* Decorative. The role already announces the kind of message. */}
-          <Icon name={TONE_ICON[tone]} />
-        </span>
-      )}
+      {/* The row closes on the root, and the panel inside it holds the padding, so the
+          padding closes with the row. */}
+      <div className={styles.panel}>
+        {tone === 'neutral' ? null : (
+          <span className={styles.glyph}>
+            {/* Decorative. The role already announces the kind of message. */}
+            <Icon name={TONE_ICON[tone]} />
+          </span>
+        )}
 
-      {/* The message and the action wrap as a pair, so the glyph and the ✕ stay on the first line. */}
-      <div className={styles.content}>
-        <div className={styles.text}>{children}</div>
-        {/* The document order is the focus order: the way out, then the ✕. */}
-        {action === undefined ? null : <div className={styles.action}>{action}</div>}
-      </div>
-
-      {onDismiss === undefined ? null : (
-        <div ref={close} className={styles.close}>
-          <Button
-            variant="ghost"
-            tone="neutral"
-            size="sm"
-            iconOnly
-            icon="close"
-            label={dismissLabel}
-            onClick={onDismiss}
-          />
+        {/* The message and the action wrap as a pair, so the glyph and the ✕ stay on the first line. */}
+        <div className={styles.content}>
+          <div className={styles.text}>{children}</div>
+          {/* The document order is the focus order: the way out, then the ✕. */}
+          {action === undefined ? null : <div className={styles.action}>{action}</div>}
         </div>
-      )}
+
+        {onDismiss === undefined ? null : (
+          <div ref={close} className={styles.close}>
+            <Button
+              variant="ghost"
+              tone="neutral"
+              size="sm"
+              iconOnly
+              icon="close"
+              label={dismissLabel}
+              onClick={dismiss}
+            />
+          </div>
+        )}
+      </div>
     </div>
   )
 }
