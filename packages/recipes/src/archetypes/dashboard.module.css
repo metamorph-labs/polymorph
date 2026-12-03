@@ -52,20 +52,23 @@
 
 /* The stat row's narrow rule ----------------------------------------------------
  *
- * Below `44rem` the row is two across, whatever its count: two stats side by
+ * Below `52rem` the row is two across, whatever its count: two stats side by
  * side, three as two and one, four as two and two. Grid's rule would draw one
  * column below `28rem`, and three stats would then fill a phone's first screen
  * before the first panel. A stat is a label and a figure, and a figure steps
  * down to fit its card (`design/components/README.md` §14), so a half-width card
  * on a phone draws its number whole; it is about as wide as a card in a row of
- * four just above `44rem`. Written here because this row is the only grid in
+ * four just above `44rem`, the width the body turns at. Written here because this row is the only grid in
  * the system that cannot be a `Grid`: its gutter is `--pm-content-gutter`, a
  * page-scoped token, and `Grid`'s `gap` only takes a space step.
  *
  * The page answers the query, and its content box is exactly this row's
  * width, with the padding already subtracted. `44rem` is a rem literal for the
- * usual reason: geometry, not theme. */
-@container (width < 44rem) {
+ * usual reason: geometry, not theme.
+ *
+ * The row turns at `52rem`, not at the body's `44rem`: four across between the two, a card
+ * is narrower than a label of three words and its icon, and the label takes three lines. */
+@container (width < 52rem) {
   .stats[data-count] {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

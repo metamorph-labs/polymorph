@@ -605,7 +605,7 @@ const patients = {
   description: (count: number) =>
     `${plural(count, 'person', 'people')} registered across the three clinics.`,
   register: 'Register a patient',
-  search: 'Search by name, phone, postcode or number',
+  search: 'Search patients',
   clinic: 'Home clinic',
   show: 'Show',
   showAll: 'Everyone',

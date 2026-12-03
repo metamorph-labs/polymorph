@@ -20,17 +20,18 @@
   margin-block-end: calc(var(--pm-space-2) - var(--pm-space-4));
 }
 
-/* Grows from a basis rather than from its content. A description as wide as the header would
-   otherwise fill the first row and send the actions under it; from a basis the text wraps in
-   the room the actions leave, and the actions keep their place at the header's end. They go
-   to a row of their own only where the header cannot hold the basis beside them. */
+/* As wide as its title at least, and it takes the room the actions leave. The description adds
+   nothing to that width (`.description`), so a long one wraps in the text's own box and the
+   actions keep their place at the header's end. They go to a row of their own only where the
+   header cannot hold the title on one line beside them. */
 .text {
-  flex: 1 1 calc(var(--pm-space-10) * 2);
+  flex: 1 1 auto;
   min-inline-size: 0;
 }
 
-/* A title edited in place grows from DetailPage's identity basis, so the field takes the width
-   the column already has when it opens. */
+/* A title edited in place grows from DetailPage's identity basis rather than from its content,
+   so the field takes the width the column already has, and the actions keep their place when
+   it opens. */
 .text:has(> .titleRow) {
   flex-basis: calc(var(--pm-space-10) * 3);
 }
@@ -99,9 +100,13 @@
   flex: 1 1 0;
 }
 
-/* Limited to about 75 characters, because longer lines are hard to read. */
+/* Limited to about 75 characters, because longer lines are hard to read. Its own width is
+   nothing and its least width is the text's, up to that limit: it fills the text's box and
+   wraps there, and the header's row is sized by the title and the actions alone. A least
+   width is used because a width would let the description set how wide the text asks to be. */
 .description {
-  max-inline-size: calc(var(--pm-space-10) * 6);
+  inline-size: 0;
+  min-inline-size: min(100%, calc(var(--pm-space-10) * 6));
   margin-block-start: var(--pm-space-2);
   font-family: var(--pm-text-md-family);
   font-size: var(--pm-text-md-size);
