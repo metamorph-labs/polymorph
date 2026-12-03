@@ -290,7 +290,7 @@ export function ContactsPage() {
             setPage(1)
           }}
           onRowClick={(row) => navigate(paths.contact(row.contact.id))}
-          emptyState={emptyState}
+          emptyState={null}
           pagination={
             pageCount > 1 ? (
               <Pagination

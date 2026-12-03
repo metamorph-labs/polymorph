@@ -6,7 +6,6 @@ import {
   ConfirmDialog,
   DataTable,
   Drawer,
-  EmptyState,
   FormField,
   Inline,
   Input,
@@ -160,18 +159,14 @@ export function SettingsFiltersPage() {
       <SettingsNav section="filters" />
       <Card title={words.list}>
         <Stack gap={5}>
-          {state.filters.length === 0 ? (
-            <EmptyState {...none} />
-          ) : (
-            <DataTable
-              label={words.table.label}
-              columns={columns}
-              data={state.filters}
-              getRowId={(filter) => filter.id}
-              getRowName={(filter) => filter.name}
-              emptyState={none}
-            />
-          )}
+          <DataTable
+            label={words.table.label}
+            columns={columns}
+            data={state.filters}
+            getRowId={(filter) => filter.id}
+            getRowName={(filter) => filter.name}
+            emptyState={none}
+          />
           <Inline gap={3} wrap>
             <Button icon="add" label={words.add} onClick={() => edit(null)} />
             {state.filters.length === 0 ? null : (

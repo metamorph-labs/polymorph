@@ -192,7 +192,7 @@ export function OverviewPage() {
                 data={rows}
                 getRowId={(row) => row.service.id}
                 getRowName={(row) => row.service.name}
-                emptyState={{ icon: 'search', title: words.services.none }}
+                emptyState={null}
                 columns={[
                   {
                     key: 'name',

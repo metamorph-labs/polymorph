@@ -161,17 +161,14 @@ export function Chapters({ episode, player, total }: PartProps) {
             data={chapters}
             getRowId={(chapter) => chapter.id}
             getRowName={(chapter) => chapter.title}
-            emptyState={{
-              icon: 'list-bulleted',
-              title: words.emptyTitle,
-              description: words.emptyBody,
-            }}
+            emptyState={null}
             columns={[
               {
                 key: 'number',
                 header: words.number,
                 numeric: true,
-                cell: (chapter) => chapters.indexOf(chapter) + 1,
+                hideOrder: 3,
+                cell: (_chapter, index) => index + 1,
               },
               {
                 key: 'title',

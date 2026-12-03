@@ -36,7 +36,7 @@ export function ArchivePage() {
           data={archived}
           getRowId={(page) => page.id}
           getRowName={(page) => page.title}
-          emptyState={{ icon: 'archive', ...ARCHIVE.empty }}
+          emptyState={null}
           columns={[
             {
               key: 'page',

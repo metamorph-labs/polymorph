@@ -259,7 +259,7 @@ export function DashboardPage() {
                         data={waiting.slice(0, 6)}
                         getRowId={(invoice) => invoice.id}
                         getRowName={(invoice) => invoice.number}
-                        emptyState={waitingNone}
+                        emptyState={null}
                       />
                       <Inline>
                         <Link variant="standalone" href={paths.invoices('open')}>

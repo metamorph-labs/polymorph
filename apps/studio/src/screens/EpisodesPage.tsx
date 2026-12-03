@@ -198,6 +198,7 @@ export function EpisodesPage() {
           {
             key: 'number',
             header: words.table.number,
+            hideOrder: 7,
             sortable: true,
             numeric: true,
             cell: (episode) => String(episode.number),

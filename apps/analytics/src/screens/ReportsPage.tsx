@@ -440,7 +440,7 @@ export function ReportsPage() {
             </>
           }
           loading={loading}
-          emptyState={{ title: words.empty.title, description: words.empty.body }}
+          emptyState={null}
           pagination={
             pageCount > 1 ? (
               <Pagination

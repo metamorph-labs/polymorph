@@ -163,7 +163,7 @@ export function ServicesPage() {
         getRowName={({ service }) => service.name}
         sort={sort}
         onSortChange={(next) => setSort(next as Sort)}
-        emptyState={emptyState}
+        emptyState={null}
         columns={[
           {
             key: 'name',

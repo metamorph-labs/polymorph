@@ -329,7 +329,7 @@ function Services({ clinic }: { clinic: Clinic }) {
             }))}
             getRowId={({ service }) => service.id}
             getRowName={({ service }) => service.name}
-            emptyState={{ title: words.noServices }}
+            emptyState={null}
             columns={[
               {
                 key: 'name',
@@ -531,7 +531,7 @@ function Rooms({ clinic }: { clinic: Clinic }) {
           data={clinic.rooms.map((room) => ({ room, count: booked(room.id) }))}
           getRowId={({ room }) => room.id}
           getRowName={({ room }) => room.name}
-          emptyState={{ title: words.noRooms }}
+          emptyState={null}
           columns={[
             {
               key: 'room',

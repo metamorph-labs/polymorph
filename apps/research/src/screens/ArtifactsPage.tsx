@@ -253,7 +253,7 @@ export function ArtifactsPage() {
             data={shown}
             getRowId={(artifact) => artifact.id}
             getRowName={(artifact) => artifact.title}
-            emptyState={emptyState}
+            emptyState={null}
           />
         ) : (
           <Stack gap={4} p={4}>

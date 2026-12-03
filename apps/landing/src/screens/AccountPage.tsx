@@ -12,7 +12,6 @@ import {
   CopyButton,
   DataTable,
   Dialog,
-  EmptyState,
   FormField,
   Grid,
   Heading,
@@ -508,18 +507,14 @@ function Plan() {
         </Grid>
       </Stack>
       <Card title={words.receipts.title}>
-        {receipts.length === 0 ? (
-          <EmptyState {...receiptsNone} />
-        ) : (
-          <DataTable
-            label={words.receipts.caption}
-            columns={receiptColumns}
-            data={receipts.slice(0, 12)}
-            getRowId={(receipt) => receipt.id}
-            getRowName={(receipt) => receipt.id}
-            emptyState={receiptsNone}
-          />
-        )}
+        <DataTable
+          label={words.receipts.caption}
+          columns={receiptColumns}
+          data={receipts.slice(0, 12)}
+          getRowId={(receipt) => receipt.id}
+          getRowName={(receipt) => receipt.id}
+          emptyState={receiptsNone}
+        />
       </Card>
       {buying === null ? null : (
         <Checkout

@@ -800,7 +800,6 @@ export const SEGMENTS_WORDS = {
     title: 'No segments yet',
     body: 'Describe a set of accounts once, by plan, country, feature or size, and reuse it everywhere.',
   },
-  loading: 'Loading segments',
 } as const
 
 export const SEGMENT = {
@@ -871,7 +870,6 @@ export const ANNOTATIONS = {
     filtered: 'No date of this kind',
     filteredBody: 'Pick another kind, or clear the filter.',
   },
-  loading: 'Loading annotations',
 } as const
 
 export const SETTINGS = {

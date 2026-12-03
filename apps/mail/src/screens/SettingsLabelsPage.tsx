@@ -7,7 +7,6 @@ import {
   ConfirmDialog,
   DataTable,
   Dialog,
-  EmptyState,
   FormField,
   Inline,
   Input,
@@ -146,18 +145,14 @@ export function SettingsLabelsPage() {
       <SettingsNav section="labels" />
       <Card title={words.list}>
         <Stack gap={5}>
-          {state.labels.length === 0 ? (
-            <EmptyState {...none} />
-          ) : (
-            <DataTable
-              label={words.table.label}
-              columns={columns}
-              data={state.labels}
-              getRowId={(label) => label.id}
-              getRowName={(label) => label.name}
-              emptyState={none}
-            />
-          )}
+          <DataTable
+            label={words.table.label}
+            columns={columns}
+            data={state.labels}
+            getRowId={(label) => label.id}
+            getRowName={(label) => label.name}
+            emptyState={none}
+          />
           <Inline>
             <Button icon="add" label={words.add} onClick={() => open(null)} />
           </Inline>

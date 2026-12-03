@@ -129,12 +129,13 @@ export function AuditPage() {
             data={window.events}
             getRowId={(event) => event.id}
             loading={loading}
-            emptyState={emptyState}
+            emptyState={null}
             columns={[
               {
                 key: 'when',
                 header: words.columns.when,
                 width: 'sm',
+                hideOrder: 3,
                 cell: (event) => text.day(event.at),
               },
               {

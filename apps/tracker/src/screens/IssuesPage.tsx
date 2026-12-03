@@ -167,6 +167,7 @@ export function IssuesPage() {
   const columns: DataTableColumn<Issue>[] = [
     {
       key: 'id',
+      hideOrder: 8,
       header: words.columns.id,
       sortable: true,
       cell: (issue) => (

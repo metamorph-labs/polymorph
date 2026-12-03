@@ -215,7 +215,7 @@ export function PatientsPage() {
               setSort(next as typeof sort)
               setPage(1)
             }}
-            emptyState={emptyState}
+            emptyState={null}
             columns={[
               {
                 key: 'name',

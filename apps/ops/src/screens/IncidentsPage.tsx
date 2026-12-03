@@ -135,7 +135,7 @@ export function IncidentsPage() {
         label={words.title}
         data={rows}
         getRowId={(incident) => incident.id}
-        emptyState={emptyState}
+        emptyState={null}
         columns={[
           {
             key: 'incident',

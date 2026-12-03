@@ -1039,7 +1039,6 @@ const clinics = {
   servicesTitle: 'Services',
   servicesHelp: 'Offered at every clinic that has a practitioner for them.',
   servicesTable: 'Services, with how long each takes and what it costs',
-  noServices: 'No services yet',
   columns: {
     name: 'Service',
     group: 'Kind',
@@ -1075,7 +1074,6 @@ const clinics = {
   roomsTitle: 'Rooms',
   roomsHelp: 'A visit is given a free room when it is booked.',
   roomsList: 'Rooms at this clinic',
-  noRooms: 'No rooms yet',
   roomColumns: { room: 'Room', visits: 'Booked visits', remove: 'Remove' },
   roomName: (name: string) => `Name of ${name}`,
   roomVisits: (count: number) => (count === 0 ? 'None' : plural(count, 'visit', 'visits')),

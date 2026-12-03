@@ -223,7 +223,6 @@ export const OVERVIEW = {
     rising: 'rising',
     falling: 'falling',
     steady: 'steady',
-    none: 'No services in this environment',
   },
   errors: {
     title: 'Errors by service and hour',
@@ -426,7 +425,6 @@ export const SERVICE = {
   },
   instances: {
     label: (name: string) => `Instances of ${name}`,
-    none: 'No instances are running',
     id: 'Instance',
     zone: 'Zone',
     status: 'Status',

@@ -205,7 +205,7 @@ export function InsightsPage() {
                 label={words.missed.table}
                 data={missed}
                 getRowId={(line) => line.patient.id}
-                emptyState={{ title: words.missed.none }}
+                emptyState={null}
                 columns={[
                   {
                     key: 'patient',

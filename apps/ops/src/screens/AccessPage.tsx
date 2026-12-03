@@ -131,7 +131,7 @@ export function AccessPage() {
             data={state.tokens}
             getRowId={(token) => token.id}
             getRowName={(token) => token.name}
-            emptyState={emptyState}
+            emptyState={null}
             columns={[
               {
                 key: 'name',

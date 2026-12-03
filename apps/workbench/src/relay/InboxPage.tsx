@@ -277,7 +277,7 @@ export function InboxPage({ onNewTicket, onOpenTicket }: InboxPageProps) {
           getRowId={(ticket) => ticket.id}
           sort={sort}
           onSortChange={setSort}
-          emptyState={EMPTY}
+          emptyState={null}
           // A row opens its ticket's detail screen.
           onRowClick={onOpenTicket}
         />

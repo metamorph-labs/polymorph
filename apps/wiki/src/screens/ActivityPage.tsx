@@ -116,7 +116,7 @@ export function ActivityPage() {
         label={ACTIVITY.caption}
         data={shown.items}
         getRowId={(event) => event.id}
-        emptyState={{ icon: 'time', ...ACTIVITY.empty }}
+        emptyState={null}
         pagination={
           shown.pageCount > 1 ? (
             <Pagination
@@ -132,6 +132,7 @@ export function ActivityPage() {
           {
             key: 'when',
             header: ACTIVITY.columns.when,
+            hideOrder: 4,
             cell: (event) => <RelativeTime value={event.at} format="narrow" />,
           },
           {

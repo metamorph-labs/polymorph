@@ -151,7 +151,7 @@ export function DeploysPage() {
           label={words.title}
           data={shown}
           getRowId={({ deploy }) => deploy.id}
-          emptyState={emptyState}
+          emptyState={null}
           columns={[
             {
               key: 'deploy',

@@ -179,7 +179,7 @@ export function AlertsPage() {
           data={rows}
           getRowId={({ rule }) => rule.id}
           getRowName={({ rule }) => rule.name}
-          emptyState={emptyState}
+          emptyState={null}
           columns={[
             {
               key: 'rule',

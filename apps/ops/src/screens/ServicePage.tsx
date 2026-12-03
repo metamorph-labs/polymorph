@@ -238,7 +238,7 @@ function InstancesTab({ service, env, running }: TabProps) {
         data={instances}
         getRowId={(instance) => instance.slot}
         getRowName={(instance) => instance.id}
-        emptyState={{ title: words.none }}
+        emptyState={null}
         columns={[
           {
             key: 'id',
@@ -575,7 +575,7 @@ function ReleasesTab({ service, env, running }: TabProps) {
             label={words.deploysLabel(service.name, ENV_LABEL[env])}
             data={deploys}
             getRowId={(deploy) => deploy.id}
-            emptyState={{ icon: 'delivery', title: words.noDeploys }}
+            emptyState={null}
             columns={[
               {
                 key: 'version',
