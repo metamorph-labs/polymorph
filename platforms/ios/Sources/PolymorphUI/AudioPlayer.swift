@@ -21,7 +21,9 @@
 // each other cannot be followed. `onPlay` is called when playback starts and
 // `onEnded` when it reaches the end. While the scrubber is dragged the clock
 // follows it, and the recording moves when it is let go; VoiceOver's swipes
-// move it a second at a time. A player that leaves the screen pauses.
+// move it a second at a time. `onPositionChange` is called with the second the
+// clock shows each time it changes, and not for the one first drawn. A player
+// that leaves the screen pauses.
 //
 // When the file cannot be loaded, the scrubber and the time give way to the
 // `error` glyph in `danger.text` and `messages.failed`, which is also the
@@ -114,6 +116,7 @@ public struct PMAudioPlayer: PMAudioPlayerRendering {
     .accessibilityElement(children: .contain)
     .accessibilityLabel(Text(props.label))
     .pmMember("AudioPlayer", attributes(failing: failing))
+    .onChange(of: position) { _, second in props.onPositionChange?(second) }
     .task(id: props.src) {
       scrub = nil
       playback.load(props.src)

@@ -197,8 +197,13 @@ export class AudioPlayer {
    * The recording started playing, from a press on its Button.
    */
   readonly onPlay = output<void>({ alias: 'play' })
+  /**
+   * The position the player shows changed, in whole seconds: as the recording plays, as a person
+   * moves the scrubber, and at its end, where it is the length.
+   */
+  readonly onPositionChange = output<number>({ alias: 'positionChange' })
   protected readonly $ = useMember({
-    events: ['ended', 'play'],
+    events: ['ended', 'play', 'positionChange'],
     props: {
       duration: () => this.duration(),
       label: () => this.label(),
@@ -215,6 +220,7 @@ export class AudioPlayer {
   protected readonly fileLength = cell(() => null as number | null)
   protected readonly failed = cell(() => null as string | null)
   protected readonly scrub = cell(() => null as number | null)
+  protected readonly reported = cell(() => 0)
   protected readonly audio = elementRef<HTMLElement>()
   protected readonly root = elementRef<HTMLElement>()
   protected readonly known = derived(
@@ -315,7 +321,7 @@ export class AudioPlayer {
     const element = this.audio.value as HTMLAudioElement | null | undefined
     if (element != null) this.elapsed.value = Math.floor(element.currentTime)
   })
-  private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
     watchEffect(
@@ -323,8 +329,13 @@ export class AudioPlayer {
       () => this.effect1(),
       true,
     )
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
+    watchEffect(
+      () => this.position.value,
+      () => this.effect2(),
+      false,
+    )
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -522,7 +533,15 @@ export class AudioPlayer {
   }
 
   private effect2(): void {
-    this.release2?.()
+    void (
+      this.position.value !== this.reported.value &&
+      ((this.reported.value = this.position.value),
+      this.$.emit(this.onPositionChange, 'onPositionChange', this.position.value))
+    )
+  }
+
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'AudioPlayer',
       element: () => this.root.value,
@@ -535,7 +554,7 @@ export class AudioPlayer {
       actions: {},
       withholds: () => this.root.value,
     })
-    this.release2 = () => {
+    this.release3 = () => {
       ran()
     }
   }

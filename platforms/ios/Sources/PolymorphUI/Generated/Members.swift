@@ -380,7 +380,8 @@ extension PMAudioPlayer {
     locale: String? = nil,
     messages: PMAudioPlayerMessages? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
-    onEnded: (@MainActor () -> Void)? = nil
+    onEnded: (@MainActor () -> Void)? = nil,
+    onPositionChange: (@MainActor (Double) -> Void)? = nil
   ) {
     self.init(props: PMAudioPlayerProps(
       src: src,
@@ -389,7 +390,8 @@ extension PMAudioPlayer {
       locale: locale,
       messages: messages,
       onPlay: onPlay,
-      onEnded: onEnded
+      onEnded: onEnded,
+      onPositionChange: onPositionChange
     ))
   }
 }

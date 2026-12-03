@@ -77,6 +77,11 @@ export interface AudioPlayerProps {
   onPlay?: () => void
   /** The recording played to its end. */
   onEnded?: () => void
+  /**
+   * The position the player shows changed, in whole seconds: as the recording plays, as a
+   * person moves the scrubber, and at its end, where it is the length.
+   */
+  onPositionChange?: (seconds: number) => void
 }
 
 /** A length the file or the app gave, or `null` for none: not finite, or not above zero. */
@@ -91,6 +96,7 @@ export function AudioPlayer({
   messages = DEFAULT_MESSAGES,
   onPlay,
   onEnded,
+  onPositionChange,
 }: AudioPlayerProps) {
   const audio = useRef<HTMLAudioElement>(null)
   const failureId = useId()
@@ -128,6 +134,15 @@ export function AudioPlayer({
   const state = failing ? 'failed' : playing ? 'playing' : ended ? 'ended' : undefined
 
   const learn = (element: HTMLAudioElement) => setLength(lengthOf(element.duration))
+
+  // The position is reported when it differs from the one last reported, never on the first
+  // draw, so the application hears each second the clock shows once.
+  const reported = useRef(position)
+  useEffect(() => {
+    if (reported.current === position) return
+    reported.current = position
+    onPositionChange?.(position)
+  }, [position, onPositionChange])
 
   // The file can settle before React listens: its metadata, or its failure,
   // arrived while the server's markup waited for its script. The element says

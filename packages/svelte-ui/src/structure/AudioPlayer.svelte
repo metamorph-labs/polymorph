@@ -62,6 +62,11 @@ export interface AudioPlayerProps {
    */
   onPlay?: () => void
   /**
+   * The position the player shows changed, in whole seconds: as the recording plays, as a person
+   * moves the scrubber, and at its end, where it is the length.
+   */
+  onPositionChange?: (seconds: number) => void
+  /**
    * The recording's URL. An empty string is the failed state: there is nothing to load.
    */
   src: string
@@ -82,6 +87,7 @@ let {
   }))(),
   onEnded,
   onPlay,
+  onPositionChange,
   src,
 }: AudioPlayerProps = $props()
 const uid = $props.id()
@@ -95,6 +101,7 @@ let elapsed = $state(0)
 let fileLength = $state(null as number | null)
 let failed = $state(null as string | null)
 let scrub = $state(null as number | null)
+let reported = $state(0)
 let audio = $state<HTMLElement | null>(null)
 let root = $state<HTMLElement | null>(null)
 const known = $derived(
@@ -173,9 +180,13 @@ const effect1 = () => {
   settle()
 }
 watchEffect(effect1, { watch: () => src })
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  position !== reported && ((reported = position), onPositionChange?.(position))
+}
+watchEffect(effect2, { watch: () => position, mount: false })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'AudioPlayer',
     element: () => root,
@@ -183,12 +194,12 @@ const effect2 = () => {
     actions: {},
     withholds: () => root,
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()

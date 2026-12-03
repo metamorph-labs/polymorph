@@ -13,13 +13,15 @@ import { AudioPlayer } from './AudioPlayer'
  */
 audioPlayerLaw({
   shell: 'Angular',
-  async mount({ onPlay, onEnded, ...inputs }) {
+  async mount({ onPlay, onEnded, onPositionChange, ...inputs }) {
     const { ref } = await mountComponent(AudioPlayer, { ...inputs })
     const player = ref.instance as {
       onPlay: OutputEmitterRef<void>
       onEnded: OutputEmitterRef<void>
+      onPositionChange: OutputEmitterRef<number>
     }
     if (onPlay !== undefined) player.onPlay.subscribe(onPlay)
     if (onEnded !== undefined) player.onEnded.subscribe(onEnded)
+    if (onPositionChange !== undefined) player.onPositionChange.subscribe(onPositionChange)
   },
 })

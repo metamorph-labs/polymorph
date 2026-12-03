@@ -112,9 +112,10 @@ import { VOCABULARY } from './vocabulary'
  * which a file refused for its type offers a retry, less a character where
  * SplitPane's `end` became optional.
  *
- * It also includes FormPage's `stepFocus` with its two values (30 characters).
+ * It also includes FormPage's `stepFocus` with its two values (30 characters)
+ * and AudioPlayer's `onPositionChange` with its type (46).
  */
-const BUDGET_CHARS = 63_249
+const BUDGET_CHARS = 63_295
 const SUBSET_BUDGET_CHARS = 13_676
 
 /** What a host that draws forms, lists and simple pages might allow. */

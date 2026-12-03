@@ -604,6 +604,11 @@ data class PMAudioPlayerProps(
     val onPlay: (() -> Unit)? = null,
     /** The recording played to its end. */
     val onEnded: (() -> Unit)? = null,
+    /**
+     * The position the player shows changed, in whole seconds: as the recording plays, as a person
+     * moves the scrubber, and at its end, where it is the length.
+     */
+    val onPositionChange: ((Double) -> Unit)? = null,
 )
 
 /**

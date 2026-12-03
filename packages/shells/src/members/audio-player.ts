@@ -105,6 +105,8 @@ export default describeMember({
     failed: 'null as string | null',
     // The second the reader is dragging the scrubber to, until they let go.
     scrub: 'null as number | null',
+    // The position last reported to the application: the one first drawn, which is zero.
+    reported: '0',
   },
   derived: {
     known:
@@ -132,7 +134,17 @@ export default describeMember({
     stopped: "(): void => { playing = false; finished = true; emit('ended') }",
     ticked: `(): void => { const element = ${AUDIO}; if (element != null) elapsed = Math.floor(element.currentTime) }`,
   },
-  effects: [{ watch: 'src', run: 'settle()' }],
+  effects: [
+    { watch: 'src', run: 'settle()' },
+    // The position is reported when it differs from the one last reported, never on the first
+    // draw, so the application hears each second the clock shows once, however a renderer
+    // gathers the changes a seek makes in one turn.
+    {
+      watch: 'position',
+      mount: false,
+      run: "position !== reported && ((reported = position), emit('positionChange', position))",
+    },
+  ],
   // The spec's `agent` fence. A recording plays from a person's press, so an agent reads the
   // player and runs nothing, and the Button and the scrubber, the player's own parts, are withheld.
   agent: {

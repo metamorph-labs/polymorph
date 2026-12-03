@@ -904,6 +904,9 @@ public struct PMAudioPlayerProps {
   public var onPlay: (@MainActor () -> Void)?
   /// The recording played to its end.
   public var onEnded: (@MainActor () -> Void)?
+  /// The position the player shows changed, in whole seconds: as the recording plays, as a person
+  /// moves the scrubber, and at its end, where it is the length.
+  public var onPositionChange: (@MainActor (Double) -> Void)?
 
   public init(
     src: String,
@@ -912,7 +915,8 @@ public struct PMAudioPlayerProps {
     locale: String? = nil,
     messages: PMAudioPlayerMessages? = nil,
     onPlay: (@MainActor () -> Void)? = nil,
-    onEnded: (@MainActor () -> Void)? = nil
+    onEnded: (@MainActor () -> Void)? = nil,
+    onPositionChange: (@MainActor (Double) -> Void)? = nil
   ) {
     self.src = src
     self.label = label
@@ -921,6 +925,7 @@ public struct PMAudioPlayerProps {
     self.messages = messages
     self.onPlay = onPlay
     self.onEnded = onEnded
+    self.onPositionChange = onPositionChange
   }
 }
 

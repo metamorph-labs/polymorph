@@ -406,8 +406,9 @@ fun PMAudioPlayer(
     messages: PMAudioPlayerMessages? = null,
     onPlay: (() -> Unit)? = null,
     onEnded: (() -> Unit)? = null,
+    onPositionChange: ((Double) -> Unit)? = null,
 ) {
-    PMAudioPlayer.Render(PMAudioPlayerProps(src = src, label = label, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded))
+    PMAudioPlayer.Render(PMAudioPlayerProps(src = src, label = label, duration = duration, locale = locale, messages = messages, onPlay = onPlay, onEnded = onEnded, onPositionChange = onPositionChange))
 }
 
 /**

@@ -436,8 +436,10 @@ An action is not proof that a person acted, either. A member calls some callback
   (`packages/engine/src/toast/store.ts:61-66` and `:240`). The elements draw it; React raises a
   toast with `toast()`, and its default members leave `Toast` out.
 - `AudioPlayer` calls `onEnded` when a recording the person started reaches its end
-  (`packages/react-ui/src/structure/AudioPlayer.tsx:213`,
-  `packages/solid-ui/src/structure/AudioPlayer.tsx:178`).
+  (`packages/react-ui/src/structure/AudioPlayer.tsx:228`,
+  `packages/solid-ui/src/structure/AudioPlayer.tsx:184`), and `onPositionChange` each second it
+  plays (`packages/react-ui/src/structure/AudioPlayer.tsx:144`,
+  `packages/solid-ui/src/structure/AudioPlayer.tsx:201`).
 - An agent that operates the page through the agent bridge ([agents.md](agents.md)) presses and
   fills as a person does, and the member calls the same callbacks.
 

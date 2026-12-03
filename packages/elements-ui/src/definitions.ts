@@ -1652,7 +1652,11 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       messages: 'property',
       src: 'string',
     },
-    events: { onEnded: { type: 'poly-ended' }, onPlay: { type: 'poly-play' } },
+    events: {
+      onEnded: { type: 'poly-ended' },
+      onPlay: { type: 'poly-play' },
+      onPositionChange: { type: 'poly-position-change' },
+    },
     slots: [],
   },
   'poly-separator': {

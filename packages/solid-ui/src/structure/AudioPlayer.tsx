@@ -66,6 +66,11 @@ export interface AudioPlayerProps {
    */
   onPlay?: () => void
   /**
+   * The position the player shows changed, in whole seconds: as the recording plays, as a person
+   * moves the scrubber, and at its end, where it is the length.
+   */
+  onPositionChange?: (seconds: number) => void
+  /**
    * The recording's URL. An empty string is the failed state: there is nothing to load.
    */
   src: string
@@ -95,6 +100,7 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
     const fileLength = createCell(null as number | null)
     const failed = createCell(null as string | null)
     const scrub = createCell(null as number | null)
+    const reported = createCell(0)
     const known = createDerived(
       () =>
         fileLength.value ??
@@ -189,9 +195,20 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
       effect1,
       true,
     )
-    let release2: (() => void) | undefined
     const effect2 = () => {
-      release2?.()
+      void (
+        position.value !== reported.value &&
+        ((reported.value = position.value), props.onPositionChange?.(position.value))
+      )
+    }
+    watchEffect(
+      createMemo(() => position.value),
+      effect2,
+      false,
+    )
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'AudioPlayer',
         element: () => root.value,
@@ -204,12 +221,12 @@ export default function AudioPlayer(given: AudioPlayerProps): JSX.Element {
         actions: {},
         withholds: () => root.value,
       })
-      release2 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.root}
