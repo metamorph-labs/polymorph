@@ -84,7 +84,8 @@ export const DEFAULT_CHART_MESSAGES: ChartMessages = {
   axisColumn: 'Axis',
   // Notation, not prose. It is the only key a formatter reads: `Intl` has no
   // quarter field, so `format.ts` asks the catalog (`ChartMessages.quarter`).
-  quarter: (quarter) => `Q${quarter}`,
+  // The year comes only where two quarters would otherwise read alike.
+  quarter: (quarter, year) => (year === undefined ? `Q${quarter}` : `Q${quarter} ${year}`),
 }
 
 /**

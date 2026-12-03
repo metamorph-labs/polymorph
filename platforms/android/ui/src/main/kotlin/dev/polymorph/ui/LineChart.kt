@@ -72,7 +72,11 @@ internal class PMLineChartModel(
     val xTicks: List<PMChartAxisTick>
     val plot: Plot?
 
+    /** What the readout says for each annotation whose label has no clear place (`annotationNotes`). */
+    val notes: List<PMChartAnnotations.Note>
+
     init {
+        var found: List<PMChartAnnotations.Note> = emptyList()
         val geometry = PMChartCartesian.geometry(
             rows, props.x, kind, props.y, visible.map { it.key }, text, box,
             zero = props.y?.domain == PMChartYAxisDomain.Zero,
@@ -91,15 +95,16 @@ internal class PMLineChartModel(
             } else {
                 PMChartAnnotations.map(props.annotations, props.baseline, { geometry.value.at(it) }, geometry.categoryAt, vertical = true)
             }
-            val layers = mapped?.let { PMChartAnnotations.layers(it, upright = true, box.width, box.height, estimate) }
             val floor = geometry.value.at(geometry.value.domain.first)
             val curve = if (props.curve == PMLineChartCurve.Step) PMChartCurve.Step else PMChartCurve.Monotone
+            val joined = mutableListOf<List<Pair<Double, Double>?>>()
             val strokes = visible.map { entry ->
                 val points = rows.mapIndexed { index, row ->
                     val value = row.measure(entry.key)
                     val at = positions.getOrNull(index)
                     if (value == null || at == null) null else at to geometry.value.at(value)
                 }
+                joined += points
                 Stroke(
                     entry.key,
                     entry.paint,
@@ -107,6 +112,20 @@ internal class PMLineChartModel(
                     PMChartPaths.line(points, curve),
                     if (props.markers == true) points.mapIndexedNotNull { index, point -> point?.let { Marker(index, it.first, it.second) } } else emptyList(),
                 )
+            }
+            val layers = mapped?.let {
+                PMChartAnnotations.layers(
+                    it, upright = true, box.width, box.height, estimate,
+                    PMChartAnnotations.Data(
+                        boxes = strokes.flatMap { stroke -> stroke.markers.map { marker -> PMChartAnnotations.dot(marker.x, marker.y, PMChartGeometry.MARKER_RADIUS) } },
+                        strokes = joined,
+                        fills = if (props.variant == PMLineChartVariant.Area) joined.map { tops -> PMChartAnnotations.Fill(tops, tops.map { floor }) } else emptyList(),
+                        curve = curve,
+                    ),
+                )
+            }
+            found = PMChartAnnotations.notes(props.annotations, props.baseline, mapped, layers, props.y?.format, text) { x, _ ->
+                PMChartGeometry.nearestIndex(positions, x).takeIf { it >= 0 }
             }
             val last = rows.lastOrNull()
             val ends = if (last == null) {
@@ -130,15 +149,31 @@ internal class PMLineChartModel(
                 endLabels = ends.map { EndLabel(it.key, box.width, it.baseline, it.text) },
             )
         }
+        notes = found
     }
 
-    /** Every shown series at a row, as the readout lists them. */
-    fun rows(index: Int, format: PMValueFormat?, text: PMChartFormat, noData: String): List<PMChartReadoutRow> =
-        PMChartReadouts.rows(rows, index, visible, format, text, noData)
+    /**
+     * Every shown series at a row, as the readout lists them, then the notes read there. The
+     * composition's model is at a unit box, so it passes the notes of the model at the drawn box.
+     */
+    fun rows(
+        index: Int,
+        format: PMValueFormat?,
+        text: PMChartFormat,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): List<PMChartReadoutRow> =
+        PMChartReadouts.rows(rows, index, visible, format, text, noData) + PMChartAnnotations.notesAt(notes, index)
 
     /** What a reader hears at a row (`lineChartReadout`'s announcement). */
-    fun announcement(index: Int, format: PMValueFormat?, text: PMChartFormat, noData: String): String =
-        PMChartReadouts.announcement(categories.getOrNull(index) ?: "", rows(index, format, text, noData))
+    fun announcement(
+        index: Int,
+        format: PMValueFormat?,
+        text: PMChartFormat,
+        noData: String,
+        notes: List<PMChartAnnotations.Note> = this.notes,
+    ): String =
+        PMChartReadouts.announcement(categories.getOrNull(index) ?: "", rows(index, format, text, noData, notes))
 
     /** Where the readout sits at a row, and its crosshair (`crosshairAt`). */
     fun anchor(index: Int): PMChartAnchor? {
@@ -184,6 +219,10 @@ object PMLineChart : PMLineChartRendering {
         var brush by remember { mutableStateOf<PMChartBrushState?>(null) }
         // The x axis's words follow its ticks' step, not its size, so the composition reads them at a unit box.
         val model = PMLineChartModel(props, hiddenSeries, text, messages, PMChartUnitBox)
+        val measured = rememberPMChartMeasured()
+        val notes = measured.at?.takeIf { props.baseline != null || !props.annotations.isNullOrEmpty() }
+            ?.let { (box, estimate) -> PMLineChartModel(props, hiddenSeries, text, messages, box, estimate).notes }
+            .orEmpty()
         val count = props.data.size
         val group = model.syncGroup
         val synced = group?.let { PMChartSync.value(it) }
@@ -196,7 +235,7 @@ object PMLineChart : PMLineChartRendering {
         val active = PMChartWalk.active(view, count)
         val style = PMChartTooltipStyle.of(props.tooltip)
         val format = props.y?.format
-        val announcement = if (active) model.announcement(view.index ?: 0, format, text, messages.noData) else ""
+        val announcement = if (active) model.announcement(view.index ?: 0, format, text, messages.noData, notes) else ""
         val endLabel = theme.text.xs.textStyle.tabular(theme).copy(color = theme.colors.textSecondary.color)
         val identity = mapOf("variant" to (props.variant ?: PMLineChartVariant.Line).value)
 
@@ -266,7 +305,7 @@ object PMLineChart : PMLineChartRendering {
                 spoken = if (active) announcement else model.summary,
                 selectable = props.onSelect != null,
                 reading = view,
-                announcements = List(count) { model.announcement(it, format, text, messages.noData) },
+                announcements = List(count) { model.announcement(it, format, text, messages.noData, notes) },
                 xAxis = true,
                 onKey = { key, shift ->
                     val span = brush
@@ -302,12 +341,13 @@ object PMLineChart : PMLineChartRendering {
                 readout = if (style.visible) {
                     {
                         val index = view.index ?: 0
-                        PMChartReadout(if (style.hideLabel) null else model.categories.getOrNull(index), model.rows(index, format, text, messages.noData), style)
+                        PMChartReadout(if (style.hideLabel) null else model.categories.getOrNull(index), model.rows(index, format, text, messages.noData, notes), style)
                     }
                 } else {
                     null
                 },
                 brush = if (model.brushOn) gesture else null,
+                onMeasured = measured::report,
             ) { box, estimate ->
                 val measured = PMLineChartModel(props, hiddenSeries, text, messages, box, estimate)
                 measured.plot?.let { Geometry(measured, it, view, brush, entrance, theme, endLabel) }
@@ -349,7 +389,7 @@ object PMLineChart : PMLineChartRendering {
                 }
             }
             reading.index?.let { index -> model.crosshair(index)?.let { drawChartRule(it, ink.axis) } }
-            for (end in plot.endLabels) drawChartLabel(end.text, end.x, end.y, ink, end = true, style = endLabel)
+            for (end in plot.endLabels) drawChartLabel(end.text, end.x, end.y, ink, PMChartAnnotations.Anchor.End, style = endLabel)
         }
     }
 }

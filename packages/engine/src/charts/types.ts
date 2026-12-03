@@ -316,6 +316,14 @@ export interface ChartMessages {
    * not prose. It is in the catalog because the grammar gives composed text to
    * the catalog.
    *
+   * `year` is given where two of the labels would otherwise read alike across
+   * years (`readAlikeAcrossYears`), as a month writes its year there: two
+   * first quarters a year apart are `Q1 2025` and `Q1 2026` in English.
+   * Elsewhere it is absent and the label is the quarter alone. A host's
+   * function that takes the quarter only keeps working and writes no year. A
+   * host adds the year by taking the second argument and writing it where its
+   * language puts a year, when it is given.
+   *
    * `Intl` has no quarter field, so the tier composes the label itself, and a
    * composed label is in effect a sentence. `Q` is the first letter of an
    * English word, which neither law can detect (the word regex needs three
@@ -342,7 +350,7 @@ export interface ChartMessages {
    * a French host and fails on a `Q`, so a site that forgets fails the test
    * instead of printing English.
    */
-  quarter: (quarter: number) => string
+  quarter: (quarter: number, year?: number) => string
 }
 
 /**

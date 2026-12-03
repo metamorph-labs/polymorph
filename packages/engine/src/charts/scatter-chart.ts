@@ -1,7 +1,10 @@
 import type { AxisTick, ChartReadout, ChartTooltipRow, ChartTwinColumn } from './anatomy'
 import {
   annotationLayers,
+  annotationNotes,
+  dotBox,
   mapAnnotations,
+  notesAt,
   type AnnotationInk,
   type AnnotationWash,
 } from './annotations'
@@ -21,7 +24,7 @@ import {
   timePrecision,
   timeUnitFor,
 } from './format'
-import { crisp, rulePath, type PlanePoint } from './geometry'
+import { crisp, nearest2D, rulePath, type PlanePoint } from './geometry'
 import type { MeasuredBox } from './measured-box'
 import { DEFAULT_CHART_MESSAGES } from './messages'
 import type { ReadingPosition, ReadingView } from './reading'
@@ -396,7 +399,31 @@ export function scatterChartModel(input: ScatterChartInput): ScatterChartModel {
             },
             vertical: true,
           })
-    const layers = mapped === null ? null : annotationLayers(mapped, 'y', box.width, box.height)
+    const groups = visible.map((entry, seriesIndex) => ({
+      key: entry.key,
+      series: seriesIndex,
+      paint: entry.paint,
+      dots: data.flatMap((row, index): ScatterDot[] => {
+        const point = geometry.points[seriesIndex * data.length + index]
+        if (point === null || point === undefined) return []
+        const r =
+          geometry.radiusOf === null
+            ? MARKER_RADIUS
+            : geometry.radiusOf(valueAt(row, bubble?.key ?? '') ?? 0)
+        return [{ index, cx: point.x, cy: point.y, r }]
+      }),
+    }))
+    const layers =
+      mapped === null
+        ? null
+        : annotationLayers(mapped, 'y', box.width, box.height, {
+            boxes: groups.flatMap((group) =>
+              group.dots.map((dot) => dotBox(dot.cx, dot.cy, dot.r)),
+            ),
+            strokes: [],
+            fills: [],
+            curve: 'linear',
+          })
 
     // A zero rule per axis, only when zero is inside that axis's domain. With `auto` domains a plot may have none.
     const zero: { key: string; d: string }[] = []
@@ -425,20 +452,7 @@ export function scatterChartModel(input: ScatterChartInput): ScatterChartModel {
       ],
       zero,
       wash: layers?.wash ?? [],
-      groups: visible.map((entry, seriesIndex) => ({
-        key: entry.key,
-        series: seriesIndex,
-        paint: entry.paint,
-        dots: data.flatMap((row, index): ScatterDot[] => {
-          const point = geometry.points[seriesIndex * data.length + index]
-          if (point === null || point === undefined) return []
-          const r =
-            geometry.radiusOf === null
-              ? MARKER_RADIUS
-              : geometry.radiusOf(valueAt(row, bubble?.key ?? '') ?? 0)
-          return [{ index, cx: point.x, cy: point.y, r }]
-        }),
-      })),
+      groups,
       ink: layers?.ink ?? null,
     }
   }
@@ -484,7 +498,9 @@ export function scatterChartModel(input: ScatterChartInput): ScatterChartModel {
  * mark, and opens inward past the plot's middle. A mark that does not draw (a
  * gap) is still announced, with the catalog's no-data text, and shows no
  * tooltip, because there is nothing to point it at. `tooltip: false` removes
- * only the visual layer: the announcement stays.
+ * only the visual layer: the announcement stays. An annotation whose label has
+ * no clear place in the plot is read after the mark (`annotationNotes`), a
+ * point's at the mark nearest it.
  */
 export function scatterChartReadout(
   input: ScatterChartInput,
@@ -507,6 +523,20 @@ export function scatterChartReadout(
   const bubbleText =
     bubble === undefined ? '' : formatValue(valueAt(row, bubble.key), bubble.format, locale)
 
+  const notes = notesAt(
+    annotationNotes({
+      annotations: input.annotations,
+      baseline: undefined,
+      ink: model.plot?.ink ?? null,
+      format: y?.format,
+      locale,
+      readingAt: (cx, cy) => {
+        const at = nearest2D(model.points, cx, cy, Infinity)
+        return at === -1 ? null : at
+      },
+    }),
+    series * data.length + view.index,
+  )
   const rows: ChartTooltipRow[] = [
     { key: entry.key, label: entry.label, value: yText, paint: entry.paint },
     ...(bubble !== undefined && bubbleText !== ''
@@ -519,14 +549,16 @@ export function scatterChartReadout(
           },
         ]
       : []),
+    ...notes,
   ]
 
   /** The read mark's position, where the readout is placed. */
   const point = model.points[series * data.length + view.index] ?? null
+  const noted = notes.map((note) => `, ${note.label} ${note.value}`).join('')
 
   return {
     rows,
-    announcement: `${xText}, ${yText}${bubbleText === '' ? '' : `, ${bubbleText}`}: ${entry.label}`,
+    announcement: `${xText}, ${yText}${bubbleText === '' ? '' : `, ${bubbleText}`}: ${entry.label}${noted}`,
     tooltip:
       tooltip === false || !view.active || point === null || box === null || model.plot === null
         ? null

@@ -41,6 +41,7 @@ export type {
   AnnotationRulePx,
   AnnotationSpanPx,
   AnnotationWash,
+  DataInk,
   LabelBox,
   MapAnnotationsInput,
   MappedAnnotations,

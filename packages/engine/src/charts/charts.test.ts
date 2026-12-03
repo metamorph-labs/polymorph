@@ -178,6 +178,42 @@ describe('formatting with Intl, not d3-format', () => {
     expect(formatBands(['2026-03-01', 'later'], month, 'en-US')).toEqual(['Mar', 'later'])
   })
 
+  it('gives a quarter its year where two quarters would otherwise read alike, and only then', () => {
+    const quarter = { style: 'date', granularity: 'quarter' } as const
+    // Three quarters across a new year: no two read alike.
+    expect(formatBands(['2026-07-01', '2026-10-01', '2027-01-01'], quarter, 'en-US')).toEqual([
+      'Q3',
+      'Q4',
+      'Q1',
+    ])
+    // Five quarters: the first quarters of two years write their year, and so does every label.
+    const five = ['2025-01-01', '2025-04-01', '2025-07-01', '2025-10-01', '2026-01-01']
+    expect(formatBands(five, quarter, 'en-US')).toEqual([
+      'Q1 2025',
+      'Q2 2025',
+      'Q3 2025',
+      'Q4 2025',
+      'Q1 2026',
+    ])
+    // The catalog places the year. A catalog that takes the quarter only is called with it only.
+    const ordered = { quarter: (at: number, year?: number) => `${year ?? ''} T${at}`.trim() }
+    expect(formatBands(five.slice(3), quarter, 'fr-FR', ordered)).toEqual(['T4', 'T1'])
+    expect(formatBands([five[0]!, five[4]!], quarter, 'fr-FR', ordered)).toEqual([
+      '2025 T1',
+      '2026 T1',
+    ])
+    const given: unknown[][] = []
+    const bare = {
+      quarter: (...args: unknown[]) => {
+        given.push(args)
+        return `T${String(args[0])}`
+      },
+    }
+    expect(formatBands([five[0]!, five[4]!], quarter, 'fr-FR', bare)).toEqual(['T1', 'T1'])
+    expect(formatBands([five[1]!], quarter, 'fr-FR', bare)).toEqual(['T2'])
+    expect(given).toEqual([[1, 2025], [1, 2026], [2]])
+  })
+
   it('tells whether two times would read alike at a granularity though their years differ', () => {
     const at = (iso: string) => parseIso(iso)?.getTime() ?? Number.NaN
     // A month shows the month.
@@ -190,9 +226,10 @@ describe('formatting with Intl, not d3-format', () => {
     expect(readAlikeAcrossYears([at('2025-12-05'), at('2026-12-05')], 'week')).toBe(true)
     expect(readAlikeAcrossYears([at('2025-12-20'), at('2026-01-10')], 'day')).toBe(false)
     expect(readAlikeAcrossYears([at('2025-12-05'), at('2026-12-05')], 'minute')).toBe(true)
-    // A year is its year, and a quarter is the catalog's notation.
+    // A quarter shows the quarter, and a year is its year.
+    expect(readAlikeAcrossYears([at('2025-12-01'), at('2026-11-01')], 'quarter')).toBe(true)
+    expect(readAlikeAcrossYears([at('2025-03-01'), at('2026-04-01')], 'quarter')).toBe(false)
     expect(readAlikeAcrossYears([at('2025-12-01'), at('2026-12-01')], 'year')).toBe(false)
-    expect(readAlikeAcrossYears([at('2025-12-01'), at('2026-12-01')], 'quarter')).toBe(false)
     expect(readAlikeAcrossYears([], 'day')).toBe(false)
   })
 

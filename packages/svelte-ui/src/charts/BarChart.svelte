@@ -306,7 +306,9 @@ onDestroy(() => release4?.())
   }<figure
     bind:this={frame}
     class={chartFrame.frame}
+    style:--pm-chart-rows={model.rows ?? undefined}
     data-size={size}
+    data-rows={model.rows}
     data-state={model.state}
     data-position={view.active ? view.index : undefined}
     aria-label={label}

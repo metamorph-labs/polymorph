@@ -93,6 +93,33 @@ export const states: ComponentStates = {
       ),
     },
     {
+      name: 'horizontal, many rows',
+      render: (overrides = {}) => (
+        <BarChart
+          data={[
+            { team: 'Billing', tickets: 96 },
+            { team: 'Onboarding', tickets: 89 },
+            { team: 'Integrations', tickets: 82 },
+            { team: 'Mobile', tickets: 75 },
+            { team: 'Payments', tickets: 68 },
+            { team: 'Security', tickets: 61 },
+            { team: 'Data exports', tickets: 54 },
+            { team: 'Accessibility', tickets: 47 },
+            { team: 'Partners', tickets: 40 },
+            { team: 'Enterprise', tickets: 33 },
+            { team: 'Reporting', tickets: 26 },
+            { team: 'Localization', tickets: 19 },
+          ]}
+          series={[{ key: 'tickets', label: 'Tickets' }]}
+          x={{ key: 'team', label: 'Team' }}
+          orientation="horizontal"
+          label="Tickets by team"
+          {...overrides}
+        />
+      ),
+      expect: { 'data-rows': '12' },
+    },
+    {
       name: 'signed single',
       render: (overrides = {}) => (
         <BarChart

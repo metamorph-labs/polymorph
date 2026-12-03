@@ -257,6 +257,29 @@ describe('the scatter model', () => {
     expect(plot?.ink?.marks[0]?.cy).toBeCloseTo(90)
     expect(scatterChartModel(chart()).plot?.ink).toBeNull()
   })
+
+  it('draws an annotation’s label clear of the marks, and reads a point’s with no place at its mark', () => {
+    const input = chart({
+      annotations: [
+        { kind: 'line', value: 4, label: 'Floor' },
+        {
+          kind: 'point',
+          x: 11,
+          y: 3.4,
+          label: 'Median handle time and satisfaction across every team this quarter',
+        },
+      ],
+    })
+    const model = scatterChartModel(input)
+    expect(model.plot?.ink?.labels.map((label) => label.text)).toEqual(['Floor'])
+    const read = (index: number) =>
+      scatterChartReadout(input, model, readingView({ index, series: 0 }, ROWS.length, 1))
+    expect(read(2).announcement).toBe(
+      '11, 3.4: CSAT, Median handle time and satisfaction across every team this quarter 3.4',
+    )
+    expect(read(2).tooltip?.rows.at(-1)?.paint).toBe('var(--pm-chart-axis)')
+    expect(read(1).announcement).toBe('6, 4.1: CSAT')
+  })
 })
 
 describe('the scatter warnings', () => {

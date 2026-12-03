@@ -42,6 +42,25 @@ const BY_AGENT: ChartDatum[] = [
   { agent: 'Sam Ferreira', tickets: 39 },
 ]
 
+/**
+ * Tickets by team, twelve teams: more rows than the frame's size holds, so the
+ * frame takes a row per team past it and names every bar.
+ */
+const BY_TEAM: ChartDatum[] = [
+  'Billing',
+  'Onboarding',
+  'Integrations',
+  'Mobile',
+  'Payments',
+  'Security',
+  'Data exports',
+  'Accessibility',
+  'Partners',
+  'Enterprise',
+  'Reporting',
+  'Localization',
+].map((team, index) => ({ team, tickets: 96 - index * 7 }))
+
 const BACKLOG_DELTA: ChartDatum[] = [
   { week: 'W31', delta: 12 },
   { week: 'W32', delta: -8 },
@@ -178,6 +197,20 @@ export const states: ComponentStates = {
           label="Tickets by agent"
         />
       ),
+    },
+    {
+      // Twelve rows: the frame takes a row per team past its size's height.
+      name: 'horizontal, many rows',
+      render: () => (
+        <BarChart
+          data={BY_TEAM}
+          series={[{ key: 'tickets', label: 'Tickets' }]}
+          x={{ key: 'team', label: 'Team' }}
+          orientation="horizontal"
+          label="Tickets by team"
+        />
+      ),
+      expect: { 'data-rows': '12' },
     },
     {
       // With one signed series, sign is what matters, so the bars take the

@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned, type ChartDatum } from '@polymorph/react'
 import { barLinesLaw } from '@polymorph/conformance/bar-lines'
+import { barRowsLaw } from '@polymorph/conformance/bar-rows'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { barChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { barChartMeasureLaw } from '@polymorph/conformance/chart-measure'
@@ -45,6 +46,14 @@ describe('the closed surface', () => {
 
 /* The lines over the bars are the law every shell runs (`@polymorph/conformance/bar-lines`). */
 barLinesLaw({
+  shell: 'React',
+  async mount(props) {
+    return render(<BarChart {...props} />).container
+  },
+})
+
+/* A horizontal chart's height follows its rows (`@polymorph/conformance/bar-rows`). */
+barRowsLaw({
   shell: 'React',
   async mount(props) {
     return render(<BarChart {...props} />).container
@@ -365,6 +374,33 @@ describe('BarChart', () => {
     expect(container.querySelector('[class*="rule"]')).toBeTruthy()
     const texts = [...container.querySelectorAll('text')].map((text) => text.textContent)
     expect(texts).toContain('Target')
+  })
+
+  it('draws no annotation label over the bars, and reads it in the tooltip and the live region', async () => {
+    // Twelve bands of bars past the target leave its label no clear place at either end of the plot.
+    const { container } = render(
+      <BarChart
+        data={Array.from({ length: 12 }, (_, index) => ({
+          day: `D${index + 1}`,
+          opened: 48,
+          resolved: 46,
+        }))}
+        series={PAIR}
+        x={{ key: 'day' }}
+        baseline={{ value: 40, label: 'Target' }}
+        label="Over target"
+      />,
+    )
+    await vi.waitFor(() => expect(container.querySelector('[class*="rule"]')).toBeTruthy())
+    expect([...container.querySelectorAll('text')].map((text) => text.textContent)).not.toContain(
+      'Target',
+    )
+    const plot = container.querySelector('[tabindex="0"]') as HTMLElement
+    plot.focus()
+    await userEvent.keyboard('{ArrowRight}')
+    const live = container.querySelector('[aria-live="polite"]') as HTMLElement
+    await vi.waitFor(() => expect(live.textContent).toBe('D1: Opened 48, Resolved 46, Target 40'))
+    expect(container.querySelector('[class*="tooltip"]')?.textContent).toContain('Target')
   })
 
   it('extends a stacked axis to the running total', () => {

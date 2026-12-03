@@ -76,6 +76,7 @@
     "./tour": "./src/tour.ts",
     "./menubar": "./src/menubar.ts",
     "./bar-lines": "./src/bar-lines.ts",
+    "./bar-rows": "./src/bar-rows.ts",
     "./funnel-chart": "./src/funnel-chart.ts",
     "./chart-reading": "./src/chart-reading.ts",
     "./chart-measure": "./src/chart-measure.ts",

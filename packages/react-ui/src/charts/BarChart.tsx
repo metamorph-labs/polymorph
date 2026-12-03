@@ -239,6 +239,7 @@ export function BarChart({
       position={reading.active ? reading.index : null}
       label={label}
       size={size}
+      rows={model.rows}
       state={model.state}
       plotRef={plotRef}
       summary={model.summary}

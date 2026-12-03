@@ -45,6 +45,22 @@ const BY_AGENT = [
   { agent: 'Sam Ferreira', tickets: 39 },
 ]
 
+/** Twelve teams: more rows than the frame's size holds. */
+const BY_TEAM = [
+  'Billing',
+  'Onboarding',
+  'Integrations',
+  'Mobile',
+  'Payments',
+  'Security',
+  'Data exports',
+  'Accessibility',
+  'Partners',
+  'Enterprise',
+  'Reporting',
+  'Localization',
+].map((team, index) => ({ team, tickets: 96 - index * 7 }))
+
 const BACKLOG_DELTA = [
   { week: 'W31', delta: 12 },
   { week: 'W32', delta: -8 },
@@ -185,6 +201,8 @@ export default describeMember({
   template: chartFrame({
     member: 'BarChart',
     state: 'model.state',
+    // A horizontal chart's height follows its rows.
+    rows: 'model.rows',
     summary: 'model.summary',
     announcement: 'readout.announcement',
     yAxis: [chartAxis('y', 'model.axes?.y')],
@@ -353,6 +371,18 @@ export default describeMember({
         orientation: 'horizontal',
         label: 'Tickets by agent',
       },
+    },
+    {
+      // Twelve rows: the frame takes a row per team past its size's height.
+      name: 'horizontal, many rows',
+      props: {
+        data: BY_TEAM,
+        series: [{ key: 'tickets', label: 'Tickets' }],
+        x: { key: 'team', label: 'Team' },
+        orientation: 'horizontal',
+        label: 'Tickets by team',
+      },
+      expect: { 'data-rows': '12' },
     },
     {
       // One signed series: sign is what matters, so the bars take the diverging colours.

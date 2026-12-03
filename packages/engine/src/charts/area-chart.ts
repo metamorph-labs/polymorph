@@ -2,8 +2,10 @@ import type { AxisTick, ChartTooltipRow, ChartTwinColumn } from './anatomy'
 import {
   annotationLayers,
   mapAnnotations,
+  notesAt,
   type AnnotationInk,
   type AnnotationWash,
+  type DataFill,
 } from './annotations'
 import { cartesianGeometry, categoriesOf, summaryFor } from './cartesian'
 import { formatValue } from './format'
@@ -12,6 +14,7 @@ import {
   crosshairAt,
   domainValuesOf,
   lineChartSelection,
+  rowNotes,
   type CrosshairReadout,
   type RangeModel,
 } from './line-chart'
@@ -381,7 +384,8 @@ export function areaChartModel(input: AreaChartInput): AreaChartModel {
             categoryAt: geometry.categoryAt,
             vertical: true,
           })
-    const layers = mapped === null ? null : annotationLayers(mapped, 'y', box.width, box.height)
+    /** What the bands cover, which an annotation's label keeps clear of. */
+    const fills: DataFill[] = []
 
     const bands = visible.map((entry, at): AreaBand => {
       const layer = segments[at] ?? []
@@ -403,13 +407,25 @@ export function areaChartModel(input: AreaChartInput): AreaChartModel {
           floor: geometry.value.at(segment.from),
         }
       })
+      const edge = band.map((point) => point?.top ?? null)
+      fills.push({ tops: edge, floors: band.map((point) => point?.floor ?? 0) })
       return {
         key: entry.key,
         paint: entry.paint,
         fill: bandPath(band),
-        edge: linePath(band.map((point) => point?.top ?? null)),
+        edge: linePath(edge),
       }
     })
+
+    const layers =
+      mapped === null
+        ? null
+        : annotationLayers(mapped, 'y', box.width, box.height, {
+            boxes: [],
+            strokes: [],
+            fills,
+            curve: 'monotone',
+          })
 
     plot = {
       width: box.width,
@@ -471,7 +487,9 @@ export function areaChartModel(input: AreaChartInput): AreaChartModel {
  * the picture the reader is comparing against.
  *
  * Every visible series is read at the position, in `percent` with its value
- * and its share. `tooltip: false` removes only the visual layer.
+ * and its share. `tooltip: false` removes only the visual layer. An annotation
+ * whose label has no clear place in the plot is read after the series
+ * (`annotationNotes`).
  */
 export function areaChartReadout(
   input: AreaChartInput,
@@ -482,7 +500,7 @@ export function areaChartReadout(
   const messages = input.messages ?? DEFAULT_RANGE_MESSAGES
   const index = view.index
   if (index === null) return { rows: [], announcement: '', tooltip: null, crosshair: null }
-  const rows = model.visible.map((entry, at): ChartTooltipRow => {
+  const series = model.visible.map((entry, at): ChartTooltipRow => {
     const cell = cellOf(input, model.segments, index, entry.key, at)
     return {
       key: entry.key,
@@ -491,13 +509,14 @@ export function areaChartReadout(
       paint: entry.paint,
     }
   })
+  const rows = [...series, ...notesAt(rowNotes(input, model), index)]
   const category = model.categories[index] ?? ''
   const drawn = model.plot === null || box === null ? null : crosshairAt(model, index, box)
   return {
     rows,
     announcement: announcement(category, rows),
     tooltip:
-      tooltip === false || !view.active || drawn === null || rows.length === 0
+      tooltip === false || !view.active || drawn === null || series.length === 0
         ? null
         : {
             ...(tooltip.hideLabel ? {} : { header: category }),

@@ -80,8 +80,7 @@ public struct PMScatterChart: PMScatterChartRendering {
 
   private func plot<X: Plottable & Comparable>(_ model: ScatterModel, xs: [X?]) -> some View {
     let xName = props.x.label ?? props.x.key
-    let layer = PMChartAnnotationLayer(
-      annotations: props.annotations ?? [], theme: theme, plot: plotSize, domain: model.yDomain)
+    let layer = self.layer(model)
     return Chart {
       // The zero rules lie under the washes and the marks, as the web draws them.
       if model.yDomain.holdsZero {
@@ -127,7 +126,9 @@ public struct PMScatterChart: PMScatterChartRendering {
             overflowResolution: .init(x: .fit(to: .chart), y: .fit(to: .chart))
           ) {
             PMChartReadout(
-              header: model.xs.labels[reading.index], rows: model.rows(at: reading),
+              header: model.xs.labels[reading.index],
+              rows: model.rows(at: reading)
+                + layer.notes(format: props.y?.format, text: model.text),
               style: model.tooltip)
           }
       }
@@ -173,7 +174,18 @@ public struct PMScatterChart: PMScatterChartRendering {
     else { return model.text.spoken(model.summary, selectable: props.onSelect != nil) }
     let rows = model.rows(at: reading)
     let values = rows.map(\.value).joined(separator: ", ")
-    return "\(model.xs.labels[reading.index]), \(values): \(model.visible[reading.series].label)"
+    let notes = layer(model).notes(format: props.y?.format, text: model.text)
+      .map { ", \($0.label) \($0.value)" }.joined()
+    let series = model.visible[reading.series].label
+    return "\(model.xs.labels[reading.index]), \(values): \(series)\(notes)"
+  }
+
+  /// The annotation layer, its labels clear of the marks once the plot is measured.
+  private func layer(_ model: ScatterModel) -> PMChartAnnotationLayer {
+    let annotations = props.annotations ?? []
+    return PMChartAnnotationLayer(
+      annotations: annotations, theme: theme, plot: plotSize, domain: model.yDomain,
+      data: plotSize.map { model.dataInk($0, annotations: annotations) } ?? PMChartDataInk())
   }
 
   private func tapped(_ at: PMChartReading, model: ScatterModel) {
@@ -343,6 +355,32 @@ struct ScatterModel {
     guard let value = rows[index].pmMeasure(bubble.key) else { return nil }
     guard let extent = bubbleExtent else { return largest }
     return 2 * PMChartScale.sqrtRadius(value, extent: extent, range: (marker / 2, largest / 2))
+  }
+
+  /// What the plot draws of its data on a plot of `size`, in its points,
+  /// which a line's or a band's label keeps clear of (`DataInk`): every mark
+  /// at its diameter, and the point annotations' markers.
+  func dataInk(_ size: CGSize, annotations: [PMChartAnnotation]) -> PMChartDataInk {
+    let along = xs.positions(width: size.width, linear: xDomain)
+    var ink = PMChartDataInk()
+    for entry in visible {
+      for index in rows.indices {
+        guard let x = along[index], let value = rows[index].pmMeasure(entry.key),
+          let diameter = self.diameter(index)
+        else { continue }
+        let point = CGPoint(x: x, y: yDomain.place(value, length: size.height))
+        ink.boxes.append(PMChartDataInk.dot(point, diameter: diameter))
+      }
+    }
+    for annotation in annotations {
+      if case .point(let point) = annotation,
+        let x = xs.position(of: point.x, width: size.width, linear: xDomain)
+      {
+        let at = CGPoint(x: x, y: yDomain.place(point.y, length: size.height))
+        ink.boxes.append(PMChartDataInk.marker(at))
+      }
+    }
+    return ink
   }
 
   /// The readout's rows at a mark: its y value, then its bubble value.

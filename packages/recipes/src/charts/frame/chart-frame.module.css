@@ -22,6 +22,17 @@
   --pm-chart-height-md: calc(var(--pm-space-10) * 2 + var(--pm-space-7));
   --pm-chart-height-lg: calc(var(--pm-space-10) * 3 + var(--pm-space-8));
 
+  /* One row of a frame whose height follows its rows (`[data-rows]` below): a line of the axis
+     label and `space-4` of air, 30.75px at standard density. The band takes four fifths of it
+     (`scales.ts`), so a bar at its 24px cap has about 7px between it and the next. */
+  --pm-chart-height-row: calc(
+    var(--pm-text-xs-size) * var(--pm-text-xs-line-height) + var(--pm-space-4)
+  );
+
+  /* How many rows that frame holds, set on the figure by the member: geometry, not a design
+     value, like a bar chart's zero line. */
+  --pm-chart-rows: 0;
+
   /* The `chart.frame` binding (motion.json): fade, surface class, enter
      easing. CSS only, with no `MotionSurface` and no JS springs, because a frame
      appearing is a surface appearing, which this pattern covers. */
@@ -128,6 +139,28 @@
 .frame[data-state='loading'] .region {
   opacity: 0.5;
   transition: opacity var(--pm-motion-duration-surface) var(--pm-motion-easing-enter);
+}
+
+/* A frame whose height follows its rows: a horizontal BarChart, whose categories stack down the
+   plot (`bar-chart.md`). Its size's height is the least it takes, so a chart of a few bars is as
+   tall as the charts beside it. Past that the plot takes a row per category, and the region
+   grows with it, so every bar keeps a line for its name and a chart of twelve bars is not drawn
+   in the frame of three. */
+.frame[data-rows] .region {
+  block-size: auto;
+  min-block-size: var(--pm-chart-height-md);
+}
+
+.frame[data-rows][data-size='sm'] .region {
+  min-block-size: var(--pm-chart-height-sm);
+}
+
+.frame[data-rows][data-size='lg'] .region {
+  min-block-size: var(--pm-chart-height-lg);
+}
+
+.frame[data-rows] .plot {
+  min-block-size: calc(var(--pm-chart-rows) * var(--pm-chart-height-row));
 }
 
 /* Reduced motion (reduced-motion projection, `docs/motion.md`): no animation or

@@ -33,7 +33,7 @@ a heatmap has one measure, not several series.
 | `tooltip` | `ChartTooltipConfig \| false` | on, `'dot'` | per-cell: x, y, formatted value |
 | `onSelect` | `(selection: { x: string \| number; y: string \| number; value: number }) => void` | — | reports activation at the reading position, with the member's payload. Enter/Space activate, so it is never pointer-only |
 | `loading` | `boolean` | `false` | |
-| `messages` | `ChartMessages` | English | the tier's string catalog (`docs/charts.md`). This member uses `heatmapSummary` (the grid's shape, omitted until there is a grid to count), `activationHint` (with `onSelect`), `empty`, `noData` (an absent cell), `quarter` (the label of a dated x column at quarter granularity, such as `Q3`, or `T3` for a French host, used on the column ticks, the twin's headings, the tooltip header and the live region) and the twin's three (`showTable`, `hideTable`, `tableLabel`). All keys or none, and the same object goes to every chart on the screen. Omitting it keeps the generic English |
+| `messages` | `ChartMessages` | English | the tier's string catalog (`docs/charts.md`). This member uses `heatmapSummary` (the grid's shape, omitted until there is a grid to count), `activationHint` (with `onSelect`), `empty`, `noData` (an absent cell), `quarter` (the label of a dated x column at quarter granularity, such as `Q3`, or `T3` for a French host, given the year as a second argument where two quarters would read alike (`Q1 2025`), used on the column ticks, the twin's headings, the tooltip header and the live region) and the twin's three (`showTable`, `hideTable`, `tableLabel`). All keys or none, and the same object goes to every chart on the screen. Omitting it keeps the generic English |
 
 ```ts
 interface HeatmapYAxis {

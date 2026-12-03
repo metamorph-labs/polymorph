@@ -835,6 +835,16 @@ struct PMChartDomain {
 
   /// Whether the zero rule falls inside the plot.
   var holdsZero: Bool { lower <= 0 && upper >= 0 }
+
+  /// A value's place along an axis `length` points long: measured down from
+  /// the upper end on a vertical axis, along from the lower end on a
+  /// horizontal one.
+  func place(_ value: Double, length: CGFloat, vertical: Bool = true) -> CGFloat {
+    let span = upper - lower
+    guard span > 0 else { return vertical ? length : 0 }
+    let share = CGFloat((value - lower) / span)
+    return (vertical ? 1 - share : share) * length
+  }
 }
 
 // MARK: - Stacks
@@ -1002,6 +1012,42 @@ struct PMChartXValues {
     case .linear:
       labels = cells.map { text.value($0, x.format) }
       domainValues = numbers
+    }
+  }
+
+  /// Each row's x in a plot `width` points wide, as Swift Charts places it:
+  /// a band's centre, or its value's place in a time axis's nice'd domain or
+  /// in `linear`; `nil` for a row with no x.
+  func positions(width: CGFloat, linear: PMChartDomain) -> [CGFloat?] {
+    switch kind {
+    case .band:
+      let count = CGFloat(max(1, domainValues.count))
+      return domainValues.indices.map { (CGFloat($0) + 0.5) * width / count }
+    case .time:
+      guard let time else { return domainValues.map { _ in nil } }
+      let domain = PMChartDomain(
+        lower: time.lower.timeIntervalSince1970, upper: time.upper.timeIntervalSince1970, ticks: [])
+      return domainValues.map { $0.map { domain.place($0, length: width, vertical: false) } }
+    case .linear:
+      return domainValues.map { $0.map { linear.place($0, length: width, vertical: false) } }
+    }
+  }
+
+  /// An annotation's x in a plot `width` points wide, as `positions` places a
+  /// row's; `nil` for one the axis cannot place (`categoryAt`).
+  func position(of value: PMChartValue, width: CGFloat, linear: PMChartDomain) -> CGFloat? {
+    switch (kind, value) {
+    case (.band, _):
+      let count = CGFloat(max(1, bands.count))
+      return bands.firstIndex(of: value.written).map { (CGFloat($0) + 0.5) * width / count }
+    case (.time, .text(let text)):
+      guard let time, let date = PMChartTime.parse(text) else { return nil }
+      let domain = PMChartDomain(
+        lower: time.lower.timeIntervalSince1970, upper: time.upper.timeIntervalSince1970, ticks: [])
+      return domain.place(date.timeIntervalSince1970, length: width, vertical: false)
+    case (.linear, .number(let number)):
+      return linear.place(number, length: width, vertical: false)
+    default: return nil
     }
   }
 
@@ -2062,10 +2108,80 @@ struct PMChartMarker: View {
   }
 }
 
+/// What a member draws of its data, in the plot's points, which a line's or a
+/// band's label keeps clear of (`DataInk`): its marks' boxes, the strokes
+/// through its points (`nil` at a gap), and its filled areas down to their
+/// floors, drawn along `curve`.
+struct PMChartDataInk {
+  enum Curve { case linear, monotone, step }
+
+  var boxes: [CGRect] = []
+  var strokes: [[CGPoint?]] = []
+  var fills: [(tops: [CGPoint?], floors: [CGFloat])] = []
+  var curve: Curve = .linear
+
+  /// The box a marker or a point `diameter` across covers, its ring
+  /// included (`dotBox`).
+  static func dot(_ point: CGPoint, diameter: CGFloat) -> CGRect {
+    let reach = diameter / 2 + PMChartMetrics.ring
+    return CGRect(x: point.x - reach, y: point.y - reach, width: reach * 2, height: reach * 2)
+  }
+
+  /// The box a marker at `point` covers.
+  static func marker(_ point: CGPoint) -> CGRect {
+    dot(point, diameter: PMChartMetrics.markerDiameter)
+  }
+
+  /// Whether a label's box would be drawn over the data (`overData`): over a
+  /// mark's box, within the surface gap of a stroke, or over a fill. A stroke
+  /// and a fill are measured over the box's own width, so a label beside
+  /// where a line rises is clear of it.
+  func covers(_ box: CGRect) -> Bool {
+    if boxes.contains(where: { !PMChartAnnotationLayer.apart(box, $0) }) { return true }
+    let near = box.insetBy(dx: -PMChartMetrics.gap, dy: -PMChartMetrics.gap)
+    func reaches(_ points: [CGPoint?], _ index: Int, floors: [CGFloat]) -> Bool {
+      guard index > 0, let from = points[index - 1], let to = points[index],
+        let (low, high) = span(from, to, near.minX, near.maxX)
+      else { return false }
+      // Touching counts: a flat stroke covers a range with no height.
+      return !(near.maxY < (floors + [low]).min()! || (floors + [high]).max()! < near.minY)
+    }
+    let stroked = strokes.contains { stroke in
+      stroke.indices.contains { reaches(stroke, $0, floors: []) }
+    }
+    return stroked
+      || fills.contains { fill in
+        fill.tops.indices.contains { index in
+          let floors = index > 0 ? [fill.floors[index - 1], fill.floors[index]] : []
+          return reaches(fill.tops, index, floors: floors)
+        }
+      }
+  }
+
+  /// The y range the curve from `from` to `to` covers between `x0` and `x1`,
+  /// or `nil` where it does not reach them (`curveSpan`). A step holds its
+  /// first y until it turns at the next point; a monotone curve strays from
+  /// its chord by at most a quarter of its rise, inside its two points' range.
+  private func span(_ from: CGPoint, _ to: CGPoint, _ x0: CGFloat, _ x1: CGFloat)
+    -> (CGFloat, CGFloat)?
+  {
+    let low = max(x0, min(from.x, to.x))
+    let high = min(x1, max(from.x, to.x))
+    guard low <= high else { return nil }
+    let bottom = min(from.y, to.y)
+    let top = max(from.y, to.y)
+    if curve == .step { return to.x >= low && to.x <= high ? (bottom, top) : (from.y, from.y) }
+    guard from.x != to.x else { return (bottom, top) }
+    let at = { (x: CGFloat) in from.y + (to.y - from.y) * (x - from.x) / (to.x - from.x) }
+    let stray = curve == .monotone ? (top - bottom) / 4 : 0
+    return (max(min(at(low), at(high)) - stray, bottom), min(max(at(low), at(high)) + stray, top))
+  }
+}
+
 /// The annotation layer (`chart-annotations.module.css`): a line is a dashed
-/// hairline in `chart.axis` with its label in `text.xs` `text.muted` at the
-/// plot's end; a band is washed in `chart.other` at 0.08 between hairline
-/// edges; a point is a marker in `chart.axis` with its label. An annotation
+/// hairline in `chart.axis` with its label in `text.xs` `text.muted` in clear
+/// space; a band is washed in `chart.other` at 0.08 between hairline edges; a
+/// point is a marker in `chart.axis` with its label above it. An annotation
 /// never moves the centre of the diverging colours.
 struct PMChartAnnotationLayer {
   let annotations: [PMChartAnnotation]
@@ -2073,41 +2189,58 @@ struct PMChartAnnotationLayer {
   /// The axis the values are on: `y` for a vertical value axis, `x` for a horizontal one.
   var horizontalValues = false
   /// The measured plot and the value axis's domain, which place a line's or a
-  /// band's label as the engine does (`annotationLayers`): above its rule, or
-  /// below it where the plot has no room above, and dropped where it would
-  /// collide with another; before the plot is measured every label sits above.
+  /// band's label as the engine does (`annotationLayers`); before the plot is
+  /// measured every label sits above its rule at the plot's end.
   var plot: CGSize? = nil
   var domain: PMChartDomain? = nil
+  /// What the member draws of its data, which a line's or a band's label keeps clear of.
+  var data = PMChartDataInk()
 
-  /// Where each line's and band's label sits, by the annotation's position:
-  /// `true` below its rule, `false` above; a label absent here is not drawn.
-  func placements() -> [Int: Bool] {
-    let boxes = labelBoxes()
-    // Only the labels that collide drop; the annotation itself always draws.
-    var dropped = Set<Int>()
-    for a in boxes.indices {
-      for b in boxes.indices where b > a {
-        let (left, right) = (boxes[a].box, boxes[b].box)
-        guard !left.isNull, !right.isNull else { continue }
-        if !Self.apart(left, right) {
-          dropped.insert(a)
-          dropped.insert(b)
-        }
-      }
-    }
-    var placed: [Int: Bool] = [:]
-    for (at, entry) in boxes.enumerated() where !dropped.contains(at) {
-      placed[entry.index] = entry.below
-    }
-    return placed
+  /// Where a line's or a band's label sits: above its rule or below it, at
+  /// the plot's end or at its start.
+  struct Placement {
+    var below = false
+    var leading = false
   }
+
+  /// The labels placed, their boxes, and the annotations whose label has no clear place.
+  private struct Placed {
+    var placements: [Int: Placement] = [:]
+    var boxes: [CGRect] = []
+    var unlabelled: [Int] = []
+  }
+
+  /// Where each line's and band's label sits, by the annotation's position: a
+  /// label absent here is not drawn.
+  func placements() -> [Int: Placement] { placed().placements }
 
   /// The boxes of the line and band labels the layer draws, in the plot's
   /// points: what a LineChart's end labels keep clear of (`endLabelsClearOf`).
   /// Empty before the plot is measured.
-  func drawnLabelBoxes() -> [CGRect] {
-    let placed = placements()
-    return labelBoxes().filter { placed[$0.index] != nil && !$0.box.isNull }.map(\.box)
+  func drawnLabelBoxes() -> [CGRect] { placed().boxes }
+
+  /// The readout's rows for each line and band whose label has no clear
+  /// place, read at every reading after the series (`annotationNotes`); none
+  /// before the plot is measured.
+  @MainActor
+  func notes(format: PMValueFormat?, text: PMChartText) -> [PMChartReadoutRow] {
+    placed().unlabelled.compactMap { index in
+      let key = "annotation-\(index)"
+      switch annotations[index] {
+      case .line(let line):
+        return line.label.map {
+          PMChartReadoutRow(
+            key: key, label: $0, value: text.number(line.value, format), paint: theme.chart.axis)
+        }
+      case .band(let band):
+        let low = text.number(min(band.from, band.to), format)
+        let high = text.number(max(band.from, band.to), format)
+        return band.label.map {
+          PMChartReadoutRow(key: key, label: $0, value: "\(low)–\(high)", paint: theme.chart.axis)
+        }
+      case .point: return nil
+      }
+    }
   }
 
   /// Whether two estimated label boxes share no area, as the engine decides it.
@@ -2116,45 +2249,79 @@ struct PMChartAnnotationLayer {
       || right.maxY <= left.minY
   }
 
-  /// Each line's and band's label's estimated box and whether it sits below its
-  /// rule; a null box before the plot is measured.
-  private func labelBoxes() -> [(index: Int, box: CGRect, below: Bool)] {
-    var boxes: [(index: Int, box: CGRect, below: Bool)] = []
-    for (index, annotation) in annotations.enumerated() {
-      let labelled: (Double, String)?
-      switch annotation {
-      case .line(let line): labelled = line.label.map { (line.value, $0) }
-      case .band(let band):
-        labelled = band.label.map {
-          (horizontalValues ? min(band.from, band.to) : max(band.from, band.to), $0)
-        }
-      case .point: labelled = nil
+  /// A line's or a band's labelled value: a band's label sits on its edge
+  /// nearer the plot's top, or its leading edge when the values run across.
+  private func labelled(_ annotation: PMChartAnnotation) -> (Double, String)? {
+    switch annotation {
+    case .line(let line): return line.label.map { (line.value, $0) }
+    case .band(let band):
+      return band.label.map {
+        (horizontalValues ? min(band.from, band.to) : max(band.from, band.to), $0)
       }
-      guard let labelled else { continue }
-      let (value, text) = labelled
+    case .point: return nil
+    }
+  }
+
+  /// Each line's label, then each band's, at the first of its places that is
+  /// inside the plot and clear of the data and of every label placed before
+  /// it (`annotationLayers`). On a vertical value axis the places are the
+  /// plot's end above the rule, its end below, its start above and its start
+  /// below; on a horizontal one the rule's top, ending on it or starting past
+  /// it. A label with none is not drawn, and the readout says it instead.
+  private func placed() -> Placed {
+    var result = Placed()
+    let rules = annotations.indices.filter {
+      if case .line = annotations[$0] { return true }
+      return false
+    }
+    let bands = annotations.indices.filter {
+      if case .band = annotations[$0] { return true }
+      return false
+    }
+    let estimate = PMRecipe.chartTextEstimate
+    let line = estimate * PMRecipe.chartLabelLine
+    let gap = PMChartMetrics.ruleLabelGap
+    for index in rules + bands {
+      guard let (value, text) = labelled(annotations[index]) else { continue }
       guard let plot, let domain, domain.upper > domain.lower else {
-        boxes.append((index, CGRect.null, false))
+        result.placements[index] = Placement()
         continue
       }
-      let span = CGFloat(domain.upper - domain.lower)
-      let width = PMChartMetrics.estimate(text, size: PMRecipe.chartTextEstimate)
-      let line = PMRecipe.chartTextEstimate * PMRecipe.chartLabelLine
+      let width = PMChartMetrics.estimate(text, size: estimate)
+      let box = { (x: CGFloat, baseline: CGFloat) in
+        CGRect(x: x, y: baseline - line, width: width, height: line)
+      }
+      var candidates: [(Placement, CGRect)]
       if horizontalValues {
-        // At the rule's top, ending on it.
-        let at = CGFloat(value - domain.lower) / span * plot.width
-        let baseline = PMRecipe.chartTextEstimate
-        boxes.append(
-          (index, CGRect(x: at - width, y: baseline - line, width: width, height: line), false))
+        let at = domain.place(value, length: plot.width, vertical: false)
+        candidates = [
+          (Placement(), box(at - width, estimate)),
+          (Placement(leading: true), box(at + gap, estimate)),
+        ]
       } else {
-        let at = CGFloat(domain.upper - value) / span * plot.height
-        let gap = PMChartMetrics.ruleLabelGap
-        let fits = at - gap - PMRecipe.chartTextEstimate >= 0
-        let baseline = fits ? at - gap : at + gap + PMRecipe.chartTextEstimate
-        boxes.append(
-          (index, CGRect(x: plot.width - width, y: baseline - line, width: width, height: line), !fits))
+        let at = domain.place(value, length: plot.height)
+        let above = at - gap
+        let below = at + gap + estimate
+        candidates = [
+          (Placement(), box(plot.width - width, above)),
+          (Placement(below: true), box(plot.width - width, below)),
+          (Placement(leading: true), box(0, above)),
+          (Placement(below: true, leading: true), box(0, below)),
+        ]
+      }
+      let clear = candidates.first { _, box in
+        box.minX >= 0 && box.maxX <= plot.width && box.maxY - estimate >= 0
+          && box.maxY <= plot.height && !data.covers(box)
+          && !result.boxes.contains { !Self.apart(box, $0) }
+      }
+      if let (placement, box) = clear {
+        result.placements[index] = placement
+        result.boxes.append(box)
+      } else {
+        result.unlabelled.append(index)
       }
     }
-    return boxes
+    return result
   }
 
   @ChartContentBuilder
@@ -2179,16 +2346,16 @@ struct PMChartAnnotationLayer {
       if case .line(let line) = annotation {
         rule(
           line.value, label: placed[index] != nil ? line.label : nil,
-          below: placed[index] ?? false, dashed: true)
+          at: placed[index] ?? Placement(), dashed: true)
       } else if case .band(let band) = annotation {
         // The label sits on the edge nearer the plot's top, or its leading
         // edge when the values run across (`annotationLayers`).
         let labelled = horizontalValues ? min(band.from, band.to) : max(band.from, band.to)
         let other = labelled == band.to ? band.from : band.to
-        rule(other, label: nil, below: false, dashed: false)
+        rule(other, label: nil, at: Placement(), dashed: false)
         rule(
           labelled, label: placed[index] != nil ? band.label : nil,
-          below: placed[index] ?? false, dashed: false)
+          at: placed[index] ?? Placement(), dashed: false)
       }
     }
   }
@@ -2218,22 +2385,28 @@ struct PMChartAnnotationLayer {
   }
 
   @ChartContentBuilder
-  private func rule(_ value: Double, label: String?, below: Bool, dashed: Bool) -> some ChartContent {
+  private func rule(_ value: Double, label: String?, at placement: Placement, dashed: Bool)
+    -> some ChartContent
+  {
     let style = StrokeStyle(
       lineWidth: PMChartMetrics.hairline, dash: dashed ? PMChartMetrics.dash : [])
+    let alignment: Alignment = placement.leading ? .leading : .trailing
     if horizontalValues {
       RuleMark(x: .value(label ?? "", value))
         .lineStyle(style)
         .foregroundStyle(theme.chart.axis.color)
-        .annotation(position: .top, alignment: .trailing) {
-          if let label { PMChartAnnotationLabel(text: label) }
+        .annotation(position: .top, alignment: alignment) {
+          if let label {
+            PMChartAnnotationLabel(text: label)
+              .padding(.leading, placement.leading ? PMChartMetrics.ruleLabelGap : 0)
+          }
         }
     } else {
       RuleMark(y: .value(label ?? "", value))
         .lineStyle(style)
         .foregroundStyle(theme.chart.axis.color)
         .annotation(
-          position: below ? .bottom : .top, alignment: .trailing,
+          position: placement.below ? .bottom : .top, alignment: alignment,
           spacing: PMChartMetrics.ruleLabelGap
         ) {
           if let label { PMChartAnnotationLabel(text: label) }

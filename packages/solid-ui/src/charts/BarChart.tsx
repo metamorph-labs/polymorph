@@ -309,7 +309,9 @@ export default function BarChart(given: BarChartProps): JSX.Element {
     return (
       <figure
         class={chartFrame.frame}
+        style={{ '--pm-chart-rows': model.value.rows ?? undefined }}
         data-size={props.size}
+        data-rows={model.value.rows}
         data-state={model.value.state}
         data-position={view.value.active ? view.value.index : undefined}
         aria-label={props.label}

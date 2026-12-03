@@ -87,6 +87,7 @@ per mode, and frame heights the **chart frame declares**.
 | `--pm-chart-grid`, `--pm-chart-axis` | theme | hairline gridlines; the zero baseline and annotation ink |
 | `--pm-chart-cap` | theme | an integer, not a colour: how many series an any-neighbour form may carry in this palette |
 | `--pm-chart-height-sm` / `-md` / `-lg` | `packages/recipes/src/charts/frame/chart-frame.module.css` | frame heights: 144 / 224 / 336px at standard density, written as `calc()` over the space ladder so density scales them |
+| `--pm-chart-height-row` | `packages/recipes/src/charts/frame/chart-frame.module.css` | one row of a horizontal `BarChart`: a line of `text.xs` and `space-4`, 30.75px at standard density |
 
 The colour roles are defined in
 [`packages/theme/src/roles.ts`](../packages/theme/src/roles.ts) (`CHART_ROLES`), resolved in
@@ -436,7 +437,9 @@ chart and no prop can carry a raw colour, a formatter function or a draw callbac
   name each value by its series and leave the measure out. A `Histogram`'s `x.label` and
   `y.label` head its range and count columns, and `y.label` also names the count in its
   tooltip, because a sample has no series to name it.
-- **`size`** — `sm | md | lg` sets the frame height. Width always follows the container.
+- **`size`** — `sm | md | lg` sets the frame height. Width always follows the container. A
+  horizontal `BarChart` takes the size's height at least and a row per category past it (the
+  frame, below).
 - **`label`** is required: it is the accessible name.
 - **`locale`** — `Intl` formats with it. When it is omitted, the runtime's resolved locale
   applies.
@@ -460,6 +463,12 @@ Solid and Angular members draw the same anatomy from the description builders in
 - **The plot region is a 2×2 CSS grid** (`auto 1fr` × `1fr auto`): the y column sizes to
   its widest tick label and the x row to one line of text. The frame height therefore
   *includes* the x-axis band, and a chart never contains a nested scrollbar.
+- **A horizontal `BarChart`'s height follows its rows.** Its categories stack down the plot,
+  so the frame takes the size's height at least, and past it a row per category
+  (`--pm-chart-height-row`: one line of the axis label and `space-4`) and the x axis's band.
+  The engine gives the count (the model's `rows`, the categories, whatever the series), and the
+  frame carries it as `data-rows` and `--pm-chart-rows`. A chart of three bars is as tall as
+  the charts beside it, and one of twelve is taller and names every bar.
 - **Width is measured, never scaled.** The plot cell is observed with `ResizeObserver` (the
   engine's `observeBox`, which React's `useMeasuredBox` binds, or `measureBox` from a
   described member's resize effect), and the marks are laid out in real pixels. A stretched
@@ -509,16 +518,19 @@ the rows at that granularity whatever the step.
 
 A date below a year writes its year only where, without it, two of the labels written would read
 alike across years (`readAlikeAcrossYears`): two of the dates fall in different calendar years and
-share what the label shows, the month on a `month` label, the month and the day on a `day` or
-`week` label, and the day under a time of day. The dates compared are a time axis's ticks with
-its rows for the ticks, its rows for the rows, a band of dates (`formatBands`) and a Heatmap's
-dated columns. Thirteen months from one December to the next read `Dec 2025` to `Dec 2026`, and
-days a year apart `Dec 5, 2025` and `Dec 5, 2026`, in the locale's own form. Twelve months from
-March to February read `Mar` to `Feb`, and days from 20 December to 10 January `Dec 20` to
-`Jan 10`, because no two of their labels are the same. A `year` label is its year. A quarter is
-the catalog's notation (`ChartMessages.quarter`) and takes no year, so two quarters a year apart
-read alike; a band is keyed by its value, never by its label, so they are still two bands. On iOS and Android a time axis labels its ticks and rows at a day or coarser,
-at the unit the step implies, and a date there takes no year.
+share what the label shows, the quarter on a `quarter` label, the month on a `month` label, the
+month and the day on a `day` or `week` label, and the day under a time of day. The dates compared
+are a time axis's ticks with its rows for the ticks, its rows for the rows, a band of dates
+(`formatBands`) and a Heatmap's dated columns. Thirteen months from one December to the next read
+`Dec 2025` to `Dec 2026`, and days a year apart `Dec 5, 2025` and `Dec 5, 2026`, in the locale's
+own form. Twelve months from March to February read `Mar` to `Feb`, and days from 20 December to
+10 January `Dec 20` to `Jan 10`, because no two of their labels are the same. A `year` label is
+its year. A quarter is the catalog's notation (`ChartMessages.quarter`), which is given the year
+as its second argument where two quarters would read alike and writes it: `Q1 2025` and `Q1 2026`
+in English. A host's `quarter` that takes the quarter only writes no year, so its two quarters a
+year apart read alike; a band is keyed by its value, never by its label, so they are still two
+bands. On iOS and Android a time axis labels its ticks and rows at a day or coarser, at the unit
+the step implies, and a date there takes no year.
 
 A label is centred on its tick. An x-axis label that centred would be drawn past an end of
 the plot is anchored at that end instead: its start on a tick at the plot's start, its end on
@@ -603,9 +615,17 @@ strips and a midpoint swatch when diverging).
 - **`annotations`** are literals (`line`, `band` or `point`) drawn by one shared layer in
   `--pm-chart-axis`. Bands are filled with `--pm-chart-other` at 0.08 opacity. `baseline`
   is shorthand for a line. An annotation never moves the centre of the diverging colours,
-  which is always zero. A label sits above its rule, band or point. Where the plot has no
-  room above, as for a band that reaches the top of the domain, it sits below, because the
-  plot cuts what is drawn past its edge. A line's end label follows the same rule.
+  which is always zero. A label is drawn only in clear space: inside the plot, over no mark
+  and no other label (`annotationLayers`). A rule's label and a band's take the first clear
+  place at an end of the plot: above the rule and then below it at the inline end, then the
+  same at the start; on a horizontal `BarChart`, where the rule is upright, beside it at the
+  plot's top and then at its bottom. A point's takes the first of above the point, below it,
+  and the plot's top over it. Rules are placed first, then bands, then points. A label with no
+  clear place is not drawn, because text over the marks hides them, and the annotation still
+  draws. Its words go to the readout instead, as a thinned axis label's do: a line's or a
+  band's after the series at every reading (`Target 40`, `Usual 30–35`), a point's at the
+  reading nearest it, in the tooltip and the live region, keyed in `--pm-chart-axis`. A line's
+  end label sits above its endpoint, or below it where the plot has no room above.
 
 ### Accessibility and language
 

@@ -153,8 +153,8 @@ const DATE_OPTIONS: Record<DateGranularity, Intl.DateTimeFormatOptions> = {
  * The same options with the year written, for dates two of which would
  * otherwise read alike (`readAlikeAcrossYears`). `Intl` places the year where
  * the locale writes it: `Dec 2025` and `Dec 5, 2025` in `en-US`, `5 déc. 2025`
- * in `fr`. A quarter is the catalog's notation and takes no year
- * (`formatDate`).
+ * in `fr`. A quarter is the catalog's notation, which is given the year and
+ * places it (`formatDate`).
  */
 const YEAR_OPTIONS: Record<DateGranularity, Intl.DateTimeFormatOptions> = {
   day: { year: 'numeric', month: 'short', day: 'numeric' },
@@ -174,8 +174,11 @@ function formatDate(
   if (granularity === 'quarter') {
     // `Intl` has no quarter field, so the label is composed, and the catalog
     // words it: `Q3` in English, `T3` for a French host. The engine supplies
-    // the number. The host's catalog supplies the glyph and its position.
-    return messages.quarter(Math.floor(value.getMonth() / 3) + 1)
+    // the number, and the year where it is written. The host's catalog
+    // supplies the glyph and the order. A catalog function that takes the
+    // quarter only is called with the quarter only.
+    const quarter = Math.floor(value.getMonth() / 3) + 1
+    return year ? messages.quarter(quarter, value.getFullYear()) : messages.quarter(quarter)
   }
   return dateFormatter(locale, (year ? YEAR_OPTIONS : DATE_OPTIONS)[granularity]).format(value)
 }
@@ -183,23 +186,28 @@ function formatDate(
 /**
  * Whether two of a run of times, as epoch milliseconds, would read alike at
  * `unit` though they fall in different calendar years: they share what the
- * label shows (the month at `month`; the month and the day at `day` and
- * `week`, and at a clock unit, which writes the day) and differ in their year.
- * The labels then write their year, so two Decembers or two 5 Decembers never
- * read alike.
+ * label shows (the quarter at `quarter`; the month at `month`; the month and
+ * the day at `day` and `week`, and at a clock unit, which writes the day) and
+ * differ in their year. The labels then write their year, so two Decembers,
+ * two 5 Decembers or two first quarters never read alike. A quarter's year is
+ * given to the catalog, which writes it (`ChartMessages.quarter`).
  *
  * Dates that only cross a year do not need it: twelve months from March to
  * February read `Mar` to `Feb`, and days from 20 December to 10 January read
  * `Dec 20` to `Jan 10`, because no two of their labels are the same. A `year`
- * label is its year, and a `quarter` is the catalog's notation, which takes no
- * year (`formatDate`).
+ * label is its year.
  */
 export function readAlikeAcrossYears(times: Iterable<number>, unit: TimeLabelUnit): boolean {
-  if (unit === 'year' || unit === 'quarter') return false
+  if (unit === 'year') return false
   const years = new Map<string, number>()
   for (const time of times) {
     const date = new Date(time)
-    const shown = unit === 'month' ? `${date.getMonth()}` : `${date.getMonth()}-${date.getDate()}`
+    const shown =
+      unit === 'quarter'
+        ? `${Math.floor(date.getMonth() / 3)}`
+        : unit === 'month'
+          ? `${date.getMonth()}`
+          : `${date.getMonth()}-${date.getDate()}`
     const year = years.get(shown)
     if (year === undefined) years.set(shown, date.getFullYear())
     else if (year !== date.getFullYear()) return true
@@ -216,8 +224,9 @@ export function readAlikeAcrossYears(times: Iterable<number>, unit: TimeLabelUni
  * February read `Mar` to `Feb`.
  *
  * A band's identity is its value, never this label. Two values can share a
- * label (two quarters a year apart, which the catalog writes without a year),
- * so a key or a lookup by the label would merge them.
+ * label (two quarters a year apart, where the host's catalog writes no year,
+ * or a band of text written twice), so a key or a lookup by the label would
+ * merge them.
  */
 export function formatBands(
   values: readonly (string | number | null)[],

@@ -318,26 +318,44 @@ describe('annotations mapped from values and drawn in px', () => {
     expect(texts).toEqual(['SLA', 'Zone', 'Launch'])
   })
 
-  it('keeps a colliding pair’s rules and drops only their labels', () => {
+  it('moves a label that would cover another to its next clear place, and draws none where it has none', () => {
+    // Five rules 2px apart: each label takes the first place no label before it has taken,
+    // above its rule or below it, at the plot's end or its start. The fifth has none.
     const mapped = mapAnnotations({
-      annotations: [
-        { kind: 'line', value: 50, label: 'Target' },
-        { kind: 'line', value: 52, label: 'Stretch' },
-        { kind: 'line', value: 90, label: 'Floor' },
-      ],
+      annotations: ['Target', 'Stretch', 'Ceiling', 'Floor', 'Limit'].map((label, index) => ({
+        kind: 'line' as const,
+        value: 50 + 2 * index,
+        label,
+      })),
       baseline: undefined,
       valueAt: (value) => value,
       categoryAt: () => null,
       vertical: true,
     })
+    const layers = annotationLayers(mapped, 'y', 200, 100)
+    expect(layers.ink?.labels.map(({ text, x, anchor }) => [text, x, anchor])).toEqual([
+      ['Target', 200, 'end'],
+      ['Stretch', 200, 'end'],
+      ['Ceiling', 0, 'start'],
+      ['Floor', 0, 'start'],
+    ])
+    // Stretch is below its rule, at 52, because Target is above it.
+    expect(layers.ink?.labels[1]?.y).toBeGreaterThan(52 + 12)
+    expect(layers.ink?.unlabelled).toEqual(['line-4'])
+
     const { container } = render(
       <svg>
-        <ChartAnnotations layer="ink" layers={annotationLayers(mapped, 'y', 200, 100)} />
+        <ChartAnnotations layer="ink" layers={layers} />
       </svg>,
     )
-    expect(container.querySelectorAll('path')).toHaveLength(3)
+    // Every rule draws, the one without a label too.
+    expect(container.querySelectorAll('path')).toHaveLength(5)
     const texts = [...container.querySelectorAll('text')].map((text) => text.textContent)
-    expect(texts).toEqual(['Floor'])
+    expect(texts).toEqual(['Target', 'Stretch', 'Ceiling', 'Floor'])
+    const start = [...container.querySelectorAll('text')].find(
+      (text) => text.textContent === 'Floor',
+    )
+    expect(start?.getAttribute('text-anchor')).toBe('start')
   })
 
   it('draws a label below an anchor that has no room above it in the plot', () => {

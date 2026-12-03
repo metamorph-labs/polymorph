@@ -224,6 +224,12 @@ export interface FrameParts {
   twin: readonly Node[]
   /** The empty state's content; the member's sentence from its catalog by default. */
   empty?: readonly Node[]
+  /**
+   * The rows the height follows (a horizontal BarChart's `model.rows`), or
+   * `null`: the size's height is then the least, and the plot takes a row per
+   * category past it. Left out, the height is the size's.
+   */
+  rows?: Expr
 }
 
 /**
@@ -250,12 +256,17 @@ export function chartFrame(parts: FrameParts): Node {
       class: ['chartFrame.frame'],
       attrs: {
         'data-size': 'size',
+        ...(parts.rows === undefined ? {} : { 'data-rows': parts.rows }),
         'data-state': parts.state,
         // The reading position along the chart, which an agent's `position` reads; absent at rest.
         'data-position': 'view.active ? view.index : undefined',
         'aria-label': 'label',
         ...identity(parts.member),
       },
+      // The row count, which the stylesheet multiplies by the row's token: geometry, not a decision.
+      ...(parts.rows === undefined
+        ? {}
+        : { geometry: { '--pm-chart-rows': `${group(parts.rows)} ?? undefined` } }),
     },
     [
       el('div', { part: 'region', class: ['chartFrame.region'] }, [
@@ -527,7 +538,7 @@ export function chartBrush(drawn: Expr): Node {
 /**
  * The annotation layers (React's `ChartAnnotations`), from the engine's
  * `annotationLayers`: the wash under the marks, and the ink (edges, rules,
- * point marks and the labels that do not collide) where the member draws its
+ * point marks and the labels with a clear place) where the member draws its
  * reference lines.
  */
 export function chartAnnotationWash(drawn: Expr): Node {

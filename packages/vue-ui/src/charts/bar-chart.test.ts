@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick } from 'vue'
 
 import { barLinesLaw } from '@polymorph/conformance/bar-lines'
+import { barRowsLaw } from '@polymorph/conformance/bar-rows'
 import { chartBoxLaw } from '@polymorph/conformance/chart-box'
 import { barChartReadingLaw } from '@polymorph/conformance/chart-reading'
 import { barChartMeasureLaw } from '@polymorph/conformance/chart-measure'
@@ -29,6 +30,12 @@ beforeAll(installTestTheme)
 
 /* The lines over the bars, as `@polymorph/conformance/bar-lines` states them for every web shell. */
 barLinesLaw({
+  shell: 'Vue',
+  mount: async (props) => (await mount(() => h(BarChart, props))).host,
+})
+
+/* A horizontal chart's height follows its rows (`@polymorph/conformance/bar-rows`). */
+barRowsLaw({
   shell: 'Vue',
   mount: async (props) => (await mount(() => h(BarChart, props))).host,
 })

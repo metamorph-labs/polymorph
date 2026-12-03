@@ -21,10 +21,11 @@ import styles from '@polymorph/recipes/charts/frame/chart-annotations.module.css
  * Annotations never use data colours: rules and edges use `--pm-chart-axis`,
  * the wash uses `--pm-chart-other`, and labels use text tokens. The rule that
  * annotations never re-centre colour applies to bands too, because a band
- * carries no sentiment. Colliding labels are dropped (only the labels involved),
- * but the annotation itself always draws, because the app asked for it. The
- * placement and the collisions are the engine's `annotationLayers`, which every
- * framework's frame draws from.
+ * carries no sentiment. A label is drawn only in clear space, over no mark and
+ * no other label, and a label with no clear place is not drawn, but the
+ * annotation itself always draws, because the app asked for it, and the
+ * readout says the label instead. The placement is the engine's
+ * `annotationLayers`, which every framework's frame draws from.
  */
 
 export interface ChartAnnotationsProps {
