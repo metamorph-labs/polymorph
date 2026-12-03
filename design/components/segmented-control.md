@@ -50,8 +50,8 @@ options is a RadioGroup.
 
 | Part | Tokens |
 | --- | --- |
-| track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) · at most its container's width: offered less than its natural width, the segments share what it is offered equally and a label that does not fit ends in an ellipsis, its whole text still the segment's name *(the track's least width is otherwise its widest label times the count, and it runs past a phone's settings row)* |
-| segment | full-height cell, transparent · `text.xs\|sm` quartet per §2 · color `--pm-text-secondary` · padding-x per §2 · icon per §2's size and gap columns, decorative · `cursor: pointer` |
+| track | height `--pm-control-height-sm\|md` (§2) · bg `--pm-bg-subtle` · radius `--pm-radius-md` (control class, §3) · at most its container's width: offered less than its natural width, the segments share what it is offered equally, each segment's side padding gives way first, and only a label that does not fit at the least padding ends in an ellipsis, its whole text still the segment's name *(the track's least width is otherwise its widest label times the count, and it runs past a phone's settings row)* |
+| segment | full-height cell, transparent · `text.xs\|sm` quartet per §2 · color `--pm-text-secondary` · padding-x per §2, which gives way down to `--pm-space-3` before the label is cut (below) · icon per §2's size and gap columns, decorative, never smaller · `cursor: pointer` |
 | segment hover (unchecked) | color `--pm-text-primary` (as Tabs' trigger hover). §11's ghost wash would be invisible on the track's `--pm-bg-subtle`, and §11 only requires that hover never preview the selected treatment |
 | **segment checked** | chip surface bg `--pm-bg-surface` · shadow `--pm-shadow-control` · text `--pm-text-primary` · the chip is inset `calc(var(--pm-space-2) / 2)` (2, the same as Switch's thumb inset) on every side · chip radius `--pm-radius-sm` (the nested radius step, §3's Checkbox-box slot) |
 | segment checked hover | nothing changes (§11: the segment is already selected) |
@@ -68,6 +68,17 @@ selection, and the accent wash and border pair is not needed. Under `depth: flat
 resolves to `none`, and the chip is a one-step surface lift plus the text step. Every flat
 control makes the same trade with its shadows, and the chip's position still marks the
 segment.
+
+**Padding gives way before a label is cut.** A segment narrower than its label and §2's
+padding on both sides draws its side padding smaller, equal on both sides, so the label stays
+whole: six ratios ("1:1" to "21:9") in 319 pixels keep every label whole, where §2's padding
+cuts the longer ones. The padding never goes below `--pm-space-3`, which keeps the text clear
+of the segment's edge and of the chip's edge, inset half `--pm-space-2` inside it. A segment
+too narrow even then keeps `--pm-space-3` on each side and its icon at full size, and the
+label ends in an ellipsis. A control whose segments fit at §2's padding draws exactly
+as it would with that padding alone. The recipe holds the rest of §2's padding as a spacer on
+each side that shrinks before the label does. SwiftUI and Compose share the width and cut a
+label the same way, at §2's padding: their padding does not give way.
 
 **Hit target:** the inset is visual only. The chip is drawn *inside* the segment, not
 carved out of it by track padding, so each segment's hit area is the full track height and

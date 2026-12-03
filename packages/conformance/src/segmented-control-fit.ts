@@ -6,17 +6,19 @@ import { installTestTheme } from '@polymorph/engine/testing'
 
 /**
  * The law for a SegmentedControl offered less than its natural width
- * (`design/components/segmented-control.md`, Recipe: track), which every web shell's
- * SegmentedControl test calls with a mount of its own. The track is never wider than what
- * holds it: the segments share the width it is offered equally, a label that does not fit ends
- * in an ellipsis, and each segment's name is its whole label. Each option has an icon, which
- * keeps its size while the label gives up width.
+ * (`design/components/segmented-control.md`, Recipe: track, and Padding gives way before a
+ * label is cut), which every web shell's SegmentedControl test calls with a mount of its own.
+ * The track is never wider than what holds it, and the segments share the width it is offered
+ * equally. A segment's side padding gives way first, down to `--pm-space-3`, so a label that
+ * fits at that padding is drawn whole. Only a label that does not fit even then ends in an
+ * ellipsis, with the least padding on both sides and its icon at full size. Each segment's
+ * name is its whole label. A control with room draws §2's padding.
  */
 
 export interface SegmentedControlFitOption {
   readonly value: string
   readonly label: string
-  readonly icon: IconRole
+  readonly icon?: IconRole
 }
 
 export interface SegmentedControlFitLaw {
@@ -35,21 +37,39 @@ const OPTIONS: readonly SegmentedControlFitOption[] = [
   { value: 'cancelled', label: 'Cancelled', icon: 'close' },
 ]
 
+/** Six short labels, which §2's padding cuts in a phone's width and the least padding does not. */
+const RATIOS: readonly SegmentedControlFitOption[] = [
+  '1:1',
+  '4:5',
+  '4:3',
+  '3:2',
+  '16:9',
+  '21:9',
+].map((ratio) => ({ value: ratio, label: ratio }))
+
+/** The width the six ratios are offered: a phone's settings row. */
+const PHONE_ROW = 319
+
 /** The control's track, the one radio group on the page. */
-const track = (): HTMLElement => getByRole(document.body, 'radiogroup', { name: 'Show' })
+const track = (name: string): HTMLElement => getByRole(document.body, 'radiogroup', { name })
 
 /**
  * Mounts the control and gives the nearest element around it that draws a box the width
  * `width`, as a settings row on a phone would offer it.
  */
-async function offered(law: SegmentedControlFitLaw, width: number) {
-  await law.mount({ options: OPTIONS, label: 'Show' })
-  const group = await vi.waitFor(() => track())
+async function offered(
+  law: SegmentedControlFitLaw,
+  width: number,
+  options: readonly SegmentedControlFitOption[] = OPTIONS,
+  label = 'Show',
+) {
+  await law.mount({ options, label })
+  const group = await vi.waitFor(() => track(label))
   let box = group.parentElement
   while (box !== null && getComputedStyle(box).display === 'contents') box = box.parentElement
   if (box === null) throw new Error('nothing around the control draws a box')
   box.style.inlineSize = `${width}px`
-  const segments = OPTIONS.map(
+  const segments = options.map(
     (option) => getByRole(group, 'radio', { name: option.label }) as HTMLElement,
   )
   return { box, group, segments }
@@ -62,11 +82,39 @@ const labelOf = (segment: HTMLElement): HTMLElement => {
   return label
 }
 
+/**
+ * The space between a segment's edges and what it draws: from its start edge to its icon, or
+ * to its label when it has none, and from its label to its end edge. The page is left to right.
+ */
+function sides(segment: HTMLElement): { start: number; end: number } {
+  const box = segment.getBoundingClientRect()
+  const first = segment.querySelector('svg') ?? labelOf(segment)
+  return {
+    start: first.getBoundingClientRect().left - box.left,
+    end: box.right - labelOf(segment).getBoundingClientRect().right,
+  }
+}
+
+/** A token's computed length in pixels, read through an element that is sized by it. */
+function tokenPixels(name: string): number {
+  const probe = document.createElement('div')
+  probe.style.height = `var(${name})`
+  document.body.append(probe)
+  const length = parseFloat(getComputedStyle(probe).height)
+  probe.remove()
+  return length
+}
+
+/** The least side padding a segment gives way to. */
+const LEAST = '--pm-space-3'
+/** §2's padding-x at the control's default size, `md`. */
+const DESIGNED = '--pm-space-5'
+
 export function segmentedControlFitLaw(law: SegmentedControlFitLaw): void {
   describe(`a SegmentedControl offered less than its natural width in ${law.shell}`, () => {
     beforeAll(installTestTheme)
 
-    it('keeps its natural width, with every label whole, where there is room', async () => {
+    it('keeps its natural width, with every label whole and §2’s padding, where there is room', async () => {
       const { segments } = await offered(law, 900)
       const widths = segments.map((segment) => Math.round(segment.getBoundingClientRect().width))
       expect(new Set(widths).size, `the segments are ${widths.join(', ')} wide`).toBe(1)
@@ -74,9 +122,35 @@ export function segmentedControlFitLaw(law: SegmentedControlFitLaw): void {
         const label = labelOf(segment)
         expect(label.scrollWidth, label.textContent ?? '').toBeLessThanOrEqual(label.clientWidth)
       }
+      // The widest label sets every segment's width, so its segment has §2's padding and no more.
+      const widest = sides(segments[2] as HTMLElement)
+      expect(widest.start).toBeCloseTo(tokenPixels(DESIGNED), 0)
+      expect(widest.end).toBeCloseTo(tokenPixels(DESIGNED), 0)
     })
 
-    it('takes the width it is offered, the segments equal, the labels cut with their names whole', async () => {
+    it('gives way in its side padding before it cuts a label', async () => {
+      const { group, segments } = await offered(law, PHONE_ROW, RATIOS, 'Crop')
+      expect(group.getBoundingClientRect().width).toBeLessThanOrEqual(PHONE_ROW + 0.5)
+      for (const segment of segments) {
+        const label = labelOf(segment)
+        expect(label.scrollWidth, `"${label.textContent}" is cut`).toBeLessThanOrEqual(
+          label.clientWidth,
+        )
+        const { start, end } = sides(segment)
+        expect(
+          start,
+          `"${label.textContent}" is nearer its start edge than the least padding`,
+        ).toBeGreaterThanOrEqual(tokenPixels(LEAST) - 0.5)
+        expect(Math.abs(start - end), `"${label.textContent}" is not centred`).toBeLessThan(1)
+      }
+      // At §2's padding the longest ratio would not fit its segment, so its padding gave way.
+      const longest = segments[5] as HTMLElement
+      expect(
+        labelOf(longest).getBoundingClientRect().width + 2 * tokenPixels(DESIGNED),
+      ).toBeGreaterThan(longest.getBoundingClientRect().width)
+    })
+
+    it('takes the width it is offered, the segments equal, the labels cut at the least padding with their names whole', async () => {
       const { box, group, segments } = await offered(law, 180)
       expect(group.getBoundingClientRect().right).toBeLessThanOrEqual(
         box.getBoundingClientRect().right + 0.5,
@@ -87,6 +161,10 @@ export function segmentedControlFitLaw(law: SegmentedControlFitLaw): void {
       expect(cut.textContent?.trim()).toBe('Cancelled')
       expect(cut.scrollWidth, 'the longest label is not cut').toBeGreaterThan(cut.clientWidth)
       expect(getComputedStyle(cut).textOverflow).toBe('ellipsis')
+      // Cut, the segment keeps the least padding on both sides, so the text never meets its edge.
+      const { start, end } = sides(segments[2] as HTMLElement)
+      expect(start).toBeCloseTo(tokenPixels(LEAST), 0)
+      expect(end).toBeCloseTo(tokenPixels(LEAST), 0)
       for (const segment of segments) {
         const glyph = segment.querySelector('svg')
         if (glyph === null) throw new Error('a segment draws no icon')
