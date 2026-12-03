@@ -453,9 +453,10 @@ has. A figure is therefore never cut, never broken and never wider than its box.
   the tracking stays the top step's, as a share of the size). The figure keeps its top step's
   family, weight and line box, so a stepped figure is the same figure smaller, its row keeps its
   height, and a row of stats keeps one height.
-- **The box is the member's, not the text's.** A Stat's box is its value row less the spark; a
-  DonutChart's is the square inscribed in its hole. The step is read from that box each time it
-  changes size, the figure changes, or a font finishes loading.
+- **The box is the member's, not the text's.** A Stat's box is its value row less the spark, and
+  the whole row where the last step does not fit beside the spark, which then gives way
+  (`stat.md`); a DonutChart's is the square inscribed in its hole. The step is read from that box
+  each time it changes size, the figure changes, or a font finishes loading.
 - **On the web** the member measures the figure's text against its box, writes the step it chose
   as the figure's `data-fit`, and the recipe draws that step. The fit is the member's own and no
   package exports it: an application never picks a figure's size. **On iOS** a figure is

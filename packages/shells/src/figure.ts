@@ -4,8 +4,11 @@ import type { Expr } from './dsl'
  * A figure's fit, for the descriptions that draw one (Stat's value,
  * DonutChart's centre): `design/components/README.md` §14. A figure is one line
  * that never breaks inside itself; it is drawn at the first step of its ladder
- * at which its text is no wider than its box, and when none is, at the last
- * step scaled down to the box's width, measured again until it fits.
+ * at which its text is no wider than its box. When none is, a part that gives
+ * way to it (a Stat's spark) is marked `data-yielded`, which its recipe reads
+ * to draw nothing, and the ladder is tried again in the room that leaves. When
+ * still none is, it is drawn at the last step scaled down to the box's width,
+ * measured again until it fits.
  *
  * The React members call `packages/react-ui/src/structure/figure.ts`, which is
  * the same function; neither package exports it, because the fit is the
@@ -19,14 +22,25 @@ import type { Expr } from './dsl'
  * its step as `data-fit`, which the recipe reads, and only at the last step a
  * pixel font size. It writes an attribute only when its value differs, so the
  * framework that patches the element's other attributes leaves this one alone.
+ * The part that gives way is drawn while the figure is measured beside it, so
+ * a box that widens gets it back, and it is drawn while there is no figure.
  */
 const FIT: Expr = [
-  '(figureElement: HTMLElement, figureLadder: readonly string[]): void => {',
+  '(figureElement: HTMLElement, figureLadder: readonly string[], figureYielding: HTMLElement | null | undefined = null): void => {',
   'if (figureLadder.length === 0) return;',
   "if (figureElement.style.fontSize !== '') figureElement.style.fontSize = '';",
+  "if (figureYielding !== null && figureYielding !== undefined && figureYielding.dataset['yielded'] !== undefined) delete figureYielding.dataset['yielded'];",
+  'const figureStepDown = (): boolean => {',
   'for (const figureStep of figureLadder) {',
   "if (figureElement.dataset['fit'] !== figureStep) figureElement.dataset['fit'] = figureStep;",
-  'if (figureElement.scrollWidth <= figureElement.clientWidth) return',
+  'if (figureElement.scrollWidth <= figureElement.clientWidth) return true',
+  '}',
+  'return false',
+  '};',
+  'if (figureStepDown()) return;',
+  'if (figureYielding !== null && figureYielding !== undefined) {',
+  "figureYielding.dataset['yielded'] = '';",
+  'if (figureStepDown()) return',
   '}',
   'let figureSize = Number.parseFloat(getComputedStyle(figureElement).fontSize);',
   'for (let figureTry = 0; figureTry < 4; figureTry += 1) {',
@@ -47,12 +61,12 @@ const FIT: Expr = [
 export const FIGURE_DERIVED: Readonly<Record<string, Expr>> = {
   fitFigure: FIT,
   observeFigure: [
-    '(figureElement: HTMLElement | null | undefined, figureLadder: readonly string[]): (() => void) => {',
-    'if (figureElement === null || figureElement === undefined) return () => undefined;',
+    '(figureElement: HTMLElement | null | undefined, figureLadder: readonly string[], figureYielding: HTMLElement | null | undefined = null): (() => void) => {',
+    "if (figureElement === null || figureElement === undefined) { if (figureYielding !== null && figureYielding !== undefined && figureYielding.dataset['yielded'] !== undefined) delete figureYielding.dataset['yielded']; return () => undefined }",
     'const figureFixed: HTMLElement = figureElement;',
-    'fitFigure(figureFixed, figureLadder);',
+    'fitFigure(figureFixed, figureLadder, figureYielding);',
     'let figureFrame: number | null = null;',
-    'const figureRefit = () => { if (figureFrame !== null) return; figureFrame = requestAnimationFrame(() => { figureFrame = null; if (figureFixed.isConnected) fitFigure(figureFixed, figureLadder) }) };',
+    'const figureRefit = () => { if (figureFrame !== null) return; figureFrame = requestAnimationFrame(() => { figureFrame = null; if (figureFixed.isConnected) fitFigure(figureFixed, figureLadder, figureYielding) }) };',
     "const figureObserver = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(figureRefit);",
     'const figureBox = figureFixed.parentElement;',
     'if (figureObserver !== null && figureBox !== null) figureObserver.observe(figureBox);',

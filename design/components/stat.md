@@ -60,7 +60,7 @@ small-vocabulary law prevents.
 | footer secondary | `text.sm` quartet · `--pm-text-muted` |
 | value | `text.3xl` quartet (carries the title weight: the personality's, or the system file's `overrides.type.titleWeight`) · `--pm-text-primary` · `numeric`: `font-variant-numeric: var(--pm-font-numeric)` *(figures align in the theme's own font; the value never switches to a mono family)* · a figure (The value's fit, below): `white-space: nowrap`, `min-inline-size: 0`, its line box `text.3xl`'s at every step |
 | value, stepped | `data-fit="2xl"`, `"xl"`, `"lg"`: that step's size and tracking, nothing else |
-| value row | with `spark`: flex row · `align-items: baseline` · `justify-content: space-between` · gap `--pm-space-3` · spark `flex: none` at the inline end. The number comes first and the spark follows it. The spark sits on the value's baseline, as an inline glyph should, and each end of the row holds one of its two items. Centring the spark beside the value at a fixed gap is rejected for these reasons. `space-between` sets the spacing, so the gap is only a minimum. Without `spark` nothing changes, because no wrapper is rendered when there is nothing to wrap |
+| value row | with `spark`: flex row · `align-items: baseline` · `justify-content: space-between` · gap `--pm-space-3` · spark `flex: none` at the inline end, `display: none` under `data-yielded` (The value's fit, below). The number comes first and the spark follows it. The spark sits on the value's baseline, as an inline glyph should, and each end of the row holds one of its two items. Centring the spark beside the value at a fixed gap is rejected for these reasons. `space-between` sets the spacing, so the gap is only a minimum. Without `spark` nothing changes, because no wrapper is rendered when there is nothing to wrap |
 | delta | `text.sm` · `Icon "up"/"down"` `sm` + value, gap `--pm-space-1` · `white-space: nowrap`, because its value is a figure · `positive` → `--pm-success-text` · not → `--pm-danger-text` |
 | description | `text.xs` · `--pm-text-muted` |
 | trend placeholder | Badge's box (`composes: badge` from Badge's recipe, with no variant, so no colour) around `<Skeleton textStep="xs" width={7}>`: the chip's padding, border and line, so the label row keeps the chip's height |
@@ -81,8 +81,19 @@ uses.
 The value is a figure (`design/components/README.md` §14): one line that never breaks inside
 itself, in any currency, at any width and at the reader's largest text size. Its ladder is
 `text.3xl`, `text.2xl`, `text.xl`, `text.lg`. It is drawn at the first step at which it fits the
-value row (less the spark, which never shrinks), and when even `text.lg` is too wide, at `text.lg`
-scaled down to the row's width. The step is written as `data-fit` on the value.
+value row (less the spark, which never shrinks). When even `text.lg` does not fit beside the spark,
+the spark gives way: it is not drawn (`data-yielded` on its wrapper), and the value is drawn at the
+first step at which it fits the whole row. When even `text.lg` is too wide for the whole row, the
+value is drawn at `text.lg` scaled down to the row's width. The step is written as `data-fit` on
+the value.
+
+`text.lg` is the floor the spark gives way at because it is the smallest step a figure is drawn at
+by design; below it, a value beside a spark in a narrow card is scaled until it cannot be read.
+The spark is not moved to a line of its own, because the value row would grow and the stat would
+no longer be as tall as its neighbours. A spark that gives way is out of the accessibility tree
+with its name; a delta or a trend chip, where the stat has one, says the movement in words. While
+loading, the spark's placeholder is drawn. On iOS and Android the spark does not give way: the
+value beside it is scaled down at the last step.
 
 A value that fits is drawn at `text.3xl`, as before. A step keeps `text.3xl`'s family, weight and
 line box, so a stepped stat is as tall as its neighbours in a Dashboard's row, and its delta and

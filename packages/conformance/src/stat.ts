@@ -10,7 +10,7 @@ import { installTestTheme } from '@polymorph/engine/testing'
  * statement reads it (`docs/conformance.md`). This law reads the sentence a
  * shell speaks by default and the one a host passes in `deltaLabel`, with what
  * `deltaLabel` is given, and measures the value's lines and its step in a box
- * narrower than the figure.
+ * narrower than the figure, and whether a spark beside it gives way.
  */
 
 /** What `deltaLabel` is given: the delta, with its sentiment resolved. */
@@ -26,6 +26,7 @@ export interface StatLawProps {
   value: string
   delta?: { value: string; direction: 'up' | 'down'; positive?: boolean }
   deltaLabel?: (delta: StatDeltaFacts) => string
+  spark?: readonly number[]
   loading?: boolean
 }
 
@@ -74,6 +75,19 @@ const figure = (): HTMLElement => {
   if (element === null) throw new Error('the Stat drew no fitted value')
   return element
 }
+
+/** The spark's wrapper, the element after the value in the value row. */
+const spark = (): HTMLElement => {
+  const element = figure().nextElementSibling
+  if (!(element instanceof HTMLElement)) throw new Error('the Stat drew no spark beside its value')
+  return element
+}
+
+/** Whether the element is laid out at all: an element that is not drawn has no boxes. */
+const drawn = (element: Element): boolean => element.getClientRects().length > 0
+
+/** A trend of twelve points, which a Sparkline draws at its own width. */
+const TREND = [180, 195, 190, 210, 220, 216, 240, 251, 248, 262, 270, 284]
 
 /** The number of lines the element's text is laid out on, from its line boxes. */
 const lines = (element: Element): number => {
@@ -178,6 +192,34 @@ export function statLaw({ shell, mount }: StatLaw): void {
       await vi.waitFor(() => expect(figure().dataset['fit']).toBe('lg'))
       await vi.waitFor(() => expect(overrun(figure())).toBeLessThanOrEqual(1))
       expect(lines(figure())).toBe(1)
+    })
+
+    it('keeps its spark beside a value that fits beside it', async () => {
+      await mount({ label: 'Revenue', value: '$173.8K', spark: TREND })
+      narrow('20rem')
+      await vi.waitFor(() => expect(figure().dataset['fit']).toBe('3xl'))
+      expect(drawn(spark())).toBe(true)
+      expect(spark().hasAttribute('data-yielded')).toBe(false)
+    })
+
+    it('lets its spark give way where the last step does not fit beside it, and does not scale the value', async () => {
+      await mount({ label: 'Revenue', value: '$173.8K', spark: TREND })
+      narrow('8rem')
+      await vi.waitFor(() => expect(spark().hasAttribute('data-yielded')).toBe(true))
+      expect(drawn(spark())).toBe(false)
+      expect(figure().style.fontSize).toBe('')
+      expect(lines(figure())).toBe(1)
+      expect(overrun(figure())).toBeLessThanOrEqual(1)
+    })
+
+    it('draws its spark again when its box widens', async () => {
+      await mount({ label: 'Revenue', value: '$173.8K', spark: TREND })
+      narrow('8rem')
+      await vi.waitFor(() => expect(spark().hasAttribute('data-yielded')).toBe(true))
+      root().style.inlineSize = '20rem'
+      await vi.waitFor(() => expect(spark().hasAttribute('data-yielded')).toBe(false))
+      expect(drawn(spark())).toBe(true)
+      expect(figure().dataset['fit']).toBe('3xl')
     })
 
     it('fits again when its box widens', async () => {

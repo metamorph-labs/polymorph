@@ -115,6 +115,7 @@ export default function Stat(given: StatProps): JSX.Element {
   )
   return scope(() => {
     const figure = elementRef<HTMLElement>()
+    const sparkBox = elementRef<HTMLElement>()
     const positive = createDerived(() =>
       props.delta === undefined
         ? undefined
@@ -122,13 +123,31 @@ export default function Stat(given: StatProps): JSX.Element {
     )
     const fitFigure = createDerived(
       () =>
-        (figureElement: HTMLElement, figureLadder: readonly string[]): void => {
+        (
+          figureElement: HTMLElement,
+          figureLadder: readonly string[],
+          figureYielding: HTMLElement | null | undefined = null,
+        ): void => {
           if (figureLadder.length === 0) return
           if (figureElement.style.fontSize !== '') figureElement.style.fontSize = ''
-          for (const figureStep of figureLadder) {
-            if (figureElement.dataset['fit'] !== figureStep)
-              figureElement.dataset['fit'] = figureStep
-            if (figureElement.scrollWidth <= figureElement.clientWidth) return
+          if (
+            figureYielding !== null &&
+            figureYielding !== undefined &&
+            figureYielding.dataset['yielded'] !== undefined
+          )
+            delete figureYielding.dataset['yielded']
+          const figureStepDown = (): boolean => {
+            for (const figureStep of figureLadder) {
+              if (figureElement.dataset['fit'] !== figureStep)
+                figureElement.dataset['fit'] = figureStep
+              if (figureElement.scrollWidth <= figureElement.clientWidth) return true
+            }
+            return false
+          }
+          if (figureStepDown()) return
+          if (figureYielding !== null && figureYielding !== undefined) {
+            figureYielding.dataset['yielded'] = ''
+            if (figureStepDown()) return
           }
           let figureSize = Number.parseFloat(getComputedStyle(figureElement).fontSize)
           for (let figureTry = 0; figureTry < 4; figureTry += 1) {
@@ -151,16 +170,26 @@ export default function Stat(given: StatProps): JSX.Element {
         (
           figureElement: HTMLElement | null | undefined,
           figureLadder: readonly string[],
+          figureYielding: HTMLElement | null | undefined = null,
         ): (() => void) => {
-          if (figureElement === null || figureElement === undefined) return () => undefined
+          if (figureElement === null || figureElement === undefined) {
+            if (
+              figureYielding !== null &&
+              figureYielding !== undefined &&
+              figureYielding.dataset['yielded'] !== undefined
+            )
+              delete figureYielding.dataset['yielded']
+            return () => undefined
+          }
           const figureFixed: HTMLElement = figureElement
-          fitFigure.value(figureFixed, figureLadder)
+          fitFigure.value(figureFixed, figureLadder, figureYielding)
           let figureFrame: number | null = null
           const figureRefit = () => {
             if (figureFrame !== null) return
             figureFrame = requestAnimationFrame(() => {
               figureFrame = null
-              if (figureFixed.isConnected) fitFigure.value(figureFixed, figureLadder)
+              if (figureFixed.isConnected)
+                fitFigure.value(figureFixed, figureLadder, figureYielding)
             })
           }
           const figureObserver =
@@ -180,13 +209,13 @@ export default function Stat(given: StatProps): JSX.Element {
     let release1: (() => void) | undefined
     const effect1 = () => {
       release1?.()
-      const ran = observeFigure.value(figure.value, ['3xl', '2xl', 'xl', 'lg'])
+      const ran = observeFigure.value(figure.value, ['3xl', '2xl', 'xl', 'lg'], sparkBox.value)
       release1 = () => {
         ran()
       }
     }
     watchEffect(
-      createMemo(() => [figure.value, props.value, props.loading]),
+      createMemo(() => [figure.value, sparkBox.value, props.value, props.loading]),
       effect1,
       true,
     )
@@ -235,7 +264,7 @@ export default function Stat(given: StatProps): JSX.Element {
             </span>
           )}
           {props.spark !== undefined ? (
-            <span class={styles.spark}>
+            <span class={styles.spark} ref={sparkBox.attach}>
               {props.loading ? (
                 <Skeleton shape="rect" size={6} width={9} />
               ) : (

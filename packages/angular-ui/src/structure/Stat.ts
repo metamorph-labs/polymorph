@@ -158,6 +158,7 @@ textStep="3xl"
 @if (e25()) {<!-- spark -->
 <span
 [attr.class]="e26()"
+[pmRef]="sparkBox"
 >@if (e27()) {<pm-skeleton
 shape="rect"
 [size]="e28()"
@@ -312,6 +313,7 @@ export class Stat {
   })
   protected readonly $p = this.$.props
   protected readonly figure = elementRef<HTMLElement>()
+  protected readonly sparkBox = elementRef<HTMLElement>()
   protected readonly positive = derived(() =>
     this.$p.delta === undefined
       ? undefined
@@ -319,12 +321,31 @@ export class Stat {
   )
   protected readonly fitFigure = derived(
     () =>
-      (figureElement: HTMLElement, figureLadder: readonly string[]): void => {
+      (
+        figureElement: HTMLElement,
+        figureLadder: readonly string[],
+        figureYielding: HTMLElement | null | undefined = null,
+      ): void => {
         if (figureLadder.length === 0) return
         if (figureElement.style.fontSize !== '') figureElement.style.fontSize = ''
-        for (const figureStep of figureLadder) {
-          if (figureElement.dataset['fit'] !== figureStep) figureElement.dataset['fit'] = figureStep
-          if (figureElement.scrollWidth <= figureElement.clientWidth) return
+        if (
+          figureYielding !== null &&
+          figureYielding !== undefined &&
+          figureYielding.dataset['yielded'] !== undefined
+        )
+          delete figureYielding.dataset['yielded']
+        const figureStepDown = (): boolean => {
+          for (const figureStep of figureLadder) {
+            if (figureElement.dataset['fit'] !== figureStep)
+              figureElement.dataset['fit'] = figureStep
+            if (figureElement.scrollWidth <= figureElement.clientWidth) return true
+          }
+          return false
+        }
+        if (figureStepDown()) return
+        if (figureYielding !== null && figureYielding !== undefined) {
+          figureYielding.dataset['yielded'] = ''
+          if (figureStepDown()) return
         }
         let figureSize = Number.parseFloat(getComputedStyle(figureElement).fontSize)
         for (let figureTry = 0; figureTry < 4; figureTry += 1) {
@@ -347,16 +368,26 @@ export class Stat {
       (
         figureElement: HTMLElement | null | undefined,
         figureLadder: readonly string[],
+        figureYielding: HTMLElement | null | undefined = null,
       ): (() => void) => {
-        if (figureElement === null || figureElement === undefined) return () => undefined
+        if (figureElement === null || figureElement === undefined) {
+          if (
+            figureYielding !== null &&
+            figureYielding !== undefined &&
+            figureYielding.dataset['yielded'] !== undefined
+          )
+            delete figureYielding.dataset['yielded']
+          return () => undefined
+        }
         const figureFixed: HTMLElement = figureElement
-        this.fitFigure.value(figureFixed, figureLadder)
+        this.fitFigure.value(figureFixed, figureLadder, figureYielding)
         let figureFrame: number | null = null
         const figureRefit = () => {
           if (figureFrame !== null) return
           figureFrame = requestAnimationFrame(() => {
             figureFrame = null
-            if (figureFixed.isConnected) this.fitFigure.value(figureFixed, figureLadder)
+            if (figureFixed.isConnected)
+              this.fitFigure.value(figureFixed, figureLadder, figureYielding)
           })
         }
         const figureObserver =
@@ -378,7 +409,7 @@ export class Stat {
   constructor() {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     watchEffect(
-      () => [this.figure.value, this.$p.value, this.$p.loading],
+      () => [this.figure.value, this.sparkBox.value, this.$p.value, this.$p.loading],
       () => this.effect1(),
       true,
     )
@@ -704,7 +735,11 @@ export class Stat {
 
   private effect1(): void {
     this.release1?.()
-    const ran = this.observeFigure.value(this.figure.value, ['3xl', '2xl', 'xl', 'lg'])
+    const ran = this.observeFigure.value(
+      this.figure.value,
+      ['3xl', '2xl', 'xl', 'lg'],
+      this.sparkBox.value,
+    )
     this.release1 = () => {
       ran()
     }
