@@ -204,7 +204,7 @@ object PMDataTable : PMDataTableRendering {
                 }
             }
             when {
-                empty && emptyState != null -> PMEmptyState(
+                emptyState != null && empty -> PMEmptyState(
                     action = emptyState.action,
                     description = emptyState.description,
                     icon = emptyState.icon,
