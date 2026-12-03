@@ -19,7 +19,8 @@ Relay's Settings screen (in the workbench's demo product) is built on it.
 
 No actions slot, because settings apply instantly (SettingsRow's law). That includes a
 setting the server stores under a revision (§Revisioned saves). A screen that needs a save
-bar is a FormPage, not a SettingsPage.
+bar is a FormPage, not a SettingsPage. A one-line name is an InlineEdit in its row, and a value
+of more lines or fields is a Button in its row that opens a Dialog (`settings-row.md`).
 
 ## Revisioned saves
 
