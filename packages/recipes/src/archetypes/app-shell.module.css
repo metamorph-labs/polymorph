@@ -461,6 +461,17 @@
   }
 }
 
+/* The topbar's actions on a phone. In a window narrower than `30rem`, the phone register's line
+   (`docs/layout.md`), a Button in either slot that draws an icon beside its label draws its icon
+   alone, so a labelled action and the icon-only controls beside it share one row with the menu
+   button. The bar asks and Button's recipe answers (`button.module.css`): its label stays its
+   name, and shows as its name tip. A Button with no icon keeps its label. */
+@media (width < 30rem) {
+  .topbar {
+    --pm-action-label: folded;
+  }
+}
+
 /* Off-screen until it receives keyboard focus, then clearly visible. `raise` on
    the stacking scale is an intra-member lift over the shell's content, not
    chrome and not an overlay. */
