@@ -29,7 +29,13 @@ export interface DataTableColumn<Row> {
   cell?: (row: Row) => VNode | string
   sortable?: boolean
   numeric?: boolean
+  /** The column's width: its content's when absent. */
+  width?: DataTableColumnWidth
 }
+
+export type DataTableColumnWidth = 'fill'
+
+export type DataTableOverflow = 'fit' | 'scroll'
 
 export interface DataTableSort {
   key: string
@@ -102,6 +108,11 @@ export interface DataTableProps<Row> {
    */
   messages?: DataTableMessages
   /**
+   * `fit`, the default: the columns that `fill` give up their room before the table pans.
+   * `scroll`: every column keeps its own width and the table pans when they do not fit.
+   */
+  overflow?: 'scroll' | 'fit'
+  /**
    * Passing it turns selection on, even as an empty set.
    */
   selection?: ReadonlySet<string>
@@ -122,6 +133,7 @@ const props = withDefaults(defineProps<DataTableProps<Row>>(), {
     selectAll: 'Select all',
     selectRow: 'Select row',
   }),
+  overflow: 'fit',
   stickyHeader: undefined,
 })
 const emit = defineEmits<{
@@ -256,6 +268,7 @@ onBeforeUnmount(() => release1?.())
   <div
     ref="root"
     :class="styles.table"
+    :data-overflow="overflow"
     :data-loading="loading ? '' : undefined"
     :data-empty="empty ? '' : undefined"
     :aria-busy="loading ? true : undefined"
@@ -316,7 +329,9 @@ onBeforeUnmount(() => release1?.())
               :sortDirection="sort?.key === column.key ? sort?.direction : undefined"
               @sort="column.sortable && emit('sortChange', sortTo(column))"
             >
-              {{ column.header }}
+              <span :class="styles.content" :data-column="column.key" :data-width="column.width">
+                {{ column.header }}
+              </span>
             </TableHeader>
           </template>
         </TableRow>
@@ -333,7 +348,9 @@ onBeforeUnmount(() => release1?.())
               </TableCell>
               <template v-for="column in columns" :key="column.key">
                 <TableCell :numeric="column.numeric">
-                  <Skeleton textStep="sm" />
+                  <span :class="styles.content" :data-width="column.width">
+                    <Skeleton textStep="sm" />
+                  </span>
                 </TableCell>
               </template>
             </TableRow>
@@ -380,12 +397,14 @@ onBeforeUnmount(() => release1?.())
               </TableCell>
               <template v-for="column in columns" :key="column.key">
                 <TableCell :numeric="column.numeric">
-                  <template v-if="typeof cellOf(column, row) === 'string'">{{
-                    cellOf(column, row)
-                  }}</template>
-                  <template v-else>
-                    <component :is="cellOf(column, row)" />
-                  </template>
+                  <span :class="styles.content" :data-width="column.width">
+                    <template v-if="typeof cellOf(column, row) === 'string'">{{
+                      cellOf(column, row)
+                    }}</template>
+                    <template v-else>
+                      <component :is="cellOf(column, row)" />
+                    </template>
+                  </span>
                 </TableCell>
               </template>
             </TableRow>

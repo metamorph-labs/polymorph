@@ -140,6 +140,11 @@ pans (`data-overflowing`) when the columns do not fit, at any width. A word, an 
 never breaks inside itself, and a column of text wraps at the measure, not a word a line
 (`design/components/table.md`).
 
+`DataTable` has no line either. A column that `fill`s takes the room its other columns leave,
+and with `overflow` at `fit`, the default, gives it up before the table pans, down to a floor
+of two of `--pm-space-10`; every other column keeps its own width. At `scroll` every column
+keeps its own width and the table pans, as Table does (`design/components/data-table.md`).
+
 Charts adapt by measurement rather than by breakpoint: the chart frame measures its plot
 width with `ResizeObserver`, lays marks out in real pixels, and thins band labels to fit
 ([charts.md](charts.md#the-frame)). `Inline` wraps when asked (`wrap`). `SplitPane` keeps

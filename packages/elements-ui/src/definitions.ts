@@ -1899,6 +1899,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
       label: 'string',
       loading: 'boolean',
       messages: 'property',
+      overflow: 'string',
       rowDetail: 'property',
       selection: 'set',
       sort: 'json',

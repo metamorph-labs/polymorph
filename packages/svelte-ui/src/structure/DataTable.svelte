@@ -38,7 +38,13 @@ export interface DataTableColumn<Row> {
   cell?: Snippet<[Row]>
   sortable?: boolean
   numeric?: boolean
+  /** The column's width: its content's when absent. */
+  width?: DataTableColumnWidth
 }
+
+export type DataTableColumnWidth = 'fill'
+
+export type DataTableOverflow = 'fit' | 'scroll'
 
 export interface DataTableSort {
   key: string
@@ -126,6 +132,11 @@ export interface DataTableProps<Row> {
   onSelectionChange?: (next: ReadonlySet<string>) => void
   onSortChange?: (sort: DataTableSort) => void
   /**
+   * `fit`, the default: the columns that `fill` give up their room before the table pans.
+   * `scroll`: every column keeps its own width and the table pans when they do not fit.
+   */
+  overflow?: 'scroll' | 'fit'
+  /**
    * A `Pagination` or a `CursorPagination`, rendered below the table.
    */
   pagination?: Snippet
@@ -172,6 +183,7 @@ let {
   onRowClick,
   onSelectionChange,
   onSortChange,
+  overflow = 'fit',
   pagination,
   rowDetail,
   selection,
@@ -319,6 +331,7 @@ onDestroy(() => release1?.())
   }<div
     bind:this={root}
     class={styles.table}
+    data-overflow={overflow}
     data-loading={(loading) ? '' : undefined}
     data-empty={(empty) ? '' : undefined}
     aria-busy={(loading) ? true : undefined}
@@ -370,8 +383,10 @@ onDestroy(() => release1?.())
                 sortable={column.sortable}
                 sortDirection={sort?.key === column.key ? sort?.direction : undefined}
                 onSort={() => { if (column.sortable) onSortChange?.(sortTo(column)) }}
-                >{column.header
-              }</TableHeader
+                ><span class={styles.content} data-column={column.key} data-width={column.width}
+                  >{column.header
+                }</span
+              ></TableHeader
             >{/each
           }</TableRow
         ></TableHead
@@ -382,7 +397,11 @@ onDestroy(() => release1?.())
                 >{#if selectable}<TableCell><Skeleton shape="circle" size={4} /></TableCell>{/if
                 }{#if expandable}<TableCell><Skeleton shape="circle" size={4} /></TableCell>{/if
                 }{#each columns as column (column.key)
-                  }<TableCell numeric={column.numeric}><Skeleton textStep="sm" /></TableCell
+                  }<TableCell numeric={column.numeric}
+                    ><span class={styles.content} data-width={column.width}
+                      ><Skeleton textStep="sm"
+                    /></span
+                  ></TableCell
                 >{/each
               }</TableRow
             >{/each
@@ -426,12 +445,14 @@ onDestroy(() => release1?.())
                 >{/if
                 }{#each columns as column (column.key)
                   }<TableCell numeric={column.numeric}
-                    >{#if typeof cellOf(column, row) === 'string'
-                      }{cellOf(column, row)
-                    }{:else
-                      }<Render node={cellOf(column, row)}
-                    />{/if
-                  }</TableCell
+                    ><span class={styles.content} data-width={column.width}
+                      >{#if typeof cellOf(column, row) === 'string'
+                        }{cellOf(column, row)
+                      }{:else
+                        }<Render node={cellOf(column, row)}
+                      />{/if
+                    }</span
+                  ></TableCell
                 >{/each
               }</TableRow
               >{#if expandable && canExpand(row) && open.has(getRowId(row))

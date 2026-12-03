@@ -7,10 +7,89 @@
 /* The size container for the bulk bar and pager. The table's scroll port is a
    second, narrower one for the columns. Both are elements, not the viewport. */
 .table {
+  --pm-data-table-floor: max-content;
+  --pm-data-table-fill-size: max-content;
+  --pm-data-table-fill-least: var(--pm-space-0);
+  --pm-data-table-fill-most: calc(var(--pm-space-10) * 3);
+  --pm-data-table-fill-cell: auto;
+
   container-type: inline-size;
   display: flex;
   flex-direction: column;
   inline-size: 100%;
+}
+
+/* Columns -------------------------------------------------------------------
+ *
+ * A data column's header and each of its cells hold their content in one box,
+ * `.content`, which carries the column's `data-width`. The box sizes the
+ * column, because a Table cell takes no class and a table sizes a column from
+ * what its cells ask for.
+ *
+ * By default the box is as wide as its content and wraps at a body cell's
+ * measure, three of `--pm-space-10`, the cap Table's cells already have. The
+ * width is the box's own, so it is also the least width its cell asks for: a
+ * column of short values keeps them whole however short of room the table is,
+ * and a column of text keeps its measure. `min-inline-size: 100%` stretches the
+ * box across a cell that is wider than it, so a figure still sits at the side
+ * `--pm-numeric-align` gives it and a Meter or a Progress takes the whole cell.
+ * A percentage is no least width while the table measures its columns, so it
+ * does not change what the box asks for.
+ *
+ * In a sortable header the box sits in the header's button beside the sort
+ * glyph. There it takes no least width, which would resolve against the button
+ * and push the glyph out of it. */
+.content {
+  display: block;
+  inline-size: max-content;
+  min-inline-size: 100%;
+  max-inline-size: calc(var(--pm-space-10) * 3);
+}
+
+button > .content {
+  min-inline-size: 0;
+}
+
+/* Overflow -------------------------------------------------------------------
+ *
+ * `scroll` keeps Table's floor: the table is never narrower than its columns'
+ * whole widths, and a column that `fill`s is as wide as its content, as any
+ * column is. `fit` lets the fill columns give their room up before the table
+ * pans.
+ *
+ * In `fit` the table's least width is its columns' least widths, not their
+ * whole widths. Every other column asks for the same as it does in `scroll`,
+ * because its box is as wide as its content, so the room the table stops
+ * asking for is the fill columns'. A fill column's cells are `100%` wide, so
+ * the table gives that column everything left once every other column has its
+ * own width, and several fill columns share it. Its box wraps in whatever that
+ * is, down to a floor of two of `--pm-space-10`, the measure under which List
+ * moves a row's meta to its own line. Below the floor the table pans.
+ *
+ * The values are properties set on the root (`scroll`'s with the root's own
+ * rule), so a table in a row's detail follows its own root's `overflow` and not
+ * this one's. Only the grid takes the floor: a Table a detail holds is not a
+ * grid and keeps its own. */
+.table[data-overflow='fit'] {
+  --pm-data-table-floor: 0;
+  --pm-data-table-fill-size: auto;
+  --pm-data-table-fill-least: calc(var(--pm-space-10) * 2);
+  --pm-data-table-fill-most: none;
+  --pm-data-table-fill-cell: 100%;
+}
+
+.table table[role='grid'] {
+  min-inline-size: var(--pm-data-table-floor);
+}
+
+.content[data-width='fill'] {
+  inline-size: var(--pm-data-table-fill-size);
+  min-inline-size: max(var(--pm-data-table-fill-least), 100%);
+  max-inline-size: var(--pm-data-table-fill-most);
+}
+
+button > .content[data-width='fill'] {
+  min-inline-size: var(--pm-data-table-fill-least);
 }
 
 /* `datatable.bulkbar`: `slide-fade`, control class, one space step from the
@@ -56,6 +135,13 @@
 .table th:has(> .expandLabel),
 .table td:has(> .expandCell) {
   inline-size: var(--pm-control-height-sm);
+}
+
+/* A fill column's cells, found by their box. */
+.table td:has(> .content[data-width='fill']),
+.table th:has(> .content[data-width='fill'], > button > .content[data-width='fill']) {
+  inline-size: var(--pm-data-table-fill-cell);
+  max-inline-size: none;
 }
 
 /* The selection column is as wide as its control too, a 16px box. */

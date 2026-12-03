@@ -16,6 +16,7 @@ import {
 } from '@polymorph/registry/behaviour'
 
 import { authPageLaw } from './auth-page'
+import { dataTableColumnsLaw } from './data-table-columns'
 import { dateFieldPressLaw } from './date-field-press'
 import { errorSummaryLaw } from './error-summary'
 import { focusAfterRemovalLaw } from './focus-after-removal'
@@ -350,6 +351,7 @@ export function conformanceLaw({ shell, adapter, galleries, ledger, specs }: She
   listPressLaw(shell, adapter)
   formPageSubmitLaw(shell, adapter)
   sliderWidthLaw(shell, adapter)
+  dataTableColumnsLaw(shell, adapter)
   authPageLaw(shell, adapter)
   dateFieldPressLaw(shell, adapter)
 }

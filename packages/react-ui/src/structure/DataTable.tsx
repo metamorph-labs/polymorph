@@ -27,7 +27,25 @@ import { TableStoodFor } from './table-parts'
  * table holds the set of open rows unless the caller passes `expanded`.
  * `expanded`, `defaultExpanded` and `onExpandedChange` are the three props
  * Collapsible's `open` and AppShell's `collapsed` have.
+ *
+ * A column is as wide as its content unless it says otherwise: a column that
+ * `fill`s takes the room the others leave. With `overflow` at `fit`, the default,
+ * that column gives the room up before the table pans; `scroll` keeps every
+ * column at its own width.
  */
+
+/**
+ * How wide a column is. Without one, a column is as wide as its content and wraps at a body
+ * cell's measure. `fill` takes the room the other columns leave and wraps its text there; in a
+ * `fit` table it gives that room up first, down to a floor.
+ */
+export type DataTableColumnWidth = 'fill'
+
+/**
+ * How the table meets a container narrower than its columns. `fit` gives up the room of the
+ * columns that `fill` before it pans. `scroll` keeps every column at its own width and pans.
+ */
+export type DataTableOverflow = 'fit' | 'scroll'
 
 export interface DataTableColumn<Row> {
   key: string
@@ -36,6 +54,8 @@ export interface DataTableColumn<Row> {
   cell?: (row: Row) => ReactNode
   sortable?: boolean
   numeric?: boolean
+  /** The column's width: its content's when absent. */
+  width?: DataTableColumnWidth
 }
 
 export interface DataTableSort {
@@ -145,6 +165,11 @@ export interface DataTableProps<Row> {
   /** A `Pagination` or a `CursorPagination`, rendered below the table. */
   pagination?: ReactNode
   stickyHeader?: boolean
+  /**
+   * `fit`, the default: the columns that `fill` give up their room before the table pans.
+   * `scroll`: every column keeps its own width and the table pans when they do not fit.
+   */
+  overflow?: DataTableOverflow
   label: string
   /** Omit for the generic English defaults; localized hosts pass their own. */
   messages?: DataTableMessages
@@ -155,6 +180,31 @@ const SKELETON_ROWS = 5
 function defaultCell<Row>(row: Row, key: string): ReactNode {
   const value = (row as Record<string, unknown>)[key]
   return value === undefined || value === null ? '' : String(value)
+}
+
+/**
+ * The box a data column's header and cells hold their content in. It carries the column's
+ * width, because a Table cell takes no class: the recipe sizes the box, and the cell around it
+ * from the box (`data-table.module.css`, Columns).
+ */
+function Content<Row>({
+  column,
+  header = false,
+  children,
+}: {
+  column: DataTableColumn<Row>
+  header?: boolean
+  children: ReactNode
+}) {
+  return (
+    <span
+      className={styles.content}
+      data-column={header ? column.key : undefined}
+      data-width={column.width}
+    >
+      {children}
+    </span>
+  )
 }
 
 /**
@@ -192,6 +242,7 @@ export function DataTable<Row>({
   emptyState,
   pagination,
   stickyHeader,
+  overflow = 'fit',
   label,
   messages = DEFAULT_MESSAGES,
 }: DataTableProps<Row>) {
@@ -315,6 +366,7 @@ export function DataTable<Row>({
     <div
       ref={root}
       className={styles.table}
+      data-overflow={overflow}
       data-loading={loading ? '' : undefined}
       data-empty={empty ? '' : undefined}
       aria-busy={loading ? true : undefined}
@@ -407,7 +459,9 @@ export function DataTable<Row>({
                         : undefined
                     }
                   >
-                    {column.header}
+                    <Content column={column} header>
+                      {column.header}
+                    </Content>
                   </Table.Header>
                 ))}
               </Table.Row>
@@ -429,7 +483,9 @@ export function DataTable<Row>({
                       ) : null}
                       {columns.map((column) => (
                         <Table.Cell key={column.key} numeric={column.numeric}>
-                          <Skeleton textStep="sm" />
+                          <Content column={column}>
+                            <Skeleton textStep="sm" />
+                          </Content>
                         </Table.Cell>
                       ))}
                     </Table.Row>
@@ -494,7 +550,9 @@ export function DataTable<Row>({
                         ) : null}
                         {columns.map((column) => (
                           <Table.Cell key={column.key} numeric={column.numeric}>
-                            {column.cell ? column.cell(row) : defaultCell(row, column.key)}
+                            <Content column={column}>
+                              {column.cell ? column.cell(row) : defaultCell(row, column.key)}
+                            </Content>
                           </Table.Cell>
                         ))}
                       </Table.Row>

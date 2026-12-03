@@ -41,7 +41,13 @@ export interface DataTableColumn<Row> {
   cell?: (row: Row) => JSX.Element | string
   sortable?: boolean
   numeric?: boolean
+  /** The column's width: its content's when absent. */
+  width?: DataTableColumnWidth
 }
+
+export type DataTableColumnWidth = 'fill'
+
+export type DataTableOverflow = 'fit' | 'scroll'
 
 export interface DataTableSort {
   key: string
@@ -129,6 +135,11 @@ export interface DataTableProps<Row> {
   onSelectionChange?: (next: ReadonlySet<string>) => void
   onSortChange?: (sort: DataTableSort) => void
   /**
+   * `fit`, the default: the columns that `fill` give up their room before the table pans.
+   * `scroll`: every column keeps its own width and the table pans when they do not fit.
+   */
+  overflow?: 'scroll' | 'fit'
+  /**
    * A `Pagination` or a `CursorPagination`, rendered below the table.
    */
   pagination?: JSX.Element
@@ -156,12 +167,13 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
   const props = mergeProps(
     {
       loading: false,
+      overflow: 'fit',
       messages: (() => ({
         selected: (count: number) => `${count} selected`,
         selectAll: 'Select all',
         selectRow: 'Select row',
       }))(),
-    } as Defaults<DataTableProps<Row>, 'loading' | 'messages'>,
+    } as Defaults<DataTableProps<Row>, 'loading' | 'overflow' | 'messages'>,
     claimSlot(given),
   )
   return scope(() => {
@@ -288,6 +300,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
     return (
       <div
         class={styles.table}
+        data-overflow={props.overflow}
         data-loading={props.loading ? '' : undefined}
         data-empty={empty.value ? '' : undefined}
         aria-busy={props.loading ? true : undefined}
@@ -366,7 +379,13 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                         column.sortable && props.onSortChange?.(sortTo.value(itemOf(column)))
                       }
                     >
-                      {column.header}
+                      <span
+                        class={styles.content}
+                        data-column={column.key}
+                        data-width={column.width}
+                      >
+                        {column.header}
+                      </span>
                     </TableHeader>
                   )}
                 </Each>
@@ -390,7 +409,9 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                       <Each of={props.columns} by={(column) => column.key} renew>
                         {(column) => (
                           <TableCell numeric={column.numeric}>
-                            <Skeleton textStep="sm" />
+                            <span class={styles.content} data-width={column.width}>
+                              <Skeleton textStep="sm" />
+                            </span>
                           </TableCell>
                         )}
                       </Each>
@@ -462,7 +483,9 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                         <Each of={props.columns} by={(column) => column.key} renew>
                           {(column) => (
                             <TableCell numeric={column.numeric}>
-                              {cellOf.value(itemOf(column), itemOf(row))}
+                              <span class={styles.content} data-width={column.width}>
+                                {cellOf.value(itemOf(column), itemOf(row))}
+                              </span>
                             </TableCell>
                           )}
                         </Each>

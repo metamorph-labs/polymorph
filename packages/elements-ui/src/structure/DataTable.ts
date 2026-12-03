@@ -24,6 +24,7 @@ export const definition: ElementDefinition = {
     label: 'string',
     loading: 'boolean',
     messages: 'property',
+    overflow: 'string',
     rowDetail: 'property',
     selection: 'set',
     sort: 'json',
@@ -59,6 +60,7 @@ export type PolyDataTableElement = MemberElement<
   | 'label'
   | 'loading'
   | 'messages'
+  | 'overflow'
   | 'rowDetail'
   | 'selection'
   | 'sort'

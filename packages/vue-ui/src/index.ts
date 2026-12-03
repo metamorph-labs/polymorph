@@ -201,7 +201,9 @@ export type { DashboardProps } from './archetypes/Dashboard.vue'
 export { default as DataTable } from './structure/DataTable.vue'
 export type {
   DataTableColumn,
+  DataTableColumnWidth,
   DataTableMessages,
+  DataTableOverflow,
   DataTableProps,
   DataTableRowDetail,
   DataTableSort,

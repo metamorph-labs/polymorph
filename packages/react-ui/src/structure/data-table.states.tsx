@@ -73,6 +73,11 @@ const base = {
   label: 'Tickets',
 }
 
+/** The ticket's subject takes the room the other columns leave. */
+const filling: DataTableColumn<Ticket>[] = COLUMNS.map((column) =>
+  column.key === 'subject' ? { ...column, width: 'fill' } : column,
+)
+
 /**
  * An expandable table. `getRowName` returns the row's own name, which the
  * disclosure's name is made from ("Details for …").
@@ -170,6 +175,16 @@ export const states: ComponentStates = {
       name: 'empty — the chrome gives way to a sentence',
       render: () => <DataTable {...base} data={[]} />,
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'a column that fills — it takes the room the other columns leave',
+      render: () => <DataTable {...base} columns={filling} />,
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'scroll — every column keeps its own width and the table pans',
+      render: () => <DataTable {...base} columns={filling} overflow="scroll" />,
+      expect: { 'data-overflow': 'scroll' },
     },
     {
       name: 'with a pagination row',

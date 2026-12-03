@@ -106,6 +106,24 @@ const rowDetail = cond(`expandable && ${ROW_OPEN}`, [
   ]),
 ])
 
+/**
+ * The box a data column's header and cells hold their content in. It carries the column's
+ * width, because a Table cell takes no class: the recipe sizes the box, and the cell around it
+ * from the box. A header's box also names its column, so the table can find a column's header.
+ */
+const content = (children: readonly Node[], header = false) =>
+  el(
+    'span',
+    {
+      class: ['content'],
+      attrs: {
+        ...(header ? { 'data-column': 'column.key' } : {}),
+        'data-width': 'column.width',
+      },
+    },
+    children,
+  )
+
 /** A data cell: the column's own rendering, a node or text, else the row's value as text. */
 const dataCell = each('columns', 'column', 'column.key', [
   member(
@@ -114,11 +132,13 @@ const dataCell = each('columns', 'column', 'column.key', [
     {
       slots: {
         default: [
-          cond(
-            "typeof cellOf(column, row) === 'string'",
-            [text('cellOf(column, row)')],
-            [render('cellOf(column, row)')],
-          ),
+          content([
+            cond(
+              "typeof cellOf(column, row) === 'string'",
+              [text('cellOf(column, row)')],
+              [render('cellOf(column, row)')],
+            ),
+          ]),
         ],
       },
     },
@@ -195,7 +215,7 @@ const head: Node = member(
                           when: 'column.sortable',
                         }),
                       },
-                      slots: { default: [text('column.header')] },
+                      slots: { default: [content([text('column.header')], true)] },
                     },
                   ),
                 ]),
@@ -251,7 +271,11 @@ const body: Node = member(
                         member(
                           'TableCell',
                           { numeric: 'column.numeric' },
-                          { slots: { default: [member('Skeleton', { textStep: lit('sm') })] } },
+                          {
+                            slots: {
+                              default: [content([member('Skeleton', { textStep: lit('sm') })])],
+                            },
+                          },
                         ),
                       ]),
                     ],
@@ -354,6 +378,11 @@ const base = {
 
 const small = { size: 'sm' }
 
+// The ticket's subject takes the room the other columns leave.
+const filling = COLUMNS.map((column) =>
+  column.key === 'subject' ? { ...column, width: 'fill' } : column,
+)
+
 // An expandable table. `getRowName` returns the row's own name, which the disclosure's name
 // is made from ("Details for …").
 const expandable = {
@@ -400,7 +429,14 @@ export default describeMember({
       cell?: (row: Row) => VNode | string
       sortable?: boolean
       numeric?: boolean
+      /** The column's width: its content's when absent. */
+      width?: DataTableColumnWidth
     }`,
+    // How wide a column is. Without one, a column is as wide as its content and wraps at a body
+    // cell's measure. `fill` takes the room the other columns leave and wraps its text there.
+    DataTableColumnWidth: "'fill'",
+    // How the table meets a container narrower than its columns.
+    DataTableOverflow: "'fit' | 'scroll'",
     DataTableSort: '{ key: string; direction: SortDirection }',
     DataTableRowDetail: `<Row> {
       row: Row
@@ -431,6 +467,7 @@ export default describeMember({
   uses: ['EmptyStateProps', 'SortDirection'],
   defaults: {
     loading: 'false',
+    overflow: lit('fit'),
     messages:
       "() => ({ selected: (count: number) => `${count} selected`, selectAll: 'Select all', selectRow: 'Select row' })",
   },
@@ -516,6 +553,7 @@ export default describeMember({
       ref: 'root',
       class: ['table'],
       attrs: {
+        'data-overflow': 'overflow',
         'data-loading': flag('loading'),
         'data-empty': flag('empty'),
         'aria-busy': when('loading', 'true'),
@@ -693,6 +731,16 @@ export default describeMember({
       name: 'empty — the chrome gives way to a sentence',
       props: { ...base, data: [] },
       expect: { 'data-empty': '' },
+    },
+    {
+      name: 'a column that fills — it takes the room the other columns leave',
+      props: { ...base, columns: filling },
+      expect: { 'data-overflow': 'fit' },
+    },
+    {
+      name: 'scroll — every column keeps its own width and the table pans',
+      props: { ...base, columns: filling, overflow: 'scroll' },
+      expect: { 'data-overflow': 'scroll' },
     },
     {
       name: 'with a pagination row',

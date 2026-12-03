@@ -736,6 +736,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
       },
       { name: 'sortable', type: 'boolean', optional: true },
       { name: 'numeric', type: 'boolean', optional: true },
+      {
+        name: 'width',
+        type: "'fill'",
+        optional: true,
+        doc: 'The column’s width: its content’s when absent; `fill` takes the room the others leave.',
+      },
     ],
   },
   DataTableMessages: {
