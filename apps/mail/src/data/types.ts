@@ -152,6 +152,8 @@ export interface Preferences {
   density: Density | 'system'
   signatures: Record<AccountId, RichTextDocument>
   outOfOffice: OutOfOffice
+  /** The mailbox list's share of the split, where the person last left it. Absent until they move it. */
+  listShare?: number
 }
 
 /** A message that arrives during the session: into a seeded conversation, or as a new one. */

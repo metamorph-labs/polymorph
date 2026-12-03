@@ -701,8 +701,9 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   InlineEdit: ['onCommit', 'onEditingChange'],
   // A press on the way back hands the page back to the application, which clears its selection.
   // A press on the page's own way back or on the Refresh control shows nothing until the
-  // application answers.
-  MasterDetailPage: ['onBack', 'onPageBack', 'onRefresh'],
+  // application answers. A key on the split's separator commits the list's share, which the page
+  // passes on in `onCommit`.
+  MasterDetailPage: ['onBack', 'onPageBack', 'onRefresh', 'onCommit'],
   // Enter in the field and a press on the submit Button submit the page's form; the way back and
   // the Refresh control hand the press to the application.
   SearchPage: ['onSubmit', 'onBack', 'onRefresh'],

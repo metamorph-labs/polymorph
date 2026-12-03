@@ -120,7 +120,6 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 | `44rem` | container | `Dashboard` stat row | N columns at ≥ 44rem and two below it, because a stat's figure steps down to fit a half-width card; written in the archetype because the row's gap is the page-scoped `--pm-content-gutter` |
 | `44rem` | container | `Dashboard` body, `DetailPage` body | two columns stack; the secondary region or aside moves under the main one, and a `DetailPage` aside with `stickyAside` stops staying in view |
 | `40rem` | container | `AppShell` page layout, `ListPage`, `FormPage`, `DetailPage`, `SettingsPage`, `Dashboard`, `MasterDetailPage`, `SearchPage`, `ConversationPage` | page padding steps down one space step on each axis |
-| `36rem` | container | `Table` | the table keeps its `max-content` width and its wrapper pans (`data-overflowing`) instead of crushing columns |
 | `36rem` | container | `FilterBar`, `DataTable` bulk bar | control clusters stop sharing a line and each take a full row |
 | `36rem` | container (measured) | `FilterBar` with `fold="narrow"` | the filters leave the row for a panel opened from one control that carries the count of filters in use; above the line they share the row as compact fields of one width |
 | text column basis | container | `SettingsRow` | a control that leaves the label less than twice `--pm-space-9` moves under the label, at the start of its own line |
@@ -134,6 +133,12 @@ sideways, nothing is clipped) is checked by browser tests and the phone proof la
 
 `SettingsRow`'s line is not a breakpoint. The row wraps when the control's own width leaves the
 text column less than its basis, so a wide control and a narrow one stack at different widths.
+
+`Table` has no line either. It is never narrower than its columns' own widths, a column of long
+text asking for no more than a body cell's measure (three of `--pm-space-10`), and its wrapper
+pans (`data-overflowing`) when the columns do not fit, at any width. A word, an id or a figure
+never breaks inside itself, and a column of text wraps at the measure, not a word a line
+(`design/components/table.md`).
 
 Charts adapt by measurement rather than by breakpoint: the chart frame measures its plot
 width with `ResizeObserver`, lays marks out in real pixels, and thins band labels to fit

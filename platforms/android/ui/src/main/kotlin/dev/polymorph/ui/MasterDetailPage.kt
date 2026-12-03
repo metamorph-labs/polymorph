@@ -162,10 +162,11 @@ object PMMasterDetailPage : PMMasterDetailPageRendering {
                     } else {
                         CompositionLocalProvider(LocalPMSplitPaneLayout provides PMSplitPaneLayout.Split) {
                             PMSplitPane(
-                                defaultRatio = PMRecipe.masterDetailListShare.toDouble(),
+                                defaultRatio = props.defaultRatio ?: PMRecipe.masterDetailListShare.toDouble(),
                                 end = { DetailPane(props, focus, refresh) },
                                 endMin = PMRecipe.masterDetailDetailMin.value.toDouble(),
                                 label = props.listLabel,
+                                onCommit = props.onCommit,
                                 start = { ListPane(props, focus, refresh, Modifier.focusRequester(listFocus), hidden = false) },
                                 startMin = PMRecipe.masterDetailListMin.value.toDouble(),
                             )

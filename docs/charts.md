@@ -484,9 +484,25 @@ Solid and Angular members draw the same anatomy from the description builders in
 Tick values come from the d3 scale (`nice()`d, about five on the value axis). Labels come
 from `Intl`. Band labels are never rotated and never clipped. They are thinned to fit, and
 when they can no longer be read, a horizontal `BarChart`, the tooltip or the twin shows the
-names. Tick text is `--pm-text-muted` with tabular figures. The only axis stroke is the zero
+names. Labels along x are thinned by their estimated width and the label gap. Labels stacked down
+a horizontal `BarChart`'s side take a line box each, 1.5 times the text's size. A `Heatmap`'s row
+labels each sit on their own row, so a row label needs only the text at a tight line height, 1.2
+times its size (`ROW_LABEL_LINE`), from one row's centre to the next: twelve rows in a card's
+plot are all named. Tick text is `--pm-text-muted` with tabular figures. The only axis stroke is the zero
 baseline in `--pm-chart-axis`. Gridlines are hairlines in `--pm-chart-grid` on the value
 axis only.
+
+A time axis labels its ticks at the unit its tick step implies. At a step of a day or more it
+writes a date at a granularity: `day`, `week`, `month`, `quarter` or `year` (the engine's
+`granularityFor`). Under a day it writes the time of day: the hour and the minute (`14:30`, or
+`2:30 PM` where the locale writes it so), with the seconds under a minute (`timeUnitFor`). A tick
+at midnight writes the day instead, so an axis that crosses midnight names the day it enters. The
+labels are never finer than the rows: rows of calendar dates (`2026-07-01`) show no time of day,
+and rows on whole minutes show no seconds (`timePrecision`). A row's own label, which the
+tooltip, the live region and the twin write, is its day and its time at the rows' precision,
+joined as the locale joins them (`3 Dec, 14:05`), so two rows at the same time on two days never read alike. A
+`format.granularity` on the x axis labels the ticks and the rows at that granularity whatever the
+step. On iOS and Android a time axis labels its ticks and rows at a day or coarser.
 
 A label is centred on its tick. An x-axis label that centred would be drawn past an end of
 the plot is anchored at that end instead: its start on a tick at the plot's start, its end on
@@ -501,7 +517,15 @@ gives way when the two would come nearer than the gap thinning keeps, where two 
 one. On an axis that drops whole labels (a band axis, `Histogram`'s edges) its tick is dropped
 with it. On an axis whose ticks the scale chooses (a value axis, a time axis) the tick and the
 gridline drawn from it stay, and the tick draws no label. Thinned band labels are never nearer each other
-than the stride, the last one included. `chartBoxLaw` (`packages/conformance/src/chart-box.ts`) holds that no
+than the stride, the last one included.
+
+The scale chooses its ticks by count, not by the width of their labels, so a narrow plot can have
+more ticks than room to label them: fourteen days at a phone's width get a tick every two days, and
+two dates side by side read as one. Where two labels along x would come nearer than the gap, the
+labels are drawn at an even stride, every second or every third, with the first and the last kept
+(the engine's `spaceLabels`, which `anchorAtEnds` runs first). Every tick stays, so the gridlines
+stay evenly spaced. This holds on every axis along x whose ticks the scale chooses: a time or
+linear x on `LineChart`, `AreaChart` and `ScatterChart`, and a horizontal `BarChart`'s value axis. `chartBoxLaw` (`packages/conformance/src/chart-box.ts`) holds that no
 part of a chart is drawn past its inline edges, for every states fixture entry at 942px and
 343px and in both directions. The tests of `BarChart`, `LineChart`, `AreaChart`,
 `ScatterChart`, `Histogram`, `Heatmap`, `DonutChart`, `FunnelChart`, `Treemap` and `Sparkline`

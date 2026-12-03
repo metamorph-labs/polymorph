@@ -139,7 +139,7 @@ internal class PMHeatmapModel(
             val cellHeight = cells.first().height
             val widest = columnLabels.maxOf { PMChartGeometry.textWidth(it, estimate) }
             val columnsKept = PMChartScales.thin(columns, PMChartGeometry.labelCapacity(box.width, widest, PMChartGeometry.LABEL_GAP)).toSet()
-            val rowsKept = PMChartScales.thin(bands, PMChartGeometry.labelCapacity(box.height, estimate * PMChartGeometry.LABEL_LINE, 0.0)).toSet()
+            val rowsKept = PMChartScales.thin(bands, PMChartGeometry.labelCapacity(box.height + GAP, estimate * PMChartGeometry.ROW_LABEL_LINE, 0.0)).toSet()
             xTicks = PMChartCartesian.anchorAtEnds(
                 columns.indices.filter { columns[it] in columnsKept }.map {
                     PMChartAxisTick(columns[it], it * (cellWidth + GAP) + cellWidth / 2, columnLabels[it])

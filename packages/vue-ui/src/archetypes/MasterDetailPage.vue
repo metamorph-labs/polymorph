@@ -26,6 +26,12 @@ export interface MasterDetailPageProps {
    * The way back to the list while the detail is drawn alone.
    */
   backLabel: string
+  /**
+   * The list's share of the split, 0–1, when the split is drawn: SplitPane's `defaultRatio`.
+   * Default `0.32`. A product whose list is the main thing starts it wider, and one that
+   * remembers where a person left the split passes the share `onCommit` last gave it.
+   */
+  defaultRatio?: number
   description?: string
   /**
    * The detail pane while nothing is selected, in the split. Required so the page always decides
@@ -54,8 +60,12 @@ export interface MasterDetailPageProps {
 
 defineOptions({ name: 'MasterDetailPage', inheritAttrs: false })
 
-withDefaults(defineProps<MasterDetailPageProps>(), { refreshing: false, refreshLabel: 'Refresh' })
-const emit = defineEmits<{ back: []; pageBack: []; refresh: [] }>()
+withDefaults(defineProps<MasterDetailPageProps>(), {
+  defaultRatio: 0.32,
+  refreshing: false,
+  refreshLabel: 'Refresh',
+})
+const emit = defineEmits<{ back: []; commit: [ratio: number]; pageBack: []; refresh: [] }>()
 const callerSlots = defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   detail?: (props: Record<string, never>) => unknown
@@ -175,7 +185,14 @@ watch(
           </div>
         </div>
       </template>
-      <SplitPane v-else :label="listLabel" :defaultRatio="0.32" :startMin="240" :endMin="420">
+      <SplitPane
+        v-else
+        :label="listLabel"
+        :defaultRatio="defaultRatio"
+        :startMin="240"
+        :endMin="420"
+        @commit="emit('commit', $event)"
+      >
         <template #start>
           <!-- list -->
           <section

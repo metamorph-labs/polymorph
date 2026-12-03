@@ -27,6 +27,16 @@ lawful section heading for Settings screens.
 No error surface: settings apply instantly and report failure through a toast (Relay's
 pattern, and the rule here). A settings screen that needs validation is a FormPage.
 
+A short value of one line that a person renames where they read it, such as a device's name,
+is an InlineEdit in the row. InlineEdit saves on Enter or its save control and holds its own
+error (`inline-edit.md`). A value of more than one line or more than one field, such as a
+signature or an automatic reply, is not edited in its row, because InlineEdit edits one line of
+plain text and the row has no error surface. Its row's control is a Button (`outline/neutral`)
+that opens a Dialog holding the fields. The Dialog's footer holds
+the one solid Button, which saves, and a field's error belongs to its FormField in the Dialog.
+On a page whose server stores the settings under a revision, every typed or composed value, a
+name included, is edited in a Dialog (`settings-page.md`, Revisioned saves).
+
 Attributes: none on rows beyond composition.
 
 ## Recipe (exact tokens)

@@ -1898,29 +1898,65 @@ enum PMChartAxes {
     }
   }
 
-  /// The labels beside an anchored end that give way to it (`anchorAtEnds`):
-  /// a label at an end of the plot starts or ends there, up to half its width
-  /// nearer its neighbour, and the neighbour's label is not drawn when the two
-  /// would come nearer than the gap the engine thins labels by, where they
-  /// would read as one. Positions are on a plot `length` long over `span`, the
-  /// widths the engine's estimates; nothing gives way before the plot is measured.
+  /// The labels not drawn on an axis whose ticks the scale chose. Where two
+  /// centred neighbours would come nearer than the gap the engine thins labels
+  /// by, labels are left out at an even stride, the first and the last kept
+  /// (`spaceLabels`); every tick stays. Then the labels beside an anchored end
+  /// give way to it (`anchorAtEnds`): a label at an end of the plot starts or
+  /// ends there, up to half its width nearer its neighbour, and the nearest
+  /// drawn label is left out when the two would come nearer than the gap,
+  /// where they would read as one. Positions are on a plot `length` long over
+  /// `span`, the widths the engine's estimates; nothing gives way before the
+  /// plot is measured.
   static func crowded(
     _ ticks: [Double], span: ClosedRange<Double>?, length: CGFloat?, label: (Double) -> String
   ) -> Set<Int> {
     guard let span, let length, length > 0, ticks.count >= 3, span.upperBound > span.lowerBound
     else { return [] }
+    let widths = ticks.map {
+      PMChartMetrics.estimate(label($0), size: PMRecipe.chartTextEstimate)
+    }
+    func at(_ index: Int) -> CGFloat {
+      CGFloat((ticks[index] - span.lowerBound) / (span.upperBound - span.lowerBound)) * length
+    }
     func place(_ index: Int) -> (start: CGFloat, end: CGFloat, anchored: Bool) {
-      let at = CGFloat((ticks[index] - span.lowerBound) / (span.upperBound - span.lowerBound)) * length
-      let width = PMChartMetrics.estimate(label(ticks[index]), size: PMRecipe.chartTextEstimate)
+      let at = at(index)
+      let width = widths[index]
       if at - width / 2 < 0 { return (at, at + width, true) }
       if at + width / 2 > length { return (at - width, at, true) }
       return (at - width / 2, at + width / 2, false)
     }
-    var quiet = Set<Int>()
+    func clear(_ kept: [Int]) -> Bool {
+      zip(kept, kept.dropFirst()).allSatisfy { before, index in
+        (at(index) - widths[index] / 2) - (at(before) + widths[before] / 2)
+          >= PMRecipe.chartLabelGap
+      }
+    }
+    let every = Array(ticks.indices)
+    var drawn = every
+    if !clear(every) {
+      drawn = [0]
+      for most in stride(from: ticks.count - 1, through: 2, by: -1) {
+        let strided = PMChartThinning.kept(ticks.count, capacity: most)
+        if clear(strided) {
+          drawn = strided
+          break
+        }
+      }
+    }
+    var quiet = Set(every).subtracting(drawn)
     let last = ticks.count - 1
-    if place(0).anchored, place(1).start - place(0).end < PMRecipe.chartLabelGap { quiet.insert(1) }
-    if place(last).anchored, place(last).start - place(last - 1).end < PMRecipe.chartLabelGap {
-      quiet.insert(last - 1)
+    let second = drawn.dropFirst().first ?? last
+    let penultimate = drawn.last == last ? drawn.dropLast().last ?? 0 : 0
+    if second < last, place(0).anchored,
+      place(second).start - place(0).end < PMRecipe.chartLabelGap
+    {
+      quiet.insert(second)
+    }
+    if penultimate > 0, place(last).anchored,
+      place(last).start - place(penultimate).end < PMRecipe.chartLabelGap
+    {
+      quiet.insert(penultimate)
     }
     return quiet
   }

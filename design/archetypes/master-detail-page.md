@@ -36,6 +36,8 @@ interface MasterDetailPageProps {
   actions?: ReactNode // vocabulary controls; one primary at most
   list: ReactNode // a List (or a Table or a Tree) with its FilterBar and pagination; the app marks the selected item `current`
   listLabel: string // names the list pane's region and the split's separator
+  defaultRatio?: number // default 0.32: the list's share of the split when it is drawn, SplitPane's defaultRatio
+  onCommit?: (ratio: number) => void // the list's share when a person lets go of the separator or a key moves it, SplitPane's onCommit
   detail?: ReactNode // the selected item's detail; absent means nothing is selected
   emptyState: EmptyStateProps // the detail pane while nothing is selected, in the split
   backLabel: string // the way back to the list in the one-pane arrangement
@@ -99,6 +101,14 @@ has a floor of 420px, where a heading keeps its actions beside it (pixels are ap
 floors, `split-pane.md`). At the breakpoint, at the standard density, the page's content box
 is 704px and the separator 8px, so both floors hold with 36px to spare. The ratio and the floors come from the product
 whose workspace draws this split by hand.
+
+The ratio is the page's default, not its decision. `defaultRatio` and `onCommit` are SplitPane's
+own, passed through under SplitPane's names: a product whose list is the main thing, such as a
+mailbox, starts the list wider, and a product that keeps where a person left the split stores
+the share `onCommit` gives it and passes it back as `defaultRatio`. The floors hold whatever the
+ratio asks. The page takes no controlled `ratio` and no `onRatioChange`: the split is a person's
+to move, and what a product keeps is where they let it go, which `onCommit` reports once per
+release instead of once per frame.
 
 Below it the page draws one pane. While nothing is selected it draws the list. While a detail
 is given it draws the detail under a way back (`Button ghost/neutral/sm icon="back"`, as
@@ -195,6 +205,7 @@ Refreshing).
 role list region
 name list from listLabel
 name divider from listLabel when an item selected
+key ArrowRight activates on divider when an item selected
 role back button when narrow, an item selected
 name back from backLabel when narrow, an item selected
 click activates on back when narrow, an item selected

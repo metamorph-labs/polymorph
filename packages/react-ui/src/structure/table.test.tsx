@@ -127,6 +127,16 @@ describe('the caption', () => {
     render(<Basic grid caption="Tickets" />)
     expect(screen.getByRole('grid', { name: 'Tickets' })).toBeTruthy()
   })
+
+  it('is the table’s only name: `label` names the region that scrolls, not the table', async () => {
+    const host = fixedWidthHost(120)
+    render(<Basic label="Tickets" />, { container: host })
+    const wrapper = host.firstElementChild as HTMLElement
+    await vi.waitFor(() => expect(wrapper.getAttribute('role')).toBe('region'))
+    expect(screen.getByRole('region', { name: 'Tickets' })).toBe(wrapper)
+    expect(screen.queryByRole('table', { name: 'Tickets' })).toBeNull()
+    host.remove()
+  })
 })
 
 describe('sorting', () => {
@@ -871,9 +881,9 @@ describe('opening a row from the keyboard', () => {
 /**
  * Pan, do not crush (`docs/layout.md`).
  *
- * The wrapper is a query container that decides whether the table scrolls.
- * Below the narrow range the table keeps its intrinsic width and scrolls
- * instead of wrapping to one word per line.
+ * The table is never narrower than its columns' own widths, a column of long
+ * text asking for no more than a body cell's measure. When the columns do not
+ * fit, the wrapper scrolls instead of the table wrapping to one word per line.
  *
  * Widths are set on host elements and the window stays 1280 wide, on purpose: a
  * narrow panel on a wide monitor is cramped, and a media query would miss it.
@@ -940,8 +950,7 @@ describe('the narrow container scrolls', () => {
   })
 
   it('leaves a wide enough container unchanged', async () => {
-    // The other side of the threshold, and its reason: an unconditional minimum
-    // would stop prose wrapping, so a table that fits would scroll on a desktop.
+    // A table whose columns fit takes the container's width and does not scroll.
     const { host, wrapper } = tableIn(900)
     await vi.waitFor(() => expect(wrapper.hasAttribute('data-overflowing')).toBe(false))
     expect(wrapper.scrollWidth).toBe(wrapper.clientWidth)
@@ -984,6 +993,115 @@ describe('the narrow container scrolls', () => {
     expect(onSort).toHaveBeenCalledTimes(1)
     sort.focus()
     expect(document.activeElement).toBe(sort)
+    host.remove()
+  })
+})
+
+/**
+ * A column of short values never breaks inside a value, and a column of long text keeps its
+ * measure, in a container wider than a phone and narrower than the columns. The automatic table
+ * layout would shrink the columns that can wrap until the table fits, or until they cannot
+ * shrink further while the table still scrolls.
+ */
+describe('a table whose columns do not fit', () => {
+  const TITLE =
+    'Screen reader reads every data point of the chart while the table beside it stays open'
+  const ADDRESS = `https://status.northwind.example/incidents/${'4f0c9a7e'.repeat(12)}`
+
+  function Issues({ title = TITLE }: { title?: string }) {
+    return (
+      <Table label="Issues">
+        <Table.Head>
+          <Table.Row>
+            <Table.Header>Key</Table.Header>
+            <Table.Header>Title</Table.Header>
+            <Table.Header>Status</Table.Header>
+            <Table.Header>Assignee</Table.Header>
+            <Table.Header>Due</Table.Header>
+            <Table.Header numeric>Points</Table.Header>
+          </Table.Row>
+        </Table.Head>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>WEB-165</Table.Cell>
+            <Table.Cell>{title}</Table.Cell>
+            <Table.Cell>In review</Table.Cell>
+            <Table.Cell>Mireille Okafor</Table.Cell>
+            <Table.Cell>6 December 2026</Table.Cell>
+            <Table.Cell numeric>1,250</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </Table>
+    )
+  }
+
+  /** A cell's measure as a width on the page, its padding included. */
+  function measureOf(cell: HTMLElement): number {
+    const style = getComputedStyle(cell)
+    const measure = parseFloat(style.maxInlineSize)
+    return style.boxSizing === 'border-box'
+      ? measure
+      : measure + parseFloat(style.paddingInlineStart) + parseFloat(style.paddingInlineEnd)
+  }
+
+  /** How many lines the text of a cell runs to. */
+  function lines(cell: HTMLElement): number {
+    const range = document.createRange()
+    range.selectNodeContents(cell)
+    return new Set([...range.getClientRects()].map((rect) => Math.round(rect.top))).size
+  }
+
+  function drawIn(width: number, title?: string) {
+    const host = fixedWidthHost(width)
+    render(<Issues title={title} />, { container: host })
+    const wrapper = host.firstElementChild as HTMLElement
+    const cells = [...host.querySelectorAll('tbody td')] as HTMLElement[]
+    return { host, wrapper, cells }
+  }
+
+  async function issuesIn(width: number, title?: string) {
+    const drawn = drawIn(width, title)
+    await vi.waitFor(() => expect(drawn.wrapper.hasAttribute('data-overflowing')).toBe(true))
+    return drawn
+  }
+
+  it('keeps every id, name, date and figure on one line', () => {
+    const { host, cells } = drawIn(640)
+    const [key, , status, assignee, due, points] = cells
+    for (const cell of [key, status, assignee, due, points]) {
+      expect(lines(cell as HTMLElement), cell?.textContent ?? '').toBe(1)
+    }
+    host.remove()
+  })
+
+  it('gives a column of long text the measure and scrolls instead', async () => {
+    const { host, wrapper, cells } = await issuesIn(640)
+    const title = cells[1] as HTMLElement
+    // The column is as wide as a cell's measure, so the title wraps there and runs a few lines,
+    // not a word a line.
+    expect(Math.abs(title.getBoundingClientRect().width - measureOf(title))).toBeLessThan(1)
+    expect(lines(title)).toBeLessThanOrEqual(4)
+    expect(wrapper.scrollWidth).toBeGreaterThan(wrapper.clientWidth)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+    host.remove()
+  })
+
+  it('breaks a string longer than the measure inside its column, and never widens the page', async () => {
+    const { host, cells } = await issuesIn(640, ADDRESS)
+    const address = cells[1] as HTMLElement
+    expect(Math.abs(address.getBoundingClientRect().width - measureOf(address))).toBeLessThan(1)
+    expect(lines(address)).toBeGreaterThan(1)
+    expect(document.documentElement.scrollWidth).toBeLessThanOrEqual(window.innerWidth)
+    host.remove()
+  })
+
+  it('widens a column of long text when the container has room for it', async () => {
+    const host = fixedWidthHost(1200)
+    render(<Issues />, { container: host })
+    const wrapper = host.firstElementChild as HTMLElement
+    await vi.waitFor(() => expect(wrapper.hasAttribute('data-overflowing')).toBe(false))
+    const title = host.querySelectorAll('tbody td')[1] as HTMLElement
+    expect(title.getBoundingClientRect().width).toBeGreaterThan(measureOf(title))
     host.remove()
   })
 })

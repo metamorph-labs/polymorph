@@ -7,10 +7,10 @@ import { withCode } from './Section'
 
 /**
  * A member's props as a list: the name and a "required" mark, the type under
- * it, then the note. A list, not a Table: below a `36rem` container a Table
- * keeps the width its columns need and scrolls (`table.md`), and a note column
- * of full sentences then becomes one line hundreds of pixels wide. Each entry
- * here wraps at any width.
+ * it, then the note. A list, not a Table: a Table keeps the width its columns
+ * need and scrolls when they do not fit (`table.md`), so on a phone a name, a
+ * type and a note column of full sentences pan sideways. Each entry here wraps
+ * at any width.
  *
  * The order is the reader's: what must be passed first, then the member's own
  * props by name, then the `aria-*` and `data-*` attributes it forwards, which

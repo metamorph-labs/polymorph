@@ -5,8 +5,15 @@ import {
   type AnnotationInk,
   type AnnotationWash,
 } from './annotations'
-import { anchorAtEnds, LABEL_GAP_PX, MARKER_RADIUS, summaryFor } from './cartesian'
-import { formatValue, granularityFor, parseIso } from './format'
+import {
+  anchorAtEnds,
+  categoriesOf,
+  LABEL_GAP_PX,
+  MARKER_RADIUS,
+  summaryFor,
+  timesOf,
+} from './cartesian'
+import { formatTimeTick, formatValue, parseIso, timePrecision, timeUnitFor } from './format'
 import { crisp, rulePath, type PlanePoint } from './geometry'
 import type { MeasuredBox } from './measured-box'
 import { DEFAULT_CHART_MESSAGES } from './messages'
@@ -194,7 +201,6 @@ interface PlaneGeometry {
   yScale: ContinuousScale
   points: (PlanePoint | null)[]
   radiusOf: ((value: number) => number) | null
-  xDisplayFormat: ValueFormat | undefined
   hasZeroX: boolean
   hasZeroY: boolean
   xTicks: AxisTick[]
@@ -270,17 +276,22 @@ function planeGeometry(
     }
   }
 
-  const format: ValueFormat | undefined =
+  // A time axis labels its ticks as LineChart's does (`cartesianGeometry`): at the unit its step
+  // implies, never finer than its points.
+  const unit =
     kind === 'time'
-      ? { style: 'date', granularity: x.format?.granularity ?? granularityFor(xScale.step) }
-      : x.format
+      ? (x.format?.granularity ??
+        timeUnitFor(
+          xScale.step,
+          timePrecision(timesOf(data, x.key).filter((time): time is number => time !== null)),
+        ))
+      : null
 
   return {
     xScale,
     yScale,
     points,
     radiusOf,
-    xDisplayFormat: format,
     hasZeroX: xScale.domain[0] <= 0 && xScale.domain[1] >= 0,
     hasZeroY: yScale.domain[0] <= 0 && yScale.domain[1] >= 0,
     xTicks: anchorAtEnds(
@@ -288,9 +299,9 @@ function planeGeometry(
         key: String(tick),
         at: xScale.at(tick),
         label:
-          kind === 'time'
-            ? formatValue(new Date(tick).toISOString(), format, locale, messages)
-            : formatValue(tick, format, locale),
+          unit === null
+            ? formatValue(tick, x.format, locale)
+            : formatTimeTick(tick, unit, locale, messages),
       })),
       box.width,
       LABEL_GAP_PX,
@@ -351,7 +362,12 @@ export function scatterChartModel(input: ScatterChartInput): ScatterChartModel {
 
   const kind: 'time' | 'linear' = x.scale === 'time' ? 'time' : 'linear'
   const geometry = planeGeometry(input, kind, visible, painted, messages)
-  const categories = categoryLabels(data, x, locale, messages, geometry?.xDisplayFormat)
+  // A point's x as its readout and the twin write it. A time axis with no format of its own
+  // labels each point as LineChart labels a row (`categoriesOf`).
+  const categories =
+    kind === 'time' && x.format === undefined
+      ? categoriesOf(data, x, 'time', locale, messages, geometry?.xScale.step ?? 0)
+      : categoryLabels(data, x, locale, messages)
   const bubbleLabel = bubble === undefined ? '' : (bubble.label ?? bubble.key)
 
   let plot: ScatterPlot | null = null

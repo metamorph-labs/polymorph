@@ -5,6 +5,7 @@ import { h, ref } from 'vue'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import Button from '../controls/Button.vue'
+import SegmentedControl from '../controls/SegmentedControl.vue'
 import { mount } from '../mount'
 import FilterBar from './FilterBar.vue'
 
@@ -79,5 +80,40 @@ describe('FilterBar folds its filters by its own width', () => {
     await render(340, { messages: { filters: 'Filtres' } })
     await vi.waitFor(() => expect(named('Filtres')).not.toBeNull())
     expect(named('Clear filters')).not.toBeNull()
+  })
+})
+
+describe('FilterBar keeps a SegmentedControl at its own width', () => {
+  it('cuts no option short in a wide bar that folds when narrow', async () => {
+    await mount(() =>
+      h('div', { style: { inlineSize: '1100px' } }, [
+        h(
+          FilterBar,
+          { isFiltered: false, onClear: () => {}, fold: 'narrow' },
+          {
+            default: () => [
+              h(SegmentedControl, {
+                size: 'sm',
+                label: 'Show',
+                options: [
+                  { value: 'all', label: 'Everyone' },
+                  { value: 'work', label: 'Work' },
+                  { value: 'personal', label: 'Personal' },
+                  { value: 'favourites', label: 'Favourites' },
+                ],
+              }),
+            ],
+          },
+        ),
+      ]),
+    )
+    await vi.waitFor(() => expect(document.querySelectorAll('[role="radio"]')).toHaveLength(4))
+    expect(bar().hasAttribute('data-folded')).toBe(false)
+    for (const option of document.querySelectorAll<HTMLElement>('[role="radio"]')) {
+      const words = option.lastElementChild as HTMLElement
+      expect(words.scrollWidth, `${option.textContent ?? ''} is cut short`).toBeLessThanOrEqual(
+        words.clientWidth,
+      )
+    }
   })
 })

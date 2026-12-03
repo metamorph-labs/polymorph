@@ -929,6 +929,17 @@ const HEATMAPS: HeatmapInput[] = [
     label: 'Delta',
     box: { width: 200, height: 120 },
   },
+  {
+    // Twelve rows 14.4px apart, a cell and a gap, each tall enough to hold its name.
+    data: Array.from({ length: 12 }, (_, row) => `svc-${row + 1}`).flatMap((service, row) =>
+      ['00', '06', '12', '18'].map((hour, at) => ({ hour, service, errors: (row + 1) * (at + 1) })),
+    ),
+    x: { key: 'hour' },
+    y: { key: 'service' },
+    value: { key: 'errors' },
+    label: 'Errors',
+    box: { width: 300, height: 171 },
+  },
 ]
 
 const RADARS: (Omit<RadarChartInput, 'hidden'> & { hidden?: string[] })[] = [

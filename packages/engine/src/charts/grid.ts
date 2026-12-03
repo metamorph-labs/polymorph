@@ -27,6 +27,19 @@ export const CELL_GAP_PX = 2
 /** The minimum space between two band labels, so they do not read as one. */
 const LABEL_GAP_PX = 12
 
+/**
+ * The pitch a row label needs down the side, as a multiple of the estimated
+ * text size: the text at a tight line height.
+ *
+ * Each row label is centred on its own row, and rows are a fixed pitch apart,
+ * so two labels touch only when the rows are nearer than the text is tall. The
+ * line box the text is set in (`cartesian.ts`, 1.5) is leading, not glyphs, and
+ * reserving it would leave every other row unnamed in rows that hold their
+ * names: twelve rows in a 171px plot are 14.4px apart, and a 12px label fits.
+ * 1.2 is the line height at which two lines of text do not touch.
+ */
+const ROW_LABEL_LINE = 1.2
+
 export interface GridCell {
   /** The pair of band labels this cell sits at, stable across re-renders. */
   key: string
@@ -194,8 +207,10 @@ export function gridGeometry(input: GridInput): GridGeometry | null {
 
   /*
    * Labels are never rotated or clipped, so both axes drop whole labels at an
-   * even stride once they stop fitting: by width along the top, by line boxes
-   * down the side, as on a horizontal bar chart.
+   * even stride once they stop fitting: by width along the top, by the text's
+   * height at a tight line height down the side (`ROW_LABEL_LINE`). Rows are a
+   * pitch apart, a cell and a gap, and the last row has no gap after it, so the
+   * side holds as many labels as pitches fit in its height and one more gap.
    */
   const widest = columns.reduce(
     (most, text) =>
@@ -207,7 +222,10 @@ export function gridGeometry(input: GridInput): GridGeometry | null {
   )
   const columnsKept = new Set(thinLabels(columns, labelCapacity(plot.width, widest, LABEL_GAP_PX)))
   const rowsKept = new Set(
-    thinLabels(rows, labelCapacity(plot.height, ESTIMATED_AXIS_TEXT_PX * 1.5, 0)),
+    thinLabels(
+      rows,
+      labelCapacity(plot.height + CELL_GAP_PX, ESTIMATED_AXIS_TEXT_PX * ROW_LABEL_LINE, 0),
+    ),
   )
 
   return {

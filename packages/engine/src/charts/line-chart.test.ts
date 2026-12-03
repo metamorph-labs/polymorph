@@ -10,6 +10,8 @@ import {
   syncValueAt,
   type LineChartInput,
 } from './line-chart'
+import { ESTIMATED_AXIS_TEXT_PX, LABEL_GAP_PX } from './cartesian'
+import { estimateTextWidth } from './geometry'
 import { readingView } from './reading'
 import type { ChartDatum } from './types'
 
@@ -381,5 +383,120 @@ describe('the measure', () => {
     expect(lineChartReadout(named, model, read(1)).announcement).toBe(
       lineChartReadout(input(), plain, read(1)).announcement,
     )
+  })
+})
+
+/**
+ * A time axis whose step is under a day labels its ticks by the clock, never finer than its rows,
+ * and a row names its day and its time. Times are written without an offset, so they are read
+ * in the test's own time zone and the clock reads what they say.
+ */
+describe('a time axis under a day', () => {
+  /** A local time on 3 December 2026, or on `day`, `minutes` after midnight and `seconds` past the minute. */
+  const at = (minutes: number, seconds = 0, day = 3) => {
+    const clock = (value: number) => String(value).padStart(2, '0')
+    return `2026-12-${clock(day)}T${clock(Math.floor(minutes / 60))}:${clock(minutes % 60)}:${clock(seconds)}`
+  }
+
+  const timed = (rows: string[]): LineChartInput =>
+    input({
+      data: rows.map((t, index) => ({ t, opened: 20 + (index % 7), resolved: 18 + (index % 5) })),
+      x: { key: 't', scale: 'time' },
+      locale: 'en-GB',
+      box: { width: 600, height: 200 },
+    })
+
+  const ticks = (chart: LineChartInput) =>
+    (lineChartModel(chart).axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
+
+  /** An hour, a row a minute, from 14:00. */
+  const HOUR = Array.from({ length: 61 }, (_, minute) => at(14 * 60 + minute))
+
+  it('writes an hour of data as times of day, not as one date', () => {
+    const labels = ticks(timed(HOUR))
+    expect(labels.length).toBeGreaterThanOrEqual(3)
+    for (const label of labels) expect(label).toMatch(/^\d{1,2}:\d{2}$/)
+    expect(labels).toContain('14:30')
+  })
+
+  it('names the day and the time of each row in the readout and the twin', () => {
+    // The locale joins the day and the time: "3 Dec, 14:05", or "3 Dec at 14:05" in WebKit.
+    const chart = timed(HOUR)
+    const model = lineChartModel(chart)
+    expect(lineChartReadout(chart, model, read(5, HOUR.length)).announcement).toMatch(
+      /^3 Dec\b.*\b14:05: Opened/,
+    )
+    expect(model.twin.rows[5]?.[0]).toMatch(/^3 Dec\b.*\b14:05$/)
+  })
+
+  it('writes the day at a tick on midnight, so an axis across days says which', () => {
+    const night = Array.from({ length: 25 }, (_, step) =>
+      step < 12 ? at(22 * 60 + step * 10) : at((step - 12) * 10, 0, 4),
+    )
+    const labels = ticks(timed(night))
+    expect(labels).toContain('4 Dec')
+    expect(
+      labels.filter((label) => label !== '4 Dec').every((label) => /^\d{1,2}:\d{2}$/.test(label)),
+    ).toBe(true)
+  })
+
+  it('adds the seconds when the step is under a minute', () => {
+    const minute = Array.from({ length: 25 }, (_, step) => at(14 * 60, step * 5))
+    const labels = ticks(timed(minute))
+    expect(labels.length).toBeGreaterThanOrEqual(3)
+    for (const label of labels) expect(label).toMatch(/^\d{1,2}:\d{2}:\d{2}$/)
+  })
+
+  it('never writes a time of day for rows of calendar dates', () => {
+    // Three days get ticks every twelve hours from the scale. Calendar dates have no time of day
+    // to show, so the ticks stay dates.
+    const labels = ticks(input({ locale: 'en-GB', box: { width: 600, height: 200 } }))
+    expect(labels).toEqual(['1 Jul', '2 Jul', '3 Jul'])
+  })
+})
+
+describe('the x labels in a narrow plot', () => {
+  /** Fourteen days from 21 November, a row a day. */
+  const FORTNIGHT: ChartDatum[] = Array.from({ length: 14 }, (_, offset) => ({
+    day: new Date(Date.UTC(2026, 10, 21 + offset)).toISOString().slice(0, 10),
+    opened: 20 + offset,
+    resolved: 18 + offset,
+  }))
+
+  /** Where a drawn label's box starts and ends, by its anchor, at the engine's estimate. */
+  const span = (tick: { at: number; label: string; align?: 'start' | 'end' }) => {
+    const width = estimateTextWidth(tick.label, ESTIMATED_AXIS_TEXT_PX)
+    const from =
+      tick.align === 'start'
+        ? tick.at
+        : tick.align === 'end'
+          ? tick.at - width
+          : tick.at - width / 2
+    return [from, from + width] as const
+  }
+
+  it('draws no two labels nearer than the gap at a phone’s width, and keeps every tick', () => {
+    const x =
+      lineChartModel(input({ data: FORTNIGHT, locale: 'en-GB', box: { width: 300, height: 160 } }))
+        .axes?.x ?? []
+    // The scale puts a tick every two days, about as far apart as a date is wide.
+    expect(Math.round((Number(x[1]?.key) - Number(x[0]?.key)) / 86_400_000)).toBe(2)
+    const drawn = x.filter((tick) => tick.label !== '')
+    expect(drawn.length).toBeLessThan(x.length)
+    expect(drawn[0]?.label).toBe('21 Nov')
+    expect(drawn.at(-1)?.label).toBe(x.at(-1)?.label)
+    for (let index = 1; index < drawn.length; index += 1) {
+      const before = drawn[index - 1]
+      const after = drawn[index]
+      if (before === undefined || after === undefined) continue
+      expect(span(after)[0] - span(before)[1]).toBeGreaterThanOrEqual(LABEL_GAP_PX)
+    }
+  })
+
+  it('draws every label where they fit', () => {
+    const x =
+      lineChartModel(input({ data: FORTNIGHT, locale: 'en-GB', box: { width: 640, height: 160 } }))
+        .axes?.x ?? []
+    expect(x.every((tick) => tick.label !== '')).toBe(true)
   })
 })

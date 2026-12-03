@@ -24,6 +24,7 @@ import {
   useMember,
   watchEffect,
   watchMeasured,
+  type Emitted,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/master-detail-page.module.css'
 import { Button, type ButtonProps } from '../controls/Button'
@@ -37,6 +38,12 @@ export interface MasterDetailPageProps {
    * The way back to the list while the detail is drawn alone.
    */
   backLabel: string
+  /**
+   * The list's share of the split, 0–1, when the split is drawn: SplitPane's `defaultRatio`.
+   * Default `0.32`. A product whose list is the main thing starts it wider, and one that
+   * remembers where a person left the split passes the share `onCommit` last gave it.
+   */
+  defaultRatio?: number
   description?: string
   /**
    * The detail pane while nothing is selected, in the split. Required so the page always decides
@@ -132,6 +139,7 @@ icon="back"
 [defaultRatio]="e23()"
 [startMin]="e24()"
 [endMin]="e25()"
+(commit)="h4($event)"
 ><ng-container ngProjectAs="[slot=start]"><!-- list -->
 <section
 [attr.class]="e26()"
@@ -161,6 +169,18 @@ export class MasterDetailPage {
    * The way back to the list while the detail is drawn alone.
    */
   readonly backLabel = input.required<MasterDetailPageProps['backLabel']>()
+  /**
+   * The list's share of the split, 0–1, when the split is drawn: SplitPane's `defaultRatio`.
+   * Default `0.32`. A product whose list is the main thing starts it wider, and one that
+   * remembers where a person left the split passes the share `onCommit` last gave it.
+   */
+  readonly defaultRatio = input<
+    Exclude<MasterDetailPageProps['defaultRatio'], undefined>,
+    MasterDetailPageProps['defaultRatio']
+  >(0.32, {
+    transform: (value: MasterDetailPageProps['defaultRatio']) =>
+      value === undefined ? 0.32 : value,
+  })
   readonly description = input<MasterDetailPageProps['description']>(undefined)
   /**
    * The detail pane while nothing is selected, in the split. Required so the page always decides
@@ -202,6 +222,11 @@ export class MasterDetailPage {
    */
   readonly onBack = output<void>({ alias: 'back' })
   /**
+   * Called with the list's share when a person lets go of the separator and after each key that
+   * moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+   */
+  readonly onCommit = output<number>({ alias: 'commit' })
+  /**
    * Called by the page's own way back, drawn with `pageBackLabel`.
    */
   readonly onPageBack = output<void>({ alias: 'pageBack' })
@@ -211,9 +236,10 @@ export class MasterDetailPage {
    */
   readonly onRefresh = output<void>({ alias: 'refresh' })
   protected readonly $ = useMember({
-    events: ['back', 'pageBack', 'refresh'],
+    events: ['back', 'commit', 'pageBack', 'refresh'],
     props: {
       backLabel: () => this.backLabel(),
+      defaultRatio: () => this.defaultRatio(),
       description: () => this.description(),
       emptyState: () => this.emptyState(),
       listLabel: () => this.listLabel(),
@@ -383,7 +409,7 @@ export class MasterDetailPage {
 
   protected e23(): SplitPaneProps['defaultRatio'] {
     if (this.narrow.value) return undefined as never
-    return 0.32
+    return this.$p.defaultRatio
   }
 
   protected e24(): SplitPaneProps['startMin'] {
@@ -394,6 +420,11 @@ export class MasterDetailPage {
   protected e25(): SplitPaneProps['endMin'] {
     if (this.narrow.value) return undefined as never
     return 420
+  }
+
+  protected h4($event: Emitted<SplitPane['onCommit']>): void {
+    if (this.narrow.value) return
+    this.$.emit(this.onCommit, 'onCommit', $event)
   }
 
   protected e26() {

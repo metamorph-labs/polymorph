@@ -120,7 +120,8 @@ public struct PMMasterDetailPage: PMMasterDetailPageRendering {
             .padding(.leading, theme.defaultDensity.space.s5)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)),
         label: props.listLabel,
-        defaultRatio: Double(PMRecipe.masterDetailListShare),
+        defaultRatio: props.defaultRatio ?? Double(PMRecipe.masterDetailListShare),
+        onCommit: props.onCommit,
         startMin: Double(PMRecipe.masterDetailListMin),
         endMin: Double(PMRecipe.masterDetailDetailMin))
     )

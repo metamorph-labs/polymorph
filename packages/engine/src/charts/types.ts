@@ -95,7 +95,9 @@ export interface ValueFormat {
   maximumFractionDigits?: number
   /**
    * Date granularity, for style 'date' only. A `time` scale derives it from its
-   * tick step. A band of ISO strings sets it (`'month'` turns "2026-08-01" into
+   * tick step, and under a day labels by the clock instead (`docs/charts.md`).
+   * Set on a `time` scale, it labels the ticks and the rows at this granularity
+   * whatever the step. A band of ISO strings sets it (`'month'` turns "2026-08-01" into
    * "Aug"). `Intl` cannot produce `'quarter'`, so its glyph comes from
    * `ChartMessages.quarter`.
    */
@@ -126,7 +128,10 @@ export interface ChartXAxis {
    * summary sentence.
    */
   label?: string
-  /** time scales format from tick granularity via Intl */
+  /**
+   * A `time` scale formats from its tick step through `Intl`: a date at a day
+   * or more, the time of day under that.
+   */
   format?: ValueFormat
   /**
    * Target tick count on continuous scales, which the engine adjusts to clean

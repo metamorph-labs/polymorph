@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { anchorAtEnds } from './cartesian'
+import { anchorAtEnds, spaceLabels } from './cartesian'
 import { formatValue, granularityFor, isIsoDate, parseIso } from './format'
 import { crisp, hitBox, HIT_TARGET_MIN, labelCapacity, nearest2D, nearestIndex } from './geometry'
 import { DEFAULT_CHART_MESSAGES, spokenSummary } from './messages'
@@ -381,6 +381,57 @@ describe('anchorAtEnds: tick labels inside the plot', () => {
 
   it('anchors a label wider than the whole plot at the start', () => {
     expect(anchorAtEnds([tick(20, 'A label far wider than the plot')], 40)[0]?.align).toBe('start')
+  })
+})
+
+describe('spaceLabels: no two labels touch on an axis whose ticks the scale chose', () => {
+  const tick = (at: number, label: string) => ({ key: label, at, label })
+  // A tick every two days across a 300px plot: each date is about 43px wide, and so is the step.
+  const DATES = ['21 Nov', '23 Nov', '25 Nov', '27 Nov', '29 Nov', '1 Dec', '3 Dec', '5 Dec']
+  const step = 300 / (DATES.length - 1)
+
+  it('empties labels at an even stride, keeps the first and the last, and keeps every tick', () => {
+    const spaced = spaceLabels(
+      DATES.map((label, index) => tick(index * step, label)),
+      12,
+    )
+    expect(spaced.map((entry) => entry.at)).toEqual(DATES.map((_, index) => index * step))
+    expect(spaced.map((entry) => entry.label)).toEqual([
+      '21 Nov',
+      '',
+      '25 Nov',
+      '',
+      '29 Nov',
+      '',
+      '',
+      '5 Dec',
+    ])
+  })
+
+  it('leaves an axis whose labels keep the gap as it is', () => {
+    const wide = DATES.map((label, index) => tick(index * 90, label))
+    expect(spaceLabels(wide, 12)).toEqual(wide)
+  })
+
+  it('keeps only the first label when even the first and the last would touch', () => {
+    const spaced = spaceLabels([tick(0, '21 Nov'), tick(20, '23 Nov'), tick(40, '25 Nov')], 12)
+    expect(spaced.map((entry) => entry.label)).toEqual(['21 Nov', '', ''])
+  })
+
+  it('runs before the anchoring, which still gives way beside an anchored end', () => {
+    const kept = anchorAtEnds(
+      DATES.map((label, index) => tick(index * step, label)),
+      300,
+      12,
+      true,
+    )
+    expect(kept).toHaveLength(DATES.length)
+    expect(kept.filter((entry) => entry.label !== '').map((entry) => entry.label)).toEqual([
+      '21 Nov',
+      '25 Nov',
+      '29 Nov',
+      '5 Dec',
+    ])
   })
 })
 

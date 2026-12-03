@@ -26,7 +26,7 @@ columns). Head, Body and Foot take their rows and nothing else.
 | Component | Prop | Type | Default | Notes |
 | --- | --- | --- | --- | --- |
 | `Table` | `stickyHeader` | `boolean` | `false` | |
-| | `caption` | `string \| undefined` | — | names the table, as a `<caption>`. Announced, not drawn |
+| | `caption` | `string \| undefined` | — | **the table's name**, as a `<caption>`. Announced, not drawn. A table a reader finds by its name takes it |
 | | `captionVisible` | `boolean` | `false` | draw it above the table as well |
 | `Table.Head` | `children` | `ReactNode` | — | the header rows |
 | `Table.Body` | `children` | `ReactNode` | — | the body rows |
@@ -50,19 +50,22 @@ Attributes: rows `data-interactive?`, `data-selected?`; headers `data-sortable?`
 | caption, announced | the `visuallyHidden` clip recipe from `conventions/a11y.module.css`: in the accessibility tree, out of the layout |
 | header cell | `text.xs` quartet + `text-transform: uppercase` · `--pm-text-secondary` · padding `--pm-space-3` `--pm-space-4` · border-bottom `1px solid --pm-border-default` · bg `--pm-bg-surface` when sticky (opaque over scroll), else transparent |
 | sortable header | hover `--pm-text-primary` · sort icon `--pm-icon-size-sm`, gap `--pm-space-1`: unsorted `sort` at `--pm-text-muted`, active `sort-asc`/`sort-desc` at `--pm-accent-text` · icon `opacity: 0` at rest, `1` on header hover, sort-button `:focus-visible`, or `[data-active]`, so arrows appear on approach instead of showing permanently in every header · the sort button's focus ring goes around it with a `--pm-space-1` gap (conventions §4, around), because its label reaches its edge; the header cell's padding holds the ring's reach |
-| body cell | `text.sm` quartet · `--pm-text-primary` · padding `--pm-space-3` `--pm-space-4` · border-bottom `1px solid --pm-border-subtle` |
+| body cell | `text.sm` quartet · `--pm-text-primary` · padding `--pm-space-3` `--pm-space-4` · border-bottom `1px solid --pm-border-subtle` · `max-inline-size: calc(--pm-space-10 × 3)`, the measure · `overflow-wrap: anywhere` *(a cell's maximum caps the width its column asks for, not the width it is given: a column of long text asks for the measure and wraps there, and a table with room to spare widens it. `anywhere` breaks only a string longer than its column, such as an address or a hash, so it never widens the page)* |
 | numeric cell/header | `text-align: var(--pm-numeric-align)` · `font-variant-numeric: var(--pm-font-numeric)` *(figures align in the column's own font; a mono-personality theme gets `slashed-zero` from the token. The side is the system's choice, `overrides.numeric.align`: `end` by default, so the ones line up, or `start`, where the column's label begins. Tabular figures stay either way)* |
 | foot cell | the header cell's recipe (`text.xs` quartet + `text-transform: uppercase` · `--pm-text-secondary` · padding `--pm-space-3` `--pm-space-4`) with the border mirrored: border-**top** `1px solid --pm-border-default`, no border-bottom · `numeric` applies as in the body, because a total uses the column's figures *(totals for numeric columns)* |
 | interactive row hover | bg `--pm-bg-subtle` · `cursor: pointer` |
 | selected row | bg `--pm-selection-surface`; selected + hover `--pm-selection-surface-hover` *(selection is its own colour family, not the hover wash; it overrides plain hover. With a hue it has its own hover step. An achromatic system has none: its two selected surfaces are one colour, so a selected row looks the same under the pointer. The fill is the selected surface, not `--pm-selection-bg`: a row's cells hold text in every role, and controls, and the contrast law holds every text role on the selected surface. An achromatic system draws `--pm-selection-bg` as its ink, the colour of primary text)* |
 | sticky header | `position: sticky; top: 0` + border-bottom draws the edge (no shadow, so flat themes do not gain one) · `z-index` `--pm-z-raise` over the rows · the wrapper and each row group after the header `isolation: isolate` *(a positioned box paints over an earlier positioned box, and the rows come after the header: a Checkbox's box and DataTable's detail are positioned, so without the lift each is drawn across the header as it scrolls under it. The wrapper's isolation keeps the lift inside the table, so the header is not raised over the page. A row group's isolation keeps a part that a member in a cell raises, as SplitButton raises its focused half, under the header)* |
 | wrapper | `container-type: inline-size` · `overflow-x: auto` once it overflows *(container-first responsiveness: the wrapper decides whether the table scrolls, and declaring it a container lets the table respond to its width)* |
-| table, narrow container | `min-inline-size: max-content` below a `36rem` **container** *(scroll instead of squeezing: the table keeps the width its columns need and the wrapper scrolls, instead of wrapping every cell to one word per line. Adaptation changes layout, never content, so no cell is hidden. Column priority is rejected; see `data-table.md`)* |
+| table | `inline-size: 100%` · `min-inline-size: max-content` *(scroll instead of squeezing: the table is never narrower than its columns' own widths, a column of long text asking for no more than the body cell's measure, and the wrapper scrolls when they do not fit. A word, an id or a figure never breaks inside itself, and a column of text never runs a word a line. When the columns fit, the room left over is shared among them. Adaptation changes layout, never content, so no cell is hidden. Column priority is rejected; see `data-table.md`)* |
 
-The intrinsic minimum width applies **only below `36rem`, not always**. An always-on
-`max-content` would also stop a prose column from wrapping on a wide screen, so a table
-that fits would scroll sideways on a desktop. `36rem` is a rem literal with a comment,
-because a breakpoint is geometry, not theme (`docs/layout.md`).
+The table's minimum is its columns' own widths **at every width**, and the body cell's
+measure keeps that minimum short. The browser's automatic table layout, with no minimum,
+shrinks the columns that can wrap until the table fits: a column of text runs one word a
+line and an id breaks inside itself, beside badge columns at their full width, and the table
+often scrolls all the same. With the minimum, a prose column wraps at the measure instead,
+and a table pans only when its columns at that measure do not fit. No breakpoint decides
+it: the same rule holds in a phone's column and in a desktop's.
 
 The container is the **wrapper**, not the window. A table in a dashboard's narrow column
 is just as cramped on a 27-inch monitor, and a media query cannot detect that. A member
@@ -106,13 +109,18 @@ else; tables do not animate their data.
 
 Native `<table>` semantics end to end.
 
-**The table carries its own name.** `caption` renders a real `<caption>` as the first
-child of the `<table>`. That is where a table's name belongs, and it is the name a screen
-reader uses when it lists the tables on a page. It is a *different* name from `label`
-below, on purpose. `label` names the scroll region, which exists only while the columns
-overflow, so a table that fits has no other name. That is acceptable when the table is a
-page's main content, but not for a chart twin: a dashboard renders several charts, each
-with a twin, and an uncaptioned twin announces only as "table".
+**The table carries its own name, and `caption` gives it.** `caption` renders a real
+`<caption>` as the first child of the `<table>`. That is where a table's name belongs, and
+it is the name a screen reader uses when it lists the tables on a page. `label` is a
+*different* name, on purpose, and it does not name the table: other members take `label`
+as their accessible name, and Table does not. `label` names the scroll region, which exists
+only while the columns overflow, so a table with a `label` and no `caption` that fits has
+no name at all and announces as "table". A page's main table under a PageHeader can live
+with that. A chart twin cannot: a dashboard renders several charts, each with a twin, and
+an uncaptioned twin announces only as "table". A table that should be found by its name
+takes `caption`, and `label` as well when it may scroll. On iOS and Android the table is one
+accessibility element with no scroll region of its own, so its name there is `caption`, or
+`label` when it has no caption.
 
 By default the caption is announced but not drawn (`captionVisible` draws it), because
 the table's name is usually already on screen, in a PageHeader above it or in the chart

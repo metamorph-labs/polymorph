@@ -938,6 +938,9 @@ internal object PMChartGeometry {
     /** A band label's line, as a multiple of the estimated type size, on a vertical band axis. */
     const val LABEL_LINE = 1.5
 
+    /** A Heatmap row label's pitch, as a multiple of the estimated type size (`ROW_LABEL_LINE`). */
+    const val ROW_LABEL_LINE = 1.2
+
     /** Two end labels' least distance, as a multiple of the estimated type size (`endLabelsFor`). */
     const val END_LABEL_SPACING = 1.4
 
@@ -1041,12 +1044,38 @@ internal object PMChartCartesian {
     }
 
     /**
+     * `spaceLabels`: on an axis whose ticks the scale chose, labels are emptied at an even stride
+     * (`thin`) where two centred neighbours would come nearer than `gap`, the first and the last
+     * kept; every tick stays. Labels that keep the gap are returned as they are.
+     */
+    fun spaceLabels(ticks: List<PMChartAxisTick>, estimate: Double, gap: Double): List<PMChartAxisTick> {
+        val widths = ticks.map { PMChartGeometry.textWidth(it.label, estimate) }
+        fun clear(kept: List<Int>): Boolean = kept.zipWithNext().all { (before, index) ->
+            (ticks[index].at - widths[index] / 2) - (ticks[before].at + widths[before] / 2) >= gap
+        }
+        val every = ticks.indices.toList()
+        if (ticks.size < 3 || clear(every)) return ticks
+        var kept = listOf(0)
+        for (most in ticks.size - 1 downTo 2) {
+            val strided = PMChartScales.thin(every, most)
+            if (clear(strided)) {
+                kept = strided
+                break
+            }
+        }
+        val labelled = kept.toSet()
+        return ticks.mapIndexed { index, tick -> if (index in labelled) tick else tick.copy(label = "") }
+    }
+
+    /**
      * `anchorAtEnds`: a label that centred would leave the plot is anchored at that end, and the
      * label beside an anchored one gives way when the two come nearer than `gap`: dropped, or
-     * emptied when `keepTicks` keeps the scale's ticks.
+     * emptied when `keepTicks` keeps the scale's ticks, whose labels are spaced first
+     * (`spaceLabels`).
      */
     fun anchorAtEnds(ticks: List<PMChartAxisTick>, length: Double, estimate: Double, gap: Double? = null, keepTicks: Boolean = false): List<PMChartAxisTick> {
-        val anchored = ticks.map { tick ->
+        val spaced = if (keepTicks && gap != null) spaceLabels(ticks, estimate, gap) else ticks
+        val anchored = spaced.map { tick ->
             val half = PMChartGeometry.textWidth(tick.label, estimate) / 2
             when {
                 tick.at - half < 0 -> tick.copy(align = PMChartAlign.Start)
@@ -1072,9 +1101,17 @@ internal object PMChartCartesian {
             val (before, after) = if (end < index) anchor to beside else beside to anchor
             return span(after).first - span(before).second < gap
         }
+        /** The nearest tick from `index` towards `step` that draws a label. */
+        fun beside(index: Int, step: Int): Int {
+            var at = index + step
+            while (keepTicks && anchored[at].label.isEmpty() && at > 0 && at < last) at += step
+            return at
+        }
         val dropped = mutableSetOf<Int>()
-        if (crowded(0, 1)) dropped += 1
-        if (crowded(last, last - 1)) dropped += last - 1
+        val second = beside(0, 1)
+        val penultimate = beside(last, -1)
+        if (second < last && crowded(0, second)) dropped += second
+        if (penultimate > 0 && crowded(last, penultimate)) dropped += penultimate
         return if (keepTicks) {
             anchored.mapIndexed { index, tick -> if (index in dropped) tick.copy(label = "") else tick }
         } else {

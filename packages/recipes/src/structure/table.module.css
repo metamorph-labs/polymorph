@@ -30,8 +30,22 @@
   overflow-x: auto;
 }
 
+/* Pan, do not crush ----------------------------------------------------------
+ *
+ * The table is never narrower than its columns' own widths. A column of short
+ * values (an id, a date, a figure, a badge) is as wide as its longest value, so
+ * a word, an id or a number never breaks inside itself. A column of long text
+ * asks for no more than a body cell's measure (`.cell`), so it wraps at that
+ * measure. When the columns do not fit, the wrapper scrolls and no content is
+ * hidden (`docs/layout.md`). When they fit, `inline-size: 100%` shares the room
+ * left over among them.
+ *
+ * The alternative, the browser's automatic layout with no minimum, shrinks the
+ * columns that can wrap first. A column of text then runs one word a line
+ * beside badge columns at full width, and the table often still scrolls. */
 .table {
   inline-size: 100%;
+  min-inline-size: max-content;
   border-collapse: collapse;
 }
 
@@ -56,22 +70,6 @@
   letter-spacing: var(--pm-text-sm-tracking);
   color: var(--pm-text-secondary);
   text-align: start;
-}
-
-/* Pan, do not crush ----------------------------------------------------------
- *
- * Without a minimum width, a narrow table wraps every cell to one word per line.
- * `max-content` keeps the columns at their needed width, the wrapper scrolls,
- * and no content is hidden (`docs/layout.md`).
- *
- * Only in the narrow range, which is the key decision: an unconditional
- * `max-content` would stop prose columns wrapping and make a table that fits
- * scroll sideways on a desktop. `36rem` matches the toolbar's stacking point, a
- * rem literal because a breakpoint is geometry, not theme. */
-@container (width < 36rem) {
-  .table {
-    min-inline-size: max-content;
-  }
 }
 
 .head {
@@ -101,7 +99,15 @@
   composes: focusRing from '../conventions/focus.module.css';
   composes: stateFeedback from '../conventions/motion.module.css';
   padding: var(--pm-space-3) var(--pm-space-4);
-  max-inline-size: calc(var(--pm-space-10) * 5);
+
+  /* The measure. A cell's maximum caps the width its column asks for, not the
+     width it is given: a column of long text asks for three of the largest
+     space step, a short line of the body step, and wraps there, and a table
+     with room to spare still widens it. `anywhere` breaks only a string
+     longer than its column, such as an address or a hash. Every shorter word,
+     id and figure fits its column, because the table is never narrower than
+     its columns. */
+  max-inline-size: calc(var(--pm-space-10) * 3);
   overflow-wrap: anywhere;
   font-family: var(--pm-text-sm-family);
   font-size: var(--pm-text-sm-size);

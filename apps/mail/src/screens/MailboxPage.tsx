@@ -48,6 +48,13 @@ const WINDOW = 50
 
 const ROWS_LOADING = [0, 1, 2, 3, 4, 5, 6, 7]
 
+/**
+ * The list's share of the split until the person moves it. The list is the main thing in a
+ * mailbox, so it starts wider than the page's own default, with room for a subject beside its
+ * time and marks. The detail's floor still holds in a narrow window.
+ */
+const LIST_SHARE = 0.4
+
 export interface MailboxPageProps {
   view: View
   conversationId: string | null
@@ -485,6 +492,8 @@ export function MailboxPage({ view, conversationId }: MailboxPageProps) {
               : MAIL.description.count(total)
         }
         listLabel={MAIL.listLabel}
+        defaultRatio={state.preferences?.listShare ?? LIST_SHARE}
+        onCommit={(listShare) => dispatch({ type: 'preferences', patch: { listShare } })}
         backLabel={MAIL.back}
         onBack={() => navigate(mailPath(view))}
         onRefresh={() => setRefreshing(true)}

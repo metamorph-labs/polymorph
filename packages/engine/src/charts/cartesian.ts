@@ -1,4 +1,13 @@
-import { formatValue, granularityFor, parseIso, type NotationMessages } from './format'
+import {
+  formatInstant,
+  formatTimeTick,
+  formatValue,
+  granularityFor,
+  parseIso,
+  timePrecision,
+  timeUnitFor,
+  type NotationMessages,
+} from './format'
 import { estimateTextWidth, labelCapacity } from './geometry'
 import { spokenSummary } from './messages'
 import {
@@ -90,6 +99,48 @@ function dropRepeats(ticks: readonly AxisTick[]): AxisTick[] {
 }
 
 /**
+ * The ticks of an axis whose ticks the scale chose, with labels emptied at an
+ * even stride where two neighbours would come nearer than `gap`.
+ *
+ * The scale chooses its ticks by count, not by the width of their labels, so a
+ * narrow plot can get more ticks than it has room to label: fourteen days at a
+ * phone's width get a tick every two days, and two dates side by side read as
+ * one ("27 Nov29 Nov"). The labels are then thinned as a band axis's are
+ * (`thinLabels`): every second, every third, at the smallest stride that keeps
+ * each label at least `gap` from the next, with the first and the last kept.
+ * The ticks stay where the scale put them, because a gridline is drawn from
+ * each and the gridlines stay evenly spaced. Widths are estimated
+ * (`ESTIMATED_AXIS_TEXT_PX`). An axis whose labels already keep the gap is
+ * returned as it is.
+ */
+export function spaceLabels(ticks: readonly AxisTick[], gap: number): AxisTick[] {
+  const widths = ticks.map((tick) => estimateTextWidth(tick.label, ESTIMATED_AXIS_TEXT_PX))
+  /** Whether the centred labels at these indices keep the gap from each other. */
+  const clear = (kept: readonly number[]) =>
+    kept.every((index, order) => {
+      const before = kept[order - 1]
+      if (before === undefined) return true
+      const from = (ticks[before]?.at ?? 0) + (widths[before] ?? 0) / 2
+      const to = (ticks[index]?.at ?? 0) - (widths[index] ?? 0) / 2
+      return to - from >= gap
+    })
+  const every = ticks.map((_, index) => index)
+  if (ticks.length < 3 || clear(every)) return [...ticks]
+  // Fewer labels each time, so the stride grows until they are clear. Two
+  // labels that still touch leave the first alone, as a band axis does.
+  let kept = [0]
+  for (let most = ticks.length - 1; most >= 2; most -= 1) {
+    const strided = thinLabels(every, most)
+    if (clear(strided)) {
+      kept = strided
+      break
+    }
+  }
+  const labelled = new Set(kept)
+  return ticks.map((tick, index) => (labelled.has(index) ? tick : { ...tick, label: '' }))
+}
+
+/**
  * An inline axis's ticks, with each label anchored that centred would be drawn
  * past an end of the plot.
  *
@@ -115,8 +166,8 @@ function dropRepeats(ticks: readonly AxisTick[]): AxisTick[] {
  * axis that drops whole labels to keep them apart (a band axis, Histogram's
  * edges) the tick is dropped with its label. On an axis whose ticks the scale
  * chooses (`keepTicks`) the tick stays with an empty label, because a
- * gridline is drawn from it and the gridlines stay evenly spaced. With no
- * `gap` every label is kept.
+ * gridline is drawn from it and the gridlines stay evenly spaced, and its
+ * labels are first spaced (`spaceLabels`). With no `gap` every label is kept.
  *
  * Widths are estimated (`ESTIMATED_AXIS_TEXT_PX`). A tick on the plot's edge
  * is anchored whatever the estimate, because any label there crosses it.
@@ -127,7 +178,8 @@ export function anchorAtEnds(
   gap?: number,
   keepTicks = false,
 ): AxisTick[] {
-  const anchored = ticks.map((tick): AxisTick => {
+  const spaced = keepTicks && gap !== undefined ? spaceLabels(ticks, gap) : ticks
+  const anchored = spaced.map((tick): AxisTick => {
     const half = estimateTextWidth(tick.label, ESTIMATED_AXIS_TEXT_PX) / 2
     if (tick.at - half < 0) return { ...tick, align: 'start' }
     if (tick.at + half > length) return { ...tick, align: 'end' }
@@ -155,9 +207,17 @@ export function anchorAtEnds(
     const [before, after] = end < index ? [anchor, beside] : [beside, anchor]
     return span(after)[0] - span(before)[1] < gap
   }
+  /** The nearest tick from `index` towards `step` that draws a label. */
+  const beside = (index: number, step: 1 | -1) => {
+    let at = index + step
+    while (keepTicks && anchored[at]?.label === '' && at > 0 && at < last) at += step
+    return at
+  }
   const dropped = new Set<number>()
-  if (crowded(0, 1)) dropped.add(1)
-  if (crowded(last, last - 1)) dropped.add(last - 1)
+  const second = beside(0, 1)
+  const penultimate = beside(last, -1)
+  if (second < last && crowded(0, second)) dropped.add(second)
+  if (penultimate > 0 && crowded(last, penultimate)) dropped.add(penultimate)
   return keepTicks
     ? anchored.map((tick, index) => (dropped.has(index) ? { ...tick, label: '' } : tick))
     : anchored.filter((_, index) => !dropped.has(index))
@@ -234,6 +294,20 @@ export interface CartesianGeometry {
   categoryStep: number
 }
 
+/** Each row's time on a time axis, in epoch milliseconds, or `null` where it cannot be read. */
+export function timesOf(data: readonly ChartDatum[], key: string): (number | null)[] {
+  return data.map((row) => {
+    const value = row[key]
+    const parsed = typeof value === 'string' ? parseIso(value) : null
+    return parsed === null ? null : parsed.getTime()
+  })
+}
+
+/** The times a time axis can place, for `timePrecision`. */
+function placed(times: readonly (number | null)[]): number[] {
+  return times.filter((time): time is number => time !== null)
+}
+
 /**
  * The category label for each row: text as written, or a date at its
  * granularity.
@@ -241,6 +315,12 @@ export interface CartesianGeometry {
  * A date-only string is a calendar date and is formatted as one, which is why
  * `parseIso` exists. An axis one day early goes unnoticed until a month
  * boundary.
+ *
+ * On a time axis, a row of calendar dates is labelled at the granularity the
+ * axis's step implies (`Aug` on a monthly axis), as its ticks are. A row with
+ * a time of day is labelled with its day and its time at the precision the
+ * rows carry, whatever the step, so the readout and the twin tell every row
+ * apart. A granularity the axis states labels every row.
  */
 export function categoriesOf(
   data: readonly ChartDatum[],
@@ -250,11 +330,23 @@ export function categoriesOf(
   messages: NotationMessages,
   stepMs = 0,
 ): string[] {
-  const format: ValueFormat | undefined =
-    kind === 'time'
-      ? { style: 'date', granularity: x.format?.granularity ?? granularityFor(stepMs) }
-      : x.format
-  return data.map((row) => formatValue(row[x.key] ?? '', format, locale, messages))
+  if (kind !== 'time') {
+    return data.map((row) => formatValue(row[x.key] ?? '', x.format, locale, messages))
+  }
+  const stated = x.format?.granularity
+  if (stated !== undefined) {
+    const format: ValueFormat = { style: 'date', granularity: stated }
+    return data.map((row) => formatValue(row[x.key] ?? '', format, locale, messages))
+  }
+  const times = timesOf(data, x.key)
+  const precision = timePrecision(placed(times))
+  const unit = precision === 'day' ? granularityFor(stepMs) : precision
+  return data.map((row, index) => {
+    const time = times[index]
+    return time === null || time === undefined
+      ? formatValue(row[x.key] ?? '', undefined, locale)
+      : formatInstant(time, unit, locale, messages)
+  })
 }
 
 /**
@@ -320,27 +412,34 @@ export function cartesianGeometry(input: CartesianInput): CartesianGeometry | nu
       const parsed = typeof value === 'string' ? parseIso(value) : null
       return parsed === null ? null : scale.at(parsed.getTime())
     }
-    positions = data.map((row) => {
-      const raw = row[x.key]
+    const times = kind === 'time' ? timesOf(data, x.key) : []
+    positions = data.map((row, index) => {
       // A row the axis cannot place gets no position. `0` would put a mark at the
       // domain's left edge for a value that was never parsed.
-      if (kind === 'linear')
+      if (kind === 'linear') {
+        const raw = row[x.key]
         return typeof raw === 'number' && Number.isFinite(raw) ? scale.at(raw) : null
-      const parsed = typeof raw === 'string' ? parseIso(raw) : null
-      return parsed === null ? null : scale.at(parsed.getTime())
+      }
+      const time = times[index]
+      return time === null || time === undefined ? null : scale.at(time)
     })
-    const format: ValueFormat | undefined =
+    /*
+     * A time axis labels its ticks at the unit its step implies, never finer
+     * than its rows: hours and minutes under a day (`timeUnitFor`), a date at
+     * a day or more.
+     */
+    const unit =
       kind === 'time'
-        ? { style: 'date', granularity: x.format?.granularity ?? granularityFor(scale.step) }
-        : x.format
+        ? (x.format?.granularity ?? timeUnitFor(scale.step, timePrecision(placed(times))))
+        : null
     categoryTicks = dropRepeats(
       scale.ticks.map((tick) => ({
         key: String(tick),
         at: scale.at(tick),
         label:
-          kind === 'time'
-            ? formatValue(new Date(tick).toISOString(), format, input.locale, input.messages)
-            : formatValue(tick, format, input.locale),
+          unit === null
+            ? formatValue(tick, x.format, input.locale)
+            : formatTimeTick(tick, unit, input.locale, input.messages),
       })),
     )
   } else {

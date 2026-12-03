@@ -2582,6 +2582,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     member: 'MasterDetailPage',
     props: {
       backLabel: 'string',
+      defaultRatio: 'number',
       description: 'string',
       emptyState: 'json',
       listLabel: 'string',
@@ -2592,6 +2593,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     },
     events: {
       onBack: { type: 'poly-back' },
+      onCommit: { type: 'poly-commit' },
       onPageBack: { type: 'poly-page-back', listened: true },
       onRefresh: { type: 'poly-refresh', listened: true },
     },

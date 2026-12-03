@@ -2110,6 +2110,8 @@ fun PMMasterDetailPage(
     onBack: () -> Unit,
     description: String? = null,
     actions: PMContent? = null,
+    defaultRatio: Double? = null,
+    onCommit: ((Double) -> Unit)? = null,
     detail: PMContent? = null,
     pageBackLabel: String? = null,
     onPageBack: (() -> Unit)? = null,
@@ -2117,7 +2119,7 @@ fun PMMasterDetailPage(
     refreshing: Boolean? = null,
     refreshLabel: String? = null,
 ) {
-    PMMasterDetailPage.Render(PMMasterDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, list = list, listLabel = listLabel, emptyState = emptyState, backLabel = backLabel, onBack = onBack, description = description, actions = actions, detail = detail, pageBackLabel = pageBackLabel, onPageBack = onPageBack, onRefresh = onRefresh, refreshing = refreshing, refreshLabel = refreshLabel))
+    PMMasterDetailPage.Render(PMMasterDetailPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, list = list, listLabel = listLabel, emptyState = emptyState, backLabel = backLabel, onBack = onBack, description = description, actions = actions, defaultRatio = defaultRatio, onCommit = onCommit, detail = detail, pageBackLabel = pageBackLabel, onPageBack = onPageBack, onRefresh = onRefresh, refreshing = refreshing, refreshLabel = refreshLabel))
 }
 
 /** Menu, drawn by `PMMenu` from its props given as arguments: the properties of `PMMenuProps`. */

@@ -614,6 +614,12 @@ object PMRecipe {
     const val chartLineEstimate: Float = 1.5f
 
     /**
+     * The pitch a Heatmap's row label needs down the side, as a multiple of `chartTextEstimate`:
+     * the engine's `ROW_LABEL_LINE`. 1.2, from `packages/engine/src/charts/grid.ts`.
+     */
+    const val chartRowLineEstimate: Float = 1.2f
+
+    /**
      * A month's length in days when a time axis's stated granularity sets its tick count, the
      * engine's `GRANULARITY_MS`. 30.44, from `packages/engine/src/charts/cartesian.ts`.
      */

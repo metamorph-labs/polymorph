@@ -216,3 +216,35 @@ describe('the heatmap selection', () => {
     expect(heatmapSelection(input({ data }), model, { index: 5, series: 0 })).toBeNull()
   })
 })
+
+describe('the row labels', () => {
+  const SERVICES = Array.from({ length: 12 }, (_, index) => `service-${index + 1}`)
+  const TWELVE: ChartDatum[] = SERVICES.flatMap((service) =>
+    ['00:00', '01:00', '02:00'].map((hour) => ({ hour, service, errors: 1 })),
+  )
+  const rowsAt = (height: number) =>
+    (
+      heatmapModel(
+        input({
+          data: TWELVE,
+          x: { key: 'hour' },
+          y: { key: 'service' },
+          value: { key: 'errors' },
+          box: { width: 460, height },
+        }),
+      ).axes?.y ?? []
+    ).map((tick) => tick.label)
+
+  it('names every row while the rows are as far apart as a label is tall', () => {
+    // Twelve rows in a card's plot, a 12.4px cell and a 2px gap apart: each holds its name.
+    expect(rowsAt(171)).toEqual(SERVICES)
+    expect(rowsAt(192)).toEqual(SERVICES)
+  })
+
+  it('names rows at an even stride, the first and the last kept, once they are nearer than that', () => {
+    const named = rowsAt(120)
+    expect(named.length).toBeLessThan(SERVICES.length)
+    expect(named[0]).toBe(SERVICES[0])
+    expect(named.at(-1)).toBe(SERVICES.at(-1))
+  })
+})
