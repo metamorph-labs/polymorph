@@ -111,9 +111,8 @@ export interface ToastStoreRecord<Content = unknown> extends ToastStoreOptions<C
 }
 
 /**
- * One phase of `toast.promise`, as one value in the form `toast.success` takes:
- * a title string, or an options object without `tone` (the phase sets the
- * tone).
+ * One phase of `toast.promise`, as one value: a title string, or an options
+ * object with its `title` and without `tone`, because the phase sets the tone.
  */
 export type ToastStorePhase<Content = unknown> = string | Omit<ToastStoreOptions<Content>, 'tone'>
 
@@ -123,6 +122,11 @@ export interface ToastStorePromiseSpec<Content = unknown> {
   error: ToastStorePhase<Content>
 }
 
+/**
+ * A tone's shorthand (`toast.success`): the title first, then the other options
+ * without `title` or `tone`. It takes no options object in the first place; one
+ * object with a tone is `toast({ title, tone })`.
+ */
 type Toned<Content> = (
   title: string,
   options?: Omit<ToastStoreOptions<Content>, 'title' | 'tone'>,

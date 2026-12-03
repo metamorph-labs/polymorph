@@ -91,6 +91,12 @@ toast.promise(promise, spec)     // the async outcome as one card (below)
 toast.dismiss(id?)               // omit id ⇒ dismiss all
 ```
 
+The two raising forms take their words differently. `toast` takes one options object, whose
+`title` is required. A tone's shorthand takes the title as its first argument and the other
+options, without `title` or `tone`, as an optional second: `toast.success('Ticket archived',
+{ description })`. A shorthand takes no options object in the first place; one object with a
+tone is `toast({ title, tone: 'success' })`.
+
 ### Lifetime
 
 A toast's tone sets how long it stays when the call sets neither `retained` nor
@@ -113,9 +119,9 @@ immediately: a neutral surface, the `loading` glyph (`spin` ambient) in the tone
 slot, and a pinned duration, because a wait must not time out. When the promise settles,
 the card becomes the `success` / `error` face **in place**, with tone `success` /
 `danger`, and its tone's lifetime: the success face's timer starts then, and the error
-face stays until it is dismissed. Each field takes what `toast.success` takes, as one
-value: a title string, or an options object without `tone` (the phase sets the tone). It
-returns the toast `id` used for the whole lifecycle. A phase is a value, never a function
+face stays until it is dismissed. Each field is one value: a title string, or an options
+object with its `title` and without `tone`, because the phase sets the tone. It returns the
+toast `id` used for the whole lifecycle. A phase is a value, never a function
 of the settled result, because that would be a second signature rather than an overload.
 
 Update in place, the general contract: `toast({ id, … })` with a live toast's `id`
