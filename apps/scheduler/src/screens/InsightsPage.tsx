@@ -168,7 +168,7 @@ export function InsightsPage() {
                   format: { style: 'percent', maximumFractionDigits: 1 },
                 }}
                 baseline={{ value: 0.05, label: words.weeks.target }}
-                size="sm"
+                size="md"
                 label={words.weeks.label}
               />
             </Dashboard.Panel>
@@ -205,9 +205,7 @@ export function InsightsPage() {
                 <Table.Head>
                   <Table.Row>
                     <Table.Header>{words.missed.columns.patient}</Table.Header>
-                    <Table.Header numeric>{words.missed.columns.missed}</Table.Header>
-                    <Table.Header numeric>{words.missed.columns.visits}</Table.Header>
-                    <Table.Header numeric>{words.missed.columns.rate}</Table.Header>
+                    <Table.Header>{words.missed.columns.missed}</Table.Header>
                     <Table.Header>{words.missed.columns.phone}</Table.Header>
                   </Table.Row>
                 </Table.Head>
@@ -217,9 +215,7 @@ export function InsightsPage() {
                       <Table.Cell>
                         <PatientLink patient={line.patient} />
                       </Table.Cell>
-                      <Table.Cell numeric>{String(line.missed)}</Table.Cell>
-                      <Table.Cell numeric>{String(line.visits)}</Table.Cell>
-                      <Table.Cell numeric>{format.percent(line.missed / line.visits)}</Table.Cell>
+                      <Table.Cell>{words.missed.count(line.missed, line.visits)}</Table.Cell>
                       <Table.Cell>{phoneText(line.patient.phone)}</Table.Cell>
                     </Table.Row>
                   ))}

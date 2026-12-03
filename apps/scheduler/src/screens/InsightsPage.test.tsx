@@ -18,7 +18,7 @@ describe('Insights', () => {
     ]) {
       expect(screen.getByRole('heading', { name: panel })).toBeTruthy()
     }
-    expect(screen.getByRole('progressbar', { name: 'Dr Tomas Adeyemi' })).toBeTruthy()
+    expect(screen.getByRole('meter', { name: 'Dr Tomas Adeyemi' })).toBeTruthy()
     await expectAccessible()
   })
 
@@ -29,7 +29,7 @@ describe('Insights', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Clinic' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Mill Lane' }))
     expect(await screen.findByText('8 Oct 2026 to 2 Dec 2026 · Mill Lane')).toBeTruthy()
-    expect(screen.queryByRole('progressbar', { name: 'Dr Ingrid Solberg' })).toBeNull()
+    expect(screen.queryByRole('meter', { name: 'Dr Ingrid Solberg' })).toBeNull()
   })
 
   it('links each patient who misses visits to their record', () => {

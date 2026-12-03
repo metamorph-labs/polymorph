@@ -268,7 +268,7 @@ const today = {
   arrivals: 'Arrivals',
   arrivalsList: 'Visits due next',
   arrivalsEmpty: 'Nobody else is due today.',
-  arrivalDetail: (who: string, room: string) => `${who} · ${room}`,
+  arrivalDetail: (time: string, room: string) => `${time} · ${room}`,
   checkIn: 'Check in',
   checkInLabel: (patient: string) => `Check in ${patient}`,
   waitlist: 'Waiting list',
@@ -306,7 +306,7 @@ const tour = {
   steps: {
     welcome: {
       title: 'Welcome to the desk',
-      body: 'Four things to know before the first patient walks in. It takes half a minute, and you can skip it.',
+      body: 'A few things to know before the first patient walks in. It takes half a minute, and you can skip it.',
     },
     day: {
       title: 'The day, person by person',
@@ -1136,10 +1136,9 @@ const insights = {
     columns: {
       patient: 'Patient',
       missed: 'Missed',
-      visits: 'Visits',
-      rate: 'Share',
       phone: 'Phone',
     },
+    count: (missed: number, visits: number) => `${missed} of ${visits}`,
     none: 'Nobody missed a visit in this period.',
   },
   emptyTitle: 'Nothing to count yet',

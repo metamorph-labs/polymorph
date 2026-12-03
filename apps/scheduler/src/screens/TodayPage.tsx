@@ -424,12 +424,9 @@ export function TodayPage() {
                       {due.map((visit) => (
                         <List.Item
                           key={visit.id}
-                          title={words.visit(
-                            format.time(visit.start),
-                            patientName(app.patient(visit.patientId)),
-                          )}
+                          title={patientName(app.patient(visit.patientId))}
                           description={words.arrivalDetail(
-                            app.person(visit.staffId)?.name ?? WORDS.common.unknownPerson,
+                            format.time(visit.start),
                             app.roomName(visit.clinicId, visit.roomId),
                           )}
                           onSelect={() => ui.openVisit(visit.id)}

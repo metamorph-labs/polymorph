@@ -122,37 +122,51 @@ export function VisitDrawer({ visitId, open, onClose }: VisitDrawerProps) {
     })
   }
 
+  // Nobody arrives for, or misses, a visit on a day that has not come.
+  const dayCome = visit.day <= today
   const footer = !acts ? undefined : visit.status === 'booked' ? (
-    <Inline gap={3} justify="end">
-      <Menu
-        align="end"
-        trigger={<Button variant="outline" tone="neutral" icon="overflow" label={words.more} />}
-        items={[
-          { label: words.noShow, icon: 'denied', onSelect: () => setStatus('no-show') },
-          ...(can.desk
-            ? [
-                { kind: 'separator' as const },
-                {
-                  label: words.cancel,
-                  icon: 'delete' as const,
-                  tone: 'danger' as const,
-                  onSelect: () => ui.cancelVisit(visit.id),
-                },
-              ]
-            : []),
-        ]}
-      />
-      {can.desk ? (
-        <Button
-          variant="outline"
-          tone="neutral"
-          icon="calendar"
-          label={words.move}
-          onClick={() => ui.moveVisit(visit.id)}
+    !dayCome && !can.desk ? undefined : (
+      <Inline gap={3} justify="end">
+        <Menu
+          align="end"
+          trigger={<Button variant="outline" tone="neutral" icon="overflow" label={words.more} />}
+          items={[
+            ...(dayCome
+              ? [
+                  {
+                    label: words.noShow,
+                    icon: 'denied' as const,
+                    onSelect: () => setStatus('no-show'),
+                  },
+                ]
+              : []),
+            ...(can.desk && dayCome ? [{ kind: 'separator' as const }] : []),
+            ...(can.desk
+              ? [
+                  {
+                    label: words.cancel,
+                    icon: 'delete' as const,
+                    tone: 'danger' as const,
+                    onSelect: () => ui.cancelVisit(visit.id),
+                  },
+                ]
+              : []),
+          ]}
         />
-      ) : null}
-      <Button icon="confirm" label={words.checkIn} onClick={() => setStatus('arrived')} />
-    </Inline>
+        {can.desk ? (
+          <Button
+            variant="outline"
+            tone="neutral"
+            icon="calendar"
+            label={words.move}
+            onClick={() => ui.moveVisit(visit.id)}
+          />
+        ) : null}
+        {dayCome ? (
+          <Button icon="confirm" label={words.checkIn} onClick={() => setStatus('arrived')} />
+        ) : null}
+      </Inline>
+    )
   ) : visit.status === 'arrived' ? (
     <Inline gap={3} justify="end">
       <Button

@@ -1,6 +1,14 @@
 import { useState } from 'react'
 
-import { AuthPage, Badge, Button, FormField, PasswordInput, Stack, toast } from '@polymorph/react-ui'
+import {
+  AuthPage,
+  Badge,
+  Button,
+  FormField,
+  PasswordInput,
+  Stack,
+  toast,
+} from '@polymorph/react-ui'
 
 import { firstName } from '../format'
 import { SEEDED_PIN } from '../state/reduce'

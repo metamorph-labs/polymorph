@@ -340,7 +340,6 @@ export function IntakePage({ patientId }: { patientId?: string }) {
         <Stack gap={5}>
           <FormField label={words.fields.conditions} description={words.fields.conditionsHelp}>
             <CheckboxGroup
-              orientation="horizontal"
               options={CONDITIONS.map((value) => ({ value, label: value }))}
               value={draft.conditions}
               onChange={(conditions) => set({ conditions })}
