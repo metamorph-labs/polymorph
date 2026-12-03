@@ -52,6 +52,7 @@
     "./detail-page-media": "./src/detail-page-media.ts",
     "./page-controls": "./src/page-controls.ts",
     "./card-media": "./src/card-media.ts",
+    "./card-warnings": "./src/card-warnings.ts",
     "./dialog-fit": "./src/dialog-fit.ts",
     "./scroll-body": "./src/scroll-body.ts",
     "./modal-focus-return": "./src/modal-focus-return.ts",

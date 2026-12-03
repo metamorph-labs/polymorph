@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 import { Dynamic } from 'solid-js/web'
 
 import {
@@ -14,9 +14,11 @@ import {
   appNavigation,
   claimSlot,
   createDerived,
+  devWarning,
   elementRef,
   resolveSlot,
   scope,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/card.module.css'
@@ -76,6 +78,8 @@ export default function Card(given: CardProps): JSX.Element {
   return scope(() => {
     const uid = createUniqueId()
     const cover = elementRef<HTMLElement>()
+    const mediaPart = elementRef<HTMLElement>()
+    const root = elementRef<HTMLElement>()
     const mediaSlot = resolveSlot(() => props.media)
     const titleId = createDerived(() => `${uid}-title`)
     const navigatesHere = createDerived(
@@ -99,6 +103,23 @@ export default function Card(given: CardProps): JSX.Element {
       event.preventDefault()
       appNavigation()?.(props.href)
     })
+    const coversControls = createDerived(
+      () => (): boolean =>
+        root.value !== null &&
+        cover.value !== null &&
+        [...root.value.querySelectorAll('a, button, input, select, textarea, [tabindex]')].some(
+          (node) => node !== cover.value && !(mediaPart.value?.contains(node) ?? false),
+        ),
+    )
+    const surfaceAround = createDerived(() => (): 'card' | 'panel' | null => {
+      const outside = root.value?.parentElement
+      if (!outside) return null
+      if (outside.closest('[data-member="card"]')) return 'card'
+      const panel = outside.closest('[data-list-page-part="body"]')
+      return panel !== null && panel.parentElement?.getAttribute('data-body') !== 'bare'
+        ? 'panel'
+        : null
+    })
     const pressMedia = createDerived(() => (event: MouseEvent): void => {
       const link = cover.value
       if (props.href === undefined || !link || event.defaultPrevented) return
@@ -118,21 +139,46 @@ export default function Card(given: CardProps): JSX.Element {
         }),
       )
     })
-    let release1: (() => void) | undefined
     const effect1 = () => {
-      release1?.()
+      devWarning(
+        props.href !== undefined && coversControls.value(),
+        'Card: a linked card contains interactive content the stretched link covers, so it cannot be reached. A card needing both a navigation and inner controls is a composition problem — split them.',
+      )
+    }
+    watchEffect(
+      createMemo(() => props.href),
+      effect1,
+      true,
+    )
+    const effect2 = () => {
+      devWarning(
+        surfaceAround.value() === 'card',
+        'Card: a Card is inside another Card. Cards do not nest: two surfaces of one value hide which plane the reader is on. Group inside a Card with a Stack, or make the inner region its own section of the screen.',
+      )
+    }
+    onMount(effect2)
+    const effect3 = () => {
+      devWarning(
+        surfaceAround.value() === 'panel',
+        'Card: a Card is inside a ListPage’s body panel, which is Card’s own surface. Cards do not nest. For a collection of Cards, give the ListPage body="bare", so the Cards sit on the page.',
+      )
+    }
+    onMount(effect3)
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const ran = agentMember({
         member: 'Card',
         element: () => cover.value,
         state: () => ({}),
         actions: { press: () => agentPress(cover.value) },
       })
-      release1 = () => {
+      release4 = () => {
         ran()
       }
     }
-    onMount(effect1)
-    onCleanup(() => release1?.())
+    onMount(effect4)
+    onCleanup(() => release4?.())
     return (
       <Dynamic
         component={props.as}
@@ -153,6 +199,7 @@ export default function Card(given: CardProps): JSX.Element {
         }
         data-radius={props.patch?.radius}
         data-member="card"
+        ref={root.attach}
       >
         {mediaSlot.filled() ? (
           <>
@@ -161,6 +208,7 @@ export default function Card(given: CardProps): JSX.Element {
               class={styles.media}
               data-card-part="media"
               onclick={($event: MouseEvent) => pressMedia.value($event)}
+              ref={mediaPart.attach}
             >
               {mediaSlot()}
             </div>

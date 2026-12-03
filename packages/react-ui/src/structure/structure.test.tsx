@@ -4,6 +4,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { cardMediaLaw } from '@polymorph/conformance/card-media'
+import { cardWarningsLaw } from '@polymorph/conformance/card-warnings'
 import { reactAdapter } from '../conformance/react'
 import { tokenColor, tokenLength } from '../controls/token-probe'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -403,6 +404,35 @@ describe('the media', () => {
 })
 
 cardMediaLaw({ shell: 'React', adapter: reactAdapter })
+
+cardWarningsLaw({
+  shell: 'React',
+  mount(kind) {
+    const body = <p>Body</p>
+    render(
+      kind === 'covered' ? (
+        <Card href="#card" label="Open card">
+          <button type="button">Edit</button>
+        </Card>
+      ) : kind === 'linked' ? (
+        <Card href="#card" label="Open card">
+          {body}
+        </Card>
+      ) : kind === 'nested' ? (
+        <Card>
+          <Card>{body}</Card>
+        </Card>
+      ) : (
+        <div data-body={kind === 'bare' ? 'bare' : 'panel'}>
+          <div data-list-page-part="body">
+            <Card>{body}</Card>
+          </div>
+        </div>
+      ),
+    )
+    return Promise.resolve()
+  },
+})
 
 /**
  * An agent presses a linked card through the bridge, as the spec's `agent`

@@ -6,9 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useId, useTemplateRef, watch } from 'vue'
 
-import { agentMember, agentPress, appNavigation, useListening } from '@polymorph/vue'
+import { agentMember, agentPress, appNavigation, devWarning, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/card.module.css'
 
 export type CardElement = NonNullable<CardProps['as']>
@@ -55,6 +55,8 @@ defineSlots<{
 const uid = useId()
 const listening = useListening()
 const cover = useTemplateRef<HTMLElement>('cover')
+const mediaPart = useTemplateRef<HTMLElement>('mediaPart')
+const root = useTemplateRef<HTMLElement>('root')
 const titleId = computed(() => `${uid}-title`)
 const navigatesHere = computed(
   () =>
@@ -77,6 +79,23 @@ const route = computed(() => (event: MouseEvent): void => {
   event.preventDefault()
   appNavigation()?.(props.href)
 })
+const coversControls = computed(
+  () => (): boolean =>
+    root.value !== null &&
+    cover.value !== null &&
+    [...root.value.querySelectorAll('a, button, input, select, textarea, [tabindex]')].some(
+      (node) => node !== cover.value && !(mediaPart.value?.contains(node) ?? false),
+    ),
+)
+const surfaceAround = computed(() => (): 'card' | 'panel' | null => {
+  const outside = root.value?.parentElement
+  if (!outside) return null
+  if (outside.closest('[data-member="card"]')) return 'card'
+  const panel = outside.closest('[data-list-page-part="body"]')
+  return panel !== null && panel.parentElement?.getAttribute('data-body') !== 'bare'
+    ? 'panel'
+    : null
+})
 const pressMedia = computed(() => (event: MouseEvent): void => {
   const link = cover.value
   if (props.href === undefined || !link || event.defaultPrevented) return
@@ -96,26 +115,49 @@ const pressMedia = computed(() => (event: MouseEvent): void => {
     }),
   )
 })
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  devWarning(
+    props.href !== undefined && coversControls.value(),
+    'Card: a linked card contains interactive content the stretched link covers, so it cannot be reached. A card needing both a navigation and inner controls is a composition problem — split them.',
+  )
+}
+onMounted(effect1)
+watch(() => props.href, effect1, { flush: 'post' })
+const effect2 = () => {
+  devWarning(
+    surfaceAround.value() === 'card',
+    'Card: a Card is inside another Card. Cards do not nest: two surfaces of one value hide which plane the reader is on. Group inside a Card with a Stack, or make the inner region its own section of the screen.',
+  )
+}
+onMounted(effect2)
+const effect3 = () => {
+  devWarning(
+    surfaceAround.value() === 'panel',
+    'Card: a Card is inside a ListPage’s body panel, which is Card’s own surface. Cards do not nest. For a collection of Cards, give the ListPage body="bare", so the Cards sit on the page.',
+  )
+}
+onMounted(effect3)
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'Card',
     element: () => cover.value,
     state: () => ({}),
     actions: { press: () => agentPress(cover.value) },
   })
-  release1 = () => {
+  release4 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
 </script>
 
 <template>
   <component
     :is="as"
+    ref="root"
     :class="styles.card"
     :aria-labelledby="title !== undefined && as !== 'div' ? titleId : undefined"
     :data-interactive="href !== undefined ? '' : undefined"
@@ -128,7 +170,7 @@ onBeforeUnmount(() => release1?.())
   >
     <template v-if="$slots.media">
       <!-- media -->
-      <div :class="styles.media" data-card-part="media" @click="pressMedia($event)">
+      <div ref="mediaPart" :class="styles.media" data-card-part="media" @click="pressMedia($event)">
         <slot name="media" />
       </div>
       <!-- body -->

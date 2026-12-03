@@ -16,10 +16,12 @@ import {
   agentPress,
   appNavigation,
   derived,
+  devWarning,
   elementRef,
   mountEffect,
   uniqueId,
   useMember,
+  watchEffect,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/structure/card.module.css'
 
@@ -78,11 +80,13 @@ export interface CardProps {
 [attr.data-py]="e7()"
 [attr.data-radius]="e8()"
 data-member="card"
+[pmRef]="root"
 >@if (e9()) {<!-- media -->
 <div
 [attr.class]="e10()"
 data-card-part="media"
 (click)="h1($event)"
+[pmRef]="mediaPart"
 ><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
 <!-- body -->
 <div
@@ -152,11 +156,13 @@ data-card-part="body"
 [attr.data-py]="e7()"
 [attr.data-radius]="e8()"
 data-member="card"
+[pmRef]="root"
 >@if (e9()) {<!-- media -->
 <div
 [attr.class]="e10()"
 data-card-part="media"
 (click)="h4($event)"
+[pmRef]="mediaPart"
 ><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
 <!-- body -->
 <div
@@ -226,11 +232,13 @@ data-card-part="body"
 [attr.data-py]="e7()"
 [attr.data-radius]="e8()"
 data-member="card"
+[pmRef]="root"
 >@if (e9()) {<!-- media -->
 <div
 [attr.class]="e10()"
 data-card-part="media"
 (click)="h7($event)"
+[pmRef]="mediaPart"
 ><ng-container [pmSlotOutlet]="'media'" [pmSlotOf]="$" /></div>
 <!-- body -->
 <div
@@ -337,6 +345,8 @@ export class Card {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly cover = elementRef<HTMLElement>()
+  protected readonly mediaPart = elementRef<HTMLElement>()
+  protected readonly root = elementRef<HTMLElement>()
   protected readonly titleId = derived(() => `${this.uid}-title`)
   protected readonly navigatesHere = derived(
     () =>
@@ -359,6 +369,23 @@ export class Card {
     event.preventDefault()
     appNavigation()?.(this.$p.href)
   })
+  protected readonly coversControls = derived(
+    () => (): boolean =>
+      this.root.value !== null &&
+      this.cover.value !== null &&
+      [...this.root.value.querySelectorAll('a, button, input, select, textarea, [tabindex]')].some(
+        (node) => node !== this.cover.value && !(this.mediaPart.value?.contains(node) ?? false),
+      ),
+  )
+  protected readonly surfaceAround = derived(() => (): 'card' | 'panel' | null => {
+    const outside = this.root.value?.parentElement
+    if (!outside) return null
+    if (outside.closest('[data-member="card"]')) return 'card'
+    const panel = outside.closest('[data-list-page-part="body"]')
+    return panel !== null && panel.parentElement?.getAttribute('data-body') !== 'bare'
+      ? 'panel'
+      : null
+  })
   protected readonly pressMedia = derived(() => (event: MouseEvent): void => {
     const link = this.cover.value
     if (this.$p.href === undefined || !link || event.defaultPrevented) return
@@ -378,11 +405,18 @@ export class Card {
       }),
     )
   })
-  private release1: (() => void) | undefined
+  private release4: (() => void) | undefined
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.release1?.())
-    mountEffect(() => this.effect1())
+    watchEffect(
+      () => this.$p.href,
+      () => this.effect1(),
+      true,
+    )
+    mountEffect(() => this.effect2())
+    mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
   }
 
   protected e1() {
@@ -618,14 +652,35 @@ export class Card {
   }
 
   private effect1(): void {
-    this.release1?.()
+    devWarning(
+      this.$p.href !== undefined && this.coversControls.value(),
+      'Card: a linked card contains interactive content the stretched link covers, so it cannot be reached. A card needing both a navigation and inner controls is a composition problem — split them.',
+    )
+  }
+
+  private effect2(): void {
+    devWarning(
+      this.surfaceAround.value() === 'card',
+      'Card: a Card is inside another Card. Cards do not nest: two surfaces of one value hide which plane the reader is on. Group inside a Card with a Stack, or make the inner region its own section of the screen.',
+    )
+  }
+
+  private effect3(): void {
+    devWarning(
+      this.surfaceAround.value() === 'panel',
+      'Card: a Card is inside a ListPage’s body panel, which is Card’s own surface. Cards do not nest. For a collection of Cards, give the ListPage body="bare", so the Cards sit on the page.',
+    )
+  }
+
+  private effect4(): void {
+    this.release4?.()
     const ran = agentMember({
       member: 'Card',
       element: () => this.cover.value,
       state: () => ({}),
       actions: { press: () => agentPress(this.cover.value) },
     })
-    this.release1 = () => {
+    this.release4 = () => {
       ran()
     }
   }
