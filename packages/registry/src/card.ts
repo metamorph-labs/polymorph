@@ -531,20 +531,20 @@ export function renderSystemCard(registry: Registry, options: CardOptions = {}):
     'slots (heading optional), presentation defaults. A **palette** is the colour voice: accent hue,',
     'optional gradient partner, neutral tint, chroma budget. A **pairing** is one of',
     'each, worn by the DOM (`data-system` + `data-palette`); every palette is lawful',
-    'on every system, and everything else derives from those decisions.',
+    'on every system, and all else derives from the two.',
     '',
     '**Axes.**',
     '',
   )
 
   for (const axis of registry.theme.axes) {
-    const exposed = axis.exposed ? ' *(exposed to recipes as a flag)*' : ''
+    const exposed = axis.exposed ? ' *(a flag recipes read)*' : ''
     write(`- **${axis.name}** — ${axis.values.join(' | ')}${exposed}`)
   }
 
   write(
     '',
-    '**Systems.** `(kind, mode) — default palette · axes` in the order above. No mode: it follows the device.',
+    "**Systems.** `(kind, mode) — default palette · axes` in axis order. Mode: a first visit's `defaultMode`; none: the device's.",
     '',
   )
   for (const system of registry.theme.systems) {

@@ -114,8 +114,10 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   },
   Toast: {
     // The labelled region around the list carries no hook of its own, so the
-    // region is the element that holds the list.
-    viewport: ':scope :has(> [data-toast-part="list"])',
+    // region is the element that holds the list. It is drawn in the toast
+    // layer, at the end of the page or of an open modal surface, outside the
+    // mount (`openToastLayer`).
+    viewport: '[data-toast-layer] :has(> [data-toast-part="list"])',
   },
 
   /* controls ----------------------------------------------------------------- */

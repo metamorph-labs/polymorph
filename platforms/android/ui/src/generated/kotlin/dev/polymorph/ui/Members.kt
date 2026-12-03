@@ -859,8 +859,9 @@ fun PMChoiceCard(
 fun PMCitation(
     index: Double,
     source: PMCitationSource,
+    onNavigate: ((String) -> Unit)? = null,
 ) {
-    PMCitation.Render(PMCitationProps(index = index, source = source))
+    PMCitation.Render(PMCitationProps(index = index, source = source, onNavigate = onNavigate))
 }
 
 /** Code, drawn by `PMCode` from its props given as arguments: the properties of `PMCodeProps`. */

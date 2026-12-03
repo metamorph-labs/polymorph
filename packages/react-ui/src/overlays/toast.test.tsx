@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
+import { toastModalLaw } from '@polymorph/conformance/toast-modal'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { Button } from '../controls/Button'
 import { Input } from '../controls/Input'
@@ -19,6 +20,7 @@ import {
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { Dialog } from './Dialog'
+import { Drawer } from './Drawer'
 import { Toaster } from './Toaster'
 import { getToasts, removeToast, toast, TOAST_MAX_VISIBLE, type ToastTone } from './toast-store'
 
@@ -109,6 +111,21 @@ toastFocusLaw({
   raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   dismiss: (id) => toast.dismiss(id),
   remove: (id) => removeToast(id),
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastModalLaw({
+  shell: 'React',
+  mount: async () => render(<Toaster />),
+  surface: async (kind) =>
+    render(
+      kind === 'Dialog' ? (
+        <Dialog defaultOpen title="Edit ticket" />
+      ) : (
+        <Drawer defaultOpen title="Edit ticket" />
+      ),
+    ),
+  raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

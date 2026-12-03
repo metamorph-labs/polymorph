@@ -1,9 +1,12 @@
 import { userEvent } from 'vitest/browser'
 import { describe, expect, it, vi } from 'vitest'
 
+import { create } from '@polymorph/elements'
 import { phoneInputLaw } from '@polymorph/conformance/phone-input'
+import { phoneInputFieldLaw } from '@polymorph/conformance/phone-input-field'
 
 import { mountElement } from '../mount'
+import './FormField'
 import './PhoneInput'
 
 /**
@@ -21,6 +24,17 @@ phoneInputLaw({
       { owns: ['value'] },
     )
     return { set: (value) => set({ value }) }
+  },
+})
+
+phoneInputFieldLaw({
+  shell: 'Elements',
+  async mountInField(label, props) {
+    await mountElement(
+      'poly-form-field',
+      { label },
+      { children: [create('poly-phone-input', { ...props })] },
+    )
   },
 })
 

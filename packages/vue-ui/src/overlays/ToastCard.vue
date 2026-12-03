@@ -11,11 +11,11 @@ import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import {
   Icon,
   TOAST_TONE_ICON,
-  composingKey,
   focusAfterToast,
   removeToast,
   toast,
   toastClock,
+  toastEscape,
   toastTimeLeft,
   type ToastRecord,
 } from '@polymorph/vue'
@@ -133,12 +133,7 @@ onBeforeUnmount(() => release3?.())
     :data-swipe="swipe === '' ? undefined : swipe"
     data-swipe-direction="right"
     data-member="toast"
-    @keydown="
-      $event.key === 'Escape' &&
-      !$event.defaultPrevented &&
-      !composingKey($event) &&
-      ($event.preventDefault(), dismiss())
-    "
+    @keydown="toastEscape($event) && ($event.preventDefault(), dismiss())"
     @pointerdown="press($event)"
     @pointermove="drag($event)"
     @pointerup="lift()"

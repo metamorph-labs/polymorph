@@ -15,6 +15,22 @@
   display: contents;
 }
 
+/* A parent's rules for its children (`.grid > *`, a flex row's `> *`) match the
+   span, which has no box, so the child takes from the span what places and
+   sizes it as an item, and lays out as the parent's own child would.
+   `:where()` keeps the rule's specificity at zero, so a property the child's
+   own recipe sets is the child's. Where no parent rule sets one, the span holds
+   the initial value, which the child would have anyway. */
+:where(.surface) > * {
+  grid-area: inherit;
+  flex: inherit;
+  order: inherit;
+  align-self: inherit;
+  justify-self: inherit;
+  inline-size: inherit;
+  min-inline-size: inherit;
+}
+
 .content {
   display: flex;
   flex-direction: column;

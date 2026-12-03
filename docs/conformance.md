@@ -629,12 +629,23 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   Which arrangement a MasterDetailPage draws at a width, and where focus goes when its detail
   comes or goes or the page crosses its breakpoint, are held by `masterDetailLaw`
   (`packages/conformance/src/master-detail.ts`), which every shell's `master-detail-page.test`
+  calls with a mount of its own, and the React member's test too. That a ContextMenu's child in
+  a Grid takes the columns the Cards beside it take, through the span with no box the member
+  wraps it in, is held by `contextMenuLayoutLaw`
+  (`packages/conformance/src/context-menu-layout.ts`), which every shell's `context-menu.test`
   calls with a mount of its own, and the React member's test too.
+  That a SegmentedControl offered less than its natural width takes the width it is offered,
+  its segments equal and a label that does not fit cut with an ellipsis, is held by
+  `segmentedControlFitLaw` (`packages/conformance/src/segmented-control-fit.ts`), which every
+  shell's `segmented-control.test` calls with a mount of its own, and the React member's test too.
 - **The value a field reports.** A statement reads a part's state, and not what a handler
   receives. What a PhoneInput reports after typing, a commit, a country chosen and a paste, the
   country a shared calling code takes, what a controlled value draws and the E.164 limit are
   held by `phoneInputLaw` (`packages/conformance/src/phone-input.ts`), which every shell's
-  `phone-input.test` calls with a mount of its own.
+  `phone-input.test` calls with a mount of its own. Inside a FormField, that the label targets
+  the number with `for`, that a press on the label puts focus in it, and that the label names the
+  group and the number are held by `phoneInputFieldLaw`
+  (`packages/conformance/src/phone-input-field.ts`), called the same way.
 - **The text a member reads out.** A statement reads a part's name, and not the text of a
   member that is no control. What a Diff says for each kind of change, the rows its line form
   draws, and where focus is when a collapsed run opens are held by `diffLaw`
@@ -646,7 +657,12 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   ModeSwitch's press does to the document's mode, and how it follows a mode another caller sets,
   another ModeSwitch and the operating system's mode under `system`, are held by `modeSwitchLaw`
   (`packages/conformance/src/mode-switch.ts`), which every shell's `mode-switch.test` calls with
-  a mount of its own.
+  a mount of its own. That a toast raised while a Dialog or a Drawer is open stays in the
+  accessibility tree while the page behind is hidden, is drawn above the surface where a press
+  acts on it, takes focus from F8 and is dismissed by Escape with the surface left open, and is
+  on the page again once the surface closes, is held by `toastModalLaw`
+  (`packages/conformance/src/toast-modal.ts`), which every shell's `toast.test` calls with a
+  mount of its own, the React shell's too.
 - **What a media element does.** A statement reads the document, and not a media element's
   own state. What an AudioPlayer does with a real recording, its press, its end, one player
   pausing another, a seek and a failure, is held by `audioPlayerLaw`
@@ -701,3 +717,6 @@ pnpm exec vitest run src/conformance.test -t "agent"                    # the ag
   (React Aria's page-wide announcer) is not the member's.
 - **Props an entry hides.** `name … from <prop>` needs the member's element in the entry's tree.
   An entry that renders the member inside a component of its own cannot take a probe value.
+  Citation's entries draw it inside a sentence, so where its click goes with and without
+  `onNavigate` is held by `citationRouteLaw` (`packages/conformance/src/citation-route.ts`),
+  which every shell's `citation.test` calls with a mount of its own, the React shell's too.

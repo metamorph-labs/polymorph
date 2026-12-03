@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { createSignal } from 'solid-js'
 
 import { phoneInputLaw } from '@polymorph/conformance/phone-input'
+import { phoneInputFieldLaw } from '@polymorph/conformance/phone-input-field'
 
 import { mount } from '../mount'
+import FormField from './FormField'
 import PhoneInput from './PhoneInput'
 
 /**
@@ -32,6 +34,17 @@ phoneInputLaw({
         setValue(next)
       },
     }
+  },
+})
+
+phoneInputFieldLaw({
+  shell: 'Solid',
+  async mountInField(label, props) {
+    await mount(() => (
+      <FormField label={label}>
+        <PhoneInput defaultCountry={props.defaultCountry} locale={props.locale} />
+      </FormField>
+    ))
   },
 })
 

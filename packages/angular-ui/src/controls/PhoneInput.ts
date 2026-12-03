@@ -171,7 +171,7 @@ type="hidden"
 />}</div>`,
 })
 export class PhoneInput {
-  static readonly controlKind = 'group'
+  static readonly controlKind = 'field'
   readonly ariaDescribedby = input<PhoneInputProps['aria-describedby']>(undefined, {
     alias: 'aria-describedby',
   })

@@ -18,6 +18,12 @@ export interface CitationProps {
    */
   index: number
   /**
+   * The routing seam, as Link's (`link.md` §Routing): given, the mark opens its source in this
+   * tab, and a click the browser would follow there calls it with the source's `href` in place
+   * of the browser's navigation. Without it, the mark opens the source in a new tab.
+   */
+  onNavigate?: (href: string) => void
+  /**
    * The source the mark refers to, whose `href` is the link target.
    */
   source: CitationSource
@@ -25,8 +31,27 @@ export interface CitationProps {
 </script>
 
 <script lang="ts">
-let { index, source }: CitationProps = $props()
+let { index, onNavigate, source }: CitationProps = $props()
 const joined = joinSlot(undefined, () => ({}))
+const listening = {
+  get navigate() {
+    return onNavigate !== undefined
+  },
+}
+const navigatesHere = $derived(
+  (event: MouseEvent): boolean =>
+    !event.defaultPrevented &&
+    event.button === 0 &&
+    !event.metaKey &&
+    !event.ctrlKey &&
+    !event.shiftKey &&
+    !event.altKey,
+)
+const route = $derived((event: MouseEvent): void => {
+  if (!listening.navigate || !navigatesHere(event)) return
+  event.preventDefault()
+  onNavigate?.(source.href ?? '')
+})
 </script>
 
 {@render joined.start?.()
@@ -49,10 +74,11 @@ const joined = joinSlot(undefined, () => ({}))
       ><a
         class={styles.mark}
         href={source.href}
-        target="_blank"
-        rel="noreferrer"
+        target={(!listening.navigate) ? '_blank' : undefined}
+        rel={(!listening.navigate) ? 'noreferrer' : undefined}
         aria-label={`${index}. ${source.title}`}
         data-member="citation"
+        onclick={(event) => { route(event) }}
         >{index
       }</a
     ></HoverCard

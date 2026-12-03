@@ -3,8 +3,11 @@ import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { assertGoverned } from '@polymorph/react'
+import { contextMenuLayoutLaw } from '@polymorph/conformance/context-menu-layout'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
+import { Grid } from '../layout/Grid'
+import { Card } from '../structure/Card'
 import { Table } from '../structure/Table'
 import { ContextMenu, type ContextMenuProps } from './ContextMenu'
 import type { MenuEntry } from './Menu'
@@ -30,6 +33,21 @@ const ENTRIES: MenuEntry[] = [
 ]
 
 beforeAll(installTestTheme)
+
+contextMenuLayoutLaw({
+  shell: 'React',
+  async mount() {
+    render(
+      <Grid columns={3}>
+        <Card>One</Card>
+        <ContextMenu entries={[{ label: 'Assign to me', onSelect: noop }]}>
+          <Card>Two</Card>
+        </ContextMenu>
+        <Card>Three</Card>
+      </Grid>,
+    )
+  },
+})
 
 const panel = () => document.querySelector('[role="menu"]') as HTMLElement | null
 

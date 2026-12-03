@@ -45,7 +45,12 @@ export interface PolymorphThemeOptions {
    * must each palette's `moreContrast` partner.
    */
   palettes: readonly string[]
-  /** The system used on a first visit. Defaults to the first of `systems`. */
+  /**
+   * The system used on a first visit. Defaults to the first of `systems`. A first visit opens in
+   * the mode its system document names (`defaultMode`), and the plugin takes no mode of its own:
+   * an application that wants a house system in another first mode lists a system document of
+   * its own, the house one under its own `name` with that `defaultMode` (`docs/theming.md`).
+   */
   defaultSystem?: string
   /**
    * Which pairings beyond each system's own default palette the application can switch

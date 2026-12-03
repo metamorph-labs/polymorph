@@ -12,12 +12,12 @@ import {
   Icon,
   Render,
   TOAST_TONE_ICON,
-  composingKey,
   focusAfterToast,
   joinSlot,
   removeToast,
   toast,
   toastClock,
+  toastEscape,
   toastTimeLeft,
   watchEffect,
   type ToastRecord,
@@ -128,7 +128,7 @@ onDestroy(() => release3?.())
     data-swipe={swipe === '' ? undefined : swipe}
     data-swipe-direction="right"
     data-member="toast"
-    onkeydown={(event) => { if (event.key === 'Escape' && !event.defaultPrevented && !composingKey(event)) (event.preventDefault(), dismiss()) }}
+    onkeydown={(event) => { if (toastEscape(event)) (event.preventDefault(), dismiss()) }}
     onpointerdown={(event) => { press(event) }}
     onpointermove={(event) => { drag(event) }}
     onpointerup={() => { lift() }}

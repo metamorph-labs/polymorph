@@ -2196,13 +2196,19 @@ public struct PMCitationProps {
   public var index: Double
   /// The source the mark refers to, whose `href` is the link target.
   public var source: PMCitationSource
+  /// The routing seam, as Link's (`link.md` §Routing): given, the mark opens its source in this
+  /// tab, and a click the browser would follow there calls it with the source's `href` in place of
+  /// the browser's navigation. Without it, the mark opens the source in a new tab.
+  public var onNavigate: (@MainActor (String) -> Void)?
 
   public init(
     index: Double,
-    source: PMCitationSource
+    source: PMCitationSource,
+    onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
     self.index = index
     self.source = source
+    self.onNavigate = onNavigate
   }
 }
 

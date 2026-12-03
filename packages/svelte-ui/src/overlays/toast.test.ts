@@ -2,6 +2,7 @@ import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
+import { toastModalLaw } from '@polymorph/conformance/toast-modal'
 import { toastSwipeLaw } from '@polymorph/conformance/toast-swipe'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -11,6 +12,8 @@ import { render } from '../mount'
 import { live } from '../testing/live.svelte'
 import ToastDeclaredHarness from '../testing/ToastDeclaredHarness.svelte'
 import ToastFormFieldHarness from '../testing/ToastFormFieldHarness.svelte'
+import Dialog from './Dialog.svelte'
+import Drawer from './Drawer.svelte'
 import Toast from './Toast.svelte'
 import ToastViewport from './ToastViewport.svelte'
 
@@ -37,6 +40,17 @@ toastFocusLaw({
   raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   dismiss: (id) => toast.dismiss(id),
   remove: (id) => removeToast(id),
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastModalLaw({
+  shell: 'Svelte',
+  mount: () => render(ToastViewport, {}),
+  surface: (kind) =>
+    kind === 'Dialog'
+      ? render(Dialog, { defaultOpen: true, title: 'Edit ticket' })
+      : render(Drawer, { defaultOpen: true, title: 'Edit ticket' }),
+  raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

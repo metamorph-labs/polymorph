@@ -12,9 +12,11 @@
 // `space-1` apart, as on the web; where their areas overlap, the later mark
 // takes the touch.
 // A SwiftUI `Link`, so it opens `href` through the environment's `openURL`,
-// as Link does. The spoken name is "{index}. {title}", so a list of marks is
-// not a list of bare numbers. An `href` that is not a URL draws the mark
-// alone, because a link that cannot be followed is not drawn as one.
+// as Link does, or, given `onNavigate`, calls it with `href` in its place, so
+// the app's router takes a source inside the app (`citation.md` Routing). The
+// spoken name is "{index}. {title}", so a list of marks is not a list of bare
+// numbers. An `href` that is not a URL draws the mark alone, because a link
+// that cannot be followed is not drawn as one.
 //
 // A view cannot flow inside a wrapped paragraph, so a mark sits after a
 // sentence in a row; a reply's prose with its marks is Markdown's, which
@@ -40,6 +42,7 @@ public struct PMCitation: PMCitationRendering {
         Link(destination: url) { Text(number) }
           .buttonStyle(PMCitationMarkStyle())
           .accessibilityLabel(Text(name))
+          .pmRoutes(href, to: props.onNavigate)
       } else {
         PMCitationMark(pressed: false) { Text(number) }
           .accessibilityElement(children: .ignore)

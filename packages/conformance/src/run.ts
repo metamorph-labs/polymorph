@@ -855,10 +855,12 @@ class Run {
         '[aria-live="polite"], [role="status"]:not([aria-live]), [role="log"]:not([aria-live])',
       'live:assertive': '[aria-live="assertive"], [role="alert"]:not([aria-live])',
     }[channel]
+    // Every part the locator table names is the member's wherever it is drawn: a panel in a
+    // portal, or Toast's viewport in its layer.
     const scopes: Element[] = [
       (this.mounted as Mounted).root,
       ...document.querySelectorAll(`[data-member="${this.subject.slug}"]`),
-      ...(this.has('panel') ? this.all('panel') : []),
+      ...Object.keys(this.subject.parts).flatMap((part) => this.all(part)),
     ]
     // A region in a hidden subtree announces nothing, so it says nothing about the member.
     const regions = new Set(

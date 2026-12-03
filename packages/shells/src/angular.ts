@@ -1555,7 +1555,7 @@ export function renderAngularMember(
       case 'portal':
         directives.add('Portal')
         return {
-          text: `<ng-template pmPortal>${renderNodes(node.children, at)}</ng-template>`,
+          text: `<ng-template ${node.to === undefined ? 'pmPortal' : `[pmPortal]="${value(node.to, at)}"`}>${renderNodes(node.children, at)}</ng-template>`,
           inline: false,
         }
       case 'render': {

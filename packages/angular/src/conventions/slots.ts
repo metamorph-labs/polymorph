@@ -263,18 +263,30 @@ export class Render implements DoCheck, OnDestroy {
 
 /**
  * Renders its content at the end of the document body, as React's portal
- * does: `<ng-template pmPortal>…</ng-template>`. The content stays in the
+ * does: `<ng-template pmPortal>…</ng-template>`, or at the end of an element
+ * it is given: `<ng-template [pmPortal]="layer">`. The content stays in the
  * member's view, so its bindings, its injector and its change detection are
  * the member's; only its nodes move. They are removed with the view.
  */
 @Directive({ selector: '[pmPortal]' })
-export class Portal {
+export class Portal implements OnInit {
+  /** The element the content moves into; the body when it is none. */
+  readonly pmPortal = input<Element | '' | undefined>()
+  private readonly view: EmbeddedViewRef<unknown>
+
   constructor() {
     const view = inject(ViewContainerRef).createEmbeddedView(inject(TemplateRef))
+    this.view = view
     if (typeof document !== 'undefined')
       for (const node of view.rootNodes as Node[]) document.body.append(node)
     view.onDestroy(() => {
       for (const node of view.rootNodes as ChildNode[]) node.remove()
     })
+  }
+
+  // The element is an input, which is read once the directive's inputs are set.
+  ngOnInit(): void {
+    const into = this.pmPortal()
+    if (into) for (const node of this.view.rootNodes as Node[]) into.append(node)
   }
 }

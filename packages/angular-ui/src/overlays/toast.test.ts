@@ -3,12 +3,15 @@ import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
+import { toastModalLaw } from '@polymorph/conformance/toast-modal'
 import { toastSwipeLaw } from '@polymorph/conformance/toast-swipe'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { getToasts, removeToast, toast, TOAST_DEFAULT_DURATION_MS } from '@polymorph/angular'
 
 import { mountComponent } from '../mount'
+import { Dialog } from './Dialog'
+import { Drawer } from './Drawer'
 import { Toast } from './Toast'
 import { ToastViewport } from './ToastViewport'
 
@@ -83,6 +86,18 @@ toastFocusLaw({
   raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   dismiss: (id) => toast.dismiss(id),
   remove: (id) => removeToast(id),
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastModalLaw({
+  shell: 'Angular',
+  mount: () => mountComponent(ToastViewport),
+  surface: (kind) =>
+    mountComponent(kind === 'Dialog' ? Dialog : Drawer, {
+      defaultOpen: true,
+      title: 'Edit ticket',
+    }),
+  raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

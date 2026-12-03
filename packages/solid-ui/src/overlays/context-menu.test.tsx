@@ -1,10 +1,13 @@
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { contextMenuLayoutLaw } from '@polymorph/conformance/context-menu-layout'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import Button from '../controls/Button'
+import Grid from '../layout/Grid'
 import { mount } from '../mount'
+import Card from '../structure/Card'
 import ContextMenu from './ContextMenu'
 
 /**
@@ -14,6 +17,21 @@ import ContextMenu from './ContextMenu'
  */
 
 beforeAll(installTestTheme)
+
+contextMenuLayoutLaw({
+  shell: 'Solid',
+  async mount() {
+    await mount(() => (
+      <Grid columns={3}>
+        <Card>One</Card>
+        <ContextMenu entries={[{ label: 'Assign to me', onSelect: () => {} }]}>
+          <Card>Two</Card>
+        </ContextMenu>
+        <Card>Three</Card>
+      </Grid>
+    ))
+  },
+})
 
 const panel = () => document.querySelector<HTMLElement>('[role="menu"]')
 

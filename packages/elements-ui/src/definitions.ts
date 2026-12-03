@@ -2398,7 +2398,7 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
     tag: 'poly-citation',
     member: 'Citation',
     props: { index: 'number', source: 'json' },
-    events: {},
+    events: { onNavigate: { type: 'poly-navigate', listened: true } },
     slots: [],
   },
   'poly-source-list': {

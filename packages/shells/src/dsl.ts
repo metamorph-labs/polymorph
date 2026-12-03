@@ -164,9 +164,15 @@ export interface EachNode {
   children: readonly Node[]
 }
 
-/** Content rendered at the end of the document body, as overlays are. */
+/**
+ * Content rendered at the end of the document body, as overlays are, or at the
+ * end of the element `to` names: Toast's viewport is drawn in the layer the
+ * engine gives it (`openToastLayer`), which is no element until the viewport
+ * has mounted, so a portal with `to` sits in a branch that waits for it.
+ */
 export interface PortalNode {
   kind: 'portal'
+  to?: Expr
   children: readonly Node[]
 }
 
@@ -781,6 +787,13 @@ export function each(
 }
 
 export const portal = (...children: Node[]): PortalNode => ({ kind: 'portal', children })
+
+/** A portal into the element `to` names, rather than the document body. */
+export const portalInto = (to: Expr, ...children: Node[]): PortalNode => ({
+  kind: 'portal',
+  to,
+  children,
+})
 
 export const render = (value: Expr): RenderNode => ({ kind: 'render', value })
 

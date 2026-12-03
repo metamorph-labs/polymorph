@@ -1,10 +1,15 @@
-import { Component, signal } from '@angular/core'
+import { Component, input, signal } from '@angular/core'
 import { userEvent } from 'vitest/browser'
 import { describe, expect, it, vi } from 'vitest'
 
 import { phoneInputLaw, type PhoneInputLawMount } from '@polymorph/conformance/phone-input'
+import {
+  phoneInputFieldLaw,
+  type PhoneInputFieldLawProps,
+} from '@polymorph/conformance/phone-input-field'
 
 import { mountComponent } from '../mount'
+import { FormField } from './FormField'
 import { PhoneInput } from './PhoneInput'
 
 /**
@@ -47,6 +52,26 @@ phoneInputLaw({
         host.value.set(next)
       },
     }
+  },
+})
+
+/** A PhoneInput as the control of a FormField: the law's label and props as inputs. */
+@Component({
+  selector: 'test-phone-input-in-field',
+  imports: [FormField, PhoneInput],
+  template: `<pm-form-field [label]="label()"
+    ><pm-phone-input [defaultCountry]="field().defaultCountry" [locale]="field().locale"
+  /></pm-form-field>`,
+})
+class InField {
+  readonly label = input.required<string>()
+  readonly field = input.required<PhoneInputFieldLawProps>()
+}
+
+phoneInputFieldLaw({
+  shell: 'Angular',
+  async mountInField(label, field) {
+    await mountComponent(InField, { label, field })
   },
 })
 

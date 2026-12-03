@@ -81,7 +81,9 @@ export default describeMember({
       run: "devWarning(countries !== undefined && phoneCountries(countries).length !== countries.length, 'PhoneInput: `countries` repeats a region or names one with no calling code. Each is listed once, and those are dropped.')",
     },
   ],
-  statics: { controlKind: "'group'" },
+  // FormField's label targets the number, a real `<input>` that takes the field's `id`, with
+  // `for`, so a press on the label puts focus in it.
+  statics: { controlKind: "'field'" },
   // The spec's `agent` fence. One phone field is one member: this one registers its group and
   // withholds the Combobox and the Input it draws. An agent's set commits through the member's
   // own `commit`, so the paste rule reads a number written with its calling code, and other

@@ -3,8 +3,10 @@ import { describe, expect, it, vi } from 'vitest'
 import { h, nextTick, reactive } from 'vue'
 
 import { phoneInputLaw, type PhoneInputLawProps } from '@polymorph/conformance/phone-input'
+import { phoneInputFieldLaw } from '@polymorph/conformance/phone-input-field'
 
 import { mount } from '../mount'
+import FormField from './FormField.vue'
 import PhoneInput from './PhoneInput.vue'
 
 /**
@@ -22,6 +24,13 @@ phoneInputLaw({
         return nextTick()
       },
     }
+  },
+})
+
+phoneInputFieldLaw({
+  shell: 'Vue',
+  async mountInField(label, props) {
+    await mount(() => h(FormField, { label }, { default: () => [h(PhoneInput, { ...props })] }))
   },
 })
 

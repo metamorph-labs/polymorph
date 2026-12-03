@@ -482,6 +482,7 @@ export function templateExpressions(nodes: readonly Node[], out: Expr[] = []): E
         templateExpressions(node.children, out)
         break
       case 'portal':
+        if (node.to !== undefined) out.push(node.to)
         templateExpressions(node.children, out)
         break
       case 'render':

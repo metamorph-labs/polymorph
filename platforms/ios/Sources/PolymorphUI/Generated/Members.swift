@@ -1031,9 +1031,10 @@ extension PMCitation {
   /// Citation from its props, as arguments: the fields of `PMCitationProps`.
   public init(
     index: Double,
-    source: PMCitationSource
+    source: PMCitationSource,
+    onNavigate: (@MainActor (String) -> Void)? = nil
   ) {
-    self.init(props: PMCitationProps(index: index, source: source))
+    self.init(props: PMCitationProps(index: index, source: source, onNavigate: onNavigate))
   }
 }
 

@@ -8,6 +8,7 @@ import {
   js,
   lit,
   member,
+  portalInto,
   render,
   run,
   text,
@@ -101,6 +102,11 @@ const raise = (...buttons: FixtureChild[]) => ({
  * wait.
  * Escape reaches a card only while focus is in it, and an Escape a control in
  * the content has handled, or an input method is handling, is not the card's.
+ * The region is drawn in a layer of its own (`openToastLayer`), which sits
+ * inside the topmost open modal surface while one is open, so a toast raised
+ * under a Dialog or Drawer is read, reached by F8 and Tab, and pressed, while
+ * the page behind the surface stays hidden. There, an Escape on a card or its
+ * own controls is the card's, and the surface stays open (`toastEscape`).
  * Focus in a card whose toast leaves, by any route, moves to the next toast,
  * else the previous one, else where it came from as it entered the list
  * (`focusAfterToast`, `followToastFocus`). A card that has played its exit is
@@ -157,12 +163,16 @@ export default describeMember({
         paused: 'false',
         // What the live regions say, and what each showing toast was said for.
         said: 'TOAST_QUIET',
+        // The layer the region is drawn in, made once the viewport mounts. The region, and what
+        // reads it, waits for it, so a server draws no viewport.
+        layer: 'null as HTMLElement | null',
       },
       derived: {
         say: "messages ?? { dismiss: 'Dismiss', notification: 'Notification', viewport: 'Notifications (F8)' }",
         records: 'version < 0 ? [] : getToasts()',
       },
       effects: [
+        { run: 'openToastLayer(styles.layer, (element) => { layer = element })', release: 'ran()' },
         // The store is followed while the viewport is mounted, and read again as it starts to,
         // for the toasts raised before it was.
         { run: '((version += 1), subscribeToasts(() => { version += 1 }))', release: 'ran()' },
@@ -172,15 +182,23 @@ export default describeMember({
           run: "$event.key === 'F8' && ($event.preventDefault(), list?.focus())",
         },
         // What holds the timers: focus or the pointer on the notifications, or the window in
-        // the background.
-        { run: 'holdToastTimers(region, (held) => { paused = held })', release: 'ran()' },
+        // the background. It and the next follow their element, which is drawn once the layer is.
+        {
+          watch: 'region',
+          run: 'holdToastTimers(region, (held) => { paused = held })',
+          release: 'ran()',
+        },
         // Focus in a card that leaves the page by any route moves on, and the list records where
         // focus came from as it enters.
-        { run: 'followToastFocus(list)', release: 'ran()' },
+        { watch: 'list', run: 'followToastFocus(list)', release: 'ran()' },
         // A toast is said as it is raised, and again when an update changes its words, read
         // once the change is drawn, because a toast's content is read from its card. It follows
-        // `version`, which also moves as the viewport mounts and draws the toasts raised before.
-        { watch: 'version', run: 'said = announceToasts(said, records, list, say.notification)' },
+        // `version`, which also moves as the viewport mounts, and the list, in which the toasts
+        // raised before are drawn once the layer is.
+        {
+          watch: '[version, list]',
+          run: 'list && (said = announceToasts(said, records, list, say.notification))',
+        },
       ],
       // The spec's `agent` fence, registered as `Toast`, because the member renders nothing and
       // its viewport shows its notices. A notice is a record of the store, so the viewport reads
@@ -197,73 +215,78 @@ export default describeMember({
         },
         withholds: '[...(list?.querySelectorAll(\'[data-member="toast"] > div ~ div\') ?? [])]',
       },
-      template: el(
-        'div',
-        {
-          part: 'region',
-          ref: 'region',
-          attrs: { role: lit('region'), 'aria-label': 'say.viewport', tabindex: lit('-1') },
-        },
-        [
-          el(
-            'ol',
-            {
-              part: 'list',
-              class: ['viewport'],
-              ref: 'list',
-              attrs: { tabindex: lit('-1'), 'data-toast-part': lit('list') },
-            },
-            [
-              // Keyed by the record's `key` and not its id: a toast raised again under the id
-              // of a card that is still leaving is a second card.
-              each('records', 'record', 'record.key', [
-                member('ToastCard', {
-                  record: 'record',
-                  dismissLabel: 'say.dismiss',
-                  paused: 'paused',
-                }),
-              ]),
-            ],
-          ),
-          // The announcements: the cards are not live regions, because a region that appears
-          // with its content is not reliably read. Each announcement is a new element, keyed by
-          // its own key, so the same words said twice are said twice.
+      template: cond('layer !== null', [
+        portalInto(
+          'layer',
           el(
             'div',
             {
-              part: 'polite',
-              class: ['a11y.visuallyHidden'],
-              attrs: {
-                role: lit('status'),
-                'aria-live': lit('polite'),
-                'aria-atomic': lit('true'),
-              },
+              part: 'region',
+              ref: 'region',
+              attrs: { role: lit('region'), 'aria-label': 'say.viewport', tabindex: lit('-1') },
             },
             [
-              each('[said.polite]', 'saying', 'saying.key', [
-                el('span', { part: 'saying' }, [text('saying.words')]),
-              ]),
+              el(
+                'ol',
+                {
+                  part: 'list',
+                  class: ['viewport'],
+                  ref: 'list',
+                  attrs: { tabindex: lit('-1'), 'data-toast-part': lit('list') },
+                },
+                [
+                  // Keyed by the record's `key` and not its id: a toast raised again under the id
+                  // of a card that is still leaving is a second card.
+                  each('records', 'record', 'record.key', [
+                    member('ToastCard', {
+                      record: 'record',
+                      dismissLabel: 'say.dismiss',
+                      paused: 'paused',
+                    }),
+                  ]),
+                ],
+              ),
+              // The announcements: the cards are not live regions, because a region that appears
+              // with its content is not reliably read. Each announcement is a new element, keyed by
+              // its own key, so the same words said twice are said twice.
+              el(
+                'div',
+                {
+                  part: 'polite',
+                  class: ['a11y.visuallyHidden'],
+                  attrs: {
+                    role: lit('status'),
+                    'aria-live': lit('polite'),
+                    'aria-atomic': lit('true'),
+                  },
+                },
+                [
+                  each('[said.polite]', 'saying', 'saying.key', [
+                    el('span', { part: 'saying' }, [text('saying.words')]),
+                  ]),
+                ],
+              ),
+              el(
+                'div',
+                {
+                  part: 'assertive',
+                  class: ['a11y.visuallyHidden'],
+                  attrs: {
+                    role: lit('alert'),
+                    'aria-live': lit('assertive'),
+                    'aria-atomic': lit('true'),
+                  },
+                },
+                [
+                  each('[said.assertive]', 'saying', 'saying.key', [
+                    el('span', { part: 'urgent' }, [text('saying.words')]),
+                  ]),
+                ],
+              ),
             ],
           ),
-          el(
-            'div',
-            {
-              part: 'assertive',
-              class: ['a11y.visuallyHidden'],
-              attrs: {
-                role: lit('alert'),
-                'aria-live': lit('assertive'),
-                'aria-atomic': lit('true'),
-              },
-            },
-            [
-              each('[said.assertive]', 'saying', 'saying.key', [
-                el('span', { part: 'urgent' }, [text('saying.words')]),
-              ]),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ]),
     },
     {
       name: 'Card',
@@ -346,11 +369,9 @@ export default describeMember({
           },
           on: {
             // An Escape a control in the content has handled, or an input method is handling,
-            // is not the card's.
-            keydown: run(
-              '($event.preventDefault(), dismiss())',
-              "$event.key === 'Escape' && !$event.defaultPrevented && !composingKey($event)",
-            ),
+            // is not the card's. Inside a modal surface the layer prevents an Escape on the card
+            // for the card, which still acts on it (`toastEscape`).
+            keydown: run('($event.preventDefault(), dismiss())', 'toastEscape($event)'),
             pointerdown: run('press($event)'),
             pointermove: run('drag($event)'),
             pointerup: run('lift()'),
@@ -426,9 +447,14 @@ export default describeMember({
     {
       name: 'the viewport, with a pinned title, a description and an action',
       part: 'Viewport',
-      before: PINNED.map((options) =>
-        fx('Toast', { ...options, durationMs: js('Number.POSITIVE_INFINITY') }),
-      ),
+      // The viewport is drawn in its layer and not in its place, so the entry also holds a
+      // launcher, which is what it draws there.
+      before: [
+        ...PINNED.map((options) =>
+          fx('Toast', { ...options, durationMs: js('Number.POSITIVE_INFINITY') }),
+        ),
+        launcher('Raise a toast', "() => toast({ title: 'Ticket closed' })"),
+      ],
     },
     {
       name: 'every tone — the card is the same, the glyph is not',

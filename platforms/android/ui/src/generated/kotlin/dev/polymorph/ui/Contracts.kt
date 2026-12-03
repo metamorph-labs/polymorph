@@ -1501,6 +1501,12 @@ data class PMCitationProps(
     val index: Double,
     /** The source the mark refers to, whose `href` is the link target. */
     val source: PMCitationSource,
+    /**
+     * The routing seam, as Link's (`link.md` §Routing): given, the mark opens its source in this
+     * tab, and a click the browser would follow there calls it with the source's `href` in place of
+     * the browser's navigation. Without it, the mark opens the source in a new tab.
+     */
+    val onNavigate: ((String) -> Unit)? = null,
 )
 
 /**

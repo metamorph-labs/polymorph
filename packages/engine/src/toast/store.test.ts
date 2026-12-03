@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, expectTypeOf, it } from 'vitest'
 
 import {
   createToastStore,
@@ -13,6 +13,23 @@ import {
  */
 
 describe('createToastStore', () => {
+  it('takes a tone’s title as the shorthand’s first argument, and one options object in toast', () => {
+    const store = createToastStore()
+    // The two forms take their words differently (`toast.md`, API): a shorthand takes no
+    // options object in the first place.
+    expectTypeOf(store.toast.success).parameter(0).toEqualTypeOf<string>()
+    expectTypeOf(store.toast).parameter(0).toHaveProperty('title')
+    store.toast.success('Archived', { description: 'Moved to the archive.' })
+    store.toast({ title: 'Archived', tone: 'success', description: 'Moved to the archive.' })
+    const [shorthand, object] = store.get()
+    expect({ ...shorthand, id: '', key: '', raised: 0 }).toEqual({
+      ...object,
+      id: '',
+      key: '',
+      raised: 0,
+    })
+  })
+
   it('raises a toast with the defaults and tells its subscribers', () => {
     const store = createToastStore()
     let calls = 0

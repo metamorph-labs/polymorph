@@ -1500,7 +1500,10 @@ class MarkupWriter {
       case 'portal':
         return this.fold(
           [
-            { text: '<Portal>', depth },
+            {
+              text: node.to === undefined ? '<Portal>' : `<Portal target={${this.sx(node.to)}}>`,
+              depth,
+            },
             ...this.nodes(node.children, depth + 1),
             { text: '</Portal>', depth },
           ],

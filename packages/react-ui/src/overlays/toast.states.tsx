@@ -19,7 +19,10 @@ import { toast, TOAST_MAX_VISIBLE, type ToastOptions, type ToastTone } from './t
  * evict the early entries before a reviewer saw them.
  *
  * The first entry pins its examples so there is something to look at. The rest
- * demonstrate the motion.
+ * demonstrate the motion. The viewport draws its region in a layer at the end of
+ * the page (`openToastLayer`), and not where it is mounted, so the first entry
+ * also holds a button that raises one more toast, which is what it draws in its
+ * own place.
  */
 
 const TONES: ToastTone[] = ['neutral', 'success', 'danger', 'warning', 'info']
@@ -82,6 +85,13 @@ export const states: ComponentStates = {
       name: 'the viewport, with a pinned title, a description and an action',
       render: () => (
         <ToastHost raise={PINNED}>
+          <Button
+            variant="outline"
+            tone="neutral"
+            size="sm"
+            label="Raise a toast"
+            onClick={() => toast({ title: 'Ticket closed' })}
+          />
           <Toaster />
         </ToastHost>
       ),

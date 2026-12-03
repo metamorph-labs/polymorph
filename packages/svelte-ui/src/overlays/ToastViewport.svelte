@@ -9,6 +9,7 @@
 import { onDestroy } from 'svelte'
 
 import {
+  Portal,
   TOAST_QUIET,
   actOnToastNotice,
   agentMember,
@@ -18,6 +19,7 @@ import {
   getToasts,
   holdToastTimers,
   joinSlot,
+  openToastLayer,
   subscribeToasts,
   toast,
   toastDetails,
@@ -43,6 +45,7 @@ const joined = joinSlot(undefined, () => ({}))
 let version = $state(0)
 let paused = $state(false)
 let said = $state(TOAST_QUIET)
+let layer = $state(null as HTMLElement | null)
 let list = $state<HTMLElement | null>(null)
 let region = $state<HTMLElement | null>(null)
 const say = $derived(
@@ -52,11 +55,9 @@ const records = $derived(version < 0 ? [] : getToasts())
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
-  const ran =
-    ((version += 1),
-    subscribeToasts(() => {
-      version += 1
-    }))
+  const ran = openToastLayer(styles.layer, (element) => {
+    layer = element
+  })
   release1 = () => {
     ran()
   }
@@ -66,43 +67,57 @@ onDestroy(() => release1?.())
 let release2: (() => void) | undefined
 const effect2 = () => {
   release2?.()
-  const listener = (event: DocumentEventMap['keydown']) => {
-    event.key === 'F8' && (event.preventDefault(), list?.focus())
+  const ran =
+    ((version += 1),
+    subscribeToasts(() => {
+      version += 1
+    }))
+  release2 = () => {
+    ran()
   }
-  document.addEventListener('keydown', listener)
-  release2 = () => document.removeEventListener('keydown', listener)
 }
 watchEffect(effect2)
 onDestroy(() => release2?.())
 let release3: (() => void) | undefined
 const effect3 = () => {
   release3?.()
-  const ran = holdToastTimers(region, (held) => {
-    paused = held
-  })
-  release3 = () => {
-    ran()
+  const listener = (event: DocumentEventMap['keydown']) => {
+    event.key === 'F8' && (event.preventDefault(), list?.focus())
   }
+  document.addEventListener('keydown', listener)
+  release3 = () => document.removeEventListener('keydown', listener)
 }
 watchEffect(effect3)
 onDestroy(() => release3?.())
 let release4: (() => void) | undefined
 const effect4 = () => {
   release4?.()
-  const ran = followToastFocus(list)
+  const ran = holdToastTimers(region, (held) => {
+    paused = held
+  })
   release4 = () => {
     ran()
   }
 }
-watchEffect(effect4)
+watchEffect(effect4, { watch: () => region })
 onDestroy(() => release4?.())
+let release5: (() => void) | undefined
 const effect5 = () => {
-  said = announceToasts(said, records, list, say.notification)
+  release5?.()
+  const ran = followToastFocus(list)
+  release5 = () => {
+    ran()
+  }
 }
-watchEffect(effect5, { watch: () => version })
-let release6: (() => void) | undefined
+watchEffect(effect5, { watch: () => list })
+onDestroy(() => release5?.())
 const effect6 = () => {
-  release6?.()
+  list && (said = announceToasts(said, records, list, say.notification))
+}
+watchEffect(effect6, { watch: () => [version, list] })
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
   const ran = agentMember({
     member: 'Toast',
     element: () => region,
@@ -113,28 +128,32 @@ const effect6 = () => {
     },
     withholds: () => [...(list?.querySelectorAll('[data-member="toast"] > div ~ div') ?? [])],
   })
-  release6 = () => {
+  release7 = () => {
     ran()
   }
 }
-watchEffect(effect6)
-onDestroy(() => release6?.())
+watchEffect(effect7)
+onDestroy(() => release7?.())
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
-  }<div bind:this={region} role="region" aria-label={say.viewport} tabindex="-1"
-    ><ol bind:this={list} class={styles.viewport} tabindex="-1" data-toast-part="list"
-      >{#each records as record (record.key)
-        }<ToastCard {record} dismissLabel={say.dismiss} {paused}
-      />{/each
-    }</ol
-    ><div class={a11y.visuallyHidden} role="status" aria-live="polite" aria-atomic="true"
-      >{#each [said.polite] as saying (saying.key)}<span>{saying.words}</span>{/each
-    }</div
-    ><div class={a11y.visuallyHidden} role="alert" aria-live="assertive" aria-atomic="true"
-      >{#each [said.assertive] as saying (saying.key)}<span>{saying.words}</span>{/each
-    }</div
-  ></div
->{/if
+  }{#if layer !== null
+    }<Portal target={layer}
+      ><div bind:this={region} role="region" aria-label={say.viewport} tabindex="-1"
+        ><ol bind:this={list} class={styles.viewport} tabindex="-1" data-toast-part="list"
+          >{#each records as record (record.key)
+            }<ToastCard {record} dismissLabel={say.dismiss} {paused}
+          />{/each
+        }</ol
+        ><div class={a11y.visuallyHidden} role="status" aria-live="polite" aria-atomic="true"
+          >{#each [said.polite] as saying (saying.key)}<span>{saying.words}</span>{/each
+        }</div
+        ><div class={a11y.visuallyHidden} role="alert" aria-live="assertive" aria-atomic="true"
+          >{#each [said.assertive] as saying (saying.key)}<span>{saying.words}</span>{/each
+        }</div
+      ></div
+    ></Portal
+  >{/if
+}{/if
 }{@render joined.end?.()}

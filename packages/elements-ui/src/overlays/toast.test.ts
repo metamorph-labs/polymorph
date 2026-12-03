@@ -1,9 +1,12 @@
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
+import { toastModalLaw } from '@polymorph/conformance/toast-modal'
 import { toastSwipeLaw } from '@polymorph/conformance/toast-swipe'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { getToasts, removeToast, toast } from '@polymorph/elements'
 
 import { mountElement } from '../mount'
+import './Dialog'
+import './Drawer'
 import './ToastViewport'
 
 /**
@@ -21,6 +24,18 @@ toastFocusLaw({
   raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   dismiss: (id) => toast.dismiss(id),
   remove: (id) => removeToast(id),
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastModalLaw({
+  shell: 'Elements',
+  mount: () => mountElement('poly-toast-viewport'),
+  surface: (kind) =>
+    mountElement(kind === 'Dialog' ? 'poly-dialog' : 'poly-drawer', {
+      defaultOpen: true,
+      title: 'Edit ticket',
+    }),
+  raise: (options) => toast({ durationMs: Number.POSITIVE_INFINITY, ...options }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

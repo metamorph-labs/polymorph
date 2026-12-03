@@ -10,11 +10,12 @@ motion engine's (`MotionPresence` / `MotionSurface`, `@polymorph/react/motion`).
 through the viewport uses the state-owned notices below instead of inline error
 surfaces.
 
-Application native dialogs may mount `ToastViewportTarget` inside their top-layer focus boundary.
-`ToastHost` moves its single viewport into the most recently mounted target and restores the previous
-location when it unmounts. Put the target outside disabled fieldsets so pending/uncertain recovery
-actions stay usable. This changes placement only; retained notices, callbacks, dismissal policy and
-operation identities remain owned by their existing controller.
+A native `<dialog>` an application opens with `showModal()` is a modal surface as a Dialog is, so
+the viewport is drawn inside it while it is open, as §A11y describes. `ToastViewportTarget` is
+still accepted and moves nothing a person sees: `ToastHost` renders its single viewport under the
+most recently mounted target, and the viewport's layer is placed by the open modal surfaces
+wherever the target sits. Retained notices, callbacks, dismissal policy and operation identities
+remain owned by their existing controller.
 
 ## Notices a screen owns
 
@@ -91,6 +92,12 @@ toast.promise(promise, spec)     // the async outcome as one card (below)
 toast.dismiss(id?)               // omit id ⇒ dismiss all
 ```
 
+The two raising forms take their words differently. `toast` takes one options object, whose
+`title` is required. A tone's shorthand takes the title as its first argument and the other
+options, without `title` or `tone`, as an optional second: `toast.success('Ticket archived',
+{ description })`. A shorthand takes no options object in the first place; one object with a
+tone is `toast({ title, tone: 'success' })`.
+
 ### Lifetime
 
 A toast's tone sets how long it stays when the call sets neither `retained` nor
@@ -113,9 +120,9 @@ immediately: a neutral surface, the `loading` glyph (`spin` ambient) in the tone
 slot, and a pinned duration, because a wait must not time out. When the promise settles,
 the card becomes the `success` / `error` face **in place**, with tone `success` /
 `danger`, and its tone's lifetime: the success face's timer starts then, and the error
-face stays until it is dismissed. Each field takes what `toast.success` takes, as one
-value: a title string, or an options object without `tone` (the phase sets the tone). It
-returns the toast `id` used for the whole lifecycle. A phase is a value, never a function
+face stays until it is dismissed. Each field is one value: a title string, or an options
+object with its `title` and without `tone`, because the phase sets the tone. It returns the
+toast `id` used for the whole lifecycle. A phase is a value, never a function
 of the settled result, because that would be a second signature rather than an overload.
 
 Update in place, the general contract: `toast({ id, … })` with a live toast's `id`
@@ -258,6 +265,16 @@ Escape on a focused toast dismisses it when it is dismissible. With focus anywhe
 the page's, so a toast never takes it from a field or an open Dialog. An Escape that a control in
 the toast's content has already handled, such as a Select or a Menu closing its list, and an
 Escape that an input method is handling (`composingKey`), are not the toast's.
+
+While a modal surface is open (a Dialog, a Drawer, another surface marked `aria-modal="true"`, or a
+native `<dialog>` opened with `showModal()`), the viewport is drawn at the end of the topmost one,
+in the top layer, so it shows above the surface wherever the surface sits. A toast raised then is
+read, F8 and Tab reach it, and a press on it is a press inside the surface; the page behind the
+surface stays hidden. There, Escape on a toast or on one of its own controls is the toast's, and
+the surface stays open; an Escape from the toast's content is the content's. When the surface
+closes, the viewport returns to the end of the page. The rule is the engine's
+(`openToastLayer`, `packages/engine/src/toast/layer.ts`), and
+`packages/conformance/src/toast-modal.ts` holds it in every web framework.
 
 When a toast that holds focus leaves, by its close control, its action, Escape, a call to
 `toast.dismiss`, its owner's removal or a newer toast's eviction, focus moves to the next toast,

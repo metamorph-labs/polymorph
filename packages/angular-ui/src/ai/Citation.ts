@@ -5,9 +5,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input } from '@angular/core'
+import { Component, ViewEncapsulation, input, output } from '@angular/core'
 
-import { MEMBER_PROVIDERS, useMember } from '@polymorph/angular'
+import { MEMBER_PROVIDERS, derived, useMember } from '@polymorph/angular'
 import styles from '@polymorph/recipes/ai/citation.module.css'
 import { HoverCard } from '../overlays/HoverCard'
 import type { CitationSource } from './SourceList'
@@ -40,23 +40,24 @@ data-member="citation"
 <a
 [attr.class]="e4()"
 [attr.href]="e5()"
-target="_blank"
-rel="noreferrer"
-[attr.aria-label]="e6()"
+[attr.target]="e6()"
+[attr.rel]="e7()"
+[attr.aria-label]="e8()"
 data-member="citation"
->{{ e7() }}</a>
+(click)="h1($event)"
+>{{ e9() }}</a>
 <ng-container ngProjectAs="[slot=content]"><!-- preview -->
 <span
-[attr.class]="e8()"
+[attr.class]="e10()"
 ><span
-[attr.class]="e9()"
->{{ e10() }}</span>
-@if (e11()) {<span
-[attr.class]="e12()"
->{{ e13() }}</span>}
-@if (e14()) {<span
-[attr.class]="e15()"
->{{ e16() }}</span>}</span></ng-container></pm-hover-card>}`,
+[attr.class]="e11()"
+>{{ e12() }}</span>
+@if (e13()) {<span
+[attr.class]="e14()"
+>{{ e15() }}</span>}
+@if (e16()) {<span
+[attr.class]="e17()"
+>{{ e18() }}</span>}</span></ng-container></pm-hover-card>}`,
 })
 export class Citation {
   /**
@@ -67,11 +68,32 @@ export class Citation {
    * The source the mark refers to, whose `href` is the link target.
    */
   readonly source = input.required<CitationProps['source']>()
+  /**
+   * The routing seam, as Link's (`link.md` §Routing): given, the mark opens its source in this
+   * tab, and a click the browser would follow there calls it with the source's `href` in place
+   * of the browser's navigation. Without it, the mark opens the source in a new tab.
+   */
+  readonly onNavigate = output<string>({ alias: 'navigate' })
   protected readonly $ = useMember({
-    events: [],
+    events: ['navigate'],
     props: { index: () => this.index(), source: () => this.source() },
   })
   protected readonly $p = this.$.props
+  protected readonly navigatesHere = derived(
+    () =>
+      (event: MouseEvent): boolean =>
+        !event.defaultPrevented &&
+        event.button === 0 &&
+        !event.metaKey &&
+        !event.ctrlKey &&
+        !event.shiftKey &&
+        !event.altKey,
+  )
+  protected readonly route = derived(() => (event: MouseEvent): void => {
+    if (!this.$.listening(this.onNavigate, 'onNavigate') || !this.navigatesHere.value(event)) return
+    event.preventDefault()
+    this.$.emit(this.onNavigate, 'onNavigate', this.$p.source.href ?? '')
+  })
 
   protected e1() {
     return this.$p.source.href === undefined
@@ -99,58 +121,73 @@ export class Citation {
 
   protected e6() {
     if (this.$p.source.href === undefined) return undefined as never
-    return `${this.$p.index}. ${this.$p.source.title}`
+    return !this.$.listening(this.onNavigate, 'onNavigate') ? '_blank' : undefined
   }
 
   protected e7() {
     if (this.$p.source.href === undefined) return undefined as never
-    return this.$p.index
+    return !this.$.listening(this.onNavigate, 'onNavigate') ? 'noreferrer' : undefined
   }
 
   protected e8() {
     if (this.$p.source.href === undefined) return undefined as never
-    return styles.preview
+    return `${this.$p.index}. ${this.$p.source.title}`
+  }
+
+  protected h1($event: MouseEvent): void {
+    if (this.$p.source.href === undefined) return
+    this.route.value($event)
   }
 
   protected e9() {
     if (this.$p.source.href === undefined) return undefined as never
-    return styles.previewTitle
+    return this.$p.index
   }
 
   protected e10() {
     if (this.$p.source.href === undefined) return undefined as never
-    return this.$p.source.title
+    return styles.preview
   }
 
   protected e11() {
     if (this.$p.source.href === undefined) return undefined as never
-    return this.$p.source.domain !== undefined
+    return styles.previewTitle
   }
 
   protected e12() {
+    if (this.$p.source.href === undefined) return undefined as never
+    return this.$p.source.title
+  }
+
+  protected e13() {
+    if (this.$p.source.href === undefined) return undefined as never
+    return this.$p.source.domain !== undefined
+  }
+
+  protected e14() {
     if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.domain !== undefined)) return undefined as never
     return styles.previewDomain
   }
 
-  protected e13() {
+  protected e15() {
     if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.domain !== undefined)) return undefined as never
     return this.$p.source.domain
   }
 
-  protected e14() {
+  protected e16() {
     if (this.$p.source.href === undefined) return undefined as never
     return this.$p.source.snippet !== undefined
   }
 
-  protected e15() {
+  protected e17() {
     if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.snippet !== undefined)) return undefined as never
     return styles.previewSnippet
   }
 
-  protected e16() {
+  protected e18() {
     if (this.$p.source.href === undefined) return undefined as never
     if (!(this.$p.source.snippet !== undefined)) return undefined as never
     return this.$p.source.snippet

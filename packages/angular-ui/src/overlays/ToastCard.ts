@@ -14,7 +14,6 @@ import {
   TOAST_TONE_ICON,
   cell,
   classes,
-  composingKey,
   derived,
   elementRef,
   focusAfterToast,
@@ -24,6 +23,7 @@ import {
   setup,
   toast,
   toastClock,
+  toastEscape,
   toastTimeLeft,
   useMember,
   watchEffect,
@@ -238,8 +238,7 @@ export class ToastCard {
   }
 
   protected h1($event: KeyboardEvent): void {
-    if ($event.key === 'Escape' && !$event.defaultPrevented && !composingKey($event))
-      void ($event.preventDefault(), this.dismiss.value())
+    if (toastEscape($event)) void ($event.preventDefault(), this.dismiss.value())
   }
 
   protected h2($event: PointerEvent): void {

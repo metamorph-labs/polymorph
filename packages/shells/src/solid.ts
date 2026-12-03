@@ -1227,7 +1227,7 @@ export function renderSolidMember(
         // No server renders a portal, so its content is created outside a hydration (`afresh`).
         web.add('Portal')
         foundationValues.add('afresh')
-        return `<Portal>\n{afresh(() => ${fragment(node.children, at, true)})}\n</Portal>`
+        return `<Portal${node.to === undefined ? '' : ` mount={${at.expr(node.to)}}`}>\n{afresh(() => ${fragment(node.children, at, true)})}\n</Portal>`
       case 'render':
         return `{${at.expr(node.value)}}`
     }

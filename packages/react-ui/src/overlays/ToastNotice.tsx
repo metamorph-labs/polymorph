@@ -44,7 +44,10 @@ export function ToastHost({
   )
 }
 
-/** Keep the one application viewport inside the active modal's focus/inert boundary. */
+/**
+ * Marks where `ToastHost` renders its viewport. The viewport's layer is placed by the open modal
+ * surfaces wherever the target sits (`openToastLayer`), so the target moves nothing a person sees.
+ */
 export function ToastViewportTarget() {
   const register = useContext(Hosted)?.register,
     ref = useRef<HTMLDivElement>(null)

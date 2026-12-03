@@ -12,7 +12,7 @@ export const definition: ElementDefinition = {
   tag: 'poly-citation',
   member: 'Citation',
   props: { index: 'number', source: 'json' },
-  events: {},
+  events: { onNavigate: { type: 'poly-navigate', listened: true } },
   slots: [],
 }
 

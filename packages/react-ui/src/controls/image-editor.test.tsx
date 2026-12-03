@@ -359,3 +359,33 @@ describe('an agent', () => {
     }
   })
 })
+
+describe('the spec', () => {
+  // The `messages` row lists each key a host translates, so a key the row leaves out is a word a
+  // host does not know it can replace.
+  it('names every message the member takes', () => {
+    const read = (files: Record<string, string>) => Object.values(files)[0] ?? ''
+    const source = read(
+      import.meta.glob<string>('./ImageEditor.tsx', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      }),
+    )
+    const spec = read(
+      import.meta.glob<string>('../../../../design/components/image-editor.md', {
+        query: '?raw',
+        import: 'default',
+        eager: true,
+      }),
+    )
+    const type = /export interface ImageEditorMessages \{([\s\S]*?)\n\}/.exec(source)?.[1] ?? ''
+    const keys = [...type.matchAll(/^ {2}(\w+)\?:/gm)].map((match) => match[1])
+    const row = spec.split('\n').find((line) => line.startsWith('| `messages` |')) ?? ''
+    const listed = [...(row.split('(WCAG 3.1.2):')[1] ?? '').matchAll(/`(\w+)`/g)].map(
+      (match) => match[1],
+    )
+    expect(keys.length).toBeGreaterThan(0)
+    expect([...listed].sort()).toEqual([...keys].sort())
+  })
+})

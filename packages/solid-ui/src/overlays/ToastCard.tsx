@@ -12,7 +12,6 @@ import {
   TOAST_TONE_ICON,
   claimSlot,
   classes,
-  composingKey,
   createCell,
   createDerived,
   elementRef,
@@ -21,6 +20,7 @@ import {
   scope,
   toast,
   toastClock,
+  toastEscape,
   toastTimeLeft,
   watchEffect,
   type ToastRecord,
@@ -155,10 +155,7 @@ export default function ToastCard(given: ToastCardProps): JSX.Element {
         data-swipe-direction="right"
         data-member="toast"
         onkeydown={($event: KeyboardEvent) =>
-          $event.key === 'Escape' &&
-          !$event.defaultPrevented &&
-          !composingKey($event) &&
-          ($event.preventDefault(), dismiss.value())
+          toastEscape($event) && ($event.preventDefault(), dismiss.value())
         }
         onpointerdown={($event: PointerEvent) => press.value($event)}
         onpointermove={($event: PointerEvent) => drag.value($event)}
