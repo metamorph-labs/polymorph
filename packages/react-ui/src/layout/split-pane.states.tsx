@@ -71,6 +71,10 @@ export const states: ComponentStates = {
         />
       ),
     },
+    {
+      name: 'one pane — an end that holds nothing',
+      render: () => <SplitPane label="Resize navigator" start={pane('navigator')} end={null} />,
+    },
   ],
 
   /*

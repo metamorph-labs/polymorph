@@ -28,11 +28,11 @@ announcements. File names and upload state remain data; the host owns translated
 
 | Prop | Type | Default | Notes |
 | --- | --- | --- | --- |
-| `files` | `{ id: string; name: string; size?: number; status: 'uploading' \| 'done' \| 'error'; progress?: number; message?: string }[]` | `[]` | controlled, always |
+| `files` | `{ id: string; name: string; size?: number; status: 'uploading' \| 'done' \| 'error'; progress?: number; message?: string; retryable?: boolean }[]` | `[]` | controlled, always. `retryable` (default `true`) is `false` for a failure sending again cannot mend, such as a file over the size limit, and that row draws no retry |
 | `onFilesAdd` | `(files: File[]) => void` | required | from picker or drop, **only the files that passed the validation gate** |
 | `onReject` | `(rejections: { file: File; reason: 'type' \| 'size' \| 'count' }[]) => void` | required | the files the gate refused, and why. The app turns each into an `error` row in its own words. A rejection is a *visible row*, never a silent drop, and a row can only exist in `files` *(required, because an optional handler would make that guarantee optional. A field with a `maxSize` and no `onReject` would silently drop an oversize file, with no row, message or event, and the user would see a chosen file fail to appear. The component cannot add the row itself and must not hide the refusal, so the handler is required)* |
 | `onRemove` | `(id: string) => void` | required | |
-| `onRetry` | `(id: string) => void` | — | renders retry on `error` rows |
+| `onRetry` | `(id: string) => void` | — | renders retry on `error` rows, except those whose `retryable` is `false` |
 | `accept` / `multiple` | native grammar, enforced here | — / `true` | `accept` also informs the hint line text the app passes. Both apply to a **drop** as well as to the picker. `.ext`, `type/subtype` and `type/*` all match, and `multiple={false}` keeps the first file that passes and rejects the rest as `'count'` |
 | `maxSize` | `number` (bytes) | — | enforced here: an oversize file never reaches `onFilesAdd`; it reaches `onReject` as `'size'` *(the gate is one function in front of both the picker and drop, which apply `accept`, `multiple` and `maxSize` alike, so a single-file PDF field never passes the app three oversize PNGs. The row still belongs to the app, which is what `onReject` is for.)* |
 | `title` / `hint` | `string` | "Drop files or click to browse" / — | dropzone copy; apps localize by passing |
@@ -77,6 +77,7 @@ error go through `aria-describedby`, and `invalid` comes from context. The hidde
 | uploading | one row 40% | row `data-status="uploading"` |
 | mixed list | uploading + done + error | three `data-status` values |
 | error with retry | `onRetry` | retry present |
+| a refusal not retried | `onRetry`; one failure `retryable: false` beside one that is not | retry on the second row only |
 | disabled / invalid | each | `data-disabled` / `data-invalid` |
 
 `requiredSelectors`: `:hover`, `:focus-visible`, `[data-state="dragover"]`,
@@ -122,8 +123,8 @@ An agent reads the files the application lists, each with its status, and whethe
 is disabled or invalid. It removes a file or retries a failed one by the file's id, which asks
 the application through `onRemove` or `onRetry`, as the row's Buttons do; the application owns
 the list and the network, so the files change when the application changes them. A retry is
-refused while the field offers none (no `onRetry`) and for a file that has not failed, as no
-retry Button is drawn for it. An agent adds no file: a file is on a person's disk, and the zone
+refused while the field offers none (no `onRetry`), for a file that has not failed and for one
+whose `retryable` is `false`, as no retry Button is drawn for either. An agent adds no file: a file is on a person's disk, and the zone
 opens the person's own picker. The remove and retry Buttons are the member's own parts, so the
 member withholds them and the bridge lists the FileUpload in their place. `files` holds each
 file as the application passed it, and `rows` names each file by its id with its name as the

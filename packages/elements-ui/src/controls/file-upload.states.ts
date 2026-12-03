@@ -60,6 +60,18 @@ export const states: ComponentStates = {
       },
     },
     {
+      name: 'a refusal not retried — beside a dropped upload that is retried',
+      html: `<poly-file-upload aria-label="Attachments" files='[{"id":"c","name":"customer-export.csv","size":91226112,"status":"error","message":"Larger than the 50 MB limit","retryable":false},{"id":"d","name":"site-photo.jpg","size":3145728,"status":"error","message":"The connection dropped"}]'></poly-file-upload>`,
+      subject: 'poly-file-upload',
+      setup: (find) => {
+        const e0 = find('poly-file-upload', 0)
+        listen(e0, 'poly-files-add', () => undefined)
+        listen(e0, 'poly-reject', () => undefined)
+        listen(e0, 'poly-remove', () => undefined)
+        listen(e0, 'poly-retry', () => undefined)
+      },
+    },
+    {
       name: 'invalid',
       html: `<poly-file-upload aria-label="Attachments" invalid></poly-file-upload>`,
       subject: 'poly-file-upload',

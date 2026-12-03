@@ -25,6 +25,12 @@ import styles from '@polymorph/recipes/layout/split-pane.module.css'
  * already has one. There is no substrate library: a grid, a separator and the
  * WAI window-splitter keyboard pattern are small enough to implement directly.
  *
+ * An `end` that holds nothing draws the start pane alone, with no separator,
+ * because there is nothing to resize. The start pane stays the root's first
+ * child either way, so a page whose second pane the application gives and
+ * takes away (ConversationPage's aside) keeps what the start pane holds: an
+ * uncontrolled draft, the focus, a scroll position.
+ *
  * The unit is a ratio, never pixels, because a proportion holds across every
  * resize and every container. The px floors are the one place pixels fit,
  * because "the navigator is unusable below 240px" is a fact about content. The
@@ -38,8 +44,12 @@ export type SplitPaneOrientation = 'horizontal' | 'vertical'
 export interface SplitPaneProps {
   /** The first pane in reading order: inline-start, or block-start when stacked. */
   start: ReactNode
-  /** The second pane. */
-  end: ReactNode
+  /**
+   * The second pane. Left out, or holding nothing (`null`, `undefined`, a
+   * boolean), it draws no separator and no second pane, and the start pane
+   * fills the split.
+   */
+  end?: ReactNode
   /** The separator's accessible name, such as "Resize navigator" rather than "Divider". */
   label: string
   /** The axis of the panes; `horizontal` means side by side, as in Stepper. */
@@ -87,6 +97,8 @@ export function SplitPane({
   const horizontal = orientation === 'horizontal'
   const rootRef = useRef<HTMLDivElement>(null)
   const startId = useId()
+  // An end pane that holds nothing: the start pane is drawn alone.
+  const alone = end === undefined || end === null || typeof end === 'boolean'
 
   // Mirrored, not owned, as in Slider. The mirror lets an uncontrolled pane
   // still publish `aria-valuenow` and paint its tracks.
@@ -115,7 +127,8 @@ export function SplitPane({
    * a different ratio in every container. Before the first measurement, and in
    * any box too small for both floors, the bounds fall back to the whole range.
    * CSS `minmax()` still draws the floors, so nothing unlawful is painted; the
-   * separator is briefly more permissive than the paint.
+   * separator is briefly more permissive than the paint. The separator's
+   * arrival measures again, because it leaves the box's size as it was.
    */
   const [bounds, setBounds] = useState({ min: 0, max: 1 })
   useEffect(() => {
@@ -137,7 +150,7 @@ export function SplitPane({
     const observer = new ResizeObserver(measure)
     observer.observe(node)
     return () => observer.disconnect()
-  }, [horizontal, startMin, endMin])
+  }, [horizontal, startMin, endMin, alone])
 
   const clamp = (value: number) => Math.min(bounds.max, Math.max(bounds.min, value))
 
@@ -237,7 +250,8 @@ export function SplitPane({
 
   // The spec's `agent` fence. The position is the start pane's share in percent, as the
   // separator reports it, and `set` moves the divider as a drag does and commits, as a key press
-  // does, within the same bounds.
+  // does, within the same bounds. A split drawn as one pane has no divider, and the bridge lists
+  // no member without its element.
   const dividerRef = useRef<HTMLDivElement>(null)
   useAgentMember({
     member: 'SplitPane',
@@ -277,33 +291,37 @@ export function SplitPane({
       <div className={styles.pane} id={startId}>
         {start}
       </div>
-      <div
-        ref={dividerRef}
-        // The part hook the conformance runner locates the divider by, so its
-        // role, tab stop and value are checked rather than used to find it.
-        data-split-pane-part="divider"
-        role="separator"
-        tabIndex={0}
-        aria-label={label}
-        /*
-         * ARIA names the orientation of the divider line, which is the opposite
-         * of the prop: the separator between side-by-side panes is a vertical
-         * line. A test pins this inversion so nobody mistakes it for a bug.
-         */
-        aria-orientation={horizontal ? 'vertical' : 'horizontal'}
-        aria-controls={startId}
-        aria-valuenow={Math.round(effective * 100)}
-        aria-valuemin={Math.round(bounds.min * 100)}
-        aria-valuemax={Math.round(bounds.max * 100)}
-        className={styles.divider}
-        {...dataAttrs({ state: dragging ? 'dragging' : undefined })}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onKeyDown={onKeyDown}
-      />
-      <div className={styles.pane}>{end}</div>
+      {alone ? null : (
+        <>
+          <div
+            ref={dividerRef}
+            // The part hook the conformance runner locates the divider by, so its
+            // role, tab stop and value are checked rather than used to find it.
+            data-split-pane-part="divider"
+            role="separator"
+            tabIndex={0}
+            aria-label={label}
+            /*
+             * ARIA names the orientation of the divider line, which is the opposite
+             * of the prop: the separator between side-by-side panes is a vertical
+             * line. A test pins this inversion so nobody mistakes it for a bug.
+             */
+            aria-orientation={horizontal ? 'vertical' : 'horizontal'}
+            aria-controls={startId}
+            aria-valuenow={Math.round(effective * 100)}
+            aria-valuemin={Math.round(bounds.min * 100)}
+            aria-valuemax={Math.round(bounds.max * 100)}
+            className={styles.divider}
+            {...dataAttrs({ state: dragging ? 'dragging' : undefined })}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={onPointerUp}
+            onPointerCancel={onPointerUp}
+            onKeyDown={onKeyDown}
+          />
+          <div className={styles.pane}>{end}</div>
+        </>
+      )}
     </div>
   )
 }

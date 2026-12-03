@@ -2,6 +2,7 @@ import {
   cond,
   describeMember,
   el,
+  emit,
   fx,
   identity,
   js,
@@ -22,6 +23,9 @@ import { TURNS } from './chat-thread'
  * query cannot tell it.
  */
 const ONE_COLUMN_BELOW_REM = 48
+
+/** The thread's share of the split unless the page is given one (`defaultRatio`). */
+const THREAD_RATIO = 0.58
 
 /** The two panes' content floors in px (`split-pane.md`). */
 const THREAD_MIN_PX = 320
@@ -72,6 +76,15 @@ const boxed = (instance: FixtureInstance): StateEntry['many'] => ({
  * open state belongs to the narrow arrangement, so widening closes it, and
  * narrowing again does not show it open when nobody pressed anything.
  *
+ * The body is always the SplitPane, which draws the conversation alone while
+ * the aside is not beside it. The conversation is the same element in every
+ * arrangement, so what the thread and the composer hold stays when the aside
+ * comes, goes or moves into the drawer.
+ *
+ * Below the breakpoint, an aside that arrives after the page is drawn opens
+ * its drawer, because the toggle joining the header is all the reader would
+ * otherwise see of it. An aside the page is drawn with waits behind its toggle.
+ *
  * React pairs `aside` with `asideLabel` in its props' type, so an aside cannot
  * go unnamed there. A slot and a prop cannot be paired in a type, so an aside
  * without its name is a development warning here.
@@ -80,6 +93,7 @@ export default describeMember({
   member: 'ConversationPage',
   dir: 'archetypes',
   recipe: 'archetypes/conversation-page',
+  defaults: { defaultRatio: String(THREAD_RATIO) },
   state: { narrow: 'false', asideOpen: 'false' },
   derived: {
     measure: `() => { if (root === null) return; const rem = Number.parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; const below = root.getBoundingClientRect().width < ${ONE_COLUMN_BELOW_REM} * rem; narrow = below; if (!below) asideOpen = false }`,
@@ -88,6 +102,12 @@ export default describeMember({
     { run: 'measure()', resize: ['root'] },
     {
       run: "devWarning(Boolean(slots.aside) && asideLabel === undefined, 'ConversationPage: an `aside` needs an `asideLabel`, which names the split’s separator, the drawer and its toggle.')",
+    },
+    // An aside that arrives after the page is drawn, below the breakpoint, opens its drawer.
+    {
+      watch: 'Boolean(slots.aside)',
+      mount: false,
+      run: 'slots.aside && narrow && (asideOpen = true)',
     },
   ],
   template: el(
@@ -135,27 +155,25 @@ export default describeMember({
           slotWhen: { actions: `slots.actions || (${DRAWER})` },
         },
       ),
+      // Always the split, with the aside as its end pane only beside the thread, so the
+      // conversation is the same element in every arrangement.
       el('div', { part: 'body', class: ['body'] }, [
-        cond(
-          'slots.aside && !narrow',
-          [
-            member(
-              'SplitPane',
-              {
-                label: "asideLabel ?? ''",
-                defaultRatio: '0.58',
-                startMin: String(THREAD_MIN_PX),
-                endMin: String(ASIDE_MIN_PX),
-              },
-              {
-                slots: {
-                  start: [conversation],
-                  end: [el('div', { part: 'aside', class: ['aside'] }, [slot('aside')])],
-                },
-              },
-            ),
-          ],
-          [conversation],
+        member(
+          'SplitPane',
+          {
+            label: "asideLabel ?? ''",
+            defaultRatio: 'defaultRatio',
+            startMin: String(THREAD_MIN_PX),
+            endMin: String(ASIDE_MIN_PX),
+          },
+          {
+            on: { commit: emit('commit', { args: ['$event'] }) },
+            slots: {
+              start: [conversation],
+              end: [el('div', { part: 'aside', class: ['aside'] }, [slot('aside')])],
+            },
+            slotWhen: { end: 'slots.aside && !narrow' },
+          },
         ),
       ]),
       cond(DRAWER, [

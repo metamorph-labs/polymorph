@@ -41,7 +41,9 @@ export function watchEffect(watch: () => unknown, run: () => void, mount: boolea
 /**
  * `watchEffect` for a value read from what the caller put in a slot (its text,
  * its members), which no signal follows: the value is read after every render
- * and compared with the one before.
+ * and compared with the one before. A list (`[orientation, Boolean(slots.end)]`)
+ * is compared item by item, because the watch makes a new one on every read,
+ * and a run that sets state would otherwise render again after each render.
  */
 export function watchMeasured(watch: () => unknown, run: () => void, mount: boolean): void {
   let first = true
@@ -54,8 +56,15 @@ export function watchMeasured(watch: () => unknown, run: () => void, mount: bool
       if (mount) untracked(run)
       return
     }
-    if (Object.is(now, before)) return
+    if (same(now, before)) return
     before = now
     untracked(run)
   })
+}
+
+/** Whether two watched values are the same: the same value, or lists of the same values. */
+function same(a: unknown, b: unknown): boolean {
+  if (Object.is(a, b)) return true
+  if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false
+  return a.every((item, at) => Object.is(item, b[at]))
 }

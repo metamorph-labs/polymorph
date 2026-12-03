@@ -18,9 +18,8 @@ split is SplitPane's, and the drawer is Drawer's.
 ```
 [root — the page inside AppShell's content region; fills it]
   [PageHeader — from props; the way back above the title with `backLabel` and `onBack`; the aside's toggle joins `actions` below the breakpoint]
-  [body:
-     SplitPane(start = conversation, end = aside)   — with an aside, above 48rem
-     conversation                                   — otherwise
+  [body: SplitPane(start = conversation, end = aside)
+     — the aside is the end pane with an aside above 48rem; otherwise the split draws the conversation alone
   ]
   [Drawer side="end" size="lg" title={asideLabel} — the aside, below 48rem]
 
@@ -38,6 +37,8 @@ interface ConversationPageProps {
   asideLabel?: string // the aside's name: the separator's, the drawer's title, the toggle's label. Required with aside, paired at the type level
   backLabel?: string // handed to the PageHeader: the way back above the title, drawn with onBack (page-header.md, The way back)
   onBack?: () => void // called by the way back, drawn with backLabel
+  defaultRatio?: number // default 0.58: the thread's share of the split when the page is drawn, SplitPane's defaultRatio
+  onCommit?: (ratio: number) => void // the thread's share when a person lets go of the separator or a key moves it, SplitPane's onCommit
 }
 ```
 
@@ -74,6 +75,28 @@ for floors, `split-pane.md`). Below it, the body is one column and the aside is
 behind a Drawer (`side="end"`, `size="lg"`) opened from an outline Button in
 the header named `asideLabel`. A narrow page loses the split, never the
 content.
+
+Below the breakpoint, an aside that arrives after the page is drawn opens its
+drawer, because the toggle that joins the header is all the reader would
+otherwise see of it. The drawer takes focus by Drawer's policy and gives it
+back when it closes. An aside the page is drawn with stays behind its toggle
+until a person presses it, and widening closes the drawer in either case.
+
+The body is always SplitPane, and the aside is its end pane only while it sits
+beside the thread; otherwise the split draws the conversation alone
+(`split-pane.md`). The conversation is therefore the same element in every
+arrangement. When the aside arrives, leaves or moves between the split and the
+drawer, the composer keeps a draft the application does not hold and the focus
+it had, and the thread keeps where the reader scrolled to.
+
+The ratio is the page's default, not its decision. `defaultRatio` and `onCommit` are SplitPane's
+own, passed through under SplitPane's names, as MasterDetailPage passes them
+(`master-detail-page.md`): a product starts the thread at its own share, and a product that keeps
+where a person left the split stores the share `onCommit` gives it and passes it back as
+`defaultRatio`. The floors hold whatever the ratio asks. The split is drawn once for the page's
+life, so `defaultRatio` is read when the page is drawn, and the split keeps where a person left
+it while the aside comes and goes. The page takes no controlled `ratio` and no `onRatioChange`:
+the split is a person's to move, and what a product keeps is where they let it go.
 
 ## Recipe (exact tokens)
 
@@ -121,6 +144,7 @@ with the same name, present only in the arrangement that needs it. The way back 
 PageHeader's, before the `<h1>`.
 
 ```contract
+key ArrowRight activates on divider when with an aside
 role back button when a way back
 name back from backLabel when a way back
 click activates on back when a way back

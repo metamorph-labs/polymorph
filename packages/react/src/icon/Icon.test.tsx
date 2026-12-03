@@ -1,3 +1,5 @@
+import { unknownIconLaw } from '@polymorph/conformance/icon-unknown'
+import type { IconRole } from '@polymorph/engine'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { render } from '@testing-library/react'
 import { beforeAll, describe, expect, it } from 'vitest'
@@ -73,4 +75,13 @@ describe('Icon', () => {
     const { container } = render(<Icon name="sort-desc" />)
     expect(svg(container)?.getAttribute('data-icon')).toBe('sort-desc')
   })
+})
+
+// A name that is not a role, which reaches the gateway only around the types.
+unknownIconLaw({
+  shell: 'React',
+  mount(name) {
+    render(<Icon name={name as IconRole} />)
+    return Promise.resolve()
+  },
 })

@@ -1103,8 +1103,10 @@ fun PMConversationPage(
     asideLabel: String? = null,
     backLabel: String? = null,
     onBack: (() -> Unit)? = null,
+    defaultRatio: Double? = null,
+    onCommit: ((Double) -> Unit)? = null,
 ) {
-    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, thread = thread, composer = composer, description = description, actions = actions, aside = aside, asideLabel = asideLabel, backLabel = backLabel, onBack = onBack))
+    PMConversationPage.Render(PMConversationPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, thread = thread, composer = composer, description = description, actions = actions, aside = aside, asideLabel = asideLabel, backLabel = backLabel, onBack = onBack, defaultRatio = defaultRatio, onCommit = onCommit))
 }
 
 /**
@@ -3129,8 +3131,8 @@ fun PMSplitButton(
 @Composable
 fun PMSplitPane(
     start: PMContent,
-    end: PMContent,
     label: String,
+    end: PMContent? = null,
     orientation: PMSplitPaneOrientation? = null,
     ratio: Double? = null,
     defaultRatio: Double? = null,
@@ -3139,7 +3141,7 @@ fun PMSplitPane(
     startMin: Double? = null,
     endMin: Double? = null,
 ) {
-    PMSplitPane.Render(PMSplitPaneProps(start = start, end = end, label = label, orientation = orientation, ratio = ratio, defaultRatio = defaultRatio, onRatioChange = onRatioChange, onCommit = onCommit, startMin = startMin, endMin = endMin))
+    PMSplitPane.Render(PMSplitPaneProps(start = start, label = label, end = end, orientation = orientation, ratio = ratio, defaultRatio = defaultRatio, onRatioChange = onRatioChange, onCommit = onCommit, startMin = startMin, endMin = endMin))
 }
 
 /**

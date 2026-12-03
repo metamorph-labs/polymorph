@@ -55,5 +55,12 @@ export const states: ComponentStates = {
 </poly-split-pane>`,
       subject: 'poly-split-pane',
     },
+    {
+      name: 'one pane — an end that holds nothing',
+      html: `<poly-split-pane label="Resize navigator">
+  <span slot="start" class="${box.box}" data-tall="">navigator</span>
+</poly-split-pane>`,
+      subject: 'poly-split-pane',
+    },
   ],
 }

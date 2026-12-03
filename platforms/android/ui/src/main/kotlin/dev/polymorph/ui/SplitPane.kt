@@ -23,6 +23,9 @@
 //   hidden, so the reader swipes between them; TalkBack pages to each. The
 //   ratio, the floors and `label` have no meaning here, so nothing reports a
 //   ratio and the dots are decorative.
+// - **One pane**: an `end` left out draws the start pane alone, filling the
+//   view, with no divider and no dots, as the web's split does when its end
+//   holds nothing.
 //
 // Nothing animates the split: the ratio follows the reader's finger, and a
 // transitioned pane would lag behind it. Each pane is clipped to its share.
@@ -109,15 +112,17 @@ object PMSplitPane : PMSplitPaneRendering {
             ?: if (window < PMGeometry.compactWidth) PMSplitPaneLayout.Pager else PMSplitPaneLayout.Split
         val orientation = props.orientation ?: PMSplitPaneOrientation.Horizontal
         val attributes = mapOf("orientation" to orientation.value, "layout" to layout.value)
-        when (layout) {
-            PMSplitPaneLayout.Split -> Split(props, orientation, attributes)
-            PMSplitPaneLayout.Pager -> Pager(props, attributes)
+        val end = props.end
+        when {
+            end == null -> Box(Modifier.pmMember("SplitPane", attributes).fillMaxSize().clipToBounds()) { props.start() }
+            layout == PMSplitPaneLayout.Split -> Split(props, end, orientation, attributes)
+            else -> Pager(props, end, attributes)
         }
     }
 
     /** The split: the panes on the orientation's axis, sized by the ratio within the floors. */
     @Composable
-    private fun Split(props: PMSplitPaneProps, orientation: PMSplitPaneOrientation, attributes: Map<String, String>) {
+    private fun Split(props: PMSplitPaneProps, endPane: PMContent, orientation: PMSplitPaneOrientation, attributes: Map<String, String>) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val motion = theme.defaultMotion
@@ -212,7 +217,7 @@ object PMSplitPane : PMSplitPaneRendering {
                             .background(line),
                     )
                 }
-                Box(Modifier.clipToBounds()) { props.end() }
+                Box(Modifier.clipToBounds()) { endPane() }
             },
             modifier = Modifier.pmMember("SplitPane", attributes),
         ) { measurables, constraints ->
@@ -257,7 +262,7 @@ object PMSplitPane : PMSplitPaneRendering {
 
     /** The phone's form: the panes in a pager, a dot under them for each, the current one accent. */
     @Composable
-    private fun Pager(props: PMSplitPaneProps, attributes: Map<String, String>) {
+    private fun Pager(props: PMSplitPaneProps, endPane: PMContent, attributes: Map<String, String>) {
         val theme = PM.theme
         val space = theme.defaultDensity.spacing
         val pager = rememberPagerState { PANES }
@@ -270,7 +275,7 @@ object PMSplitPane : PMSplitPaneRendering {
                     state = pager,
                     modifier = Modifier.fillMaxWidth().then(if (bounded) Modifier.weight(1f) else Modifier),
                 ) { page ->
-                    Box(Modifier.fillMaxWidth().clipToBounds()) { if (page == 0) props.start() else props.end() }
+                    Box(Modifier.fillMaxWidth().clipToBounds()) { if (page == 0) props.start() else endPane() }
                 }
                 Row(
                     Modifier.fillMaxWidth().semantics { hideFromAccessibility() },

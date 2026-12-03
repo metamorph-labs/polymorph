@@ -21,7 +21,8 @@
 // (`messages.formatSize`, binary units by default), and by status a Progress
 // with the percentage while uploading, the `success` glyph in `success.text`
 // when done, or the app's message in `danger.text`, a `danger.border` row and
-// a retry button (when `onRetry` is set) on an error; every row ends with its
+// a retry button (when `onRetry` is set and the item's `retryable` is not
+// `false`) on an error; every row ends with its
 // remove button. A row that finishes or fails is announced
 // (`messages.announcement`). `name` and the `aria-*by` ids have no SwiftUI
 // counterpart.
@@ -243,7 +244,7 @@ private struct PMFileRow: View {
         PMIconView(.success, size: .md)
           .foregroundStyle(colors.successText.color)
       case .error:
-        if let onRetry {
+        if let onRetry, file.retryable != false {
           PMButton(
             props: PMButtonProps(
               label: messages?.retry ?? PMStrings.fileUploadRetry, appearance: .ghostNeutral,

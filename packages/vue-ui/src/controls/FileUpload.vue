@@ -29,6 +29,7 @@ export interface FileUploadItem {
   status: FileUploadStatus
   progress?: number
   message?: string
+  retryable?: boolean
 }
 
 export interface FileUploadProps {
@@ -200,8 +201,9 @@ const effect2 = () => {
         run: (value) =>
           (() => {
             if (listening.retry !== true) throw new Error('The field offers no retry.')
-            if (props.files.find((file) => file.id === value)?.status !== 'error')
-              throw new Error('Only a failed upload is retried.')
+            const file = props.files.find((candidate) => candidate.id === value)
+            if (file?.status !== 'error') throw new Error('Only a failed upload is retried.')
+            if (file.retryable === false) throw new Error('This failed upload offers no retry.')
             emit('retry', value)
           })(),
       },

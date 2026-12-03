@@ -8,7 +8,14 @@
  */
 import { onDestroy, type Snippet } from 'svelte'
 
-import { agentMember, agentPress, appNavigation, joinSlot, watchEffect } from '@polymorph/svelte'
+import {
+  agentMember,
+  agentPress,
+  appNavigation,
+  devWarning,
+  joinSlot,
+  watchEffect,
+} from '@polymorph/svelte'
 import styles from '@polymorph/recipes/structure/card.module.css'
 
 export type CardElement = NonNullable<CardProps['as']>
@@ -89,6 +96,8 @@ const slots = {
   },
 }
 let cover = $state<HTMLElement | null>(null)
+let mediaPart = $state<HTMLElement | null>(null)
+let root = $state<HTMLElement | null>(null)
 const titleId = $derived(`${uid}-title`)
 const navigatesHere = $derived(
   (event: MouseEvent): boolean =>
@@ -110,6 +119,23 @@ const route = $derived((event: MouseEvent): void => {
   event.preventDefault()
   appNavigation()?.(href)
 })
+const coversControls = $derived(
+  (): boolean =>
+    root !== null &&
+    cover !== null &&
+    [...root.querySelectorAll('a, button, input, select, textarea, [tabindex]')].some(
+      (node) => node !== cover && !(mediaPart?.contains(node) ?? false),
+    ),
+)
+const surfaceAround = $derived((): 'card' | 'panel' | null => {
+  const outside = root?.parentElement
+  if (!outside) return null
+  if (outside.closest('[data-member="card"]')) return 'card'
+  const panel = outside.closest('[data-list-page-part="body"]')
+  return panel !== null && panel.parentElement?.getAttribute('data-body') !== 'bare'
+    ? 'panel'
+    : null
+})
 const pressMedia = $derived((event: MouseEvent): void => {
   const link = cover
   if (href === undefined || !link || event.defaultPrevented) return
@@ -129,27 +155,49 @@ const pressMedia = $derived((event: MouseEvent): void => {
     }),
   )
 })
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  devWarning(
+    href !== undefined && coversControls(),
+    'Card: a linked card contains interactive content the stretched link covers, so it cannot be reached. A card needing both a navigation and inner controls is a composition problem — split them.',
+  )
+}
+watchEffect(effect1, { watch: () => href })
+const effect2 = () => {
+  devWarning(
+    surfaceAround() === 'card',
+    'Card: a Card is inside another Card. Cards do not nest: two surfaces of one value hide which plane the reader is on. Group inside a Card with a Stack, or make the inner region its own section of the screen.',
+  )
+}
+watchEffect(effect2)
+const effect3 = () => {
+  devWarning(
+    surfaceAround() === 'panel',
+    'Card: a Card is inside a ListPage’s body panel, which is Card’s own surface. Cards do not nest. For a collection of Cards, give the ListPage body="bare", so the Cards sit on the page.',
+  )
+}
+watchEffect(effect3)
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const ran = agentMember({
     member: 'Card',
     element: () => cover,
     state: () => ({}),
     actions: { press: () => agentPress(cover) },
   })
-  release1 = () => {
+  release4 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
+watchEffect(effect4)
+onDestroy(() => release4?.())
 </script>
 
 {@render joined.start?.()
 }{#if joined.shown
   }<svelte:element
     this={as}
+    bind:this={root}
     class={styles.card}
     aria-labelledby={title !== undefined && as !== 'div' ? titleId : undefined}
     data-interactive={(href !== undefined) ? '' : undefined}
@@ -160,7 +208,11 @@ onDestroy(() => release1?.())
     data-radius={patch?.radius}
     data-member="card"
     >{#if slots.media
-      }<div class={styles.media} data-card-part="media" onclick={(event) => { pressMedia(event) }}
+      }<div
+        bind:this={mediaPart}
+        class={styles.media}
+        data-card-part="media"
+        onclick={(event) => { pressMedia(event) }}
         >{@render media?.()
       }</div
       ><div

@@ -8,7 +8,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 
-import { agentMember } from '@polymorph/vue'
+import { agentMember, useTrackedSlots } from '@polymorph/vue'
 import styles from '@polymorph/recipes/layout/split-pane.module.css'
 
 export type SplitPaneOrientation = NonNullable<SplitPaneProps['orientation']>
@@ -43,10 +43,11 @@ const props = withDefaults(defineProps<SplitPaneProps>(), {
   startMin: 0,
 })
 const emit = defineEmits<{ commit: [ratio: number]; ratioChange: [ratio: number] }>()
-defineSlots<{
-  end: (props: Record<string, never>) => unknown
+const callerSlots = defineSlots<{
+  end?: (props: Record<string, never>) => unknown
   start: (props: Record<string, never>) => unknown
 }>()
+const slots = useTrackedSlots(callerSlots)
 const uid = useId()
 const mirror = ref(Math.min(1, Math.max(0, props.defaultRatio)))
 const dragging = ref(false)
@@ -160,7 +161,9 @@ const effect1 = () => {
   run()
 }
 onMounted(effect1)
-watch(() => [props.orientation, props.startMin, props.endMin], effect1, { flush: 'post' })
+watch(() => [props.orientation, props.startMin, props.endMin, Boolean(slots.end)], effect1, {
+  flush: 'post',
+})
 onBeforeUnmount(() => release1?.())
 const effect2 = () => {
   latest.value = current.value
@@ -209,29 +212,31 @@ onBeforeUnmount(() => release3?.())
     <div :class="styles.pane" :id="startId">
       <slot name="start" />
     </div>
-    <!-- divider -->
-    <div
-      ref="divider"
-      :class="styles.divider"
-      data-split-pane-part="divider"
-      role="separator"
-      tabindex="0"
-      :aria-label="label"
-      :aria-orientation="horizontal ? 'vertical' : 'horizontal'"
-      :aria-controls="startId"
-      :aria-valuenow="Math.round(effective * 100)"
-      :aria-valuemin="Math.round(bounds.min * 100)"
-      :aria-valuemax="Math.round(bounds.max * 100)"
-      :data-state="dragging ? 'dragging' : undefined"
-      @pointerdown="pointerDown($event)"
-      @pointermove="pointerMove($event)"
-      @pointerup="pointerUp($event)"
-      @pointercancel="pointerUp($event)"
-      @keydown="keyDown($event)"
-    />
-    <!-- end -->
-    <div :class="styles.pane">
-      <slot name="end" />
-    </div>
+    <template v-if="$slots.end">
+      <!-- divider -->
+      <div
+        ref="divider"
+        :class="styles.divider"
+        data-split-pane-part="divider"
+        role="separator"
+        tabindex="0"
+        :aria-label="label"
+        :aria-orientation="horizontal ? 'vertical' : 'horizontal'"
+        :aria-controls="startId"
+        :aria-valuenow="Math.round(effective * 100)"
+        :aria-valuemin="Math.round(bounds.min * 100)"
+        :aria-valuemax="Math.round(bounds.max * 100)"
+        :data-state="dragging ? 'dragging' : undefined"
+        @pointerdown="pointerDown($event)"
+        @pointermove="pointerMove($event)"
+        @pointerup="pointerUp($event)"
+        @pointercancel="pointerUp($event)"
+        @keydown="keyDown($event)"
+      />
+      <!-- end -->
+      <div :class="styles.pane">
+        <slot name="end" />
+      </div>
+    </template>
   </div>
 </template>

@@ -2,10 +2,12 @@ import { tick } from 'svelte'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { conversationPageLaw } from '@polymorph/conformance/conversation-page'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import { render as mountComponent } from '../mount'
 import ConversationPageHarness from '../testing/ConversationPageHarness.svelte'
+import ConversationPageKeptHarness from '../testing/ConversationPageKeptHarness.svelte'
 import { live } from '../testing/live.svelte'
 
 /**
@@ -14,9 +16,26 @@ import { live } from '../testing/live.svelte'
  * thread at the bottom of the region, and the page's own width puts the aside
  * beside the thread above `48rem` and behind a Drawer below it, with nothing
  * dropped. Widening closes the drawer, so narrowing again shows it closed.
+ * What the thread and the composer keep while the aside comes and goes is
+ * `@polymorph/conformance/conversation-page`'s law, called here for Svelte
+ * with the page drawn by `testing/ConversationPageKeptHarness.svelte`.
  */
 
 beforeAll(installTestTheme)
+
+conversationPageLaw({
+  shell: 'Svelte',
+  async mount({ props }) {
+    const held = live({ ...props })
+    await mountComponent(ConversationPageKeptHarness, held)
+    return {
+      set(next) {
+        Object.assign(held, next)
+        return tick()
+      },
+    }
+  },
+})
 
 const page = () =>
   document.querySelector<HTMLElement>('[data-member="conversation-page"]') as HTMLElement

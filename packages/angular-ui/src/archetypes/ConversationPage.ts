@@ -18,6 +18,7 @@ import {
   elementRef,
   mountEffect,
   useMember,
+  watchMeasured,
   type Emitted,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
@@ -36,6 +37,13 @@ export interface ConversationPageProps {
    * The way back's name, handed to the PageHeader, which draws it with `onBack`.
    */
   backLabel?: string
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+   * Default `0.58`. A product that remembers where a person left the split passes the share
+   * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+   * person leaves it while the aside comes and goes.
+   */
+  defaultRatio?: number
   description?: string
   title: string
 }
@@ -75,45 +83,36 @@ icon="artifact"
 <!-- body -->
 <div
 [attr.class]="e9()"
->@if (e10()) {<pm-split-pane
-[label]="e11()"
-[defaultRatio]="e12()"
-[startMin]="e13()"
-[endMin]="e14()"
+><pm-split-pane
+[label]="e10()"
+[defaultRatio]="e11()"
+[startMin]="e12()"
+[endMin]="e13()"
+(commit)="h3($event)"
 ><ng-container ngProjectAs="[slot=start]"><!-- conversation -->
 <div
-[attr.class]="e15()"
+[attr.class]="e14()"
 ><!-- thread -->
 <div
-[attr.class]="e16()"
+[attr.class]="e15()"
 ><ng-container [pmSlotOutlet]="'thread'" [pmSlotOf]="$" pmSlotInto="start" /></div>
 <!-- composer -->
 <div
-[attr.class]="e17()"
+[attr.class]="e16()"
 ><ng-container [pmSlotOutlet]="'composer'" [pmSlotOf]="$" pmSlotInto="start" /></div></div></ng-container>
-<ng-container ngProjectAs="[slot=end]"><!-- aside -->
+@if (e18()) {<ng-container ngProjectAs="[slot=end]"><!-- aside -->
 <div
-[attr.class]="e18()"
-><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="end" /></div></ng-container></pm-split-pane>} @else {<!-- conversation -->
-<div
-[attr.class]="e19()"
-><!-- thread -->
-<div
-[attr.class]="e20()"
-><ng-container [pmSlotOutlet]="'thread'" [pmSlotOf]="$" /></div>
-<!-- composer -->
-<div
-[attr.class]="e21()"
-><ng-container [pmSlotOutlet]="'composer'" [pmSlotOf]="$" /></div></div>}</div>
+[attr.class]="e17()"
+><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="end" /></div></ng-container>}</pm-split-pane></div>
 @if (e6()) {<pm-drawer
 side="end"
 size="lg"
-[title]="e22()"
-[open]="e23()"
-(openChange)="h3($event)"
+[title]="e19()"
+[open]="e20()"
+(openChange)="h4($event)"
 ><!-- drawerAside -->
 <div
-[attr.class]="e24()"
+[attr.class]="e21()"
 ><ng-container [pmSlotOutlet]="'aside'" [pmSlotOf]="$" pmSlotInto="default" /></div></pm-drawer>}</div>`,
 })
 export class ConversationPage {
@@ -125,17 +124,36 @@ export class ConversationPage {
    * The way back's name, handed to the PageHeader, which draws it with `onBack`.
    */
   readonly backLabel = input<ConversationPageProps['backLabel']>(undefined)
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+   * Default `0.58`. A product that remembers where a person left the split passes the share
+   * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+   * person leaves it while the aside comes and goes.
+   */
+  readonly defaultRatio = input<
+    Exclude<ConversationPageProps['defaultRatio'], undefined>,
+    ConversationPageProps['defaultRatio']
+  >(0.58, {
+    transform: (value: ConversationPageProps['defaultRatio']) =>
+      value === undefined ? 0.58 : value,
+  })
   readonly description = input<ConversationPageProps['description']>(undefined)
   readonly title = input.required<ConversationPageProps['title']>()
   /**
    * Returns to where the page was reached from, drawn with `backLabel`.
    */
   readonly onBack = output<void>({ alias: 'back' })
+  /**
+   * Called with the thread's share when a person lets go of the separator and after each key
+   * that moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+   */
+  readonly onCommit = output<number>({ alias: 'commit' })
   protected readonly $ = useMember({
-    events: ['back'],
+    events: ['back', 'commit'],
     props: {
       asideLabel: () => this.asideLabel(),
       backLabel: () => this.backLabel(),
+      defaultRatio: () => this.defaultRatio(),
       description: () => this.description(),
       title: () => this.title(),
     },
@@ -157,6 +175,11 @@ export class ConversationPage {
     inject(DestroyRef).onDestroy(() => this.release1?.())
     mountEffect(() => this.effect1())
     mountEffect(() => this.effect2())
+    watchMeasured(
+      () => Boolean(this.$.filled('aside')),
+      () => this.effect3(),
+      false,
+    )
   }
 
   protected e1() {
@@ -205,81 +228,62 @@ export class ConversationPage {
     return styles.body
   }
 
-  protected e10() {
-    return this.$.filled('aside') && !this.narrow.value
-  }
-
-  protected e11(): SplitPaneProps['label'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e10(): SplitPaneProps['label'] {
     return this.$p.asideLabel ?? ''
   }
 
-  protected e12(): SplitPaneProps['defaultRatio'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return 0.58
+  protected e11(): SplitPaneProps['defaultRatio'] {
+    return this.$p.defaultRatio
   }
 
-  protected e13(): SplitPaneProps['startMin'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e12(): SplitPaneProps['startMin'] {
     return 320
   }
 
-  protected e14(): SplitPaneProps['endMin'] {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected e13(): SplitPaneProps['endMin'] {
     return 280
   }
 
-  protected e15() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
+  protected h3($event: Emitted<SplitPane['onCommit']>): void {
+    this.$.emit(this.onCommit, 'onCommit', $event)
+  }
+
+  protected e14() {
     return styles.conversation
+  }
+
+  protected e15() {
+    return styles.thread
   }
 
   protected e16() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.thread
+    return styles.composer
   }
 
   protected e17() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
-    return styles.composer
-  }
-
-  protected e18() {
-    if (!(this.$.filled('aside') && !this.narrow.value)) return undefined as never
     return styles.aside
   }
 
-  protected e19() {
-    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.conversation
+  protected e18() {
+    return this.$.filled('aside') && !this.narrow.value
   }
 
-  protected e20() {
-    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.thread
-  }
-
-  protected e21() {
-    if (this.$.filled('aside') && !this.narrow.value) return undefined as never
-    return styles.composer
-  }
-
-  protected e22(): DrawerProps['title'] {
+  protected e19(): DrawerProps['title'] {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return this.$p.asideLabel ?? ''
   }
 
-  protected e23(): DrawerProps['open'] {
+  protected e20(): DrawerProps['open'] {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return this.asideOpen.value
   }
 
-  protected h3($event: Emitted<Drawer['onOpenChange']>): void {
+  protected h4($event: Emitted<Drawer['onOpenChange']>): void {
     if (!(this.$.filled('aside') && this.narrow.value)) return
     this.asideOpen.value = $event
   }
 
-  protected e24() {
+  protected e21() {
     if (!(this.$.filled('aside') && this.narrow.value)) return undefined as never
     return styles.drawerAside
   }
@@ -302,5 +306,9 @@ export class ConversationPage {
       Boolean(this.$.filled('aside')) && this.$p.asideLabel === undefined,
       'ConversationPage: an `aside` needs an `asideLabel`, which names the split’s separator, the drawer and its toggle.',
     )
+  }
+
+  private effect3(): void {
+    void (this.$.filled('aside') && this.narrow.value && (this.asideOpen.value = true))
   }
 }

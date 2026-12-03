@@ -16,6 +16,15 @@ import {
 import { ScreenDrawing, type DrawOptions } from './draw'
 
 /**
+ * `process.env.NODE_ENV` is the bare member expression a bundler replaces, so
+ * the warning drops out of a production build, as `useDevWarning`'s does. It
+ * is declared here and not taken from the engine's `devWarning`, because the
+ * screen's modules are also checked for a server with no DOM types, which the
+ * engine's index needs.
+ */
+declare const process: { env: { NODE_ENV?: string } }
+
+/**
  * A screen kept for a component's life, and `ScreenView`, which draws one.
  *
  * The screen is made once, from the first render's props, with no handler: a
@@ -98,7 +107,8 @@ export interface ScreenSource {
   /**
    * Told each fault once, when it first appears: a prop the member does not
    * take, a component the screen may not draw, an address it may not hold, a
-   * member that threw, and text that stops being JSON.
+   * member that threw, and text that stops being JSON. Without it, a
+   * development build warns once for each fault instead.
    */
   onFault?: (fault: ScreenFault) => void
 }
@@ -115,6 +125,20 @@ function sameData(
     keys.length === Object.keys(b).length &&
     keys.every((key) => Object.prototype.hasOwnProperty.call(b, key) && Object.is(a[key], b[key]))
   )
+}
+
+/**
+ * Tells the host a fault through its `onFault`. A host that gives none is
+ * told in a development build, as a warning, once for each fault as the
+ * screen tells it, so a faulty document drawn with no listener is not silent
+ * while the host is built.
+ */
+function tellFault(onFault: ((fault: ScreenFault) => void) | undefined, fault: ScreenFault): void {
+  if (onFault !== undefined) onFault(fault)
+  else if (process.env.NODE_ENV !== 'production')
+    console.warn(
+      `polymorph: ScreenView: a fault at ${fault.path}: ${fault.message}. Give \`onFault\` to handle a screen's faults.`,
+    )
 }
 
 /** The fields of a screen a host can change after it is made. */
@@ -178,13 +202,13 @@ export function useScreen(source: ScreenSource): Screen {
   useLayoutEffect(() => {
     screen.update({
       onAction: (action) => handlers.current.onAction?.(action),
-      onFault: (fault) => handlers.current.onFault?.(fault),
+      onFault: (fault) => tellFault(handlers.current.onFault, fault),
     })
     // The faults found before the host listened: the first drawing's, and those its nodes
     // reported. Told once for each screen, though strict mode runs this twice.
     if (told.current !== screen) {
       told.current = screen
-      for (const fault of screen.faults) handlers.current.onFault?.(fault)
+      for (const fault of screen.faults) tellFault(handlers.current.onFault, fault)
     }
     return () => screen.update({ onAction: undefined, onFault: undefined })
   }, [screen])
@@ -211,7 +235,7 @@ export function useScreen(source: ScreenSource): Screen {
   useEffect(() => {
     if (fault === null || toldError.current === fault) return
     toldError.current = fault
-    handlers.current.onFault?.({ path: '$', message: fault })
+    tellFault(handlers.current.onFault, { path: '$', message: fault })
   }, [fault])
 
   return screen

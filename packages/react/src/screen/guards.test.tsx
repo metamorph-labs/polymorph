@@ -1,6 +1,6 @@
 import { cleanup, render, within } from '@testing-library/react'
 import { userEvent } from 'vitest/browser'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi, type MockInstance } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
@@ -412,5 +412,58 @@ describe('no action is told that no one took', () => {
     expect(onAction.mock.calls.map(([action]) => action as ScreenAction)).toEqual([
       { name: 'onSend', args: [], values: {}, changed: [] },
     ])
+  })
+})
+
+describe('a host that gives no onFault', () => {
+  let warn: MockInstance | undefined
+  afterEach(() => {
+    warn?.mockRestore()
+    warn = undefined
+  })
+
+  /** What the screen said through `console.warn`, as text. */
+  const said = () => (warn?.mock.calls ?? []).map((call: unknown[]) => call.map(String).join(' '))
+
+  it('is warned once for each fault in a development build, while the faults stay unchanged', () => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const page = doc({
+      component: 'Stack',
+      children: [
+        { component: 'Buton', props: { label: 'Save' } },
+        { component: 'Text', children: ['Drawn'] },
+      ],
+    })
+    const { container, rerender } = render(<ScreenView document={page} members={members} />)
+    expect(container.textContent).toContain('Drawn')
+    const first = said()
+    expect(first).toEqual([
+      expect.stringMatching(/^polymorph: ScreenView: a fault at \$\.root\.children\[0\]: .*Buton/),
+    ])
+    expect(first[0]).toContain('`onFault`')
+    rerender(<ScreenView document={page} members={members} />)
+    expect(said()).toEqual(first)
+  })
+
+  it('is warned when the answer stops being JSON', () => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    render(<ScreenView text={'{"spec": "polymorph-screen/1", "name": }'} members={members} />)
+    expect(said()).toEqual([
+      expect.stringMatching(/^polymorph: ScreenView: a fault at \$: the answer stops being JSON/),
+    ])
+  })
+
+  it('is not warned when it listens', () => {
+    warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const told = faults()
+    render(
+      <ScreenView
+        document={doc({ component: 'Stack', children: [{ component: 'Buton' }] })}
+        members={members}
+        onFault={told.onFault}
+      />,
+    )
+    expect(told.told).toHaveLength(1)
+    expect(said()).toEqual([])
   })
 })

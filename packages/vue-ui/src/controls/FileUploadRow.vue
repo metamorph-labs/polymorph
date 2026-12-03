@@ -87,7 +87,7 @@ watch(() => present.value, effect1, { flush: 'post' })
       <Icon name="success" />
     </span>
     <Button
-      v-if="file.status === 'error' && retryable"
+      v-if="file.status === 'error' && retryable && file.retryable !== false"
       variant="ghost"
       tone="neutral"
       size="sm"

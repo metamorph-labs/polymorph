@@ -16,8 +16,9 @@ export const states: ComponentStates = {
     { name: 'uploading', render: entry2 },
     { name: 'mixed list — one of each status', render: entry3 },
     { name: 'error with retry', render: entry4 },
-    { name: 'invalid', render: entry5, expect: { 'data-invalid': '' } },
-    { name: 'disabled', render: entry6, expect: { 'data-disabled': '' } },
+    { name: 'a refusal not retried — beside a dropped upload that is retried', render: entry5 },
+    { name: 'invalid', render: entry6, expect: { 'data-invalid': '' } },
+    { name: 'disabled', render: entry7, expect: { 'data-disabled': '' } },
   ],
 }
 </script>
@@ -26,5 +27,6 @@ export const states: ComponentStates = {
 {#snippet entry2(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" files={[{ id: 'a', name: 'quarterly-report.pdf', size: 2411724, status: 'uploading', progress: 40 }]} {...overrides} />{/snippet}
 {#snippet entry3(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" files={[{ id: 'a', name: 'quarterly-report.pdf', size: 2411724, status: 'uploading', progress: 40 }, { id: 'b', name: 'logo-mark.svg', size: 14208, status: 'done' }, { id: 'c', name: 'customer-export.csv', size: 91226112, status: 'error', message: 'Larger than the 50 MB limit' }]} {...overrides} />{/snippet}
 {#snippet entry4(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" files={[{ id: 'c', name: 'customer-export.csv', size: 91226112, status: 'error', message: 'Larger than the 50 MB limit' }]} onRetry={() => undefined} {...overrides} />{/snippet}
-{#snippet entry5(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" invalid={true} {...overrides} />{/snippet}
-{#snippet entry6(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" disabled={true} files={[{ id: 'b', name: 'logo-mark.svg', size: 14208, status: 'done' }]} {...overrides} />{/snippet}
+{#snippet entry5(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" files={[{ id: 'c', name: 'customer-export.csv', size: 91226112, status: 'error', message: 'Larger than the 50 MB limit', retryable: false }, { id: 'd', name: 'site-photo.jpg', size: 3145728, status: 'error', message: 'The connection dropped' }]} onRetry={() => undefined} {...overrides} />{/snippet}
+{#snippet entry6(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" invalid={true} {...overrides} />{/snippet}
+{#snippet entry7(overrides: Overrides)}<FileUpload onFilesAdd={() => undefined} onReject={() => undefined} onRemove={() => undefined} aria-label="Attachments" disabled={true} files={[{ id: 'b', name: 'logo-mark.svg', size: 14208, status: 'done' }]} {...overrides} />{/snippet}

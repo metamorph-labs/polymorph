@@ -23,6 +23,9 @@
 //   VoiceOver reaches both panes' content in order and pages to it. The
 //   ratio, the floors and `label` have no meaning here, so nothing reports a
 //   ratio and the dots are decorative.
+// - **One pane**: an `end` left out draws the start pane alone, filling the
+//   view, with no divider and no dots, as the web's split does when its end
+//   holds nothing.
 //
 // Nothing animates the split: the ratio follows the reader's finger, and a
 // transitioned pane would lag behind it. Only the divider's colours change at
@@ -64,10 +67,24 @@ public struct PMSplitPane: PMSplitPaneRendering {
   }
 
   public var body: some View {
-    switch layout {
-    case .split: split
-    case .pager: pager
+    if let end = props.end {
+      switch layout {
+      case .split: split(end)
+      case .pager: pager(end)
+      }
+    } else {
+      alone
     }
+  }
+
+  /// The start pane by itself, for an `end` left out: nothing to share the view with or resize.
+  private var alone: some View {
+    props.start
+      .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+      .clipped()
+      .pmMember(
+        "SplitPane",
+        ["orientation": (props.orientation ?? .horizontal).rawValue, "layout": layout.rawValue])
   }
 
   // MARK: The split
@@ -96,7 +113,7 @@ public struct PMSplitPane: PMSplitPaneRendering {
     return min(bounds.upperBound, max(bounds.lowerBound, ratio))
   }
 
-  private var split: some View {
+  private func split(_ end: PMContent) -> some View {
     let orientation = props.orientation ?? .horizontal
     var attributes = [
       "orientation": orientation.rawValue, "layout": PMSplitPaneLayout.split.rawValue,
@@ -109,7 +126,7 @@ public struct PMSplitPane: PMSplitPaneRendering {
       endMin: endMin, seam: seam
     ) {
       props.start.clipped()
-      props.end.clipped()
+      end.clipped()
       divider
     }
     .onGeometryChange(for: CGFloat.self) { proxy in
@@ -240,7 +257,7 @@ public struct PMSplitPane: PMSplitPaneRendering {
 
   // MARK: The pager
 
-  private var pager: some View {
+  private func pager(_ end: PMContent) -> some View {
     let space = theme.defaultDensity.space
     let current = page ?? 0
 
@@ -250,7 +267,7 @@ public struct PMSplitPane: PMSplitPaneRendering {
           ScrollView(.horizontal) {
             HStack(spacing: 0) {
               props.start.containerRelativeFrame(.horizontal).clipped().id(0)
-              props.end.containerRelativeFrame(.horizontal).clipped().id(1)
+              end.containerRelativeFrame(.horizontal).clipped().id(1)
             }
             .scrollTargetLayout()
           }
@@ -408,7 +425,7 @@ public struct SplitPaneStates: PMStates {
   ) -> PMSplitPane {
     PMSplitPane(
       props: PMSplitPaneProps(
-        start: pane(start), end: pane(end), label: label, orientation: orientation, ratio: ratio,
+        start: pane(start), label: label, end: pane(end), orientation: orientation, ratio: ratio,
         defaultRatio: defaultRatio, onRatioChange: { _ in }, onCommit: { _ in }, startMin: floors,
         endMin: floors))
   }

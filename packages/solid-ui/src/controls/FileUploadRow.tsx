@@ -91,7 +91,7 @@ export default function FileUploadRow(given: FileUploadRowProps): JSX.Element {
             <Icon name="success" />
           </span>
         ) : null}
-        {props.file.status === 'error' && props.retryable ? (
+        {props.file.status === 'error' && props.retryable && props.file.retryable !== false ? (
           <Button
             variant="ghost"
             tone="neutral"

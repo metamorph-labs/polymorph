@@ -1919,6 +1919,18 @@ data class PMConversationPageProps(
     val backLabel: String? = null,
     /** Returns to where the page was reached from, drawn with `backLabel`. */
     val onBack: (() -> Unit)? = null,
+    /**
+     * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+     * Default `0.58`. A product that remembers where a person left the split passes the share
+     * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+     * person leaves it while the aside comes and goes.
+     */
+    val defaultRatio: Double? = null,
+    /**
+     * Called with the thread's share when a person lets go of the separator and after each key that
+     * moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+     */
+    val onCommit: ((Double) -> Unit)? = null,
 )
 
 /**
@@ -2853,7 +2865,7 @@ fun interface PMErrorSummaryRendering {
  * states.
  */
 data class PMFileUploadProps(
-    /** When supplied, `error` rows offer a retry. */
+    /** When supplied, `error` rows offer a retry, except those whose `retryable` is `false`. */
     val onRetry: ((String) -> Unit)? = null,
     /**
      * Only files that passed the gate (`accept`, `maxSize`, `multiple`), from the picker or a drop.
@@ -6201,10 +6213,13 @@ enum class PMSplitPaneOrientation(val value: String) {
 data class PMSplitPaneProps(
     /** The first pane in reading order: inline-start, or block-start when stacked. */
     val start: PMContent,
-    /** The second pane. */
-    val end: PMContent,
     /** The separator's accessible name, such as "Resize navigator" rather than "Divider". */
     val label: String,
+    /**
+     * The second pane. Left out, or holding nothing (`null`, `undefined`, a boolean), it draws no
+     * separator and no second pane, and the start pane fills the split.
+     */
+    val end: PMContent? = null,
     /** The axis of the panes; `horizontal` means side by side, as in Stepper. */
     val orientation: PMSplitPaneOrientation? = null,
     /** The start pane's share, 0–1, controlled like Slider's value. */
@@ -7947,6 +7962,12 @@ data class PMFileUploadItem(
     val progress: Double? = null,
     /** The app’s text for a failure. The vocabulary never writes one. */
     val message: String? = null,
+    /**
+     * Whether a failed upload offers a retry, when the field has `onRetry`. Default `true`. A
+     * failure that sending again cannot mend (a file over the size limit, a type the server
+     * refuses) sets it `false`, and its row draws no retry.
+     */
+    val retryable: Boolean? = null,
 )
 
 /**

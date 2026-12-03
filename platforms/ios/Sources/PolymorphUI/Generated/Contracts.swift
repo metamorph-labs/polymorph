@@ -2800,6 +2800,14 @@ public struct PMConversationPageProps {
   public var backLabel: String?
   /// Returns to where the page was reached from, drawn with `backLabel`.
   public var onBack: (@MainActor () -> Void)?
+  /// The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+  /// Default `0.58`. A product that remembers where a person left the split passes the share
+  /// `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+  /// person leaves it while the aside comes and goes.
+  public var defaultRatio: Double?
+  /// Called with the thread's share when a person lets go of the separator and after each key that
+  /// moves it: SplitPane's `onCommit`, so a product can keep the split across a reload.
+  public var onCommit: (@MainActor (Double) -> Void)?
 
   public init(
     loadStatus: PMLoadStatus,
@@ -2812,7 +2820,9 @@ public struct PMConversationPageProps {
     aside: PMContent? = nil,
     asideLabel: String? = nil,
     backLabel: String? = nil,
-    onBack: (@MainActor () -> Void)? = nil
+    onBack: (@MainActor () -> Void)? = nil,
+    defaultRatio: Double? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil
   ) {
     self.loadStatus = loadStatus
     self.onRetry = onRetry
@@ -2825,6 +2835,8 @@ public struct PMConversationPageProps {
     self.asideLabel = asideLabel
     self.backLabel = backLabel
     self.onBack = onBack
+    self.defaultRatio = defaultRatio
+    self.onCommit = onCommit
   }
 }
 
@@ -4174,7 +4186,7 @@ public protocol PMErrorSummaryRendering: View {
 /// FileUpload's props (`design/components/file-upload.md`): Dropzone plus a file list with upload
 /// states.
 public struct PMFileUploadProps {
-  /// When supplied, `error` rows offer a retry.
+  /// When supplied, `error` rows offer a retry, except those whose `retryable` is `false`.
   public var onRetry: (@MainActor (String) -> Void)?
   /// Only files that passed the gate (`accept`, `maxSize`, `multiple`), from the picker or a drop.
   public var onFilesAdd: @MainActor ([PMFile]) -> Void
@@ -8804,10 +8816,11 @@ public enum PMSplitPaneOrientation: String, CaseIterable, Sendable {
 public struct PMSplitPaneProps {
   /// The first pane in reading order: inline-start, or block-start when stacked.
   public var start: PMContent
-  /// The second pane.
-  public var end: PMContent
   /// The separator's accessible name, such as "Resize navigator" rather than "Divider".
   public var label: String
+  /// The second pane. Left out, or holding nothing (`null`, `undefined`, a boolean), it draws no
+  /// separator and no second pane, and the start pane fills the split.
+  public var end: PMContent?
   /// The axis of the panes; `horizontal` means side by side, as in Stepper.
   public var orientation: PMSplitPaneOrientation?
   /// The start pane's share, 0–1, controlled like Slider's value.
@@ -8823,8 +8836,8 @@ public struct PMSplitPaneProps {
 
   public init(
     start: PMContent,
-    end: PMContent,
     label: String,
+    end: PMContent? = nil,
     orientation: PMSplitPaneOrientation? = nil,
     ratio: Double? = nil,
     defaultRatio: Double? = nil,
@@ -8834,8 +8847,8 @@ public struct PMSplitPaneProps {
     endMin: Double? = nil
   ) {
     self.start = start
-    self.end = end
     self.label = label
+    self.end = end
     self.orientation = orientation
     self.ratio = ratio
     self.defaultRatio = defaultRatio
@@ -11544,6 +11557,10 @@ public struct PMFileUploadItem {
   public var progress: Double?
   /// The app’s text for a failure. The vocabulary never writes one.
   public var message: String?
+  /// Whether a failed upload offers a retry, when the field has `onRetry`. Default `true`. A
+  /// failure that sending again cannot mend (a file over the size limit, a type the server refuses)
+  /// sets it `false`, and its row draws no retry.
+  public var retryable: Bool?
 
   public init(
     id: String,
@@ -11551,7 +11568,8 @@ public struct PMFileUploadItem {
     size: Double? = nil,
     status: PMFileUploadStatus,
     progress: Double? = nil,
-    message: String? = nil
+    message: String? = nil,
+    retryable: Bool? = nil
   ) {
     self.id = id
     self.name = name
@@ -11559,6 +11577,7 @@ public struct PMFileUploadItem {
     self.status = status
     self.progress = progress
     self.message = message
+    self.retryable = retryable
   }
 }
 

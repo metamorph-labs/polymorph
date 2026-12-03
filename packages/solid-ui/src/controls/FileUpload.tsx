@@ -45,6 +45,7 @@ export interface FileUploadItem {
   status: FileUploadStatus
   progress?: number
   message?: string
+  retryable?: boolean
 }
 
 export interface FileUploadProps {
@@ -107,7 +108,7 @@ export interface FileUploadProps {
   onReject: (rejections: FileRejection[]) => void
   onRemove: (id: string) => void
   /**
-   * When supplied, `error` rows offer a retry.
+   * When supplied, `error` rows offer a retry, except those whose `retryable` is `false`.
    */
   onRetry?: (id: string) => void
   title?: string
@@ -244,8 +245,9 @@ export default function FileUpload(given: FileUploadProps): JSX.Element {
               (() => {
                 if ((props.onRetry !== undefined) !== true)
                   throw new Error('The field offers no retry.')
-                if (props.files.find((file) => file.id === value)?.status !== 'error')
-                  throw new Error('Only a failed upload is retried.')
+                const file = props.files.find((candidate) => candidate.id === value)
+                if (file?.status !== 'error') throw new Error('Only a failed upload is retried.')
+                if (file.retryable === false) throw new Error('This failed upload offers no retry.')
                 props.onRetry?.(value)
               })(),
           },

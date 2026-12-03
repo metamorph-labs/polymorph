@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { fileUploadRetryLaw } from '@polymorph/conformance/file-upload-retry'
 import { assertGoverned } from '@polymorph/react'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
@@ -10,6 +11,7 @@ import { FileUpload, type FileUploadItem, type FileUploadProps } from './FileUpl
 import styles from '@polymorph/recipes/controls/file-upload.module.css'
 import { FormField } from './FormField'
 import { tokenColor } from './token-probe'
+import { reactAdapter } from '../conformance/react'
 
 /**
  * FileUpload. The main claim under test is that **the app owns the network**. Every path either
@@ -694,6 +696,32 @@ describe('an agent', () => {
     }
   })
 
+  it('refuses a retry of a failure whose `retryable` is false, as its row offers none', async () => {
+    const bridge = createAgentBridge()
+    try {
+      const onRetry = vi.fn()
+      render(
+        <FileUpload
+          files={[{ ...(ROWS[1] as FileUploadItem), retryable: false }]}
+          onFilesAdd={noop}
+          onReject={noop}
+          onRemove={noop}
+          onRetry={onRetry}
+          aria-label="Attachments"
+        />,
+      )
+      const [member] = bridge.snapshot().members
+      const { results } = await bridge.act([{ id: member?.id, action: 'retry', value: 'c' }])
+      expect(results[0]).toMatchObject({
+        ok: false,
+        error: { code: 'failed', message: expect.stringContaining('no retry') },
+      })
+      expect(onRetry).not.toHaveBeenCalled()
+    } finally {
+      bridge.dispose()
+    }
+  })
+
   it('refuses a retry where the field offers none', async () => {
     const bridge = createAgentBridge()
     try {
@@ -717,3 +745,5 @@ describe('an agent', () => {
     }
   })
 })
+
+fileUploadRetryLaw({ shell: 'React', adapter: reactAdapter })

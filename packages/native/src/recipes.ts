@@ -588,7 +588,7 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   {
     name: 'conversationThreadShare',
     ...conversationPage,
-    pattern: /defaultRatio=\{(\d*\.\d+)\}/,
+    pattern: /const THREAD_RATIO = (\d*\.\d+)/,
     unit: 'fraction',
     doc: "The thread's share of ConversationPage's split, its SplitPane's `defaultRatio`.",
   },

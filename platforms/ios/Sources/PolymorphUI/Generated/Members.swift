@@ -1386,7 +1386,9 @@ extension PMConversationPage {
     @ViewBuilder aside: () -> AsideContent = { EmptyView() },
     asideLabel: String? = nil,
     backLabel: String? = nil,
-    onBack: (@MainActor () -> Void)? = nil
+    onBack: (@MainActor () -> Void)? = nil,
+    defaultRatio: Double? = nil,
+    onCommit: (@MainActor (Double) -> Void)? = nil
   ) {
     self.init(props: PMConversationPageProps(
       loadStatus: loadStatus,
@@ -1399,7 +1401,9 @@ extension PMConversationPage {
       aside: AsideContent.self == EmptyView.self ? nil : AnyView(aside()),
       asideLabel: asideLabel,
       backLabel: backLabel,
-      onBack: onBack
+      onBack: onBack,
+      defaultRatio: defaultRatio,
+      onCommit: onCommit
     ))
   }
 }
@@ -4393,8 +4397,8 @@ extension PMSplitPane {
   /// SplitPane from its props, as arguments: the fields of `PMSplitPaneProps`.
   public init<StartContent: View, EndContent: View>(
     @ViewBuilder start: () -> StartContent,
-    @ViewBuilder end: () -> EndContent,
     label: String,
+    @ViewBuilder end: () -> EndContent = { EmptyView() },
     orientation: PMSplitPaneOrientation? = nil,
     ratio: Double? = nil,
     defaultRatio: Double? = nil,
@@ -4405,8 +4409,8 @@ extension PMSplitPane {
   ) {
     self.init(props: PMSplitPaneProps(
       start: AnyView(start()),
-      end: AnyView(end()),
       label: label,
+      end: EndContent.self == EmptyView.self ? nil : AnyView(end()),
       orientation: orientation,
       ratio: ratio,
       defaultRatio: defaultRatio,

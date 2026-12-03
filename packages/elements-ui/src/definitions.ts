@@ -2626,8 +2626,14 @@ export const DEFINITIONS: Readonly<Record<string, ElementDefinition>> = {
   'poly-conversation-page': {
     tag: 'poly-conversation-page',
     member: 'ConversationPage',
-    props: { asideLabel: 'string', backLabel: 'string', description: 'string', title: 'string' },
-    events: { onBack: { type: 'poly-back', listened: true } },
+    props: {
+      asideLabel: 'string',
+      backLabel: 'string',
+      defaultRatio: 'number',
+      description: 'string',
+      title: 'string',
+    },
+    events: { onBack: { type: 'poly-back', listened: true }, onCommit: { type: 'poly-commit' } },
     slots: ['actions', 'aside', 'composer', 'thread'],
   },
   'poly-bespoke': {

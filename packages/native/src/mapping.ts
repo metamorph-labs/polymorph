@@ -923,6 +923,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         optional: true,
         doc: 'The app’s text for a failure. The vocabulary never writes one.',
       },
+      {
+        name: 'retryable',
+        type: 'boolean',
+        optional: true,
+        doc: 'Whether a failed upload offers a retry, when the field has `onRetry`. Default `true`. A failure that sending again cannot mend (a file over the size limit, a type the server refuses) sets it `false`, and its row draws no retry.',
+      },
     ],
   },
   FileUploadMessages: {

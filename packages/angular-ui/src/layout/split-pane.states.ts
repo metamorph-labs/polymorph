@@ -81,6 +81,13 @@ label="Resize navigator"
 [attr.class]="e24()"
 [attr.data-tall]="e25()"
 >canvas</span></ng-container></pm-split-pane>}
+@case (5) {<pm-split-pane
+label="Resize navigator"
+[pmOverrides]="overrides()"
+><ng-container ngProjectAs="[slot=start]"><span
+[attr.class]="e26()"
+[attr.data-tall]="e27()"
+>navigator</span></ng-container></pm-split-pane>}
 }`,
 })
 export class SplitPaneStates {
@@ -186,6 +193,14 @@ export class SplitPaneStates {
   protected e25() {
     return ''
   }
+
+  protected e26() {
+    return box.box
+  }
+
+  protected e27() {
+    return ''
+  }
 }
 
 export const states: ComponentStates = {
@@ -197,5 +212,6 @@ export const states: ComponentStates = {
     { name: 'floors — minmax holds what the ratio cannot' },
     { name: 'stacked — request above response' },
     { name: 'controlled — the app owns the ratio' },
+    { name: 'one pane — an end that holds nothing' },
   ],
 }

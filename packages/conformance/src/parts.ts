@@ -480,6 +480,7 @@ export const PARTS: Readonly<Record<string, Readonly<Record<string, string>>>> =
   },
   ConversationPage: {
     back: ':scope [data-page-header-part="back"] button',
+    divider: ':scope [data-member="conversation-page"] [data-split-pane-part="divider"]',
   },
   MasterDetailPage: {
     list: ':scope [data-member="master-detail-page"] [data-master-detail-page-part="list"]',
@@ -714,5 +715,7 @@ export const HANDLERS: Readonly<Record<string, readonly string[]>> = {
   Dashboard: ['onBack', 'onRefresh'],
   FormPage: ['onBack'],
   SettingsPage: ['onBack'],
-  ConversationPage: ['onBack'],
+  // A key on the split's separator commits the thread's share, which the page passes on in
+  // `onCommit`.
+  ConversationPage: ['onBack', 'onCommit'],
 }

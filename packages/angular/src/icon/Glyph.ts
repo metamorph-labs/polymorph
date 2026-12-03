@@ -2,11 +2,14 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  effect,
   input,
   ViewEncapsulation,
 } from '@angular/core'
 
-import type { IconRole } from '@polymorph/engine'
+import { isIconRole, sayUnknownIconRole, type IconRole } from '@polymorph/engine'
+
+import { devWarning } from '../conventions/dev'
 
 import { Spread } from '../zag/spread'
 import { GLYPHS } from './glyphs'
@@ -26,6 +29,10 @@ import { GLYPHS } from './glyphs'
  * fallback; the Icon recipe's tokens override width, height and stroke width.
  * `focusable="false"` keeps an inline SVG out of an old browser's tab order,
  * as the React gateway writes it.
+ *
+ * A name that is not a role reaches it only around the types. It draws the
+ * `<svg>` with nothing in it rather than throwing, which would take the page
+ * around it down, and a development build says so once for the name.
  */
 @Component({
   selector: 'svg[pmGlyph]',
@@ -50,5 +57,12 @@ import { GLYPHS } from './glyphs'
 export class Glyph {
   /** The role to draw. */
   readonly pmGlyph = input.required<IconRole>()
-  protected readonly drawing = computed(() => GLYPHS[this.pmGlyph()])
+  protected readonly drawing = computed(() => {
+    const glyph = this.pmGlyph()
+    return isIconRole(glyph) ? GLYPHS[glyph] : []
+  })
+
+  constructor() {
+    effect(() => sayUnknownIconRole(this.pmGlyph(), devWarning))
+  }
 }

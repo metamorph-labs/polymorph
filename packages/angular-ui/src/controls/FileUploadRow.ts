@@ -274,26 +274,30 @@ export class FileUploadRow {
   }
 
   protected e22() {
-    return this.$p.file.status === 'error' && this.$p.retryable
+    return this.$p.file.status === 'error' && this.$p.retryable && this.$p.file.retryable !== false
   }
 
   protected e23(): ButtonProps['iconOnly'] {
-    if (!(this.$p.file.status === 'error' && this.$p.retryable)) return undefined as never
+    if (!(this.$p.file.status === 'error' && this.$p.retryable && this.$p.file.retryable !== false))
+      return undefined as never
     return true
   }
 
   protected e24(): ButtonProps['label'] {
-    if (!(this.$p.file.status === 'error' && this.$p.retryable)) return undefined as never
+    if (!(this.$p.file.status === 'error' && this.$p.retryable && this.$p.file.retryable !== false))
+      return undefined as never
     return this.$p.retryLabel
   }
 
   protected e25(): ButtonProps['disabled'] {
-    if (!(this.$p.file.status === 'error' && this.$p.retryable)) return undefined as never
+    if (!(this.$p.file.status === 'error' && this.$p.retryable && this.$p.file.retryable !== false))
+      return undefined as never
     return this.$p.disabled
   }
 
   protected h1(): void {
-    if (!(this.$p.file.status === 'error' && this.$p.retryable)) return
+    if (!(this.$p.file.status === 'error' && this.$p.retryable && this.$p.file.retryable !== false))
+      return
     this.$.emit(this.onRetry, 'onRetry')
   }
 

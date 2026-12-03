@@ -6,7 +6,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 
 import { devWarning, useListening, useTrackedSlots } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
@@ -24,14 +24,21 @@ export interface ConversationPageProps {
    * The way back's name, handed to the PageHeader, which draws it with `onBack`.
    */
   backLabel?: string
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's `defaultRatio`.
+   * Default `0.58`. A product that remembers where a person left the split passes the share
+   * `onCommit` last gave it. The split is drawn once for the page's life, so it keeps where a
+   * person leaves it while the aside comes and goes.
+   */
+  defaultRatio?: number
   description?: string
   title: string
 }
 
 defineOptions({ name: 'ConversationPage', inheritAttrs: false })
 
-const props = defineProps<ConversationPageProps>()
-const emit = defineEmits<{ back: [] }>()
+const props = withDefaults(defineProps<ConversationPageProps>(), { defaultRatio: 0.58 })
+const emit = defineEmits<{ back: []; commit: [ratio: number] }>()
 const callerSlots = defineSlots<{
   actions?: (props: Record<string, never>) => unknown
   aside?: (props: Record<string, never>) => unknown
@@ -72,6 +79,10 @@ const effect2 = () => {
   )
 }
 onMounted(effect2)
+const effect3 = () => {
+  slots.aside && narrow.value && (asideOpen.value = true)
+}
+watch(() => Boolean(slots.aside), effect3, { flush: 'post' })
 </script>
 
 <template>
@@ -103,11 +114,11 @@ onMounted(effect2)
     <!-- body -->
     <div :class="styles.body">
       <SplitPane
-        v-if="$slots.aside && !narrow"
         :label="asideLabel ?? ''"
-        :defaultRatio="0.58"
+        :defaultRatio="defaultRatio"
         :startMin="320"
         :endMin="280"
+        @commit="emit('commit', $event)"
       >
         <template #start>
           <!-- conversation -->
@@ -122,24 +133,13 @@ onMounted(effect2)
             </div>
           </div>
         </template>
-        <template #end>
+        <template v-if="$slots.aside && !narrow" #end>
           <!-- aside -->
           <div :class="styles.aside">
             <slot name="aside" />
           </div>
         </template>
       </SplitPane>
-      <!-- conversation -->
-      <div v-else :class="styles.conversation">
-        <!-- thread -->
-        <div :class="styles.thread">
-          <slot name="thread" />
-        </div>
-        <!-- composer -->
-        <div :class="styles.composer">
-          <slot name="composer" />
-        </div>
-      </div>
     </div>
     <Drawer
       v-if="$slots.aside && narrow"

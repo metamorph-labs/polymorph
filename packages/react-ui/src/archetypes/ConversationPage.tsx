@@ -31,6 +31,15 @@ import styles from '@polymorph/recipes/archetypes/conversation-page.module.css'
  * narrow. The content is never dropped. A narrow page changes the
  * arrangement, not the artifact.
  *
+ * The body is always the SplitPane, and the aside is its end pane only while
+ * it sits beside the thread. Otherwise the split draws the conversation alone.
+ * The conversation is therefore the same element in every arrangement, so
+ * the composer's draft and focus and the thread's scroll stay when the aside
+ * comes, goes or moves into the drawer.
+ *
+ * Below the breakpoint, an aside that arrives after the page is drawn opens
+ * its drawer, and one the page is drawn with waits behind its toggle.
+ *
  * It owns the `--pm-page-*` scope on its root, like every page archetype.
  */
 
@@ -53,6 +62,20 @@ export type ConversationPageProps = {
   backLabel?: string
   /** Returns to where the page was reached from, drawn with `backLabel`. */
   onBack?: () => void
+  /**
+   * The thread's share of the split, 0–1, when the page is drawn: SplitPane's
+   * `defaultRatio`. Default `0.58`. A product that remembers where a person
+   * left the split passes the share `onCommit` last gave it. The split is
+   * drawn once for the page's life, so it keeps where a person leaves it while
+   * the aside comes and goes.
+   */
+  defaultRatio?: number
+  /**
+   * Called with the thread's share when a person lets go of the separator and
+   * after each key that moves it: SplitPane's `onCommit`, so a product can
+   * keep the split across a reload.
+   */
+  onCommit?: (ratio: number) => void
 } & (
   | { aside?: undefined; asideLabel?: undefined }
   | {
@@ -71,6 +94,9 @@ export type ConversationPageProps = {
  */
 const ONE_COLUMN_BELOW_REM = 48
 
+/** The thread's share of the split, as SplitPane's `defaultRatio`, unless the page is given one. */
+const THREAD_RATIO = 0.58
+
 /** The minimum widths of the two panes in px, set by their content (`split-pane.md`). */
 const THREAD_MIN_PX = 320
 const ASIDE_MIN_PX = 280
@@ -85,6 +111,8 @@ export function ConversationPage({
   asideLabel,
   backLabel,
   onBack,
+  defaultRatio = THREAD_RATIO,
+  onCommit,
 }: ConversationPageProps) {
   const root = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
@@ -112,14 +140,16 @@ export function ConversationPage({
     return () => observer.disconnect()
   }, [])
 
-  const conversation = (
-    <div className={styles.conversation}>
-      <div className={styles.thread}>{thread}</div>
-      <div className={styles.composer}>{composer}</div>
-    </div>
-  )
-
   const withAside = aside !== undefined
+
+  // An aside that arrives after the page is drawn, below the breakpoint, opens its drawer: the
+  // toggle joining the header is all the reader would otherwise see of it. An aside the page is
+  // drawn with stays behind its toggle until a person presses it.
+  const hadAside = useRef(withAside)
+  useLayoutEffect(() => {
+    if (withAside && !hadAside.current && narrow) setAsideOpen(true)
+    hadAside.current = withAside
+  }, [withAside, narrow])
 
   return (
     <div
@@ -155,18 +185,20 @@ export function ConversationPage({
       />
 
       <div className={styles.body}>
-        {withAside && !narrow ? (
-          <SplitPane
-            label={asideLabel}
-            start={conversation}
-            end={<div className={styles.aside}>{aside}</div>}
-            defaultRatio={0.58}
-            startMin={THREAD_MIN_PX}
-            endMin={ASIDE_MIN_PX}
-          />
-        ) : (
-          conversation
-        )}
+        <SplitPane
+          label={asideLabel ?? ''}
+          start={
+            <div className={styles.conversation}>
+              <div className={styles.thread}>{thread}</div>
+              <div className={styles.composer}>{composer}</div>
+            </div>
+          }
+          end={withAside && !narrow ? <div className={styles.aside}>{aside}</div> : null}
+          defaultRatio={defaultRatio}
+          onCommit={onCommit}
+          startMin={THREAD_MIN_PX}
+          endMin={ASIDE_MIN_PX}
+        />
       </div>
 
       {withAside && narrow ? (
