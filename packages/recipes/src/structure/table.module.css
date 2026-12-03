@@ -114,7 +114,12 @@
      as tall as a List's row, so a row of text is a full target and a table is no tighter than
      the list beside it. */
   block-size: var(--pm-control-height-lg);
-  padding: var(--pm-space-3) var(--pm-space-4);
+
+  /* The block padding is what a small control leaves of the row, less the row's rule, so a
+     row that holds a small button, a checkbox or a menu trigger is as tall as a row of text.
+     With a space step here a control made its row taller than the rows around it. */
+  padding: calc((var(--pm-control-height-lg) - var(--pm-control-height-sm) - 1px) / 2)
+    var(--pm-space-4);
 
   /* The measure. A cell's maximum caps the width its column asks for, not the
      width it is given: a column of long text asks for three of the largest
