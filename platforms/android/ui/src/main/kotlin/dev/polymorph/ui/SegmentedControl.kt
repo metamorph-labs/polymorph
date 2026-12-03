@@ -9,12 +9,14 @@
 // shadow and `radius.sm`, inset half `space-2` on every side, its text
 // `text.primary`. The chip is the selection's second channel, so no accent is
 // needed. A disabled segment is `text.disabled`; a chosen disabled one keeps
-// its chip, without the shadow, so its place stays legible. Selection snaps:
-// the chip does not slide and nothing fades; only the pointer's text change
-// eases. A press is a ripple in the chip's colour, inside the chip's inset, as
-// Android draws one; the chip is drawn inside the segment, so each segment's
-// touch area is the track's full height, and the control's hit area is the hit
-// target. Keyboard focus draws the focus ring around the segment.
+// its chip, without the shadow, so its place stays legible. The chip slides
+// from the segment it left to the one chosen (`segmentedcontrol.chip`: the
+// surface duration, standard easing), drawn under the segments; the chosen
+// text changes at once, and the pointer's text change eases. A press is a
+// ripple in the chip's colour, inside the chip's inset, as Android draws one.
+// Each segment is the track's full height, so its touch area is too, and the
+// control's hit area is the hit target. Keyboard focus draws the focus ring
+// around the segment.
 //
 // It always holds a value: without `value` or `defaultValue` the first option
 // is chosen. `value` with `onChange` is the controlled pair. The semantics are
@@ -28,6 +30,7 @@
 package dev.polymorph.ui
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -58,6 +61,7 @@ import androidx.compose.ui.unit.dp
 import dev.polymorph.tokens.PMShadow
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 
 object PMSegmentedControl : PMSegmentedControlRendering {
     @Composable
@@ -68,6 +72,13 @@ object PMSegmentedControl : PMSegmentedControlRendering {
         var own by remember { mutableStateOf(props.defaultValue ?: props.options.firstOrNull()?.value) }
         val current = props.value ?: own
         val disabled = (props.disabled ?: false) || !LocalPMEnabled.current
+        val chosen = props.options.indexOfFirst { it.value == current }
+        val motion = theme.defaultMotion
+        val place by animateFloatAsState(
+            chosen.toFloat(),
+            motion.easing.standard.tween(motion.duration.surface),
+            label = "chip",
+        )
         val attributes = buildMap {
             put("size", size.value)
             current?.let { put("checked", it) }
@@ -83,6 +94,10 @@ object PMSegmentedControl : PMSegmentedControlRendering {
                 // larger font scale grows the track as Material's segmented buttons grow.
                 .heightIn(min = metrics.height)
                 .background(theme.colors.bgSubtle.color, theme.rounded(theme.radius.control)),
+            place = { place },
+            chip = {
+                if (chosen >= 0) Chip(disabled || props.options[chosen].disabled == true)
+            },
         ) {
             for (option in props.options) {
                 key(option.value) {
@@ -98,14 +113,36 @@ object PMSegmentedControl : PMSegmentedControlRendering {
     }
 
     /**
+     * The chosen segment's chip, half a `space-2` inside the segment on every
+     * side, without the shadow when the segment is disabled.
+     */
+    @Composable
+    private fun Chip(disabled: Boolean) {
+        val theme = PM.theme
+        val shape = theme.rounded(theme.radius.sm)
+        Box(
+            Modifier
+                .padding(theme.defaultDensity.spacing.s2 / 2)
+                .pmShadow(if (disabled) PMShadow(emptyList()) else theme.shadows.control, shape)
+                .background(theme.colors.bgSurface.color, shape),
+        )
+    }
+
+    /**
      * The track's equal columns: each as wide as the widest segment wants, or
      * an equal share of the width offered when that is less, and as tall as
      * the track: the size's control height, or the tallest segment's content
-     * when its text is taller.
+     * when its text is taller. The chip is one column wide, under the
+     * segments, at `place` columns from the start.
      */
     @Composable
-    private fun Segments(modifier: Modifier, content: @Composable () -> Unit) {
-        Layout(content, modifier) { measurables, constraints ->
+    private fun Segments(
+        modifier: Modifier,
+        place: () -> Float,
+        chip: @Composable () -> Unit,
+        content: @Composable () -> Unit,
+    ) {
+        Layout(listOf(chip, content), modifier) { (chips, measurables), constraints ->
             val count = measurables.size
             val widest = measurables.maxOfOrNull { it.maxIntrinsicWidth(Constraints.Infinity) } ?: 0
             val each = if (constraints.hasBoundedWidth && count > 0) min(widest, constraints.maxWidth / count) else widest
@@ -114,7 +151,9 @@ object PMSegmentedControl : PMSegmentedControlRendering {
             val tallest = measurables.maxOfOrNull { it.minIntrinsicHeight(each) } ?: 0
             val height = max(constraints.minHeight, tallest).coerceAtMost(constraints.maxHeight)
             val placeables = measurables.map { it.measure(Constraints.fixed(each, height)) }
+            val chipPlaceables = chips.map { it.measure(Constraints.fixed(each, height)) }
             layout(each * count, height) {
+                chipPlaceables.forEach { it.placeRelative((place() * each).roundToInt(), 0) }
                 placeables.forEachIndexed { index, placeable -> placeable.placeRelative(index * each, 0) }
             }
         }
@@ -136,7 +175,7 @@ object PMSegmentedControl : PMSegmentedControlRendering {
         val interaction = remember { MutableInteractionSource() }
         val hovered by interaction.collectIsHoveredAsState()
         val focused by interaction.collectIsFocusedAsState()
-        // The pointer's text change eases; a change of the choice snaps.
+        // The pointer's text change eases; the chosen segment's text changes at once.
         val pointed by animateColorAsState(
             (if (hovered) colors.textPrimary else colors.textSecondary).color,
             motion.easing.standard.tween(motion.duration.control),
@@ -147,7 +186,7 @@ object PMSegmentedControl : PMSegmentedControlRendering {
             checked -> colors.textPrimary.color
             else -> pointed
         }
-        // The chip sits half a `space-2` inside the segment on every side.
+        // The press sits where the chip does, half a `space-2` inside the segment.
         val inset = theme.defaultDensity.spacing.s2 / 2
         val chip = theme.rounded(theme.radius.sm)
 
@@ -168,15 +207,7 @@ object PMSegmentedControl : PMSegmentedControlRendering {
                 .pmFocusRing(focused && !disabled, theme.radius.sm.dp),
             contentAlignment = Alignment.Center,
         ) {
-            if (checked) {
-                Box(
-                    Modifier
-                        .matchParentSize()
-                        .padding(inset)
-                        .pmShadow(if (disabled) PMShadow(emptyList()) else theme.shadows.control, chip)
-                        .background(colors.bgSurface.color, chip),
-                )
-            } else if (!disabled) {
+            if (!checked && !disabled) {
                 PMPressLayer(interaction, colors.bgSurface.color, Modifier.matchParentSize().padding(inset).clip(chip))
             }
             Row(
