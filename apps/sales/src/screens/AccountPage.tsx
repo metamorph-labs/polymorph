@@ -9,7 +9,6 @@ import {
   DataTable,
   DescriptionList,
   DetailPage,
-  Grid,
   Inline,
   Link,
   List,
