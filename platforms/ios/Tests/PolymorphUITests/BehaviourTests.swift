@@ -2432,8 +2432,8 @@
     // MARK: The frame
 
     /// Banner (`banner.md`): the dismiss button is named by `dismissLabel`, or
-    /// the spec's "Dismiss", and a press calls `onDismiss` once. A Banner
-    /// without `onDismiss` draws no dismiss button.
+    /// the spec's "Dismiss", and a press plays Alert's departure and then calls
+    /// `onDismiss` once. A Banner without `onDismiss` draws no dismiss button.
     func testABannersDismissButtonCallsOnDismissOnce() throws {
       var dismissed: [String] = []
       let scene = Scene(
@@ -2451,14 +2451,14 @@
               tone: .danger, children: AnyView(Text(verbatim: "Payments are unavailable"))))
         })
       defer { scene.close() }
-      press(try XCTUnwrap(scene.element(role: .button, named: PMStrings.dismiss)))
-      XCTAssertEqual(dismissed, ["Sunday"])
-      press(try XCTUnwrap(scene.element(role: .button, named: "Masquer")))
-      XCTAssertEqual(dismissed, ["Sunday", "Monday"])
       let buttons = Scene.elements(in: scene.host).filter {
         attribute($0, "accessibilityRole") == NSAccessibility.Role.button.rawValue
       }
       XCTAssertEqual(buttons.count, 2, "the danger Banner, with no onDismiss, has no button")
+      press(try XCTUnwrap(scene.element(role: .button, named: PMStrings.dismiss)))
+      XCTAssertTrue(settles(scene) { dismissed == ["Sunday"] }, "\(dismissed)")
+      press(try XCTUnwrap(scene.element(role: .button, named: "Masquer")))
+      XCTAssertTrue(settles(scene) { dismissed == ["Sunday", "Monday"] }, "\(dismissed)")
     }
 
     /// AppShell's `banner` (`app-shell.md`): the view the app passes is a row

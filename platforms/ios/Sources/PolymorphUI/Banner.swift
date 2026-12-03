@@ -23,9 +23,14 @@
 // message, where it starts where the message starts. The dismiss button stays
 // at the end of the first line.
 //
-// No motion: the frame does not animate, so the Banner appears and leaves at
-// once. A press on the dismiss button calls `onDismiss`; the app removes the
-// Banner, and focus moves nowhere. The reading order is the message, the
+// No enter motion: the Banner appears with the frame. A press on the dismiss
+// button plays Alert's departure (`alert.dismiss`): the Banner fades over the
+// first half of the surface exit duration and its row closes over the second,
+// so the frame under it moves up rather than jumping, and then `onDismiss`
+// runs; the app removes the Banner, and focus moves nowhere. Under Reduce
+// Motion the row closes at once after the fade, and at the `none` temperament
+// `onDismiss` runs at once. A Banner the app removes for another reason leaves
+// at once. The reading order is the message, the
 // action, then the dismiss button. The glyph is decorative, and the root's
 // identifier carries `tone`.
 //
@@ -40,6 +45,9 @@ import SwiftUI
 
 public struct PMBanner: PMBannerRendering {
   @Environment(\.pmTheme) private var theme
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var faded = false
+  @State private var closed = false
   private let props: PMBannerProps
 
   public init(props: PMBannerProps) {
@@ -50,14 +58,26 @@ public struct PMBanner: PMBannerRendering {
     let tone = props.tone ?? .neutral
     let recipe = BannerRecipe(tone: tone, colors: theme.colors)
     let density = theme.defaultDensity
-    let space = density.space
     let step = theme.text.sm
     let controls = props.action != nil || props.onDismiss != nil
     let line = controls ? max(density.controlHeight.sm, density.hitTarget) : density.controlHeight.sm
     let above = max(0, (line - step.lineBox) / 2)
     let below = max(0, (density.controlHeight.sm - step.lineBox) / 2)
 
-    HStack(alignment: .top, spacing: space.s3) {
+    PMCollapse(progress: closed ? 0 : 1) {
+      row(recipe: recipe, line: line, above: above, below: below)
+    }
+    .accessibilityElement(children: .contain)
+    .pmMember("Banner", ["tone": tone.rawValue])
+  }
+
+  /// The glyph, the message and the action, and the dismiss button, on the tone's wash.
+  private func row(recipe: BannerRecipe, line: CGFloat, above: CGFloat, below: CGFloat)
+    -> some View
+  {
+    let space = theme.defaultDensity.space
+    let step = theme.text.sm
+    return HStack(alignment: .top, spacing: space.s3) {
       if let glyph = recipe.glyph {
         PMIconView(glyph, size: .md)
           .foregroundStyle(recipe.text.color)
@@ -82,11 +102,11 @@ public struct PMBanner: PMBannerRendering {
         }
       }
 
-      if let onDismiss = props.onDismiss {
+      if props.onDismiss != nil {
         PMButton(
           props: PMButtonProps(
             label: props.dismissLabel ?? PMStrings.dismiss, appearance: .ghostNeutral, size: .sm,
-            icon: .close, iconOnly: true, onClick: onDismiss))
+            icon: .close, iconOnly: true, onClick: dismiss))
       }
     }
     .padding(.vertical, space.s2)
@@ -94,8 +114,28 @@ public struct PMBanner: PMBannerRendering {
     .frame(maxWidth: .infinity, alignment: .leading)
     .background(recipe.wash.color)
     .overlay(alignment: .bottom) { PMRule(recipe.rule) }
-    .accessibilityElement(children: .contain)
-    .pmMember("Banner", ["tone": tone.rawValue])
+    .opacity(faded ? 0 : 1)
+  }
+
+  /// The Banner fades, then its row closes, then it tells the app, as Alert does.
+  private func dismiss() {
+    let motion = theme.defaultMotion
+    let half = motion.duration.surfaceExit / 2
+    let easing = motion.easing.exit
+    withAnimation(easing.animation(duration: half)) {
+      faded = true
+    } completion: {
+      if reduceMotion || half == 0 {
+        closed = true
+        props.onDismiss?()
+        return
+      }
+      withAnimation(easing.animation(duration: half)) {
+        closed = true
+      } completion: {
+        props.onDismiss?()
+      }
+    }
   }
 }
 
