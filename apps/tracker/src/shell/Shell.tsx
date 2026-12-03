@@ -20,6 +20,7 @@ import type { Template } from '../logic/templates'
 import { navigate, paths, type Route } from '../router'
 import type { IssueDraft } from '../state/reduce'
 import { useApp } from '../state/store'
+import { ThemeSwitch } from '../ThemeSwitch'
 import { WORDS } from '../words'
 import { focusedIssue, focusSearch, isTyping, moveRow, overlayOpen } from './keys'
 import { LabelsDialog } from './LabelsDialog'
@@ -364,6 +365,7 @@ export function Shell({ route, children }: ShellProps) {
                 label={words.help}
                 onClick={ui.shortcuts}
               />
+              <ThemeSwitch size="sm" words={words.look} />
               <SplitButton
                 size="sm"
                 icon="add"

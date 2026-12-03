@@ -43,6 +43,13 @@ export const WORDS = {
     search: 'Search and commands',
     searchHint: (key: string) => `Search and commands (${key} K)`,
     help: 'Keyboard shortcuts',
+    look: {
+      label: 'Appearance',
+      system: 'Design system',
+      palette: 'Palette',
+      mode: 'Mode',
+      modes: { light: 'Light', dark: 'Dark', system: 'System' },
+    },
     account: (name: string) => `Account: ${name}`,
     accountMenu: {
       profile: 'Your profile',
