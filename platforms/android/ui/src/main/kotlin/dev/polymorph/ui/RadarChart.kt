@@ -119,7 +119,7 @@ internal class PMRadarChartModel(
             props.onSelect != null,
         )
         twin = PMChartTwin(
-            listOf(PMChartTwinColumn("")) + painted.map { PMChartTwinColumn(it.label, numeric = true) },
+            listOf(PMChartTwinColumn(messages.axisColumn)) + painted.map { PMChartTwinColumn(it.label, numeric = true) },
             axes.mapIndexed { index, axis ->
                 listOf(axis.label) + painted.map { entry -> rows.getOrNull(index)?.measure(entry.key)?.let { text.number(it, props.format) } ?: "" }
             },

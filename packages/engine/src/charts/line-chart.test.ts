@@ -200,6 +200,31 @@ describe('lineChartModel', () => {
     expect(model.plot?.endLabels).toEqual([])
   })
 
+  it('drops the end labels where one would cover a baseline’s label, which stays', () => {
+    // One series in a short plot whose last point sits just above its target.
+    const one = [{ key: 'rate', label: 'No-shows' }]
+    const rates = [0.12, 0.09, 0.08, 0.07, 0.055]
+    const chart = (target: number) =>
+      lineChartModel(
+        input({
+          series: one,
+          data: rates.map((rate, index) => ({ day: `2026-07-0${index + 1}`, rate })),
+          y: { domain: 'zero', format: { style: 'percent', maximumFractionDigits: 1 } },
+          baseline: { value: target, label: 'Target: under 5%' },
+          box: { width: 340, height: 120 },
+        }),
+      )
+
+    const near = chart(0.05)
+    expect(near.plot?.ink?.labels.map((label) => label.text)).toEqual(['Target: under 5%'])
+    expect(near.plot?.endLabels).toEqual([])
+
+    // A line or more apart, both are drawn.
+    const far = chart(0.02)
+    expect(far.plot?.ink?.labels.map((label) => label.text)).toEqual(['Target: under 5%'])
+    expect(far.plot?.endLabels.map((end) => end.text)).toEqual(['5.5%'])
+  })
+
   it('warns once per unlawful use, naming the alternative', () => {
     const banded = lineChartModel(
       input({
@@ -498,5 +523,100 @@ describe('the x labels in a narrow plot', () => {
       lineChartModel(input({ data: FORTNIGHT, locale: 'en-GB', box: { width: 640, height: 160 } }))
         .axes?.x ?? []
     expect(x.every((tick) => tick.label !== '')).toBe(true)
+  })
+})
+
+describe('rows of calendar dates on a time axis', () => {
+  const one = [{ key: 'opened', label: 'Opened' }]
+  /** `count` rows `days` apart from `start`, as calendar dates. */
+  const every = (start: string, days: number, count: number): ChartDatum[] =>
+    Array.from({ length: count }, (_, index) => {
+      const date = new Date(`${start}T00:00:00`)
+      date.setDate(date.getDate() + index * days)
+      const day = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`
+      return { day, opened: 20 + (index % 5) }
+    })
+  const chart = (data: ChartDatum[]) =>
+    input({ data, series: one, box: { width: 600, height: 200 } })
+  /** The x axis's drawn labels. */
+  const tickLabels = (model: ReturnType<typeof lineChartModel>) =>
+    (model.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
+
+  it('names each weekly row by its week, where the ticks step by the month', () => {
+    const weeks = every('2026-03-02', 7, 20)
+    const model = lineChartModel(chart(weeks))
+    expect(model.categories[0]).toBe('Mar 2')
+    expect(model.categories[1]).toBe('Mar 9')
+    expect(new Set(model.categories).size).toBe(20)
+    expect(new Set(model.twin.rows.map((row) => row[0])).size).toBe(20)
+    // The ticks still step by the month.
+    expect(tickLabels(model)).toContain('May')
+  })
+
+  it('names each day by its date and year where two days a year apart would read alike', () => {
+    const days = every('2025-11-01', 1, 400)
+    const model = lineChartModel(chart(days))
+    expect(model.categories[0]).toBe('Nov 1, 2025')
+    expect(model.categories[399]).toBe('Dec 5, 2026')
+    expect(new Set(model.categories).size).toBe(400)
+    expect(lineChartReadout(chart(days), model, read(34, 400)).announcement).toMatch(
+      /^Dec 5, 2025: Opened/,
+    )
+  })
+
+  it('names days that only cross a new year without their year', () => {
+    const model = lineChartModel(chart(every('2025-12-20', 1, 22)))
+    expect(model.categories[0]).toBe('Dec 20')
+    expect(model.categories[21]).toBe('Jan 10')
+    expect(tickLabels(model).filter((label) => /\d{4}/.test(label))).toEqual([])
+  })
+
+  /** `count` months from the first of `month` (1–12) in `year`, as calendar dates. */
+  const months = (year: number, month: number, count: number): ChartDatum[] =>
+    Array.from({ length: count }, (_, offset) => {
+      const at = month - 1 + offset
+      const day = `${year + Math.floor(at / 12)}-${String((at % 12) + 1).padStart(2, '0')}-01`
+      return { day, opened: 10 + offset }
+    })
+
+  it('names thirteen months from one December to the next with their years', () => {
+    const model = lineChartModel(chart(months(2025, 12, 13)))
+    expect(model.categories[0]).toBe('Dec 2025')
+    expect(model.categories[1]).toBe('Jan 2026')
+    expect(model.categories[12]).toBe('Dec 2026')
+    // Ticks labelled as months, with the rows, hold two Decembers, so they write their years too.
+    const monthly = lineChartModel({
+      ...chart(months(2025, 12, 13)),
+      x: { key: 'day', scale: 'time', format: { style: 'date', granularity: 'month' } },
+    })
+    const labels = tickLabels(monthly)
+    expect(labels.length).toBeGreaterThanOrEqual(3)
+    expect(labels.filter((label) => !/^[A-Z][a-z]{2} 202\d$/.test(label))).toEqual([])
+  })
+
+  it('names twelve months across a new year by their months alone, on the rows and the ticks', () => {
+    const model = lineChartModel(chart(months(2025, 3, 12)))
+    expect(model.categories).toEqual([
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
+      'Jan',
+      'Feb',
+    ])
+    // The ticks step by the quarter, which the catalog writes without a year.
+    expect(tickLabels(model)).toEqual(['Q1', 'Q2', 'Q3', 'Q4', 'Q1', 'Q2'])
+
+    // Within one year, months and ticks are the months alone.
+    const within = lineChartModel(chart(months(2026, 3, 6)))
+    expect(within.categories[0]).toBe('Mar')
+    const plain = (within.axes?.x ?? []).map((tick) => tick.label).filter((label) => label !== '')
+    expect(plain.every((label) => /^[A-Z][a-z]{2}$/.test(label))).toBe(true)
   })
 })

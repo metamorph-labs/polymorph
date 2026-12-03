@@ -6,7 +6,10 @@
  * is one line and never breaks inside itself, whatever its box, its currency
  * or the reader's text size. When it is wider than its box at its step, it is
  * drawn at the next smaller step of its ladder. When even the last step is too
- * wide, it is drawn at the last step, scaled down to the width the box has.
+ * wide, a part that gives way to it (a Stat's spark) is not drawn, and the
+ * figure is fitted again in the room that leaves. When even then the last
+ * step is too wide, it is drawn at the last step, scaled down to the width the
+ * box has.
  *
  * Stat and DonutChart call these, and the package does not export them: the
  * fit is the members' decision, not an application's. The generated members
@@ -19,9 +22,14 @@
  * Fits `figure` to its own box: writes the step it is drawn at as its
  * `data-fit`, which the member's recipe reads to set the step's type, the
  * first step of `ladder` at which the figure's text is no wider than its box.
- * When none is, it writes the last step and a pixel font size: the last
- * step's size scaled by the box's width over the text's, measured again until
- * the text fits.
+ * When none is and the member names a part that gives way (`yielding`), the
+ * part is marked `data-yielded`, which its recipe reads to draw nothing, and
+ * the ladder is tried again in the room the part leaves. A part that gives way
+ * is therefore drawn whenever the last step fits beside it, and the figure is
+ * never scaled below the last step while the part could make room. When no
+ * step fits, it writes the last step and a pixel font size: the last step's
+ * size scaled by the box's width over the text's, measured again until the
+ * text fits.
  *
  * The figure is a block (a flex item counts) whose width is set by its
  * container and not by its text, with `white-space: nowrap` and
@@ -35,12 +43,21 @@
  * patches the element's other attributes leaves this one alone, and a
  * repeated fit changes nothing.
  */
-export function fitFigure(figure: HTMLElement, ladder: readonly string[]): void {
+export function fitFigure(
+  figure: HTMLElement,
+  ladder: readonly string[],
+  yielding: HTMLElement | null = null,
+): void {
   if (ladder.length === 0) return
   if (figure.style.fontSize !== '') figure.style.fontSize = ''
-  for (const step of ladder) {
-    if (figure.dataset['fit'] !== step) figure.dataset['fit'] = step
-    if (figure.scrollWidth <= figure.clientWidth) return
+  // The part is drawn while the figure is measured beside it, so a box that widened gets it back.
+  if (yielding !== null && yielding.dataset['yielded'] !== undefined) {
+    delete yielding.dataset['yielded']
+  }
+  if (stepDown(figure, ladder)) return
+  if (yielding !== null) {
+    yielding.dataset['yielded'] = ''
+    if (stepDown(figure, ladder)) return
   }
   // The last step, scaled by the room over the text's width. A text's width is not quite in
   // proportion to its size (a tracking or a glyph's advance rounds), so the scale is measured
@@ -56,6 +73,19 @@ export function fitFigure(figure: HTMLElement, ladder: readonly string[]): void 
   }
 }
 
+/**
+ * Writes each step of `ladder` in turn as the figure's `data-fit` until its
+ * text is no wider than its box, and says whether one was. The last step stays
+ * written when none is.
+ */
+function stepDown(figure: HTMLElement, ladder: readonly string[]): boolean {
+  for (const step of ladder) {
+    if (figure.dataset['fit'] !== step) figure.dataset['fit'] = step
+    if (figure.scrollWidth <= figure.clientWidth) return true
+  }
+  return false
+}
+
 /** How many times the last step's scale is measured and taken before the fit settles. */
 const SCALE_TRIES = 4
 
@@ -63,23 +93,33 @@ const SCALE_TRIES = 4
  * Fits `figure` now, and again whenever its box changes size or a web font
  * finishes loading (a font changes the text's width and not the box's).
  * Returns the release that stops both. `null` fits nothing: the member draws
- * no figure while it loads.
+ * no figure while it loads, and a part that gives way to the figure is drawn
+ * meanwhile, as it is in a box with room for both.
  *
  * A refit after a change waits for the next frame. A fit inside the
  * `ResizeObserver`'s callback could change the size of a box the observer
  * watches, which the browser reports as an error, and the frame's wait costs
  * nothing a reader sees, because the figure never wraps meanwhile.
  */
-export function observeFigure(figure: HTMLElement | null, ladder: readonly string[]): () => void {
-  if (figure === null) return () => undefined
-  fitFigure(figure, ladder)
+export function observeFigure(
+  figure: HTMLElement | null,
+  ladder: readonly string[],
+  yielding: HTMLElement | null = null,
+): () => void {
+  if (figure === null) {
+    if (yielding !== null && yielding.dataset['yielded'] !== undefined) {
+      delete yielding.dataset['yielded']
+    }
+    return () => undefined
+  }
+  fitFigure(figure, ladder, yielding)
 
   let frame: number | null = null
   const refit = () => {
     if (frame !== null) return
     frame = requestAnimationFrame(() => {
       frame = null
-      if (figure.isConnected) fitFigure(figure, ladder)
+      if (figure.isConnected) fitFigure(figure, ladder, yielding)
     })
   }
 

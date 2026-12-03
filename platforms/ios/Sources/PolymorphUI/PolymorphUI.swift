@@ -1859,6 +1859,7 @@ extension PMSpecDefault {
       },
       groupColumn: String(localized: "Group", comment: "A treemap's table: the group."),
       itemColumn: String(localized: "Item", comment: "A treemap's table: the item."),
+      axisColumn: String(localized: "Axis", comment: "A radar chart's table: the axis."),
       quarter: { quarter in
         String(localized: "Q\(Int(quarter))", comment: "A quarter on a date axis, 1 to 4.")
       })

@@ -427,8 +427,9 @@ chart and no prop can carry a raw colour, a formatter function or a draw callbac
 - **`ChartXAxis` / `ChartYAxis`** — `key`, `scale` (`band` default, `time`, `linear`),
   `label`, `format`, `ticks`; `domain: 'auto' | 'zero'` on y. No chart draws an axis title,
   so a label is read as words. `x.label` heads the first column of the twin's table; on a
-  `Heatmap`, whose rows run down y, `y.label` heads it. On `BarChart`, `LineChart`,
-  `AreaChart` and `ScatterChart`, `y.label` names the measure the values are in, and a
+  `Heatmap`, whose rows run down y, `y.label` heads it. An axis with no label heads it with its
+  field's name (`firstResponse` reads "First response"), so no heading of a twin is empty. On
+  `BarChart`, `LineChart`, `AreaChart` and `ScatterChart`, `y.label` names the measure the values are in, and a
   `ScatterChart`'s `x.label` names its other measure. The chart says each once, in its
   summary sentence, through the catalog's `summary` (its `measure` and `xMeasure` facts). Every
   series is in that one measure, so the tooltip, the live region and the twin's value columns
@@ -500,9 +501,24 @@ at midnight writes the day instead, so an axis that crosses midnight names the d
 labels are never finer than the rows: rows of calendar dates (`2026-07-01`) show no time of day,
 and rows on whole minutes show no seconds (`timePrecision`). A row's own label, which the
 tooltip, the live region and the twin write, is its day and its time at the rows' precision,
-joined as the locale joins them (`3 Dec, 14:05`), so two rows at the same time on two days never read alike. A
-`format.granularity` on the x axis labels the ticks and the rows at that granularity whatever the
-step. On iOS and Android a time axis labels its ticks and rows at a day or coarser.
+joined as the locale joins them (`3 Dec, 14:05`), so two rows at the same time on two days never read alike. Rows
+of calendar dates are named at the unit the step implies, or finer where the rows are nearer
+together than that: weekly rows on an axis that steps by the month read as the day each week
+starts (`Oct 6`), never as four `Oct`s. A `format.granularity` on the x axis labels the ticks and
+the rows at that granularity whatever the step.
+
+A date below a year writes its year only where, without it, two of the labels written would read
+alike across years (`readAlikeAcrossYears`): two of the dates fall in different calendar years and
+share what the label shows, the month on a `month` label, the month and the day on a `day` or
+`week` label, and the day under a time of day. The dates compared are a time axis's ticks with
+its rows for the ticks, its rows for the rows, a band of dates (`formatBands`) and a Heatmap's
+dated columns. Thirteen months from one December to the next read `Dec 2025` to `Dec 2026`, and
+days a year apart `Dec 5, 2025` and `Dec 5, 2026`, in the locale's own form. Twelve months from
+March to February read `Mar` to `Feb`, and days from 20 December to 10 January `Dec 20` to
+`Jan 10`, because no two of their labels are the same. A `year` label is its year. A quarter is
+the catalog's notation (`ChartMessages.quarter`) and takes no year, so two quarters a year apart
+read alike; a band is keyed by its value, never by its label, so they are still two bands. On iOS and Android a time axis labels its ticks and rows at a day or coarser,
+at the unit the step implies, and a date there takes no year.
 
 A label is centred on its tick. An x-axis label that centred would be drawn past an end of
 the plot is anchored at that end instead: its start on a tick at the plot's start, its end on

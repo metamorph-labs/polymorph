@@ -37,7 +37,7 @@ shared `ChartFrame` without cartesian axes, and its grammar types are the tier's
 | `tooltip` | `ChartTooltipConfig \| false` | on, `'dot'` | **vertex mark-as-target**: each vertex has its own readout: axis label header (`hideLabel` removes it), then [series key glyph · series label · formatted value] |
 | `onSelect` | `(selection: { axis: string; key: string; value: number }) => void` | — | reports activation at the reading position: the axis key, the series key and the value. Enter/Space activate too, so it is never pointer-only |
 | `loading` | `boolean` | `false` | refetch holds the previous frame at reduced opacity |
-| `messages` | `ChartMessages` | English | the tier's catalog, the localization seam (`docs/charts.md`). This member uses `radarSummary` (axes, series and the shared scale's formatted maximum), `activationHint` (with `onSelect`), `empty`, `noData` (a gap at a vertex) and the twin's three (`showTable`, `hideTable`, `tableLabel`). Pass all keys or none, and pass the same object to every chart on the screen; omitting it keeps the generic English |
+| `messages` | `ChartMessages` | English | the tier's catalog, the localization seam (`docs/charts.md`). This member uses `radarSummary` (axes, series and the shared scale's formatted maximum), `activationHint` (with `onSelect`), `empty`, `noData` (a gap at a vertex), the twin's three (`showTable`, `hideTable`, `tableLabel`) and the heading of the twin's column of axis names, `axisColumn` ("Axis"). Pass all keys or none, and pass the same object to every chart on the screen; omitting it keeps the generic English |
 
 ```ts
 interface RadarAxis {
@@ -107,7 +107,8 @@ around the polygon (clockwise/counter-clockwise), and Up/Down switch series at t
 Each move announces "axis: series, value" politely. Escape dismisses. With `onSelect`,
 Enter/Space activate at the reading position, and the visually hidden summary describes the
 activation; `role="img"` stays. The twin is the **axes × series grid**: a `Table` with one row
-per axis and one column per series. It shows the values without the polygon's distortion (the
+per axis and one column per series, after a first column of the axes' names headed by the
+catalog's `axisColumn`, so no column heading is empty. It shows the values without the polygon's distortion (the
 correction stated above). Identity never relies on colour alone: the cap keeps the ≤ 3 slots far
 apart, keys match the mark, and the twin has every number.
 

@@ -1334,15 +1334,35 @@ internal object PMChartAnnotations {
     fun colliding(boxes: List<Box>): List<Boolean> {
         val drops = MutableList(boxes.size) { false }
         for (a in boxes.indices) for (b in a + 1 until boxes.size) {
-            val left = boxes[a]
-            val right = boxes[b]
-            val apart = left.x1 <= right.x0 || right.x1 <= left.x0 || left.y1 <= right.y0 || right.y1 <= left.y0
-            if (!apart) {
+            if (overlap(boxes[a], boxes[b])) {
                 drops[a] = true
                 drops[b] = true
             }
         }
         return drops
+    }
+
+    private fun overlap(left: Box, right: Box): Boolean =
+        !(left.x1 <= right.x0 || right.x1 <= left.x0 || left.y1 <= right.y0 || right.y1 <= left.y0)
+
+    /**
+     * `endLabelsClearOf`: a LineChart's end labels, end-aligned at `x`, or none where one would be
+     * drawn over a label of the ink layer. The annotation's label is text the app asked for, so it stays.
+     */
+    fun endLabelsClear(
+        ends: List<PMChartCartesian.EndLabel>,
+        x: Double,
+        ink: Ink?,
+        estimate: Double = PMChartGeometry.ESTIMATED_TEXT,
+    ): List<PMChartCartesian.EndLabel> {
+        val asked = ink?.labels.orEmpty().map {
+            if (it.end) endAligned(it.text, it.x, it.y, estimate) else centred(it.text, it.x, it.y, estimate)
+        }
+        val covers = ends.any { end ->
+            val box = endAligned(end.text, x, end.baseline, estimate)
+            asked.any { overlap(box, it) }
+        }
+        return if (covers) emptyList() else ends
     }
 
     data class Wash(val key: String, val x: Double, val y: Double, val width: Double, val height: Double)

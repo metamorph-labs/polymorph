@@ -1,6 +1,6 @@
 import { CHART_SEQ_STEPS, type ChartSeqStep } from '@polymorph/theme'
 
-import { formatValue, type NotationMessages } from './format'
+import { formatBands, formatValue, type NotationMessages } from './format'
 import { estimateTextWidth, labelCapacity } from './geometry'
 import { binOf, signedAmplitude, signedBinOf, thinLabels, valueExtent } from './scales'
 import type { ChartDatum, ChartXAxis, ValueFormat } from './types'
@@ -212,12 +212,9 @@ export function gridGeometry(input: GridInput): GridGeometry | null {
    * pitch apart, a cell and a gap, and the last row has no gap after it, so the
    * side holds as many labels as pitches fit in its height and one more gap.
    */
-  const widest = columns.reduce(
-    (most, text) =>
-      Math.max(
-        most,
-        estimateTextWidth(formatValue(text, x.format, locale, messages), ESTIMATED_AXIS_TEXT_PX),
-      ),
+  const labels = formatBands(columns, x.format, locale, messages)
+  const widest = labels.reduce(
+    (most, text) => Math.max(most, estimateTextWidth(text, ESTIMATED_AXIS_TEXT_PX)),
     0,
   )
   const columnsKept = new Set(thinLabels(columns, labelCapacity(plot.width, widest, LABEL_GAP_PX)))
@@ -244,7 +241,7 @@ export function gridGeometry(input: GridInput): GridGeometry | null {
         .map((entry) => ({
           key: entry.column,
           at: entry.at * (cellWidth + CELL_GAP_PX) + cellWidth / 2,
-          label: formatValue(entry.column, x.format, locale, messages),
+          label: labels[entry.at] ?? entry.column,
         })),
       plot.width,
       LABEL_GAP_PX,

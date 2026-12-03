@@ -103,17 +103,36 @@ const props = withDefaults(defineProps<StatProps>(), {
   sparkLabel: (label: string) => `${label}, recent trend`,
 })
 const figure = useTemplateRef<HTMLElement>('figure')
+const sparkBox = useTemplateRef<HTMLElement>('sparkBox')
 const positive = computed(() =>
   props.delta === undefined ? undefined : (props.delta.positive ?? props.delta.direction === 'up'),
 )
 const fitFigure = computed(
   () =>
-    (figureElement: HTMLElement, figureLadder: readonly string[]): void => {
+    (
+      figureElement: HTMLElement,
+      figureLadder: readonly string[],
+      figureYielding: HTMLElement | null | undefined = null,
+    ): void => {
       if (figureLadder.length === 0) return
       if (figureElement.style.fontSize !== '') figureElement.style.fontSize = ''
-      for (const figureStep of figureLadder) {
-        if (figureElement.dataset['fit'] !== figureStep) figureElement.dataset['fit'] = figureStep
-        if (figureElement.scrollWidth <= figureElement.clientWidth) return
+      if (
+        figureYielding !== null &&
+        figureYielding !== undefined &&
+        figureYielding.dataset['yielded'] !== undefined
+      )
+        delete figureYielding.dataset['yielded']
+      const figureStepDown = (): boolean => {
+        for (const figureStep of figureLadder) {
+          if (figureElement.dataset['fit'] !== figureStep) figureElement.dataset['fit'] = figureStep
+          if (figureElement.scrollWidth <= figureElement.clientWidth) return true
+        }
+        return false
+      }
+      if (figureStepDown()) return
+      if (figureYielding !== null && figureYielding !== undefined) {
+        figureYielding.dataset['yielded'] = ''
+        if (figureStepDown()) return
       }
       let figureSize = Number.parseFloat(getComputedStyle(figureElement).fontSize)
       for (let figureTry = 0; figureTry < 4; figureTry += 1) {
@@ -136,16 +155,25 @@ const observeFigure = computed(
     (
       figureElement: HTMLElement | null | undefined,
       figureLadder: readonly string[],
+      figureYielding: HTMLElement | null | undefined = null,
     ): (() => void) => {
-      if (figureElement === null || figureElement === undefined) return () => undefined
+      if (figureElement === null || figureElement === undefined) {
+        if (
+          figureYielding !== null &&
+          figureYielding !== undefined &&
+          figureYielding.dataset['yielded'] !== undefined
+        )
+          delete figureYielding.dataset['yielded']
+        return () => undefined
+      }
       const figureFixed: HTMLElement = figureElement
-      fitFigure.value(figureFixed, figureLadder)
+      fitFigure.value(figureFixed, figureLadder, figureYielding)
       let figureFrame: number | null = null
       const figureRefit = () => {
         if (figureFrame !== null) return
         figureFrame = requestAnimationFrame(() => {
           figureFrame = null
-          if (figureFixed.isConnected) fitFigure.value(figureFixed, figureLadder)
+          if (figureFixed.isConnected) fitFigure.value(figureFixed, figureLadder, figureYielding)
         })
       }
       const figureObserver =
@@ -165,13 +193,13 @@ const observeFigure = computed(
 let release1: (() => void) | undefined
 const effect1 = () => {
   release1?.()
-  const ran = observeFigure.value(figure.value, ['3xl', '2xl', 'xl', 'lg'])
+  const ran = observeFigure.value(figure.value, ['3xl', '2xl', 'xl', 'lg'], sparkBox.value)
   release1 = () => {
     ran()
   }
 }
 onMounted(effect1)
-watch(() => [figure.value, props.value, props.loading], effect1, { flush: 'post' })
+watch(() => [figure.value, sparkBox.value, props.value, props.loading], effect1, { flush: 'post' })
 onBeforeUnmount(() => release1?.())
 </script>
 
@@ -211,7 +239,7 @@ onBeforeUnmount(() => release1?.())
         {{ value }}
       </span>
       <!-- spark -->
-      <span v-if="spark !== undefined" :class="styles.spark">
+      <span v-if="spark !== undefined" ref="sparkBox" :class="styles.spark">
         <Skeleton v-if="loading" shape="rect" :size="6" :width="9" />
         <Sparkline v-else :data="spark" :label="sparkLabel(label)" />
       </span>

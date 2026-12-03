@@ -67,6 +67,14 @@
   flex: none;
 }
 
+/* Where the value's last step does not fit beside the spark, the member marks
+   the spark as given way and it is not drawn, so the value keeps a readable
+   size. It is not moved to a line of its own, because the row would grow and
+   a row of stats would lose its one height. */
+.spark[data-yielded] {
+  display: none;
+}
+
 /* The value is a figure (`design/components/README.md`, Figures): one line that
    never breaks inside itself, whatever an ancestor's `overflow-wrap` says.
    `min-inline-size: 0` lets its box take the room the row has rather than its

@@ -86,6 +86,7 @@ const FR: ChartMessages = {
   continued: (taux) => `${taux} ont poursuivi`,
   groupColumn: 'Groupe',
   itemColumn: 'Élément',
+  axisColumn: 'Critère',
   // The only notation key: a French quarter is a trimestre.
   quarter: (trimestre) => `T${trimestre}`,
 }
@@ -429,6 +430,7 @@ const SUBJECTS: Subject[] = [
       />
     ),
     summary: `Tickets — 3 critères, 2 profils, une seule échelle de zéro à 5. ${TABLE}`,
+    headings: ['Critère'],
     toGap: '{ArrowRight}{ArrowRight}',
   },
 ]

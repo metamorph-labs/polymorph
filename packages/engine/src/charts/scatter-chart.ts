@@ -13,7 +13,14 @@ import {
   summaryFor,
   timesOf,
 } from './cartesian'
-import { formatTimeTick, formatValue, parseIso, timePrecision, timeUnitFor } from './format'
+import {
+  formatTimeTick,
+  formatValue,
+  parseIso,
+  readAlikeAcrossYears,
+  timePrecision,
+  timeUnitFor,
+} from './format'
 import { crisp, rulePath, type PlanePoint } from './geometry'
 import type { MeasuredBox } from './measured-box'
 import { DEFAULT_CHART_MESSAGES } from './messages'
@@ -277,15 +284,15 @@ function planeGeometry(
   }
 
   // A time axis labels its ticks as LineChart's does (`cartesianGeometry`): at the unit its step
-  // implies, never finer than its points.
+  // implies, never finer than its points, with the year where two of the ticks and the points
+  // would otherwise read alike.
+  const times =
+    kind === 'time' ? timesOf(data, x.key).filter((time): time is number => time !== null) : []
   const unit =
     kind === 'time'
-      ? (x.format?.granularity ??
-        timeUnitFor(
-          xScale.step,
-          timePrecision(timesOf(data, x.key).filter((time): time is number => time !== null)),
-        ))
+      ? (x.format?.granularity ?? timeUnitFor(xScale.step, timePrecision(times)))
       : null
+  const year = unit !== null && readAlikeAcrossYears([...times, ...xScale.ticks], unit)
 
   return {
     xScale,
@@ -301,7 +308,7 @@ function planeGeometry(
         label:
           unit === null
             ? formatValue(tick, x.format, locale)
-            : formatTimeTick(tick, unit, locale, messages),
+            : formatTimeTick(tick, unit, locale, messages, year),
       })),
       box.width,
       LABEL_GAP_PX,

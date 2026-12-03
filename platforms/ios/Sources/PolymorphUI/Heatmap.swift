@@ -359,7 +359,10 @@ struct HeatmapModel {
           ? nil : PMHeatmapGrid(rows: Double(rows.count), columns: Double(columns.count))))
     let labels = self.columnLabels
     self.twin = PMChartTwinModel(
-      columns: [PMChartTwinModel.Column(label: props.y.label ?? "")]
+      columns: [
+        PMChartTwinModel.Column(
+          label: props.y.label ?? PMChartTwinModel.columnName(props.y.key))
+      ]
         + labels.map { PMChartTwinModel.Column(label: $0, numeric: true) },
       rows: rows.enumerated().map { y, rowName in
         [rowName]

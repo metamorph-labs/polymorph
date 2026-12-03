@@ -61,7 +61,7 @@ styling is defined once, for every member with a legend, in `docs/charts.md`.
 | stroke | the series `paint` (`var(--pm-chart-N)`) · **2px** (structural literal) · round join, round cap · monotone-x curve (`d3-shape`, ratified in `README-substrates.md` §9) |
 | area wash | the series `paint` at opacity 0.1; its edge is the 2px stroke |
 | markers / end-dots | r 4 (8px) filled with `paint` · **2px ring in `--pm-bg-surface`**, so markers stay legible where lines cross; the ring is part of the hit target |
-| end-labels | **selective, never a number on every point**: the endpoint value, placed with the engine's `labelCapacity`/`estimateTextWidth`. Colliding end-labels fall back to legend + tooltip; they are never nudged into a stack. The label sits above its endpoint, and below it where the plot has no room above (an endpoint at the top of the domain), because the plot cuts what is drawn past its edge. `text.xs` quartet · `--pm-text-secondary` · `--pm-font-numeric` |
+| end-labels | **selective, never a number on every point**: the endpoint value, placed with the engine's `labelCapacity`/`estimateTextWidth`. Colliding end-labels fall back to legend + tooltip; they are never nudged into a stack. They are dropped too, the whole set, where one would be drawn over a baseline's or an annotation's label, which stays (`endLabelsClearOf`): a last value just above its target no longer prints over the target's name. The label sits above its endpoint, and below it where the plot has no room above (an endpoint at the top of the domain), because the plot cuts what is drawn past its edge. `text.xs` quartet · `--pm-text-secondary` · `--pm-font-numeric` |
 | crosshair | `--pm-chart-axis` · 1px solid hairline, snapped to the nearest x position |
 | brush selection | the active/committed range fills `--pm-selection-bg` with 1px `--pm-selection-border` edges, from `SELECTION_ROLES`; no new tokens |
 | gridlines / zero rule / baseline | as `bar-chart.md` |
@@ -79,7 +79,7 @@ Legend `keyShape="line"`, so the key matches the mark.
 2. **single series area** — open backlog, `variant="area"`
 3. **markers** — the pair + `markers` (shows the print/CVD channel)
 4. **gap** — a `null` week mid-series: the line breaks and the twin shows the missing value
-5. **band-of-dates** — monthly totals, `x: { key: 'month', format: { style: 'date', granularity: 'month' } }` ("2026-08-01" → "Aug")
+5. **band-of-dates** — monthly totals, `x: { key: 'month', format: { style: 'date', granularity: 'month' } }` ("2026-08-01" → "Aug"; "Aug 2026" where two months a year apart would otherwise both read "Aug")
 6. **emphasis** — four teams' resolution times, `emphasis="Escalations"`
 7. **baseline** — first-response minutes vs `baseline={{ value: 30, label: 'SLA' }}`
 8. **max series** — 8 lines (the legend and tooltip name the series)

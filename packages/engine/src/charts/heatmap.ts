@@ -6,7 +6,7 @@ import {
 } from '@polymorph/theme'
 
 import type { AxisTick, ChartReadout, ChartTooltipRow, ChartTwinColumn } from './anatomy'
-import { formatValue } from './format'
+import { formatBands, formatValue } from './format'
 import { BAR_END_RADIUS, HIT_TARGET_MIN } from './geometry'
 import {
   CELL_GAP_PX,
@@ -19,6 +19,7 @@ import {
 import type { MeasuredBox } from './measured-box'
 import { DEFAULT_GRID_MESSAGES, spokenSummary } from './messages'
 import type { ReadingPosition, ReadingView } from './reading'
+import { columnName } from './readout'
 import {
   chartState,
   type ChartDatum,
@@ -212,6 +213,7 @@ export function heatmapModel(input: HeatmapInput): HeatmapModel {
    * instead.
    */
   const axes = grid === null || state === 'empty' ? null : { y: grid.rowTicks, x: grid.columnTicks }
+  const columnLabels = formatBands(grid?.columns ?? [], x.format, locale, messages)
 
   let plot: HeatmapPlot | null = null
   if (grid !== null && box !== null) {
@@ -275,10 +277,12 @@ export function heatmapModel(input: HeatmapInput): HeatmapModel {
     scale,
     twin: {
       columns: [
-        { key: '__y', label: y.label ?? '' },
-        ...(grid?.columns ?? []).map((column) => ({
-          key: column,
-          label: formatValue(column, x.format, locale, messages),
+        // A header with no text is a column a screen reader cannot name, so an
+        // axis with no label is headed by its field, as a cartesian x is.
+        { key: '__y', label: y.label ?? columnName(y.key) },
+        ...columnLabels.map((label, at) => ({
+          key: grid?.columns[at] ?? label,
+          label,
           numeric: true,
         })),
       ],
@@ -311,7 +315,7 @@ export function heatmapReadout(
       : cellAt(model.grid, view.series ?? 0, view.index)
   if (read === undefined) return { rows: [], announcement: '', tooltip: null }
 
-  const column = formatValue(model.columns[read.column] ?? '', x.format, locale, messages)
+  const column = formatBands(model.columns, x.format, locale, messages)[read.column] ?? ''
   const row = model.rows[read.row] ?? ''
   /** The cell's text in both readouts. An absent measurement shows the no-data message. */
   const shown =

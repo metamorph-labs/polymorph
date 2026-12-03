@@ -81,6 +81,7 @@ export const DEFAULT_CHART_MESSAGES: ChartMessages = {
   continued: (rate) => `${rate} continued`,
   groupColumn: 'Group',
   itemColumn: 'Item',
+  axisColumn: 'Axis',
   // Notation, not prose. It is the only key a formatter reads: `Intl` has no
   // quarter field, so `format.ts` asks the catalog (`ChartMessages.quarter`).
   quarter: (quarter) => `Q${quarter}`,

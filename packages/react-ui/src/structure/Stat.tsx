@@ -17,8 +17,10 @@ import styles from '@polymorph/recipes/structure/stat.module.css'
  * and locale are data logic this component cannot know.
  *
  * The value is a figure: one line that never breaks inside itself. When it is
- * wider than the stat, it steps down `STAT_FIGURE_LADDER`, and at the last step
- * it scales down to the width there is (`observeFigure`).
+ * wider than the stat, it steps down `STAT_FIGURE_LADDER`. Where even the last
+ * step does not fit beside the spark, the spark gives way, and only where the
+ * last step does not fit the whole row does it scale down to the width there
+ * is (`observeFigure`).
  *
  * While `loading`, the label row stays and every part that states the number is
  * a Skeleton of that part's size, so the card keeps its height when the number
@@ -150,9 +152,15 @@ export function Stat({
 }: StatProps) {
   const positive = delta === undefined ? undefined : (delta.positive ?? delta.direction === 'up')
 
-  // Fitted before paint, and again when the value, the stat's width or a web font changes.
+  // Fitted before paint, and again when the value, the stat's width or a web font changes. The
+  // spark gives way where the ladder's last step does not fit beside it (`stat.md`).
   const figure = useRef<HTMLSpanElement>(null)
-  useLayoutEffect(() => observeFigure(figure.current, STAT_FIGURE_LADDER), [value, loading])
+  const sparkBox = useRef<HTMLSpanElement>(null)
+  const sparked = spark !== undefined
+  useLayoutEffect(
+    () => observeFigure(figure.current, STAT_FIGURE_LADDER, sparkBox.current),
+    [value, loading, sparked],
+  )
 
   return (
     <div
@@ -199,12 +207,13 @@ export function Stat({
         {/*
          * Sparkline is the one chart with no table twin, so its accessible name
          * carries the trend in this Stat's words. The wrapper never shrinks,
-         * because a squashed spark is a different shape. While loading, the
-         * placeholder is shorter than the value's line box, so the row keeps
-         * its height.
+         * because a squashed spark is a different shape: where the value's last
+         * step does not fit beside it, it is not drawn (`data-yielded`). While
+         * loading, the placeholder is shorter than the value's line box, so the
+         * row keeps its height.
          */}
         {spark === undefined ? null : (
-          <span className={styles.spark}>
+          <span ref={sparkBox} className={styles.spark}>
             {loading ? (
               <Skeleton shape="rect" size={6} width={9} />
             ) : (

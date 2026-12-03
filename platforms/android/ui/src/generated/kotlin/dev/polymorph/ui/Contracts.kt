@@ -7440,6 +7440,7 @@ data class PMChartMessages(
     val continued: (String) -> String,
     val groupColumn: String,
     val itemColumn: String,
+    val axisColumn: String,
     /** The quarter label on a date axis, given the quarter 1–4: `Q3` in English. */
     val quarter: (Double) -> String,
 )

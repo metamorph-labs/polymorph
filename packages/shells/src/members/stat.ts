@@ -11,7 +11,8 @@ import { FIGURE_DERIVED } from '../figure'
  * end. While `loading`, the label row stays and each part that states the
  * number is a Skeleton of that part's size, the value's named by `loadingLabel`.
  * The value is a figure: one line that never breaks inside itself, stepped down
- * its ladder to fit the stat's width (`../figure.ts`).
+ * its ladder to fit the stat's width, with the spark giving way where the
+ * ladder's last step does not fit beside it (`../figure.ts`).
  */
 export default describeMember({
   member: 'Stat',
@@ -41,10 +42,11 @@ export default describeMember({
   },
   effects: [
     // The value's ladder, largest first (`stat.md`, The value's fit): fitted when it is drawn,
-    // and again when it changes, the stat's width changes or a web font loads.
+    // and again when it changes, the stat's width changes or a web font loads. The spark gives
+    // way where the last step does not fit beside it.
     {
-      watch: '[figure, value, loading]',
-      run: "observeFigure(figure, ['3xl', '2xl', 'xl', 'lg'])",
+      watch: '[figure, sparkBox, value, loading]',
+      run: "observeFigure(figure, ['3xl', '2xl', 'xl', 'lg'], sparkBox)",
       release: 'ran()',
     },
   ],
@@ -106,8 +108,9 @@ export default describeMember({
           ],
         ),
         // The one chart with no table twin, so its name carries the trend in this Stat's words.
+        // It never shrinks, and gives way to the value (`data-yielded`) instead.
         cond('spark !== undefined', [
-          el('span', { part: 'spark', class: ['spark'] }, [
+          el('span', { part: 'spark', class: ['spark'], ref: 'sparkBox' }, [
             cond(
               'loading',
               [member('Skeleton', { shape: lit('rect'), size: '6', width: '9' })],
