@@ -2853,7 +2853,7 @@ fun interface PMErrorSummaryRendering {
  * states.
  */
 data class PMFileUploadProps(
-    /** When supplied, `error` rows offer a retry. */
+    /** When supplied, `error` rows offer a retry, except those whose `retryable` is `false`. */
     val onRetry: ((String) -> Unit)? = null,
     /**
      * Only files that passed the gate (`accept`, `maxSize`, `multiple`), from the picker or a drop.
@@ -7949,6 +7949,12 @@ data class PMFileUploadItem(
     val progress: Double? = null,
     /** The app’s text for a failure. The vocabulary never writes one. */
     val message: String? = null,
+    /**
+     * Whether a failed upload offers a retry, when the field has `onRetry`. Default `true`. A
+     * failure that sending again cannot mend (a file over the size limit, a type the server
+     * refuses) sets it `false`, and its row draws no retry.
+     */
+    val retryable: Boolean? = null,
 )
 
 /**

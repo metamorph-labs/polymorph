@@ -91,7 +91,7 @@ watchEffect(effect1, { watch: () => present.current, mount: false })
       ></span
     >{/if
     }{#if file.status === 'done'}<span class={styles.done}><Icon name="success" /></span>{/if
-    }{#if file.status === 'error' && retryable
+    }{#if file.status === 'error' && retryable && file.retryable !== false
       }<Button
         variant="ghost"
         tone="neutral"

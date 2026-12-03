@@ -31,6 +31,14 @@ const FAILED = {
   status: 'error',
   message: 'Larger than the 50 MB limit',
 }
+/** A failure sending again can mend, beside FAILED, which it cannot. */
+const DROPPED = {
+  id: 'd',
+  name: 'site-photo.jpg',
+  size: 3_145_728,
+  status: 'error',
+  message: 'The connection dropped',
+}
 
 /** The handlers every entry passes: the app owns the list and what happens to it. */
 const HANDLERS = { onFilesAdd: noop, onReject: noop, onRemove: noop, 'aria-label': 'Attachments' }
@@ -57,7 +65,7 @@ export default describeMember({
   types: {
     FileUploadStatus: "'uploading' | 'done' | 'error'",
     FileUploadItem:
-      '{ id: string; name: string; size?: number; status: FileUploadStatus; progress?: number; message?: string }',
+      '{ id: string; name: string; size?: number; status: FileUploadStatus; progress?: number; message?: string; retryable?: boolean }',
   },
   defaults: {
     files: '() => []',
@@ -112,7 +120,9 @@ export default describeMember({
         argument: 'id',
         run: `(() => {
           if (listening.retry !== true) throw new Error('The field offers no retry.')
-          if (files.find((file) => file.id === value)?.status !== 'error') throw new Error('Only a failed upload is retried.')
+          const file = files.find((candidate) => candidate.id === value)
+          if (file?.status !== 'error') throw new Error('Only a failed upload is retried.')
+          if (file.retryable === false) throw new Error('This failed upload offers no retry.')
           emit('retry', value)
         })()`,
       },
@@ -294,7 +304,8 @@ export default describeMember({
               member('Icon', { name: lit('success') }),
             ]),
           ]),
-          cond("file.status === 'error' && retryable", [
+          // A failure sending again cannot mend says so with `retryable: false`, and offers none.
+          cond("file.status === 'error' && retryable && file.retryable !== false", [
             member(
               'Button',
               { ...control, icon: lit('refresh'), label: 'retryLabel', disabled: 'disabled' },
@@ -323,6 +334,10 @@ export default describeMember({
       props: { ...HANDLERS, files: [UPLOADING, DONE, FAILED] },
     },
     { name: 'error with retry', props: { ...HANDLERS, files: [FAILED], onRetry: noop } },
+    {
+      name: 'a refusal not retried — beside a dropped upload that is retried',
+      props: { ...HANDLERS, files: [{ ...FAILED, retryable: false }, DROPPED], onRetry: noop },
+    },
     { name: 'invalid', props: { ...HANDLERS, invalid: true }, expect: { 'data-invalid': '' } },
     {
       name: 'disabled',

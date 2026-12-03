@@ -4174,7 +4174,7 @@ public protocol PMErrorSummaryRendering: View {
 /// FileUpload's props (`design/components/file-upload.md`): Dropzone plus a file list with upload
 /// states.
 public struct PMFileUploadProps {
-  /// When supplied, `error` rows offer a retry.
+  /// When supplied, `error` rows offer a retry, except those whose `retryable` is `false`.
   public var onRetry: (@MainActor (String) -> Void)?
   /// Only files that passed the gate (`accept`, `maxSize`, `multiple`), from the picker or a drop.
   public var onFilesAdd: @MainActor ([PMFile]) -> Void
@@ -11542,6 +11542,10 @@ public struct PMFileUploadItem {
   public var progress: Double?
   /// The app’s text for a failure. The vocabulary never writes one.
   public var message: String?
+  /// Whether a failed upload offers a retry, when the field has `onRetry`. Default `true`. A
+  /// failure that sending again cannot mend (a file over the size limit, a type the server refuses)
+  /// sets it `false`, and its row draws no retry.
+  public var retryable: Bool?
 
   public init(
     id: String,
@@ -11549,7 +11553,8 @@ public struct PMFileUploadItem {
     size: Double? = nil,
     status: PMFileUploadStatus,
     progress: Double? = nil,
-    message: String? = nil
+    message: String? = nil,
+    retryable: Bool? = nil
   ) {
     self.id = id
     self.name = name
@@ -11557,6 +11562,7 @@ public struct PMFileUploadItem {
     self.status = status
     self.progress = progress
     self.message = message
+    self.retryable = retryable
   }
 }
 

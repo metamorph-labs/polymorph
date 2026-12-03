@@ -55,16 +55,25 @@ aria-label="Attachments"
 (reject)="e18()($event)"
 (remove)="e19()($event)"
 aria-label="Attachments"
-[invalid]="e20()"
+[files]="e20()"
+(retry)="e21()($event)"
 [pmOverrides]="overrides()"
 ></pm-file-upload>}
 @case (5) {<pm-file-upload
-(filesAdd)="e21()($event)"
-(reject)="e22()($event)"
-(remove)="e23()($event)"
+(filesAdd)="e22()($event)"
+(reject)="e23()($event)"
+(remove)="e24()($event)"
 aria-label="Attachments"
-[disabled]="e24()"
-[files]="e25()"
+[invalid]="e25()"
+[pmOverrides]="overrides()"
+></pm-file-upload>}
+@case (6) {<pm-file-upload
+(filesAdd)="e26()($event)"
+(reject)="e27()($event)"
+(remove)="e28()($event)"
+aria-label="Attachments"
+[disabled]="e29()"
+[files]="e30()"
 [pmOverrides]="overrides()"
 ></pm-file-upload>}
 }`,
@@ -169,8 +178,24 @@ export class FileUploadStates {
     return (() => undefined) as (...args: unknown[]) => unknown
   }
 
-  protected e20(): FileUploadProps['invalid'] {
-    return true
+  protected e20(): FileUploadProps['files'] {
+    return [
+      {
+        id: 'c',
+        name: 'customer-export.csv',
+        size: 91226112,
+        status: 'error',
+        message: 'Larger than the 50 MB limit',
+        retryable: false,
+      },
+      {
+        id: 'd',
+        name: 'site-photo.jpg',
+        size: 3145728,
+        status: 'error',
+        message: 'The connection dropped',
+      },
+    ]
   }
 
   protected e21() {
@@ -185,11 +210,31 @@ export class FileUploadStates {
     return (() => undefined) as (...args: unknown[]) => unknown
   }
 
-  protected e24(): FileUploadProps['disabled'] {
+  protected e24() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e25(): FileUploadProps['invalid'] {
     return true
   }
 
-  protected e25(): FileUploadProps['files'] {
+  protected e26() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e27() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e28() {
+    return (() => undefined) as (...args: unknown[]) => unknown
+  }
+
+  protected e29(): FileUploadProps['disabled'] {
+    return true
+  }
+
+  protected e30(): FileUploadProps['files'] {
     return [{ id: 'b', name: 'logo-mark.svg', size: 14208, status: 'done' }]
   }
 }
@@ -202,6 +247,7 @@ export const states: ComponentStates = {
     { name: 'uploading' },
     { name: 'mixed list — one of each status' },
     { name: 'error with retry' },
+    { name: 'a refusal not retried — beside a dropped upload that is retried' },
     { name: 'invalid', expect: { 'data-invalid': '' } },
     { name: 'disabled', expect: { 'data-disabled': '' } },
   ],

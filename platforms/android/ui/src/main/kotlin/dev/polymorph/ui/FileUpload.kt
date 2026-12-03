@@ -23,7 +23,8 @@
 // `text.xs` `text.muted` (`messages.formatSize`, binary units by default), and
 // by status a Progress with the percentage while uploading, the `success`
 // glyph in `success.text` when done, or the app's message in `danger.text`, a
-// `danger.border` row and a retry button (when `onRetry` is set) on an error;
+// `danger.border` row and a retry button (when `onRetry` is set and the item's
+// `retryable` is not `false`) on an error;
 // every row ends with its remove button. A row that finishes or fails is
 // announced politely (`messages.announcement`). Without an app's picker, a
 // press opens nothing. `name` and the `aria-*by` ids have no Compose
@@ -301,7 +302,7 @@ object PMFileUpload : PMFileUploadRendering {
                     )
                 }
                 PMFileUploadStatus.Done -> PMIconView(PMIconRole.Success, PMControlSize.Md, tint = colors.successText.color)
-                PMFileUploadStatus.Error -> props.onRetry?.let { retry ->
+                PMFileUploadStatus.Error -> props.onRetry?.takeIf { file.retryable != false }?.let { retry ->
                     PMButton(
                         icon = PMIconRole.Refresh,
                         iconOnly = true,

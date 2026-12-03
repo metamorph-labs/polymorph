@@ -37,6 +37,15 @@ const FAILED: FileUploadItem = {
   message: 'Larger than the 50 MB limit',
 }
 
+/** A failure sending again can mend, beside FAILED, which it cannot. */
+const DROPPED: FileUploadItem = {
+  id: 'd',
+  name: 'site-photo.jpg',
+  size: 3_145_728,
+  status: 'error',
+  message: 'The connection dropped',
+}
+
 export const states: ComponentStates = {
   component: 'FileUpload',
 
@@ -83,6 +92,19 @@ export const states: ComponentStates = {
       render: () => (
         <FileUpload
           files={[FAILED]}
+          onFilesAdd={noop}
+          onReject={noop}
+          onRemove={noop}
+          onRetry={noop}
+          aria-label="Attachments"
+        />
+      ),
+    },
+    {
+      name: 'a refusal not retried — beside a dropped upload that is retried',
+      render: () => (
+        <FileUpload
+          files={[{ ...FAILED, retryable: false }, DROPPED]}
           onFilesAdd={noop}
           onReject={noop}
           onRemove={noop}

@@ -54,6 +54,12 @@ export interface FileUploadItem {
   progress?: number
   /** The app's text for a failure. The vocabulary never writes one. */
   message?: string
+  /**
+   * Whether a failed upload offers a retry, when the field has `onRetry`. Default `true`. A
+   * failure that sending again cannot mend (a file over the size limit, a type the server
+   * refuses) sets it `false`, and its row draws no retry.
+   */
+  retryable?: boolean
 }
 
 export interface FileUploadProps {
@@ -84,7 +90,7 @@ export interface FileUploadProps {
    */
   onReject: (rejections: FileRejection[]) => void
   onRemove: (id: string) => void
-  /** When supplied, `error` rows offer a retry. */
+  /** When supplied, `error` rows offer a retry, except those whose `retryable` is `false`. */
   onRetry?: (id: string) => void
   /** The native syntax (`.pdf`, `image/*`, `application/pdf`), applied to drops too. */
   accept?: string
@@ -188,9 +194,9 @@ export function FileUpload({
         argument: 'id',
         run: (id) => {
           if (onRetry === undefined) throw new Error('The field offers no retry.')
-          if (files.find((file) => file.id === id)?.status !== 'error') {
-            throw new Error('Only a failed upload is retried.')
-          }
+          const file = files.find((candidate) => candidate.id === id)
+          if (file?.status !== 'error') throw new Error('Only a failed upload is retried.')
+          if (file.retryable === false) throw new Error('This failed upload offers no retry.')
           onRetry(id)
         },
       },
@@ -326,7 +332,7 @@ export function FileUpload({
                   </span>
                 ) : null}
 
-                {file.status === 'error' && onRetry !== undefined ? (
+                {file.status === 'error' && file.retryable !== false && onRetry !== undefined ? (
                   <Button
                     variant="ghost"
                     tone="neutral"

@@ -96,6 +96,35 @@ export const states: ComponentStates = {
         }),
     },
     {
+      name: 'a refusal not retried — beside a dropped upload that is retried',
+      render: (overrides = {}) =>
+        h(FileUpload, {
+          onFilesAdd: () => undefined,
+          onReject: () => undefined,
+          onRemove: () => undefined,
+          'aria-label': 'Attachments',
+          files: [
+            {
+              id: 'c',
+              name: 'customer-export.csv',
+              size: 91226112,
+              status: 'error',
+              message: 'Larger than the 50 MB limit',
+              retryable: false,
+            },
+            {
+              id: 'd',
+              name: 'site-photo.jpg',
+              size: 3145728,
+              status: 'error',
+              message: 'The connection dropped',
+            },
+          ],
+          onRetry: () => undefined,
+          ...overrides,
+        }),
+    },
+    {
       name: 'invalid',
       render: (overrides = {}) =>
         h(FileUpload, {

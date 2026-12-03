@@ -39,6 +39,7 @@ export interface FileUploadItem {
   status: FileUploadStatus
   progress?: number
   message?: string
+  retryable?: boolean
 }
 
 /** Dropzone plus a file list with upload states: the inputs it takes, by the React member's prop names. */
@@ -293,7 +294,7 @@ export class FileUpload {
   readonly onReject = output<FileRejection[]>({ alias: 'reject' })
   readonly onRemove = output<string>({ alias: 'remove' })
   /**
-   * When supplied, `error` rows offer a retry.
+   * When supplied, `error` rows offer a retry, except those whose `retryable` is `false`.
    */
   readonly onRetry = output<string>({ alias: 'retry' })
   protected readonly $ = useMember({
@@ -598,8 +599,9 @@ export class FileUpload {
             (() => {
               if (this.$.listening(this.onRetry, 'onRetry') !== true)
                 throw new Error('The field offers no retry.')
-              if (this.$p.files.find((file) => file.id === value)?.status !== 'error')
-                throw new Error('Only a failed upload is retried.')
+              const file = this.$p.files.find((candidate) => candidate.id === value)
+              if (file?.status !== 'error') throw new Error('Only a failed upload is retried.')
+              if (file.retryable === false) throw new Error('This failed upload offers no retry.')
               this.$.emit(this.onRetry, 'onRetry', value)
             })(),
         },
