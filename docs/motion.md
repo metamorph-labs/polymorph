@@ -210,7 +210,8 @@ functions stay out of those surfaces: a member names a binding and never sees a 
   surface inside them has finished its exit, and animates a `layoutBinding` reflow by FLIP on
   `transform`. `indicator.tsx` moves an always-present marker between measured positions on a
   spring. Each other web foundation's `src/motion/presence` module does the same job for its
-  framework.
+  framework. `slideIndicator`, in the engine's root, starts SegmentedControl's chip at the segment
+  it left and lets the recipe's own transition carry it, the same way in every framework.
 
 `@polymorph/react/motion` exports:
 
@@ -239,6 +240,12 @@ Application code **may** compose members, whose motion comes with them. It may c
 temperament, in the system file or at runtime with `setMotionTemperament` or a `data-motion`
 attribute on a subtree. It may rely on the operating system's reduced-motion setting being honoured
 everywhere.
+
+An overlay plays its entrance and exit when its `open` changes on a member that stays mounted. A
+member mounted already open draws open with no entrance, and one unmounted while open leaves with no
+exit. So an application keeps a Dialog, a Drawer or a Command mounted and changes `open`. It does
+not render the overlay only while it is open, and does not key it on something that changes as it
+opens or closes.
 
 Application code **may not** express motion. Two red rules ([rules.md](rules.md)) enforce this, and
 `polymorph add` installs both in consumers:
