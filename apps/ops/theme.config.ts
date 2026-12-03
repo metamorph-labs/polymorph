@@ -8,8 +8,35 @@ import type { PolymorphThemeOptions } from '@polymorph/engine/vite'
  * `terminal` is the default: its own default mode is dark, so a first visit opens dark, which is
  * how an operations console is read on a wall or at night.
  */
-const SYSTEMS = ['terminal', 'desktop', 'plain', 'harbor', 'dew', 'press']
-const PALETTES = ['petrol', 'azure', 'neutral', 'ember', 'verdigris', 'carmine', 'ochre', 'iris']
+const SYSTEMS = [
+  'terminal',
+  'desktop',
+  'plain',
+  'harbor',
+  'dew',
+  'press',
+  'pebble',
+  'pastel',
+  'journal',
+  'flint',
+  'pop',
+  'glassmorphic',
+]
+const PALETTES = [
+  'petrol',
+  'azure',
+  'neutral',
+  'ember',
+  'verdigris',
+  'carmine',
+  'ochre',
+  'iris',
+  'amethyst',
+  'umber',
+  'cobalt',
+  'orchid',
+  'zinc',
+]
 
 export const THEME_OPTIONS: PolymorphThemeOptions = {
   systems: SYSTEMS.map((name) => `../../design/systems/${name}.json`),
