@@ -1,0 +1,126 @@
+/**
+ * The demo applications the landing page shows, one entry for each app under `apps/` that is a
+ * product of its own.
+ *
+ * `system` is the system the app opens in, from its `theme.config.ts`, and `palette` is that
+ * system's own. `demos.test.ts` holds both to their sources, and holds the list to the apps that
+ * exist. `image` is a picture of the app's first screen after sign-in, in `public/demos/`.
+ */
+export interface Demo {
+  /** The app's directory under `apps/`. */
+  app: string
+  /** The product's name, as the app's own title has it. */
+  name: string
+  /** What kind of product it is, in a few words. */
+  kind: string
+  /** What a person does in it, in one sentence. */
+  purpose: string
+  system: string
+  palette: string
+  image: string
+  /** What the picture shows, for a reader who cannot see it. */
+  alt: string
+}
+
+export const DEMOS: readonly Demo[] = [
+  {
+    app: 'ops',
+    name: 'Nightjar',
+    kind: 'Operations console',
+    purpose: 'Watch services, deploys and incidents through the night shift.',
+    system: 'terminal',
+    palette: 'petrol',
+    image: '/demos/ops.jpg',
+    alt: 'A dark, dense console with service health figures, a traffic chart and a table of services.',
+  },
+  {
+    app: 'studio',
+    name: 'Fernlight',
+    kind: 'Media studio',
+    purpose: 'Keep a picture library and plan the next episode of a show.',
+    system: 'pop',
+    palette: 'orchid',
+    image: '/demos/studio.jpg',
+    alt: 'A soft pink studio home page with rounded cards, picture counts and a large photograph.',
+  },
+  {
+    app: 'wiki',
+    name: 'Brindle',
+    kind: 'Team wiki',
+    purpose: 'Write things down, follow pages and answer comment threads.',
+    system: 'journal',
+    palette: 'umber',
+    image: '/demos/wiki.jpg',
+    alt: 'A warm paper-toned wiki home page with page counts, drafts and recently changed pages.',
+  },
+  {
+    app: 'analytics',
+    name: 'Tidemark',
+    kind: 'Product analytics',
+    purpose: 'Read sign-ups, activation and revenue, and build a report from them.',
+    system: 'flint',
+    palette: 'cobalt',
+    image: '/demos/analytics.jpg',
+    alt: 'A blue-tinted analytics overview with four headline figures, a trend chart and goals.',
+  },
+  {
+    app: 'scheduler',
+    name: 'Linden Desk',
+    kind: 'Clinic front desk',
+    purpose: 'Run the day’s diary, the waiting room and the rota for a group of clinics.',
+    system: 'dew',
+    palette: 'verdigris',
+    image: '/demos/scheduler.jpg',
+    alt: 'A calm teal front-desk page with the day’s visit counts and each practitioner’s appointments.',
+  },
+  {
+    app: 'landing',
+    name: 'Fennel',
+    kind: 'Marketing site',
+    purpose: 'Sell an invoicing product: features, prices, stories and a sign-up.',
+    system: 'press',
+    palette: 'carmine',
+    image: '/demos/landing.jpg',
+    alt: 'A marketing page with a large serif headline in a sharp, printed style and a product preview.',
+  },
+  {
+    app: 'research',
+    name: 'Understory',
+    kind: 'AI research workspace',
+    purpose: 'Gather sources for a project and work through them in a conversation.',
+    system: 'pebble',
+    palette: 'azure',
+    image: '/demos/research.jpg',
+    alt: 'A research workspace listing three projects as cards above recent conversations.',
+  },
+  {
+    app: 'mail',
+    name: 'Sorrel',
+    kind: 'Mail client',
+    purpose: 'Read, label, snooze and answer a busy inbox from the keyboard.',
+    system: 'desktop',
+    palette: 'azure',
+    image: '/demos/mail.jpg',
+    alt: 'A mail client with a folder list, an inbox of conversations and an empty reading pane.',
+  },
+  {
+    app: 'tracker',
+    name: 'Cairn',
+    kind: 'Issue tracker',
+    purpose: 'Plan a cycle, triage issues and move work across a board.',
+    system: 'desktop',
+    palette: 'azure',
+    image: '/demos/tracker.jpg',
+    alt: 'An issue tracker’s My work page with four counts and a table of open issues.',
+  },
+  {
+    app: 'trips',
+    name: 'Outbound',
+    kind: 'Trip planner',
+    purpose: 'Find a place to stay, plan the trip and ask an assistant along the way.',
+    system: 'plain',
+    palette: 'neutral',
+    image: '/demos/trips.jpg',
+    alt: 'A black-and-white trip planner with search filters above illustrated cards of places to stay.',
+  },
+]
