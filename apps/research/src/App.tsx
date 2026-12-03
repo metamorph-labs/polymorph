@@ -54,6 +54,7 @@ import {
   type AppState,
   type Pace,
 } from './state/store'
+import { ThemeSwitch } from './ThemeSwitch'
 import { ARTIFACT, LIBRARY, SHELL } from './words'
 
 /** How long after G its second key still counts. */
@@ -368,6 +369,7 @@ function Shell({ route }: ScreenProps) {
                   onClick={() => setPalette(true)}
                 />
               </Tooltip>
+              <ThemeSwitch words={SHELL.look} modeOrder={['system', 'light', 'dark']} />
               <Tooltip content={SHELL.tips.newChat}>
                 <Button variant="soft" icon="add" label={SHELL.topbar.newChat} onClick={newChat} />
               </Tooltip>
