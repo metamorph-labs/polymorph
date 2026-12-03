@@ -2218,6 +2218,12 @@ interface PMDashboardRendering {
 
 // DataTable
 
+/** `DataTable.overflow`. */
+enum class PMDataTableOverflow(val value: String) {
+    Scroll("scroll"),
+    Fit("fit"),
+}
+
 /**
  * DataTable's props (`design/components/data-table.md`): Table with sorting, selection, pagination,
  * loading and empty states. On Android it is adapted: a list on phones, a table on tablets. Generic
@@ -2281,6 +2287,20 @@ data class PMDataTableProps<Row>(
     /** A `Pagination` or a `CursorPagination`, rendered below the table. */
     val pagination: PMContent? = null,
     val stickyHeader: Boolean? = null,
+    /**
+     * `fit`, the default: the columns that `fill` give up their room before the table pans.
+     * `scroll`: every column keeps its own width and the table pans when they do not fit.
+     */
+    val overflow: PMDataTableOverflow? = null,
+    /**
+     * The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on, even
+     * as an empty record: each column but a `fill` one takes a separator at its end. The table
+     * stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader lets go
+     * of a separator and after each key step, and draws them once they are passed back. Below a
+     * phone width the table draws no separators and its columns take their own widths.
+     */
+    val columnWidths: Map<String, Double>? = null,
+    val onColumnWidthsChange: ((Map<String, Double>) -> Unit)? = null,
     /** Omit for the generic English defaults; localized hosts pass their own. */
     val messages: PMDataTableMessages? = null,
 )
@@ -6567,6 +6587,11 @@ data class PMTableHeaderProps(
     val sortDirection: PMSortDirection? = null,
     val onSort: (() -> Unit)? = null,
     val numeric: Boolean? = null,
+    /**
+     * Drawn in the cell after the header's content and its sort control, outside the control:
+     * DataTable's column separator.
+     */
+    val end: PMContent? = null,
     val children: PMContent? = null,
 )
 
@@ -7796,6 +7821,14 @@ data class PMCursorPaginationMessages(
     val end: String? = null,
 )
 
+/** `DataTableColumn.width`. */
+enum class PMDataTableColumnWidth(val value: String) {
+    Fill("fill"),
+    Sm("sm"),
+    Md("md"),
+    Lg("lg"),
+}
+
 /** The web's `DataTableColumn`, field for field (`SHAPES` in `packages/native/src/mapping.ts`). */
 data class PMDataTableColumn<Row>(
     val key: String,
@@ -7811,6 +7844,13 @@ data class PMDataTableColumn<Row>(
     val cell: (@Composable (Row) -> Unit)? = null,
     val sortable: Boolean? = null,
     val numeric: Boolean? = null,
+    /**
+     * The column’s width: its content’s when absent; `fill` takes the room the others leave; `sm`,
+     * `md` and `lg` name one.
+     */
+    val width: PMDataTableColumnWidth? = null,
+    /** The column may leave a table with no room for it; the lowest order leaves first. */
+    val hideOrder: Double? = null,
 )
 
 /**
@@ -7827,6 +7867,8 @@ data class PMDataTableMessages(
      * column, called with no name.
      */
     val detailsLabel: ((String?) -> String)? = null,
+    /** Names a column’s separator, from the column’s header, while resizing is on. */
+    val resizeLabel: ((String) -> String)? = null,
 )
 
 /**

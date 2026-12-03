@@ -1570,6 +1570,9 @@ extension PMDataTable {
     loading: Bool? = nil,
     @ViewBuilder pagination: () -> PaginationContent = { EmptyView() },
     stickyHeader: Bool? = nil,
+    overflow: PMDataTableOverflow? = nil,
+    columnWidths: [String: Double]? = nil,
+    onColumnWidthsChange: (@MainActor ([String: Double]) -> Void)? = nil,
     messages: PMDataTableMessages? = nil
   ) {
     self.init(props: PMDataTableProps(
@@ -1594,6 +1597,9 @@ extension PMDataTable {
       loading: loading,
       pagination: PaginationContent.self == EmptyView.self ? nil : AnyView(pagination()),
       stickyHeader: stickyHeader,
+      overflow: overflow,
+      columnWidths: columnWidths,
+      onColumnWidthsChange: onColumnWidthsChange,
       messages: messages
     ))
   }
@@ -4674,11 +4680,12 @@ extension PMTable.Foot {
 extension PMTable.Header {
   /// Table.Header from its props, its content as a view builder, last: the fields of
   /// `PMTableHeaderProps`.
-  public init<Content: View>(
+  public init<EndContent: View, Content: View>(
     sortable: Bool? = nil,
     sortDirection: PMSortDirection? = nil,
     onSort: (@MainActor () -> Void)? = nil,
     numeric: Bool? = nil,
+    @ViewBuilder end: () -> EndContent = { EmptyView() },
     @ViewBuilder children: () -> Content
   ) {
     self.init(props: PMTableHeaderProps(
@@ -4686,22 +4693,8 @@ extension PMTable.Header {
       sortDirection: sortDirection,
       onSort: onSort,
       numeric: numeric,
+      end: EndContent.self == EmptyView.self ? nil : AnyView(end()),
       children: AnyView(children())
-    ))
-  }
-
-  /// Table.Header from its props, and no content: the fields of `PMTableHeaderProps`.
-  public init(
-    sortable: Bool? = nil,
-    sortDirection: PMSortDirection? = nil,
-    onSort: (@MainActor () -> Void)? = nil,
-    numeric: Bool? = nil
-  ) {
-    self.init(props: PMTableHeaderProps(
-      sortable: sortable,
-      sortDirection: sortDirection,
-      onSort: onSort,
-      numeric: numeric
     ))
   }
 }

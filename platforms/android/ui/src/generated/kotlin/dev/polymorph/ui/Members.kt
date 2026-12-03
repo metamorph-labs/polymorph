@@ -1234,9 +1234,12 @@ fun <Row> PMDataTable(
     loading: Boolean? = null,
     pagination: PMContent? = null,
     stickyHeader: Boolean? = null,
+    overflow: PMDataTableOverflow? = null,
+    columnWidths: Map<String, Double>? = null,
+    onColumnWidthsChange: ((Map<String, Double>) -> Unit)? = null,
     messages: PMDataTableMessages? = null,
 ) {
-    PMDataTable.Render(PMDataTableProps(columns = columns, data = data, getRowId = getRowId, emptyState = emptyState, label = label, sort = sort, onSortChange = onSortChange, selection = selection, onSelectionChange = onSelectionChange, getRowLabel = getRowLabel, getRowName = getRowName, onRowClick = onRowClick, rowDetail = rowDetail, expanded = expanded, defaultExpanded = defaultExpanded, isRowExpandable = isRowExpandable, onExpandedChange = onExpandedChange, bulkActions = bulkActions, loading = loading, pagination = pagination, stickyHeader = stickyHeader, messages = messages))
+    PMDataTable.Render(PMDataTableProps(columns = columns, data = data, getRowId = getRowId, emptyState = emptyState, label = label, sort = sort, onSortChange = onSortChange, selection = selection, onSelectionChange = onSelectionChange, getRowLabel = getRowLabel, getRowName = getRowName, onRowClick = onRowClick, rowDetail = rowDetail, expanded = expanded, defaultExpanded = defaultExpanded, isRowExpandable = isRowExpandable, onExpandedChange = onExpandedChange, bulkActions = bulkActions, loading = loading, pagination = pagination, stickyHeader = stickyHeader, overflow = overflow, columnWidths = columnWidths, onColumnWidthsChange = onColumnWidthsChange, messages = messages))
 }
 
 /**
@@ -3300,9 +3303,10 @@ fun PMTableHeader(
     sortDirection: PMSortDirection? = null,
     onSort: (() -> Unit)? = null,
     numeric: Boolean? = null,
+    end: PMContent? = null,
     children: PMContent? = null,
 ) {
-    PMTable.RenderHeader(PMTableHeaderProps(sortable = sortable, sortDirection = sortDirection, onSort = onSort, numeric = numeric, children = children))
+    PMTable.RenderHeader(PMTableHeaderProps(sortable = sortable, sortDirection = sortDirection, onSort = onSort, numeric = numeric, end = end, children = children))
 }
 
 /**

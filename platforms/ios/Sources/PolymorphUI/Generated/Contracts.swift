@@ -3170,6 +3170,12 @@ public protocol PMDashboardRendering: View {
 
 // MARK: - DataTable
 
+/// `DataTable.overflow`.
+public enum PMDataTableOverflow: String, CaseIterable, Sendable {
+  case scroll
+  case fit
+}
+
 /// DataTable's props (`design/components/data-table.md`): Table with sorting, selection,
 /// pagination, loading and empty states. On iOS it is adapted: a list on iPhone, a table on iPad.
 /// Generic over `Row`, the web's type parameter.
@@ -3219,6 +3225,16 @@ public struct PMDataTableProps<Row> {
   /// A `Pagination` or a `CursorPagination`, rendered below the table.
   public var pagination: PMContent?
   public var stickyHeader: Bool?
+  /// `fit`, the default: the columns that `fill` give up their room before the table pans.
+  /// `scroll`: every column keeps its own width and the table pans when they do not fit.
+  public var overflow: PMDataTableOverflow?
+  /// The widths the reader gave the columns, in pixels, by key. Passing it turns resizing on, even
+  /// as an empty record: each column but a `fill` one takes a separator at its end. The table
+  /// stores nothing. It calls `onColumnWidthsChange` with the next widths when the reader lets go
+  /// of a separator and after each key step, and draws them once they are passed back. Below a
+  /// phone width the table draws no separators and its columns take their own widths.
+  public var columnWidths: [String: Double]?
+  public var onColumnWidthsChange: (@MainActor ([String: Double]) -> Void)?
   /// Omit for the generic English defaults; localized hosts pass their own.
   public var messages: PMDataTableMessages?
 
@@ -3244,6 +3260,9 @@ public struct PMDataTableProps<Row> {
     loading: Bool? = nil,
     pagination: PMContent? = nil,
     stickyHeader: Bool? = nil,
+    overflow: PMDataTableOverflow? = nil,
+    columnWidths: [String: Double]? = nil,
+    onColumnWidthsChange: (@MainActor ([String: Double]) -> Void)? = nil,
     messages: PMDataTableMessages? = nil
   ) {
     self.columns = columns
@@ -3267,6 +3286,9 @@ public struct PMDataTableProps<Row> {
     self.loading = loading
     self.pagination = pagination
     self.stickyHeader = stickyHeader
+    self.overflow = overflow
+    self.columnWidths = columnWidths
+    self.onColumnWidthsChange = onColumnWidthsChange
     self.messages = messages
   }
 }
@@ -9292,6 +9314,9 @@ public struct PMTableHeaderProps {
   public var sortDirection: PMSortDirection?
   public var onSort: (@MainActor () -> Void)?
   public var numeric: Bool?
+  /// Drawn in the cell after the header's content and its sort control, outside the control:
+  /// DataTable's column separator.
+  public var end: PMContent?
   public var children: PMContent?
 
   public init(
@@ -9299,12 +9324,14 @@ public struct PMTableHeaderProps {
     sortDirection: PMSortDirection? = nil,
     onSort: (@MainActor () -> Void)? = nil,
     numeric: Bool? = nil,
+    end: PMContent? = nil,
     children: PMContent? = nil
   ) {
     self.sortable = sortable
     self.sortDirection = sortDirection
     self.onSort = onSort
     self.numeric = numeric
+    self.end = end
     self.children = children
   }
 }
@@ -11251,6 +11278,14 @@ public struct PMCursorPaginationMessages {
   }
 }
 
+/// `DataTableColumn.width`.
+public enum PMDataTableColumnWidth: String, CaseIterable, Sendable {
+  case fill
+  case sm
+  case md
+  case lg
+}
+
 /// The web's `DataTableColumn`, field for field (`SHAPES` in `packages/native/src/mapping.ts`).
 public struct PMDataTableColumn<Row> {
   public var key: String
@@ -11264,6 +11299,11 @@ public struct PMDataTableColumn<Row> {
   public var cell: (@MainActor (Row) -> PMContent)?
   public var sortable: Bool?
   public var numeric: Bool?
+  /// The column’s width: its content’s when absent; `fill` takes the room the others leave; `sm`,
+  /// `md` and `lg` name one.
+  public var width: PMDataTableColumnWidth?
+  /// The column may leave a table with no room for it; the lowest order leaves first.
+  public var hideOrder: Double?
 
   public init(
     key: String,
@@ -11271,7 +11311,9 @@ public struct PMDataTableColumn<Row> {
     value: @escaping @MainActor (Row) -> String,
     cell: (@MainActor (Row) -> PMContent)? = nil,
     sortable: Bool? = nil,
-    numeric: Bool? = nil
+    numeric: Bool? = nil,
+    width: PMDataTableColumnWidth? = nil,
+    hideOrder: Double? = nil
   ) {
     self.key = key
     self.header = header
@@ -11279,6 +11321,8 @@ public struct PMDataTableColumn<Row> {
     self.cell = cell
     self.sortable = sortable
     self.numeric = numeric
+    self.width = width
+    self.hideOrder = hideOrder
   }
 }
 
@@ -11292,17 +11336,21 @@ public struct PMDataTableMessages {
   /// Names a row’s disclosure, from what `getRowName` returns for the row, and names the expansion
   /// column, called with no name.
   public var detailsLabel: (@MainActor (String?) -> String)?
+  /// Names a column’s separator, from the column’s header, while resizing is on.
+  public var resizeLabel: (@MainActor (String) -> String)?
 
   public init(
     selected: @escaping @MainActor (Double) -> String,
     selectAll: String,
     selectRow: String,
-    detailsLabel: (@MainActor (String?) -> String)? = nil
+    detailsLabel: (@MainActor (String?) -> String)? = nil,
+    resizeLabel: (@MainActor (String) -> String)? = nil
   ) {
     self.selected = selected
     self.selectAll = selectAll
     self.selectRow = selectRow
     self.detailsLabel = detailsLabel
+    self.resizeLabel = resizeLabel
   }
 }
 
