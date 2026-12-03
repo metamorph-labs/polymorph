@@ -3,6 +3,7 @@ import { page, userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
+import { toastMotionLaw } from '@polymorph/conformance/toast-motion'
 import { toastModalLaw } from '@polymorph/conformance/toast-modal'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { Button } from '../controls/Button'
@@ -133,6 +134,13 @@ toastTimerLaw({
   shell: 'React',
   mount: async () => render(<Toaster />),
   raise: (title, durationMs) => void toast({ title, durationMs }),
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastMotionLaw({
+  shell: 'React',
+  mount: async () => render(<Toaster />),
+  raise: (title) => void toast({ title, durationMs: Number.POSITIVE_INFINITY }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

@@ -1,9 +1,24 @@
 'use client'
 
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group'
-import { Icon, type IconRole, memberAttr, useAgentMember, useDirection } from '@polymorph/react'
+import {
+  Icon,
+  type IconRole,
+  memberAttr,
+  slideIndicator,
+  useAgentMember,
+  useDirection,
+} from '@polymorph/react'
 import { useArrowSelection } from './radio-arrows'
 import styles from '@polymorph/recipes/controls/segmented-control.module.css'
 
@@ -114,6 +129,15 @@ export function SegmentedControl({
     onChange?.(next)
   }
 
+  // The chip is one element that marks the checked segment. The stylesheet places it in that
+  // segment's column, so it is in its place on the first paint and with motion off; after a change
+  // it slides there from the segment it marked (`slideIndicator`, the spec's Motion).
+  const checked = options.findIndex((option) => option.value === current)
+  const chip = useRef<HTMLSpanElement | null>(null)
+  useLayoutEffect(() => {
+    slideIndicator(chip.current, trackRef.current?.querySelector(':scope > [data-state="checked"]'))
+  }, [checked])
+
   const holdTrack = useCallback(
     (track: HTMLDivElement | null) => {
       trackRef.current = track
@@ -155,6 +179,17 @@ export function SegmentedControl({
       data-size={size}
       {...memberAttr(member)}
     >
+      {/* Decorative, because the state is in `aria-checked`. First in the track, so the
+          segments' labels paint over it as it passes under them. */}
+      {checked === -1 ? null : (
+        <span
+          ref={chip}
+          className={styles.chip}
+          aria-hidden="true"
+          style={{ gridColumnStart: checked + 1 }}
+          data-disabled={disabled || options[checked]?.disabled === true ? '' : undefined}
+        />
+      )}
       {options.map((option) => (
         <RadioGroupPrimitive.Item
           key={option.value}
@@ -163,12 +198,6 @@ export function SegmentedControl({
           disabled={option.disabled}
           {...arrows}
         >
-          {/* The chip surface, only when checked. Radix mounts it with the state and
-              the stylesheet gives it no entrance animation, so chip, seat and text change
-              in the same frame. This is the spec's Motion rule: selection changes
-              instantly, because a value change should not draw attention. Decorative,
-              because the state is in `aria-checked`. */}
-          <RadioGroupPrimitive.Indicator className={styles.chip} />
           {option.icon === undefined ? null : (
             <span className={styles.glyph}>
               <Icon name={option.icon} size={size} />

@@ -11,7 +11,8 @@ import { flushSync } from 'react-dom'
  * Radix leaves a closed region's content out of the document. With
  * `forceMount` it keeps the content, and it also stops hiding the region, so
  * the member hides it with `hidden`, which takes it out of the layout, the
- * focus order and the accessibility tree.
+ * focus order and the accessibility tree. ChoiceCard's glyph uses it to stay
+ * through its exit, and leaves the document where a region would be hidden.
  *
  * The region is hidden only after its close animation. The recipe plays the
  * close keyframes on the closed state, and they have no fill: hiding the

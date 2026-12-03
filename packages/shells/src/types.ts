@@ -141,6 +141,8 @@ export const ENGINE_HELPERS: readonly string[] = [
   'followHighlight',
   'returnFocus',
   'revealInline',
+  // The travel of SegmentedControl's chip between its segments.
+  'slideIndicator',
   // A scroll region held at its end while content arrives (ChatThread, LogView).
   'followEnd',
   'jumpToEnd',

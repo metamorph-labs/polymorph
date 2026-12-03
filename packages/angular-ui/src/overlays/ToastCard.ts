@@ -38,6 +38,10 @@ import { Button, type ButtonProps } from '../controls/Button'
 export interface ToastCardProps {
   record: ToastRecord
   /**
+   * The toast was raised after the viewport drew its list, so it plays its enter.
+   */
+  appear: boolean
+  /**
    * The close button’s accessible name.
    */
   dismissLabel: string
@@ -125,6 +129,10 @@ icon="close"
 export class ToastCard {
   readonly record = input.required<ToastCardProps['record']>()
   /**
+   * The toast was raised after the viewport drew its list, so it plays its enter.
+   */
+  readonly appear = input.required<ToastCardProps['appear']>()
+  /**
    * The close button’s accessible name.
    */
   readonly dismissLabel = input.required<ToastCardProps['dismissLabel']>()
@@ -137,6 +145,7 @@ export class ToastCard {
     events: [],
     props: {
       record: () => this.record(),
+      appear: () => this.appear(),
       dismissLabel: () => this.dismissLabel(),
       paused: () => this.paused(),
     },
@@ -192,6 +201,7 @@ export class ToastCard {
       () => this.$p.record.closing !== true,
       () => this.card.value,
       'toast.enter',
+      () => ({ appear: this.$p.appear, reflow: 'toast.reflow' }),
     ),
   )
   protected readonly template = isTemplate

@@ -12,10 +12,12 @@ import {
   Icon,
   agentMember,
   joinSlot,
+  refList,
   roveRadio,
   watchEffect,
   type IconRole,
 } from '@polymorph/svelte'
+import { useKeyedPresence } from '@polymorph/svelte/motion'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 
 export interface ChoiceCardOption {
@@ -114,6 +116,7 @@ let singleMirror = $state(mode === 'single' ? (defaultValue as string | undefine
 let multipleMirror = $state(
   mode === 'multiple' ? ((defaultValue as string[] | undefined) ?? []) : [],
 )
+const glyphs = refList()
 let grid = $state<HTMLElement | null>(null)
 const chosen = $derived(
   mode === 'single' ? ((value as string | undefined) ?? singleMirror) : undefined,
@@ -157,6 +160,11 @@ const chooseAll = $derived((chosen: readonly string[]) =>
       )
       .map((option) => option.value),
   ),
+)
+const glyphPresent = useKeyedPresence(
+  () => (mode === 'single' ? (chosen === undefined ? [] : [chosen]) : checkedValues),
+  () => glyphs.current,
+  (element) => element.dataset.value,
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -242,8 +250,14 @@ onDestroy(() => release1?.())
               >{option.description
             }</span
           >{/if
-          }{#if isChecked(option.value)
-            }<span class={styles.glyph}><Icon name="confirm" size="md" /></span
+          }{#if glyphPresent.current.has(option.value)
+            }<span
+              {@attach glyphs.attach}
+              class={styles.glyph}
+              data-state={(isChecked(option.value)) ? 'checked' : 'unchecked'}
+              data-value={option.value}
+              ><Icon name="confirm" size="md"
+            /></span
           >{/if
         }</label
       >{/each
@@ -291,8 +305,14 @@ onDestroy(() => release1?.())
               >{option.description
             }</span
           >{/if
-          }{#if isChecked(option.value)
-            }<span class={styles.glyph}><Icon name="confirm" size="md" /></span
+          }{#if glyphPresent.current.has(option.value)
+            }<span
+              {@attach glyphs.attach}
+              class={styles.glyph}
+              data-state={(isChecked(option.value)) ? 'checked' : 'unchecked'}
+              data-value={option.value}
+              ><Icon name="confirm" size="md"
+            /></span
           >{/if
         }</label
       >{/each

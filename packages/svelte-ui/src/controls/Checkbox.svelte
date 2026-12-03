@@ -19,6 +19,7 @@ import {
   useDirection,
   watchEffect,
 } from '@polymorph/svelte'
+import { usePresence } from '@polymorph/svelte/motion'
 import styles from '@polymorph/recipes/controls/checkbox.module.css'
 
 export type CheckedState = boolean | 'indeterminate'
@@ -99,6 +100,7 @@ const label = $derived(
   joined.passed['label'] === undefined ? labelOwn : (joined.passed['label'] as typeof labelOwn),
 )
 let box = $state<HTMLElement | null>(null)
+let indicator = $state<HTMLElement | null>(null)
 const documentDirection = useDirection(() => box)
 const service = useMachine(
   zag.machine,
@@ -121,6 +123,10 @@ const service = useMachine(
 const api = $derived(zag.connect(service, normalizeProps))
 const dataState = $derived(
   api.indeterminate ? 'indeterminate' : api.checked ? 'checked' : 'unchecked',
+)
+const indicatorPresent = usePresence(
+  () => api.checked || api.indeterminate,
+  () => indicator,
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -162,8 +168,8 @@ onDestroy(() => release1?.())
       data-member="checkbox"
       onclick={() => { api.toggleChecked() }}
       onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
-      >{#if api.checked || api.indeterminate
-        }<span class={styles.indicator} data-state={dataState}
+      >{#if indicatorPresent.current
+        }<span bind:this={indicator} class={styles.indicator} data-state={dataState}
           ><Icon name={api.indeterminate ? 'indeterminate' : 'confirm'} size="sm"
         /></span
       >{/if
@@ -196,8 +202,8 @@ onDestroy(() => release1?.())
         data-member="checkbox"
         onclick={() => { api.toggleChecked() }}
         onkeydown={(event) => { if (event.key === 'Enter') event.preventDefault() }}
-        >{#if api.checked || api.indeterminate
-          }<span class={styles.indicator} data-state={dataState}
+        >{#if indicatorPresent.current
+          }<span bind:this={indicator} class={styles.indicator} data-state={dataState}
             ><Icon name={api.indeterminate ? 'indeterminate' : 'confirm'} size="sm"
           /></span
         >{/if

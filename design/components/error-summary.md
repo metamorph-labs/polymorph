@@ -82,10 +82,11 @@ Alert's danger recipe, row for row (`alert.md`), plus the list:
 
 ## Motion
 
-None on enter, per Alert's rule: page content does not animate in. Also, `role="alert"`
-already announces the arrival to the users an entrance animation cannot reach. A failure is
-the wrong place to spend the view's one transition. No exit animation either: it unmounts with
-the app's render when the errors are gone.
+It enters on FormField's `formfield.error` binding, by reference: `slide-fade` from the top,
+one `--pm-space-2` step, `control` class, `enter` easing. A failed submit draws the summary and
+the field errors it lists in the same moment, so they arrive the same way. Under reduced motion
+it fades in place, and at `none` it appears at once. No exit animation: it unmounts with the
+app's render when the errors are gone.
 
 ## Icons
 

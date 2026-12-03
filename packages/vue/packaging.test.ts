@@ -155,7 +155,7 @@ describe('the published surface exists', () => {
         presence: typeof motion.usePresence,
         keyedPresence: typeof motion.useKeyedPresence,
         resolveBinding: typeof motion.resolveBinding,
-        internals: ['animateTo', 'animateProperty', 'setFrame'].filter((name) => name in motion),
+        internals: ['animateTo', 'animateProperty', 'reflowPlace', 'setFrame'].filter((name) => name in motion),
       }))
     `
     const out = execFileSync('node', ['--input-type=module', '-e', probe], {
@@ -201,7 +201,7 @@ describe('the motion surface stays on its subpath', () => {
 
   it('re-exports none of the engine internals the composables run on', () => {
     const named = ['dist/motion.js', 'dist/types/motion/index.d.ts'].flatMap((path) =>
-      ['animateTo', 'animateProperty', 'setFrame']
+      ['animateTo', 'animateProperty', 'reflowPlace', 'setFrame']
         .filter((name) => code(path).includes(name))
         .map((name) => `${path}: ${name}`),
     )

@@ -80,10 +80,20 @@ const card = (control: Node): Node =>
         ]),
       ]),
       // Selection is never colour alone: the glyph carries it, in space the copy always reserves.
-      cond(CHECKED, [
-        el('span', { class: ['glyph'] }, [
-          member('Icon', { name: lit('confirm'), size: lit('md') }),
-        ]),
+      // It stays through the fade its recipe plays on `data-state="unchecked"`.
+      cond('glyphPresent.has(option.value)', [
+        el(
+          'span',
+          {
+            class: ['glyph'],
+            ref: 'glyphs',
+            attrs: {
+              'data-state': `(${CHECKED}) ? 'checked' : 'unchecked'`,
+              'data-value': 'option.value',
+            },
+          },
+          [member('Icon', { name: lit('confirm'), size: lit('md') })],
+        ),
       ]),
     ],
   )
@@ -137,6 +147,14 @@ export default describeMember({
   state: {
     singleMirror: "mode === 'single' ? (defaultValue as string | undefined) : undefined",
     multipleMirror: "mode === 'multiple' ? ((defaultValue as string[] | undefined) ?? []) : []",
+  },
+  // A checked card's glyph stays through its exit, found by the value it marks.
+  presence: {
+    glyphPresent: {
+      open: "mode === 'single' ? (chosen === undefined ? [] : [chosen]) : checkedValues",
+      ref: 'glyphs',
+      key: 'element.dataset.value',
+    },
   },
   derived: {
     chosen: "mode === 'single' ? ((value as string | undefined) ?? singleMirror) : undefined",

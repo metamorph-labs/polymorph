@@ -104,6 +104,10 @@ cascade re-runs **on each committed query change**, because new results arriving
 event. Keystrokes that only narrow the highlight do not re-run it. At `none` or under reduced
 motion, the patterns' projections apply and there is no cascade.
 
+The entrance and exit play when `open` changes on a Command that stays mounted. A palette
+mounted already open draws open, and one unmounted while open leaves with no exit, so an
+application keeps one Command mounted and swaps its `items` (`docs/motion.md`).
+
 ## Icons
 
 `search` (decorative), per-item roles from the closed enum (decorative, because labels carry

@@ -21,6 +21,10 @@ export interface FileUploadRowProps {
    */
   open: boolean
   /**
+   * The row joined after the list’s first render, so it plays its enter.
+   */
+  appear: boolean
+  /**
    * The size, formatted by the messages.
    */
   size?: string
@@ -48,6 +52,7 @@ export interface FileUploadRowProps {
 let {
   file,
   open,
+  appear,
   size,
   retryable,
   disabled,
@@ -64,6 +69,12 @@ const present = usePresence(
   () => open,
   () => row,
   'fileupload.row',
+  {
+    get appear() {
+      return appear
+    },
+    reflow: 'fileupload.reflow',
+  },
 )
 const effect1 = () => {
   present.current || onDone?.()

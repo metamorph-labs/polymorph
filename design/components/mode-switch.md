@@ -26,9 +26,10 @@ and Command entries that read `useMode` and call `setMode` (see
 
 ```
 [track — SegmentedControl's radio group, data-member="mode-switch"]
-  [segment] — [chip (checked only)] [glyph mode-light]  [Light]
-  [segment] — [chip (checked only)] [glyph mode-dark]   [Dark]
-  [segment] — [chip (checked only)] [glyph mode-system] [System]
+  [chip — over the checked segment]
+  [segment] — [glyph mode-light]  [Light]
+  [segment] — [glyph mode-dark]   [Dark]
+  [segment] — [glyph mode-system] [System]
 ```
 
 By default the order is the runtime's `MODE_PREFERENCES`: the two modes a reader pins, then the
@@ -169,7 +170,8 @@ every language.
 
 ## Motion
 
-SegmentedControl's: selection snaps, and the hover text change transitions on the shared
+SegmentedControl's: the chip slides to the chosen segment (`segmentedcontrol.chip`) and jumps
+under reduced motion and at `none`, and the segment text's colour transitions on the shared
 state-feedback list. The member does not animate the page's change of mode. Every colour token
 changes in the same frame, as it does for a `setMode` from anywhere else.
 

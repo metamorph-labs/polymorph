@@ -22,6 +22,10 @@ export interface FileUploadRowProps {
    */
   open: boolean
   /**
+   * The row joined after the list’s first render, so it plays its enter.
+   */
+  appear: boolean
+  /**
    * The size, formatted by the messages.
    */
   size?: string
@@ -43,7 +47,12 @@ defineOptions({ name: 'FileUploadRow', inheritAttrs: false })
 const props = defineProps<FileUploadRowProps>()
 const emit = defineEmits<{ retry: []; remove: []; done: [] }>()
 const row = useTemplateRef<HTMLElement>('row')
-const present = usePresence(() => props.open, row, 'fileupload.row')
+const present = usePresence(() => props.open, row, 'fileupload.row', {
+  get appear() {
+    return props.appear
+  },
+  reflow: 'fileupload.reflow',
+})
 const effect1 = () => {
   present.value || emit('done')
 }

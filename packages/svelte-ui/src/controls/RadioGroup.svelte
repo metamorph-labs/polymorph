@@ -15,10 +15,12 @@ import {
   agentMember,
   joinSlot,
   normalizeProps,
+  refList,
   roveRadio,
   useDirection,
   watchEffect,
 } from '@polymorph/svelte'
+import { useKeyedPresence } from '@polymorph/svelte/motion'
 import styles from '@polymorph/recipes/controls/radio-group.module.css'
 
 export type RadioOrientation = NonNullable<RadioGroupProps['orientation']>
@@ -95,6 +97,7 @@ const invalid = $derived(
     ? invalidOwn
     : (joined.passed['invalid'] as typeof invalidOwn),
 )
+const dots = refList()
 let group = $state<HTMLElement | null>(null)
 const documentDirection = useDirection(() => group)
 const service = useMachine(
@@ -116,6 +119,11 @@ const service = useMachine(
 const api = $derived(zag.connect(service, normalizeProps))
 const stop = $derived(
   api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value,
+)
+const dotPresent = useKeyedPresence(
+  () => (api.value === null ? [] : [api.value]),
+  () => dots.current,
+  (element) => element.dataset.value,
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -176,7 +184,14 @@ onDestroy(() => release1?.())
           data-disabled={(disabled || option.disabled === true) ? '' : undefined}
           onclick={() => { api.setValue(option.value) }}
           onkeydown={(event) => { event.key === 'Enter' ? event.preventDefault() : roveRadio(event, (next) => api.setValue(next)) }}
-          >{#if api.value === option.value}<span class={styles.dot} data-state="checked"></span>{/if
+          >{#if dotPresent.current.has(option.value)
+            }<span
+              {@attach dots.attach}
+              class={styles.dot}
+              data-state={(api.value === option.value) ? 'checked' : 'unchecked'}
+              data-value={option.value}
+            ></span
+          >{/if
         }</button
         ><span class={styles.label}>{option.label}</span
       ></label

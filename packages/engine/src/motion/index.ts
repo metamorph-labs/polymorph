@@ -10,18 +10,18 @@
  *
  * It is a subpath, not a root export. Component source needs the engine,
  * application code must never reach it, and a package boundary is the only
- * place that can be enforced by more than a comment. Each foundation builds
- * its presence on this module: React's components (`MotionPresence`,
+ * place that can be enforced by more than a comment. Each foundation builds its
+ * presence on this module: React's components (`MotionPresence`,
  * `MotionSurface`, `MotionIndicator`) live in `@polymorph/react/motion`, which
- * re-exports the rest of it, and the Vue, Svelte, Solid and Angular
- * foundations have their own. `animateTo`, `animateProperty` and `setFrame`
+ * re-exports the rest of it, and the Vue, Svelte, Solid and Angular foundations
+ * have their own. `animateTo`, `animateProperty`, `reflowPlace` and `setFrame`
  * are exported for those presence implementations and are not part of any
  * member's surface. The motion CSS (`motion.module.css`'s state feedback and
  * press scale) ships in `@polymorph/recipes` beside the recipes that compose
  * it, because a CSS Module's `composes … from` cannot name a package.
  */
 
-export { animateProperty, animateTo, setFrame } from './animate'
+export { animateProperty, animateTo, reflowPlace, setFrame } from './animate'
 
 export { prefersReducedMotion, readMotionEnvironment, stillMotionEnvironment } from './environment'
 export type { MotionEnvironment } from './environment'

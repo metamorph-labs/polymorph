@@ -17,6 +17,7 @@ import {
   joinSlot,
   normalizeProps,
   roveRadio,
+  slideIndicator,
   useDirection,
   watchEffect,
   type IconRole,
@@ -77,6 +78,7 @@ const lender = getContext<{ element?: () => Element | null | undefined } | undef
   'polymorph:borrowed',
 )
 setContext('polymorph:borrowed', undefined)
+let chip = $state<HTMLElement | null>(null)
 let track = $state<HTMLElement | null>(null)
 const documentDirection = useDirection(() => track)
 const service = useMachine(
@@ -97,13 +99,18 @@ const api = $derived(zag.connect(service, normalizeProps))
 const stop = $derived(
   api.value ?? options.find((option) => !(disabled || option.disabled === true))?.value,
 )
+const checkedAt = $derived(options.findIndex((option) => option.value === api.value))
 const effect1 = () => {
   lender && (lender.element = () => track)
 }
 watchEffect(effect1)
-let release2: (() => void) | undefined
 const effect2 = () => {
-  release2?.()
+  slideIndicator(chip, track?.querySelector(':scope > [data-state="checked"]'))
+}
+watchEffect(effect2, { watch: () => api.value })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'SegmentedControl',
     element: () => track,
@@ -120,12 +127,12 @@ const effect2 = () => {
       choose: { argument: 'id', run: (value) => value !== api.value && api.setValue(value) },
     },
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect2)
-onDestroy(() => release2?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -138,7 +145,16 @@ onDestroy(() => release2?.())
     data-size={size}
     data-disabled={(disabled) ? '' : undefined}
     data-member={lent ?? 'segmented-control'}
-    >{#each options as option (option.value)
+    >{#if checkedAt !== -1
+      }<span
+        bind:this={chip}
+        class={styles.chip}
+        style:grid-column-start={String(checkedAt + 1)}
+        aria-hidden="true"
+        data-disabled={(disabled || options[checkedAt]?.disabled === true) ? '' : undefined}
+      ></span
+    >{/if
+    }{#each options as option (option.value)
       }<button
         class={styles.segment}
         type="button"
@@ -151,8 +167,7 @@ onDestroy(() => release2?.())
         data-disabled={(disabled || option.disabled === true) ? '' : undefined}
         onclick={() => { api.setValue(option.value) }}
         onkeydown={(event) => { event.key === 'Enter' ? event.preventDefault() : roveRadio(event, (next) => api.setValue(next)) }}
-        >{#if api.value === option.value}<span class={styles.chip} data-state="checked"></span>{/if
-        }{#if option.icon !== undefined
+        >{#if option.icon !== undefined
           }<span class={styles.glyph}><Icon name={option.icon} {size} /></span
         >{/if
         }<span class={styles.label}>{option.label}</span

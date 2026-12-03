@@ -15,12 +15,14 @@ import {
   agentMember,
   claimSlot,
   createDerived,
+  elementList,
   elementRef,
   roveRadio,
   useDirection,
   useMachine,
   type Defaults,
 } from '@polymorph/solid'
+import { useKeyedPresence } from '@polymorph/solid/motion'
 import styles from '@polymorph/recipes/controls/radio-group.module.css'
 
 export type RadioOrientation = NonNullable<RadioGroupProps['orientation']>
@@ -63,6 +65,7 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
     claimSlot(given, 'group'),
   )
   const uid = createUniqueId()
+  const dots = elementList<HTMLElement>()
   const group = elementRef<HTMLElement>()
   const documentDirection = useDirection(() => group.value)
   const service = useMachine(
@@ -86,6 +89,11 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
     () =>
       api.value.value ??
       props.options.find((option) => !(props.disabled || option.disabled === true))?.value,
+  )
+  const dotPresent = useKeyedPresence(
+    () => (api.value.value === null ? [] : [api.value.value]),
+    () => dots.value,
+    (element) => element.dataset.value,
   )
   let release1: (() => void) | undefined
   const effect1 = () => {
@@ -156,8 +164,13 @@ export default function RadioGroup(given: RadioGroupProps): JSX.Element {
                     : roveRadio($event, (next) => api.value.setValue(next))
                 }
               >
-                {api.value.value === option.value ? (
-                  <span class={styles.dot} data-state="checked" />
+                {dotPresent().has(option.value) ? (
+                  <span
+                    class={styles.dot}
+                    data-state={api.value.value === option.value ? 'checked' : 'unchecked'}
+                    data-value={option.value}
+                    ref={dots.attach}
+                  />
                 ) : null}
               </button>
               <span class={styles.label}>{option.label}</span>

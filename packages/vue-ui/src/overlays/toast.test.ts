@@ -4,6 +4,7 @@ import { defineComponent, h, ref } from 'vue'
 
 import { toastFocusLaw } from '@polymorph/conformance/toast-focus'
 import { toastModalLaw } from '@polymorph/conformance/toast-modal'
+import { toastMotionLaw } from '@polymorph/conformance/toast-motion'
 import { toastSwipeLaw } from '@polymorph/conformance/toast-swipe'
 import { toastTimerLaw } from '@polymorph/conformance/toast-timer'
 import { createAgentBridge } from '@polymorph/engine/agent'
@@ -58,6 +59,13 @@ toastSwipeLaw({
   mount: () => mount(() => h(Toast.Viewport)),
   raise: (title) => void toast({ title, durationMs: Number.POSITIVE_INFINITY }),
   held: () => getToasts().length,
+  clear: () => getToasts().forEach((record) => removeToast(record.id)),
+})
+
+toastMotionLaw({
+  shell: 'Vue',
+  mount: () => mount(() => h(Toast.Viewport)),
+  raise: (title) => void toast({ title, durationMs: Number.POSITIVE_INFINITY }),
   clear: () => getToasts().forEach((record) => removeToast(record.id)),
 })
 

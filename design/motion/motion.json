@@ -333,6 +333,11 @@
       "pattern": "fade",
       "class": "surface"
     },
+    "segmentedcontrol.chip": {
+      "properties": ["transform (x, scaleX)"],
+      "class": "surface",
+      "easing": "standard"
+    },
     "progress.fill": {
       "properties": ["transform (scaleX)"],
       "class": "surface",

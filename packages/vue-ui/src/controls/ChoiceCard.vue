@@ -9,6 +9,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from 'vue'
 
 import { Icon, agentMember, roveRadio, type IconRole } from '@polymorph/vue'
+import { useKeyedPresence } from '@polymorph/vue/motion'
 import styles from '@polymorph/recipes/controls/choice-card.module.css'
 
 export interface ChoiceCardOption {
@@ -69,6 +70,7 @@ const singleMirror = ref(
 const multipleMirror = ref(
   props.mode === 'multiple' ? ((props.defaultValue as string[] | undefined) ?? []) : [],
 )
+const glyphs = useTemplateRef<HTMLElement[]>('glyphs')
 const grid = useTemplateRef<HTMLElement>('grid')
 const chosen = computed(() =>
   props.mode === 'single' ? ((props.value as string | undefined) ?? singleMirror.value) : undefined,
@@ -118,6 +120,16 @@ const chooseAll = computed(
         )
         .map((option) => option.value),
     ),
+)
+const glyphPresent = useKeyedPresence(
+  () =>
+    props.mode === 'single'
+      ? chosen.value === undefined
+        ? []
+        : [chosen.value]
+      : checkedValues.value,
+  glyphs,
+  (element) => element.dataset.value,
 )
 let release1: (() => void) | undefined
 const effect1 = () => {
@@ -221,7 +233,13 @@ onBeforeUnmount(() => release1?.())
         >
           {{ option.description }}
         </span>
-        <span v-if="isChecked(option.value)" :class="styles.glyph">
+        <span
+          v-if="glyphPresent.has(option.value)"
+          ref="glyphs"
+          :class="styles.glyph"
+          :data-state="isChecked(option.value) ? 'checked' : 'unchecked'"
+          :data-value="option.value"
+        >
           <Icon name="confirm" size="md" />
         </span>
       </label>
@@ -280,7 +298,13 @@ onBeforeUnmount(() => release1?.())
         >
           {{ option.description }}
         </span>
-        <span v-if="isChecked(option.value)" :class="styles.glyph">
+        <span
+          v-if="glyphPresent.has(option.value)"
+          ref="glyphs"
+          :class="styles.glyph"
+          :data-state="isChecked(option.value) ? 'checked' : 'unchecked'"
+          :data-value="option.value"
+        >
           <Icon name="confirm" size="md" />
         </span>
       </label>

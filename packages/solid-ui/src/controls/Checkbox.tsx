@@ -21,6 +21,7 @@ import {
   useMachine,
   type Defaults,
 } from '@polymorph/solid'
+import { usePresence } from '@polymorph/solid/motion'
 import styles from '@polymorph/recipes/controls/checkbox.module.css'
 
 export type CheckedState = boolean | 'indeterminate'
@@ -62,6 +63,7 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
   return scope(() => {
     const uid = createUniqueId()
     const box = elementRef<HTMLElement>()
+    const indicator = elementRef<HTMLElement>()
     const documentDirection = useDirection(() => box.value)
     const service = useMachine(
       zag.machine,
@@ -84,6 +86,10 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
     const api = createDerived(() => zag.connect(service, normalizeProps))
     const dataState = createDerived(() =>
       api.value.indeterminate ? 'indeterminate' : api.value.checked ? 'checked' : 'unchecked',
+    )
+    const indicatorPresent = usePresence(
+      () => api.value.checked || api.value.indeterminate,
+      () => indicator.value,
     )
     let release1: (() => void) | undefined
     const effect1 = () => {
@@ -137,8 +143,8 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
             onkeydown={($event: KeyboardEvent) => $event.key === 'Enter' && $event.preventDefault()}
             ref={box.attach}
           >
-            {api.value.checked || api.value.indeterminate ? (
-              <span class={styles.indicator} data-state={dataState.value}>
+            {indicatorPresent() ? (
+              <span class={styles.indicator} data-state={dataState.value} ref={indicator.attach}>
                 <Icon name={api.value.indeterminate ? 'indeterminate' : 'confirm'} size="sm" />
               </span>
             ) : null}
@@ -183,8 +189,8 @@ export default function Checkbox(given: CheckboxProps): JSX.Element {
               }
               ref={box.attach}
             >
-              {api.value.checked || api.value.indeterminate ? (
-                <span class={styles.indicator} data-state={dataState.value}>
+              {indicatorPresent() ? (
+                <span class={styles.indicator} data-state={dataState.value} ref={indicator.attach}>
                   <Icon name={api.value.indeterminate ? 'indeterminate' : 'confirm'} size="sm" />
                 </span>
               ) : null}

@@ -1,6 +1,6 @@
 import { assertGoverned } from '@polymorph/react'
-import { render, screen } from '@testing-library/react'
-import { page, userEvent } from 'vitest/browser'
+import { fireEvent, render, screen } from '@testing-library/react'
+import { page } from 'vitest/browser'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { AppShell } from '../archetypes/AppShell'
@@ -64,15 +64,19 @@ describe('the way out and the ✕', () => {
     expect(screen.queryByRole('button')).toBeNull()
   })
 
-  it('reports the ✕ and leaves the unmount to the app', async () => {
+  it('closes its row, reports the ✕ once the row has closed, and leaves the unmount to the app', async () => {
     const onDismiss = vi.fn()
     render(
       <Banner tone="info" onDismiss={onDismiss} dismissLabel="Hide this notice">
         Scheduled maintenance on Sunday.
       </Banner>,
     )
-    await userEvent.click(screen.getByRole('button', { name: 'Hide this notice' }))
-    expect(onDismiss).toHaveBeenCalledTimes(1)
+    // `fireEvent`, so the press and the first assertion happen in the same task: the departure
+    // is shorter than a real pointer's round trip under a loaded suite.
+    fireEvent.click(screen.getByRole('button', { name: 'Hide this notice' }))
+    expect(banner()?.dataset['state']).toBe('closed')
+    expect(onDismiss).not.toHaveBeenCalled()
+    await vi.waitFor(() => expect(onDismiss).toHaveBeenCalledTimes(1))
     expect(banner()).not.toBeNull()
   })
 

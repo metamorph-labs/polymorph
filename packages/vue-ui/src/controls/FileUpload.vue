@@ -109,6 +109,7 @@ const emit = defineEmits<{
 const listening = useListening()
 const dragover = ref(false)
 const pressed = ref(null as { id: string; at: number } | null)
+const settled = ref(false)
 const picker = useTemplateRef<HTMLElement>('picker')
 const root = useTemplateRef<HTMLElement>('root')
 const rowList = useTemplateRef<HTMLElement>('rowList')
@@ -173,6 +174,10 @@ const rows = computed(() => {
   return entries
 })
 const effect1 = () => {
+  settled.value = true
+}
+onMounted(effect1)
+const effect2 = () => {
   pressed.value = focusAfterListRemoval(
     pressed.value,
     props.files.map((file) => file.id),
@@ -181,10 +186,10 @@ const effect1 = () => {
     pressed.value === null ? null : rowOf.value(pressed.value.id),
   )
 }
-watch(() => props.files, effect1, { flush: 'post' })
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+watch(() => props.files, effect2, { flush: 'post' })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'FileUpload',
     element: () => zone.value,
@@ -210,12 +215,12 @@ const effect2 = () => {
     },
     withholds: () => root.value,
   })
-  release2 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -280,6 +285,7 @@ onBeforeUnmount(() => release2?.())
         <FileUploadRow
           :file="row.item"
           :open="row.open"
+          :appear="settled"
           :size="row.item.size === undefined ? undefined : messages.formatSize(row.item.size)"
           :retryable="listening.retry === true"
           :disabled="disabled"
