@@ -4610,6 +4610,13 @@ public enum PMHeadingLevel: Int, CaseIterable, Sendable {
   case level4 = 4
 }
 
+/// `Heading.size`.
+public enum PMHeadingSize: String, CaseIterable, Sendable {
+  case md
+  case lg
+  case xl
+}
+
 /// Heading's props (`design/components/heading.md`): Section headings, levels 2 to 4, for a working
 /// screen.
 public struct PMHeadingProps {
@@ -4618,15 +4625,22 @@ public struct PMHeadingProps {
   /// The heading element's id, which a fragment link (`#id`) and a TableOfContents item name, so an
   /// app names a section without an element of its own around it.
   public var id: String?
+  /// The size the heading is drawn at, where it is not its level's: `xl` is level 2's, `lg` level
+  /// 3's and `md` level 4's. The level is the heading's place in the page's outline and the size is
+  /// what fits where it is drawn, so a section's heading in a narrow column or on a card is a level
+  /// 2 drawn at `md`.
+  public var size: PMHeadingSize?
   public var children: String
 
   public init(
     level: PMHeadingLevel? = nil,
     id: String? = nil,
+    size: PMHeadingSize? = nil,
     children: String
   ) {
     self.level = level
     self.id = id
+    self.size = size
     self.children = children
   }
 }
@@ -8366,8 +8380,8 @@ public enum PMSkeletonTextStep: String, CaseIterable, Sendable {
   case sm
   case md
   case lg
-  case xs
   case xl
+  case xs
   case textStep2xl = "2xl"
   case textStep3xl = "3xl"
 }

@@ -1715,8 +1715,9 @@ fun PMHeading(
     children: String,
     level: PMHeadingLevel? = null,
     id: String? = null,
+    size: PMHeadingSize? = null,
 ) {
-    PMHeading.Render(PMHeadingProps(level = level, id = id, children = children))
+    PMHeading.Render(PMHeadingProps(level = level, id = id, size = size, children = children))
 }
 
 /**

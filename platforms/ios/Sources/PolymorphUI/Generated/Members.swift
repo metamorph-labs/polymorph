@@ -2329,9 +2329,10 @@ extension PMHeading {
   public init(
     _ children: String,
     level: PMHeadingLevel? = nil,
-    id: String? = nil
+    id: String? = nil,
+    size: PMHeadingSize? = nil
   ) {
-    self.init(props: PMHeadingProps(level: level, id: id, children: children))
+    self.init(props: PMHeadingProps(level: level, id: id, size: size, children: children))
   }
 }
 

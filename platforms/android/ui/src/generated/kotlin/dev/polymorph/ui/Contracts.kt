@@ -3180,6 +3180,13 @@ enum class PMHeadingLevel(val value: Int) {
     Level4(4),
 }
 
+/** `Heading.size`. */
+enum class PMHeadingSize(val value: String) {
+    Md("md"),
+    Lg("lg"),
+    Xl("xl"),
+}
+
 /**
  * Heading's props (`design/components/heading.md`): Section headings, levels 2 to 4, for a working
  * screen.
@@ -3192,6 +3199,13 @@ data class PMHeadingProps(
      * an app names a section without an element of its own around it.
      */
     val id: String? = null,
+    /**
+     * The size the heading is drawn at, where it is not its level's: `xl` is level 2's, `lg` level
+     * 3's and `md` level 4's. The level is the heading's place in the page's outline and the size
+     * is what fits where it is drawn, so a section's heading in a narrow column or on a card is a
+     * level 2 drawn at `md`.
+     */
+    val size: PMHeadingSize? = null,
     val children: String,
 )
 
@@ -5951,8 +5965,8 @@ enum class PMSkeletonTextStep(val value: String) {
     Sm("sm"),
     Md("md"),
     Lg("lg"),
-    Xs("xs"),
     Xl("xl"),
+    Xs("xs"),
     TextStep2xl("2xl"),
     TextStep3xl("3xl"),
 }
