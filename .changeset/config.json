@@ -4,11 +4,24 @@
   "commit": false,
   "access": "restricted",
   "baseBranch": "main",
-  "fixed": [["@polymorph/*"]],
+  "fixed": [
+    [
+      "@polymorph/*"
+    ]
+  ],
   "updateInternalDependencies": "patch",
   "privatePackages": {
     "version": true,
     "tag": false
   },
-  "ignore": ["@polymorph/workbench", "@polymorph/docs", "@polymorph/trips"]
+  "ignore": [
+    "@polymorph/workbench",
+    "@polymorph/docs",
+    "@polymorph/trips",
+    "@polymorph/tracker",
+    "@polymorph/ops",
+    "@polymorph/mail",
+    "@polymorph/analytics",
+    "@polymorph/wiki"
+  ]
 }

@@ -101,8 +101,11 @@ import { VOCABULARY } from './vocabulary'
  * hold, printed as Button's are: both on SplitButton, CopyButton and
  * AvatarButton (53 characters each) and `aria-labelledby` on ProviderButton,
  * which had the other (26).
+ *
+ * It also includes Command's `onQueryChange` (41 characters) and
+ * MasterDetailPage's `defaultRatio` and `onCommit` (59), each with its type.
  */
-const BUDGET_CHARS = 62_981
+const BUDGET_CHARS = 63_081
 const SUBSET_BUDGET_CHARS = 13_676
 
 /** What a host that draws forms, lists and simple pages might allow. */

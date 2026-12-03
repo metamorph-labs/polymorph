@@ -201,8 +201,13 @@ const card = renderSystemCard(registry)
  * MasterDetailPage, about 345 characters of prop names. A model not told of
  * them puts a Back Button and a Refresh Button in `actions`, and on a phone
  * wraps the page in a pull to refresh of its own. No member's purpose grew.
+ *
+ * It also includes Command's `onQueryChange` (15 characters), without which
+ * `filter={false}` cannot be used, and MasterDetailPage's `defaultRatio` and
+ * `onCommit` (24), SplitPane's own names passed through, without which a
+ * product cannot start or remember the split.
  */
-const BUDGET_CHARS = 41_251
+const BUDGET_CHARS = 41_290
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the
