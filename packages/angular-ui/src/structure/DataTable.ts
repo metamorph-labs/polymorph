@@ -61,7 +61,8 @@ export interface DataTableColumn<Row> {
   /**
    * The column may leave a `fit` table that has no room for it, and this is its place in
    * the order columns leave in: the lowest first. A column without one never leaves, and
-   * neither do the first column, which names the row, and the sorted column.
+   * neither does the sorted column. The first column is no exception: it leaves when it has
+   * an order.
    */
   hideOrder?: number
 }

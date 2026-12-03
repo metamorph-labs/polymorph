@@ -185,9 +185,13 @@ column must keep its width, such as a ledger read across.
 once its fill columns are at their floor. Columns leave one at a time, the lowest `hideOrder`
 first, and of two with the same order the one further along the row first, until the table
 fits or no column that may leave is drawn. They come back in the reverse order, each once the
-region has room for its whole width. A column without `hideOrder` never leaves. Neither does
-the first data column, which names the row, nor the sorted column, which says what order the
-rows are in, whatever their `hideOrder`. A table that still does not fit pans, as any table
+region has room for its whole width. A column without `hideOrder` never leaves, and neither
+does the sorted column, which says what order the rows are in, whatever its `hideOrder`. The
+first column is not kept for being first: a table whose first column is an id, a date or a
+number often names its rows in the second, and the author knows which column a reader needs
+to tell rows apart, so that column takes no `hideOrder`. No column is a row header for
+assistive technology, because every cell is a `<td>`, so a column that leaves takes no row's
+name with it. A table that still does not fit pans, as any table
 does, and nothing is clipped. In `scroll` no column leaves. The table measures the region it
 is drawn in, Table's scroll port, never the viewport, so the same table leaves different
 columns in a page, a split pane and a card.

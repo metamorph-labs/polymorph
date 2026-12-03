@@ -5,8 +5,9 @@
  * A column with a `hideOrder` may leave a table whose `overflow` is `fit` when the table's
  * least width is wider than the region it is drawn in. Columns leave in their order, the lowest
  * first, and among equal orders the one further along the row first. They come back in the
- * reverse order, each once the region has room for it. The first data column names the row and
- * the sorted column explains the order, so neither leaves, whatever its order says.
+ * reverse order, each once the region has room for it. The sorted column explains the order,
+ * so it stays whatever its order says. Any other column, the first included, is the author's
+ * to let go: a table whose first column is an id or a date names its rows in another.
  *
  * The table's least width is read from the document: the root takes `data-measuring` for as
  * long as the reading takes, which draws the grid at its least width (`data-table.module.css`),
@@ -33,10 +34,7 @@ function leavingOrder(
 ): string[] {
   return columns
     .map((column, index) => ({ column, index }))
-    .filter(
-      ({ column, index }) =>
-        column.hideOrder !== undefined && index > 0 && !keep.includes(column.key),
-    )
+    .filter(({ column }) => column.hideOrder !== undefined && !keep.includes(column.key))
     .sort(
       (a, b) =>
         (a.column.hideOrder as number) - (b.column.hideOrder as number) || b.index - a.index,
