@@ -37,6 +37,28 @@ const isHost = (node: Node): node is Element =>
   node.localName.startsWith('pm-') &&
   getComputedStyle(node).display === 'contents'
 
+/** Marks the copy of an open popover: a toast viewport's layer, which is drawn in the top layer. */
+const OPEN = 'data-host-law-open'
+
+/** Whether the element is a popover that is shown. An engine with no popovers has none. */
+function open(element: HTMLElement): boolean {
+  if (!element.hasAttribute('popover')) return false
+  try {
+    return element.matches(':popover-open')
+  } catch {
+    return false
+  }
+}
+
+/** Shows each copied popover whose original is shown, so its members have the boxes theirs have. */
+function shown(roots: readonly Element[]): void {
+  for (const root of roots) {
+    for (const element of [root, ...root.querySelectorAll(`[${OPEN}]`)]) {
+      if (element instanceof HTMLElement && element.hasAttribute(OPEN)) element.showPopover()
+    }
+  }
+}
+
 /**
  * A copy of the nodes with each host replaced by its children. A host's
  * display is read from the live node, so it is read before the copy is
@@ -50,6 +72,11 @@ export function unwrapped(nodes: Iterable<Node>): Node[] {
       continue
     }
     const copy = node.cloneNode(false)
+    // A popover's copy is closed, and a closed popover has no box. The copy of an open one is
+    // marked, and shown once it is in the document (`shown`).
+    if (copy instanceof HTMLElement && node instanceof HTMLElement && open(node)) {
+      copy.setAttribute(OPEN, '')
+    }
     for (const child of unwrapped(node.childNodes)) copy.appendChild(child)
     out.push(copy)
   }
@@ -170,6 +197,7 @@ export function hostLaw(first: string, last: string): void {
           const copies = unwrapped(portalled).filter((node) => node instanceof Element)
           mounted.host.after(copy)
           document.body.append(...copies)
+          shown([copy, ...copies])
           try {
             await loaded([copy, ...copies])
             const expected = await settled(() => [...copy.children, ...copies])

@@ -328,9 +328,10 @@ describe('Stat', () => {
     expect(screen.getAllByText('vs last week')).toHaveLength(1)
   })
 
-  it('never lets the spark shrink beside a long value', () => {
-    // The spark is `flex: none`: the number may wrap or overflow, but a squashed
-    // trend would be a different shape, and the shape is the information.
+  it('never draws a squashed spark beside a long value', () => {
+    // The spark is `flex: none`: a squashed trend would be a different shape, and the shape is
+    // the information. Beside a long value it keeps its width, or it is not drawn where the
+    // value's last step does not fit beside it (`stat.md`, The value's fit), never between.
     const TREND = [42, 40, 41, 38, 35, 36, 33, 31, 32, 29, 27, 26]
     const sparkWidth = (root: Element) =>
       (root.querySelector('[role="img"]') as HTMLElement).getBoundingClientRect().width
@@ -341,7 +342,7 @@ describe('Stat', () => {
         <Stat label="Open tickets" value="1,284,905,113" spark={TREND} />
       </div>,
     )
-    expect(sparkWidth(crowded)).toBeCloseTo(sparkWidth(roomy), 0)
+    expect([0, Math.round(sparkWidth(roomy))]).toContain(Math.round(sparkWidth(crowded)))
   })
 
   /**
