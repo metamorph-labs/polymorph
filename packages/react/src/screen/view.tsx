@@ -2,7 +2,6 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 
-import { devWarning } from '@polymorph/engine'
 import { parsePartial } from '@polymorph/screen/partial'
 import { VOCABULARY } from '@polymorph/screen/vocabulary'
 import {
@@ -15,6 +14,15 @@ import {
 } from '@polymorph/screen/walk'
 
 import { ScreenDrawing, type DrawOptions } from './draw'
+
+/**
+ * `process.env.NODE_ENV` is the bare member expression a bundler replaces, so
+ * the warning drops out of a production build, as `useDevWarning`'s does. It
+ * is declared here and not taken from the engine's `devWarning`, because the
+ * screen's modules are also checked for a server with no DOM types, which the
+ * engine's index needs.
+ */
+declare const process: { env: { NODE_ENV?: string } }
 
 /**
  * A screen kept for a component's life, and `ScreenView`, which draws one.
@@ -127,10 +135,9 @@ function sameData(
  */
 function tellFault(onFault: ((fault: ScreenFault) => void) | undefined, fault: ScreenFault): void {
   if (onFault !== undefined) onFault(fault)
-  else
-    devWarning(
-      true,
-      `ScreenView: a fault at ${fault.path}: ${fault.message}. Give \`onFault\` to handle a screen's faults.`,
+  else if (process.env.NODE_ENV !== 'production')
+    console.warn(
+      `polymorph: ScreenView: a fault at ${fault.path}: ${fault.message}. Give \`onFault\` to handle a screen's faults.`,
     )
 }
 
