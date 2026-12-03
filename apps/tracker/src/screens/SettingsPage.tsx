@@ -116,7 +116,9 @@ export function SettingsPage() {
             <Select
               options={START_PAGES.map((page) => ({ value: page, label: words.startPages[page] }))}
               value={prefs.startPage}
-              onChange={(page) => (page === null ? undefined : set({ startPage: page as StartPage }))}
+              onChange={(page) =>
+                page === null ? undefined : set({ startPage: page as StartPage })
+              }
             />
           }
         />
@@ -143,7 +145,12 @@ export function SettingsPage() {
         <SettingsRow
           label={WORDS.shortcuts.title}
           control={
-            <Button variant="outline" tone="neutral" label={words.seeShortcuts} onClick={ui.shortcuts} />
+            <Button
+              variant="outline"
+              tone="neutral"
+              label={words.seeShortcuts}
+              onClick={ui.shortcuts}
+            />
           }
         />
       </SettingsRow.Group>
@@ -195,7 +202,13 @@ export function SettingsPage() {
           label={words.signOut}
           description={words.signOutHelp(me.name)}
           control={
-            <Button variant="outline" tone="neutral" icon="signout" label={words.signOut} onClick={ui.signOut} />
+            <Button
+              variant="outline"
+              tone="neutral"
+              icon="signout"
+              label={words.signOut}
+              onClick={ui.signOut}
+            />
           }
         />
       </SettingsRow.Group>

@@ -98,7 +98,12 @@ export function NewIssuePage() {
       />
       <Card>
         <Stack gap={5}>
-          <FormField id={FIELD_ID.title} label={words.fields.title} required error={errorOf('title')}>
+          <FormField
+            id={FIELD_ID.title}
+            label={words.fields.title}
+            required
+            error={errorOf('title')}
+          >
             <Input
               placeholder={words.fields.titlePlaceholder}
               value={draft.title}
@@ -127,6 +132,7 @@ export function NewIssuePage() {
               error={errorOf('project')}
             >
               <Select
+                placeholder={words.fields.projectPlaceholder}
                 options={data.projects.map((entry) => ({ value: entry.id, label: entry.name }))}
                 value={draft.projectId}
                 onChange={(projectId) => set({ projectId, componentId: null, parentId: null })}

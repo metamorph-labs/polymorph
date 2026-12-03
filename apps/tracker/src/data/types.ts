@@ -1,7 +1,14 @@
 import type { RichTextDocument } from '@polymorph/engine/rich-text'
 
 /** The six places an issue can be, in the order the board draws them. */
-export const STATUSES = ['backlog', 'todo', 'in-progress', 'in-review', 'done', 'cancelled'] as const
+export const STATUSES = [
+  'backlog',
+  'todo',
+  'in-progress',
+  'in-review',
+  'done',
+  'cancelled',
+] as const
 export type Status = (typeof STATUSES)[number]
 
 /** The statuses that still ask for work. */

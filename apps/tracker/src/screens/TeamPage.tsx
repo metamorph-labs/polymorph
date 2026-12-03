@@ -29,9 +29,9 @@ import { WORDS } from '../words'
 
 const TEAMS = ['Mobile', 'Platform', 'Web', 'Design'] as const
 /** The points at which a person's plate reads as full, and as too much. */
-const FULL = 18
-const TOO_MUCH = 26
-const MOST = 34
+const FULL = 28
+const TOO_MUCH = 40
+const MOST = 60
 
 export interface TeamPageProps {
   personId: string | null
@@ -79,7 +79,9 @@ export function TeamPage({ personId }: TeamPageProps) {
           if (!open) navigate(paths.team)
         }}
         title={chosen?.person.name ?? words.notFound}
-        description={chosen === undefined ? undefined : `${chosen.person.role} · ${chosen.person.place}`}
+        description={
+          chosen === undefined ? undefined : `${chosen.person.role} · ${chosen.person.place}`
+        }
         closeLabel={words.drawerClose}
         size="md"
         footer={
@@ -181,7 +183,10 @@ function Profile({ load, you }: { load: Load; you: boolean }) {
         items={[
           { term: words.facts.team, detail: person.team },
           { term: words.facts.email, detail: person.email },
-          { term: words.facts.projects, detail: projects.map((project) => project.name).join(', ') },
+          {
+            term: words.facts.projects,
+            detail: projects.map((project) => project.name).join(', '),
+          },
           { term: words.facts.open, detail: String(load.open) },
           { term: words.facts.review, detail: String(load.inReview) },
           { term: words.facts.overdue, detail: String(load.overdue) },

@@ -73,7 +73,13 @@ export function buildCycles(today: string): Cycle[] {
   return [-6, -5, -4, -3, -2, -1, 0, 1].map((offset) => {
     const start = addDays(currentStart, offset * 14)
     const number = CURRENT_CYCLE + offset
-    return { id: `cycle-${number}`, number, name: `Cycle ${number}`, start, end: addDays(start, 13) }
+    return {
+      id: `cycle-${number}`,
+      number,
+      name: `Cycle ${number}`,
+      start,
+      end: addDays(start, 13),
+    }
   })
 }
 
@@ -204,7 +210,12 @@ interface Pin {
   estimate?: number
   flaky?: boolean
   description?: (people: Map<string, string>) => RichTextDocument
-  thread?: { by: string; text: string; mention?: string; replies?: { by: string; text: string }[] }[]
+  thread?: {
+    by: string
+    text: string
+    mention?: string
+    replies?: { by: string; text: string }[]
+  }[]
   children?: string[]
 }
 
@@ -253,7 +264,12 @@ const PINS: Record<string, Pin> = {
         by: 'tomasz',
         text: 'First two screens are merged behind the flag. The reminder needs the platform change before I can test it end to end.',
         mention: 'omar',
-        replies: [{ by: 'omar', text: 'The endpoint is on staging since this morning. Same payload as the weekly summary.' }],
+        replies: [
+          {
+            by: 'omar',
+            text: 'The endpoint is on staging since this morning. Same payload as the weekly summary.',
+          },
+        ],
       },
       {
         by: 'saoirse',
@@ -347,7 +363,10 @@ const PINS: Record<string, Pin> = {
     daysAgo: 16,
     estimate: 5,
     dueIn: 10,
-    children: ['Audit log of every key that read a household', 'Revoked key still works for up to ten minutes'],
+    children: [
+      'Audit log of every key that read a household',
+      'Revoked key still works for up to ten minutes',
+    ],
   },
   'Fleet view map with meters that have gone quiet': {
     status: 'in-progress',
@@ -355,7 +374,10 @@ const PINS: Record<string, Pin> = {
     assigneeId: 'lucia',
     daysAgo: 19,
     estimate: 8,
-    children: ['Paginate the fleet endpoint on the server', 'Search in fleet view ignores the meter’s serial number'],
+    children: [
+      'Paginate the fleet endpoint on the server',
+      'Search in fleet view ignores the meter’s serial number',
+    ],
   },
   'Dark mode pass on the history charts': {
     status: 'in-progress',
@@ -540,14 +562,20 @@ function buildProjectIssues(
     // pace to show.
     const sinceStart = current === undefined ? 0 : daysBetween(current.start, today)
     const lately =
-      status === 'done' && pin === undefined && sinceStart > 0 && daysAgo <= 60 && random.next() < 0.3
+      status === 'done' &&
+      pin === undefined &&
+      sinceStart > 0 &&
+      daysAgo <= 60 &&
+      random.next() < 0.3
     const lead = lately
       ? Math.max(1, daysAgo - random.int(1, sinceStart))
       : closed
         ? Math.min(daysAgo - 1, random.int(2, 24))
         : daysAgo - 1
     const path = pathTo(status)
-    const activity: Activity[] = [{ id: id('act'), at: createdAt, actorId: reporterId, kind: 'created' }]
+    const activity: Activity[] = [
+      { id: id('act'), at: createdAt, actorId: reporterId, kind: 'created' },
+    ]
     let lastAt = createdAt
     let from: Status = 'backlog'
     const actor = assigneeId ?? project.leadId
@@ -602,7 +630,12 @@ function buildProjectIssues(
       const written = thread?.[at]
       const authorId = written?.by ?? random.pick(project.memberIds)
       const offset = Math.round((window * (at + 1)) / (commentCount + 1))
-      const moment = momentOn(addDays(createdDay, offset), 9 + at, random.int(0, 59))
+      const planned = momentOn(addDays(createdDay, offset), 9 + at, random.int(0, 59))
+      // A comment on the day the issue was written comes after it was written.
+      const moment =
+        planned > createdAt
+          ? planned
+          : new Date(Date.parse(createdAt) + (at + 1) * 25 * 60_000).toISOString()
       const others = project.memberIds.filter((member) => member !== authorId)
       const who = written?.mention ?? random.pick(others)
       const text = written?.text ?? random.pick(COMMENTS)
@@ -621,7 +654,9 @@ function buildProjectIssues(
       ).map((reply, replyAt) => ({
         id: id('reply'),
         authorId: reply.by,
-        at: momentOn(addDays(createdDay, offset), 12 + at + replyAt, random.int(0, 59)),
+        at: new Date(
+          Date.parse(moment) + (replyAt + 1) * (40 + random.int(0, 90)) * 60_000,
+        ).toISOString(),
         body: doc(para(reply.text)),
         edited: false,
       }))
@@ -670,8 +705,7 @@ function buildProjectIssues(
       projectId: project.id,
       number,
       title: line.title,
-      description:
-        pin?.description?.(names) ?? descriptionFor(line.kind, line.title, random),
+      description: pin?.description?.(names) ?? descriptionFor(line.kind, line.title, random),
       status,
       priority,
       assigneeId,
@@ -816,7 +850,9 @@ function buildNotifications(issues: Issue[], today: string, random: Random): Not
       }
     }
     const recent = found
-      .filter((entry) => daysBetween(entry.at.slice(0, 10), today) <= 21 && names.has(entry.actorId))
+      .filter(
+        (entry) => daysBetween(entry.at.slice(0, 10), today) <= 21 && names.has(entry.actorId),
+      )
       .sort((a, b) => b.at.localeCompare(a.at))
       .slice(0, 16)
     recent.forEach((entry, at) => {

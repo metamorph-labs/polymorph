@@ -67,7 +67,8 @@ export function ProjectPage({ projectId }: ProjectPageProps) {
       const ids = under(component)
       return {
         component: component.name,
-        open: open.filter((issue) => issue.componentId !== null && ids.includes(issue.componentId)).length,
+        open: open.filter((issue) => issue.componentId !== null && ids.includes(issue.componentId))
+          .length,
       }
     }),
     {
@@ -162,34 +163,34 @@ export function ProjectPage({ projectId }: ProjectPageProps) {
       }
       stats={(
         [
-        {
-          label: words.stats.open,
-          value: String(open.length),
-          numeric: true,
-          icon: 'inbox',
-          description: words.stats.openDetail(points),
-        },
-        {
-          label: words.stats.done,
-          value: String(doneNow),
-          numeric: true,
-          icon: 'confirm',
-          description: words.stats.doneDelta(doneBefore),
-        },
-        {
-          label: words.stats.lead,
-          value: lead === null ? words.stats.leadNone : words.stats.leadValue(lead),
-          icon: 'time',
-          description: words.stats.leadDetail,
-        },
-        {
-          label: words.stats.overdue,
-          value: String(overdue),
-          numeric: true,
-          icon: 'warning',
-          description: words.stats.overdueDetail,
-        },
-      ] satisfies StatProps[]
+          {
+            label: words.stats.open,
+            value: String(open.length),
+            numeric: true,
+            icon: 'inbox',
+            description: words.stats.openDetail(points),
+          },
+          {
+            label: words.stats.done,
+            value: String(doneNow),
+            numeric: true,
+            icon: 'confirm',
+            description: words.stats.doneDelta(doneBefore),
+          },
+          {
+            label: words.stats.lead,
+            value: lead === null ? words.stats.leadNone : words.stats.leadValue(lead),
+            icon: 'time',
+            description: words.stats.leadDetail,
+          },
+          {
+            label: words.stats.overdue,
+            value: String(overdue),
+            numeric: true,
+            icon: 'warning',
+            description: words.stats.overdueDetail,
+          },
+        ] satisfies StatProps[]
       ).map((stat) => ({ ...stat, loading: !loaded, loadingLabel: words.stats.loading }))}
       primary={
         <>

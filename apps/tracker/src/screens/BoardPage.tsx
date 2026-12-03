@@ -46,7 +46,8 @@ export function BoardPage({ projectId }: BoardPageProps) {
   const words = WORDS.board
   const loaded = useLoaded('board')
   const [showDone, setShowDone] = useState(false)
-  const fallback = data.projects.find((project) => project.memberIds.includes(me.id)) ?? data.projects[0]
+  const fallback =
+    data.projects.find((project) => project.memberIds.includes(me.id)) ?? data.projects[0]
   const project = projectId === null ? fallback : app.project(projectId)
 
   if (project === undefined) {

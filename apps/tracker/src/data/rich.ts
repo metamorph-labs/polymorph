@@ -25,7 +25,7 @@ export const para = (...parts: Part[]): RichTextBlock => ({
 
 export const heading = (text: string): RichTextBlock => ({
   type: 'heading',
-  level: 2,
+  level: 1,
   content: [{ type: 'text', text }],
 })
 

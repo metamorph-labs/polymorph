@@ -185,10 +185,7 @@ export const PROJECTS: Omit<Project, 'startedOn'>[] = [
     leadId: 'jonah',
     memberIds: ['jonah', 'lucia', 'mireille', 'saoirse', 'ines', 'abel'],
     components: [
-      area('web-charts', 'Charts', [
-        area('web-usage', 'Usage'),
-        area('web-compare', 'Comparison'),
-      ]),
+      area('web-charts', 'Charts', [area('web-usage', 'Usage'), area('web-compare', 'Comparison')]),
       area('web-exports', 'Exports'),
       area('web-console', 'Installer console', [
         area('web-fleet', 'Fleet view'),
@@ -225,7 +222,11 @@ export const PROJECTS: Omit<Project, 'startedOn'>[] = [
     summary: 'A twelve-home pilot that reads heat pumps as well as meters. Scoping starts now.',
     leadId: 'abel',
     memberIds: ['abel', 'ines', 'priya', 'daniyar'],
-    components: [area('heat-hardware', 'Hardware'), area('heat-app', 'App'), area('heat-data', 'Data')],
+    components: [
+      area('heat-hardware', 'Hardware'),
+      area('heat-app', 'App'),
+      area('heat-data', 'Data'),
+    ],
   },
 ]
 

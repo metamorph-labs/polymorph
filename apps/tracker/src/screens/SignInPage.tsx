@@ -14,7 +14,9 @@ import { WORDS } from '../words'
 export function SignInPage() {
   const { data, state, dispatch } = useApp()
   const words = WORDS.signIn
-  const accounts = data.accountIds.flatMap((id) => state.people.filter((person) => person.id === id))
+  const accounts = data.accountIds.flatMap((id) =>
+    state.people.filter((person) => person.id === id),
+  )
   const [chosen, setChosen] = useState(accounts[0]?.id ?? '')
   const person = accounts.find((account) => account.id === chosen)
 

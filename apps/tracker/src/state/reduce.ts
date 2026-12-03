@@ -219,12 +219,15 @@ const snapshot = (state: AppState, label: string): UndoPoint => ({
 })
 
 /** A notification for another account, when that account wants its kind. */
-function note(
-  data: Data,
-  entry: Omit<Notification, 'id' | 'read'>,
-): Notification[] {
+function note(data: Data, entry: Omit<Notification, 'id' | 'read'>): Notification[] {
   if (entry.personId === entry.actorId || !data.accountIds.includes(entry.personId)) return []
-  return [{ ...entry, id: `note-${entry.personId}-${entry.at}-${entry.issueId}-${entry.kind}`, read: false }]
+  return [
+    {
+      ...entry,
+      id: `note-${entry.personId}-${entry.at}-${entry.issueId}-${entry.kind}`,
+      read: false,
+    },
+  ]
 }
 
 /**
@@ -618,7 +621,11 @@ export function reduce(state: AppState, action: Action, data: Data): AppState {
 }
 
 /** The key the next issue of a project takes: one past the highest number the project has used. */
-export function nextIssueKey(issues: Issue[], data: Data, projectId: string): { id: string; number: number } {
+export function nextIssueKey(
+  issues: Issue[],
+  data: Data,
+  projectId: string,
+): { id: string; number: number } {
   const project = data.projects.find((candidate) => candidate.id === projectId)
   const highest = issues
     .filter((issue) => issue.projectId === projectId)

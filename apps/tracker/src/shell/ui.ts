@@ -5,7 +5,6 @@ import type { IssueDraft } from '../state/reduce'
 
 export type PaletteMode = 'root' | 'status' | 'assignee' | 'priority' | 'cycle'
 
-
 /** The overlays the shell owns, which any screen opens. */
 export interface Ui {
   /** Opens the palette. A mode other than `root` acts on the issues given. */
@@ -29,8 +28,7 @@ export function useUi(): Ui {
 }
 
 /** Whether the keyboard's command key is the Mac's. */
-export const IS_MAC =
-  typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
+export const IS_MAC = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 
 /** The modifier's name as a keycap says it. */
 export const MOD_KEY = IS_MAC ? '⌘' : 'Ctrl'

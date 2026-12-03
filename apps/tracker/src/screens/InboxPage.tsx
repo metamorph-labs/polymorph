@@ -16,7 +16,7 @@ import {
 } from '@polymorph/react-ui'
 
 import type { Notification } from '../data/types'
-import { momentText } from '../format'
+import { momentText, shortDay } from '../format'
 import { navigate, paths } from '../router'
 import { PriorityBadge, StatusBadge } from '../shell/parts'
 import { Rich } from '../shell/rich'
@@ -37,7 +37,8 @@ export function InboxPage({ noteId }: InboxPageProps) {
     .filter((entry) => entry.personId === me.id)
     .toSorted((a, b) => b.at.localeCompare(a.at))
   const unread = mine.filter((entry) => !entry.read)
-  const shown = only === 'unread' ? mine.filter((entry) => !entry.read || entry.id === noteId) : mine
+  const shown =
+    only === 'unread' ? mine.filter((entry) => !entry.read || entry.id === noteId) : mine
   const chosen = mine.find((entry) => entry.id === noteId)
   const chosenId = chosen?.id
   const chosenRead = chosen?.read
@@ -120,7 +121,7 @@ export function InboxPage({ noteId }: InboxPageProps) {
                 key={entry.id}
                 title={line(entry)}
                 description={`${entry.issueId} · ${issue(entry.issueId)?.title ?? ''}`}
-                meta={momentText(entry.at, data.today)}
+                meta={shortDay(entry.at.slice(0, 10), data.today)}
                 trailing={entry.read ? undefined : <Badge tone="accent">{words.unread}</Badge>}
                 current={entry.id === noteId}
                 href={paths.note(entry.id)}
@@ -131,7 +132,12 @@ export function InboxPage({ noteId }: InboxPageProps) {
       }
       detail={
         chosen === undefined ? undefined : (
-          <NoteDetail key={chosen.id} note={chosen} line={line(chosen)} onArchive={() => archive([chosen.id])} />
+          <NoteDetail
+            key={chosen.id}
+            note={chosen}
+            line={line(chosen)}
+            onArchive={() => archive([chosen.id])}
+          />
         )
       }
     />
@@ -204,7 +210,13 @@ function NoteDetail({
             navigate(paths.inbox)
           }}
         />
-        <Button variant="ghost" tone="neutral" icon="archive" label={words.archive} onClick={onArchive} />
+        <Button
+          variant="ghost"
+          tone="neutral"
+          icon="archive"
+          label={words.archive}
+          onClick={onArchive}
+        />
       </Inline>
     </Stack>
   )

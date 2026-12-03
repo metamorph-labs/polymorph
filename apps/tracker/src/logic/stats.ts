@@ -78,7 +78,8 @@ export function medianLeadDays(issues: Issue[], today: string, days: number): nu
     )
     .map(
       (issue) =>
-        (Date.parse(issue.completedAt ?? issue.createdAt) - Date.parse(issue.createdAt)) / 86_400_000,
+        (Date.parse(issue.completedAt ?? issue.createdAt) - Date.parse(issue.createdAt)) /
+        86_400_000,
     )
     .sort((a, b) => a - b)
   if (leads.length === 0) return null

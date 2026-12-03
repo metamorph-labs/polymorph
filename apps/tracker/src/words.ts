@@ -13,6 +13,8 @@ export interface ShortcutLine {
 
 export interface ShortcutGroup {
   title: string
+  /** What the group's keys act on, where the title does not say. */
+  note?: string
   keys: readonly ShortcutLine[]
 }
 
@@ -207,7 +209,7 @@ export const WORDS = {
         ],
       },
       {
-        title: 'In a list of issues',
+        title: 'In a list',
         keys: [
           { keys: ['↑', '↓', '←', '→'], does: 'Move between cells' },
           { keys: ['J', 'K'], does: 'Next and previous row' },
@@ -217,7 +219,8 @@ export const WORDS = {
         ],
       },
       {
-        title: 'On the focused, selected or open issue',
+        title: 'On an issue',
+        note: 'These act on the focused row, the selected rows or the open issue.',
         keys: [
           { keys: ['S'], does: 'Change status' },
           { keys: ['A'], does: 'Assign' },
@@ -255,6 +258,7 @@ export const WORDS = {
       title: 'Title',
       titlePlaceholder: 'What needs doing?',
       project: 'Project',
+      projectPlaceholder: 'Choose a project',
       status: 'Status',
       priority: 'Priority',
       assignee: 'Assignee',
@@ -408,6 +412,7 @@ export const WORDS = {
     subIssues: (count: number) => (count === 1 ? '1 sub-issue' : `${count} sub-issues`),
     selected: (count: number) => `${count} selected`,
     selectAll: 'Select every issue on this page',
+    selectOne: 'Select this issue',
     selectRow: (id: string) => `Select ${id}`,
     bulk: {
       status: 'Status',

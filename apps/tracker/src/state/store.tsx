@@ -122,9 +122,11 @@ export function AppProvider({ data: given, initial, pace: givenPace, children }:
       ...initial,
     }),
   )
-  const visits = useRef(new Set<string>())
+  const [visits] = useState(() => new Set<string>())
   const latest = useRef(state)
-  latest.current = state
+  useEffect(() => {
+    latest.current = state
+  })
 
   // Written a moment after the last change, so a run of edits is one write.
   useEffect(() => {
@@ -237,9 +239,9 @@ export function AppProvider({ data: given, initial, pace: givenPace, children }:
       undo,
       now,
       pace,
-      visits: visits.current,
+      visits,
     }
-  }, [data, state, pace, undo])
+  }, [data, state, pace, undo, visits])
 
   return <AppContext.Provider value={app}>{children}</AppContext.Provider>
 }
@@ -259,9 +261,9 @@ export function useLoaded(key: string): boolean {
   const { visits, pace } = useApp()
   const isReady = () => pace.loadMs === 0 || visits.has(key)
   const [ready, setReady] = useState(isReady)
-  const shown = useRef(key)
-  if (shown.current !== key) {
-    shown.current = key
+  const [shown, setShown] = useState(key)
+  if (shown !== key) {
+    setShown(key)
     setReady(isReady())
   }
   useEffect(() => {
@@ -291,9 +293,9 @@ export function useIssueLoad(issue: Issue | undefined): { load: LoadState; retry
     return pace.loadMs === 0 || visits.has(key) ? 'ready' : 'loading'
   }
   const [load, setLoad] = useState<LoadState>(start)
-  const shown = useRef(key)
-  if (shown.current !== key) {
-    shown.current = key
+  const [shown, setShown] = useState(key)
+  if (shown !== key) {
+    setShown(key)
     setLoad(start())
   }
   useEffect(() => {

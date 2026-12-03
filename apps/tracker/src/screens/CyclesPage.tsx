@@ -90,11 +90,21 @@ function CycleDetail({ cycle }: { cycle: Cycle }) {
   const unfinished = scope.filter(isOpen)
   const next = data.cycles.find((other) => other.number === cycle.number + 1)
   const following =
-    phase === 'next' ? undefined : data.cycles.find((other) => phaseOf(other, today) === 'next') ?? next
+    phase === 'next'
+      ? undefined
+      : (data.cycles.find((other) => phaseOf(other, today) === 'next') ?? next)
 
   const columns: DataTableColumn<Issue>[] = [
-    { key: 'issue', header: words.columns.issue, cell: (issue) => <IssueKeyLink issue={issue} withTitle /> },
-    { key: 'status', header: words.columns.status, cell: (issue) => <StatusBadge status={issue.status} /> },
+    {
+      key: 'issue',
+      header: words.columns.issue,
+      cell: (issue) => <IssueKeyLink issue={issue} withTitle />,
+    },
+    {
+      key: 'status',
+      header: words.columns.status,
+      cell: (issue) => <StatusBadge status={issue.status} />,
+    },
     {
       key: 'assignee',
       header: words.columns.assignee,
@@ -121,8 +131,14 @@ function CycleDetail({ cycle }: { cycle: Cycle }) {
         orientation="horizontal"
         items={[
           { term: words.facts.dates, detail: daySpan(cycle.start, cycle.end, today) },
-          { term: words.facts.scope, detail: words.facts.scopeValue(progress.total, progress.points) },
-          { term: words.facts.done, detail: words.facts.doneValue(progress.done, progress.donePoints) },
+          {
+            term: words.facts.scope,
+            detail: words.facts.scopeValue(progress.total, progress.points),
+          },
+          {
+            term: words.facts.done,
+            detail: words.facts.doneValue(progress.done, progress.donePoints),
+          },
           {
             term: words.facts.left,
             detail:
@@ -187,7 +203,9 @@ function CycleDetail({ cycle }: { cycle: Cycle }) {
         <DataTable
           label={words.table(cycle.name)}
           columns={columns}
-          data={scope.toSorted((a, b) => a.status.localeCompare(b.status) || a.id.localeCompare(b.id))}
+          data={scope.toSorted(
+            (a, b) => a.status.localeCompare(b.status) || a.id.localeCompare(b.id),
+          )}
           loading={!loaded}
           getRowId={(issue) => issue.id}
           getRowName={(issue) => `${issue.id} ${issue.title}`}
@@ -198,7 +216,11 @@ function CycleDetail({ cycle }: { cycle: Cycle }) {
           }}
         />
       </Stack>
-      {phase === 'current' ? null : <Text size="sm" tone="secondary">{words.phase[phase]}</Text>}
+      {phase === 'current' ? null : (
+        <Text size="sm" tone="secondary">
+          {words.phase[phase]}
+        </Text>
+      )}
     </Stack>
   )
 }

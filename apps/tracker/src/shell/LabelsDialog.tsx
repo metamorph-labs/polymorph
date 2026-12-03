@@ -34,7 +34,8 @@ export function LabelsDialog({ ids, onClose }: LabelsDialogProps) {
       <form
         onSubmit={(event) => {
           event.preventDefault()
-          if (ids !== null && labels.length > 0) edit(ids, { addLabels: labels }, WORDS.said.labels(ids))
+          if (ids !== null && labels.length > 0)
+            edit(ids, { addLabels: labels }, WORDS.said.labels(ids))
           close()
         }}
       >

@@ -1,6 +1,6 @@
 import { Fragment } from 'react'
 
-import { Alert, Dialog, Grid, Heading, Inline, Kbd, Stack, Text } from '@polymorph/react-ui'
+import { Alert, Dialog, Inline, Kbd, Stack, Tabs, Text } from '@polymorph/react-ui'
 
 import { useApp } from '../state/store'
 import { WORDS } from '../words'
@@ -11,7 +11,11 @@ export interface ShortcutsProps {
   onOpenChange: (open: boolean) => void
 }
 
-/** Every key the app answers to, each drawn as a keycap. */
+/**
+ * Every key the app answers to, each drawn as a keycap. One tab a group keeps the dialog short
+ * enough that its body does not scroll, because a body of plain text gives the keyboard nothing
+ * to scroll it with.
+ */
 export function Shortcuts({ open, onOpenChange }: ShortcutsProps) {
   const { state } = useApp()
   const words = WORDS.shortcuts
@@ -26,11 +30,18 @@ export function Shortcuts({ open, onOpenChange }: ShortcutsProps) {
     >
       <Stack gap={5}>
         {state.prefs.shortcuts ? null : <Alert tone="info">{words.off}</Alert>}
-        <Grid columns={2} gap={6}>
-          {words.groups.map((group) => (
-            <Stack key={group.title} gap={3}>
-              <Heading level={3}>{group.title}</Heading>
+        <Tabs
+          tabs={words.groups.map((group, at) => ({ value: `group-${at}`, label: group.title }))}
+          defaultValue="group-0"
+        >
+          {words.groups.map((group, at) => (
+            <Tabs.Content key={group.title} value={`group-${at}`}>
               <Stack gap={2}>
+                {group.note === undefined ? null : (
+                  <Text size="sm" tone="secondary">
+                    {group.note}
+                  </Text>
+                )}
                 {group.keys.map((entry) => (
                   <Inline key={entry.does} gap={3} justify="between" align="center">
                     <Text size="sm">{entry.does}</Text>
@@ -49,9 +60,9 @@ export function Shortcuts({ open, onOpenChange }: ShortcutsProps) {
                   </Inline>
                 ))}
               </Stack>
-            </Stack>
+            </Tabs.Content>
           ))}
-        </Grid>
+        </Tabs>
       </Stack>
     </Dialog>
   )

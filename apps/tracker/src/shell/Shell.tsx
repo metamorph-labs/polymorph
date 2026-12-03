@@ -38,7 +38,13 @@ interface Destination {
 }
 
 const DESTINATIONS: readonly Destination[] = [
-  { href: paths.myWork, label: WORDS.nav.myWork, icon: 'home', key: 'm', holds: ['myWork', 'home'] },
+  {
+    href: paths.myWork,
+    label: WORDS.nav.myWork,
+    icon: 'home',
+    key: 'm',
+    holds: ['myWork', 'home'],
+  },
   { href: paths.inbox, label: WORDS.nav.inbox, icon: 'inbox', key: 'n', holds: ['inbox'] },
   {
     href: paths.issues,
@@ -57,7 +63,13 @@ const DESTINATIONS: readonly Destination[] = [
     holds: ['projects', 'project'],
   },
   { href: paths.team, label: WORDS.nav.team, icon: 'team', key: 't', holds: ['team'] },
-  { href: paths.settings, label: WORDS.nav.settings, icon: 'settings', key: 's', holds: ['settings'] },
+  {
+    href: paths.settings,
+    label: WORDS.nav.settings,
+    icon: 'settings',
+    key: 's',
+    holds: ['settings'],
+  },
 ]
 
 /** How long `G` waits for its second key. */
@@ -132,7 +144,9 @@ export function Shell({ route, children }: ShellProps) {
 
   // The keyboard. One listener reads the newest state through a ref, so it is bound once.
   const live = useRef({ route, state, ui, targets, app })
-  live.current = { route, state, ui, targets, app }
+  useEffect(() => {
+    live.current = { route, state, ui, targets, app }
+  })
   useEffect(() => {
     let sequence: number | null = null
     const endSequence = () => {
@@ -205,7 +219,10 @@ export function Shell({ route, children }: ShellProps) {
           if (now.route.name === 'issue') {
             const { state: held } = now
             const listed = sortIssues(
-              filterIssues(held.issues, held.filters, { meId: held.accountId ?? '', today: data.today }),
+              filterIssues(held.issues, held.filters, {
+                meId: held.accountId ?? '',
+                today: data.today,
+              }),
               held.sort,
               held.people,
             )

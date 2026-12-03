@@ -101,8 +101,8 @@ const compareText = (a: string, b: string) => a.localeCompare(b, 'en', { sensiti
 export function sortIssues(issues: Issue[], sort: Sort, people: Person[]): Issue[] {
   const names = new Map(people.map((person) => [person.id, person.name]))
   const sign = sort.direction === 'asc' ? 1 : -1
-  const byKey = (a: Issue, b: Issue) =>
-    compareText(a.projectId, b.projectId) || a.number - b.number
+  const prefixOf = (issue: Issue) => issue.id.slice(0, issue.id.indexOf('-'))
+  const byKey = (a: Issue, b: Issue) => compareText(prefixOf(a), prefixOf(b)) || a.number - b.number
   const blanksLast = <T>(a: T | null, b: T | null, compare: (x: T, y: T) => number): number => {
     if (a === null && b === null) return 0
     if (a === null) return 1

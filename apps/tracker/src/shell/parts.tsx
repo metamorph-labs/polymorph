@@ -217,8 +217,7 @@ export function issueEntries(app: App, ui: Ui, ids: string[], withOpen?: () => v
       label: WORDS.issueMenu.status,
       items: STATUSES.map((status) => ({
         label: STATUS_LABEL[status],
-        onSelect: () =>
-          app.edit(ids, { status }, WORDS.said.status(ids, STATUS_LABEL[status])),
+        onSelect: () => app.edit(ids, { status }, WORDS.said.status(ids, STATUS_LABEL[status])),
       })),
     },
     {
@@ -242,8 +241,7 @@ export function issueEntries(app: App, ui: Ui, ids: string[], withOpen?: () => v
         },
         ...cycles.map((cycle) => ({
           label: `${cycle.name} (${WORDS.cycles.phase[phaseOf(cycle, data.today)]})`,
-          onSelect: () =>
-            app.edit(ids, { cycleId: cycle.id }, WORDS.said.cycle(ids, cycle.name)),
+          onSelect: () => app.edit(ids, { cycleId: cycle.id }, WORDS.said.cycle(ids, cycle.name)),
         })),
       ],
     },

@@ -1,4 +1,15 @@
-import { Avatar, Badge, Card, Grid, Inline, ListPage, Progress, Skeleton, Stack, Text } from '@polymorph/react-ui'
+import {
+  Avatar,
+  Badge,
+  Card,
+  Grid,
+  Inline,
+  ListPage,
+  Progress,
+  Skeleton,
+  Stack,
+  Text,
+} from '@polymorph/react-ui'
 
 import { isOpen } from '../logic/issues'
 import { paths } from '../router'

@@ -55,21 +55,21 @@ export function Palette({ mode, targetIds, onClose, onSignOut }: PaletteProps) {
       onSelect: () => ui.create('feature'),
     },
     ...(hasTarget
-      ? ([
-          { id: 'do-status', label: words.changeStatus, hint: 'S', mode: 'status' },
-          { id: 'do-assign', label: words.assign, hint: 'A', mode: 'assignee' },
-          { id: 'do-priority', label: words.setPriority, hint: 'P', mode: 'priority' },
-          { id: 'do-cycle', label: words.moveCycle, mode: 'cycle' },
-        ] as const).map(
-          (entry): CommandItem => ({
-            id: entry.id,
-            label: entry.label,
-            icon: 'edit',
-            ...('hint' in entry ? { hint: entry.hint } : {}),
-            group: words.groups.selection(target),
-            onSelect: () => ui.palette(entry.mode, targetIds),
-          }),
-        )
+      ? (
+          [
+            { id: 'do-status', label: words.changeStatus, hint: 'S', mode: 'status' },
+            { id: 'do-assign', label: words.assign, hint: 'A', mode: 'assignee' },
+            { id: 'do-priority', label: words.setPriority, hint: 'P', mode: 'priority' },
+            { id: 'do-cycle', label: words.moveCycle, mode: 'cycle' },
+          ] as const
+        ).map((entry): CommandItem => ({
+          id: entry.id,
+          label: entry.label,
+          icon: 'edit',
+          ...('hint' in entry ? { hint: entry.hint } : {}),
+          group: words.groups.selection(target),
+          onSelect: () => ui.palette(entry.mode, targetIds),
+        }))
       : []),
     ...(hasTarget
       ? [
@@ -101,49 +101,41 @@ export function Palette({ mode, targetIds, onClose, onSignOut }: PaletteProps) {
         ['team', WORDS.nav.team, 'team', paths.team, 'G T'],
         ['settings', WORDS.nav.settings, 'settings', paths.settings, 'G S'],
       ] as const
-    ).map(
-      ([id, label, icon, href, hint]): CommandItem => ({
-        id: `go-${id}`,
-        label,
-        icon,
-        hint,
-        group: words.groups.goTo,
-        onSelect: go(href),
-      }),
-    ),
-    ...state.views.map(
-      (view): CommandItem => ({
-        id: `view-${view.id}`,
-        label: view.name,
-        icon: 'filter',
-        group: words.groups.views,
-        keywords: ['view', 'filter'],
-        onSelect: () => {
-          dispatch({ type: 'applyView', viewId: view.id })
-          navigate(paths.issues)
-        },
-      }),
-    ),
-    ...data.projects.map(
-      (project): CommandItem => ({
-        id: `project-${project.id}`,
-        label: project.name,
-        icon: 'folder',
-        group: words.groups.projects,
-        keywords: [project.key, 'project'],
-        onSelect: go(paths.project(project.id)),
-      }),
-    ),
-    ...state.people.map(
-      (person): CommandItem => ({
-        id: `person-${person.id}`,
-        label: person.name,
-        icon: 'user',
-        group: words.groups.people,
-        keywords: [person.role, person.team],
-        onSelect: go(paths.person(person.id)),
-      }),
-    ),
+    ).map(([id, label, icon, href, hint]): CommandItem => ({
+      id: `go-${id}`,
+      label,
+      icon,
+      hint,
+      group: words.groups.goTo,
+      onSelect: go(href),
+    })),
+    ...state.views.map((view): CommandItem => ({
+      id: `view-${view.id}`,
+      label: view.name,
+      icon: 'filter',
+      group: words.groups.views,
+      keywords: ['view', 'filter'],
+      onSelect: () => {
+        dispatch({ type: 'applyView', viewId: view.id })
+        navigate(paths.issues)
+      },
+    })),
+    ...data.projects.map((project): CommandItem => ({
+      id: `project-${project.id}`,
+      label: project.name,
+      icon: 'folder',
+      group: words.groups.projects,
+      keywords: [project.key, 'project'],
+      onSelect: go(paths.project(project.id)),
+    })),
+    ...state.people.map((person): CommandItem => ({
+      id: `person-${person.id}`,
+      label: person.name,
+      icon: 'user',
+      group: words.groups.people,
+      keywords: [person.role, person.team],
+      onSelect: go(paths.person(person.id)),
+    })),
     ...(state.undo === null
       ? []
       : [
@@ -197,16 +189,14 @@ export function Palette({ mode, targetIds, onClose, onSignOut }: PaletteProps) {
     },
     ...state.issues
       .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-      .map(
-        (issue): CommandItem => ({
-          id: `issue-${issue.id}`,
-          label: `${issue.id} ${issue.title}`,
-          hint: STATUS_LABEL[issue.status],
-          group: words.groups.issues,
-          keywords: issue.labels,
-          onSelect: go(paths.issue(issue.id)),
-        }),
-      ),
+      .map((issue): CommandItem => ({
+        id: `issue-${issue.id}`,
+        label: `${issue.id} ${issue.title}`,
+        hint: STATUS_LABEL[issue.status],
+        group: words.groups.issues,
+        keywords: issue.labels,
+        onSelect: go(paths.issue(issue.id)),
+      })),
   ]
 
   const choices = (): { items: CommandItem[]; placeholder: string; label: string } => {
@@ -282,20 +272,14 @@ export function Palette({ mode, targetIds, onClose, onSignOut }: PaletteProps) {
             },
             ...data.cycles
               .filter((cycle) => phaseOf(cycle, data.today) !== 'past')
-              .map(
-                (cycle): CommandItem => ({
-                  id: cycle.id,
-                  label: cycle.name,
-                  hint: WORDS.cycles.phase[phaseOf(cycle, data.today)],
-                  group: words.cycleFor(target),
-                  onSelect: () =>
-                    edit(
-                      targetIds,
-                      { cycleId: cycle.id },
-                      WORDS.said.cycle(targetIds, cycle.name),
-                    ),
-                }),
-              ),
+              .map((cycle): CommandItem => ({
+                id: cycle.id,
+                label: cycle.name,
+                hint: WORDS.cycles.phase[phaseOf(cycle, data.today)],
+                group: words.cycleFor(target),
+                onSelect: () =>
+                  edit(targetIds, { cycleId: cycle.id }, WORDS.said.cycle(targetIds, cycle.name)),
+              })),
           ],
         }
       default:
@@ -303,7 +287,8 @@ export function Palette({ mode, targetIds, onClose, onSignOut }: PaletteProps) {
     }
   }
 
-  const shown = mode === null ? { label: words.label, placeholder: words.placeholder, items: [] } : choices()
+  const shown =
+    mode === null ? { label: words.label, placeholder: words.placeholder, items: [] } : choices()
 
   return (
     // Keyed on the mode, so a choice list opens with an empty query and its first row marked.

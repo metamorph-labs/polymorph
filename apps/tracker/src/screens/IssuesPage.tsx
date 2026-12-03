@@ -241,14 +241,12 @@ export function IssuesPage() {
   }
 
   const viewEntries: MenuEntry[] = [
-    ...state.views.map(
-      (candidate): MenuEntry => ({
-        kind: 'checkbox',
-        label: candidate.name,
-        checked: candidate.id === view?.id && !changed,
-        onCheckedChange: () => dispatch({ type: 'applyView', viewId: candidate.id }),
-      }),
-    ),
+    ...state.views.map((candidate): MenuEntry => ({
+      kind: 'checkbox',
+      label: candidate.name,
+      checked: candidate.id === view?.id && !changed,
+      onCheckedChange: () => dispatch({ type: 'applyView', viewId: candidate.id }),
+    })),
     { kind: 'separator' },
     {
       label: words.view.save,
@@ -367,7 +365,10 @@ export function IssuesPage() {
                 <SegmentedControl
                   label={words.perPage}
                   size="sm"
-                  options={PER_PAGE.map((count) => ({ value: String(count), label: String(count) }))}
+                  options={PER_PAGE.map((count) => ({
+                    value: String(count),
+                    label: String(count),
+                  }))}
                   value={String(prefs.perPage)}
                   onChange={(value) =>
                     dispatch({ type: 'pref', prefs: { perPage: Number(value) as PerPage } })
@@ -474,13 +475,11 @@ export function IssuesPage() {
             size="sm"
             aria-label={words.filters.cycle}
             emptyOption={words.filters.anyCycle}
-            options={data.cycles
-              .toReversed()
-              .map((cycle) => ({
-                value: cycle.id,
-                label: cycle.name,
-                description: WORDS.cycles.phase[phaseOf(cycle, data.today)],
-              }))}
+            options={data.cycles.toReversed().map((cycle) => ({
+              value: cycle.id,
+              label: cycle.name,
+              description: WORDS.cycles.phase[phaseOf(cycle, data.today)],
+            }))}
             value={filters.cycleId}
             onChange={(cycleId) => setFilters({ cycleId })}
           />
@@ -517,7 +516,7 @@ export function IssuesPage() {
         messages={{
           selected: words.selected,
           selectAll: words.selectAll,
-          selectRow: words.selectAll,
+          selectRow: words.selectOne,
         }}
         bulkActions={
           <>
@@ -565,9 +564,7 @@ export function IssuesPage() {
           icon: 'search',
           title: words.emptyTitle,
           description: words.emptyBody,
-          action: (
-            <Button variant="soft" label={words.emptyAction} icon="clear" onClick={clear} />
-          ),
+          action: <Button variant="soft" label={words.emptyAction} icon="clear" onClick={clear} />,
         }}
         pagination={
           listed.length === 0 ? undefined : (

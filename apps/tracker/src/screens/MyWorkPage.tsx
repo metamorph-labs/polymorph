@@ -82,8 +82,16 @@ export function MyWorkPage() {
     })
 
   const columns: DataTableColumn<Issue>[] = [
-    { key: 'issue', header: words.columns.issue, cell: (issue) => <IssueKeyLink issue={issue} withTitle /> },
-    { key: 'status', header: words.columns.status, cell: (issue) => <StatusBadge status={issue.status} /> },
+    {
+      key: 'issue',
+      header: words.columns.issue,
+      cell: (issue) => <IssueKeyLink issue={issue} withTitle />,
+    },
+    {
+      key: 'status',
+      header: words.columns.status,
+      cell: (issue) => <StatusBadge status={issue.status} />,
+    },
     {
       key: 'priority',
       header: words.columns.priority,
@@ -103,35 +111,35 @@ export function MyWorkPage() {
       actions={<Button icon="add" label={words.newIssue} onClick={() => ui.create('blank')} />}
       stats={(
         [
-        {
-          label: words.stats.open,
-          value: String(open.length),
-          numeric: true,
-          icon: 'user',
-          description: words.stats.openDetail(points(open)),
-        },
-        {
-          label: words.stats.due,
-          value: String(dueSoon.length),
-          numeric: true,
-          icon: 'calendar',
-          description: words.stats.overdue(overdue.length),
-        },
-        {
-          label: words.stats.review,
-          value: String(review.length),
-          numeric: true,
-          icon: 'comment',
-          description: words.stats.reviewDetail,
-        },
-        {
-          label: words.stats.done,
-          value: String(myDone.length),
-          numeric: true,
-          icon: 'confirm',
-          description: words.stats.doneDetail(points(myDone)),
-        },
-      ] satisfies StatProps[]
+          {
+            label: words.stats.open,
+            value: String(open.length),
+            numeric: true,
+            icon: 'user',
+            description: words.stats.openDetail(points(open)),
+          },
+          {
+            label: words.stats.due,
+            value: String(dueSoon.length),
+            numeric: true,
+            icon: 'calendar',
+            description: words.stats.overdue(overdue.length),
+          },
+          {
+            label: words.stats.review,
+            value: String(review.length),
+            numeric: true,
+            icon: 'comment',
+            description: words.stats.reviewDetail,
+          },
+          {
+            label: words.stats.done,
+            value: String(myDone.length),
+            numeric: true,
+            icon: 'confirm',
+            description: words.stats.doneDetail(points(myDone)),
+          },
+        ] satisfies StatProps[]
       ).map((stat) => ({ ...stat, loading: !loaded, loadingLabel: words.stats.loading }))}
       primary={
         <>
@@ -152,7 +160,9 @@ export function MyWorkPage() {
                     <Button
                       variant="soft"
                       label={words.mineEmptyAction}
-                      onClick={() => showIssues(app, { status: 'backlog', assigneeId: 'unassigned' })}
+                      onClick={() =>
+                        showIssues(app, { status: 'backlog', assigneeId: 'unassigned' })
+                      }
                     />
                   ),
                 }}

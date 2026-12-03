@@ -1,6 +1,10 @@
 import { useMemo, useState } from 'react'
 
-import { richTextEntities, richTextPlainText, type RichTextDocument } from '@polymorph/engine/rich-text'
+import {
+  richTextEntities,
+  richTextPlainText,
+  type RichTextDocument,
+} from '@polymorph/engine/rich-text'
 import {
   Avatar,
   Button,
@@ -59,7 +63,15 @@ import {
   subProgress,
 } from '../logic/issues'
 import { navigate, paths } from '../router'
-import { componentTree, DueBadge, issueEntries, IssueKeyLink, PersonLink, PriorityBadge, StatusBadge } from '../shell/parts'
+import {
+  componentTree,
+  DueBadge,
+  issueEntries,
+  IssueKeyLink,
+  PersonLink,
+  PriorityBadge,
+  StatusBadge,
+} from '../shell/parts'
 import { EMPTY_DOC, mentionedIn, Rich, useEntitySources } from '../shell/rich'
 import { useUi } from '../shell/ui'
 import { emptyDraft, type IssuePatch } from '../state/reduce'
@@ -244,7 +256,13 @@ function Loaded({ issue }: { issue: Issue }) {
           <Menu
             align="end"
             trigger={
-              <Button variant="outline" tone="neutral" iconOnly icon="overflow" label={words.more} />
+              <Button
+                variant="outline"
+                tone="neutral"
+                iconOnly
+                icon="overflow"
+                label={words.more}
+              />
             }
             items={more}
           />
@@ -328,7 +346,10 @@ function Loaded({ issue }: { issue: Issue }) {
                 <Select
                   emptyOption={WORDS.create.fields.noCycle}
                   options={data.cycles
-                    .filter((cycle) => phaseOf(cycle, data.today) !== 'past' || cycle.id === issue.cycleId)
+                    .filter(
+                      (cycle) =>
+                        phaseOf(cycle, data.today) !== 'past' || cycle.id === issue.cycleId,
+                    )
                     .map((cycle) => ({
                       value: cycle.id,
                       label: cycle.name,
@@ -521,7 +542,7 @@ function SubIssues({ issue }: { issue: Issue }) {
       {children.length === 0 ? null : (
         <>
           <Progress label={words.subIssues} value={subProgress(children)} size="sm" />
-          <Stack gap={2} as="ul">
+          <Stack gap={2}>
             {children.map((child) => (
               <Inline key={child.id} gap={3} align="center" wrap>
                 <Checkbox

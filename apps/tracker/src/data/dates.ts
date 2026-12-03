@@ -15,10 +15,13 @@ export function localToday(): string {
   return todayIn(getLocalTimeZone()).toString()
 }
 
-/** An ISO moment on a day, at an hour and minute of UTC. */
+/**
+ * An ISO moment on a day, at an hour and minute where the person is. A seeded comment written at
+ * ten in the morning reads as ten in the morning in any time zone.
+ */
 export function momentOn(day: string, hour: number, minute: number): string {
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${day}T${pad(hour)}:${pad(minute)}:00.000Z`
+  const [year = 0, month = 1, date = 1] = day.split('-').map(Number)
+  return new Date(year, month - 1, date, hour, minute).toISOString()
 }
 
 /** The ISO day of an ISO moment. */
