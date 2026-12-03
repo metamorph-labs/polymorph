@@ -750,7 +750,8 @@ export const METRIC_UNIT: Record<MetricKey, Unit> = {
 
 /**
  * One number about one account over a range. `null` where the account has none: an account that
- * never finished setting up has no days to activate.
+ * never finished setting up has no days to activate, and one that used nothing in the range has
+ * no uses, active days or features.
  */
 export function metricOf(
   context: Context,
@@ -783,6 +784,9 @@ export function metricOf(
         days.add(day)
         features.add(event.feature)
       }
+      // An account that did nothing in the range has no value: it is not a reading of zero use,
+      // and most accounts are quiet in any one range, so counting them would bury the rest.
+      if (uses === 0) return null
       if (metric === 'uses') return uses
       return metric === 'activeDays' ? days.size : features.size
     }

@@ -248,7 +248,8 @@ export function generate(seedDay: number): Dataset {
       for (let nth = 0; nth < uses; nth += 1) {
         const device = draw.chance(0.78) ? account.device : draw.weighted(DEVICE_WEIGHTS)
         const feature = draw.weighted(FEATURE_WEIGHTS[account.plan] ?? FEATURE_WEIGHTS[0] ?? [])
-        push(account, minuteIn(day), FEATURE, feature, device)
+        // A use on the day an account signs up comes after the sign-up.
+        push(account, Math.max(minuteIn(day), account.signupMinute + 1), FEATURE, feature, device)
       }
     }
   }

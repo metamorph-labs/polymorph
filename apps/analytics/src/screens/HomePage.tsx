@@ -30,7 +30,7 @@ import {
 } from '@polymorph/react-ui'
 
 import { PEOPLE } from '../data/catalog'
-import { series, total, type MeasureKey, type Scope } from '../logic/query'
+import { total, type MeasureKey, type Scope } from '../logic/query'
 import { fault, run, type ReportDef } from '../logic/reports'
 import { dayOfIso, monthOf, previousRange, resolveRange, type Preset } from '../logic/time'
 import { useDrill, useUndo } from '../parts/actions'
@@ -345,7 +345,7 @@ function GoalsDialog({ open, onOpenChange }: GoalsDialogProps) {
     >
       <Stack gap={4}>
         <FormField label={words.signupsField} error={tried ? signupsError : undefined} required>
-          <NumberInput value={signups} onChange={setSignups} min={1} step={10} />
+          <NumberInput value={signups} onChange={setSignups} min={1} />
         </FormField>
         <FormField label={words.activationField} error={tried ? rateError : undefined} required>
           <NumberInput value={rate} onChange={setRate} min={1} max={100} suffix="%" />
@@ -373,7 +373,6 @@ export function HomePage() {
 
   const stats = useMemo<StatProps[]>(() => {
     const before = { ...scope, range: previousRange(range) }
-    const grain = preset === '12m' ? 'week' : 'day'
     const stat = (measure: MeasureKey, label: string): StatProps => {
       const unit = measure === 'activationRate' ? 'percent' : measure === 'mrr' ? 'money' : 'count'
       const rate = unit === 'money' ? format.rate : 1
@@ -381,7 +380,6 @@ export function HomePage() {
       const then = total(context, measure, before)
       const change =
         now === null || then === null || then === 0 ? null : (now - then) / Math.abs(then)
-      const line = series(context, { ...scope, measure, grain, dim: null }).groups[0]?.values ?? []
       return {
         label,
         value: format.short(now === null ? null : now * rate, unit),
@@ -396,8 +394,6 @@ export function HomePage() {
               },
               deltaLabel: ({ value, direction }) => HOME.stats.against(value, direction),
             }),
-        spark: line.map((value) => (value ?? 0) * rate),
-        sparkLabel: HOME.stats.spark,
         loading: busy,
         loadingLabel: HOME.stats.loading,
       }
@@ -408,7 +404,7 @@ export function HomePage() {
       stat('activationRate', HOME.stats.activation),
       stat('mrr', HOME.stats.mrr),
     ]
-  }, [context, scope, range, preset, format, busy])
+  }, [context, scope, range, format, busy])
 
   const month = useMemo(() => {
     const monthScope: Scope = {

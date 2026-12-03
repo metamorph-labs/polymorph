@@ -228,10 +228,7 @@ export function ReportsPage() {
       header: words.columns.owner,
       sortable: true,
       cell: (report) => (
-        <Inline gap={2} align="center">
-          <Avatar name={nameOf(report.ownerId)} size="sm" />
-          <Text size="sm">{nameOf(report.ownerId).split(' ')[0]}</Text>
-        </Inline>
+        <Avatar name={nameOf(report.ownerId)} label={nameOf(report.ownerId)} size="sm" />
       ),
     },
     {
@@ -326,7 +323,6 @@ export function ReportsPage() {
               aria-label={words.folder}
               items={folderTree(state.folders)}
               emptyOption={words.anyFolder}
-              placeholder={words.anyFolder}
               value={folderId}
               onChange={narrow(setFolderId)}
             />

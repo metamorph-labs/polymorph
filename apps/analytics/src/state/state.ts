@@ -263,7 +263,7 @@ export function reducer(state: AppState, action: Action): AppState {
     case 'restore':
       return { ...state, ...action.patch }
     case 'reset':
-      return { ...seedState(action.at), accountId: state.accountId }
+      return { ...seedState(action.at), accountId: state.accountId, settings: state.settings }
   }
 }
 

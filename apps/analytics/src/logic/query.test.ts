@@ -226,6 +226,15 @@ describe('one account', () => {
     expect(metricOf(context, 'features', account, all)).toBeLessThanOrEqual(6)
   })
 
+  it('has no use to measure in a range it did nothing in', () => {
+    const account = data.accounts.at(-1)
+    if (account === undefined) throw new Error('no account')
+    const before = { start: data.firstDay, end: data.firstDay }
+    expect(metricOf(context, 'uses', account, before)).toBeNull()
+    expect(metricOf(context, 'features', account, before)).toBeNull()
+    expect(metricOf(context, 'seats', account, before)).toBe(account.seats)
+  })
+
   it('has no days to activate when it never did', () => {
     const never = data.accounts.find((account) => account.activatedMinute === null)
     if (never === undefined) throw new Error('every account activated')

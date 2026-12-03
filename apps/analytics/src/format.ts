@@ -2,6 +2,7 @@ import type { ValueFormat } from '@polymorph/react-ui'
 
 import type { Unit } from './logic/query'
 import { isoOfDay, type Grain, type WeekStart } from './logic/time'
+import { REPORT_WORDS } from './words'
 
 /** How the workspace writes numbers, money and dates. Settings changes each. */
 export type Currency = 'USD' | 'EUR' | 'GBP' | 'JPY'
@@ -101,6 +102,8 @@ export function makeFormat(preferences: Preferences): Format {
   const month = date({ month: 'short', year: 'numeric' })
   const at = (day: number) => new Date(`${isoOfDay(day)}T00:00:00Z`)
 
+  // A number that rounds to nothing is written without a sign: `-0.00` reads as a mistake.
+  const fraction = (value: number) => decimal.format(Math.round(value * 100) / 100 || 0)
   const percent: Format['percent'] = (ratio, digits = 1) =>
     ratio === null ? DASH : percentOf(digits).format(ratio)
 
@@ -112,14 +115,14 @@ export function makeFormat(preferences: Preferences): Format {
       if (value === null) return DASH
       if (unit === 'percent') return percent(value)
       if (unit === 'money') return money.format(value)
-      return unit === 'decimal' ? decimal.format(value) : whole.format(value)
+      return unit === 'decimal' ? fraction(value) : whole.format(value)
     },
     short: (value, unit) => {
       if (value === null) return DASH
       if (unit === 'percent') return percent(value)
       if (unit === 'money')
         return Math.abs(value) < 10_000 ? money.format(value) : moneyShort.format(value)
-      if (unit === 'decimal') return decimal.format(value)
+      if (unit === 'decimal') return fraction(value)
       return Math.abs(value) < 10_000 ? whole.format(value) : compact.format(value)
     },
     percent,
@@ -127,7 +130,7 @@ export function makeFormat(preferences: Preferences): Format {
     day: (day) => full.format(at(day)),
     bucket: (day, grain) => {
       if (grain === 'month') return month.format(at(day))
-      return grain === 'week' ? `Week of ${short.format(at(day))}` : full.format(at(day))
+      return grain === 'week' ? REPORT_WORDS.weekOf(short.format(at(day))) : full.format(at(day))
     },
     range: (start, end) => `${full.format(at(start))} to ${full.format(at(end))}`,
     chart: (unit) => {

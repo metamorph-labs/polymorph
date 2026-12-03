@@ -69,6 +69,8 @@ export function ReportPage({ reportId, kind }: ReportPageProps) {
     null,
   )
   const [renameError, setRenameError] = useState<string | undefined>(undefined)
+  // The page holds the name field open, so a refused name stays in it with the reason under it.
+  const [renaming, setRenaming] = useState(false)
 
   const saved = reportId === null ? undefined : state.reports.find((r) => r.id === reportId)
   const key = reportId ?? `new:${kind ?? 'trend'}`
@@ -129,6 +131,7 @@ export function ReportPage({ reportId, kind }: ReportPageProps) {
       return
     }
     setRenameError(undefined)
+    setRenaming(false)
     if (trimmed !== saved.name)
       dispatch({
         type: 'describeReport',
@@ -310,6 +313,11 @@ export function ReportPage({ reportId, kind }: ReportPageProps) {
                 <InlineEdit
                   value={saved.name}
                   onCommit={rename}
+                  editing={renaming}
+                  onEditingChange={(next) => {
+                    setRenaming(next)
+                    setRenameError(undefined)
+                  }}
                   label={REPORT.rename}
                   error={renameError}
                   required
@@ -441,7 +449,7 @@ export function ReportPage({ reportId, kind }: ReportPageProps) {
             </Card>
           ) : (
             <>
-              <Grid columns={result.headlines.length >= 3 ? 3 : 2} gap={4}>
+              <Grid columns={4} gap={4}>
                 {result.headlines.map((headline) => (
                   <Card key={headline.label}>
                     <Stat
@@ -501,7 +509,9 @@ export function ReportPage({ reportId, kind }: ReportPageProps) {
                   {drills ? (
                     <Inline gap={1} align="center" wrap>
                       <Text size="sm" tone="secondary">
-                        {REPORT.result.drillHint}
+                        {result.view.type === 'scatter'
+                          ? REPORT.result.pointHint
+                          : REPORT.result.drillHint}
                       </Text>
                       {brushes ? (
                         <>

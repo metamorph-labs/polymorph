@@ -12,7 +12,7 @@ import {
 } from '@polymorph/react-ui'
 
 import type { Format } from '../format'
-import type { Drill, Result } from '../logic/reports'
+import type { Drill, Result, TrendView } from '../logic/reports'
 import { CHART } from '../words'
 
 export interface ReportChartProps {
@@ -28,6 +28,24 @@ export interface ReportChartProps {
   onAccount?: (accountId: string) => void
   /** Called with two dates when someone brushes a range on a trend. */
   onRange?: (start: string, end: string) => void
+}
+
+/**
+ * How the bars of a trend share a bucket. This period beside the one before is two bars side by
+ * side. Groups stack, and groups of which some are below zero stack each way from zero.
+ */
+function barMode(view: TrendView): 'grouped' | 'stacked' | 'diverging' {
+  if (view.series.length < 2 || view.series[0]?.key === 'current') return 'grouped'
+  let above = false
+  let below = false
+  for (const row of view.data) {
+    for (const entry of view.series) {
+      const value = Number(row[entry.key] ?? 0)
+      if (value > 0) above = true
+      if (value < 0) below = true
+    }
+  }
+  return above && below ? 'diverging' : 'stacked'
 }
 
 /**
@@ -115,7 +133,7 @@ export function ReportChart({
             format: { style: 'date', granularity: view.grain },
           }}
           y={{ label: measure, format: format.chart(view.unit) }}
-          mode={view.series.length > 1 && view.series[0]?.key !== 'current' ? 'stacked' : 'grouped'}
+          mode={barMode(view)}
           annotations={view.annotations}
           size={size}
           label={label}

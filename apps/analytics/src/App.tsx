@@ -89,7 +89,7 @@ interface ScreenProps {
   route: Route
 }
 
-function Screen({ route }: ScreenProps) {
+function Screen({ route, onShortcuts }: ScreenProps & { onShortcuts: () => void }) {
   switch (route.name) {
     case 'home':
       return <HomePage />
@@ -108,7 +108,7 @@ function Screen({ route }: ScreenProps) {
     case 'annotations':
       return <AnnotationsPage />
     case 'settings':
-      return <SettingsPage />
+      return <SettingsPage onShortcuts={onShortcuts} />
     default:
       return <NotFound />
   }
@@ -440,7 +440,7 @@ function Shell({ route }: ScreenProps) {
         />
       }
     >
-      <Screen route={route} />
+      <Screen route={route} onShortcuts={() => setKeysOpen(true)} />
       <Command
         open={commandOpen}
         onOpenChange={setCommandOpen}
