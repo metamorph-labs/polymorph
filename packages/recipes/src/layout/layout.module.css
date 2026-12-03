@@ -7,7 +7,18 @@
  *
  * ORDER MATTERS: `padding` first, then `padding-inline`, then `padding-block`.
  * All three selectors have equal specificity, so source order makes `px`/`py`
- * override `p` per axis. `layout.test.tsx` asserts it.
+ * override `p` per axis. `layout.test.tsx` asserts it. Each property's narrow
+ * steps follow its own table and come before the next property's, so a narrow
+ * `p` never undoes a `px` or a `py`.
+ *
+ * Narrow steps (`docs/layout.md`, "Narrow spacing"): in a container narrower
+ * than `40rem` a gap or a padding of step 6, 7 or 8 is one step smaller. The
+ * nearest container answers, because no element can query its own width: the
+ * page a Stack sits on, or the Grid it sits in. Steps 5 and under stay, because
+ * they are already the room a narrow column keeps, and steps 9 and 10 stay,
+ * because the vocabulary uses them as measures. `40rem` is the line the pages
+ * already step their own padding at, a rem literal because a breakpoint is
+ * geometry, not theme.
  */
 
 .layout {
@@ -69,6 +80,20 @@ ol.layout {
   gap: var(--pm-space-10);
 }
 
+@container (width < 40rem) {
+  .layout[data-gap='6'] {
+    gap: var(--pm-space-5);
+  }
+
+  .layout[data-gap='7'] {
+    gap: var(--pm-space-6);
+  }
+
+  .layout[data-gap='8'] {
+    gap: var(--pm-space-7);
+  }
+}
+
 /* padding ------------------------------------------------------------------ */
 
 .layout[data-p='0'] {
@@ -113,6 +138,20 @@ ol.layout {
 
 .layout[data-p='10'] {
   padding: var(--pm-space-10);
+}
+
+@container (width < 40rem) {
+  .layout[data-p='6'] {
+    padding: var(--pm-space-5);
+  }
+
+  .layout[data-p='7'] {
+    padding: var(--pm-space-6);
+  }
+
+  .layout[data-p='8'] {
+    padding: var(--pm-space-7);
+  }
 }
 
 /* padding-inline — must follow `padding` to override it ---------------------- */
@@ -161,6 +200,20 @@ ol.layout {
   padding-inline: var(--pm-space-10);
 }
 
+@container (width < 40rem) {
+  .layout[data-px='6'] {
+    padding-inline: var(--pm-space-5);
+  }
+
+  .layout[data-px='7'] {
+    padding-inline: var(--pm-space-6);
+  }
+
+  .layout[data-px='8'] {
+    padding-inline: var(--pm-space-7);
+  }
+}
+
 /* padding-block — likewise ------------------------------------------------- */
 
 .layout[data-py='0'] {
@@ -205,6 +258,20 @@ ol.layout {
 
 .layout[data-py='10'] {
   padding-block: var(--pm-space-10);
+}
+
+@container (width < 40rem) {
+  .layout[data-py='6'] {
+    padding-block: var(--pm-space-5);
+  }
+
+  .layout[data-py='7'] {
+    padding-block: var(--pm-space-6);
+  }
+
+  .layout[data-py='8'] {
+    padding-block: var(--pm-space-7);
+  }
 }
 
 /* axes --------------------------------------------------------------------- */
