@@ -171,7 +171,8 @@
    page, so the archetype's own inset over Card's goes, Card's inset steps down
    with it, the gaps are one step smaller, and the title is one type step
    smaller, `text.xl`, as a page's title is. The illustrated layout keeps its own
-   card, gaps and title, and its own lines below. */
+   card and title, which its own rules state at a higher specificity, and steps at
+   its own lines below. */
 @container (width < 40rem) {
   .column,
   .formColumn {
