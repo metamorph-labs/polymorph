@@ -5,6 +5,9 @@ import type { PolymorphThemeOptions } from '@polymorph/engine/vite'
  * system and the palette apart, so every system is compiled with every palette. The documents
  * are the house systems and palettes in `design/`, read in place, and the app installs each
  * system's fonts.
+ *
+ * `pastel` is the default, with its own palette, `amethyst`: no other demo app opens in it, so
+ * the apps look different side by side.
  */
 const SYSTEMS = [
   'desktop',
@@ -39,6 +42,6 @@ const PALETTES = [
 export const THEME_OPTIONS: PolymorphThemeOptions = {
   systems: SYSTEMS.map((name) => `../../design/systems/${name}.json`),
   palettes: PALETTES.map((name) => `../../design/palettes/${name}.json`),
-  defaultSystem: 'desktop',
+  defaultSystem: 'pastel',
   pairings: 'all',
 }
