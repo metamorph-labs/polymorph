@@ -31,7 +31,7 @@ primary belongs in a different control.
 | --- | --- | --- | --- |
 | `label` | `string` | required | the primary's visible text — Button's cell, ellipsis on overflow |
 | `onClick` | `(e) => void` | — | the primary's handler; disconnected while `loading` (Button's double-submit rule) |
-| `icon` | `IconRole` | — | leading on the primary (Button's cell) |
+| `icon` | `IconRole` | — | leading on the primary (Button's cell); drawn alone where the group's region folds labels, as a Button's is (`button.md`, Folded labels) |
 | `entries` | `MenuEntry[]` | required | `menu.md`'s entry grammar, by citation. Every entry kind is supported, and danger entries get Menu's quiet danger styling |
 | `menuLabel` | `string` | required | the chevron half's accessible name ("More resolve options"). It is `iconOnly`, and an unnamed second button would be an unexplained tab stop. Required, with no built-in default text (PasswordInput's `toggleLabel` law) |
 | `variant` | `'solid' \| 'soft' \| 'outline'` | `'solid'` | **ghost refused** — see the grid |
@@ -56,7 +56,7 @@ type MenuEntry =
 ```
 
 Attributes: group `data-variant`, `data-tone`, `data-size`, `data-disabled?`;
-primary `data-state="loading"?`; chevron `data-state="open|closed"` (it describes the
+primary `data-state="loading"?`, `data-leading-icon?` (an `icon` beside the label); chevron `data-state="open|closed"` (it describes the
 anchored panel, so it sits on the panel's trigger); panel `data-presentation="sheet"`
 while drawn as a sheet (Menu's contract, conventions §12).
 
@@ -160,6 +160,11 @@ neither id.
 The chevron draws no text, so `menuLabel` shows as a name tip on hover and keyboard focus, as on
 an icon-only Button (`button.md`, Name tip), and the tip is `aria-hidden`. A disabled or loading
 chevron shows none.
+
+Where the group's region folds labels, as AppShell's topbar does on a phone, a primary with an
+`icon` draws the icon alone, square, as a Button does (`button.md`, Folded labels). Its label
+stays in the button as its name and shows as its name tip; the chevron does not change. A primary
+with no icon keeps its label.
 
 ```contract
 role primary button

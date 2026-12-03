@@ -11,11 +11,14 @@ Link's element, and Button lends it the whole recipe.
   [leading icon?]  [label]  [trailing icon?]  [count?]
   — loading: [spinner] replaces leading icon (or precedes label if none)
   — icon-only with a count: [count] from the inline centre of the top edge toward the end
+  — folded: [leading icon] alone, square; [label] hidden from the eye, still in the button
 ```
 
 The root is a native `<button type="button">`. The label is required. Icon-only buttons
 exist only through `iconOnly` (below) and stay square. An icon-only button shows its label as a
-name tip on hover and keyboard focus, in a bubble outside the button (below).
+name tip on hover and keyboard focus, in a bubble outside the button (below). A Button with a
+leading icon draws that icon alone where the region it sits in folds labels, which AppShell's
+topbar does on a phone (Folded labels, below).
 
 ## API
 
@@ -24,7 +27,7 @@ name tip on hover and keyboard focus, in a bubble outside the button (below).
 | `variant` | `'solid' \| 'soft' \| 'outline' \| 'ghost'` | `'solid'` | |
 | `tone` | `'neutral' \| 'accent' \| 'danger'` | `'accent'` | allowed grid below; `neutral` exists only for `outline`/`ghost` |
 | `size` | `'sm' \| 'md' \| 'lg'` | `'md'` | conventions §2 |
-| `icon` | `IconRole` | — | leading |
+| `icon` | `IconRole` | — | leading; drawn alone where the Button's region folds labels (Folded labels, below) |
 | `trailingIcon` | `IconRole` | — | a direction or a disclosure only: a role `design/icons.json` marks `trailing` (`collapse`, `down`, `expand`, `forward`, `next`, `open-external`). Any other role leads, in `icon` (`polymorph/trailing-icon`) |
 | `iconOnly` | `boolean` | `false` | square (width = control height); requires `label` |
 | `label` | `string` | — | **required.** Visible text, or the accessible name and the name tip when `iconOnly` |
@@ -87,7 +90,8 @@ run the commit those fields hold before `onClick`, the overlay a trigger opens a
 ProviderButton does the same.
 
 No `className`/`style`/`css` (red rules). Attributes: `data-variant`, `data-tone`,
-`data-size`, `data-state="loading|on|off"?`, `data-disabled?`, `data-icon-only?`.
+`data-size`, `data-state="loading|on|off"?`, `data-disabled?`, `data-icon-only?`,
+`data-leading-icon?` (an `icon` beside the label, on a Button that is not `iconOnly`).
 `loading` takes precedence over the toggle in `data-state`, so a busy toggle reports
 busy. `aria-pressed` still reports the toggle's value.
 `expanded` sets `aria-expanded` and no `data-state`: the recipe draws no expanded cell,
@@ -111,6 +115,34 @@ own anatomy (start alignment, current state, end slots). See `archetypes/app-she
 `AppShell.NavItem` for the nav case. Adding `align` here would make every call site
 re-decide layout.
 
+## Folded labels
+
+A region whose row has no room for labels folds them: a Button there with a leading `icon` draws
+the icon alone, and gets what an icon-only Button has. AppShell's topbar is that region in a
+window narrower than `30rem`, the phone register's line (`app-shell.md`, The title and the frame's
+bars), so a labelled action and the icon-only controls beside it keep one row with the menu
+button. There is no prop: the region decides when, and the Button draws what it would draw
+`iconOnly`.
+
+- **Shape.** Square at the control height of its size, as `iconOnly` is, with the same hit area.
+  The trailing icon is not drawn, as on an icon-only Button. A count moves to the glyph's corner,
+  as on an icon-only Button. While it loads the spinner stands alone in the icon's place.
+- **Name.** The label stays in the button, hidden from the eye as `conventions/a11y.module.css`
+  hides text, so it is still the button's name and the words an agent reads. No `aria-label` is
+  added, so `count.label` and an `aria-label` the caller passes name the button as before.
+- **Name tip.** The label shows as the name tip while it is folded (Name tip, below).
+- **No icon, no fold.** A Button with no `icon` keeps its label, because it has nothing else to
+  show, and so does an `iconOnly` Button, which is already square.
+- **How.** The region sets `--pm-action-label: folded` on itself and the Button inherits it. The
+  recipe answers with a style query (`button.module.css`): a Button with `data-leading-icon` reads
+  its region's value, and sets the property again for its own parts, `shown` unless it folds, so
+  its label, trailing icon and count follow the Button and not the region. The Button's own value
+  is what the name tip reads. The first render is the server's, because the fold is CSS: a phone
+  draws the icon alone from its first paint.
+
+SplitButton's primary half folds the same way (`split-button.md`). The SwiftUI and Compose members
+do not fold.
+
 ## Name tip
 
 An icon-only Button shows its `label` in a bubble while the pointer rests on it or keyboard focus
@@ -119,7 +151,9 @@ each one's Button calls the engine's `nameTip` on its `<button>`. The SwiftUI an
 follow their platforms' own controls and show none.
 
 - **What it shows.** `label`, always: not `aria-label`, and not `count.label`. A Button with a
-  visible label shows none, and so does a disabled one.
+  visible label shows none, and so does a disabled one. A Button whose label its region has
+  folded (Folded labels, above) shows it while the label is folded, which is decided when a tip
+  would open.
 - **When it opens.** A mouse rests on the button for `TOOLTIP_DELAY_MS`, or enters it while
   another tip shows or within `TOOLTIP_SKIP_DELAY_MS` of one closing, when it opens at once. These
   are Tooltip's delays. After a press, hover opens none until the pointer moves: a Menu or
@@ -134,7 +168,7 @@ follow their platforms' own controls and show none.
   icon-only close button shows no tip there, and the first Escape closes the Dialog.
 - **When it closes.** The pointer leaves the button, the bubble and the gap between them; the
   button loses focus; Escape; a press anywhere; a scroll of anything that holds the button; or
-  the button leaves the document, is disabled or loses `iconOnly`.
+  the button leaves the document, is disabled, or is no longer icon-only and has no leading icon.
 - **Escape.** While a tip shows, Escape closes the tip and nothing else, however the tip opened.
   The key reaches no other listener, so a Dialog or Menu around the button stays open and focus
   stays where it is, as when Escape closes the React Tooltip's bubble. The next Escape is the
@@ -169,7 +203,9 @@ instead, and every web renderer's tests run it with that renderer's mount adapte
 (`controls/name-tip.test` in each vocabulary). It holds WCAG 1.4.13's four statements in each:
 the tip is not announced twice, Escape dismisses it and leaves a Dialog around the button open,
 the pointer may cross onto it, and it stays until it is dismissed or the pointer and focus
-leave.
+leave. The tip of a folded label is held by `appShellFoldLaw`
+(`packages/conformance/src/app-shell-fold.ts`), in AppShell's topbar at a phone's width and a
+desktop's.
 
 ## Lawful variant × tone grid
 
@@ -209,8 +245,9 @@ says what happens ("Delete volume", not "OK").
 ## Sizes
 
 Conventions §2 exactly. `iconOnly`: width equals the control height token, padding-x 0,
-icon per the size table. Label text never wraps. Overflow is a caller bug, made visible
-by ellipsis (`text-overflow: ellipsis`). On iOS, at the accessibility text sizes, the label
+icon per the size table. A folded Button takes the same width and padding (Folded labels).
+Label text never wraps. Overflow is a caller bug, made visible by ellipsis
+(`text-overflow: ellipsis`). On iOS, at the accessibility text sizes, the label
 wraps and the button grows to hold it, as the system's buttons do, because a label that large
 cut to one line loses most of its words.
 
@@ -335,8 +372,9 @@ the action.
 Native button semantics; `aria-busy` when loading. Loading keeps the accessible name
 (the spinner is decorative). A count is heard once, in `count.label`; its Badge is hidden. `iconOnly` renders visually hidden text or `aria-label`
 from `label`. Its name tip is for the eye: the bubble is `aria-hidden` and describes nothing, so
-the name is heard once (Name tip, above). Disabled uses the native attribute, not `aria-disabled`, because an
-unavailable command is not a focus stop. The hit area meets the conventions §2 minimum
+the name is heard once (Name tip, above). A folded label stays in the button, hidden from the
+eye, so the Button's name does not change when its region folds it. Disabled uses the native
+attribute, not `aria-disabled`, because an unavailable command is not a focus stop. The hit area meets the conventions §2 minimum
 at every size.
 
 A Button with `expanded` is a disclosure's trigger: `aria-expanded` says whether the region
