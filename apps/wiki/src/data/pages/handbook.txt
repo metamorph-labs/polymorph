@@ -1,0 +1,441 @@
+=== hb-welcome
+Marlow Transit makes the software regional bus operators plan and run their service with. Forty-one of us work on it, from an office in Leeds and from kitchens and spare rooms between Glasgow and Hamburg.
+
+This handbook is how the company works, written down. It is not a contract and it is not finished. If something here is wrong, out of date or missing, fix it: every page has an Edit button and nobody needs permission to use it.
+
+# If you are new
+
+Start with [Your first week](/pages/hb-first-week). It tells you what will happen each day and what you can safely ignore until later.
+
+# If you are looking for a policy
+
+- [Time off and holidays](/pages/hb-time-off)
+- [Expenses](/pages/hb-expenses)
+- [Equipment and home office](/pages/hb-equipment)
+- [Parental leave](/pages/hb-parental)
+- [Where we work](/pages/hb-remote)
+- [Learning budget](/pages/hb-learning)
+
+# If you want to know how we do things
+
+[How we work](/pages/hb-how) is the short version. Under it are the habits that matter most: [writing things down](/pages/hb-writing), [meetings](/pages/hb-meetings) and [how decisions get made](/pages/hb-decisions).
+
+> Note: @{hana} owns this handbook and reads every change. If a policy is unclear, tell her. An unclear policy is a bug, and she would rather hear about it from you than discover it in an exit interview.
+
+=== hb-first-week
+Welcome. Your first week has one goal: by Friday you know who to ask, where things are written down, and you have changed one real thing. Nobody expects more than that, and you should be suspicious of anyone who says they do.
+
+# Before you arrive
+
+Your laptop is posted the week before you start. Turn it on, sign in with the temporary password in the box, and let it update overnight. If it has not arrived three days before your start date, tell @{eamon}, who will know where it is.
+
+You will also get an email from @{hana} with your start time, your buddy's name and one question: what do you want for lunch on Monday.
+
+# Monday
+
+```table
+Time | What | With
+10:00 | Welcome, accounts and a walk round the office or a video tour of it | Hana Lindqvist
+11:00 | How Marlow makes money, in twenty minutes | Mireille Dubois
+12:30 | Lunch | Your team
+14:00 | Your team's tools and current work | Your manager
+16:00 | Stop. Go home, or close the laptop. | —
+```
+
+You will be given a lot of accounts. The only ones that matter today are email, chat, the password manager and this wiki.
+
+# Tuesday and Wednesday
+
+Read. This is the one week nobody will interrupt you for it.
+
+- Everyone reads [How we work](/pages/hb-how) and [Writing things down](/pages/hb-writing).
+- Engineers read [Engineering at Marlow](/pages/eng-start) and set up their machine.
+- Support reads the [Support handbook](/pages/sup-start) and listens in on calls with their buddy.
+- Everyone watches a scheduler build a timetable. @{abena} runs this session on Wednesday afternoons, and it is the most useful hour of the week.
+
+# Thursday
+
+{{t-week-1|Ship something small.}} Fix a typo in the product, correct a page in this wiki, answer a support question with your buddy beside you. The size does not matter. What matters is that you have been through the whole path once, with help, before you need to do it alone.
+
+Thursday is also the engineering meeting at 14:00, where postmortems are reviewed. Everyone is welcome, and it is the fastest way to learn how the system really behaves.
+
+# Friday
+
+A half-hour conversation with your manager: what was confusing, what was missing, what you would change about this page. Then edit this page. Every person who has joined in the last two years has improved it, and the list of things we forgot to tell you is how we find out.
+
+# Things you can ignore for now
+
+- The on-call rota. You will not join it for three months.
+- Any channel with more than thirty people in it. Mute them and catch up on Fridays.
+- Acronyms. There is a [glossary](/pages/hb-glossary), and asking is always fine.
+
+# Your buddy
+
+Your buddy is someone outside your team who joined between six months and two years ago. They remember what was confusing. Ask them the questions you think are too small for your manager: which meeting room has the working screen, whether people really take their holiday, who to ask about expenses. The answers, for the record: the one by the kitchen, yes, and @{eamon}.
+
+=== hb-how
+A handful of habits explain most of how Marlow behaves. None of them is original. We wrote them down because new colleagues kept having to guess.
+
+# We write things down
+
+A decision that lives in someone's head leaves when they do. If you had to ask, the answer belongs on a page. See [Writing things down](/pages/hb-writing).
+
+# We go and look
+
+Our customers run buses, and you cannot understand a depot from a desk. Everyone visits one in their first three months, and most of us go back. The best product ideas we have had came from standing in a control room at half past six in the morning.
+
+# We keep changes small
+
+Small releases, small documents, small meetings. A small thing that is wrong is cheap to fix. A large thing that is wrong gets defended.
+
+# We say what we do not know
+
+"I do not know yet" is a complete and respectable sentence, to a colleague and to a customer. It is far better than a confident guess that someone plans a service around.
+
+# We work normal hours
+
+Operators run from four in the morning until after midnight, and that is exactly why we have an on-call rota: so the rest of us can stop at a sensible time. If you are regularly working evenings, something is wrong with the plan, not with you. Tell your manager.
+
+=== hb-writing
+Marlow is spread over five cities and a lot of part-time schedules. Writing is how work gets from one person to the next without both having to be awake at once. This page is about how to do it well enough that people read it.
+
+# What goes where
+
+```table
+Kind of thing | Where it lives | How long it lasts
+A question with a quick answer | Chat | Days
+A decision, with its reasons | A page in this wiki | Until we change our mind
+How something works | A page in this wiki | As long as the thing does
+What happened this week | Team notes, here | A year or so
+A task | The tracker | Until it is done
+```
+
+If a chat thread reaches a conclusion that someone will need next month, the person who asked writes it up here and posts the link. That is the price of the answer.
+
+# How to write a page people finish
+
+- Put the answer first. "Yes, you can carry over five days" and then the detail.
+- Use the words the reader would search for. Nobody searches for "leave carry-forward provisions".
+- One page, one subject. If the title needs an "and", it is two pages.
+- Short sentences. If you run out of breath reading one aloud, cut it in two.
+- A table for anything with more than three items and more than two properties. A list for steps. A callout for the one thing that will hurt if missed.
+
+# Keeping pages true
+
+A wrong page is worse than no page, because people trust it. Three habits keep ours honest.
+
+1. **Fix what you find.** If you notice something stale while reading, fix it there and then. It takes less time than telling someone.
+2. **Comment on the words.** Select the sentence you doubt and comment on it. The author is told, and the next reader sees that the sentence is in question.
+3. **Review once a year.** A page nobody has confirmed in twelve months says so in a bar at its top. Anyone who knows it is still right can press the button that says so.
+
+> Tip: Follow the pages you depend on. You will be told when they change, and you will read the change note before you read the diff.
+
+# What we do not write
+
+Minutes of meetings that decided nothing. Status updates that restate the tracker. Documents written to prove work was done. If nobody would miss it, do not write it.
+
+=== hb-meetings
+We meet when talking is faster than writing, which is less often than it feels.
+
+# The ones everyone has
+
+```table
+Meeting | When | How long | Who
+Company update | First Monday of the month, 11:00 | 30 min | Everyone
+Engineering meeting | Thursday 14:00 | 45 min | Engineering, anyone welcome
+Team stand-up | Daily, time set by the team | 10 min | The team
+One-to-one | Weekly or fortnightly | 30 min | You and your manager
+```
+
+# Rules we keep
+
+- A meeting has a page with its purpose and what it needs to decide. No page, no meeting.
+- It starts on time and ends five minutes before the half hour, so people can get to the next one.
+- Whoever called it writes what was decided on the page before the day ends.
+- If you are not needed, you are free to leave. Nobody will ask why.
+
+# Quiet time
+
+Tuesday and Thursday mornings have no recurring meetings. Protect them. If you need to book something into one, ask first.
+
+=== hb-decisions
+Most decisions are made by the person doing the work, and they do not need to ask. This page is about the rest.
+
+# Who decides
+
+The person closest to the work decides, after hearing from the people it affects. Their manager can disagree and say so, and can overrule only by taking the decision on themselves, in writing, with their name on it.
+
+# How to ask for a decision
+
+Write a page. One screen, four headings:
+
+1. **What we need to decide**, in one sentence.
+2. **What we could do**, with at least two real choices. "Do nothing" counts.
+3. **What I would do, and why.**
+4. **By when**, and what happens if nobody answers.
+
+Share it with the people affected and give them three working days. Silence is consent. If someone disagrees strongly, talk, and then write down what you agreed.
+
+# Disagree, then commit
+
+You can argue as hard as you like before a decision. Once it is made, you help make it work, including when you lost. If it turns out to be wrong, the page with the reasons is how we learn from it without blaming anyone.
+
+=== hb-people
+The policies that affect your pay, your time and your kit. Each has an owner whose name is on the page.
+
+- [Time off and holidays](/pages/hb-time-off)
+- [Expenses](/pages/hb-expenses)
+- [Equipment and home office](/pages/hb-equipment)
+- [Parental leave](/pages/hb-parental)
+- [Where we work](/pages/hb-remote)
+- [Learning budget](/pages/hb-learning)
+
+If your situation is not covered, ask @{hana}. The answer will usually become a paragraph on one of these pages.
+
+=== hb-time-off
+You get **28 days** of holiday a year, plus the public holidays where you live. We want you to take all of it. People who do not take holiday make worse decisions and train everyone around them to do the same.
+
+# The short version
+
+```table
+What | How much | Notes
+Annual holiday | 28 days | Pro rata if you work part time
+Public holidays | Those of your country | Swap one for another day if you prefer
+Carry over | Up to 5 days | Use them by the end of March
+Sick leave | As needed | Full pay for the first 20 days in a year
+Compassionate leave | Up to 10 days | More if you need it. Ask.
+On-call time in lieu | 1 day for each night woken | Take it within the month
+```
+
+# Booking holiday
+
+Put it in the calendar and tell your team. {{t-off-1|You do not need approval for up to five consecutive days}} with two weeks' notice. For longer, or with less notice, talk to your manager first, who will say yes unless the whole team would be away at once.
+
+The two weeks either side of an operator's big service change, usually late August and early January, are the hardest times to be short of people. You can still take holiday then. Book it early so the team can plan.
+
+# Sick leave
+
+If you are ill, do not work. Tell your manager by whatever means you can manage, and go back to bed. You do not need a doctor's note for the first seven days. Working while ill from home is still working while ill, and we would rather you did not.^{sick-policy}
+
+# The winter break
+
+The company closes between 24 December and 1 January. Those days are a gift and do not come out of your 28. Support and on-call run a reduced rota, and everyone on it gets the days back in January, plus one.
+
+# On-call
+
+A week on call earns a flat payment of £350. Every night you are woken by the pager earns a day off in lieu, to be taken within the month. {{t-off-2|If a shift was rough, take the following day}} without counting it. Nobody is keeping score.
+
+> Note: Part-time colleagues get holiday in proportion to their hours, and the public holidays too. If a public holiday falls on a day you do not work, you get the time back.
+
+# Leaving with holiday left
+
+Untaken holiday is paid in your final salary. Holiday taken beyond what you had earned by your leaving date is not clawed back. We would rather lose a few days' pay than have people ration their rest.
+
+=== hb-expenses
+If you spend your own money on work, you get it back. Submit it within sixty days through the expenses tool, with a photo of the receipt. @{eamon} approves most claims the same day and they are paid with the next salary.
+
+# What you do not need to ask about
+
+```table
+Thing | Limit | Notes
+Train travel | Standard class, any fare | First class if the journey is over 3 hours and the price is close
+Hotel | £140 a night, £190 in London | Book through the travel tool where you can
+Meals while travelling | £45 a day | No receipt needed under £10
+Books and courses | Your learning budget | See Learning budget
+Depot visit | Whatever it takes | Wear the high-visibility vest. We have spares.
+```
+
+# What to ask about first
+
+Anything over £500, any flight, and any software with a subscription. Ask in the operations channel. The answer is nearly always yes, and asking first means we can check whether we already pay for it.
+
+# Company card
+
+If you travel more than once a month, ask for a company card and skip the claims. {{t-exp-1|Receipts are still needed}}, photographed into the tool within the week.
+
+> Warning: Do not put a customer's meal on your own card and claim it without saying who was there. Hospitality has to be recorded with names, for reasons our accountants find more interesting than we do.
+
+=== hb-equipment
+You get a laptop, and whatever else you need to work comfortably wherever you work.
+
+# What everyone gets
+
+- A laptop, replaced every four years or sooner if it slows you down. Engineers and designers get the larger one.
+- A monitor, keyboard and pointing device of your choice, up to £600 in total.
+- A proper chair. If you work from home, we buy one for your home: up to £450, and it is yours to keep after two years.
+- Headphones with a microphone that makes you sound like a person.
+
+# Ordering
+
+Tell @{eamon} what you want and where to send it. If you have a preference, send a link. If you do not, you will get the standard kit, which is good.
+
+# When it breaks
+
+Tell operations the same day. A spare laptop can be with you by courier the next morning, anywhere in the country. Do not struggle on with a broken screen for a week to avoid making a fuss.
+
+# When you leave
+
+The laptop and anything under two years old come back. We send a box and a label.
+
+=== hb-parental
+Every new parent gets the same leave, however they became one: birth, adoption or surrogacy, whichever parent they are.
+
+# What you get
+
+- **26 weeks at full pay.** Take it in one block or in up to three, within the first eighteen months.
+- A further 26 weeks unpaid if you want them, with your job held.
+- A phased return: four days a week at full pay for your first month back.
+
+# How to arrange it
+
+Tell @{hana} as early as you are comfortable. Twelve weeks' notice helps us plan cover, and nobody will hold you to a date that a baby then ignores.
+
+# While you are away
+
+You keep your laptop and your accounts. Nobody will contact you about work. If you would like to hear company news, say so and you will get the monthly update and nothing else.
+
+# Coming back
+
+Your manager will book an hour in your first week back to tell you what changed. You will have missed a lot, and none of it is your job to catch up on in a weekend.
+
+=== hb-remote
+About half of us work from the Leeds office most days. The other half work from home, in the UK, Ireland and Germany. Neither is the default and neither is the exception.
+
+# The office
+
+Second floor, 14 Wharf Street, five minutes from the station. It is open from seven until seven. There are thirty desks, none of them assigned, three meeting rooms and one phone booth that is always occupied.
+
+- **Tuesdays and Thursdays** are when most people are in. If you want company, come then.
+- **Lunch is on the company on Thursdays.** Tell the office channel by Wednesday if you are coming.
+- Dogs are welcome if they are calm. The current office dog is a whippet called Dennis.
+
+# Working from elsewhere
+
+You can work from anywhere in the country your contract names. For up to thirty working days a year you can work from another country, as long as you tell @{hana} first so we can check the tax position.
+
+# Making it fair
+
+A meeting with one remote person is a remote meeting: everyone joins from their own laptop, even if four of them are sitting in the same room. Decisions are written down, so being in the corridor at the right moment is never an advantage.
+
+Twice a year, in May and November, everyone comes to Leeds for three days. Travel and hotels are paid for. These are the only days in the year when attendance is expected.
+
+=== hb-learning
+Everyone has **£1,200 a year** and **five working days** to spend on getting better at their job, or at the job they want next.
+
+# What it covers
+
+Books, courses, conferences, coaching, exam fees, a subscription that teaches you something. If you can explain in a sentence how it helps you, it counts. You do not have to prove it helped afterwards.
+
+# How to use it
+
+Under £200, just buy it and claim it. Over that, tell your manager first, mostly so they can tell you if a colleague already did the course and what they thought.
+
+# Sharing what you learned
+
+Not required, always welcome. A page in the wiki, ten minutes at the company update, or a list of the three things you would tell someone before they went.
+
+The budget does not roll over. Unspent learning budget is the saddest line in the accounts.
+
+=== hb-security
+Our customers trust us with the timetables a quarter of a million people rely on each day, and with their staff's names and shifts. These are the basics that keep that trust.
+
+# The four things
+
+1. **Use the password manager for everything.** No password is typed from memory except the one that opens it.
+2. **Turn on two-step sign-in** wherever it is offered. We issue hardware keys: ask operations.
+3. **Lock your screen** when you leave it, at home too.
+4. **Report anything odd at once**, in the security channel or to @{noor} directly. A false alarm costs ten minutes. A late report costs weeks.
+
+# Customer data
+
+- Never copy a customer's data to your laptop. Use staging, which holds a scrubbed copy.
+- Never paste customer data into a tool we do not have a contract with. That includes the helpful one you found last week.
+- Production access is granted for a task and expires in eight hours.
+
+# If you think you made a mistake
+
+Clicked a link you now doubt, lost a laptop, sent a file to the wrong person: say so immediately. You will not be in trouble. The only security mistake we treat as serious is the one somebody hid.
+
+=== hb-company
+The practical side of the company: who does what, what our words mean, and what we have signed.
+
+- [Who does what](/pages/hb-org)
+- [Glossary](/pages/hb-glossary)
+- [Vendor contracts](/pages/hb-vendors)
+
+=== hb-org
+When you do not know who to ask, start here.
+
+```table
+If it is about | Ask | Or
+Pay, holiday, anything personal | Hana Lindqvist | Your manager
+Expenses, contracts, kit | Eamon Byrne | The operations channel
+An operator's account | Abena Owusu | Tomás Okonkwo
+A support question you cannot answer | Tomás Okonkwo | The support channel
+The timetable editor | Callum Reyes | Jun Takeda
+The live map and alerts | Dev Menon | The Dispatch channel
+Anything that is on fire | Whoever is on call | Noor Haddad
+Design, words in the product | Sofia Marchetti | The design channel
+Reports and numbers | Lukas Brandt | The data channel
+Where the company is going | Mireille Dubois | The monthly update
+```
+
+# Teams
+
+- **Timetable**, 8 people. The editor schedulers plan with.
+- **Dispatch**, 6 people. The live side.
+- **Platform**, 5 people. Everything underneath.
+- **Design**, 4 people, working across both products.
+- **Support and success**, 9 people, in Bristol and Leeds.
+- **People, finance and operations**, 5 people.
+- **Leadership**, 4 people, who also do real work.
+
+=== hb-glossary
+Bus operators have a vocabulary, and we borrowed it. These are the words that confuse new colleagues most.
+
+```table
+Word | Meaning
+Block | Everything one vehicle does in a day, depot to depot
+Dead running | Driving with no passengers, to or from a depot or between trips
+Duty | One driver's shift. Not the same as a block: drivers change vehicles
+Headway | The gap between buses on a route. "A ten-minute headway"
+Layover | Time a bus waits at a terminus before its next trip
+Peak vehicle requirement | The most buses in service at once. What a depot is sized for
+Running board | The printed list of a block's trips, carried in the cab
+Service change | The day a new timetable starts. Usually a Sunday
+Short working | A trip that covers only part of the route
+GTFS | The open file format journey planners read timetables from
+SIRI | The standard most ticket machines report positions in
+```
+
+If a word is missing, add it. If you are not sure what it means, add it with a question mark and someone will finish it.
+
+=== hb-vendors
+What we pay for, who signed, and when each contract renews. @{eamon} keeps this page and the contracts themselves are in the finance drive.
+
+```table
+Vendor | What for | Renews | Notice | Annual cost
+Cloud hosting | Everything that runs | 1 April | 90 days | £412,000
+Map tiles | The maps in both products | 1 September | 60 days | £38,500
+Status page | Operator-facing status | 15 January | 30 days | £2,900
+Pager | On-call alerts | 1 June | 30 days | £6,200
+Password manager | All credentials | 12 November | 30 days | £3,100
+Office lease | 14 Wharf Street | 31 March 2028 | 6 months | £96,000
+```
+
+# Before you sign anything
+
+Anything with a renewal clause goes through operations. It takes a day, and it is how we avoid paying for three tools that do the same job.
+
+> Important: The cloud hosting contract has a committed spend. If you are planning something that would move a large workload elsewhere, talk to @{priya} and @{eamon} before the design is finished, not after.
+
+=== hb-office-2024
+This page planned the move from Calls Landing to 14 Wharf Street. The move is done and the page is kept for the record.
+
+# What moved
+
+Thirty desks, three meeting-room screens, the plotter that prints timetables at full size, and one whippet's bed.
+
+# What we learned
+
+Book the lift. The plotter does not fit up the stairs, and the afternoon we found that out is still talked about.

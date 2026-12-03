@@ -1,0 +1,88 @@
+/** The words of the frame around every page: the navigation, the top bar, the palette, the notices. */
+export const SHELL = {
+  product: 'Brindle',
+  company: 'Marlow Transit',
+  navigation: {
+    wiki: 'Wiki',
+    home: 'Home',
+    search: 'Search',
+    activity: 'Recent changes',
+    people: 'People',
+    spaces: 'Spaces',
+    more: 'More',
+    templates: 'Templates',
+    archive: 'Archive',
+    help: 'Help',
+    settings: 'Settings',
+  },
+  topbar: {
+    palette: 'Search or jump to',
+    newPage: 'New page',
+    account: (name: string) => `Account: ${name}`,
+    profile: 'Your profile',
+    settings: 'Settings',
+    help: 'Help and shortcuts',
+    signOut: 'Sign out',
+  },
+  keys: {
+    palette: 'Search or jump to a page (⌘K)',
+    newPage: 'Start a new page (C)',
+  },
+  palette: {
+    label: 'Search or jump to',
+    placeholder: 'Type a page, a person or a command',
+    empty: 'Nothing by that name. Press Enter on “Search every page” to look inside pages.',
+    escape: 'esc',
+    actions: 'Actions',
+    goTo: 'Go to',
+    people: 'People',
+    appearance: 'Appearance',
+    searchAll: 'Search every page',
+    newPage: 'Start a new page',
+    editThis: 'Edit this page',
+    historyOf: 'See this page’s history',
+    light: 'Use the light mode',
+    dark: 'Use the dark mode',
+    system: 'Follow the device’s mode',
+  },
+  banner: {
+    archived: (when: string) =>
+      `This page was moved to the archive on ${when}. It is kept for the record and may be out of date.`,
+    restore: 'Restore it',
+    restored: 'Back in its space',
+    oldVersion: (number: number, latest: number, when: string) =>
+      `You are reading version ${number} of ${latest}, from ${when}.`,
+    current: 'Read the current version',
+    stale: (when: string) =>
+      `Nobody has confirmed this page since ${when}. Check it before you rely on it.`,
+    confirm: 'It is still right',
+    confirmed: 'Thanks. The page is marked as checked today.',
+    dismiss: 'Hide this notice',
+  },
+  signIn: {
+    title: 'Open the Marlow wiki',
+    description:
+      'Brindle is where Marlow Transit writes things down. This is a demo, so pick who to be.',
+    choose: 'Who are you today?',
+    continue: 'Open the wiki',
+    full: (role: string) => `${role}. Follows pages, has drafts and open comment threads.`,
+    lead: (role: string) => `${role}. Owns the support notes and has a draft in progress.`,
+    fresh: (role: string) => `${role}. Joined this week, follows nothing yet.`,
+    footer: 'Nothing here leaves your browser. Reset the demo data in Settings whenever you like.',
+    artAlt: 'A drawing of pages in a tree, one of them open with lines of writing on it.',
+  },
+  notFound: {
+    title: 'Nothing at this address',
+    body: 'The page may have been moved or deleted, or the link may be wrong.',
+    action: 'Go to the home page',
+    search: 'Search the wiki',
+  },
+  missingPage: {
+    title: 'No page here',
+    body: 'This page does not exist. It may have been deleted for good, or the link may be wrong.',
+    action: 'Go to the home page',
+  },
+  toasts: {
+    signedOut: 'Signed out',
+  },
+} as const
