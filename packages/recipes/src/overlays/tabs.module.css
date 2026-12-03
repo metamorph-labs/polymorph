@@ -301,9 +301,9 @@
   gap: var(--pm-space-6);
 }
 
-/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the room between the
+/* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the room between the
    strip and the panel is one step smaller. */
-@container (width < 40rem) {
+@container (width < 30rem) {
   .root[data-orientation='vertical'] {
     gap: var(--pm-space-5);
   }

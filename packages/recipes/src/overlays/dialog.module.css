@@ -113,17 +113,13 @@
    While it overflows the body is a tab stop, so a reader scrolls it from the
    keyboard, and it takes the focus mark inside its edge.
 
-   The body is the container its content measures (`docs/layout.md`, "Narrow
-   spacing"): a portalled panel has no page around it, so without one a Card or
-   a Stack in the body would answer no container and keep its wide spacing on a
-   phone. Containment takes away a box's own width, and the body has none to
-   lose: it is as wide as the panel, whose width is a measure or the window's. */
+   Below `30rem` the body is the container its content measures (the phone rule
+   below). */
 .body {
   composes: focusRing from '../conventions/focus.module.css';
 
   --pm-dialog-reach: var(--pm-space-2);
 
-  container-type: inline-size;
   min-block-size: 0;
   margin-block: calc(var(--pm-space-5) - var(--pm-dialog-reach)) calc(var(--pm-dialog-reach) * -1);
   margin-inline: calc(var(--pm-dialog-reach) * -1);
@@ -250,6 +246,17 @@
   /* The room above the actions, one step smaller, as on a narrow page. */
   .footer {
     margin-block-start: var(--pm-space-5);
+  }
+
+  /* The body is the container its content measures (`docs/layout.md`, "Narrow
+     spacing"). A portalled panel has no page around it, so without one a Card or
+     a Stack in the body would answer no container and keep its wide spacing on a
+     phone. It is a container only here: on a wider window the panel's width is
+     its size, a reading measure as a page's is, and a measure must not step what
+     it holds. Containment takes away a box's own width, and the body has none to
+     lose here: it is as wide as the window less the panel's padding. */
+  .body {
+    container-type: inline-size;
   }
 }
 

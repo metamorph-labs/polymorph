@@ -239,7 +239,7 @@ export const RECIPE_NUMBERS: readonly RecipeNumber[] = [
   {
     name: 'heroNarrowBelow',
     recipes: ['structure/hero.module.css'],
-    // The title's line. Hero's padding steps at the page's line, which is not read here.
+    // The title's line. Hero's padding steps at the members' narrow line, which is not read here.
     pattern: /@container \(width < (\d+)rem\) \{\s*\.title \{/,
     unit: 'rem',
     doc: "The width below which a Hero's title takes the `display.md` step.",

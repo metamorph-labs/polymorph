@@ -167,13 +167,14 @@
 }
 
 /* The narrow card (`docs/layout.md`, "Narrow spacing"). In a body narrower than
-   `40rem`, a phone, the card fills the width and no longer stands alone on the
+   `30rem`, a phone, the card fills the width and no longer stands alone on the
    page, so the archetype's own inset over Card's goes, Card's inset steps down
    with it, the gaps are one step smaller, and the title is one type step
-   smaller, `text.xl`, as a page's title is. The illustrated layout keeps its own
-   card and title, which its own rules state at a higher specificity, and steps at
-   its own lines below. */
-@container (width < 40rem) {
+   smaller, `text.xl`, as a page's title is. The body is as wide as the window
+   less the page's padding, so on a desktop or a tablet the card is as it was.
+   The illustrated layout keeps its own card and title, which its own rules state
+   at a higher specificity, and steps at its own lines below. */
+@container (width < 30rem) {
   .column,
   .formColumn {
     gap: var(--pm-space-5);

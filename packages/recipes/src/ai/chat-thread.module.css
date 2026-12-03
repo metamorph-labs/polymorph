@@ -39,9 +39,9 @@
   margin-inline: auto;
 }
 
-/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the room between
+/* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the room between
    turns is one step smaller. */
-@container (width < 40rem) {
+@container (width < 30rem) {
   .list {
     gap: var(--pm-space-5);
   }

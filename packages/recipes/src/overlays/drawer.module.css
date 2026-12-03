@@ -200,17 +200,13 @@
    While it overflows the body is a tab stop, as Dialog's is, and it takes the
    focus mark inside its edge.
 
-   The body is the container its content measures, as Dialog's is
-   (`docs/layout.md`, "Narrow spacing"): a Card or a Stack in a side drawer is
-   in a column narrower than `40rem` and steps its large spacing down. The body
-   is as wide as the panel, whose width is its size's or the window's, so
-   containment takes no width from it. */
+   Below `30rem` the body is the container its content measures, as Dialog's is
+   (the phone rule below). */
 .body {
   composes: focusRing from '../conventions/focus.module.css';
 
   --pm-drawer-reach: var(--pm-space-2);
 
-  container-type: inline-size;
   min-block-size: 0;
   margin-block-start: calc(var(--pm-drawer-reach) * -1);
   padding-block-start: var(--pm-drawer-reach);
@@ -225,6 +221,19 @@
 .body:not(:last-child) {
   margin-block-end: calc(var(--pm-drawer-reach) * -1);
   padding-block-end: var(--pm-drawer-reach);
+}
+
+/* The phone register's line (`docs/layout.md`): below `30rem` the body is the
+   container its content measures (`docs/layout.md`, "Narrow spacing"), so a Card
+   or a Stack in a drawer on a phone steps its large spacing down. A portalled
+   panel has no page around it to answer. On a wider window the panel's width is
+   its size, a reading measure as a page's is, and a measure must not step what
+   it holds. The body is as wide as the panel, so containment takes no width from
+   it. `@media` is the overlay class's exemption (`dialog.md`). */
+@media (width < 30rem) {
+  .body {
+    container-type: inline-size;
+  }
 }
 
 .footer {

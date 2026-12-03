@@ -12,13 +12,14 @@
  * `p` never undoes a `px` or a `py`.
  *
  * Narrow steps (`docs/layout.md`, "Narrow spacing"): in a container narrower
- * than `40rem` a gap or a padding of step 6, 7 or 8 is one step smaller. The
+ * than `30rem` a gap or a padding of step 6, 7 or 8 is one step smaller. The
  * nearest container answers, because no element can query its own width: the
  * page a Stack sits on, or the Grid it sits in. Steps 5 and under stay, because
  * they are already the room a narrow column keeps, and steps 9 and 10 stay,
- * because the vocabulary uses them as measures. `40rem` is the line the pages
- * already step their own padding at, a rem literal because a breakpoint is
- * geometry, not theme.
+ * because the vocabulary uses them as measures. `30rem` is the phone register's
+ * line, and it is under every page's reading measure at every density, so a
+ * page's own measure never steps what it holds: only a region that is small
+ * does. It is a rem literal because a breakpoint is geometry, not theme.
  */
 
 .layout {
@@ -80,7 +81,7 @@ ol.layout {
   gap: var(--pm-space-10);
 }
 
-@container (width < 40rem) {
+@container (width < 30rem) {
   .layout[data-gap='6'] {
     gap: var(--pm-space-5);
   }
@@ -140,7 +141,7 @@ ol.layout {
   padding: var(--pm-space-10);
 }
 
-@container (width < 40rem) {
+@container (width < 30rem) {
   .layout[data-p='6'] {
     padding: var(--pm-space-5);
   }
@@ -200,7 +201,7 @@ ol.layout {
   padding-inline: var(--pm-space-10);
 }
 
-@container (width < 40rem) {
+@container (width < 30rem) {
   .layout[data-px='6'] {
     padding-inline: var(--pm-space-5);
   }
@@ -260,7 +261,7 @@ ol.layout {
   padding-block: var(--pm-space-10);
 }
 
-@container (width < 40rem) {
+@container (width < 30rem) {
   .layout[data-py='6'] {
     padding-block: var(--pm-space-5);
   }

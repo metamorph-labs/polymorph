@@ -53,9 +53,9 @@
   padding: var(--pm-space-4) var(--pm-settings-edge);
 }
 
-/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the room between the
+/* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the room between the
    text and the control is one step smaller, and goes to the text. */
-@container (width < 40rem) {
+@container (width < 30rem) {
   .row {
     gap: var(--pm-space-3) var(--pm-space-5);
   }

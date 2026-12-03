@@ -110,12 +110,13 @@
   min-inline-size: 100%;
 }
 
-/* The narrow header (`docs/layout.md`, "Narrow spacing"). In a container narrower than `40rem`
+/* The narrow header (`docs/layout.md`, "Narrow spacing"). In a container narrower than `30rem`
    the title is one type step smaller, `text.xl`, so a phone's title is not a third of its first
    screen, and the room under the header one space step smaller. The whole step swaps, because
    tracking belongs to its step, and the title row's line box follows it. The page the header
-   sits on answers the query, because no element can query its own width. */
-@container (width < 40rem) {
+   sits on answers the query, because no element can query its own width. The line is under
+   every page's reading measure, so a narrow page on a desktop, a form, keeps the wide title. */
+@container (width < 30rem) {
   .header {
     padding-block-end: var(--pm-space-5);
   }

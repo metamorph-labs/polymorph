@@ -36,9 +36,9 @@
   border-radius: var(--pm-radius-lg);
 }
 
-/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the card's padding is
+/* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the card's padding is
    one step smaller, as a Card's inset is. */
-@container (width < 40rem) {
+@container (width < 30rem) {
   .option {
     padding: var(--pm-space-5);
   }

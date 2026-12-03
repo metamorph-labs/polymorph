@@ -391,8 +391,8 @@ button > .content[data-width='fill'] {
   padding-block: var(--pm-space-6);
 }
 
-/* One step less in a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing"). */
-@container (width < 40rem) {
+/* One step less in a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing"). */
+@container (width < 30rem) {
   .table[data-empty] {
     padding-block: var(--pm-space-5);
   }

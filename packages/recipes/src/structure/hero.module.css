@@ -24,10 +24,10 @@
   text-align: center;
 }
 
-/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") each side of the
+/* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") each side of the
    padding is one step smaller. The hero is the container its title measures, so the page around
    it answers this query. */
-@container (width < 40rem) {
+@container (width < 30rem) {
   .hero {
     padding-block: var(--pm-space-7) var(--pm-space-6);
   }

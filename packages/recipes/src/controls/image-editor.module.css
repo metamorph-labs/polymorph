@@ -28,9 +28,9 @@
   border-radius: var(--pm-radius-lg);
 }
 
-/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the dropzone's
+/* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the dropzone's
    padding is one step smaller, as FileUpload's is. */
-@container (width < 40rem) {
+@container (width < 30rem) {
   .dropzone {
     padding: var(--pm-space-5);
   }

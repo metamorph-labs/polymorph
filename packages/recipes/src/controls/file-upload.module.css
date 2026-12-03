@@ -28,9 +28,9 @@
   border-radius: var(--pm-radius-lg);
 }
 
-/* In a container narrower than `40rem` (`docs/layout.md`, "Narrow spacing") the zone's padding
+/* In a container narrower than `30rem` (`docs/layout.md`, "Narrow spacing") the zone's padding
    is one step smaller, and its words keep the width. */
-@container (width < 40rem) {
+@container (width < 30rem) {
   .zone {
     padding: var(--pm-space-5);
   }
