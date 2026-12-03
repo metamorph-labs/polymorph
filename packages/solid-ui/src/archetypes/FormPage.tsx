@@ -5,9 +5,18 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { type JSX } from 'solid-js'
+import { createMemo, mergeProps, onCleanup, type JSX } from 'solid-js'
 
-import { claimSlot, createDerived, elementRef, resolveSlot, scope } from '@polymorph/solid'
+import {
+  claimSlot,
+  createDerived,
+  elementRef,
+  followFormSteps,
+  resolveSlot,
+  scope,
+  watchEffect,
+  type Defaults,
+} from '@polymorph/solid'
 import styles from '@polymorph/recipes/archetypes/form-page.module.css'
 import Inline from '../layout/Inline'
 import PageHeader from '../structure/PageHeader'
@@ -36,14 +45,23 @@ export interface FormPageProps {
    */
   onBack?: () => void
   onSubmit?: () => void
+  /**
+   * Where focus goes when the step of a flow changes after the page is drawn: the new step's
+   * heading, or `none` to leave it where it is, for a product that moves it itself.
+   */
+  stepFocus?: 'heading' | 'none'
   title: string
 }
 
 /** The create/edit screen. */
 export default function FormPage(given: FormPageProps): JSX.Element {
-  const props = claimSlot(given)
+  const props = mergeProps(
+    { stepFocus: 'heading' } as Defaults<FormPageProps, 'stepFocus'>,
+    claimSlot(given),
+  )
   return scope(() => {
     const form = elementRef<HTMLElement>()
+    const page = elementRef<HTMLElement>()
     const leadingActionSlot = resolveSlot(() => props.leadingAction)
     const submit = createDerived(() => (event: Event) => {
       event.preventDefault()
@@ -63,8 +81,22 @@ export default function FormPage(given: FormPageProps): JSX.Element {
           refused.focus()
       })
     })
+    let release1: (() => void) | undefined
+    const effect1 = () => {
+      release1?.()
+      const ran = followFormSteps(page.value, props.stepFocus)
+      release1 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => props.stepFocus),
+      effect1,
+      true,
+    )
+    onCleanup(() => release1?.())
     return (
-      <div class={styles.page} data-member="form-page">
+      <div class={styles.page} data-member="form-page" ref={page.attach}>
         <PageHeader
           title={props.title}
           description={props.description}

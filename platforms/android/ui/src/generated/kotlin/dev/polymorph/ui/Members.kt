@@ -1657,9 +1657,10 @@ fun PMFormPage(
     onBack: (() -> Unit)? = null,
     leadingAction: PMContent? = null,
     onSubmit: (() -> Unit)? = null,
+    stepFocus: PMFormPageStepFocus? = null,
     children: PMContent,
 ) {
-    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, actions = actions, description = description, backLabel = backLabel, onBack = onBack, leadingAction = leadingAction, onSubmit = onSubmit, children = children))
+    PMFormPage.Render(PMFormPageProps(loadStatus = loadStatus, onRetry = onRetry, title = title, actions = actions, description = description, backLabel = backLabel, onBack = onBack, leadingAction = leadingAction, onSubmit = onSubmit, stepFocus = stepFocus, children = children))
 }
 
 /**

@@ -2218,6 +2218,7 @@ extension PMFormPage {
     onBack: (@MainActor () -> Void)? = nil,
     @ViewBuilder leadingAction: () -> LeadingActionContent = { EmptyView() },
     onSubmit: (@MainActor () -> Void)? = nil,
+    stepFocus: PMFormPageStepFocus? = nil,
     @ViewBuilder children: () -> Content
   ) {
     self.init(props: PMFormPageProps(
@@ -2230,6 +2231,7 @@ extension PMFormPage {
       onBack: onBack,
       leadingAction: LeadingActionContent.self == EmptyView.self ? nil : AnyView(leadingAction()),
       onSubmit: onSubmit,
+      stepFocus: stepFocus,
       children: AnyView(children())
     ))
   }

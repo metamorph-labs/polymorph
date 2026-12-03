@@ -6,9 +6,9 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef, watch } from 'vue'
 
-import { useListening } from '@polymorph/vue'
+import { followFormSteps, useListening } from '@polymorph/vue'
 import styles from '@polymorph/recipes/archetypes/form-page.module.css'
 import Inline from '../layout/Inline.vue'
 import PageHeader from '../structure/PageHeader.vue'
@@ -19,12 +19,17 @@ export interface FormPageProps {
    */
   backLabel?: string
   description?: string
+  /**
+   * Where focus goes when the step of a flow changes after the page is drawn: the new step's
+   * heading, or `none` to leave it where it is, for a product that moves it itself.
+   */
+  stepFocus?: 'heading' | 'none'
   title: string
 }
 
 defineOptions({ name: 'FormPage', inheritAttrs: false })
 
-defineProps<FormPageProps>()
+const props = withDefaults(defineProps<FormPageProps>(), { stepFocus: 'heading' })
 const emit = defineEmits<{ back: []; submit: [] }>()
 defineSlots<{
   actions: (props: Record<string, never>) => unknown
@@ -33,6 +38,7 @@ defineSlots<{
 }>()
 const listening = useListening()
 const form = useTemplateRef<HTMLElement>('form')
+const page = useTemplateRef<HTMLElement>('page')
 const submit = computed(() => (event: Event) => {
   event.preventDefault()
   const invalid = form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
@@ -48,10 +54,21 @@ const submit = computed(() => (event: Event) => {
       refused.focus()
   })
 })
+let release1: (() => void) | undefined
+const effect1 = () => {
+  release1?.()
+  const ran = followFormSteps(page.value, props.stepFocus)
+  release1 = () => {
+    ran()
+  }
+}
+onMounted(effect1)
+watch(() => props.stepFocus, effect1, { flush: 'post' })
+onBeforeUnmount(() => release1?.())
 </script>
 
 <template>
-  <div :class="styles.page" data-member="form-page">
+  <div ref="page" :class="styles.page" data-member="form-page">
     <PageHeader
       :title="title"
       :description="description"

@@ -61,12 +61,14 @@ const body: Node[] = [
  * FormPage (`design/archetypes/form-page.md`): the create and edit screen, a
  * reading column. With `submit` handled, the body is a real `<form>`, so
  * Enter submits from any field; a failed submit focuses the first invalid
- * field instead.
+ * field instead. In a flow of steps, the new step's heading takes focus when
+ * the Stepper's step changes (`stepFocus`).
  */
 export default describeMember({
   member: 'FormPage',
   dir: 'archetypes',
   recipe: 'archetypes/form-page',
+  defaults: { stepFocus: lit('heading') },
   derived: {
     // The archetype's own behaviour: on a failed submit, focus the first invalid field. It
     // reads the DOM, where FormField already sets `aria-invalid`, so no second copy of the
@@ -76,7 +78,10 @@ export default describeMember({
     submit:
       "(event: Event) => { event.preventDefault(); const invalid = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (invalid) { invalid.focus(); return } const from = document.activeElement; emit('submit'); requestAnimationFrame(() => { const refused = form?.querySelector<HTMLElement>('[aria-invalid=\"true\"]'); if (refused && (document.activeElement === from || document.activeElement === document.body)) refused.focus() }) }",
   },
-  template: el('div', { class: ['page'], attrs: { ...identity('FormPage') } }, [
+  // The step is the Stepper's, read from the document, so the caller passes no second copy of it.
+  // The call on mount notes the step the page is drawn on, which is no change.
+  effects: [{ watch: 'stepFocus', run: 'followFormSteps(page, stepFocus)', release: 'ran()' }],
+  template: el('div', { class: ['page'], ref: 'page', attrs: { ...identity('FormPage') } }, [
     // The way back when the caller handles `back`.
     pageHeader({ actions: false }),
     cond(

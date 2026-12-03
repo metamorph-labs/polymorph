@@ -3008,6 +3008,12 @@ fun interface PMFormFieldRendering {
 
 // FormPage
 
+/** `FormPage.stepFocus`. */
+enum class PMFormPageStepFocus(val value: String) {
+    Heading("heading"),
+    None("none"),
+}
+
 /** FormPage's props (`design/archetypes/form-page.md`): The create/edit screen. */
 data class PMFormPageProps(
     /**
@@ -3035,6 +3041,11 @@ data class PMFormPageProps(
      */
     val leadingAction: PMContent? = null,
     val onSubmit: (() -> Unit)? = null,
+    /**
+     * Where focus goes when the step of a flow changes after the page is drawn: the new step's
+     * heading, or `none` to leave it where it is, for a product that moves it itself.
+     */
+    val stepFocus: PMFormPageStepFocus? = null,
     /** Cards of FormFields. */
     val children: PMContent,
 )

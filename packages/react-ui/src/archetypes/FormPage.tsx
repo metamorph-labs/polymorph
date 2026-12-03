@@ -1,8 +1,8 @@
 'use client'
 
-import { useRef, type FormEvent, type ReactNode } from 'react'
+import { useEffect, useRef, type FormEvent, type ReactNode } from 'react'
 
-import { memberAttr } from '@polymorph/react'
+import { followFormSteps, memberAttr } from '@polymorph/react'
 import { Inline } from '../layout/Inline'
 import { PageHeader } from '../structure/PageHeader'
 import styles from '@polymorph/recipes/archetypes/form-page.module.css'
@@ -17,6 +17,10 @@ import styles from '@polymorph/recipes/archetypes/form-page.module.css'
  * `onSubmit` wraps the children in a real `<form>`, so Enter submits from any
  * field. The actions row is inside the form, so the submit button is the
  * form's own submit, not a separate click handler.
+ *
+ * In a flow of steps, the page reads the step from the Stepper among its
+ * children. When the step changes, the new step's heading takes focus
+ * (`stepFocus`, `followFormSteps`), so the pressed button does not keep it.
  */
 
 export interface FormPageProps {
@@ -36,6 +40,11 @@ export interface FormPageProps {
    */
   leadingAction?: ReactNode
   onSubmit?: () => void
+  /**
+   * Where focus goes when the step of a flow changes after the page is drawn: the new step's
+   * heading, or `none` to leave it where it is, for a product that moves it itself.
+   */
+  stepFocus?: 'heading' | 'none'
 }
 
 export function FormPage({
@@ -47,8 +56,13 @@ export function FormPage({
   actions,
   leadingAction,
   onSubmit,
+  stepFocus = 'heading',
 }: FormPageProps) {
   const form = useRef<HTMLFormElement>(null)
+  const page = useRef<HTMLDivElement>(null)
+
+  // The step is the Stepper's, read from the document, so the caller passes no second copy of it.
+  useEffect(() => followFormSteps(page.current, stepFocus), [stepFocus])
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -115,7 +129,7 @@ export function FormPage({
   )
 
   return (
-    <div className={styles.page} {...memberAttr('FormPage')}>
+    <div ref={page} className={styles.page} {...memberAttr('FormPage')}>
       <PageHeader title={title} backLabel={backLabel} onBack={onBack} description={description} />
 
       {onSubmit === undefined ? (

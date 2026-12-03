@@ -1,8 +1,13 @@
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
-import { h } from 'vue'
+import { h, nextTick, reactive } from 'vue'
 
 import { FORM_PAGE_LEADING, formPageRowLaw } from '@polymorph/conformance/form-page-row'
+import {
+  FORM_PAGE_STEPS,
+  formPageStepsLaw,
+  type FormPageStepsProps,
+} from '@polymorph/conformance/form-page-steps'
 import { installTestTheme } from '@polymorph/engine/testing'
 
 import Button from '../controls/Button.vue'
@@ -10,6 +15,7 @@ import FormField from '../controls/FormField.vue'
 import Input from '../controls/Input.vue'
 import { mount } from '../mount'
 import Card from '../structure/Card.vue'
+import Stepper from '../structure/Stepper.vue'
 import FormPage from './FormPage.vue'
 import { states } from './form-page.states'
 
@@ -76,5 +82,60 @@ formPageRowLaw({
     const entry = states.entries.find((candidate) => candidate.name === FORM_PAGE_LEADING)
     if (entry === undefined) throw new Error(`FormPage's fixture has no "${FORM_PAGE_LEADING}"`)
     return mount(() => entry.render())
+  },
+})
+
+/**
+ * Where focus goes when the step of a FormPage's flow changes, as
+ * `@polymorph/conformance/form-page-steps` states it for every web shell. The
+ * flow's props are state the render reads, as an application holds them.
+ */
+formPageStepsLaw({
+  shell: 'Vue',
+  async mount(props) {
+    const held = reactive<FormPageStepsProps>({ ...props })
+    await mount(() =>
+      h(
+        FormPage,
+        { title: 'Set up Northwind', stepFocus: held.stepFocus },
+        {
+          actions: () => [
+            h(Button, { variant: 'outline', tone: 'neutral', label: 'Back' }),
+            h(Button, { label: 'Continue' }),
+          ],
+          default: () => [
+            h(Stepper, {
+              steps: FORM_PAGE_STEPS.map((label, index) => ({
+                label,
+                ...(held.invalid === true && index === held.step ? { error: true } : {}),
+              })),
+              activeIndex: held.step,
+            }),
+            h(
+              Card,
+              { title: FORM_PAGE_STEPS[held.step] },
+              {
+                default: () => [
+                  h(
+                    FormField,
+                    {
+                      label: 'Name',
+                      ...(held.invalid === true ? { error: 'Name the file' } : {}),
+                    },
+                    { default: () => [h(Input)] },
+                  ),
+                ],
+              },
+            ),
+          ],
+        },
+      ),
+    )
+    return {
+      set(next) {
+        Object.assign(held, next)
+        return nextTick()
+      },
+    }
   },
 })

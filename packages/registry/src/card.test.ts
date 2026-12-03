@@ -211,8 +211,12 @@ const card = renderSystemCard(registry)
  * characters), the same two names, less a character where SplitPane's `end`
  * became optional and ten where two phrases of the card's prose were
  * shortened.
+ *
+ * It also includes FormPage's `stepFocus` (11 characters), the way out for a
+ * product that moves focus itself when a flow's step changes, which FormPage
+ * otherwise moves to the new step's heading.
  */
-const BUDGET_CHARS = 41_303
+const BUDGET_CHARS = 41_314
 /**
  * A platform card says, for every adapted member, how it renders there, which
  * the web card never has to; those notes are the only thing that makes the

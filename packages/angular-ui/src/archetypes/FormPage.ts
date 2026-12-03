@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { Component, ViewEncapsulation, input, output } from '@angular/core'
+import { Component, DestroyRef, ViewEncapsulation, inject, input, output } from '@angular/core'
 
 import {
   MEMBER_PROVIDERS,
@@ -14,8 +14,10 @@ import {
   SlotTemplate,
   derived,
   elementRef,
+  followFormSteps,
   presence,
   useMember,
+  watchEffect,
 } from '@polymorph/angular'
 import styles from '@polymorph/recipes/archetypes/form-page.module.css'
 import { Inline, type InlineProps } from '../layout/Inline'
@@ -28,6 +30,11 @@ export interface FormPageProps {
    */
   backLabel?: string
   description?: string
+  /**
+   * Where focus goes when the step of a flow changes after the page is drawn: the new step's
+   * heading, or `none` to leave it where it is, for a product that moves it itself.
+   */
+  stepFocus?: 'heading' | 'none'
   title: string
 }
 
@@ -45,6 +52,7 @@ export interface FormPageProps {
 <div
 [attr.class]="e1()"
 data-member="form-page"
+[pmRef]="page"
 ><pm-page-header
 [title]="e2()"
 [description]="e3()"
@@ -103,6 +111,16 @@ export class FormPage {
    */
   readonly backLabel = input<FormPageProps['backLabel']>(undefined)
   readonly description = input<FormPageProps['description']>(undefined)
+  /**
+   * Where focus goes when the step of a flow changes after the page is drawn: the new step's
+   * heading, or `none` to leave it where it is, for a product that moves it itself.
+   */
+  readonly stepFocus = input<
+    Exclude<FormPageProps['stepFocus'], undefined>,
+    FormPageProps['stepFocus']
+  >('heading', {
+    transform: (value: FormPageProps['stepFocus']) => (value === undefined ? 'heading' : value),
+  })
   readonly title = input.required<FormPageProps['title']>()
   /**
    * Returns to where the page was reached from, drawn with `backLabel`.
@@ -114,11 +132,13 @@ export class FormPage {
     props: {
       backLabel: () => this.backLabel(),
       description: () => this.description(),
+      stepFocus: () => this.stepFocus(),
       title: () => this.title(),
     },
   })
   protected readonly $p = this.$.props
   protected readonly form = elementRef<HTMLElement>()
+  protected readonly page = elementRef<HTMLElement>()
   protected readonly submit = derived(() => (event: Event) => {
     event.preventDefault()
     const invalid = this.form.value?.querySelector<HTMLElement>('[aria-invalid="true"]')
@@ -134,6 +154,16 @@ export class FormPage {
         refused.focus()
     })
   })
+  private release1: (() => void) | undefined
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.release1?.())
+    watchEffect(
+      () => this.$p.stepFocus,
+      () => this.effect1(),
+      true,
+    )
+  }
 
   protected e1() {
     return styles.page
@@ -264,5 +294,13 @@ export class FormPage {
     if (this.$.listening(this.onSubmit, 'onSubmit')) return undefined as never
     if (this.$.filled('leadingAction')) return undefined as never
     return true
+  }
+
+  private effect1(): void {
+    this.release1?.()
+    const ran = followFormSteps(this.page.value, this.$p.stepFocus)
+    this.release1 = () => {
+      ran()
+    }
   }
 }

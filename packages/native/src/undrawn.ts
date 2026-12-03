@@ -342,6 +342,16 @@ export const UNDRAWN: readonly UndrawnProps[] = [
     android: ['Dialog', 'Drawer'],
   },
   {
+    props: ['stepFocus'],
+    reason:
+      'It moves focus to the new step’s heading when the Stepper among the page’s children ' +
+      'changes its step. The page’s children are a view the app passes, which the page cannot ' +
+      'read into, so it finds neither the Stepper’s step nor the step’s heading. An app that ' +
+      'moves VoiceOver’s or TalkBack’s focus on a new step does so itself.',
+    ios: ['FormPage'],
+    android: ['FormPage'],
+  },
+  {
     props: ['crossOrigin', 'fetchPriority', 'loading', 'referrerPolicy', 'srcSet'],
     reason:
       'They steer a browser’s fetch. A request from an app has no origin to cross and carries ' +
