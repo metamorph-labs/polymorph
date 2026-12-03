@@ -31,6 +31,10 @@
   /* Containing block for the title's stretched target. */
   position: relative;
   display: flex;
+
+  /* A row too narrow for its text beside its meta and its trailing part sends those to a line
+     of their own, at the row's end (`.text`, `.meta`, `.trailing` below). */
+  flex-wrap: wrap;
   gap: var(--pm-space-3);
   align-items: center;
   min-block-size: var(--pm-control-height-lg);
@@ -88,10 +92,16 @@
 }
 
 /* A flex item is as wide as its content at least. With no minimum the column
-   shrinks, and a long word breaks, so an item never widens its container. */
+   shrinks, and a long word breaks, so an item never widens its container.
+
+   The column grows from a least measure, not from nothing. The meta and the trailing part
+   never shrink, so in a narrow row they left the text a word a line, and a long word broke
+   inside itself. Where the row cannot hold the measure beside them they wrap to the next
+   line and the text takes the whole first one. In a row with room nothing wraps, and the
+   text takes what is left as before. */
 .text {
   display: flex;
-  flex: 1;
+  flex: 1 1 calc(var(--pm-space-10) * 2);
   flex-direction: column;
   gap: var(--pm-space-1);
   align-items: flex-start;
@@ -140,6 +150,18 @@
 
 .meta {
   white-space: nowrap;
+}
+
+/* On a line of their own the meta and the trailing part sit at the row's end, where they
+   sit beside the text. Beside the text the margin is nothing, because the text has taken
+   the room. One margin only, on whichever comes first: two would share the room and leave
+   the first in the middle. */
+.meta {
+  margin-inline-start: auto;
+}
+
+.text + .trailing {
+  margin-inline-start: auto;
 }
 
 /* states -------------------------------------------------------------------- */

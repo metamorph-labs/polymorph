@@ -404,7 +404,7 @@ export const LIBRARY = {
   description: 'Every question the team has saved. Open one to change it, or start a new one.',
   new: 'New report',
   search: 'Search reports',
-  searchPlaceholder: 'Search by name, tag or description',
+  searchPlaceholder: 'Search reports',
   kind: 'Kind',
   anyKind: 'Any kind',
   folder: 'Folder',

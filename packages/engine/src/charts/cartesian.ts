@@ -491,7 +491,11 @@ export function cartesianGeometry(input: CartesianInput): CartesianGeometry | nu
      * their *width*. On a horizontal chart they stack down the y axis, so the
      * limit is a **line box**; the gutter handles the width. Measuring width in
      * both cases would show only one long agent name on a horizontal chart,
-     * which is the case horizontal orientation exists for.
+     * which is the case horizontal orientation exists for. A line box holds
+     * its own leading, so stacked labels need no gap between them, as the
+     * Heatmap's row labels need none: with the side-by-side gap a row had to
+     * be two and a half lines tall to keep its name, and a chart of seven
+     * categories in the standard frame named every other bar.
      */
     const each = vertical
       ? categories.reduce(
@@ -499,7 +503,7 @@ export function cartesianGeometry(input: CartesianInput): CartesianGeometry | nu
           0,
         )
       : ESTIMATED_AXIS_TEXT_PX * 1.5
-    const fits = labelCapacity(bandLength, each, LABEL_GAP_PX)
+    const fits = labelCapacity(bandLength, each, vertical ? LABEL_GAP_PX : 0)
     const kept = new Set(thinLabels(domainLabels, fits))
     categoryTicks = domainLabels
       .filter((entry) => kept.has(entry))
