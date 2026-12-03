@@ -19,11 +19,13 @@ import {
   cell,
   derived,
   elementRef,
+  fitTableColumns,
   isTemplate,
   measured,
   mountEffect,
   uniqueId,
   useMember,
+  watchEffect,
   type Content,
   type Each,
   type NodeTemplate,
@@ -50,6 +52,12 @@ export interface DataTableColumn<Row> {
   numeric?: boolean
   /** The column's width: its content's when absent. */
   width?: DataTableColumnWidth
+  /**
+   * The column may leave a `fit` table that has no room for it, and this is its place in
+   * the order columns leave in: the lowest first. A column without one never leaves, and
+   * neither do the first column, which names the row, and the sorted column.
+   */
+  hideOrder?: number
 }
 
 export type DataTableColumnWidth = 'fill'
@@ -452,6 +460,7 @@ export class DataTable<Row> {
   protected readonly $p = this.$.props
   protected readonly uid = uniqueId()
   protected readonly ownExpanded = cell(() => this.$p.defaultExpanded ?? new Set<string>())
+  protected readonly hidden = cell(() => [] as readonly string[])
   protected readonly root = elementRef<HTMLElement>()
   protected readonly selectable = derived(() => this.$p.selection !== undefined)
   protected readonly expandable = measured(() => this.$p.rowDetail !== undefined)
@@ -467,8 +476,27 @@ export class DataTable<Row> {
       ((rowName: string | undefined): string =>
         rowName === undefined ? 'Details' : `Details for ${rowName}`),
   )
+  protected readonly shown = derived(() =>
+    this.hidden.value.length === 0
+      ? this.$p.columns
+      : this.$p.columns.filter((column) => !this.hidden.value.includes(column.key)),
+  )
+  protected readonly refit = derived(() => () => {
+    const next =
+      this.$p.overflow === 'fit'
+        ? fitTableColumns(
+            this.root.value as HTMLElement | null,
+            this.$p.columns,
+            this.hidden.value,
+            [this.$p.sort?.key],
+          )
+        : this.hidden.value.length === 0
+          ? this.hidden.value
+          : []
+    if (next !== this.hidden.value) this.hidden.value = next
+  })
   protected readonly span = derived(
-    () => this.$p.columns.length + (this.selectable.value ? 1 : 0) + 1,
+    () => this.shown.value.length + (this.selectable.value ? 1 : 0) + 1,
   )
   protected readonly ids = derived(() => this.$p.data.map((row) => this.$p.getRowId(row)))
   protected readonly selectedCount = derived(() => this.$p.selection?.size ?? 0)
@@ -538,11 +566,26 @@ export class DataTable<Row> {
     this.$.emit(this.onExpandedChange, 'onExpandedChange', next)
   })
   protected readonly template = isTemplate
-  private release1: (() => void) | undefined
+  private release2: (() => void) | undefined
+  private release3: (() => void) | undefined
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => this.release1?.())
-    mountEffect(() => this.effect1())
+    watchEffect(
+      () => [
+        this.$p.data,
+        this.$p.columns,
+        this.$p.sort?.key,
+        this.$p.overflow,
+        this.hidden.value,
+        this.$p.loading,
+      ],
+      () => this.effect1(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release2?.())
+    mountEffect(() => this.effect2())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
   }
 
   protected e1() {
@@ -729,7 +772,7 @@ export class DataTable<Row> {
 
   e36() {
     if (this.empty.value) return undefined as never
-    return this.$p.columns
+    return this.shown.value
   }
 
   protected e37(column: Each<ReturnType<DataTable<Row>['e36']>>) {
@@ -824,7 +867,7 @@ export class DataTable<Row> {
   e52() {
     if (this.empty.value) return undefined as never
     if (!this.$p.loading) return undefined as never
-    return this.$p.columns
+    return this.shown.value
   }
 
   protected e53(column: Each<ReturnType<DataTable<Row>['e52']>>) {
@@ -1005,7 +1048,7 @@ export class DataTable<Row> {
   e73() {
     if (this.empty.value) return undefined as never
     if (this.$p.loading) return undefined as never
-    return this.$p.columns
+    return this.shown.value
   }
 
   protected e74(column: Each<ReturnType<DataTable<Row>['e73']>>) {
@@ -1164,7 +1207,24 @@ export class DataTable<Row> {
   }
 
   private effect1(): void {
-    this.release1?.()
+    this.refit.value()
+  }
+
+  private effect2(): void {
+    this.release2?.()
+    const run = () => {
+      requestAnimationFrame(() => this.refit.value())
+    }
+    const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+    for (const element of [this.root.value]) if (element) resize?.observe(element)
+    this.release2 = () => {
+      resize?.disconnect()
+    }
+    run()
+  }
+
+  private effect3(): void {
+    this.release3?.()
     const ran = agentMember({
       member: 'DataTable',
       element: () => this.root.value,
@@ -1179,6 +1239,7 @@ export class DataTable<Row> {
         selection: [...(this.$p.selection ?? [])],
         expanded: [...this.open.value],
         loading: this.$p.loading,
+        hidden: [...this.hidden.value],
       }),
       actions: {
         'sort-ascending': {
@@ -1195,7 +1256,7 @@ export class DataTable<Row> {
         },
       },
     })
-    this.release1 = () => {
+    this.release3 = () => {
       ran()
     }
   }

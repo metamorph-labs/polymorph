@@ -1,11 +1,19 @@
 'use client'
 
-import { Fragment, useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import {
+  Fragment,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 
 import { Button } from '../controls/Button'
 import { Checkbox } from '../controls/Checkbox'
 import { Inline } from '../layout/Inline'
-import { memberAttr, useAgentMember } from '@polymorph/react'
+import { fitTableColumns, memberAttr, useAgentMember } from '@polymorph/react'
 import styles from '@polymorph/recipes/structure/data-table.module.css'
 import { EmptyState, type EmptyStateProps } from './EmptyState'
 import { Skeleton } from './Skeleton'
@@ -56,6 +64,12 @@ export interface DataTableColumn<Row> {
   numeric?: boolean
   /** The column's width: its content's when absent. */
   width?: DataTableColumnWidth
+  /**
+   * The column may leave a `fit` table that has no room for it, and this is its place in the
+   * order columns leave in: the lowest first. A column without one never leaves, and neither do
+   * the first column, which names the row, and the sorted column.
+   */
+  hideOrder?: number
 }
 
 export interface DataTableSort {
@@ -104,6 +118,9 @@ export interface DataTableRowDetail<Row> {
 
 /** The uncontrolled expansion's first value without `defaultExpanded`: every row closed. */
 const NONE_EXPANDED: ReadonlySet<string> = new Set()
+
+/** No column has left the table. */
+const NONE_HIDDEN: readonly string[] = []
 
 export interface DataTableProps<Row> {
   columns: DataTableColumn<Row>[]
@@ -249,6 +266,10 @@ export function DataTable<Row>({
   const selectable = selection !== undefined
   const expandable = rowDetail !== undefined
   const ids = data.map(getRowId)
+  // The columns that left a `fit` table for want of room (`fitTableColumns`), by key, and the
+  // columns drawn. The table measures its own region, never the viewport.
+  const [hidden, setHidden] = useState(NONE_HIDDEN)
+  const shown = hidden.length === 0 ? columns : columns.filter((c) => !hidden.includes(c.key))
   const [ownExpanded, setOwnExpanded] = useState(defaultExpanded ?? NONE_EXPANDED)
   const open = expanded ?? ownExpanded
   const detailsLabel = messages.detailsLabel ?? DEFAULT_DETAILS_LABEL
@@ -257,7 +278,7 @@ export function DataTable<Row>({
   // hold one.
   const detailPrefix = useId()
   // A detail row spans every column, the selection and expansion columns included.
-  const span = columns.length + (selectable ? 1 : 0) + 1
+  const span = shown.length + (selectable ? 1 : 0) + 1
   // The bar counts the whole selection, which a bulk action acts on. The header
   // checkbox reflects only this page's rows, which its click affects.
   const selectedCount = selection?.size ?? 0
@@ -332,6 +353,36 @@ export function DataTable<Row>({
     now.changeExpanded(next)
   }
 
+  // Which columns fit: measured after each commit that can change what the columns ask for or
+  // which column is kept, and again whenever the table's width changes. A measurement that
+  // finds the same columns out sets nothing, so a commit that leaves or brings back a column
+  // measures once more and stops. `scroll` keeps every column.
+  const refit = useRef(() => {})
+  const sortKey = sort?.key
+  useLayoutEffect(() => {
+    refit.current = () => {
+      const next =
+        overflow === 'fit' ? fitTableColumns(root.current, columns, hidden, [sortKey]) : NONE_HIDDEN
+      if (next !== hidden) setHidden(next)
+    }
+    refit.current()
+  }, [columns, data, hidden, loading, overflow, sortKey])
+  useEffect(() => {
+    const node = root.current
+    if (node === null || typeof ResizeObserver === 'undefined') return
+    // The first report, and after it only a change of width: a column that leaves makes the
+    // rows taller, and that is no reason to measure again.
+    let width: number | undefined
+    const observer = new ResizeObserver(() => {
+      const now = node.getBoundingClientRect().width
+      if (now === width) return
+      width = now
+      refit.current()
+    })
+    observer.observe(node)
+    return () => observer.disconnect()
+  }, [])
+
   /** Sorts by a column as its header's press does, unless it is sorted that way already. */
   const sortBy = (key: string, direction: SortDirection) => {
     if (sort?.key === key && sort.direction === direction) return
@@ -355,6 +406,7 @@ export function DataTable<Row>({
       selection: [...(selection ?? [])],
       expanded: [...open],
       loading,
+      hidden: [...hidden],
     }),
     actions: {
       'sort-ascending': { argument: 'id', run: (key) => sortBy(key, 'asc') },
@@ -438,7 +490,7 @@ export function DataTable<Row>({
                   </Table.Header>
                 ) : null}
 
-                {columns.map((column) => (
+                {shown.map((column) => (
                   <Table.Header
                     key={column.key}
                     numeric={column.numeric}
@@ -481,7 +533,7 @@ export function DataTable<Row>({
                           <Skeleton shape="circle" size={4} />
                         </Table.Cell>
                       ) : null}
-                      {columns.map((column) => (
+                      {shown.map((column) => (
                         <Table.Cell key={column.key} numeric={column.numeric}>
                           <Content column={column}>
                             <Skeleton textStep="sm" />
@@ -548,7 +600,7 @@ export function DataTable<Row>({
                             ) : null}
                           </Table.Cell>
                         ) : null}
-                        {columns.map((column) => (
+                        {shown.map((column) => (
                           <Table.Cell key={column.key} numeric={column.numeric}>
                             <Content column={column}>
                               {column.cell ? column.cell(row) : defaultCell(row, column.key)}

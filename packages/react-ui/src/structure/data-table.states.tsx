@@ -79,6 +79,15 @@ const filling: DataTableColumn<Ticket>[] = COLUMNS.map((column) =>
 )
 
 /**
+ * The same columns, where the requester and then the status may leave a table
+ * that has no room for them.
+ */
+const LEAVING: Readonly<Record<string, number>> = { requester: 1, status: 2 }
+const leaving: DataTableColumn<Ticket>[] = filling.map((column) =>
+  LEAVING[column.key] === undefined ? column : { ...column, hideOrder: LEAVING[column.key] },
+)
+
+/**
  * An expandable table. `getRowName` returns the row's own name, which the
  * disclosure's name is made from ("Details for …").
  */
@@ -185,6 +194,11 @@ export const states: ComponentStates = {
       name: 'scroll — every column keeps its own width and the table pans',
       render: () => <DataTable {...base} columns={filling} overflow="scroll" />,
       expect: { 'data-overflow': 'scroll' },
+    },
+    {
+      name: 'columns that leave — the requester, then the status, leave a table with no room for them',
+      render: () => <DataTable {...base} columns={leaving} />,
+      expect: { 'data-overflow': 'fit' },
     },
     {
       name: 'with a pagination row',

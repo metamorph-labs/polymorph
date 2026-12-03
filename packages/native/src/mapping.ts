@@ -742,6 +742,12 @@ export const SHAPES: Readonly<Record<string, Shape>> = {
         optional: true,
         doc: 'The column’s width: its content’s when absent; `fill` takes the room the others leave.',
       },
+      {
+        name: 'hideOrder',
+        type: 'number',
+        optional: true,
+        doc: 'The column may leave a table with no room for it; the lowest order leaves first.',
+      },
     ],
   },
   DataTableMessages: {

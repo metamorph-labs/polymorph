@@ -6,9 +6,18 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef, type VNode } from 'vue'
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  useId,
+  useTemplateRef,
+  watch,
+  type VNode,
+} from 'vue'
 
-import { agentMember, useListening, useTrackedSlots } from '@polymorph/vue'
+import { agentMember, fitTableColumns, useListening, useTrackedSlots } from '@polymorph/vue'
 import styles from '@polymorph/recipes/structure/data-table.module.css'
 import Button from '../controls/Button.vue'
 import Checkbox from '../controls/Checkbox.vue'
@@ -31,6 +40,12 @@ export interface DataTableColumn<Row> {
   numeric?: boolean
   /** The column's width: its content's when absent. */
   width?: DataTableColumnWidth
+  /**
+   * The column may leave a `fit` table that has no room for it, and this is its place in
+   * the order columns leave in: the lowest first. A column without one never leaves, and
+   * neither do the first column, which names the row, and the sorted column.
+   */
+  hideOrder?: number
 }
 
 export type DataTableColumnWidth = 'fill'
@@ -151,6 +166,7 @@ const slots = useTrackedSlots(callerSlots)
 const uid = useId()
 const listening = useListening()
 const ownExpanded = ref(props.defaultExpanded ?? new Set<string>())
+const hidden = ref([] as readonly string[])
 const root = useTemplateRef<HTMLElement>('root')
 const selectable = computed(() => props.selection !== undefined)
 const expandable = computed(() => slots.rowDetail)
@@ -166,7 +182,23 @@ const detailsLabel = computed(
     ((rowName: string | undefined): string =>
       rowName === undefined ? 'Details' : `Details for ${rowName}`),
 )
-const span = computed(() => props.columns.length + (selectable.value ? 1 : 0) + 1)
+const shown = computed(() =>
+  hidden.value.length === 0
+    ? props.columns
+    : props.columns.filter((column) => !hidden.value.includes(column.key)),
+)
+const refit = computed(() => () => {
+  const next =
+    props.overflow === 'fit'
+      ? fitTableColumns(root.value as HTMLElement | null, props.columns, hidden.value, [
+          props.sort?.key,
+        ])
+      : hidden.value.length === 0
+        ? hidden.value
+        : []
+  if (next !== hidden.value) hidden.value = next
+})
+const span = computed(() => shown.value.length + (selectable.value ? 1 : 0) + 1)
 const ids = computed(() => props.data.map((row) => props.getRowId(row)))
 const selectedCount = computed(() => props.selection?.size ?? 0)
 const selectedHere = computed(() => ids.value.filter((id) => props.selection?.has(id)).length)
@@ -223,9 +255,33 @@ const closeDetail = computed(() => (id: string) => {
   ownExpanded.value = next
   emit('expandedChange', next)
 })
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  refit.value()
+}
+onMounted(effect1)
+watch(
+  () => [props.data, props.columns, props.sort?.key, props.overflow, hidden.value, props.loading],
+  effect1,
+  { flush: 'post' },
+)
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const run = () => {
+    requestAnimationFrame(() => refit.value())
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [root.value]) if (element) resize?.observe(element)
+  release2 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+onMounted(effect2)
+onBeforeUnmount(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'DataTable',
     element: () => root.value,
@@ -240,6 +296,7 @@ const effect1 = () => {
       selection: [...(props.selection ?? [])],
       expanded: [...open.value],
       loading: props.loading,
+      hidden: [...hidden.value],
     }),
     actions: {
       'sort-ascending': {
@@ -256,12 +313,12 @@ const effect1 = () => {
       },
     },
   })
-  release1 = () => {
+  release3 = () => {
     ran()
   }
 }
-onMounted(effect1)
-onBeforeUnmount(() => release1?.())
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
 </script>
 
 <template>
@@ -322,7 +379,7 @@ onBeforeUnmount(() => release1?.())
               {{ detailsLabel(undefined) }}
             </span>
           </TableHeader>
-          <template v-for="column in columns" :key="column.key">
+          <template v-for="column in shown" :key="column.key">
             <TableHeader
               :numeric="column.numeric"
               :sortable="column.sortable"
@@ -346,7 +403,7 @@ onBeforeUnmount(() => release1?.())
               <TableCell v-if="expandable">
                 <Skeleton shape="circle" :size="4" />
               </TableCell>
-              <template v-for="column in columns" :key="column.key">
+              <template v-for="column in shown" :key="column.key">
                 <TableCell :numeric="column.numeric">
                   <span :class="styles.content" :data-width="column.width">
                     <Skeleton textStep="sm" />
@@ -395,7 +452,7 @@ onBeforeUnmount(() => release1?.())
                   />
                 </span>
               </TableCell>
-              <template v-for="column in columns" :key="column.key">
+              <template v-for="column in shown" :key="column.key">
                 <TableCell :numeric="column.numeric">
                   <span :class="styles.content" :data-width="column.width">
                     <template v-if="typeof cellOf(column, row) === 'string'">{{

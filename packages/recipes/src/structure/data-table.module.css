@@ -82,6 +82,14 @@ button > .content {
   min-inline-size: var(--pm-data-table-floor);
 }
 
+/* While the table reads which columns fit (`fitTableColumns`), the root carries
+ * `data-measuring` and the grid is drawn at its least width, where each column
+ * is as wide as the least it asks for. The two writes happen in one task, so
+ * this width is never painted. */
+.table[data-measuring] table[role='grid'] {
+  inline-size: 0;
+}
+
 .content[data-width='fill'] {
   inline-size: var(--pm-data-table-fill-size);
   min-inline-size: max(var(--pm-data-table-fill-least), 100%);

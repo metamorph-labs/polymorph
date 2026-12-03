@@ -192,6 +192,8 @@ export const ENGINE_HELPERS: readonly string[] = [
   'tableSortColumns',
   'tableSort',
   'pressTableSort',
+  // Which of a DataTable's columns leave it for want of room.
+  'fitTableColumns',
   // What an agent picks among a chart's marks, read through its reading, and how.
   'chartMarks',
   'chooseChartMark',

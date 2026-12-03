@@ -125,7 +125,7 @@ const content = (children: readonly Node[], header = false) =>
   )
 
 /** A data cell: the column's own rendering, a node or text, else the row's value as text. */
-const dataCell = each('columns', 'column', 'column.key', [
+const dataCell = each('shown', 'column', 'column.key', [
   member(
     'TableCell',
     { numeric: 'column.numeric' },
@@ -200,7 +200,7 @@ const head: Node = member(
                     },
                   ),
                 ]),
-                each('columns', 'column', 'column.key', [
+                each('shown', 'column', 'column.key', [
                   member(
                     'TableHeader',
                     {
@@ -267,7 +267,7 @@ const body: Node = member(
                           },
                         ),
                       ]),
-                      each('columns', 'column', 'column.key', [
+                      each('shown', 'column', 'column.key', [
                         member(
                           'TableCell',
                           { numeric: 'column.numeric' },
@@ -383,6 +383,13 @@ const filling = COLUMNS.map((column) =>
   column.key === 'subject' ? { ...column, width: 'fill' } : column,
 )
 
+// The same columns, where the requester and then the status may leave a table that has no
+// room for them.
+const LEAVING: Readonly<Record<string, number>> = { requester: 1, status: 2 }
+const leaving = filling.map((column) =>
+  LEAVING[column.key] === undefined ? column : { ...column, hideOrder: LEAVING[column.key] },
+)
+
 // An expandable table. `getRowName` returns the row's own name, which the disclosure's name
 // is made from ("Details for …").
 const expandable = {
@@ -431,6 +438,12 @@ export default describeMember({
       numeric?: boolean
       /** The column's width: its content's when absent. */
       width?: DataTableColumnWidth
+      /**
+       * The column may leave a \`fit\` table that has no room for it, and this is its place in
+       * the order columns leave in: the lowest first. A column without one never leaves, and
+       * neither do the first column, which names the row, and the sorted column.
+       */
+      hideOrder?: number
     }`,
     // How wide a column is. Without one, a column is as wide as its content and wraps at a body
     // cell's measure. `fill` takes the room the other columns leave and wraps its text there.
@@ -473,7 +486,11 @@ export default describeMember({
   },
   // The open rows while the caller passes no `expanded`: the rows `defaultExpanded` names
   // at first, else every row closed.
-  state: { ownExpanded: 'defaultExpanded ?? new Set<string>()' },
+  // The keys of the columns that left a `fit` table for want of room (`fitTableColumns`).
+  state: {
+    ownExpanded: 'defaultExpanded ?? new Set<string>()',
+    hidden: '[] as readonly string[]',
+  },
   derived: {
     selectable: 'selection !== undefined',
     expandable: 'slots.rowDetail',
@@ -482,8 +499,16 @@ export default describeMember({
     canExpand: '(row: Row): boolean => isRowExpandable?.(row) ?? true',
     detailsLabel:
       "messages.detailsLabel ?? ((rowName: string | undefined): string => (rowName === undefined ? 'Details' : `Details for ${rowName}`))",
-    // A detail row spans every column, the selection and expansion columns included.
-    span: 'columns.length + (selectable ? 1 : 0) + 1',
+    // The columns drawn: every column but those that left.
+    shown:
+      'hidden.length === 0 ? columns : columns.filter((column) => !hidden.includes(column.key))',
+    // Which columns fit, measured in the table's own region. A measurement that finds the same
+    // columns out returns `hidden` itself and sets nothing, so a change that leaves or brings
+    // back a column measures once more and stops. `scroll` keeps every column.
+    refit:
+      "() => { const next = overflow === 'fit' ? fitTableColumns(root as HTMLElement | null, columns, hidden, [sort?.key]) : hidden.length === 0 ? hidden : []; if (next !== hidden) hidden = next }",
+    // A detail row spans every column drawn, the selection and expansion columns included.
+    span: 'shown.length + (selectable ? 1 : 0) + 1',
     ids: 'data.map((row) => getRowId(row))',
     // The bar counts the whole selection, which a bulk action acts on. The header checkbox
     // reflects only this page's rows, which its click affects.
@@ -521,6 +546,14 @@ export default describeMember({
     closeDetail:
       "(id: string) => { if (!open.has(id)) return; const element = root as HTMLElement | null; const detailId = CSS.escape(`${uid}-detail-${ids.indexOf(id)}`); if (element?.querySelector(`#${detailId}`)?.matches(':focus-within') === true) element.querySelector<HTMLElement>(`[aria-controls=\"${detailId}\"]`)?.focus(); const next = new Set(open); next.delete(id); ownExpanded = next; emit('expandedChange', next) }",
   },
+  // The columns are measured after every change that can alter what they ask for or which
+  // column is kept, and in the frame after the table's size changes. A column that leaves or
+  // comes back changes the table's height, and a size change in the frame that reported one
+  // is a notification the observer cannot deliver, which the browser reports as an error.
+  effects: [
+    { watch: '[data, columns, sort?.key, overflow, hidden, loading]', run: 'refit()' },
+    { resize: ['root'], run: 'requestAnimationFrame(() => refit())' },
+  ],
   // The spec's `agent` fence. A column is a choice by its key, and one that is not sortable is
   // disabled; a sort asks as a header's press does, unless the column is sorted that way already.
   // The row Checkboxes and disclosures are members of their own, listed within the table beside
@@ -535,6 +568,7 @@ export default describeMember({
       selection: '[...(selection ?? [])]',
       expanded: '[...open]',
       loading: 'loading',
+      hidden: '[...hidden]',
     },
     actions: {
       'sort-ascending': {
@@ -741,6 +775,11 @@ export default describeMember({
       name: 'scroll — every column keeps its own width and the table pans',
       props: { ...base, columns: filling, overflow: 'scroll' },
       expect: { 'data-overflow': 'scroll' },
+    },
+    {
+      name: 'columns that leave — the requester, then the status, leave a table with no room for them',
+      props: { ...base, columns: leaving },
+      expect: { 'data-overflow': 'fit' },
     },
     {
       name: 'with a pagination row',

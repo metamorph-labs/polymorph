@@ -12,6 +12,7 @@ import {
   Render,
   agentMember,
   bindSnippet,
+  fitTableColumns,
   joinSlot,
   watchEffect,
   type RenderNode,
@@ -40,6 +41,12 @@ export interface DataTableColumn<Row> {
   numeric?: boolean
   /** The column's width: its content's when absent. */
   width?: DataTableColumnWidth
+  /**
+   * The column may leave a `fit` table that has no room for it, and this is its place in
+   * the order columns leave in: the lowest first. A column without one never leaves, and
+   * neither do the first column, which names the row, and the sorted column.
+   */
+  hideOrder?: number
 }
 
 export type DataTableColumnWidth = 'fill'
@@ -222,6 +229,7 @@ const slots = {
 }
 // svelte-ignore state_referenced_locally
 let ownExpanded = $state(defaultExpanded ?? new Set<string>())
+let hidden = $state([] as readonly string[])
 let root = $state<HTMLElement | null>(null)
 const selectable = $derived(selection !== undefined)
 const expandable = $derived(slots.rowDetail)
@@ -232,7 +240,19 @@ const detailsLabel = $derived(
     ((rowName: string | undefined): string =>
       rowName === undefined ? 'Details' : `Details for ${rowName}`),
 )
-const span = $derived(columns.length + (selectable ? 1 : 0) + 1)
+const shown = $derived(
+  hidden.length === 0 ? columns : columns.filter((column) => !hidden.includes(column.key)),
+)
+const refit = $derived(() => {
+  const next =
+    overflow === 'fit'
+      ? fitTableColumns(root as HTMLElement | null, columns, hidden, [sort?.key])
+      : hidden.length === 0
+        ? hidden
+        : []
+  if (next !== hidden) hidden = next
+})
+const span = $derived(shown.length + (selectable ? 1 : 0) + 1)
 const ids = $derived(data.map((row) => getRowId(row)))
 const selectedCount = $derived(selection?.size ?? 0)
 const selectedHere = $derived(ids.filter((id) => selection?.has(id)).length)
@@ -285,9 +305,28 @@ const closeDetail = $derived((id: string) => {
   ownExpanded = next
   onExpandedChange?.(next)
 })
-let release1: (() => void) | undefined
 const effect1 = () => {
-  release1?.()
+  refit()
+}
+watchEffect(effect1, { watch: () => [data, columns, sort?.key, overflow, hidden, loading] })
+let release2: (() => void) | undefined
+const effect2 = () => {
+  release2?.()
+  const run = () => {
+    requestAnimationFrame(() => refit())
+  }
+  const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+  for (const element of [root]) if (element) resize?.observe(element)
+  release2 = () => {
+    resize?.disconnect()
+  }
+  run()
+}
+watchEffect(effect2)
+onDestroy(() => release2?.())
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const ran = agentMember({
     member: 'DataTable',
     element: () => root,
@@ -302,6 +341,7 @@ const effect1 = () => {
       selection: [...(selection ?? [])],
       expanded: [...open],
       loading: loading,
+      hidden: [...hidden],
     }),
     actions: {
       'sort-ascending': {
@@ -318,12 +358,12 @@ const effect1 = () => {
       },
     },
   })
-  release1 = () => {
+  release3 = () => {
     ran()
   }
 }
-watchEffect(effect1)
-onDestroy(() => release1?.())
+watchEffect(effect3)
+onDestroy(() => release3?.())
 </script>
 
 {@render joined.start?.()
@@ -377,7 +417,7 @@ onDestroy(() => release1?.())
                 ><span class={styles.expandLabel} data-undrawn="">{detailsLabel(undefined)}</span
               ></TableHeader
             >{/if
-            }{#each columns as column (column.key)
+            }{#each shown as column (column.key)
               }<TableHeader
                 numeric={column.numeric}
                 sortable={column.sortable}
@@ -396,7 +436,7 @@ onDestroy(() => release1?.())
               }<TableRow
                 >{#if selectable}<TableCell><Skeleton shape="circle" size={4} /></TableCell>{/if
                 }{#if expandable}<TableCell><Skeleton shape="circle" size={4} /></TableCell>{/if
-                }{#each columns as column (column.key)
+                }{#each shown as column (column.key)
                   }<TableCell numeric={column.numeric}
                     ><span class={styles.content} data-width={column.width}
                       ><Skeleton textStep="sm"
@@ -443,7 +483,7 @@ onDestroy(() => release1?.())
                     >{/if
                   }</TableCell
                 >{/if
-                }{#each columns as column (column.key)
+                }{#each shown as column (column.key)
                   }<TableCell numeric={column.numeric}
                     ><span class={styles.content} data-width={column.width}
                       >{#if typeof cellOf(column, row) === 'string'

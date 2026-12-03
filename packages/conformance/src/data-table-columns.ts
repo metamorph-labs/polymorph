@@ -2,7 +2,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { installTestTheme } from '@polymorph/engine/testing'
 
-import type { MountAdapter, Mounted } from './run'
+import type { MountAdapter, Mounted, Override } from './run'
 
 /**
  * The law for how a DataTable's columns meet the width they are given
@@ -15,14 +15,24 @@ import type { MountAdapter, Mounted } from './run'
  * and gives it up before the table pans, down to a floor of two of `--pm-space-10`. Every other
  * column keeps its own width at every width of the box. At `scroll` every column keeps
  * its own width, so the same columns pan at a width where `fit` fits them.
+ *
+ * A column with a `hideOrder` leaves a `fit` table that still does not fit, the lowest order
+ * first, and comes back when the box has room for it again. The sorted column stays whatever its
+ * order, and a table that cannot fit once every such column has left pans. At `scroll` no column
+ * leaves.
  */
 
 const FILLS = 'a column that fills — it takes the room the other columns leave'
 const SCROLLS = 'scroll — every column keeps its own width and the table pans'
+const LEAVES =
+  'columns that leave — the requester, then the status, leave a table with no room for them'
 
 /** The fixture's columns, by key; `subject` is the one that fills. */
 const KEYS = ['subject', 'requester', 'status', 'minutes'] as const
 const FILL = 'subject'
+/** The columns that may leave, in the order they leave. */
+const FIRST = 'requester'
+const SECOND = 'status'
 
 /** A box wide enough for every column, and one narrower than the least the columns ask for. */
 const WIDE = 1400
@@ -50,9 +60,9 @@ export function dataTableColumnsLaw(shell: string, adapter: MountAdapter): void 
     })
 
     /** The entry, mounted in a box `width` pixels wide. */
-    async function at(state: string, width: number) {
+    async function at(state: string, width: number, overrides?: Record<string, Override>) {
       mounted?.unmount()
-      const shown = await adapter.mount('DataTable', { state })
+      const shown = await adapter.mount('DataTable', { state, ...(overrides ? { overrides } : {}) })
       mounted = shown
       shown.root.style.inlineSize = `${width}px`
       const grid = await vi.waitFor(() => {
@@ -77,6 +87,16 @@ export function dataTableColumnsLaw(shell: string, adapter: MountAdapter): void 
 
     /** Whether the table is wider than the region it is drawn in, so the region pans. */
     const pans = (port: HTMLElement) => port.scrollWidth > port.clientWidth + 0.5
+
+    /** The keys of the columns the table draws, in order, once they have settled to `expected`. */
+    async function drawn(box: HTMLElement, expected: readonly string[]): Promise<void> {
+      await vi.waitFor(() => {
+        const keys = Array.from(box.querySelectorAll('thead [data-column]')).map((header) =>
+          header.getAttribute('data-column'),
+        )
+        expect(keys).toEqual(expected)
+      })
+    }
 
     it('gives a fill column the room the others leave, and keeps theirs', async () => {
       const { grid, port } = await at(FILLS, WIDE)
@@ -125,6 +145,52 @@ export function dataTableColumnsLaw(shell: string, adapter: MountAdapter): void 
       }
       const panned = await at(SCROLLS, between)
       expect(pans(panned.port), `scroll pans at ${between}px`).toBe(true)
+    })
+
+    it('leaves the columns that may leave in their order, and brings them back with room', async () => {
+      // The least the columns ask for in `fit`, read where they pan, and the room a box of a
+      // given width gives the table.
+      const least = await at(FILLS, NARROW)
+      const floor = least.grid.getBoundingClientRect().width
+      const own = columns(least.grid)
+      const frame = NARROW - least.port.clientWidth
+      const box = (room: number) => Math.round(room + frame)
+      const first = own[FIRST] as number
+      const second = own[SECOND] as number
+
+      const wide = await at(LEAVES, WIDE)
+      await drawn(wide.box, KEYS)
+
+      // Room for every column but the first to leave.
+      const one = await at(LEAVES, box(floor - first / 2))
+      await drawn(one.box, ['subject', 'status', 'minutes'])
+      expect(pans(one.port), 'the table fits once the requester has left').toBe(false)
+
+      // Room for neither.
+      one.box.style.inlineSize = `${box(floor - first - second / 2)}px`
+      await drawn(one.box, ['subject', 'minutes'])
+      expect(pans(one.port)).toBe(false)
+
+      // No room even without them: the table pans and clips nothing.
+      one.box.style.inlineSize = `${NARROW / 2}px`
+      await drawn(one.box, ['subject', 'minutes'])
+      expect(pans(one.port), 'a table that cannot fit pans').toBe(true)
+
+      // Room again: they come back in the reverse order.
+      one.box.style.inlineSize = `${box(floor - first / 2)}px`
+      await drawn(one.box, ['subject', 'status', 'minutes'])
+      one.box.style.inlineSize = `${WIDE}px`
+      await drawn(one.box, KEYS)
+    })
+
+    it('keeps the sorted column, and leaves none at scroll', async () => {
+      const sorted = await at(LEAVES, NARROW, { sort: { key: FIRST, direction: 'asc' } })
+      await drawn(sorted.box, ['subject', 'requester', 'minutes'])
+      expect(pans(sorted.port)).toBe(true)
+
+      const scrolled = await at(LEAVES, NARROW, { overflow: 'scroll' })
+      await drawn(scrolled.box, KEYS)
+      expect(pans(scrolled.port)).toBe(true)
     })
   })
 }

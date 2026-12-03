@@ -5,7 +5,7 @@
  * framework-neutral description. Never edit it by hand: change the description and
  * run `pnpm shells`.
  */
-import { createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
+import { createMemo, createUniqueId, mergeProps, onCleanup, onMount, type JSX } from 'solid-js'
 
 import {
   Each,
@@ -16,9 +16,11 @@ import {
   createDerived,
   createKept,
   elementRef,
+  fitTableColumns,
   itemOf,
   resolveSlot,
   scope,
+  watchEffect,
   type Defaults,
 } from '@polymorph/solid'
 import styles from '@polymorph/recipes/structure/data-table.module.css'
@@ -43,6 +45,12 @@ export interface DataTableColumn<Row> {
   numeric?: boolean
   /** The column's width: its content's when absent. */
   width?: DataTableColumnWidth
+  /**
+   * The column may leave a `fit` table that has no room for it, and this is its place in
+   * the order columns leave in: the lowest first. A column without one never leaves, and
+   * neither do the first column, which names the row, and the sorted column.
+   */
+  hideOrder?: number
 }
 
 export type DataTableColumnWidth = 'fill'
@@ -182,6 +190,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
     const root = elementRef<HTMLElement>()
     const paginationSlot = resolveSlot(() => props.pagination)
     const ownExpanded = createCell(props.defaultExpanded ?? new Set<string>())
+    const hidden = createCell([] as readonly string[])
     const selectable = createDerived(() => props.selection !== undefined)
     const expandable = createDerived(() => props.rowDetail !== undefined)
     const open = createDerived(() => props.expanded ?? ownExpanded.value)
@@ -196,7 +205,23 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
         ((rowName: string | undefined): string =>
           rowName === undefined ? 'Details' : `Details for ${rowName}`),
     )
-    const span = createDerived(() => props.columns.length + (selectable.value ? 1 : 0) + 1)
+    const shown = createDerived(() =>
+      hidden.value.length === 0
+        ? props.columns
+        : props.columns.filter((column) => !hidden.value.includes(column.key)),
+    )
+    const refit = createDerived(() => () => {
+      const next =
+        props.overflow === 'fit'
+          ? fitTableColumns(root.value as HTMLElement | null, props.columns, hidden.value, [
+              props.sort?.key,
+            ])
+          : hidden.value.length === 0
+            ? hidden.value
+            : []
+      if (next !== hidden.value) hidden.value = next
+    })
+    const span = createDerived(() => shown.value.length + (selectable.value ? 1 : 0) + 1)
     const ids = createDerived(() => props.data.map((row) => props.getRowId(row)))
     const selectedCount = createDerived(() => props.selection?.size ?? 0)
     const selectedHere = createDerived(
@@ -258,9 +283,39 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
       ownExpanded.value = next
       props.onExpandedChange?.(next)
     })
-    let release1: (() => void) | undefined
     const effect1 = () => {
-      release1?.()
+      refit.value()
+    }
+    watchEffect(
+      createMemo(() => [
+        props.data,
+        props.columns,
+        props.sort?.key,
+        props.overflow,
+        hidden.value,
+        props.loading,
+      ]),
+      effect1,
+      true,
+    )
+    let release2: (() => void) | undefined
+    const effect2 = () => {
+      release2?.()
+      const run = () => {
+        requestAnimationFrame(() => refit.value())
+      }
+      const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
+      for (const element of [root.value]) if (element) resize?.observe(element)
+      release2 = () => {
+        resize?.disconnect()
+      }
+      run()
+    }
+    onMount(effect2)
+    onCleanup(() => release2?.())
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const ran = agentMember({
         member: 'DataTable',
         element: () => root.value,
@@ -275,6 +330,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
           selection: [...(props.selection ?? [])],
           expanded: [...open.value],
           loading: props.loading,
+          hidden: [...hidden.value],
         }),
         actions: {
           'sort-ascending': {
@@ -291,12 +347,12 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
           },
         },
       })
-      release1 = () => {
+      release3 = () => {
         ran()
       }
     }
-    onMount(effect1)
-    onCleanup(() => release1?.())
+    onMount(effect3)
+    onCleanup(() => release3?.())
     return (
       <div
         class={styles.table}
@@ -367,7 +423,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                     </span>
                   </TableHeader>
                 ) : null}
-                <Each of={props.columns} by={(column) => column.key} renew>
+                <Each of={shown.value} by={(column) => column.key} renew>
                   {(column) => (
                     <TableHeader
                       numeric={column.numeric}
@@ -406,7 +462,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                           <Skeleton shape="circle" size={4} />
                         </TableCell>
                       ) : null}
-                      <Each of={props.columns} by={(column) => column.key} renew>
+                      <Each of={shown.value} by={(column) => column.key} renew>
                         {(column) => (
                           <TableCell numeric={column.numeric}>
                             <span class={styles.content} data-width={column.width}>
@@ -480,7 +536,7 @@ export default function DataTable<Row>(given: DataTableProps<Row>): JSX.Element 
                             ) : null}
                           </TableCell>
                         ) : null}
-                        <Each of={props.columns} by={(column) => column.key} renew>
+                        <Each of={shown.value} by={(column) => column.key} renew>
                           {(column) => (
                             <TableCell numeric={column.numeric}>
                               <span class={styles.content} data-width={column.width}>
