@@ -126,10 +126,14 @@
   align-items: center;
 }
 
+/* The status stands on the name's first line, one name line tall, so beside a name of two
+   lines it reads as that name's status and does not float between the name and its line. */
 .trailing {
   display: flex;
   flex: none;
   align-items: center;
+  align-self: flex-start;
+  min-block-size: calc(var(--pm-text-md-line-height) * var(--pm-text-md-size));
 }
 
 /* The name over its line. A flex item is at least as wide as its content by default, so a long

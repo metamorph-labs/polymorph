@@ -3,8 +3,6 @@ import {
   Badge,
   Card,
   Grid,
-  Heading,
-  Inline,
   ListPage,
   Progress,
   Skeleton,
@@ -43,22 +41,12 @@ export function ProjectsPage() {
               key={project.id}
               href={paths.project(project.id)}
               label={words.cardLabel(project.name)}
+              title={project.name}
+              description={lead === undefined ? undefined : words.lead(lead.name)}
+              trailing={<Badge variant="outline">{project.key}</Badge>}
             >
               {loaded ? (
                 <Stack gap={4}>
-                  <Stack gap={1}>
-                    <Inline gap={3} justify="between" align="center">
-                      <Heading level={2} size="md">
-                        {project.name}
-                      </Heading>
-                      <Badge variant="outline">{project.key}</Badge>
-                    </Inline>
-                    {lead === undefined ? null : (
-                      <Text size="sm" tone="secondary">
-                        {words.lead(lead.name)}
-                      </Text>
-                    )}
-                  </Stack>
                   <Text size="sm" lines={3}>
                     {project.summary}
                   </Text>

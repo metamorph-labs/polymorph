@@ -1,5 +1,6 @@
 import { useState } from 'react'
 
+import { Icon } from '@polymorph/react'
 import {
   Button,
   Card,
@@ -103,7 +104,10 @@ export function ProjectsPage() {
                     <ContextMenu entries={entries(project)}>
                       <Card
                         title={project.name}
-                        headingLevel={2}
+                        leading={<Icon name={project.icon} />}
+                        description={
+                          last === undefined ? words.card.quiet : words.card.active(dayText(last))
+                        }
                         href={paths.project(project.id)}
                         label={words.card.openNamed(project.name)}
                       >
@@ -117,11 +121,6 @@ export function ProjectsPage() {
                               plural(chats.length, 'conversation'),
                               plural(count(state.artifacts), 'artifact'),
                             ].join(' · ')}
-                          </Text>
-                          <Text size="sm" tone="secondary">
-                            {last === undefined
-                              ? words.card.quiet
-                              : words.card.active(dayText(last))}
                           </Text>
                         </Stack>
                       </Card>

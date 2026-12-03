@@ -34,19 +34,13 @@ export function CustomersPage() {
             as="article"
             href={paths.story(story.slug)}
             label={words.read(story.business)}
+            title={story.person}
+            description={`${story.role}, ${story.place}`}
+            leading={<Avatar name={story.person} />}
           >
-            <Stack gap={5}>
-              <Inline gap={3} align="center">
-                <Avatar name={story.person} size="lg" />
-                <Stack gap={0}>
-                  <Text size="sm">{story.person}</Text>
-                  <Text size="sm" tone="secondary">
-                    {`${story.role}, ${story.place}`}
-                  </Text>
-                </Stack>
-              </Inline>
-              <Stack gap={3}>
-                <Heading level={2} size="lg">
+            <Stack gap={4}>
+              <Stack gap={2}>
+                <Heading level={3} size="md">
                   {story.title}
                 </Heading>
                 <Text tone="secondary">{story.summary}</Text>
