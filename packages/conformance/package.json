@@ -24,6 +24,7 @@
     "./notice-motion": "./src/notice-motion.ts",
     "./spring-marks": "./src/spring-marks.ts",
     "./month-travel": "./src/month-travel.ts",
+    "./rail-fold": "./src/rail-fold.ts",
     "./toast-timer": "./src/toast-timer.ts",
     "./focus-after-removal": "./src/focus-after-removal.ts",
     "./error-summary": "./src/error-summary.ts",

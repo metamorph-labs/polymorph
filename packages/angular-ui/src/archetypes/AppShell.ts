@@ -120,113 +120,114 @@ export interface AppShellOwner {
 <div
 [attr.class]="e1()"
 [attr.data-collapsed]="e2()"
-[attr.data-navigation]="e3()"
-[attr.data-bar]="e4()"
-[attr.data-drawer]="e5()"
+[attr.data-moved]="e3()"
+[attr.data-navigation]="e4()"
+[attr.data-bar]="e5()"
+[attr.data-drawer]="e6()"
 data-member="app-shell"
 [pmRef]="frame"
 ><!-- skip -->
 <a
-[attr.class]="e6()"
+[attr.class]="e7()"
 href="#content"
-[attr.inert]="e7()"
+[attr.inert]="e8()"
 (click)="h1()"
->{{ e8() }}</a>
-@if (e9()) {<!-- banner -->
+>{{ e9() }}</a>
+@if (e10()) {<!-- banner -->
 <div
-[attr.class]="e10()"
-[attr.inert]="e11()"
+[attr.class]="e11()"
+[attr.inert]="e12()"
 ><ng-container [pmSlotOutlet]="'banner'" [pmSlotOf]="$" /></div>}
 <!-- sidebar -->
 <nav
-[attr.class]="e12()"
-[attr.id]="e13()"
-[attr.aria-label]="e14()"
+[attr.class]="e13()"
+[attr.id]="e14()"
+[attr.aria-label]="e15()"
 tabindex="-1"
 [pmRef]="rail"
 ><!-- railHead -->
 <div
-[attr.class]="e15()"
->@if (e16()) {<!-- brand -->
+[attr.class]="e16()"
+>@if (e17()) {<!-- brand -->
 <div
-[attr.class]="e17()"
+[attr.class]="e18()"
 ><ng-container [pmSlotOutlet]="'brand'" [pmSlotOf]="$" /></div>}
 <!-- toggle -->
 <div
-[attr.class]="e18()"
+[attr.class]="e19()"
 [pmRef]="railToggle"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e19()"
-[icon]="e20()"
-[label]="e21()"
+[iconOnly]="e20()"
+[icon]="e21()"
+[label]="e22()"
 (click)="h2()"
 ></pm-button></div></div>
 <!-- nav -->
 <div
-[attr.class]="e22()"
+[attr.class]="e23()"
 ><ng-container [pmSlotOutlet]="'sidebar'" [pmSlotOf]="$" /></div>
-@if (e23()) {<!-- sidebarFooter -->
+@if (e24()) {<!-- sidebarFooter -->
 <div
-[attr.class]="e24()"
+[attr.class]="e25()"
 ><ng-container [pmSlotOutlet]="'sidebarFooter'" [pmSlotOf]="$" /></div>}</nav>
 <!-- topbar -->
 <header
-[attr.class]="e25()"
-[attr.inert]="e7()"
+[attr.class]="e26()"
+[attr.inert]="e8()"
 ><!-- leading -->
 <div
-[attr.class]="e26()"
+[attr.class]="e27()"
 ><!-- drawerToggle -->
 <span
-[attr.class]="e27()"
+[attr.class]="e28()"
 [pmRef]="drawerToggle"
 ><pm-button
 variant="ghost"
 tone="neutral"
 size="sm"
-[iconOnly]="e19()"
+[iconOnly]="e20()"
 icon="menu"
-[label]="e28()"
-[expanded]="e29()"
-[aria-controls]="e30()"
+[label]="e29()"
+[expanded]="e30()"
+[aria-controls]="e31()"
 (click)="h3()"
 ></pm-button></span>
-@if (e31()) {@if (template(e32())) {<ng-container [pmRender]="e32()" />} @else {{{ e32() }}}}</div>
+@if (e32()) {@if (template(e33())) {<ng-container [pmRender]="e33()" />} @else {{{ e33() }}}}</div>
 <!-- trailing -->
 <div
-[attr.class]="e26()"
->@if (e33()) {@if (template(e34())) {<ng-container [pmRender]="e34()" />} @else {{{ e34() }}}}</div></header>
-@if (e35()) {<!-- scrim -->
+[attr.class]="e27()"
+>@if (e34()) {@if (template(e35())) {<ng-container [pmRender]="e35()" />} @else {{{ e35() }}}}</div></header>
+@if (e36()) {<!-- scrim -->
 <button
-[attr.class]="e36()"
+[attr.class]="e37()"
 type="button"
-[attr.aria-label]="e37()"
+[attr.aria-label]="e38()"
 (click)="h4()"
 ></button>}
 <!-- content -->
 <main
 pmPageTransition
-[transitionKey]="e38()"
-[pending]="e39()"
-[ribbon]="e40()"
-[attr.class]="e41()"
+[transitionKey]="e39()"
+[pending]="e40()"
+[ribbon]="e41()"
+[attr.class]="e42()"
 id="content"
-[attr.inert]="e7()"
->@if (e42()) {<!-- page -->
+[attr.inert]="e8()"
+>@if (e43()) {<!-- page -->
 <div
-[attr.class]="e43()"
+[attr.class]="e44()"
 ><ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" /></div>} @else {<ng-container [pmSlotOutlet]="'default'" [pmSlotOf]="$" />}</main>
-@if (e44()) {<!-- dock -->
+@if (e45()) {<!-- dock -->
 <div
-[attr.class]="e45()"
-[attr.inert]="e46()"
+[attr.class]="e46()"
+[attr.inert]="e47()"
 ><ng-container [pmSlotOutlet]="'dock'" [pmSlotOf]="$" /></div>}
 <!-- announcer -->
 <div
-[attr.class]="e47()"
+[attr.class]="e48()"
 role="status"
 [pmRef]="announcer"
 ></div></div>`,
@@ -302,6 +303,7 @@ export class AppShell {
   protected readonly uncontrolled = cell(() => this.$p.defaultCollapsed ?? false)
   protected readonly drawer = cell(() => false)
   protected readonly fits = cell(() => true)
+  protected readonly moved = cell(() => false)
   protected readonly announcer = elementRef<HTMLElement>()
   protected readonly drawerToggle = elementRef<HTMLElement>()
   protected readonly frame = elementRef<HTMLElement>()
@@ -329,45 +331,50 @@ export class AppShell {
     this.$.emit(this.onCollapsedChange, 'onCollapsedChange', next)
   })
   protected readonly template = isTemplate
-  private release2: (() => void) | undefined
   private release3: (() => void) | undefined
-  private release5: (() => void) | undefined
+  private release4: (() => void) | undefined
   private release6: (() => void) | undefined
   private release7: (() => void) | undefined
   private release8: (() => void) | undefined
+  private release9: (() => void) | undefined
 
   constructor() {
     this.$.owner = getters<AppShellOwner>({ collapsed: () => this.isCollapsed.value })
     watchEffect(
-      () => this.drawer.value,
+      () => this.isCollapsed.value,
       () => this.effect1(),
       false,
     )
-    inject(DestroyRef).onDestroy(() => this.release2?.())
-    mountEffect(() => this.effect2())
-    inject(DestroyRef).onDestroy(() => this.release3?.())
-    mountEffect(() => this.effect3())
     watchEffect(
-      () => this.$p.transitionKey,
-      () => this.effect4(),
+      () => this.drawer.value,
+      () => this.effect2(),
       false,
     )
-    inject(DestroyRef).onDestroy(() => this.release5?.())
-    mountEffect(() => this.effect5())
-    inject(DestroyRef).onDestroy(() => this.release6?.())
+    inject(DestroyRef).onDestroy(() => this.release3?.())
+    mountEffect(() => this.effect3())
+    inject(DestroyRef).onDestroy(() => this.release4?.())
+    mountEffect(() => this.effect4())
     watchEffect(
-      () => this.wantsBar.value,
-      () => this.effect6(),
-      true,
+      () => this.$p.transitionKey,
+      () => this.effect5(),
+      false,
     )
+    inject(DestroyRef).onDestroy(() => this.release6?.())
+    mountEffect(() => this.effect6())
     inject(DestroyRef).onDestroy(() => this.release7?.())
     watchEffect(
-      () => [this.$p.transitionKey, this.$p.pending],
+      () => this.wantsBar.value,
       () => this.effect7(),
       true,
     )
     inject(DestroyRef).onDestroy(() => this.release8?.())
-    mountEffect(() => this.effect8())
+    watchEffect(
+      () => [this.$p.transitionKey, this.$p.pending],
+      () => this.effect8(),
+      true,
+    )
+    inject(DestroyRef).onDestroy(() => this.release9?.())
+    mountEffect(() => this.effect9())
   }
 
   protected e1() {
@@ -379,22 +386,26 @@ export class AppShell {
   }
 
   protected e3() {
-    return this.$p.navigation === 'top' ? 'top' : undefined
+    return this.moved.value ? '' : undefined
   }
 
   protected e4() {
-    return this.bar.value ? '' : undefined
+    return this.$p.navigation === 'top' ? 'top' : undefined
   }
 
   protected e5() {
-    return this.drawer.value ? '' : undefined
+    return this.bar.value ? '' : undefined
   }
 
   protected e6() {
-    return styles.skip
+    return this.drawer.value ? '' : undefined
   }
 
   protected e7() {
+    return styles.skip
+  }
+
+  protected e8() {
     return presence(this.drawer.value)
   }
 
@@ -402,62 +413,62 @@ export class AppShell {
     focusFromScript(this.frame.value?.querySelector<HTMLElement>(':scope > main'))
   }
 
-  protected e8() {
+  protected e9() {
     return this.say.value.skipToContent ?? 'Skip to content'
   }
 
-  protected e9() {
-    return this.$.filled('banner')
-  }
-
   protected e10() {
-    if (!this.$.filled('banner')) return undefined as never
-    return styles.banner
+    return this.$.filled('banner')
   }
 
   protected e11() {
     if (!this.$.filled('banner')) return undefined as never
-    return presence(this.drawer.value)
+    return styles.banner
   }
 
   protected e12() {
-    return styles.sidebar
+    if (!this.$.filled('banner')) return undefined as never
+    return presence(this.drawer.value)
   }
 
   protected e13() {
-    return this.uid
+    return styles.sidebar
   }
 
   protected e14() {
-    return this.say.value.primaryNavigation
+    return this.uid
   }
 
   protected e15() {
-    return styles.railHead
+    return this.say.value.primaryNavigation
   }
 
   protected e16() {
-    return this.$.filled('brand')
+    return styles.railHead
   }
 
   protected e17() {
+    return this.$.filled('brand')
+  }
+
+  protected e18() {
     if (!this.$.filled('brand')) return undefined as never
     return styles.brand
   }
 
-  protected e18() {
+  protected e19() {
     return styles.toggle
   }
 
-  protected e19(): ButtonProps['iconOnly'] {
+  protected e20(): ButtonProps['iconOnly'] {
     return true
   }
 
-  protected e20(): ButtonProps['icon'] {
+  protected e21(): ButtonProps['icon'] {
     return this.isCollapsed.value ? 'next' : 'previous'
   }
 
-  protected e21(): ButtonProps['label'] {
+  protected e22(): ButtonProps['label'] {
     return this.isCollapsed.value ? this.say.value.expandSidebar : this.say.value.collapseSidebar
   }
 
@@ -465,40 +476,40 @@ export class AppShell {
     this.toggle.value()
   }
 
-  protected e22() {
+  protected e23() {
     return styles.nav
   }
 
-  protected e23() {
+  protected e24() {
     return this.$.filled('sidebarFooter')
   }
 
-  protected e24() {
+  protected e25() {
     if (!this.$.filled('sidebarFooter')) return undefined as never
     return styles.sidebarFooter
   }
 
-  protected e25() {
+  protected e26() {
     return styles.topbar
   }
 
-  protected e26() {
+  protected e27() {
     return styles.topbarSlot
   }
 
-  protected e27() {
+  protected e28() {
     return styles.drawerToggle
   }
 
-  protected e28(): ButtonProps['label'] {
+  protected e29(): ButtonProps['label'] {
     return this.drawer.value ? this.say.value.closeNavigation : this.say.value.openNavigation
   }
 
-  protected e29(): ButtonProps['expanded'] {
+  protected e30(): ButtonProps['expanded'] {
     return this.drawer.value
   }
 
-  protected e30(): ButtonProps['aria-controls'] {
+  protected e31(): ButtonProps['aria-controls'] {
     return this.uid
   }
 
@@ -506,34 +517,34 @@ export class AppShell {
     this.drawer.value = !this.drawer.value
   }
 
-  protected e31() {
+  protected e32() {
     return this.$p.topbar?.leading !== undefined
   }
 
-  protected e32() {
+  protected e33() {
     if (!(this.$p.topbar?.leading !== undefined)) return undefined as never
     return this.$p.topbar?.leading
   }
 
-  protected e33() {
+  protected e34() {
     return this.$p.topbar?.trailing !== undefined
   }
 
-  protected e34() {
+  protected e35() {
     if (!(this.$p.topbar?.trailing !== undefined)) return undefined as never
     return this.$p.topbar?.trailing
   }
 
-  protected e35() {
+  protected e36() {
     return this.drawer.value
   }
 
-  protected e36() {
+  protected e37() {
     if (!this.drawer.value) return undefined as never
     return styles.scrim
   }
 
-  protected e37() {
+  protected e38() {
     if (!this.drawer.value) return undefined as never
     return this.say.value.closeNavigation
   }
@@ -543,53 +554,57 @@ export class AppShell {
     this.drawer.value = false
   }
 
-  protected e38() {
+  protected e39() {
     return this.$p.transitionKey
   }
 
-  protected e39() {
+  protected e40() {
     return this.$p.pending
   }
 
-  protected e40() {
+  protected e41() {
     return transitions.indicator
   }
 
-  protected e41() {
+  protected e42() {
     return classes(
       styles.content,
       this.$p.transitionKey !== undefined ? transitions.page : undefined,
     )
   }
 
-  protected e42() {
+  protected e43() {
     return this.$p.contentLayout === 'page'
   }
 
-  protected e43() {
+  protected e44() {
     if (!(this.$p.contentLayout === 'page')) return undefined as never
     return styles.page
   }
 
-  protected e44() {
-    return this.$.filled('dock')
-  }
-
   protected e45() {
-    if (!this.$.filled('dock')) return undefined as never
-    return styles.dock
+    return this.$.filled('dock')
   }
 
   protected e46() {
     if (!this.$.filled('dock')) return undefined as never
-    return presence(this.drawer.value)
+    return styles.dock
   }
 
   protected e47() {
+    if (!this.$.filled('dock')) return undefined as never
+    return presence(this.drawer.value)
+  }
+
+  protected e48() {
     return styles.announcer
   }
 
   private effect1(): void {
+    this.moved.value = true
+  }
+
+  private effect2(): void {
     void (this.drawer.value
       ? this.rail.value?.focus()
       : this.drawerToggle.value &&
@@ -597,8 +612,8 @@ export class AppShell {
         this.drawerToggle.value.querySelector<HTMLElement>('button')?.focus())
   }
 
-  private effect2(): void {
-    this.release2?.()
+  private effect3(): void {
+    this.release3?.()
     const listener = ($event: KeyboardEvent) => {
       void (
         this.drawer.value &&
@@ -608,11 +623,11 @@ export class AppShell {
       )
     }
     document.addEventListener('keydown', listener)
-    this.release2 = () => document.removeEventListener('keydown', listener)
+    this.release3 = () => document.removeEventListener('keydown', listener)
   }
 
-  private effect3(): void {
-    this.release3?.()
+  private effect4(): void {
+    this.release4?.()
     const run = () => {
       void (
         this.drawer.value &&
@@ -623,19 +638,19 @@ export class AppShell {
     }
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
     for (const element of [this.drawerToggle.value]) if (element) resize?.observe(element)
-    this.release3 = () => {
+    this.release4 = () => {
       resize?.disconnect()
     }
     run()
   }
 
-  private effect4(): void {
+  private effect5(): void {
     void ((this.drawer.value = false),
     this.frame.value?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
   }
 
-  private effect5(): void {
-    this.release5?.()
+  private effect6(): void {
+    this.release6?.()
     const run = () => {
       void (
         !this.drawer.value &&
@@ -647,14 +662,14 @@ export class AppShell {
     }
     const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
     for (const element of [this.drawerToggle.value]) if (element) resize?.observe(element)
-    this.release5 = () => {
+    this.release6 = () => {
       resize?.disconnect()
     }
     run()
   }
 
-  private effect6(): void {
-    this.release6?.()
+  private effect7(): void {
+    this.release7?.()
     const run = () => {
       void (
         this.wantsBar.value &&
@@ -669,27 +684,27 @@ export class AppShell {
     for (const element of [this.rail.value])
       if (element)
         mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-    this.release6 = () => {
+    this.release7 = () => {
       mutation?.disconnect()
     }
     run()
   }
 
-  private effect7(): void {
-    this.release7?.()
+  private effect8(): void {
+    this.release8?.()
     const ran = arriveAtPage(
       this.frame.value?.querySelector<HTMLElement>(':scope > main'),
       this.announcer.value,
       this.$p.transitionKey,
       this.$p.pending,
     )
-    this.release7 = () => {
+    this.release8 = () => {
       ran()
     }
   }
 
-  private effect8(): void {
-    this.release8?.()
+  private effect9(): void {
+    this.release9?.()
     const ran = agentMember({
       member: 'AppShell',
       element: () => this.rail.value,
@@ -762,7 +777,7 @@ export class AppShell {
       },
       withholds: () => [this.railToggle.value, this.drawerToggle.value],
     })
-    this.release8 = () => {
+    this.release9 = () => {
       ran()
     }
   }

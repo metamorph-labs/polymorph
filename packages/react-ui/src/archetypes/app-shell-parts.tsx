@@ -171,6 +171,14 @@ export function AppShellRoot({
   const collapsed = navigation === 'rail' && held
 
   /*
+   * Whether the rail has folded or opened since the shell was drawn. The recipe plays the fold's
+   * motion only then, so a rail drawn folded or open does not move on its first draw.
+   */
+  const [drawnCollapsed] = useState(collapsed)
+  const [moved, setMoved] = useState(false)
+  if (!moved && collapsed !== drawnCollapsed) setMoved(true)
+
+  /*
    * The small-viewport drawer. It is deliberately uncontrolled. Whether the
    * rail overlays the page depends on the viewport, not the application, and a
    * prop would let a screen hold the drawer open on a desktop, where there is
@@ -401,6 +409,7 @@ export function AppShellRoot({
         <div
           className={styles.shell}
           data-collapsed={collapsed ? '' : undefined}
+          data-moved={moved ? '' : undefined}
           data-navigation={navigation === 'top' ? 'top' : undefined}
           data-bar={bar ? '' : undefined}
           data-drawer={drawer ? '' : undefined}

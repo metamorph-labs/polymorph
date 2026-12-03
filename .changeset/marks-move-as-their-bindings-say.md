@@ -24,6 +24,12 @@ Each motion is still instant at the `none` temperament and under reduced motion.
   tick. The glyph is drawn inside a new `span` in the indicator.
 - `Carousel`'s current dot widens and narrows on the state-feedback timing. A composed colour
   transition used to replace the dot's own, so the width changed at once.
+- `AppShell`'s rail folds as `appshell.sidebar` binds it: the rows' words fade out over half the
+  column's move, then the column narrows and each glyph and the avatar move with it. Opening,
+  the column widens with them and the words fade in over the last half of its move. The words
+  used to vanish at once, and the glyphs jumped to the middle of a rail that had not narrowed
+  yet. Under reduced motion the words still fade and the column changes width at once; it used
+  to animate. A rail drawn folded or open does not move.
 
 `@polymorph/engine` exports `followPlace(mark, binding)` from its root, which springs an
 always-present mark from where it is on screen to the place its stylesheet or machine gives it.

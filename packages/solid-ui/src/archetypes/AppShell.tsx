@@ -150,6 +150,7 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     const uncontrolled = createCell(props.defaultCollapsed ?? false)
     const drawer = createCell(false)
     const fits = createCell(true)
+    const moved = createCell(false)
     const held = createDerived(() => props.collapsed ?? uncontrolled.value)
     const wantsBar = createDerived(
       () => props.compactNavigation === 'bar' && !sidebarFooterSlot.filled(),
@@ -172,6 +173,14 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       props.onCollapsedChange?.(next)
     })
     const effect1 = () => {
+      moved.value = true
+    }
+    watchEffect(
+      createMemo(() => isCollapsed.value),
+      effect1,
+      false,
+    )
+    const effect2 = () => {
       void (drawer.value
         ? rail.value?.focus()
         : drawerToggle.value &&
@@ -180,12 +189,12 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     }
     watchEffect(
       createMemo(() => drawer.value),
-      effect1,
+      effect2,
       false,
     )
-    let release2: (() => void) | undefined
-    const effect2 = () => {
-      release2?.()
+    let release3: (() => void) | undefined
+    const effect3 = () => {
+      release3?.()
       const listener = ($event: KeyboardEvent) => {
         void (
           drawer.value &&
@@ -195,13 +204,13 @@ export default function AppShell(given: AppShellProps): JSX.Element {
         )
       }
       document.addEventListener('keydown', listener)
-      release2 = () => document.removeEventListener('keydown', listener)
+      release3 = () => document.removeEventListener('keydown', listener)
     }
-    onMount(effect2)
-    onCleanup(() => release2?.())
-    let release3: (() => void) | undefined
-    const effect3 = () => {
-      release3?.()
+    onMount(effect3)
+    onCleanup(() => release3?.())
+    let release4: (() => void) | undefined
+    const effect4 = () => {
+      release4?.()
       const run = () => {
         void (
           drawer.value &&
@@ -212,25 +221,25 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
       for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
-      release3 = () => {
+      release4 = () => {
         resize?.disconnect()
       }
       run()
     }
-    onMount(effect3)
-    onCleanup(() => release3?.())
-    const effect4 = () => {
+    onMount(effect4)
+    onCleanup(() => release4?.())
+    const effect5 = () => {
       void ((drawer.value = false),
       frame.value?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
     }
     watchEffect(
       createMemo(() => props.transitionKey),
-      effect4,
+      effect5,
       false,
     )
-    let release5: (() => void) | undefined
-    const effect5 = () => {
-      release5?.()
+    let release6: (() => void) | undefined
+    const effect6 = () => {
+      release6?.()
       const run = () => {
         void (
           !drawer.value &&
@@ -242,16 +251,16 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       }
       const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
       for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
-      release5 = () => {
+      release6 = () => {
         resize?.disconnect()
       }
       run()
     }
-    onMount(effect5)
-    onCleanup(() => release5?.())
-    let release6: (() => void) | undefined
-    const effect6 = () => {
-      release6?.()
+    onMount(effect6)
+    onCleanup(() => release6?.())
+    let release7: (() => void) | undefined
+    const effect7 = () => {
+      release7?.()
       const run = () => {
         void (
           wantsBar.value &&
@@ -264,32 +273,13 @@ export default function AppShell(given: AppShellProps): JSX.Element {
       for (const element of [rail.value])
         if (element)
           mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-      release6 = () => {
+      release7 = () => {
         mutation?.disconnect()
       }
       run()
     }
     watchEffect(
       createMemo(() => wantsBar.value),
-      effect6,
-      true,
-    )
-    onCleanup(() => release6?.())
-    let release7: (() => void) | undefined
-    const effect7 = () => {
-      release7?.()
-      const ran = arriveAtPage(
-        frame.value?.querySelector<HTMLElement>(':scope > main'),
-        announcer.value,
-        props.transitionKey,
-        props.pending,
-      )
-      release7 = () => {
-        ran()
-      }
-    }
-    watchEffect(
-      createMemo(() => [props.transitionKey, props.pending]),
       effect7,
       true,
     )
@@ -297,6 +287,25 @@ export default function AppShell(given: AppShellProps): JSX.Element {
     let release8: (() => void) | undefined
     const effect8 = () => {
       release8?.()
+      const ran = arriveAtPage(
+        frame.value?.querySelector<HTMLElement>(':scope > main'),
+        announcer.value,
+        props.transitionKey,
+        props.pending,
+      )
+      release8 = () => {
+        ran()
+      }
+    }
+    watchEffect(
+      createMemo(() => [props.transitionKey, props.pending]),
+      effect8,
+      true,
+    )
+    onCleanup(() => release8?.())
+    let release9: (() => void) | undefined
+    const effect9 = () => {
+      release9?.()
       const ran = agentMember({
         member: 'AppShell',
         element: () => rail.value,
@@ -363,16 +372,17 @@ export default function AppShell(given: AppShellProps): JSX.Element {
         },
         withholds: () => [railToggle.value, drawerToggle.value],
       })
-      release8 = () => {
+      release9 = () => {
         ran()
       }
     }
-    onMount(effect8)
-    onCleanup(() => release8?.())
+    onMount(effect9)
+    onCleanup(() => release9?.())
     return (
       <div
         class={styles.shell}
         data-collapsed={isCollapsed.value ? '' : undefined}
+        data-moved={moved.value ? '' : undefined}
         data-navigation={props.navigation === 'top' ? 'top' : undefined}
         data-bar={bar.value ? '' : undefined}
         data-drawer={drawer.value ? '' : undefined}

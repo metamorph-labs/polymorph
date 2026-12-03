@@ -113,6 +113,7 @@ const uid = useId()
 const uncontrolled = ref(props.defaultCollapsed ?? false)
 const drawer = ref(false)
 const fits = ref(true)
+const moved = ref(false)
 const announcer = useTemplateRef<HTMLElement>('announcer')
 const drawerToggle = useTemplateRef<HTMLElement>('drawerToggle')
 const frame = useTemplateRef<HTMLElement>('frame')
@@ -143,27 +144,31 @@ provide('polymorph:AppShell', {
   },
 })
 const effect1 = () => {
+  moved.value = true
+}
+watch(() => isCollapsed.value, effect1, { flush: 'post' })
+const effect2 = () => {
   drawer.value
     ? rail.value?.focus()
     : drawerToggle.value &&
       anchorFocusReturns(drawerToggle.value, rail.value ?? null) &&
       drawerToggle.value.querySelector<HTMLElement>('button')?.focus()
 }
-watch(() => drawer.value, effect1, { flush: 'post' })
-let release2: (() => void) | undefined
-const effect2 = () => {
-  release2?.()
+watch(() => drawer.value, effect2, { flush: 'post' })
+let release3: (() => void) | undefined
+const effect3 = () => {
+  release3?.()
   const listener = ($event: DocumentEventMap['keydown']) => {
     drawer.value && $event.key === 'Escape' && !$event.defaultPrevented && (drawer.value = false)
   }
   document.addEventListener('keydown', listener)
-  release2 = () => document.removeEventListener('keydown', listener)
+  release3 = () => document.removeEventListener('keydown', listener)
 }
-onMounted(effect2)
-onBeforeUnmount(() => release2?.())
-let release3: (() => void) | undefined
-const effect3 = () => {
-  release3?.()
+onMounted(effect3)
+onBeforeUnmount(() => release3?.())
+let release4: (() => void) | undefined
+const effect4 = () => {
+  release4?.()
   const run = () => {
     drawer.value &&
       drawerToggle.value &&
@@ -172,21 +177,21 @@ const effect3 = () => {
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
-  release3 = () => {
+  release4 = () => {
     resize?.disconnect()
   }
   run()
 }
-onMounted(effect3)
-onBeforeUnmount(() => release3?.())
-const effect4 = () => {
+onMounted(effect4)
+onBeforeUnmount(() => release4?.())
+const effect5 = () => {
   ;((drawer.value = false),
     frame.value?.querySelector<HTMLElement>(':scope > main')?.scrollTo({ top: 0 }))
 }
-watch(() => props.transitionKey, effect4, { flush: 'post' })
-let release5: (() => void) | undefined
-const effect5 = () => {
-  release5?.()
+watch(() => props.transitionKey, effect5, { flush: 'post' })
+let release6: (() => void) | undefined
+const effect6 = () => {
+  release6?.()
   const run = () => {
     !drawer.value &&
       rail.value &&
@@ -196,16 +201,16 @@ const effect5 = () => {
   }
   const resize = typeof ResizeObserver === 'undefined' ? undefined : new ResizeObserver(run)
   for (const element of [drawerToggle.value]) if (element) resize?.observe(element)
-  release5 = () => {
+  release6 = () => {
     resize?.disconnect()
   }
   run()
 }
-onMounted(effect5)
-onBeforeUnmount(() => release5?.())
-let release6: (() => void) | undefined
-const effect6 = () => {
-  release6?.()
+onMounted(effect6)
+onBeforeUnmount(() => release6?.())
+let release7: (() => void) | undefined
+const effect7 = () => {
+  release7?.()
   const run = () => {
     wantsBar.value &&
       rail.value &&
@@ -214,33 +219,33 @@ const effect6 = () => {
   const mutation = typeof MutationObserver === 'undefined' ? undefined : new MutationObserver(run)
   for (const element of [rail.value])
     if (element) mutation?.observe(element, { childList: true, characterData: true, subtree: true })
-  release6 = () => {
+  release7 = () => {
     mutation?.disconnect()
   }
   run()
 }
-onMounted(effect6)
-watch(() => wantsBar.value, effect6, { flush: 'post' })
-onBeforeUnmount(() => release6?.())
-let release7: (() => void) | undefined
-const effect7 = () => {
-  release7?.()
+onMounted(effect7)
+watch(() => wantsBar.value, effect7, { flush: 'post' })
+onBeforeUnmount(() => release7?.())
+let release8: (() => void) | undefined
+const effect8 = () => {
+  release8?.()
   const ran = arriveAtPage(
     frame.value?.querySelector<HTMLElement>(':scope > main'),
     announcer.value,
     props.transitionKey,
     props.pending,
   )
-  release7 = () => {
+  release8 = () => {
     ran()
   }
 }
-onMounted(effect7)
-watch(() => [props.transitionKey, props.pending], effect7, { flush: 'post' })
-onBeforeUnmount(() => release7?.())
-let release8: (() => void) | undefined
-const effect8 = () => {
-  release8?.()
+onMounted(effect8)
+watch(() => [props.transitionKey, props.pending], effect8, { flush: 'post' })
+onBeforeUnmount(() => release8?.())
+let release9: (() => void) | undefined
+const effect9 = () => {
+  release9?.()
   const ran = agentMember({
     member: 'AppShell',
     element: () => rail.value,
@@ -291,12 +296,12 @@ const effect8 = () => {
     },
     withholds: () => [railToggle.value, drawerToggle.value],
   })
-  release8 = () => {
+  release9 = () => {
     ran()
   }
 }
-onMounted(effect8)
-onBeforeUnmount(() => release8?.())
+onMounted(effect9)
+onBeforeUnmount(() => release9?.())
 </script>
 
 <template>
@@ -304,6 +309,7 @@ onBeforeUnmount(() => release8?.())
     ref="frame"
     :class="styles.shell"
     :data-collapsed="isCollapsed ? '' : undefined"
+    :data-moved="moved ? '' : undefined"
     :data-navigation="navigation === 'top' ? 'top' : undefined"
     :data-bar="bar ? '' : undefined"
     :data-drawer="drawer ? '' : undefined"
