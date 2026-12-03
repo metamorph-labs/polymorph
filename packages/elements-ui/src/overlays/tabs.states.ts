@@ -113,6 +113,18 @@ export const states: ComponentStates = {
       subject: 'poly-tabs',
     },
     {
+      name: 'values with spaces — each tab names its panel by one id',
+      html: `<poly-tabs tabs='[{"value":"On an issue","label":"On an issue"},{"value":"In a list","label":"In a list"}]'>
+  <poly-tabs-content value="On an issue">
+    <p>On an issue</p>
+  </poly-tabs-content>
+  <poly-tabs-content value="In a list">
+    <p>In a list</p>
+  </poly-tabs-content>
+</poly-tabs>`,
+      subject: 'poly-tabs',
+    },
+    {
       name: 'wider than its container — the strip scrolls and opens on the current tab',
       html: `<div class="${styles.harness}"><poly-tabs tabs='[{"value":"overview","label":"Overview"},{"value":"activity","label":"Activity","count":12},{"value":"members","label":"Members"},{"value":"billing","label":"Billing"},{"value":"integrations","label":"Integrations"},{"value":"audit","label":"Audit log"},{"value":"settings","label":"Settings"}]' default-value="integrations">
     <poly-tabs-content value="overview">

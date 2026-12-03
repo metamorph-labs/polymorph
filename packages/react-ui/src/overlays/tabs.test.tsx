@@ -4,9 +4,11 @@ import { userEvent } from 'vitest/browser'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { SCROLLBARS_ARE_HIDDEN } from '@polymorph/conformance/engines'
+import { tabsIdsLaw } from '@polymorph/conformance/tabs-ids'
 import { createAgentBridge } from '@polymorph/engine/agent'
 import { installTestTheme } from '@polymorph/engine/testing'
 import { tokenColor, tokenLength } from '../controls/token-probe'
+import { reactAdapter } from '../conformance/react'
 import { Tabs, type TabsProps } from './Tabs'
 
 /**
@@ -560,3 +562,9 @@ describe('an agent', () => {
     }
   })
 })
+
+/**
+ * The ids its tabs and panels name each other by, made from values that hold spaces, as
+ * `@polymorph/conformance/tabs-ids` states it for every web shell.
+ */
+tabsIdsLaw({ shell: 'React', adapter: reactAdapter })

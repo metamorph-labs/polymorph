@@ -1,6 +1,7 @@
 import { userEvent } from 'vitest/browser'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 
+import { tabsIdsLaw } from '@polymorph/conformance/tabs-ids'
 import { tabsOverflowLaw } from '@polymorph/conformance/tabs-overflow'
 import { installTestTheme } from '@polymorph/engine/testing'
 
@@ -53,3 +54,9 @@ describe('Tabs shows the current tab’s panel', () => {
  * `@polymorph/conformance/tabs-overflow` states it for every generated shell.
  */
 tabsOverflowLaw({ shell: 'Solid', adapter: solidAdapter })
+
+/**
+ * The ids its tabs and panels name each other by, made from values that hold spaces, as
+ * `@polymorph/conformance/tabs-ids` states it for every web shell.
+ */
+tabsIdsLaw({ shell: 'Solid', adapter: solidAdapter })

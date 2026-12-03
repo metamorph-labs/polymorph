@@ -21,6 +21,7 @@ import {
   derived,
   elementRef,
   getters,
+  idPart,
   mergeParts,
   mountEffect,
   normalizeProps,
@@ -162,6 +163,10 @@ export class Tabs {
           value: this.$p.value,
           defaultValue: this.$p.defaultValue ?? this.$p.tabs[0]?.value,
           orientation: this.$p.orientation,
+          ids: {
+            trigger: (value: string) => `${this.uid}-tab-${idPart(value)}`,
+            content: (value: string) => `${this.uid}-panel-${idPart(value)}`,
+          },
           onValueChange: (details) => {
             this.$.emit(this.onChange, 'onChange', details.value)
           },

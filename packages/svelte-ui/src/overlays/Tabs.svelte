@@ -15,6 +15,7 @@ import {
   Icon,
   agentMember,
   attributes,
+  idPart,
   joinSlot,
   normalizeProps,
   revealInline,
@@ -82,6 +83,10 @@ const service = useMachine(
       value: value,
       defaultValue: defaultValue ?? tabs[0]?.value,
       orientation: orientation,
+      ids: {
+        trigger: (value: string) => `${uid}-tab-${idPart(value)}`,
+        content: (value: string) => `${uid}-panel-${idPart(value)}`,
+      },
       onValueChange: (details) => {
         onChange?.(details.value)
       },

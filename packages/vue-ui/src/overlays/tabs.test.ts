@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { h } from 'vue'
 
 import { NO_MEDIA_EMULATION } from '@polymorph/conformance/engines'
+import { tabsIdsLaw } from '@polymorph/conformance/tabs-ids'
 import { tabsOverflowLaw } from '@polymorph/conformance/tabs-overflow'
 import { installTestTheme } from '@polymorph/engine/testing'
 
@@ -106,3 +107,9 @@ describe('the indicator slides with the motion tokens', () => {
  * `@polymorph/conformance/tabs-overflow` states it for every generated shell.
  */
 tabsOverflowLaw({ shell: 'Vue', adapter: vueAdapter })
+
+/**
+ * The ids its tabs and panels name each other by, made from values that hold spaces, as
+ * `@polymorph/conformance/tabs-ids` states it for every web shell.
+ */
+tabsIdsLaw({ shell: 'Vue', adapter: vueAdapter })

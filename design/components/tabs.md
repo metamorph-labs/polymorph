@@ -94,8 +94,9 @@ Entries: two-tab default, three tabs with icon + count, second active
 (`defaultValue`), disabled tab, keepMounted (inactive panel in the DOM and `hidden`: out
 of the layout and the accessibility tree, but still mounted), vertical, vertical with
 the second tab active, which checks the side-rail indicator geometry both at rest and
-after moving, and a strip wider than its container, in a box narrower than a phone with
-the current tab past the box's end edge.
+after moving, values with spaces, whose tabs and panels still name each other by one id
+each, and a strip wider than its container, in a box narrower than a phone with the
+current tab past the box's end edge.
 `requiredSelectors`: `[data-state="active"]`, `:hover`, `:focus-visible`,
 `[data-disabled]`, `[data-orientation="vertical"]`.
 
@@ -124,6 +125,11 @@ keeps the content swap to a `fade`). Home and End move to the first and last tab
 are text and are announced normally. In a strip wider than its container the keys reach
 every tab, including one scrolled out of view, and the tab that takes focus is scrolled
 into view.
+
+A tab names its panel by `aria-controls`, and the panel names its tab by `aria-labelledby`. Each
+id is made from the tab's value written as an id part (`idPart`): a letter, a digit and a hyphen
+stay, and every other character is written as its code, so a value may be any text, a space
+included, and two values never share an id. The application gives and receives its own value.
 
 ```contract
 role list tablist

@@ -11,7 +11,14 @@ import { computed, onBeforeUnmount, onMounted, provide, useId, useTemplateRef, w
 import * as zag from '@zag-js/tabs'
 import { normalizeProps, useMachine } from '@zag-js/vue'
 
-import { Icon, agentMember, revealInline, useDirection, type IconRole } from '@polymorph/vue'
+import {
+  Icon,
+  agentMember,
+  idPart,
+  revealInline,
+  useDirection,
+  type IconRole,
+} from '@polymorph/vue'
 import styles from '@polymorph/recipes/overlays/tabs.module.css'
 import Badge from '../structure/Badge.vue'
 
@@ -62,6 +69,10 @@ const service = useMachine(
     value: props.value,
     defaultValue: props.defaultValue ?? props.tabs[0]?.value,
     orientation: props.orientation,
+    ids: {
+      trigger: (value: string) => `${uid}-tab-${idPart(value)}`,
+      content: (value: string) => `${uid}-panel-${idPart(value)}`,
+    },
     onValueChange: (details) => {
       emit('change', details.value)
     },

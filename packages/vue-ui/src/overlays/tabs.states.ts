@@ -210,6 +210,34 @@ export const states: ComponentStates = {
         ),
     },
     {
+      name: 'values with spaces — each tab names its panel by one id',
+      render: (overrides = {}) =>
+        h(
+          Tabs,
+          {
+            tabs: [
+              { value: 'On an issue', label: 'On an issue' },
+              { value: 'In a list', label: 'In a list' },
+            ],
+            ...overrides,
+          },
+          {
+            default: () => [
+              h(
+                TabsContent,
+                { value: 'On an issue' },
+                { default: () => [h('p', {}, ['On an issue'])] },
+              ),
+              h(
+                TabsContent,
+                { value: 'In a list' },
+                { default: () => [h('p', {}, ['In a list'])] },
+              ),
+            ],
+          },
+        ),
+    },
+    {
       name: 'wider than its container — the strip scrolls and opens on the current tab',
       render: (overrides = {}) =>
         h('div', { class: styles.harness }, [

@@ -33,6 +33,12 @@ const panels = (
     slots: { default: [{ element: 'p', children: [text ? text(tab) : tab.label] }] },
   }))
 
+/** Values with spaces in them, which a tab's and its panel's ids are made from. */
+const SPACED = [
+  { value: 'On an issue', label: 'On an issue' },
+  { value: 'In a list', label: 'In a list' },
+]
+
 /** More tabs than the fixture's narrow box holds in a row. */
 const MANY = [
   { value: 'overview', label: 'Overview' },
@@ -84,6 +90,9 @@ export default describeMember({
       // A strip with nothing selected shows no panel, so the first tab is the fallback.
       defaultValue: 'defaultValue ?? tabs[0]?.value',
       orientation: 'orientation',
+      // Each tab's and panel's id holds its value as an id part (`idPart`): a value may hold a
+      // space, and an id, which `aria-controls` and `aria-labelledby` name, may not.
+      ids: '{ trigger: (value: string) => `${uid}-tab-${idPart(value)}`, content: (value: string) => `${uid}-panel-${idPart(value)}` }',
     },
     events: { onValueChange: { emit: 'change', payload: 'details.value' } },
   },
@@ -255,6 +264,12 @@ export default describeMember({
           { value: 'usage', label: 'Unreachable.' },
         ]),
       },
+    },
+    {
+      // Each tab names its panel by one id, whatever text the value holds.
+      name: 'values with spaces — each tab names its panel by one id',
+      props: { tabs: SPACED },
+      slots: { default: panels(SPACED) },
     },
     {
       // The box is the container. The current tab is past its end edge.
