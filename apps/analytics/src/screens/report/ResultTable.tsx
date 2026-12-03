@@ -82,9 +82,12 @@ export function ResultTable({ table, name, loading, onDrill, onAccount }: Result
 
   const opens = table.rows.some((row) => row.drill !== undefined || row.accountId !== undefined)
   const columns: DataTableColumn<Row>[] = [
-    ...table.columns.map((column): DataTableColumn<Row> => ({
+    // The first column names the row, so it takes the spare room. Every other column is a
+    // number the chart also draws, so none leaves: a table too wide for its place pans.
+    ...table.columns.map((column, index): DataTableColumn<Row> => ({
       key: column.key,
       header: column.header,
+      ...(index === 0 ? { width: 'fill' as const } : {}),
       sortable: true,
       numeric: column.unit !== 'text',
       cell: (row) => write(row, column),

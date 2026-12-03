@@ -174,6 +174,7 @@ export function ReportsPage() {
     {
       key: 'name',
       header: words.columns.name,
+      width: 'fill',
       sortable: true,
       cell: (report) => (
         <Stack gap={1}>
@@ -195,6 +196,7 @@ export function ReportsPage() {
     {
       key: 'kind',
       header: words.columns.kind,
+      hideOrder: 4,
       sortable: true,
       cell: (report) => (
         <Badge icon={KIND_ICON[report.def.kind]}>{KIND_LABEL[report.def.kind]}</Badge>
@@ -203,6 +205,7 @@ export function ReportsPage() {
     {
       key: 'folder',
       header: words.columns.folder,
+      hideOrder: 2,
       sortable: true,
       cell: (report) => (
         <Text size="sm" tone="secondary">
@@ -213,6 +216,7 @@ export function ReportsPage() {
     {
       key: 'tags',
       header: words.columns.tags,
+      hideOrder: 1,
       cell: (report) => (
         <Inline gap={1} wrap>
           {report.tags.map((tag) => (
@@ -226,6 +230,7 @@ export function ReportsPage() {
     {
       key: 'owner',
       header: words.columns.owner,
+      hideOrder: 3,
       sortable: true,
       cell: (report) => (
         <Avatar name={nameOf(report.ownerId)} label={nameOf(report.ownerId)} size="sm" />
@@ -234,6 +239,7 @@ export function ReportsPage() {
     {
       key: 'updated',
       header: words.columns.updated,
+      hideOrder: 5,
       sortable: true,
       cell: (report) => <RelativeTime value={new Date(report.updatedAt).toISOString()} />,
     },

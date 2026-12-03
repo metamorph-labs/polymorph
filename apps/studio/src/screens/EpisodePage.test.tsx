@@ -43,7 +43,7 @@ describe('An episode', () => {
     // Nothing plays until the person asks.
     expect(audio()?.paused).toBe(true)
     expect(await faults(container)).toEqual([])
-    const chapters = screen.getByRole('table', { name: 'Chapters' })
+    const chapters = screen.getByRole('grid', { name: 'Chapters' })
     expect(within(chapters).getAllByRole('row')).toHaveLength(5)
     await vi.waitFor(() => expect(audio()?.readyState).toBeGreaterThan(0))
     await userEvent.click(screen.getByRole('button', { name: 'Go to Slack water, at 0:27' }))
@@ -74,7 +74,7 @@ describe('An episode', () => {
     expect(await within(drawer).findByText('Give the chapter a title.')).toBeTruthy()
     await userEvent.type(within(drawer).getByRole('textbox', { name: /^Title/ }), 'Cold open')
     await userEvent.click(within(drawer).getByRole('button', { name: 'Add the chapter' }))
-    const chapters = await screen.findByRole('table', { name: 'Chapters' })
+    const chapters = await screen.findByRole('grid', { name: 'Chapters' })
     expect(within(chapters).getByText('Cold open')).toBeTruthy()
   })
 

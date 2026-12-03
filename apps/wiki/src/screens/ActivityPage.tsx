@@ -3,6 +3,7 @@ import { useState } from 'react'
 import {
   Avatar,
   Badge,
+  DataTable,
   FilterBar,
   Inline,
   Link,
@@ -10,8 +11,6 @@ import {
   Pagination,
   RelativeTime,
   Select,
-  Stack,
-  Table,
   Text,
   toast,
 } from '@polymorph/react-ui'
@@ -113,61 +112,71 @@ export function ActivityPage() {
       empty={matching.length === 0}
       emptyState={{ icon: 'time', ...ACTIVITY.empty }}
     >
-      <Stack gap={4}>
-        <Table caption={ACTIVITY.caption}>
-          <Table.Head>
-            <Table.Row>
-              <Table.Header>{ACTIVITY.columns.when}</Table.Header>
-              <Table.Header>{ACTIVITY.columns.who}</Table.Header>
-              <Table.Header>{ACTIVITY.columns.what}</Table.Header>
-              <Table.Header>{ACTIVITY.columns.page}</Table.Header>
-              <Table.Header>{ACTIVITY.columns.detail}</Table.Header>
-            </Table.Row>
-          </Table.Head>
-          <Table.Body>
-            {shown.items.map((event) => {
-              const target = pageOf(state, event.pageId)
-              return (
-                <Table.Row key={event.id}>
-                  <Table.Cell>
-                    <RelativeTime value={event.at} format="narrow" />
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Inline gap={2} align="center">
-                      <Avatar name={personOf(state, event.by).name} size="sm" />
-                      <PersonLink id={event.by} />
-                    </Inline>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Badge tone={TONES[event.kind]}>{ACTIVITY.kinds[event.kind]}</Badge>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Link href={paths.page(event.pageId)}>{target?.title ?? ''}</Link>
-                  </Table.Cell>
-                  <Table.Cell>
-                    {event.kind === 'edited' && event.version !== undefined ? (
-                      <Link href={paths.history(event.pageId, event.version)}>{event.detail}</Link>
-                    ) : (
-                      <Text size="sm" tone="secondary" lines={2}>
-                        {event.detail}
-                      </Text>
-                    )}
-                  </Table.Cell>
-                </Table.Row>
-              )
-            })}
-          </Table.Body>
-        </Table>
-        {shown.pageCount > 1 ? (
-          <Pagination
-            label={ACTIVITY.pages}
-            page={shown.page}
-            pageCount={shown.pageCount}
-            getPageHref={pageHref}
-            onPageChange={(next) => navigate(pageHref(next))}
-          />
-        ) : null}
-      </Stack>
+      <DataTable
+        label={ACTIVITY.caption}
+        data={shown.items}
+        getRowId={(event) => event.id}
+        emptyState={{ icon: 'time', ...ACTIVITY.empty }}
+        pagination={
+          shown.pageCount > 1 ? (
+            <Pagination
+              label={ACTIVITY.pages}
+              page={shown.page}
+              pageCount={shown.pageCount}
+              getPageHref={pageHref}
+              onPageChange={(next) => navigate(pageHref(next))}
+            />
+          ) : undefined
+        }
+        columns={[
+          {
+            key: 'when',
+            header: ACTIVITY.columns.when,
+            cell: (event) => <RelativeTime value={event.at} format="narrow" />,
+          },
+          {
+            key: 'who',
+            header: ACTIVITY.columns.who,
+            hideOrder: 3,
+            cell: (event) => (
+              <Inline gap={2} align="center">
+                <Avatar name={personOf(state, event.by).name} size="sm" />
+                <PersonLink id={event.by} />
+              </Inline>
+            ),
+          },
+          {
+            key: 'what',
+            header: ACTIVITY.columns.what,
+            hideOrder: 2,
+            cell: (event) => <Badge tone={TONES[event.kind]}>{ACTIVITY.kinds[event.kind]}</Badge>,
+          },
+          {
+            key: 'page',
+            header: ACTIVITY.columns.page,
+            width: 'fill',
+            cell: (event) => (
+              <Link href={paths.page(event.pageId)}>
+                {pageOf(state, event.pageId)?.title ?? ''}
+              </Link>
+            ),
+          },
+          {
+            key: 'detail',
+            header: ACTIVITY.columns.detail,
+            width: 'lg',
+            hideOrder: 1,
+            cell: (event) =>
+              event.kind === 'edited' && event.version !== undefined ? (
+                <Link href={paths.history(event.pageId, event.version)}>{event.detail}</Link>
+              ) : (
+                <Text size="sm" tone="secondary" lines={2}>
+                  {event.detail}
+                </Text>
+              ),
+          },
+        ]}
+      />
     </ListPage>
   )
 }

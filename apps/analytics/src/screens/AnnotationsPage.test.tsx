@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('Annotations', () => {
   it('lists the annotated dates, newest first, and passes axe', async () => {
     open('/annotations')
-    const table = await screen.findByRole('table', { name: 'Annotated dates' })
+    const table = await screen.findByRole('grid', { name: 'Annotated dates' })
     const rows = within(table).getAllByRole('row')
     expect(rows).toHaveLength(6)
     expect(rows[1]?.textContent).toContain('Sync outage')
@@ -16,7 +16,7 @@ describe('Annotations', () => {
 
   it('adds a date, and every trend that covers it shows it', async () => {
     open('/annotations')
-    await screen.findByRole('table', { name: 'Annotated dates' })
+    await screen.findByRole('grid', { name: 'Annotated dates' })
     await userEvent.click(screen.getByRole('button', { name: 'Annotate a date' }))
     const dialog = await screen.findByRole('dialog', { name: 'Annotate a date' })
     await userEvent.type(
@@ -25,7 +25,7 @@ describe('Annotations', () => {
     )
     await userEvent.click(within(dialog).getByRole('radio', { name: 'Campaign' }))
     await userEvent.click(within(dialog).getByRole('button', { name: 'Add annotation' }))
-    const table = await screen.findByRole('table', { name: 'Annotated dates' })
+    const table = await screen.findByRole('grid', { name: 'Annotated dates' })
     expect(await within(table).findByText('Price test')).toBeTruthy()
     await userEvent.click(screen.getByRole('link', { name: 'Overview' }))
     expect((await screen.findAllByText('Price test')).length).toBeGreaterThan(0)
@@ -33,7 +33,7 @@ describe('Annotations', () => {
 
   it('filters by kind and deletes with a way back', async () => {
     open('/annotations')
-    await screen.findByRole('table', { name: 'Annotated dates' })
+    await screen.findByRole('grid', { name: 'Annotated dates' })
     await userEvent.click(screen.getByRole('combobox', { name: 'Kind' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Incident' }))
     expect(await screen.findByText('1 of 5 dates')).toBeTruthy()

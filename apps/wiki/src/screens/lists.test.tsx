@@ -9,7 +9,7 @@ describe('Recent changes', () => {
   it('lists what happened, a page at a time', async () => {
     const { container } = open('/activity')
     expect(screen.getByRole('heading', { level: 1, name: 'Recent changes' })).toBeTruthy()
-    const table = screen.getByRole('table', { name: 'What changed in the wiki' })
+    const table = screen.getByRole('grid', { name: 'What changed in the wiki' })
     expect(within(table).getAllByRole('row').length).toBe(16)
     expect(screen.getByRole('navigation', { name: 'Pages of changes' })).toBeTruthy()
     expect(await faults(container)).toEqual([])
@@ -20,7 +20,7 @@ describe('Recent changes', () => {
     await userEvent.click(screen.getByRole('combobox', { name: 'Kind of change' }))
     await userEvent.click(await screen.findByRole('option', { name: 'Comments' }))
     await vi.waitFor(() => expect(window.location.search).toBe('?kind=commented'))
-    const table = await screen.findByRole('table', { name: 'What changed in the wiki' })
+    const table = await screen.findByRole('grid', { name: 'What changed in the wiki' })
     expect(within(table).getAllByText('Commented on').length).toBe(
       within(table).getAllByRole('row').length - 1,
     )
@@ -37,33 +37,33 @@ describe('Recent changes', () => {
 describe('the archive', () => {
   it('lists archived pages and restores one', async () => {
     const { container } = open('/archive')
-    const table = screen.getByRole('table', { name: 'Archived pages' })
+    const table = screen.getByRole('grid', { name: 'Archived pages' })
     const rows = within(table).getAllByRole('row').length
     expect(rows).toBeGreaterThan(3)
     expect(await faults(container)).toEqual([])
     await userEvent.click(within(table).getAllByRole('button', { name: /^Restore “/ })[0]!)
     expect((await screen.findAllByText(/is back in its space$/)).length).toBeGreaterThan(0)
     expect(
-      within(screen.getByRole('table', { name: 'Archived pages' })).getAllByRole('row').length,
+      within(screen.getByRole('grid', { name: 'Archived pages' })).getAllByRole('row').length,
     ).toBe(rows - 1)
   })
 
   it('deletes for good after a confirmation, and Undo brings the page back', async () => {
     open('/archive')
-    const table = screen.getByRole('table', { name: 'Archived pages' })
+    const table = screen.getByRole('grid', { name: 'Archived pages' })
     const rows = within(table).getAllByRole('row').length
     await userEvent.click(within(table).getAllByRole('button', { name: /^Delete “/ })[0]!)
     const dialog = await screen.findByRole('alertdialog')
     await userEvent.click(within(dialog).getByRole('button', { name: 'Delete the page' }))
     await vi.waitFor(() =>
       expect(
-        within(screen.getByRole('table', { name: 'Archived pages' })).getAllByRole('row').length,
+        within(screen.getByRole('grid', { name: 'Archived pages' })).getAllByRole('row').length,
       ).toBe(rows - 1),
     )
     await userEvent.click(await screen.findByRole('button', { name: 'Undo' }))
     await vi.waitFor(() =>
       expect(
-        within(screen.getByRole('table', { name: 'Archived pages' })).getAllByRole('row').length,
+        within(screen.getByRole('grid', { name: 'Archived pages' })).getAllByRole('row').length,
       ).toBe(rows),
     )
   })

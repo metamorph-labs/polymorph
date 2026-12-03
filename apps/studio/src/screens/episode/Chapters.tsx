@@ -3,6 +3,7 @@ import { useState } from 'react'
 import {
   Badge,
   Button,
+  DataTable,
   Drawer,
   DurationInput,
   EmptyState,
@@ -10,7 +11,6 @@ import {
   Inline,
   Input,
   Stack,
-  Table,
   Text,
 } from '@polymorph/react-ui'
 
@@ -156,73 +156,95 @@ export function Chapters({ episode, player, total }: PartProps) {
         />
       ) : (
         <Stack gap={4}>
-          <Table caption={words.caption}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header numeric>{words.number}</Table.Header>
-                <Table.Header>{words.title}</Table.Header>
-                <Table.Header numeric>{words.start}</Table.Header>
-                <Table.Header numeric>{words.length}</Table.Header>
-                <Table.Header>{words.actions}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {chapters.map((chapter, index) => (
-                <Table.Row key={chapter.id}>
-                  <Table.Cell numeric>{index + 1}</Table.Cell>
-                  <Table.Cell>
-                    <Inline gap={2} align="center" wrap>
-                      <Text>{chapter.title}</Text>
-                      {playing === chapter.id ? <Badge tone="accent">{words.playing}</Badge> : null}
-                    </Inline>
-                  </Table.Cell>
-                  <Table.Cell numeric>{clockText(chapter.start)}</Table.Cell>
-                  <Table.Cell numeric>{lengthText(chapter.duration)}</Table.Cell>
-                  <Table.Cell>
-                    <Inline gap={1}>
-                      <Button
-                        variant="ghost"
-                        tone="neutral"
-                        size="sm"
-                        iconOnly
-                        icon="run"
-                        disabled={total === 0}
-                        label={words.go(chapter.title, clockText(chapter.start))}
-                        onClick={() => player.seek(chapter.start)}
-                      />
-                      <Button
-                        variant="ghost"
-                        tone="neutral"
-                        size="sm"
-                        iconOnly
-                        icon="edit"
-                        label={words.edit(chapter.title)}
-                        onClick={() => setForm({ chapter })}
-                      />
-                      <Button
-                        variant="ghost"
-                        tone="neutral"
-                        size="sm"
-                        iconOnly
-                        icon="delete"
-                        label={words.remove(chapter.title)}
-                        onClick={() => {
-                          undoable(
-                            words.removed(chapter.title),
-                            EPISODES.remove.undo,
-                            EPISODES.release.toasts.undone,
-                          )
-                          patch({
-                            chapters: episode.chapters.filter((held) => held.id !== chapter.id),
-                          })
-                        }}
-                      />
-                    </Inline>
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.caption}
+            data={chapters}
+            getRowId={(chapter) => chapter.id}
+            getRowName={(chapter) => chapter.title}
+            emptyState={{
+              icon: 'list-bulleted',
+              title: words.emptyTitle,
+              description: words.emptyBody,
+            }}
+            columns={[
+              {
+                key: 'number',
+                header: words.number,
+                numeric: true,
+                cell: (chapter) => chapters.indexOf(chapter) + 1,
+              },
+              {
+                key: 'title',
+                header: words.title,
+                width: 'fill',
+                cell: (chapter) => (
+                  <Inline gap={2} align="center" wrap>
+                    <Text>{chapter.title}</Text>
+                    {playing === chapter.id ? <Badge tone="accent">{words.playing}</Badge> : null}
+                  </Inline>
+                ),
+              },
+              {
+                key: 'start',
+                header: words.start,
+                numeric: true,
+                hideOrder: 2,
+                cell: (chapter) => clockText(chapter.start),
+              },
+              {
+                key: 'length',
+                header: words.length,
+                numeric: true,
+                hideOrder: 1,
+                cell: (chapter) => lengthText(chapter.duration),
+              },
+              {
+                key: 'actions',
+                header: words.actions,
+                cell: (chapter) => (
+                  <Inline gap={1}>
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly
+                      icon="run"
+                      disabled={total === 0}
+                      label={words.go(chapter.title, clockText(chapter.start))}
+                      onClick={() => player.seek(chapter.start)}
+                    />
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly
+                      icon="edit"
+                      label={words.edit(chapter.title)}
+                      onClick={() => setForm({ chapter })}
+                    />
+                    <Button
+                      variant="ghost"
+                      tone="neutral"
+                      size="sm"
+                      iconOnly
+                      icon="delete"
+                      label={words.remove(chapter.title)}
+                      onClick={() => {
+                        undoable(
+                          words.removed(chapter.title),
+                          EPISODES.remove.undo,
+                          EPISODES.release.toasts.undone,
+                        )
+                        patch({
+                          chapters: episode.chapters.filter((held) => held.id !== chapter.id),
+                        })
+                      }}
+                    />
+                  </Inline>
+                ),
+              },
+            ]}
+          />
           <Inline gap={3} align="center" justify="between" wrap>
             <Text size="sm" tone="secondary">
               {total > 0 ? words.covered(lengthText(covered), lengthText(total)) : null}

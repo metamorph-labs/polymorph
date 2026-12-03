@@ -205,6 +205,7 @@ export function EpisodesPage() {
           {
             key: 'title',
             header: words.table.title,
+            width: 'fill',
             sortable: true,
             cell: (episode) => (
               <Stack gap={1}>
@@ -222,11 +223,13 @@ export function EpisodesPage() {
           {
             key: 'state',
             header: words.table.state,
+            hideOrder: 6,
             cell: (episode) => <StateBadge state={episode.state} />,
           },
           {
             key: 'length',
             header: words.table.length,
+            hideOrder: 3,
             sortable: true,
             numeric: true,
             cell: (episode) =>
@@ -235,6 +238,7 @@ export function EpisodesPage() {
           {
             key: 'when',
             header: words.table.when,
+            hideOrder: 5,
             sortable: true,
             cell: (episode) => {
               const when = releaseOf(episode)
@@ -250,6 +254,7 @@ export function EpisodesPage() {
           {
             key: 'host',
             header: words.table.host,
+            hideOrder: 1,
             cell: (episode) => (
               <Inline gap={2} align="center">
                 <Avatar name={personOf(state, episode.hostId).name} size="sm" />
@@ -260,6 +265,7 @@ export function EpisodesPage() {
           {
             key: 'ready',
             header: words.table.ready,
+            hideOrder: 2,
             sortable: true,
             cell: (episode) => (
               <Progress
@@ -273,6 +279,7 @@ export function EpisodesPage() {
           {
             key: 'plays',
             header: words.table.plays,
+            hideOrder: 4,
             sortable: true,
             numeric: true,
             cell: (episode) => (episode.state === 'published' ? countText(episode.plays) : '–'),

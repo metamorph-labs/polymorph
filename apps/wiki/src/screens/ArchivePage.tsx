@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-import { Button, ConfirmDialog, Inline, Link, ListPage, Table, Text } from '@polymorph/react-ui'
+import { Button, ConfirmDialog, DataTable, Inline, Link, ListPage, Text } from '@polymorph/react-ui'
 
 import type { Page } from '../data/types'
 import { dayText } from '../format'
@@ -31,57 +31,67 @@ export function ArchivePage() {
         empty={archived.length === 0}
         emptyState={{ icon: 'archive', ...ARCHIVE.empty }}
       >
-        <Table caption={ARCHIVE.caption}>
-          <Table.Head>
-            <Table.Row>
-              <Table.Header>{ARCHIVE.columns.page}</Table.Header>
-              <Table.Header>{ARCHIVE.columns.space}</Table.Header>
-              <Table.Header>{ARCHIVE.columns.archived}</Table.Header>
-              <Table.Header>{ARCHIVE.columns.by}</Table.Header>
-              <Table.Header>{ARCHIVE.columns.actions}</Table.Header>
-            </Table.Row>
-          </Table.Head>
-          <Table.Body>
-            {archived.map((page) => (
-              <Table.Row key={page.id}>
-                <Table.Cell>
-                  <Link href={paths.page(page.id)}>{page.title}</Link>
-                </Table.Cell>
-                <Table.Cell>
-                  <Text size="sm">{spaceOf(state, page.spaceId)?.name ?? ''}</Text>
-                </Table.Cell>
-                <Table.Cell>
-                  <Text size="sm">{page.archivedAt === null ? '' : dayText(page.archivedAt)}</Text>
-                </Table.Cell>
-                <Table.Cell>
-                  <PersonLink id={page.updatedBy} />
-                </Table.Cell>
-                <Table.Cell>
-                  <Inline gap={1}>
-                    <Button
-                      variant="outline"
-                      tone="neutral"
-                      size="sm"
-                      icon="undo"
-                      label={ARCHIVE.restore}
-                      aria-label={ARCHIVE.restoreNamed(page.title)}
-                      onClick={() => acts.unarchive(page)}
-                    />
-                    <Button
-                      variant="ghost"
-                      tone="danger"
-                      size="sm"
-                      icon="delete"
-                      label={ARCHIVE.remove}
-                      aria-label={ARCHIVE.removeNamed(page.title)}
-                      onClick={() => setRemoving(page)}
-                    />
-                  </Inline>
-                </Table.Cell>
-              </Table.Row>
-            ))}
-          </Table.Body>
-        </Table>
+        <DataTable
+          label={ARCHIVE.caption}
+          data={archived}
+          getRowId={(page) => page.id}
+          getRowName={(page) => page.title}
+          emptyState={{ icon: 'archive', ...ARCHIVE.empty }}
+          columns={[
+            {
+              key: 'page',
+              header: ARCHIVE.columns.page,
+              width: 'fill',
+              cell: (page) => <Link href={paths.page(page.id)}>{page.title}</Link>,
+            },
+            {
+              key: 'space',
+              header: ARCHIVE.columns.space,
+              hideOrder: 2,
+              cell: (page) => <Text size="sm">{spaceOf(state, page.spaceId)?.name ?? ''}</Text>,
+            },
+            {
+              key: 'archived',
+              header: ARCHIVE.columns.archived,
+              hideOrder: 3,
+              cell: (page) => (
+                <Text size="sm">{page.archivedAt === null ? '' : dayText(page.archivedAt)}</Text>
+              ),
+            },
+            {
+              key: 'by',
+              header: ARCHIVE.columns.by,
+              hideOrder: 1,
+              cell: (page) => <PersonLink id={page.updatedBy} />,
+            },
+            {
+              key: 'actions',
+              header: ARCHIVE.columns.actions,
+              cell: (page) => (
+                <Inline gap={1}>
+                  <Button
+                    variant="outline"
+                    tone="neutral"
+                    size="sm"
+                    icon="undo"
+                    label={ARCHIVE.restore}
+                    aria-label={ARCHIVE.restoreNamed(page.title)}
+                    onClick={() => acts.unarchive(page)}
+                  />
+                  <Button
+                    variant="ghost"
+                    tone="danger"
+                    size="sm"
+                    icon="delete"
+                    label={ARCHIVE.remove}
+                    aria-label={ARCHIVE.removeNamed(page.title)}
+                    onClick={() => setRemoving(page)}
+                  />
+                </Inline>
+              ),
+            },
+          ]}
+        />
       </ListPage>
       <ConfirmDialog
         open={removing !== null}

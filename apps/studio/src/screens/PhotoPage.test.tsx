@@ -57,7 +57,7 @@ describe('A picture', () => {
     expect(screen.queryByText(/^Version 2, now/)).toBeNull()
     await userEvent.click(screen.getByRole('button', { name: 'Restore version 1' }))
     expect(await screen.findByText('Version 1 is the picture again.')).toBeTruthy()
-    const table = screen.getByRole('table', { name: 'Every version of this picture' })
+    const table = screen.getByRole('grid', { name: 'Every version of this picture' })
     expect(within(table).getAllByRole('row')).toHaveLength(4)
   })
 

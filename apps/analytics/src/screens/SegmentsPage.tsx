@@ -4,6 +4,7 @@ import {
   Badge,
   Button,
   ConfirmDialog,
+  DataTable,
   HoverCard,
   Link,
   ListPage,
@@ -11,7 +12,6 @@ import {
   Meter,
   Skeleton,
   Stack,
-  Table,
   Text,
 } from '@polymorph/react-ui'
 
@@ -41,6 +41,7 @@ export function SegmentsPage() {
           report.def.by === 'segment' &&
           report.def.groups.includes(segment.id)),
     ).length
+  const sizeOf = (segment: Segment) => segmentAccounts(context, segment.id)?.size ?? 0
 
   return (
     <>
@@ -71,120 +72,140 @@ export function SegmentsPage() {
             <Skeleton textStep="sm" width="twoThirds" />
           </Stack>
         ) : (
-          <Table label={words.table} caption={words.table}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.columns.name}</Table.Header>
-                <Table.Header>{words.columns.rules}</Table.Header>
-                <Table.Header numeric>{words.columns.accounts}</Table.Header>
-                <Table.Header>{words.columns.share}</Table.Header>
-                <Table.Header>{words.columns.actions}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {state.segments.map((segment) => {
-                const members = segmentAccounts(context, segment.id)
-                const size = members?.size ?? 0
-                const reports = usedBy(segment)
-                return (
-                  <Table.Row key={segment.id}>
-                    <Table.Cell>
-                      <Stack gap={1}>
-                        <Link href={paths.segment(segment.id)} variant="standalone">
-                          {segment.name}
-                        </Link>
+          <DataTable
+            label={words.table}
+            data={state.segments}
+            getRowId={(segment) => segment.id}
+            getRowName={(segment) => segment.name}
+            emptyState={{ icon: 'filter', title: words.empty.title, description: words.empty.body }}
+            columns={[
+              {
+                key: 'name',
+                header: words.columns.name,
+                width: 'fill',
+                cell: (segment) => {
+                  const reports = usedBy(segment)
+                  return (
+                    <Stack gap={1}>
+                      <Link href={paths.segment(segment.id)} variant="standalone">
+                        {segment.name}
+                      </Link>
+                      <Text size="sm" tone="secondary">
+                        {segment.description}
+                      </Text>
+                      {reports === 0 ? null : (
                         <Text size="sm" tone="secondary">
-                          {segment.description}
+                          {words.usedBy(reports)}
                         </Text>
-                        {reports === 0 ? null : (
-                          <Text size="sm" tone="secondary">
-                            {words.usedBy(reports)}
-                          </Text>
-                        )}
-                      </Stack>
-                    </Table.Cell>
-                    <Table.Cell>
-                      <HoverCard
-                        content={
-                          <Stack gap={1}>
-                            {segment.rules.map((rule) => (
-                              <Text key={`${rule.field}-${rule.op}-${rule.value}`} size="sm">
-                                {ruleText(rule)}
-                              </Text>
-                            ))}
-                          </Stack>
-                        }
-                      >
-                        <Link href={paths.segment(segment.id)}>
-                          {words.rules(segment.rules.length, segment.match)}
-                        </Link>
-                      </HoverCard>
-                    </Table.Cell>
-                    <Table.Cell numeric>{format.value(size, 'count')}</Table.Cell>
-                    <Table.Cell>
-                      {size === 0 ? (
-                        <Badge tone="warning">{words.nobody}</Badge>
-                      ) : (
-                        <Meter
-                          label={words.share(segment.name)}
-                          value={size}
-                          max={total}
-                          valueText={words.shareText(format.percent(size / total), size)}
-                        />
                       )}
-                    </Table.Cell>
-                    <Table.Cell>
-                      <Menu
-                        align="end"
-                        trigger={
-                          <Button
-                            variant="ghost"
-                            tone="neutral"
-                            size="sm"
-                            iconOnly
-                            icon="overflow"
-                            label={words.actionsFor(segment.name)}
-                          />
-                        }
-                        items={[
-                          {
-                            label: words.edit,
-                            icon: 'edit',
-                            onSelect: () => navigate(paths.segment(segment.id)),
-                          },
-                          {
-                            label: words.accounts,
-                            icon: 'team',
-                            onSelect: () =>
-                              drill({ label: segment.name, accounts: [...(members ?? [])] }),
-                          },
-                          {
-                            label: words.trend,
-                            icon: 'add',
-                            onSelect: () => {
-                              dispatch({
-                                type: 'draft',
-                                key: 'new:trend',
-                                def: { ...blank('trend', data.lastDay), segmentId: segment.id },
-                              })
-                              navigate(paths.newReport('trend'))
-                            },
-                          },
-                          { kind: 'separator' },
-                          {
-                            label: words.delete,
-                            icon: 'delete',
-                            tone: 'danger',
-                            onSelect: () => setDeleting(segment),
-                          },
-                        ]}
+                    </Stack>
+                  )
+                },
+              },
+              {
+                key: 'rules',
+                header: words.columns.rules,
+                hideOrder: 2,
+                cell: (segment) => (
+                  <HoverCard
+                    content={
+                      <Stack gap={1}>
+                        {segment.rules.map((rule) => (
+                          <Text key={`${rule.field}-${rule.op}-${rule.value}`} size="sm">
+                            {ruleText(rule)}
+                          </Text>
+                        ))}
+                      </Stack>
+                    }
+                  >
+                    <Link href={paths.segment(segment.id)}>
+                      {words.rules(segment.rules.length, segment.match)}
+                    </Link>
+                  </HoverCard>
+                ),
+              },
+              {
+                key: 'accounts',
+                header: words.columns.accounts,
+                numeric: true,
+                hideOrder: 3,
+                cell: (segment) => format.value(sizeOf(segment), 'count'),
+              },
+              {
+                key: 'share',
+                header: words.columns.share,
+                width: 'sm',
+                hideOrder: 1,
+                cell: (segment) => {
+                  const size = sizeOf(segment)
+                  return size === 0 ? (
+                    <Badge tone="warning">{words.nobody}</Badge>
+                  ) : (
+                    <Meter
+                      label={words.share(segment.name)}
+                      value={size}
+                      max={total}
+                      valueText={words.shareText(format.percent(size / total), size)}
+                    />
+                  )
+                },
+              },
+              {
+                key: 'actions',
+                header: words.columns.actions,
+                cell: (segment) => (
+                  <Menu
+                    align="end"
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly
+                        icon="overflow"
+                        label={words.actionsFor(segment.name)}
                       />
-                    </Table.Cell>
-                  </Table.Row>
-                )
-              })}
-            </Table.Body>
-          </Table>
+                    }
+                    items={[
+                      {
+                        label: words.edit,
+                        icon: 'edit',
+                        onSelect: () => navigate(paths.segment(segment.id)),
+                      },
+                      {
+                        label: words.accounts,
+                        icon: 'team',
+                        onSelect: () =>
+                          drill({
+                            label: segment.name,
+                            accounts: [...(segmentAccounts(context, segment.id) ?? [])],
+                          }),
+                      },
+                      {
+                        label: words.trend,
+                        icon: 'add',
+                        onSelect: () => {
+                          dispatch({
+                            type: 'draft',
+                            key: 'new:trend',
+                            def: { ...blank('trend', data.lastDay), segmentId: segment.id },
+                          })
+                          navigate(paths.newReport('trend'))
+                        },
+                      },
+                      { kind: 'separator' },
+                      {
+                        label: words.delete,
+                        icon: 'delete',
+                        tone: 'danger',
+                        onSelect: () => setDeleting(segment),
+                      },
+                    ]}
+                  />
+                ),
+              },
+            ]}
+          />
         )}
       </ListPage>
       <ConfirmDialog

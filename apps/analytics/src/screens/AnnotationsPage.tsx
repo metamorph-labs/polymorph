@@ -4,13 +4,13 @@ import {
   Badge,
   Button,
   ConfirmDialog,
+  DataTable,
   FilterBar,
   ListPage,
   Menu,
   Select,
   Skeleton,
   Stack,
-  Table,
 } from '@polymorph/react-ui'
 
 import { blank, type Annotation } from '../logic/reports'
@@ -127,53 +127,63 @@ export function AnnotationsPage() {
             <Skeleton textStep="sm" width="twoThirds" />
           </Stack>
         ) : (
-          <Table label={words.table} caption={words.table}>
-            <Table.Head>
-              <Table.Row>
-                <Table.Header>{words.columns.date}</Table.Header>
-                <Table.Header>{words.columns.label}</Table.Header>
-                <Table.Header>{words.columns.kind}</Table.Header>
-                <Table.Header>{words.columns.actions}</Table.Header>
-              </Table.Row>
-            </Table.Head>
-            <Table.Body>
-              {rows.map((annotation) => (
-                <Table.Row key={annotation.id}>
-                  <Table.Cell>{format.day(dayOfIso(annotation.date) ?? 0)}</Table.Cell>
-                  <Table.Cell>{annotation.label}</Table.Cell>
-                  <Table.Cell>
-                    <Badge tone={TONE[annotation.kind]}>{ANNOTATION_KIND[annotation.kind]}</Badge>
-                  </Table.Cell>
-                  <Table.Cell>
-                    <Menu
-                      align="end"
-                      trigger={
-                        <Button
-                          variant="ghost"
-                          tone="neutral"
-                          size="sm"
-                          iconOnly
-                          icon="overflow"
-                          label={words.actionsFor(annotation.label)}
-                        />
-                      }
-                      items={[
-                        { label: words.edit, icon: 'edit', onSelect: () => setEditing(annotation) },
-                        { label: words.see, icon: 'forward', onSelect: () => around(annotation) },
-                        { kind: 'separator' },
-                        {
-                          label: words.delete,
-                          icon: 'delete',
-                          tone: 'danger',
-                          onSelect: () => setDeleting(annotation),
-                        },
-                      ]}
-                    />
-                  </Table.Cell>
-                </Table.Row>
-              ))}
-            </Table.Body>
-          </Table>
+          <DataTable
+            label={words.table}
+            data={rows}
+            getRowId={(annotation) => annotation.id}
+            getRowName={(annotation) => annotation.label}
+            emptyState={{
+              icon: 'search',
+              title: words.empty.filtered,
+              description: words.empty.filteredBody,
+            }}
+            columns={[
+              {
+                key: 'date',
+                header: words.columns.date,
+                cell: (annotation) => format.day(dayOfIso(annotation.date) ?? 0),
+              },
+              { key: 'label', header: words.columns.label, width: 'fill' },
+              {
+                key: 'kind',
+                header: words.columns.kind,
+                hideOrder: 1,
+                cell: (annotation) => (
+                  <Badge tone={TONE[annotation.kind]}>{ANNOTATION_KIND[annotation.kind]}</Badge>
+                ),
+              },
+              {
+                key: 'actions',
+                header: words.columns.actions,
+                cell: (annotation) => (
+                  <Menu
+                    align="end"
+                    trigger={
+                      <Button
+                        variant="ghost"
+                        tone="neutral"
+                        size="sm"
+                        iconOnly
+                        icon="overflow"
+                        label={words.actionsFor(annotation.label)}
+                      />
+                    }
+                    items={[
+                      { label: words.edit, icon: 'edit', onSelect: () => setEditing(annotation) },
+                      { label: words.see, icon: 'forward', onSelect: () => around(annotation) },
+                      { kind: 'separator' },
+                      {
+                        label: words.delete,
+                        icon: 'delete',
+                        tone: 'danger',
+                        onSelect: () => setDeleting(annotation),
+                      },
+                    ]}
+                  />
+                ),
+              },
+            ]}
+          />
         )}
       </ListPage>
       {open === null ? null : (

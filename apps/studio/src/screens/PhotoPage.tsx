@@ -8,6 +8,7 @@ import {
   Code,
   Collapsible,
   CopyButton,
+  DataTable,
   DescriptionList,
   DetailPage,
   EmptyState,
@@ -22,7 +23,6 @@ import {
   SegmentedControl,
   SplitButton,
   Stack,
-  Table,
   Tabs,
   TagInput,
   Text,
@@ -79,6 +79,9 @@ function Versions({ picture }: VersionsProps) {
     )
   }
 
+  // A version's number is its place in the order the versions were made, from one.
+  const numberOf = (version: Version) => picture.versions.indexOf(version) + 1
+
   const frame = (version: Version, caption: string) => (
     <Stack gap={2}>
       <PictureImage
@@ -120,61 +123,70 @@ function Versions({ picture }: VersionsProps) {
       ) : (
         frame(current, words.afterOf(count))
       )}
-      <Table caption={words.caption}>
-        <Table.Head>
-          <Table.Row>
-            <Table.Header>{words.number}</Table.Header>
-            <Table.Header>{words.what}</Table.Header>
-            <Table.Header>{words.who}</Table.Header>
-            <Table.Header>{words.when}</Table.Header>
-            <Table.Header numeric>{words.size}</Table.Header>
-            <Table.Header>{words.action}</Table.Header>
-          </Table.Row>
-        </Table.Head>
-        <Table.Body>
-          {[...picture.versions].reverse().map((version, index) => {
-            const number = count - index
-            return (
-              <Table.Row key={version.id}>
-                <Table.Cell>{words.label(number)}</Table.Cell>
-                <Table.Cell>{version.note}</Table.Cell>
-                <Table.Cell>
-                  <PersonLink id={version.by} />
-                </Table.Cell>
-                <Table.Cell>
-                  <RelativeTime value={version.at} />
-                </Table.Cell>
-                <Table.Cell numeric>{bytesText(version.bytes)}</Table.Cell>
-                <Table.Cell>
-                  {version.id === current.id ? (
-                    <Badge tone="accent">{words.current}</Badge>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      tone="neutral"
-                      size="sm"
-                      icon="undo"
-                      label={words.restoreOf(number)}
-                      disabled={picture.deletedAt !== null}
-                      onClick={() => {
-                        const at = now()
-                        dispatch({
-                          type: 'restoreVersion',
-                          id: picture.id,
-                          versionId: version.id,
-                          newId: `${picture.id}-r${Date.parse(at)}`,
-                          at,
-                        })
-                        toast.success(words.restored(number), { durationMs: 4000 })
-                      }}
-                    />
-                  )}
-                </Table.Cell>
-              </Table.Row>
-            )
-          })}
-        </Table.Body>
-      </Table>
+      <DataTable
+        label={words.caption}
+        data={[...picture.versions].reverse()}
+        getRowId={(version) => version.id}
+        getRowName={(version) => words.label(numberOf(version))}
+        emptyState={{ icon: 'duplicate', title: words.onlyTitle, description: words.onlyBody }}
+        columns={[
+          {
+            key: 'number',
+            header: words.number,
+            cell: (version) => words.label(numberOf(version)),
+          },
+          { key: 'note', header: words.what, width: 'fill' },
+          {
+            key: 'by',
+            header: words.who,
+            hideOrder: 1,
+            cell: (version) => <PersonLink id={version.by} />,
+          },
+          {
+            key: 'at',
+            header: words.when,
+            hideOrder: 3,
+            cell: (version) => <RelativeTime value={version.at} />,
+          },
+          {
+            key: 'bytes',
+            header: words.size,
+            numeric: true,
+            hideOrder: 2,
+            cell: (version) => bytesText(version.bytes),
+          },
+          {
+            key: 'action',
+            header: words.action,
+            cell: (version) => {
+              const number = numberOf(version)
+              return version.id === current.id ? (
+                <Badge tone="accent">{words.current}</Badge>
+              ) : (
+                <Button
+                  variant="ghost"
+                  tone="neutral"
+                  size="sm"
+                  icon="undo"
+                  label={words.restoreOf(number)}
+                  disabled={picture.deletedAt !== null}
+                  onClick={() => {
+                    const at = now()
+                    dispatch({
+                      type: 'restoreVersion',
+                      id: picture.id,
+                      versionId: version.id,
+                      newId: `${picture.id}-r${Date.parse(at)}`,
+                      at,
+                    })
+                    toast.success(words.restored(number), { durationMs: 4000 })
+                  }}
+                />
+              )
+            },
+          },
+        ]}
+      />
     </Stack>
   )
 }

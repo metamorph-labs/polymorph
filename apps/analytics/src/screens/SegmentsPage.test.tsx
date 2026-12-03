@@ -7,7 +7,7 @@ import { audit, open } from '../test/open'
 describe('Segments', () => {
   it('lists each segment with how many accounts it holds, and passes axe', async () => {
     open('/segments')
-    const table = await screen.findByRole('table', { name: 'Segments' })
+    const table = await screen.findByRole('grid', { name: 'Segments' })
     expect(within(table).getAllByRole('row')).toHaveLength(7)
     expect(within(table).getByText('Matches nobody')).toBeTruthy()
     expect(within(table).getByRole('meter', { name: /Large teams/ })).toBeTruthy()
@@ -16,7 +16,7 @@ describe('Segments', () => {
 
   it('deletes a segment after saying which reports use it, and Undo brings it back', async () => {
     open('/segments')
-    await screen.findByRole('table', { name: 'Segments' })
+    await screen.findByRole('grid', { name: 'Segments' })
     await userEvent.click(screen.getByRole('button', { name: 'Actions for Large teams' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'Delete' }))
     const dialog = await screen.findByRole('alertdialog')
@@ -30,7 +30,7 @@ describe('Segments', () => {
 
   it('opens the accounts a segment holds', async () => {
     open('/segments')
-    await screen.findByRole('table', { name: 'Segments' })
+    await screen.findByRole('grid', { name: 'Segments' })
     await userEvent.click(screen.getByRole('button', { name: 'Actions for Launch week sign-ups' }))
     await userEvent.click(await screen.findByRole('menuitem', { name: 'See its accounts' }))
     expect(await screen.findByText(/accounts behind a number/)).toBeTruthy()
@@ -50,7 +50,7 @@ describe('Segments', () => {
     expect(screen.getAllByText('Give the segment a name.').length).toBeGreaterThan(0)
     await userEvent.type(screen.getByRole('textbox', { name: /Name/ }), 'On Business')
     await userEvent.click(screen.getByRole('button', { name: 'Save segment' }))
-    const table = await screen.findByRole('table', { name: 'Segments' })
+    const table = await screen.findByRole('grid', { name: 'Segments' })
     expect(within(table).getByRole('link', { name: 'On Business' })).toBeTruthy()
     expect(await audit()).toEqual([])
   })
